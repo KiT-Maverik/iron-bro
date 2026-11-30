@@ -33,3 +33,7 @@ Preserve proposed anti-patterns, examples, warning signs, corrections and justif
 - AI-proposed ideas are not necessarily true; unverified token-saving naming claims are specifically hypotheses, not established engineering defects.
 
 Future product design should be grounded in separate explicit user requests rather than turning these memory notes into premature implementation requirements.
+
+## Structured future-product ideas
+
+See [To-Dos/](To-Dos/README.md) for the 26 individual future-site and API ideas captured from the conversation. These are independently documented options and agreed boundaries, **not approved implementation tasks**. The current goal remains knowledge capture.

@@ -7,6 +7,7 @@
 - Source files: [antipatterns/](antipatterns/)
 - Human-readable authoring rules: [antipatterns/KNOWLEDGE-CONTRACT.md](antipatterns/KNOWLEDGE-CONTRACT.md)
 - Project ideas and decisions, separate from individual anti-patterns: [PROJECT-NOTES.md](PROJECT-NOTES.md)
+- Future website/API ideas (one file per idea, not approved tasks): [To-Dos/](To-Dos/)
 
 Every file has a stable category-scoped ID and a legacy `AP-xxx` identifier. Proposals are **not automatically proven**; `source` is `human` for user-raised or user-confirmed real-experience patterns and `ai` for other assistant proposals; `basis` records observed/theoretical support separately and is not independent validation.
 
