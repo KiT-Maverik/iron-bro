@@ -50,10 +50,10 @@ describe('Scripts', () => {
                 }
 
                 if (entityName === 'ReviewCheck') {
-                    for (const field of ['userVerdict', 'resolution', 'userNote', 'wont-fix', 'not-applicable', 'false-positive', 'irrelevant', 'trivial', 'spam']) {
+                    for (const field of ['userVerdict', 'fixStatus', 'userNote', 'deferred', 'wont-fix', 'fixed', 'not-applicable', 'false-positive', 'irrelevant', 'trivial', 'spam']) {
                         assert.ok(content.includes(field), `Missing ${field} from generated review-check schema`);
                     }
-                    assert.doesNotMatch(content, /userDecision/);
+                    assert.doesNotMatch(content, /userDecision|resolution|'pending'/);
                 }
             }
         });
