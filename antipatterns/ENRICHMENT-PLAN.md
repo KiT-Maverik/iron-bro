@@ -75,15 +75,20 @@ A command such as **"do stage 3"** means execute that stage against the current 
 - [x] Do not impose arbitrary refactoring where measured benefit is absent
 - [x] Distinguish remediation from compensating controls and tool suppression
 
-## Stage 6 — Provenance & references
+## Stage 6 — Conversation source and basis
 
-**Fields:** `origin`, `evidence`, `relatedPatterns`.
+**Scope:** Preserve only attributable information from the actual discussion. The goal is **not** to build a contributor tracking or editorial review system.
 
-- [ ] Assign provenance only when supported by the actual conversation, author submission, or publication
-- [ ] Store links to verifiable sources when available; leave evidence empty otherwise
-- [ ] Validate related IDs and differentiate near-duplicate, specialization, and related issue
-- [ ] Do not attach a corporate employer, personal identity, or external repository without consent
-- [ ] Keep human observation, AI proposal, and independent confirmation distinct
+**Optional fields:** `source` (human or ai), `basis` (theoretical, real-world-observed or literature-derived), and **Conversation context** when a specific example was discussed.
+
+- [x] Check the full inventory of 177 records for reliably attributable context.
+- [x] Remove unsupported `origin` labels assigned mechanically in earlier stages.
+- [x] Preserve identifiable examples with a short note, without upgrading anecdotes into independently verified incidents.
+- [x] Leave source/basis absent for entries without reliable attribution.
+- [x] Remove speculative `relatedPatterns` links and defer semantic deduplication.
+- [x] Keep corporate affiliation and personal identity outside the catalog.
+
+See [STAGE-6-REVIEW.md](STAGE-6-REVIEW.md).
 
 ## Stage 7 — Independent editorial review & deduplication
 
