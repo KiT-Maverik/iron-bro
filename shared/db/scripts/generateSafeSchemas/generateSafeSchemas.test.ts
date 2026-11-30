@@ -37,7 +37,7 @@ describe('Scripts', () => {
                 assert.match(content, /\.strict\(\);/);
 
                 if (entityName === 'ReviewCheck') {
-                    for (const field of ['userVerdict', 'resolution', 'not-applicable', 'false-positive', 'irrelevant', 'trivial', 'spam']) {
+                    for (const field of ['userVerdict', 'resolution', 'userNote', 'wont-fix', 'not-applicable', 'false-positive', 'irrelevant', 'trivial', 'spam']) {
                         assert.ok(content.includes(field), `Missing ${field} from generated review-check schema`);
                     }
                     assert.doesNotMatch(content, /userDecision/);
