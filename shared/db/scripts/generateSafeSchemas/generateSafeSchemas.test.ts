@@ -35,6 +35,13 @@ describe('Scripts', () => {
                 assert.match(content, new RegExp(`export const ${entityName}_Select_Schema =`));
                 assert.doesNotMatch(content, /@satisfies</);
                 assert.match(content, /\.strict\(\);/);
+
+                if (entityName === 'ReviewCheck') {
+                    for (const field of ['userVerdict', 'resolution', 'not-applicable', 'false-positive', 'irrelevant', 'trivial', 'spam']) {
+                        assert.ok(content.includes(field), `Missing ${field} from generated review-check schema`);
+                    }
+                    assert.doesNotMatch(content, /userDecision/);
+                }
             }
         });
     });
