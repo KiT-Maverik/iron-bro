@@ -1,6 +1,6 @@
 # Iron Bro — Future website and API ideas
 
-This directory is **a record of ideas discussed in the conversation**, not a prioritized implementation backlog. There are **26 separate idea files**. Each captures its purpose, proposed behavior, acceptance checks *if later approved*, and unresolved choices. Some items are firm interpretive/privacy principles; most are options, **not build instructions**.
+This directory is **a record of ideas discussed in the conversation**, not a prioritized implementation backlog. There are **27 separate idea files**. Each captures its purpose, proposed behavior, acceptance checks *if later approved*, and unresolved choices. Some items are firm interpretive/privacy principles; most are options, **not build instructions**.
 
 **Current phase:** maintain the 177 candidate Review Signals as Markdown in [../antipatterns/](../antipatterns/). No website, API, MCP server, background statistics collection, payment system or hosted LLM is authorized by the existence of these notes.
 
@@ -38,6 +38,7 @@ This directory is **a record of ideas discussed in the conversation**, not a pri
 - [21. General versus specialized signals, duplicate findings](21-overlap-and-duplicate-findings.md)
 - [22. User-owned remediation decisions](22-user-owned-remediation-decisions.md)
 - [23. Public, private and commercial options](23-public-private-and-commercial-distribution.md)
+- [27. Engineering Intelligence and aggregate-data monetization](27-engineering-intelligence-and-data-monetization.md)
 
 ## Delivery and review quality
 

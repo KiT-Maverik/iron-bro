@@ -26,3 +26,4 @@ We discussed that Iron Bro could be a public reference, a partly public catalog,
 - [08-read-only-signal-api.md](./08-read-only-signal-api.md)
 - [12-skills-mcp-integrations.md](./12-skills-mcp-integrations.md)
 - [17-consent-privacy-and-minimization.md](./17-consent-privacy-and-minimization.md)
+- [27. Engineering Intelligence and aggregate-data monetization](./27-engineering-intelligence-and-data-monetization.md)

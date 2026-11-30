@@ -26,3 +26,4 @@ Iron Bro may be used to examine private repositories or sensitive engineering wo
 - [07-optional-feedback-in-prompts.md](./07-optional-feedback-in-prompts.md)
 - [13-review-sessions-and-reviewid.md](./13-review-sessions-and-reviewid.md)
 - [14-voluntary-review-report-api.md](./14-voluntary-review-report-api.md)
+- [27. Engineering Intelligence and aggregate-data monetization](./27-engineering-intelligence-and-data-monetization.md)

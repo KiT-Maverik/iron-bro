@@ -26,3 +26,4 @@ We wanted visibility into which signals are checked, found, confirmed, rejected 
 - [10-top-n-and-rankings.md](./10-top-n-and-rankings.md)
 - [14-voluntary-review-report-api.md](./14-voluntary-review-report-api.md)
 - [16-exposure-bias-and-report-deduplication.md](./16-exposure-bias-and-report-deduplication.md)
+- [27. Engineering Intelligence and aggregate-data monetization](./27-engineering-intelligence-and-data-monetization.md)
