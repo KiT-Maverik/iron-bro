@@ -1,0 +1,108 @@
+# Incremental enrichment plan — all 177 anti-patterns
+
+This is the canonical **field-by-field execution plan**. Each stage applies to **all 177 source Markdown entries**, not one category at a time. A stage can be completed in multiple commits or PRs if needed; do not mark it complete until all entries meet its criteria.
+
+A command such as **"do stage 3"** means execute that stage against the current `main` catalog, preserving the work of earlier stages. Do not silently start later stages. Follow [KNOWLEDGE-CONTRACT.md](KNOWLEDGE-CONTRACT.md) for field semantics.
+
+## Stage 0 — Inventory & identity (existing baseline)
+
+**Fields:** `id`, `legacyId`, `name`, current short description; candidate status.
+
+**Status:** Complete as an initial inventory, **not** as quality approval.
+
+- [x] 177 distinct category-scoped IDs, files, and legacy discussion identifiers
+- [x] 13 category directories
+- [ ] Later: independently validate semantic uniqueness (Stage 7)
+
+## Stage 1 — Canonical format and summaries
+
+**Fields:** `id`, `legacyId`, `name`, `summary`, `status`; Markdown title and **Description** (may retain existing short factual wording).
+
+- [ ] Convert all 177 source files to one consistent Markdown + YAML frontmatter format
+- [ ] Preserve the ID, filename, legacy ID, meaning, and original wording unless correction is necessary
+- [ ] Write a self-contained compact `summary` for indexing, rather than trimming text mechanically
+- [ ] Keep `status: candidate` for unreviewed entries
+- [ ] Check unique IDs, valid frontmatter, and exactly 177 entries
+
+**Do not** invent consequences, evidence, origins, technology support, or full remediation in this stage.
+
+## Stage 2 — Taxonomy & applicability
+
+**Fields:** `categories`, `applicability.languages`, `frameworks`, `runtimes`, `ecosystems`, `tooling`, `agentEnvironments`.
+
+- [ ] Assign review categories for every entry; primary category is determined by the folder
+- [ ] Record only grounded language/framework/tool applicability
+- [ ] Use `agnostic` for truly dimension-independent rules
+- [ ] Omit unknown dimensions; absence **does not** mean agnostic
+- [ ] Ensure framework-specific patterns do not enter unrelated framework reviews
+
+**Do not** create duplicate canonical source files to support multiple categories.
+
+## Stage 3 — Problem and impact
+
+**Fields:** full **Description**, **Problem**, **Consequences**.
+
+- [ ] Describe a concrete failure mechanism for every entry
+- [ ] Specify plausible consequences; avoid unsupported quantitative claims
+- [ ] Make the distinction between similar patterns explicit
+- [ ] Remove generic platitudes without losing actionable, familiar best practices
+- [ ] Keep explanation independent of a specific stack unless the pattern inherently requires it
+
+## Stage 4 — Detection contract
+
+**Fields:** `detectionMethods`; **Detection**.
+
+- [ ] Describe inspectable signals and a reproducible review procedure for every entry
+- [ ] Distinguish confirmed finding, suspicious signal, and not-applicable
+- [ ] Identify checks requiring external tools, user interviews, or conversational history
+- [ ] Keep security analyses within authorized review scope
+- [ ] Avoid false rules such as "any wildcard export is always bad"
+
+## Stage 5 — Fixes & false-positive protections
+
+**Fields:** **Remediation**, **Exceptions**.
+
+- [ ] Give proportionate, implementable preferred approaches for every entry
+- [ ] State meaningful legitimate exceptions and boundary conditions
+- [ ] Do not impose arbitrary refactoring where measured benefit is absent
+- [ ] Distinguish remediation from compensating controls and tool suppression
+
+## Stage 6 — Provenance & references
+
+**Fields:** `origin`, `evidence`, `relatedPatterns`.
+
+- [ ] Assign provenance only when supported by the actual conversation, author submission, or publication
+- [ ] Store links to verifiable sources when available; leave evidence empty otherwise
+- [ ] Validate related IDs and differentiate near-duplicate, specialization, and related issue
+- [ ] Do not attach a corporate employer, personal identity, or external repository without consent
+- [ ] Keep human observation, AI proposal, and independent confirmation distinct
+
+## Stage 7 — Independent editorial review & deduplication
+
+**Fields:** `status` and editorial decisions.
+
+- [ ] Review every entry for technical accuracy, utility, distinction, applicability, and false positives
+- [ ] Merge genuine duplicates with explicit ID aliases or deprecated redirects; never silently reuse IDs
+- [ ] Record why controversial patterns were kept, specialized, or deprecated
+- [ ] Update status only after actual independent review; do not infer status from field completeness
+- [ ] Verify the catalog index and cross-references after edits
+
+## Stage 8 — Generated delivery and feedback contracts (separate implementation)
+
+This stage does **not** add mutable fields to source anti-patterns.
+
+- [ ] Generate compact index (`id`, `name`, `summary`, facets) and full JSON from the same source
+- [ ] Generate self-contained category/technology review bundles; top lists can use separate dynamic rankings
+- [ ] Specify audit lifecycle: served patterns, checked patterns, detected findings, human decision, remediation state
+- [ ] Keep all-time and rolling (10-day, yearly) statistics in a separate data system
+- [ ] Prevent exposure-biased rankings and double-submitted audit reports; preserve consent/privacy
+
+## General execution rules
+
+1. Treat the 177 entries as *candidates*, not proven defects. Do not invent evidence, company affiliations, benchmark results, or severity.
+2. Increment by **field family across every entry** so the entire catalog progresses uniformly. Four expanded examples from the initial PR are only references.
+3. Do not duplicate the complete explanation in YAML: compact metadata in frontmatter; substantive guidance in the Markdown body.
+4. Avoid empty placeholders that suggest an unreviewed fact was verified. Use an absent optional field where knowledge is unavailable.
+5. Preserve stable IDs and avoid renumbering when moving or merging entries.
+6. Every stage should end with a progress report: entries processed, exceptions, unresolved questions, validation results, and exact remaining scope.
+7. Do not claim stage completion without checking all 177 files.
