@@ -6,7 +6,7 @@ A small Drizzle ORM PostgreSQL schema package. The old Art schema and its histor
 
 | Table | Purpose |
 | --- | --- |
-| `signals` | Catalog of review signals, stable IDs, categories, applicability and review guidance |
+| `signals` | Catalog of review signals, stable IDs, controlled categories, open technology facets and review guidance |
 | `review_sessions` | Review ID, catalog version, optional agent/model metadata and timestamps |
 | `review_checks` | A signal served within a session and any subsequently reported check, suspected finding or user decision |
 
@@ -18,7 +18,13 @@ A missing finding or a missing report is **not** evidence that the repository is
 
 Model attribution is optional (`provider`, `model`, `model_version`, `agent`, `execution_platform`, `model_identity_source`). A model's self-description is **not verification**. `model_identity_source` records the claimed origin of identification and does not certify it; trustworthy integration-side verification is a future concern.
 
-## Catalog applicability and timestamps
+## Catalog categories, applicability and timestamps
+
+`signals.categories` is an array of PostgreSQL `signal_category` enum values, drawn from the 13 existing catalog directories: `architecture`, `ci`, `context`, `dependencies`, `documentation`, `frontend`, `github`, `mcp`, `security`, `skills`, `testing`, `tooling` and `types`. Only these values are accepted by the DB; additional categories require an explicit schema change.
+
+The legacy conversation identifier (`legacyId`), subjective evidence classification (`basis`) and old conversation metadata (`conversationContext`) are intentionally **not database fields**. No database catalog-history snapshots or historical aliases are needed for the product schema. This change does not edit the separate historical Markdown files.
+
+`languages`, `frameworks`, `runtimes`, `ecosystems`, `tools` and `agentEnvironments` remain `text[]`, not enums. Technology labels can be curated periodically by reviewing `unnest()` results and approving canonical spellings; do not merge related but distinct technologies automatically.
 
 For `languages` and `frameworks`, an empty array means unclassified; `['agnostic']` explicitly means independent of that facet. The exclusive `agnostic` marker cannot be combined with specific technologies. The facets are independent. `updatedAt` is maintained by Drizzle ORM updates; raw SQL writers must explicitly set it because this is not a database trigger.
 
