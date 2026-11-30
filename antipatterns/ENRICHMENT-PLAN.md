@@ -42,13 +42,15 @@ A command such as **"do stage 3"** means execute that stage against the current 
 
 ## Stage 3 — Problem and impact
 
+**Progress:** Completed substantive descriptions, problems, and plausible consequences for all 177 candidate entries from the previously discussed candidate definitions. Distinction between near-duplicates remains an editorial task for Stage 7; do not claim independent accuracy.
+
 **Fields:** full **Description**, **Problem**, **Consequences**.
 
-- [ ] Describe a concrete failure mechanism for every entry
-- [ ] Specify plausible consequences; avoid unsupported quantitative claims
+- [x] Describe a concrete failure mechanism for every entry
+- [x] Specify plausible consequences; avoid unsupported quantitative claims
 - [ ] Make the distinction between similar patterns explicit
-- [ ] Remove generic platitudes without losing actionable, familiar best practices
-- [ ] Keep explanation independent of a specific stack unless the pattern inherently requires it
+- [x] Remove generic platitudes without losing actionable, familiar best practices
+- [x] Keep explanation independent of a specific stack unless the pattern inherently requires it
 
 ## Stage 4 — Detection contract
 
