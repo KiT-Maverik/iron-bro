@@ -18,9 +18,12 @@ export const ReviewChecks_Table = pgTable(
         checkStatus: text('check_status', {
             enum: ['served', 'checked', 'skipped'],
         }).notNull().default('served'),
-        finding: text('finding', { enum: ['not-found', 'suspected'] }),
-        userDecision: text('user_decision', {
-            enum: ['confirmed', 'false-positive', 'deferred', 'retained', 'fixed'],
+        finding: text('finding', { enum: ['not-found', 'suspected', 'not-applicable'] }),
+        userVerdict: text('user_verdict', {
+            enum: ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam'],
+        }),
+        resolution: text('resolution', {
+            enum: ['pending', 'deferred', 'retained', 'fixed'],
         }),
         servedAt: timestamp('served_at', { withTimezone: true }).notNull().defaultNow(),
         checkedAt: timestamp('checked_at', { withTimezone: true }),
@@ -29,10 +32,12 @@ export const ReviewChecks_Table = pgTable(
         uniqueIndex('review_checks_session_signal_uq').on(table.reviewSessionId, table.signalId),
         index('review_checks_signal_id_idx').on(table.signalId),
         check('review_checks_status_valid', sql`${table.checkStatus} IN ('served', 'checked', 'skipped')`),
-        check('review_checks_finding_valid', sql`${table.finding} IS NULL OR ${table.finding} IN ('not-found', 'suspected')`),
-        check('review_checks_decision_valid', sql`${table.userDecision} IS NULL OR ${table.userDecision} IN ('confirmed', 'false-positive', 'deferred', 'retained', 'fixed')`),
+        check('review_checks_finding_valid', sql`${table.finding} IS NULL OR ${table.finding} IN ('not-found', 'suspected', 'not-applicable')`),
+        check('review_checks_verdict_valid', sql`${table.userVerdict} IS NULL OR ${table.userVerdict} IN ('confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam')`),
+        check('review_checks_resolution_valid', sql`${table.resolution} IS NULL OR ${table.resolution} IN ('pending', 'deferred', 'retained', 'fixed')`),
         check('review_checks_finding_requires_check', sql`${table.finding} IS NULL OR ${table.checkStatus} = 'checked'`),
-        check('review_checks_decision_requires_finding', sql`${table.userDecision} IS NULL OR COALESCE(${table.finding}, '') = 'suspected'`),
+        check('review_checks_verdict_requires_finding', sql`${table.userVerdict} IS NULL OR COALESCE(${table.finding}, '') = 'suspected'`),
+        check('review_checks_resolution_requires_finding', sql`${table.resolution} IS NULL OR COALESCE(${table.finding}, '') = 'suspected'`),
         check('review_checks_checked_at_requires_check', sql`${table.checkedAt} IS NULL OR ${table.checkStatus} = 'checked'`),
     ],
 );
