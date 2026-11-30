@@ -36,6 +36,15 @@ describe('Scripts', () => {
                 assert.doesNotMatch(content, /@satisfies</);
                 assert.match(content, /\.strict\(\);/);
 
+                if (entityName === 'Signal') {
+                    for (const category of ['architecture', 'ci', 'context', 'dependencies', 'documentation', 'frontend', 'github', 'mcp', 'security', 'skills', 'testing', 'tooling', 'types']) {
+                        assert.ok(content.includes(category), `Missing category ${category} from generated signal schema`);
+                    }
+                    for (const removed of ['legacyId', 'basis', 'conversationContext']) {
+                        assert.ok(!content.includes(removed), `Obsolete field ${removed} in generated signal schema`);
+                    }
+                }
+
                 if (entityName === 'ReviewCheck') {
                     for (const field of ['userVerdict', 'resolution', 'userNote', 'wont-fix', 'not-applicable', 'false-positive', 'irrelevant', 'trivial', 'spam']) {
                         assert.ok(content.includes(field), `Missing ${field} from generated review-check schema`);
