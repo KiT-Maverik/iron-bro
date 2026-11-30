@@ -1,0 +1,12 @@
+/.idea/jsLibraryMappings.xml
+/.idea/modules.xml
+/.idea/workspace.xml
+/node_modules/
+/.env
+
+# Testing & Coverage
+**/docs/testing/coverage/
+**/docs/testing/generated/
+*.lcov
+.coverage/
+

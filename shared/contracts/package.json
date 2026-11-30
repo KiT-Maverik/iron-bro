@@ -1,0 +1,40 @@
+{
+    "name": "@art/contracts",
+    "version": "0.1.0",
+    "description": "Shared type contracts and schemas for Art application",
+    "type": "module",
+    "files": [
+        "dist"
+    ],
+    "scripts": {
+        "app:build": "rm -rf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json -f",
+        "code:check-types": "tsc --noEmit",
+        "code:clean-artifacts": "rm -rf dist",
+        "code:lint": "eslint . --ext ts --report-unused-disable-directives",
+        "code:format": "prettier --write --log-level warn .",
+        "code:format:check": "prettier --check  --log-level warn .",
+        "modules:install": "npm install",
+        "modules:reinstall": "rm -rf node_modules && npm install",
+        "modules:uninstall": "npm uninstall",
+        "modules:update": "npm update"
+    },
+    "dependencies": {
+        "@art/db": "^0.1.0",
+        "axios": "^1.20.0",
+        "zod": "^4.5.4"
+    },
+    "devDependencies": {
+        "@mui/x-data-grid": "^9.14.0",
+        "@types/jest": "^30.0.0",
+        "@types/node": "^24.3.1",
+        "tsc-alias": "^1.8.10"
+    },
+    "exports": {
+        ".": {
+            "import": "./dist/index.js"
+        },
+        "./types": {
+            "types": "./dist/index.d.ts"
+        }
+    }
+}

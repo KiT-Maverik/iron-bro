@@ -1,0 +1,44 @@
+{
+    "name": "art",
+    "private": true,
+    "workspaces": [
+        "frontend/*",
+        "backend/*",
+        "shared/*"
+    ],
+    "scripts": {
+        "app:build": "npm run -w @art/db app:build && npm run -w @art/contracts app:build && npm run -w @art/api app:build && npm run -w @art/api-hooks app:build && npm run -w @art/factories app:build && npm run -w @art/server app:build && npm run -w @art/gallery app:build",
+        "code:check-types": "npm run code:check-types --workspaces --if-present",
+        "code:clean-artifacts": "npm run code:clean-artifacts --workspaces --if-present",
+        "code:format": "prettier --write --log-level warn .",
+        "code:format:check": "prettier --check --log-level warn .",
+        "code:lint": "npm run code:lint --workspaces --if-present",
+        "db:logs": "docker compose logs -f postgres",
+        "db:reset": "docker compose down --volumes --remove-orphans",
+        "db:schema:generate": "npm run -w @art/db db:generate",
+        "db:schema:push": "npm run -w @art/db db:push",
+        "db:seed": "npm run -w @art/server mocks:seed",
+        "db:start": "./scripts/db/start-local-postgres.sh",
+        "db:stop": "./scripts/db/stop-local-postgres.sh",
+        "modules:install": "npm run modules:install --workspaces --if-present",
+        "modules:reinstall": "npm run modules:reinstall --workspaces --if-present",
+        "modules:uninstall": "npm run modules:uninstall --workspaces --if-present",
+        "modules:update": "npm run modules:update --workspaces --if-present",
+        "start:app": "npm run start:backend & npm run start:frontend",
+        "start:app:dev": "npm run start:backend:dev & npm run start:frontend:dev",
+        "start:backend": "npm run -w @art/server app:start",
+        "start:backend:dev": "npm run -w @art/server app:start:dev",
+        "start:frontend": "npm run -w @art/gallery app:start",
+        "start:frontend:dev": "npm run -w @art/gallery app:start:dev"
+    },
+    "devDependencies": {
+        "eslint-plugin-import": "^2.32.0",
+        "prettier": "^3.9.9",
+        "typescript-eslint": "^8.70.1"
+    },
+    "dependencies": {
+        "@emotion/react": "^11.14.0",
+        "@emotion/serialize": "^1.3.3",
+        "@emotion/styled": "^11.14.1"
+    }
+}

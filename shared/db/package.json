@@ -1,0 +1,58 @@
+{
+    "name": "@art/db",
+    "version": "0.1.0",
+    "description": "Database schema layer for Art application using Drizzle ORM and PostgreSQL",
+    "type": "module",
+    "sideEffects": false,
+    "files": [
+        "dist"
+    ],
+    "scripts": {
+        "app:build": "npm run generate:safe-schemas && rm -rf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json -f",
+        "code:check-types": "tsc --noEmit",
+        "code:clean-artifacts": "rm -rf dist && rm -rf src/schemas/generated && rm -rf generated",
+        "code:lint": "eslint . --ext ts --report-unused-disable-directives",
+        "code:format": "prettier --write --log-level warn .",
+        "code:format:check": "prettier --check  --log-level warn .",
+        "db:check": "drizzle-kit check",
+        "db:generate": "drizzle-kit generate",
+        "db:push": "drizzle-kit push",
+        "db:studio": "drizzle-kit studio",
+        "generate:safe-schemas": "tsx scripts/generateSafeSchemas/generateSafeSchemas.utils.ts",
+        "modules:install": "npm install",
+        "modules:reinstall": "rm -rf node_modules && npm install",
+        "modules:uninstall": "npm uninstall",
+        "modules:update": "npm update",
+        "test": "tsx --test",
+        "test:report-coverage-inline": "c8 --all --clean --reports-dir generated/coverage --reporter=text --reporter=lcov --check-coverage --statements 95 --branches 95 --functions 95 --lines 95 --include 'src/**/*.utils.ts' --include 'scripts/**/*.utils.ts' tsx --test"
+    },
+    "dependencies": {
+        "drizzle-orm": "^0.45.2",
+        "pg": "^8.11.3",
+        "zod": "^4.5.4"
+    },
+    "devDependencies": {
+        "@types/node": "^24.3.1",
+        "@types/pg": "^8.11.5",
+        "c8": "^10.1.3",
+        "drizzle-kit": "^0.31.10",
+        "drizzle-zod": "^0.8.3",
+        "tsc-alias": "^1.8.10",
+        "tsx": "^4.7.0",
+        "typescript": "^5.4.5"
+    },
+    "exports": {
+        "./safe": {
+            "import": "./dist/index.safe.js"
+        },
+        "./safe/types": {
+            "types": "./dist/index.safe.d.ts"
+        },
+        "./restricted": {
+            "import": "./dist/index.restricted.js"
+        },
+        "./restricted/types": {
+            "types": "./dist/index.restricted.d.ts"
+        }
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "files": [],
+    "references": [
+        { "path": "./backend/server" },
+        { "path": "./shared/contracts" },
+        { "path": "./shared/db" },
+        { "path": "./shared/factories" },
+        { "path": "./shared/api" },
+        { "path": "./shared/api-hooks" },
+        { "path": "./frontend/gallery" }
+    ]
+}

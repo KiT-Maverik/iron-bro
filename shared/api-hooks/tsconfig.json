@@ -1,0 +1,27 @@
+{
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "jsx": "react-jsx",
+        "baseUrl": ".",
+        "paths": {
+            "@endpoints": ["./endpoints"],
+            "@endpoints/*": ["./endpoints/*"],
+            "@hooks": ["./hooks"],
+            "@hooks/*": ["./hooks/*"],
+            "@types": ["./types"],
+            "@types/*": ["./types/*"],
+            "@utils": ["./utils"],
+            "@utils/*": ["./utils/*"]
+        },
+        "types": ["jest", "node", "react", "react-dom"],
+        "strict": true,
+        "skipLibCheck": true,
+        "resolveJsonModule": true,
+        "esModuleInterop": true,
+        "allowSyntheticDefaultImports": true
+    },
+    "include": ["**/*.ts"],
+    "exclude": ["node_modules", "endpoints/*/*/*"]
+}

@@ -1,0 +1,48 @@
+{
+    "name": "@art/server",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "app:build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json -f",
+        "app:start": "node dist/index.js",
+        "app:start:dev": "tsx watch index.ts",
+        "code:check-types": "tsc --noEmit -p tsconfig.build.json",
+        "code:clean-artifacts": "rm -rf dist",
+        "code:lint": "eslint . --ext ts --report-unused-disable-directives",
+        "code:format": "prettier --write --log-level warn .",
+        "code:format:check": "prettier --check  --log-level warn .",
+        "mocks:seed": "tsx testing/mocks/seeder.ts",
+        "modules:install": "npm install",
+        "modules:reinstall": "rm -rf node_modules && npm install",
+        "modules:uninstall": "npm uninstall",
+        "modules:update": "npm update",
+        "test": "tsx testing/check-test-db.ts && tsx --test testing/**/*.test.ts",
+        "test:smoke": "tsx scripts/smoke.ts"
+    },
+    "dependencies": {
+        "@art/api": "^0.1.0",
+        "@art/db": "^0.1.0",
+        "@art/contracts": "^0.1.0",
+        "argon2": "^0.45.1",
+        "cookie": "^0.7.2",
+        "cors": "^2.8.5",
+        "dotenv": "^18.0.0",
+        "express": "^4.21.2",
+        "jose": "^6.2.12",
+        "morgan": "^1.10.0",
+        "zod": "^4.5.4"
+    },
+    "devDependencies": {
+        "@types/cookie": "^0.6.0",
+        "@types/cors": "^2.8.17",
+        "@types/express": "^4.17.21",
+        "@types/morgan": "^1.9.9",
+        "@types/node": "^24.3.1",
+        "@types/supertest": "^7.2.1",
+        "supertest": "^7.2.2",
+        "tsc-alias": "^1.8.10",
+        "tsx": "^4.20.5",
+        "typescript": "^5.6.3"
+    }
+}
