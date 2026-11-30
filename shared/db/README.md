@@ -7,20 +7,22 @@ A small Drizzle ORM PostgreSQL schema package. The old Art schema and its histor
 | Table | Purpose |
 | --- | --- |
 | `signals` | Catalog of review signals, stable IDs, controlled categories, open technology facets and review guidance |
-| `review_sessions` | Review ID, catalog version, optional agent/model metadata and timestamps |
+| `review_sessions` | Review ID, optional agent/model metadata and timestamps |
 | `review_checks` | A signal served within a session and any subsequently reported check, suspected finding or user decision |
 
 `review_checks` has foreign keys to `signals` and `review_sessions` and a unique index on `(review_session_id, signal_id)`. Deleting a review session cascades to its checks; deletion of a referenced catalog signal is restricted.
 
 **Served is not checked.** A `review_checks` row starts with `check_status = 'served'`. `checked` means the agent **reports** having inspected the signal; this does not constitute independent proof. `skipped` represents a deliberately unperformed check. The optional finding is `not-found`, `suspected` or `not-applicable` (inspected, but not relevant to this project). The independent nullable `userVerdict` is `confirmed`, `false-positive`, `irrelevant`, `trivial` or `spam`; `resolution` is `pending`, `deferred`, `wont-fix` or `fixed`. A verdict assesses a suspected finding; resolution records the remediation decision without overwriting the verdict. Database CHECK constraints require a checked status for any finding and a suspected finding for any verdict or resolution. `wont-fix` records a conscious decision not to remediate. The optional `userNote` is free text explaining the user's assessment or decision, including remediation cost or architectural constraints. It requires a suspected finding. Null means unreported; do not infer a verdict from a resolution. Free-text notes require explicit user review and authorization before transmission, must not contain secrets or private repository details, and must not be included in public aggregates or commercial data products by default.
 
-A missing finding or a missing report is **not** evidence that the repository is clean. `catalog_version` identifies the served catalog revision (e.g. a Git commit SHA or published version). No separate catalog history or snapshots in PostgreSQL are required. No code, repository identity, filenames or logs are necessary in these tables.
+A missing finding or a missing report is **not** evidence that the repository is clean. No code, repository identity, filenames or logs are necessary in these tables.
 
 Model attribution is optional (`provider`, `model`, `model_version`, `agent`, `execution_platform`, `model_identity_source`). A model's self-description is **not verification**. `model_identity_source` records the claimed origin of identification and does not certify it; trustworthy integration-side verification is a future concern.
 
 ## Catalog categories, applicability and timestamps
 
 `signals.categories` is an array of PostgreSQL `signal_category` enum values, drawn from the 13 existing catalog directories: `architecture`, `ci`, `context`, `dependencies`, `documentation`, `frontend`, `github`, `mcp`, `security`, `skills`, `testing`, `tooling` and `types`. Only these values are accepted by the DB; additional categories require an explicit schema change.
+
+The review-session `catalogVersion` field is also intentionally omitted. Without it, historical checks cannot be grouped or reproduced by the exact signal definitions served at review time.
 
 The legacy conversation identifier (`legacyId`), subjective evidence classification (`basis`) and old conversation metadata (`conversationContext`) are intentionally **not database fields**. No database catalog-history snapshots or historical aliases are needed for the product schema. This change does not edit the separate historical Markdown files.
 
