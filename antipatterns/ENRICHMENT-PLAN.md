@@ -18,15 +18,17 @@ A command such as **"do stage 3"** means execute that stage against the current 
 
 **Fields:** `id`, `legacyId`, `name`, `summary`, `status`; Markdown title and **Description** (may retain existing short factual wording).
 
-- [ ] Convert all 177 source files to one consistent Markdown + YAML frontmatter format
-- [ ] Preserve the ID, filename, legacy ID, meaning, and original wording unless correction is necessary
-- [ ] Write a self-contained compact `summary` for indexing, rather than trimming text mechanically
-- [ ] Keep `status: candidate` for unreviewed entries
-- [ ] Check unique IDs, valid frontmatter, and exactly 177 entries
+- [x] Convert all 177 source files to one consistent Markdown + YAML frontmatter format
+- [x] Preserve the ID, filename, legacy ID, meaning, and original wording unless correction is necessary
+- [x] Establish concise, self-contained summaries from the existing discussed candidate descriptions; wording needs editorial review
+- [x] Keep `status: candidate` for unreviewed entries
+- [x] Check unique IDs and exactly 177 entries by source inventory; machine schema validation is still pending
 
 **Do not** invent consequences, evidence, origins, technology support, or full remediation in this stage.
 
 ## Stage 2 — Taxonomy & applicability
+
+**Progress:** primary category set for 177 entries; technology applicability only for explicitly discussed cases. Cross-category applicability and full taxonomy are not yet complete.
 
 **Fields:** `categories`, `applicability.languages`, `frameworks`, `runtimes`, `ecosystems`, `tooling`, `agentEnvironments`.
 

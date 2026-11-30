@@ -1,22 +1,14 @@
 # AI Anti-Patterns — Candidate Catalog
 
-A working set of **177 candidate anti-patterns** discussed during project planning. Most entries are short descriptions; they have **not** all undergone deduplication or independent review.
+All **177 candidate entries** now have consistent YAML frontmatter, concise authoring summaries, category-scoped IDs, legacy IDs, and review statuses. Some contain additional detail grounded in the project discussions; others intentionally remain concise pending editorial research.
 
-## Layout
+## Source conventions
 
-Each pattern has a category-scoped filename such as `ci/CI-001.md`, plus its earlier discussion identifier (`AP-010`). Both identifiers are stable; category scope is the primary home, while secondary categories and technology filters are metadata.
+- [Knowledge contract](KNOWLEDGE-CONTRACT.md): authoring fields, lifecycle, and separation of dynamic statistics.
+- [Enrichment plan](ENRICHMENT-PLAN.md): remaining phases and acceptance rules.
+- Category folders: `architecture`, `ci`, `context`, `dependencies`, `documentation`, `frontend`, `github`, `mcp`, `security`, `skills`, `testing`, `tooling`, `types`.
+- Each record has a unique category-scoped filename (e.g. `CI-001.md`) and unchanged `legacyId` (e.g. `AP-010`).
+- A source description is not independent proof. Unknown origin, tech applicability, evidence, or review instructions are intentionally omitted rather than fabricated.
+- This is still a **candidate catalog**, not an approved production-ready review methodology.
 
-Categories: `architecture`, `ci`, `context`, `dependencies`, `documentation`, `frontend`, `github`, `mcp`, `security`, `skills`, `testing`, `tooling`, `types`.
-
-## Incremental knowledge enrichment
-
-The authoring contract is in [KNOWLEDGE-CONTRACT.md](KNOWLEDGE-CONTRACT.md). Expanded files contain YAML frontmatter (`id`, `legacyId`, `name`, `summary`, classification and provenance) and full **Description / Problem / Consequences / Detection / Remediation / Exceptions** sections.
-
-Initial expanded examples:
-
-- [Architecture: wildcard exports](architecture/AR-021.md)
-- [Testing: interaction simulation](testing/TE-014.md)
-- [Security: mass assignment](security/SE-011.md)
-- [Skills: blind implementation](skills/SK-001.md)
-
-Other entries remain valid short candidates. Do not equate expansion with independent verification. Ranking, audit sessions and user feedback belong in separate dynamic data storage rather than source Markdown.
+Do not embed analytics such as ranks, accepted counts, or detection rates in these files. Compact indexes and complete review bundles should later be generated from the single canonical Markdown source.
