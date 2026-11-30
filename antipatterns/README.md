@@ -1,14 +1,14 @@
-# AI Anti-Patterns — Candidate Catalog
+# AI anti-patterns — provisional catalog
 
-All **177 candidate entries** now have consistent YAML frontmatter, concise authoring summaries, category-scoped IDs, legacy IDs, and review statuses. Some contain additional detail grounded in the project discussions; others intentionally remain concise pending editorial research.
+**177 candidate concepts** organized into 13 category directories. IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
 
-## Source conventions
+## Record conventions
 
-- [Knowledge contract](KNOWLEDGE-CONTRACT.md): authoring fields, lifecycle, and separation of dynamic statistics.
-- [Enrichment plan](ENRICHMENT-PLAN.md): remaining phases and acceptance rules.
-- Category folders: `architecture`, `ci`, `context`, `dependencies`, `documentation`, `frontend`, `github`, `mcp`, `security`, `skills`, `testing`, `tooling`, `types`.
-- Each record has a unique category-scoped filename (e.g. `CI-001.md`) and unchanged `legacyId` (e.g. `AP-010`).
-- A source description is not independent proof. Unknown origin, tech applicability, evidence, or review instructions are intentionally omitted rather than fabricated.
-- This is still a **candidate catalog**, not an approved production-ready review methodology.
+- Name, compact `summary` and stable IDs appear in a brief YAML header.
+- The body records a **Problem**, **Consequences**, **Detection**, **Remediation**, and **Exceptions**. **Description** is included only when it adds context not already captured by summary and problem.
+- **Detection** is one field incorporating both investigation procedure and criteria. There is no separate mandatory detection-method field.
+- Extra category tags and explicit language/framework/tool facets are for finding relevant rules; absence of a technology facet is not a finding about that technology.
+- `source: human | ai` indicates who first proposed the idea **when traceable**; `basis: theoretical | real-world-observed | literature-derived` records support when actually known. A user's later corroboration does not change original authorship. Never infer statistics or attach private personal details.
+- A record can intentionally lack an optional field. No `status`, `relatedPatterns`, external review telemetry, rankings, API contracts or editorial approval flags are needed to preserve the conversation.
 
-Do not embed analytics such as ranks, accepted counts, or detection rates in these files. Compact indexes and complete review bundles should later be generated from the single canonical Markdown source.
+See [the authoring guide](KNOWLEDGE-CONTRACT.md) and [project notes](../PROJECT-NOTES.md). The Git history/PR preserves the original enrichment-stage reports and earlier drafts.
