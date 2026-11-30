@@ -1,40 +1,83 @@
 # @art/db — Iron Bro database
 
-A small Drizzle ORM PostgreSQL schema package. The old Art schema and its historical migrations have been removed **from this package**. No live database has been modified.
+Drizzle ORM / PostgreSQL schema package for the Iron Bro signal catalog, authenticated MCP reviews, credit accounting and optional paid access. No live database has been modified.
 
 ## Tables
 
 | Table | Purpose |
 | --- | --- |
-| `signals` | Catalog of review signals, stable IDs, categories, applicability and review guidance |
-| `review_sessions` | Review ID, catalog version, optional agent/model metadata and timestamps |
-| `review_checks` | A signal served within a session and any subsequently reported check, suspected finding or user decision |
+| `signals` | Editorial review-signal catalog with controlled categories and flexible technology facets |
+| `users` | Stable identity from external OAuth issuer + subject; no passwords or OAuth tokens |
+| `review_sessions` | Authenticated review, access mode, current batch, lifecycle and reward eligibility |
+| `review_checks` | Every signal served in a numbered batch and its reported outcome |
+| `credit_transactions` | Append-only integer-credit ledger: welcome, spend, reward and refund |
+| `subscriptions` | Payment-provider subscription entitlement snapshot |
 
-`review_checks` has foreign keys to `signals` and `review_sessions` and a unique index on `(review_session_id, signal_id)`. Deleting a review session cascades to its checks; deletion of a referenced catalog signal is restricted.
+`review_checks` references `review_sessions` and `signals`, with one row per (session, signal) and an index for (session, batch). Session deletion cascades to checks; referenced signals cannot be deleted. Users and billing records are not deleted by cascading a session.
 
-**Served is not checked.** A `review_checks` row starts with `check_status = 'served'`. `checked` means the agent **reports** having inspected the signal; this does not constitute independent proof. `skipped` represents a deliberately unperformed check. The optional finding is `not-found`, `suspected` or `not-applicable` (inspected, but not relevant to this project). The independent nullable `userVerdict` is `confirmed`, `false-positive`, `irrelevant`, `trivial` or `spam`; `resolution` is `pending`, `deferred`, `wont-fix` or `fixed`. A verdict assesses a suspected finding; resolution records the remediation decision without overwriting the verdict. Database CHECK constraints require a checked status for any finding and a suspected finding for any verdict or resolution. `wont-fix` records a conscious decision not to remediate. The optional `userNote` is free text explaining the user's assessment or decision, including remediation cost or architectural constraints. It requires a suspected finding. Null means unreported; do not infer a verdict from a resolution. Free-text notes require explicit user review and authorization before transmission, must not contain secrets or private repository details, and must not be included in public aggregates or commercial data products by default.
+## Credits and batching — server transaction contract
 
-A missing finding or a missing report is **not** evidence that the repository is clean. `catalog_version` identifies the served catalog revision (e.g. a Git commit SHA or published version). No separate catalog history or snapshots in PostgreSQL are required. No code, repository identity, filenames or logs are necessary in these tables.
+One **credit grants one review session**, not one batch. A new account receives **3 welcome credits once**. After these, a user either pays for a subscription or earns a credit back by returning a complete timely report. Paid reviews do not require reporting.
 
-Model attribution is optional (`provider`, `model`, `model_version`, `agent`, `execution_platform`, `model_identity_source`). A model's self-description is **not verification**. `model_identity_source` records the claimed origin of identification and does not certify it; trustworthy integration-side verification is a future concern.
+1. **Create account**: identify by the validated OAuth `(authIssuer, authSubject)`. Insert the user and one `welcome: +3` ledger entry transactionally. The unique welcome index prevents double grants.
+2. **Start review**: authenticate the user, lock the account for credit accounting, and atomically create a review session. If accessing by credit, require a positive balance and insert `review_spend: -1`. For a valid subscription, record `accessType = 'subscription'` without spending a credit. Set an explicit expiry and serve the first batch within the same transaction (or cancel/refund safely if provisioning fails).
+3. **Issue a batch**: increment `currentBatchNumber` from zero and create `review_checks` rows with matching `batchNumber`, `checkStatus = 'served'`. No batch receives an additional credit charge.
+4. **Report the current batch**: accept one complete, strictly validated MCP report for **exactly** the issued signal IDs, with a `checked` or explicit `skipped` outcome for each signal. Validate the authenticated owner, active non-expired session, current batch number, expected signal set, and write the results transactionally. Reports for older batches are rejected.
+5. **Advance without reporting**: if the current batch still has any `served` checks when the agent requests a new batch, atomically set `rewardEligible = false`, **permanently forfeit the credit refund**, then increment the batch number. Leave old checks as `served`: do **not** backfill `skipped`. They may never be updated or completed retroactively. No second credit is charged.
+6. **Finish**: if all issued batches are reported, `rewardEligible = true`, and the session used a credit, mark the review completed and insert **exactly one** `report_reward: +1` in the same transaction. A completed session with an unreported batch gets no reward. An optional `refund: +1` is reserved for service failures, not intentional bypass; it must never be combined with a reward for the same review.
 
-## Catalog applicability and timestamps
+The session records `currentBatchNumber` (0 before any batch), `rewardEligible`, `status`, `expiresAt`, `completedAt` and `reportedAt`. `reportedAt` denotes completion with a full report, not partial batch reporting. The `rewardEligible` transition to false must be **irreversible in the application**.
 
-For `languages` and `frameworks`, an empty array means unclassified; `['agnostic']` explicitly means independent of that facet. The exclusive `agnostic` marker cannot be combined with specific technologies. The facets are independent. `updatedAt` is maintained by Drizzle ORM updates; raw SQL writers must explicitly set it because this is not a database trigger.
+**Important:** the database defines constraints and idempotency keys, but does **not yet implement the MCP server, OAuth, subscription webhooks, atomic credit-spend code, batch-advance locks or an enforcement trigger against late writes**. The server must serialize concurrent requests (e.g. `SELECT ... FOR UPDATE`), use an authenticated session owner rather than trusting client-supplied `userId`, and perform balance checks, batch transitions, completion and ledger inserts transactionally. Unique ledger indexes prevent replayed `welcome` and per-session event types, but the service must also prevent contradictory `refund` + `report_reward` and enforce matching user/session ownership. Do not count client claims as verified code inspections.
 
-## Safe schemas and example view
+## Report contract and persisted results
 
-The existing Drizzle-to-Zod generator under `scripts/generateSafeSchemas/` now consumes all three tables and produces:
+`src/schemas/reviewBatchReport.schema.ts` exports strict, browser-safe `ReviewBatchReport_Schema` and `ReviewBatchReportItem_Schema`. An MCP batch report includes `reviewId`, `batchNumber`, and one full object per issued signal with **all** these fields:
 
-- `signal.schema.ts`
-- `reviewSession.schema.ts`
-- `reviewCheck.schema.ts`
+```ts
+{
+    signalId: 'CI-001',
+    checkStatus: 'checked', // checked | skipped
+    finding: 'not-found',  // not-found | suspected | not-applicable | skipped
+    userVerdict: 'skipped', // confirmed | false-positive | irrelevant | trivial | spam | skipped
+    fixStatus: 'skipped',   // deferred | wont-fix | fixed | skipped
+    userNote: 'skipped',    // skipped or a user-authorized note
+}
+```
 
-Each includes Insert/Select contracts, plus network Request/Response variants when Date fields exist. Runtime table definitions and the PostgreSQL client remain backend-restricted; generated Zod and inferred types are safe exports.
+For a skipped check, the other four fields must equal `skipped`. A checked signal requires a real finding. User verdict, fix status and note can be present only for suspected findings; a non-skipped fix status requires a `confirmed` or `trivial` verdict. The MCP service must verify that any provided *user* assessment actually came from the user; the agent must not fabricate it. Schema validation cannot prove user consent.
 
-The single **illustrative materialized view** `signal_source_counts` counts catalog signals by proposer. It is **not** a telemetry view; it requires explicit refresh once deployed. No materialized review-statistics schema or automatic refresh has been added.
+`review_checks` is **not** identical to the wire contract: a newly served row has `checkStatus = 'served'`, `finding = null`, and optional assessments `null`. Once a valid report arrives, `skipped` on an unchecked signal is persisted as `checkStatus = 'skipped'`, `finding = null`; a skipped assessment/note is persisted as `null`. A checked row requires `finding` and `checkedAt`; unperformed checks never get a checked timestamp. The database CHECK constraints also prohibit `false-positive` with `fixed`.
 
-## Commands
+A missing report, `served` row or `not-found` claim must **never** be interpreted as independently proven repository health. Data collected from agents is self-reported.
+
+## Identity, payment and security boundaries
+
+`users` stores only issuer and stable subject. Store neither passwords nor OAuth access/refresh tokens. Verify token signature or introspection, issuer, audience, expiry and scopes in the MCP service before resolving a user. Session IDs are not authorization credentials.
+
+Credit balance is `SUM(credit_transactions.amount)` per user. Fixed-value CHECK constraints require `welcome=+3`, `review_spend=-1`, `report_reward=+1`, and `refund=+1`. The user welcome entry is unique; each session event type is unique. No mutable balance column is maintained. Lock the user or another stable account-level row before calculating and spending credits to prevent concurrent overspending.
+
+`subscriptions` stores provider identity, provider subscription ID, lifecycle status and current paid-through timestamp. A subscription is not considered usable merely because a client claims `active`: payment-provider webhooks and authoritative reconciliation must validate entitlements; service policy determines which status/expiry combinations confer access.
+
+Sending review results to Iron Bro remains an explicit user choice: users can spend credits without reporting, or pay instead. Do not send source code, repository names, file paths, secret values or logs by default. `userNote` is optional editorial context and must be user-authorized before sending; exclude it from public or commercial aggregates by default.
+
+## Signal catalog and model metadata
+
+`signals.categories` is an array of PostgreSQL `signal_category` enum values from the 13 existing catalog directories: `architecture`, `ci`, `context`, `dependencies`, `documentation`, `frontend`, `github`, `mcp`, `security`, `skills`, `testing`, `tooling`, and `types`. Changing these categories requires an explicit schema migration.
+
+`languages`, `frameworks`, `runtimes`, `ecosystems`, `tools`, and `agentEnvironments` remain open `text[]` lists for periodic curation. An empty language/framework list means unclassified; `['agnostic']` explicitly means independent of the facet and cannot coexist with specific values. `updatedAt` is maintained on Drizzle updates, not by a raw-SQL database trigger.
+
+Obsolete `legacyId`, `basis`, `conversationContext` and `catalogVersion` are deliberately excluded from the DB. Historical Markdown remains untouched. No catalog snapshot history is stored. Optional model/agent metadata in reviews is *not* verified provenance; self-reports must not be presented as trusted identity.
+
+## Safe schemas and commands
+
+The existing Drizzle-to-Zod generator creates **12** insert/select schemas in **6** generated files:
+
+- `signal.schema.ts`, `user.schema.ts`
+- `reviewSession.schema.ts`, `reviewCheck.schema.ts`
+- `creditTransaction.schema.ts`, `subscription.schema.ts`
+
+Generated Request/Response variants cover date network conversion. The hand-authored strict MCP report contract is exported separately from `src/schemas/index.safe.ts`. Drizzle tables and DB client remain restricted; only Zod contracts and inferred types are browser-safe. The illustrative materialized view `signal_source_counts` is unchanged; there are no materialized telemetry statistics.
 
 Run from `shared/db` after installing dependencies:
 
@@ -46,10 +89,4 @@ npm run app:build
 npm run db:generate
 ```
 
-All old SQL migration files, snapshots and their journal were removed. **Do not run `db:push` against an existing Art database**: choose a new, empty Iron Bro database and generate an initial migration from the current schema before applying changes. No migrations or database connections are performed in this PR.
-
-The package retains the temporary name `@art/db`. Other legacy workspace packages have not been migrated and may still import removed Art tables, so a whole-monorepo build is out of scope.
-
-## Privacy and future API
-
-**Schema only**: these tables do not implement telemetry collection, user consent, server API or automated submission. Reporting must be explicitly opt-in. Decisions about retention, consent records, abuse resistance, repeat submission deduplication across sessions, ranking and monetization remain separate `To-Dos` work. Do not transmit private code, repository identities or logs by default. Future reporting must validate a server-issued reviewId and its served signal set, update existing checks idempotently, enforce expiry and rate limits, and distinguish claimed results from trusted metadata. A valid session does not prove the reported analysis occurred; fabricated semantic results cannot be fully prevented in an external agent environment. No report API or abuse-control implementation is included here.
+Previous Art SQL migrations were removed. **Do not run `db:push` against a legacy Art database.** Generate and review an initial Drizzle migration for a new, empty Iron Bro PostgreSQL database before applying anything. No DB connections, live migrations or payment operations are performed in this PR.

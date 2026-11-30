@@ -13,18 +13,21 @@ const npxCommand = process.platform === 'win32' ? 'npx.cmd' : 'npx';
 
 describe('Scripts', () => {
     describe('generateSafeSchemas', () => {
-        test('generates schemas for all three persisted entities', async () => {
+        test('generates schemas for all six persisted entities', async () => {
             const { stdout } = await execFileAsync(npxCommand, ['tsx', scriptPath], {
                 cwd: packageRoot,
             });
 
-            assert.match(stdout, /Generated 6 standalone Zod schemas\./);
-            assert.match(stdout, /Wrote 3 generated schema files to/);
+            assert.match(stdout, /Generated 12 standalone Zod schemas\./);
+            assert.match(stdout, /Wrote 6 generated schema files to/);
 
             for (const [fileName, entityName] of [
                 ['signal.schema.ts', 'Signal'],
                 ['reviewSession.schema.ts', 'ReviewSession'],
                 ['reviewCheck.schema.ts', 'ReviewCheck'],
+                ['user.schema.ts', 'User'],
+                ['creditTransaction.schema.ts', 'CreditTransaction'],
+                ['subscription.schema.ts', 'Subscription'],
             ] as const) {
                 const content = await readFile(
                     path.join(packageRoot, 'src/schemas/generated', fileName),
@@ -36,11 +39,44 @@ describe('Scripts', () => {
                 assert.doesNotMatch(content, /@satisfies</);
                 assert.match(content, /\.strict\(\);/);
 
+                if (entityName === 'Signal') {
+                    for (const category of ['architecture', 'ci', 'context', 'dependencies', 'documentation', 'frontend', 'github', 'mcp', 'security', 'skills', 'testing', 'tooling', 'types']) {
+                        assert.ok(content.includes(category), `Missing category ${category} from generated signal schema`);
+                    }
+                    for (const removed of ['legacyId', 'basis', 'conversationContext']) {
+                        assert.ok(!content.includes(removed), `Obsolete field ${removed} in generated signal schema`);
+                    }
+                }
+
+                if (entityName === 'ReviewSession') {
+                    assert.ok(!content.includes('catalogVersion'), 'Obsolete catalogVersion field in review-session schema');
+                    for (const field of ['userId', 'accessType', 'status', 'currentBatchNumber', 'rewardEligible', 'expiresAt']) {
+                        assert.ok(content.includes(field), `Missing ${field} from review-session schema`);
+                    }
+                }
+
                 if (entityName === 'ReviewCheck') {
-                    for (const field of ['userVerdict', 'resolution', 'userNote', 'wont-fix', 'not-applicable', 'false-positive', 'irrelevant', 'trivial', 'spam']) {
+                    for (const field of ['batchNumber', 'userVerdict', 'fixStatus', 'userNote', 'deferred', 'wont-fix', 'fixed', 'not-applicable', 'false-positive', 'irrelevant', 'trivial', 'spam']) {
                         assert.ok(content.includes(field), `Missing ${field} from generated review-check schema`);
                     }
-                    assert.doesNotMatch(content, /userDecision/);
+                    assert.doesNotMatch(content, /userDecision|resolution|'pending'/);
+                }
+                if (entityName === 'User') {
+                    for (const field of ['authIssuer', 'authSubject']) {
+                        assert.ok(content.includes(field), `Missing ${field} from user schema`);
+                    }
+                }
+
+                if (entityName === 'CreditTransaction') {
+                    for (const field of ['userId', 'reviewSessionId', 'amount', 'welcome', 'review_spend', 'report_reward', 'refund']) {
+                        assert.ok(content.includes(field), `Missing ${field} from credit-transaction schema`);
+                    }
+                }
+
+                if (entityName === 'Subscription') {
+                    for (const field of ['userId', 'providerSubscriptionId', 'currentPeriodEnd', 'past_due']) {
+                        assert.ok(content.includes(field), `Missing ${field} from subscription schema`);
+                    }
                 }
             }
         });
