@@ -9,6 +9,7 @@ Preserve proposed anti-patterns, examples, warning signs, corrections and justif
 ## Technology applicability and review selection
 
 - Review categories and technology facets are **independent**: e.g. language (TypeScript/JavaScript), framework (React/Angular/Vue), runtime (browser/server/build), libraries and tools (Vitest/Turborepo/GitHub Actions), and agent environment (MCP, GitHub-hosted).
+- Provide an explicit universal/agnostic option independently for language and framework. For example, a React project should receive framework-agnostic records and applicable React-specific records, not Angular-specific records unless Angular is also in scope. Language-agnostic and framework-agnostic are separate dimensions; unclassified is not equivalent to confirmed agnostic. A technology hierarchy may be used for browsing, but filtering must support frameworks associated with multiple languages.
 - A React project should not get Angular-specific advice. A general architectural rule can apply across frameworks, while a React-hooks rule is specifically React.
 - Do not infer a technology solely because the record is in the frontend/testing category, and do not count an unlabeled facet as evidence.
 - A future generator **could** create compact indexes and review-specific bundles from one canonical source; no such infrastructure is authorized by these notes.
