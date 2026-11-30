@@ -1,6 +1,6 @@
 # Iron Bro — conversation knowledge catalog
 
-**177 proposed engineering anti-patterns** collected from the Iron Bro planning discussions. This repository currently stores **knowledge only**; no review engine or application has been implemented.
+**178 proposed engineering anti-patterns** collected from the Iron Bro planning discussions. This repository currently stores **knowledge only**; no review engine or application has been implemented.
 
 **These are review signals, not universal prohibitions.** A practice that resembles an anti-pattern may be a conscious project-specific trade-off. Iron Bro should point to what deserves investigation, explain the potential risk and exceptions, and leave the decision to fix or retain it to the user.
 
