@@ -45,6 +45,10 @@ describe('Scripts', () => {
                     }
                 }
 
+                if (entityName === 'ReviewSession') {
+                    assert.ok(!content.includes('catalogVersion'), 'Obsolete catalogVersion field in review-session schema');
+                }
+
                 if (entityName === 'ReviewCheck') {
                     for (const field of ['userVerdict', 'resolution', 'userNote', 'wont-fix', 'not-applicable', 'false-positive', 'irrelevant', 'trivial', 'spam']) {
                         assert.ok(content.includes(field), `Missing ${field} from generated review-check schema`);
