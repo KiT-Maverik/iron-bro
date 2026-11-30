@@ -9,7 +9,6 @@ export const ReviewSessions_Table = pgTable(
     'review_sessions',
     {
         id: uuid('id').defaultRandom().primaryKey(),
-        catalogVersion: text('catalog_version').notNull(),
         agent: text('agent'),
         executionPlatform: text('execution_platform'),
         provider: text('provider'),
