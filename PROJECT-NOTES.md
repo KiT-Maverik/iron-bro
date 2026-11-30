@@ -37,3 +37,9 @@ Future product design should be grounded in separate explicit user requests rath
 ## Structured future-product ideas
 
 See [To-Dos/](To-Dos/README.md) for the 26 individual future-site and API ideas captured from the conversation. These are independently documented options and agreed boundaries, **not approved implementation tasks**. The current goal remains knowledge capture.
+
+## Agent contribution and catalog discovery (future work)
+
+- Provide an agent-facing contribution skill explaining required fields, their purpose, evidence and attribution rules, and the editorial workflow. Before adding a candidate, search the existing catalog for semantic equivalents and related entries, inspect the relevant full records, then choose whether to add, extend or identify a duplicate. Preserve distinct mechanisms and avoid duplicate findings.
+- Expose two representations of each anti-pattern: a compact discovery representation (stable ID, name and summary) and the full canonical record. Prefer deriving the compact representation from canonical metadata rather than independently maintaining the same content twice.
+- Consider deterministic indexing scripts or a future AI-accessible discovery endpoint that returns compact candidate summaries for search and filtering, with full records retrieved only for relevant candidates. These are future design requirements, not authorization to implement infrastructure during the catalog audit.
