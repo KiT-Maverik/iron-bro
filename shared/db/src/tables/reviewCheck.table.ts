@@ -22,8 +22,8 @@ export const ReviewChecks_Table = pgTable(
         userVerdict: text('user_verdict', {
             enum: ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam'],
         }),
-        resolution: text('resolution', {
-            enum: ['pending', 'deferred', 'wont-fix', 'fixed'],
+        fixStatus: text('fix_status', {
+            enum: ['deferred', 'wont-fix', 'fixed'],
         }),
         userNote: text('user_note'),
         servedAt: timestamp('served_at', { withTimezone: true }).notNull().defaultNow(),
@@ -35,10 +35,10 @@ export const ReviewChecks_Table = pgTable(
         check('review_checks_status_valid', sql`${table.checkStatus} IN ('served', 'checked', 'skipped')`),
         check('review_checks_finding_valid', sql`${table.finding} IS NULL OR ${table.finding} IN ('not-found', 'suspected', 'not-applicable')`),
         check('review_checks_verdict_valid', sql`${table.userVerdict} IS NULL OR ${table.userVerdict} IN ('confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam')`),
-        check('review_checks_resolution_valid', sql`${table.resolution} IS NULL OR ${table.resolution} IN ('pending', 'deferred', 'wont-fix', 'fixed')`),
+        check('review_checks_fix_status_valid', sql`${table.fixStatus} IS NULL OR ${table.fixStatus} IN ('deferred', 'wont-fix', 'fixed')`),
         check('review_checks_finding_requires_check', sql`${table.finding} IS NULL OR ${table.checkStatus} = 'checked'`),
         check('review_checks_verdict_requires_finding', sql`${table.userVerdict} IS NULL OR COALESCE(${table.finding}, '') = 'suspected'`),
-        check('review_checks_resolution_requires_finding', sql`${table.resolution} IS NULL OR COALESCE(${table.finding}, '') = 'suspected'`),
+        check('review_checks_fix_status_requires_verdict', sql`${table.fixStatus} IS NULL OR COALESCE(${table.userVerdict}, '') IN ('confirmed', 'trivial')`),
         check('review_checks_note_requires_finding', sql`${table.userNote} IS NULL OR COALESCE(${table.finding}, '') = 'suspected'`),
         check('review_checks_checked_at_requires_check', sql`${table.checkedAt} IS NULL OR ${table.checkStatus} = 'checked'`),
     ],
