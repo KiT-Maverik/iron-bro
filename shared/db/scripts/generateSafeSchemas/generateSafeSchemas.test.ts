@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { access, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { describe, test } from 'node:test';
@@ -9,25 +9,33 @@ const execFileAsync = promisify(execFile);
 const scriptDirectory = path.resolve(import.meta.dirname);
 const packageRoot = path.resolve(scriptDirectory, '../..');
 const scriptPath = path.join(scriptDirectory, 'generateSafeSchemas.utils.ts');
-const generatedSignalSchemaPath = path.join(packageRoot, 'src/schemas/generated/signal.schema.ts');
 const npxCommand = process.platform === 'win32' ? 'npx.cmd' : 'npx';
 
 describe('Scripts', () => {
     describe('generateSafeSchemas', () => {
-        test('runs successfully and rewrites generated schema files', async () => {
+        test('generates schemas for all three persisted entities', async () => {
             const { stdout } = await execFileAsync(npxCommand, ['tsx', scriptPath], {
                 cwd: packageRoot,
             });
 
-            assert.match(stdout, /Generated \d+ standalone Zod schemas\./);
-            assert.match(stdout, /Wrote \d+ generated schema files to/);
+            assert.match(stdout, /Generated 6 standalone Zod schemas\./);
+            assert.match(stdout, /Wrote 3 generated schema files to/);
 
-            await access(generatedSignalSchemaPath);
-            const signalSchemaContent = await readFile(generatedSignalSchemaPath, 'utf8');
+            for (const [fileName, entityName] of [
+                ['signal.schema.ts', 'Signal'],
+                ['reviewSession.schema.ts', 'ReviewSession'],
+                ['reviewCheck.schema.ts', 'ReviewCheck'],
+            ] as const) {
+                const content = await readFile(
+                    path.join(packageRoot, 'src/schemas/generated', fileName),
+                    'utf8',
+                );
 
-            assert.match(signalSchemaContent, /export const Signal_Insert_Schema =/);
-            assert.doesNotMatch(signalSchemaContent, /@satisfies</);
-            assert.match(signalSchemaContent, /\.strict\(\);/);
+                assert.match(content, new RegExp(`export const ${entityName}_Insert_Schema =`));
+                assert.match(content, new RegExp(`export const ${entityName}_Select_Schema =`));
+                assert.doesNotMatch(content, /@satisfies</);
+                assert.match(content, /\.strict\(\);/);
+            }
         });
     });
 });
