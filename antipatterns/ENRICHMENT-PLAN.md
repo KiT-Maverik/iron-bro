@@ -28,15 +28,15 @@ A command such as **"do stage 3"** means execute that stage against the current 
 
 ## Stage 2 — Taxonomy & applicability
 
-**Progress:** primary category set for 177 entries; technology applicability only for explicitly discussed cases. Cross-category applicability and full taxonomy are not yet complete.
+**Progress:** Stage 2 applied to all 177 entries. Primary and relevant cross-categories are classified; supported technology facets are recorded, and unknown facets remain absent. See [STAGE-2-REVIEW.md](STAGE-2-REVIEW.md).
 
 **Fields:** `categories`, `applicability.languages`, `frameworks`, `runtimes`, `ecosystems`, `tooling`, `agentEnvironments`.
 
-- [ ] Assign review categories for every entry; primary category is determined by the folder
-- [ ] Record only grounded language/framework/tool applicability
-- [ ] Use `agnostic` for truly dimension-independent rules
-- [ ] Omit unknown dimensions; absence **does not** mean agnostic
-- [ ] Ensure framework-specific patterns do not enter unrelated framework reviews
+- [x] Assign review categories for every entry; primary category is determined by the folder
+- [x] Record only grounded language/framework/tool applicability; unknown facets intentionally absent
+- [x] Use `agnostic` for truly dimension-independent rules
+- [x] Omit unknown dimensions; absence **does not** mean agnostic
+- [x] Encode framework-specific applicability where explicit; future generated-review filtering is out of scope
 
 **Do not** create duplicate canonical source files to support multiple categories.
 
