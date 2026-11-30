@@ -7,7 +7,8 @@ This catalog preserves **proposed** engineering anti-patterns from the discussio
 - **Description** may be omitted if it would merely repeat summary/problem. Never write content just to fill headings.
 - `Detection` includes both how to check and what qualifies as an issue. Confirm the condition before reporting a defect; do not infer problems from syntax alone.
 - Optional: `categories`, `applicability` for specific languages/frameworks/tooling, `source: human|ai`, `basis: theoretical|real-world-observed|literature-derived`, and a short **Conversation context** to preserve actual examples. Omit unknowns.
-- `source` is original proposer; `basis` is the available support. AI proposals are not empirical observations. Later human corroboration does not change original proposer.
+- `source` is a **binary attribution defined by the user**: `human` for ideas the user introduced **or for AI suggestions the user explicitly recognized from personal engineering experience**; `ai` for the assistant's other proposals. This is not a verbatim first-speaker record. 
+- `basis` independently describes support: `real-world-observed` only for an experience the user actually reported, `theoretical` for unverified proposals, and omitted when the basis is unclear. Human attribution does not imply verified evidence.
 - Substantive guidance not traceable to a precise quotation is **editorial reasoning based on a candidate**; it must not be claimed as verified discussion fact.
 - No per-pattern `status`, `detectionMethods`, `relatedPatterns`, confidence scores, review metrics or analytics. These were out of scope of the user's knowledge-preservation request.
 - Do not include confidential repository code, personal identifiers, invented citations or claims of external validation.

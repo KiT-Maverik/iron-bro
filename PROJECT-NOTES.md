@@ -23,7 +23,7 @@ Preserve proposed anti-patterns, examples, warning signs, corrections and justif
 
 - Static public reference, selected skills/prompts, a hosted knowledge service and paid access were discussed as possibilities. The catalog does not have to be open source or free; a private or commercial database was considered. There is no decision to implement monetization yet.
 - Contributor proposals might follow a **new / extend / duplicate** editorial choice, with attribution and voluntary public profiles only by consent. No background deanonymization or employer inference.
-- A human can propose a candidate later corroborated by an AI review, or AI can suggest a candidate the user later recognizes from experience. Record proposer `source` separately from factual `basis`, and do not manufacture incident evidence.
+- A human can propose a candidate later corroborated by an AI review, or AI can suggest a candidate the user later recognizes from experience. For this catalog the user explicitly chose a binary attribution: a user's own idea **or an AI idea they recognized from their real engineering experience** is `source: human`; all other assistant ideas are `source: ai`. `basis` independently records whether the user described a real case or it remains a hypothesis. Do not manufacture incident evidence.
 
 ## Concrete engineering cases retained in records
 
