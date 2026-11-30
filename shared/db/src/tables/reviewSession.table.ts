@@ -1,4 +1,5 @@
-import { index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { check, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 /**
  * One review session. Model identity is optional and self-reported unless
@@ -20,7 +21,10 @@ export const ReviewSessions_Table = pgTable(
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
         reportedAt: timestamp('reported_at', { withTimezone: true }),
     },
-    (table) => [index('review_sessions_created_at_idx').on(table.createdAt)],
+    (table) => [
+        index('review_sessions_created_at_idx').on(table.createdAt),
+        check('review_sessions_identity_source_valid', sql`${table.modelIdentitySource} IS NULL OR ${table.modelIdentitySource} IN ('api-metadata', 'agent-environment', 'self-report')`),
+    ],
 );
 
 export type ReviewSession_Select = typeof ReviewSessions_Table.$inferSelect;
