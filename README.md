@@ -2,6 +2,8 @@
 
 **177 proposed engineering anti-patterns** collected from the Iron Bro planning discussions. This repository currently stores **knowledge only**; no review engine or application has been implemented.
 
+**These are review signals, not universal prohibitions.** A practice that resembles an anti-pattern may be a conscious project-specific trade-off. Iron Bro should point to what deserves investigation, explain the potential risk and exceptions, and leave the decision to fix or retain it to the user.
+
 - Source files: [antipatterns/](antipatterns/)
 - Human-readable authoring rules: [antipatterns/KNOWLEDGE-CONTRACT.md](antipatterns/KNOWLEDGE-CONTRACT.md)
 - Project ideas and decisions, separate from individual anti-patterns: [PROJECT-NOTES.md](PROJECT-NOTES.md)
