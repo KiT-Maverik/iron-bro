@@ -54,13 +54,15 @@ A command such as **"do stage 3"** means execute that stage against the current 
 
 ## Stage 4 — Detection contract
 
+**Progress:** All 177 candidates now include explicit review signals and a detection procedure, based on our discussion and candidate definitions; none of this constitutes observed audit evidence.
+
 **Fields:** `detectionMethods`; **Detection**.
 
-- [ ] Describe inspectable signals and a reproducible review procedure for every entry
-- [ ] Distinguish confirmed finding, suspicious signal, and not-applicable
-- [ ] Identify checks requiring external tools, user interviews, or conversational history
-- [ ] Keep security analyses within authorized review scope
-- [ ] Avoid false rules such as "any wildcard export is always bad"
+- [x] Describe inspectable signals and a reproducible review procedure for every entry
+- [x] Distinguish confirmed finding, suspicious signal, and not-applicable
+- [x] Identify checks requiring external tools, user interviews, or conversational history
+- [x] Keep security analyses within authorized review scope
+- [x] Avoid false rules such as "any wildcard export is always bad"
 
 ## Stage 5 — Fixes & false-positive protections
 
