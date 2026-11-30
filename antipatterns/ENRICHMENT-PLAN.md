@@ -66,12 +66,14 @@ A command such as **"do stage 3"** means execute that stage against the current 
 
 ## Stage 5 — Fixes & false-positive protections
 
+**Progress:** Completed Remediation and Exceptions for all 177 candidates. Recommendations explain plausible corrective measures and legitimate boundaries; they are not field-tested results.
+
 **Fields:** **Remediation**, **Exceptions**.
 
-- [ ] Give proportionate, implementable preferred approaches for every entry
-- [ ] State meaningful legitimate exceptions and boundary conditions
-- [ ] Do not impose arbitrary refactoring where measured benefit is absent
-- [ ] Distinguish remediation from compensating controls and tool suppression
+- [x] Give proportionate, implementable preferred approaches for every entry
+- [x] State meaningful legitimate exceptions and boundary conditions
+- [x] Do not impose arbitrary refactoring where measured benefit is absent
+- [x] Distinguish remediation from compensating controls and tool suppression
 
 ## Stage 6 — Provenance & references
 
