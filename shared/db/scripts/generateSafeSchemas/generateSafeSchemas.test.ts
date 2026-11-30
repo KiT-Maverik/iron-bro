@@ -9,7 +9,7 @@ const execFileAsync = promisify(execFile);
 const scriptDirectory = path.resolve(import.meta.dirname);
 const packageRoot = path.resolve(scriptDirectory, '../..');
 const scriptPath = path.join(scriptDirectory, 'generateSafeSchemas.utils.ts');
-const generatedArtSchemaPath = path.join(packageRoot, 'src/schemas/generated/art.schema.ts');
+const generatedSignalSchemaPath = path.join(packageRoot, 'src/schemas/generated/signal.schema.ts');
 const npxCommand = process.platform === 'win32' ? 'npx.cmd' : 'npx';
 
 describe('Scripts', () => {
@@ -22,12 +22,12 @@ describe('Scripts', () => {
             assert.match(stdout, /Generated \d+ standalone Zod schemas\./);
             assert.match(stdout, /Wrote \d+ generated schema files to/);
 
-            await access(generatedArtSchemaPath);
-            const artSchemaContent = await readFile(generatedArtSchemaPath, 'utf8');
+            await access(generatedSignalSchemaPath);
+            const signalSchemaContent = await readFile(generatedSignalSchemaPath, 'utf8');
 
-            assert.match(artSchemaContent, /export const Art_Insert_Schema =/);
-            assert.doesNotMatch(artSchemaContent, /@satisfies</);
-            assert.match(artSchemaContent, /\.strict\(\);/);
+            assert.match(signalSchemaContent, /export const Signal_Insert_Schema =/);
+            assert.doesNotMatch(signalSchemaContent, /@satisfies</);
+            assert.match(signalSchemaContent, /\.strict\(\);/);
         });
     });
 });

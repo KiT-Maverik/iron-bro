@@ -1,6 +1,5 @@
 node_modules/
 dist/
-generated/
 *.log
 .env
 .env.local
@@ -10,10 +9,5 @@ generated/
 .idea/
 *.swp
 *.swo
-*~
 .turbo/
-src/schemas/generated/*
-!src/schemas/index.ts
-scripts/generateSchemaDump/output/*
-!scripts/generateSchemaDump/output/.gitkeep
-
+src/schemas/generated/
