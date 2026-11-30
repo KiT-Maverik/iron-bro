@@ -3,7 +3,7 @@ import { Pool, type PoolConfig } from 'pg';
 
 import * as schema from '@tables/restricted';
 
-export type ArtDatabase = NodePgDatabase<typeof schema>;
+export type SignalDatabase = NodePgDatabase<typeof schema>;
 
 export interface DatabaseClientOptions {
     connectionString: string;
@@ -11,21 +11,14 @@ export interface DatabaseClientOptions {
 }
 
 export interface DatabaseClient {
-    db: ArtDatabase;
+    db: SignalDatabase;
     pool: Pool;
     checkConnection: () => Promise<void>;
     close: () => Promise<void>;
 }
 
-export const createDatabaseClient = ({
-    connectionString,
-    pool: poolOptions,
-}: DatabaseClientOptions): DatabaseClient => {
-    const pool = new Pool({
-        connectionString,
-        ...poolOptions,
-    });
-
+export const createDatabaseClient = ({ connectionString, pool: poolOptions }: DatabaseClientOptions): DatabaseClient => {
+    const pool = new Pool({ connectionString, ...poolOptions });
     const db = drizzle(pool, { schema });
 
     return {
@@ -33,7 +26,6 @@ export const createDatabaseClient = ({
         pool,
         checkConnection: async () => {
             const client = await pool.connect();
-
             try {
                 await client.query('select 1');
             } finally {

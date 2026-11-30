@@ -1,28 +1,32 @@
 {
-    "compilerOptions": {
-        "target": "ES2022",
-        "module": "ESNext",
-        "moduleResolution": "Bundler",
-        "baseUrl": ".",
-        "paths": {
-            "@constants/restricted": ["./src/constants/index.restricted.ts"],
-            "@constraints/safe": ["./src/constraints/index.safe.ts"],
-            "@projections/restricted": ["./src/queries/projections/index.restricted.ts"],
-            "@projections/safe": ["./src/queries/projections/index.safe.ts"],
-            "@schemas/safe": ["./src/schemas/index.safe.ts"],
-            "@subqueries/restricted": ["./src/queries/subqueries/index.restricted.ts"],
-            "@subqueries/safe": ["./src/queries/subqueries/index.safe.ts"],
-            "@tables/restricted": ["./src/tables/index.restricted.ts"],
-            "@tables/safe": ["./src/tables/index.safe.ts"],
-            "@db-types/safe": ["./src/types/index.safe.ts"],
-            "@utils/safe": ["./src/utils/index.safe.ts"]
-        },
-        "strict": true,
-        "skipLibCheck": true,
-        "resolveJsonModule": true,
-        "esModuleInterop": true,
-        "allowSyntheticDefaultImports": true
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "baseUrl": ".",
+    "paths": {
+      "@db-types/safe": [
+        "./src/types/index.safe.ts"
+      ],
+      "@tables/safe": [
+        "./src/tables/index.safe.ts"
+      ],
+      "@tables/restricted": [
+        "./src/tables/index.restricted.ts"
+      ]
     },
-    "include": ["src/**/*.ts", "scripts/**/*.ts"],
-    "exclude": ["node_modules", "dist"]
+    "strict": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "scripts/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
 }
