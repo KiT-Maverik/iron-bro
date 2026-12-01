@@ -7,19 +7,23 @@ import {
 } from '@iron-bro/db/safe';
 import type { SignalProposal_Insert } from '@iron-bro/db/safe';
 
-import { McpPublication_Schema, McpReporter_Schema } from './common';
+import { McpPublication_Schema } from './common';
 
 /** The service owns identity, moderation status, timestamps and approval state. */
 const authoring = SignalProposalAuthoring_Schema.omit({
     id: true,
-    submittedByUserId: true,
+    reporterUserId: true,
+    reporter: true,
     status: true,
     approvedSignalId: true,
     createdAt: true,
     reviewedAt: true,
 });
 
+const attributionConsent = z.boolean().describe('Required explicit decision. True only after the authenticated human consents to associating THIS proposal with their existing reporter profile. Otherwise false. Never infer consent.');
+
 export const AddSignal_Input_Schema = authoring.safeExtend({
+    attributeToMyAccount: attributionConsent,
     name: authoring.shape.name.describe('Short and specific proposed signal name, not a generic best-practice slogan.'),
     summary: authoring.shape.summary.describe('Concise description of the engineering problem and why it deserves investigation.'),
     source: authoring.shape.source.describe('Use human only when genuinely raised or confirmed by a human; otherwise use ai. Do not fabricate provenance.'),
@@ -41,25 +45,24 @@ export const AddSignal_Input_Schema = authoring.safeExtend({
         .min(signalConstraints.supportingPublications.minItems)
         .nullable()
         .describe('Required decision: at least one {title, link} source, or explicit null if none are available. Never omit or invent references.'),
-    reporter: McpReporter_Schema.nullable().describe('Required decision: a consenting discoverer {firstName, lastName, linkedinUrl}, or explicit null. Never infer or disclose a person without consent.'),
 }).describe(
-    'Propose a NEW candidate engineering signal for editorial review. This does not publish a signal. Check for duplicates, support it with evidence when possible, and explicitly provide null for unknown citations/reporter rather than skipping their fields.',
+    'Propose a NEW candidate engineering signal for editorial review. This does not publish a signal. Check for duplicates, support it with evidence when possible, and explicitly decide on supporting publications and whether to link this proposal to the authenticated reporter account.',
 );
 
 // Enforce compatibility with the table-inferred insert data; server-only keys excluded.
 type PublicProposalFields = Omit<
     SignalProposal_Insert,
-    'id' | 'submittedByUserId' | 'status' | 'approvedSignalId' | 'createdAt' | 'reviewedAt'
+    'id' | 'reporterUserId' | 'reporter' | 'status' | 'approvedSignalId' | 'createdAt' | 'reviewedAt'
 >;
-export const AddSignalDatabaseProjection: z.ZodType<PublicProposalFields> = AddSignal_Input_Schema;
+export const AddSignalDatabaseProjection: z.ZodType<PublicProposalFields & {attributeToMyAccount: boolean}> = AddSignal_Input_Schema;
 
 /**
  * Enforce the full DB authoring contract again at the server boundary.
- * This validator includes the more precise LinkedIn URL refinements and
- * required-null attribution semantics that are not fully expressible as
- * portable MCP JSON Schema.
+ * This validator preserves the strict publication contract at the backend
+ * boundary. Reporter identity and account IDs are not accepted through MCP;
+ * only the authenticated server can associate the submitted proposal.
  */
-export const AddSignal_Validation_Schema = authoring;
+export const AddSignal_Validation_Schema = authoring.safeExtend({ attributeToMyAccount: attributionConsent });
 
 export const AddSignal_Output_Schema = z.object({
     proposalId: SignalProposal_Select_Schema.shape.id.describe('UUID of the queued signal proposal.'),

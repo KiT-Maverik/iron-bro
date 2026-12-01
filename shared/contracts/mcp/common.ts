@@ -136,6 +136,7 @@ export const McpSignalDelivery_Schema = z.object({
     requestId: ReviewSession_Select_Schema.shape.id.describe(
         'Server-issued review-session UUID; keep it for later reporting of these exact signals.',
     ),
+    hasReporterProfile: z.boolean().describe('Presence of an authenticated reporter profile; never returns an account UUID.'),
     isPremium: ReviewSession_Select_Schema.shape.isPremium.describe(
         'Server-recorded subscription entitlement for this delivery; clients cannot choose it.',
     ),

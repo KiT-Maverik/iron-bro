@@ -7,12 +7,16 @@ import {
   ListSignals_Input_Schema,
   ListSignals_Output_Schema,
   PublicSignalSummary_Schema,
+  GetReporter_Input_Schema,
+  ListReporters_Input_Schema,
+  ListReporters_Output_Schema,
 } from '@iron-bro/contracts/api';
 
 import { mockSignals } from './fixtures';
 
 const apiOrigin = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000';
 const listEndpoint = new URL(`${apiModule.visitor}${visitorRoute.signal.index}`, apiOrigin).toString();
+const reportersEndpoint = new URL(`${apiModule.visitor}${visitorRoute.reporter.index}`, apiOrigin).toString();
 
 const summary = (signal: (typeof mockSignals)[number]) =>
   PublicSignalSummary_Schema.parse({
@@ -84,5 +88,20 @@ export const signalHandlers = [
         userVerdict: {}, fixStatus: {}, userNote: {},
       },
     }));
+  }),
+  // Development mocks never invent personal names or attribute real signals to fake people.
+  http.get(reportersEndpoint, ({ request }) => {
+    const query = new URL(request.url).searchParams;
+    if ([...new Set(query.keys())].some(key => query.getAll(key).length > 1) ||
+        !ListReporters_Input_Schema.safeParse(Object.fromEntries(query)).success) {
+      return HttpResponse.json({code: 'INVALID_ARGUMENTS', message: 'Invalid reporter pagination'}, {status: 400});
+    }
+    return HttpResponse.json(ListReporters_Output_Schema.parse({reporters: [], total: 0, hasMore: false}));
+  }),
+  http.get(`${reportersEndpoint}/:id`, ({params, request}) => {
+    const query = new URL(request.url).searchParams;
+    const parsed = GetReporter_Input_Schema.safeParse({...Object.fromEntries(query), id: params.id});
+    if (!parsed.success) return HttpResponse.json({code: 'INVALID_ARGUMENTS'}, {status: 400});
+    return HttpResponse.json({code: 'REPORTER_NOT_FOUND', message: 'Reporter not found'}, {status: 404});
   }),
 ] as const;

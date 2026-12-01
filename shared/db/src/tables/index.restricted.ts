@@ -6,3 +6,5 @@ export { Users_Table } from './user.table';
 export { Subscriptions_Table } from './subscription.table';
 export { SignalSourceCounts_View } from './signalSourceCounts.view';
 export { SignalStatistics_Table } from './signalStatistics.table';
+
+export { ReporterProfiles_Table } from './reporterProfile.table';

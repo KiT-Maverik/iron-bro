@@ -2,7 +2,7 @@ import { and, asc, count, eq, gt, sql, type SQL } from 'drizzle-orm';
 import {
   createReportRequiredError, ReviewChecks_Table, ReviewSessions_Table,
   SignalProposals_Table, Signals_Table, SignalStatistics_Table, Subscriptions_Table,
-  Users_Table, syncReviewReportedState,
+  Users_Table, ReporterProfiles_Table, syncReviewReportedState,
 } from '@iron-bro/db/restricted';
 import { technologyFacetKeys } from '@iron-bro/db/safe';
 import {
@@ -17,6 +17,7 @@ import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { collectDeliveryIncrements, collectStatisticIncrements, selectUnreportedChecks } from './report-statistics.js';
 import { createSignalPage, readSignalCursor } from './signalCursor.js';
+import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.service.js';
 
 const projection = {
   id: Signals_Table.id,
@@ -75,6 +76,9 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
     const [user] = await tx.select({ id: Users_Table.id }).from(Users_Table)
       .where(eq(Users_Table.id, userId)).limit(1);
     if (!user) throw new McpHttpError(403, 'UNKNOWN_USER', 'MCP account is not provisioned');
+    const [profile] = await tx.select({userId: ReporterProfiles_Table.userId})
+      .from(ReporterProfiles_Table).where(eq(ReporterProfiles_Table.userId, userId)).limit(1);
+    const hasReporterProfile = Boolean(profile);
     if (isPremium) {
       const [subscription] = await tx.select({ id: Subscriptions_Table.id })
         .from(Subscriptions_Table)
@@ -99,6 +103,7 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
           pendingChecks: pendingChecks.map(c => ({signalId: c.signalId, name: c.name, summary: c.summary})),
           missingProjectContext: technologyFacetKeys.filter(k => !(k in pending.projectContext)),
           missingCompany: pending.company === null,
+          hasReporterProfile,
         });
         throw new McpHttpError(409, 'REPORT_REQUIRED', details.message, details);
       }
@@ -133,7 +138,7 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
         target: [SignalStatistics_Table.signalId, SignalStatistics_Table.parameter, SignalStatistics_Table.value],
         set: {count: sql`${SignalStatistics_Table.count} + excluded.count`},
       });
-    const result = {requestId: session.id, isPremium, signals, pagination};
+    const result = {requestId: session.id, isPremium, signals, pagination, hasReporterProfile};
     return isPremium ? GetSignalsPremiumApi_Response_Schema.parse(result) : GetSignalsApi_Response_Schema.parse(result);
   });
 }
@@ -204,10 +209,13 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
 }
 
 export async function proposeSignal(raw: AddSignalApi_Request, userId: string) {
-  const input = AddSignal_Validation_Schema.parse(raw);
+  const {attributeToMyAccount, ...input} = AddSignal_Validation_Schema.parse(raw);
   await checkIdentityExists(db, userId);
+  if (attributeToMyAccount && !(await getReporterProfilePresence(userId))) {
+    throw new McpHttpError(409, 'REPORTER_PROFILE_REQUIRED', 'Create a reporter profile before opting into account attribution');
+  }
   const [created] = await db.insert(SignalProposals_Table)
-    .values({...input, submittedByUserId: userId, status: 'pending'})
+    .values({...input, reporter: null, reporterUserId: attributeToMyAccount ? userId : null, status: 'pending'})
     .returning({id: SignalProposals_Table.id});
   if (!created) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not queue proposal');
   return AddSignalApi_Response_Schema.parse({

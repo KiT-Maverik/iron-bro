@@ -19,6 +19,7 @@
     "query.client.ts",
     "endpoints/visitor/index.ts",
     "endpoints/visitor/signals/*.ts",
+    "endpoints/visitor/reporters/*.ts",
     "types/index.ts",
     "types/query.types.ts"
   ],

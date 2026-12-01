@@ -3,7 +3,7 @@ import { after, afterEach, before, test } from 'node:test';
 
 import { setupServer } from 'msw/node';
 
-import { getSignal, listSignals, PublicApiError } from '@iron-bro/api';
+import { getSignal, listSignals, listReporters, getReporter, PublicApiError } from '@iron-bro/api';
 import {
   GetSignal_Output_Schema,
   PublicSignal_Schema,
@@ -70,4 +70,13 @@ test('invalid categories and missing signals return the same API errors', async 
     (error: unknown) => error instanceof PublicApiError &&
       error.status === 404 && error.code === 'SIGNAL_NOT_FOUND',
   );
+});
+
+
+test('dev Hall of Fame mocks do not fabricate names or attribution', async () => {
+  const list = await listReporters({}, options);
+  assert.deepEqual(list, {reporters: [], total: 0, hasMore: false});
+  await assert.rejects(getReporter({id: '11111111-1111-4111-8111-111111111111'}, options),
+    (error: unknown) => error instanceof PublicApiError &&
+      error.status === 404 && error.code === 'REPORTER_NOT_FOUND');
 });

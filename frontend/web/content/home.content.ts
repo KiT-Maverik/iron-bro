@@ -25,6 +25,7 @@ export const homePageContent = {
       { label: "The idea", href: "/#why" },
       { label: "How it works", href: "/#how" },
       { label: "Signals", href: "/signals" },
+      { label: "Hall of Fame", href: "/hall-of-fame" },
       { label: "Plans", href: "/#pricing" },
       { label: "Q&A", href: "/qa" },
     ],
@@ -217,6 +218,10 @@ export const homePageContent = {
               description: "Pass a non-null value as cursor to fetch the next page.",
             },
           },
+        },
+        reporters: {
+          list: {method: "GET", path: "/api/visitor/reporters", description: "Opt-in contributors ranked by published attributed signals."},
+          detail: {method: "GET", pathTemplate: "/api/visitor/reporters/{id}", description: "A public contributor profile and its published signals; the id is NOT the account UUID."},
         },
         detail: {
           method: "GET",

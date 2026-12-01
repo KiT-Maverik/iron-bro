@@ -7,3 +7,5 @@ export type { User_Select, User_Insert } from './user.table';
 export type { Subscription_Select, Subscription_Insert } from './subscription.table';
 export type { SignalSourceCount } from './signalSourceCounts.view';
 export type { SignalStatistic_Select, SignalStatistic_Insert } from './signalStatistics.table';
+
+export type { ReporterProfile_Select, ReporterProfile_Insert } from './reporterProfile.table';

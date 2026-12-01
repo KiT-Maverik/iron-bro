@@ -14,16 +14,24 @@ export function buildRobots(env: SiteEnvironment = process.env): MetadataRoute.R
   };
 }
 
-/** Sitemap includes real public pages and only signal IDs from the live API. */
-export function buildSitemap(origin: URL, ids: readonly string[] = []): MetadataRoute.Sitemap {
+/** Sitemap includes real public pages and only IDs from live opt-in public APIs. */
+export function buildSitemap(
+  origin: URL, ids: readonly string[] = [], publicReporterIds: readonly string[] = [],
+): MetadataRoute.Sitemap {
   const pages: MetadataRoute.Sitemap = [
     { url: new URL("/", origin).toString(), changeFrequency: "monthly", priority: 1 },
     { url: new URL("/qa", origin).toString(), changeFrequency: "monthly", priority: 0.6 },
     { url: new URL("/signals", origin).toString(), changeFrequency: "weekly", priority: 0.9 },
+    { url: new URL("/hall-of-fame", origin).toString(), changeFrequency: "weekly", priority: 0.7 },
   ];
 
   return [
     ...pages,
+    ...[...new Set(publicReporterIds)].sort().map((id) => ({
+      url: new URL(`/hall-of-fame/${encodeURIComponent(id)}`, origin).toString(),
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
     ...[...new Set(ids)].sort().map((id) => ({
       url: new URL(`/signals/${encodeURIComponent(id)}`, origin).toString(),
       changeFrequency: "weekly" as const,

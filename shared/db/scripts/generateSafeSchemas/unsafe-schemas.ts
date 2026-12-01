@@ -5,6 +5,7 @@ import {
     SignalProposals_Table,
     Subscriptions_Table,
     Users_Table,
+    ReporterProfiles_Table,
 } from '@tables/restricted';
 
 import { fromTable } from './utils/fromTable';
@@ -16,3 +17,5 @@ export const ReviewCheck_Schemas = fromTable('ReviewCheck', ReviewChecks_Table);
 export const User_Schemas = fromTable('User', Users_Table);
 export const SignalProposal_Schemas = fromTable('SignalProposal', SignalProposals_Table);
 export const Subscription_Schemas = fromTable('Subscription', Subscriptions_Table);
+
+export const ReporterProfile_Schemas = fromTable('ReporterProfile', ReporterProfiles_Table);
