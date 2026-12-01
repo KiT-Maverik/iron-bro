@@ -1,7 +1,7 @@
 import { useEffect, type Dispatch, type SetStateAction } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { AUTH_GUARD_BLOCKED_ERROR_NAME } from '@art/api-hooks';
-import { apiError as ApiErrorData_Schema } from '@art/contracts';
+import { AUTH_GUARD_BLOCKED_ERROR_NAME } from '@iron-bro/api-hooks';
+import { apiError as ApiErrorData_Schema } from '@iron-bro/contracts';
 import { isAxiosError } from 'axios';
 
 import { globalLocale } from '@constants';
