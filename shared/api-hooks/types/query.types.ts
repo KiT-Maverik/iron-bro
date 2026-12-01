@@ -37,6 +37,8 @@ export const queryKeys = [
     'updateProduct',
     'getProduct',
     'listProducts',
+    'listSignals',
+    'getSignal',
     'deleteProduct',
     'createArt',
     'updateArt',
