@@ -1,104 +1,48 @@
 {
-    "name": "@art/api",
-    "version": "0.1.0",
-    "type": "module",
-    "description": "Art application API clients and constants",
-    "files": [
-        "dist"
-    ],
-    "scripts": {
-        "app:build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json -f",
-        "code:check-types": "tsc --noEmit",
-        "code:clean-artifacts": "rm -rf dist",
-        "code:format": "prettier --write --log-level warn .",
-        "code:format:check": "prettier --check  --log-level warn .",
-        "code:lint": "eslint . --ext ts --report-unused-disable-directives",
-        "test": "jest",
-        "test:watch": "jest --watch",
-        "test:coverage": "jest --coverage --coverage-directory=docs/testing/coverage",
-        "test:coverage:check": "jest --coverage --coverage-threshold='{\"global\":{\"branches\":90,\"functions\":90,\"lines\":90,\"statements\":90}}'",
-        "modules:install": "npm install",
-        "modules:reinstall": "rm -rf node_modules && npm install",
-        "modules:uninstall": "npm uninstall",
-        "modules:update": "npm update"
+  "name": "@art/api",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Iron Bro server-side typed MCP API transport",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "app:build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json -f",
+    "code:check-types": "tsc --noEmit -p tsconfig.build.json",
+    "code:clean-artifacts": "rm -rf dist",
+    "code:format": "prettier --write --log-level warn .",
+    "code:format:check": "prettier --check  --log-level warn .",
+    "code:lint": "eslint index.ts mcp --ext ts --report-unused-disable-directives",
+    "test": "tsx --test mcp/*.test.ts",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage --coverage-directory=docs/testing/coverage",
+    "test:coverage:check": "jest --coverage --coverage-threshold='{\"global\":{\"branches\":90,\"functions\":90,\"lines\":90,\"statements\":90}}'",
+    "modules:install": "npm install",
+    "modules:reinstall": "rm -rf node_modules && npm install",
+    "modules:uninstall": "npm uninstall",
+    "modules:update": "npm update"
+  },
+  "dependencies": {
+    "@art/contracts": "^0.1.0",
+    "zod": "^4.5.4"
+  },
+  "devDependencies": {
+    "@jest/globals": "^30.1.2",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.3.1",
+    "eslint": "^10.10.0",
+    "jest": "^30.1.2",
+    "ts-jest": "^29.1.0",
+    "tsc-alias": "^1.8.10"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     },
-    "dependencies": {
-        "@art/contracts": "^0.1.0",
-        "axios": "^1.6.0",
-        "zod": "^3.22.0"
-    },
-    "devDependencies": {
-        "@jest/globals": "^30.1.2",
-        "@types/jest": "^30.0.0",
-        "@types/node": "^24.3.1",
-        "eslint": "^10.10.0",
-        "jest": "^30.1.2",
-        "ts-jest": "^29.1.0",
-        "tsc-alias": "^1.8.10"
-    },
-    "exports": {
-        ".": {
-            "import": "./dist/index.js"
-        },
-        "./types": {
-            "types": "./dist/index.d.ts"
-        },
-        "./endpoints/auth": {
-            "import": "./dist/endpoints/auth/index.js"
-        },
-        "./endpoints/user": {
-            "import": "./dist/endpoints/user/index.js"
-        },
-        "./endpoints/user/auth": {
-            "import": "./dist/endpoints/user/auth/index.js"
-        },
-        "./endpoints/user/likes": {
-            "import": "./dist/endpoints/user/likes/index.js"
-        },
-        "./endpoints/user/arts": {
-            "import": "./dist/endpoints/user/arts/index.js"
-        },
-        "./endpoints/user/products": {
-            "import": "./dist/endpoints/user/products/index.js"
-        },
-        "./endpoints/user/users": {
-            "import": "./dist/endpoints/user/users/index.js"
-        },
-        "./endpoints/user/offers": {
-            "import": "./dist/endpoints/user/offers/index.js"
-        },
-        "./endpoints/user/propositions": {
-            "import": "./dist/endpoints/user/propositions/index.js"
-        },
-        "./endpoints/user/propositions/notes": {
-            "import": "./dist/endpoints/user/propositions/notes/index.js"
-        },
-        "./endpoints/visitor": {
-            "import": "./dist/endpoints/visitor/index.js"
-        },
-        "./endpoints/visitor/arts": {
-            "import": "./dist/endpoints/visitor/arts/index.js"
-        },
-        "./endpoints/visitor/products": {
-            "import": "./dist/endpoints/visitor/products/index.js"
-        },
-        "./endpoints/visitor/users": {
-            "import": "./dist/endpoints/visitor/users/index.js"
-        },
-        "./endpoints/admin": {
-            "import": "./dist/endpoints/admin/index.js"
-        },
-        "./endpoints/artist": {
-            "import": "./dist/endpoints/artist/index.js"
-        },
-        "./endpoints/publisher": {
-            "import": "./dist/endpoints/publisher/index.js"
-        },
-        "./endpoints/supplier": {
-            "import": "./dist/endpoints/supplier/index.js"
-        },
-        "./endpoints/store": {
-            "import": "./dist/endpoints/store/index.js"
-        }
+    "./mcp": {
+      "types": "./dist/mcp/index.d.ts",
+      "import": "./dist/mcp/index.js"
     }
+  }
 }

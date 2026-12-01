@@ -1,30 +1,44 @@
 {
-    "compilerOptions": {
-        "target": "ES2022",
-        "module": "ESNext",
-        "moduleResolution": "Bundler",
-        "baseUrl": ".",
-        "paths": {
-            "@clients": ["./api.clients"],
-            "@constants": ["./constants"],
-            "@routes": ["./routes"],
-            "@types": ["./types"],
-            "@utils": ["./utils"],
-        },
-        "strict": true,
-        "types": ["jest", "node"],
-        "skipLibCheck": true,
-        "resolveJsonModule": true,
-        "esModuleInterop": true,
-        "allowSyntheticDefaultImports": true
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "baseUrl": ".",
+    "paths": {
+      "@clients": [
+        "./api.clients"
+      ],
+      "@constants": [
+        "./constants"
+      ],
+      "@routes": [
+        "./routes"
+      ],
+      "@types": [
+        "./types"
+      ],
+      "@utils": [
+        "./utils"
+      ]
     },
-    "include": [
-        "index.ts",
-        "api.clients.ts",
-        "accessTokenStore.ts",
-        "constants/**/*.ts",
-        "endpoints/**/*.ts",
-        "utils/**/*.ts"
+    "strict": true,
+    "types": [
+      "jest",
+      "node"
     ],
-    "exclude": ["node_modules", "dist", "**/*.spec.ts", "**/*.test.ts"]
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true
+  },
+  "include": [
+    "index.ts",
+    "mcp/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.spec.ts",
+    "**/*.test.ts"
+  ]
 }

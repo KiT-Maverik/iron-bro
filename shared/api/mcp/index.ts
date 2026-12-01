@@ -1,0 +1,24 @@
+import {
+  GetSignalsApi_Request_Schema, GetSignalsApi_Response_Schema,
+  GetSignalsPremiumApi_Request_Schema, GetSignalsPremiumApi_Response_Schema,
+  ReportApi_Request_Schema, ReportApi_Response_Schema,
+  AddSignalApi_Request_Schema, AddSignalApi_Response_Schema,
+} from '@art/contracts/api';
+import type {
+  GetSignalsApi_Request, GetSignalsPremiumApi_Request,
+  ReportApi_Request, AddSignalApi_Request,
+} from '@art/contracts/api';
+import { postMcpApi } from './client';
+import type { McpApiContext } from './client';
+import { mcpApiRoutes } from './routes';
+export { McpApiError } from './client';
+export type { McpApiContext } from './client';
+export { mcpApiRoutes } from './routes';
+export const getSignals = (input: GetSignalsApi_Request, context: McpApiContext) =>
+  postMcpApi(context, mcpApiRoutes.getSignals, GetSignalsApi_Request_Schema.parse(input), GetSignalsApi_Response_Schema);
+export const getSignalsPremium = (input: GetSignalsPremiumApi_Request, context: McpApiContext) =>
+  postMcpApi(context, mcpApiRoutes.getSignalsPremium, GetSignalsPremiumApi_Request_Schema.parse(input), GetSignalsPremiumApi_Response_Schema);
+export const report = (input: ReportApi_Request, context: McpApiContext) =>
+  postMcpApi(context, mcpApiRoutes.report, ReportApi_Request_Schema.parse(input), ReportApi_Response_Schema);
+export const addSignal = (input: AddSignalApi_Request, context: McpApiContext) =>
+  postMcpApi(context, mcpApiRoutes.addSignal, AddSignalApi_Request_Schema.parse(input), AddSignalApi_Response_Schema);
