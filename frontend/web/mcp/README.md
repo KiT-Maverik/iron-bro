@@ -1,7 +1,7 @@
 # MCP tool adapters
 
 Next.js serves **only** the MCP protocol endpoint at `/api/mcp`. Individual
-tools call `@art/api/mcp`, which performs HTTP requests to
+tools call `@iron-bro/api/mcp`, which performs HTTP requests to
 `backend/server`'s separate `/api/mcp/*` business routes.
 
 Every tool requires a verified `ctx.http.authInfo.extra.userId`. The MCP

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 
-import { useListSignals } from "@art/api-hooks/endpoints/visitor/signals";
+import { useListSignals } from "@iron-bro/api-hooks/endpoints/visitor/signals";
 import type { SignalCategory } from "../_utils/categories";
 import { categoryLabel } from "../_utils/categoryLabel";
 import { signalsPageContent as copy } from "../../../content/signals.content";

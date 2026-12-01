@@ -1,6 +1,6 @@
-# `@art/api-hooks` — Iron Bro TanStack Query adapters
+# `@iron-bro/api-hooks` — Iron Bro TanStack Query adapters
 
-**Live scope:** two public catalog hooks for the UI: `useListSignals` (category + pagination cursor) and `useGetSignal` (by ID). Both delegate HTTP work to `@art/api`; the API package validates wire data against `@art/contracts/api`. No backend database logic or MCP credentials belong in React hooks.
+**Live scope:** two public catalog hooks for the UI: `useListSignals` (category + pagination cursor) and `useGetSignal` (by ID). Both delegate HTTP work to `@iron-bro/api`; the API package validates wire data against `@iron-bro/contracts/api`. No backend database logic or MCP credentials belong in React hooks.
 
 ## Structure and conventions
 

@@ -5,8 +5,8 @@ import {
     ReviewReportItem_Schema,
     ReviewSession_Select_Schema,
     reviewSessionConstraints,
-} from '@art/db/safe';
-import type { ReviewSession_Select } from '@art/db/safe';
+} from '@iron-bro/db/safe';
+import type { ReviewSession_Select } from '@iron-bro/db/safe';
 
 import { McpProjectContext_Schema, McpTechnologyFacet_Schema } from './common';
 

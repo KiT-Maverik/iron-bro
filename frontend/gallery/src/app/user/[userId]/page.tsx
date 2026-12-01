@@ -2,7 +2,7 @@
 
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { Avatar, Box, Button, CircularProgress, Collapse, Container, Divider, Stack, Typography } from '@mui/material';
-import { useGetUser } from '@art/api-hooks';
+import { useGetUser } from '@iron-bro/api-hooks';
 import NextLink from 'next/link';
 import { use, useState } from 'react';
 

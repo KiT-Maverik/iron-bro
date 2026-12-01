@@ -101,10 +101,10 @@ describe('MCP', () => {
                     expect(firstFallback.componentName).toBe('FirstMatch');
                 });
 
-                it('extracts api import identifiers only from @art/api-hooks*, normalizes useX names, and returns unique sorted values', () => {
+                it('extracts api import identifiers only from @iron-bro/api-hooks*, normalizes useX names, and returns unique sorted values', () => {
                     const source = [
-                        "import { useGetUsers, useGetArtists } from '@art/api-hooks';",
-                        "import { useGetUsers as useGetUsersAlias } from '@art/api-hooks';",
+                        "import { useGetUsers, useGetArtists } from '@iron-bro/api-hooks';",
+                        "import { useGetUsers as useGetUsersAlias } from '@iron-bro/api-hooks';",
                         "import { somethingElse } from '@/api/services';",
                         'function Component() { return null; }',
                     ].join('\n');
@@ -165,9 +165,9 @@ describe('MCP', () => {
 
                 it('should ignore type-only imports when collecting runtime deps and api usage entries', () => {
                     const source = [
-                        "import type { useGetUsers } from '@art/api-hooks';",
+                        "import type { useGetUsers } from '@iron-bro/api-hooks';",
                         "import type { Header } from '@layout';",
-                        "import { useGetArtists } from '@art/api-hooks';",
+                        "import { useGetArtists } from '@iron-bro/api-hooks';",
                         "import { Footer } from '@widgets/Footer';",
                         'function Component() { return null; }',
                     ].join('\n');
@@ -180,7 +180,7 @@ describe('MCP', () => {
 
                 it('supports namespace/default imports and ignores side-effect-only imports in api/deps extraction', () => {
                     const source = [
-                        "import * as endpoints from '@art/api-hooks';",
+                        "import * as endpoints from '@iron-bro/api-hooks';",
                         "import DefaultWidget from '@widgets/Widget';",
                         "import '@layout/Theme';",
                         'function Component() { return null; }',

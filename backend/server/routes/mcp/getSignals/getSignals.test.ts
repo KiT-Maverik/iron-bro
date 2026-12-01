@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
 import supertest from 'supertest';
-import { mcpApiRoutes } from '@art/api/mcp';
+import { mcpApiRoutes } from '@iron-bro/api/mcp';
 
 const key = 'a'.repeat(64);
 const userId = '11111111-1111-4111-8111-111111111111';

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { technologyFacetKeys } from '@art/db/safe';
-import type { GetSignalsApi_Request } from '@art/contracts/api';
+import { technologyFacetKeys } from '@iron-bro/db/safe';
+import type { GetSignalsApi_Request } from '@iron-bro/contracts/api';
 import { McpHttpError } from './mcp.errors.js';
 
 type SignalCursor = { v: 1; after: string; filterHash: string };

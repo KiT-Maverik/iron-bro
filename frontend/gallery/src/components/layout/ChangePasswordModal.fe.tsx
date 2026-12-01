@@ -3,8 +3,8 @@
 import { useState, type FormEvent } from 'react';
 import { Alert, Box, Button, Stack, Typography } from '@mui/material';
 
-import { useChangePassword } from '@art/api-hooks';
-import { password_Constraints } from '@art/contracts';
+import { useChangePassword } from '@iron-bro/api-hooks';
+import { password_Constraints } from '@iron-bro/contracts';
 
 import { useModal } from '@contexts';
 import { PasswordInput, PasswordValidator } from '@widgets';

@@ -1,5 +1,5 @@
-import { ListSignals_Input_Schema } from "@art/contracts/api";
-import type { ListSignals_Input } from "@art/contracts/api";
+import { ListSignals_Input_Schema } from "@iron-bro/contracts/api";
+import type { ListSignals_Input } from "@iron-bro/contracts/api";
 
 export type SignalCategory = ListSignals_Input["category"];
 

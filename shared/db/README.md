@@ -1,4 +1,4 @@
-# @art/db — Iron Bro database
+# @iron-bro/db — Iron Bro database
 
 Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated proposals, authenticated MCP signal delivery, reporting statistics and optional paid access.
 
@@ -48,7 +48,7 @@ Each answered check has `reportedAt`. A `served` row has `reportedAt=null`. Othe
 
 The `REPORT_REQUIRED` error should return `requestId`, remaining `review_checks` with names and summaries from `signals`, progress counts, missing context fields, and a `missingCompany` boolean. Instruct the agent to ask its user for permission to send reports, present the free-with-report and premium-without-report options, and explain that every result/context field can be set to `withheld` instead of revealing private data. The response must remain useful after a lost or changed agent context.
 
-The canonical safe `createReportRequiredError` response constructor and `REPORT_REQUIRED_AGENT_MESSAGE` are exported from `@art/db/safe`. They additionally instruct the agent: **if it cannot reliably determine a parameter, it must ask its human rather than inventing it**, including provider/model/version, the agent or harness, execution platform, agent environment, and project technology stack or company. Do not claim a self-reported model/harness identity is verified. Where the schema supports it, `withheld` remains a valid outcome when the human cannot confirm or declines disclosure; unknown optional runtime metadata should otherwise be omitted. The MCP server must supply real pending data and use this canonical message when it implements `REPORT_REQUIRED` (there is no deployed MCP handler yet).
+The canonical safe `createReportRequiredError` response constructor and `REPORT_REQUIRED_AGENT_MESSAGE` are exported from `@iron-bro/db/safe`. They additionally instruct the agent: **if it cannot reliably determine a parameter, it must ask its human rather than inventing it**, including provider/model/version, the agent or harness, execution platform, agent environment, and project technology stack or company. Do not claim a self-reported model/harness identity is verified. Where the schema supports it, `withheld` remains a valid outcome when the human cannot confirm or declines disclosure; unknown optional runtime metadata should otherwise be omitted. The MCP server must supply real pending data and use this canonical message when it implements `REPORT_REQUIRED` (there is no deployed MCP handler yet).
 
 ## MCP reporting contract
 
@@ -110,7 +110,7 @@ When attribution is intentionally unavailable, the correct authoring payload is:
 
 `supportingPublications` is a list of independent source citations. Each entry requires a non-blank title (max 300 characters) and an HTTP(S) URL. `reporter` identifies the **claimed discoverer of the catalog signal**, not the reviewer who ran a specific `review_checks` row. If present, it requires first name, last name (max 100 characters each), and an HTTPS personal LinkedIn profile URL. Both fields must be explicitly supplied at authoring time. `supportingPublications: null` indicates a deliberate choice to provide no publications; `reporter: null` indicates a deliberate choice not to name a reporter. A provided publications array must contain **at least one** valid reference: `[]` is rejected to make absence explicit. The author should investigate available publications and ask the human if attribution is uncertain, rather than automatically choosing `null`.
 
-The browser-safe `SignalAttribution_Schema`, `SignalSupportingPublication_Schema`, `SignalReporter_Schema` and inferred types are exported from `@art/db/safe`. **Use `SignalAuthoring_Schema` / `SignalProposalAuthoring_Schema` when creating catalog entries**, not the raw generated database Insert schemas; these two strict wrappers incorporate the required nullable attribution fields while retaining the existing generated entity field validators. The field metadata lives in `signalConstraints` and is reused by `signalProposalConstraints`. **Validate these two JSONB fields using `SignalAttribution_Schema` before inserting proposals or publishing signals.** Drizzle's generated insert/select schema for JSONB does not itself enforce the nested title/URL/profile rules; database `CHECK` constraints only enforce the top-level JSONB array/object types. **SQL NULL cannot tell an omitted column apart from an explicitly submitted NULL**, so PostgreSQL alone does not enforce the author's explicit choice. The service must validate the entire input with the strict authoring schema before inserting or approving a record. There is no deployed MCP handler yet.
+The browser-safe `SignalAttribution_Schema`, `SignalSupportingPublication_Schema`, `SignalReporter_Schema` and inferred types are exported from `@iron-bro/db/safe`. **Use `SignalAuthoring_Schema` / `SignalProposalAuthoring_Schema` when creating catalog entries**, not the raw generated database Insert schemas; these two strict wrappers incorporate the required nullable attribution fields while retaining the existing generated entity field validators. The field metadata lives in `signalConstraints` and is reused by `signalProposalConstraints`. **Validate these two JSONB fields using `SignalAttribution_Schema` before inserting proposals or publishing signals.** Drizzle's generated insert/select schema for JSONB does not itself enforce the nested title/URL/profile rules; database `CHECK` constraints only enforce the top-level JSONB array/object types. **SQL NULL cannot tell an omitted column apart from an explicitly submitted NULL**, so PostgreSQL alone does not enforce the author's explicit choice. The service must validate the entire input with the strict authoring schema before inserting or approving a record. There is no deployed MCP handler yet.
 
 Because reporter details may become public alongside a published signal, the submission/publishing workflow must obtain the reporter's permission to display the name and LinkedIn URL. Do not infer a reporter from a company, source code, or a tool invocation. Publication links and LinkedIn profiles are unverified attribution and **do not automatically prove authorship, corporate endorsement or finding validity**; moderation may verify references separately.
 
@@ -126,10 +126,10 @@ Legacy catalog metadata (`legacyId`, `basis`, `conversationContext`, `catalogVer
 `signal`, `signalProposal`, `user`, `reviewSession`, `reviewCheck`, and `subscription`.
 These replace the removed legacy constants and contain **only current Iron Bro fields**, never the old Art catalog.
 
-Every object uses `as const satisfies RefinementConfig`, with `RefinementConfig` exported from `@art/db/safe`. The full config objects and fixed-value tuples are also available from `@art/db/safe` for UI dropdowns, validation and documentation.
+Every object uses `as const satisfies RefinementConfig`, with `RefinementConfig` exported from `@iron-bro/db/safe`. The full config objects and fixed-value tuples are also available from `@iron-bro/db/safe` for UI dropdowns, validation and documentation.
 
 ```ts
-import { signalConstraints, subscriptionConstraints } from '@art/db/safe';
+import { signalConstraints, subscriptionConstraints } from '@iron-bro/db/safe';
 
 const categories = signalConstraints.categories.items.enum;
 const subscriptionStatuses = subscriptionConstraints.status.enum;
@@ -143,7 +143,7 @@ Enum values are **consumed by their Drizzle table definitions and the MCP Zod re
 `signalConstraints.categories.items.enum` and fields such as `signalConstraints.source.enum` are **closed enums**. By contrast, the six technology facets (`languages`, `frameworks`, `runtimes`, `ecosystems`, `tools`, `agentEnvironments`) expose `items.suggestedValues`: these are **autocomplete/dropdown suggestions, not a validation whitelist**. Values such as a newly introduced programming language or agent harness are always allowed.
 
 ```ts
-import { signalConstraints, type Language, type Framework } from '@art/db/safe';
+import { signalConstraints, type Language, type Framework } from '@iron-bro/db/safe';
 
 const languageChoices = signalConstraints.languages.items.suggestedValues;
 const frameworkChoices = signalConstraints.frameworks.items.suggestedValues;

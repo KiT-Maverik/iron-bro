@@ -16,7 +16,7 @@ import {
     useLikeArt,
     useListArtProducts as useGetProducts,
     useUnlikeArt,
-} from '@art/api-hooks';
+} from '@iron-bro/api-hooks';
 import NextLink from 'next/link';
 import { use } from 'react';
 

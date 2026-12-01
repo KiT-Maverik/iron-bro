@@ -1,11 +1,11 @@
 import { and, asc, eq, gt, sql } from 'drizzle-orm';
-import { Signals_Table, SignalStatistics_Table } from '@art/db/restricted';
+import { Signals_Table, SignalStatistics_Table } from '@iron-bro/db/restricted';
 import {
   GetSignal_Input_Schema, GetSignal_Output_Schema,
   ListSignals_Input_Schema, ListSignals_Output_Schema,
   GetSignalStatistics_Output_Schema,
-} from '@art/contracts/api';
-import type { GetSignal_Input, ListSignals_Input } from '@art/contracts/api';
+} from '@iron-bro/contracts/api';
+import type { GetSignal_Input, ListSignals_Input } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { signalPublicProjection, signalSummaryProjection } from './signal.projection.js';
 

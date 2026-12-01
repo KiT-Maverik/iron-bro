@@ -1,5 +1,5 @@
-import { McpApiError } from '@art/api/mcp';
-import type { McpApiContext } from '@art/api/mcp';
+import { McpApiError } from '@iron-bro/api/mcp';
+import type { McpApiContext } from '@iron-bro/api/mcp';
 import { z } from 'zod';
 
 /** A verified MCP authInfo identity, never caller-selected tool arguments. */

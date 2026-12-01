@@ -6,8 +6,8 @@ Next.js App Router application in the npm monorepo. The homepage introduces Iron
 
 The public signal pages can run **without Express or PostgreSQL** using the
 development-only Mock Service Worker. No production API logic or TanStack hooks
-are replaced. The handlers intercept the same `@art/api` HTTP GET requests that
-the real client sends and validate responses using `@art/contracts/api`.
+are replaced. The handlers intercept the same `@iron-bro/api` HTTP GET requests that
+the real client sends and validate responses using `@iron-bro/contracts/api`.
 
 Copy `frontend/web/.env.example` to `frontend/web/.env.local`:
 
@@ -52,9 +52,9 @@ The human-facing catalog has two routes:
 - `/signals/{id}` — public signal details, with problem, detection, consequences, possible remediation, exceptions, applicability, attribution and supporting publications when available
 
 These pages use `useListSignals` and `useGetSignal` from
-`@art/api-hooks/endpoints/visitor/signals` inside a shared client-side
-TanStack Query provider. They call the existing `@art/api` public clients,
-which validate responses against `@art/contracts/api`. The category list is
+`@iron-bro/api-hooks/endpoints/visitor/signals` inside a shared client-side
+TanStack Query provider. They call the existing `@iron-bro/api` public clients,
+which validate responses against `@iron-bro/contracts/api`. The category list is
 derived from the same Zod enum that validates the public list endpoint; no
 independent category registry is maintained by the frontend.
 
@@ -103,6 +103,41 @@ read-only JSON endpoints serve to agents:
 - This is a **public, informational navigation API**, not the MCP tool/business
   API at `/api/mcp`. Never add sensitive or private data to public content.
 
+### Public signal catalog API discovery for agents
+
+`GET /api/agents/home` now includes
+`homePageContent.agentNative.publicCatalogApi`. It describes the two existing
+**public, read-only JSON endpoints** without creating proxy routes or executing
+MCP tools:
+
+| Endpoint (relative to Express) | Purpose |
+| --- | --- |
+| `GET /api/visitor/signals?category=architecture&limit=20` | Index of compact signal summaries, with optional `cursor` continuation |
+| `GET /api/visitor/signals/{id}` | Full published signal record using an ID obtained from the index |
+
+The index accepts **one required category**, optional `limit` (1–50; default
+20) and optional `cursor`. Its `signals` entries have `id`, `name`,
+`summary`, `source`, `categories`, `architectureStyles`, `languages`,
+and `frameworks`; `nextCursor` is null when no more rows are available.
+The detail endpoint includes the problem, detection, possible remediation,
+exceptions, applicability and optional source attribution.
+
+Discovery also exposes the **backend origin boundary**: these paths belong to
+the **separate Express API**, *not* the Next.js website. The object contains
+`connection.origin.configuredBaseUrl` (from the public
+`NEXT_PUBLIC_API_BASE_URL` build configuration, or `null` if unset) and
+`connection.origin.configurationVariable` so clients do not guess the
+origin. A configured origin is **not** evidence that it is externally
+reachable or currently serving published PostgreSQL records. Production
+deployment of the backend is not confirmed by this discovery document.
+
+These reads need **no authentication, MCP account, review session, or report**;
+they are independent of the authenticated `/api/mcp` review workflow. This
+is a machine-readable catalog *description*, not a new REST API or a way to
+bypass MCP business rules. The static `/api/agents/home` response mirrors the
+same `homePageContent` used by the homepage. Tests check both advertised
+paths against `@iron-bro/api` canonical route constants.
+
 ### Structured MCP connection metadata
 
 `homePageContent.agentNative.integration` is an optional, machine-readable
@@ -128,7 +163,7 @@ both route responses. Then run typecheck, lint and Next.js build.
 
 The remote MCP server is hosted **in this Next.js app** at `/api/mcp`, using `mcp-handler` v2 and MCP TypeScript SDK v2 (Streamable HTTP). A single HTTP endpoint implements MCP discovery and invocation, so **do not create separate REST endpoints for each tool**.
 
-The route imports **only registration functions** from `frontend/web/mcp/index.ts`, which exposes the four tools using contracts from `@art/contracts/mcp`:
+The route imports **only registration functions** from `frontend/web/mcp/index.ts`, which exposes the four tools using contracts from `@iron-bro/contracts/mcp`:
 
 ```text
 frontend/web/
@@ -157,7 +192,7 @@ The four registered tool names are `get_signals`, `get_signals_premium`, `report
 ### Requesting relevant signal categories
 
 Both `get_signals` and `get_signals_premium` require one `category` from
-`signalConstraints.categories.items.enum` in `@art/db/safe`.
+`signalConstraints.categories.items.enum` in `@iron-bro/db/safe`.
 `projectContext` and `architectureStyles` optionally refine the search.
 Requests return **1–10 records** (`size`, default 10). Cursor pagination
 replaces the former `exclude` list.
@@ -203,9 +238,9 @@ If a review uncovers a new reusable AI coding problem, `add_signal` can later su
 
 ### Pending free-report errors
 
-`getSignals/getSignals.ts` exports `reportRequiredToolResult`, which validates and serializes the **canonical** `REPORT_REQUIRED` error from `@art/db/safe` without losing pending signal IDs, descriptions, progress, missing context, missing company, or agent instructions. The merged DB source also had a missing-comma syntax error in that instructions array; this PR repairs it. **The live authenticated pending-report lookup is not implemented**, so `handleGetSignals` currently returns `SERVICE_NOT_CONFIGURED` instead of claiming to detect pending reports.
+`getSignals/getSignals.ts` exports `reportRequiredToolResult`, which validates and serializes the **canonical** `REPORT_REQUIRED` error from `@iron-bro/db/safe` without losing pending signal IDs, descriptions, progress, missing context, missing company, or agent instructions. The merged DB source also had a missing-comma syntax error in that instructions array; this PR repairs it. **The live authenticated pending-report lookup is not implemented**, so `handleGetSignals` currently returns `SERVICE_NOT_CONFIGURED` instead of claiming to detect pending reports.
 
-**This is a transport-only scaffold.** Every tool currently returns an MCP error `SERVICE_NOT_CONFIGURED` and does not read or change data. Do not return mock signals or successful fake reports. Before making the tools functional, implement OAuth/access checks, database authorization and atomic report updates on the server; always validate incoming tool requests via the strict runtime validators in contracts/DB. Never expose `@art/db/restricted` through a client-side import.
+**This is a transport-only scaffold.** Every tool currently returns an MCP error `SERVICE_NOT_CONFIGURED` and does not read or change data. Do not return mock signals or successful fake reports. Before making the tools functional, implement OAuth/access checks, database authorization and atomic report updates on the server; always validate incoming tool requests via the strict runtime validators in contracts/DB. Never expose `@iron-bro/db/restricted` through a client-side import.
 
 ## Development
 
@@ -213,8 +248,8 @@ Use Node.js 22 or newer. Install dependencies in the **repository root**, becaus
 
 ```sh
 npm install
-npm run -w @art/db app:build
-npm run -w @art/contracts app:build
+npm run -w @iron-bro/db app:build
+npm run -w @iron-bro/contracts app:build
 npm run -w @iron-bro/web app:start:dev
 ```
 

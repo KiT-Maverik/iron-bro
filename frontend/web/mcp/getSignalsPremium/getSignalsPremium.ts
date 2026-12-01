@@ -1,6 +1,6 @@
-import { getSignalsPremium } from '@art/api/mcp';
-import { MCP_TOOL_DEFINITIONS } from '@art/contracts/mcp';
-import type { GetSignalsPremium_Input } from '@art/contracts/mcp';
+import { getSignalsPremium } from '@iron-bro/api/mcp';
+import { MCP_TOOL_DEFINITIONS } from '@iron-bro/contracts/mcp';
+import type { GetSignalsPremium_Input } from '@iron-bro/contracts/mcp';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { mcpToolFailure, mcpToolSuccess, requireMcpApiContext, type McpInvocationContext } from '../toolTransport';
 

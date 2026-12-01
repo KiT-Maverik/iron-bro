@@ -1,5 +1,5 @@
-import { reviewStatisticParameters, signalStatisticParameters } from '@art/db/safe';
-import type { ReviewCheck_Select } from '@art/db/safe';
+import { reviewStatisticParameters, signalStatisticParameters } from '@iron-bro/db/safe';
+import type { ReviewCheck_Select } from '@iron-bro/db/safe';
 
 export type ReportedCheck = Pick<ReviewCheck_Select,
   'signalId' | 'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus' | 'userNote'>;

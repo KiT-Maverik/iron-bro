@@ -1,4 +1,4 @@
-import { Art_Select_Schema } from '@art/db/safe';
+import { Art_Select_Schema } from '@iron-bro/db/safe';
 import { ContextType, type BusinessSchemaContext } from '@mcp/schemas/instruction';
 
 export const BUSINESS_SCHEMA_CONTEXT = {

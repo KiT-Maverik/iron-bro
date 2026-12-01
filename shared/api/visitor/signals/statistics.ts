@@ -1,7 +1,7 @@
 import {
     GetSignalStatistics_Input_Schema, GetSignalStatistics_Output_Schema,
-} from '@art/contracts/api';
-import type { GetSignalStatistics_Input } from '@art/contracts/api';
+} from '@iron-bro/contracts/api';
+import type { GetSignalStatistics_Input } from '@iron-bro/contracts/api';
 import { apiModule } from '../../constants/modules';
 import { visitorRoute } from '../../routes/visitor.routes';
 import { publicGet } from '../client';

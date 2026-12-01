@@ -2,7 +2,7 @@
 
 import { Box, Typography, Grid, useTheme } from '@mui/material';
 
-import { password_Constraints } from '@art/contracts';
+import { password_Constraints } from '@iron-bro/contracts';
 
 interface PasswordValidatorProps {
     password: string;

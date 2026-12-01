@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from 'react';
 import { Alert, Box, Button, Stack, TextField, Typography } from '@mui/material';
 import { useModal } from '../../contexts';
-import { useRestorePassword } from '@art/api-hooks';
+import { useRestorePassword } from '@iron-bro/api-hooks';
 import { SigninModal } from './SigninModal.fe';
 import { SignupModal } from './SignupModal.fe';
 export const RestorePasswordModal = (): JSX.Element => {

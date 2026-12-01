@@ -1,6 +1,6 @@
 import express from 'express';
-import { apiModule } from '@art/api';
-import { mcpApiBase } from '@art/api/mcp';
+import { apiModule } from '@iron-bro/api';
+import { mcpApiBase } from '@iron-bro/api/mcp';
 import { listSignalsRouter, getSignalRouter, statisticsRouter } from './routes/visitor/signals/index.js';
 import { mcpRouter } from './routes/mcp/index.js';
 

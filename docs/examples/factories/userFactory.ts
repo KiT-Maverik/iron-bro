@@ -17,7 +17,7 @@
  */
 
 /*
-import type { CreateUser_RequestPayload, UpdateUser_RequestPayload } from '@art/contracts';
+import type { CreateUser_RequestPayload, UpdateUser_RequestPayload } from '@iron-bro/contracts';
 
 import { makeAuditFields, makeId, nextSequence } from '@utils';
 

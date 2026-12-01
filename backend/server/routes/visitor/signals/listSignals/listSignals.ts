@@ -1,7 +1,7 @@
 import cors from 'cors';
 import { Router, type Request, type Response } from 'express';
-import { visitorRoute } from '@art/api';
-import { ListSignals_Input_Schema } from '@art/contracts/api';
+import { visitorRoute } from '@iron-bro/api';
+import { ListSignals_Input_Schema } from '@iron-bro/contracts/api';
 import { listPublishedSignals } from '../../../../services/signals/signal.service.js';
 
 export const listSignalsRouter = Router();

@@ -1,6 +1,6 @@
-# @art/db Resource Boundaries
+# @iron-bro/db Resource Boundaries
 
-The `@art/db` package contains two categories of resources:
+The `@iron-bro/db` package contains two categories of resources:
 
 - **safe**
 - **restricted**
@@ -21,8 +21,8 @@ Safe resources must not expose or depend on database internals that are not inte
 Public safe resources are exposed through:
 
 ```ts
-@art/db/safe
-@art/db/safe/types
+@iron-bro/db/safe
+@iron-bro/db/safe/types
 ```
 
 ## Restricted Resources
@@ -40,8 +40,8 @@ Restricted resources may include database tables, database-specific metadata, in
 Restricted resources are exposed through:
 
 ```ts
-@art/db/restricted
-@art/db/restricted/types
+@iron-bro/db/restricted
+@iron-bro/db/restricted/types
 ```
 
 Backend code may consume both safe and restricted resources.

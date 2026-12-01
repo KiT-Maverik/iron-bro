@@ -3,7 +3,7 @@ import { describe, test } from 'node:test';
 
 import { z } from 'zod';
 
-import { createReportRequiredError, signalConstraints } from '@art/db/safe';
+import { createReportRequiredError, signalConstraints } from '@iron-bro/db/safe';
 
 import { AddSignal_Input_Schema, AddSignal_Validation_Schema } from './addSignal';
 import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';

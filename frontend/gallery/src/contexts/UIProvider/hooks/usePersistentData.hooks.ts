@@ -1,4 +1,4 @@
-import { useGetCurrentUserArtLikes, useGetCurrentUserProductLikes } from '@art/api-hooks';
+import { useGetCurrentUserArtLikes, useGetCurrentUserProductLikes } from '@iron-bro/api-hooks';
 
 export const usePersistentData = (): void => {
     useGetCurrentUserArtLikes({

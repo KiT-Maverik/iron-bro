@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import {
   GetSignals_Input_Schema, GetSignals_Output_Schema,
   GetSignalsPremium_Input_Schema, GetSignalsPremium_Output_Schema,
-} from '@art/contracts/mcp';
+} from '@iron-bro/contracts/mcp';
 import { McpHttpError } from './mcp.errors.js';
 import {
   createSignalPage, makeSignalCursor, readSignalCursor, signalFilterHash,

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { signalStatisticParameters } from '@art/db/safe';
+import { signalStatisticParameters } from '@iron-bro/db/safe';
 import { GetSignal_Input_Schema } from './getSignal';
 
 /** Counts are withheld below privacy thresholds; absence of a bucket does not mean zero. */

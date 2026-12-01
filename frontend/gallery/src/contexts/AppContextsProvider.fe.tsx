@@ -3,7 +3,7 @@
 import { type PropsWithChildren } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
-import { apiQueryClient } from '@art/api-hooks';
+import { apiQueryClient } from '@iron-bro/api-hooks';
 
 import { AuthSessionBootstrap } from './AuthSessionBootstrap.fe';
 import { UIProvider } from './UIProvider/UIProvider.fe';

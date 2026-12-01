@@ -8,8 +8,8 @@ import {
     signalReporterConstraints,
     Signal_Select_Schema,
     technologyFacetKeys,
-} from '@art/db/safe';
-import type { ReviewSession_Select, Signal_Select } from '@art/db/safe';
+} from '@iron-bro/db/safe';
+import type { ReviewSession_Select, Signal_Select } from '@iron-bro/db/safe';
 
 /**
  * Public MCP wire schemas reuse generated DB shapes, but expose only the
@@ -39,7 +39,7 @@ const signalFields = Signal_Select_Schema.pick({
 
 /**
  * JSON-Schema-compatible public projections of nested DB attribution. The
- * authoring validator in @art/db/safe performs additional provenance checks.
+ * authoring validator in @iron-bro/db/safe performs additional provenance checks.
  * Keep custom Zod refinements OUT of tool-advertised JSON schemas.
  */
 export const McpPublication_Schema = z.object({
