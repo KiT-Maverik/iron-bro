@@ -7,7 +7,7 @@
         "shared/*"
     ],
     "scripts": {
-        "app:build": "npm run -w @art/db app:build && npm run -w @art/contracts app:build && npm run -w @art/api app:build && npm run -w @art/api-hooks app:build && npm run -w @art/factories app:build && npm run -w @art/server app:build && npm run -w @art/gallery app:build",
+        "app:build": "npm run -w @art/db app:build && npm run -w @art/contracts app:build && npm run -w @art/api app:build && npm run -w @art/api-hooks app:build && npm run -w @art/server app:build && npm run -w @art/gallery app:build",
         "code:check-types": "npm run code:check-types --workspaces --if-present",
         "code:clean-artifacts": "npm run code:clean-artifacts --workspaces --if-present",
         "code:format": "prettier --write --log-level warn .",
