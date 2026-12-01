@@ -152,7 +152,7 @@ export default function HomePage() {
               <p className={styles.intro}>{content.agentNative.intro}</p>
               <p className={styles.muted}>{content.agentNative.description}</p>
               <p className={styles.availability}>
-                <span aria-hidden="true">●</span> {content.agentNative.availability}
+                <span aria-hidden="true">●</span> {content.agentNative.integration.availability.message}
               </p>
             </div>
             <div className={styles.tools}>
