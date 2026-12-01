@@ -1,6 +1,6 @@
 # Iron Bro Web
 
-Minimal Next.js App Router application in the existing npm monorepo. The homepage is a placeholder. **No business features, OAuth, billing, database access, or signal reporting are implemented yet.**
+Next.js App Router application in the npm monorepo. The homepage introduces Iron Bro Signals, its evidence-led review philosophy, the AI-native MCP workflow, Free/Premium reporting model, and privacy choices. **The page is informational: OAuth, billing, and operational production access are not yet available.**
 
 ## MCP transport
 
