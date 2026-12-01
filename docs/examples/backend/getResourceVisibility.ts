@@ -1,3 +1,14 @@
+/**
+ * HISTORICAL ART BACKEND EXAMPLE ONLY, NOT EXECUTABLE.
+ * Original file: backend/server/routes/visitor/arts/getArt.ts
+ * Learning value: Conditional visibility for anonymous vs authorized owners, composed into a DB predicate. This is NOT reusable auth middleware.
+ *
+ * Dependencies (Art contracts, Art tables, JWT middleware, error layer) are retired.
+ * Do not import, export, compile or run this code. Implement any future Iron Bro
+ * endpoint using current @art/contracts/api, @art/api paths, and auth policies.
+ */
+
+/* Original source retained as reference:
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import { and, eq, or } from 'drizzle-orm';
 
@@ -104,3 +115,5 @@ getArtRouter.get(
         }
     },
 );
+
+*/

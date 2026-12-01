@@ -1,3 +1,14 @@
+/**
+ * HISTORICAL ART BACKEND EXAMPLE ONLY, NOT EXECUTABLE.
+ * Original file: backend/server/routes/user/propositions/notes/createPropositionNote.ts
+ * Learning value: Nested resource creation: validate parent ID + request body, check parent existence, insert child, return HTTP 201.
+ *
+ * Dependencies (Art contracts, Art tables, JWT middleware, error layer) are retired.
+ * Do not import, export, compile or run this code. Implement any future Iron Bro
+ * endpoint using current @art/contracts/api, @art/api paths, and auth policies.
+ */
+
+/* Original source retained as reference:
 import { eq } from 'drizzle-orm';
 
 import { Router, type NextFunction, type Request, type Response } from 'express';
@@ -90,3 +101,5 @@ createPropositionNoteRouter.post(
         }
     },
 );
+
+*/
