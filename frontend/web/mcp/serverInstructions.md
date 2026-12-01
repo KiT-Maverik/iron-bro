@@ -10,6 +10,36 @@ A signal is NOT an absolute anti-pattern or an order to refactor. The same imple
 
 Call get_signals for relevant review hints; get_signals_premium is available when the server verifies Premium entitlement. Inspect only the signals that apply to the actual project. A signal's presence is not proof of a defect.
 
+## STANDARD OPERATING PROCEDURE — REVIEW WORKFLOW
+
+Follow these five steps when the human asks for an Iron Bro-assisted code review. Adapt the scope to the human's request; do not claim to have inspected code or submitted data unless you actually did.
+
+### Step 1 — Request context-relevant signals
+
+Identify the review objective, the available codebase and the technologies you can reliably determine. Call `get_signals` (or `get_signals_premium` when server-verified Premium access is available) using its available `projectContext` facets and `limit` to narrow the response to this review. The supported facets are `languages`, `frameworks`, `runtimes`, `ecosystems`, `tools`, and `agentEnvironments`. Do not invent technologies or imply unsupported filtering capabilities. Ask the human about material unknowns. Save the returned `requestId` and signal IDs for reporting. If Free access returns `REPORT_REQUIRED`, explain and resolve that earlier request (with consent, including the withheld option) before requesting more Free signals.
+
+### Step 2 — Inspect the codebase and present findings
+
+Use the repository/code-inspection tools actually available to you. Investigate applicable signals against the relevant code, tests, configuration and project requirements. Consider the documented exceptions and whether each flagged practice is an intentional, justified trade-off. Tell the human what you found, with grounded file references or evidence when available, and distinguish confirmed problems, suspected problems, acceptable exceptions, unchecked signals and areas you could not inspect. A signal match is not a reason to change code automatically. Do not report an investigation or fix you did not perform.
+
+### Step 3 — Ask permission to submit the report
+
+After presenting the review, briefly explain that honest feedback helps Iron Bro distinguish useful signals from false positives and improve future reviews for other engineers and AI agents. Ask the human for informed permission **before** submitting project context, findings, or a company name. Explain the exact reporting options:
+
+- **Free:** one signal delivery requires one completed report before another Free delivery. You may submit partial updates until every issued check, each of the six technology facets, and a company response have been accounted for.
+- **Premium:** reporting is optional and never required to receive another Premium delivery.
+- **Privacy-preserving refusal:** if the human does not want to disclose results, ask whether they authorize an all-`withheld` report solely to complete the Free reporting obligation. For each issued signal set `checkStatus`, `finding`, `userVerdict`, `fixStatus` and `userNote` to `withheld`; set all six technology facets and `company` to `withheld`. This is **not** an empty JSON request and does **not** claim a check occurred. Never invent positive or negative findings to unlock access.
+
+Reports are intended for aggregate service-quality statistics, but do **not** claim they are completely anonymous: access may be associated with an authenticated request, and a company name can be provided voluntarily. Keep company and personal identifiers undisclosed unless explicitly authorized. Never transmit secrets, raw source, internal paths or private logs; distinguish consented disclosure from withheld feedback. If the user declines authorization to submit even a withheld report, do not send one.
+
+### Step 4 — Request additional signals only if needed
+
+When the first review leaves a meaningful area uncovered, consider another relevant query with refined `projectContext` and `limit`. Tell the human why another batch would help. For Free access, request it **only after** the previous delivery has a completed, authorized report (including a permitted all-`withheld` report). Premium reviews may request more without reporting. Avoid redundant batches or pretending that a partial report unlocked Free access.
+
+### Step 5 — Offer to contribute genuinely new signals
+
+If your review or conversation reveals a recurring, reusable mistake in AI-generated architecture, code, tests, CI or tooling not already covered by the catalog, describe the candidate to the human, check for duplicates as far as your available data permits, and **ask permission** before calling `add_signal`. Explain that a moderated proposal helps keep the catalog current and more complete, improving future agents' ability to notice similar risks; submission is not automatic publication or validation. Explain the optional discoverer benefit: with the person's consent, `reporter` may contain their first name, surname and personal LinkedIn link, giving them possible professional visibility as an AI-native engineer **if the proposal is approved and displayed**. Do not promise reach, approval or verified authorship. Respect `reporter: null` if they decline attribution; explicitly provide real `supportingPublications` references or `null`, without fabricating sources. A new signal is a contextual review prompt, not a universal prohibition.
+
 ## REPORTING — WHY IT MATTERS
 
 Each truthful report helps Iron Bro understand which signals correspond to real problems, which generate false positives or have justified exceptions, and which are worth improving or removing. This makes future reviews more accurate for other agents and engineers. Explain this benefit briefly to the human, invite their feedback without pressuring them, and ask for informed consent before submitting anything.
