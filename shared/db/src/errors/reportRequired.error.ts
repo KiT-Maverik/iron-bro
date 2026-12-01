@@ -18,6 +18,7 @@ export const REPORT_REQUIRED_AGENT_MESSAGE = [
     'Never infer your exact model or harness from a generic ChatGPT/Claude/Gemini label, a user-agent string or an unverified assumption. Distinguish verified platform metadata from self-reported identity.',
     'If the human cannot confirm a value, or does not want to disclose it, use "withheld" wherever the reporting schema supports it. Otherwise leave optional metadata unspecified. Never invent values to complete the report.',
     'Use the pending request ID, missing context fields and pending signal IDs supplied with this error to resume reporting, even if the original agent context is no longer available.',
+    'hasReporterProfile tells you whether the authenticated human already has a contributor profile even while a free request is blocked. Do not call get_reporter_profile merely to test existence; never create a profile or link a proposal without separate consent.',
 ].join('\n');
 
 export type ReportRequiredPendingCheck = {
