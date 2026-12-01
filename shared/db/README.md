@@ -41,12 +41,13 @@ Each answered check has `reportedAt`. A `served` row has `reportedAt=null`. Othe
 
 1. At least one signal was issued, and **every** issued `review_checks` row has `checkStatus != 'served'`.
 2. Every one of the six project-context facets is present: `languages`, `frameworks`, `runtimes`, `ecosystems`, `tools`, `agentEnvironments`. A value of `'withheld'` is present/complete; a missing facet is not. Empty arrays are explicit disclosed values, distinct from `withheld`.
+3. A `company` response has been provided: a user-authorized name or `'withheld'`. `company = NULL` means this part of the report is still missing.
 
 `isReported=true` always corresponds to non-null `reportedAt`; their consistency is checked by PostgreSQL. **This is not a PostgreSQL-generated column or trigger.** `syncReviewReportedState` is exported from the restricted package. The eventual MCP `report` handler must call it **within the same database transaction**, after updating the checks and merging the six context facets. It recomputes `isReported` from actual rows, and sets/clears `reportedAt` accordingly. Lock the session row before applying updates to prevent concurrent reports or requests racing with state reconciliation. A partial report cannot mark the session as complete.
 
-The `REPORT_REQUIRED` error should return `requestId`, remaining `review_checks` with names and summaries from `signals`, progress counts, and missing context fields. Instruct the agent to ask its user for permission to send reports, present the free-with-report and premium-without-report options, and explain that every result/context field can be set to `withheld` instead of revealing private data. The response must remain useful after a lost or changed agent context.
+The `REPORT_REQUIRED` error should return `requestId`, remaining `review_checks` with names and summaries from `signals`, progress counts, missing context fields, and a `missingCompany` boolean. Instruct the agent to ask its user for permission to send reports, present the free-with-report and premium-without-report options, and explain that every result/context field can be set to `withheld` instead of revealing private data. The response must remain useful after a lost or changed agent context.
 
-The canonical safe `createReportRequiredError` response constructor and `REPORT_REQUIRED_AGENT_MESSAGE` are exported from `@art/db/safe`. They additionally instruct the agent: **if it cannot reliably determine a parameter, it must ask its human rather than inventing it**, including provider/model/version, the agent or harness, execution platform, agent environment, and project technology stack. Do not claim a self-reported model/harness identity is verified. Where the schema supports it, `withheld` remains a valid outcome when the human cannot confirm or declines disclosure; unknown optional runtime metadata should otherwise be omitted. The MCP server must supply real pending data and use this canonical message when it implements `REPORT_REQUIRED` (there is no deployed MCP handler yet).
+The canonical safe `createReportRequiredError` response constructor and `REPORT_REQUIRED_AGENT_MESSAGE` are exported from `@art/db/safe`. They additionally instruct the agent: **if it cannot reliably determine a parameter, it must ask its human rather than inventing it**, including provider/model/version, the agent or harness, execution platform, agent environment, and project technology stack or company. Do not claim a self-reported model/harness identity is verified. Where the schema supports it, `withheld` remains a valid outcome when the human cannot confirm or declines disclosure; unknown optional runtime metadata should otherwise be omitted. The MCP server must supply real pending data and use this canonical message when it implements `REPORT_REQUIRED` (there is no deployed MCP handler yet).
 
 ## MCP reporting contract
 
@@ -55,6 +56,7 @@ The canonical safe `createReportRequiredError` response constructor and `REPORT_
 ```ts
 {
     requestId: 'uuid',
+    company: 'withheld', // or a company name, with explicit permission
     projectContext: {
         languages: ['typescript'],
         frameworks: 'withheld',
@@ -73,9 +75,11 @@ The canonical safe `createReportRequiredError` response constructor and `REPORT_
 }
 ```
 
-Each **submitted** check has all fields, but the `checks` list can be partial and `projectContext` can contain only some of the six facets. At least one check or one context facet must be supplied. A complete privacy-preserving report may set every context facet to `withheld` and every check's `checkStatus`, `finding`, `userVerdict`, `fixStatus`, `userNote` to `withheld`. This legitimately unblocks free requests without adding fabricated checked/not-found statistics. On persistence, `withheld` for non-status fields becomes `null`; the status itself is kept as `withheld`. Strict validation rejects duplicate signal IDs, extra fields and inconsistent status combinations.
+Each **submitted** check has all fields, but the `checks` list can be partial and `projectContext` can contain only some of the six facets. At least one check, context facet or company value must be supplied. Company may be sent in a later partial report, but is needed to complete the free report; `'withheld'` is accepted. A complete privacy-preserving report may set `company` and every context facet to `withheld` and every check's `checkStatus`, `finding`, `userVerdict`, `fixStatus`, `userNote` to `withheld`. This legitimately unblocks free requests without adding fabricated checked/not-found statistics. On persistence, `withheld` for non-status fields becomes `null`; the status itself is kept as `withheld`. Strict validation rejects duplicate signal IDs, extra fields and inconsistent status combinations.
 
-The report content is intended only for **aggregate signal frequency and usefulness statistics**. Do not send or store source code, repository names, file paths, secrets, company identities or raw logs by default. Rare technology combinations can sometimes be identifying, so aggregations must have privacy thresholds and must not disclose per-account context or findings. Agent output is self-reported and not independently verified by virtue of being submitted.
+The report content is intended primarily for **aggregate signal frequency and usefulness statistics**. Company names are an **explicit, opt-in exception** for possible future attribution; ask the human before sending a company name, never derive it from repository metadata or code, and let the human use `'withheld'` instead. Store a supplied company on `review_sessions.company`, not on every atomic `review_checks` row. Do not send source code, repository names, file paths, secrets or raw logs. Rare technology combinations and company names can be identifying, so public statistics must use privacy thresholds, avoid exposing per-account reports, and keep company identity private by default.
+
+**Company attribution is self-reported and unverified.** A report containing `company: 'Netflix'` must not be presented as confirmed work by Netflix, employment, endorsement, or independent validation of a finding. An eventual company-backed credibility badge or public company name requires a separate, verified and consented process, beyond the current DB/MCP contract. Agent output is self-reported and not independently verified by virtue of being submitted.
 
 ## Signal taxonomy and provenance
 
