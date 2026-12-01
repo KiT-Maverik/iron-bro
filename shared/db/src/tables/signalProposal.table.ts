@@ -1,5 +1,7 @@
-import { sql } from 'drizzle-orm';
+import { inArray, sql } from 'drizzle-orm';
 import { check, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+
+import { signalProposalConstraints } from '../constants/signalProposal.constraints.js';
 
 import { SignalCategory_Enum, Signals_Table } from './signal.table';
 import { Users_Table } from './user.table';
@@ -12,14 +14,14 @@ export const SignalProposals_Table = pgTable(
         submittedByUserId: uuid('submitted_by_user_id')
             .notNull()
             .references(() => Users_Table.id, { onDelete: 'restrict' }),
-        status: text('status', { enum: ['pending', 'approved', 'rejected'] })
+        status: text('status', { enum: signalProposalConstraints.status.enum })
             .notNull()
             .default('pending'),
         approvedSignalId: text('approved_signal_id')
             .references(() => Signals_Table.id, { onDelete: 'restrict' }),
         name: text('name').notNull(),
         summary: text('summary').notNull(),
-        source: text('source', { enum: ['human', 'ai'] }).notNull(),
+        source: text('source', { enum: signalProposalConstraints.source.enum }).notNull(),
         categories: SignalCategory_Enum('categories').array().notNull().default(sql`ARRAY[]::signal_category[]`),
         languages: text('languages').array().notNull().default(sql`ARRAY[]::text[]`),
         frameworks: text('frameworks').array().notNull().default(sql`ARRAY[]::text[]`),
@@ -39,8 +41,8 @@ export const SignalProposals_Table = pgTable(
     (table) => [
         index('signal_proposals_status_created_idx').on(table.status, table.createdAt),
         index('signal_proposals_submitted_by_idx').on(table.submittedByUserId),
-        check('signal_proposals_status_valid', sql`${table.status} IN ('pending', 'approved', 'rejected')`),
-        check('signal_proposals_source_valid', sql`${table.source} IN ('human', 'ai')`),
+        check('signal_proposals_status_valid', inArray(table.status, signalProposalConstraints.status.enum)),
+        check('signal_proposals_source_valid', inArray(table.source, signalProposalConstraints.source.enum)),
         check('signal_proposals_languages_agnostic_exclusive', sql`NOT ('agnostic' = ANY(${table.languages})) OR ${table.languages} = ARRAY['agnostic']::text[]`),
         check('signal_proposals_frameworks_agnostic_exclusive', sql`NOT ('agnostic' = ANY(${table.frameworks})) OR ${table.frameworks} = ARRAY['agnostic']::text[]`),
         check('signal_proposals_review_consistent', sql`
