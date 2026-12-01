@@ -11,7 +11,7 @@
     "app:start": "next start",
     "app:build": "next build",
     "code:check-types": "tsc --noEmit",
-    "code:lint": "eslint app content mcp mocks next.config.ts",
+    "code:lint": "eslint app content mcp mocks seo next.config.ts",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -19,7 +19,8 @@
     "test:content": "tsx --test content/*.test.ts",
     "test:catalog": "tsx --test app/signals/_utils/*.test.ts",
     "test:mocks": "tsx --test mocks/*.test.ts",
-    "msw:init": "msw init public"
+    "msw:init": "msw init public",
+    "test:seo": "tsx --test seo/*.test.ts"
   },
   "dependencies": {
     "@iron-bro/api": "^0.1.0",

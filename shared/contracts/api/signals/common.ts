@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { Signal_Select_Schema } from '@iron-bro/db/safe';
 import { McpSignal_Schema } from '../../mcp/common';
 
@@ -5,6 +6,8 @@ import { McpSignal_Schema } from '../../mcp/common';
 export const PublicSignal_Schema = McpSignal_Schema.safeExtend({
     description: Signal_Select_Schema.shape.description,
 });
+
+export type PublicSignal = z.infer<typeof PublicSignal_Schema>;
 
 export const PublicSignalSummary_Schema = PublicSignal_Schema.pick({
     id: true,
@@ -16,3 +19,8 @@ export const PublicSignalSummary_Schema = PublicSignal_Schema.pick({
     languages: true,
     frameworks: true,
 });
+
+/** Canonical signal ID boundary, reused by detail and legacy statistics routes. */
+export const SignalId_Input_Schema = z.object({
+    id: z.string().trim().min(1).max(128),
+}).strict();

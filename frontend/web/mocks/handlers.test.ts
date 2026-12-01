@@ -3,11 +3,12 @@ import { after, afterEach, before, test } from 'node:test';
 
 import { setupServer } from 'msw/node';
 
-import { getSignal, listSignals, PublicApiError } from '@art/api';
+import { getSignal, listSignals, PublicApiError } from '@iron-bro/api';
 import {
   GetSignal_Output_Schema,
+  PublicSignal_Schema,
   ListSignals_Output_Schema,
-} from '@art/contracts/api';
+} from '@iron-bro/contracts/api';
 
 import { mockSignals } from './fixtures';
 import { signalHandlers } from './handlers';
@@ -23,7 +24,7 @@ after(() => server.close());
 test('fixtures conform to the exact public detail contract', () => {
   assert.ok(mockSignals.length >= 13);
   assert.equal(new Set(mockSignals.map((signal) => signal.id)).size, mockSignals.length);
-  for (const signal of mockSignals) assert.deepEqual(GetSignal_Output_Schema.parse(signal), signal);
+  for (const signal of mockSignals) assert.deepEqual(PublicSignal_Schema.parse(signal), signal);
   assert.ok(mockSignals.some((item) => item.id === 'SE-018'));
   assert.ok(mockSignals.some((item) => item.id === 'AR-023'));
 });
@@ -51,6 +52,9 @@ test('full signal details work without starting Express or PostgreSQL', async ()
   assert.ok(signal.detection);
   assert.ok(signal.exceptions);
   assert.ok(signal.categories.includes('security'));
+  GetSignal_Output_Schema.parse(signal);
+  assert.equal(signal.statistics.available, false);
+  assert.deepEqual(signal.statistics.delivery, {});
 });
 
 test('invalid categories and missing signals return the same API errors', async () => {

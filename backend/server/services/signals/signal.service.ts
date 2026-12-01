@@ -1,12 +1,14 @@
 import { and, asc, eq, gt, sql } from 'drizzle-orm';
-import { Signals_Table } from '@iron-bro/db/restricted';
+import { Signals_Table, SignalStatistics_Table } from '@iron-bro/db/restricted';
 import {
   GetSignal_Input_Schema, GetSignal_Output_Schema,
   ListSignals_Input_Schema, ListSignals_Output_Schema,
+  GetSignalStatistics_Output_Schema,
 } from '@iron-bro/contracts/api';
 import type { GetSignal_Input, ListSignals_Input } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { signalPublicProjection, signalSummaryProjection } from './signal.projection.js';
+import { organizeSignalStatistics } from './signalStatistics.projection.js';
 
 export async function listPublishedSignals(raw: ListSignals_Input) {
   const input = ListSignals_Input_Schema.parse(raw);
@@ -30,5 +32,38 @@ export async function getPublishedSignal(raw: GetSignal_Input) {
   const {id} = GetSignal_Input_Schema.parse(raw);
   const [signal] = await db.select(signalPublicProjection).from(Signals_Table)
     .where(eq(Signals_Table.id, id)).limit(1);
-  return signal ? GetSignal_Output_Schema.parse(signal) : null;
+  if (!signal) return null;
+  const statistics = organizeSignalStatistics(await loadPublicSignalStatisticBuckets(id));
+  return GetSignal_Output_Schema.parse({...signal, statistics});
+}
+
+// Minimum global reporting volume and bucket frequency for public read access.
+// Suppressed buckets are *unknown*, not zeros; no per-user data is exposed.
+const MIN_PUBLIC_DELIVERIES = 10;
+const MIN_PUBLIC_BUCKET_COUNT = 5;
+
+async function loadPublicSignalStatisticBuckets(id: string) {
+  const rows = await db.select({
+    parameter: SignalStatistics_Table.parameter,
+    value: SignalStatistics_Table.value,
+    count: SignalStatistics_Table.count,
+  }).from(SignalStatistics_Table).where(eq(SignalStatistics_Table.signalId, id));
+
+  const total = rows
+    .filter(row => row.parameter === 'delivery' && row.value === 'served')
+    .reduce((count, row) => count + row.count, 0);
+  return GetSignalStatistics_Output_Schema.parse({
+    signalId: id,
+    available: total >= MIN_PUBLIC_DELIVERIES,
+    buckets: total >= MIN_PUBLIC_DELIVERIES
+      ? rows.filter(row => row.count >= MIN_PUBLIC_BUCKET_COUNT)
+      : [],
+  });
+}
+
+export async function getPublishedSignalStatistics(raw: {id: string}) {
+  const {id} = GetSignal_Input_Schema.parse(raw);
+  const [signal] = await db.select({id: Signals_Table.id}).from(Signals_Table)
+    .where(eq(Signals_Table.id, id)).limit(1);
+  return signal ? loadPublicSignalStatisticBuckets(id) : null;
 }

@@ -231,7 +231,7 @@ export const homePageContent = {
               "architectureStyles", "languages", "frameworks", "runtimes",
               "ecosystems", "tools", "agentEnvironments", "problem",
               "consequences", "detection", "remediation", "exceptions",
-              "supportingPublications", "reporter", "description",
+              "supportingPublications", "reporter", "description", "statistics",
             ],
           },
           notFoundStatus: 404,

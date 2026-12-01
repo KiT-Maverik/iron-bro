@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { reportDisclosureValue, reviewSessionConstraints } from '../constants/reviewSession.constraints.js';
-import { reviewCheckConstraints, reportedCheckStatuses, reportPlaceholderValues } from '../constants/reviewCheck.constraints.js';
+import { reviewCheckConstraints, reportedCheckStatuses } from '../constants/reviewCheck.constraints.js';
 import { technologyFacetKeys } from '../constants/signal.constraints.js';
 
 /**
@@ -22,9 +22,9 @@ export const ReviewProjectContextPatch_Schema = z.object(
 export const ReviewReportItem_Schema = z.object({
     signalId: z.string().min(reviewCheckConstraints.signalId.minLength),
     checkStatus: z.enum(reportedCheckStatuses),
-    finding: z.enum([...reviewCheckConstraints.finding.enum, ...reportPlaceholderValues]),
-    userVerdict: z.enum([...reviewCheckConstraints.userVerdict.enum, ...reportPlaceholderValues]),
-    fixStatus: z.enum([...reviewCheckConstraints.fixStatus.enum, ...reportPlaceholderValues]),
+    finding: z.enum(reviewCheckConstraints.finding.enum),
+    userVerdict: z.enum(reviewCheckConstraints.userVerdict.enum),
+    fixStatus: z.enum(reviewCheckConstraints.fixStatus.enum),
     userNote: z.string().min(1),
 }).strict().superRefine((item, context) => {
     if (item.checkStatus === 'withheld') {

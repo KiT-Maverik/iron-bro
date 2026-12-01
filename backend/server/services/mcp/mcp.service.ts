@@ -1,7 +1,7 @@
 import { and, asc, count, eq, gt, sql, type SQL } from 'drizzle-orm';
 import {
   createReportRequiredError, ReviewChecks_Table, ReviewSessions_Table,
-  SignalProposals_Table, Signals_Table, Subscriptions_Table,
+  SignalProposals_Table, Signals_Table, SignalStatistics_Table, Subscriptions_Table,
   Users_Table, ReporterProfiles_Table, syncReviewReportedState,
 } from '@iron-bro/db/restricted';
 import { technologyFacetKeys } from '@iron-bro/db/safe';
@@ -15,6 +15,7 @@ import type {
 import { AddSignal_Validation_Schema, Report_Validation_Schema } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
+import { collectDeliveryIncrements, collectStatisticIncrements, selectUnreportedChecks } from './report-statistics.js';
 import { createSignalPage, readSignalCursor } from './signalCursor.js';
 import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.service.js';
 
@@ -130,13 +131,17 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
     await tx.insert(ReviewChecks_Table).values(signals.map(s => ({
       reviewSessionId: session.id, signalId: s.id,
     })));
+    // Includes Free and Premium, and signals never subsequently reported.
+    // Same transaction: failed delivery persistence cannot inflate the count.
+    await tx.insert(SignalStatistics_Table).values(collectDeliveryIncrements(signals.map(s => s.id)))
+      .onConflictDoUpdate({
+        target: [SignalStatistics_Table.signalId, SignalStatistics_Table.parameter, SignalStatistics_Table.value],
+        set: {count: sql`${SignalStatistics_Table.count} + excluded.count`},
+      });
     const result = {requestId: session.id, isPremium, signals, pagination, hasReporterProfile};
     return isPremium ? GetSignalsPremiumApi_Response_Schema.parse(result) : GetSignalsApi_Response_Schema.parse(result);
   });
 }
-
-const nullable = (value: string): string | null =>
-  value === 'skipped' || value === 'withheld' ? null : value;
 
 export async function saveReport(raw: ReportApi_Request, userId: string) {
   const input = Report_Validation_Schema.parse(raw);
@@ -152,28 +157,39 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
     if (input.checks.some(c => !issued.has(c.signalId))) {
       throw new McpHttpError(400, 'UNKNOWN_CHECK', 'Report references a signal not issued in this review');
     }
+    const newlyReported = [];
     for (const check of input.checks) {
-      const checked = check.checkStatus === 'checked';
       const previous = issued.get(check.signalId)!;
-      const finding = checked ? check.finding as 'not-found' | 'suspected' | 'not-applicable' : null;
-      const userVerdict = checked ? nullable(check.userVerdict) as 'confirmed' | 'false-positive' | 'irrelevant' | 'trivial' | 'spam' | null : null;
-      const fixStatus = checked ? nullable(check.fixStatus) as 'fixed' | 'deferred' | 'wont-fix' | null : null;
-      const userNote = checked ? nullable(check.userNote) : null;
-      // Repeated identical reports are idempotent: do not rewrite audit timestamps.
-      if (previous.checkStatus === check.checkStatus && previous.finding === finding &&
-          previous.userVerdict === userVerdict && previous.fixStatus === fixStatus &&
-          previous.userNote === userNote) continue;
+      // First submitted answer wins, even if a later payload differs. A later call may
+      // only report previously served checks that the agent initially omitted.
+      if (previous.checkStatus !== 'served') continue;
+
       await tx.update(ReviewChecks_Table).set({
-        checkStatus: check.checkStatus, finding, userVerdict, fixStatus, userNote,
-        checkedAt: checked ? previous.checkedAt ?? new Date() : null,
-        reportedAt: previous.reportedAt ?? new Date(),
+        checkStatus: check.checkStatus, finding: check.finding,
+        userVerdict: check.userVerdict, fixStatus: check.fixStatus, userNote: check.userNote,
+        checkedAt: check.checkStatus === 'checked' ? new Date() : null,
+        reportedAt: new Date(),
       }).where(and(eq(ReviewChecks_Table.reviewSessionId, session.id),
-        eq(ReviewChecks_Table.signalId, check.signalId)));
+        eq(ReviewChecks_Table.signalId, check.signalId),
+        eq(ReviewChecks_Table.checkStatus, 'served')));
+      newlyReported.push(check);
     }
 
+    const increments = collectStatisticIncrements(newlyReported);
+    if (increments.length) {
+      // Every counted check transitions served -> reported once. Updates are serialized
+      // by the locked review_session row, and duplicate deliveries never count twice.
+      await tx.insert(SignalStatistics_Table).values(increments).onConflictDoUpdate({
+        target: [SignalStatistics_Table.signalId, SignalStatistics_Table.parameter, SignalStatistics_Table.value],
+        set: {count: sql`${SignalStatistics_Table.count} + excluded.count`},
+      });
+    }
+
+    // First disclosure wins for every facet and company too. Later partial calls may
+    // fill missing values but must never replace information the user already sent.
     await tx.update(ReviewSessions_Table).set({
-      projectContext: {...session.projectContext, ...input.projectContext},
-      company: input.company ?? session.company,
+      projectContext: {...input.projectContext, ...session.projectContext},
+      company: session.company ?? input.company ?? null,
     }).where(eq(ReviewSessions_Table.id, session.id));
     await syncReviewReportedState(tx, session.id);
     const [updated] = await tx.select().from(ReviewSessions_Table)

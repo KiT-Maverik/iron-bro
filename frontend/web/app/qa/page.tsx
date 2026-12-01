@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 
 import { qaContent } from "../../content/qa.content";
+import { getSiteOrigin } from "../../seo/siteOrigin";
 import { SiteFooter, SiteHeader } from "../_components/SiteChrome";
 import styles from "../page.module.css";
 
 export const metadata: Metadata = {
   title: qaContent.seo.title,
   description: qaContent.seo.description,
+  ...(getSiteOrigin() ? {
+    alternates: { canonical: "/qa" },
+    openGraph: { title: qaContent.seo.title, description: qaContent.seo.description, url: "/qa" },
+  } : {}),
 };
 
 export default function QaPage() {

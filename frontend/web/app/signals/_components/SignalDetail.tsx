@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useGetSignal } from "@iron-bro/api-hooks/endpoints/visitor/signals";
 import type { SignalCategory } from "../_utils/categories";
 import { categoryLabel } from "../_utils/categoryLabel";
+import { SignalStatistics } from "./SignalStatistics";
 import { signalsPageContent as copy } from "../../../content/signals.content";
 import styles from "../signals.module.css";
 
@@ -131,6 +132,7 @@ export function SignalDetail({ signalId, category }: Props) {
           <p className={styles.sourceNote}>{copy.detail.sourceNote}</p>
         </aside>
       </div>
+      <SignalStatistics statistics={signal.statistics} />
     </article>
   );
 }

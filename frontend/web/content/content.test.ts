@@ -1,5 +1,5 @@
 import { apiModule, visitorRoute } from "@iron-bro/api";
-import { PublicSignal_Schema, PublicSignalSummary_Schema } from "@iron-bro/contracts/api";
+import { GetSignal_Output_Schema, PublicSignalSummary_Schema } from "@iron-bro/contracts/api";
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -91,7 +91,7 @@ test("agent homepage discovers both public signal endpoints without inventing a 
   assert.equal(detail.response.type, "object");
   assert.deepEqual(
     [...detail.response.fields].sort(),
-    Object.keys(PublicSignal_Schema.shape).sort(),
+    Object.keys(GetSignal_Output_Schema.shape).sort(),
   );
   assert.equal(detail.notFoundStatus, 404);
 
