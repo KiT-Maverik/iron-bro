@@ -41,8 +41,8 @@ export const SignalProposals_Table = pgTable(
     (table) => [
         index('signal_proposals_status_created_idx').on(table.status, table.createdAt),
         index('signal_proposals_submitted_by_idx').on(table.submittedByUserId),
-        check('signal_proposals_status_valid', inArray(table.status, [...signalProposalConstraints.status.enum])),
-        check('signal_proposals_source_valid', inArray(table.source, [...signalProposalConstraints.source.enum])),
+        check('signal_proposals_status_valid', inArray(table.status, [...signalProposalConstraints.status.enum]).inlineParams()),
+        check('signal_proposals_source_valid', inArray(table.source, [...signalProposalConstraints.source.enum]).inlineParams()),
         check('signal_proposals_languages_agnostic_exclusive', sql`NOT ('agnostic' = ANY(${table.languages})) OR ${table.languages} = ARRAY['agnostic']::text[]`),
         check('signal_proposals_frameworks_agnostic_exclusive', sql`NOT ('agnostic' = ANY(${table.frameworks})) OR ${table.frameworks} = ARRAY['agnostic']::text[]`),
         check('signal_proposals_review_consistent', sql`
