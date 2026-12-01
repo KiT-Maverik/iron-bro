@@ -51,8 +51,20 @@ describe('reusable entity constraints', () => {
         assert.equal(signalConstraints.supportingPublications.items.type, 'object');
         assert.equal(signalProposalConstraints.reporter, signalConstraints.reporter);
         assert.equal(signalProposalConstraints.supportingPublications, signalConstraints.supportingPublications);
+        assert.equal(signalProposalConstraints.architectureStyles, signalConstraints.architectureStyles);
         assert.equal(supportingPublicationConstraints.link.format, 'url');
         assert.equal(signalReporterConstraints.linkedinUrl.format, 'url');
+    });
+
+    test('architecture styles are separate from the six required reporting facets', () => {
+        assert.equal(technologyFacetKeys.includes('architectureStyles' as never), false);
+        assert.equal(Signals_Table.architectureStyles.name, 'architecture_styles');
+        assert.equal(SignalProposals_Table.architectureStyles.name, 'architecture_styles');
+        const values = signalConstraints.architectureStyles.items.suggestedValues;
+        assert.equal(new Set(values).size, values.length);
+        assert.ok(values.includes('microservices'));
+        assert.ok(values.includes('microfrontends'));
+        assert.ok(values.includes('modular-monolith'));
     });
 
     test('all six catalog technology facets are available to report validation', () => {
