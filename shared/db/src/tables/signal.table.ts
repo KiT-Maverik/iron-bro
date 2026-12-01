@@ -1,4 +1,4 @@
-import type { TechnologyFacetArray } from '../constants/signal.constraints.js';
+import type { ArchitectureStyleArray, TechnologyFacetArray } from '../constants/signal.constraints.js';
 import type { SignalReporter, SignalSupportingPublication } from '../schemas/signalAttribution.schema.js';
 
 import { inArray, sql } from 'drizzle-orm';
@@ -18,6 +18,7 @@ export const Signals_Table = pgTable(
         summary: text('summary').notNull(),
         source: text('source', { enum: signalConstraints.source.enum }).notNull(),
         categories: SignalCategory_Enum('categories').array().notNull().default(sql`ARRAY[]::signal_category[]`),
+        architectureStyles: text('architecture_styles').array().$type<ArchitectureStyleArray>().notNull().default(sql`ARRAY[]::text[]`),
         languages: text('languages').array().$type<TechnologyFacetArray<'languages'>>().notNull().default(sql`ARRAY[]::text[]`),
         frameworks: text('frameworks').array().$type<TechnologyFacetArray<'frameworks'>>().notNull().default(sql`ARRAY[]::text[]`),
         runtimes: text('runtimes').array().$type<TechnologyFacetArray<'runtimes'>>().notNull().default(sql`ARRAY[]::text[]`),
@@ -43,6 +44,7 @@ export const Signals_Table = pgTable(
         check('signals_source_valid', inArray(table.source, [...signalConstraints.source.enum]).inlineParams()),
         check('signals_languages_agnostic_exclusive', sql`NOT ('agnostic' = ANY(${table.languages})) OR ${table.languages} = ARRAY['agnostic']::text[]`),
         check('signals_frameworks_agnostic_exclusive', sql`NOT ('agnostic' = ANY(${table.frameworks})) OR ${table.frameworks} = ARRAY['agnostic']::text[]`),
+        check('signals_architecture_styles_agnostic_exclusive', sql`NOT ('agnostic' = ANY(${table.architectureStyles})) OR ${table.architectureStyles} = ARRAY['agnostic']::text[]`),
     ],
 );
 
