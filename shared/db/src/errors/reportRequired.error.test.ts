@@ -13,6 +13,7 @@ describe('REPORT_REQUIRED MCP error', () => {
                 { signalId: 'TEST-003', name: 'Complex tests', summary: 'Tests combine unrelated concerns' },
             ],
             missingProjectContext: ['frameworks', 'agentEnvironments'],
+            missingCompany: true,
         });
         assert.equal(result.code, 'REPORT_REQUIRED');
         assert.deepEqual(result.progress, { total: 5, reported: 3, remaining: 2 });
@@ -20,6 +21,7 @@ describe('REPORT_REQUIRED MCP error', () => {
         assert.equal(result.nextAction.requestId, result.pendingRequestId);
         assert.deepEqual(result.pendingChecks.map(check => check.signalId), ['CI-001', 'TEST-003']);
         assert.deepEqual(result.missingProjectContext, ['frameworks', 'agentEnvironments']);
+        assert.equal(result.missingCompany, true);
     });
 
     test('instructs agents to ask humans about uncertain model and harness information', () => {
@@ -37,6 +39,8 @@ describe('REPORT_REQUIRED MCP error', () => {
             'ecosystem',
             'tools',
             'self-reported',
+            'company',
+            'explicit human permission',
             'withheld',
         ]) {
             assert.ok(REPORT_REQUIRED_AGENT_MESSAGE.toLowerCase().includes(keyword.toLowerCase()), keyword);
