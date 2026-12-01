@@ -36,14 +36,21 @@ export const signalConstraints = {
                 'ai-engineering',
                 'api',
                 'architecture',
+                'accessibility',
                 'backend',
                 'ci',
                 'cloud',
+                'data-engineering',
                 'database',
                 'dependencies',
                 'documentation',
                 'frontend',
                 'github',
+                'mobile',
+                'observability',
+                'other',
+                'performance',
+                'reliability',
                 'security',
                 'testing',
                 'tooling',
@@ -51,6 +58,16 @@ export const signalConstraints = {
             ] as const,
         },
     },
+    /**
+     * Applicability of the signal to architectural styles (not a review category
+     * and NOT one of the six required reporting facets). Empty = unclassified,
+     * not universal. Use 'agnostic' explicitly only when style-independent.
+     * These are suggested values; new architectural approaches stay valid.
+     */
+    architectureStyles: { type: 'array', items: { type: 'string', suggestedValues: [
+        'agnostic', 'monolith', 'modular-monolith', 'microservices',
+        'microfrontends', 'serverless', 'event-driven',
+    ] as const } },
     languages: { type: 'array', items: { type: 'string', suggestedValues: [
         'agnostic', 'typescript', 'javascript', 'python', 'rust',
         'go', 'java', 'kotlin', 'swift', 'c',
@@ -105,3 +122,9 @@ export type Runtime = TechnologyFacetValue<'runtimes'>;
 export type Ecosystem = TechnologyFacetValue<'ecosystems'>;
 export type Tool = TechnologyFacetValue<'tools'>;
 export type AgentEnvironment = TechnologyFacetValue<'agentEnvironments'>;
+/** Architectural styles are independent of language/framework and reporting requirements. */
+export type ArchitectureStyle = OpenStringChoice<
+    (typeof signalConstraints.architectureStyles)['items']['suggestedValues'][number]
+>;
+export type ArchitectureStyleArray = ArchitectureStyle[];
+
