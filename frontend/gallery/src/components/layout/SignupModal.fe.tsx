@@ -3,9 +3,9 @@
 import { useState, type FormEvent } from 'react';
 import { Alert, Box, Button, Divider, Stack, TextField, Typography } from '@mui/material';
 
-import type { Register_RequestPayload } from '@art/contracts';
-import { useRegister } from '@art/api-hooks';
-import { password_Constraints } from '@art/contracts';
+import type { Register_RequestPayload } from '@iron-bro/contracts';
+import { useRegister } from '@iron-bro/api-hooks';
+import { password_Constraints } from '@iron-bro/contracts';
 
 import { useModal } from '@contexts';
 import { PasswordInput, PasswordValidator } from '@widgets';

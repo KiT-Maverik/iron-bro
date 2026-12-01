@@ -1,5 +1,5 @@
 {
-  "name": "@art/server",
+  "name": "@iron-bro/server",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -21,9 +21,9 @@
     "test:signal-routes": "tsx --test routes/visitor/signals/*/*.test.ts"
   },
   "dependencies": {
-    "@art/api": "^0.1.0",
-    "@art/db": "^0.1.0",
-    "@art/contracts": "^0.1.0",
+    "@iron-bro/api": "^0.1.0",
+    "@iron-bro/db": "^0.1.0",
+    "@iron-bro/contracts": "^0.1.0",
     "cors": "^2.8.5",
     "dotenv": "^18.0.0",
     "express": "^4.21.2",

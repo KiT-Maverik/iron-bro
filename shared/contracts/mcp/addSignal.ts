@@ -4,8 +4,8 @@ import {
     SignalProposalAuthoring_Schema,
     SignalProposal_Select_Schema,
     signalConstraints,
-} from '@art/db/safe';
-import type { SignalProposal_Insert } from '@art/db/safe';
+} from '@iron-bro/db/safe';
+import type { SignalProposal_Insert } from '@iron-bro/db/safe';
 
 import { McpPublication_Schema, McpReporter_Schema } from './common';
 

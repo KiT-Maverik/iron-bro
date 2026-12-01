@@ -1,18 +1,18 @@
 export const dbAccessRules = {
     paths: [
         {
-            name: '@art/db/restricted',
-            message: 'Database restricted runtime API is backend-only. Use @art/db/safe instead.',
+            name: '@iron-bro/db/restricted',
+            message: 'Database restricted runtime API is backend-only. Use @iron-bro/db/safe instead.',
         },
         {
-            name: '@art/db/restricted/types',
-            message: 'Database restricted types are backend-only. Use @art/db/safe/types instead.',
+            name: '@iron-bro/db/restricted/types',
+            message: 'Database restricted types are backend-only. Use @iron-bro/db/safe/types instead.',
         },
     ],
 
     patterns: [
         {
-            group: ['@art/db/restricted/**'],
+            group: ['@iron-bro/db/restricted/**'],
             message: 'Database restricted API is backend-only.',
         },
     ],
@@ -21,14 +21,14 @@ export const dbAccessRules = {
 export const serverAccessRules = {
     paths: [
         {
-            name: '@art/server',
+            name: '@iron-bro/server',
             message: 'Server package is backend-only. Use its public contract package instead.',
         },
     ],
 
     patterns: [
         {
-            group: ['@art/server/**'],
+            group: ['@iron-bro/server/**'],
             message: 'Server package is backend-only.',
         },
     ],
@@ -37,19 +37,19 @@ export const serverAccessRules = {
 export const authSchemaImportRules = {
     paths: [
         {
-            name: '@art/contracts/schemas/auth.schemas',
-            message: 'Do not import auth schemas directly. Use @art/contracts/api.',
+            name: '@iron-bro/contracts/schemas/auth.schemas',
+            message: 'Do not import auth schemas directly. Use @iron-bro/contracts/api.',
         },
         {
-            name: '@art/contracts/schemas/auth.schemas.js',
-            message: 'Do not import auth schemas directly. Use @art/contracts/api.',
+            name: '@iron-bro/contracts/schemas/auth.schemas.js',
+            message: 'Do not import auth schemas directly. Use @iron-bro/contracts/api.',
         },
     ],
 
     patterns: [
         {
-            group: ['@art/contracts/schemas/auth.schemas/**'],
-            message: 'Do not import auth schemas directly. Use @art/contracts/api.',
+            group: ['@iron-bro/contracts/schemas/auth.schemas/**'],
+            message: 'Do not import auth schemas directly. Use @iron-bro/contracts/api.',
         },
     ],
 };

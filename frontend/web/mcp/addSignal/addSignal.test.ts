@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { AddSignal_Input_Schema } from "@art/contracts/mcp";
+import { AddSignal_Input_Schema } from "@iron-bro/contracts/mcp";
 
 import { handleAddSignal } from "./addSignal";
 

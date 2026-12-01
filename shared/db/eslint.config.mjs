@@ -39,7 +39,7 @@ export default tseslint.config(
                         // Inside the db package, discourage importing from other packages
                         // Backend code should come from their own packages, not cross-package
                         {
-                            group: ['@art/server/**'],
+                            group: ['@iron-bro/server/**'],
                             message: 'Database package should not depend on server code.',
                         },
                     ],

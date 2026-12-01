@@ -4,8 +4,8 @@ import { useEffect, type PropsWithChildren } from 'react';
 
 import { useQueryClient } from '@tanstack/react-query';
 
-import { clearAccessToken, refreshSession, setAccessToken } from '@art/api';
-import { clearPersonalizedQueryCaches, invalidatePersonalizedQueryCaches } from '@art/api-hooks';
+import { clearAccessToken, refreshSession, setAccessToken } from '@iron-bro/api';
+import { clearPersonalizedQueryCaches, invalidatePersonalizedQueryCaches } from '@iron-bro/api-hooks';
 
 export const AuthSessionBootstrap = ({ children }: PropsWithChildren): JSX.Element => {
     const queryClient = useQueryClient();

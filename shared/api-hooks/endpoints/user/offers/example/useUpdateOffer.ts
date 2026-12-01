@@ -10,8 +10,8 @@
  */
 // import { useMutation } from '@tanstack/react-query';
 // 
-// import { updateOffer } from '@art/api';
-// import type { Id, UpdateOffer_RequestPayload, UpdateOffer_ResponsePayload } from '@art/contracts';
+// import { updateOffer } from '@iron-bro/api';
+// import type { Id, UpdateOffer_RequestPayload, UpdateOffer_ResponsePayload } from '@iron-bro/contracts';
 // 
 // import type { UnifiedMutationOptions, UnifiedMutationResult } from '@types';
 // 

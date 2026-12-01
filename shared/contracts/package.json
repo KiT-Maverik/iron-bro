@@ -1,5 +1,5 @@
 {
-  "name": "@art/contracts",
+  "name": "@iron-bro/contracts",
   "version": "0.1.0",
   "description": "Iron Bro MCP and HTTP API Zod contracts",
   "type": "module",
@@ -19,7 +19,7 @@
     "modules:update": "npm update"
   },
   "dependencies": {
-    "@art/db": "^0.1.0",
+    "@iron-bro/db": "^0.1.0",
     "zod": "^4.5.4"
   },
   "devDependencies": {

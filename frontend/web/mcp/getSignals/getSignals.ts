@@ -1,7 +1,7 @@
-import { getSignals, McpApiError } from '@art/api/mcp';
-import { MCP_TOOL_DEFINITIONS, ReportRequired_Error_Schema } from '@art/contracts/mcp';
-import type { GetSignals_Input } from '@art/contracts/mcp';
-import type { ReportRequiredError } from '@art/db/safe';
+import { getSignals, McpApiError } from '@iron-bro/api/mcp';
+import { MCP_TOOL_DEFINITIONS, ReportRequired_Error_Schema } from '@iron-bro/contracts/mcp';
+import type { GetSignals_Input } from '@iron-bro/contracts/mcp';
+import type { ReportRequiredError } from '@iron-bro/db/safe';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { mcpToolFailure, mcpToolSuccess, requireMcpApiContext, type McpInvocationContext } from '../toolTransport';
 

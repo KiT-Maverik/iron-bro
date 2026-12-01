@@ -9,7 +9,7 @@ import * as policiesModule from '@mcp/policies';
 import { INSTRUCTION_TYPE } from '@mcp/schemas/instructionType';
 import { ContextType, INSTRUCTION_DESCRIPTION } from '@mcp/schemas/instruction';
 import { createPolicySet, POLICY_SET_DOMAIN_ORDER } from '@mcp/utils';
-import { artSchema as Art_Schema } from '@art/db/schemas';
+import { artSchema as Art_Schema } from '@iron-bro/db/schemas';
 
 import { INSTRUCTION_REFERENCE } from './constants';
 import { BUSINESS_SCHEMA_CONTEXT } from './contexts/businessShema';

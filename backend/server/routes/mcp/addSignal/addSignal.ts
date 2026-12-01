@@ -1,5 +1,5 @@
-import { mcpApiRoutes } from '@art/api/mcp';
-import { AddSignalApi_Request_Schema } from '@art/contracts/api';
+import { mcpApiRoutes } from '@iron-bro/api/mcp';
+import { AddSignalApi_Request_Schema } from '@iron-bro/contracts/api';
 import { proposeSignal } from '../../../services/mcp/mcp.service.js';
 import { createMcpRoute } from '../createMcpRoute.js';
 

@@ -1,4 +1,4 @@
-import { useCurrentUser, useLogin, useLogout, useRegister } from '@art/api-hooks';
+import { useCurrentUser, useLogin, useLogout, useRegister } from '@iron-bro/api-hooks';
 
 export const useAuthSession = () => {
     const currentUserQuery = useCurrentUser();

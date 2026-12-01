@@ -1,5 +1,5 @@
 import type { UseQueryOptions, UseQueryResult } from '@tanstack/react-query';
-import type { GetSignal_Input, ListSignals_Input } from '@art/contracts/api';
+import type { GetSignal_Input, ListSignals_Input } from '@iron-bro/contracts/api';
 
 /** Canonical, deterministic cache keys for all live public signal queries. */
 export const signalQueryKeys = {

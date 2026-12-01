@@ -216,7 +216,7 @@ const readApiImports = (sourceFile: ts.SourceFile): string[] => {
         .filter((statement) => {
             const moduleSpecifier = statement.moduleSpecifier;
 
-            return ts.isStringLiteral(moduleSpecifier) && moduleSpecifier.text.startsWith('@art/api-hooks');
+            return ts.isStringLiteral(moduleSpecifier) && moduleSpecifier.text.startsWith('@iron-bro/api-hooks');
         })
         .flatMap(readImportIdentifiers)
         .map(normalizeEndpointImportName)

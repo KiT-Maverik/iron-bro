@@ -1,6 +1,6 @@
 import { Router, type Response } from 'express';
 import { z } from 'zod';
-import { mcpApiBase } from '@art/api/mcp';
+import { mcpApiBase } from '@iron-bro/api/mcp';
 import { McpHttpError } from '../../services/mcp/mcp.errors.js';
 import type { McpAuthenticatedRequest } from './authenticateMcp.js';
 

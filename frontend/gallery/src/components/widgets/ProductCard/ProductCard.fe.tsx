@@ -6,8 +6,8 @@ import CardContent from '@mui/material/CardContent';
 import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
-import { useLikeProduct, useUnlikeProduct } from '@art/api-hooks';
-import type { Product_GenericResponsePayload } from '@art/contracts';
+import { useLikeProduct, useUnlikeProduct } from '@iron-bro/api-hooks';
+import type { Product_GenericResponsePayload } from '@iron-bro/contracts';
 import type { MouseEvent } from 'react';
 
 import styles from './ProductCard.module.css';

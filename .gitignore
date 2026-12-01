@@ -9,4 +9,4 @@
 **/docs/testing/generated/
 *.lcov
 .coverage/
-
+/.idea/copilotDiffState.xml

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import { technologyFacetKeys } from '@art/db/safe';
-import type { ReportRequiredError } from '@art/db/safe';
+import { technologyFacetKeys } from '@iron-bro/db/safe';
+import type { ReportRequiredError } from '@iron-bro/db/safe';
 
 /** A blocked free request is an MCP tool error, not a successful signal delivery. */
 export const ReportRequired_Error_Schema = z.object({
