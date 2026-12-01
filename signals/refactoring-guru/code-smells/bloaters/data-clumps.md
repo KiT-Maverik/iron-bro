@@ -26,7 +26,7 @@ Related values such as a date range, address or database connection coordinates 
 Adding a shared attribute (such as timezone for a date interval) requires synchronized edits; clients can combine mismatched fields, and logic for the group is duplicated or difficult to locate.
 
 ## Detection
-Compare multiple declarations and calls for a repeated **semantic** group, not merely matching field names. Use Refactoring.Guru's cohesion probe: conceptually remove one member and ask whether the remaining values still represent the same concept; if not, they likely belong together. Check whether operations or validation travel with the group. Distinct start/end pairs for unrelated purposes are not necessarily a clump.
+Compare multiple declarations and calls for a repeated **semantic** group, not merely matching field names. Use Refactoring.Guru's cohesion probe: conceptually remove one member and ask whether the remaining values still represent the same concept; if not, they likely belong together. Check whether operations or validation travel with the group. Distinct start/end pairs for unrelated purposes are not necessarily a clump. Unlike **Long Parameter List** (RG-CS-004), this smell requires a recurring *cohesive group*; an awkward signature alone is not evidence of a data clump.
 
 ## Remediation
 Use **Extract Class** when the repeated group lives among class fields; **Introduce Parameter Object** when it appears in parameters; **Preserve Whole Object** when the owning object is already the right dependency. Consider moving operations on the data to the extracted object. Prefer a small value object over a new architecture layer, and test validation, equality and serialization. Beware that passing an entire owner may introduce coupling.
