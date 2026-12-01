@@ -2,16 +2,36 @@
 
 Next.js App Router application in the npm monorepo. The homepage introduces Iron Bro Signals, its evidence-led review philosophy, the AI-native MCP workflow, Free/Premium reporting model, and privacy choices. **The page is informational: OAuth, billing, and operational production access are not yet available.**
 
-## Shared site content (single source of truth)
+## Human pages and agent data routes (single source of truth)
 
-The homepage is a **presentation of reusable structured data**, not the source of that data:
+Two human-facing pages render the same structured content that the corresponding
+read-only JSON endpoints serve to agents:
 
-- `content/home.content.ts` exports one nested `homePageContent` object, organized by page sections (`navbar`, `hero`, `philosophy`, `workflow`, `agentNative`, `pricing`, `privacy`, `faq`, `footer`) and `seo` metadata.
-- `content/qa.content.ts` exports the independent `qaContent` object, including stable question IDs, so those answers can later live on their own page or another surface.
-- `app/page.tsx` **only renders** these data objects; `app/layout.tsx` uses the same `seo` data for metadata. Both content files are plain TypeScript, contain no JSX or UI imports, and can be serialized to JSON by a future agent-facing route without scraping HTML.
-- The human navigation uses links included in the content object. No separate machine-readable website endpoint or agent-navigation system is introduced in this PR; both can consume the exact same source when implemented.
+| Human HTML | Agent JSON | Canonical source |
+| --- | --- | --- |
+| `/` | `GET /api/agents/home` | `content/home.content.ts` → `homePageContent` |
+| `/qa` | `GET /api/agents/qa` | `content/qa.content.ts` → `qaContent` |
 
-Content updates belong in these objects, not inline in JSX. Preserve stable IDs and links for deep linking. Run `npm run -w @iron-bro/web test:content` to verify JSON serializability, navigation anchors, and Q&A identifiers, and `npm run -w @iron-bro/web code:lint` to lint the content modules along with the app.
+- `homePageContent` is one nested object grouped by page sections (`navbar`,
+  `hero`, `philosophy`, `workflow`, `agentNative`, `pricing`, `privacy`,
+  `footer`) plus `seo`. All homepage UI copy and navigation links live here.
+- `qaContent` independently owns the Q&A page's heading, intro, SEO metadata,
+  and an array of questions and answers with stable IDs suitable for deep links
+  (`/qa#<question-id>`). Q&A content is **not duplicated** in the homepage.
+- `app/_components/SiteChrome.tsx` renders the shared header/footer from the
+  homepage chrome data; both pages reuse it.
+- `app/page.tsx` and `app/qa/page.tsx` only render the canonical objects;
+  the two `app/api/agents/*/route.ts` handlers return those objects as JSON,
+  without HTML, JSX, or duplicate text. Routes are static GET endpoints; no
+  request parameters, user account access, database or agent-specific MCP logic.
+- This is a **public, informational navigation API**, not the MCP tool/business
+  API at `/api/mcp`. Never add sensitive or private data to public content.
+
+Locally, inspect `http://localhost:3000/qa`,
+`http://localhost:3000/api/agents/home` and
+`http://localhost:3000/api/agents/qa`. Run
+`npm run -w @iron-bro/web test:content` to test serialization, navigation and
+both route responses. Then run typecheck, lint and Next.js build.
 
 ## MCP transport
 
