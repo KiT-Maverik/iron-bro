@@ -9,6 +9,8 @@ getReporterRouter.get(
     `/${visitorRoute.reporter.getById(':id')}`,
     cors({origin: '*', methods: ['GET']}),
     async (req: Request, res: Response) => {
+        // Opted-out profiles should not remain in shared HTTP caches.
+        res.set('Cache-Control', 'no-store');
         const input = GetReporter_Input_Schema.safeParse({...req.query, id: req.params.id});
         if (!input.success) {
             res.status(400).json({code: 'INVALID_ARGUMENTS', message: 'Invalid reporter ID or pagination'});

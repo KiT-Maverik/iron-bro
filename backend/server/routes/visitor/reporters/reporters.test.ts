@@ -16,6 +16,7 @@ test('Hall of Fame list rejects invalid and oversized pagination before database
         assert.equal(res.status, 400, query);
         assert.equal(res.body.code, 'INVALID_ARGUMENTS');
         assert.equal(res.headers['access-control-allow-origin'], '*');
+        assert.equal(res.headers['cache-control'], 'no-store');
     }
 });
 
