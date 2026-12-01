@@ -38,18 +38,23 @@ Both `get_signals` and `get_signals_premium` share the same input contract. `cat
 
 ```json
 {
-  "categories": ["api", "backend", "database", "cloud"],
+  "categories": ["architecture", "frontend", "performance"],
+  "architectureStyles": ["microfrontends"],
   "projectContext": {
     "languages": ["typescript"],
-    "frameworks": ["nextjs"]
+    "frameworks": ["react"]
   },
   "limit": 20
 }
 ```
 
-The current controlled taxonomy has **15 categories**: `ai-engineering`, `api`, `architecture`, `backend`, `ci`, `cloud`, `database`, `dependencies`, `documentation`, `frontend`, `github`, `security`, `testing`, `tooling`, and `types`.
+The current controlled taxonomy has **22 categories**: `accessibility`, `ai-engineering`, `api`, `architecture`, `backend`, `ci`, `cloud`, `data-engineering`, `database`, `dependencies`, `documentation`, `frontend`, `github`, `mobile`, `observability`, `performance`, `reliability`, `security`, `testing`, `tooling`, `types`, and `other`. Use `other` only if no existing category is appropriate; it is not permission to submit arbitrary unknown category slugs.
 
 **Domain distinctions:** `ai-engineering` combines agent context, MCP and skills; `api` covers API interfaces, contracts, protocols and versioning; `backend` covers server-side business logic and service architecture; `database` covers schema design, queries and migrations; `cloud` covers cloud-provider configuration, deployments and cloud infrastructure. `ci` continues to cover build/test/release pipelines. Signals may have multiple categories when justified (for example `cloud` + `security`). These are topics, not technology facets.
+
+**Architecture applicability:** `architectureStyles` is a separate optional array on published signals, proposed signals, and signal queries. Suggested values include `agnostic`, `monolith`, `modular-monolith`, `microservices`, `microfrontends`, `serverless`, and `event-driven`. New values remain valid (suggestions, **not** a closed enum). Several styles may apply to one signal; when authoring a signal, use `agnostic` alone if genuinely style-independent. An omitted or empty signal style list means **unclassified**, not universal. A query can omit `architectureStyles` when unknown and must not use an empty filter array. Style filtering is separate from both category filtering and the existing six mandatory free-report technology facets.
+
+**Database note:** Postgres stores `architecture_styles` as `text[]` (default empty) on both `signals` and `signal_proposals`. Existing deployments need a schema migration adding those columns and updating `signal_category` values. No migration is generated here because `shared/db/drizzle/migrations` contains no managed migration history and the runtime DB state is unknown.
 
 **Migration boundary:** The original Markdown candidate catalog under `antipatterns/` retains category-scoped IDs and folders such as `context`, `skills` and `mcp`. Those are historical **record locations**, not accepted values of the new runtime `signal_category` PostgreSQL ENUM. Do not rename identifiers or folders automatically. A later import/materialization step must map old metadata to `ai-engineering` and classify backend/database/cloud entries deliberately. Deployments that already created the old PostgreSQL ENUM need an explicit data-preserving enum migration before relying on the new taxonomy; no migration is generated in this scaffold PR.
 
