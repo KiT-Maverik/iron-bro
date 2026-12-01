@@ -2,6 +2,7 @@ import { AddSignal_Input_Schema, AddSignal_Output_Schema } from './addSignal';
 import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';
 import { GetSignalsPremium_Input_Schema, GetSignalsPremium_Output_Schema } from './getSignalsPremium';
 import { Report_Input_Schema, Report_Output_Schema } from './report';
+import { GetReporterProfile_Input_Schema, GetReporterProfile_Output_Schema, CreateReporterProfile_Input_Schema, CreateReporterProfile_Output_Schema } from './reporterProfile';
 
 /**
  * Reuse this short mission statement as MCP server initialization instructions.
@@ -14,7 +15,7 @@ export const IRON_BRO_MCP_INSTRUCTIONS = [
     'Reporting outcomes helps improve the catalog by distinguishing relevant signals, false positives, skipped checks and actual fixes. Free users must report a previous delivery before requesting another. Premium users are not required to report.',
     'Ask the human for permission before sending findings, company details or other potentially identifying project context. Use skipped or withheld honestly; do not fabricate any review result, company, model, agent harness or framework.',
     'get_signals and get_signals_premium return totalMatches, hasMore and nextCursor for fixed-filter keyset pagination; use the returned token unchanged and only when another batch is useful. Each Free page still requires its own completed, consented report before the next call.',
-    'If an important recurring engineering issue is missing, propose it with add_signal. It enters a moderation queue, not the public catalog. Confirm whether supporting publications and a consenting reporter exist; provide explicit null when not available. Ask separately whether the named reporter is the authenticated human and consents to account linkage for contributor statistics; set attributeToMyAccount to false unless explicitly agreed.',
+    'If an important recurring engineering issue is missing, propose it with add_signal. Use hasReporterProfile on successful get_signals or REPORT_REQUIRED before optionally offering to create a reporter profile. The account link is always an explicit per-proposal decision; false means no account association. Profiles never imply consent to attribute every proposal.',
     'Never submit raw source code, secrets, repository names, internal file paths or identifying logs through these tools.',
 ].join('\n');
 
@@ -43,10 +44,22 @@ export const MCP_TOOL_DEFINITIONS = {
         outputSchema: Report_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
     },
+    get_reporter_profile: {
+        name: 'get_reporter_profile', title: 'Read my reporter profile',
+        description: 'Read the authenticated account\'s reporter profile details. Successful get_signals and REPORT_REQUIRED already expose hasReporterProfile so no separate call is needed just to check presence. Does not accept user IDs.',
+        inputSchema: GetReporterProfile_Input_Schema, outputSchema: GetReporterProfile_Output_Schema,
+        annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    create_reporter_profile: {
+        name: 'create_reporter_profile', title: 'Create my reporter profile',
+        description: 'Create a self-reported public contributor profile for the authenticated human only with explicit permission to store name, surname and personal LinkedIn URL and the showOnLeaderboard choice. Creating a profile never automatically attributes a signal.',
+        inputSchema: CreateReporterProfile_Input_Schema, outputSchema: CreateReporterProfile_Output_Schema,
+        annotations: { readOnlyHint: false, openWorldHint: false },
+    },
     add_signal: {
         name: 'add_signal',
         title: 'Propose a new engineering signal',
-        description: 'Suggest a new reusable, context-dependent engineering review signal when you encounter a real candidate not already represented. A proposal is moderated and not immediately published. Explain detection and exceptions, verify sources when possible, and explicitly choose publications/reporter data or null and attributeToMyAccount true only with explicit self-attribution consent; otherwise false. Never invent either.',
+        description: 'Suggest a new reusable, context-dependent engineering review signal when you encounter a real candidate not already represented. A proposal is moderated and not immediately published. Explain detection and exceptions, verify sources when possible, and provide citations or null and use attributeToMyAccount true only after explicit per-signal consent and when the user has a reporter profile; otherwise false. Never submit name, LinkedIn or user ID here.',
         inputSchema: AddSignal_Input_Schema,
         outputSchema: AddSignal_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },

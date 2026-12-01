@@ -16,6 +16,7 @@ export const ReportRequired_Error_Schema = z.object({
     }).strict().describe('Progress on the earlier review.'),
     missingProjectContext: z.array(z.enum(technologyFacetKeys)).describe('Technology facets that still need explicit values or withheld.'),
     missingCompany: z.boolean().describe('Whether a company response (name or withheld) remains missing.'),
+    hasReporterProfile: z.boolean().describe('Presence of the authenticated account reporter profile, including when free access is blocked.'),
     pendingChecks: z.array(z.object({
         signalId: z.string().min(1).describe('Previously delivered signal ID still awaiting a result.'),
         name: z.string().describe('Signal name for recovering the task after context loss.'),

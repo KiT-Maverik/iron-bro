@@ -37,6 +37,8 @@ export type ReportRequiredError = {
     missingProjectContext: readonly ReportRequiredMissingFacet[];
     /** True if the human has not yet supplied a company name or 'withheld'. */
     missingCompany: boolean;
+    /** Presence of a reporter profile on the authenticated account. */
+    hasReporterProfile: boolean;
     pendingChecks: readonly ReportRequiredPendingCheck[];
     nextAction: { tool: 'report'; requestId: string };
 };
@@ -48,6 +50,7 @@ export function createReportRequiredError(input: {
     pendingChecks: readonly ReportRequiredPendingCheck[];
     missingProjectContext: readonly ReportRequiredMissingFacet[];
     missingCompany: boolean;
+    hasReporterProfile: boolean;
 }): ReportRequiredError {
     return {
         code: REPORT_REQUIRED_CODE,
@@ -61,6 +64,7 @@ export function createReportRequiredError(input: {
         },
         missingProjectContext: input.missingProjectContext,
         missingCompany: input.missingCompany,
+        hasReporterProfile: input.hasReporterProfile,
         pendingChecks: input.pendingChecks,
         nextAction: { tool: 'report', requestId: input.requestId },
     };

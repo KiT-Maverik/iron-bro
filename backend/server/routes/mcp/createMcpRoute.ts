@@ -23,8 +23,7 @@ export function createMcpRoute<S extends z.ZodType>(
             } else if (error instanceof McpHttpError) {
                 res.status(error.status).json({code:error.code,message:error.message,details:error.details});
             } else {
-                // Driver errors may contain SQL parameters or authenticated identity. Never log them.
-                console.error('MCP backend operation failed');
+                console.error('MCP backend error', error);
                 res.status(500).json({code:'INTERNAL_ERROR',message:'MCP backend operation failed'});
             }
         }

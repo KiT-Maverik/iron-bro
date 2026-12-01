@@ -21,7 +21,6 @@ test("add_signal fails closed without publishing an unreviewed proposal", async 
     exceptions: "A deliberate end-to-end user journey",
     supportingPublications: null,
     reporter: null,
-    attributeToMyAccount: false,
   }));
   assert.equal(response.isError, true);
   assert.match(response.content[0].text, /MCP_AUTH_REQUIRED/);

@@ -4,6 +4,8 @@ import {
   GetSignalsPremium_Input_Schema, GetSignalsPremium_Output_Schema,
   Report_Input_Schema, Report_Output_Schema,
   AddSignal_Input_Schema, AddSignal_Output_Schema,
+  GetReporterProfile_Input_Schema, GetReporterProfile_Output_Schema,
+  CreateReporterProfile_Input_Schema, CreateReporterProfile_Output_Schema,
 } from '../mcp';
 /** HTTP wire contracts reuse exactly the existing MCP tool schemas. */
 export const GetSignalsApi_Request_Schema = GetSignals_Input_Schema;
@@ -22,3 +24,10 @@ export type ReportApi_Request = z.input<typeof ReportApi_Request_Schema>;
 export type ReportApi_Response = z.output<typeof ReportApi_Response_Schema>;
 export type AddSignalApi_Request = z.input<typeof AddSignalApi_Request_Schema>;
 export type AddSignalApi_Response = z.output<typeof AddSignalApi_Response_Schema>;
+
+export const GetReporterProfileApi_Request_Schema = GetReporterProfile_Input_Schema;
+export const GetReporterProfileApi_Response_Schema = GetReporterProfile_Output_Schema;
+export const CreateReporterProfileApi_Request_Schema = CreateReporterProfile_Input_Schema;
+export const CreateReporterProfileApi_Response_Schema = CreateReporterProfile_Output_Schema;
+export type GetReporterProfileApi_Request = z.input<typeof GetReporterProfileApi_Request_Schema>;
+export type CreateReporterProfileApi_Request = z.input<typeof CreateReporterProfileApi_Request_Schema>;
