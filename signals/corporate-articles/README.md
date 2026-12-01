@@ -1,5 +1,7 @@
 # Corporate article-derived review signals
 
+**[Complete bibliography: all reviewed articles and talks](PUBLICATIONS.md)** — consolidated links from this conversation, grouped by whether they produced new signals, enriched existing ones, or were research-only.
+
 These are context-sensitive engineering **review candidates**, not automatic violations or claims that a named company shipped a defect. They are grouped by **research origin** as requested; the `categories` facets express technical applicability.
 
 The source metadata at the end of each signal has four separate meanings:
