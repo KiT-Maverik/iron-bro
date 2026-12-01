@@ -3,6 +3,7 @@ import { apiModule } from '@iron-bro/api';
 import { mcpApiBase } from '@iron-bro/api/mcp';
 import { listSignalsRouter, getSignalRouter } from './routes/visitor/signals/index.js';
 import { mcpRouter } from './routes/mcp/index.js';
+import { reporterProfileRouter } from './routes/user/reporterProfile.js';
 
 /** Backend/server hosts public catalog reads and protected MCP business endpoints. */
 export const createApp = () => {
@@ -13,5 +14,7 @@ export const createApp = () => {
   // Public UI catalog only: no cookies, API key or MCP report policy.
   app.use(apiModule.visitor, listSignalsRouter, getSignalRouter);
   app.use(mcpApiBase, mcpRouter);
+  // Private account API: requires the same trusted service authentication, not a browser-chosen ID.
+  app.use(apiModule.user, reporterProfileRouter);
   return app;
 };
