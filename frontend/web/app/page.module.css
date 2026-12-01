@@ -59,6 +59,7 @@
 .trail span:last-child { color: #92a898; }
 .terminalFoot { border-top: 1px solid var(--border); padding-top: 20px; font-size: 11px; color: var(--accent); }
 .motto { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 75px; font: 700 11px/1.5 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .12em; color: #9aaa9e; }
+.mottoItem { display: inline-flex; align-items: center; gap: 20px; }
 .motto i { color: var(--accent); font-size: 17px; font-style: normal; }
 .hero + .motto { border-bottom: 1px solid var(--border); }
 .section { padding: 110px 0 120px; scroll-margin-top: 20px; }
