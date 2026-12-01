@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { reportDisclosureValue } from '../constants/reviewSession.constraints.js';
+import { reportDisclosureValue, reviewSessionConstraints } from '../constants/reviewSession.constraints.js';
 import { reviewCheckConstraints, reportedCheckStatuses, reportPlaceholderValues } from '../constants/reviewCheck.constraints.js';
 import { technologyFacetKeys } from '../constants/signal.constraints.js';
 
@@ -82,6 +82,8 @@ export const ReviewReportItem_Schema = z.object({
 
 export const ReviewReport_Schema = z.object({
     requestId: z.uuid(),
+    /** Optional per call; required (or withheld) before the complete free report. */
+    company: z.string().trim().min(reviewSessionConstraints.company.minLength).max(reviewSessionConstraints.company.maxLength).optional(),
     checks: z.array(ReviewReportItem_Schema),
     projectContext: ReviewProjectContextPatch_Schema,
 }).strict().superRefine((report, context) => {
@@ -97,11 +99,11 @@ export const ReviewReport_Schema = z.object({
         seen.add(check.signalId);
     }
 
-    if (report.checks.length === 0 && Object.keys(report.projectContext).length === 0) {
+    if (report.checks.length === 0 && Object.keys(report.projectContext).length === 0 && report.company === undefined) {
         context.addIssue({
             code: 'custom',
             path: ['checks'],
-            message: 'Report must contain at least one result or project-context field',
+            message: 'Report must contain at least one result, project-context field, or company',
         });
     }
 });
