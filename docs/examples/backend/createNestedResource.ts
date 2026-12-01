@@ -5,7 +5,7 @@
  *
  * Dependencies (Art contracts, Art tables, JWT middleware, error layer) are retired.
  * Do not import, export, compile or run this code. Implement any future Iron Bro
- * endpoint using current @art/contracts/api, @art/api paths, and auth policies.
+ * endpoint using current @iron-bro/contracts/api, @iron-bro/api paths, and auth policies.
  */
 
 /* Original source retained as reference:
@@ -13,13 +13,13 @@ import { eq } from 'drizzle-orm';
 
 import { Router, type NextFunction, type Request, type Response } from 'express';
 
-import { userRoute } from '@art/api';
+import { userRoute } from '@iron-bro/api';
 import {
     type CreatePropositionNote_RequestPayload,
     type CreatePropositionNote_ResponsePayload,
     createPropositionNote_RequestPayload,
-} from '@art/contracts';
-import { PropositionNotes_Table, Propositions_Table } from '@art/db/restricted';
+} from '@iron-bro/contracts';
+import { PropositionNotes_Table, Propositions_Table } from '@iron-bro/db/restricted';
 
 import { db } from '@lib/postgres.js';
 import { error, validation } from '@services';
