@@ -73,9 +73,16 @@ export async function getPublicReporter(raw: GetReporter_Input) {
         .orderBy(desc(Signals_Table.createdAt), asc(Signals_Table.id))
         .limit(input.limit + 1).offset(input.offset);
 
-    const {userId: _internalId, ...publicReporter} = profile;
+    // Enumerate the public projection rather than spreading an internal row.
+    // A user/account identifier must never be serializable into this response.
     return GetReporter_Output_Schema.parse({
-        reporter: publicReporter,
+        reporter: {
+            id: profile.id,
+            firstName: profile.firstName,
+            lastName: profile.lastName,
+            linkedinUrl: profile.linkedinUrl,
+            publishedSignalCount: profile.publishedSignalCount,
+        },
         signals: rows.slice(0, input.limit),
         hasMore: rows.length > input.limit,
     });
