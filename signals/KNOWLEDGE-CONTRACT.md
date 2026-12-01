@@ -1,12 +1,12 @@
 # Knowledge capture conventions
 
-This catalog preserves **proposed** engineering anti-patterns from the discussion. It is not a runtime schema or a verified inventory of production incidents.
+This catalog preserves **proposed** engineering review signals from the discussion. It is not a runtime schema or a verified inventory of production incidents.
 
 **Interpretation contract:** Every candidate is a prompt to investigate, not a prohibition or confirmed finding. A matching design choice may be intentionally accepted for this project's requirements, constraints or economics. The reviewer should explain evidence, risk, alternatives and valid exceptions without requiring an automatic fix. **The user has final responsibility for deciding whether to change or keep the implementation.**
 
 Distinct category-specific entries can legitimately share a general mechanism when their conditions, evidence or fixes differ. Conversely, do not issue multiple findings for the same underlying defect merely because two catalog entries match.
 
-- File: `antipatterns/<primary-category>/<category-ID>.md`. Keep both `id` and earlier `legacyId` unchanged, even if future category tags change.
+- File: `signals/<primary-category>/<category-ID>.md`. Preserve stable `id` values and any existing `legacyId` values when records are moved or revised. Do not invent a legacy ID for new records.
 - Required: `name`, compact `summary`, a distinct **Problem**, **Consequences**, **Detection**, **Remediation**, and **Exceptions** when meaningful.
 - **Description** may be omitted if it would merely repeat summary/problem. Never write content just to fill headings.
 - `Detection` includes both how to check and what qualifies as an issue. Confirm the condition before reporting a defect; do not infer problems from syntax alone.
