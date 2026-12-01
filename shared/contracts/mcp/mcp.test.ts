@@ -3,11 +3,11 @@ import { describe, test } from 'node:test';
 
 import { z } from 'zod';
 
-import { createReportRequiredError } from '@art/db/safe';
+import { createReportRequiredError, signalConstraints } from '@art/db/safe';
 
 import { AddSignal_Input_Schema, AddSignal_Validation_Schema } from './addSignal';
 import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';
-import { GetSignalsPremium_Output_Schema } from './getSignalsPremium';
+import { GetSignalsPremium_Input_Schema, GetSignalsPremium_Output_Schema } from './getSignalsPremium';
 import { Report_Input_Schema, Report_Validation_Schema } from './report';
 import { ReportRequired_Error_Schema } from './reportRequired';
 import { IRON_BRO_MCP_INSTRUCTIONS, MCP_TOOL_DEFINITIONS } from './tools';
@@ -74,6 +74,34 @@ describe('MCP contract tools', () => {
         assert.equal(GetSignals_Output_Schema.shape.isPremium.safeParse(false).success, true);
         assert.equal(GetSignals_Output_Schema.shape.isPremium.safeParse(true).success, false);
         assert.equal(GetSignalsPremium_Output_Schema.shape.isPremium.safeParse(true).success, true);
+    });
+
+    test('free and Premium share the primary category filter backed by DB taxonomy', () => {
+        const categories = signalConstraints.categories.items.enum;
+        assert.ok(categories.includes('architecture'));
+        assert.ok(categories.includes('testing'));
+        assert.ok(categories.includes('ci'));
+
+        for (const schema of [GetSignals_Input_Schema, GetSignalsPremium_Input_Schema]) {
+            assert.equal(schema.safeParse({}).success, true, 'Omitted categories searches across all categories');
+            assert.equal(schema.safeParse({
+                categories: ['architecture', 'testing'],
+                projectContext: { languages: ['typescript'], frameworks: ['nextjs'] },
+                limit: 20,
+            }).success, true);
+            assert.equal(schema.safeParse({ categories: ['ci'] }).success, true);
+            assert.equal(schema.safeParse({ categories: [] }).success, false, 'Empty category lists must not silently disable filtering');
+            assert.equal(schema.safeParse({ categories: ['unsupported-category'] }).success, false);
+            assert.equal(schema.safeParse({ categories: ['ci', 'unsupported-category'] }).success, false);
+            assert.equal(schema.safeParse({ categories: 'ci' }).success, false);
+            assert.equal(schema.safeParse({ categories: null }).success, false);
+            const json = z.toJSONSchema(schema, { io: 'input' });
+            const properties = json.properties as Record<string, Record<string, unknown>>;
+            const categoryJson = properties.categories;
+            assert.equal(categoryJson.type, 'array');
+            assert.ok(String(categoryJson.description).includes('Primary topic filter'));
+            assert.deepEqual((categoryJson.items as { enum: string[] }).enum, [...categories]);
+        }
     });
 
     test('add_signal requires explicit attribution decisions and rejects moderation fields', () => {
