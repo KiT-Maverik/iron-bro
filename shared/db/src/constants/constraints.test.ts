@@ -29,6 +29,8 @@ describe('reusable entity constraints', () => {
         assert.deepEqual(ReviewChecks_Table.userVerdict.enumValues, reviewCheckConstraints.userVerdict.enum);
         assert.deepEqual(ReviewChecks_Table.fixStatus.enumValues, reviewCheckConstraints.fixStatus.enum);
         assert.deepEqual(ReviewSessions_Table.modelIdentitySource.enumValues, reviewSessionConstraints.modelIdentitySource.enum);
+        assert.equal(reviewSessionConstraints.company.type, 'string');
+        assert.equal(reviewSessionConstraints.company.maxLength, 200);
 
         for (const status of reportedCheckStatuses) {
             assert.equal(ReviewReportItem_Schema.safeParse({
