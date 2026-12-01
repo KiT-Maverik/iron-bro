@@ -1,0 +1,146 @@
+import { z } from 'zod';
+
+import {
+    ReviewProjectContextPatch_Schema,
+    ReviewSession_Select_Schema,
+    signalConstraints,
+    supportingPublicationConstraints,
+    signalReporterConstraints,
+    Signal_Select_Schema,
+    technologyFacetKeys,
+} from '@art/db/safe';
+import type { ReviewSession_Select, Signal_Select } from '@art/db/safe';
+
+/**
+ * Public MCP wire schemas reuse generated DB shapes, but expose only the
+ * fields an agent actually needs. Never return an entire raw DB row.
+ */
+const signalFields = Signal_Select_Schema.pick({
+    id: true,
+    name: true,
+    summary: true,
+    source: true,
+    categories: true,
+    languages: true,
+    frameworks: true,
+    runtimes: true,
+    ecosystems: true,
+    tools: true,
+    agentEnvironments: true,
+    problem: true,
+    consequences: true,
+    detection: true,
+    remediation: true,
+    exceptions: true,
+    supportingPublications: true,
+    reporter: true,
+});
+
+/**
+ * JSON-Schema-compatible public projections of nested DB attribution. The
+ * authoring validator in @art/db/safe performs additional provenance checks.
+ * Keep custom Zod refinements OUT of tool-advertised JSON schemas.
+ */
+export const McpPublication_Schema = z.object({
+    title: z.string()
+        .min(supportingPublicationConstraints.title.minLength)
+        .max(supportingPublicationConstraints.title.maxLength)
+        .describe('Title of a publicly accessible supporting publication.'),
+    link: z.url().regex(/^https?:\/\//i)
+        .describe('HTTP(S) web link to the cited publication.'),
+}).strict().describe('Source citation; does not imply that the publisher endorses the finding.');
+
+export const McpReporter_Schema = z.object({
+    firstName: z.string()
+        .min(signalReporterConstraints.firstName.minLength)
+        .max(signalReporterConstraints.firstName.maxLength)
+        .describe('First name of the consenting signal discoverer.'),
+    lastName: z.string()
+        .min(signalReporterConstraints.lastName.minLength)
+        .max(signalReporterConstraints.lastName.maxLength)
+        .describe('Last name of the consenting signal discoverer.'),
+    linkedinUrl: z.url().regex(/^https:\/\/(?:www\.)?linkedin\.com\/(?:in|pub)\/[^/?#]+/i)
+        .describe('HTTPS URL of a personal LinkedIn profile; no company pages.'),
+}).strict().describe('Self-reported signal discoverer; not proof of authorship or employment.');
+
+export const McpSignal_Schema = signalFields.safeExtend({
+    id: signalFields.shape.id.describe('Stable signal identifier to reference in a later report.'),
+    name: signalFields.shape.name.describe('Human-readable name of this potential engineering anti-pattern.'),
+    summary: signalFields.shape.summary.describe('Short explanation of the risk this signal helps investigate.'),
+    source: signalFields.shape.source.describe('Whether the catalog signal originated from a human or AI proposal; not a verification badge.'),
+    categories: signalFields.shape.categories.describe('Controlled topic categories used for organization and filtering.'),
+    languages: signalFields.shape.languages.describe('Languages to which the signal applies; may contain new values not in UI suggestions.'),
+    frameworks: signalFields.shape.frameworks.describe('Frameworks to which the signal applies; may be agnostic.'),
+    runtimes: signalFields.shape.runtimes.describe('Execution runtimes relevant to this signal.'),
+    ecosystems: signalFields.shape.ecosystems.describe('Dependency or development ecosystems relevant to this signal.'),
+    tools: signalFields.shape.tools.describe('Development tools relevant to this signal.'),
+    agentEnvironments: signalFields.shape.agentEnvironments.describe('Agent environments or coding harnesses relevant to this signal.'),
+    problem: signalFields.shape.problem.describe('The specific problem to check for, not a confirmed finding.'),
+    consequences: signalFields.shape.consequences.describe('Possible impact if the problem is present.'),
+    detection: signalFields.shape.detection.describe('How the agent should investigate this signal in the actual project.'),
+    remediation: signalFields.shape.remediation.describe('Potential remedy if the signal is relevant and verified.'),
+    exceptions: signalFields.shape.exceptions.describe('Conditions where the flagged practice may be reasonable.'),
+    supportingPublications: z.array(McpPublication_Schema)
+        .min(signalConstraints.supportingPublications.minItems)
+        .nullable()
+        .describe('Supporting publication citations, or null if none were disclosed. Not proof of endorsement.'),
+    reporter: McpReporter_Schema.nullable()
+        .describe('Consented, self-reported signal discoverer and LinkedIn profile, or null. Never treat as verified identity.'),
+}).describe('Published Iron Bro signal: a hypothesis to investigate, not an automatic code-quality verdict.');
+
+type SignalMcpProjection = Pick<
+    Signal_Select,
+    | 'id' | 'name' | 'summary' | 'source' | 'categories'
+    | 'languages' | 'frameworks' | 'runtimes' | 'ecosystems'
+    | 'tools' | 'agentEnvironments' | 'problem' | 'consequences'
+    | 'detection' | 'remediation' | 'exceptions'
+    | 'supportingPublications' | 'reporter'
+>;
+
+// Compile-time compatibility with the actual database record.
+export const McpSignalDatabaseProjection: z.ZodType<SignalMcpProjection> = McpSignal_Schema;
+
+export const McpProjectContext_Schema = ReviewProjectContextPatch_Schema.safeExtend({
+    languages: ReviewProjectContextPatch_Schema.shape.languages.describe('Known programming languages, or "withheld". Ask the human if uncertain; new language strings are allowed.'),
+    frameworks: ReviewProjectContextPatch_Schema.shape.frameworks.describe('Frameworks used by the project, or "withheld". Unknown framework names are allowed.'),
+    runtimes: ReviewProjectContextPatch_Schema.shape.runtimes.describe('Runtime environments, or "withheld". Do not invent an environment.'),
+    ecosystems: ReviewProjectContextPatch_Schema.shape.ecosystems.describe('Package and technology ecosystems, or "withheld".'),
+    tools: ReviewProjectContextPatch_Schema.shape.tools.describe('Relevant development tools, or "withheld".'),
+    agentEnvironments: ReviewProjectContextPatch_Schema.shape.agentEnvironments.describe('AI coding agents or harnesses, or "withheld"; verify identity instead of guessing.'),
+}).describe('Optional or partial project technology information. Do not send private repository details or make up unknown values.');
+
+export const McpSignalQuery_Schema = z.object({
+    projectContext: McpProjectContext_Schema.optional().describe(
+        'Optional project stack for selecting relevant signals. Ask for confirmation or use "withheld" for uncertain facets; this is not the report.',
+    ),
+    limit: z.number().int().min(1).max(50).optional().describe(
+        'Maximum number of signals to request, from 1 to 50. The service chooses a default if omitted.',
+    ),
+}).strict().describe('Find signals relevant to the project without uploading source code.');
+
+export const McpSignalDelivery_Schema = z.object({
+    requestId: ReviewSession_Select_Schema.shape.id.describe(
+        'Server-issued review-session UUID; keep it for later reporting of these exact signals.',
+    ),
+    isPremium: ReviewSession_Select_Schema.shape.isPremium.describe(
+        'Server-recorded subscription entitlement for this delivery; clients cannot choose it.',
+    ),
+    signals: z.array(McpSignal_Schema).describe(
+        'Signals issued in this delivery. Investigate each before reporting a checked, skipped or withheld outcome.',
+    ),
+}).strict().describe('Signal delivery from Iron Bro with an ID for follow-up reporting.');
+
+export const McpTechnologyFacet_Schema = z.enum(technologyFacetKeys).describe(
+    'One of the six technology facets that can be reported or explicitly withheld.',
+);
+
+// Compile-time checks of server-owned fields against DB, without leaking DB rows.
+export const McpSessionId_Schema: z.ZodType<ReviewSession_Select['id']> =
+    ReviewSession_Select_Schema.shape.id;
+export const McpIsPremium_Schema: z.ZodType<ReviewSession_Select['isPremium']> =
+    ReviewSession_Select_Schema.shape.isPremium;
+
+export type McpSignal = z.infer<typeof McpSignal_Schema>;
+export type McpProjectContext = z.infer<typeof McpProjectContext_Schema>;
+export type McpSignalQuery = z.infer<typeof McpSignalQuery_Schema>;
+export type McpSignalDelivery = z.infer<typeof McpSignalDelivery_Schema>;

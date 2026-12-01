@@ -1,0 +1,70 @@
+import { z } from 'zod';
+
+import {
+    SignalProposalAuthoring_Schema,
+    SignalProposal_Select_Schema,
+    signalConstraints,
+} from '@art/db/safe';
+import type { SignalProposal_Insert } from '@art/db/safe';
+
+import { McpPublication_Schema, McpReporter_Schema } from './common';
+
+/** The service owns identity, moderation status, timestamps and approval state. */
+const authoring = SignalProposalAuthoring_Schema.omit({
+    id: true,
+    submittedByUserId: true,
+    status: true,
+    approvedSignalId: true,
+    createdAt: true,
+    reviewedAt: true,
+});
+
+export const AddSignal_Input_Schema = authoring.safeExtend({
+    name: authoring.shape.name.describe('Short and specific proposed signal name, not a generic best-practice slogan.'),
+    summary: authoring.shape.summary.describe('Concise description of the engineering problem and why it deserves investigation.'),
+    source: authoring.shape.source.describe('Use human only when genuinely raised or confirmed by a human; otherwise use ai. Do not fabricate provenance.'),
+    categories: authoring.shape.categories.describe('Controlled domain categories. Select applicable values from the catalog taxonomy.'),
+    languages: authoring.shape.languages.describe('Applicable languages, or agnostic alone. New language strings are allowed.'),
+    frameworks: authoring.shape.frameworks.describe('Applicable frameworks, or agnostic alone. New framework strings are allowed.'),
+    runtimes: authoring.shape.runtimes.describe('Applicable runtimes; open-ended technology strings are permitted.'),
+    ecosystems: authoring.shape.ecosystems.describe('Applicable package ecosystems, or an empty list if none apply.'),
+    tools: authoring.shape.tools.describe('Tools relevant to this proposed pattern.'),
+    agentEnvironments: authoring.shape.agentEnvironments.describe('AI agents or harnesses relevant to the proposed pattern.'),
+    description: authoring.shape.description.describe('Optional detailed explanation of the signal; avoid confidential repository information.'),
+    problem: authoring.shape.problem.describe('Concrete behavior that warrants investigation and its engineering context.'),
+    consequences: authoring.shape.consequences.describe('What may go wrong if the practice is present.'),
+    detection: authoring.shape.detection.describe('How another agent or engineer can verify the pattern in their own code.'),
+    remediation: authoring.shape.remediation.describe('Actionable ways to fix the underlying problem when applicable.'),
+    exceptions: authoring.shape.exceptions.describe('Legitimate situations where the practice is acceptable; avoid rigid prohibitions.'),
+    supportingPublications: z.array(McpPublication_Schema)
+        .min(signalConstraints.supportingPublications.minItems)
+        .nullable()
+        .describe('Required decision: at least one {title, link} source, or explicit null if none are available. Never omit or invent references.'),
+    reporter: McpReporter_Schema.nullable().describe('Required decision: a consenting discoverer {firstName, lastName, linkedinUrl}, or explicit null. Never infer or disclose a person without consent.'),
+}).describe(
+    'Propose a NEW candidate engineering signal for editorial review. This does not publish a signal. Check for duplicates, support it with evidence when possible, and explicitly provide null for unknown citations/reporter rather than skipping their fields.',
+);
+
+// Enforce compatibility with the table-inferred insert data; server-only keys excluded.
+type PublicProposalFields = Omit<
+    SignalProposal_Insert,
+    'id' | 'submittedByUserId' | 'status' | 'approvedSignalId' | 'createdAt' | 'reviewedAt'
+>;
+export const AddSignalDatabaseProjection: z.ZodType<PublicProposalFields> = AddSignal_Input_Schema;
+
+/**
+ * Enforce the full DB authoring contract again at the server boundary.
+ * This validator includes the more precise LinkedIn URL refinements and
+ * required-null attribution semantics that are not fully expressible as
+ * portable MCP JSON Schema.
+ */
+export const AddSignal_Validation_Schema = authoring;
+
+export const AddSignal_Output_Schema = z.object({
+    proposalId: SignalProposal_Select_Schema.shape.id.describe('UUID of the queued signal proposal.'),
+    status: z.literal('pending').describe('The proposal awaits editorial review; it is not published or verified.'),
+    message: z.string().describe('Short acknowledgment of the submitted proposal and moderation step.'),
+}).strict().describe('Result of submitting a proposed signal to the editorial queue.');
+
+export type AddSignal_Input = z.input<typeof AddSignal_Input_Schema>;
+export type AddSignal_Output = z.output<typeof AddSignal_Output_Schema>;
