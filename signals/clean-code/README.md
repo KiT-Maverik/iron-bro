@@ -12,8 +12,12 @@ A book heuristic is an investigation lead, not a prohibition. A useful signal ne
 | --- | --- | ---: | --- |
 | 1 | C1–C5, E1–E2, F1–F4, G1–G11 | 22 | Reviewed: 10 new, 11 mapped to existing, 1 not promoted |
 | 2 | G12–G33 | 22 | Reviewed: 8 new signals from 6 heuristics, 15 mapped to established coverage, 1 not promoted |
-| 3 | G34–G36, J1–J3, N1–N7, T1–T9 | 22 | Pending |
+| 3 | G34–G36, J1–J3, N1–N7, T1–T9 | 22 | Reviewed: 7 new signals from 10 heuristics, 10 mapped to existing coverage, 2 not promoted |
 
 Batch 2 new documents: **CC-011–CC-018**. G26 is deliberately decomposed into three concrete checks (uniqueness assumptions, monetary precision, concurrent updates) instead of publishing a vague generic rule. G32 reuses CC-011 and G33 enriches CC-006; G29 is not promoted as an independently actionable syntax/style signal.
+
+Batch 3 new documents: **CC-019–CC-025**. G34 and G35 have distinct functional/architectural signals; J2 is Java-specific; naming guidance is combined where the underlying defect is loss of semantic clarity; T1/T3, T4 and T6 are treated as distinct testing gaps. J1 (preference for wildcard Java imports) and T7 (using failure patterns as a debugging technique) are not promoted as independent defects. Existing signals were enriched for N2, N3, T2, T5, T8 and T9. G36, J3 and N4/N7 are already covered by documents on the still-open Refactoring.Guru branch and must be attributed there after merge.
+
+**All 66 heuristics have now been triaged in three batches.** Remaining work: reconcile publications in documents owned by PR #30 after it merges; run executable repository checks and independent content review before marking this PR ready.
 
 The [PR #31 description](https://github.com/KiT-Maverik/iron-bro/pull/31) records the exact batch mappings and follow-ups; it is the progress tracker. Source links for documents owned by the still-open PR #30 must be added after those documents become available on the target branch. No runtime schema or database change is required.
