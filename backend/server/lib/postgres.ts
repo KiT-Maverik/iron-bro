@@ -1,4 +1,4 @@
-import { createDatabaseClient } from '@art/db/restricted';
+import { createDatabaseClient } from '@iron-bro/db/restricted';
 
 import { config } from '../config.js';
 
