@@ -1,35 +1,11 @@
 import { homePageContent as content } from "../content/home.content";
+import { SiteFooter, SiteHeader } from "./_components/SiteChrome";
 import styles from "./page.module.css";
 
 export default function HomePage() {
   return (
     <div className={styles.site}>
-      <header className={styles.header}>
-        <nav className={styles.nav} aria-label={content.navbar.ariaLabel}>
-          <a
-            className={styles.brand}
-            href={content.navbar.brand.href}
-            aria-label={content.navbar.brand.ariaLabel}
-          >
-            <span className={styles.mark}>{content.navbar.brand.mark}</span>
-            {content.navbar.brand.name}
-            <span className={styles.brandMuted}>{content.navbar.brand.suffix}</span>
-          </a>
-          <div className={styles.navLinks}>
-            {content.navbar.links.map((link) => (
-              <a href={link.href} key={link.href}>{link.label}</a>
-            ))}
-          </div>
-          <a
-            className={styles.github}
-            href={content.navbar.github.href}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {content.navbar.github.label} <span aria-hidden="true">↗</span>
-          </a>
-        </nav>
-      </header>
+      <SiteHeader />
 
       <main id={content.hero.id}>
         <section className={styles.hero} aria-labelledby={content.hero.titleId}>
@@ -264,58 +240,10 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section
-          className={styles.section}
-          id={content.faq.id}
-          aria-labelledby={content.faq.titleId}
-        >
-          <div className={[styles.container, styles.faqLayout].join(" ")}>
-            <div>
-              <div className={styles.kicker}>{content.faq.eyebrow}</div>
-              <h2 id={content.faq.titleId}>
-                {content.faq.title.primary}<br />
-                <span>{content.faq.title.accent}</span>
-              </h2>
-              <p className={styles.intro}>{content.faq.intro}</p>
-            </div>
-            <div className={styles.faqList}>
-              {content.faq.items.map((item) => (
-                <details className={styles.faqItem} key={item.id}>
-                  <summary>
-                    <span className={styles.faqIndex}>{item.index}</span>
-                    {item.question}
-                    <span className={styles.plus} aria-hidden="true">+</span>
-                  </summary>
-                  <p>{item.answer}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
+
       </main>
 
-      <footer className={styles.footer}>
-        <div className={styles.container}>
-          <div className={styles.footerMain}>
-            <div>
-              <strong>{content.footer.brand.name} <span>{content.footer.brand.suffix}</span></strong>
-              <p>{content.footer.tagline}</p>
-            </div>
-            <a href={content.footer.github.href} target="_blank" rel="noopener noreferrer">
-              {content.footer.github.label} <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-          <div className={styles.footerEnd}>
-            <span>
-              {content.footer.copyrightPrefix} {new Date().getFullYear()} {content.footer.copyrightName}
-            </span>
-            <span>{content.footer.disclaimer}</span>
-            <a href={content.footer.backToTop.href}>
-              {content.footer.backToTop.label} <span aria-hidden="true">↑</span>
-            </a>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
