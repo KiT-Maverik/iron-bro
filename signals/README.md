@@ -1,6 +1,6 @@
 # Engineering review signals — provisional catalog
 
-**180 candidate signals** organized into 13 category directories. IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
+**181 candidate signals** organized into 13 category directories. IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
 
 ## How to interpret a candidate
 
