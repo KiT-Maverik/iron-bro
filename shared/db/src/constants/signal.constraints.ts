@@ -1,4 +1,4 @@
-import type { RefinementConfig } from '../types/refinement.types.js';
+import type { OpenStringChoice, RefinementConfig } from '../types/refinement.types.js';
 
 /** Facet field names shared by catalog, report payloads and reporting completeness. */
 export const technologyFacetKeys = [
@@ -37,12 +37,36 @@ export const signalConstraints = {
             ] as const,
         },
     },
-    languages: { type: 'array', items: { type: 'string' } },
-    frameworks: { type: 'array', items: { type: 'string' } },
-    runtimes: { type: 'array', items: { type: 'string' } },
-    ecosystems: { type: 'array', items: { type: 'string' } },
-    tools: { type: 'array', items: { type: 'string' } },
-    agentEnvironments: { type: 'array', items: { type: 'string' } },
+    languages: { type: 'array', items: { type: 'string', suggestedValues: [
+        'agnostic', 'typescript', 'javascript', 'python', 'rust',
+        'go', 'java', 'kotlin', 'swift', 'c',
+        'cpp', 'csharp', 'php', 'ruby', 'dart',
+        'scala', 'elixir', 'sql', 'bash',
+    ] as const } },
+    frameworks: { type: 'array', items: { type: 'string', suggestedValues: [
+        'agnostic', 'react', 'nextjs', 'angular', 'vue',
+        'nuxt', 'svelte', 'sveltekit', 'express', 'nestjs',
+        'fastify', 'django', 'fastapi', 'flask', 'spring',
+        'rails', 'laravel', 'flutter', 'react-native', 'aspnet',
+    ] as const } },
+    runtimes: { type: 'array', items: { type: 'string', suggestedValues: [
+        'nodejs', 'bun', 'deno', 'browser', 'cloudflare-workers',
+        'jvm', 'dotnet', 'python', 'php', 'wasi',
+    ] as const } },
+    ecosystems: { type: 'array', items: { type: 'string', suggestedValues: [
+        'npm', 'pnpm', 'yarn', 'pip', 'poetry',
+        'uv', 'cargo', 'maven', 'gradle', 'nuget',
+        'composer', 'rubygems', 'pub', 'go-modules',
+    ] as const } },
+    tools: { type: 'array', items: { type: 'string', suggestedValues: [
+        'typescript', 'eslint', 'prettier', 'vitest', 'jest',
+        'playwright', 'cypress', 'webpack', 'vite', 'turborepo',
+        'nx', 'drizzle', 'prisma', 'docker', 'github-actions',
+    ] as const } },
+    agentEnvironments: { type: 'array', items: { type: 'string', suggestedValues: [
+        'chatgpt', 'codex', 'claude-code', 'cursor', 'github-copilot',
+        'gemini-cli', 'aider', 'cline', 'continue', 'windsurf',
+    ] as const } },
     description: { type: 'string' },
     problem: { type: 'string' },
     consequences: { type: 'string' },
@@ -50,3 +74,18 @@ export const signalConstraints = {
     remediation: { type: 'string' },
     exceptions: { type: 'string' },
 } as const satisfies RefinementConfig;
+
+/** Recommended choices drive IDE completion and UI suggestions, not acceptance. */
+export type TechnologyFacetKey = (typeof technologyFacetKeys)[number];
+export type KnownTechnologyFacetValue<K extends TechnologyFacetKey> =
+    (typeof signalConstraints)[K]['items']['suggestedValues'][number];
+export type TechnologyFacetValue<K extends TechnologyFacetKey> =
+    OpenStringChoice<KnownTechnologyFacetValue<K>>;
+export type TechnologyFacetArray<K extends TechnologyFacetKey> = TechnologyFacetValue<K>[];
+
+export type Language = TechnologyFacetValue<'languages'>;
+export type Framework = TechnologyFacetValue<'frameworks'>;
+export type Runtime = TechnologyFacetValue<'runtimes'>;
+export type Ecosystem = TechnologyFacetValue<'ecosystems'>;
+export type Tool = TechnologyFacetValue<'tools'>;
+export type AgentEnvironment = TechnologyFacetValue<'agentEnvironments'>;
