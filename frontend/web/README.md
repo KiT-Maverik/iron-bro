@@ -52,7 +52,7 @@ both route responses. Then run typecheck, lint and Next.js build.
 
 The remote MCP server is hosted **in this Next.js app** at `/api/mcp`, using `mcp-handler` v2 and MCP TypeScript SDK v2 (Streamable HTTP). A single HTTP endpoint implements MCP discovery and invocation, so **do not create separate REST endpoints for each tool**.
 
-The route imports **only registration functions** from `frontend/web/mcp/index.ts`, which exposes the four tools using contracts from `@art/contracts/mcp`:
+The route imports **only registration functions** from `frontend/web/mcp/index.ts`, which exposes the four tools using contracts from `@iron-bro/contracts/mcp`:
 
 ```text
 frontend/web/
@@ -80,7 +80,7 @@ The four registered tool names are `get_signals`, `get_signals_premium`, `report
 
 ### Requesting relevant signal categories
 
-Both `get_signals` and `get_signals_premium` share the same input contract. `categories` is an optional **primary topical filter**; each value comes from the canonical `signalConstraints.categories.items.enum` in `@art/db/safe`. Multiple categories are intended to select candidate signals from any chosen category; `projectContext` refines applicability by technology. Omit `categories` to request across all categories. `categories: []` and unknown category names are rejected.
+Both `get_signals` and `get_signals_premium` share the same input contract. `categories` is an optional **primary topical filter**; each value comes from the canonical `signalConstraints.categories.items.enum` in `@iron-bro/db/safe`. Multiple categories are intended to select candidate signals from any chosen category; `projectContext` refines applicability by technology. Omit `categories` to request across all categories. `categories: []` and unknown category names are rejected.
 
 ```json
 {
@@ -116,9 +116,9 @@ If a review uncovers a new reusable AI coding problem, `add_signal` can later su
 
 ### Pending free-report errors
 
-`getSignals/getSignals.ts` exports `reportRequiredToolResult`, which validates and serializes the **canonical** `REPORT_REQUIRED` error from `@art/db/safe` without losing pending signal IDs, descriptions, progress, missing context, missing company, or agent instructions. The merged DB source also had a missing-comma syntax error in that instructions array; this PR repairs it. **The live authenticated pending-report lookup is not implemented**, so `handleGetSignals` currently returns `SERVICE_NOT_CONFIGURED` instead of claiming to detect pending reports.
+`getSignals/getSignals.ts` exports `reportRequiredToolResult`, which validates and serializes the **canonical** `REPORT_REQUIRED` error from `@iron-bro/db/safe` without losing pending signal IDs, descriptions, progress, missing context, missing company, or agent instructions. The merged DB source also had a missing-comma syntax error in that instructions array; this PR repairs it. **The live authenticated pending-report lookup is not implemented**, so `handleGetSignals` currently returns `SERVICE_NOT_CONFIGURED` instead of claiming to detect pending reports.
 
-**This is a transport-only scaffold.** Every tool currently returns an MCP error `SERVICE_NOT_CONFIGURED` and does not read or change data. Do not return mock signals or successful fake reports. Before making the tools functional, implement OAuth/access checks, database authorization and atomic report updates on the server; always validate incoming tool requests via the strict runtime validators in contracts/DB. Never expose `@art/db/restricted` through a client-side import.
+**This is a transport-only scaffold.** Every tool currently returns an MCP error `SERVICE_NOT_CONFIGURED` and does not read or change data. Do not return mock signals or successful fake reports. Before making the tools functional, implement OAuth/access checks, database authorization and atomic report updates on the server; always validate incoming tool requests via the strict runtime validators in contracts/DB. Never expose `@iron-bro/db/restricted` through a client-side import.
 
 ## Development
 
@@ -126,8 +126,8 @@ Use Node.js 22 or newer. Install dependencies in the **repository root**, becaus
 
 ```sh
 npm install
-npm run -w @art/db app:build
-npm run -w @art/contracts app:build
+npm run -w @iron-bro/db app:build
+npm run -w @iron-bro/contracts app:build
 npm run -w @iron-bro/web app:start:dev
 ```
 
