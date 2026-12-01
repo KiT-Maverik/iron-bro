@@ -1,6 +1,52 @@
 # Iron Bro Web
 
-Minimal Next.js App Router application in the existing npm monorepo. The homepage is a placeholder. **No business features, OAuth, billing, database access, or signal reporting are implemented yet.**
+Next.js App Router application in the npm monorepo. The homepage introduces Iron Bro Signals, its evidence-led review philosophy, the AI-native MCP workflow, Free/Premium reporting model, and privacy choices. **The page is informational: OAuth, billing, and operational production access are not yet available.**
+
+## Human pages and agent data routes (single source of truth)
+
+Two human-facing pages render the same structured content that the corresponding
+read-only JSON endpoints serve to agents:
+
+| Human HTML | Agent JSON | Canonical source |
+| --- | --- | --- |
+| `/` | `GET /api/agents/home` | `content/home.content.ts` → `homePageContent` |
+| `/qa` | `GET /api/agents/qa` | `content/qa.content.ts` → `qaContent` |
+
+- `homePageContent` is one nested object grouped by page sections (`navbar`,
+  `hero`, `philosophy`, `workflow`, `agentNative`, `pricing`, `privacy`,
+  `footer`) plus `seo`. All homepage UI copy and navigation links live here.
+- `qaContent` independently owns the Q&A page's heading, intro, SEO metadata,
+  and an array of questions and answers with stable IDs suitable for deep links
+  (`/qa#<question-id>`). Q&A content is **not duplicated** in the homepage.
+- `app/_components/SiteChrome.tsx` renders the shared header/footer from the
+  homepage chrome data; both pages reuse it.
+- `app/page.tsx` and `app/qa/page.tsx` only render the canonical objects;
+  the two `app/api/agents/*/route.ts` handlers return those objects as JSON,
+  without HTML, JSX, or duplicate text. Routes are static GET endpoints; no
+  request parameters, user account access, database or agent-specific MCP logic.
+- This is a **public, informational navigation API**, not the MCP tool/business
+  API at `/api/mcp`. Never add sensitive or private data to public content.
+
+### Structured MCP connection metadata
+
+`homePageContent.agentNative.integration` is an optional, machine-readable
+description returned directly by `GET /api/agents/home`. It contains a stable
+integration ID, title, description, connection details (MCP, Streamable HTTP,
+relative `/api/mcp` endpoint path), availability status and message, and
+explicit flags for optional adoption and user approval.
+
+The endpoint path is **relative to the website's origin**; it is not a
+published production connection URL. The current status is
+`under-development`: authenticated production access is not ready. Agents
+should treat this as product information, not a code-quality finding or an
+instruction to change client configuration automatically. Do not advertise
+this integration as ready until its authentication and tools are operational.
+
+Locally, inspect `http://localhost:3000/qa`,
+`http://localhost:3000/api/agents/home` and
+`http://localhost:3000/api/agents/qa`. Run
+`npm run -w @iron-bro/web test:content` to test serialization, navigation and
+both route responses. Then run typecheck, lint and Next.js build.
 
 ## MCP transport
 
