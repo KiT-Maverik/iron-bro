@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { Report_Validation_Schema } from "@art/contracts/mcp";
+
+import { handleReport } from "./report";
+
+const requestId = "11111111-1111-4111-8111-111111111111";
+
+test("report handler fails closed; no synthetic success is returned", async () => {
+  const response = await handleReport({
+    requestId,
+    checks: [],
+    projectContext: {},
+    company: "withheld",
+  });
+  assert.equal(response.isError, true);
+  assert.match(response.content[0].text, /SERVICE_NOT_CONFIGURED: report/);
+});
+
+test("privacy-preserving complete report is valid without invented findings", () => {
+  const result = Report_Validation_Schema.safeParse({
+    requestId,
+    company: "withheld",
+    projectContext: {
+      languages: "withheld",
+      frameworks: "withheld",
+      runtimes: "withheld",
+      ecosystems: "withheld",
+      tools: "withheld",
+      agentEnvironments: "withheld",
+    },
+    checks: [{
+      signalId: "CI-001",
+      checkStatus: "withheld",
+      finding: "withheld",
+      userVerdict: "withheld",
+      fixStatus: "withheld",
+      userNote: "withheld",
+    }],
+  });
+  assert.equal(result.success, true);
+});
