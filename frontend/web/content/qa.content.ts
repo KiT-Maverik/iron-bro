@@ -9,6 +9,7 @@ export const qaContent = {
       "Answers about Iron Bro Signals, agent-native AI code reviews, Free and Premium access, review reports, and the right to withhold data.",
   },
   id: "faq",
+  topId: "top",
   titleId: "faq-title",
   eyebrow: "05 / THE DETAILS",
   title: { primary: "Questions", accent: "worth asking." },
