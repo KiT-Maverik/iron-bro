@@ -1,22 +1,7 @@
 const signalRouteBase = 'signals';
 
+/** Canonical visitor endpoint paths used by both API clients and backend routes. */
 export const visitorRoute = {
-    art: {
-        index: `arts`,
-        getById: (artId: string) => `arts/${artId}`,
-        product: {
-            index: (artId: string) => `arts/${artId}/products`,
-            getById: (productId: string) => `products/${productId}`,
-        },
-    },
-    user: {
-        index: `users`,
-        getById: (userId: string) => `users/${userId}`,
-    },
-    product: {
-        index: `products`,
-        getById: (productId: string) => `products/${productId}`,
-    },
     signal: {
         index: signalRouteBase,
         getById: (signalId: string) => `${signalRouteBase}/${signalId}`,
