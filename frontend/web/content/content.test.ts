@@ -31,6 +31,22 @@ test("agent routes return the exact source objects as public JSON", async () => 
   }
 });
 
+test("public homepage JSON describes an optional MCP connection without claiming readiness", async () => {
+  const { integration } = homePageContent.agentNative;
+  assert.equal(integration.id, "iron-bro-mcp");
+  assert.equal(integration.connection.protocol, "MCP");
+  assert.equal(integration.connection.transport, "Streamable HTTP");
+  assert.equal(integration.connection.endpointPath, "/api/mcp");
+  assert.equal(integration.availability.status, "under-development");
+  assert.equal(integration.optional, true);
+  assert.equal(integration.requiresUserApproval, true);
+  assert.ok(integration.description);
+
+  const response = getHomeJson();
+  const payload = await response.json();
+  assert.deepEqual(payload.agentNative.integration, integration);
+});
+
 test("navigation and calls to action resolve to the two human pages", () => {
   const homeSections = new Set([
     homePageContent.hero.id,
