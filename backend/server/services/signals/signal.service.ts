@@ -36,7 +36,7 @@ export async function getPublishedSignal(raw: GetSignal_Input) {
 
 // Minimum global reporting volume and bucket frequency for public read access.
 // Suppressed buckets are *unknown*, not zeros; no per-user data is exposed.
-const MIN_PUBLIC_REPORTS = 10;
+const MIN_PUBLIC_DELIVERIES = 10;
 const MIN_PUBLIC_BUCKET_COUNT = 5;
 
 export async function getPublishedSignalStatistics(raw: {id: string}) {
@@ -52,12 +52,12 @@ export async function getPublishedSignalStatistics(raw: {id: string}) {
   }).from(SignalStatistics_Table).where(eq(SignalStatistics_Table.signalId, id));
 
   const total = rows
-    .filter(row => row.parameter === 'checkStatus')
+    .filter(row => row.parameter === 'delivery' && row.value === 'served')
     .reduce((count, row) => count + row.count, 0);
   return GetSignalStatistics_Output_Schema.parse({
     signalId: id,
-    available: total >= MIN_PUBLIC_REPORTS,
-    buckets: total >= MIN_PUBLIC_REPORTS
+    available: total >= MIN_PUBLIC_DELIVERIES,
+    buckets: total >= MIN_PUBLIC_DELIVERIES
       ? rows.filter(row => row.count >= MIN_PUBLIC_BUCKET_COUNT)
       : [],
   });

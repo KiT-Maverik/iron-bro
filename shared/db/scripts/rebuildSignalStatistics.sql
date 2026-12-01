@@ -7,6 +7,7 @@ INSERT INTO signal_statistics (signal_id, parameter, value, count)
 SELECT checks.signal_id, dims.parameter, dims.value, COUNT(*)::bigint
 FROM review_checks AS checks
 CROSS JOIN LATERAL (VALUES
+    ('delivery', 'served'),
     ('checkStatus', checks.check_status),
     ('finding', checks.finding),
     ('userVerdict', checks.user_verdict),
@@ -16,6 +17,6 @@ CROSS JOIN LATERAL (VALUES
         WHEN checks.user_note IS NOT NULL THEN 'provided'
         ELSE NULL END)
 ) AS dims(parameter, value)
-WHERE checks.check_status <> 'served' AND dims.value IS NOT NULL
+WHERE (dims.parameter = 'delivery' OR checks.check_status <> 'served') AND dims.value IS NOT NULL
 GROUP BY checks.signal_id, dims.parameter, dims.value;
 COMMIT;

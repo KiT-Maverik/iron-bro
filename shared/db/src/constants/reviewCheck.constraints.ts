@@ -20,3 +20,6 @@ export const reviewCheckConstraints = {
 
 /** Public per-signal aggregate dimensions; never aggregate free-form note text. */
 export const reviewStatisticParameters = ['checkStatus', 'finding', 'userVerdict', 'fixStatus', 'userNote'] as const;
+
+/** Delivery counts are independent from eventually reported results. */
+export const signalStatisticParameters = [...reviewStatisticParameters, 'delivery'] as const;

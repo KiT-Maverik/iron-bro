@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { collectStatisticIncrements, selectUnreportedChecks, type ReportedCheck } from './report-statistics.js';
+import { collectDeliveryIncrements, collectStatisticIncrements, selectUnreportedChecks, type ReportedCheck } from './report-statistics.js';
 
 const served: ReportedCheck = {
   signalId:'CI-001', checkStatus:'served', finding:null, userVerdict:null, fixStatus:null, userNote:null,
@@ -58,4 +58,12 @@ test('subsequent reports can only fill missing checks; changes to old answers ar
     {signalId: 'CI-003', finding: 'suspected'},
   ];
   assert.deepEqual(selectUnreportedChecks(submitted, issued), [submitted[1]]);
+});
+
+test('every successful delivery counts as served, without requiring a report', () => {
+  assert.deepEqual(collectDeliveryIncrements(['CI-001', 'CI-002', 'CI-001']), [
+    {signalId:'CI-001', parameter:'delivery', value:'served', count:2},
+    {signalId:'CI-002', parameter:'delivery', value:'served', count:1},
+  ]);
+  assert.deepEqual(collectDeliveryIncrements([]), []);
 });

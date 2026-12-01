@@ -1,4 +1,4 @@
-import { reviewStatisticParameters } from '@art/db/safe';
+import { reviewStatisticParameters, signalStatisticParameters } from '@art/db/safe';
 import type { ReviewCheck_Select } from '@art/db/safe';
 
 export type ReportedCheck = Pick<ReviewCheck_Select,
@@ -6,7 +6,7 @@ export type ReportedCheck = Pick<ReviewCheck_Select,
 
 export type StatisticIncrement = {
   signalId: string;
-  parameter: (typeof reviewStatisticParameters)[number];
+  parameter: (typeof signalStatisticParameters)[number];
   value: string;
   count: number;
 };
@@ -39,3 +39,10 @@ export const selectUnreportedChecks = <T extends {signalId: string}>(
   submitted: ReadonlyArray<T>,
   issued: ReadonlyMap<string, {checkStatus: string}>,
 ): T[] => submitted.filter(check => issued.get(check.signalId)?.checkStatus === 'served');
+
+// A signal is served at the time of issuance, regardless of subsequent reporting.
+export const collectDeliveryIncrements = (signalIds: ReadonlyArray<string>): StatisticIncrement[] => {
+  const totals = new Map<string, number>();
+  for (const id of signalIds) totals.set(id, (totals.get(id) ?? 0) + 1);
+  return [...totals].map(([signalId, count]) => ({signalId, parameter: 'delivery', value: 'served', count}));
+};

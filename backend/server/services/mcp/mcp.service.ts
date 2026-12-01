@@ -15,7 +15,7 @@ import type {
 import { AddSignal_Validation_Schema, Report_Validation_Schema } from '@art/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
-import { collectStatisticIncrements, selectUnreportedChecks } from './report-statistics.js';
+import { collectDeliveryIncrements, collectStatisticIncrements, selectUnreportedChecks } from './report-statistics.js';
 import { createSignalPage, readSignalCursor } from './signalCursor.js';
 
 const projection = {
@@ -126,6 +126,13 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
     await tx.insert(ReviewChecks_Table).values(signals.map(s => ({
       reviewSessionId: session.id, signalId: s.id,
     })));
+    // Includes Free and Premium, and signals never subsequently reported.
+    // Same transaction: failed delivery persistence cannot inflate the count.
+    await tx.insert(SignalStatistics_Table).values(collectDeliveryIncrements(signals.map(s => s.id)))
+      .onConflictDoUpdate({
+        target: [SignalStatistics_Table.signalId, SignalStatistics_Table.parameter, SignalStatistics_Table.value],
+        set: {count: sql`${SignalStatistics_Table.count} + excluded.count`},
+      });
     const result = {requestId: session.id, isPremium, signals, pagination};
     return isPremium ? GetSignalsPremiumApi_Response_Schema.parse(result) : GetSignalsApi_Response_Schema.parse(result);
   });
