@@ -9,7 +9,7 @@ import { Subscriptions_Table } from '../tables/subscription.table.js';
 import { ReviewProjectContextPatch_Schema, ReviewReportItem_Schema } from '../schemas/reviewReport.schema.js';
 import { reportPlaceholderValues, reportedCheckStatuses, reviewCheckConstraints } from './reviewCheck.constraints.js';
 import { reviewSessionConstraints } from './reviewSession.constraints.js';
-import { signalConstraints, technologyFacetKeys } from './signal.constraints.js';
+import { signalConstraints, technologyFacetKeys, supportingPublicationConstraints, signalReporterConstraints } from './signal.constraints.js';
 import type { Framework, KnownTechnologyFacetValue, Language, TechnologyFacetArray } from './signal.constraints.js';
 import { signalProposalConstraints } from './signalProposal.constraints.js';
 import { subscriptionConstraints } from './subscription.constraints.js';
@@ -44,6 +44,15 @@ describe('reusable entity constraints', () => {
         }
 
         assert.deepEqual(reportPlaceholderValues, ['skipped', 'withheld']);
+    });
+
+    test('published signals and proposals share optional attribution field contracts', () => {
+        assert.equal(signalConstraints.reporter.type, 'object');
+        assert.equal(signalConstraints.supportingPublications.items.type, 'object');
+        assert.equal(signalProposalConstraints.reporter, signalConstraints.reporter);
+        assert.equal(signalProposalConstraints.supportingPublications, signalConstraints.supportingPublications);
+        assert.equal(supportingPublicationConstraints.link.format, 'url');
+        assert.equal(signalReporterConstraints.linkedinUrl.format, 'url');
     });
 
     test('all six catalog technology facets are available to report validation', () => {
