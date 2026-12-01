@@ -13,7 +13,10 @@ export type StringRefinementOptions = {
     type: 'string';
     minLength?: number;
     maxLength?: number;
+    /** Closed set: every other value is invalid when enforced by a validator. */
     enum?: readonly string[];
+    /** Open set: preferred UI/IDE choices; other strings remain valid. */
+    suggestedValues?: readonly string[];
     format?: 'email' | 'url';
     regex?: RegExp;
 } & ValidateOrNormalize;
@@ -41,5 +44,8 @@ export type RefinementOptions =
     | ArrayRefinementOptions
     | BooleanRefinementOptions
     | ObjectRefinementOptions;
+
+/** Retains IDE autocomplete for known values while allowing arbitrary strings. */
+export type OpenStringChoice<TKnown extends string> = TKnown | (string & {});
 
 export type RefinementConfig = Record<string, RefinementOptions>;
