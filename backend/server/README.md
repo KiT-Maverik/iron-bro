@@ -15,7 +15,8 @@ Next.js Route Handlers.
 
 Contracts come from `@art/contracts/api` (derived from MCP schemas);
 route constants and clients from `@art/api/mcp`. Persistence uses
-`@art/db/restricted` only on this backend. Legacy Art backend code still exists outside the active build, but its old shared API/contract source files have been removed. Use the active `@art/api` and `@art/contracts` package READMEs for current conventions; do not import legacy backend modules.
+`@art/db/restricted` only on this backend. Existing legacy Art source files
+are historical examples, excluded from the active build; do not import them.
 
 ## Authentication and networking
 

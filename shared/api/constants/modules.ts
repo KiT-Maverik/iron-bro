@@ -1,6 +1,12 @@
-/** Shared HTTP prefixes; only active Iron Bro modules belong here. */
-export const apiModule = {
-    visitor: '/api/visitor/',
-} as const;
+import { ApiModule } from '@types';
 
-export type ApiModule = keyof typeof apiModule;
+export const apiModule: Record<ApiModule, string> = {
+    auth: '/api/auth/',
+    admin: '/api/admin/',
+    visitor: '/api/visitor/',
+    user: '/api/user/',
+    artist: '/api/artist/',
+    publisher: '/api/publisher/',
+    supplier: '/api/supplier/',
+    store: '/api/store/',
+} as const;

@@ -2,7 +2,7 @@
   "name": "@art/api",
   "version": "0.1.0",
   "type": "module",
-  "description": "Iron Bro typed HTTP API transport for MCP and public UI",
+  "description": "Iron Bro server-side typed MCP API transport",
   "files": [
     "dist"
   ],
