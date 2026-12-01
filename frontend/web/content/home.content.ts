@@ -25,6 +25,7 @@ export const homePageContent = {
       { label: "The idea", href: "/#why" },
       { label: "How it works", href: "/#how" },
       { label: "Signals", href: "/signals" },
+      { label: "Hall of Fame", href: "/hall-of-fame" },
       { label: "Plans", href: "/#pricing" },
       { label: "Q&A", href: "/qa" },
     ],

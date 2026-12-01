@@ -7,6 +7,7 @@
 - [Iron Bro homepage](/): Project purpose, review workflow, access and privacy model.
 - [Questions and answers](/qa): Reporting, consent, withheld outcomes and the meaning of signals.
 - [Human signal catalog](/signals): Category-filtered public signal summaries and individual published signal pages.
+- [Hall of Fame](/hall-of-fame): Opt-in contributor ranking and profiles linking to their published engineering signals.
 
 ## Agent-readable resources
 

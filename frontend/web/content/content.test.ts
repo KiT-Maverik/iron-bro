@@ -122,7 +122,7 @@ test("navigation and calls to action resolve to the two human pages", () => {
   ];
 
   for (const { href } of links) {
-    if (href === "/" || href === "/qa" || href === "/signals") continue;
+    if (href === "/" || href === "/qa" || href === "/signals" || href === "/hall-of-fame") continue;
 
     const fragment = href.startsWith("/#") ? href.slice(2) : href.startsWith("#") ? href.slice(1) : null;
     assert.ok(fragment && homeSections.has(fragment), "Unknown navigation destination: " + href);
@@ -130,6 +130,7 @@ test("navigation and calls to action resolve to the two human pages", () => {
 
   assert.equal(homePageContent.navbar.links.find(({ label }) => label === "Q&A")?.href, "/qa");
   assert.equal(homePageContent.navbar.links.find(({ label }) => label === "Signals")?.href, "/signals");
+  assert.equal(homePageContent.navbar.links.find(({ label }) => label === "Hall of Fame")?.href, "/hall-of-fame");
   assert.equal(homePageContent.hero.actions.secondary.href, "/signals");
   assert.equal(homePageContent.pricing.plans.free.action.href, "/qa");
   assert.equal(homePageContent.privacy.action.href, "/qa");

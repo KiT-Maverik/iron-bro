@@ -20,6 +20,7 @@ export function buildSitemap(origin: URL, ids: readonly string[] = []): Metadata
     { url: new URL("/", origin).toString(), changeFrequency: "monthly", priority: 1 },
     { url: new URL("/qa", origin).toString(), changeFrequency: "monthly", priority: 0.6 },
     { url: new URL("/signals", origin).toString(), changeFrequency: "weekly", priority: 0.9 },
+    { url: new URL("/hall-of-fame", origin).toString(), changeFrequency: "weekly", priority: 0.7 },
   ];
 
   return [

@@ -45,11 +45,12 @@ test("sitemap includes stable human routes and only deduplicated published IDs",
     "https://ironbro.example/",
     "https://ironbro.example/qa",
     "https://ironbro.example/signals",
+    "https://ironbro.example/hall-of-fame",
     "https://ironbro.example/signals/AR-001",
     "https://ironbro.example/signals/SE-018",
   ]);
   assert.ok(urls.every((entry) => !entry.url.includes("/api/")));
-  assert.equal(buildSitemap(new URL("https://ironbro.example")).length, 3);
+  assert.equal(buildSitemap(new URL("https://ironbro.example")).length, 4);
 });
 
 test("published IDs are fetched across all categories and cursor pages, not from draft Markdown", async () => {
