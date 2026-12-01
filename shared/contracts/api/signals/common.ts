@@ -1,4 +1,4 @@
-import { Signal_Select_Schema } from '@art/db/safe';
+import { Signal_Select_Schema } from '@iron-bro/db/safe';
 import { McpSignal_Schema } from '../../mcp/common';
 
 /** Only the explicit public signal fields; never expose persistence metadata. */

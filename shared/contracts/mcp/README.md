@@ -4,7 +4,7 @@ This directory defines the **public, agent-facing interface** for the four plann
 
 ## Package boundary
 
-All DB imports come exclusively from **`@art/db/safe`**, including generated Drizzle→Zod Insert/Select schemas, the named report and authoring validators, published signal schemas and table-inferred types. Never import Drizzle tables or `@art/db/restricted` into `@art/contracts`.
+All DB imports come exclusively from **`@iron-bro/db/safe`**, including generated Drizzle→Zod Insert/Select schemas, the named report and authoring validators, published signal schemas and table-inferred types. Never import Drizzle tables or `@iron-bro/db/restricted` into `@iron-bro/contracts`.
 
 Do **not** copy or re-export all generated `*_Insert_Schema` / `*_Select_Schema` here. They are persistence contracts, not MCP API contracts; they may expose internal columns, defaultable fields, timestamps and ownership/moderation state. Instead, build the narrow input/output shapes from the safe DB schemas and describe each field for the agent.
 
@@ -15,7 +15,7 @@ Do **not** copy or re-export all generated `*_Insert_Schema` / `*_Select_Schema`
 | `report` | `Report_Input_Schema` | `Report_Output_Schema` |
 | `add_signal` | `AddSignal_Input_Schema` | `AddSignal_Output_Schema` |
 
-`ReportRequired_Error_Schema` documents the structured free-request error, separate from a successful `get_signals` output. Its content comes from the canonical `@art/db/safe` formatter and should be conveyed to the model in an MCP error result (`isError: true`) when a previous free delivery is unfinished.
+`ReportRequired_Error_Schema` documents the structured free-request error, separate from a successful `get_signals` output. Its content comes from the canonical `@iron-bro/db/safe` formatter and should be conveyed to the model in an MCP error result (`isError: true`) when a previous free delivery is unfinished.
 
 Both retrieval tools require exactly one `category`, accept optional `exclude` (up to 100 signal IDs), and accept `size` from 1 to 10 (default 10). Future DB handlers must validate before querying, apply category and exclusion predicates and enforce SQL LIMIT. These bounds protect infrastructure, not catalog confidentiality.
 
@@ -35,7 +35,7 @@ import {
     IRON_BRO_MCP_INSTRUCTIONS,
     Report_Validation_Schema,
     Report_Output_Schema,
-} from '@art/contracts/mcp';
+} from '@iron-bro/contracts/mcp';
 
 const reportTool = MCP_TOOL_DEFINITIONS.report;
 // Provide reportTool.title/description/inputSchema/outputSchema to the MCP SDK.
@@ -52,15 +52,15 @@ Tool `inputSchema` and `outputSchema` refer to Zod objects which can be converte
 
 ## Verification
 
-The focused test `mcp/mcp.test.ts` covers narrow public payloads, required nullable attribution, server-controlled fields, the report error contract and `z.toJSONSchema` conversion for all four tools. Both `@art/contracts` and `@art/contracts/mcp` now export **only Iron Bro MCP contracts**. The ordinary `app:build` and `code:check-types` commands compile just `index.ts` and `mcp/`; the old Art sources are excluded, not supported.
+The focused test `mcp/mcp.test.ts` covers narrow public payloads, required nullable attribution, server-controlled fields, the report error contract and `z.toJSONSchema` conversion for all four tools. Both `@iron-bro/contracts` and `@iron-bro/contracts/mcp` now export **only Iron Bro MCP contracts**. The ordinary `app:build` and `code:check-types` commands compile just `index.ts` and `mcp/`; the old Art sources are excluded, not supported.
 
 With workspace dependencies installed and DB safe schemas generated:
 
 ```sh
-npm run -w @art/db app:build
+npm run -w @iron-bro/db app:build
 npx tsx --test shared/contracts/mcp/mcp.test.ts
-npm run -w @art/contracts code:check-types
-npm run -w @art/contracts app:build
+npm run -w @iron-bro/contracts code:check-types
+npm run -w @iron-bro/contracts app:build
 ```
 
 No server tool handlers or external API actions are implemented by this PR.

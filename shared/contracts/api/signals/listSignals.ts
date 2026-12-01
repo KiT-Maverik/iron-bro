@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { signalConstraints } from '@art/db/safe';
+import { signalConstraints } from '@iron-bro/db/safe';
 import { PublicSignalSummary_Schema } from './common';
 
 export const ListSignals_Input_Schema = z.object({
