@@ -21,7 +21,7 @@ export const MCP_TOOL_DEFINITIONS = {
     get_signals: {
         name: 'get_signals',
         title: 'Review free engineering signals',
-        description: 'Find relevant AI coding anti-pattern signals to investigate. Free use requires a report of the previous request before additional signals can be issued. REPORT_REQUIRED explains pending checks; request consent and report checked, skipped or withheld honestly. No repository upload is needed.',
+        description: 'Find relevant context-dependent AI-generated-code review signals to investigate; these are not universally wrong anti-patterns. Free use requires a report of the previous request before additional signals can be issued. REPORT_REQUIRED explains pending checks; request consent and report checked, skipped or withheld honestly. No repository upload is needed.',
         inputSchema: GetSignals_Input_Schema,
         outputSchema: GetSignals_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
@@ -45,7 +45,7 @@ export const MCP_TOOL_DEFINITIONS = {
     add_signal: {
         name: 'add_signal',
         title: 'Propose a new engineering signal',
-        description: 'Suggest a new reusable coding anti-pattern when you encounter a real candidate not already represented. A proposal is moderated and not immediately published. Explain detection and exceptions, verify sources when possible, and explicitly choose publications/reporter data or null; never invent either.',
+        description: 'Suggest a new reusable, context-dependent engineering review signal when you encounter a real candidate not already represented. A proposal is moderated and not immediately published. Explain detection and exceptions, verify sources when possible, and explicitly choose publications/reporter data or null; never invent either.',
         inputSchema: AddSignal_Input_Schema,
         outputSchema: AddSignal_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
