@@ -1,4 +1,4 @@
-import { Signals_Table } from '@art/db/restricted';
+import { Signals_Table } from '@iron-bro/db/restricted';
 
 /** Explicit public columns: never expose raw persistence rows or review sessions. */
 export const signalPublicProjection = {

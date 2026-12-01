@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { createApp } from '../app.js';
-import { apiModule, visitorRoute } from '@art/api';
-import { mcpApiRoutes } from '@art/api/mcp';
+import { apiModule, visitorRoute } from '@iron-bro/api';
+import { mcpApiRoutes } from '@iron-bro/api/mcp';
 
 const run = async () => {
     const server = createServer(createApp());
