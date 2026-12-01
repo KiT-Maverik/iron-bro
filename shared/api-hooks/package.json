@@ -1,63 +1,51 @@
 {
-    "name": "@art/api-hooks",
-    "version": "0.1.0",
-    "description": "React Query hooks and utilities for Art application API integration",
-    "type": "module",
-    "files": [
-        "dist"
-    ],
-    "scripts": {
-        "app:build": "tsc -p tsconfig.build.json && npm run build:fix-structure && tsc-alias -p tsconfig.build.json -f && npm run build:cleanup",
-        "build:fix-structure": "if [ -d dist/shared/api-hooks ]; then cp -R dist/shared/api-hooks/. dist/ && rm -rf dist/shared dist/frontend; fi; if [ -d dist/api-hooks ]; then cp -R dist/api-hooks/. dist/ && rm -rf dist/api-hooks; fi",
-        "build:cleanup": "rm -rf dist/frontend dist/shared 2>/dev/null || true",
-        "code:check-types": "tsc --noEmit",
-        "code:clean-artifacts": "rm -rf dist",
-        "code:format": "prettier --write --log-level warn .",
-        "code:format:check": "prettier --check  --log-level warn .",
-        "code:lint": "eslint . --ext ts,tsx --report-unused-disable-directives",
-        "modules:install": "npm install",
-        "modules:reinstall": "rm -rf node_modules && npm install",
-        "modules:uninstall": "npm uninstall",
-        "modules:update": "npm update"
+  "name": "@art/api-hooks",
+  "version": "0.1.0",
+  "description": "Iron Bro typed TanStack Query hooks for public signal browsing",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "app:build": "tsc -p tsconfig.build.json",
+    "code:check-types": "tsc --noEmit -p tsconfig.build.json",
+    "code:clean-artifacts": "rm -rf dist",
+    "code:format": "prettier --write --log-level warn index.ts query.client.ts types endpoints/visitor/signals package.json tsconfig.json tsconfig.build.json",
+    "code:format:check": "prettier --check --log-level warn index.ts query.client.ts types endpoints/visitor/signals package.json tsconfig.json tsconfig.build.json",
+    "code:lint": "eslint index.ts query.client.ts types endpoints/visitor --ext ts --report-unused-disable-directives",
+    "test": "tsx --test query.client.test.ts"
+  },
+  "dependencies": {
+    "@art/api": "^0.1.0",
+    "@art/contracts": "^0.1.0",
+    "@tanstack/react-query": "^5.102.8"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.3.1",
+    "@types/react": "^19.2.2",
+    "eslint": "^10.10.0",
+    "tsx": "^4.20.5",
+    "typescript": "^5.6.3"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     },
-    "dependencies": {
-        "@art/api": "^0.1.0",
-        "@art/contracts": "^0.1.0",
-        "@tanstack/react-query": "^5.102.8",
-        "react": ">=18.0.0"
+    "./endpoints/visitor": {
+      "types": "./dist/endpoints/visitor/index.d.ts",
+      "import": "./dist/endpoints/visitor/index.js"
     },
-    "peerDependencies": {
-        "react": ">=18.0.0"
+    "./endpoints/visitor/signals": {
+      "types": "./dist/endpoints/visitor/signals/index.d.ts",
+      "import": "./dist/endpoints/visitor/signals/index.js"
     },
-    "devDependencies": {
-        "@mui/x-data-grid": "^9.14.0",
-        "@types/react": "^19.2.2",
-        "@types/react-dom": "^19.2.3",
-        "eslint": "^10.10.0",
-        "tsc-alias": "^1.8.10"
-    },
-    "exports": {
-        ".": {
-            "import": "./dist/index.js"
-        },
-        "./endpoints/auth": {
-            "import": "./dist/endpoints/auth/index.js",
-            "types": "./dist/endpoints/auth/index.d.ts"
-        },
-        "./endpoints/user": {
-            "import": "./dist/endpoints/user/index.js",
-            "types": "./dist/endpoints/user/index.d.ts"
-        },
-        "./endpoints/visitor": {
-            "import": "./dist/endpoints/visitor/index.js",
-            "types": "./dist/endpoints/visitor/index.d.ts"
-        },
-        "./hooks": {
-            "import": "./dist/hooks/index.js",
-            "types": "./dist/hooks/index.d.ts"
-        },
-        "./types": {
-            "types": "./dist/index.d.ts"
-        }
+    "./query-client": {
+      "types": "./dist/query.client.d.ts",
+      "import": "./dist/query.client.js"
     }
+  }
 }

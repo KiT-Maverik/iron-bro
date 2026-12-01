@@ -1,2 +1,2 @@
-export { useListSignals } from './useListSignals';
-export { useGetSignal } from './useGetSignal';
+export { useListSignals } from './useListSignals.js';
+export { useGetSignal } from './useGetSignal.js';

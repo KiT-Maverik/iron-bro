@@ -3,7 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { listSignals } from '@art/api';
 import type { ListSignals_Input, ListSignals_Output } from '@art/contracts/api';
 
-import type { UnifiedQueryOptions, UnifiedQueryResult } from '@types';
+import { signalQueryKeys } from '../../../types/query.types.js';
+import type { UnifiedQueryOptions, UnifiedQueryResult } from '../../../types/query.types.js';
 
 type ListSignals_QueryKey = readonly [
     'listSignals',
@@ -23,7 +24,7 @@ type ListSignals_QueryResult = UnifiedQueryResult<ListSignals_Output, Error>;
 export const useListSignals = (input: ListSignals_Input, options: ListSignals_QueryOptions = {}) => {
     const query: ListSignals_QueryResult = useQuery({
         ...options,
-        queryKey: ['listSignals', input.category, input.limit ?? 20, input.cursor ?? null],
+        queryKey: signalQueryKeys.list(input.category, input.limit ?? 20, input.cursor ?? null),
         queryFn: () => listSignals(input),
     });
 

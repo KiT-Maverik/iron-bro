@@ -1,12 +1,4 @@
-// Endpoint modules - kept separate for future independent module distribution
-export * from './endpoints/auth';
-export * from './endpoints/user';
-export * from './endpoints/visitor';
-
-// Utility hooks
-export * from './hooks';
-
-// Types and utilities
-export * from './types';
-export * from './utils';
-export * from './query.client';
+export { useListSignals, useGetSignal } from './endpoints/visitor/signals/index.js';
+export { createApiQueryClient } from './query.client.js';
+export { signalQueryKeys } from './types/query.types.js';
+export type { SignalQueryKey, UnifiedQueryOptions, UnifiedQueryResult } from './types/query.types.js';
