@@ -6,8 +6,42 @@ Minimal Next.js App Router application in the existing npm monorepo. The homepag
 
 The remote MCP server is hosted **in this Next.js app** at `/api/mcp`, using `mcp-handler` v2 and MCP TypeScript SDK v2 (Streamable HTTP). A single HTTP endpoint implements MCP discovery and invocation, so **do not create separate REST endpoints for each tool**.
 
-The route registers four tool names from the shared public contracts in `@art/contracts/mcp`:
-`get_signals`, `get_signals_premium`, `report`, `add_signal`.
+The route imports **only registration functions** from `frontend/web/mcp/index.ts`, which exposes the four tools using contracts from `@art/contracts/mcp`:
+
+```text
+frontend/web/
+├── app/api/mcp/route.ts       # Streamable HTTP + server initialization
+└── mcp/
+    ├── index.ts               # exports ONLY four registration functions
+    ├── serverInstructions.ts  # actual MCP server instructions
+    ├── unavailable.ts         # fail-closed placeholder for unfinished logic
+    ├── getSignals/
+    │   ├── getSignals.ts      # registerGetSignals, handleGetSignals, REPORT_REQUIRED formatter
+    │   └── getSignals.test.ts
+    ├── getSignalsPremium/
+    │   ├── getSignalsPremium.ts
+    │   └── getSignalsPremium.test.ts
+    ├── report/
+    │   ├── report.ts
+    │   └── report.test.ts
+    └── addSignal/
+        ├── addSignal.ts
+        └── addSignal.test.ts
+```
+
+The four registered tool names are `get_signals`, `get_signals_premium`, `report` and `add_signal`. Their isolated `handle...` functions can be tested without booting Next.js or the MCP transport. No extra HTTP endpoint is needed per tool.
+
+### Server instructions and reporting
+
+`createMcpHandler` passes `IRON_BRO_SERVER_INSTRUCTIONS` as the **actual server initialization instructions**, not merely as an unused local string. Instructions explain why Iron Bro offers contextual engineering signals instead of universal anti-pattern prohibitions, how a Free delivery requires completion of one report before the next request, and why Premium reporting is optional.
+
+The reporting mechanism is consent-based: truthful feedback improves signal reliability for the next users. If the human declines disclosure, a **fully withheld** report unlocks the next Free request without revealing results: provide `withheld` for all issued check outcome fields, each of six required technology facets and company. This is not an absent or empty report and must not be misrepresented as a completed code check. Partial reports are permitted until the whole delivery has been accounted for.
+
+If a review uncovers a new reusable AI coding problem, `add_signal` can later submit an editorial proposal. A consenting reporter can optionally include their name and LinkedIn profile to increase professional visibility after publication; declining attribution is represented by `reporter: null`. A proposal is not automatically published, and neither identity nor affiliation is independently verified.
+
+### Pending free-report errors
+
+`getSignals/getSignals.ts` exports `reportRequiredToolResult`, which validates and serializes the **canonical** `REPORT_REQUIRED` error from `@art/db/safe` without losing pending signal IDs, descriptions, progress, missing context, missing company, or agent instructions. The merged DB source also had a missing-comma syntax error in that instructions array; this PR repairs it. **The live authenticated pending-report lookup is not implemented**, so `handleGetSignals` currently returns `SERVICE_NOT_CONFIGURED` instead of claiming to detect pending reports.
 
 **This is a transport-only scaffold.** Every tool currently returns an MCP error `SERVICE_NOT_CONFIGURED` and does not read or change data. Do not return mock signals or successful fake reports. Before making the tools functional, implement OAuth/access checks, database authorization and atomic report updates on the server; always validate incoming tool requests via the strict runtime validators in contracts/DB. Never expose `@art/db/restricted` through a client-side import.
 
@@ -24,7 +58,7 @@ npm run -w @iron-bro/web app:start:dev
 
 The website will be at `http://localhost:3000` and the MCP endpoint at `http://localhost:3000/api/mcp`.
 
-For local verification, use the MCP Inspector (or another MCP Streamable HTTP client) to issue `tools/list`; it should enumerate the four placeholder tools. Any `tools/call` must produce an error until handlers are implemented. A direct browser GET is **not** a REST list of tools and may return an MCP transport response/error depending on protocol headers.
+First run `npm run -w @iron-bro/web test:mcp` to exercise each tool independently, check the server instructions, and verify the pending-report formatter. Then use the MCP Inspector (or another MCP Streamable HTTP client) to issue `tools/list`; it should enumerate the four placeholder tools. Any `tools/call` must produce an error until handlers are implemented. A successful MCP initialization should advertise the actual Iron Bro server instructions. A direct browser GET is **not** a REST list of tools and may return an MCP transport response/error depending on protocol headers.
 
 ```sh
 npx @modelcontextprotocol/inspector@latest --cli http://localhost:3000/api/mcp --transport http --method tools/list
