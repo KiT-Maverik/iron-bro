@@ -1,6 +1,6 @@
-# AI anti-patterns — provisional catalog
+# Engineering review signals — provisional catalog
 
-**178 candidate concepts** organized into 13 category directories. IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
+**180 candidate signals** organized into 13 category directories. IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
 
 ## How to interpret a candidate
 
