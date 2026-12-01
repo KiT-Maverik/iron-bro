@@ -81,18 +81,18 @@ describe('MCP contract tools', () => {
         assert.ok(categories.includes('architecture'));
         assert.ok(categories.includes('testing'));
         assert.ok(categories.includes('ci'));
-        for (const value of ['ai-engineering', 'backend', 'database', 'cloud']) {
+        for (const value of ['ai-engineering', 'api', 'backend', 'database', 'cloud']) {
             assert.equal((categories as readonly string[]).includes(value), true, `Missing category ${value}`);
         }
         for (const retired of ['context', 'mcp', 'skills']) {
             assert.equal((categories as readonly string[]).includes(retired), false, `Retired category ${retired}`);
         }
-        assert.equal(categories.length, 14);
+        assert.equal(categories.length, 15);
 
         for (const schema of [GetSignals_Input_Schema, GetSignalsPremium_Input_Schema]) {
             assert.equal(schema.safeParse({}).success, true, 'Omitted categories searches across all categories');
             assert.equal(schema.safeParse({
-                categories: ['ai-engineering', 'backend', 'database', 'cloud'],
+                categories: ['ai-engineering', 'api', 'backend', 'database', 'cloud'],
                 projectContext: { languages: ['typescript'], frameworks: ['nextjs'] },
                 limit: 20,
             }).success, true);
