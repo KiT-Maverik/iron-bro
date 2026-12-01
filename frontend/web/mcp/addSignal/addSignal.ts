@@ -1,6 +1,6 @@
-import { addSignal } from '@art/api/mcp';
-import { MCP_TOOL_DEFINITIONS } from '@art/contracts/mcp';
-import type { AddSignal_Input } from '@art/contracts/mcp';
+import { addSignal } from '@iron-bro/api/mcp';
+import { MCP_TOOL_DEFINITIONS } from '@iron-bro/contracts/mcp';
+import type { AddSignal_Input } from '@iron-bro/contracts/mcp';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { mcpToolFailure, mcpToolSuccess, requireMcpApiContext, type McpInvocationContext } from '../toolTransport';
 

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { createReportRequiredError } from "@art/db/safe";
-import { ReportRequired_Error_Schema } from "@art/contracts/mcp";
+import { createReportRequiredError } from "@iron-bro/db/safe";
+import { ReportRequired_Error_Schema } from "@iron-bro/contracts/mcp";
 
 import { handleGetSignals, reportRequiredToolResult } from "./getSignals";
 
