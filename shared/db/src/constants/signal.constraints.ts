@@ -34,6 +34,7 @@ export const signalConstraints = {
             type: 'string',
             enum: [
                 'ai-engineering',
+                'api',
                 'architecture',
                 'backend',
                 'ci',
