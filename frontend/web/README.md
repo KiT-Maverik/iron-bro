@@ -2,6 +2,57 @@
 
 Next.js App Router application in the npm monorepo. The homepage introduces Iron Bro Signals, its evidence-led review philosophy, the AI-native MCP workflow, Free/Premium reporting model, and privacy choices. **The page is informational: OAuth, billing, and operational production access are not yet available.**
 
+## Search engine and AI-agent discovery
+
+The web app publishes the following **website-origin** resources with Next.js
+App Router metadata conventions:
+
+| URL | Implementation | Purpose |
+| --- | --- | --- |
+| `/robots.txt` | `app/robots.ts` | Permit public crawling; exclude the authenticated MCP transport `/api/mcp` |
+| `/sitemap.xml` | `app/sitemap.ts` | Canonical public pages and real published signal detail URLs |
+| `/llms.txt` | `public/llms.txt` | Compact Markdown guide to the human pages and agent JSON discovery |
+| `/icon.svg` | `app/icon.svg` | Site icon (Next.js metadata file convention) |
+
+`llms.txt` is an **optional proposed agent convention**, not a search ranking
+standard. Its links point only to implemented website endpoints, most notably
+`/api/agents/home`, which advertises the separate Express public catalog
+origin and routes. It must not claim MCP authenticated production access works.
+
+### Production site origin
+
+Set **`SITE_URL=https://YOUR_VERIFIED_PUBLIC_SITE_DOMAIN`** for the web
+deployment. The server-only setting controls absolute sitemap URLs, canonical
+metadata and the `robots.txt` Sitemap directive. The known Vercel
+`VERCEL_PROJECT_PRODUCTION_URL` is a fallback if `SITE_URL` is unset; the
+explicit setting wins. Do not set `SITE_URL` to the **Express backend** URL:
+this is the origin serving the **Next.js site**.
+
+A Vercel `preview` deployment is intentionally `noindex` and disallowed
+in robots. Production without a valid HTTPS site origin also fails closed
+(noindex, disallow-all, empty sitemap) to avoid publishing invented hostnames
+or localhost URLs; configure the real domain before promoting the site.
+For local development, the origin defaults to `http://localhost:3000`.
+
+The sitemap always includes `/`, `/qa`, `/signals` when the web origin is
+valid. When `NEXT_PUBLIC_API_BASE_URL` points to a reachable public Express
+backend, the sitemap walks the **canonical public `listSignals` API** across
+the 22 categories with its 50-record cursor pages, deduplicates cross-category
+IDs, and adds `/signals/{id}` for **only published DB records**. It refreshes
+hourly. An unavailable backend or unconfigured API origin leaves just the
+stable static pages; it never substitutes Markdown draft records or MSW
+fixtures. The current sitemap supports up to 50,000 URLs; growth beyond that
+needs a sitemap split.
+
+Root/homepage, Q&A, catalog and individual signal pages have canonical and
+social metadata. Signal detail titles currently use stable IDs because the
+page loads the body via client-side TanStack Query; server-rendering actual
+published titles/summaries is a separate SEO improvement, not a claim of this PR.
+
+Run the focused checks with `npm run -w @iron-bro/web test:seo`, followed by
+TypeScript check, lint and Next.js build. Verify the four URLs and the
+generated HTML metadata on the actual target deployment.
+
 ## Development API mocking (MSW)
 
 The public signal pages can run **without Express or PostgreSQL** using the

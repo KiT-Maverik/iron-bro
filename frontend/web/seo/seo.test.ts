@@ -1,0 +1,110 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+import { buildRobots, buildSitemap } from "./metadataFiles";
+import { loadPublishedSignalIds } from "./publishedSignals";
+import { getSiteOrigin } from "./siteOrigin";
+
+test("site origin requires a real production domain and never indexes preview deployments", () => {
+  assert.equal(getSiteOrigin({ NODE_ENV: "production" }), null);
+  assert.equal(getSiteOrigin({ NODE_ENV: "production", SITE_URL: "http://example.org" }), null);
+  assert.equal(getSiteOrigin({ NODE_ENV: "production", SITE_URL: "https://example.org/path" }), null);
+  assert.equal(getSiteOrigin({ NODE_ENV: "production", SITE_URL: "https://user:pass@example.org" }), null);
+  assert.equal(getSiteOrigin({ NODE_ENV: "production", SITE_URL: "garbage domain" }), null);
+  assert.equal(
+    getSiteOrigin({ NODE_ENV: "production", SITE_URL: "https://ironbro.example" })?.origin,
+    "https://ironbro.example",
+  );
+  assert.equal(
+    getSiteOrigin({ NODE_ENV: "production", VERCEL_PROJECT_PRODUCTION_URL: "ironbro.vercel.app" })?.origin,
+    "https://ironbro.vercel.app",
+  );
+  assert.equal(
+    getSiteOrigin({ NODE_ENV: "production", SITE_URL: "https://ironbro.example", VERCEL_ENV: "preview" }),
+    null,
+  );
+  assert.equal(getSiteOrigin({ NODE_ENV: "development" })?.origin, "http://localhost:3000");
+});
+
+test("robots advertises only configured canonical sitemap and does not block public agent JSON", () => {
+  const live = buildRobots({ NODE_ENV: "production", SITE_URL: "https://ironbro.example" });
+  assert.deepEqual(live.rules, { userAgent: "*", allow: "/", disallow: "/api/mcp" });
+  assert.equal(live.sitemap, "https://ironbro.example/sitemap.xml");
+  assert.deepEqual(buildRobots({ NODE_ENV: "production" }), {
+    rules: { userAgent: "*", disallow: "/" },
+  });
+  assert.deepEqual(buildRobots({ NODE_ENV: "production", VERCEL_ENV: "preview", SITE_URL: "https://ironbro.example" }), {
+    rules: { userAgent: "*", disallow: "/" },
+  });
+});
+
+test("sitemap includes stable human routes and only deduplicated published IDs", () => {
+  const urls = buildSitemap(new URL("https://ironbro.example"), ["AR-001", "SE-018", "AR-001"]);
+  assert.deepEqual(urls.map((entry) => entry.url), [
+    "https://ironbro.example/",
+    "https://ironbro.example/qa",
+    "https://ironbro.example/signals",
+    "https://ironbro.example/signals/AR-001",
+    "https://ironbro.example/signals/SE-018",
+  ]);
+  assert.ok(urls.every((entry) => !entry.url.includes("/api/")));
+  assert.equal(buildSitemap(new URL("https://ironbro.example")).length, 3);
+});
+
+test("published IDs are fetched across all categories and cursor pages, not from draft Markdown", async () => {
+  const calls: string[] = [];
+  const architecture = Array.from({ length: 51 }, (_, i) => `AR-${String(i + 1).padStart(3, "0")}`);
+  const publicSignals = {
+    architecture,
+    security: ["AR-001", "SE-018"],
+  } as const;
+
+  const mockFetch: typeof fetch = async (input) => {
+    const url = new URL(input instanceof Request ? input.url : input.toString());
+    assert.equal(url.origin, "https://api.ironbro.example");
+    assert.equal(url.pathname, "/api/visitor/signals");
+    const category = url.searchParams.get("category") ?? "";
+    const cursor = url.searchParams.get("cursor");
+    const limit = Number(url.searchParams.get("limit"));
+    assert.equal(limit, 50);
+    calls.push(category);
+    const all: readonly string[] =
+      category === "architecture" ? publicSignals.architecture :
+      category === "security" ? publicSignals.security : [];
+    const matching = all.filter((id) => !cursor || id > cursor);
+    const page = matching.slice(0, limit);
+    const signals = page.map((id) => ({
+      id,
+      name: `Sample ${id}`,
+      summary: "Test-only published response",
+      source: "human",
+      categories: category === "security" ? ["security"] : ["architecture"],
+      architectureStyles: [],
+      languages: [],
+      frameworks: [],
+    }));
+    return Response.json({
+      signals,
+      nextCursor: matching.length > limit ? page[page.length - 1] : null,
+    });
+  };
+
+  const ids = await loadPublishedSignalIds("https://api.ironbro.example", mockFetch);
+  assert.equal(ids.length, 52);
+  assert.deepEqual(ids.slice(0, 3), ["AR-001", "AR-002", "AR-003"]);
+  assert.ok(ids.includes("SE-018"));
+  assert.equal(calls.filter((category) => category === "architecture").length, 2);
+  assert.equal(calls.filter((category) => category === "security").length, 1);
+});
+
+test("llms.txt links only existing paths and explains the separate Express backend", () => {
+  const llms = readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8");
+  assert.match(llms, /^# Iron Bro Signals/m);
+  for (const path of ["/", "/qa", "/signals", "/api/agents/home", "/api/agents/qa"]) {
+    assert.ok(llms.includes(`](${path})`), `Missing link to ${path}`);
+  }
+  assert.match(llms, /separate Express backend/);
+  assert.match(llms, /not automatically published/);
+  assert.doesNotMatch(llms, /https:\/\/(?:example\.com|localhost:4000)/);
+});

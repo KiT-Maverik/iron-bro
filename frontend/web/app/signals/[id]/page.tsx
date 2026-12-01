@@ -2,17 +2,30 @@ import type { Metadata } from "next";
 
 import { SiteFooter, SiteHeader } from "../../_components/SiteChrome";
 import { signalsPageContent } from "../../../content/signals.content";
+import { getSiteOrigin } from "../../../seo/siteOrigin";
 import { SignalDetail } from "../_components/SignalDetail";
 import { validCategory } from "../_utils/categories";
 import siteStyles from "../../page.module.css";
 import styles from "../signals.module.css";
 
-export const metadata: Metadata = signalsPageContent.detail.seo;
-
 type PageProps = {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ category?: string | string[] }>;
 };
+
+export async function generateMetadata({ params }: Pick<PageProps, "params">): Promise<Metadata> {
+  const { id } = await params;
+  const title = `Signal ${id} — Iron Bro`;
+  const path = `/signals/${encodeURIComponent(id)}`;
+  return {
+    title,
+    description: signalsPageContent.detail.seo.description,
+    ...(getSiteOrigin() ? {
+      alternates: { canonical: path },
+      openGraph: { title, description: signalsPageContent.detail.seo.description, url: path },
+    } : {}),
+  };
+}
 
 export default async function SignalPage({ params, searchParams }: PageProps) {
   const [{ id }, query] = await Promise.all([params, searchParams]);

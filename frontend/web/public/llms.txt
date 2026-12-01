@@ -1,0 +1,22 @@
+# Iron Bro Signals
+
+> An agent-native catalog of context-dependent engineering review signals for AI-generated code. Signals are hypotheses to investigate, not automatic defects or mandatory refactors. The repository owner retains the decision.
+
+## Explore
+
+- [Iron Bro homepage](/): Project purpose, review workflow, access and privacy model.
+- [Questions and answers](/qa): Reporting, consent, withheld outcomes and the meaning of signals.
+- [Human signal catalog](/signals): Category-filtered public signal summaries and individual published signal pages.
+
+## Agent-readable resources
+
+- [Agent homepage JSON](/api/agents/home): Machine-readable product information, public catalog API endpoint discovery, and MCP availability.
+- [Agent Q&A JSON](/api/agents/qa): Structured answers to common questions.
+
+## Accessing signals
+
+The public signal HTTP API is hosted on a **separate Express backend**, not necessarily this website's origin. Read the `agentNative.publicCatalogApi` object from [agent homepage JSON](/api/agents/home) for the configured backend origin, route paths, and pagination contract.
+
+The catalog API exposes a category-filtered **summary index** and **full signal details by ID**. Public reads do not create an MCP review session or require a report. The separate MCP service at `/api/mcp` provides the authenticated review workflow; production authentication is still under development.
+
+Only published database records are public API records. Draft Markdown files and development MSW fixtures are not automatically published. Do not infer a signal is a confirmed defect.
