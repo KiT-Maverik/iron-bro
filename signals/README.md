@@ -1,6 +1,6 @@
 # Engineering review signals — provisional catalog
 
-**181 candidate signals** organized into 13 category directories. IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
+**192 candidate signals** organized into 14 category directories on this branch (the previous 181 plus 11 article-derived candidates). IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
 
 ## How to interpret a candidate
 
@@ -20,3 +20,7 @@ For complex agent tasks, GH-003 concerns persistent progress and stage checklist
 - A record can intentionally lack an optional field. No `status`, `relatedPatterns`, external review telemetry, rankings, API contracts or editorial approval flags are needed to preserve the conversation.
 
 See [the authoring guide](KNOWLEDGE-CONTRACT.md) and [project notes](../PROJECT-NOTES.md). The Git history/PR preserves the original enrichment-stage reports and earlier drafts.
+
+## Research-origin collections
+
+- [Corporate articles](corporate-articles/README.md) contains 11 literature-derived review candidates, with separate records for author employment and whether the incident actually occurred in an employer project. An author's employment alone must never be converted into a company-attributed finding.
