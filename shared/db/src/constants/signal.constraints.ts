@@ -62,11 +62,11 @@ export const signalConstraints = {
      * Applicability of the signal to architectural styles (not a review category
      * and NOT one of the six required reporting facets). Empty = unclassified,
      * not universal. Use 'agnostic' explicitly only when style-independent.
-     * These are suggested values; new architectural approaches stay valid.
+     * These are suggested values; use 'other' for a known but unlisted style. New architectural approaches stay valid.
      */
     architectureStyles: { type: 'array', items: { type: 'string', suggestedValues: [
         'agnostic', 'monolith', 'modular-monolith', 'microservices',
-        'microfrontends', 'serverless', 'event-driven',
+        'microfrontends', 'serverless', 'event-driven', 'other',
     ] as const } },
     languages: { type: 'array', items: { type: 'string', suggestedValues: [
         'agnostic', 'typescript', 'javascript', 'python', 'rust',
