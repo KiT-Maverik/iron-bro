@@ -15,7 +15,7 @@ test("report handler fails closed; no synthetic success is returned", async () =
     company: "withheld",
   });
   assert.equal(response.isError, true);
-  assert.match(response.content[0].text, /SERVICE_NOT_CONFIGURED: report/);
+  assert.match(response.content[0].text, /MCP_AUTH_REQUIRED/);
 });
 
 test("privacy-preserving complete report is valid without invented findings", () => {

@@ -12,7 +12,7 @@ describe("getSignals", () => {
   test("fails closed until authenticated business logic is implemented", async () => {
     const response = await handleGetSignals({ category: "ci" });
     assert.equal(response.isError, true);
-    assert.match(response.content[0].text, /SERVICE_NOT_CONFIGURED: get_signals/);
+    assert.match(response.content[0].text, /MCP_AUTH_REQUIRED/);
   });
 
   test("preserves the canonical REPORT_REQUIRED message and pending review data", () => {

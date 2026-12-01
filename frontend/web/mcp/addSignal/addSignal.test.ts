@@ -23,5 +23,5 @@ test("add_signal fails closed without publishing an unreviewed proposal", async 
     reporter: null,
   }));
   assert.equal(response.isError, true);
-  assert.match(response.content[0].text, /SERVICE_NOT_CONFIGURED: add_signal/);
+  assert.match(response.content[0].text, /MCP_AUTH_REQUIRED/);
 });

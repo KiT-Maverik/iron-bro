@@ -1,13 +1,21 @@
 {
-    "extends": "./tsconfig.json",
-    "compilerOptions": {
-        "outDir": "./dist",
-        "rootDir": ".",
-        "declaration": true,
-        "declarationMap": true,
-        "sourceMap": true,
-        "noEmit": false
-    },
-    "include": ["index.ts", "api.clients.ts", "constants/**/*.ts", "endpoints/**/*.ts", "utils/**/*.ts"],
-    "exclude": ["node_modules", "dist", "**/*.spec.ts", "**/*.test.ts"]
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": ".",
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "noEmit": false
+  },
+  "include": [
+    "index.ts",
+    "mcp/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.spec.ts",
+    "**/*.test.ts"
+  ]
 }
