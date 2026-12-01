@@ -1,8 +1,6 @@
-import { qaContent } from "./qa.content";
-
 /**
- * Shared, serializable content for the human homepage and future agent-facing
- * data navigation. Keep presentation (JSX/CSS) out of this object.
+ * Canonical, JSON-serializable data for the human homepage and its agent API.
+ * The independent Q&A page uses qa.content.ts instead.
  */
 export const homePageContent = {
   seo: {
@@ -18,16 +16,16 @@ export const homePageContent = {
     ariaLabel: "Main navigation",
     brand: {
       ariaLabel: "Iron Bro Signals home",
-      href: "#top",
+      href: "/",
       mark: "ib_",
       name: "IRON BRO",
       suffix: "/ SIGNALS",
     },
     links: [
-      { label: "The idea", href: "#why" },
-      { label: "How it works", href: "#how" },
-      { label: "Plans", href: "#pricing" },
-      { label: "FAQ", href: "#faq" },
+      { label: "The idea", href: "/#why" },
+      { label: "How it works", href: "/#how" },
+      { label: "Plans", href: "/#pricing" },
+      { label: "FAQ", href: "/qa" },
     ],
     github: {
       label: "GitHub",
@@ -184,7 +182,7 @@ export const homePageContent = {
           "One completed report before another Free batch",
           "Explicitly withhold any or every report field",
         ],
-        action: { label: "Understand reporting", href: "#faq" },
+        action: { label: "Understand reporting", href: "/qa" },
       },
       premium: {
         eyebrow: "OPTIONAL SUPPORT",
@@ -212,9 +210,8 @@ export const homePageContent = {
       "Every report field can be explicitly withheld—even all of them. A fully withheld report unlocks the next Free batch without falsely claiming that a check occurred.",
       "We ask for truthful, non-sensitive feedback when you're comfortable sharing it. Source code, secrets, and private logs are not required. Sending information requires your permission.",
     ],
-    action: { label: "Read the privacy FAQ", href: "#faq" },
+    action: { label: "Read the privacy FAQ", href: "/qa" },
   },
-  faq: qaContent,
   footer: {
     brand: { name: "IRON BRO", suffix: "/ SIGNALS" },
     tagline: "Better questions. Better code. Better evidence.",
