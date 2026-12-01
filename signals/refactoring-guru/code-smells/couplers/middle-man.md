@@ -1,12 +1,12 @@
 ---
 id: RG-CS-023
 name: "Middle Man"
-summary: "A delegation layer adds no meaningful policy, translation or boundary."
+summary: "A class mostly forwards calls to another object without providing useful behavior or a justified boundary."
 source: ai
 categories: ["architecture","code-quality"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -22,16 +22,18 @@ reporter: null
 # Middle Man
 
 ## Problem
-Calls are forwarded almost unchanged through an additional abstraction.
+A class retains a large surface of methods that simply call corresponding methods on a delegate. This often follows excessive **Hide Delegate** refactoring for Message Chains, or occurs when most real responsibilities are moved out of an old class but the delegating shell remains. Its existence is not wrong because it delegates; the concern is delegation with *no meaningful policy, interface stability or separation of responsibility*.
 
 ## Consequences
-Navigation and maintenance grow without corresponding isolation.
+Every added delegate operation requires another forwarding API and associated maintenance. Readers traverse extra layers to find implementations; stacks and tests acquire redundant steps, and the intended public abstraction may obscure where behavior actually lives.
 
 ## Detection
-Inspect forwarding methods and check whether the layer supplies authorization, adaptation, stability or another concrete benefit.
+1. Examine the proportion and purpose of forwarding methods rather than applying a numeric threshold. Do they transform parameters, enforce permissions, handle retries, abstract vendor types, maintain compatibility or isolate lifecycle? A nearly empty wrapper can still be crucial.
+2. Trace actual consumers and a recent change. If `CustomerService.getName()`, `getEmail()` and `getPhone()` merely expose a `Customer` object's stable API, consider whether clients are forced to edit two contracts for one change. Conversely, a service that masks a remote API, performs authorization or selects tenant context supplies real value.
+3. Establish whether clients may safely depend on the delegate. If its identity or dependency must remain hidden, **Remove Middle Man** may introduce the opposite **Message Chains** problem. Compare the root mechanism with **Lazy Class** (RG-CS-017) and raise one issue, not two for the same shell.
 
 ## Remediation
-Eliminate pass-through methods or redirect callers toward an appropriate supported collaborator, while retaining boundaries that provide policy, security, stability or adaptation.
+Apply **Remove Middle Man** selectively: expose the supported delegate when that relationship is intentionally public, update callers to invoke it directly and remove redundant forwarding methods. If the entire shell has no remaining responsibility, assess **Inline Class** or eliminate it after verifying external consumers and DI wiring. Keep a small focused facade when it enforces a contract; for partial wrappers, remove only the forwarding paths that add no value. Verify authorization, error translation, initialization, method binding and compatibility tests before simplifying.
 
 ## Exceptions
-Facades, ports and adapters can be thin yet provide important architectural isolation.
+A **Proxy**, **Decorator**, facade, anti-corruption layer or port may be intentionally thin while protecting security, observability, transactions, upgrade boundaries or public compatibility. A forwarding class is not a smell when its *role* remains independently valuable even if its implementation currently delegates.

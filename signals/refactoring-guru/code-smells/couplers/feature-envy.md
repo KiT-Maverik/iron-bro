@@ -1,12 +1,12 @@
 ---
 id: RG-CS-019
 name: "Feature Envy"
-summary: "An operation depends heavily on another module's domain knowledge while residing outside its natural owner."
+summary: "An operation relies on another object's domain data more than its own, suggesting misplaced behavior."
 source: ai
-categories: ["architecture"]
+categories: ["architecture","code-quality"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -22,16 +22,18 @@ reporter: null
 # Feature Envy
 
 ## Problem
-A caller reconstructs policy from another object's or module's internal data.
+A method repeatedly reads another object's fields, extracts several values, and performs rules that naturally change with that object's data. This can happen when data was moved to a new class but operations were left in the old one, or when a convenient service accumulates policy about an entity it does not own. The issue is *misplaced responsibility*: using another object does not itself constitute envy.
 
 ## Consequences
-Rules become duplicated and representation changes propagate to consumers.
+When the other class changes its representation or invariants, the envious method and other clients must change with it. Repeated client-side calculations can diverge from the data owner's rules; tests of that rule depend on an unrelated service and its setup.
 
 ## Detection
-Trace data access and policy ownership; identify whether moving behavior would reduce knowledge of internals.
+1. Select a suspect method and identify the objects whose data and methods it accesses. Does most substantive work derive from another object's state rather than the method owner's responsibilities? Compare fields read, transformations performed and actual reasons for change; raw access counts are only clues.
+2. Trace callers and the likely change owner. For example, if `InvoiceExporter` calculates an invoice's overdue status from invoice dates and terms, check whether the invoice domain owns that rule and whether other clients recompute it. If the exporter merely formats already-computed status, it may be correctly placed.
+3. Verify that moving the operation would reduce dependencies without importing exporter-specific formatting, I/O or unrelated collaborators into the domain object. A functional core that deliberately operates on immutable records is also a counterexample.
 
 ## Remediation
-Move behavior toward the component that owns the data and invariants it uses most, updating call sites or preserving a narrow compatibility delegate when needed. Keep cross-domain orchestration in an appropriate coordinator.
+Use **Move Method** when the whole operation belongs with the data owner; preserve an old forwarding method only if compatibility needs it. If just one portion is envious, **Extract Method** that portion first and move only that domain operation. Where a method draws on several objects, split distinct responsibilities and move each to an appropriate owner, or retain the cross-object coordination in an application service. Compare API behavior, exception propagation and side-effect order with focused tests before and after moving logic. Do not move serialization, reporting or external integration behavior into an entity merely because it reads entity fields.
 
 ## Exceptions
-Orchestration, reporting and functional transformations may intentionally operate on external data.
+**Strategy** and **Visitor**, external reporting, query projections and functional transformations intentionally separate operations from data. An operation is not misplaced if its lifecycle and change driver belong to the caller or to cross-domain orchestration rather than to one data object. If the same defect is best explained as **Data Class** (RG-CS-015), report the concrete misplaced operation once instead of duplicating findings.

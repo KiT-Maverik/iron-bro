@@ -1,12 +1,12 @@
 ---
 id: RG-CS-020
 name: "Inappropriate Intimacy"
-summary: "Modules depend on each other's implementation details beyond an intentional contract."
+summary: "Two classes or modules depend on each other's internals instead of a deliberate and stable contract."
 source: ai
-categories: ["architecture"]
+categories: ["architecture","code-quality"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -22,16 +22,18 @@ reporter: null
 # Inappropriate Intimacy
 
 ## Problem
-Consumers access private conventions, internal state or unstable representation.
+Classes are coupled to each other's internal fields, helper methods, object graph or mutation sequence rather than to intended public behavior. Convenience-driven friend access, shared mutable state or a bidirectional relationship can make each implementation responsible for the other's details. Inheritance can also expose inappropriate parent internals to a subclass. This concerns *depth of knowledge and change propagation*, not simply two classes collaborating often.
 
 ## Consequences
-Internal changes break consumers and independent evolution becomes difficult.
+A private representation change in one class forces edits or regressions in the other, even when the public behavior is unchanged. Bidirectional ownership can make initialization, mutation and teardown order brittle; testing either side may require constructing the other, and reuse outside the pair becomes harder.
 
 ## Detection
-Inspect imports, field access, cyclic relationships and undocumented assumptions across boundaries.
+1. Identify concrete internal dependencies: direct reads or writes of another class's internal state, reliance on undocumented ordering, back-references, protected hooks or bypassed validation. Inspect both directions of the dependency, not just import counts.
+2. Test a realistic internal change: would replacing one class's storage layout require edits in its collaborator? For example, a billing service that writes `order.lineItems` and then manually updates `order.total` may violate the order's invariant; a billing service invoking `order.addLineItem()` through a supported contract does not.
+3. Establish ownership and intended boundaries. Some framework internals, tightly scoped implementation partners and deliberately shared modules allow more intimate access; a mutual association alone does not prove a defect. Separate this from **Feature Envy** (RG-CS-019), which centers on one misplaced operation.
 
 ## Remediation
-Relocate state to the module that owns its invariants and primary consumers; expose intentional access through a stable contract. Update clients in a controlled migration while preserving initialization and mutation behavior.
+Apply **Move Method** or **Move Field** when a behavior or state element is genuinely owned by the other class; verify that no remaining users need its old location. **Extract Class** can create a new owner for shared responsibilities, while **Hide Delegate** can expose a stable operation without exposing nested collaborators. When mutual references do not express real bidirectional semantics, **Change Bidirectional Association to Unidirectional** reduces lifecycle coupling. Refactoring.Guru also discusses changing inheritance/delegation relationships for parent–child intimacy; assess actual subtype semantics before attempting that rather than assuming inheritance is a universal cure. Protect external contracts, initialization and mutation invariants with tests.
 
 ## Exceptions
-Closely related implementation units within a deliberately shared boundary may cooperate directly.
+ORM relations, entity aggregates, framework-internal collaborators and a deliberately private module may require coordinated state access. Thin but stable interfaces can be sufficient; extracting services and adapters without a real dependency problem only increases indirection. An explicit contract that permits shared mutation is different from relying on accidental representation details.
