@@ -1,0 +1,32 @@
+---
+id: FE-SSR-001
+name: "Server and Initial Client Trees Diverge During Hydration"
+summary: "Server-rendered markup differs from the initial client tree, causing hydration mismatch or client rerendering."
+source: ai
+categories: ["frontend", "code-quality"]
+languages: ["javascript", "typescript"]
+frameworks: ["react", "nextjs", "angular"]
+supportingPublications:
+  - title: "Next.js — Text content does not match server-rendered HTML"
+    link: https://nextjs.org/docs/messages/react-hydration-error
+  - title: "Angular — Hydration"
+    link: https://angular.dev/guide/hydration
+reporter: null
+---
+
+# Server and Initial Client Trees Diverge During Hydration
+
+## Problem
+A server-rendered UI is not structurally or textually equivalent to the client's first hydration render. Divergence can result from render-time Date/random values, locale/timezone drift, browser-only conditional branches, invalid HTML nesting, third-party DOM edits before hydration or imperatively inserted nodes that Angular/React does not expect.
+
+## Consequences
+Hydration warnings/errors, lost interactive state, repeated client-side rerendering, abandoned server DOM, visual flicker and inconsistent content may appear. Angular can report hydration node mismatch errors when expected DOM structure is absent; React/Next.js has related but distinct diagnostics.
+
+## Detection
+Confirm SSR/hydration is enabled. Compare server HTML to the *first* client render and DOM immediately before hydration, with representative timezone/locale/browser conditions. Inspect render-time nondeterminism, browser API branching, illegal markup, scripts and direct DOM mutations. Distinguish a real mismatch from an intentionally post-hydration Effect update. FE-NG-008 covers untrusted imperative DOM *security sinks*; use this signal for SSR tree identity errors even when content is trusted.
+
+## Remediation
+Ensure deterministic initial markup and valid nesting, serialize consistent initial data, and defer browser-dependent behavior until after hydration through the framework's lifecycle/effects when appropriate. Replace pre-hydration DOM mutation with framework-owned rendering; isolate third-party integrations. Use framework escape hatches such as no-SSR islands, ngSkipHydration or suppressHydrationWarning only for narrow, justified cases after understanding the trade-offs; do not mask mismatches indiscriminately.
+
+## Exceptions
+Apps without SSR or hydration cannot exhibit this failure. Deliberately client-only islands are valid when their HTML is not assumed to hydrate. A clock that updates after an identical initial snapshot need not be reported. Different Next.js/Angular versions have different hydration capabilities and diagnostics.
