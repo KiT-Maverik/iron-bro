@@ -22,7 +22,7 @@ export const Subscriptions_Table = pgTable(
     (table) => [
         uniqueIndex('subscriptions_provider_id_uq').on(table.provider, table.providerSubscriptionId),
         index('subscriptions_user_id_idx').on(table.userId),
-        check('subscriptions_status_valid', inArray(table.status, subscriptionConstraints.status.enum)),
+        check('subscriptions_status_valid', inArray(table.status, [...subscriptionConstraints.status.enum])),
     ],
 );
 
