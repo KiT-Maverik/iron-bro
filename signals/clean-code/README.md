@@ -20,4 +20,24 @@ Batch 3 new documents: **CC-019–CC-025**. G34 and G35 have distinct functional
 
 **All 66 heuristics have now been triaged in three batches, producing 26 new documents.** A follow-up source-fidelity review split G33 from G3, normalized source page citations and confirmed each new document contains all required review sections and the Pearson publication link. Remaining work: reconcile publications in documents owned by PR #30 after it merges; complete executable repository checks and independent content review before marking this PR ready.
 
+## Further extraction beyond Chapter 17
+
+We extract **independent, testable failure modes**, not every preferred programming style. Original printed pages are used for citations; the PDFs may have different physical page offsets.
+
+| Stage | Book content | Decision |
+| --- | --- | --- |
+| 1 | Chapters 6–8: Objects and Data Structures; Error Handling; Boundaries (pp. 93–120) | **Completed: CC-027–CC-033 (7 new); AR-005, TL-008, TE-010 enriched** |
+| 2 | Chapters 9–12: Unit Tests; Classes; Systems; Emergence | Pending |
+| 3 | Chapter 13 and Appendix A: Concurrency | Pending |
+| 4 | Chapters 2–5: Meaningful Names; Functions; Comments; Formatting | Pending |
+| 5 | Chapters 14–16: case studies and remediation/evidence examples | Pending |
+
+### Stage 1 source coverage and deduplication
+
+- **Chapter 6:** Data Abstraction / accessor-only faux encapsulation → overlap with RG-CS-015, RG-CS-020 and relevant existing abstraction signals (PR #30); Data/Object Anti-Symmetry → **CC-028** (the actual operation/variant change axis, not an object-oriented dogma); Law of Demeter / Train Wrecks / Hiding Structure → RG-CS-022 (PR #30); DTOs → legitimate exception rather than a defect by default; Active Record / hybrids → **CC-027**, only when persistence and domain policy have demonstrably conflicting ownership or invariants.
+- **Chapter 7:** Exceptions versus Return Codes / Use Unchecked Exceptions → **not** unconditional rules, because typed Result/error-code contracts are legitimate; failure/recovery scope and cleanup → **CC-029** and AR-005 enrichment; caller-relevant classification → **CC-030**; safe diagnostic context → TL-008 enrichment; ordinary special-case branching → RG-RT-022 (PR #30); ambiguous null/error returns → RG-RT-021 (PR #30); internal preconditions/null argument contracts → RG-RT-015 and trusted input validation.
+- **Chapter 8:** Third-Party Code / Clean Boundaries → **CC-031** (application coupling to an overly broad vendor interface, not a wrapper mandate); Learning Tests → **CC-032** and TE-010 enrichment (consumer contract checks, not retesting vendor internals); Using Code That Does Not Yet Exist → **CC-033** (a client-owned seam for an unconfirmed provider contract, when requirements justify it).
+
+All new signals cite the book via the official Pearson publication and include an exact chapter/topic and printed page reference. For signals owned by open [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30), add book publication citations after integration; do not copy those draft documents into this PR.
+
 The [PR #31 description](https://github.com/KiT-Maverik/iron-bro/pull/31) records the exact batch mappings and follow-ups; it is the progress tracker. Source links for documents owned by the still-open PR #30 must be added after those documents become available on the target branch. No runtime schema or database change is required.
