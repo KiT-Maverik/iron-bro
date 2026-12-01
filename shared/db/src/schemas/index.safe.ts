@@ -4,4 +4,4 @@ export * from './generated/reviewCheck.schema';
 export * from './generated/user.schema';
 export * from './generated/signalProposal.schema';
 export * from './generated/subscription.schema';
-export * from './reviewBatchReport.schema';
+export * from './reviewReport.schema';
