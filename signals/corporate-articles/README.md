@@ -17,3 +17,17 @@ Specific references:
 - [Keiji Kanazawa, personal research assistant talk](https://www.youtube.com/watch?v=6TjFjHPjVH0) ([third-party detailed recap](https://aietalks.com/talks/i-let-agents-refactor-my-codebase-for-3-weeks-then-i-read-the-code))
 
 Use the standard [catalog knowledge contract](../KNOWLEDGE-CONTRACT.md): investigate scope, evidence, effects and exceptions before raising a finding. When broad and narrow signals match the same defect, avoid duplicate findings.
+
+## Additional corporate publications researched
+
+- [Sam Saccone and Madhuri Garikapati (Google) — Agent Distraction](https://developers.googleblog.com/agent-distraction/) — observed bug-reference detours; not every comment is a defect
+- [Max Leiter (Vercel) — How we made v0 an effective coding agent](https://vercel.com/blog/how-we-made-v0-an-effective-coding-agent) — invalid exports, provider requirements and dependency manifests in generated apps
+- [Matteo Vaccari (Thoughtworks Italia) — Tests as data](https://martinfowler.com/articles/tests-as-data.html) — tests changed with implementation, reported developer concerns
+- [Carol Liang and Kevin Ho (Stripe) — Can AI agents build real Stripe integrations?](https://stripe.com/blog/can-ai-agents-build-real-stripe-integrations) — benchmark observations; not Stripe production defects
+- [Birgitta Böckeler (Thoughtworks) — The role of developer skills in agentic coding](https://martinfowler.com/articles/exploring-gen-ai/13-role-of-developer-skills.html) — first-person observations, employer repository not identified
+- [Engineering at Meta — secure-by-default mobile frameworks](https://engineering.fb.com/2025/12/15/android/how-ai-transforming-secure-by-default-mobile-frameworks-adoption/) — intent threat example and AI-assisted migration; no demonstrated shipped leak
+- [Engineering at Meta — The Thin Orchestrator](https://engineering.fb.com/2026/10/19/ml-applications/thin-orchestrator-ai-agent-architecture/) — internal agent cross-domain context contamination
+- [Timo Reimann (Cloudflare) — enforcing engineering standards](https://blog.cloudflare.com/engineering-standards-enforcement/) — examples of organizational MUST policy; not necessarily observed violations
+- [Napalys Klicius (GitHub) — Better tools made Copilot code review worse](https://github.blog/ai-and-ml/github-copilot/better-tools-made-copilot-code-review-worse-heres-how-we-actually-improved-it/) — benchmarked review agent search behavior
+
+The 20 entries include 9 additions in CA-012–CA-020. Where a source describes an engineering rule or benchmark rather than a confirmed incident, the corresponding document labels that provenance instead of inventing a company finding.
