@@ -37,6 +37,7 @@ test("server instructions explain contextual signals, consent and contribution",
   }
   assert.match(markdown, /architectureStyles/);
   assert.match(markdown, /microfrontends/);
+  assert.match(markdown, /`other` for a known but unlisted architecture/);
   assert.match(markdown, /not classified, not universal/);
   assert.match(markdown, /other.*fallback/);
   assert.match(markdown, /projectContext.*limit/s);
