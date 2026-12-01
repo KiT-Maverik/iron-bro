@@ -59,13 +59,13 @@ export function createSignalPage<T extends { id: string }>(
   const size = input.size ?? 10;
   const hasMore = rows.length > size;
   const signals = rows.slice(0, size);
+  const lastSignal = signals[signals.length - 1];
   return {
     signals,
     pagination: {
       totalMatches,
       hasMore,
-      nextCursor: hasMore && signals.length > 0
-        ? makeSignalCursor(input, signals[signals.length - 1]!.id) : null,
+      nextCursor: hasMore && lastSignal ? makeSignalCursor(input, lastSignal.id) : null,
     },
   };
 }
