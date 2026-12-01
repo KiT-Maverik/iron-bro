@@ -30,7 +30,7 @@ header. Keep these routes private or behind a network access policy.
 
 `DATABASE_URL` points to a dedicated Iron Bro PostgreSQL database. API
 input is validated before querying. Free deliveries are atomic, limited to
-one category and 1–10 signals with at most 100 excluded IDs. Only published
+one category and 1–10 signals per cursor page. The response includes the exact filter-matched total (`pagination.totalMatches`), `hasMore` and an opaque, filter-bound `nextCursor`. A next Free page requires a completed consented report for the previous delivery; Premium does not. Only published
 signal rows are returned. For no matching signals no review session is
 created. The existing unique partial DB index prevents two concurrent
 unreported free sessions. Reporting is owner-consented via MCP instructions,
@@ -42,6 +42,29 @@ explicit public fields rather than raw database rows. List queries have a
 maximum of 50 records and a deterministic `id` cursor. UI browser callers
 can use `@iron-bro/api/visitor` and `NEXT_PUBLIC_API_BASE_URL` (backend origin).
 No create/update/delete endpoints are included.
+
+## MCP cursor pagination
+
+`POST /api/mcp/signals` and `POST /api/mcp/signals/premium` accept an optional
+`cursor` instead of an `exclude` array. The cursor contains a version, last
+delivered signal ID and a hash binding it to the effective category, architecture
+style and project technology filters. Never manufacture a cursor; use
+`pagination.nextCursor` returned by the preceding page. The cursor is not
+authorization and does not grant access to any other user's review session.
+
+A page has up to `size` (1–10) signals, with deterministic keyset order by ID.
+One extra row determines `pagination.hasMore`; a separate `COUNT(*)` with
+the identical filters but **without** the cursor returns
+`pagination.totalMatches`. The count is live per request: it is not a frozen
+snapshot when the catalog changes between pages. `pagination.nextCursor`
+is null on the final page. A wrong/mismatched/malformed cursor receives
+`INVALID_CURSOR` (HTTP 400); an empty page receives `NO_SIGNALS`
+without creating a new report session.
+
+Crucially, **each Free page is a delivery**. The existing
+`REPORT_REQUIRED` gate applies before delivering the next page; Premium may
+page without submitting a report. Do not interpret `hasMore` as permission
+to bypass reporting or a command to exhaust the catalog.
 
 ## Local verification
 

@@ -121,8 +121,8 @@ export const McpSignalQuery_Schema = z.object({
     category: z.enum(signalConstraints.categories.items.enum).describe(
         'Required primary topic filter: exactly one DB-defined category per request. Choose a separate request for each additional category.',
     ),
-    exclude: z.array(signalFields.shape.id).max(100).optional().describe(
-        'Previously received or unwanted signal IDs to exclude from this delivery; at most 100.',
+    cursor: z.string().trim().min(1).max(512).optional().describe(
+        'Opaque nextCursor from the previous get_signals result. Use it with the SAME category, architectureStyles and projectContext; omit for the first page. Do not construct or change cursor values.',
     ),
     projectContext: McpProjectContext_Schema.optional().describe(
         'Optional project stack for selecting relevant signals. Ask for confirmation or use "withheld" for uncertain facets; this is not the report.',
@@ -139,8 +139,19 @@ export const McpSignalDelivery_Schema = z.object({
     isPremium: ReviewSession_Select_Schema.shape.isPremium.describe(
         'Server-recorded subscription entitlement for this delivery; clients cannot choose it.',
     ),
-    signals: z.array(McpSignal_Schema).describe(
+    signals: z.array(McpSignal_Schema).max(10).describe(
         'Signals issued in this delivery. Investigate each before reporting a checked, skipped or withheld outcome.',
+    ),
+    pagination: z.object({
+        totalMatches: z.number().int().nonnegative().describe(
+            'Exact count of published signals matching the category and technology filters, independent of cursor.',
+        ),
+        hasMore: z.boolean().describe('Whether a next page currently exists for the same filters.'),
+        nextCursor: z.string().nullable().describe(
+            'Opaque continuation token for the next page, or null when exhausted. Do not construct a token.',
+        ),
+    }).strict().describe(
+        'Pagination metadata. A next Free delivery still requires the previous delivery to be reported.',
     ),
 }).strict().describe('Signal delivery from Iron Bro with an ID for follow-up reporting.');
 

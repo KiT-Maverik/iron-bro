@@ -26,11 +26,20 @@ test('MCP get_signals refuses a self-asserted invalid identity', async () => {
 
 test('MCP get_signals validates bounded category queries before DB access', async () => {
     for (const payload of [{category:'nonexistent'}, {category:'ci',size:10000},
-        {categories:['ci'],size:10}, {category:'ci',exclude:Array(101).fill('CI-001')}]) {
+        {categories:['ci'],size:10}, {category:'ci',exclude:['CI-001']},
+        {category:'ci',cursor:''}, {category:'ci',cursor:'x'.repeat(513)}]) {
         const response = await supertest(createApp()).post(mcpApiRoutes.getSignals)
             .set('x-ironbro-internal-key',key).set('x-ironbro-user-id',userId)
             .send(payload);
         assert.equal(response.status,400);
         assert.equal(response.body.code,'INVALID_ARGUMENTS');
     }
+});
+
+test('get_signals returns INVALID_CURSOR for a syntactically valid but incompatible token', async () => {
+    const response = await supertest(createApp()).post(mcpApiRoutes.getSignals)
+        .set('x-ironbro-internal-key',key).set('x-ironbro-user-id',userId)
+        .send({category:'ci',cursor:'not-a-real-cursor'});
+    assert.equal(response.status,400);
+    assert.equal(response.body.code,'INVALID_CURSOR');
 });
