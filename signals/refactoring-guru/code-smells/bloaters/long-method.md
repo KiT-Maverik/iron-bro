@@ -1,12 +1,12 @@
 ---
 id: RG-CS-001
 name: "Long Method"
-summary: "A routine combines steps that are difficult to reason about independently."
+summary: "A routine accumulates distinct steps or tangled state so that one change requires reasoning about unrelated behavior."
 source: ai
 categories: ["code-quality"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -24,16 +24,16 @@ reporter: null
 # Long Method
 
 ## Problem
-Control flow, mutation and unrelated processing accumulate in a single routine.
+A method gradually absorbs branches, loops, validation and side effects because adding another statement feels easier than introducing a named operation. The smell is not a line-count threshold: it appears when distinct intentions are obscured by interleaved control flow or shared mutable locals. A verbose but cohesive algorithm can be easier to understand than artificially fragmented helpers.
 
 ## Consequences
-Reviewers miss paths and small changes become risky.
+A reviewer cannot isolate the preconditions and effects of each phase; changing one path may unintentionally alter another. Repeated rules can hide inside a large body, while unit tests for one decision require setup for the entire routine.
 
 ## Detection
-Trace inputs, branches, state changes and outputs; look for independently meaningful steps whose extraction reduces cognitive load.
+Trace a representative execution path, labeling each phase, its inputs, outputs and state changes. Look for comments dividing business steps, nested conditions and temporaries reused for unrelated purposes. Confirm that at least one step has a meaningful name and independent reason to change. A checkout routine mixing tax calculation, persistence and receipt delivery is a stronger candidate than a single clearly ordered numerical algorithm.
 
 ## Remediation
-Identify a cohesive sub-operation, make its inputs and outputs explicit, and replace the original block with a well-named call. When interdependent locals prevent extraction, introduce a short-lived calculation context with focused operations rather than leaking state into the public API; preserve evaluation order and test the behavior.
+Apply **Extract Method** to cohesive steps and **Decompose Conditional** to named business decisions. If locals obstruct extraction, evaluate **Replace Temp with Query** for safe calculations, **Introduce Parameter Object** for related inputs or **Preserve Whole Object** without unwanted dependencies. If interdependent local state truly dominates, **Replace Method with Method Object** can contain it. First capture outputs, side-effect order and error paths with tests; avoid extracting a helper that merely forwards every local.
 
 ## Exceptions
-A linear algorithm or cohesive transaction may be clearer in one routine; length alone is insufficient.
+Keep a routine intact when splitting it would obscure a cohesive algorithm, transaction boundary or critical sequence. Generated code and linear scripts need not be decomposed based solely on length.

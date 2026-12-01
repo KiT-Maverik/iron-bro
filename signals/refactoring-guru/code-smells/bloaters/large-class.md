@@ -1,12 +1,12 @@
 ---
 id: RG-CS-002
 name: "Large Class"
-summary: "A class or module owns several independently changing responsibilities."
+summary: "A class accumulates responsibilities and state that change for different reasons."
 source: ai
 categories: ["architecture","code-quality"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -22,16 +22,16 @@ reporter: null
 # Large Class
 
 ## Problem
-Unrelated policies, state and integrations share a single owner.
+An initially focused class attracts unrelated features because it already has access to convenient state and collaborators. The mechanism is responsibility accumulation, not a raw count of lines or methods. An Account class that enforces account invariants, formats reports and sends emails may contain separable policies.
 
 ## Consequences
-Changes interfere with each other and isolated tests become difficult.
+Unrelated changes touch the same owner and can interfere; tests need dependencies that the targeted operation does not use. Callers may become coupled to excessive state, and behavior may be duplicated because responsibility boundaries are hard to identify.
 
 ## Detection
-Map methods and fields to responsibilities and inspect change history for independent reasons to modify them.
+Group methods by the fields they use and the business or technical reasons they change. Look for clusters with little shared state, rare feature-specific fields and consumers that require only a small portion of the interface. Verify with change requests or representative commits, rather than equating a large cohesive aggregate with a defect.
 
 ## Remediation
-Group state and behavior by cohesive responsibility, extract a focused unit with explicit ownership, and delegate from the original entrypoint where necessary. Move only the fields required by the extracted behavior and preserve externally observable contracts.
+Use **Extract Class** for coherent responsibilities with their own state. **Extract Subclass** can isolate genuine variants or infrequently used behavior, but consider composition when subtype semantics are weak. **Extract Interface** can provide narrow client views even when implementation remains centralized. For presentation classes, extracting domain state may require **Duplicate Observed Data** with explicit synchronization. Test preserved invariants, public behavior and lifecycle before moving state.
 
 ## Exceptions
-A large but cohesive generated class, adapter or aggregate may be appropriate.
+A generated model, stable integration facade or cohesive domain aggregate can legitimately be large. Splitting a shared invariant across multiple objects may be worse than retaining one owner.

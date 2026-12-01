@@ -1,12 +1,12 @@
 ---
 id: RG-CS-004
 name: "Long Parameter List"
-summary: "A callable contract requires callers to coordinate too many independent arguments."
+summary: "A callable requires callers to coordinate a confusing set of arguments or reconstruct another object's data."
 source: ai
 categories: ["code-quality","api"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -20,16 +20,16 @@ reporter: null
 # Long Parameter List
 
 ## Problem
-Related options or state are passed separately, obscuring intent and constraints.
+The signature grows when algorithms are combined behind mode flags or object creation is moved to callers to reduce coupling. The smell appears when argument relationships and provenance become unclear: a shipping function taking street, city, postal code, country, service, priority and mode requires callers to assemble valid combinations repeatedly. Parameter count alone is not proof.
 
 ## Consequences
-Calls become error-prone and signature changes spread.
+Callers may swap same-typed arguments, pass inconsistent configurations or omit a signature change. Preparation and validation are duplicated, and booleans may mask distinct operations.
 
 ## Detection
-Inspect call sites for reordered arguments, recurring groups, incompatible options or excessive knowledge of internals.
+Examine several real call sites, not only the signature. Identify repeated argument groups, values extracted from one object, redundant derivatives and flags selecting mutually exclusive behavior. Verify an actual source of confusion or coupling. A mathematical function with several independent inputs or a fixed foreign interface may be clearer as explicit parameters.
 
 ## Remediation
-Group cohesive parameters, derive redundant values or split distinct operations.
+**Replace Parameter with Method Call** when a value can be safely derived from an existing collaborator; use **Preserve Whole Object** for several values already owned by one stable object, provided this does not import unwanted dependency. **Introduce Parameter Object** for a cross-source coherent group; separate functions when flags represent separate algorithms. Check order, defaults, overloads, validation and compatibility with focused tests.
 
 ## Exceptions
-Stable explicit signatures for algorithms or interoperability may be clearer than an opaque options object.
+Keep explicit parameters for pure operations or to preserve a useful narrow dependency surface. A giant options object can conceal rather than solve a poorly designed contract.
