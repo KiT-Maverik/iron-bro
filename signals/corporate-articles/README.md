@@ -30,4 +30,17 @@ Use the standard [catalog knowledge contract](../KNOWLEDGE-CONTRACT.md): investi
 - [Timo Reimann (Cloudflare) — enforcing engineering standards](https://blog.cloudflare.com/engineering-standards-enforcement/) — examples of organizational MUST policy; not necessarily observed violations
 - [Napalys Klicius (GitHub) — Better tools made Copilot code review worse](https://github.blog/ai-and-ml/github-copilot/better-tools-made-copilot-code-review-worse-heres-how-we-actually-improved-it/) — benchmarked review agent search behavior
 
-The 20 entries include 9 additions in CA-012–CA-020. Where a source describes an engineering rule or benchmark rather than a confirmed incident, the corresponding document labels that provenance instead of inventing a company finding.
+The 29 entries include 9 additions in CA-012–CA-020 and 9 additions in CA-021–CA-029. Where a source describes an engineering rule or benchmark rather than a confirmed incident, the corresponding document labels that provenance instead of inventing a company finding.
+
+## Third batch: verified engineering sources (CA-021–CA-029)
+
+- [Roberto Perez Alcolea (Netflix) — API blast radius / Quasar](https://netflixtechblog.com/beyond-api-compatibility-building-a-tool-to-measure-the-blast-radius-of-library-changes-9474f2fd4f90) — API removal risk and incomplete consumer indexes; numerical example illustrative
+- [Devon Edwards Joseph (Spotify) — Honk dataset migrations](https://engineering.atspotify.com/2026/4/background-coding-agents-dataset-migrations-honk-part-4) — actual agent mapping mistakes in migration work; no implied shipped defect rate
+- [Engineering at Meta — undocumented pipeline contracts](https://engineering.fb.com/2026/04/06/developer-tools/how-meta-used-ai-to-map-tribal-knowledge-in-large-scale-data-pipelines/) — serialized identifier stability and intermediate field references
+- [Spotify Engineering — Honk feedback loops](https://engineering.atspotify.com/2025/12/feedback-loops-background-coding-agents-part-3) — scope creep and attempts to disable flaky tests
+- [Pavlina Mitsou and Jonathan Warburton (Spotify) — data assistant context](https://engineering.atspotify.com/2026/06/encoding-your-domain-expert-the-context-layer-behind-spotifys-data-assistant) — semantic rather than purely syntactic dataset selection
+- [Denis Shiryaev (JetBrains Blog) — rtk command rewriting](https://blog.jetbrains.com/ai/2026/07/rtk-claude-code-token-savings/) — benchmark evidence of broken compound `find` rewriting; not a production incident
+- [Meta Forum engineering authors — AI-native Forum](https://engineering.fb.com/2026/10/15/ml-applications/how-meta-built-forum-ai-native-engineering/) — edits on wrong target view in Meta's development flow
+- [Mark Breitenbach and Ishan Mishra (Dropbox) — security design-to-code](https://dropbox.tech/security/dropbox-mcp-dash-design-code-security) — documented traceability gap, **not proof of missing mitigations**
+
+Additional enriching sources: [MuleSoft/Salesforce enforcement-bypass](https://engineering.salesforce.com/how-mulesoft-is-raising-the-trust-bar-for-ai-generated-code/), [Salesforce ROAM QA evidence](https://engineering.salesforce.com/how-an-ai-agent-cut-production-change-reviews-from-24-hours-to-12-seconds/), and [JetBrains agent edit diagnostics](https://blog.jetbrains.com/ai/2025/11/building-ai-agents-in-kotlin-part-1-a-minimal-coding-agent/). All are examples for review conditions, not authority to automatically attribute a production defect to a company.

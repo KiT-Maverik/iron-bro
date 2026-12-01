@@ -1,6 +1,6 @@
 # Engineering review signals — provisional catalog
 
-**201 candidate signals** organized into 14 category directories on this branch (the previous 181 plus 20 article-derived candidates). IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
+**210 candidate signals** organized into 14 category directories on this branch (the previous 181 plus 29 article-derived candidates). IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
 
 ## How to interpret a candidate
 
@@ -23,4 +23,4 @@ See [the authoring guide](KNOWLEDGE-CONTRACT.md) and [project notes](../PROJECT-
 
 ## Research-origin collections
 
-- [Corporate articles](corporate-articles/README.md) contains 20 literature-derived review candidates, with separate records for author employment and whether the incident actually occurred in an employer project. An author's employment alone must never be converted into a company-attributed finding.
+- [Corporate articles](corporate-articles/README.md) contains 29 literature-derived review candidates, with separate records for author employment and whether the incident actually occurred in an employer project. An author's employment alone must never be converted into a company-attributed finding.
