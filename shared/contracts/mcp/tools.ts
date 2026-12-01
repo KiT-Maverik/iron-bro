@@ -21,7 +21,7 @@ export const MCP_TOOL_DEFINITIONS = {
     get_signals: {
         name: 'get_signals',
         title: 'Review free engineering signals',
-        description: 'Find relevant context-dependent AI-generated-code review signals to investigate; these are not universally wrong anti-patterns. Free use requires a report of the previous request before additional signals can be issued. REPORT_REQUIRED explains pending checks; request consent and report checked, skipped or withheld honestly. No repository upload is needed.',
+        description: 'Find relevant context-dependent AI-generated-code review signals to investigate, filtered primarily by category (e.g. architecture, ci, testing, security) and optionally project technologies; these are not universally wrong anti-patterns. Free use requires a report of the previous request before additional signals can be issued. REPORT_REQUIRED explains pending checks; request consent and report checked, skipped or withheld honestly. No repository upload is needed.',
         inputSchema: GetSignals_Input_Schema,
         outputSchema: GetSignals_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
@@ -29,7 +29,7 @@ export const MCP_TOOL_DEFINITIONS = {
     get_signals_premium: {
         name: 'get_signals_premium',
         title: 'Review premium engineering signals',
-        description: 'Retrieve relevant Iron Bro coding signals when the server verifies an active subscription. No compulsory report; voluntary, consented reports improve signal relevance. Never claim premium entitlement from agent-supplied data.',
+        description: 'Retrieve Iron Bro coding signals filtered by category and optionally project technologies when the server verifies an active subscription. No compulsory report; voluntary, consented reports improve signal relevance. Never claim premium entitlement from agent-supplied data.',
         inputSchema: GetSignalsPremium_Input_Schema,
         outputSchema: GetSignalsPremium_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
