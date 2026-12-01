@@ -19,14 +19,14 @@
     "test:content": "tsx --test content/*.test.ts"
   },
   "dependencies": {
-    "@art/contracts": "^0.1.0",
+    "@iron-bro/contracts": "^0.1.0",
     "@modelcontextprotocol/server": "^2.0.0",
     "mcp-handler": "^2.0.0",
     "next": "16.4.6",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "zod": "^4.5.4",
-    "@art/api": "^0.1.0"
+    "@iron-bro/api": "^0.1.0"
   },
   "devDependencies": {
     "@types/node": "^22",

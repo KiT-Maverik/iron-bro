@@ -1,5 +1,5 @@
 {
-  "name": "@art/db",
+  "name": "@iron-bro/db",
   "version": "0.1.0",
   "description": "Iron Bro signal schema package for Drizzle ORM and PostgreSQL",
   "type": "module",
