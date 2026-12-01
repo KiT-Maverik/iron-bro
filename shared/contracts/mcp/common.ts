@@ -46,7 +46,8 @@ export const McpPublication_Schema = z.object({
         .min(supportingPublicationConstraints.title.minLength)
         .max(supportingPublicationConstraints.title.maxLength)
         .describe('Title of a publicly accessible supporting publication.'),
-    link: z.url().describe('Web link to the cited publication (HTTP or HTTPS).'),
+    link: z.url().regex(/^https?:\/\//i)
+        .describe('HTTP(S) web link to the cited publication.'),
 }).strict().describe('Source citation; does not imply that the publisher endorses the finding.');
 
 export const McpReporter_Schema = z.object({
