@@ -4,26 +4,8 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "baseUrl": ".",
-    "paths": {
-      "@clients": [
-        "./api.clients"
-      ],
-      "@constants": [
-        "./constants"
-      ],
-      "@routes": [
-        "./routes"
-      ],
-      "@types": [
-        "./types"
-      ],
-      "@utils": [
-        "./utils"
-      ]
-    },
     "strict": true,
     "types": [
-      "jest",
       "node"
     ],
     "skipLibCheck": true,
@@ -36,9 +18,7 @@
     "mcp/**/*.ts",
     "visitor/**/*.ts",
     "routes/visitor.routes.ts",
-    "constants/modules.ts",
-    "types/index.ts",
-    "types/api.types.ts"
+    "constants/modules.ts"
   ],
   "exclude": [
     "node_modules",
