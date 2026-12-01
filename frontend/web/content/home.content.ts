@@ -146,8 +146,24 @@ export const homePageContent = {
       "The website explains the idea. The actual review workflow belongs inside your coding agent, through the Model Context Protocol.",
     description:
       "Compact structured tools and context-specific batches help agents spend less attention on the catalog and more on the code itself.",
-    availability:
-      "MCP integration is under development. Authenticated production access is not yet available.",
+    integration: {
+      id: "iron-bro-mcp",
+      title: "Iron Bro MCP",
+      description:
+        "An optional integration for coding agents to retrieve current engineering review signals and report outcomes directly from their workflow.",
+      connection: {
+        protocol: "MCP",
+        transport: "Streamable HTTP",
+        endpointPath: "/api/mcp",
+      },
+      availability: {
+        status: "under-development",
+        message:
+          "MCP integration is under development. Authenticated production access is not yet available.",
+      },
+      optional: true,
+      requiresUserApproval: true,
+    },
     interface: {
       heading: "TOOL INTERFACE",
       protocol: "MCP",
