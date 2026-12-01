@@ -15,8 +15,7 @@ Next.js Route Handlers.
 
 Contracts come from `@art/contracts/api` (derived from MCP schemas);
 route constants and clients from `@art/api/mcp`. Persistence uses
-`@art/db/restricted` only on this backend. Existing legacy Art source files
-are historical examples, excluded from the active build; do not import them.
+`@art/db/restricted` only on this backend. Retired Art routes, JWT/cookie middleware, commerce services, repositories and test mocks have been removed. The only remaining backend operations are Iron Bro's MCP and public signal routes. Two distinct historical route patterns are archived as commented examples under `docs/examples/backend/`.
 
 ## Authentication and networking
 
@@ -53,7 +52,7 @@ order. Run focused tests:
 npx tsx --test shared/api/mcp/client.test.ts
 npx tsx --test shared/api/visitor/client.test.ts
 npm run -w @art/server test:signal-routes
-npx tsx --test backend/server/testing/mcp/mcp.routes.test.ts
+npm run -w @art/server test
 npm run -w @iron-bro/web test:mcp
 ```
 
@@ -61,3 +60,11 @@ Full authenticated E2E tests require OAuth, account provisioning and a
 test database.
 
 Public UI route paths share the canonical `apiModule.visitor` prefix and `visitorRoute.signal` segments in `@art/api`. Each route and adjacent route test are colocated in `routes/visitor/signals/<operation>/`. Each API request/response contract has its own file under `shared/contracts/api/signals/`; each UI transport function has its own file under `shared/api/visitor/signals/`.
+
+## Repository organization
+
+A backend route lives in `routes/<group>/<operation>/<operation>.ts`, with its behavioral test beside it. The route parser uses `@art/contracts/api`; the HTTP path comes from `@art/api`, not a separate literal. Keep private MCP policy and public UI routes separate. Data access stays in `services/mcp/` and `services/signals/` using `@art/db/restricted` exclusively on the backend.
+
+The server no longer exposes Art products, offers, propositions, login/refresh routes, or their deprecated seed data. The legacy `mocks:seed` / root `db:seed` commands were removed. Use explicit Iron Bro DB seeders only when real development fixtures are introduced.
+
+MCP tools now have individual route modules and colocated tests under `routes/mcp/<operation>/`. The shared `authenticateMcp.ts` middleware enforces internal-service credentials and verified forwarded user ID before any route is invoked; `createMcpRoute.ts` provides common Zod validation and error responses. The backend mount prefix is `mcpApiBase`, defined together with the tool paths in `@art/api/mcp`.

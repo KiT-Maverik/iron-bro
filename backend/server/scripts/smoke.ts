@@ -1,40 +1,33 @@
 import { createServer } from 'node:http';
-
 import { createApp } from '../app.js';
+import { apiModule, visitorRoute } from '@art/api';
+import { mcpApiRoutes } from '@art/api/mcp';
 
 const run = async () => {
-    const app = createApp();
-    const server = createServer(app);
+    const server = createServer(createApp());
+    await new Promise<void>((resolve) => server.listen(0, resolve));
+    try {
+        const address = server.address();
+        if (!address || typeof address === 'string') throw new Error('Smoke server did not bind');
+        const baseUrl = `http://127.0.0.1:${address.port}`;
 
-    await new Promise<void>((resolve) => {
-        server.listen(0, resolve);
-    });
+        const health = await fetch(`${baseUrl}/health`);
+        if (health.status !== 200) throw new Error(`Health check: ${health.status}`);
 
-    const address = server.address();
-    if (!address || typeof address === 'string') {
-        throw new Error('Failed to start smoke server');
+        const invalidList = await fetch(`${baseUrl}${apiModule.visitor}${visitorRoute.signal.index}`);
+        if (invalidList.status !== 400) throw new Error(`Visitor list validation check: ${invalidList.status}`);
+
+        const anonymousMcp = await fetch(`${baseUrl}${mcpApiRoutes.getSignals}`, {method:'POST'});
+        if (anonymousMcp.status !== 401 && anonymousMcp.status !== 503) {
+            throw new Error(`MCP authentication boundary check: ${anonymousMcp.status}`);
+        }
+        console.log('Iron Bro backend HTTP smoke check passed');
+    } finally {
+        await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
     }
-
-    const baseUrl = `http://127.0.0.1:${address.port}`;
-
-    const healthResponse = await fetch(`${baseUrl}/health`);
-    if (healthResponse.status !== 200) {
-        throw new Error(`Health endpoint failed with status ${healthResponse.status}`);
-    }
-
-    const usersResponse = await fetch(`${baseUrl}/api/users`);
-    if (usersResponse.status !== 200) {
-        throw new Error(`Users endpoint failed with status ${usersResponse.status}`);
-    }
-
-    server.close();
-
-    // eslint-disable-next-line no-console
-    console.log('Smoke check passed');
 };
 
 run().catch((error) => {
-    // eslint-disable-next-line no-console
     console.error(error);
     process.exitCode = 1;
 });

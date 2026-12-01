@@ -1,35 +1,34 @@
 {
-    "compilerOptions": {
-        "target": "ES2022",
-        "module": "ESNext",
-        "moduleResolution": "Bundler",
-        "baseUrl": ".",
-        "outDir": "dist",
-        "noEmit": true,
-        "strict": true,
-        "skipLibCheck": true,
-        "resolveJsonModule": true,
-        "esModuleInterop": true,
-        "allowSyntheticDefaultImports": true,
-        "types": ["node"],
-        "paths": {
-            "@auth": ["./auth"],
-            "@auth/*": ["./auth/*"],
-            "@db/repositories": ["./lib/repositories.ts"],
-            "@lib": ["./lib"],
-            "@lib/*": ["./lib/*"],
-            "@mocks/templates": ["./testing/mocks/templates/index.ts"],
-            "@mocks/templates/*": ["./testing/mocks/templates/*"],
-            "@routes": ["./routes"],
-            "@routes/*": ["./routes/*"],
-            "@services": ["./services"],
-            "@services/*": ["./services/*"],
-            "@scripts": ["./scripts"],
-            "@scripts/*": ["./scripts/*"],
-            "@types": ["./types"],
-            "@types/*": ["./types/*"]
-        }
-    },
-    "include": ["**/*.ts"],
-    "exclude": ["node_modules", "dist"]
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "baseUrl": ".",
+    "outDir": "dist",
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "index.ts",
+    "app.ts",
+    "config.ts",
+    "lib/postgres.ts",
+    "routes/mcp/**/*.ts",
+    "routes/visitor/signals/**/*.ts",
+    "services/mcp/**/*.ts",
+    "services/signals/**/*.ts",
+    "scripts/smoke.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.test.ts"
+  ]
 }
