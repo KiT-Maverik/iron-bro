@@ -1,11 +1,13 @@
 # Iron Bro backend business API
 
-The active HTTP application exposes `/health` and an internal, separate
+The active HTTP application exposes `/health`, public UI catalog reads, and an internal, separate
 `/api/mcp/*` group. It does **not** expose the legacy Art routes or any
 Next.js Route Handlers.
 
 | Method | Path | Operation |
 | --- | --- | --- |
+| GET | `/api/visitor/signals?category=ci&limit=20&cursor=...` | Public summary list; required single category, optional cursor |
+| GET | `/api/visitor/signals/:id` | Full public signal (404 if not found) |
 | POST | `/api/mcp/signals` | Free signal retrieval + pending-report gate |
 | POST | `/api/mcp/signals/premium` | Premium retrieval after subscription check |
 | POST | `/api/mcp/report` | Partial/complete reporting for issued signals |
@@ -18,7 +20,7 @@ are historical examples, excluded from the active build; do not import them.
 
 ## Authentication and networking
 
-Every endpoint requires a strong `IRON_BRO_INTERNAL_API_KEY` (at least
+Only the **MCP** endpoints require a strong `IRON_BRO_INTERNAL_API_KEY` (at least
 32 characters) and a UUID `x-ironbro-user-id` header. The internal key is
 held **only** by the MCP host and this backend; it is not user authentication.
 The MCP host must verify OAuth and pass the resolved user ID from verified
@@ -35,6 +37,13 @@ created. The existing unique partial DB index prevents two concurrent
 unreported free sessions. Reporting is owner-consented via MCP instructions,
 and the service validates signal issuance and review ownership.
 
+The visitor read-only endpoints do not require authentication or reporting. They use
+CORS `*` **only** for public signal reads, send no credentials, and select
+explicit public fields rather than raw database rows. List queries have a
+maximum of 50 records and a deterministic `id` cursor. UI browser callers
+can use `@art/api/visitor` and `NEXT_PUBLIC_API_BASE_URL` (backend origin).
+No create/update/delete endpoints are included.
+
 ## Local verification
 
 Build DB safe schemas, then contracts, API, server and web in dependency
@@ -42,6 +51,9 @@ order. Run focused tests:
 
 ```sh
 npx tsx --test shared/api/mcp/client.test.ts
+npx tsx --test shared/api/visitor/client.test.ts
+npx tsx --test shared/contracts/api/signals.test.ts
+npx tsx --test backend/server/testing/signals/signals.routes.test.ts
 npx tsx --test backend/server/testing/mcp/mcp.routes.test.ts
 npm run -w @iron-bro/web test:mcp
 ```

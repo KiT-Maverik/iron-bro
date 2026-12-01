@@ -33,7 +33,8 @@
   },
   "include": [
     "index.ts",
-    "mcp/**/*.ts"
+    "mcp/**/*.ts",
+    "visitor/**/*.ts"
   ],
   "exclude": [
     "node_modules",
