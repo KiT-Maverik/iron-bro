@@ -1,3 +1,5 @@
+import { apiModule, visitorRoute } from "@iron-bro/api";
+
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -45,6 +47,49 @@ test("public homepage JSON describes an optional MCP connection without claiming
   const response = getHomeJson();
   const payload = await response.json();
   assert.deepEqual(payload.agentNative.integration, integration);
+});
+
+test("agent homepage discovers both public signal endpoints without inventing a same-origin API", async () => {
+  const { publicCatalogApi: catalog, integration } = homePageContent.agentNative;
+  assert.equal(catalog.id, "iron-bro-public-signal-catalog");
+  assert.equal(catalog.connection.protocol, "HTTP");
+  assert.equal(catalog.connection.mediaType, "application/json");
+  assert.equal(catalog.connection.origin.kind, "separate-express-backend");
+  assert.equal(catalog.connection.origin.configurationVariable, "NEXT_PUBLIC_API_BASE_URL");
+  assert.equal(
+    catalog.connection.origin.configuredBaseUrl,
+    process.env.NEXT_PUBLIC_API_BASE_URL || null,
+  );
+  assert.equal(catalog.access.authenticationRequired, false);
+  assert.equal(catalog.access.reportingRequired, false);
+  assert.equal(catalog.access.readOnly, true);
+  assert.equal(catalog.access.createsReviewSession, false);
+  assert.equal(catalog.availability.status, "backend-dependent");
+
+  const { list, detail } = catalog.endpoints;
+  assert.equal(list.method, "GET");
+  assert.equal(list.path, `${apiModule.visitor}${visitorRoute.signal.index}`);
+  assert.equal(list.query.category.required, true);
+  assert.deepEqual(
+    [list.query.limit.default, list.query.limit.min, list.query.limit.max],
+    [20, 1, 50],
+  );
+  assert.equal(list.query.cursor.required, false);
+  assert.ok(list.response.nextCursor.includes("null"));
+  assert.equal(detail.method, "GET");
+  assert.equal(
+    detail.pathTemplate,
+    `${apiModule.visitor}${visitorRoute.signal.getById("{id}")}`,
+  );
+  assert.equal(detail.pathParameters.id.required, true);
+  assert.equal(detail.notFoundStatus, 404);
+
+  // Public HTTP discovery is independent of the optional, not-yet-ready MCP service.
+  assert.equal(integration.availability.status, "under-development");
+  assert.equal(integration.connection.endpointPath, "/api/mcp");
+
+  const response = await getHomeJson().json();
+  assert.deepEqual(response.agentNative.publicCatalogApi, catalog);
 });
 
 test("navigation and calls to action resolve to the two human pages", () => {
