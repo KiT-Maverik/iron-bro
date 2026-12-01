@@ -1,7 +1,10 @@
 import { sql, inArray } from 'drizzle-orm';
 import { bigint, check, pgTable, primaryKey, text } from 'drizzle-orm/pg-core';
 
-import { signalStatisticParameters } from '../constants/reviewCheck.constraints.js';
+import {
+    reportPlaceholderValues, reportedCheckStatuses, reviewCheckConstraints,
+    signalStatisticParameters,
+} from '../constants/reviewCheck.constraints.js';
 import { Signals_Table } from './signal.table';
 
 /** Rebuildable, bounded-cardinality aggregate of lifetime deliveries and reported check outcomes. */
@@ -18,6 +21,20 @@ export const SignalStatistics_Table = pgTable(
         primaryKey({ name: 'signal_statistics_pk', columns: [table.signalId, table.parameter, table.value] }),
         check('signal_statistics_parameter_valid', inArray(table.parameter, [...signalStatisticParameters]).inlineParams()),
         check('signal_statistics_nonnegative_count', sql`${table.count} >= 0`),
+        // Reject arbitrary text, especially potentially sensitive free-form notes.
+        check('signal_statistics_value_valid', sql`
+            (${table.parameter} = 'delivery' AND ${table.value} = 'served')
+            OR (${table.parameter} = 'checkStatus' AND
+                ${inArray(table.value, [...reportedCheckStatuses]).inlineParams()})
+            OR (${table.parameter} = 'finding' AND
+                ${inArray(table.value, [...reviewCheckConstraints.finding.enum]).inlineParams()})
+            OR (${table.parameter} = 'userVerdict' AND
+                ${inArray(table.value, [...reviewCheckConstraints.userVerdict.enum]).inlineParams()})
+            OR (${table.parameter} = 'fixStatus' AND
+                ${inArray(table.value, [...reviewCheckConstraints.fixStatus.enum]).inlineParams()})
+            OR (${table.parameter} = 'userNote' AND
+                ${inArray(table.value, ['provided', ...reportPlaceholderValues]).inlineParams()})
+        `),
     ],
 );
 

@@ -72,7 +72,15 @@ CREATE TABLE signal_statistics (
     CONSTRAINT signal_statistics_pk PRIMARY KEY (signal_id, parameter, value),
     CONSTRAINT signal_statistics_nonnegative_count CHECK (count >= 0),
     CONSTRAINT signal_statistics_parameter_valid
-      CHECK (parameter IN ('checkStatus', 'finding', 'userVerdict', 'fixStatus', 'userNote', 'delivery'))
+      CHECK (parameter IN ('checkStatus', 'finding', 'userVerdict', 'fixStatus', 'userNote', 'delivery')),
+    CONSTRAINT signal_statistics_value_valid CHECK (
+        (parameter = 'delivery' AND value = 'served')
+        OR (parameter = 'checkStatus' AND value IN ('checked', 'skipped', 'withheld'))
+        OR (parameter = 'finding' AND value IN ('not-found', 'suspected', 'not-applicable', 'skipped', 'withheld'))
+        OR (parameter = 'userVerdict' AND value IN ('confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam', 'skipped', 'withheld'))
+        OR (parameter = 'fixStatus' AND value IN ('deferred', 'wont-fix', 'fixed', 'skipped', 'withheld'))
+        OR (parameter = 'userNote' AND value IN ('provided', 'skipped', 'withheld'))
+    )
 );
 
 -- Backfill before allowing new reporting writes.
