@@ -12,12 +12,13 @@
     "lib/postgres.ts",
     "routes/mcp/**/*.ts",
     "services/mcp/**/*.ts",
-    "routes/visitor/signals.ts",
-    "services/signals/**/*.ts"
+    "services/signals/**/*.ts",
+    "routes/visitor/signals/**/*.ts"
   ],
   "exclude": [
     "node_modules",
     "dist",
-    "testing"
+    "testing",
+    "**/*.test.ts"
   ]
 }

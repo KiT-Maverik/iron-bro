@@ -34,7 +34,11 @@
   "include": [
     "index.ts",
     "mcp/**/*.ts",
-    "visitor/**/*.ts"
+    "visitor/**/*.ts",
+    "routes/visitor.routes.ts",
+    "constants/modules.ts",
+    "types/index.ts",
+    "types/api.types.ts"
   ],
   "exclude": [
     "node_modules",

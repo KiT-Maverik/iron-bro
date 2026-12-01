@@ -2,7 +2,11 @@ export const visitorRoute = {
     art: {
         index: `arts`,
         getById: (artId: string) => `arts/${artId}`,
-        product: {
+        signal: {
+        index: 'signals',
+        getById: (signalId: string) => `signals/${signalId}`,
+    },
+    product: {
             index: (artId: string) => `arts/${artId}/products`,
             getById: (productId: string) => `products/${productId}`,
         },

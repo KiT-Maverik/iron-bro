@@ -52,11 +52,13 @@ order. Run focused tests:
 ```sh
 npx tsx --test shared/api/mcp/client.test.ts
 npx tsx --test shared/api/visitor/client.test.ts
-npx tsx --test shared/contracts/api/signals.test.ts
-npx tsx --test backend/server/testing/signals/signals.routes.test.ts
+npx tsx --test shared/contracts/api/signals/*.test.ts
+npm run -w @art/server test:signal-routes
 npx tsx --test backend/server/testing/mcp/mcp.routes.test.ts
 npm run -w @iron-bro/web test:mcp
 ```
 
 Full authenticated E2E tests require OAuth, account provisioning and a
 test database.
+
+Public UI route paths share the canonical `apiModule.visitor` prefix and `visitorRoute.signal` segments in `@art/api`. Each route and adjacent route test are colocated in `routes/visitor/signals/<operation>/`. Each API request/response contract has its own file under `shared/contracts/api/signals/`; each UI transport function has its own file under `shared/api/visitor/signals/`.

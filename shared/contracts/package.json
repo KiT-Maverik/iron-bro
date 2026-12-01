@@ -10,7 +10,7 @@
     "app:build": "rm -rf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json -f",
     "code:check-types": "tsc --noEmit -p tsconfig.build.json",
     "code:clean-artifacts": "rm -rf dist",
-    "code:lint": "eslint index.ts mcp api/index.ts api/mcp.ts api/signals.ts --ext ts --report-unused-disable-directives",
+    "code:lint": "eslint index.ts mcp api/index.ts api/mcp.ts api/signals --ext ts --report-unused-disable-directives",
     "code:format": "prettier --write --log-level warn index.ts mcp package.json tsconfig.json tsconfig.build.json",
     "code:format:check": "prettier --check --log-level warn index.ts mcp package.json tsconfig.json tsconfig.build.json",
     "modules:install": "npm install",
