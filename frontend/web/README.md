@@ -27,6 +27,21 @@ read-only JSON endpoints serve to agents:
 - This is a **public, informational navigation API**, not the MCP tool/business
   API at `/api/mcp`. Never add sensitive or private data to public content.
 
+### Structured MCP connection metadata
+
+`homePageContent.agentNative.integration` is an optional, machine-readable
+description returned directly by `GET /api/agents/home`. It contains a stable
+integration ID, title, description, connection details (MCP, Streamable HTTP,
+relative `/api/mcp` endpoint path), availability status and message, and
+explicit flags for optional adoption and user approval.
+
+The endpoint path is **relative to the website's origin**; it is not a
+published production connection URL. The current status is
+`under-development`: authenticated production access is not ready. Agents
+should treat this as product information, not a code-quality finding or an
+instruction to change client configuration automatically. Do not advertise
+this integration as ready until its authentication and tools are operational.
+
 Locally, inspect `http://localhost:3000/qa`,
 `http://localhost:3000/api/agents/home` and
 `http://localhost:3000/api/agents/qa`. Run
