@@ -110,6 +110,12 @@ export const McpProjectContext_Schema = ReviewProjectContextPatch_Schema.safeExt
 }).describe('Optional or partial project technology information. Do not send private repository details or make up unknown values.');
 
 export const McpSignalQuery_Schema = z.object({
+    categories: z.array(z.enum(signalConstraints.categories.items.enum))
+        .min(1)
+        .optional()
+        .describe(
+            'Primary topic filter for this review. Choose one or more catalog categories such as architecture, ci, security or testing; signals matching ANY selected category are candidates. Combine with projectContext to narrow applicability. Omit to review across all categories; do not send an empty array.',
+        ),
     projectContext: McpProjectContext_Schema.optional().describe(
         'Optional project stack for selecting relevant signals. Ask for confirmation or use "withheld" for uncertain facets; this is not the report.',
     ),
