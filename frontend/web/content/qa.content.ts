@@ -1,8 +1,13 @@
 /**
  * Canonical questions and answers. This is UI-independent so the same data can
- * be rendered on the homepage, a future FAQ page, or an agent-facing endpoint.
+ * be rendered on the Q&A page or served directly to agents as JSON.
  */
 export const qaContent = {
+  seo: {
+    title: "Q&A — Iron Bro Signals",
+    description:
+      "Answers about Iron Bro Signals, agent-native AI code reviews, Free and Premium access, review reports, and the right to withhold data.",
+  },
   id: "faq",
   titleId: "faq-title",
   eyebrow: "05 / THE DETAILS",
