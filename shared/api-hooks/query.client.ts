@@ -1,33 +1,13 @@
-import { MutationCache, QueryClient } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 
-import { hasAccessToken } from '@art/api';
-
-export const AUTH_GUARD_BLOCKED_ERROR_NAME = 'AuthGuardBlockedError';
-
-const createAuthGuardBlockedError = (): Error => {
-    const error = new Error('Authentication required. Mutation was blocked before API request.');
-    error.name = AUTH_GUARD_BLOCKED_ERROR_NAME;
-    return error;
-};
-
-export const isAuthenticated = (): boolean => hasAccessToken();
-
-export const apiQueryClient = new QueryClient({
-    mutationCache: new MutationCache({
-        onMutate: (_variables, mutation) => {
-            const requiresAuth = mutation.meta?.requiresAuth === true;
-
-            if (requiresAuth && !isAuthenticated()) {
-                throw createAuthGuardBlockedError();
-            }
-        },
-    }),
+/**
+ * Create one TanStack QueryClient per React application tree / SSR request.
+ * Sharing a module singleton on the server risks leaking cached data between users.
+ * HTTP authorization belongs to the backend, not a client-side token guard.
+ */
+export const createApiQueryClient = (): QueryClient => new QueryClient({
     defaultOptions: {
         queries: {
-            enabled: (query) => {
-                const requiresAuth = query.meta?.requiresAuth === true;
-                return requiresAuth ? isAuthenticated() : true;
-            },
             gcTime: 5 * 60 * 1000,
             retry: 1,
             staleTime: 60 * 1000,
