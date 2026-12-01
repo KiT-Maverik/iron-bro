@@ -27,7 +27,7 @@ export const hallOfFameContent = {
     previous: "Previous page",
     linkedIn: "LinkedIn profile",
     openProfile: "View profile",
-    privacy: "Only members who opted into public display are shown. Unattributed and unapproved proposals are not counted.",
+    privacy: "Only members who opted into public display are shown. Profiles and LinkedIn details are self-reported, not verified. Unattributed and unapproved proposals are not counted.",
   },
   profile: {
     back: "All contributors",
@@ -40,6 +40,6 @@ export const hallOfFameContent = {
     error: "Could not load this reporter profile.",
     empty: "No published signals found on this page.",
     retry: "Try again",
-    privacy: "Profiles and associated signals appear here only with the contributor's permission to be publicly listed. A signal remains a review prompt, not proof of a confirmed defect.",
+    privacy: "Profile details are self-reported and LinkedIn ownership is not verified. Profiles and associated signals appear only with permission for public listing. A signal remains a review prompt, not proof of a confirmed defect.",
   },
 } as const;
