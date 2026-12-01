@@ -38,7 +38,7 @@ Both `get_signals` and `get_signals_premium` share the same input contract. `cat
 
 ```json
 {
-  "categories": ["backend", "database", "cloud"],
+  "categories": ["api", "backend", "database", "cloud"],
   "projectContext": {
     "languages": ["typescript"],
     "frameworks": ["nextjs"]
@@ -47,9 +47,9 @@ Both `get_signals` and `get_signals_premium` share the same input contract. `cat
 }
 ```
 
-The current controlled taxonomy has **14 categories**: `ai-engineering`, `architecture`, `backend`, `ci`, `cloud`, `database`, `dependencies`, `documentation`, `frontend`, `github`, `security`, `testing`, `tooling`, and `types`.
+The current controlled taxonomy has **15 categories**: `ai-engineering`, `api`, `architecture`, `backend`, `ci`, `cloud`, `database`, `dependencies`, `documentation`, `frontend`, `github`, `security`, `testing`, `tooling`, and `types`.
 
-**Domain distinctions:** `ai-engineering` combines agent context, MCP and skills; `backend` covers APIs and server-side logic; `database` covers schema design, queries and migrations; `cloud` covers cloud-provider configuration, deployments and cloud infrastructure. `ci` continues to cover build/test/release pipelines. Signals may have multiple categories when justified (for example `cloud` + `security`). These are topics, not technology facets.
+**Domain distinctions:** `ai-engineering` combines agent context, MCP and skills; `api` covers API interfaces, contracts, protocols and versioning; `backend` covers server-side business logic and service architecture; `database` covers schema design, queries and migrations; `cloud` covers cloud-provider configuration, deployments and cloud infrastructure. `ci` continues to cover build/test/release pipelines. Signals may have multiple categories when justified (for example `cloud` + `security`). These are topics, not technology facets.
 
 **Migration boundary:** The original Markdown candidate catalog under `antipatterns/` retains category-scoped IDs and folders such as `context`, `skills` and `mcp`. Those are historical **record locations**, not accepted values of the new runtime `signal_category` PostgreSQL ENUM. Do not rename identifiers or folders automatically. A later import/materialization step must map old metadata to `ai-engineering` and classify backend/database/cloud entries deliberately. Deployments that already created the old PostgreSQL ENUM need an explicit data-preserving enum migration before relying on the new taxonomy; no migration is generated in this scaffold PR.
 
