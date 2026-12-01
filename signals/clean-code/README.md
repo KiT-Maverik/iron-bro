@@ -1,9 +1,17 @@
-# Clean Code signals
+# Clean Code review signals
 
-Source: Robert C. Martin, *Clean Code: A Handbook of Agile Software Craftsmanship*, first edition (2008), ISBN 978-0-13-235088-4. [Official publisher page](https://www.pearson.com/en-us/subject-catalog/p/redirected-product/P200000009044/9780132350884).
+Source: Robert C. Martin, *Clean Code: A Handbook of Agile Software Craftsmanship*, first edition (2008), ISBN 978-0-13-235088-4. [Official Pearson edition](https://www.pearson.com/en-us/subject-catalog/p/redirected-product/P200000009044/9780132350884).
 
-New signal documents in this directory must follow the [knowledge contract](../KNOWLEDGE-CONTRACT.md), include the official book URL in `supportingPublications`, and identify the relevant chapter, printed page and heuristic identifier where applicable. Use independently authored, self-contained guidance; do not reproduce the book's text or examples.
+This directory contains independently authored, contextual review signals inspired by the book. It does not reproduce the source text or examples. Each new signal follows the [knowledge contract](../KNOWLEDGE-CONTRACT.md), cites the official publication in `supportingPublications`, and identifies the printed page and chapter 17 heuristic (where applicable).
 
-Treat each heuristic as an investigation lead, not a prohibition. Account for language, paradigm, architectural constraints and valid exceptions. Compare against the existing catalog and PR #30 before introducing new IDs. Enrich existing signals when they cover the same actionable issue. Do not introduce runtime schema or database changes.
+A book heuristic is an investigation lead, not a prohibition. A useful signal needs concrete detection evidence, possible consequences, conditional remediation and realistic exceptions. Check the existing catalog and the Refactoring.Guru work in [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30) before creating any new signal. Enrich an existing signal if it covers the same actionable defect; preserve its ID and attribution.
 
-Initial scope: chapter 17 (66 heuristics), followed by chapters 2–16 and relevant appendices. Candidate selection, deduplication and document authoring remain pending.
+## Chapter 17 processing batches
+
+| Batch | Source heuristics | Count | Status |
+| --- | --- | ---: | --- |
+| 1 | C1–C5, E1–E2, F1–F4, G1–G11 | 22 | Reviewed: 10 new, 11 mapped to existing, 1 not promoted |
+| 2 | G12–G33 | 22 | Pending |
+| 3 | G34–G36, J1–J3, N1–N7, T1–T9 | 22 | Pending |
+
+The [PR #31 description](https://github.com/KiT-Maverik/iron-bro/pull/31) records the exact batch mappings and follow-ups; it is the progress tracker. Source links for documents owned by the still-open PR #30 must be added after those documents become available on the target branch. No runtime schema or database change is required.
