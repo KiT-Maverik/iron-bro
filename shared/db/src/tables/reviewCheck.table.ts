@@ -33,7 +33,7 @@ export const ReviewChecks_Table = pgTable(
         check('review_checks_finding_valid', sql`${table.finding} IS NULL OR ${inArray(table.finding, [...reviewCheckConstraints.finding.enum]).inlineParams()}`),
         check('review_checks_verdict_valid', sql`${table.userVerdict} IS NULL OR ${inArray(table.userVerdict, [...reviewCheckConstraints.userVerdict.enum]).inlineParams()}`),
         check('review_checks_fix_status_valid', sql`${table.fixStatus} IS NULL OR ${inArray(table.fixStatus, [...reviewCheckConstraints.fixStatus.enum]).inlineParams()}`),
-        check('review_checks_results_consistent', sql`
+        check('review_checks_results_consistent', sql`COALESCE((
             (
                 ${table.checkStatus} = 'served'
                 AND ${table.finding} IS NULL
@@ -65,7 +65,7 @@ export const ReviewChecks_Table = pgTable(
                     OR ${table.userVerdict} IN ('confirmed', 'trivial')
                 )
             )
-        `),
+        ), FALSE)`),
         check('review_checks_checked_at_consistent', sql`
             (${table.checkStatus} = 'checked') = (${table.checkedAt} IS NOT NULL)
         `),

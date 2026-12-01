@@ -176,3 +176,9 @@ The old Art migrations have been removed. **Never run `db:push` against an exist
 ## Per-signal statistics
 
 `review_checks` is the source of truth; `signal_statistics` is an incrementally updated projection keyed by `(signal_id, parameter, value)`. The MCP report contract does not change. Report changes subtract old check values and add new values in the same database transaction, including partial re-submissions. Duplicate identical reports do not increment counts. The `userNote` dimension stores only `provided`, `skipped`, or `withheld`, **never note content**; company and project-context values are not included in this per-signal public projection. Only reported checks count (`served` does not). Use `scripts/rebuildSignalStatistics.sql` to rebuild aggregates from stored checks when required; run it before enabling writes to an existing dataset.
+
+### Existing databases
+
+The migrations folder currently has no Drizzle baseline. For an **existing Iron Bro database with the prior six-table schema**, apply `scripts/migrateSignalStatistics.sql` once, followed by the included aggregate backfill. The script refuses to silently guess the original meanings of ambiguous legacy `NULL` values on checked rows. Resolve such rows explicitly before migration. For a **fresh database**, generate the full initial Drizzle migration from the current schema (`npm run db:generate`); do not apply the existing-database delta on an empty database. Do not mix the one-off SQL delta with a newly generated initial baseline on the same database.
+
+Public statistics suppress all results for signals with fewer than 10 submitted checks and individual buckets with fewer than 5 reports. Suppressed buckets are unknown rather than zero. These are basic privacy guardrails, not a guarantee of anonymity.
