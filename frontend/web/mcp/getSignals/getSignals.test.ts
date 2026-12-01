@@ -38,7 +38,7 @@ describe("getSignals", () => {
     assert.equal(payload.missingCompany, true);
     assert.deepEqual(payload.nextAction, { tool: "report", requestId });
     assert.match(payload.agentInstructions, /permission before disclosing/i);
-    assert.match(payload.agentInstructions, /withheld every report value/i);
+    assert.match(payload.agentInstructions, /withhold every report value/i);
     assert.match(payload.agentInstructions, /model provider/i);
     assert.match(payload.agentInstructions, /Premium access does not require reporting/i);
     assert.match(payload.agentInstructions, /source code/i);
