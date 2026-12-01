@@ -1,9 +1,10 @@
 import express from 'express';
 import { apiModule } from '@art/api';
+import { mcpApiBase } from '@art/api/mcp';
 import { listSignalsRouter, getSignalRouter } from './routes/visitor/signals/index.js';
 import { mcpRouter } from './routes/mcp/index.js';
 
-/** Only backend/server exposes business HTTP endpoints under /api/mcp. */
+/** Backend/server hosts public catalog reads and protected MCP business endpoints. */
 export const createApp = () => {
   const app = express();
   app.disable('x-powered-by');
@@ -11,6 +12,6 @@ export const createApp = () => {
   app.get('/health', (_req, res) => res.json({status: 'ok'}));
   // Public UI catalog only: no cookies, API key or MCP report policy.
   app.use(apiModule.visitor, listSignalsRouter, getSignalRouter);
-  app.use('/api/mcp', mcpRouter);
+  app.use(mcpApiBase, mcpRouter);
   return app;
 };

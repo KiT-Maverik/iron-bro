@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import { before, test } from 'node:test';
+import supertest from 'supertest';
+import { mcpApiRoutes } from '@art/api/mcp';
+
+const key = 'a'.repeat(64);
+const userId = '11111111-1111-4111-8111-111111111111';
+let createApp: typeof import('../../../app.js').createApp;
+
+before(async () => {
+    process.env.IRON_BRO_INTERNAL_API_KEY = key;
+    ({createApp} = await import('../../../app.js'));
+});
+
+test('MCP get_signals refuses an anonymous caller', async () => {
+    const result = await supertest(createApp()).post(mcpApiRoutes.getSignals).send({category:'ci'});
+    assert.equal(result.status, 401);
+});
+
+test('MCP get_signals refuses a self-asserted invalid identity', async () => {
+    const result = await supertest(createApp()).post(mcpApiRoutes.getSignals)
+        .set('x-ironbro-internal-key', key).set('x-ironbro-user-id','not-a-uuid')
+        .send({category:'ci'});
+    assert.equal(result.status, 401);
+});
+
+test('MCP get_signals validates bounded category queries before DB access', async () => {
+    for (const payload of [{category:'nonexistent'}, {category:'ci',size:10000},
+        {categories:['ci'],size:10}, {category:'ci',exclude:Array(101).fill('CI-001')}]) {
+        const response = await supertest(createApp()).post(mcpApiRoutes.getSignals)
+            .set('x-ironbro-internal-key',key).set('x-ironbro-user-id',userId)
+            .send(payload);
+        assert.equal(response.status,400);
+        assert.equal(response.body.code,'INVALID_ARGUMENTS');
+    }
+});

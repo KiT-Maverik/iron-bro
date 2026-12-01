@@ -66,3 +66,5 @@ Public UI route paths share the canonical `apiModule.visitor` prefix and `visito
 A backend route lives in `routes/<group>/<operation>/<operation>.ts`, with its behavioral test beside it. The route parser uses `@art/contracts/api`; the HTTP path comes from `@art/api`, not a separate literal. Keep private MCP policy and public UI routes separate. Data access stays in `services/mcp/` and `services/signals/` using `@art/db/restricted` exclusively on the backend.
 
 The server no longer exposes Art products, offers, propositions, login/refresh routes, or their deprecated seed data. The legacy `mocks:seed` / root `db:seed` commands were removed. Use explicit Iron Bro DB seeders only when real development fixtures are introduced.
+
+MCP tools now have individual route modules and colocated tests under `routes/mcp/<operation>/`. The shared `authenticateMcp.ts` middleware enforces internal-service credentials and verified forwarded user ID before any route is invoked; `createMcpRoute.ts` provides common Zod validation and error responses. The backend mount prefix is `mcpApiBase`, defined together with the tool paths in `@art/api/mcp`.

@@ -13,7 +13,7 @@ import type { McpApiContext } from './client';
 import { mcpApiRoutes } from './routes';
 export { McpApiError } from './client';
 export type { McpApiContext } from './client';
-export { mcpApiRoutes } from './routes';
+export { mcpApiBase, mcpApiRoutes } from './routes';
 export const getSignals = (input: GetSignalsApi_Request, context: McpApiContext) =>
   postMcpApi(context, mcpApiRoutes.getSignals, GetSignalsApi_Request_Schema.parse(input), GetSignalsApi_Response_Schema);
 export const getSignalsPremium = (input: GetSignalsPremiumApi_Request, context: McpApiContext) =>

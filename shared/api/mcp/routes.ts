@@ -1,7 +1,9 @@
-/** Backend/server HTTP routes, not Next.js App Router URLs. */
+/** Backend/server business HTTP routes; Next.js exposes only its MCP protocol endpoint. */
+export const mcpApiBase = '/api/mcp' as const;
+
 export const mcpApiRoutes = {
-  getSignals: '/api/mcp/signals',
-  getSignalsPremium: '/api/mcp/signals/premium',
-  report: '/api/mcp/report',
-  addSignal: '/api/mcp/proposals',
+    getSignals: `${mcpApiBase}/signals`,
+    getSignalsPremium: `${mcpApiBase}/signals/premium`,
+    report: `${mcpApiBase}/report`,
+    addSignal: `${mcpApiBase}/proposals`,
 } as const;
