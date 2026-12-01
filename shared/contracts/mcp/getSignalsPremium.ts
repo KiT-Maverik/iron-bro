@@ -11,7 +11,7 @@ export const GetSignalsPremium_Output_Schema = McpSignalDelivery_Schema.safeExte
         'Always true when the server has verified the paid entitlement for this delivery. Reports remain voluntary.',
     ),
 }).describe(
-    'Successful premium signal delivery; no report is required to request more premium signals. Voluntary reporting helps the catalog improve.',
+    'Successful premium delivery with exact totalMatches, hasMore and nextCursor for the same query filters. Premium can request the next page without reporting; voluntary reporting remains welcome.',
 );
 
 export type GetSignalsPremium_Input = z.input<typeof GetSignalsPremium_Input_Schema>;

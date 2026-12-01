@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, notInArray, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, eq, gt, sql, type SQL } from 'drizzle-orm';
 import {
   createReportRequiredError, ReviewChecks_Table, ReviewSessions_Table,
   SignalProposals_Table, Signals_Table, SignalStatistics_Table, Subscriptions_Table,
@@ -16,6 +16,7 @@ import { AddSignal_Validation_Schema, Report_Validation_Schema } from '@art/cont
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { collectStatisticIncrements, selectUnreportedChecks } from './report-statistics.js';
+import { createSignalPage, readSignalCursor } from './signalCursor.js';
 
 const projection = {
   id: Signals_Table.id,
@@ -42,7 +43,6 @@ const projection = {
 /** DB filters are parameterized. Each request selects one category and at most ten rows. */
 const buildPredicates = (input: GetSignalsApi_Request): SQL[] => {
   const result: SQL[] = [sql`${input.category} = ANY(${Signals_Table.categories})`];
-  if (input.exclude?.length) result.push(notInArray(Signals_Table.id, input.exclude));
   if (input.architectureStyles?.length) {
     result.push(sql`(${Signals_Table.architectureStyles} && ${input.architectureStyles}::text[]
       OR 'agnostic' = ANY(${Signals_Table.architectureStyles}))`);
@@ -68,6 +68,8 @@ const checkIdentityExists = async (executor: typeof db, userId: string) => {
 };
 
 export async function deliverSignals(input: GetSignalsApi_Request, userId: string, isPremium: boolean) {
+  // Validate the opaque cursor and its filter binding before touching the database.
+  const after = readSignalCursor(input);
   // The check and delivery are one transaction; the partial unique index also guards racing free requests.
   return db.transaction(async (tx) => {
     const [user] = await tx.select({ id: Users_Table.id }).from(Users_Table)
@@ -102,11 +104,21 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
       }
     }
 
-    const signals = await tx.select(projection).from(Signals_Table)
-      .where(and(...buildPredicates(input))).orderBy(asc(Signals_Table.id)).limit(input.size ?? 10);
+    const predicates = buildPredicates(input);
+    // Exact matching count ignores the cursor. It is a live count, not a frozen catalog snapshot.
+    const [totals] = await tx.select({ totalMatches: count() }).from(Signals_Table)
+      .where(and(...predicates));
+    const totalMatches = totals?.totalMatches ?? 0;
 
-    // An empty delivery must not create an unreportable free review session.
-    if (!signals.length) throw new McpHttpError(404, 'NO_SIGNALS', 'No signals match the selected category and filters');
+    // Keyset pagination: one extra row proves that a next page exists without OFFSET.
+    const size = input.size ?? 10;
+    const pagePredicates = after ? [...predicates, gt(Signals_Table.id, after)] : predicates;
+    const rows = await tx.select(projection).from(Signals_Table)
+      .where(and(...pagePredicates)).orderBy(asc(Signals_Table.id)).limit(size + 1);
+    const {signals, pagination} = createSignalPage(input, rows, totalMatches);
+
+    // An empty page must not create an unreportable free review session.
+    if (!signals.length) throw new McpHttpError(404, 'NO_SIGNALS', 'No signals remain for the selected filters and cursor');
 
     const [session] = await tx.insert(ReviewSessions_Table)
       .values({userId, isPremium}).returning({id: ReviewSessions_Table.id});
@@ -114,7 +126,7 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
     await tx.insert(ReviewChecks_Table).values(signals.map(s => ({
       reviewSessionId: session.id, signalId: s.id,
     })));
-    const result = {requestId: session.id, isPremium, signals};
+    const result = {requestId: session.id, isPremium, signals, pagination};
     return isPremium ? GetSignalsPremiumApi_Response_Schema.parse(result) : GetSignalsApi_Response_Schema.parse(result);
   });
 }
@@ -134,9 +146,11 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
       throw new McpHttpError(400, 'UNKNOWN_CHECK', 'Report references a signal not issued in this review');
     }
     const newlyReported = [];
-    for (const check of selectUnreportedChecks(input.checks, issued)) {
-      // First submitted answer wins. Older records remain untouched, even when a
-      // retry sends different data for a previously reported signal.
+    for (const check of input.checks) {
+      const previous = issued.get(check.signalId)!;
+      // First submitted answer wins, even if a later payload differs. A later call may
+      // only report previously served checks that the agent initially omitted.
+      if (previous.checkStatus !== 'served') continue;
 
       await tx.update(ReviewChecks_Table).set({
         checkStatus: check.checkStatus, finding: check.finding,
