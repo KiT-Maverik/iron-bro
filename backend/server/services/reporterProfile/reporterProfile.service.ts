@@ -32,8 +32,8 @@ const ensureUser = async (userId: string) => {
 };
 
 // Intended for reuse inside the get_signals transaction without querying an independent connection.
-export async function getReporterProfilePresence(executor: Pick<typeof db, 'select'>, userId: string): Promise<boolean> {
-  const [row] = await executor.select({userId: ReporterProfiles_Table.userId})
+export async function getReporterProfilePresence(userId: string): Promise<boolean> {
+  const [row] = await db.select({userId: ReporterProfiles_Table.userId})
     .from(ReporterProfiles_Table).where(eq(ReporterProfiles_Table.userId, userId)).limit(1);
   return Boolean(row);
 }

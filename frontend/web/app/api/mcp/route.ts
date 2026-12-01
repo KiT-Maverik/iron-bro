@@ -5,6 +5,8 @@ import {
   registerGetSignals,
   registerGetSignalsPremium,
   registerReport,
+  registerGetReporterProfile,
+  registerCreateReporterProfile,
 } from "../../../mcp";
 import { IRON_BRO_SERVER_INSTRUCTIONS } from "../../../mcp/serverInstructions";
 
@@ -22,6 +24,8 @@ const handler = createMcpHandler(
     registerGetSignalsPremium(server);
     registerReport(server);
     registerAddSignal(server);
+    registerGetReporterProfile(server);
+    registerCreateReporterProfile(server);
   },
   {
     serverInfo: { name: "iron-bro", version: "0.1.0" },

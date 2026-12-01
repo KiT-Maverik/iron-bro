@@ -75,7 +75,9 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
     const [user] = await tx.select({ id: Users_Table.id }).from(Users_Table)
       .where(eq(Users_Table.id, userId)).limit(1);
     if (!user) throw new McpHttpError(403, 'UNKNOWN_USER', 'MCP account is not provisioned');
-    const hasReporterProfile = await getReporterProfilePresence(tx, userId);
+    const [profile] = await tx.select({userId: ReporterProfiles_Table.userId})
+      .from(ReporterProfiles_Table).where(eq(ReporterProfiles_Table.userId, userId)).limit(1);
+    const hasReporterProfile = Boolean(profile);
     if (isPremium) {
       const [subscription] = await tx.select({ id: Subscriptions_Table.id })
         .from(Subscriptions_Table)
@@ -193,7 +195,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
 export async function proposeSignal(raw: AddSignalApi_Request, userId: string) {
   const {attributeToMyAccount, ...input} = AddSignal_Validation_Schema.parse(raw);
   await checkIdentityExists(db, userId);
-  if (attributeToMyAccount && !(await getReporterProfilePresence(db, userId))) {
+  if (attributeToMyAccount && !(await getReporterProfilePresence(userId))) {
     throw new McpHttpError(409, 'REPORTER_PROFILE_REQUIRED', 'Create a reporter profile before opting into account attribution');
   }
   const [created] = await db.insert(SignalProposals_Table)

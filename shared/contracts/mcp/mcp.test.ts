@@ -32,13 +32,13 @@ const proposedSignal = {
     remediation: 'Reduce repetitive log output.',
     exceptions: 'Short-lived debug sessions.',
     supportingPublications: null,
-    reporter: null,
+    attributeToMyAccount: false,
 } as const;
 
 describe('MCP contract tools', () => {
-    test('exports exactly four tools with documented input and output fields', () => {
+    test('exports exactly six tools with documented input and output fields', () => {
         assert.deepEqual(Object.keys(MCP_TOOL_DEFINITIONS).sort(), [
-            'add_signal', 'get_signals', 'get_signals_premium', 'report',
+            'add_signal', 'create_reporter_profile', 'get_reporter_profile', 'get_signals', 'get_signals_premium', 'report',
         ]);
         for (const tool of Object.values(MCP_TOOL_DEFINITIONS)) {
             assert.ok(tool.title.length > 5);
@@ -97,7 +97,7 @@ describe('MCP contract tools', () => {
                 architectureStyles: ['microservices', 'event-driven'],
                 projectContext: { languages: ['typescript'], frameworks: ['nextjs'] },
                 size: 10,
-                exclude: ['CI-001'],
+                cursor: undefined,
             }).success, true);
             assert.equal(schema.parse({ category: 'ci' }).size, 10);
             for (const category of categories) {
@@ -110,7 +110,7 @@ describe('MCP contract tools', () => {
             for (const size of [0, 11, 10000, 1.5]) {
                 assert.equal(schema.safeParse({ category: 'ci', size }).success, false);
             }
-            assert.equal(schema.safeParse({ category: 'ci', exclude: Array(101).fill('CI-001') }).success, false);
+            assert.equal(schema.safeParse({ category: 'ci', exclude: ['CI-001'] }).success, false);
             assert.equal(schema.safeParse({ category: 'ci', architectureStyles: [] }).success, false);
             assert.equal(schema.safeParse({ category: 'ci', architectureStyles: ['other'] }).success, true);
             assert.equal(schema.safeParse({ category: 'ci', architectureStyles: ['new-architecture-style'] }).success, true);
@@ -120,7 +120,7 @@ describe('MCP contract tools', () => {
             assert.equal(properties.category.type, 'string');
             assert.deepEqual(properties.category.enum, [...categories]);
             assert.equal(properties.size.maximum, 10);
-            assert.equal(properties.exclude.maxItems, 100);
+            assert.equal(properties.cursor.type, 'string');
             const styleJson = properties.architectureStyles;
             assert.equal(styleJson.type, 'array');
             assert.ok(String(styleJson.description).includes('Optional architecture applicability filter'));
@@ -138,8 +138,12 @@ describe('MCP contract tools', () => {
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, architectureStyles: ['agnostic'] }).success, true);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, architectureStyles: ['other'] }).success, true);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, architectureStyles: [123] }).success, false);
-        const { reporter: _reporter, ...noReporter } = valid;
-        assert.equal(AddSignal_Input_Schema.safeParse(noReporter).success, false);
+        const { attributeToMyAccount: _consent, ...withoutConsent } = valid;
+        assert.equal(AddSignal_Input_Schema.safeParse(withoutConsent).success, false);
+        assert.equal(AddSignal_Validation_Schema.safeParse(withoutConsent).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, reporter: null }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, reporterUserId: pendingId }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, attributeToMyAccount: true }).success, true);
         const { supportingPublications: _publications, ...noPublications } = valid;
         assert.equal(AddSignal_Input_Schema.safeParse(noPublications).success, false);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, supportingPublications: [] }).success, false);
@@ -181,8 +185,10 @@ describe('MCP contract tools', () => {
             pendingChecks: [{ signalId: 'CI-001', name: 'Noisy CI', summary: 'Check oversized logs' }],
             missingProjectContext: ['languages', 'agentEnvironments'],
             missingCompany: true,
+            hasReporterProfile: false,
         });
         assert.equal(ReportRequired_Error_Schema.safeParse(error).success, true);
+        assert.equal(error.hasReporterProfile, false);
         assert.equal(error.nextAction.tool, 'report');
     });
 });
