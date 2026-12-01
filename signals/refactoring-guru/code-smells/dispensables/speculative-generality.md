@@ -1,12 +1,12 @@
 ---
 id: RG-CS-018
 name: "Speculative Generality"
-summary: "Extensibility is implemented for hypothetical needs at material current cost."
+summary: "Unused extension points and abstractions impose present maintenance cost for unconfirmed future needs."
 source: ai
 categories: ["architecture","code-quality"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -20,16 +20,16 @@ reporter: null
 # Speculative Generality
 
 ## Problem
-Unused hooks, options or abstraction layers anticipate unconfirmed variants.
+Classes, interfaces, flags, fields and parameters are introduced for hypothetical scenarios without current requirements or verified users. The source focuses on unused scaffolding created 'just in case'; the primary issue is the cost of unrealized flexibility, not every unused symbol. It can manifest as abstract hierarchies with only one meaningful variant or option objects offering unsupported modes.
 
 ## Consequences
-Complexity grows and untested paths can obscure current behavior.
+Consumers must understand and test unneeded branches, and future work is constrained by premature assumptions. Extra layers obscure the actual supported contract and can make a simple change look like a framework migration.
 
 ## Detection
-Trace extension points to actual consumers, requirements or credible near-term commitments; assess maintenance cost.
+Trace each extension point to production consumers, supported external API clients, tests and committed requirements. Inspect whether extra types or options demonstrably complicate the current implementation; absence of internal calls alone does not prove irrelevance. **AR-009** covers premature abstractions, **AR-010** speculative functionality and **AR-012** leftover dead code: use one signal for one underlying unsupported feature, not multiple findings for its symptoms.
 
 ## Remediation
-Remove unsupported generality or defer it behind a simple stable boundary.
+Use **Collapse Hierarchy** for unused abstraction layers, **Inline Class** for unnecessary delegation, **Inline Method** for trivial speculative methods and **Remove Parameter** for unsupported options; delete unused fields after confirming consumers. Simplify incrementally while retaining behavior and API compatibility. If an explicit extension contract exists, constrain and document it rather than stripping genuine capabilities.
 
 ## Exceptions
-Published extension contracts and explicitly funded future requirements may justify preparation.
+A library or framework may expose hooks that its own source never calls because consumers rely on them. Test helpers, public compatibility commitments and funded near-term features can justify some unused-looking surface.

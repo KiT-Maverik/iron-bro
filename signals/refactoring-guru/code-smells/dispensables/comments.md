@@ -1,12 +1,12 @@
 ---
 id: RG-CS-013
 name: "Comments"
-summary: "Comments compensate for avoidably obscure implementation or contradict executable behavior."
+summary: "Comments repeatedly compensate for opaque code instead of explaining genuine rationale or contracts."
 source: ai
 categories: ["documentation","code-quality"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -20,16 +20,16 @@ reporter: null
 # Comments
 
 ## Problem
-Explanations restate mechanics or preserve outdated assumptions instead of clarifying intent.
+Comment-heavy code can signal that names, expressions and method boundaries do not communicate the implementation's intent. An author may annotate each branch or calculation because the structure is difficult to follow, then the prose becomes a second representation of the executable logic. The smell is explanatory comments **masking unclear code**, not comments in general.
 
 ## Consequences
-Readers rely on misleading prose and maintenance requires redundant updates.
+When code changes without synchronized prose, a reader can follow an outdated explanation. Repeated mechanical commentary distracts from important constraints and makes reviewing logic harder.
 
 ## Detection
-Compare comments with behavior and determine whether naming, structure or explicit invariants would communicate the same information.
+Read a commented block without its explanatory prose and determine which part is genuinely unclear. Compare the prose with current behavior, tests and domain terminology; look for commentary that labels a hidden phase or explains a dense expression. Confirm that renaming, extraction or explicit invariants would remove the ambiguity. A comment explaining a non-obvious legal or protocol requirement is different from a line-by-line paraphrase of an if statement; **DO-001** concerns low-value documentation generally, so avoid duplicate findings for the same redundant prose.
 
 ## Remediation
-Improve code clarity and retain comments that explain rationale, constraints or external requirements.
+Apply **Extract Variable** to complex expressions, **Extract Method** when a comment announces a coherent block, and **Rename Method** when a name hides what a method actually does. Use **Introduce Assertion** when a comment claims a necessary internal precondition and assertion semantics fit the runtime; prefer explicit validation for untrusted input. Keep comments explaining *why*, external constraints and algorithmic decisions that code cannot convey reliably. Confirm refactorings preserve branch and error behavior with tests.
 
 ## Exceptions
-Legal notices, public API documentation, non-obvious rationale and safety constraints remain useful.
+Public API documentation, security decisions, legal notices, performance rationale and genuinely complex algorithms can benefit from comments. Removing them because they are comments would erase useful knowledge.

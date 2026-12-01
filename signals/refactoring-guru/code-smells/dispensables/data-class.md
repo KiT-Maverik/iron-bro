@@ -1,12 +1,12 @@
 ---
 id: RG-CS-015
 name: "Data Class"
-summary: "A mutable data holder exposes invariants that unrelated consumers must enforce themselves."
+summary: "An object exposes mostly data access while operations on its state live in external clients."
 source: ai
-categories: ["architecture"]
+categories: ["architecture","code-quality"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -26,16 +26,16 @@ reporter: null
 # Data Class
 
 ## Problem
-Behavior that protects a domain object's consistency is scattered among callers.
+A class consists chiefly of fields and raw getters/setters while callers perform the meaningful operations on its data. The defining symptom is **behavior living outside the data owner**, not necessarily an existing invariant violation or mutable state. Such a class often begins as a small data holder and never gains the relevant domain behavior; clients then evolve into informal owners of its rules.
 
 ## Consequences
-Invalid state and inconsistent updates can occur.
+Business transformations, validation and update sequences become dispersed across consumers. Broad setters or mutable collections can further permit inconsistent state, but even an invariant-safe data object may lead clients to duplicate calculations and change in lockstep with its representation.
 
 ## Detection
-Identify mutable fields, repeated invariant checks and operations that bypass intended rules.
+Inspect the class alongside real consumers: do they read several properties to compute the same domain result, repeatedly update related fields or reconstruct the same rule? Find a concrete operation that would have a coherent owner in the class; do not diagnose merely because getters or immutable records exist. A DTO intentionally carrying data across an API boundary or a functional model with pure transformations outside the record is usually not this smell.
 
 ## Remediation
-Put invariant checks and permitted updates behind a deliberate domain boundary. Replace direct writes with validated operations; expose read-only views or narrow modification methods for collections so callers cannot bypass invariants. Within the owning class, use internal accessors only when they centralize real lazy initialization, normalization or validation—do not generate boilerplate getters for every private field.
+Use **Encapsulate Field** for public state when controlling mutation matters; **Encapsulate Collection** when external writes bypass collection rules. Apply **Extract Method** to isolate suitable client logic, then **Move Method** into the object when cohesive with its state and responsibility. After introducing useful behavior, consider **Remove Setting Method** or **Hide Method** for overly broad mutation/access APIs. Alternatively, maintain explicit pure domain functions in a functional architecture. Test serialization, mutation invariants and existing consumers before narrowing access.
 
 ## Exceptions
-DTOs, projections, immutable records and functional architectures legitimately separate data and behavior.
+DTOs, event payloads, ORM projections, immutable data records and intentional functional data/behavior separation are valid. Do not force methods into data objects whose job is transparent transport or persistence.

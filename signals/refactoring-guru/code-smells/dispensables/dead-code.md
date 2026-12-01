@@ -1,12 +1,12 @@
 ---
 id: RG-CS-016
 name: "Dead Code"
-summary: "Obsolete implementation remains reachable by no supported execution path or consumer."
+summary: "Unused or unreachable implementation remains after its last supported execution or contractual consumer disappears."
 source: ai
 categories: ["code-quality"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -20,16 +20,16 @@ reporter: null
 # Dead Code
 
 ## Problem
-Retired features, unused exports or unreachable branches persist after changes.
+A variable, parameter, field, function, class, file or conditional branch is left behind after a feature is removed or logic changes. The key is absence of supported runtime or contract use, not age or lack of obvious local references. An unreachable conditional can also indicate a mistaken assumption rather than harmless residue.
 
 ## Consequences
-Review and maintenance effort increases and obsolete dependencies may remain.
+Obsolete paths obscure available capabilities, leave unnecessary dependencies or misleading APIs, and may lead future developers or agents to extend discarded behavior. Dead branches can hide missing coverage or contradictions in control flow.
 
 ## Detection
-Check static references, entrypoints, dynamic loading, configuration, public contracts and supported deployments before concluding code is unused.
+Combine static reference search, reachability analysis and IDE diagnostics with an inventory of entrypoints, reflection, dynamic imports, configuration, public consumers and deployments. Prove that the symbol or branch has no supported user; a string reference or externally invoked export may escape static analysis. Distinguish **AR-012**, which covers architectural accumulation after migrations; do not file both for the same obsolete symbol.
 
 ## Remediation
-Remove confirmed obsolete code and associated references with regression checks.
+Delete verified unused variables, methods, branches and files; apply **Remove Parameter** to a truly redundant argument. If an obsolete class remains in a hierarchy, **Inline Class** or **Collapse Hierarchy** can simplify it after confirming substitutability and clients. Remove associated tests only if they solely cover unsupported behavior, then run affected builds, entrypoint tests and compatibility checks. Preserve history in version control rather than commenting out old code.
 
 ## Exceptions
-Public compatibility exports, feature flags and dynamic entrypoints may appear unused locally.
+Plugin entrypoints, reflective consumers, external packages, rollout flags and backward-compatibility commitments may make locally unreferenced code live. If evidence is incomplete, describe the uncertainty rather than recommending deletion.

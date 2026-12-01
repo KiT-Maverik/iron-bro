@@ -1,12 +1,12 @@
 ---
 id: RG-CS-017
 name: "Lazy Class"
-summary: "An abstraction introduces a boundary without useful responsibility or isolation."
+summary: "A class or subclass persists without enough useful behavior or boundary value to justify its maintenance cost."
 source: ai
 categories: ["architecture","code-quality"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -24,16 +24,16 @@ reporter: null
 # Lazy Class
 
 ## Problem
-A class or module adds navigation and maintenance overhead but supplies no meaningful behavior or contract.
+A class created for anticipated functionality can remain almost empty, or refactoring can move away its meaningful responsibilities while leaving a shell. Maintaining that class adds navigation and lifecycle decisions without an independent capability. Size is only a clue: a tiny class may encode a crucial boundary.
 
 ## Consequences
-Readers must traverse extra layers for trivial operations.
+Callers navigate more types and forwarding calls for no behavioral benefit; refactors must adjust artificial indirection, and the original responsibility becomes difficult to locate.
 
 ## Detection
-Inspect consumers and the abstraction's policy, isolation, substitution and lifecycle responsibilities.
+Inspect constructors, methods, consumers and historical intent. Determine whether the class actually owns behavior, enforces an invariant, provides substitution, isolates a dependency or serves a stable contract. A subclass that only renames its parent without distinct behavior is a stronger candidate than a small security or IO adapter. Distinguish **Middle Man** when the principal issue is pass-through delegation and **AR-009** when the unnecessary abstraction was introduced speculatively; report the concrete root cause once.
 
 ## Remediation
-Where subclasses differ only by fixed data and have no meaningful behavior, collapse the hierarchy into one suitable class or a simple value representation with explicit configuration fields. Remove extra forwarding and initialization classes only after checking callers, public contracts and actual variation.
+Apply **Inline Class** to move a negligible responsibility back into its meaningful owner. **Collapse Hierarchy** when a subclass or superclass adds no valuable variation. Update references and regression-test polymorphic consumers, dependency injection and public compatibility. Do not move behavior into an already oversized class merely to eliminate a small type.
 
 ## Exceptions
-Thin adapters, stable public contracts and dependency injection boundaries can justify minimal implementation.
+A deliberately thin API boundary, marker abstraction, transport adapter or stable plugin interface can earn its place without many methods. Credible scheduled extension work can also justify keeping a small scaffold.
