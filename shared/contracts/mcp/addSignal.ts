@@ -3,8 +3,11 @@ import { z } from 'zod';
 import {
     SignalProposalAuthoring_Schema,
     SignalProposal_Select_Schema,
+    signalConstraints,
 } from '@art/db/safe';
 import type { SignalProposal_Insert } from '@art/db/safe';
+
+import { McpPublication_Schema, McpReporter_Schema } from './common';
 
 /** The service owns identity, moderation status, timestamps and approval state. */
 const authoring = SignalProposalAuthoring_Schema.omit({
@@ -33,8 +36,11 @@ export const AddSignal_Input_Schema = authoring.safeExtend({
     detection: authoring.shape.detection.describe('How another agent or engineer can verify the pattern in their own code.'),
     remediation: authoring.shape.remediation.describe('Actionable ways to fix the underlying problem when applicable.'),
     exceptions: authoring.shape.exceptions.describe('Legitimate situations where the practice is acceptable; avoid rigid prohibitions.'),
-    supportingPublications: authoring.shape.supportingPublications.describe('Required decision: at least one {title, link} source, or explicit null if none are available. Never omit or invent references.'),
-    reporter: authoring.shape.reporter.describe('Required decision: a consenting discoverer {firstName, lastName, linkedinUrl}, or explicit null. Never infer or disclose a person without consent.'),
+    supportingPublications: z.array(McpPublication_Schema)
+        .min(signalConstraints.supportingPublications.minItems)
+        .nullable()
+        .describe('Required decision: at least one {title, link} source, or explicit null if none are available. Never omit or invent references.'),
+    reporter: McpReporter_Schema.nullable().describe('Required decision: a consenting discoverer {firstName, lastName, linkedinUrl}, or explicit null. Never infer or disclose a person without consent.'),
 }).describe(
     'Propose a NEW candidate engineering signal for editorial review. This does not publish a signal. Check for duplicates, support it with evidence when possible, and explicitly provide null for unknown citations/reporter rather than skipping their fields.',
 );
@@ -45,6 +51,14 @@ type PublicProposalFields = Omit<
     'id' | 'submittedByUserId' | 'status' | 'approvedSignalId' | 'createdAt' | 'reviewedAt'
 >;
 export const AddSignalDatabaseProjection: z.ZodType<PublicProposalFields> = AddSignal_Input_Schema;
+
+/**
+ * Enforce the full DB authoring contract again at the server boundary.
+ * This validator includes the more precise LinkedIn URL refinements and
+ * required-null attribution semantics that are not fully expressible as
+ * portable MCP JSON Schema.
+ */
+export const AddSignal_Validation_Schema = authoring;
 
 export const AddSignal_Output_Schema = z.object({
     proposalId: SignalProposal_Select_Schema.shape.id.describe('UUID of the queued signal proposal.'),
