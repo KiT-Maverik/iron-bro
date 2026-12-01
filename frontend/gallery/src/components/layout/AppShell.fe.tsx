@@ -1,6 +1,6 @@
 'use client';
 import { AppBar, Box, Button, Toolbar, Typography } from '@mui/material';
-import { useAuthAccessToken } from '@art/api-hooks';
+import { useAuthAccessToken } from '@iron-bro/api-hooks';
 import { useModal } from '../../contexts';
 import { ChangePasswordModal } from './ChangePasswordModal.fe';
 import { SigninModal } from './SigninModal.fe';

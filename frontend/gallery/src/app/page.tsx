@@ -1,7 +1,7 @@
 'use client';
 
 import { Box, Button, CircularProgress, Container, Grid, Stack, Typography } from '@mui/material';
-import { useListArts } from '@art/api-hooks';
+import { useListArts } from '@iron-bro/api-hooks';
 
 import { ArtCard } from '@widgets';
 
