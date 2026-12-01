@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import { describe, test } from 'node:test';
+
+import { ReviewReport_Schema } from './reviewReport.schema';
+
+const requestId = '11111111-1111-4111-8111-111111111111';
+
+const checked = {
+    signalId: 'CI-001',
+    checkStatus: 'checked',
+    finding: 'not-found',
+    userVerdict: 'withheld',
+    fixStatus: 'withheld',
+    userNote: 'withheld',
+};
+
+const withheld = {
+    signalId: 'CI-002',
+    checkStatus: 'withheld',
+    finding: 'withheld',
+    userVerdict: 'withheld',
+    fixStatus: 'withheld',
+    userNote: 'withheld',
+};
+
+const skipped = {
+    signalId: 'CI-003',
+    checkStatus: 'skipped',
+    finding: 'skipped',
+    userVerdict: 'skipped',
+    fixStatus: 'skipped',
+    userNote: 'skipped',
+};
+
+const report = (checks: unknown[], projectContext: Record<string, unknown> = {}) =>
+    ({ requestId, checks, projectContext });
+
+describe('ReviewReport_Schema', () => {
+    test('accepts partial reports, a full withheld report, and later context updates', () => {
+        assert.equal(ReviewReport_Schema.safeParse(report([checked])).success, true);
+        assert.equal(ReviewReport_Schema.safeParse(report([withheld, skipped])).success, true);
+        assert.equal(ReviewReport_Schema.safeParse(report([], { frameworks: 'withheld' })).success, true);
+        assert.equal(ReviewReport_Schema.safeParse(report([withheld], {
+            languages: 'withheld',
+            frameworks: 'withheld',
+            runtimes: 'withheld',
+            ecosystems: 'withheld',
+            tools: 'withheld',
+            agentEnvironments: 'withheld',
+        })).success, true);
+    });
+
+    test('requires complete item fields and forbids unexpected fields', () => {
+        const { userNote: omitted, ...withoutUserNote } = checked;
+        assert.equal(ReviewReport_Schema.safeParse(report([withoutUserNote])).success, false);
+        assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, extra: true }])).success, false);
+        assert.equal(ReviewReport_Schema.safeParse({ ...report([checked]), extra: true }).success, false);
+        assert.equal(ReviewReport_Schema.safeParse(report([checked], { unknown: ['x'] })).success, false);
+    });
+
+    test('distinguishes skipped from withheld and rejects invented findings', () => {
+        assert.equal(ReviewReport_Schema.safeParse(report([{ ...skipped, finding: 'withheld' }])).success, false);
+        assert.equal(ReviewReport_Schema.safeParse(report([{ ...withheld, finding: 'skipped' }])).success, false);
+        assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, finding: 'withheld' }])).success, false);
+    });
+
+    test('accepts a confirmed suspected finding but refuses impossible verdict/fix pairs', () => {
+        const candidate = {
+            ...checked,
+            finding: 'suspected',
+            userVerdict: 'confirmed',
+            fixStatus: 'fixed',
+            userNote: 'User-confirmed finding',
+        };
+        assert.equal(ReviewReport_Schema.safeParse(report([candidate])).success, true);
+        assert.equal(ReviewReport_Schema.safeParse(report([{ ...candidate, userVerdict: 'false-positive' }])).success, false);
+        assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, userVerdict: 'confirmed' }])).success, false);
+    });
+
+    test('requires at least one field, unique signal IDs, and a valid context facet', () => {
+        assert.equal(ReviewReport_Schema.safeParse(report([])).success, false);
+        assert.equal(ReviewReport_Schema.safeParse(report([checked, checked])).success, false);
+        assert.equal(ReviewReport_Schema.safeParse(report([], { languages: ['typescript'] })).success, true);
+        assert.equal(ReviewReport_Schema.safeParse(report([], { languages: 12 })).success, false);
+    });
+});

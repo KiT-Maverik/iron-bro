@@ -26,7 +26,7 @@ describe('Scripts', () => {
                 ['reviewSession.schema.ts', 'ReviewSession'],
                 ['reviewCheck.schema.ts', 'ReviewCheck'],
                 ['user.schema.ts', 'User'],
-                ['creditTransaction.schema.ts', 'CreditTransaction'],
+                ['signalProposal.schema.ts', 'SignalProposal'],
                 ['subscription.schema.ts', 'Subscription'],
             ] as const) {
                 const content = await readFile(
@@ -50,13 +50,13 @@ describe('Scripts', () => {
 
                 if (entityName === 'ReviewSession') {
                     assert.ok(!content.includes('catalogVersion'), 'Obsolete catalogVersion field in review-session schema');
-                    for (const field of ['userId', 'accessType', 'status', 'currentBatchNumber', 'rewardEligible', 'expiresAt']) {
+                    for (const field of ['userId', 'isPremium', 'isReported', 'projectContext', 'reportedAt']) {
                         assert.ok(content.includes(field), `Missing ${field} from review-session schema`);
                     }
                 }
 
                 if (entityName === 'ReviewCheck') {
-                    for (const field of ['batchNumber', 'userVerdict', 'fixStatus', 'userNote', 'deferred', 'wont-fix', 'fixed', 'not-applicable', 'false-positive', 'irrelevant', 'trivial', 'spam']) {
+                    for (const field of ['reportedAt', 'checkedAt', 'withheld', 'skipped', 'userVerdict', 'fixStatus', 'userNote', 'deferred', 'wont-fix', 'fixed', 'not-applicable', 'false-positive', 'irrelevant', 'trivial', 'spam']) {
                         assert.ok(content.includes(field), `Missing ${field} from generated review-check schema`);
                     }
                     assert.doesNotMatch(content, /userDecision|resolution|'pending'/);
@@ -67,9 +67,9 @@ describe('Scripts', () => {
                     }
                 }
 
-                if (entityName === 'CreditTransaction') {
-                    for (const field of ['userId', 'reviewSessionId', 'amount', 'welcome', 'review_spend', 'report_reward', 'refund']) {
-                        assert.ok(content.includes(field), `Missing ${field} from credit-transaction schema`);
+                if (entityName === 'SignalProposal') {
+                    for (const field of ['submittedByUserId', 'status', 'approvedSignalId', 'name', 'categories', 'problem', 'detection']) {
+                        assert.ok(content.includes(field), `Missing ${field} from signal-proposal schema`);
                     }
                 }
 

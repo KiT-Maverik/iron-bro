@@ -1,0 +1,55 @@
+import { sql } from 'drizzle-orm';
+import { check, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+
+import { SignalCategory_Enum, Signals_Table } from './signal.table';
+import { Users_Table } from './user.table';
+
+/** Editorial inbox; proposals never become published signals without approval. */
+export const SignalProposals_Table = pgTable(
+    'signal_proposals',
+    {
+        id: uuid('id').defaultRandom().primaryKey(),
+        submittedByUserId: uuid('submitted_by_user_id')
+            .notNull()
+            .references(() => Users_Table.id, { onDelete: 'restrict' }),
+        status: text('status', { enum: ['pending', 'approved', 'rejected'] })
+            .notNull()
+            .default('pending'),
+        approvedSignalId: text('approved_signal_id')
+            .references(() => Signals_Table.id, { onDelete: 'restrict' }),
+        name: text('name').notNull(),
+        summary: text('summary').notNull(),
+        source: text('source', { enum: ['human', 'ai'] }).notNull(),
+        categories: SignalCategory_Enum('categories').array().notNull().default(sql`ARRAY[]::signal_category[]`),
+        languages: text('languages').array().notNull().default(sql`ARRAY[]::text[]`),
+        frameworks: text('frameworks').array().notNull().default(sql`ARRAY[]::text[]`),
+        runtimes: text('runtimes').array().notNull().default(sql`ARRAY[]::text[]`),
+        ecosystems: text('ecosystems').array().notNull().default(sql`ARRAY[]::text[]`),
+        tools: text('tools').array().notNull().default(sql`ARRAY[]::text[]`),
+        agentEnvironments: text('agent_environments').array().notNull().default(sql`ARRAY[]::text[]`),
+        description: text('description'),
+        problem: text('problem').notNull(),
+        consequences: text('consequences').notNull(),
+        detection: text('detection').notNull(),
+        remediation: text('remediation').notNull(),
+        exceptions: text('exceptions').notNull(),
+        createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+        reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+    },
+    (table) => [
+        index('signal_proposals_status_created_idx').on(table.status, table.createdAt),
+        index('signal_proposals_submitted_by_idx').on(table.submittedByUserId),
+        check('signal_proposals_status_valid', sql`${table.status} IN ('pending', 'approved', 'rejected')`),
+        check('signal_proposals_source_valid', sql`${table.source} IN ('human', 'ai')`),
+        check('signal_proposals_languages_agnostic_exclusive', sql`NOT ('agnostic' = ANY(${table.languages})) OR ${table.languages} = ARRAY['agnostic']::text[]`),
+        check('signal_proposals_frameworks_agnostic_exclusive', sql`NOT ('agnostic' = ANY(${table.frameworks})) OR ${table.frameworks} = ARRAY['agnostic']::text[]`),
+        check('signal_proposals_review_consistent', sql`
+            (${table.status} = 'pending' AND ${table.reviewedAt} IS NULL AND ${table.approvedSignalId} IS NULL)
+            OR (${table.status} = 'approved' AND ${table.reviewedAt} IS NOT NULL AND ${table.approvedSignalId} IS NOT NULL)
+            OR (${table.status} = 'rejected' AND ${table.reviewedAt} IS NOT NULL AND ${table.approvedSignalId} IS NULL)
+        `),
+    ],
+);
+
+export type SignalProposal_Select = typeof SignalProposals_Table.$inferSelect;
+export type SignalProposal_Insert = typeof SignalProposals_Table.$inferInsert;
