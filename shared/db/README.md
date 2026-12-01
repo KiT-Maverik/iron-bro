@@ -81,9 +81,9 @@ The report content is intended primarily for **aggregate signal frequency and us
 
 **Company attribution is self-reported and unverified.** A report containing `company: 'Netflix'` must not be presented as confirmed work by Netflix, employment, endorsement, or independent validation of a finding. An eventual company-backed credibility badge or public company name requires a separate, verified and consented process, beyond the current DB/MCP contract. Agent output is self-reported and not independently verified by virtue of being submitted.
 
-## Optional publications and reporter attribution
+## Explicit publication and reporter decisions
 
-Both `signals` and `signal_proposals` have two optional nullable JSONB fields, with no extra tables:
+Both `signals` and `signal_proposals` have two **nullable JSONB storage fields**, with no extra tables. However, at **signal/proposal authoring time both keys are mandatory**: the author must deliberately provide attribution or explicitly enter `null` to confirm there is none / they decline to provide it. Omitting either key is a validation error. This prevents agents from saving effort by simply omitting the question.
 
 ```ts
 {
@@ -98,9 +98,18 @@ Both `signals` and `signal_proposals` have two optional nullable JSONB fields, w
 }
 ```
 
-`supportingPublications` is a list of independent source citations. Each entry requires a non-blank title (max 300 characters) and an HTTP(S) URL. `reporter` identifies the **claimed discoverer of the catalog signal**, not the reviewer who ran a specific `review_checks` row. If present, it requires first name, last name (max 100 characters each), and an HTTPS personal LinkedIn profile URL. Both fields may be absent/null, and an empty publications list is valid.
+When attribution is intentionally unavailable, the correct authoring payload is:
 
-The browser-safe `SignalAttribution_Schema`, `SignalSupportingPublication_Schema`, `SignalReporter_Schema` and inferred types are exported from `@art/db/safe`. The field metadata lives in `signalConstraints` and is reused by `signalProposalConstraints`. **Validate these two JSONB fields using `SignalAttribution_Schema` before inserting proposals or publishing signals.** Drizzle's generated insert/select schema for JSONB does not itself enforce the nested title/URL/profile rules; database `CHECK` constraints only enforce the top-level JSONB array/object types.
+```ts
+{
+    supportingPublications: null,
+    reporter: null,
+}
+```
+
+`supportingPublications` is a list of independent source citations. Each entry requires a non-blank title (max 300 characters) and an HTTP(S) URL. `reporter` identifies the **claimed discoverer of the catalog signal**, not the reviewer who ran a specific `review_checks` row. If present, it requires first name, last name (max 100 characters each), and an HTTPS personal LinkedIn profile URL. Both fields must be explicitly supplied at authoring time. `supportingPublications: null` indicates a deliberate choice to provide no publications; `reporter: null` indicates a deliberate choice not to name a reporter. A provided publications array must contain **at least one** valid reference: `[]` is rejected to make absence explicit. The author should investigate available publications and ask the human if attribution is uncertain, rather than automatically choosing `null`.
+
+The browser-safe `SignalAttribution_Schema`, `SignalSupportingPublication_Schema`, `SignalReporter_Schema` and inferred types are exported from `@art/db/safe`. **Use `SignalAuthoring_Schema` / `SignalProposalAuthoring_Schema` when creating catalog entries**, not the raw generated database Insert schemas; these two strict wrappers incorporate the required nullable attribution fields while retaining the existing generated entity field validators. The field metadata lives in `signalConstraints` and is reused by `signalProposalConstraints`. **Validate these two JSONB fields using `SignalAttribution_Schema` before inserting proposals or publishing signals.** Drizzle's generated insert/select schema for JSONB does not itself enforce the nested title/URL/profile rules; database `CHECK` constraints only enforce the top-level JSONB array/object types. **SQL NULL cannot tell an omitted column apart from an explicitly submitted NULL**, so PostgreSQL alone does not enforce the author's explicit choice. The service must validate the entire input with the strict authoring schema before inserting or approving a record. There is no deployed MCP handler yet.
 
 Because reporter details may become public alongside a published signal, the submission/publishing workflow must obtain the reporter's permission to display the name and LinkedIn URL. Do not infer a reporter from a company, source code, or a tool invocation. Publication links and LinkedIn profiles are unverified attribution and **do not automatically prove authorship, corporate endorsement or finding validity**; moderation may verify references separately.
 
