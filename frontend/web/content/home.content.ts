@@ -205,8 +205,17 @@ export const homePageContent = {
             },
           },
           response: {
-            signals: "Array of signal summaries: id, name, summary, source, categories, architectureStyles, languages, frameworks.",
-            nextCursor: "Cursor for another page, or null at the end.",
+            signals: {
+              type: "array",
+              itemFields: [
+                "id", "name", "summary", "source", "categories",
+                "architectureStyles", "languages", "frameworks",
+              ],
+            },
+            nextCursor: {
+              type: "string|null",
+              description: "Pass a non-null value as cursor to fetch the next page.",
+            },
           },
         },
         detail: {
@@ -215,8 +224,16 @@ export const homePageContent = {
           pathParameters: {
             id: { required: true, description: "Stable signal ID from the list response." },
           },
-          response:
-            "Full published signal, including problem, consequences, detection, remediation, exceptions, technology applicability, description and optional supporting publications/reporter.",
+          response: {
+            type: "object",
+            fields: [
+              "id", "name", "summary", "source", "categories",
+              "architectureStyles", "languages", "frameworks", "runtimes",
+              "ecosystems", "tools", "agentEnvironments", "problem",
+              "consequences", "detection", "remediation", "exceptions",
+              "supportingPublications", "reporter", "description",
+            ],
+          },
           notFoundStatus: 404,
         },
       },
