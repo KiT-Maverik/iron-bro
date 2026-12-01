@@ -65,7 +65,7 @@ export const McpReporter_Schema = z.object({
 
 export const McpSignal_Schema = signalFields.safeExtend({
     id: signalFields.shape.id.describe('Stable signal identifier to reference in a later report.'),
-    name: signalFields.shape.name.describe('Human-readable name of this potential engineering anti-pattern.'),
+    name: signalFields.shape.name.describe('Human-readable name of this context-dependent engineering review signal.'),
     summary: signalFields.shape.summary.describe('Short explanation of the risk this signal helps investigate.'),
     source: signalFields.shape.source.describe('Whether the catalog signal originated from a human or AI proposal; not a verification badge.'),
     categories: signalFields.shape.categories.describe('Controlled topic categories used for organization and filtering.'),
