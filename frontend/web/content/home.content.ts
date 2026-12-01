@@ -1,5 +1,3 @@
-import { apiModule, visitorRoute } from "@iron-bro/api";
-
 /**
  * Canonical, JSON-serializable data for the human homepage and its agent API.
  * The independent Q&A page uses qa.content.ts instead.
@@ -197,7 +195,7 @@ export const homePageContent = {
       endpoints: {
         list: {
           method: "GET",
-          path: `${apiModule.visitor}${visitorRoute.signal.index}`,
+          path: "/api/visitor/signals",
           query: {
             category: { required: true, description: "One supported engineering category." },
             limit: { required: false, default: 20, min: 1, max: 50 },
@@ -213,7 +211,7 @@ export const homePageContent = {
         },
         detail: {
           method: "GET",
-          pathTemplate: `${apiModule.visitor}${visitorRoute.signal.getById("{id}")}`,
+          pathTemplate: "/api/visitor/signals/{id}",
           pathParameters: {
             id: { required: true, description: "Stable signal ID from the list response." },
           },
