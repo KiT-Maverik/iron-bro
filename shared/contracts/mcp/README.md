@@ -33,7 +33,7 @@ import {
     IRON_BRO_MCP_INSTRUCTIONS,
     Report_Validation_Schema,
     Report_Output_Schema,
-} from '@art/contracts';
+} from '@art/contracts/mcp';
 
 const reportTool = MCP_TOOL_DEFINITIONS.report;
 // Provide reportTool.title/description/inputSchema/outputSchema to the MCP SDK.
@@ -50,15 +50,15 @@ Tool `inputSchema` and `outputSchema` refer to Zod objects which can be converte
 
 ## Verification
 
-The focused test `mcp/mcp.test.ts` covers narrow public payloads, required nullable attribution, server-controlled fields, the report error contract and `z.toJSONSchema` conversion for all four tools.
+The focused test `mcp/mcp.test.ts` covers narrow public payloads, required nullable attribution, server-controlled fields, the report error contract and `z.toJSONSchema` conversion for all four tools. **Use the dedicated `@art/contracts/mcp` package subpath** to avoid loading legacy Art modules. The isolated `mcp:build`/`mcp:check-types` scripts compile this module without requiring unrelated Art-era APIs to compile.
 
 With workspace dependencies installed and DB safe schemas generated:
 
 ```sh
 npm run -w @art/db app:build
 npx tsx --test shared/contracts/mcp/mcp.test.ts
-npm run -w @art/contracts code:check-types
-npm run -w @art/contracts app:build
+npm run -w @art/contracts mcp:check-types
+npm run -w @art/contracts mcp:build
 ```
 
 No server tool handlers or external API actions are implemented by this PR.
