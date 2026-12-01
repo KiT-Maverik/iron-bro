@@ -12,13 +12,14 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | `review_sessions` | **One `get_signals` or `get_signals_premium` delivery**, its owner, entitlement snapshot, report completion and project context |
 | `review_checks` | One atomic row **per signal served in a delivery**, with individual findings and report status |
 | `subscriptions` | Provider-backed paid entitlement snapshot |
+| `signal_statistics` | Lifetime issuance counts plus reported-result counts, grouped by signal, parameter and value |
 
 The earlier credit economy (`credit_transactions`, `accessType`, `rewardEligible`, `currentBatchNumber`, `batchNumber`, `finish_review`) is obsolete. There are **no credits and no batch orchestration**. A signal-delivery request is represented by a single `review_sessions` row and N `review_checks` rows.
 
 ## Request lifecycle: free or premium
 
 - **Free `get_signals`:** authenticates the user, checks for a previously issued `review_sessions` row with `isPremium=false` and `isReported=false`. If one exists, do not issue new signals. Return `REPORT_REQUIRED` and explain which signal checks and project-context fields are still missing. A partial unique index on `review_sessions.user_id` where these booleans are false prevents racing requests from creating two pending free deliveries.
-- **`report`:** accepts partial reports and updates specific `review_checks` rows plus project-context facets. Each submitted check object has all required fields. Only previously issued `signalId` values for the authenticated request owner can be updated. The same request ID supports subsequent partial reports; duplicate submissions must be idempotent.
+- **`report`:** accepts partial reports and fills previously unreported `review_checks` rows plus missing project-context facets. Each submitted check object has all required fields. Only previously issued `signalId` values for the authenticated request owner are accepted. A reported check is immutable: later payloads for that signal are ignored, even if values differ. Previously provided project-context facets and company also use first-write-wins; the same request ID supports subsequent partial reports and retries without overwrites.
 - **Premium `get_signals_premium`:** the service must verify a valid subscription **before** creating a request with `isPremium=true`. This is a per-request snapshot, not a replacement for subscription verification. Premium requests never block on `isReported` and never require telemetry.
 - **`add_signal`:** creates a `signal_proposals` row with `status='pending'`. Approval must be an explicit editorial action, separately creating a published `signals` record.
 
@@ -75,7 +76,7 @@ The canonical safe `createReportRequiredError` response constructor and `REPORT_
 }
 ```
 
-Each **submitted** check has all fields, but the `checks` list can be partial and `projectContext` can contain only some of the six facets. At least one check, context facet or company value must be supplied. Company may be sent in a later partial report, but is needed to complete the free report; `'withheld'` is accepted. A complete privacy-preserving report may set `company` and every context facet to `withheld` and every check's `checkStatus`, `finding`, `userVerdict`, `fixStatus`, `userNote` to `withheld`. This legitimately unblocks free requests without adding fabricated checked/not-found statistics. On persistence, `withheld` for non-status fields becomes `null`; the status itself is kept as `withheld`. Strict validation rejects duplicate signal IDs, extra fields and inconsistent status combinations.
+Each **submitted** check has all fields, but the `checks` list can be partial and `projectContext` can contain only some of the six facets. At least one check, context facet or company value must be supplied. Company may be sent in a later partial report, but is needed to complete the free report; `'withheld'` is accepted. A complete privacy-preserving report may set `company` and every context facet to `withheld` and every check's `checkStatus`, `finding`, `userVerdict`, `fixStatus`, `userNote` to `withheld`. This legitimately unblocks free requests without adding fabricated checked/not-found statistics. On persistence, `withheld` and `skipped` are stored explicitly in every reported check field; `null` is reserved for an unreported (`served`) check. The raw `userNote` remains private. Strict validation rejects duplicate signal IDs, extra fields and inconsistent status combinations.
 
 The report content is intended primarily for **aggregate signal frequency and usefulness statistics**. Company names are an **explicit, opt-in exception** for possible future attribution; ask the human before sending a company name, never derive it from repository metadata or code, and let the human use `'withheld'` instead. Store a supplied company on `review_sessions.company`, not on every atomic `review_checks` row. Do not send source code, repository names, file paths, secrets or raw logs. Rare technology combinations and company names can be identifying, so public statistics must use privacy thresholds, avoid exposing per-account reports, and keep company identity private by default.
 
@@ -171,3 +172,13 @@ npm run db:generate
 ```
 
 The old Art migrations have been removed. **Never run `db:push` against an existing Art database**. Generate a reviewed initial migration for a new, empty Iron Bro PostgreSQL database. The schema changes and helper do not implement OAuth, MCP endpoints or billing webhooks, and no live database has been modified.
+
+## Per-signal statistics
+
+`review_checks` is the source of truth; `signal_statistics` is an incrementally updated projection keyed by `(signal_id, parameter, value)`. The `delivery / served` bucket increments when either `get_signals` or `get_signals_premium` issues a signal, even if its report never arrives. The issuance insert and count UPSERT share one transaction. The MCP report contract does not change. Only first-time transitions from `served` to reported increment counters in the same transaction. Later calls can fill missing answers only; all subsequent submissions for a previously reported check are ignored, including different values, and do not increment counts. The `userNote` dimension stores only `provided`, `skipped`, or `withheld`, **never note content**; company and project-context values are not included in this per-signal public projection. Only reported checks count (`served` does not). Use `scripts/rebuildSignalStatistics.sql` to rebuild aggregates from stored checks when required; run it before enabling writes to an existing dataset.
+
+### Existing databases
+
+The migrations folder currently has no Drizzle baseline. For an **existing Iron Bro database with the prior six-table schema**, apply `scripts/migrateSignalStatistics.sql` once, followed by the included aggregate backfill. The script refuses to silently guess the original meanings of ambiguous legacy `NULL` values on checked rows. Resolve such rows explicitly before migration. For a **fresh database**, generate the full initial Drizzle migration from the current schema (`npm run db:generate`); do not apply the existing-database delta on an empty database. Do not mix the one-off SQL delta with a newly generated initial baseline on the same database.
+
+Public statistics suppress all results for signals with fewer than 10 deliveries and individual buckets with fewer than 5 reports. Suppressed buckets are unknown rather than zero. These are basic privacy guardrails, not a guarantee of anonymity.

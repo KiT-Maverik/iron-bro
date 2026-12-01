@@ -3,6 +3,7 @@ import { describe, test } from 'node:test';
 
 import { ReviewChecks_Table } from '../tables/reviewCheck.table.js';
 import { ReviewSessions_Table } from '../tables/reviewSession.table.js';
+import { SignalStatistics_Table } from '../tables/signalStatistics.table.js';
 import { SignalCategory_Enum, Signals_Table } from '../tables/signal.table.js';
 import { SignalProposals_Table } from '../tables/signalProposal.table.js';
 import { Subscriptions_Table } from '../tables/subscription.table.js';
@@ -21,6 +22,12 @@ describe('reusable entity constraints', () => {
         assert.deepEqual(SignalProposals_Table.source.enumValues, signalConstraints.source.enum);
         assert.deepEqual(SignalProposals_Table.status.enumValues, signalProposalConstraints.status.enum);
         assert.deepEqual(Subscriptions_Table.status.enumValues, subscriptionConstraints.status.enum);
+    });
+
+    test('statistics parameter contract includes independent issuance events', () => {
+        assert.deepEqual(SignalStatistics_Table.parameter.enumValues, [
+            'checkStatus', 'finding', 'userVerdict', 'fixStatus', 'userNote', 'delivery',
+        ]);
     });
 
     test('reporting enums drive PostgreSQL columns and MCP Zod contract', () => {

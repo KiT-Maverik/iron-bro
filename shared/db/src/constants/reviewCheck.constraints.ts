@@ -9,11 +9,17 @@ export const reportPlaceholderValues = ['skipped', 'withheld'] as const;
 export const reviewCheckConstraints = {
     signalId: { type: 'string', minLength: 1 },
     checkStatus: { type: 'string', enum: ['served', ...reportedCheckStatuses] as const },
-    finding: { type: 'string', enum: ['not-found', 'suspected', 'not-applicable'] as const },
+    finding: { type: 'string', enum: ['not-found', 'suspected', 'not-applicable', ...reportPlaceholderValues] as const },
     userVerdict: {
         type: 'string',
-        enum: ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam'] as const,
+        enum: ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam', ...reportPlaceholderValues] as const,
     },
-    fixStatus: { type: 'string', enum: ['deferred', 'wont-fix', 'fixed'] as const },
+    fixStatus: { type: 'string', enum: ['deferred', 'wont-fix', 'fixed', ...reportPlaceholderValues] as const },
     userNote: { type: 'string' },
 } as const satisfies RefinementConfig;
+
+/** Public per-signal aggregate dimensions; never aggregate free-form note text. */
+export const reviewStatisticParameters = ['checkStatus', 'finding', 'userVerdict', 'fixStatus', 'userNote'] as const;
+
+/** Delivery counts are independent from eventually reported results. */
+export const signalStatisticParameters = [...reviewStatisticParameters, 'delivery'] as const;

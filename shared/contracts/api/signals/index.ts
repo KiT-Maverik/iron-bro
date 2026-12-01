@@ -1,3 +1,4 @@
 export { PublicSignal_Schema, PublicSignalSummary_Schema } from './common';
 export * from './listSignals';
 export * from './getSignal';
+export * from './statistics';
