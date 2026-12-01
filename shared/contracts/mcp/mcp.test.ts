@@ -81,22 +81,29 @@ describe('MCP contract tools', () => {
         assert.ok(categories.includes('architecture'));
         assert.ok(categories.includes('testing'));
         assert.ok(categories.includes('ci'));
-        for (const value of ['ai-engineering', 'api', 'backend', 'database', 'cloud']) {
+        for (const value of ['ai-engineering', 'api', 'backend', 'database', 'cloud', 'performance', 'observability', 'reliability', 'accessibility', 'mobile', 'data-engineering', 'other']) {
             assert.equal((categories as readonly string[]).includes(value), true, `Missing category ${value}`);
         }
         for (const retired of ['context', 'mcp', 'skills']) {
             assert.equal((categories as readonly string[]).includes(retired), false, `Retired category ${retired}`);
         }
-        assert.equal(categories.length, 15);
+        assert.equal(categories.length, 22);
 
         for (const schema of [GetSignals_Input_Schema, GetSignalsPremium_Input_Schema]) {
             assert.equal(schema.safeParse({}).success, true, 'Omitted categories searches across all categories');
             assert.equal(schema.safeParse({
                 categories: ['ai-engineering', 'api', 'backend', 'database', 'cloud'],
+                architectureStyles: ['microservices', 'event-driven'],
                 projectContext: { languages: ['typescript'], frameworks: ['nextjs'] },
                 limit: 20,
             }).success, true);
             assert.equal(schema.safeParse({ categories: ['ci'] }).success, true);
+            assert.equal(schema.safeParse({ architectureStyles: ['microfrontends'] }).success, true);
+            assert.equal(schema.safeParse({ architectureStyles: ['new-architecture-style'] }).success, true);
+            assert.equal(schema.safeParse({ architectureStyles: [] }).success, false);
+            assert.equal(schema.safeParse({ architectureStyles: [''] }).success, false);
+            assert.equal(schema.safeParse({ architectureStyles: [42] }).success, false);
+            assert.equal(schema.safeParse({ categories: ['other'] }).success, true);
             assert.equal(schema.safeParse({ categories: ['context'] }).success, false);
             assert.equal(schema.safeParse({ categories: ['mcp'] }).success, false);
             assert.equal(schema.safeParse({ categories: ['skills'] }).success, false);
@@ -111,6 +118,10 @@ describe('MCP contract tools', () => {
             assert.equal(categoryJson.type, 'array');
             assert.ok(String(categoryJson.description).includes('Primary topic filter'));
             assert.deepEqual((categoryJson.items as { enum: string[] }).enum, [...categories]);
+            const styleJson = properties.architectureStyles;
+            assert.equal(styleJson.type, 'array');
+            assert.ok(String(styleJson.description).includes('Optional architecture applicability filter'));
+            assert.equal((styleJson.items as { type: string }).type, 'string');
         }
     });
 
@@ -118,6 +129,11 @@ describe('MCP contract tools', () => {
         const valid = { ...proposedSignal };
         assert.equal(AddSignal_Input_Schema.safeParse(valid).success, true);
         assert.equal(AddSignal_Validation_Schema.safeParse(valid).success, true);
+        const styled = { ...valid, architectureStyles: ['microservices', 'event-driven'] };
+        assert.equal(AddSignal_Input_Schema.safeParse(styled).success, true);
+        assert.equal(AddSignal_Validation_Schema.safeParse(styled).success, true);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, architectureStyles: ['agnostic'] }).success, true);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, architectureStyles: [123] }).success, false);
         const { reporter: _reporter, ...noReporter } = valid;
         assert.equal(AddSignal_Input_Schema.safeParse(noReporter).success, false);
         const { supportingPublications: _publications, ...noPublications } = valid;
