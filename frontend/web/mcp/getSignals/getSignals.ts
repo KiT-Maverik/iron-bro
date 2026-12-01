@@ -2,7 +2,8 @@ import {
   MCP_TOOL_DEFINITIONS,
   ReportRequired_Error_Schema,
 } from "@art/contracts/mcp";
-import type { GetSignals_Input, ReportRequired_Error } from "@art/contracts/mcp";
+import type { GetSignals_Input } from "@art/contracts/mcp";
+import type { ReportRequiredError } from "@art/db/safe";
 import type { McpServer } from "@modelcontextprotocol/server";
 
 import { unavailableToolResult } from "../unavailable";
@@ -13,7 +14,7 @@ import { unavailableToolResult } from "../unavailable";
  * and full agent-facing recovery instructions. This is used by the future
  * authenticated getSignals service when it detects an unfinished free review.
  */
-export function reportRequiredToolResult(pending: ReportRequired_Error) {
+export function reportRequiredToolResult(pending: ReportRequiredError) {
   const payload = ReportRequired_Error_Schema.parse(pending);
   return {
     isError: true as const,
