@@ -101,6 +101,23 @@ const subscriptionStatuses = subscriptionConstraints.status.enum;
 
 Enum values are **consumed by their Drizzle table definitions and the MCP Zod reporting contract** instead of being independently copied there. The signal categories feed PostgreSQL `pgEnum`, the text enum choices are reused in their column types and SQL `CHECK` constraints, and the six technology facet keys are shared with the report validation and completion reconciliation. Proposals reuse the catalog's source/category/technology declarations.
 
+### Open technology values vs closed enum values
+
+`signalConstraints.categories.items.enum` and fields such as `signalConstraints.source.enum` are **closed enums**. By contrast, the six technology facets (`languages`, `frameworks`, `runtimes`, `ecosystems`, `tools`, `agentEnvironments`) expose `items.suggestedValues`: these are **autocomplete/dropdown suggestions, not a validation whitelist**. Values such as a newly introduced programming language or agent harness are always allowed.
+
+```ts
+import { signalConstraints, type Language, type Framework } from '@art/db/safe';
+
+const languageChoices = signalConstraints.languages.items.suggestedValues;
+const frameworkChoices = signalConstraints.frameworks.items.suggestedValues;
+
+const knownLanguage: Language = 'rust'; // Suggested and autocompletes
+const customLanguage: Language = 'brand-new-language'; // Also valid
+const customFramework: Framework = 'brand-new-framework'; // Also valid
+```
+
+The six `signals` and `signal_proposals` columns remain PostgreSQL `text[]` and use the extensible `TechnologyFacetArray<K>` TypeScript types. Likewise, `review_sessions.projectContext` accepts per-facet open strings or `withheld`, and `ReviewProjectContextPatch_Schema` accepts arbitrary non-empty string values. No DB or generated Zod schema should reject an unlisted technology. `['agnostic']` remains an exclusive marker for `languages` and `frameworks` in the catalog tables.
+
 The `RefinementConfig` type supports optional string/array limits, formatting and normalization metadata for future uses. **TypeScript `satisfies` does not enforce constraints at runtime.** Only constraints actively consumed by Drizzle/Zod are enforced; adding new refinements requires wiring them to the relevant runtime/database validator rather than assuming that Drizzle-to-Zod generation interprets all config metadata. Open-ended fields remain open-ended; no arbitrary validation limits or obsolete enum values were introduced.
 
 ## Generator and verification
