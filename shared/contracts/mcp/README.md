@@ -1,6 +1,6 @@
 # Iron Bro — MCP contracts
 
-This directory defines the **public, agent-facing interface** for the four planned Iron Bro MCP tools. It does not implement handlers, OAuth, database queries, billing, or deployment. Existing Art-era contracts under `shared/contracts/api` and `shared/contracts/schemas` remain untouched.
+This directory defines the **public, agent-facing interface** for the four planned Iron Bro MCP tools. It does not implement handlers, OAuth, database queries, billing, or deployment. Older Art-era source files are intentionally left on disk for a separate cleanup, but they are **not part of the public entrypoint, TypeScript build, lint target, or supported Iron Bro API**. No compatibility shims or re-exports are maintained.
 
 ## Package boundary
 
@@ -50,15 +50,15 @@ Tool `inputSchema` and `outputSchema` refer to Zod objects which can be converte
 
 ## Verification
 
-The focused test `mcp/mcp.test.ts` covers narrow public payloads, required nullable attribution, server-controlled fields, the report error contract and `z.toJSONSchema` conversion for all four tools. **Use the dedicated `@art/contracts/mcp` package subpath** to avoid loading legacy Art modules. The isolated `mcp:build`/`mcp:check-types` scripts compile this module without requiring unrelated Art-era APIs to compile.
+The focused test `mcp/mcp.test.ts` covers narrow public payloads, required nullable attribution, server-controlled fields, the report error contract and `z.toJSONSchema` conversion for all four tools. Both `@art/contracts` and `@art/contracts/mcp` now export **only Iron Bro MCP contracts**. The ordinary `app:build` and `code:check-types` commands compile just `index.ts` and `mcp/`; the old Art sources are excluded, not supported.
 
 With workspace dependencies installed and DB safe schemas generated:
 
 ```sh
 npm run -w @art/db app:build
 npx tsx --test shared/contracts/mcp/mcp.test.ts
-npm run -w @art/contracts mcp:check-types
-npm run -w @art/contracts mcp:build
+npm run -w @art/contracts code:check-types
+npm run -w @art/contracts app:build
 ```
 
 No server tool handlers or external API actions are implemented by this PR.
