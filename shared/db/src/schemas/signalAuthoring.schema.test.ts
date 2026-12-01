@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import { describe, test } from 'node:test';
+
+import {
+    SignalAuthoring_Schema,
+    SignalProposalAuthoring_Schema,
+} from './signalAuthoring.schema.js';
+
+describe('signal and proposal creation contracts', () => {
+    test('both attribution keys are mandatory, even when no references or reporter exist', () => {
+        for (const schema of [SignalAuthoring_Schema, SignalProposalAuthoring_Schema]) {
+            for (const name of ['supportingPublications', 'reporter'] as const) {
+                const field = schema.shape[name];
+                assert.equal(field.safeParse(undefined).success, false, `${name} must not be omitted`);
+                assert.equal(field.safeParse(null).success, true, `${name} must allow deliberate null`);
+            }
+            assert.equal(schema.shape.supportingPublications.safeParse([]).success, false);
+            assert.equal(schema.shape.supportingPublications.safeParse([
+                { title: 'Research article', link: 'https://example.org/article' },
+            ]).success, true);
+            assert.equal(schema.shape.reporter.safeParse({
+                firstName: 'Ada',
+                lastName: 'Lovelace',
+                linkedinUrl: 'https://www.linkedin.com/in/ada-lovelace',
+            }).success, true);
+        }
+    });
+
+    test('signal authoring requires both explicit decisions at full-object validation', () => {
+        const base = {
+            id: 'CI-001',
+            name: 'Noisy CI logs',
+            summary: 'Excessive CI output',
+            source: 'human',
+            problem: 'Oversized log output',
+            consequences: 'Review becomes difficult',
+            detection: 'Inspect CI logs',
+            remediation: 'Reduce unnecessary output',
+            exceptions: 'Verbose diagnostics while debugging',
+        };
+        assert.equal(SignalAuthoring_Schema.safeParse(base).success, false);
+        assert.equal(SignalAuthoring_Schema.safeParse({
+            ...base,
+            supportingPublications: null,
+            reporter: null,
+        }).success, true);
+    });
+});
