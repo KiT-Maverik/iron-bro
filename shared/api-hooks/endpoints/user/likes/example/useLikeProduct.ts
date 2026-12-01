@@ -10,8 +10,8 @@
  */
 // import { useMutation, useQueryClient } from '@tanstack/react-query';
 // 
-// import { likeProduct } from '@art/api';
-// import type { Id, LikeProduct_ResponsePayload, ProductLikeState } from '@art/contracts';
+// import { likeProduct } from '@iron-bro/api';
+// import type { Id, LikeProduct_ResponsePayload, ProductLikeState } from '@iron-bro/contracts';
 // 
 // import type { UnifiedMutationOptions, UnifiedMutationResult } from '@types';
 // 

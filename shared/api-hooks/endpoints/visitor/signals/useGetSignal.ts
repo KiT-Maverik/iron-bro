@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { getSignal } from '@art/api';
-import type { GetSignal_Input, GetSignal_Output } from '@art/contracts/api';
+import { getSignal } from '@iron-bro/api';
+import type { GetSignal_Input, GetSignal_Output } from '@iron-bro/contracts/api';
 
 import { signalQueryKeys } from '../../../types/query.types.js';
 import type { UnifiedQueryOptions, UnifiedQueryResult } from '../../../types/query.types.js';
