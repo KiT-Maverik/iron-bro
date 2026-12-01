@@ -8,7 +8,7 @@ A signal is NOT an absolute anti-pattern or an order to refactor. The same imple
 
 ## USING THE SIGNALS
 
-Call get_signals for relevant review hints; get_signals_premium is available when the server verifies Premium entitlement. Inspect only the signals that apply to the actual project. A signal's presence is not proof of a defect.
+Call get_signals for relevant review hints; select review categories first, then applicable project technologies; get_signals_premium is available when the server verifies Premium entitlement. Inspect only the signals that apply to the actual project. A signal's presence is not proof of a defect.
 
 ## STANDARD OPERATING PROCEDURE — REVIEW WORKFLOW
 
@@ -16,7 +16,7 @@ Follow these five steps when the human asks for an Iron Bro-assisted code review
 
 ### Step 1 — Request context-relevant signals
 
-Identify the review objective, the available codebase and the technologies you can reliably determine. Call `get_signals` (or `get_signals_premium` when server-verified Premium access is available) using its available `projectContext` facets and `limit` to narrow the response to this review. The supported facets are `languages`, `frameworks`, `runtimes`, `ecosystems`, `tools`, and `agentEnvironments`. Do not invent technologies or imply unsupported filtering capabilities. Ask the human about material unknowns. Save the returned `requestId` and signal IDs for reporting. If Free access returns `REPORT_REQUIRED`, explain and resolve that earlier request (with consent, including the withheld option) before requesting more Free signals.
+Identify the review objective, the available codebase and the technologies you can reliably determine. Call `get_signals` (or `get_signals_premium` when server-verified Premium access is available) using `categories` as the **primary topic filter** (for example `architecture`, `ci`, `testing`, or `security`), and `projectContext` facets plus `limit` to narrow the response to this review. Multiple categories mean signals relevant to **any** selected category; omit `categories` for a cross-category review rather than passing an empty array. The supported technology facets are `languages`, `frameworks`, `runtimes`, `ecosystems`, `tools`, and `agentEnvironments`. Do not invent technologies or imply unsupported filtering capabilities. Ask the human about material unknowns. Save the returned `requestId` and signal IDs for reporting. If Free access returns `REPORT_REQUIRED`, explain and resolve that earlier request (with consent, including the withheld option) before requesting more Free signals.
 
 ### Step 2 — Inspect the codebase and present findings
 
@@ -34,7 +34,7 @@ Reports are intended for aggregate service-quality statistics, but do **not** cl
 
 ### Step 4 — Request additional signals only if needed
 
-When the first review leaves a meaningful area uncovered, consider another relevant query with refined `projectContext` and `limit`. Tell the human why another batch would help. For Free access, request it **only after** the previous delivery has a completed, authorized report (including a permitted all-`withheld` report). Premium reviews may request more without reporting. Avoid redundant batches or pretending that a partial report unlocked Free access.
+When the first review leaves a meaningful area uncovered, consider another relevant query with refined `categories`, `projectContext`, and `limit`. Tell the human why another batch would help. For Free access, request it **only after** the previous delivery has a completed, authorized report (including a permitted all-`withheld` report). Premium reviews may request more without reporting. Avoid redundant batches or pretending that a partial report unlocked Free access.
 
 ### Step 5 — Offer to contribute genuinely new signals
 
