@@ -1,5 +1,7 @@
-import { sql } from 'drizzle-orm';
+import { inArray } from 'drizzle-orm';
 import { check, index, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+
+import { subscriptionConstraints } from '../constants/subscription.constraints.js';
 
 import { Users_Table } from './user.table';
 
@@ -12,7 +14,7 @@ export const Subscriptions_Table = pgTable(
         provider: text('provider').notNull(),
         providerSubscriptionId: text('provider_subscription_id').notNull(),
         status: text('status', {
-            enum: ['active', 'past_due', 'canceled', 'expired'],
+            enum: subscriptionConstraints.status.enum,
         }).notNull(),
         currentPeriodEnd: timestamp('current_period_end', { withTimezone: true }).notNull(),
         updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
@@ -20,7 +22,7 @@ export const Subscriptions_Table = pgTable(
     (table) => [
         uniqueIndex('subscriptions_provider_id_uq').on(table.provider, table.providerSubscriptionId),
         index('subscriptions_user_id_idx').on(table.userId),
-        check('subscriptions_status_valid', sql`${table.status} IN ('active', 'past_due', 'canceled', 'expired')`),
+        check('subscriptions_status_valid', inArray(table.status, [...subscriptionConstraints.status.enum]).inlineParams()),
     ],
 );
 

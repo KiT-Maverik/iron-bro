@@ -41,10 +41,13 @@ Each answered check has `reportedAt`. A `served` row has `reportedAt=null`. Othe
 
 1. At least one signal was issued, and **every** issued `review_checks` row has `checkStatus != 'served'`.
 2. Every one of the six project-context facets is present: `languages`, `frameworks`, `runtimes`, `ecosystems`, `tools`, `agentEnvironments`. A value of `'withheld'` is present/complete; a missing facet is not. Empty arrays are explicit disclosed values, distinct from `withheld`.
+3. A `company` response has been provided: a user-authorized name or `'withheld'`. `company = NULL` means this part of the report is still missing.
 
 `isReported=true` always corresponds to non-null `reportedAt`; their consistency is checked by PostgreSQL. **This is not a PostgreSQL-generated column or trigger.** `syncReviewReportedState` is exported from the restricted package. The eventual MCP `report` handler must call it **within the same database transaction**, after updating the checks and merging the six context facets. It recomputes `isReported` from actual rows, and sets/clears `reportedAt` accordingly. Lock the session row before applying updates to prevent concurrent reports or requests racing with state reconciliation. A partial report cannot mark the session as complete.
 
-The `REPORT_REQUIRED` error should return `requestId`, remaining `review_checks` with names and summaries from `signals`, progress counts, and missing context fields. Instruct the agent to ask its user for permission to send reports, present the free-with-report and premium-without-report options, and explain that every result/context field can be set to `withheld` instead of revealing private data. The response must remain useful after a lost or changed agent context.
+The `REPORT_REQUIRED` error should return `requestId`, remaining `review_checks` with names and summaries from `signals`, progress counts, missing context fields, and a `missingCompany` boolean. Instruct the agent to ask its user for permission to send reports, present the free-with-report and premium-without-report options, and explain that every result/context field can be set to `withheld` instead of revealing private data. The response must remain useful after a lost or changed agent context.
+
+The canonical safe `createReportRequiredError` response constructor and `REPORT_REQUIRED_AGENT_MESSAGE` are exported from `@art/db/safe`. They additionally instruct the agent: **if it cannot reliably determine a parameter, it must ask its human rather than inventing it**, including provider/model/version, the agent or harness, execution platform, agent environment, and project technology stack or company. Do not claim a self-reported model/harness identity is verified. Where the schema supports it, `withheld` remains a valid outcome when the human cannot confirm or declines disclosure; unknown optional runtime metadata should otherwise be omitted. The MCP server must supply real pending data and use this canonical message when it implements `REPORT_REQUIRED` (there is no deployed MCP handler yet).
 
 ## MCP reporting contract
 
@@ -53,6 +56,7 @@ The `REPORT_REQUIRED` error should return `requestId`, remaining `review_checks`
 ```ts
 {
     requestId: 'uuid',
+    company: 'withheld', // or a company name, with explicit permission
     projectContext: {
         languages: ['typescript'],
         frameworks: 'withheld',
@@ -71,15 +75,86 @@ The `REPORT_REQUIRED` error should return `requestId`, remaining `review_checks`
 }
 ```
 
-Each **submitted** check has all fields, but the `checks` list can be partial and `projectContext` can contain only some of the six facets. At least one check or one context facet must be supplied. A complete privacy-preserving report may set every context facet to `withheld` and every check's `checkStatus`, `finding`, `userVerdict`, `fixStatus`, `userNote` to `withheld`. This legitimately unblocks free requests without adding fabricated checked/not-found statistics. On persistence, `withheld` for non-status fields becomes `null`; the status itself is kept as `withheld`. Strict validation rejects duplicate signal IDs, extra fields and inconsistent status combinations.
+Each **submitted** check has all fields, but the `checks` list can be partial and `projectContext` can contain only some of the six facets. At least one check, context facet or company value must be supplied. Company may be sent in a later partial report, but is needed to complete the free report; `'withheld'` is accepted. A complete privacy-preserving report may set `company` and every context facet to `withheld` and every check's `checkStatus`, `finding`, `userVerdict`, `fixStatus`, `userNote` to `withheld`. This legitimately unblocks free requests without adding fabricated checked/not-found statistics. On persistence, `withheld` for non-status fields becomes `null`; the status itself is kept as `withheld`. Strict validation rejects duplicate signal IDs, extra fields and inconsistent status combinations.
 
-The report content is intended only for **aggregate signal frequency and usefulness statistics**. Do not send or store source code, repository names, file paths, secrets, company identities or raw logs by default. Rare technology combinations can sometimes be identifying, so aggregations must have privacy thresholds and must not disclose per-account context or findings. Agent output is self-reported and not independently verified by virtue of being submitted.
+The report content is intended primarily for **aggregate signal frequency and usefulness statistics**. Company names are an **explicit, opt-in exception** for possible future attribution; ask the human before sending a company name, never derive it from repository metadata or code, and let the human use `'withheld'` instead. Store a supplied company on `review_sessions.company`, not on every atomic `review_checks` row. Do not send source code, repository names, file paths, secrets or raw logs. Rare technology combinations and company names can be identifying, so public statistics must use privacy thresholds, avoid exposing per-account reports, and keep company identity private by default.
+
+**Company attribution is self-reported and unverified.** A report containing `company: 'Netflix'` must not be presented as confirmed work by Netflix, employment, endorsement, or independent validation of a finding. An eventual company-backed credibility badge or public company name requires a separate, verified and consented process, beyond the current DB/MCP contract. Agent output is self-reported and not independently verified by virtue of being submitted.
+
+## Explicit publication and reporter decisions
+
+Both `signals` and `signal_proposals` have two **nullable JSONB storage fields**, with no extra tables. However, at **signal/proposal authoring time both keys are mandatory**: the author must deliberately provide attribution or explicitly enter `null` to confirm there is none / they decline to provide it. Omitting either key is a validation error. This prevents agents from saving effort by simply omitting the question.
+
+```ts
+{
+    supportingPublications: [
+        { title: 'A related research publication', link: 'https://example.org/research' }
+    ],
+    reporter: {
+        firstName: 'Ada',
+        lastName: 'Lovelace',
+        linkedinUrl: 'https://www.linkedin.com/in/example-profile'
+    }
+}
+```
+
+When attribution is intentionally unavailable, the correct authoring payload is:
+
+```ts
+{
+    supportingPublications: null,
+    reporter: null,
+}
+```
+
+`supportingPublications` is a list of independent source citations. Each entry requires a non-blank title (max 300 characters) and an HTTP(S) URL. `reporter` identifies the **claimed discoverer of the catalog signal**, not the reviewer who ran a specific `review_checks` row. If present, it requires first name, last name (max 100 characters each), and an HTTPS personal LinkedIn profile URL. Both fields must be explicitly supplied at authoring time. `supportingPublications: null` indicates a deliberate choice to provide no publications; `reporter: null` indicates a deliberate choice not to name a reporter. A provided publications array must contain **at least one** valid reference: `[]` is rejected to make absence explicit. The author should investigate available publications and ask the human if attribution is uncertain, rather than automatically choosing `null`.
+
+The browser-safe `SignalAttribution_Schema`, `SignalSupportingPublication_Schema`, `SignalReporter_Schema` and inferred types are exported from `@art/db/safe`. **Use `SignalAuthoring_Schema` / `SignalProposalAuthoring_Schema` when creating catalog entries**, not the raw generated database Insert schemas; these two strict wrappers incorporate the required nullable attribution fields while retaining the existing generated entity field validators. The field metadata lives in `signalConstraints` and is reused by `signalProposalConstraints`. **Validate these two JSONB fields using `SignalAttribution_Schema` before inserting proposals or publishing signals.** Drizzle's generated insert/select schema for JSONB does not itself enforce the nested title/URL/profile rules; database `CHECK` constraints only enforce the top-level JSONB array/object types. **SQL NULL cannot tell an omitted column apart from an explicitly submitted NULL**, so PostgreSQL alone does not enforce the author's explicit choice. The service must validate the entire input with the strict authoring schema before inserting or approving a record. There is no deployed MCP handler yet.
+
+Because reporter details may become public alongside a published signal, the submission/publishing workflow must obtain the reporter's permission to display the name and LinkedIn URL. Do not infer a reporter from a company, source code, or a tool invocation. Publication links and LinkedIn profiles are unverified attribution and **do not automatically prove authorship, corporate endorsement or finding validity**; moderation may verify references separately.
 
 ## Signal taxonomy and provenance
 
 `signals.categories` and `signal_proposals.categories` use the same strict PostgreSQL `signal_category` enum: `architecture`, `ci`, `context`, `dependencies`, `documentation`, `frontend`, `github`, `mcp`, `security`, `skills`, `testing`, `tooling`, `types`. Technology facets on signals and proposals are open `text[]`; an exclusive `['agnostic']` marker is supported for languages and frameworks.
 
 Legacy catalog metadata (`legacyId`, `basis`, `conversationContext`, `catalogVersion`) is omitted from the database. The separate historical Markdown catalog is not edited. Optional self-reported AI model metadata does not constitute verified model provenance.
+
+## Reusable field constraints (browser-safe)
+
+`src/constants/` holds one typed `*.constraints.ts` file per persisted entity:
+`signal`, `signalProposal`, `user`, `reviewSession`, `reviewCheck`, and `subscription`.
+These replace the removed legacy constants and contain **only current Iron Bro fields**, never the old Art catalog.
+
+Every object uses `as const satisfies RefinementConfig`, with `RefinementConfig` exported from `@art/db/safe`. The full config objects and fixed-value tuples are also available from `@art/db/safe` for UI dropdowns, validation and documentation.
+
+```ts
+import { signalConstraints, subscriptionConstraints } from '@art/db/safe';
+
+const categories = signalConstraints.categories.items.enum;
+const subscriptionStatuses = subscriptionConstraints.status.enum;
+// readonly tuples suitable for select/dropdown options
+```
+
+Enum values are **consumed by their Drizzle table definitions and the MCP Zod reporting contract** instead of being independently copied there. The signal categories feed PostgreSQL `pgEnum`, the text enum choices are reused in their column types and SQL `CHECK` constraints, and the six technology facet keys are shared with the report validation and completion reconciliation. Proposals reuse the catalog's source/category/technology declarations.
+
+### Open technology values vs closed enum values
+
+`signalConstraints.categories.items.enum` and fields such as `signalConstraints.source.enum` are **closed enums**. By contrast, the six technology facets (`languages`, `frameworks`, `runtimes`, `ecosystems`, `tools`, `agentEnvironments`) expose `items.suggestedValues`: these are **autocomplete/dropdown suggestions, not a validation whitelist**. Values such as a newly introduced programming language or agent harness are always allowed.
+
+```ts
+import { signalConstraints, type Language, type Framework } from '@art/db/safe';
+
+const languageChoices = signalConstraints.languages.items.suggestedValues;
+const frameworkChoices = signalConstraints.frameworks.items.suggestedValues;
+
+const knownLanguage: Language = 'rust'; // Suggested and autocompletes
+const customLanguage: Language = 'brand-new-language'; // Also valid
+const customFramework: Framework = 'brand-new-framework'; // Also valid
+```
+
+The six `signals` and `signal_proposals` columns remain PostgreSQL `text[]` and use the extensible `TechnologyFacetArray<K>` TypeScript types. Likewise, `review_sessions.projectContext` accepts per-facet open strings or `withheld`, and `ReviewProjectContextPatch_Schema` accepts arbitrary non-empty string values. No DB or generated Zod schema should reject an unlisted technology. `['agnostic']` remains an exclusive marker for `languages` and `frameworks` in the catalog tables.
+
+The `RefinementConfig` type supports optional string/array limits, formatting and normalization metadata for future uses. **TypeScript `satisfies` does not enforce constraints at runtime.** Only constraints actively consumed by Drizzle/Zod are enforced; adding new refinements requires wiring them to the relevant runtime/database validator rather than assuming that Drizzle-to-Zod generation interprets all config metadata. Open-ended fields remain open-ended; no arbitrary validation limits or obsolete enum values were introduced.
 
 ## Generator and verification
 

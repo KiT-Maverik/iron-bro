@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+import { reportDisclosureValue, reviewSessionConstraints } from '../constants/reviewSession.constraints.js';
+import { reviewCheckConstraints, reportedCheckStatuses, reportPlaceholderValues } from '../constants/reviewCheck.constraints.js';
+import { technologyFacetKeys } from '../constants/signal.constraints.js';
+
 /**
  * An MCP report may update a subset of signal checks and project-context facets.
  * Every submitted check object has all required fields, including explicit
@@ -7,24 +11,20 @@ import { z } from 'zod';
  */
 export const ReviewReportFacet_Schema = z.union([
     z.array(z.string().min(1)),
-    z.literal('withheld'),
+    z.literal(reportDisclosureValue),
 ]);
 
-export const ReviewProjectContextPatch_Schema = z.object({
-    languages: ReviewReportFacet_Schema,
-    frameworks: ReviewReportFacet_Schema,
-    runtimes: ReviewReportFacet_Schema,
-    ecosystems: ReviewReportFacet_Schema,
-    tools: ReviewReportFacet_Schema,
-    agentEnvironments: ReviewReportFacet_Schema,
-}).partial().strict();
+export const ReviewProjectContextPatch_Schema = z.object(
+    Object.fromEntries(technologyFacetKeys.map(key => [key, ReviewReportFacet_Schema.optional()])) as
+        Record<(typeof technologyFacetKeys)[number], z.ZodOptional<typeof ReviewReportFacet_Schema>>,
+).strict();
 
 export const ReviewReportItem_Schema = z.object({
-    signalId: z.string().min(1),
-    checkStatus: z.enum(['checked', 'skipped', 'withheld']),
-    finding: z.enum(['not-found', 'suspected', 'not-applicable', 'skipped', 'withheld']),
-    userVerdict: z.enum(['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam', 'skipped', 'withheld']),
-    fixStatus: z.enum(['deferred', 'wont-fix', 'fixed', 'skipped', 'withheld']),
+    signalId: z.string().min(reviewCheckConstraints.signalId.minLength),
+    checkStatus: z.enum(reportedCheckStatuses),
+    finding: z.enum([...reviewCheckConstraints.finding.enum, ...reportPlaceholderValues]),
+    userVerdict: z.enum([...reviewCheckConstraints.userVerdict.enum, ...reportPlaceholderValues]),
+    fixStatus: z.enum([...reviewCheckConstraints.fixStatus.enum, ...reportPlaceholderValues]),
     userNote: z.string().min(1),
 }).strict().superRefine((item, context) => {
     if (item.checkStatus === 'withheld') {
@@ -82,6 +82,8 @@ export const ReviewReportItem_Schema = z.object({
 
 export const ReviewReport_Schema = z.object({
     requestId: z.uuid(),
+    /** Optional per call; required (or withheld) before the complete free report. */
+    company: z.string().trim().min(reviewSessionConstraints.company.minLength).max(reviewSessionConstraints.company.maxLength).optional(),
     checks: z.array(ReviewReportItem_Schema),
     projectContext: ReviewProjectContextPatch_Schema,
 }).strict().superRefine((report, context) => {
@@ -97,11 +99,11 @@ export const ReviewReport_Schema = z.object({
         seen.add(check.signalId);
     }
 
-    if (report.checks.length === 0 && Object.keys(report.projectContext).length === 0) {
+    if (report.checks.length === 0 && Object.keys(report.projectContext).length === 0 && report.company === undefined) {
         context.addIssue({
             code: 'custom',
             path: ['checks'],
-            message: 'Report must contain at least one result or project-context field',
+            message: 'Report must contain at least one result, project-context field, or company',
         });
     }
 });

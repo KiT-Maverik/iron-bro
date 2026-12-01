@@ -50,6 +50,17 @@ describe('ReviewReport_Schema', () => {
         })).success, true);
     });
 
+    test('accepts explicit company attribution or withheld, without forcing it in partial calls', () => {
+        assert.equal(ReviewReport_Schema.safeParse({ ...report([]), company: 'Netflix' }).success, true);
+        assert.equal(ReviewReport_Schema.safeParse({ ...report([]), company: 'withheld' }).success, true);
+        assert.equal(ReviewReport_Schema.safeParse({ ...report([]), company: '  Netflix  ' }).success, true);
+        assert.equal(ReviewReport_Schema.parse({ ...report([]), company: '  Netflix  ' }).company, 'Netflix');
+        assert.equal(ReviewReport_Schema.safeParse({ ...report([]), company: '' }).success, false);
+        assert.equal(ReviewReport_Schema.safeParse({ ...report([]), company: '   ' }).success, false);
+        assert.equal(ReviewReport_Schema.safeParse({ ...report([]), company: 'x'.repeat(201) }).success, false);
+        assert.equal(ReviewReport_Schema.safeParse({ ...report([]), company: 123 }).success, false);
+    });
+
     test('requires complete item fields and forbids unexpected fields', () => {
         const { userNote: omitted, ...withoutUserNote } = checked;
         assert.equal(ReviewReport_Schema.safeParse(report([withoutUserNote])).success, false);
