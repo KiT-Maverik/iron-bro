@@ -21,6 +21,7 @@ const signalFields = Signal_Select_Schema.pick({
     summary: true,
     source: true,
     categories: true,
+    architectureStyles: true,
     languages: true,
     frameworks: true,
     runtimes: true,
@@ -69,6 +70,7 @@ export const McpSignal_Schema = signalFields.safeExtend({
     summary: signalFields.shape.summary.describe('Short explanation of the risk this signal helps investigate.'),
     source: signalFields.shape.source.describe('Whether the catalog signal originated from a human or AI proposal; not a verification badge.'),
     categories: signalFields.shape.categories.describe('Controlled topic categories used for organization and filtering.'),
+    architectureStyles: signalFields.shape.architectureStyles.describe('Architectural style applicability, such as monolith, modular-monolith, microservices, microfrontends, serverless, event-driven, or agnostic alone. Empty means unclassified, not universal.'),
     languages: signalFields.shape.languages.describe('Languages to which the signal applies; may contain new values not in UI suggestions.'),
     frameworks: signalFields.shape.frameworks.describe('Frameworks to which the signal applies; may be agnostic.'),
     runtimes: signalFields.shape.runtimes.describe('Execution runtimes relevant to this signal.'),
@@ -90,7 +92,7 @@ export const McpSignal_Schema = signalFields.safeExtend({
 
 type SignalMcpProjection = Pick<
     Signal_Select,
-    | 'id' | 'name' | 'summary' | 'source' | 'categories'
+    | 'id' | 'name' | 'summary' | 'source' | 'categories' | 'architectureStyles'
     | 'languages' | 'frameworks' | 'runtimes' | 'ecosystems'
     | 'tools' | 'agentEnvironments' | 'problem' | 'consequences'
     | 'detection' | 'remediation' | 'exceptions'
@@ -110,11 +112,17 @@ export const McpProjectContext_Schema = ReviewProjectContextPatch_Schema.safeExt
 }).describe('Optional or partial project technology information. Do not send private repository details or make up unknown values.');
 
 export const McpSignalQuery_Schema = z.object({
+    architectureStyles: z.array(z.string().trim().min(1))
+        .min(1)
+        .optional()
+        .describe(
+            'Optional architecture applicability filter, independent of category and technology facets. Examples: monolith, modular-monolith, microservices, microfrontends, serverless, event-driven. Multiple values select signals relevant to any selected style. Omit when the project architecture is unknown; do not infer universality from an unclassified empty signal field. New style names are allowed.',
+        ),
     categories: z.array(z.enum(signalConstraints.categories.items.enum))
         .min(1)
         .optional()
         .describe(
-            'Primary topic filter for this review. Choose one or more DB-defined categories such as ai-engineering, api, backend, database, cloud, architecture or testing. ai-engineering covers agent context, skills and MCP; api covers API contracts, interfaces, protocols and versioning; backend covers server business logic and service architecture; database covers schema, queries and migrations; cloud covers provider configuration and deployment. Signals matching ANY selected category are candidates. Combine with projectContext to narrow applicability. Omit for all categories; do not send an empty array.',
+            'Primary topic filter for this review. Choose one or more DB-defined categories such as ai-engineering, api, backend, database, cloud, performance, observability, reliability, accessibility, mobile, data-engineering or other. ai-engineering covers agent context, skills and MCP; api covers API contracts, interfaces, protocols and versioning; backend covers server business logic and service architecture; database covers schema, queries and migrations; cloud covers provider configuration and deployment. Signals matching ANY selected category are candidates. Combine with projectContext to narrow applicability. Omit for all categories; do not send an empty array.',
         ),
     projectContext: McpProjectContext_Schema.optional().describe(
         'Optional project stack for selecting relevant signals. Ask for confirmation or use "withheld" for uncertain facets; this is not the report.',
