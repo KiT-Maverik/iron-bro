@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { McpSignalDelivery_Schema, McpSignalQuery_Schema } from './common';
 
 export const GetSignalsPremium_Input_Schema = McpSignalQuery_Schema.describe(
-    'Request relevant Iron Bro review signals using a valid paid subscription. The server authenticates the user and checks entitlement; never pass subscription status or user ID from the agent.',
+    'Request Iron Bro review signals using categories as the primary topic filter and projectContext for technical applicability, with a valid paid subscription. The server authenticates the user and checks entitlement; never pass subscription status or user ID from the agent.',
 );
 
 export const GetSignalsPremium_Output_Schema = McpSignalDelivery_Schema.safeExtend({
