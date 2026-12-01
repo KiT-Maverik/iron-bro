@@ -2,6 +2,17 @@
 
 Next.js App Router application in the npm monorepo. The homepage introduces Iron Bro Signals, its evidence-led review philosophy, the AI-native MCP workflow, Free/Premium reporting model, and privacy choices. **The page is informational: OAuth, billing, and operational production access are not yet available.**
 
+## Shared site content (single source of truth)
+
+The homepage is a **presentation of reusable structured data**, not the source of that data:
+
+- `content/home.content.ts` exports one nested `homePageContent` object, organized by page sections (`navbar`, `hero`, `philosophy`, `workflow`, `agentNative`, `pricing`, `privacy`, `faq`, `footer`) and `seo` metadata.
+- `content/qa.content.ts` exports the independent `qaContent` object, including stable question IDs, so those answers can later live on their own page or another surface.
+- `app/page.tsx` **only renders** these data objects; `app/layout.tsx` uses the same `seo` data for metadata. Both content files are plain TypeScript, contain no JSX or UI imports, and can be serialized to JSON by a future agent-facing route without scraping HTML.
+- The human navigation uses links included in the content object. No separate machine-readable website endpoint or agent-navigation system is introduced in this PR; both can consume the exact same source when implemented.
+
+Content updates belong in these objects, not inline in JSX. Preserve stable IDs and links for deep linking. Run `npm run -w @iron-bro/web test:content` to verify JSON serializability, navigation anchors, and Q&A identifiers, and `npm run -w @iron-bro/web code:lint` to lint the content modules along with the app.
+
 ## MCP transport
 
 The remote MCP server is hosted **in this Next.js app** at `/api/mcp`, using `mcp-handler` v2 and MCP TypeScript SDK v2 (Streamable HTTP). A single HTTP endpoint implements MCP discovery and invocation, so **do not create separate REST endpoints for each tool**.
