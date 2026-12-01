@@ -45,7 +45,10 @@ export function SignalStatistics({ statistics }: { statistics: Statistics }) {
 
           <div className={styles.statisticsGrid}>
             {groups.map(({key, title, help}) => {
-              const entries = Object.entries(statistics[key]);
+              // Omitted privacy-filtered buckets must never appear as zeros.
+              const entries = Object.entries(statistics[key]).flatMap(([value, count]) =>
+                typeof count === "number" ? [[value, count] as [string, number]] : []
+              );
               const largest = Math.max(...entries.map(([, value]) => value), 1);
 
               return (
