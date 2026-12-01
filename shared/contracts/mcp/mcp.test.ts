@@ -81,15 +81,25 @@ describe('MCP contract tools', () => {
         assert.ok(categories.includes('architecture'));
         assert.ok(categories.includes('testing'));
         assert.ok(categories.includes('ci'));
+        for (const value of ['ai-engineering', 'backend', 'database', 'cloud']) {
+            assert.equal((categories as readonly string[]).includes(value), true, `Missing category ${value}`);
+        }
+        for (const retired of ['context', 'mcp', 'skills']) {
+            assert.equal((categories as readonly string[]).includes(retired), false, `Retired category ${retired}`);
+        }
+        assert.equal(categories.length, 14);
 
         for (const schema of [GetSignals_Input_Schema, GetSignalsPremium_Input_Schema]) {
             assert.equal(schema.safeParse({}).success, true, 'Omitted categories searches across all categories');
             assert.equal(schema.safeParse({
-                categories: ['architecture', 'testing'],
+                categories: ['ai-engineering', 'backend', 'database', 'cloud'],
                 projectContext: { languages: ['typescript'], frameworks: ['nextjs'] },
                 limit: 20,
             }).success, true);
             assert.equal(schema.safeParse({ categories: ['ci'] }).success, true);
+            assert.equal(schema.safeParse({ categories: ['context'] }).success, false);
+            assert.equal(schema.safeParse({ categories: ['mcp'] }).success, false);
+            assert.equal(schema.safeParse({ categories: ['skills'] }).success, false);
             assert.equal(schema.safeParse({ categories: [] }).success, false, 'Empty category lists must not silently disable filtering');
             assert.equal(schema.safeParse({ categories: ['unsupported-category'] }).success, false);
             assert.equal(schema.safeParse({ categories: ['ci', 'unsupported-category'] }).success, false);
