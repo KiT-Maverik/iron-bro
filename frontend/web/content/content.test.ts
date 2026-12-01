@@ -7,14 +7,16 @@ import test from "node:test";
 import { GET as getHomeJson, dynamic as homeMode } from "../app/api/agents/home/route";
 import { GET as getQaJson, dynamic as qaMode } from "../app/api/agents/qa/route";
 import { homePageContent } from "./home.content";
+import { hallOfFameContent } from "./hallOfFame.content";
 import { qaContent } from "./qa.content";
 
 test("each human page has an independent, JSON-serializable canonical data source", () => {
   assert.ok(!Object.hasOwn(homePageContent, "faq"), "Q&A must not be embedded in home");
   assert.ok(qaContent.seo.title);
   assert.ok(homePageContent.seo.title);
+  assert.ok(hallOfFameContent.seo.title);
 
-  for (const content of [homePageContent, qaContent]) {
+  for (const content of [homePageContent, qaContent, hallOfFameContent]) {
     assert.deepEqual(JSON.parse(JSON.stringify(content)), content);
   }
 });
@@ -144,4 +146,12 @@ test("Q&A questions keep stable unique IDs for page anchors and agent use", () =
     assert.ok(item.answer.trim());
     assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   }
+});
+
+
+test("Hall of Fame copy and public API discovery keep contributor privacy explicit", () => {
+  const {reporters} = homePageContent.agentNative.publicCatalogApi.endpoints;
+  assert.equal(reporters.list.path, `${apiModule.visitor}${visitorRoute.reporter.index}`);
+  assert.equal(reporters.detail.pathTemplate,
+    `${apiModule.visitor}${visitorRoute.reporter.getById("{id}")}`);
 });

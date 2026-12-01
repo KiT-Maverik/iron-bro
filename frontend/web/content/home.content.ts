@@ -219,6 +219,10 @@ export const homePageContent = {
             },
           },
         },
+        reporters: {
+          list: {method: "GET", path: "/api/visitor/reporters", description: "Opt-in contributors ranked by published attributed signals."},
+          detail: {method: "GET", pathTemplate: "/api/visitor/reporters/{id}", description: "A public contributor profile and its published signals; the id is NOT the account UUID."},
+        },
         detail: {
           method: "GET",
           pathTemplate: "/api/visitor/signals/{id}",
