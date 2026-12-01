@@ -52,7 +52,6 @@ order. Run focused tests:
 ```sh
 npx tsx --test shared/api/mcp/client.test.ts
 npx tsx --test shared/api/visitor/client.test.ts
-npx tsx --test shared/contracts/api/signals/*.test.ts
 npm run -w @art/server test:signal-routes
 npx tsx --test backend/server/testing/mcp/mcp.routes.test.ts
 npm run -w @iron-bro/web test:mcp
