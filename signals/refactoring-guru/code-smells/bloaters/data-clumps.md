@@ -14,6 +14,10 @@ agentEnvironments: []
 supportingPublications:
   - title: "Refactoring.Guru — Data Clumps"
     link: https://refactoring.guru/smells/data-clumps
+  - title: "Refactoring.Guru — Introduce Parameter Object"
+    link: https://refactoring.guru/introduce-parameter-object
+  - title: "Refactoring.Guru — Preserve Whole Object"
+    link: https://refactoring.guru/preserve-whole-object
 reporter: null
 ---
 
@@ -30,6 +34,8 @@ Compare multiple declarations and calls for a repeated **semantic** group, not m
 
 ## Remediation
 Use **Extract Class** when the repeated group lives among class fields; **Introduce Parameter Object** when it appears in parameters; **Preserve Whole Object** when the owning object is already the right dependency. Consider moving operations on the data to the extracted object. Prefer a small value object over a new architecture layer, and test validation, equality and serialization. Beware that passing an entire owner may introduce coupling.
+
+A **parameter object** should own a meaningful repeated value group and its validation, not just serve as a bag of unrelated options. **Preserve Whole Object** instead when needed values already come from one appropriate owner; avoid importing an entire service or large mutable aggregate if doing so widens coupling.
 
 ## Exceptions
 Keep similar-looking but independently evolving fields separate. An explicit small parameter list may be clearer than passing a large object just to save a few arguments.

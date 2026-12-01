@@ -14,6 +14,14 @@ agentEnvironments: []
 supportingPublications:
   - title: "Refactoring.Guru — Long Parameter List"
     link: https://refactoring.guru/smells/long-parameter-list
+  - title: "Refactoring.Guru — Introduce Parameter Object"
+    link: https://refactoring.guru/introduce-parameter-object
+  - title: "Refactoring.Guru — Preserve Whole Object"
+    link: https://refactoring.guru/preserve-whole-object
+  - title: "Refactoring.Guru — Replace Parameter with Explicit Methods"
+    link: https://refactoring.guru/replace-parameter-with-explicit-methods
+  - title: "Refactoring.Guru — Replace Parameter with Method Call"
+    link: https://refactoring.guru/replace-parameter-with-method-call
 reporter: null
 ---
 
@@ -30,6 +38,8 @@ Examine several real call sites, not only the signature. Identify repeated argum
 
 ## Remediation
 **Replace Parameter with Method Call** when a value can be safely derived from an existing collaborator; use **Preserve Whole Object** for several values already owned by one stable object, provided this does not import unwanted dependency. **Introduce Parameter Object** for a cross-source coherent group; separate functions when flags represent separate algorithms. Check order, defaults, overloads, validation and compatibility with focused tests.
+
+When a selector or mode argument actually chooses unrelated operations, **Replace Parameter with Explicit Methods**: expose descriptive operations with minimal parameters, rather than hiding distinct contracts behind one boolean or enum. For a derived argument, compute it inside the callee only when the callee legitimately owns the required context; otherwise explicit injection preserves a useful dependency boundary.
 
 ## Exceptions
 Keep explicit parameters for pure operations or to preserve a useful narrow dependency surface. A giant options object can conceal rather than solve a poorly designed contract.

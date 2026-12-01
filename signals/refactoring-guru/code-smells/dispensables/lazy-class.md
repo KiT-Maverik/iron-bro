@@ -18,6 +18,8 @@ supportingPublications:
     link: https://refactoring.guru/inline-class
   - title: "Refactoring.Guru — Replace Subclass with Fields"
     link: https://refactoring.guru/replace-subclass-with-fields
+  - title: "Refactoring.Guru — Collapse Hierarchy"
+    link: https://refactoring.guru/collapse-hierarchy
 reporter: null
 ---
 
@@ -34,6 +36,8 @@ Inspect constructors, methods, consumers and historical intent. Determine whethe
 
 ## Remediation
 Apply **Inline Class** to move a negligible responsibility back into its meaningful owner. **Collapse Hierarchy** when a subclass or superclass adds no valuable variation. Update references and regression-test polymorphic consumers, dependency injection and public compatibility. Do not move behavior into an already oversized class merely to eliminate a small type.
+
+Use **Collapse Hierarchy** when subclass and superclass have converged in behavior and contracts, not merely because one type has few lines. Preserve callers using runtime type checks, dependency-injection bindings or serialized discriminators; consider whether an intentional API boundary justifies the remaining layer.
 
 ## Exceptions
 A deliberately thin API boundary, marker abstraction, transport adapter or stable plugin interface can earn its place without many methods. Credible scheduled extension work can also justify keeping a small scaffold.

@@ -16,6 +16,8 @@ supportingPublications:
     link: https://refactoring.guru/smells/inappropriate-intimacy
   - title: "Refactoring.Guru — Move Field"
     link: https://refactoring.guru/move-field
+  - title: "Refactoring.Guru — Replace Inheritance with Delegation"
+    link: https://refactoring.guru/replace-inheritance-with-delegation
 reporter: null
 ---
 
@@ -34,6 +36,8 @@ A private representation change in one class forces edits or regressions in the 
 
 ## Remediation
 Apply **Move Method** or **Move Field** when a behavior or state element is genuinely owned by the other class; verify that no remaining users need its old location. **Extract Class** can create a new owner for shared responsibilities, while **Hide Delegate** can expose a stable operation without exposing nested collaborators. When mutual references do not express real bidirectional semantics, **Change Bidirectional Association to Unidirectional** reduces lifecycle coupling. Refactoring.Guru also discusses changing inheritance/delegation relationships for parent–child intimacy; assess actual subtype semantics before attempting that rather than assuming inheritance is a universal cure. Protect external contracts, initialization and mutation invariants with tests.
+
+If a subclass depends on parent internals solely for code reuse and is not substitutable for its base type, **Replace Inheritance with Delegation** can make collaboration explicit and narrow the surface. Confirm lifecycle, protected hooks and client contracts; genuine framework subtypes may appropriately retain inheritance.
 
 ## Exceptions
 ORM relations, entity aggregates, framework-internal collaborators and a deliberately private module may require coordinated state access. Thin but stable interfaces can be sufficient; extracting services and adapters without a real dependency problem only increases indirection. An explicit contract that permits shared mutation is different from relying on accidental representation details.

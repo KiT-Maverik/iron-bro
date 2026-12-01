@@ -14,6 +14,16 @@ agentEnvironments: []
 supportingPublications:
   - title: "Refactoring.Guru — Alternative Classes with Different Interfaces"
     link: https://refactoring.guru/smells/alternative-classes-with-different-interfaces
+  - title: "Refactoring.Guru — Add Parameter"
+    link: https://refactoring.guru/add-parameter
+  - title: "Refactoring.Guru — Rename Method"
+    link: https://refactoring.guru/rename-method
+  - title: "Refactoring.Guru — Parameterize Method"
+    link: https://refactoring.guru/parameterize-method
+  - title: "Refactoring.Guru — Extract Superclass"
+    link: https://refactoring.guru/extract-superclass
+  - title: "Refactoring.Guru — Extract Interface"
+    link: https://refactoring.guru/extract-interface
 reporter: null
 ---
 
@@ -30,6 +40,8 @@ Find clients switching between candidate classes; compare their observable behav
 
 ## Remediation
 Use **Rename Method** for identical semantics under different names. **Move Method**, **Add Parameter** or **Parameterize Method** can align capabilities and signatures when their behavior truly matches. For shared partial implementations, **Extract Superclass** is a source technique; in codebases without an appropriate subtype relationship, a narrow interface or adapter may be safer. Consider retiring one redundant class only after mapping consumers and verifying behavior with the same contract tests.
+
+When actual clients require interchangeable capabilities, **Extract Interface** for the smallest common behavior and implement it consistently, or use adapters for external implementations. **Add Parameter** only for genuinely missing input; **Rename Method** only for equivalent operations, and **Parameterize Method** only where a real input is the remaining difference. A common superclass requires substitutability, not just similar signatures.
 
 ## Exceptions
 Separate public libraries may need different APIs; adapters can be less disruptive than forcing a common class. Do not erase meaningful semantic differences or create inheritance purely to reduce the number of interfaces.

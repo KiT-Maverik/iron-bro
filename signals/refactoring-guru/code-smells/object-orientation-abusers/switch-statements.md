@@ -20,6 +20,8 @@ supportingPublications:
     link: https://refactoring.guru/replace-type-code-with-state-strategy
   - title: "Refactoring.Guru — Replace Conditional with Polymorphism"
     link: https://refactoring.guru/replace-conditional-with-polymorphism
+  - title: "Refactoring.Guru — Replace Parameter with Explicit Methods"
+    link: https://refactoring.guru/replace-parameter-with-explicit-methods
 reporter: null
 ---
 
@@ -36,6 +38,8 @@ Find the discriminator and list all its branches and callers. Evaluate cognitive
 
 ## Remediation
 First **Extract Method**, then **Move Method** if dispatch belongs nearer its data. For genuinely variant-dependent behavior use **Replace Type Code with Subclasses**, **Replace Type Code with State/Strategy** and **Replace Conditional with Polymorphism** as appropriate; a strategy table or exhaustive pattern match can be a lighter alternative. For a small conditional routing to one method with varied parameters, **Replace Parameter with Explicit Methods** may be simpler. Consider **Introduce Null Object** only when null represents coherent alternative behavior. Test every branch, default and state transition before and after.
+
+For a public method whose flag selects substantially distinct operations, **Replace Parameter with Explicit Methods** can remove dispatch and give callers intent-revealing names. Choose this over subclassing when only a small, stable set of operations is involved; verify both paths remain reachable and consumers can migrate without breaking compatibility.
 
 ## Exceptions
 Simple switches, exhaustive unions, parsers and factories often express intent better than a hierarchy. Do not introduce one class per branch without clear behavioral variation or real extension pressure.

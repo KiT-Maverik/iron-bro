@@ -14,6 +14,10 @@ agentEnvironments: []
 supportingPublications:
   - title: "Refactoring.Guru — Dead Code"
     link: https://refactoring.guru/smells/dead-code
+  - title: "Refactoring.Guru — Remove Parameter"
+    link: https://refactoring.guru/remove-parameter
+  - title: "Refactoring.Guru — Collapse Hierarchy"
+    link: https://refactoring.guru/collapse-hierarchy
 reporter: null
 ---
 
@@ -30,6 +34,8 @@ Combine static reference search, reachability analysis and IDE diagnostics with 
 
 ## Remediation
 Delete verified unused variables, methods, branches and files; apply **Remove Parameter** to a truly redundant argument. If an obsolete class remains in a hierarchy, **Inline Class** or **Collapse Hierarchy** can simplify it after confirming substitutability and clients. Remove associated tests only if they solely cover unsupported behavior, then run affected builds, entrypoint tests and compatibility checks. Preserve history in version control rather than commenting out old code.
+
+A truly unused argument can be removed with **Remove Parameter** after checking positional calls, generated bindings, overrides, public callers and serialization contracts. **Collapse Hierarchy** is suitable only when a class layer contributes no distinct behavior or contract; locally absent references are not proof that a published subtype is unsupported.
 
 ## Exceptions
 Plugin entrypoints, reflective consumers, external packages, rollout flags and backward-compatibility commitments may make locally unreferenced code live. If evidence is incomplete, describe the uncertainty rather than recommending deletion.

@@ -14,6 +14,8 @@ agentEnvironments: []
 supportingPublications:
   - title: "Refactoring.Guru — Speculative Generality"
     link: https://refactoring.guru/smells/speculative-generality
+  - title: "Refactoring.Guru — Collapse Hierarchy"
+    link: https://refactoring.guru/collapse-hierarchy
 reporter: null
 ---
 
@@ -30,6 +32,8 @@ Trace each extension point to production consumers, supported external API clien
 
 ## Remediation
 Use **Collapse Hierarchy** for unused abstraction layers, **Inline Class** for unnecessary delegation, **Inline Method** for trivial speculative methods and **Remove Parameter** for unsupported options; delete unused fields after confirming consumers. Simplify incrementally while retaining behavior and API compatibility. If an explicit extension contract exists, constrain and document it rather than stripping genuine capabilities.
+
+**Collapse Hierarchy** is one option when no supported client needs the hypothetical subtype or extension layer. Verify registered plugins, versioned API guarantees and committed requirements before removal, and simplify inheritance rather than replacing it with another speculative abstraction.
 
 ## Exceptions
 A library or framework may expose hooks that its own source never calls because consumers rely on them. Test helpers, public compatibility commitments and funded near-term features can justify some unused-looking surface.

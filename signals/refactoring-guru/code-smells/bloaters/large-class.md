@@ -16,6 +16,10 @@ supportingPublications:
     link: https://refactoring.guru/smells/large-class
   - title: "Refactoring.Guru — Extract Class"
     link: https://refactoring.guru/extract-class
+  - title: "Refactoring.Guru — Extract Subclass"
+    link: https://refactoring.guru/extract-subclass
+  - title: "Refactoring.Guru — Extract Interface"
+    link: https://refactoring.guru/extract-interface
 reporter: null
 ---
 
@@ -32,6 +36,8 @@ Group methods by the fields they use and the business or technical reasons they 
 
 ## Remediation
 Use **Extract Class** for coherent responsibilities with their own state. **Extract Subclass** can isolate genuine variants or infrequently used behavior, but consider composition when subtype semantics are weak. **Extract Interface** can provide narrow client views even when implementation remains centralized. For presentation classes, extracting domain state may require **Duplicate Observed Data** with explicit synchronization. Test preserved invariants, public behavior and lifecycle before moving state.
+
+Apply **Extract Subclass** only when behavior constitutes a real, substitutable variant rather than an optional feature flag; composition or a collaborator is often safer. **Extract Interface** provides a focused client-facing capability but does not by itself split the large implementation, so evaluate responsibility ownership separately.
 
 ## Exceptions
 A generated model, stable integration facade or cohesive domain aggregate can legitimately be large. Splitting a shared invariant across multiple objects may be worse than retaining one owner.
