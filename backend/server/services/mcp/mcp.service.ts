@@ -15,7 +15,7 @@ import type {
 import { AddSignal_Validation_Schema, Report_Validation_Schema } from '@art/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
-import { makeSignalCursor, readSignalCursor } from './signalCursor.js';
+import { createSignalPage, readSignalCursor } from './signalCursor.js';
 
 const projection = {
   id: Signals_Table.id,
@@ -114,8 +114,7 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
     const pagePredicates = after ? [...predicates, gt(Signals_Table.id, after)] : predicates;
     const rows = await tx.select(projection).from(Signals_Table)
       .where(and(...pagePredicates)).orderBy(asc(Signals_Table.id)).limit(size + 1);
-    const hasMore = rows.length > size;
-    const signals = rows.slice(0, size);
+    const {signals, pagination} = createSignalPage(input, rows, totalMatches);
 
     // An empty page must not create an unreportable free review session.
     if (!signals.length) throw new McpHttpError(404, 'NO_SIGNALS', 'No signals remain for the selected filters and cursor');
@@ -126,11 +125,6 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
     await tx.insert(ReviewChecks_Table).values(signals.map(s => ({
       reviewSessionId: session.id, signalId: s.id,
     })));
-    const pagination = {
-      totalMatches,
-      hasMore,
-      nextCursor: hasMore ? makeSignalCursor(input, signals[signals.length - 1]!.id) : null,
-    };
     const result = {requestId: session.id, isPremium, signals, pagination};
     return isPremium ? GetSignalsPremiumApi_Response_Schema.parse(result) : GetSignalsApi_Response_Schema.parse(result);
   });
