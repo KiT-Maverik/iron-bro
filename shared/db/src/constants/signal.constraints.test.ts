@@ -10,21 +10,28 @@ describe('canonical signal taxonomy', () => {
 
     test('combines agent configuration topics and covers application infrastructure', () => {
         assert.deepEqual(categories, [
+            'accessibility',
             'ai-engineering',
             'api',
             'architecture',
             'backend',
             'ci',
             'cloud',
+            'data-engineering',
             'database',
             'dependencies',
             'documentation',
             'frontend',
             'github',
+            'mobile',
+            'observability',
+            'performance',
+            'reliability',
             'security',
             'testing',
             'tooling',
             'types',
+            'other',
         ]);
         assert.equal(new Set(categories).size, categories.length);
 
@@ -32,6 +39,20 @@ describe('canonical signal taxonomy', () => {
         for (const old of ['context', 'mcp', 'skills']) {
             assert.equal(current.has(old), false, `Retired category ${old} should not be selectable`);
         }
+    });
+
+    test('the Other fallback is available and architectural styles are not categories', () => {
+        const categoryValues: readonly string[] = categories;
+        assert.equal(categories.length, 22);
+        assert.equal(categories.at(-1), 'other');
+        for (const architecturalStyle of ['microservices', 'monolith', 'microfrontends', 'serverless', 'modular-monolith']) {
+            assert.equal(categoryValues.includes(architecturalStyle), false);
+        }
+        assert.deepEqual(signalConstraints.architectureStyles.items.suggestedValues, [
+            'agnostic', 'monolith', 'modular-monolith', 'microservices',
+            'microfrontends', 'serverless', 'event-driven',
+        ]);
+        assert.equal(signalProposalConstraints.architectureStyles, signalConstraints.architectureStyles);
     });
 
     test('published and proposed signals use the same PostgreSQL category enum', () => {
