@@ -10,6 +10,18 @@ export const technologyFacetKeys = [
     'agentEnvironments',
 ] as const;
 
+/** Structured attribution fields shared by published signals and proposed signals. */
+export const supportingPublicationConstraints = {
+    title: { type: 'string', minLength: 1, maxLength: 300, normalize: { trim: true } },
+    link: { type: 'string', format: 'url', normalize: { trim: true } },
+} as const satisfies RefinementConfig;
+
+export const signalReporterConstraints = {
+    firstName: { type: 'string', minLength: 1, maxLength: 100, normalize: { trim: true } },
+    lastName: { type: 'string', minLength: 1, maxLength: 100, normalize: { trim: true } },
+    linkedinUrl: { type: 'string', format: 'url', normalize: { trim: true } },
+} as const satisfies RefinementConfig;
+
 /** Curated signal categories; facets remain open-ended values. */
 export const signalConstraints = {
     id: { type: 'string' },
@@ -73,6 +85,8 @@ export const signalConstraints = {
     detection: { type: 'string' },
     remediation: { type: 'string' },
     exceptions: { type: 'string' },
+    supportingPublications: { type: 'array', items: { type: 'object' } },
+    reporter: { type: 'object' },
 } as const satisfies RefinementConfig;
 
 /** Recommended choices drive IDE completion and UI suggestions, not acceptance. */
