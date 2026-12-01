@@ -25,7 +25,7 @@ export const homePageContent = {
       { label: "The idea", href: "/#why" },
       { label: "How it works", href: "/#how" },
       { label: "Plans", href: "/#pricing" },
-      { label: "FAQ", href: "/qa" },
+      { label: "Q&A", href: "/qa" },
     ],
     github: {
       label: "GitHub",
