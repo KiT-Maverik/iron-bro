@@ -18,13 +18,27 @@ const reporter = {
 };
 
 describe('signal attribution schemas', () => {
-    test('accepts missing attribution, full attribution and individual optional fields', () => {
-        assert.equal(SignalAttribution_Schema.safeParse({}).success, true);
-        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: [] }).success, true);
-        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: [publication] }).success, true);
-        assert.equal(SignalAttribution_Schema.safeParse({ reporter }).success, true);
-        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: [publication], reporter }).success, true);
+    test('requires BOTH decisions but allows explicit null for unavailable attribution', () => {
+        assert.equal(SignalAttribution_Schema.safeParse({}).success, false);
+        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: null }).success, false);
+        assert.equal(SignalAttribution_Schema.safeParse({ reporter: null }).success, false);
+        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: undefined, reporter: null }).success, false);
+        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: null, reporter: undefined }).success, false);
+
+        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: [], reporter: null }).success, false);
         assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: null, reporter: null }).success, true);
+        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: [publication], reporter: null }).success, true);
+        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: null, reporter }).success, true);
+        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: [publication], reporter }).success, true);
+
+        const missing = SignalAttribution_Schema.safeParse({});
+        assert.equal(missing.success, false);
+        if (!missing.success) {
+            assert.deepEqual(
+                missing.error.issues.map(issue => issue.path.join('.')).sort(),
+                ['reporter', 'supportingPublications'],
+            );
+        }
     });
 
     test('requires publication titles and valid web links', () => {
