@@ -56,7 +56,7 @@ test("navigation and calls to action resolve to the two human pages", () => {
     assert.ok(fragment && homeSections.has(fragment), "Unknown navigation destination: " + href);
   }
 
-  assert.equal(homePageContent.navbar.links.find(({ label }) => label === "FAQ")?.href, "/qa");
+  assert.equal(homePageContent.navbar.links.find(({ label }) => label === "Q&A")?.href, "/qa");
   assert.equal(homePageContent.pricing.plans.free.action.href, "/qa");
   assert.equal(homePageContent.privacy.action.href, "/qa");
 });
