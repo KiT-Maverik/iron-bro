@@ -1,0 +1,36 @@
+---
+id: RG-DP-001
+name: "Hidden Mutable Singleton State"
+summary: "Globally reachable mutable instance state makes operations depend on call order, request context or test execution history."
+source: ai
+basis: literature-derived
+categories: ["architecture", "code-quality"]
+architectureStyles: ["agnostic"]
+languages: ["agnostic"]
+frameworks: ["agnostic"]
+runtimes: []
+ecosystems: []
+tools: []
+agentEnvironments: []
+supportingPublications:
+  - title: "Refactoring.Guru — Singleton"
+    link: https://refactoring.guru/design-patterns/singleton
+reporter: null
+---
+
+# Hidden Mutable Singleton State
+
+## Problem
+A process-wide singleton holds mutable per-request, per-tenant or per-operation data, and unrelated callers read or modify that instance without explicit ownership. Example: a `SessionManager.getInstance()` stores the current user and a background job accidentally observes another request's user. Global access alone is not sufficient; a shared immutable configuration object has a different risk profile.
+
+## Consequences
+Results depend on initialization and execution order; parallel requests or tests interfere; local reasoning and dependency substitution become difficult. In a multi-tenant service, leaking request-specific data across tenants can become a correctness and security issue.
+
+## Detection
+Find static instance accessors and module-level shared objects, then inspect mutable fields and their writers and readers. Trace whether the instance is process-, worker-, request- or session-scoped. Reproduce two interleaved callers or tests where state should be isolated. Report when one consumer can observe or alter another consumer's state contrary to the contract, not just because a singleton accessor exists. Compare with `AR-015` (multiple sources of truth); report one root cause.
+
+## Remediation
+Separate immutable application-wide services from request-specific state. Inject the shared service through an explicit constructor or function boundary and pass call-specific data as arguments or scope it to a request. If only one instance is required for an external resource, keep controlled single ownership without making its mutable data a global scratchpad. Add parallel-request and independent-test cases; confirm resource lifecycle and serialization boundaries.
+
+## Exceptions
+Stateless services, immutable registries, intentionally global read-only configuration and carefully synchronized caches can be legitimate. A dependency-injection container might manage singleton lifetime correctly when state is truly application-wide; do not demand per-request instantiation without a state-leak risk.
