@@ -2,7 +2,7 @@
 
 This directory is **a record of ideas discussed in the conversation**, not a prioritized implementation backlog. There are **27 separate idea files**. Each captures its purpose, proposed behavior, acceptance checks *if later approved*, and unresolved choices. Some items are firm interpretive/privacy principles; most are options, **not build instructions**.
 
-**Current catalog:** 180 candidate review signals are stored as Markdown in [../signals/](../signals/). No website, API, MCP server, background statistics collection, payment system or hosted LLM is authorized by the existence of these notes.
+**Current catalog:** 181 candidate review signals are stored as Markdown in [../signals/](../signals/). No website, API, MCP server, background statistics collection, payment system or hosted LLM is authorized by the existence of these notes.
 
 ## Human browsing, selection and prompts
 
