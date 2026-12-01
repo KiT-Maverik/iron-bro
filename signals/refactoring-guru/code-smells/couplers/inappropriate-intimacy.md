@@ -18,6 +18,8 @@ supportingPublications:
     link: https://refactoring.guru/move-field
   - title: "Refactoring.Guru — Replace Inheritance with Delegation"
     link: https://refactoring.guru/replace-inheritance-with-delegation
+  - title: "Refactoring.Guru — Replace Delegation with Inheritance"
+    link: https://refactoring.guru/replace-delegation-with-inheritance
 reporter: null
 ---
 
@@ -35,7 +37,7 @@ A private representation change in one class forces edits or regressions in the 
 3. Establish ownership and intended boundaries. Some framework internals, tightly scoped implementation partners and deliberately shared modules allow more intimate access; a mutual association alone does not prove a defect. Separate this from **Feature Envy** (RG-CS-019), which centers on one misplaced operation, and **AR-018**, which specifically addresses imports crossing package API boundaries. One dependency violation should produce one actionable finding, not all three.
 
 ## Remediation
-Apply **Move Method** or **Move Field** when a behavior or state element is genuinely owned by the other class; verify that no remaining users need its old location. **Extract Class** can create a new owner for shared responsibilities, while **Hide Delegate** can expose a stable operation without exposing nested collaborators. When mutual references do not express real bidirectional semantics, **Change Bidirectional Association to Unidirectional** reduces lifecycle coupling. Refactoring.Guru also discusses changing inheritance/delegation relationships for parent–child intimacy; assess actual subtype semantics before attempting that rather than assuming inheritance is a universal cure. Protect external contracts, initialization and mutation invariants with tests.
+Apply **Move Method** or **Move Field** when a behavior or state element is genuinely owned by the other class; verify that no remaining users need its old location. **Extract Class** can create a new owner for shared responsibilities, while **Hide Delegate** can expose a stable operation without exposing nested collaborators. When mutual references do not express real bidirectional semantics, **Change Bidirectional Association to Unidirectional** reduces lifecycle coupling. Refactoring.Guru also lists **Replace Delegation with Inheritance** for an over-delegating subclass/superclass relationship: consider it only if the wrapper genuinely satisfies the entire delegate contract, has no conflicting parent and delegation provides no independent benefit. This is the *opposite* direction from replacing unjustified inheritance with delegation; select based on actual substitutability and coupling, not a blanket preference for either. Protect external contracts, initialization and mutation invariants with tests.
 
 If a subclass depends on parent internals solely for code reuse and is not substitutable for its base type, **Replace Inheritance with Delegation** can make collaboration explicit and narrow the surface. Confirm lifecycle, protected hooks and client contracts; genuine framework subtypes may appropriately retain inheritance.
 
