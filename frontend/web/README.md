@@ -156,19 +156,30 @@ The four registered tool names are `get_signals`, `get_signals_premium`, `report
 
 ### Requesting relevant signal categories
 
-Both `get_signals` and `get_signals_premium` share the same input contract. `categories` is an optional **primary topical filter**; each value comes from the canonical `signalConstraints.categories.items.enum` in `@art/db/safe`. Multiple categories are intended to select candidate signals from any chosen category; `projectContext` refines applicability by technology. Omit `categories` to request across all categories. `categories: []` and unknown category names are rejected.
+Both `get_signals` and `get_signals_premium` require one `category` from
+`signalConstraints.categories.items.enum` in `@art/db/safe`.
+`projectContext` and `architectureStyles` optionally refine the search.
+Requests return **1–10 records** (`size`, default 10). Cursor pagination
+replaces the former `exclude` list.
 
 ```json
 {
-  "categories": ["architecture", "frontend", "performance"],
+  "category": "architecture",
   "architectureStyles": ["microfrontends"],
   "projectContext": {
     "languages": ["typescript"],
     "frameworks": ["react"]
   },
-  "limit": 20
+  "size": 10
 }
 ```
+
+The response includes `pagination.totalMatches` (exact count for the fixed
+filters), `pagination.hasMore`, and `pagination.nextCursor`. If another page
+is useful, pass that opaque cursor unchanged along with the same filters.
+You may change `size`, but a new category or technology filter requires a
+fresh request without a cursor. `hasMore` does not bypass the Free tier's
+one-delivery-then-report rule. Premium may continue without reporting.
 
 The current controlled taxonomy has **22 categories**: `accessibility`, `ai-engineering`, `api`, `architecture`, `backend`, `ci`, `cloud`, `data-engineering`, `database`, `dependencies`, `documentation`, `frontend`, `github`, `mobile`, `observability`, `performance`, `reliability`, `security`, `testing`, `tooling`, `types`, and `other`. Use `other` only if no existing category is appropriate; it is not permission to submit arbitrary unknown category slugs.
 
@@ -180,7 +191,7 @@ The current controlled taxonomy has **22 categories**: `accessibility`, `ai-engi
 
 **Migration boundary:** The original Markdown candidate catalog under `signals/` retains category-scoped IDs and folders such as `context`, `skills` and `mcp`. Those are historical **record locations**, not accepted values of the new runtime `signal_category` PostgreSQL ENUM. Do not rename identifiers or folders automatically. A later import/materialization step must map old metadata to `ai-engineering` and classify backend/database/cloud entries deliberately. Deployments that already created the old PostgreSQL ENUM need an explicit data-preserving enum migration before relying on the new taxonomy; no migration is generated in this scaffold PR.
 
-This is currently **input validation and tool documentation only**. All handlers still fail closed with `SERVICE_NOT_CONFIGURED`: SQL filtering and exact cross-facet matching behavior will be implemented and tested when the DB-backed getSignals service is created. Their isolated `handle...` functions can be tested without booting Next.js or the MCP transport. No extra HTTP endpoint is needed per tool.
+These tools call the authenticated internal MCP business API; the backend provides DB-backed filtering, cursor pagination and exact match counts after OAuth/user provisioning is configured. The Next.js MCP host fails closed when authentication is unavailable. No extra HTTP endpoint is needed per tool.
 
 ### Server instructions and reporting
 
