@@ -17,6 +17,7 @@ describe('canonical signal taxonomy', () => {
             'backend',
             'ci',
             'cloud',
+            'code-quality',
             'data-engineering',
             'database',
             'dependencies',
@@ -31,6 +32,7 @@ describe('canonical signal taxonomy', () => {
             'testing',
             'tooling',
             'types',
+            'ux',
             'other',
         ]);
         assert.equal(new Set(categories).size, categories.length);
@@ -43,7 +45,7 @@ describe('canonical signal taxonomy', () => {
 
     test('the Other fallback is available and architectural styles are not categories', () => {
         const categoryValues: readonly string[] = categories;
-        assert.equal(categories.length, 22);
+        assert.equal(categories.length, 24);
         assert.equal(categories.at(-1), 'other');
         for (const architecturalStyle of ['microservices', 'monolith', 'microfrontends', 'serverless', 'modular-monolith']) {
             assert.equal(categoryValues.includes(architecturalStyle), false);
