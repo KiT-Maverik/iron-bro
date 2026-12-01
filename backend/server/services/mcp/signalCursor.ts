@@ -51,3 +51,21 @@ export function readSignalCursor(input: GetSignalsApi_Request): string | null {
       'Cursor is invalid or does not match these filters; restart without cursor');
   }
 }
+
+/** Trim the size+1 fetch to the issued page, preserving continuation metadata. */
+export function createSignalPage<T extends { id: string }>(
+  input: GetSignalsApi_Request, rows: T[], totalMatches: number,
+) {
+  const size = input.size ?? 10;
+  const hasMore = rows.length > size;
+  const signals = rows.slice(0, size);
+  return {
+    signals,
+    pagination: {
+      totalMatches,
+      hasMore,
+      nextCursor: hasMore && signals.length > 0
+        ? makeSignalCursor(input, signals[signals.length - 1]!.id) : null,
+    },
+  };
+}
