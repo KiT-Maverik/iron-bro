@@ -70,7 +70,7 @@ export const McpSignal_Schema = signalFields.safeExtend({
     summary: signalFields.shape.summary.describe('Short explanation of the risk this signal helps investigate.'),
     source: signalFields.shape.source.describe('Whether the catalog signal originated from a human or AI proposal; not a verification badge.'),
     categories: signalFields.shape.categories.describe('Controlled topic categories used for organization and filtering.'),
-    architectureStyles: signalFields.shape.architectureStyles.describe('Architectural style applicability, such as monolith, modular-monolith, microservices, microfrontends, serverless, event-driven, or agnostic alone. Empty means unclassified, not universal.'),
+    architectureStyles: signalFields.shape.architectureStyles.describe('Architectural style applicability, such as monolith, modular-monolith, microservices, microfrontends, serverless, event-driven, or other for an unlisted style; use agnostic alone only when style-independent. Empty means unclassified, not universal.'),
     languages: signalFields.shape.languages.describe('Languages to which the signal applies; may contain new values not in UI suggestions.'),
     frameworks: signalFields.shape.frameworks.describe('Frameworks to which the signal applies; may be agnostic.'),
     runtimes: signalFields.shape.runtimes.describe('Execution runtimes relevant to this signal.'),
@@ -116,7 +116,7 @@ export const McpSignalQuery_Schema = z.object({
         .min(1)
         .optional()
         .describe(
-            'Optional architecture applicability filter, independent of category and technology facets. Examples: monolith, modular-monolith, microservices, microfrontends, serverless, event-driven. Multiple values select signals relevant to any selected style. Omit when the project architecture is unknown; do not infer universality from an unclassified empty signal field. New style names are allowed.',
+            'Optional architecture applicability filter, independent of category and technology facets. Examples: monolith, modular-monolith, microservices, microfrontends, serverless, event-driven, other (for unlisted architecture styles). Multiple values select signals relevant to any selected style. Omit when the project architecture is unknown; do not infer universality from an unclassified empty signal field. New style names are allowed.',
         ),
     categories: z.array(z.enum(signalConstraints.categories.items.enum))
         .min(1)
