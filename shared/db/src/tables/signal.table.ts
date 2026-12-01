@@ -31,7 +31,7 @@ export const Signals_Table = pgTable(
         updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
     },
     (table) => [
-        check('signals_source_valid', inArray(table.source, signalConstraints.source.enum)),
+        check('signals_source_valid', inArray(table.source, [...signalConstraints.source.enum])),
         check('signals_languages_agnostic_exclusive', sql`NOT ('agnostic' = ANY(${table.languages})) OR ${table.languages} = ARRAY['agnostic']::text[]`),
         check('signals_frameworks_agnostic_exclusive', sql`NOT ('agnostic' = ANY(${table.frameworks})) OR ${table.frameworks} = ARRAY['agnostic']::text[]`),
     ],
