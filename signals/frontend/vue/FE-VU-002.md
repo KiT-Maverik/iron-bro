@@ -17,16 +17,16 @@ reporter: null
 # Vue Watcher Lets Superseded Work Continue
 
 ## Problem
-Each change to a watched ref starts a request, timeout, subscription or other effect, but the previously started work is neither cancelled nor invalidated when the watcher runs again. A late response or old timer can act on values that are no longer current.
+Each change to a watched ref starts a request, timeout, subscription or other operation, but previously started work is not cancelled or invalidated when the watcher runs again. A late response or old timer can act on values that are no longer current. This can occur even for a watcher correctly owned by its component.
 
 ## Consequences
-Out-of-order responses overwrite current results; timers or listeners accumulate and produce duplicate work. Rapid interaction, not initial render, often exposes the failure.
+Out-of-order responses overwrite current results; timers or listeners accumulate and produce duplicate work. Rapid interactions often expose the defect.
 
 ## Detection
-Find `watch`/`watchEffect` callbacks that create long-running work and reproduce a second source change before the first operation finishes. Check whether an obsolete callback can still write state or affect a service, and whether watchers are stopped when an asynchronously created watcher outlives its owner. Do not flag a watcher merely for having no cleanup if its work is immediate and independent.
+Find `watch`/`watchEffect` callbacks that start long-running work and reproduce a second source change before the first operation finishes. Check whether obsolete work can still write state or affect a service and whether a cleanup or result guard is required. Do not flag a watcher merely for having no cleanup if its work is immediate and independent. FE-VU-006 separately covers *asynchronously created watchers not bound to component ownership*; do not report that lifetime defect twice.
 
 ## Remediation
-Register cleanup or invalidation with the watcher-provided `onCleanup` callback; in Vue 3.5+ `onWatcherCleanup()` is available but must be called during the synchronous portion of the watcher callback (not after `await`). Abort requests where possible; otherwise ignore obsolete completions. Dispose intervals/listeners on invalidation and verify fast consecutive changes with tests.
+Use the watcher-provided `onCleanup` callback or, in Vue 3.5+, `onWatcherCleanup()` to cancel or invalidate previous work. `onWatcherCleanup()` must be called during the synchronous portion of a watcher callback, never after `await`; the callback-supplied `onCleanup` follows its own binding semantics. Abort requests where supported, ignore stale completions otherwise, and clear timers/listeners on invalidation. Test rapid consecutive changes.
 
 ## Exceptions
-Independent operations that must all finish, such as deliberate audit writes, may not be cancelled. A one-shot synchronous computation without retained resources needs no cleanup. Do not demand `onWatcherCleanup()` in projects targeting Vue versions before 3.5.
+Independent operations that intentionally must all finish may not be cancelled. One-shot synchronous work requires no cleanup. Do not demand `onWatcherCleanup()` before Vue 3.5.

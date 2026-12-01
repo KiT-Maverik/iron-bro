@@ -1,7 +1,7 @@
 ---
 id: FE-NG-003
-name: "Angular Template Performs Repeated Expensive Work"
-summary: "A template binding repeatedly invokes expensive calculation during change detection and creates a demonstrated performance problem."
+name: "Angular Change Detection Performs Repeated Expensive Work"
+summary: "An Angular template or frequently invoked lifecycle hook repeats expensive work or forces browser layout during change detection."
 source: ai
 categories: ["frontend", "code-quality"]
 languages: ["javascript", "typescript"]
@@ -12,19 +12,19 @@ supportingPublications:
 reporter: null
 ---
 
-# Angular Template Performs Repeated Expensive Work
+# Angular Change Detection Performs Repeated Expensive Work
 
 ## Problem
-A template calls a method, getter or expression that sorts large collections, parses substantial data, builds complex objects or performs otherwise costly work whenever its binding is evaluated. Angular may evaluate template expressions repeatedly during change detection, even if the inputs are unchanged.
+Angular evaluates template expressions and runs relevant lifecycle hooks as part of change detection. A template method/getter that sorts a large collection or builds complex objects may run repeatedly when inputs have not changed. Expensive work in `ngDoCheck`, `ngAfterContentChecked` or `ngAfterViewChecked` also blocks change detection. Layout reads/writes in hot hooks can force synchronous reflow or repaint.
 
 ## Consequences
-Input responsiveness and frame rate deteriorate; rendering unrelated updates incurs repeated CPU work. Allocating new objects may also defeat downstream reference-stability optimizations.
+Unrelated UI changes pay repeated CPU and browser-layout costs, degrading input responsiveness and frame rate. Unnecessary allocations may defeat downstream identity optimizations. A single costly hook can slow the entire synchronous update path.
 
 ## Detection
-Profile the affected view under representative data and user interactions using Angular/browser profiling. Find expensive functions or allocation-heavy operations in interpolations, bindings and repeated rows. Confirm repeated calls are costly and that their inputs often remain unchanged. Do not report a trivial getter or pure cheap expression because it is called from a template.
+Profile representative interactions with Angular DevTools and browser performance tools. Locate expensive time in templates, lifecycle hooks or forced layout; confirm it occurs repeatedly during unrelated updates. Inspect heavy computations and interleaved layout reads/writes, and verify cost before declaring a template method defective. FE-NG-004 covers bad item identity in `@for` rather than expensive computation.
 
 ## Remediation
-Move pure derived work to an appropriate `computed()` signal or other cache with correct dependency invalidation, precompute stable view-model data, or move necessary heavy processing away from hot rendering paths. Benchmark the change; avoid introducing state duplication solely to cache cheap expressions.
+First improve the algorithm and reduce work on the hot path. Move expensive pure derivations into appropriately invalidated `computed()` signals, pure pipes or view-model caches. Avoid repeated synchronous layout reads/writes in hooks; batch or relocate necessary measurements. Consider optimizing the change-detection boundary when appropriate, then re-profile and verify correctness.
 
 ## Exceptions
-Small cheap bindings are conventional and often clearer inline. An infrequently rendered template or genuinely changing inputs may not benefit from caching. Measurements and correctness of invalidation govern the choice.
+Cheap templates and lifecycle hooks are normal. Some measurements and genuinely changing expensive inputs are necessary. Do not introduce caching or restructure change detection without a demonstrated benefit and reliable invalidation.
