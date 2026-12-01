@@ -27,7 +27,7 @@ We extract **independent, testable failure modes**, not every preferred programm
 | Stage | Book content | Decision |
 | --- | --- | --- |
 | 1 | Chapters 6–8: Objects and Data Structures; Error Handling; Boundaries (pp. 93–120) | **Completed: CC-027–CC-033 (7 new); AR-005, TL-008, TE-010 enriched** |
-| 2 | Chapters 9–12: Unit Tests; Classes; Systems; Emergence | Pending |
+| 2 | Chapters 9–12: Unit Tests; Classes; Systems; Emergence (pp. 121–176) | **Completed: CC-034–CC-037 (4 new); TE-002/003/020/006, AR-005/009 enriched** |
 | 3 | Chapter 13 and Appendix A: Concurrency | Pending |
 | 4 | Chapters 2–5: Meaningful Names; Functions; Comments; Formatting | Pending |
 | 5 | Chapters 14–16: case studies and remediation/evidence examples | Pending |
@@ -37,6 +37,15 @@ We extract **independent, testable failure modes**, not every preferred programm
 - **Chapter 6:** Data Abstraction / accessor-only faux encapsulation → overlap with RG-CS-015, RG-CS-020 and relevant existing abstraction signals (PR #30); Data/Object Anti-Symmetry → **CC-028** (the actual operation/variant change axis, not an object-oriented dogma); Law of Demeter / Train Wrecks / Hiding Structure → RG-CS-022 (PR #30); DTOs → legitimate exception rather than a defect by default; Active Record / hybrids → **CC-027**, only when persistence and domain policy have demonstrably conflicting ownership or invariants.
 - **Chapter 7:** Exceptions versus Return Codes / Use Unchecked Exceptions → **not** unconditional rules, because typed Result/error-code contracts are legitimate; failure/recovery scope and cleanup → **CC-029** and AR-005 enrichment; caller-relevant classification → **CC-030**; safe diagnostic context → TL-008 enrichment; ordinary special-case branching → RG-RT-022 (PR #30); ambiguous null/error returns → RG-RT-021 (PR #30); internal preconditions/null argument contracts → RG-RT-015 and trusted input validation.
 - **Chapter 8:** Third-Party Code / Clean Boundaries → **CC-031** (application coupling to an overly broad vendor interface, not a wrapper mandate); Learning Tests → **CC-032** and TE-010 enrichment (consumer contract checks, not retesting vendor internals); Using Code That Does Not Yet Exist → **CC-033** (a client-owned seam for an unconfirmed provider contract, when requirements justify it).
+
+### Stage 2 source coverage and deduplication
+
+- **Chapter 9 — Unit Tests (pp. 121–134):** F.I.R.S.T. *Self-Validating* → **CC-034** when a check requires manual interpretation instead of an automatic outcome; *Fast / Single Concept per Test / Keeping Tests Clean* → TE-002 and TE-003 enriched; *Independent / Repeatable* → TE-020 enriched; *Timely / test-first* → workflow preference rather than a universal defect, with existing regression-risk signals CC-023 and TE-008 used only for demonstrable gaps. The author explicitly allows **multiple assertions in one cohesive test** (pp. 130–131).
+- **Chapter 10 — Classes (pp. 135–152):** SRP, cohesion, change isolation → **AR-005** and **TE-006** enriched. Inappropriate large multi-responsibility classes are already covered by AR-005 and Refactoring.Guru's Divergent Change / Large Class material (PR #30). A class does not become defective simply because it has many methods or because extracting subclasses would be possible. The book observes that a stable class need not be split speculatively (p. 147).
+- **Chapter 11 — Systems (pp. 153–170):** *Separate Constructing a System from Using It / Dependency Injection* → **CC-035** for actual runtime-wiring coupling; *Cross-Cutting Concerns* → **CC-036** for inconsistently applied shared policies; *Test Drive System Architecture* → TE-006/AR-009 enrichment; *Optimize Decision Making / Standards Wisely* → AR-009 evidence-driven abstraction and AR-023 framework-budget trade-offs, without demanding AOP or a DI container. Vendor API leakage remains CC-031.
+- **Chapter 12 — Emergence (pp. 171–176):** *Runs All the Tests* and incremental refactoring → **CC-037** when a behavior-preserving transformation lacks credible validation; *No Duplication* → RG-CS-014 (PR #30) / AR-015 when there are multiple independent sources of truth; *Expressive* → CC-022 and AR-006; *Minimal Classes and Methods* → AR-009 (avoid gratuitous abstractions). Kent Beck's four design rules are not treated as automatic numeric thresholds.
+
+**Stage 2 newly authored:** CC-034–CC-037 (4). **Enriched:** TE-002, TE-003, TE-020, TE-006, AR-005, AR-009 (6). Preserve existing IDs and attribution. All new documents link to the official Pearson edition with precise chapter/topic/page.
 
 All new signals cite the book via the official Pearson publication and include an exact chapter/topic and printed page reference. For signals owned by open [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30), add book publication citations after integration; do not copy those draft documents into this PR.
 
