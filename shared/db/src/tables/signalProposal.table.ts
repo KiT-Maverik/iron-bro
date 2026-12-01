@@ -1,7 +1,8 @@
 import type { TechnologyFacetArray } from '../constants/signal.constraints.js';
+import type { SignalReporter, SignalSupportingPublication } from '../schemas/signalAttribution.schema.js';
 
 import { inArray, sql } from 'drizzle-orm';
-import { check, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { check, index, pgTable, text, timestamp, uuid, jsonb } from 'drizzle-orm/pg-core';
 
 import { signalProposalConstraints } from '../constants/signalProposal.constraints.js';
 
@@ -37,6 +38,10 @@ export const SignalProposals_Table = pgTable(
         detection: text('detection').notNull(),
         remediation: text('remediation').notNull(),
         exceptions: text('exceptions').notNull(),
+        /** Optional third-party sources; validate item shapes with SignalAttribution_Schema before persistence. */
+        supportingPublications: jsonb('supporting_publications').$type<SignalSupportingPublication[]>(),
+        /** Optional named discoverer with self-reported LinkedIn profile. */
+        reporter: jsonb('reporter').$type<SignalReporter>(),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
         reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
     },
@@ -44,6 +49,8 @@ export const SignalProposals_Table = pgTable(
         index('signal_proposals_status_created_idx').on(table.status, table.createdAt),
         index('signal_proposals_submitted_by_idx').on(table.submittedByUserId),
         check('signal_proposals_status_valid', inArray(table.status, [...signalProposalConstraints.status.enum]).inlineParams()),
+        check('signal_proposals_supporting_publications_array', sql`${table.supportingPublications} IS NULL OR jsonb_typeof(${table.supportingPublications}) = 'array'`),
+        check('signal_proposals_reporter_object', sql`${table.reporter} IS NULL OR jsonb_typeof(${table.reporter}) = 'object'`),
         check('signal_proposals_source_valid', inArray(table.source, [...signalProposalConstraints.source.enum]).inlineParams()),
         check('signal_proposals_languages_agnostic_exclusive', sql`NOT ('agnostic' = ANY(${table.languages})) OR ${table.languages} = ARRAY['agnostic']::text[]`),
         check('signal_proposals_frameworks_agnostic_exclusive', sql`NOT ('agnostic' = ANY(${table.frameworks})) OR ${table.frameworks} = ARRAY['agnostic']::text[]`),
