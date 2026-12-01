@@ -1,10 +1,10 @@
-# Frontend framework review signals
+# Frontend engineering review signals
 
-This directory contains **23 framework-specific literature-backed candidate review signals**: React (6), Angular (8) and Vue (9). The original framework-independent `FE-001`–`FE-010` entries remain at the top of `signals/frontend/`.
+This directory contains **34 literature-backed frontend review candidates** across React (6), Angular (8), Vue (10), TanStack Query (3), Next.js (1), cross-framework SSR/hydration (1), CSS (1), browser performance (3) and accessibility (1). The original 10 general `FE-001`–`FE-010` signals remain at the top level.
 
 A catalog entry is **a reason to investigate, not a confirmed defect or an automatic refactoring mandate**. Review observable behavior, project constraints, version support, valid exceptions and evidence before reporting.
 
-## Framework-specific index
+## Frontend catalog index
 
 | Framework | Signal ID | Investigation topic |
 | --- | --- | --- |
@@ -31,6 +31,17 @@ A catalog entry is **a reason to investigate, not a confirmed defect or an autom
 | Vue | [FE-VU-007](vue/FE-VU-007.md) | Async watchEffect misses dependencies after await |
 | Vue | [FE-VU-008](vue/FE-VU-008.md) | v-for fails to preserve stateful item identity |
 | Vue | [FE-VU-009](vue/FE-VU-009.md) | Unnecessary deep reactivity for large immutable data |
+| Vue | [FE-VU-010](vue/FE-VU-010.md) | Composable destructuring loses reactivity |
+| TanStack Query | [FE-TQ-001](tanstack-query/FE-TQ-001.md) | Cache key misses or misidentifies request inputs |
+| TanStack Query | [FE-TQ-002](tanstack-query/FE-TQ-002.md) | Placeholder data persisted as initialData |
+| TanStack Query | [FE-TQ-003](tanstack-query/FE-TQ-003.md) | Background error replaces usable cache data |
+| Next.js | [FE-NX-001](nextjs/FE-NX-001.md) | Avoidable sequential server-fetch waterfall |
+| SSR (React/Next.js, Angular) | [FE-SSR-001](ssr/FE-SSR-001.md) | Server and initial client hydration trees diverge |
+| CSS | [FE-CSS-001](css/FE-CSS-001.md) | Overlay trapped inside a lower stacking context |
+| Browser performance | [FE-PF-001](performance/FE-PF-001.md) | Repeated synchronous layout thrashing |
+| Browser performance | [FE-PF-002](performance/FE-PF-002.md) | Critical LCP resource starts loading late |
+| Browser performance | [FE-PF-003](performance/FE-PF-003.md) | Dynamic content causes unexpected layout shifts |
+| Accessibility | [FE-AX-001](accessibility/FE-AX-001.md) | CSS-only widget lacks accessible interaction semantics |
 
 ## Existing general signals and duplicate-finding boundaries
 
@@ -43,6 +54,16 @@ A catalog entry is **a reason to investigate, not a confirmed defect or an autom
 - [FE-VU-002](vue/FE-VU-002.md) concerns work left active when a watcher *reruns*; [FE-VU-006](vue/FE-VU-006.md) concerns a watcher not bound to component lifetime *when created*. [FE-VU-007](vue/FE-VU-007.md) concerns reactive sources not tracked after `await`, not stale results.
 - [FE-VU-004](vue/FE-VU-004.md) concerns expensive `deep` **watcher traversal**, [FE-VU-009](vue/FE-VU-009.md) concerns expensive **deep reactive property access**, and [FE-VU-005](vue/FE-VU-005.md) concerns excessive **rendered DOM**. The root cause must be confirmed by profiling.
 - List identity is framework-specific: [FE-RE-004](react/FE-RE-004.md), [FE-NG-004](angular/FE-NG-004.md), and [FE-VU-008](vue/FE-VU-008.md). Apply only the relevant framework signal.
+
+- [FE-TQ-001](tanstack-query/FE-TQ-001.md) addresses **cache identity**, while [FE-TQ-002](tanstack-query/FE-TQ-002.md) addresses **persisting non-authoritative placeholder data**, and [FE-TQ-003](tanstack-query/FE-TQ-003.md) addresses **UI policy after a failed background refetch**. These are distinct from general [FE-002](FE-002.md) duplicated UI state.
+- [FE-SSR-001](ssr/FE-SSR-001.md) unifies React/Next.js and Angular **hydration mismatches** under one cross-framework root cause. [FE-NG-008](angular/FE-NG-008.md) remains about **untrusted DOM security sinks**; identical direct DOM code may raise one or both only with independently demonstrated security and hydration risks.
+- [FE-NX-001](nextjs/FE-NX-001.md) concerns serial **independent network requests**; [FE-PF-002](performance/FE-PF-002.md) concerns late **critical visual resource loading**. Diagnose the actual critical path instead of issuing both for the same generic “slow page” observation.
+- [FE-PF-001](performance/FE-PF-001.md) is measured **forced synchronous browser layout**, whereas [FE-NG-003](angular/FE-NG-003.md) is broader Angular change-detection cost. Prefer the most specific demonstrated mechanism.
+- [FE-AX-001](accessibility/FE-AX-001.md) is a specific broken interactive widget; [FE-008](FE-008.md) is the wider process problem of deferring accessibility, not a second finding for the same widget.
+
+## Source author affiliation
+
+Where a cited publication has an identifiable author with a verified company affiliation, the individual signal may end with an **Article author affiliation** note containing the author, company, verification link and time context. **An author's employer is not evidence that this signal was found in that company, nor a company-issued publication or validated real-world finding.** For team-authored documentation without a named verified individual, do not infer an employment claim from the publishing domain. If the company has changed since publication, distinguish historical and current employers.
 
 ## Review method
 
