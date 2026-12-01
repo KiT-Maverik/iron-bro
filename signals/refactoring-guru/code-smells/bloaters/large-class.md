@@ -20,6 +20,8 @@ supportingPublications:
     link: https://refactoring.guru/extract-subclass
   - title: "Refactoring.Guru — Extract Interface"
     link: https://refactoring.guru/extract-interface
+  - title: "Refactoring.Guru — Mediator"
+    link: https://refactoring.guru/design-patterns/mediator
 reporter: null
 ---
 
@@ -38,6 +40,8 @@ Group methods by the fields they use and the business or technical reasons they 
 Use **Extract Class** for coherent responsibilities with their own state. **Extract Subclass** can isolate genuine variants or infrequently used behavior, but consider composition when subtype semantics are weak. **Extract Interface** can provide narrow client views even when implementation remains centralized. For presentation classes, extracting domain state may require **Duplicate Observed Data** with explicit synchronization. Test preserved invariants, public behavior and lifecycle before moving state.
 
 Apply **Extract Subclass** only when behavior constitutes a real, substitutable variant rather than an optional feature flag; composition or a collaborator is often safer. **Extract Interface** provides a focused client-facing capability but does not by itself split the large implementation, so evaluate responsibility ownership separately.
+
+A **Mediator** may isolate collaboration logic when many independent peers coordinate through a central component, but adding one giant coordinator can create a different **Large Class**. Verify that responsibilities, state ownership and change reasons remain cohesive. Prefer several focused mediators or direct collaboration when there is no complex peer relationship.
 
 ## Exceptions
 A generated model, stable integration facade or cohesive domain aggregate can legitimately be large. Splitting a shared invariant across multiple objects may be worse than retaining one owner.

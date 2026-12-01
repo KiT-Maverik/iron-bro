@@ -20,6 +20,8 @@ supportingPublications:
     link: https://refactoring.guru/push-down-method
   - title: "Refactoring.Guru — Replace Inheritance with Delegation"
     link: https://refactoring.guru/replace-inheritance-with-delegation
+  - title: "Refactoring.Guru — Template Method"
+    link: https://refactoring.guru/design-patterns/template-method
 reporter: null
 ---
 
@@ -38,6 +40,8 @@ Map inherited fields and methods to the subtype's legitimate responsibilities. C
 If the two entities share implementation but not subtype meaning, apply **Replace Inheritance with Delegation** and expose only supported capabilities. If there is a genuine shared abstraction but the parent is oversized, **Extract Superclass** for members both types really need and adjust the hierarchy. Narrow capability interfaces can improve callers' static expectations. Verify base-type consumers, serialization and override behavior after restructuring.
 
 Where inheritance is otherwise correct but one member belongs to only a subset of subtypes, **Push Down Field** or **Push Down Method** into those subtypes and adjust constructors and callers. If the subclass is not substitutable for its parent, prefer **Replace Inheritance with Delegation** instead; moving a public method down must not break supported base-type consumers.
+
+A **Template Method** hierarchy is appropriate only if subclasses honor a stable algorithm skeleton and every required hook has meaningful supported semantics. Empty, exception-throwing or contract-breaking hook implementations may indicate **Refused Bequest**; composition with explicit strategies is safer when inheriting the shared workflow is not an honest subtype relationship.
 
 ## Exceptions
 Abstract framework hooks, explicitly optional capabilities and stable inherited contracts can justify seemingly unused methods. Do not replace inheritance with delegation if it breaks useful substitutability merely to remove method surface.
