@@ -1,9 +1,11 @@
-import { sql } from 'drizzle-orm';
+import { inArray, sql } from 'drizzle-orm';
 import { boolean, check, index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+
+import { reviewSessionConstraints, reportDisclosureValue } from '../constants/reviewSession.constraints.js';
 
 import { Users_Table } from './user.table';
 
-export type ReviewProjectFacet = string[] | 'withheld';
+export type ReviewProjectFacet = string[] | typeof reportDisclosureValue;
 
 export type ReviewProjectContext = Partial<{
     languages: ReviewProjectFacet;
@@ -39,7 +41,7 @@ export const ReviewSessions_Table = pgTable(
         model: text('model'),
         modelVersion: text('model_version'),
         modelIdentitySource: text('model_identity_source', {
-            enum: ['api-metadata', 'agent-environment', 'self-report'],
+            enum: reviewSessionConstraints.modelIdentitySource.enum,
         }),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
         /** Timestamp of completed reporting; partial reports leave it null. */
@@ -54,7 +56,7 @@ export const ReviewSessions_Table = pgTable(
             .where(sql`${table.isPremium} = false AND ${table.isReported} = false`),
         check('review_sessions_reported_at_consistent', sql`(${table.isReported} = (${table.reportedAt} IS NOT NULL))`),
         check('review_sessions_project_context_object', sql`jsonb_typeof(${table.projectContext}) = 'object'`),
-        check('review_sessions_identity_source_valid', sql`${table.modelIdentitySource} IS NULL OR ${table.modelIdentitySource} IN ('api-metadata', 'agent-environment', 'self-report')`),
+        check('review_sessions_identity_source_valid', sql`${table.modelIdentitySource} IS NULL OR ${inArray(table.modelIdentitySource, reviewSessionConstraints.modelIdentitySource.enum)}`),
     ],
 );
 
