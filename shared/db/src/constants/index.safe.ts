@@ -1,5 +1,5 @@
 export { signalConstraints, technologyFacetKeys, supportingPublicationConstraints, signalReporterConstraints } from './signal.constraints.js';
-export type { TechnologyFacetKey, KnownTechnologyFacetValue, TechnologyFacetValue, TechnologyFacetArray, Language, Framework, Runtime, Ecosystem, Tool, AgentEnvironment } from './signal.constraints.js';
+export type { TechnologyFacetKey, KnownTechnologyFacetValue, TechnologyFacetValue, TechnologyFacetArray, Language, Framework, Runtime, Ecosystem, Tool, AgentEnvironment, ArchitectureStyle, ArchitectureStyleArray } from './signal.constraints.js';
 export { signalProposalConstraints } from './signalProposal.constraints.js';
 export { userConstraints } from './user.constraints.js';
 export { reviewSessionConstraints, reportDisclosureValue } from './reviewSession.constraints.js';

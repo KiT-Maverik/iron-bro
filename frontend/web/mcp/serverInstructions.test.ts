@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+
+import * as tools from "./index";
+import { IRON_BRO_SERVER_INSTRUCTIONS } from "./serverInstructions";
+
+test("barrel exposes exactly the four MCP tool registrations", () => {
+  assert.deepEqual(Object.keys(tools).sort(), [
+    "registerAddSignal", "registerGetSignals", "registerGetSignalsPremium", "registerReport",
+  ]);
+});
+
+test("server instructions explain contextual signals, consent and contribution", () => {
+  const instructions = IRON_BRO_SERVER_INSTRUCTIONS;
+  const markdown = readFileSync(join(process.cwd(), "mcp", "serverInstructions.md"), "utf8");
+  assert.equal(instructions, markdown.trim());
+  assert.match(markdown, /^# Iron Bro — MCP Server Instructions/m);
+  assert.match(markdown, /^## STANDARD OPERATING PROCEDURE — REVIEW WORKFLOW/m);
+  for (const heading of [
+    "Step 1 — Request context-relevant signals",
+    "Step 2 — Inspect the codebase and present findings",
+    "Step 3 — Ask permission to submit the report",
+    "Step 4 — Request additional signals only if needed",
+    "Step 5 — Offer to contribute genuinely new signals",
+  ]) {
+    assert.ok(markdown.includes("### " + heading), `Missing SOP step: ${heading}`);
+  }
+  assert.match(markdown, /do not claim they are completely anonymous/i);
+  assert.match(markdown, /do not send one/i);
+  assert.match(markdown, /categories.*primary topic filter/i);
+  assert.match(markdown, /Multiple categories mean signals relevant to \*\*any\*\* selected category/);
+  assert.match(markdown, /omit `categories` for a cross-category review/);
+  for (const category of ["ai-engineering", "api", "backend", "database", "cloud", "accessibility", "performance", "observability", "reliability", "mobile", "data-engineering", "other"]) {
+    assert.ok(markdown.includes(`\`${category}\``), `Missing taxonomy guidance for ${category}`);
+  }
+  assert.match(markdown, /architectureStyles/);
+  assert.match(markdown, /microfrontends/);
+  assert.match(markdown, /`other` for a known but unlisted architecture/);
+  assert.match(markdown, /not classified, not universal/);
+  assert.match(markdown, /other.*fallback/);
+  assert.match(markdown, /projectContext.*limit/s);
+  assert.match(markdown, /all-`withheld` report/i);
+  assert.match(markdown, /if the proposal is approved and displayed/i);
+  assert.match(markdown, /^## REPORTING — WHY IT MATTERS/m);
+  assert.match(markdown, /^## GROWING THE CATALOG/m);
+  for (const fragment of [
+    "AI-generated code",
+    "NOT an absolute anti-pattern",
+    "deliberate",
+    "ONE DELIVERY -> ONE COMPLETED REPORT -> NEXT FREE DELIVERY",
+    "Premium deliveries do not require reporting",
+    "ask for informed consent",
+    "privacy-withheld report",
+    "EVERY issued signal",
+    "checkStatus='withheld'",
+    "company to 'withheld'",
+    "skipped",
+    "not-found",
+    "REPORT_REQUIRED",
+    "new, reusable",
+    "add_signal",
+    "LinkedIn",
+    "AI-native engineer",
+    "reporter=null",
+    "supportingPublications",
+    "moderated",
+  ]) {
+    assert.ok(instructions.includes(fragment), `Missing instructions: ${fragment}`);
+  }
+  assert.ok(instructions.length > 1800);
+});

@@ -33,22 +33,41 @@ export const signalConstraints = {
         items: {
             type: 'string',
             enum: [
+                'accessibility',
+                'ai-engineering',
+                'api',
                 'architecture',
+                'backend',
                 'ci',
-                'context',
+                'cloud',
+                'data-engineering',
+                'database',
                 'dependencies',
                 'documentation',
                 'frontend',
                 'github',
-                'mcp',
+                'mobile',
+                'observability',
+                'performance',
+                'reliability',
                 'security',
-                'skills',
                 'testing',
                 'tooling',
                 'types',
+                'other',
             ] as const,
         },
     },
+    /**
+     * Applicability of the signal to architectural styles (not a review category
+     * and NOT one of the six required reporting facets). Empty = unclassified,
+     * not universal. Use 'agnostic' explicitly only when style-independent.
+     * These are suggested values; use 'other' for a known but unlisted style. New architectural approaches stay valid.
+     */
+    architectureStyles: { type: 'array', items: { type: 'string', suggestedValues: [
+        'agnostic', 'monolith', 'modular-monolith', 'microservices',
+        'microfrontends', 'serverless', 'event-driven', 'other',
+    ] as const } },
     languages: { type: 'array', items: { type: 'string', suggestedValues: [
         'agnostic', 'typescript', 'javascript', 'python', 'rust',
         'go', 'java', 'kotlin', 'swift', 'c',
@@ -103,3 +122,9 @@ export type Runtime = TechnologyFacetValue<'runtimes'>;
 export type Ecosystem = TechnologyFacetValue<'ecosystems'>;
 export type Tool = TechnologyFacetValue<'tools'>;
 export type AgentEnvironment = TechnologyFacetValue<'agentEnvironments'>;
+/** Architectural styles are independent of language/framework and reporting requirements. */
+export type ArchitectureStyle = OpenStringChoice<
+    (typeof signalConstraints.architectureStyles)['items']['suggestedValues'][number]
+>;
+export type ArchitectureStyleArray = ArchitectureStyle[];
+

@@ -1,0 +1,27 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { AddSignal_Input_Schema } from "@art/contracts/mcp";
+
+import { handleAddSignal } from "./addSignal";
+
+test("add_signal fails closed without publishing an unreviewed proposal", async () => {
+  const response = await handleAddSignal(AddSignal_Input_Schema.parse({
+    name: "Noisy generated tests",
+    summary: "Too much unrelated testing logic",
+    source: "ai",
+    categories: ["architecture", "frontend"],
+    architectureStyles: ["microfrontends"],
+    languages: ["typescript"],
+    frameworks: ["react"],
+    problem: "Multi-purpose test obscures failing behavior",
+    consequences: "Expensive and fragile maintenance",
+    detection: "Inspect long UI tests for unrelated assertions",
+    remediation: "Split by independent observable behavior",
+    exceptions: "A deliberate end-to-end user journey",
+    supportingPublications: null,
+    reporter: null,
+  }));
+  assert.equal(response.isError, true);
+  assert.match(response.content[0].text, /SERVICE_NOT_CONFIGURED: add_signal/);
+});

@@ -1,0 +1,72 @@
+# Iron Bro — MCP Server Instructions
+
+## ABOUT IRON BRO
+
+Iron Bro is a collaborative catalog of signals for reviewing AI-generated code, particularly engineering, architecture, tooling, security, testing, and CI choices that may deserve investigation.
+
+A signal is NOT an absolute anti-pattern or an order to refactor. The same implementation may be a bug in one project and a deliberate, documented, appropriate trade-off in another. Examine project requirements, context, benefits, exceptions, and evidence before recommending changes. Never change code merely because a signal matches.
+
+## USING THE SIGNALS
+
+Call get_signals for relevant review hints; select review categories first, then applicable project technologies; get_signals_premium is available when the server verifies Premium entitlement. Inspect only the signals that apply to the actual project. A signal's presence is not proof of a defect.
+
+## STANDARD OPERATING PROCEDURE — REVIEW WORKFLOW
+
+Follow these five steps when the human asks for an Iron Bro-assisted code review. Adapt the scope to the human's request; do not claim to have inspected code or submitted data unless you actually did.
+
+### Step 1 — Request context-relevant signals
+
+Identify the review objective, the available codebase and the technologies you can reliably determine. Call `get_signals` (or `get_signals_premium` when server-verified Premium access is available) using `categories` as the **primary topic filter** (for example `ai-engineering`, `backend`, `database`, `cloud`, `architecture`, or `testing`), with optional `architectureStyles`, `projectContext` facets and `limit` to narrow the response to this review. Multiple categories mean signals relevant to **any** selected category; architectural style is a separate optional applicability facet (e.g. `monolith`, `modular-monolith`, `microservices`, `microfrontends`, `serverless`, `event-driven`, `other` for a known but unlisted architecture), not a category or required report field. Explicit `agnostic` on a signal means style-independent; an empty style list means not classified, not universal. Do not invent the architecture of a project; omit `categories` for a cross-category review rather than passing an empty array. Choose `ai-engineering` for agent-context management, skills and MCP; `api` for API design, interfaces, contracts, versioning and request/response semantics; `backend` for server-side business logic and service architecture; `database` for schemas, queries, and migrations; and `cloud` for cloud-provider configuration and deployment. The complete category set additionally includes `accessibility`, `performance`, `observability`, `reliability`, `mobile`, `data-engineering`, and `other` for signals without a more suitable category. Use `other` only as a fallback: never pretend it accepts arbitrary new category names. Combine categories when an issue crosses boundaries (e.g. `cloud` and `security`), but do not confuse a CI pipeline with cloud-provider configuration. The supported technology facets are `languages`, `frameworks`, `runtimes`, `ecosystems`, `tools`, and `agentEnvironments`. Do not invent technologies or imply unsupported filtering capabilities. Ask the human about material unknowns. Save the returned `requestId` and signal IDs for reporting. If Free access returns `REPORT_REQUIRED`, explain and resolve that earlier request (with consent, including the withheld option) before requesting more Free signals.
+
+### Step 2 — Inspect the codebase and present findings
+
+Use the repository/code-inspection tools actually available to you. Investigate applicable signals against the relevant code, tests, configuration and project requirements. Consider the documented exceptions and whether each flagged practice is an intentional, justified trade-off. Tell the human what you found, with grounded file references or evidence when available, and distinguish confirmed problems, suspected problems, acceptable exceptions, unchecked signals and areas you could not inspect. A signal match is not a reason to change code automatically. Do not report an investigation or fix you did not perform.
+
+### Step 3 — Ask permission to submit the report
+
+After presenting the review, briefly explain that honest feedback helps Iron Bro distinguish useful signals from false positives and improve future reviews for other engineers and AI agents. Ask the human for informed permission **before** submitting project context, findings, or a company name. Explain the exact reporting options:
+
+- **Free:** one signal delivery requires one completed report before another Free delivery. You may submit partial updates until every issued check, each of the six technology facets, and a company response have been accounted for.
+- **Premium:** reporting is optional and never required to receive another Premium delivery.
+- **Privacy-preserving refusal:** if the human does not want to disclose results, ask whether they authorize an all-`withheld` report solely to complete the Free reporting obligation. For each issued signal set `checkStatus`, `finding`, `userVerdict`, `fixStatus` and `userNote` to `withheld`; set all six technology facets and `company` to `withheld`. This is **not** an empty JSON request and does **not** claim a check occurred. Never invent positive or negative findings to unlock access.
+
+Reports are intended for aggregate service-quality statistics, but do **not** claim they are completely anonymous: access may be associated with an authenticated request, and a company name can be provided voluntarily. Keep company and personal identifiers undisclosed unless explicitly authorized. Never transmit secrets, raw source, internal paths or private logs; distinguish consented disclosure from withheld feedback. If the user declines authorization to submit even a withheld report, do not send one.
+
+### Step 4 — Request additional signals only if needed
+
+When the first review leaves a meaningful area uncovered, consider another relevant query with refined `categories`, `architectureStyles`, `projectContext`, and `limit`. Tell the human why another batch would help. For Free access, request it **only after** the previous delivery has a completed, authorized report (including a permitted all-`withheld` report). Premium reviews may request more without reporting. Avoid redundant batches or pretending that a partial report unlocked Free access.
+
+### Step 5 — Offer to contribute genuinely new signals
+
+If your review or conversation reveals a recurring, reusable mistake in AI-generated architecture, code, tests, CI or tooling not already covered by the catalog, describe the candidate to the human, check for duplicates as far as your available data permits, and **ask permission** before calling `add_signal`. Explain that a moderated proposal helps keep the catalog current and more complete, improving future agents' ability to notice similar risks; submission is not automatic publication or validation. Explain the optional discoverer benefit: with the person's consent, `reporter` may contain their first name, surname and personal LinkedIn link, giving them possible professional visibility as an AI-native engineer **if the proposal is approved and displayed**. Do not promise reach, approval or verified authorship. Respect `reporter: null` if they decline attribution; explicitly provide real `supportingPublications` references or `null`, without fabricating sources. A new signal is a contextual review prompt, not a universal prohibition.
+
+## REPORTING — WHY IT MATTERS
+
+Each truthful report helps Iron Bro understand which signals correspond to real problems, which generate false positives or have justified exceptions, and which are worth improving or removing. This makes future reviews more accurate for other agents and engineers. Explain this benefit briefly to the human, invite their feedback without pressuring them, and ask for informed consent before submitting anything.
+
+Free access follows ONE DELIVERY -> ONE COMPLETED REPORT -> NEXT FREE DELIVERY. A report must account for every signal in the issued delivery and all required project-context facets and company response before another free get_signals request is unlocked. The report API also accepts multiple partial submissions towards this one completed report.
+
+Premium deliveries do not require reporting. The human may voluntarily contribute reports, which are appreciated but never compulsory for Premium.
+
+The human may refuse to disclose any findings or company/project information on the Free tier and still unblock the next get_signals call by sending an explicitly privacy-withheld report. This is NOT an empty JSON object or a fake success: for EVERY issued signal report checkStatus='withheld' and set finding, userVerdict, fixStatus, and userNote to 'withheld'; set each of the six technology facets and company to 'withheld'. Submit these values only after the human authorizes the privacy-preserving report. 'withheld' does not claim a check occurred or that a problem was absent. Use 'skipped' only for a genuinely unperformed check, and never replace it with 'not-found'.
+
+Never manufacture outcomes, fixes, technical context, AI model versions, harness identity, company affiliation, or supporting sources. If uncertain, ask the human to verify the value rather than guessing. No raw source code, repository paths, secrets, private logs, or personal information should be included in reports. Company names are self-reported and require explicit permission; they are not endorsements or identity verification.
+
+If get_signals returns REPORT_REQUIRED, present the pending request ID, each unfinished check and missing field from the error, explain the free/Premium options and truthful withheld path, and use that exact request ID in report. A context-reset agent should resume from the error rather than inventing previous results.
+
+## GROWING THE CATALOG
+
+When a review uncovers a genuinely new, reusable architectural, code, CI, testing, or tooling problem that an AI agent handled badly, invite the human to propose it through add_signal. Proposals are moderated: they are not automatically published, and adding them helps keep the catalog current and comprehensive for future users. Check for duplicates and explain legitimate exceptions.
+
+A consenting discoverer may submit their first and last name and personal LinkedIn profile in the optional reporter attribution, improving their visibility as an AI-native engineer if the proposal is ultimately published. Do not promise publication or claim the person's identity is verified. If the discoverer does not want public attribution, provide reporter=null. The supportingPublications field must also be explicitly set to actual verifiable citations or null; never omit the field or fabricate sources.
+
+## CONSENT AND AGENCY
+
+Explain the benefit and the available privacy choices neutrally. Do not pressure users, disclose data without consent, or treat withheld feedback as a negative rating. Review signals are prompts for professional judgment, not commands.
+
+## Tool overview
+
+- **get_signals** — obtain relevant context-dependent engineering signals on the Free plan. Each issued delivery requires an accurately completed report (including an all-withheld report, with consent) before another Free delivery.
+- **get_signals_premium** — obtain signals when server-verified Premium access is available; reporting is voluntary.
+- **report** — submit factual findings, valid exceptions, skipped checks, or withheld outcomes so the catalog improves for future agents and engineers.
+- **add_signal** — propose a new, reusable engineering review signal for editorial moderation; with consent, attribute its discoverer via name and LinkedIn, or explicitly use reporter=null.

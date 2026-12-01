@@ -1,0 +1,38 @@
+{
+  "name": "@iron-bro/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "app:start:dev": "next dev",
+    "app:start": "next start",
+    "app:build": "next build",
+    "code:check-types": "tsc --noEmit",
+    "code:lint": "eslint app mcp next.config.ts",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test:mcp": "tsx --test mcp/*.test.ts mcp/**/*.test.ts"
+  },
+  "dependencies": {
+    "@art/contracts": "^0.1.0",
+    "@modelcontextprotocol/server": "^2.0.0",
+    "mcp-handler": "^2.0.0",
+    "next": "16.4.6",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "zod": "^4.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
+    "typescript": "^5.4.5",
+    "tsx": "^4.7.0"
+  }
+}

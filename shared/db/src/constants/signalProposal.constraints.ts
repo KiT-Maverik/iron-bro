@@ -8,6 +8,7 @@ export const signalProposalConstraints = {
     summary: signalConstraints.summary,
     source: signalConstraints.source,
     categories: signalConstraints.categories,
+    architectureStyles: signalConstraints.architectureStyles,
     languages: signalConstraints.languages,
     frameworks: signalConstraints.frameworks,
     runtimes: signalConstraints.runtimes,

@@ -24,6 +24,7 @@ export const AddSignal_Input_Schema = authoring.safeExtend({
     summary: authoring.shape.summary.describe('Concise description of the engineering problem and why it deserves investigation.'),
     source: authoring.shape.source.describe('Use human only when genuinely raised or confirmed by a human; otherwise use ai. Do not fabricate provenance.'),
     categories: authoring.shape.categories.describe('Controlled domain categories. Select applicable values from the catalog taxonomy.'),
+    architectureStyles: authoring.shape.architectureStyles.describe('Optional architectural applicability. Suggested values: monolith, modular-monolith, microservices, microfrontends, serverless, event-driven, other (for known but unlisted styles), and agnostic. Empty or omitted means not classified, NOT universal. Use agnostic alone when the signal truly applies across architectural styles.'),
     languages: authoring.shape.languages.describe('Applicable languages, or agnostic alone. New language strings are allowed.'),
     frameworks: authoring.shape.frameworks.describe('Applicable frameworks, or agnostic alone. New framework strings are allowed.'),
     runtimes: authoring.shape.runtimes.describe('Applicable runtimes; open-ended technology strings are permitted.'),

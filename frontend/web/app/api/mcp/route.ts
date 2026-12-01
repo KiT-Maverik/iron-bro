@@ -1,0 +1,32 @@
+import { createMcpHandler } from "mcp-handler";
+
+import {
+  registerAddSignal,
+  registerGetSignals,
+  registerGetSignalsPremium,
+  registerReport,
+} from "../../../mcp";
+import { IRON_BRO_SERVER_INSTRUCTIONS } from "../../../mcp/serverInstructions";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+/**
+ * Single MCP Streamable HTTP endpoint. Actual tool registration and logic
+ * live independently under frontend/web/mcp/<toolName>/<toolName>.ts.
+ * Registration uses the barrel only; no DB access takes place in this route.
+ */
+const handler = createMcpHandler(
+  (server) => {
+    registerGetSignals(server);
+    registerGetSignalsPremium(server);
+    registerReport(server);
+    registerAddSignal(server);
+  },
+  {
+    serverInfo: { name: "iron-bro", version: "0.1.0" },
+    instructions: IRON_BRO_SERVER_INSTRUCTIONS,
+  },
+);
+
+export { handler as GET, handler as POST };

@@ -1,4 +1,4 @@
-import type { TechnologyFacetArray } from '../constants/signal.constraints.js';
+import type { ArchitectureStyleArray, TechnologyFacetArray } from '../constants/signal.constraints.js';
 import type { SignalReporter, SignalSupportingPublication } from '../schemas/signalAttribution.schema.js';
 
 import { inArray, sql } from 'drizzle-orm';
@@ -26,6 +26,7 @@ export const SignalProposals_Table = pgTable(
         summary: text('summary').notNull(),
         source: text('source', { enum: signalProposalConstraints.source.enum }).notNull(),
         categories: SignalCategory_Enum('categories').array().notNull().default(sql`ARRAY[]::signal_category[]`),
+        architectureStyles: text('architecture_styles').array().$type<ArchitectureStyleArray>().notNull().default(sql`ARRAY[]::text[]`),
         languages: text('languages').array().$type<TechnologyFacetArray<'languages'>>().notNull().default(sql`ARRAY[]::text[]`),
         frameworks: text('frameworks').array().$type<TechnologyFacetArray<'frameworks'>>().notNull().default(sql`ARRAY[]::text[]`),
         runtimes: text('runtimes').array().$type<TechnologyFacetArray<'runtimes'>>().notNull().default(sql`ARRAY[]::text[]`),
@@ -54,6 +55,7 @@ export const SignalProposals_Table = pgTable(
         check('signal_proposals_source_valid', inArray(table.source, [...signalProposalConstraints.source.enum]).inlineParams()),
         check('signal_proposals_languages_agnostic_exclusive', sql`NOT ('agnostic' = ANY(${table.languages})) OR ${table.languages} = ARRAY['agnostic']::text[]`),
         check('signal_proposals_frameworks_agnostic_exclusive', sql`NOT ('agnostic' = ANY(${table.frameworks})) OR ${table.frameworks} = ARRAY['agnostic']::text[]`),
+        check('signal_proposals_architecture_styles_agnostic_exclusive', sql`NOT ('agnostic' = ANY(${table.architectureStyles})) OR ${table.architectureStyles} = ARRAY['agnostic']::text[]`),
         check('signal_proposals_review_consistent', sql`
             (${table.status} = 'pending' AND ${table.reviewedAt} IS NULL AND ${table.approvedSignalId} IS NULL)
             OR (${table.status} = 'approved' AND ${table.reviewedAt} IS NOT NULL AND ${table.approvedSignalId} IS NOT NULL)
