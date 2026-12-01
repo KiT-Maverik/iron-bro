@@ -20,4 +20,6 @@ export const signalProposalConstraints = {
     detection: signalConstraints.detection,
     remediation: signalConstraints.remediation,
     exceptions: signalConstraints.exceptions,
+    supportingPublications: signalConstraints.supportingPublications,
+    reporter: signalConstraints.reporter,
 } as const satisfies RefinementConfig;
