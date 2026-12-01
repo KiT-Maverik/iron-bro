@@ -12,9 +12,7 @@
   "include": [
     "index.ts",
     "mcp/**/*.ts",
-    "api/index.ts",
-    "api/mcp.ts",
-    "api/signals/**/*.ts"
+    "api/**/*.ts"
   ],
   "exclude": [
     "node_modules",

@@ -1,7 +1,7 @@
 {
   "name": "@art/contracts",
   "version": "0.1.0",
-  "description": "Iron Bro public MCP tool contracts and validation schemas",
+  "description": "Iron Bro MCP and HTTP API Zod contracts",
   "type": "module",
   "files": [
     "dist"
@@ -20,12 +20,9 @@
   },
   "dependencies": {
     "@art/db": "^0.1.0",
-    "axios": "^1.20.0",
     "zod": "^4.5.4"
   },
   "devDependencies": {
-    "@mui/x-data-grid": "^9.14.0",
-    "@types/jest": "^30.0.0",
     "@types/node": "^24.3.1",
     "tsc-alias": "^1.8.10"
   },
