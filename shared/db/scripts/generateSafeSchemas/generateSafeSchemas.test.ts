@@ -10,6 +10,7 @@ const scriptDirectory = path.resolve(import.meta.dirname);
 const packageRoot = path.resolve(scriptDirectory, '../..');
 const scriptPath = path.join(scriptDirectory, 'generateSafeSchemas.utils.ts');
 const npxCommand = process.platform === 'win32' ? 'npx.cmd' : 'npx';
+import { signalConstraints } from '../../src/constants/signal.constraints.js';
 
 describe('Scripts', () => {
     describe('generateSafeSchemas', () => {
@@ -40,13 +41,13 @@ describe('Scripts', () => {
                 assert.match(content, /\.strict\(\);/);
 
                 if (entityName === 'Signal' || entityName === 'SignalProposal') {
-                    for (const field of ['supportingPublications', 'reporter']) {
+                    for (const field of ['architectureStyles', 'supportingPublications', 'reporter']) {
                         assert.ok(content.includes(field), `Missing ${field} from generated ${entityName} schema`);
                     }
                 }
 
                 if (entityName === 'Signal') {
-                    for (const category of ['architecture', 'ci', 'context', 'dependencies', 'documentation', 'frontend', 'github', 'mcp', 'security', 'skills', 'testing', 'tooling', 'types']) {
+                    for (const category of signalConstraints.categories.items.enum) {
                         assert.ok(content.includes(category), `Missing category ${category} from generated signal schema`);
                     }
                     for (const removed of ['legacyId', 'basis', 'conversationContext']) {
