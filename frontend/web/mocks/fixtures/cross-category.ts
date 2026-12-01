@@ -1,5 +1,5 @@
 /* Development-only fixtures transcribed from the existing signals Markdown catalog. */
-import type { GetSignal_Output } from '@art/contracts/api';
+import type { PublicSignal } from '@iron-bro/contracts/api';
 
 export const architectureAndCrossCategorySamples = [
   {
@@ -227,4 +227,4 @@ export const architectureAndCrossCategorySamples = [
     "supportingPublications": null,
     "reporter": null
   }
-] satisfies GetSignal_Output[];
+] satisfies PublicSignal[];

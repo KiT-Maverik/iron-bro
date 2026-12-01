@@ -1,13 +1,13 @@
 import { http, HttpResponse } from 'msw';
 
-import { apiModule, visitorRoute } from '@art/api';
+import { apiModule, visitorRoute } from '@iron-bro/api';
 import {
   GetSignal_Input_Schema,
   GetSignal_Output_Schema,
   ListSignals_Input_Schema,
   ListSignals_Output_Schema,
   PublicSignalSummary_Schema,
-} from '@art/contracts/api';
+} from '@iron-bro/contracts/api';
 
 import { mockSignals } from './fixtures';
 
@@ -75,6 +75,14 @@ export const signalHandlers = [
         { status: 404 },
       );
     }
-    return HttpResponse.json(GetSignal_Output_Schema.parse(signal));
+    return HttpResponse.json(GetSignal_Output_Schema.parse({
+      ...signal,
+      // Development mocks carry no real metrics. Never invent public credibility data.
+      statistics: {
+        available: false,
+        delivery: {}, checkStatus: {}, finding: {},
+        userVerdict: {}, fixStatus: {}, userNote: {},
+      },
+    }));
   }),
 ] as const;
