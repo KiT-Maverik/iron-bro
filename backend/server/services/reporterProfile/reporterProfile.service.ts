@@ -31,7 +31,7 @@ const ensureUser = async (userId: string) => {
   if (!user) throw new McpHttpError(403, 'UNKNOWN_USER', 'Account is not provisioned');
 };
 
-// Intended for reuse inside the get_signals transaction without querying an independent connection.
+// A lightweight existence check for add_signal opt-in; get_signals checks within its own transaction.
 export async function getReporterProfilePresence(userId: string): Promise<boolean> {
   const [row] = await db.select({userId: ReporterProfiles_Table.userId})
     .from(ReporterProfiles_Table).where(eq(ReporterProfiles_Table.userId, userId)).limit(1);

@@ -10,6 +10,10 @@ import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals'
 import { GetSignalsPremium_Input_Schema, GetSignalsPremium_Output_Schema } from './getSignalsPremium';
 import { Report_Input_Schema, Report_Validation_Schema } from './report';
 import { ReportRequired_Error_Schema } from './reportRequired';
+import {
+    CreateReporterProfile_Input_Schema, GetReporterProfile_Input_Schema,
+    GetReporterProfile_Output_Schema, UpdateReporterProfile_Input_Schema,
+} from './reporterProfile';
 import { IRON_BRO_MCP_INSTRUCTIONS, MCP_TOOL_DEFINITIONS } from './tools';
 
 const pendingId = '11111111-1111-4111-8111-111111111111';
@@ -152,6 +156,39 @@ describe('MCP contract tools', () => {
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, approvedSignalId: 'CI-001' }).success, false);
     });
 
+    test('reporter profile tools use explicit consent and never accept caller-supplied IDs', () => {
+        const profile = {
+            firstName: 'Ada', lastName: 'Lovelace',
+            linkedinUrl: 'https://www.linkedin.com/in/ada-lovelace',
+            showOnLeaderboard: false,
+        };
+        assert.equal(GetReporterProfile_Input_Schema.safeParse({}).success, true);
+        assert.equal(GetReporterProfile_Input_Schema.safeParse({userId: pendingId}).success, false);
+        assert.equal(CreateReporterProfile_Input_Schema.safeParse(profile).success, true);
+        assert.equal(CreateReporterProfile_Input_Schema.safeParse({...profile, userId: pendingId}).success, false);
+        assert.equal(CreateReporterProfile_Input_Schema.safeParse({...profile, reporterUserId: pendingId}).success, false);
+        assert.equal(CreateReporterProfile_Input_Schema.safeParse({...profile, showOnLeaderboard: undefined}).success, false);
+        assert.equal(CreateReporterProfile_Input_Schema.safeParse({...profile, linkedinUrl: 'https://linkedin.com/company/iron-bro'}).success, false);
+        assert.equal(GetReporterProfile_Output_Schema.safeParse({exists: false, profile: null}).success, true);
+        assert.equal(GetReporterProfile_Output_Schema.safeParse({exists: true, profile}).success, true);
+        assert.equal(GetReporterProfile_Output_Schema.safeParse({exists: true, profile: {...profile, userId: pendingId}}).success, false);
+        assert.equal(UpdateReporterProfile_Input_Schema.safeParse({}).success, false);
+        assert.equal(UpdateReporterProfile_Input_Schema.safeParse({showOnLeaderboard: true}).success, true);
+        assert.equal(UpdateReporterProfile_Input_Schema.safeParse({userId: pendingId}).success, false);
+    });
+
+    test('get_signals always reports profile presence on both successful tiers', () => {
+        const base = {
+            requestId: pendingId, signals: [],
+            pagination: {totalMatches: 0, hasMore: false, nextCursor: null},
+        };
+        assert.equal(GetSignals_Output_Schema.safeParse({...base, isPremium: false}).success, false);
+        assert.equal(GetSignals_Output_Schema.safeParse({...base, isPremium: false, hasReporterProfile: false}).success, true);
+        assert.equal(GetSignals_Output_Schema.safeParse({...base, isPremium: false, hasReporterProfile: true}).success, true);
+        assert.equal(GetSignalsPremium_Output_Schema.safeParse({...base, isPremium: true}).success, false);
+        assert.equal(GetSignalsPremium_Output_Schema.safeParse({...base, isPremium: true, hasReporterProfile: true}).success, true);
+    });
+
     test('report accepts partial or withheld information but preserves DB cross-field validation', () => {
         const companyOnly = {
             requestId: pendingId,
@@ -189,6 +226,8 @@ describe('MCP contract tools', () => {
         });
         assert.equal(ReportRequired_Error_Schema.safeParse(error).success, true);
         assert.equal(error.hasReporterProfile, false);
+        const {hasReporterProfile: _status, ...withoutStatus} = error;
+        assert.equal(ReportRequired_Error_Schema.safeParse(withoutStatus).success, false);
         assert.equal(error.nextAction.tool, 'report');
     });
 });

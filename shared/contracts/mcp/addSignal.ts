@@ -58,9 +58,9 @@ export const AddSignalDatabaseProjection: z.ZodType<PublicProposalFields & {attr
 
 /**
  * Enforce the full DB authoring contract again at the server boundary.
- * This validator includes the more precise LinkedIn URL refinements and
- * required-null attribution semantics that are not fully expressible as
- * portable MCP JSON Schema.
+ * This validator preserves the strict publication contract at the backend
+ * boundary. Reporter identity and account IDs are not accepted through MCP;
+ * only the authenticated server can associate the submitted proposal.
  */
 export const AddSignal_Validation_Schema = authoring.safeExtend({ attributeToMyAccount: attributionConsent });
 

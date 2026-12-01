@@ -8,8 +8,8 @@ import { IRON_BRO_SERVER_INSTRUCTIONS } from "./serverInstructions";
 
 test("barrel exposes exactly six MCP tool registrations", () => {
   assert.deepEqual(Object.keys(tools).sort(), [
-    "registerAddSignal", "registerGetSignals", "registerGetSignalsPremium", "registerReport",
-    "registerGetReporterProfile", "registerCreateReporterProfile",
+    "registerAddSignal", "registerCreateReporterProfile", "registerGetReporterProfile",
+    "registerGetSignals", "registerGetSignalsPremium", "registerReport",
   ]);
 });
 
