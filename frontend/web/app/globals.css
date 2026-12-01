@@ -1,0 +1,8 @@
+:root { color-scheme: dark; font-family: Arial, Helvetica, sans-serif; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #090e12; color: #edf3ec; }
+a { color: inherit; }
+::selection { background: #c2fa89; color: #172211; }
+:focus-visible { outline: 2px solid #c2fa89; outline-offset: 5px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
