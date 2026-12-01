@@ -14,6 +14,8 @@ agentEnvironments: []
 supportingPublications:
   - title: "Refactoring.Guru — Message Chains"
     link: https://refactoring.guru/smells/message-chains
+  - title: "Refactoring.Guru — Hide Delegate"
+    link: https://refactoring.guru/hide-delegate
 reporter: null
 ---
 
@@ -29,7 +31,7 @@ Changes to intermediate structures propagate across callers.
 Trace chained access and determine whether it crosses ownership boundaries or depends on unstable structure.
 
 ## Remediation
-Expose the required capability at the appropriate boundary or simplify the representation.
+Expose a focused operation through the owner of the relevant relationship rather than making consumers traverse internal objects. Avoid proliferating trivial forwarding methods that conceal no meaningful boundary.
 
 ## Exceptions
 Fluent APIs, immutable data projections and intentional query builders can use long chains clearly.

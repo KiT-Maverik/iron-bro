@@ -14,6 +14,8 @@ agentEnvironments: []
 supportingPublications:
   - title: "Refactoring.Guru — Duplicate Code"
     link: https://refactoring.guru/smells/duplicate-code
+  - title: "Refactoring.Guru — Replace Temp with Query"
+    link: https://refactoring.guru/replace-temp-with-query
 reporter: null
 ---
 
@@ -29,7 +31,7 @@ Fixes can be applied inconsistently and verification effort increases.
 Compare semantics and change drivers rather than textual similarity; establish whether divergence is undesirable.
 
 ## Remediation
-Share the smallest cohesive rule or generate repeated representations from a canonical source.
+If several places calculate the same derived domain value, put the expression behind a clearly named pure computation and call it where needed. Verify repeated evaluation is safe: do not replace a cached local with expensive, stateful or non-deterministic recalculations.
 
 ## Exceptions
 Independent concepts with similar syntax, explicit test cases and deliberate boundary duplication may be appropriate.

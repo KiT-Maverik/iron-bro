@@ -14,6 +14,10 @@ agentEnvironments: []
 supportingPublications:
   - title: "Refactoring.Guru — Long Method"
     link: https://refactoring.guru/smells/long-method
+  - title: "Refactoring.Guru — Extract Method"
+    link: https://refactoring.guru/extract-method
+  - title: "Refactoring.Guru — Replace Method with Method Object"
+    link: https://refactoring.guru/replace-method-with-method-object
 reporter: null
 ---
 
@@ -29,7 +33,7 @@ Reviewers miss paths and small changes become risky.
 Trace inputs, branches, state changes and outputs; look for independently meaningful steps whose extraction reduces cognitive load.
 
 ## Remediation
-Extract cohesive operations or simplify control flow while preserving behavior with tests.
+Identify a cohesive sub-operation, make its inputs and outputs explicit, and replace the original block with a well-named call. When interdependent locals prevent extraction, introduce a short-lived calculation context with focused operations rather than leaking state into the public API; preserve evaluation order and test the behavior.
 
 ## Exceptions
 A linear algorithm or cohesive transaction may be clearer in one routine; length alone is insufficient.

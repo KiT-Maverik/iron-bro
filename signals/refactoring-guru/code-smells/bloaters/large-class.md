@@ -14,6 +14,8 @@ agentEnvironments: []
 supportingPublications:
   - title: "Refactoring.Guru — Large Class"
     link: https://refactoring.guru/smells/large-class
+  - title: "Refactoring.Guru — Extract Class"
+    link: https://refactoring.guru/extract-class
 reporter: null
 ---
 
@@ -29,7 +31,7 @@ Changes interfere with each other and isolated tests become difficult.
 Map methods and fields to responsibilities and inspect change history for independent reasons to modify them.
 
 ## Remediation
-Separate cohesive responsibilities behind explicit boundaries; retain a clear composition point.
+Group state and behavior by cohesive responsibility, extract a focused unit with explicit ownership, and delegate from the original entrypoint where necessary. Move only the fields required by the extracted behavior and preserve externally observable contracts.
 
 ## Exceptions
 A large but cohesive generated class, adapter or aggregate may be appropriate.

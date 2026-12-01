@@ -14,6 +14,8 @@ agentEnvironments: []
 supportingPublications:
   - title: "Refactoring.Guru — Middle Man"
     link: https://refactoring.guru/smells/middle-man
+  - title: "Refactoring.Guru — Remove Middle Man"
+    link: https://refactoring.guru/remove-middle-man
 reporter: null
 ---
 
@@ -29,7 +31,7 @@ Navigation and maintenance grow without corresponding isolation.
 Inspect forwarding methods and check whether the layer supplies authorization, adaptation, stability or another concrete benefit.
 
 ## Remediation
-Remove or consolidate unnecessary forwarding while preserving legitimate contracts.
+Eliminate pass-through methods or redirect callers toward an appropriate supported collaborator, while retaining boundaries that provide policy, security, stability or adaptation.
 
 ## Exceptions
 Facades, ports and adapters can be thin yet provide important architectural isolation.

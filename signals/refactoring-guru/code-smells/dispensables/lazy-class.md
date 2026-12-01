@@ -14,6 +14,8 @@ agentEnvironments: []
 supportingPublications:
   - title: "Refactoring.Guru — Lazy Class"
     link: https://refactoring.guru/smells/lazy-class
+  - title: "Refactoring.Guru — Inline Class"
+    link: https://refactoring.guru/inline-class
 reporter: null
 ---
 
@@ -29,7 +31,7 @@ Readers must traverse extra layers for trivial operations.
 Inspect consumers and the abstraction's policy, isolation, substitution and lifecycle responsibilities.
 
 ## Remediation
-Inline or consolidate the abstraction if no meaningful boundary is lost.
+If a class has no meaningful independent responsibility, move its members to the natural owner, redirect its consumers, then remove the redundant class. Preserve public compatibility or architectural boundaries where required.
 
 ## Exceptions
 Thin adapters, stable public contracts and dependency injection boundaries can justify minimal implementation.

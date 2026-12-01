@@ -14,6 +14,8 @@ agentEnvironments: []
 supportingPublications:
   - title: "Refactoring.Guru — Feature Envy"
     link: https://refactoring.guru/smells/feature-envy
+  - title: "Refactoring.Guru — Move Method"
+    link: https://refactoring.guru/move-method
 reporter: null
 ---
 
@@ -29,7 +31,7 @@ Rules become duplicated and representation changes propagate to consumers.
 Trace data access and policy ownership; identify whether moving behavior would reduce knowledge of internals.
 
 ## Remediation
-Place the policy with its rightful owner or expose a focused capability.
+Move behavior toward the component that owns the data and invariants it uses most, updating call sites or preserving a narrow compatibility delegate when needed. Keep cross-domain orchestration in an appropriate coordinator.
 
 ## Exceptions
 Orchestration, reporting and functional transformations may intentionally operate on external data.
