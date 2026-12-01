@@ -3,7 +3,9 @@ import { z } from 'zod';
 import {
     ReviewProjectContextPatch_Schema,
     ReviewSession_Select_Schema,
-    SignalAttribution_Schema,
+    signalConstraints,
+    supportingPublicationConstraints,
+    signalReporterConstraints,
     Signal_Select_Schema,
     technologyFacetKeys,
 } from '@art/db/safe';
@@ -34,6 +36,32 @@ const signalFields = Signal_Select_Schema.pick({
     reporter: true,
 });
 
+/**
+ * JSON-Schema-compatible public projections of nested DB attribution. The
+ * authoring validator in @art/db/safe performs additional provenance checks.
+ * Keep custom Zod refinements OUT of tool-advertised JSON schemas.
+ */
+export const McpPublication_Schema = z.object({
+    title: z.string()
+        .min(supportingPublicationConstraints.title.minLength)
+        .max(supportingPublicationConstraints.title.maxLength)
+        .describe('Title of a publicly accessible supporting publication.'),
+    link: z.url().describe('Web link to the cited publication (HTTP or HTTPS).'),
+}).strict().describe('Source citation; does not imply that the publisher endorses the finding.');
+
+export const McpReporter_Schema = z.object({
+    firstName: z.string()
+        .min(signalReporterConstraints.firstName.minLength)
+        .max(signalReporterConstraints.firstName.maxLength)
+        .describe('First name of the consenting signal discoverer.'),
+    lastName: z.string()
+        .min(signalReporterConstraints.lastName.minLength)
+        .max(signalReporterConstraints.lastName.maxLength)
+        .describe('Last name of the consenting signal discoverer.'),
+    linkedinUrl: z.url().regex(/^https:\/\/(?:www\.)?linkedin\.com\/(?:in|pub)\/[^/?#]+/i)
+        .describe('HTTPS URL of a personal LinkedIn profile; no company pages.'),
+}).strict().describe('Self-reported signal discoverer; not proof of authorship or employment.');
+
 export const McpSignal_Schema = signalFields.safeExtend({
     id: signalFields.shape.id.describe('Stable signal identifier to reference in a later report.'),
     name: signalFields.shape.name.describe('Human-readable name of this potential engineering anti-pattern.'),
@@ -51,12 +79,12 @@ export const McpSignal_Schema = signalFields.safeExtend({
     detection: signalFields.shape.detection.describe('How the agent should investigate this signal in the actual project.'),
     remediation: signalFields.shape.remediation.describe('Potential remedy if the signal is relevant and verified.'),
     exceptions: signalFields.shape.exceptions.describe('Conditions where the flagged practice may be reasonable.'),
-    supportingPublications: SignalAttribution_Schema.shape.supportingPublications.describe(
-        'Supporting publication citations, or null if the catalog has no disclosed publications. Not proof of endorsement.',
-    ),
-    reporter: SignalAttribution_Schema.shape.reporter.describe(
-        'Consented, self-reported signal discoverer and LinkedIn profile, or null. Never treat as verified identity.',
-    ),
+    supportingPublications: z.array(McpPublication_Schema)
+        .min(signalConstraints.supportingPublications.minItems)
+        .nullable()
+        .describe('Supporting publication citations, or null if none were disclosed. Not proof of endorsement.'),
+    reporter: McpReporter_Schema.nullable()
+        .describe('Consented, self-reported signal discoverer and LinkedIn profile, or null. Never treat as verified identity.'),
 }).describe('Published Iron Bro signal: a hypothesis to investigate, not an automatic code-quality verdict.');
 
 type SignalMcpProjection = Pick<
