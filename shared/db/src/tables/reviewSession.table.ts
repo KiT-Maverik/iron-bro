@@ -3,17 +3,16 @@ import { boolean, check, index, jsonb, pgTable, text, timestamp, uniqueIndex, uu
 
 import { reviewSessionConstraints, reportDisclosureValue } from '../constants/reviewSession.constraints.js';
 
+import type { TechnologyFacetArray, TechnologyFacetKey } from '../constants/signal.constraints.js';
+
 import { Users_Table } from './user.table';
 
-export type ReviewProjectFacet = string[] | typeof reportDisclosureValue;
+/** Each technology facet accepts suggested values and arbitrary new strings. */
+export type ReviewProjectFacet<K extends TechnologyFacetKey = TechnologyFacetKey> =
+    TechnologyFacetArray<K> | typeof reportDisclosureValue;
 
 export type ReviewProjectContext = Partial<{
-    languages: ReviewProjectFacet;
-    frameworks: ReviewProjectFacet;
-    runtimes: ReviewProjectFacet;
-    ecosystems: ReviewProjectFacet;
-    tools: ReviewProjectFacet;
-    agentEnvironments: ReviewProjectFacet;
+    [K in TechnologyFacetKey]: ReviewProjectFacet<K>;
 }>;
 
 /**
