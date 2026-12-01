@@ -11,7 +11,7 @@ export const GetSignals_Output_Schema = McpSignalDelivery_Schema.safeExtend({
         'Always false for this free signal delivery. The user must report the delivered checks (or explicitly withhold them) before another free request.',
     ),
 }).describe(
-    'Successful free signal delivery. Save requestId and report each issued signal before another free delivery. REPORT_REQUIRED failures are described by ReportRequired_Error_Schema.',
+    'Successful free signal delivery with exact totalMatches, hasMore and nextCursor. Continue with the same filters and nextCursor only after reporting this delivery; REPORT_REQUIRED errors describe unfinished checks.',
 );
 
 export type GetSignals_Input = z.input<typeof GetSignals_Input_Schema>;
