@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
     supportingPublicationConstraints,
     signalReporterConstraints,
+    signalConstraints,
 } from '../constants/signal.constraints.js';
 
 /** Supporting references are citations, not proof that the source endorses the signal. */
@@ -35,10 +36,18 @@ export const SignalReporter_Schema = z.object({
     }, 'Reporter LinkedIn URL must be an HTTPS personal profile link'),
 }).strict();
 
-/** Validate these JSONB fields before inserting or approving catalog records. */
+/**
+ * Authoring contract: both properties MUST be supplied explicitly.
+ * null = the author explicitly confirms no publication / no named reporter.
+ * A non-empty array = specific supporting publications; an empty array is rejected
+ * to prevent silently skipping the evidence decision.
+ * A proposal or publication workflow must validate this contract before persistence.
+ */
 export const SignalAttribution_Schema = z.object({
-    supportingPublications: z.array(SignalSupportingPublication_Schema).nullable().optional(),
-    reporter: SignalReporter_Schema.nullable().optional(),
+    supportingPublications: z.array(SignalSupportingPublication_Schema)
+        .min(signalConstraints.supportingPublications.minItems)
+        .nullable(),
+    reporter: SignalReporter_Schema.nullable(),
 }).strict();
 
 export type SignalSupportingPublication = z.infer<typeof SignalSupportingPublication_Schema>;
