@@ -18,6 +18,12 @@ supportingPublications:
     link: https://refactoring.guru/remove-middle-man
   - title: "Refactoring.Guru — Replace Delegation with Inheritance"
     link: https://refactoring.guru/replace-delegation-with-inheritance
+  - title: "Refactoring.Guru — Decorator"
+    link: https://refactoring.guru/design-patterns/decorator
+  - title: "Refactoring.Guru — Facade"
+    link: https://refactoring.guru/design-patterns/facade
+  - title: "Refactoring.Guru — Proxy"
+    link: https://refactoring.guru/design-patterns/proxy
 reporter: null
 ---
 
@@ -38,6 +44,8 @@ Every added delegate operation requires another forwarding API and associated ma
 Apply **Remove Middle Man** selectively: expose the supported delegate when that relationship is intentionally public, update callers to invoke it directly and remove redundant forwarding methods. If the entire shell has no remaining responsibility, assess **Inline Class** or eliminate it after verifying external consumers and DI wiring. Keep a small focused facade when it enforces a contract; for partial wrappers, remove only the forwarding paths that add no value. Verify authorization, error translation, initialization, method binding and compatibility tests before simplifying.
 
 **Replace Delegation with Inheritance** is an option only when the wrapper satisfies the delegate's full subtype contract and the forwarding layer adds no independent responsibility. If a true is-a relationship cannot be demonstrated, do not introduce inheritance to save forwarding methods: selectively **Remove Middle Man**, retain a justified facade, or redesign the boundary.
+
+**Pattern distinction:** A Decorator adds cross-cutting behavior around an operation; a Facade deliberately limits subsystem knowledge; a Proxy controls access, lifecycle or remote interaction. None is a Middle Man solely because it delegates. Confirm absence of transformation, authorization, retries, observability, compatibility or other boundary value before recommending removal. Several wrappers may be intentional when the responsibilities and ordering remain explicit.
 
 ## Exceptions
 A **Proxy**, **Decorator**, facade, anti-corruption layer or port may be intentionally thin while protecting security, observability, transactions, upgrade boundaries or public compatibility. A forwarding class is not a smell when its *role* remains independently valuable even if its implementation currently delegates.
