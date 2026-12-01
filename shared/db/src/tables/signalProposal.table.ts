@@ -1,3 +1,5 @@
+import type { TechnologyFacetArray } from '../constants/signal.constraints.js';
+
 import { inArray, sql } from 'drizzle-orm';
 import { check, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
@@ -23,12 +25,12 @@ export const SignalProposals_Table = pgTable(
         summary: text('summary').notNull(),
         source: text('source', { enum: signalProposalConstraints.source.enum }).notNull(),
         categories: SignalCategory_Enum('categories').array().notNull().default(sql`ARRAY[]::signal_category[]`),
-        languages: text('languages').array().notNull().default(sql`ARRAY[]::text[]`),
-        frameworks: text('frameworks').array().notNull().default(sql`ARRAY[]::text[]`),
-        runtimes: text('runtimes').array().notNull().default(sql`ARRAY[]::text[]`),
-        ecosystems: text('ecosystems').array().notNull().default(sql`ARRAY[]::text[]`),
-        tools: text('tools').array().notNull().default(sql`ARRAY[]::text[]`),
-        agentEnvironments: text('agent_environments').array().notNull().default(sql`ARRAY[]::text[]`),
+        languages: text('languages').array().$type<TechnologyFacetArray<'languages'>>().notNull().default(sql`ARRAY[]::text[]`),
+        frameworks: text('frameworks').array().$type<TechnologyFacetArray<'frameworks'>>().notNull().default(sql`ARRAY[]::text[]`),
+        runtimes: text('runtimes').array().$type<TechnologyFacetArray<'runtimes'>>().notNull().default(sql`ARRAY[]::text[]`),
+        ecosystems: text('ecosystems').array().$type<TechnologyFacetArray<'ecosystems'>>().notNull().default(sql`ARRAY[]::text[]`),
+        tools: text('tools').array().$type<TechnologyFacetArray<'tools'>>().notNull().default(sql`ARRAY[]::text[]`),
+        agentEnvironments: text('agent_environments').array().$type<TechnologyFacetArray<'agentEnvironments'>>().notNull().default(sql`ARRAY[]::text[]`),
         description: text('description'),
         problem: text('problem').notNull(),
         consequences: text('consequences').notNull(),
