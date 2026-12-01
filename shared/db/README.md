@@ -81,6 +81,29 @@ The report content is intended primarily for **aggregate signal frequency and us
 
 **Company attribution is self-reported and unverified.** A report containing `company: 'Netflix'` must not be presented as confirmed work by Netflix, employment, endorsement, or independent validation of a finding. An eventual company-backed credibility badge or public company name requires a separate, verified and consented process, beyond the current DB/MCP contract. Agent output is self-reported and not independently verified by virtue of being submitted.
 
+## Optional publications and reporter attribution
+
+Both `signals` and `signal_proposals` have two optional nullable JSONB fields, with no extra tables:
+
+```ts
+{
+    supportingPublications: [
+        { title: 'A related research publication', link: 'https://example.org/research' }
+    ],
+    reporter: {
+        firstName: 'Ada',
+        lastName: 'Lovelace',
+        linkedinUrl: 'https://www.linkedin.com/in/example-profile'
+    }
+}
+```
+
+`supportingPublications` is a list of independent source citations. Each entry requires a non-blank title (max 300 characters) and an HTTP(S) URL. `reporter` identifies the **claimed discoverer of the catalog signal**, not the reviewer who ran a specific `review_checks` row. If present, it requires first name, last name (max 100 characters each), and an HTTPS personal LinkedIn profile URL. Both fields may be absent/null, and an empty publications list is valid.
+
+The browser-safe `SignalAttribution_Schema`, `SignalSupportingPublication_Schema`, `SignalReporter_Schema` and inferred types are exported from `@art/db/safe`. The field metadata lives in `signalConstraints` and is reused by `signalProposalConstraints`. **Validate these two JSONB fields using `SignalAttribution_Schema` before inserting proposals or publishing signals.** Drizzle's generated insert/select schema for JSONB does not itself enforce the nested title/URL/profile rules; database `CHECK` constraints only enforce the top-level JSONB array/object types.
+
+Because reporter details may become public alongside a published signal, the submission/publishing workflow must obtain the reporter's permission to display the name and LinkedIn URL. Do not infer a reporter from a company, source code, or a tool invocation. Publication links and LinkedIn profiles are unverified attribution and **do not automatically prove authorship, corporate endorsement or finding validity**; moderation may verify references separately.
+
 ## Signal taxonomy and provenance
 
 `signals.categories` and `signal_proposals.categories` use the same strict PostgreSQL `signal_category` enum: `architecture`, `ci`, `context`, `dependencies`, `documentation`, `frontend`, `github`, `mcp`, `security`, `skills`, `testing`, `tooling`, `types`. Technology facets on signals and proposals are open `text[]`; an exclusive `['agnostic']` marker is supported for languages and frameworks.
