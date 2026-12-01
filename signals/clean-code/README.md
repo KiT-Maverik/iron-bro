@@ -28,7 +28,7 @@ We extract **independent, testable failure modes**, not every preferred programm
 | --- | --- | --- |
 | 1 | Chapters 6–8: Objects and Data Structures; Error Handling; Boundaries (pp. 93–120) | **Completed: CC-027–CC-033 (7 new); AR-005, TL-008, TE-010 enriched** |
 | 2 | Chapters 9–12: Unit Tests; Classes; Systems; Emergence (pp. 121–176) | **Completed: CC-034–CC-037 (4 new); TE-002/003/020/006, AR-005/009 enriched** |
-| 3 | Chapter 13 and Appendix A: Concurrency | Pending |
+| 3 | Chapter 13 and Appendix A: Concurrency (pp. 177–192, 317–348) | **Completed: CC-038–CC-044 (7 new); CC-016, TE-019, AR-005 enriched** |
 | 4 | Chapters 2–5: Meaningful Names; Functions; Comments; Formatting | Pending |
 | 5 | Chapters 14–16: case studies and remediation/evidence examples | Pending |
 
@@ -46,6 +46,19 @@ We extract **independent, testable failure modes**, not every preferred programm
 - **Chapter 12 — Emergence (pp. 171–176):** *Runs All the Tests* and incremental refactoring → **CC-037** when a behavior-preserving transformation lacks credible validation; *No Duplication* → RG-CS-014 (PR #30) / AR-015 when there are multiple independent sources of truth; *Expressive* → CC-022 and AR-006; *Minimal Classes and Methods* → AR-009 (avoid gratuitous abstractions). Kent Beck's four design rules are not treated as automatic numeric thresholds.
 
 **Stage 2 newly authored:** CC-034–CC-037 (4). **Enriched:** TE-002, TE-003, TE-020, TE-006, AR-005, AR-009 (6). Preserve existing IDs and attribution. All new documents link to the official Pearson edition with precise chapter/topic/page.
+
+### Stage 3 source coverage and deduplication
+
+- **Chapter 13 (pp. 177–192), Why Concurrency? / Myths and Misconceptions:** The book distinguishes I/O-bound overlap from CPU-bound throughput and identifies overhead and design costs → **CC-044**, only when a performance-relevant concurrency choice lacks fitting workload evidence. No universal recommendation to add threads or always parallelize.
+- **Challenges / Concurrency Defense Principles (pp. 180–182):** Lost updates and shared mutable data → **CC-016 enriched** with composite operations and source citation; splitting concurrency policy from domain logic → **AR-005 enriched**. Copying data, worker-local ownership and standard thread-safe primitives are contextual remedies, not mandatory new pattern IDs.
+- **Know Your Library / Know Your Execution Models (pp. 182–185):** Atomic primitives and thread-safe collections support **CC-016**; producer–consumer queue bounds and the appendix's unbounded thread-per-request implementation → **CC-039**; readers–writers starvation, unfair priority and unsuccessful retries → **CC-041**.
+- **Beware Dependencies Between Synchronized Methods (p. 185); Appendix A pp. 328–333:** Each method being synchronized does **not** make a sequence of two calls atomic. The book compares risky repeated client-side locking, a server-owned atomic operation and adapters for third-party implementations → **CC-016 enriched**, not duplicated.
+- **Keep Synchronized Sections Small (p. 185); Appendix A Increasing Throughput (pp. 333–335):** a lock spans unrelated or blocking work → **CC-042**, provided correctness-preserving narrowing is possible and contention is evidenced.
+- **Writing Correct Shut-Down Code Is Hard (p. 186):** parent/worker or producer/consumer shutdown leaves a blocked waiter → **CC-040**. Ordinary operation ordering belongs to CC-018; cyclic resource deadlock is different.
+- **Deadlock, starvation and livelock (pp. 183–185; Appendix A pp. 335–339):** circular wait while retaining exclusive resources → **CC-038**; runnable participants without progress or fairness → **CC-041**. These have separate fixes; breaking hold-and-wait may itself create livelock.
+- **Testing Threaded Code (pp. 186–190); Appendix A Testing Multithreaded Code (pp. 339–342):** missing credible interleaving coverage → **CC-043**, while spurious failures dismissed as one-offs and uncontrolled retries → **TE-019 enriched**. Passing stress tests reduce risk, but cannot prove all schedules safe. Controlled scheduling and portable stress/testing tools are possible *methods*, not required vendors or an insistence on arbitrary thread counts.
+
+**Stage 3 newly authored:** CC-038–CC-044 (7). **Enriched:** CC-016, TE-019, AR-005 (3). Each new signal includes actionable detection, falsification checks, conditional remediation, exceptions and an official book publication with chapter/appendix page citations. Existing IDs and attribution are preserved; no changes to MCP, backend or DB. Do not confuse book-era Java 5 performance claims with current benchmarks.
 
 All new signals cite the book via the official Pearson publication and include an exact chapter/topic and printed page reference. For signals owned by open [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30), add book publication citations after integration; do not copy those draft documents into this PR.
 
