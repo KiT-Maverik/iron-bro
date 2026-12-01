@@ -12,14 +12,17 @@ import { McpPublication_Schema, McpReporter_Schema } from './common';
 /** The service owns identity, moderation status, timestamps and approval state. */
 const authoring = SignalProposalAuthoring_Schema.omit({
     id: true,
-    submittedByUserId: true,
+    reporterUserId: true,
     status: true,
     approvedSignalId: true,
     createdAt: true,
     reviewedAt: true,
 });
 
+const accountConsent = z.boolean().describe('Required explicit decision: true only if the authenticated human is the named reporter and expressly consents to linking this contribution to their account, including future contributor statistics. Otherwise false. Never infer consent.');
+
 export const AddSignal_Input_Schema = authoring.safeExtend({
+    attributeToMyAccount: accountConsent,
     name: authoring.shape.name.describe('Short and specific proposed signal name, not a generic best-practice slogan.'),
     summary: authoring.shape.summary.describe('Concise description of the engineering problem and why it deserves investigation.'),
     source: authoring.shape.source.describe('Use human only when genuinely raised or confirmed by a human; otherwise use ai. Do not fabricate provenance.'),
@@ -49,7 +52,7 @@ export const AddSignal_Input_Schema = authoring.safeExtend({
 // Enforce compatibility with the table-inferred insert data; server-only keys excluded.
 type PublicProposalFields = Omit<
     SignalProposal_Insert,
-    'id' | 'submittedByUserId' | 'status' | 'approvedSignalId' | 'createdAt' | 'reviewedAt'
+    'id' | 'reporterUserId' | 'status' | 'approvedSignalId' | 'createdAt' | 'reviewedAt'
 >;
 export const AddSignalDatabaseProjection: z.ZodType<PublicProposalFields> = AddSignal_Input_Schema;
 
@@ -59,7 +62,12 @@ export const AddSignalDatabaseProjection: z.ZodType<PublicProposalFields> = AddS
  * required-null attribution semantics that are not fully expressible as
  * portable MCP JSON Schema.
  */
-export const AddSignal_Validation_Schema = authoring;
+export const AddSignal_Validation_Schema = authoring.safeExtend({
+    attributeToMyAccount: accountConsent,
+}).refine(input => !input.attributeToMyAccount || input.reporter !== null, {
+    path: ['attributeToMyAccount'],
+    message: 'Account attribution requires a consenting named reporter.',
+});
 
 export const AddSignal_Output_Schema = z.object({
     proposalId: SignalProposal_Select_Schema.shape.id.describe('UUID of the queued signal proposal.'),

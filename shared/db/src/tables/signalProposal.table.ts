@@ -14,9 +14,6 @@ export const SignalProposals_Table = pgTable(
     'signal_proposals',
     {
         id: uuid('id').defaultRandom().primaryKey(),
-        submittedByUserId: uuid('submitted_by_user_id')
-            .notNull()
-            .references(() => Users_Table.id, { onDelete: 'restrict' }),
         status: text('status', { enum: signalProposalConstraints.status.enum })
             .notNull()
             .default('pending'),
@@ -43,12 +40,15 @@ export const SignalProposals_Table = pgTable(
         supportingPublications: jsonb('supporting_publications').$type<SignalSupportingPublication[]>(),
         /** Nullable SQL column; authoring must explicitly supply a reporter or null. */
         reporter: jsonb('reporter').$type<SignalReporter>(),
+        /** Never link a submission to its account without explicit self-attribution consent. */
+        reporterUserId: uuid('reporter_user_id').references(() => Users_Table.id, { onDelete: 'set null' }),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
         reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
     },
     (table) => [
         index('signal_proposals_status_created_idx').on(table.status, table.createdAt),
-        index('signal_proposals_submitted_by_idx').on(table.submittedByUserId),
+        index('signal_proposals_reporter_user_idx').on(table.reporterUserId),
+        check('signal_proposals_reporter_user_requires_reporter', sql`${table.reporterUserId} IS NULL OR ${table.reporter} IS NOT NULL`),
         check('signal_proposals_status_valid', inArray(table.status, [...signalProposalConstraints.status.enum]).inlineParams()),
         check('signal_proposals_supporting_publications_array', sql`${table.supportingPublications} IS NULL OR jsonb_typeof(${table.supportingPublications}) = 'array'`),
         check('signal_proposals_reporter_object', sql`${table.reporter} IS NULL OR jsonb_typeof(${table.reporter}) = 'object'`),

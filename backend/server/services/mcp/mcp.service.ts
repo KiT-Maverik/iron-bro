@@ -188,10 +188,10 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
 }
 
 export async function proposeSignal(raw: AddSignalApi_Request, userId: string) {
-  const input = AddSignal_Validation_Schema.parse(raw);
+  const { attributeToMyAccount, ...input } = AddSignal_Validation_Schema.parse(raw);
   await checkIdentityExists(db, userId);
   const [created] = await db.insert(SignalProposals_Table)
-    .values({...input, submittedByUserId: userId, status: 'pending'})
+    .values({...input, reporterUserId: attributeToMyAccount ? userId : null, status: 'pending'})
     .returning({id: SignalProposals_Table.id});
   if (!created) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not queue proposal');
   return AddSignalApi_Response_Schema.parse({

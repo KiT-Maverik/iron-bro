@@ -2,9 +2,10 @@ import type { ArchitectureStyleArray, TechnologyFacetArray } from '../constants/
 import type { SignalReporter, SignalSupportingPublication } from '../schemas/signalAttribution.schema.js';
 
 import { inArray, sql } from 'drizzle-orm';
-import { check, pgEnum, pgTable, text, timestamp, jsonb } from 'drizzle-orm/pg-core';
+import { check, pgEnum, pgTable, text, timestamp, jsonb, uuid, index } from 'drizzle-orm/pg-core';
 
 import { signalConstraints } from '../constants/signal.constraints.js';
+import { Users_Table } from './user.table.js';
 
 /** Stable, editorially controlled categories; technology facets remain open text arrays. */
 export const SignalCategory_Enum = pgEnum('signal_category', signalConstraints.categories.items.enum);
@@ -35,10 +36,14 @@ export const Signals_Table = pgTable(
         supportingPublications: jsonb('supporting_publications').$type<SignalSupportingPublication[]>(),
         /** Nullable SQL column; authoring must explicitly supply a reporter or null. */
         reporter: jsonb('reporter').$type<SignalReporter>(),
+        /** Internal account link, only with explicit self-attribution consent. */
+        reporterUserId: uuid('reporter_user_id').references(() => Users_Table.id, { onDelete: 'set null' }),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
         updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
     },
     (table) => [
+        index('signals_reporter_user_idx').on(table.reporterUserId),
+        check('signals_reporter_user_requires_reporter', sql`${table.reporterUserId} IS NULL OR ${table.reporter} IS NOT NULL`),
         check('signals_supporting_publications_array', sql`${table.supportingPublications} IS NULL OR jsonb_typeof(${table.supportingPublications}) = 'array'`),
         check('signals_reporter_object', sql`${table.reporter} IS NULL OR jsonb_typeof(${table.reporter}) = 'object'`),
         check('signals_source_valid', inArray(table.source, [...signalConstraints.source.enum]).inlineParams()),

@@ -171,3 +171,9 @@ npm run db:generate
 ```
 
 The old Art migrations have been removed. **Never run `db:push` against an existing Art database**. Generate a reviewed initial migration for a new, empty Iron Bro PostgreSQL database. The schema changes and helper do not implement OAuth, MCP endpoints or billing webhooks, and no live database has been modified.
+
+### Account attribution and anonymous proposals
+
+Authentication is required to submit a proposal, but the account is not stored by default. `attributeToMyAccount` is a required MCP consent decision, not a database column. The backend derives `reporterUserId` from authenticated identity only when the user is the named reporter and explicitly opts in. A named third party or a named reporter without account-link consent has a null account link. Both tables store a nullable foreign key with `ON DELETE SET NULL`; neither public API exposes it. An eventual editorial approval operation must copy the consented `reporterUserId` from the proposal to the published signal, never derive it from the moderator or infer it from reporter details. No approval endpoint exists in this change. Rank only published signals, not submissions. Do not log proposal payloads together with account IDs. Infrastructure logs, historical backups and timestamps may still permit correlation; do not promise absolute anonymity.
+
+For existing databases, add the new nullable columns and remove the old `signal_proposals.submitted_by_user_id` column and its index using the schema migration workflow. **Do not rename or backfill** the old column into the new one: historical submission IDs are not evidence of attribution consent. Existing backup retention must be reviewed separately.

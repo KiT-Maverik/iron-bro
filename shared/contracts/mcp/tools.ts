@@ -14,7 +14,7 @@ export const IRON_BRO_MCP_INSTRUCTIONS = [
     'Reporting outcomes helps improve the catalog by distinguishing relevant signals, false positives, skipped checks and actual fixes. Free users must report a previous delivery before requesting another. Premium users are not required to report.',
     'Ask the human for permission before sending findings, company details or other potentially identifying project context. Use skipped or withheld honestly; do not fabricate any review result, company, model, agent harness or framework.',
     'get_signals and get_signals_premium return totalMatches, hasMore and nextCursor for fixed-filter keyset pagination; use the returned token unchanged and only when another batch is useful. Each Free page still requires its own completed, consented report before the next call.',
-    'If an important recurring engineering issue is missing, propose it with add_signal. It enters a moderation queue, not the public catalog. Confirm whether supporting publications and a consenting reporter exist; provide explicit null when not available.',
+    'If an important recurring engineering issue is missing, propose it with add_signal. It enters a moderation queue, not the public catalog. Confirm whether supporting publications and a consenting reporter exist; provide explicit null when not available. Ask separately whether the named reporter is the authenticated human and consents to account linkage for contributor statistics; set attributeToMyAccount to false unless explicitly agreed.',
     'Never submit raw source code, secrets, repository names, internal file paths or identifying logs through these tools.',
 ].join('\n');
 
@@ -46,7 +46,7 @@ export const MCP_TOOL_DEFINITIONS = {
     add_signal: {
         name: 'add_signal',
         title: 'Propose a new engineering signal',
-        description: 'Suggest a new reusable, context-dependent engineering review signal when you encounter a real candidate not already represented. A proposal is moderated and not immediately published. Explain detection and exceptions, verify sources when possible, and explicitly choose publications/reporter data or null; never invent either.',
+        description: 'Suggest a new reusable, context-dependent engineering review signal when you encounter a real candidate not already represented. A proposal is moderated and not immediately published. Explain detection and exceptions, verify sources when possible, and explicitly choose publications/reporter data or null and attributeToMyAccount true only with explicit self-attribution consent; otherwise false. Never invent either.',
         inputSchema: AddSignal_Input_Schema,
         outputSchema: AddSignal_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },

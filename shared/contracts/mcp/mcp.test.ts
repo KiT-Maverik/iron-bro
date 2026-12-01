@@ -33,6 +33,7 @@ const proposedSignal = {
     exceptions: 'Short-lived debug sessions.',
     supportingPublications: null,
     reporter: null,
+    attributeToMyAccount: false,
 } as const;
 
 describe('MCP contract tools', () => {
@@ -144,6 +145,15 @@ describe('MCP contract tools', () => {
         assert.equal(AddSignal_Input_Schema.safeParse(noPublications).success, false);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, supportingPublications: [] }).success, false);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, submittedByUserId: pendingId }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, reporterUserId: pendingId }).success, false);
+        assert.equal(AddSignal_Validation_Schema.safeParse({ ...valid, reporterUserId: pendingId }).success, false);
+        const { attributeToMyAccount: _consent, ...withoutConsent } = valid;
+        assert.equal(AddSignal_Input_Schema.safeParse(withoutConsent).success, false);
+        assert.equal(AddSignal_Validation_Schema.safeParse(withoutConsent).success, false);
+        assert.equal(AddSignal_Validation_Schema.safeParse({ ...valid, attributeToMyAccount: true }).success, false);
+        const named = { ...valid, reporter: { firstName: 'Ada', lastName: 'Lovelace', linkedinUrl: 'https://www.linkedin.com/in/ada-lovelace' } };
+        assert.equal(AddSignal_Validation_Schema.safeParse(named).success, true);
+        assert.equal(AddSignal_Validation_Schema.safeParse({ ...named, attributeToMyAccount: true }).success, true);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, status: 'approved' }).success, false);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, approvedSignalId: 'CI-001' }).success, false);
     });
