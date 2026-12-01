@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { collectStatisticDeltas, type ReportedCheck } from './report-statistics.js';
+import { collectStatisticIncrements, selectUnreportedChecks, type ReportedCheck } from './report-statistics.js';
 
 const served: ReportedCheck = {
   signalId:'CI-001', checkStatus:'served', finding:null, userVerdict:null, fixStatus:null, userNote:null,
@@ -9,44 +9,53 @@ const withheld: ReportedCheck = {
   signalId:'CI-001', checkStatus:'withheld', finding:'withheld',
   userVerdict:'withheld', fixStatus:'withheld', userNote:'withheld',
 };
+const skipped: ReportedCheck = {
+  signalId:'CI-002', checkStatus:'skipped', finding:'skipped',
+  userVerdict:'skipped', fixStatus:'skipped', userNote:'skipped',
+};
 const checked: ReportedCheck = {
   signalId:'CI-001', checkStatus:'checked', finding:'suspected',
   userVerdict:'confirmed', fixStatus:'fixed', userNote:'private note must not leak',
 };
 
-const entry = (values: ReturnType<typeof collectStatisticDeltas>, parameter: string, value: string) =>
+const count = (values: ReturnType<typeof collectStatisticIncrements>, parameter: string, value: string) =>
   values.find(item => item.parameter === parameter && item.value === value)?.count;
 
-test('a newly disclosed result increments all five dimensions, without leaking free text', () => {
-  const deltas = collectStatisticDeltas([{before: served, after: checked}]);
-  assert.equal(deltas.length, 5);
-  assert.equal(entry(deltas, 'userNote', 'provided'), 1);
-  assert.equal(deltas.some(d => d.value.includes('private note')), false);
-  assert.equal(entry(deltas, 'finding', 'suspected'), 1);
+test('a newly submitted result increments five dimensions without leaking note text', () => {
+  const increments = collectStatisticIncrements([checked]);
+  assert.equal(increments.length, 5);
+  assert.equal(count(increments,'userNote','provided'), 1);
+  assert.equal(increments.some(i => i.value.includes('private note')), false);
+  assert.equal(count(increments,'finding','suspected'), 1);
 });
 
-test('withheld remains distinct from skipped and an unreported check', () => {
-  const deltas = collectStatisticDeltas([{before: served, after: withheld}]);
-  assert.equal(deltas.length, 5);
-  assert.equal(deltas.every(d => d.value === 'withheld' && d.count === 1), true);
+test('withheld is not skipped and unreported checks are never counted', () => {
+  const increments = collectStatisticIncrements([served, withheld, skipped]);
+  assert.equal(increments.length, 10);
+  assert.equal(increments.filter(i => i.signalId === 'CI-001').every(i => i.value === 'withheld'), true);
+  assert.equal(increments.filter(i => i.signalId === 'CI-002').every(i => i.value === 'skipped'), true);
 });
 
-test('identical retries have zero statistical impact', () => {
-  assert.deepEqual(collectStatisticDeltas([{before: checked, after: checked}]), []);
+test('same buckets in a batch collapse into one UPSERT value', () => {
+  const increments = collectStatisticIncrements([withheld, withheld]);
+  assert.equal(increments.length, 5);
+  assert.equal(count(increments, 'checkStatus', 'withheld'), 2);
 });
 
-test('replacing a report retracts old counts and increments new categories', () => {
-  const deltas = collectStatisticDeltas([{before: withheld, after: checked}]);
-  assert.equal(entry(deltas, 'checkStatus', 'withheld'), -1);
-  assert.equal(entry(deltas, 'checkStatus', 'checked'), 1);
-  assert.equal(entry(deltas, 'userNote', 'withheld'), -1);
-  assert.equal(entry(deltas, 'userNote', 'provided'), 1);
-  assert.equal(deltas.reduce((sum, d) => sum + d.count, 0), 0);
+test('empty incremental report has no counts', () => {
+  assert.deepEqual(collectStatisticIncrements([]), []);
 });
 
-test('multiple submissions touching the same bucket collapse into a single UPSERT', () => {
-  const changes = [{before: served, after: withheld}, {before: served, after: withheld}];
-  const deltas = collectStatisticDeltas(changes);
-  assert.equal(deltas.length, 5);
-  assert.equal(entry(deltas,'checkStatus','withheld'), 2);
+test('subsequent reports can only fill missing checks; changes to old answers are ignored', () => {
+  const issued = new Map([
+    ['CI-001', {checkStatus: 'checked'}],
+    ['CI-002', {checkStatus: 'served'}],
+    ['CI-003', {checkStatus: 'withheld'}],
+  ]);
+  const submitted = [
+    {signalId: 'CI-001', finding: 'not-found'},
+    {signalId: 'CI-002', finding: 'suspected'},
+    {signalId: 'CI-003', finding: 'suspected'},
+  ];
+  assert.deepEqual(selectUnreportedChecks(submitted, issued), [submitted[1]]);
 });

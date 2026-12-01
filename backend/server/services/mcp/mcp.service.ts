@@ -15,7 +15,7 @@ import type {
 import { AddSignal_Validation_Schema, Report_Validation_Schema } from '@art/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
-import { collectStatisticDeltas } from './report-statistics.js';
+import { collectStatisticIncrements, selectUnreportedChecks } from './report-statistics.js';
 
 const projection = {
   id: Signals_Table.id,
@@ -133,37 +133,37 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
     if (input.checks.some(c => !issued.has(c.signalId))) {
       throw new McpHttpError(400, 'UNKNOWN_CHECK', 'Report references a signal not issued in this review');
     }
-    const changes = [];
-    for (const check of input.checks) {
-      const previous = issued.get(check.signalId)!;
-      // Keep the original, validated placeholders: NULL means the check was never reported.
-      if (previous.checkStatus === check.checkStatus && previous.finding === check.finding &&
-          previous.userVerdict === check.userVerdict && previous.fixStatus === check.fixStatus &&
-          previous.userNote === check.userNote) continue;
+    const newlyReported = [];
+    for (const check of selectUnreportedChecks(input.checks, issued)) {
+      // First submitted answer wins. Older records remain untouched, even when a
+      // retry sends different data for a previously reported signal.
 
       await tx.update(ReviewChecks_Table).set({
         checkStatus: check.checkStatus, finding: check.finding,
         userVerdict: check.userVerdict, fixStatus: check.fixStatus, userNote: check.userNote,
-        checkedAt: check.checkStatus === 'checked' ? previous.checkedAt ?? new Date() : null,
-        reportedAt: previous.reportedAt ?? new Date(),
+        checkedAt: check.checkStatus === 'checked' ? new Date() : null,
+        reportedAt: new Date(),
       }).where(and(eq(ReviewChecks_Table.reviewSessionId, session.id),
-        eq(ReviewChecks_Table.signalId, check.signalId)));
-      changes.push({before: previous, after: check});
+        eq(ReviewChecks_Table.signalId, check.signalId),
+        eq(ReviewChecks_Table.checkStatus, 'served')));
+      newlyReported.push(check);
     }
 
-    const deltas = collectStatisticDeltas(changes);
-    if (deltas.length) {
-      // Atomic INSERT/UPSERT; negative deltas retract replaced answers. The DB CHECK
-      // constraint catches unseeded or corrupt aggregate state instead of silently drifting.
-      await tx.insert(SignalStatistics_Table).values(deltas).onConflictDoUpdate({
+    const increments = collectStatisticIncrements(newlyReported);
+    if (increments.length) {
+      // Every counted check transitions served -> reported once. Updates are serialized
+      // by the locked review_session row, and duplicate deliveries never count twice.
+      await tx.insert(SignalStatistics_Table).values(increments).onConflictDoUpdate({
         target: [SignalStatistics_Table.signalId, SignalStatistics_Table.parameter, SignalStatistics_Table.value],
         set: {count: sql`${SignalStatistics_Table.count} + excluded.count`},
       });
     }
 
+    // First disclosure wins for every facet and company too. Later partial calls may
+    // fill missing values but must never replace information the user already sent.
     await tx.update(ReviewSessions_Table).set({
-      projectContext: {...session.projectContext, ...input.projectContext},
-      company: input.company ?? session.company,
+      projectContext: {...input.projectContext, ...session.projectContext},
+      company: session.company ?? input.company ?? null,
     }).where(eq(ReviewSessions_Table.id, session.id));
     await syncReviewReportedState(tx, session.id);
     const [updated] = await tx.select().from(ReviewSessions_Table)

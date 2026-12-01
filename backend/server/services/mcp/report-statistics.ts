@@ -4,7 +4,7 @@ import type { ReviewCheck_Select } from '@art/db/safe';
 export type ReportedCheck = Pick<ReviewCheck_Select,
   'signalId' | 'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus' | 'userNote'>;
 
-export type StatisticDelta = {
+export type StatisticIncrement = {
   signalId: string;
   parameter: (typeof reviewStatisticParameters)[number];
   value: string;
@@ -12,36 +12,30 @@ export type StatisticDelta = {
 };
 
 /**
- * Compile only bounded categorical outcomes into per-signal counters.
- * Free-form notes, company names and project identities must never become dimensions.
- * 'served' is a pending check, not a submitted report.
+ * Count only first-time submissions. The service must filter out already reported
+ * checks and serialize reports by locking the owning session before invoking this.
+ * Never expose raw notes or project metadata in the aggregate key.
  */
-const entries = (check: ReportedCheck): StatisticDelta[] => {
-  if (check.checkStatus === 'served') return [];
-  const result: StatisticDelta[] = [];
-  for (const parameter of reviewStatisticParameters) {
-    const raw = check[parameter];
-    if (raw === null) continue; // Legacy rows may have omitted detail values.
-    const value = parameter === 'userNote' && raw !== 'skipped' && raw !== 'withheld'
-      ? 'provided' : raw;
-    result.push({signalId: check.signalId, parameter, value, count: 1});
-  }
-  return result;
-};
-
-/** Produce one UPSERT value per composite key, even when many checks share a signal. */
-export const collectStatisticDeltas = (
-  changes: ReadonlyArray<{before: ReportedCheck; after: ReportedCheck}>,
-): StatisticDelta[] => {
-  const aggregated = new Map<string, StatisticDelta>();
-  for (const {before, after} of changes) {
-    for (const [snapshot, sign] of [[before, -1], [after, 1]] as const) {
-      for (const entry of entries(snapshot)) {
-        const key = JSON.stringify([entry.signalId, entry.parameter, entry.value]);
-        const prior = aggregated.get(key);
-        aggregated.set(key, {...entry, count: (prior?.count ?? 0) + sign});
-      }
+export const collectStatisticIncrements = (checks: ReadonlyArray<ReportedCheck>): StatisticIncrement[] => {
+  const buckets = new Map<string, StatisticIncrement>();
+  for (const check of checks) {
+    if (check.checkStatus === 'served') continue;
+    for (const parameter of reviewStatisticParameters) {
+      const raw = check[parameter];
+      if (raw === null) continue; // Historical rows can be incomplete.
+      const value = parameter === 'userNote' && raw !== 'skipped' && raw !== 'withheld'
+        ? 'provided' : raw;
+      const key = JSON.stringify([check.signalId, parameter, value]);
+      const previous = buckets.get(key);
+      buckets.set(key, {signalId: check.signalId, parameter, value, count: (previous?.count ?? 0) + 1});
     }
   }
-  return [...aggregated.values()].filter(entry => entry.count !== 0);
+  return [...buckets.values()];
 };
+
+// Service calls this after ownership and issued-signal checks. Once a check is
+// reported, even an altered retry payload must be ignored.
+export const selectUnreportedChecks = <T extends {signalId: string}>(
+  submitted: ReadonlyArray<T>,
+  issued: ReadonlyMap<string, {checkStatus: string}>,
+): T[] => submitted.filter(check => issued.get(check.signalId)?.checkStatus === 'served');
