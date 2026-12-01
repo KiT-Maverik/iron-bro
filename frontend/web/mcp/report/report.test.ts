@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { Report_Validation_Schema } from "@art/contracts/mcp";
+import { Report_Validation_Schema } from "@iron-bro/contracts/mcp";
 
 import { handleReport } from "./report";
 
