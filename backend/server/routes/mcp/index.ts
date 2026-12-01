@@ -35,10 +35,10 @@ mcpRouter.use((req: AuthorizedRequest, res: Response, next: NextFunction) => {
   next();
 });
 
-function route<T>(
+function route<S extends z.ZodType>(
   path: string,
-  schema: z.ZodType<T>,
-  handler: (input: T, userId: string) => Promise<unknown>,
+  schema: S,
+  handler: (input: z.output<S>, userId: string) => Promise<unknown>,
 ) {
   mcpRouter.post(path.replace(/^\/api\/mcp/, ''), async (req: AuthorizedRequest, res: Response) => {
     try {
