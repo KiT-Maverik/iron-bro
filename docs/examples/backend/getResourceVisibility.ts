@@ -5,21 +5,21 @@
  *
  * Dependencies (Art contracts, Art tables, JWT middleware, error layer) are retired.
  * Do not import, export, compile or run this code. Implement any future Iron Bro
- * endpoint using current @art/contracts/api, @art/api paths, and auth policies.
+ * endpoint using current @iron-bro/contracts/api, @iron-bro/api paths, and auth policies.
  */
 
 /* Original source retained as reference:
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import { and, eq, or } from 'drizzle-orm';
 
-import { visitorRoute } from '@art/api';
-import type { GetArt_ResponsePayload } from '@art/contracts';
+import { visitorRoute } from '@iron-bro/api';
+import type { GetArt_ResponsePayload } from '@iron-bro/contracts';
 import {
     Arts_Table,
     artLikesMetadata_Subquery,
     loggerDisplayNames_Subquery,
     stakeholders_Subquery,
-} from '@art/db/restricted';
+} from '@iron-bro/db/restricted';
 
 import { db } from '@lib/postgres.js';
 import { error, validation } from '@services';
