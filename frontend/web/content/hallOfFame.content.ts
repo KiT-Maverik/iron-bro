@@ -21,6 +21,7 @@ export const hallOfFameContent = {
     loading: "Loading the Hall of Fame…",
     error: "Could not load the Hall of Fame.",
     empty: "No contributors have opted into the public Hall of Fame with published signals yet.",
+    end: "There are no contributors on this page.",
     retry: "Try again",
     next: "Next page",
     previous: "Previous page",

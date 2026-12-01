@@ -9,7 +9,7 @@ getReporterRouter.get(
     `/${visitorRoute.reporter.getById(':id')}`,
     cors({origin: '*', methods: ['GET']}),
     async (req: Request, res: Response) => {
-        const input = GetReporter_Input_Schema.safeParse({...req.params, ...req.query});
+        const input = GetReporter_Input_Schema.safeParse({...req.query, id: req.params.id});
         if (!input.success) {
             res.status(400).json({code: 'INVALID_ARGUMENTS', message: 'Invalid reporter ID or pagination'});
             return;

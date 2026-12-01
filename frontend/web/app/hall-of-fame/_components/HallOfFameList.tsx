@@ -48,7 +48,7 @@ export function HallOfFameList() {
       )}
 
       {query.isSuccess && reporters.length === 0 && (
-        <div className={styles.state} role="status">{copy.list.empty}</div>
+        <div className={styles.state} role="status">{offset === 0 ? copy.list.empty : copy.list.end}</div>
       )}
 
       {query.isSuccess && reporters.length > 0 && (
@@ -94,7 +94,7 @@ export function HallOfFameList() {
             ← {copy.list.previous}
           </button>
           <span>#{offset + 1}–{Math.min(offset + PAGE_SIZE, total)} of {total}</span>
-          <button type="button" disabled={!hasMore || query.isFetching}
+          <button type="button" disabled={!hasMore || query.isFetching || offset + PAGE_SIZE > 10000}
             onClick={() => setOffset(previous => previous + PAGE_SIZE)}>
             {copy.list.next} →
           </button>

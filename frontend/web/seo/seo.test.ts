@@ -4,6 +4,7 @@ import test from "node:test";
 
 import { buildRobots, buildSitemap } from "./metadataFiles";
 import { loadPublishedSignalIds } from "./publishedSignals";
+import { loadPublicReporterIds } from "./publishedReporters";
 import { getSiteOrigin } from "./siteOrigin";
 
 test("site origin requires a real production domain and never indexes preview deployments", () => {
@@ -40,12 +41,15 @@ test("robots advertises only configured canonical sitemap and does not block pub
 });
 
 test("sitemap includes stable human routes and only deduplicated published IDs", () => {
-  const urls = buildSitemap(new URL("https://ironbro.example"), ["AR-001", "SE-018", "AR-001"]);
+  const urls = buildSitemap(new URL("https://ironbro.example"),
+    ["AR-001", "SE-018", "AR-001"],
+    ["11111111-1111-4111-8111-111111111111"]);
   assert.deepEqual(urls.map((entry) => entry.url), [
     "https://ironbro.example/",
     "https://ironbro.example/qa",
     "https://ironbro.example/signals",
     "https://ironbro.example/hall-of-fame",
+    "https://ironbro.example/hall-of-fame/11111111-1111-4111-8111-111111111111",
     "https://ironbro.example/signals/AR-001",
     "https://ironbro.example/signals/SE-018",
   ]);
@@ -108,4 +112,27 @@ test("llms.txt links only existing paths and explains the separate Express backe
   assert.match(llms, /separate Express backend/);
   assert.match(llms, /not automatically published/);
   assert.doesNotMatch(llms, /https:\/\/(?:example\.com|localhost:4000)/);
+});
+
+
+test("sitemap discovers only opt-in public reporter IDs from the API", async () => {
+  const ids = Array.from({length: 51}, (_, index) =>
+    `00000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`);
+  const fetcher: typeof fetch = async (input) => {
+    const url = new URL(String(input));
+    assert.equal(url.pathname, "/api/visitor/reporters");
+    assert.equal(url.searchParams.get("limit"), "50");
+    const offset = Number(url.searchParams.get("offset") ?? "0");
+    const page = ids.slice(offset, offset + 50);
+    return Response.json({
+      reporters: page.map((id) => ({
+        id, firstName: "Test", lastName: "Contributor",
+        linkedinUrl: "https://www.linkedin.com/in/test-contributor",
+        publishedSignalCount: 2,
+      })),
+      total: ids.length,
+      hasMore: offset + 50 < ids.length,
+    });
+  };
+  assert.deepEqual(await loadPublicReporterIds("https://api.ironbro.example", fetcher), ids);
 });

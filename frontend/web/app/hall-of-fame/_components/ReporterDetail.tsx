@@ -102,7 +102,7 @@ export function ReporterDetail({reporterId}: {reporterId: string}) {
                   ← {copy.list.previous}
                 </button>
                 <span>{offset + 1}–{Math.min(offset + PAGE_SIZE, reporter.publishedSignalCount)} of {reporter.publishedSignalCount}</span>
-                <button type="button" disabled={!hasMore || query.isFetching}
+                <button type="button" disabled={!hasMore || query.isFetching || offset + PAGE_SIZE > 10000}
                   onClick={() => setOffset(previous => previous + PAGE_SIZE)}>
                   {copy.list.next} →
                 </button>
