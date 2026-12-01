@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 
 import * as tools from "./index";
@@ -12,6 +14,11 @@ test("barrel exposes exactly the four MCP tool registrations", () => {
 
 test("server instructions explain contextual signals, consent and contribution", () => {
   const instructions = IRON_BRO_SERVER_INSTRUCTIONS;
+  const markdown = readFileSync(join(process.cwd(), "mcp", "serverInstructions.md"), "utf8");
+  assert.equal(instructions, markdown.trim());
+  assert.match(markdown, /^# Iron Bro — MCP Server Instructions/m);
+  assert.match(markdown, /^## REPORTING — WHY IT MATTERS/m);
+  assert.match(markdown, /^## GROWING THE CATALOG/m);
   for (const fragment of [
     "AI-generated code",
     "NOT an absolute anti-pattern",
