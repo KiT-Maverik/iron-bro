@@ -8,12 +8,12 @@ export const REPORT_REQUIRED_CODE = 'REPORT_REQUIRED' as const;
 
 export const REPORT_REQUIRED_AGENT_MESSAGE = [
     'You have an earlier Iron Bro signal request that has not been fully reported.',
-    'Before requesting additional free signals, report the outstanding signal checks and the missing project-context fields.',
-    'Ask your human for permission before disclosing review results or project-context details.',
+    'Before requesting additional free signals, report the outstanding signal checks, the missing project-context fields and a company response (name or withheld).',
+    'Ask your human for permission before disclosing review results, project-context details or the company name. Never infer an employer or company from the repository, domain or code.',
     'Explain the options: free access requires a report for each issued set of signals; Premium access does not require reporting.',
-    'Reports are used to produce aggregate statistics about which signals are encountered and useful, not to identify people, companies, repositories or source code. Do not send identifying details, source code, repository names, file paths or secrets.',
-    'The human may choose to withhold every report value instead of disclosing findings. Use "withheld" for each supported check result and project-context facet; this counts as a completed report, but does not claim any signal was checked or found.',
-    'If you cannot reliably determine any requested metadata, ask your human to confirm it rather than guessing. This includes AI model provider, model name and version, agent/harness identity, execution platform, agent environment, language, framework, runtime, ecosystem and tools.',
+    'Reports support aggregate signal statistics; an optional company name is collected only with explicit human permission for possible future attribution. It is a self-reported claim, not proof of endorsement, employment or verification. Do not send source code, repository names, file paths or secrets.'
+    'The human may choose to withhold every report value, including company, instead of disclosing findings. Use "withheld" for each supported check result, project-context facet and company; this counts as a completed report, but does not claim any signal was checked or found.'
+    'If you cannot reliably determine any requested metadata or the organization, ask your human to confirm it rather than guessing. This includes AI model provider, model name and version, agent/harness identity, execution platform, agent environment, language, framework, runtime, ecosystem and tools.',
     'Never infer your exact model or harness from a generic ChatGPT/Claude/Gemini label, a user-agent string or an unverified assumption. Distinguish verified platform metadata from self-reported identity.',
     'If the human cannot confirm a value, or does not want to disclose it, use "withheld" wherever the reporting schema supports it. Otherwise leave optional metadata unspecified. Never invent values to complete the report.',
     'Use the pending request ID, missing context fields and pending signal IDs supplied with this error to resume reporting, even if the original agent context is no longer available.',
@@ -34,6 +34,8 @@ export type ReportRequiredError = {
     pendingRequestId: string;
     progress: { total: number; reported: number; remaining: number };
     missingProjectContext: readonly ReportRequiredMissingFacet[];
+    /** True if the human has not yet supplied a company name or 'withheld'. */
+    missingCompany: boolean;
     pendingChecks: readonly ReportRequiredPendingCheck[];
     nextAction: { tool: 'report'; requestId: string };
 };
@@ -44,6 +46,7 @@ export function createReportRequiredError(input: {
     totalChecks: number;
     pendingChecks: readonly ReportRequiredPendingCheck[];
     missingProjectContext: readonly ReportRequiredMissingFacet[];
+    missingCompany: boolean;
 }): ReportRequiredError {
     return {
         code: REPORT_REQUIRED_CODE,
@@ -56,6 +59,7 @@ export function createReportRequiredError(input: {
             remaining: input.pendingChecks.length,
         },
         missingProjectContext: input.missingProjectContext,
+        missingCompany: input.missingCompany,
         pendingChecks: input.pendingChecks,
         nextAction: { tool: 'report', requestId: input.requestId },
     };
