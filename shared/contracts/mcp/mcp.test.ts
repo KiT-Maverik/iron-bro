@@ -99,6 +99,7 @@ describe('MCP contract tools', () => {
             }).success, true);
             assert.equal(schema.safeParse({ categories: ['ci'] }).success, true);
             assert.equal(schema.safeParse({ architectureStyles: ['microfrontends'] }).success, true);
+            assert.equal(schema.safeParse({ architectureStyles: ['other'] }).success, true);
             assert.equal(schema.safeParse({ architectureStyles: ['new-architecture-style'] }).success, true);
             assert.equal(schema.safeParse({ architectureStyles: [] }).success, false);
             assert.equal(schema.safeParse({ architectureStyles: [''] }).success, false);
@@ -133,6 +134,7 @@ describe('MCP contract tools', () => {
         assert.equal(AddSignal_Input_Schema.safeParse(styled).success, true);
         assert.equal(AddSignal_Validation_Schema.safeParse(styled).success, true);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, architectureStyles: ['agnostic'] }).success, true);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, architectureStyles: ['other'] }).success, true);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, architectureStyles: [123] }).success, false);
         const { reporter: _reporter, ...noReporter } = valid;
         assert.equal(AddSignal_Input_Schema.safeParse(noReporter).success, false);
