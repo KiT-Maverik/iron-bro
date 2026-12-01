@@ -30,7 +30,24 @@ frontend/web/
         └── addSignal.test.ts
 ```
 
-The four registered tool names are `get_signals`, `get_signals_premium`, `report` and `add_signal`. Their isolated `handle...` functions can be tested without booting Next.js or the MCP transport. No extra HTTP endpoint is needed per tool.
+The four registered tool names are `get_signals`, `get_signals_premium`, `report` and `add_signal`.
+
+### Requesting relevant signal categories
+
+Both `get_signals` and `get_signals_premium` share the same input contract. `categories` is an optional **primary topical filter**; each value comes from the canonical `signalConstraints.categories.items.enum` in `@art/db/safe`. Multiple categories are intended to select candidate signals from any chosen category; `projectContext` refines applicability by technology. Omit `categories` to request across all categories. `categories: []` and unknown category names are rejected.
+
+```json
+{
+  "categories": ["architecture", "testing", "ci"],
+  "projectContext": {
+    "languages": ["typescript"],
+    "frameworks": ["nextjs"]
+  },
+  "limit": 20
+}
+```
+
+This is currently **input validation and tool documentation only**. All handlers still fail closed with `SERVICE_NOT_CONFIGURED`: SQL filtering and exact cross-facet matching behavior will be implemented and tested when the DB-backed getSignals service is created. Their isolated `handle...` functions can be tested without booting Next.js or the MCP transport. No extra HTTP endpoint is needed per tool.
 
 ### Server instructions and reporting
 
