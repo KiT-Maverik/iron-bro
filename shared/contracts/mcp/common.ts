@@ -114,7 +114,7 @@ export const McpSignalQuery_Schema = z.object({
         .min(1)
         .optional()
         .describe(
-            'Primary topic filter for this review. Choose one or more catalog categories such as architecture, ci, security or testing; signals matching ANY selected category are candidates. Combine with projectContext to narrow applicability. Omit to review across all categories; do not send an empty array.',
+            'Primary topic filter for this review. Choose one or more DB-defined categories such as ai-engineering, backend, database, cloud, architecture or testing. ai-engineering covers agent context, skills and MCP; backend covers APIs and services; database covers schema, queries and migrations; cloud covers provider configuration and deployment. Signals matching ANY selected category are candidates. Combine with projectContext to narrow applicability. Omit for all categories; do not send an empty array.',
         ),
     projectContext: McpProjectContext_Schema.optional().describe(
         'Optional project stack for selecting relevant signals. Ask for confirmation or use "withheld" for uncertain facets; this is not the report.',
