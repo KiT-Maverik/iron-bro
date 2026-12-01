@@ -81,6 +81,26 @@ The report content is intended only for **aggregate signal frequency and usefuln
 
 Legacy catalog metadata (`legacyId`, `basis`, `conversationContext`, `catalogVersion`) is omitted from the database. The separate historical Markdown catalog is not edited. Optional self-reported AI model metadata does not constitute verified model provenance.
 
+## Reusable field constraints (browser-safe)
+
+`src/constants/` holds one typed `*.constraints.ts` file per persisted entity:
+`signal`, `signalProposal`, `user`, `reviewSession`, `reviewCheck`, and `subscription`.
+These replace the removed legacy constants and contain **only current Iron Bro fields**, never the old Art catalog.
+
+Every object uses `as const satisfies RefinementConfig`, with `RefinementConfig` exported from `@art/db/safe`. The full config objects and fixed-value tuples are also available from `@art/db/safe` for UI dropdowns, validation and documentation.
+
+```ts
+import { signalConstraints, subscriptionConstraints } from '@art/db/safe';
+
+const categories = signalConstraints.categories.items.enum;
+const subscriptionStatuses = subscriptionConstraints.status.enum;
+// readonly tuples suitable for select/dropdown options
+```
+
+Enum values are **consumed by their Drizzle table definitions and the MCP Zod reporting contract** instead of being independently copied there. The signal categories feed PostgreSQL `pgEnum`, the text enum choices are reused in their column types and SQL `CHECK` constraints, and the six technology facet keys are shared with the report validation and completion reconciliation. Proposals reuse the catalog's source/category/technology declarations.
+
+The `RefinementConfig` type supports optional string/array limits, formatting and normalization metadata for future uses. **TypeScript `satisfies` does not enforce constraints at runtime.** Only constraints actively consumed by Drizzle/Zod are enforced; adding new refinements requires wiring them to the relevant runtime/database validator rather than assuming that Drizzle-to-Zod generation interprets all config metadata. Open-ended fields remain open-ended; no arbitrary validation limits or obsolete enum values were introduced.
+
 ## Generator and verification
 
 The existing Drizzle→Zod generator consumes six persisted tables (`signals`, `signal_proposals`, `users`, `review_sessions`, `review_checks`, `subscriptions`) and emits twelve Insert/Select schemas in six files. It also emits Request/Response date adapters. The hand-authored MCP report schema is exported through the safe entrypoint; Drizzle table objects and report reconciliation stay backend-restricted.
