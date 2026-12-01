@@ -30,7 +30,7 @@ We extract **independent, testable failure modes**, not every preferred programm
 | 2 | Chapters 9–12: Unit Tests; Classes; Systems; Emergence (pp. 121–176) | **Completed: CC-034–CC-037 (4 new); TE-002/003/020/006, AR-005/009 enriched** |
 | 3 | Chapter 13 and Appendix A: Concurrency (pp. 177–192, 317–348) | **Completed: CC-038–CC-044 (7 new); CC-016, TE-019, AR-005 enriched** |
 | 4 | Chapters 2–5: Meaningful Names; Functions; Comments; Formatting (pp. 17–92) | **Completed: CC-045–CC-047 (3 new); CC-022, CC-003, CC-019, AR-006, AR-015, DO-001/002/004 enriched** |
-| 5 | Chapters 14–16: case studies and remediation/evidence examples | Pending |
+| 5 | Chapters 14–16: Successive Refinement; JUnit Internals; Refactoring SerialDate (pp. 193–284) | **Completed: 0 new signals; 14 existing signal documents substantively enriched** |
 
 ### Stage 1 source coverage and deduplication
 
@@ -72,6 +72,35 @@ Reviewed **Chapters 2–5** in the uploaded first edition (printed pp. 17–92) 
 **Stage 4 new signals:** **CC-045–CC-047** (3). **Enriched:** CC-022, CC-003, CC-019, AR-006, AR-015, DO-001, DO-002, DO-004 (8). Preserve original IDs and author attribution; source references use the official Pearson publication with precise chapter/topic and printed page. The legacy `DO-002` category list was aligned with the current allowed taxonomy when adding the publication; its underlying human attribution and original signal remain unchanged.
 
 The Refactoring.Guru documents named above are currently owned by **open PR #30**. Add this book as an additional supporting publication after its integration; do not copy those draft documents into PR #31.
+
+### Stage 5 — Case studies, source evidence, and deduplication
+
+Inspected **Chapter 14** *Successive Refinement* (pp. 193–250), **Chapter 15** *JUnit Internals* (pp. 251–265), and **Chapter 16** *Refactoring SerialDate* (pp. 267–284) directly in the uploaded first-edition PDF; also inspected representative PDF page renders. These are **worked refactorings**, not separate taxonomies of new smells. No independently actionable, non-overlapping new signal was justified after checking the existing catalog and open PR #30. We used the concrete examples to strengthen **Detection, Remediation, Exceptions and source evidence**.
+
+**Chapter 14 — Args command-line parser**
+- Adding String and integer arguments required edits to schema parsing, value conversion and typed getters, demonstrating actual variant-related change fan-out → **CC-028** with concrete repeated-edit detection and evidence for a narrowly justified ArgumentMarshaler abstraction (pp. 208–212); not a blanket recommendation to introduce polymorphism.
+- Small refactoring steps revealed that a null check had to move when a Boolean value map became a map of marshalers: `getBoolean('y')` could now throw rather than return its earlier default → **CC-037** with a contract-focused regression check for changed representation and checks after incremental steps (pp. 212–214).
+- Argument parsing and the formatting of error messages have different responsibilities, but keeping convenient canned messages on ArgsException is acknowledged as a pragmatic compromise → **AR-005** (p. 250). Exception-based control flow and shared error-code declarations do **not** become unconditional style rules; CC-030, CC-046 and relevant PR #30 records already cover specific actionable failures.
+
+**Chapter 15 — JUnit ComparisonCompactor**
+- The `suffixIndex` representation is effectively one-based while `suffixLength` is zero-based; several `+1` corrections obscure a shared boundary convention. The chapter refactors the representation and revisits dependent guards → **CC-026** with explicit index/length interpretation and verification of formerly redundant conditions (pp. 260–262). Incorrect end-state output remains a separate **CC-006** finding, not two reports for the same bug.
+- The author **reverses several earlier refactorings**, including inlining some helpers, once the completed function becomes clearer → **CC-019** (p. 265) and the existing AR-020 / unnecessary-indirection Refactoring.Guru coverage. A refactoring technique is a possible experiment, not an instruction never to undo a method extraction.
+- These examples also support CC-022/AR-006 naming and coherence, but do not justify additional generic naming or style signals.
+
+**Chapter 16 — SerialDate/DayDate**
+- Initial tests and coverage revealed meaningful untested behavior; the author first fixes parsing and an exclusive 'following weekday' boundary (Dec. 25, 2004 versus Jan. 1, 2005), then refactors under the broader test suite → **CC-006** and **CC-037** with concrete *strict versus inclusive* boundary and baseline-before-refactor checks (pp. 268–270).
+- The tests for the spellings `tues` and `thurs` remain commented because the intended product contract is **unclear** → **CC-025** (p. 269). Requiring a decision owner/tracker is **Iron Bro's operational follow-up**, not a process explicitly imposed by the book itself.
+- The abstract name `SerialDate` leaks a storage representation into a general date abstraction → **CC-008** and **CC-022** with examples of observable name/contract mismatch (p. 271). Arbitrary renaming without a genuine confusion risk is not a finding.
+- The lifted `getDayOfWeek` algorithm depends on the concrete weekday corresponding to ordinal day zero. A base class needs that **logical dependency made physical** through a declared capability, `getDayOfWeekForOrdinalZero`, not an unspoken epoch assumption → **CC-013** (p. 282).
+- The review **retains legal copyright/license notices** while removing obsolete revision history → **CC-010** (p. 270). Do not recommend deleting mandatory attribution.
+- Covering 91/185 executable statements before the initial rework (p. 268) and 45/53 in the final smaller class (p. 284) illustrates why **coverage denominators and actual uncovered behavior** must be inspected; source size changed and the author discusses a later relative percentage decrease. → **TE-007, TE-015**, with a closed execution/coverage feedback loop in **TE-008**. Do not misinterpret those two specifically reported ratios as a decrease between the initial and final snapshots, or pursue coverage percentages as the goal.
+- The chapter's other refactorings (constants/enums, method movement, unnecessary booleans, short explanatory variables, source comments, duplicated methods, date factories) already map to CC-019/022/026/037, AR-005/006/009, and existing Refactoring.Guru techniques under PR #30. No separate signal for every technique was created.
+
+**Stage 5 substantive enrichments (14 documents):** CC-037, CC-028, CC-026, CC-006, CC-025, CC-013, CC-008, CC-019, CC-010, CC-022; TE-007, TE-015, TE-008; AR-005. Each retains its original ID and existing author attribution. No new signal IDs were added in this stage.
+
+**Chapter 1 editorial framing (pp. 1–15):** Also reviewed the introductory chapter to avoid an unexamined gap in the main chapters. It explains why maintainability, incremental improvement and code readability matter; it does **not** provide an independently verifiable defect beyond the later, more concrete chapters. On p. 13 the author explicitly acknowledges that other approaches can be legitimate and some recommendations are contested. That supports Iron Bro's decision to use signals as **contextual investigation leads**, not categorical bans.
+
+**Source-analysis milestone:** Chapters 1–17 and Appendix A have now been processed for the agreed signal-extraction scope, with **47** new, independently authored Clean Code records overall (26 from Ch. 17, 21 from Ch. 2–13). This is not a substitute for a separate **independent editorial review**, full executable repo validation, or deferred citation enrichment in still-open PR #30.
 
 All new signals cite the book via the official Pearson publication and include an exact chapter/topic and printed page reference. For signals owned by open [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30), add book publication citations after integration; do not copy those draft documents into this PR.
 
