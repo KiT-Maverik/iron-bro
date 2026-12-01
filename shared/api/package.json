@@ -13,7 +13,7 @@
     "code:format": "prettier --write --log-level warn index.ts mcp visitor",
     "code:format:check": "prettier --check --log-level warn index.ts mcp visitor",
     "code:lint": "eslint index.ts mcp visitor routes/visitor.routes.ts constants/modules.ts types --ext ts --report-unused-disable-directives",
-    "test": "tsx --test mcp/*.test.ts visitor/*.test.ts visitor/signals/*.test.ts"
+    "test": "tsx --test mcp/*.test.ts visitor/*.test.ts visitor/signals/*.test.ts visitor/reporters/*.test.ts"
   },
   "dependencies": {
     "@iron-bro/contracts": "^0.1.0",
