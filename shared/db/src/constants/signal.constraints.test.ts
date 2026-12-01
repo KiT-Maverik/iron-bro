@@ -11,6 +11,7 @@ describe('canonical signal taxonomy', () => {
     test('combines agent configuration topics and covers application infrastructure', () => {
         assert.deepEqual(categories, [
             'ai-engineering',
+            'api',
             'architecture',
             'backend',
             'ci',
