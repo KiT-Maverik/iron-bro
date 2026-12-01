@@ -141,7 +141,10 @@
 }
 @media (max-width: 800px) {
   .container, .nav, .heroInner, .motto { width: min(640px, calc(100% - 42px)); }
-  .nav { height: 73px; } .navLinks { display: none; }
+  .nav { height: auto; min-height: 73px; flex-wrap: wrap; padding-block: 14px; row-gap: 15px; }
+  .navLinks { display: flex; order: 3; flex: 0 0 100%; gap: 20px; overflow-x: auto; padding: 0 0 7px; }
+  .navLinks a { white-space: nowrap; }
+  .github { margin-left: auto; }
   .hero { padding: 70px 0 82px; min-height: 0; }
   .heroInner { grid-template-columns: 1fr; gap: 55px; }
   .hero h1 { font-size: clamp(70px, 11vw, 96px); }

@@ -2,6 +2,82 @@
 
 Next.js App Router application in the npm monorepo. The homepage introduces Iron Bro Signals, its evidence-led review philosophy, the AI-native MCP workflow, Free/Premium reporting model, and privacy choices. **The page is informational: OAuth, billing, and operational production access are not yet available.**
 
+## Development API mocking (MSW)
+
+The public signal pages can run **without Express or PostgreSQL** using the
+development-only Mock Service Worker. No production API logic or TanStack hooks
+are replaced. The handlers intercept the same `@art/api` HTTP GET requests that
+the real client sends and validate responses using `@art/contracts/api`.
+
+Copy `frontend/web/.env.example` to `frontend/web/.env.local`:
+
+```dotenv
+NEXT_PUBLIC_API_BASE_URL=http://localhost:4000
+NEXT_PUBLIC_ENABLE_MSW=true
+```
+
+Then run the web dev server normally. You do **not** need to start the backend.
+The example API URL is required because the existing public API client builds
+absolute URLs before calling `fetch`; MSW intercepts the outgoing requests.
+When `NEXT_PUBLIC_ENABLE_MSW` is absent or not `true`, requests go to the real
+Express backend. Production builds ignore this flag entirely.
+
+- `mocks/handlers.ts` implements category/limit/cursor filtering, full signal
+  details and the same 400/404 JSON errors as the public API.
+- `mocks/fixtures/*.ts` contains a **small, explicitly selected sample** of
+  actual Markdown records from `signals/` (including SE-018 and AR-023),
+  normalized to the public wire contract. This is not an automatically synced
+  or complete representation of the database. Unrepresented categories show
+  the empty state.
+- `app/_components/MockingGate.tsx` starts the worker before rendering any
+  TanStack Query consumers, preventing requests escaping to the offline backend.
+  A mock startup failure is visible instead of silently falling back to live
+  calls. Unhandled requests pass through as usual.
+- `public/mockServiceWorker.js` is the unmodified MSW 2.15.0 generated worker,
+  committed alongside the pinned `msw` development dependency. If upgrading
+  MSW, run `npm run -w @iron-bro/web msw:init` to regenerate that file and
+  review its diff. Do not hand-edit the generated worker.
+
+Validate the mocked transport using
+`npm run -w @iron-bro/web test:mocks`; it runs through the production public
+API client with `msw/node` against the same handlers, no server or database.
+This is a development/demo convenience, not evidence that records have been
+published or confirmed.
+
+## Public signal catalog (TanStack Query)
+
+The human-facing catalog has two routes:
+
+- `/signals?category=architecture` — category-filtered public signal summaries and cursor pagination
+- `/signals/{id}` — public signal details, with problem, detection, consequences, possible remediation, exceptions, applicability, attribution and supporting publications when available
+
+These pages use `useListSignals` and `useGetSignal` from
+`@art/api-hooks/endpoints/visitor/signals` inside a shared client-side
+TanStack Query provider. They call the existing `@art/api` public clients,
+which validate responses against `@art/contracts/api`. The category list is
+derived from the same Zod enum that validates the public list endpoint; no
+independent category registry is maintained by the frontend.
+
+**Local API configuration:** Copy `frontend/web/.env.example` to
+`frontend/web/.env.local` and set `NEXT_PUBLIC_API_BASE_URL` to your running
+Express backend origin (by default `http://localhost:4000`). The frontend is
+a separate Next.js process (by default `http://localhost:3000`). Public catalog
+reads target `GET /api/visitor/signals?category=...` and
+`GET /api/visitor/signals/{id}` on the backend, not the MCP endpoint.
+Those reads send no user cookies or MCP credentials. If the origin is not
+configured or the backend is down, the pages display a retryable error.
+
+**Database boundary:** This UI lists only signals actually returned from the
+PostgreSQL-backed public API. Markdown drafts in the `signals/` directory are
+**not automatically imported into the database**; an empty category is an
+honest empty state, not a fabricated preview from Markdown.
+
+Build the workspaces in dependency order (DB, contracts, API, API hooks) before
+starting the web app. Run `npm run -w @iron-bro/web test:catalog` for category
+validation and `npm run -w @iron-bro/web test:content` for navigation and
+static-content integrity. Also run the relevant TypeScript, lint and Next.js
+build checks.
+
 ## Human pages and agent data routes (single source of truth)
 
 Two human-facing pages render the same structured content that the corresponding
@@ -52,7 +128,7 @@ both route responses. Then run typecheck, lint and Next.js build.
 
 The remote MCP server is hosted **in this Next.js app** at `/api/mcp`, using `mcp-handler` v2 and MCP TypeScript SDK v2 (Streamable HTTP). A single HTTP endpoint implements MCP discovery and invocation, so **do not create separate REST endpoints for each tool**.
 
-The route imports **only registration functions** from `frontend/web/mcp/index.ts`, which exposes the four tools using contracts from `@iron-bro/contracts/mcp`:
+The route imports **only registration functions** from `frontend/web/mcp/index.ts`, which exposes the four tools using contracts from `@art/contracts/mcp`:
 
 ```text
 frontend/web/
@@ -80,7 +156,7 @@ The four registered tool names are `get_signals`, `get_signals_premium`, `report
 
 ### Requesting relevant signal categories
 
-Both `get_signals` and `get_signals_premium` share the same input contract. `categories` is an optional **primary topical filter**; each value comes from the canonical `signalConstraints.categories.items.enum` in `@iron-bro/db/safe`. Multiple categories are intended to select candidate signals from any chosen category; `projectContext` refines applicability by technology. Omit `categories` to request across all categories. `categories: []` and unknown category names are rejected.
+Both `get_signals` and `get_signals_premium` share the same input contract. `categories` is an optional **primary topical filter**; each value comes from the canonical `signalConstraints.categories.items.enum` in `@art/db/safe`. Multiple categories are intended to select candidate signals from any chosen category; `projectContext` refines applicability by technology. Omit `categories` to request across all categories. `categories: []` and unknown category names are rejected.
 
 ```json
 {
@@ -102,7 +178,7 @@ The current controlled taxonomy has **22 categories**: `accessibility`, `ai-engi
 
 **Database note:** Postgres stores `architecture_styles` as `text[]` (default empty) on both `signals` and `signal_proposals`. Existing deployments need a schema migration adding those columns and updating `signal_category` values. No migration is generated here because `shared/db/drizzle/migrations` contains no managed migration history and the runtime DB state is unknown.
 
-**Migration boundary:** The original Markdown candidate catalog under `antipatterns/` retains category-scoped IDs and folders such as `context`, `skills` and `mcp`. Those are historical **record locations**, not accepted values of the new runtime `signal_category` PostgreSQL ENUM. Do not rename identifiers or folders automatically. A later import/materialization step must map old metadata to `ai-engineering` and classify backend/database/cloud entries deliberately. Deployments that already created the old PostgreSQL ENUM need an explicit data-preserving enum migration before relying on the new taxonomy; no migration is generated in this scaffold PR.
+**Migration boundary:** The original Markdown candidate catalog under `signals/` retains category-scoped IDs and folders such as `context`, `skills` and `mcp`. Those are historical **record locations**, not accepted values of the new runtime `signal_category` PostgreSQL ENUM. Do not rename identifiers or folders automatically. A later import/materialization step must map old metadata to `ai-engineering` and classify backend/database/cloud entries deliberately. Deployments that already created the old PostgreSQL ENUM need an explicit data-preserving enum migration before relying on the new taxonomy; no migration is generated in this scaffold PR.
 
 This is currently **input validation and tool documentation only**. All handlers still fail closed with `SERVICE_NOT_CONFIGURED`: SQL filtering and exact cross-facet matching behavior will be implemented and tested when the DB-backed getSignals service is created. Their isolated `handle...` functions can be tested without booting Next.js or the MCP transport. No extra HTTP endpoint is needed per tool.
 
@@ -116,9 +192,9 @@ If a review uncovers a new reusable AI coding problem, `add_signal` can later su
 
 ### Pending free-report errors
 
-`getSignals/getSignals.ts` exports `reportRequiredToolResult`, which validates and serializes the **canonical** `REPORT_REQUIRED` error from `@iron-bro/db/safe` without losing pending signal IDs, descriptions, progress, missing context, missing company, or agent instructions. The merged DB source also had a missing-comma syntax error in that instructions array; this PR repairs it. **The live authenticated pending-report lookup is not implemented**, so `handleGetSignals` currently returns `SERVICE_NOT_CONFIGURED` instead of claiming to detect pending reports.
+`getSignals/getSignals.ts` exports `reportRequiredToolResult`, which validates and serializes the **canonical** `REPORT_REQUIRED` error from `@art/db/safe` without losing pending signal IDs, descriptions, progress, missing context, missing company, or agent instructions. The merged DB source also had a missing-comma syntax error in that instructions array; this PR repairs it. **The live authenticated pending-report lookup is not implemented**, so `handleGetSignals` currently returns `SERVICE_NOT_CONFIGURED` instead of claiming to detect pending reports.
 
-**This is a transport-only scaffold.** Every tool currently returns an MCP error `SERVICE_NOT_CONFIGURED` and does not read or change data. Do not return mock signals or successful fake reports. Before making the tools functional, implement OAuth/access checks, database authorization and atomic report updates on the server; always validate incoming tool requests via the strict runtime validators in contracts/DB. Never expose `@iron-bro/db/restricted` through a client-side import.
+**This is a transport-only scaffold.** Every tool currently returns an MCP error `SERVICE_NOT_CONFIGURED` and does not read or change data. Do not return mock signals or successful fake reports. Before making the tools functional, implement OAuth/access checks, database authorization and atomic report updates on the server; always validate incoming tool requests via the strict runtime validators in contracts/DB. Never expose `@art/db/restricted` through a client-side import.
 
 ## Development
 
@@ -126,8 +202,8 @@ Use Node.js 22 or newer. Install dependencies in the **repository root**, becaus
 
 ```sh
 npm install
-npm run -w @iron-bro/db app:build
-npm run -w @iron-bro/contracts app:build
+npm run -w @art/db app:build
+npm run -w @art/contracts app:build
 npm run -w @iron-bro/web app:start:dev
 ```
 

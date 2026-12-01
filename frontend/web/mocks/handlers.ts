@@ -1,0 +1,80 @@
+import { http, HttpResponse } from 'msw';
+
+import { apiModule, visitorRoute } from '@art/api';
+import {
+  GetSignal_Input_Schema,
+  GetSignal_Output_Schema,
+  ListSignals_Input_Schema,
+  ListSignals_Output_Schema,
+  PublicSignalSummary_Schema,
+} from '@art/contracts/api';
+
+import { mockSignals } from './fixtures';
+
+const apiOrigin = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000';
+const listEndpoint = new URL(`${apiModule.visitor}${visitorRoute.signal.index}`, apiOrigin).toString();
+
+const summary = (signal: (typeof mockSignals)[number]) =>
+  PublicSignalSummary_Schema.parse({
+    id: signal.id,
+    name: signal.name,
+    summary: signal.summary,
+    source: signal.source,
+    categories: signal.categories,
+    architectureStyles: signal.architectureStyles,
+    languages: signal.languages,
+    frameworks: signal.frameworks,
+  });
+
+export const signalHandlers = [
+  http.get(listEndpoint, ({ request }) => {
+    const params = new URL(request.url).searchParams;
+    // Match the strict backend contract rather than silently accepting duplicate parameters.
+    if ([...new Set(params.keys())].some((key) => params.getAll(key).length > 1)) {
+      return HttpResponse.json(
+        { code: 'INVALID_ARGUMENTS', message: 'Invalid category or pagination' },
+        { status: 400 },
+      );
+    }
+
+    const parsed = ListSignals_Input_Schema.safeParse(Object.fromEntries(params));
+    if (!parsed.success) {
+      return HttpResponse.json(
+        { code: 'INVALID_ARGUMENTS', message: 'Invalid category or pagination' },
+        { status: 400 },
+      );
+    }
+
+    const { category, limit, cursor } = parsed.data;
+    const matching = mockSignals
+      .filter((signal) => signal.categories.includes(category) && (!cursor || signal.id > cursor))
+      .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+
+    const page = matching.slice(0, limit);
+    return HttpResponse.json(
+      ListSignals_Output_Schema.parse({
+        signals: page.map(summary),
+        nextCursor: matching.length > limit ? page[page.length - 1]?.id ?? null : null,
+      }),
+    );
+  }),
+
+  http.get(`${listEndpoint}/:id`, ({ params }) => {
+    const parsed = GetSignal_Input_Schema.safeParse({ id: params.id });
+    if (!parsed.success) {
+      return HttpResponse.json(
+        { code: 'INVALID_ARGUMENTS', message: 'Invalid signal ID' },
+        { status: 400 },
+      );
+    }
+
+    const signal = mockSignals.find((entry) => entry.id === parsed.data.id);
+    if (!signal) {
+      return HttpResponse.json(
+        { code: 'SIGNAL_NOT_FOUND', message: 'Signal not found' },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json(GetSignal_Output_Schema.parse(signal));
+  }),
+] as const;

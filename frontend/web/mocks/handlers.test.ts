@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict';
+import { after, afterEach, before, test } from 'node:test';
+
+import { setupServer } from 'msw/node';
+
+import { getSignal, listSignals, PublicApiError } from '@art/api';
+import {
+  GetSignal_Output_Schema,
+  ListSignals_Output_Schema,
+} from '@art/contracts/api';
+
+import { mockSignals } from './fixtures';
+import { signalHandlers } from './handlers';
+
+const apiOrigin = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000';
+const options = { baseUrl: apiOrigin };
+const server = setupServer(...signalHandlers);
+
+before(() => server.listen({ onUnhandledRequest: 'error' }));
+afterEach(() => server.resetHandlers());
+after(() => server.close());
+
+test('fixtures conform to the exact public detail contract', () => {
+  assert.ok(mockSignals.length >= 13);
+  assert.equal(new Set(mockSignals.map((signal) => signal.id)).size, mockSignals.length);
+  for (const signal of mockSignals) assert.deepEqual(GetSignal_Output_Schema.parse(signal), signal);
+  assert.ok(mockSignals.some((item) => item.id === 'SE-018'));
+  assert.ok(mockSignals.some((item) => item.id === 'AR-023'));
+});
+
+test('catalog filters by category and paginates with the backend cursor contract', async () => {
+  const ordered = mockSignals.filter((item) => item.categories.includes('architecture'))
+    .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+    .map((signal) => signal.id);
+  assert.ok(ordered.length > 12);
+
+  const first = await listSignals({ category: 'architecture', limit: 12 }, options);
+  ListSignals_Output_Schema.parse(first);
+  assert.deepEqual(first.signals.map((item) => item.id), ordered.slice(0, 12));
+  assert.equal(first.nextCursor, ordered[11]);
+  assert.equal(Object.hasOwn(first.signals[0], 'detection'), false);
+
+  const second = await listSignals({ category: 'architecture', limit: 12, cursor: first.nextCursor! }, options);
+  assert.deepEqual(second.signals.map((item) => item.id), ordered.slice(12));
+  assert.equal(second.nextCursor, null);
+});
+
+test('full signal details work without starting Express or PostgreSQL', async () => {
+  const signal = await getSignal({ id: 'SE-018' }, options);
+  assert.equal(signal.id, 'SE-018');
+  assert.ok(signal.detection);
+  assert.ok(signal.exceptions);
+  assert.ok(signal.categories.includes('security'));
+});
+
+test('invalid categories and missing signals return the same API errors', async () => {
+  const invalid = await fetch(new URL('/api/visitor/signals?category=not-valid', apiOrigin));
+  assert.equal(invalid.status, 400);
+  assert.equal((await invalid.json()).code, 'INVALID_ARGUMENTS');
+
+  const duplicate = await fetch(new URL('/api/visitor/signals?category=ci&category=testing', apiOrigin));
+  assert.equal(duplicate.status, 400);
+
+  await assert.rejects(
+    getSignal({ id: 'DOES-NOT-EXIST' }, options),
+    (error: unknown) => error instanceof PublicApiError &&
+      error.status === 404 && error.code === 'SIGNAL_NOT_FOUND',
+  );
+});

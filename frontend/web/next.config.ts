@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   // Consume the built workspace entrypoints without copying DB/contract logic.
-  transpilePackages: ["@iron-bro/api", "@iron-bro/contracts", "@iron-bro/db"],
+  transpilePackages: ["@art/api", "@art/api-hooks", "@art/contracts", "@art/db"],
   // The MCP server loads this Markdown file at runtime via node:fs.
   // Include it in the /api/mcp serverless bundle on Vercel.
   outputFileTracingIncludes: {
