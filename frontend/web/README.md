@@ -13,7 +13,8 @@ frontend/web/
 ├── app/api/mcp/route.ts       # Streamable HTTP + server initialization
 └── mcp/
     ├── index.ts               # exports ONLY four registration functions
-    ├── serverInstructions.ts  # actual MCP server instructions
+    ├── serverInstructions.md  # human-editable server instructions (source of truth)
+    ├── serverInstructions.ts  # Node.js Markdown loader
     ├── unavailable.ts         # fail-closed placeholder for unfinished logic
     ├── getSignals/
     │   ├── getSignals.ts      # registerGetSignals, handleGetSignals, REPORT_REQUIRED formatter
@@ -33,7 +34,7 @@ The four registered tool names are `get_signals`, `get_signals_premium`, `report
 
 ### Server instructions and reporting
 
-`createMcpHandler` passes `IRON_BRO_SERVER_INSTRUCTIONS` as the **actual server initialization instructions**, not merely as an unused local string. Instructions explain why Iron Bro offers contextual engineering signals instead of universal anti-pattern prohibitions, how a Free delivery requires completion of one report before the next request, and why Premium reporting is optional.
+`createMcpHandler` passes `IRON_BRO_SERVER_INSTRUCTIONS` as the **actual server initialization instructions**. The authoritative instruction text lives in [`mcp/serverInstructions.md`](./mcp/serverInstructions.md); `serverInstructions.ts` only reads that file on the Node.js server. Edit the Markdown, not a TypeScript array. `next.config.ts` uses `outputFileTracingIncludes` for `/api/mcp` to ensure the Markdown file is included with the deployed serverless function. Instructions explain why Iron Bro offers contextual engineering signals instead of universal anti-pattern prohibitions, how a Free delivery requires completion of one report before the next request, and why Premium reporting is optional.
 
 The reporting mechanism is consent-based: truthful feedback improves signal reliability for the next users. If the human declines disclosure, a **fully withheld** report unlocks the next Free request without revealing results: provide `withheld` for all issued check outcome fields, each of six required technology facets and company. This is not an absent or empty report and must not be misrepresented as a completed code check. Partial reports are permitted until the whole delivery has been accounted for.
 
@@ -58,7 +59,7 @@ npm run -w @iron-bro/web app:start:dev
 
 The website will be at `http://localhost:3000` and the MCP endpoint at `http://localhost:3000/api/mcp`.
 
-First run `npm run -w @iron-bro/web test:mcp` to exercise each tool independently, check the server instructions, and verify the pending-report formatter. Then use the MCP Inspector (or another MCP Streamable HTTP client) to issue `tools/list`; it should enumerate the four placeholder tools. Any `tools/call` must produce an error until handlers are implemented. A successful MCP initialization should advertise the actual Iron Bro server instructions. A direct browser GET is **not** a REST list of tools and may return an MCP transport response/error depending on protocol headers.
+First run `npm run -w @iron-bro/web test:mcp` to exercise each tool independently, confirm that the instructions served match the Markdown file, and verify the pending-report formatter. Then use the MCP Inspector (or another MCP Streamable HTTP client) to issue `tools/list`; it should enumerate the four placeholder tools. Any `tools/call` must produce an error until handlers are implemented. A successful MCP initialization should advertise the actual Iron Bro server instructions. A direct browser GET is **not** a REST list of tools and may return an MCP transport response/error depending on protocol headers.
 
 ```sh
 npx @modelcontextprotocol/inspector@latest --cli http://localhost:3000/api/mcp --transport http --method tools/list
