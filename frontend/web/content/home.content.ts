@@ -24,6 +24,7 @@ export const homePageContent = {
     links: [
       { label: "The idea", href: "/#why" },
       { label: "How it works", href: "/#how" },
+      { label: "Signals", href: "/signals" },
       { label: "Plans", href: "/#pricing" },
       { label: "Q&A", href: "/qa" },
     ],
@@ -42,7 +43,7 @@ export const homePageContent = {
       "A community-powered catalog of engineering signals for reviewing AI-generated code. Not rigid rules. Not automatic verdicts. Context-aware questions informed by real-world feedback.",
     actions: {
       primary: { label: "Explore the workflow", href: "#how" },
-      secondary: { label: "Why signals?", href: "#why" },
+      secondary: { label: "Browse signals", href: "/signals" },
     },
     stats: [
       { value: "22", label: "engineering domains" },

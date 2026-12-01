@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { homePageContent } from "../content/home.content";
+import { QueryProvider } from "./_components/QueryProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body><QueryProvider>{children}</QueryProvider></body>
     </html>
   );
 }

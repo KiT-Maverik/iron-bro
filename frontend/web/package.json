@@ -11,22 +11,27 @@
     "app:start": "next start",
     "app:build": "next build",
     "code:check-types": "tsc --noEmit",
-    "code:lint": "eslint app content mcp next.config.ts",
+    "code:lint": "eslint app content mcp mocks next.config.ts",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "test:mcp": "tsx --test mcp/*.test.ts mcp/**/*.test.ts",
-    "test:content": "tsx --test content/*.test.ts"
+    "test:content": "tsx --test content/*.test.ts",
+    "test:catalog": "tsx --test app/signals/_utils/*.test.ts",
+    "test:mocks": "tsx --test mocks/*.test.ts",
+    "msw:init": "msw init public"
   },
   "dependencies": {
+    "@art/api": "^0.1.0",
+    "@art/api-hooks": "^0.1.0",
     "@art/contracts": "^0.1.0",
     "@modelcontextprotocol/server": "^2.0.0",
+    "@tanstack/react-query": "^5.102.8",
     "mcp-handler": "^2.0.0",
     "next": "16.4.6",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "zod": "^4.5.4",
-    "@art/api": "^0.1.0"
+    "zod": "^4.5.4"
   },
   "devDependencies": {
     "@types/node": "^22",
@@ -35,6 +40,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
     "typescript": "^5.4.5",
-    "tsx": "^4.7.0"
+    "tsx": "^4.7.0",
+    "msw": "2.15.0"
   }
 }
