@@ -32,9 +32,13 @@ test("server instructions explain contextual signals, consent and contribution",
   assert.match(markdown, /categories.*primary topic filter/i);
   assert.match(markdown, /Multiple categories mean signals relevant to \*\*any\*\* selected category/);
   assert.match(markdown, /omit `categories` for a cross-category review/);
-  for (const category of ["ai-engineering", "api", "backend", "database", "cloud"]) {
+  for (const category of ["ai-engineering", "api", "backend", "database", "cloud", "accessibility", "performance", "observability", "reliability", "mobile", "data-engineering", "other"]) {
     assert.ok(markdown.includes(`\`${category}\``), `Missing taxonomy guidance for ${category}`);
   }
+  assert.match(markdown, /architectureStyles/);
+  assert.match(markdown, /microfrontends/);
+  assert.match(markdown, /not classified, not universal/);
+  assert.match(markdown, /other.*fallback/);
   assert.match(markdown, /projectContext.*limit/s);
   assert.match(markdown, /all-`withheld` report/i);
   assert.match(markdown, /if the proposal is approved and displayed/i);
