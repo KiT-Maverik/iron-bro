@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { McpSignalDelivery_Schema, McpSignalQuery_Schema } from './common';
 
 export const GetSignals_Input_Schema = McpSignalQuery_Schema.describe(
-    'Get relevant, context-dependent AI-generated-code review signals for a free Iron Bro review. A match is not an automatic instruction to refactor. Free requests are blocked until the previous delivery is reported. No source code, credentials or repository names are required.',
+    'Get relevant, context-dependent AI-generated-code review signals for a free Iron Bro review. Select categories as the primary topical filter and projectContext for technical applicability. A match is not an automatic instruction to refactor. Free requests are blocked until the previous delivery is reported. No source code, credentials or repository names are required.',
 );
 
 export const GetSignals_Output_Schema = McpSignalDelivery_Schema.safeExtend({
