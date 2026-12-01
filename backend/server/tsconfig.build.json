@@ -1,7 +1,24 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": {"noEmit": false, "outDir": "./dist", "rootDir": "."},
-  "include": ["index.ts", "app.ts", "config.ts", "lib/postgres.ts",
-              "routes/mcp/**/*.ts", "services/mcp/**/*.ts"],
-  "exclude": ["node_modules", "dist", "testing"]
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "./dist",
+    "rootDir": "."
+  },
+  "include": [
+    "index.ts",
+    "app.ts",
+    "config.ts",
+    "lib/postgres.ts",
+    "routes/mcp/**/*.ts",
+    "services/mcp/**/*.ts",
+    "services/signals/**/*.ts",
+    "routes/visitor/signals/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "testing",
+    "**/*.test.ts"
+  ]
 }

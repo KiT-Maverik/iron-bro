@@ -10,10 +10,10 @@
     "app:build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json -f",
     "code:check-types": "tsc --noEmit -p tsconfig.build.json",
     "code:clean-artifacts": "rm -rf dist",
-    "code:format": "prettier --write --log-level warn index.ts mcp",
-    "code:format:check": "prettier --check --log-level warn index.ts mcp",
-    "code:lint": "eslint index.ts mcp --ext ts --report-unused-disable-directives",
-    "test": "tsx --test mcp/*.test.ts"
+    "code:format": "prettier --write --log-level warn index.ts mcp visitor",
+    "code:format:check": "prettier --check --log-level warn index.ts mcp visitor",
+    "code:lint": "eslint index.ts mcp visitor routes/visitor.routes.ts constants/modules.ts types --ext ts --report-unused-disable-directives",
+    "test": "tsx --test mcp/*.test.ts visitor/*.test.ts visitor/signals/*.test.ts"
   },
   "dependencies": {
     "@art/contracts": "^0.1.0",
@@ -34,6 +34,10 @@
     "./mcp": {
       "types": "./dist/mcp/index.d.ts",
       "import": "./dist/mcp/index.js"
+    },
+    "./visitor": {
+      "types": "./dist/visitor/index.d.ts",
+      "import": "./dist/visitor/index.js"
     }
   }
 }

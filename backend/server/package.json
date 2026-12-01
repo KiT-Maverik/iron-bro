@@ -17,8 +17,9 @@
     "modules:reinstall": "rm -rf node_modules && npm install",
     "modules:uninstall": "npm uninstall",
     "modules:update": "npm update",
-    "test": "tsx testing/check-test-db.ts && tsx --test testing/**/*.test.ts",
-    "test:smoke": "tsx scripts/smoke.ts"
+    "test": "tsx testing/check-test-db.ts && tsx --test testing/**/*.test.ts routes/visitor/signals/*/*.test.ts",
+    "test:smoke": "tsx scripts/smoke.ts",
+    "test:signal-routes": "tsx --test routes/visitor/signals/*/*.test.ts"
   },
   "dependencies": {
     "@art/api": "^0.1.0",

@@ -13,7 +13,8 @@
     "index.ts",
     "mcp/**/*.ts",
     "api/index.ts",
-    "api/mcp.ts"
+    "api/mcp.ts",
+    "api/signals/**/*.ts"
   ],
   "exclude": [
     "node_modules",
