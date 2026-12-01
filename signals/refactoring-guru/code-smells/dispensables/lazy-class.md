@@ -16,6 +16,8 @@ supportingPublications:
     link: https://refactoring.guru/smells/lazy-class
   - title: "Refactoring.Guru — Inline Class"
     link: https://refactoring.guru/inline-class
+  - title: "Refactoring.Guru — Replace Subclass with Fields"
+    link: https://refactoring.guru/replace-subclass-with-fields
 reporter: null
 ---
 
@@ -31,7 +33,7 @@ Readers must traverse extra layers for trivial operations.
 Inspect consumers and the abstraction's policy, isolation, substitution and lifecycle responsibilities.
 
 ## Remediation
-If a class has no meaningful independent responsibility, move its members to the natural owner, redirect its consumers, then remove the redundant class. Preserve public compatibility or architectural boundaries where required.
+Where subclasses differ only by fixed data and have no meaningful behavior, collapse the hierarchy into one suitable class or a simple value representation with explicit configuration fields. Remove extra forwarding and initialization classes only after checking callers, public contracts and actual variation.
 
 ## Exceptions
 Thin adapters, stable public contracts and dependency injection boundaries can justify minimal implementation.

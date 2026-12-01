@@ -14,6 +14,8 @@ agentEnvironments: []
 supportingPublications:
   - title: "Refactoring.Guru — Extract Variable"
     link: https://refactoring.guru/extract-variable
+  - title: "Refactoring.Guru — Decompose Conditional"
+    link: https://refactoring.guru/decompose-conditional
 reporter: null
 ---
 
@@ -29,7 +31,7 @@ Mistakes become harder to review and repeated subexpressions are difficult to ex
 Check whether the expression requires mentally reconstructing intermediate steps; verify the proposed intermediate names clarify concepts rather than restate syntax.
 
 ## Remediation
-Extract meaningful subexpressions into well-named immutable locals or helpers, preserving evaluation order and short-circuit behavior.
+For a long or intricate condition, extract named pure predicates for the decision and separate the work performed on each branch. For other dense expressions, name meaningful subexpressions locally or in focused helpers while preserving evaluation order, short-circuiting and side effects.
 
 ## Exceptions
 Short familiar expressions and expressions where temporary variables obscure rather than clarify the flow should stay inline.
