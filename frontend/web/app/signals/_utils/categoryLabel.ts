@@ -3,6 +3,7 @@ const specialLabels: Readonly<Record<string, string>> = {
   "api": "API",
   "ci": "CI",
   "github": "GitHub",
+  "ux": "UX",
 };
 
 export function categoryLabel(category: string): string {
