@@ -32,7 +32,7 @@ export type ArrayRefinementOptions = {
     minItems?: number;
     maxItems?: number;
     noDuplicates?: boolean;
-    items?: StringRefinementOptions | NumberRefinementOptions;
+    items?: StringRefinementOptions | NumberRefinementOptions | ObjectRefinementOptions;
 };
 
 export type BooleanRefinementOptions = { type: 'boolean' };
