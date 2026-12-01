@@ -2,12 +2,22 @@ import type { Metadata } from "next";
 
 import { SiteFooter, SiteHeader } from "../_components/SiteChrome";
 import { signalsPageContent } from "../../content/signals.content";
+import { getSiteOrigin } from "../../seo/siteOrigin";
 import { SignalCatalog } from "./_components/SignalCatalog";
 import { signalCategories, validCategory } from "./_utils/categories";
 import siteStyles from "../page.module.css";
 import styles from "./signals.module.css";
 
-export const metadata: Metadata = signalsPageContent.catalog.seo;
+export const metadata: Metadata = {
+  ...signalsPageContent.catalog.seo,
+  ...(getSiteOrigin() ? {
+    alternates: { canonical: "/signals" },
+    openGraph: {
+      ...signalsPageContent.catalog.seo,
+      url: "/signals",
+    },
+  } : {}),
+};
 
 type PageProps = {
   searchParams: Promise<{ category?: string | string[] }>;
