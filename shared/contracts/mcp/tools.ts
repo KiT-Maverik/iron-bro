@@ -21,7 +21,7 @@ export const MCP_TOOL_DEFINITIONS = {
     get_signals: {
         name: 'get_signals',
         title: 'Review free engineering signals',
-        description: 'Find relevant context-dependent AI-generated-code review signals to investigate, filtered primarily by category (e.g. architecture, ci, testing, security) and optionally project technologies; these are not universally wrong anti-patterns. Free use requires a report of the previous request before additional signals can be issued. REPORT_REQUIRED explains pending checks; request consent and report checked, skipped or withheld honestly. No repository upload is needed.',
+        description: 'Find relevant context-dependent AI-generated-code review signals to investigate, filtered primarily by category (e.g. ai-engineering, backend, database, cloud, architecture, ci) and optionally project technologies; these are not universally wrong anti-patterns. Free use requires a report of the previous request before additional signals can be issued. REPORT_REQUIRED explains pending checks; request consent and report checked, skipped or withheld honestly. No repository upload is needed.',
         inputSchema: GetSignals_Input_Schema,
         outputSchema: GetSignals_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
