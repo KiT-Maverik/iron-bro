@@ -13,6 +13,7 @@ export const IRON_BRO_MCP_INSTRUCTIONS = [
     'Use get_signals to look for risks applicable to the project; inspect the implementation and legitimate exceptions, present evidence to the review owner, and obtain their disposition before reporting. The owner may be the coordinating human or orchestrator; never decide their verdict or remediation on their behalf.',
     'Reporting outcomes helps improve the catalog by distinguishing relevant signals, false positives, skipped checks and actual fixes. Free users must report a previous delivery before requesting another. Premium users are not required to report.',
     'Ask the human for permission before sending findings, company details or other potentially identifying project context. Use skipped or withheld honestly; do not fabricate any review result, company, model, agent harness or framework.',
+    'get_signals and get_signals_premium return totalMatches, hasMore and nextCursor for fixed-filter keyset pagination; use the returned token unchanged and only when another batch is useful. Each Free page still requires its own completed, consented report before the next call.',
     'If an important recurring engineering issue is missing, propose it with add_signal. It enters a moderation queue, not the public catalog. Confirm whether supporting publications and a consenting reporter exist; provide explicit null when not available.',
     'Never submit raw source code, secrets, repository names, internal file paths or identifying logs through these tools.',
 ].join('\n');
@@ -21,7 +22,7 @@ export const MCP_TOOL_DEFINITIONS = {
     get_signals: {
         name: 'get_signals',
         title: 'Review free engineering signals',
-        description: 'Find relevant context-dependent AI-generated-code review signals to investigate, filtered by exactly one required category (e.g. ai-engineering, api, backend, database, cloud, performance, observability, reliability, accessibility, mobile, data-engineering or other) and optionally architectureStyles and project technologies; these are not universally wrong anti-patterns. Free use requires a report of the previous request before additional signals can be issued. REPORT_REQUIRED explains pending checks; request consent and report checked, skipped or withheld honestly. Use size (1–10, default 10) and exclude (up to 100 known IDs). No repository upload is needed.',
+        description: 'Find relevant context-dependent AI-generated-code review signals to investigate, filtered by exactly one required category (e.g. ai-engineering, api, backend, database, cloud, performance, observability, reliability, accessibility, mobile, data-engineering or other) and optionally architectureStyles and project technologies; these are not universally wrong anti-patterns. Free use requires a report of the previous request before additional signals can be issued. REPORT_REQUIRED explains pending checks; request consent and report checked, skipped or withheld honestly. Use size (1–10, default 10) and the opaque nextCursor for the following page with unchanged filters; the response includes totalMatches and hasMore. Do not construct cursors. No repository upload is needed.',
         inputSchema: GetSignals_Input_Schema,
         outputSchema: GetSignals_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
@@ -29,7 +30,7 @@ export const MCP_TOOL_DEFINITIONS = {
     get_signals_premium: {
         name: 'get_signals_premium',
         title: 'Review premium engineering signals',
-        description: 'Retrieve Iron Bro coding signals filtered by exactly one required category, optional architectureStyles, and project technologies when the server verifies an active subscription. No compulsory report; voluntary, consented reports improve signal relevance. Use size (1–10, default 10) and exclude (up to 100 known IDs). Never claim premium entitlement from agent-supplied data.',
+        description: 'Retrieve Iron Bro coding signals filtered by exactly one required category, optional architectureStyles, and project technologies when the server verifies an active subscription. No compulsory report; voluntary, consented reports improve signal relevance. Use size (1–10, default 10) and nextCursor from the preceding page with unchanged filters; totalMatches and hasMore indicate whether further results exist. Never construct cursors or claim premium entitlement from agent-supplied data.',
         inputSchema: GetSignalsPremium_Input_Schema,
         outputSchema: GetSignalsPremium_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
