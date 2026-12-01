@@ -17,6 +17,8 @@ Do **not** copy or re-export all generated `*_Insert_Schema` / `*_Select_Schema`
 
 `ReportRequired_Error_Schema` documents the structured free-request error, separate from a successful `get_signals` output. Its content comes from the canonical `@art/db/safe` formatter and should be conveyed to the model in an MCP error result (`isError: true`) when a previous free delivery is unfinished.
 
+Both retrieval tools require exactly one `category`, accept optional `exclude` (up to 100 signal IDs), and accept `size` from 1 to 10 (default 10). Future DB handlers must validate before querying, apply category and exclusion predicates and enforce SQL LIMIT. These bounds protect infrastructure, not catalog confidentiality.
+
 ## Schema responsibilities
 
 - **Tool registration schemas** carry descriptions suitable for the agent and portable MCP JSON Schema. `MCP_TOOL_DEFINITIONS` contains tool names, titles, descriptions, input/output Zod schemas and annotations. `IRON_BRO_MCP_INSTRUCTIONS` provides a reusable server-level mission statement; no redundant `rules` tool is needed.
