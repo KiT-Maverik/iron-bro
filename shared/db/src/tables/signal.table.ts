@@ -1,7 +1,8 @@
 import type { TechnologyFacetArray } from '../constants/signal.constraints.js';
+import type { SignalReporter, SignalSupportingPublication } from '../schemas/signalAttribution.schema.js';
 
 import { inArray, sql } from 'drizzle-orm';
-import { check, pgEnum, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { check, pgEnum, pgTable, text, timestamp, jsonb } from 'drizzle-orm/pg-core';
 
 import { signalConstraints } from '../constants/signal.constraints.js';
 
@@ -29,10 +30,16 @@ export const Signals_Table = pgTable(
         detection: text('detection').notNull(),
         remediation: text('remediation').notNull(),
         exceptions: text('exceptions').notNull(),
+        /** Optional third-party sources; validate item shapes with SignalAttribution_Schema before persistence. */
+        supportingPublications: jsonb('supporting_publications').$type<SignalSupportingPublication[]>(),
+        /** Optional named discoverer with self-reported LinkedIn profile. */
+        reporter: jsonb('reporter').$type<SignalReporter>(),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
         updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
     },
     (table) => [
+        check('signals_supporting_publications_array', sql`${table.supportingPublications} IS NULL OR jsonb_typeof(${table.supportingPublications}) = 'array'`),
+        check('signals_reporter_object', sql`${table.reporter} IS NULL OR jsonb_typeof(${table.reporter}) = 'object'`),
         check('signals_source_valid', inArray(table.source, [...signalConstraints.source.enum]).inlineParams()),
         check('signals_languages_agnostic_exclusive', sql`NOT ('agnostic' = ANY(${table.languages})) OR ${table.languages} = ARRAY['agnostic']::text[]`),
         check('signals_frameworks_agnostic_exclusive', sql`NOT ('agnostic' = ANY(${table.frameworks})) OR ${table.frameworks} = ARRAY['agnostic']::text[]`),
