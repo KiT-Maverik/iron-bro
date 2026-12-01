@@ -85,7 +85,7 @@ export const signalConstraints = {
     detection: { type: 'string' },
     remediation: { type: 'string' },
     exceptions: { type: 'string' },
-    supportingPublications: { type: 'array', items: { type: 'object' } },
+    supportingPublications: { type: 'array', minItems: 1, items: { type: 'object' } },
     reporter: { type: 'object' },
 } as const satisfies RefinementConfig;
 
