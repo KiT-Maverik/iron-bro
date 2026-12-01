@@ -3,11 +3,11 @@ import {
   GetSignalsPremiumApi_Request_Schema, GetSignalsPremiumApi_Response_Schema,
   ReportApi_Request_Schema, ReportApi_Response_Schema,
   AddSignalApi_Request_Schema, AddSignalApi_Response_Schema,
-} from '@art/contracts/api';
+} from '@iron-bro/contracts/api';
 import type {
   GetSignalsApi_Request, GetSignalsPremiumApi_Request,
   ReportApi_Request, AddSignalApi_Request,
-} from '@art/contracts/api';
+} from '@iron-bro/contracts/api';
 import { postMcpApi } from './client';
 import type { McpApiContext } from './client';
 import { mcpApiRoutes } from './routes';
