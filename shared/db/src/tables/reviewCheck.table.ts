@@ -1,5 +1,7 @@
-import { sql } from 'drizzle-orm';
+import { inArray, sql } from 'drizzle-orm';
 import { check, index, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+
+import { reviewCheckConstraints } from '../constants/reviewCheck.constraints.js';
 
 import { ReviewSessions_Table } from './reviewSession.table';
 import { Signals_Table } from './signal.table';
@@ -16,14 +18,14 @@ export const ReviewChecks_Table = pgTable(
             .notNull()
             .references(() => Signals_Table.id, { onDelete: 'restrict' }),
         checkStatus: text('check_status', {
-            enum: ['served', 'checked', 'skipped', 'withheld'],
+            enum: reviewCheckConstraints.checkStatus.enum,
         }).notNull().default('served'),
-        finding: text('finding', { enum: ['not-found', 'suspected', 'not-applicable'] }),
+        finding: text('finding', { enum: reviewCheckConstraints.finding.enum }),
         userVerdict: text('user_verdict', {
-            enum: ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam'],
+            enum: reviewCheckConstraints.userVerdict.enum,
         }),
         fixStatus: text('fix_status', {
-            enum: ['deferred', 'wont-fix', 'fixed'],
+            enum: reviewCheckConstraints.fixStatus.enum,
         }),
         userNote: text('user_note'),
         servedAt: timestamp('served_at', { withTimezone: true }).notNull().defaultNow(),
@@ -35,10 +37,10 @@ export const ReviewChecks_Table = pgTable(
         uniqueIndex('review_checks_session_signal_uq').on(table.reviewSessionId, table.signalId),
         index('review_checks_signal_id_idx').on(table.signalId),
         index('review_checks_session_status_idx').on(table.reviewSessionId, table.checkStatus),
-        check('review_checks_status_valid', sql`${table.checkStatus} IN ('served', 'checked', 'skipped', 'withheld')`),
-        check('review_checks_finding_valid', sql`${table.finding} IS NULL OR ${table.finding} IN ('not-found', 'suspected', 'not-applicable')`),
-        check('review_checks_verdict_valid', sql`${table.userVerdict} IS NULL OR ${table.userVerdict} IN ('confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam')`),
-        check('review_checks_fix_status_valid', sql`${table.fixStatus} IS NULL OR ${table.fixStatus} IN ('deferred', 'wont-fix', 'fixed')`),
+        check('review_checks_status_valid', inArray(table.checkStatus, reviewCheckConstraints.checkStatus.enum)),
+        check('review_checks_finding_valid', sql`${table.finding} IS NULL OR ${inArray(table.finding, reviewCheckConstraints.finding.enum)}`),
+        check('review_checks_verdict_valid', sql`${table.userVerdict} IS NULL OR ${inArray(table.userVerdict, reviewCheckConstraints.userVerdict.enum)}`),
+        check('review_checks_fix_status_valid', sql`${table.fixStatus} IS NULL OR ${inArray(table.fixStatus, reviewCheckConstraints.fixStatus.enum)}`),
         check('review_checks_finding_requires_check', sql`${table.finding} IS NULL OR ${table.checkStatus} = 'checked'`),
         check('review_checks_checked_requires_finding', sql`${table.checkStatus} <> 'checked' OR ${table.finding} IS NOT NULL`),
         check('review_checks_verdict_requires_finding', sql`${table.userVerdict} IS NULL OR COALESCE(${table.finding}, '') = 'suspected'`),
