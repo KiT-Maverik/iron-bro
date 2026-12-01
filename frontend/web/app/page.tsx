@@ -60,7 +60,7 @@ export default function HomePage() {
         <section className={styles.hero} aria-labelledby="hero-title">
           <div className={styles.heroInner}>
             <div className={styles.heroCopy}>
-              <div className={styles.eyebrow}><span className={styles.greenDot} /> AGENT-NATIVE CODE INTELLIGENCE</div>
+              <div className={styles.eyebrow}><span className={styles.greenDot} /> AI CODE SLOP / AGENT-NATIVE REVIEW SIGNALS</div>
               <h1 id="hero-title">Iron Bro<br /><span>Signals.</span></h1>
               <p className={styles.lead}>AI-generated code deserves better questions.</p>
               <p className={styles.muted}>A community-powered catalog of engineering signals for reviewing AI-generated code. Not rigid rules. Not automatic verdicts. Context-aware questions informed by real-world feedback.</p>
