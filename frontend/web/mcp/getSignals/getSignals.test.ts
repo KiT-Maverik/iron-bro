@@ -10,7 +10,7 @@ const requestId = "11111111-1111-4111-8111-111111111111";
 
 describe("getSignals", () => {
   test("fails closed until authenticated business logic is implemented", async () => {
-    const response = await handleGetSignals({});
+    const response = await handleGetSignals({ category: "ci" });
     assert.equal(response.isError, true);
     assert.match(response.content[0].text, /SERVICE_NOT_CONFIGURED: get_signals/);
   });

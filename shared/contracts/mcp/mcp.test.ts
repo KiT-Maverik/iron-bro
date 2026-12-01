@@ -63,14 +63,15 @@ describe('MCP contract tools', () => {
     });
 
     test('get_signals cannot be used to assert user identity or premium entitlement', () => {
-        assert.equal(GetSignals_Input_Schema.safeParse({}).success, true);
+        assert.equal(GetSignals_Input_Schema.safeParse({}).success, false);
         assert.equal(GetSignals_Input_Schema.safeParse({
+            category: 'ci',
             projectContext: { languages: ['brand-new-language'] },
-            limit: 10,
+            size: 10,
         }).success, true);
-        assert.equal(GetSignals_Input_Schema.safeParse({ userId: pendingId }).success, false);
-        assert.equal(GetSignals_Input_Schema.safeParse({ isPremium: true }).success, false);
-        assert.equal(GetSignals_Input_Schema.safeParse({ limit: 1000 }).success, false);
+        assert.equal(GetSignals_Input_Schema.safeParse({ category: 'ci', userId: pendingId }).success, false);
+        assert.equal(GetSignals_Input_Schema.safeParse({ category: 'ci', isPremium: true }).success, false);
+        assert.equal(GetSignals_Input_Schema.safeParse({ category: 'ci', size: 1000 }).success, false);
         assert.equal(GetSignals_Output_Schema.shape.isPremium.safeParse(false).success, true);
         assert.equal(GetSignals_Output_Schema.shape.isPremium.safeParse(true).success, false);
         assert.equal(GetSignalsPremium_Output_Schema.shape.isPremium.safeParse(true).success, true);
@@ -90,35 +91,36 @@ describe('MCP contract tools', () => {
         assert.equal(categories.length, 22);
 
         for (const schema of [GetSignals_Input_Schema, GetSignalsPremium_Input_Schema]) {
-            assert.equal(schema.safeParse({}).success, true, 'Omitted categories searches across all categories');
+            assert.equal(schema.safeParse({}).success, false);
             assert.equal(schema.safeParse({
-                categories: ['ai-engineering', 'api', 'backend', 'database', 'cloud'],
+                category: 'ai-engineering',
                 architectureStyles: ['microservices', 'event-driven'],
                 projectContext: { languages: ['typescript'], frameworks: ['nextjs'] },
-                limit: 20,
+                size: 10,
+                exclude: ['CI-001'],
             }).success, true);
-            assert.equal(schema.safeParse({ categories: ['ci'] }).success, true);
-            assert.equal(schema.safeParse({ architectureStyles: ['microfrontends'] }).success, true);
-            assert.equal(schema.safeParse({ architectureStyles: ['other'] }).success, true);
-            assert.equal(schema.safeParse({ architectureStyles: ['new-architecture-style'] }).success, true);
-            assert.equal(schema.safeParse({ architectureStyles: [] }).success, false);
-            assert.equal(schema.safeParse({ architectureStyles: [''] }).success, false);
-            assert.equal(schema.safeParse({ architectureStyles: [42] }).success, false);
-            assert.equal(schema.safeParse({ categories: ['other'] }).success, true);
-            assert.equal(schema.safeParse({ categories: ['context'] }).success, false);
-            assert.equal(schema.safeParse({ categories: ['mcp'] }).success, false);
-            assert.equal(schema.safeParse({ categories: ['skills'] }).success, false);
-            assert.equal(schema.safeParse({ categories: [] }).success, false, 'Empty category lists must not silently disable filtering');
-            assert.equal(schema.safeParse({ categories: ['unsupported-category'] }).success, false);
-            assert.equal(schema.safeParse({ categories: ['ci', 'unsupported-category'] }).success, false);
-            assert.equal(schema.safeParse({ categories: 'ci' }).success, false);
-            assert.equal(schema.safeParse({ categories: null }).success, false);
+            assert.equal(schema.parse({ category: 'ci' }).size, 10);
+            for (const category of categories) {
+                assert.equal(schema.safeParse({ category }).success, true);
+            }
+            for (const category of [[], ['ci'], ['ci', 'testing'], null, 'unsupported-category']) {
+                assert.equal(schema.safeParse({ category }).success, false);
+            }
+            assert.equal(schema.safeParse({ categories: ['ci'] }).success, false);
+            for (const size of [0, 11, 10000, 1.5]) {
+                assert.equal(schema.safeParse({ category: 'ci', size }).success, false);
+            }
+            assert.equal(schema.safeParse({ category: 'ci', exclude: Array(101).fill('CI-001') }).success, false);
+            assert.equal(schema.safeParse({ category: 'ci', architectureStyles: [] }).success, false);
+            assert.equal(schema.safeParse({ category: 'ci', architectureStyles: ['other'] }).success, true);
+            assert.equal(schema.safeParse({ category: 'ci', architectureStyles: ['new-architecture-style'] }).success, true);
             const json = z.toJSONSchema(schema, { io: 'input' });
             const properties = json.properties as Record<string, Record<string, unknown>>;
-            const categoryJson = properties.categories;
-            assert.equal(categoryJson.type, 'array');
-            assert.ok(String(categoryJson.description).includes('Primary topic filter'));
-            assert.deepEqual((categoryJson.items as { enum: string[] }).enum, [...categories]);
+            assert.ok(json.required?.includes('category'));
+            assert.equal(properties.category.type, 'string');
+            assert.deepEqual(properties.category.enum, [...categories]);
+            assert.equal(properties.size.maximum, 10);
+            assert.equal(properties.exclude.maxItems, 100);
             const styleJson = properties.architectureStyles;
             assert.equal(styleJson.type, 'array');
             assert.ok(String(styleJson.description).includes('Optional architecture applicability filter'));

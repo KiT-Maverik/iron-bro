@@ -118,17 +118,17 @@ export const McpSignalQuery_Schema = z.object({
         .describe(
             'Optional architecture applicability filter, independent of category and technology facets. Examples: monolith, modular-monolith, microservices, microfrontends, serverless, event-driven, other (for unlisted architecture styles). Multiple values select signals relevant to any selected style. Omit when the project architecture is unknown; do not infer universality from an unclassified empty signal field. New style names are allowed.',
         ),
-    categories: z.array(z.enum(signalConstraints.categories.items.enum))
-        .min(1)
-        .optional()
-        .describe(
-            'Primary topic filter for this review. Choose one or more DB-defined categories such as ai-engineering, api, backend, database, cloud, performance, observability, reliability, accessibility, mobile, data-engineering or other. ai-engineering covers agent context, skills and MCP; api covers API contracts, interfaces, protocols and versioning; backend covers server business logic and service architecture; database covers schema, queries and migrations; cloud covers provider configuration and deployment. Signals matching ANY selected category are candidates. Combine with projectContext to narrow applicability. Omit for all categories; do not send an empty array.',
-        ),
+    category: z.enum(signalConstraints.categories.items.enum).describe(
+        'Required primary topic filter: exactly one DB-defined category per request. Choose a separate request for each additional category.',
+    ),
+    exclude: z.array(signalFields.shape.id).max(100).optional().describe(
+        'Previously received or unwanted signal IDs to exclude from this delivery; at most 100.',
+    ),
     projectContext: McpProjectContext_Schema.optional().describe(
         'Optional project stack for selecting relevant signals. Ask for confirmation or use "withheld" for uncertain facets; this is not the report.',
     ),
-    limit: z.number().int().min(1).max(50).optional().describe(
-        'Maximum number of signals to request, from 1 to 50. The service chooses a default if omitted.',
+    size: z.number().int().min(1).max(10).default(10).describe(
+        'Maximum number of signals to return, from 1 to 10; defaults to 10.',
     ),
 }).strict().describe('Find signals relevant to the project without uploading source code.');
 

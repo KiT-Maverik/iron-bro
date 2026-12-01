@@ -21,7 +21,7 @@ test("server instructions explain contextual signals, consent and contribution",
   for (const heading of [
     "Step 1 — Request context-relevant signals",
     "Step 2 — Inspect the codebase and present findings",
-    "Step 3 — Ask permission to submit the report",
+    "Step 3 — Obtain owner decisions, then ask permission and report",
     "Step 4 — Request additional signals only if needed",
     "Step 5 — Offer to contribute genuinely new signals",
   ]) {
@@ -29,9 +29,11 @@ test("server instructions explain contextual signals, consent and contribution",
   }
   assert.match(markdown, /do not claim they are completely anonymous/i);
   assert.match(markdown, /do not send one/i);
-  assert.match(markdown, /categories.*primary topic filter/i);
-  assert.match(markdown, /Multiple categories mean signals relevant to \*\*any\*\* selected category/);
-  assert.match(markdown, /omit `categories` for a cross-category review/);
+  assert.match(markdown, /required `category` as the \*\*primary topic filter\*\*/);
+  assert.match(markdown, /exactly one category per request/);
+  assert.match(markdown, /retrieve signals → inspect the actual project → present findings → obtain owner decisions → obtain disclosure consent → call/);
+  assert.match(markdown, /coordinating human or authorized orchestrator owns the decision/);
+  assert.match(markdown, /do not silently dismiss findings/i);
   for (const category of ["ai-engineering", "api", "backend", "database", "cloud", "accessibility", "performance", "observability", "reliability", "mobile", "data-engineering", "other"]) {
     assert.ok(markdown.includes(`\`${category}\``), `Missing taxonomy guidance for ${category}`);
   }
@@ -40,7 +42,7 @@ test("server instructions explain contextual signals, consent and contribution",
   assert.match(markdown, /`other` for a known but unlisted architecture/);
   assert.match(markdown, /not classified, not universal/);
   assert.match(markdown, /other.*fallback/);
-  assert.match(markdown, /projectContext.*limit/s);
+  assert.match(markdown, /projectContext.*size.*exclude/s);
   assert.match(markdown, /all-`withheld` report/i);
   assert.match(markdown, /if the proposal is approved and displayed/i);
   assert.match(markdown, /^## REPORTING — WHY IT MATTERS/m);
