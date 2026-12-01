@@ -1,0 +1,53 @@
+import { createHash } from 'node:crypto';
+import { technologyFacetKeys } from '@art/db/safe';
+import type { GetSignalsApi_Request } from '@art/contracts/api';
+import { McpHttpError } from './mcp.errors.js';
+
+type SignalCursor = { v: 1; after: string; filterHash: string };
+
+const uniqueSorted = (items: readonly string[] | undefined) => [...new Set(items ?? [])].sort();
+
+/** Pagination may vary in size; category and actual matching filters may not change. */
+export function signalFilterHash(input: GetSignalsApi_Request): string {
+  const facets = technologyFacetKeys.map((key) => {
+    const value = input.projectContext?.[key];
+    return [key, Array.isArray(value) ? uniqueSorted(value) : []] as const;
+  });
+  const filters = {
+    category: input.category,
+    architectureStyles: uniqueSorted(input.architectureStyles),
+    projectContext: facets,
+  };
+  return createHash('sha256').update(JSON.stringify(filters)).digest('hex');
+}
+
+export function makeSignalCursor(input: GetSignalsApi_Request, after: string): string {
+  const value: SignalCursor = {v: 1, after, filterHash: signalFilterHash(input)};
+  return Buffer.from(JSON.stringify(value)).toString('base64url');
+}
+
+/**
+ * Cursor is an opaque, versioned keyset token bound to its query filters.
+ * A bad token is a client error, never a server crash or an arbitrary SQL offset.
+ */
+export function readSignalCursor(input: GetSignalsApi_Request): string | null {
+  if (!input.cursor) return null;
+  try {
+    if (!/^[A-Za-z0-9_-]+$/.test(input.cursor)) throw new Error('Malformed base64url');
+    const text = Buffer.from(input.cursor, 'base64url').toString('utf8');
+    const payload: unknown = JSON.parse(text);
+    if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
+      throw new Error('Malformed token');
+    }
+    const token = payload as Partial<SignalCursor>;
+    if (token.v !== 1 || typeof token.after !== 'string' || !token.after ||
+      token.after.length > 128 || token.filterHash !== signalFilterHash(input) ||
+      Buffer.from(text).toString('base64url') !== input.cursor) {
+      throw new Error('Cursor incompatible with filters');
+    }
+    return token.after;
+  } catch {
+    throw new McpHttpError(400, 'INVALID_CURSOR',
+      'Cursor is invalid or does not match these filters; restart without cursor');
+  }
+}
