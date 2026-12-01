@@ -34,6 +34,8 @@ export const ReviewSessions_Table = pgTable(
             .$type<ReviewProjectContext>()
             .notNull()
             .default(sql`'{}'::jsonb`),
+        /** Self-reported organization name, 'withheld', or null until supplied. Never verified. */
+        company: text('company'),
         agent: text('agent'),
         executionPlatform: text('execution_platform'),
         provider: text('provider'),
@@ -54,6 +56,7 @@ export const ReviewSessions_Table = pgTable(
             .on(table.userId)
             .where(sql`${table.isPremium} = false AND ${table.isReported} = false`),
         check('review_sessions_reported_at_consistent', sql`(${table.isReported} = (${table.reportedAt} IS NOT NULL))`),
+        check('review_sessions_company_valid', sql`${table.company} IS NULL OR (length(btrim(${table.company})) BETWEEN 1 AND 200)`),
         check('review_sessions_project_context_object', sql`jsonb_typeof(${table.projectContext}) = 'object'`),
         check('review_sessions_identity_source_valid', sql`${table.modelIdentitySource} IS NULL OR ${inArray(table.modelIdentitySource, [...reviewSessionConstraints.modelIdentitySource.enum]).inlineParams()}`),
     ],
