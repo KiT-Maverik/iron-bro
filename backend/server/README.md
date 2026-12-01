@@ -1,56 +1,50 @@
-# @art/server
+# Iron Bro backend business API
 
-Express backend module for the monorepo.
+The active HTTP application exposes `/health` and an internal, separate
+`/api/mcp/*` group. It does **not** expose the legacy Art routes or any
+Next.js Route Handlers.
 
-## What It Does
+| Method | Path | Operation |
+| --- | --- | --- |
+| POST | `/api/mcp/signals` | Free signal retrieval + pending-report gate |
+| POST | `/api/mcp/signals/premium` | Premium retrieval after subscription check |
+| POST | `/api/mcp/report` | Partial/complete reporting for issued signals |
+| POST | `/api/mcp/proposals` | Moderated proposals |
 
-- Serves API routes under `/api/*`.
-- Verifies PostgreSQL connectivity on startup via `DATABASE_URL`.
-- Uses PostgreSQL-backed repositories for persistence.
-- Validates request/response payloads with schemas from `@art/contracts`.
+Contracts come from `@art/contracts/api` (derived from MCP schemas);
+route constants and clients from `@art/api/mcp`. Persistence uses
+`@art/db/restricted` only on this backend. Existing legacy Art source files
+are historical examples, excluded from the active build; do not import them.
 
-Implemented resources:
+## Authentication and networking
 
-- `arts`
-- `users`
-- `products`
-- `offers`
-- `propositions`
-- `propositions/:propositionId/notes`
+Every endpoint requires a strong `IRON_BRO_INTERNAL_API_KEY` (at least
+32 characters) and a UUID `x-ironbro-user-id` header. The internal key is
+held **only** by the MCP host and this backend; it is not user authentication.
+The MCP host must verify OAuth and pass the resolved user ID from verified
+MCP `authInfo`. OAuth verification and user provisioning are **not yet
+implemented**, so agents cannot call these endpoints until that integration
+exists. Never take user identity from tool arguments or a self-declared user
+header. Keep these routes private or behind a network access policy.
 
-## Scripts
+`DATABASE_URL` points to a dedicated Iron Bro PostgreSQL database. API
+input is validated before querying. Free deliveries are atomic, limited to
+one category and 1–10 signals with at most 100 excluded IDs. Only published
+signal rows are returned. For no matching signals no review session is
+created. The existing unique partial DB index prevents two concurrent
+unreported free sessions. Reporting is owner-consented via MCP instructions,
+and the service validates signal issuance and review ownership.
 
-```bash
-npm run dev
-npm run build
-npm run start
-npm run code:check-types
-npm run smoke
+## Local verification
+
+Build DB safe schemas, then contracts, API, server and web in dependency
+order. Run focused tests:
+
+```sh
+npx tsx --test shared/api/mcp/client.test.ts
+npx tsx --test backend/server/testing/mcp/mcp.routes.test.ts
+npm run -w @iron-bro/web test:mcp
 ```
 
-## Environment
-
-- `PORT` (default: `4000`)
-- `DATABASE_URL` (default for local dev: `postgresql://art:art@localhost:5432/art`)
-
-## Quick Start
-
-```bash
-cd /Users/kit/projects/art
-npm install
-npm run db:start
-npm run -w @art/server mocks:seed
-npm run smoke
-npm run build
-npm run start:backend
-```
-
-## Testing
-
-Backend integration tests now run against PostgreSQL, so make sure the local database is up first:
-
-```bash
-cd /Users/kit/projects/art
-npm run db:start
-npm run -w @art/server test
-```
+Full authenticated E2E tests require OAuth, account provisioning and a
+test database.

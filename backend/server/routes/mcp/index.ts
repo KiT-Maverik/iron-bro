@@ -15,7 +15,7 @@ type AuthorizedRequest = Request & {mcpUserId?: string};
 
 /** Only the trusted MCP server can forward a previously authenticated identity. */
 mcpRouter.use((req: AuthorizedRequest, res: Response, next: NextFunction) => {
-  if (!config.internalApiKey) {
+  if (config.internalApiKey.length < 32) {
     res.status(503).json({code: 'SERVICE_NOT_CONFIGURED', message: 'Internal MCP API credential is not configured'});
     return;
   }
@@ -35,15 +35,15 @@ mcpRouter.use((req: AuthorizedRequest, res: Response, next: NextFunction) => {
   next();
 });
 
-function route(
+function route<T>(
   path: string,
-  schema: {parse: (input: unknown) => unknown},
-  handler: (input: never, userId: string) => Promise<unknown>,
+  schema: z.ZodType<T>,
+  handler: (input: T, userId: string) => Promise<unknown>,
 ) {
   mcpRouter.post(path.replace(/^\/api\/mcp/, ''), async (req: AuthorizedRequest, res: Response) => {
     try {
       const input = schema.parse(req.body);
-      const data = await handler(input as never, req.mcpUserId!);
+      const data = await handler(input, req.mcpUserId!);
       res.json(data);
     } catch (error) {
       if (error instanceof z.ZodError) {

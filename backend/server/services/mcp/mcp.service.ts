@@ -129,22 +129,27 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
         eq(ReviewSessions_Table.userId, userId))).for('update').limit(1);
     if (!session) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found for authenticated account');
 
-    const checks = await tx.select({signalId: ReviewChecks_Table.signalId}).from(ReviewChecks_Table)
+    const checks = await tx.select().from(ReviewChecks_Table)
       .where(eq(ReviewChecks_Table.reviewSessionId, session.id));
-    const issued = new Set(checks.map(c => c.signalId));
+    const issued = new Map(checks.map(c => [c.signalId, c]));
     if (input.checks.some(c => !issued.has(c.signalId))) {
       throw new McpHttpError(400, 'UNKNOWN_CHECK', 'Report references a signal not issued in this review');
     }
     for (const check of input.checks) {
       const checked = check.checkStatus === 'checked';
+      const previous = issued.get(check.signalId)!;
+      const finding = checked ? check.finding as 'not-found' | 'suspected' | 'not-applicable' : null;
+      const userVerdict = checked ? nullable(check.userVerdict) as 'confirmed' | 'false-positive' | 'irrelevant' | 'trivial' | 'spam' | null : null;
+      const fixStatus = checked ? nullable(check.fixStatus) as 'fixed' | 'deferred' | 'wont-fix' | null : null;
+      const userNote = checked ? nullable(check.userNote) : null;
+      // Repeated identical reports are idempotent: do not rewrite audit timestamps.
+      if (previous.checkStatus === check.checkStatus && previous.finding === finding &&
+          previous.userVerdict === userVerdict && previous.fixStatus === fixStatus &&
+          previous.userNote === userNote) continue;
       await tx.update(ReviewChecks_Table).set({
-        checkStatus: check.checkStatus,
-        finding: checked ? check.finding as 'not-found' | 'suspected' | 'not-applicable' : null,
-        userVerdict: checked ? nullable(check.userVerdict) as 'confirmed' | 'false-positive' | 'irrelevant' | 'trivial' | 'spam' | null : null,
-        fixStatus: checked ? nullable(check.fixStatus) as 'fixed' | 'deferred' | 'wont-fix' | null : null,
-        userNote: checked ? nullable(check.userNote) : null,
-        checkedAt: checked ? new Date() : null,
-        reportedAt: new Date(),
+        checkStatus: check.checkStatus, finding, userVerdict, fixStatus, userNote,
+        checkedAt: checked ? previous.checkedAt ?? new Date() : null,
+        reportedAt: previous.reportedAt ?? new Date(),
       }).where(and(eq(ReviewChecks_Table.reviewSessionId, session.id),
         eq(ReviewChecks_Table.signalId, check.signalId)));
     }
