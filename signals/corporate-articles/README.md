@@ -30,7 +30,7 @@ Use the standard [catalog knowledge contract](../KNOWLEDGE-CONTRACT.md): investi
 - [Timo Reimann (Cloudflare) — enforcing engineering standards](https://blog.cloudflare.com/engineering-standards-enforcement/) — examples of organizational MUST policy; not necessarily observed violations
 - [Napalys Klicius (GitHub) — Better tools made Copilot code review worse](https://github.blog/ai-and-ml/github-copilot/better-tools-made-copilot-code-review-worse-heres-how-we-actually-improved-it/) — benchmarked review agent search behavior
 
-The 29 entries include 9 additions in CA-012–CA-020 and 9 additions in CA-021–CA-029. Where a source describes an engineering rule or benchmark rather than a confirmed incident, the corresponding document labels that provenance instead of inventing a company finding.
+The 34 entries include 9 additions in CA-012–CA-020, 9 additions in CA-021–CA-029 and 5 additions in CA-030–CA-034. Where a source describes an engineering rule or benchmark rather than a confirmed incident, the corresponding document labels that provenance instead of inventing a company finding.
 
 ## Third batch: verified engineering sources (CA-021–CA-029)
 
@@ -44,3 +44,18 @@ The 29 entries include 9 additions in CA-012–CA-020 and 9 additions in CA-021�
 - [Mark Breitenbach and Ishan Mishra (Dropbox) — security design-to-code](https://dropbox.tech/security/dropbox-mcp-dash-design-code-security) — documented traceability gap, **not proof of missing mitigations**
 
 Additional enriching sources: [MuleSoft/Salesforce enforcement-bypass](https://engineering.salesforce.com/how-mulesoft-is-raising-the-trust-bar-for-ai-generated-code/), [Salesforce ROAM QA evidence](https://engineering.salesforce.com/how-an-ai-agent-cut-production-change-reviews-from-24-hours-to-12-seconds/), and [JetBrains agent edit diagnostics](https://blog.jetbrains.com/ai/2025/11/building-ai-agents-in-kotlin-part-1-a-minimal-coding-agent/). All are examples for review conditions, not authority to automatically attribute a production defect to a company.
+
+## Fourth batch: trust boundaries, test adjudication and high-risk generated files (CA-030–CA-034)
+
+- [Daniel Abeles and Abisheik Magesh (GitLab Threat Research Group) — Serena template injection / trust bypass](https://about.gitlab.com/blog/critical-rce-in-serena/) — **verified security defect in external Serena MCP**, not an issue in GitLab code; CA-030 and CA-031 distinguish unsafe config execution from incomplete trust-policy coverage and must not create duplicate findings for one root cause
+- [Remi Vanhee (Shopify) — rebuilding the app](https://shopify.engineering/shopify-app-rebuild) — shared cross-platform state, actions and behavior requirements; preventive system rather than a disclosed divergence incident
+- [Sreeja Thummala et al. (Meta) — Catching JiTTests](https://engineering.fb.com/2026/10/29/security/catching-bugs-before-they-land-jittestings-human-on-the-loop-approach-at-full-scale/) — documented weak generated failures and false-positive triage in an internal platform
+- [Ryan Skidmore (Cloudflare) — orchestrating AI code review](https://blog.cloudflare.com/ai-code-review/) — explicit exception for generated DB migrations in filtering; prevention policy, not a demonstrated escaped migration
+
+### Sources added to existing signals instead of creating duplicates
+
+- [Daniel Ramos, Diego Marcilio and Nikhil Parasaram (Uber) — AutoClean feature-flag cleanup](https://www.uber.com/us/en/blog/ai-code-cleanup/) → AR-019 and TE-018
+- [Daniel Begimher and Danny Cortegaca (AWS) — coding agent supply-chain risks](https://aws.amazon.com/blogs/security/balancing-speed-and-safety-a-control-framework-for-ai-coding-agents/) → DE-003
+- [Charles Covey-Brandt (Airbnb) — Enzyme test migration](https://airbnb.tech/infrastructure/accelerating-large-scale-test-migration-with-llms/) → CA-016
+
+**Data-integrity note:** A corporate article can support a detector without confirming that a company shipped a defect. Preserve exact source roles (researcher, author, internal system, external vulnerability, proposed safety control) rather than automatically converting the writer's employer into a company finding.
