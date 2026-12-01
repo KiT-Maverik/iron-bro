@@ -1,4 +1,5 @@
 import { apiModule, visitorRoute } from "@iron-bro/api";
+import { PublicSignal_Schema, PublicSignalSummary_Schema } from "@iron-bro/contracts/api";
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -75,13 +76,23 @@ test("agent homepage discovers both public signal endpoints without inventing a 
     [20, 1, 50],
   );
   assert.equal(list.query.cursor.required, false);
-  assert.ok(list.response.nextCursor.includes("null"));
+  assert.equal(list.response.signals.type, "array");
+  assert.deepEqual(
+    [...list.response.signals.itemFields].sort(),
+    Object.keys(PublicSignalSummary_Schema.shape).sort(),
+  );
+  assert.equal(list.response.nextCursor.type, "string|null");
   assert.equal(detail.method, "GET");
   assert.equal(
     detail.pathTemplate,
     `${apiModule.visitor}${visitorRoute.signal.getById("{id}")}`,
   );
   assert.equal(detail.pathParameters.id.required, true);
+  assert.equal(detail.response.type, "object");
+  assert.deepEqual(
+    [...detail.response.fields].sort(),
+    Object.keys(PublicSignal_Schema.shape).sort(),
+  );
   assert.equal(detail.notFoundStatus, 404);
 
   // Public HTTP discovery is independent of the optional, not-yet-ready MCP service.
