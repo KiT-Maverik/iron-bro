@@ -165,6 +165,79 @@ export const homePageContent = {
       optional: true,
       requiresUserApproval: true,
     },
+    publicCatalogApi: {
+      id: "iron-bro-public-signal-catalog",
+      title: "Public signal catalog HTTP API",
+      description:
+        "Read published signal summaries by category and full signal details by ID. This is a public, read-only HTTP API, separate from the authenticated MCP review workflow.",
+      connection: {
+        protocol: "HTTP",
+        mediaType: "application/json",
+        origin: {
+          kind: "separate-express-backend",
+          configuredBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || null,
+          configurationVariable: "NEXT_PUBLIC_API_BASE_URL",
+          note:
+            "Endpoint paths are relative to the Express backend origin, NOT the Next.js website origin. A configured URL is not proof that the backend is publicly reachable.",
+        },
+      },
+      access: {
+        authenticationRequired: false,
+        reportingRequired: false,
+        readOnly: true,
+        createsReviewSession: false,
+      },
+      availability: {
+        status: "backend-dependent",
+        message:
+          "Endpoints exist on the Express backend. Real responses require a reachable backend and published PostgreSQL records; the website alone does not serve these routes.",
+      },
+      endpoints: {
+        list: {
+          method: "GET",
+          path: "/api/visitor/signals",
+          query: {
+            category: { required: true, description: "One supported engineering category." },
+            limit: { required: false, default: 20, min: 1, max: 50 },
+            cursor: {
+              required: false,
+              description: "For the next page, pass the previous response's nextCursor unchanged.",
+            },
+          },
+          response: {
+            signals: {
+              type: "array",
+              itemFields: [
+                "id", "name", "summary", "source", "categories",
+                "architectureStyles", "languages", "frameworks",
+              ],
+            },
+            nextCursor: {
+              type: "string|null",
+              description: "Pass a non-null value as cursor to fetch the next page.",
+            },
+          },
+        },
+        detail: {
+          method: "GET",
+          pathTemplate: "/api/visitor/signals/{id}",
+          pathParameters: {
+            id: { required: true, description: "Stable signal ID from the list response." },
+          },
+          response: {
+            type: "object",
+            fields: [
+              "id", "name", "summary", "source", "categories",
+              "architectureStyles", "languages", "frameworks", "runtimes",
+              "ecosystems", "tools", "agentEnvironments", "problem",
+              "consequences", "detection", "remediation", "exceptions",
+              "supportingPublications", "reporter", "description",
+            ],
+          },
+          notFoundStatus: 404,
+        },
+      },
+    },
     interface: {
       heading: "TOOL INTERFACE",
       protocol: "MCP",

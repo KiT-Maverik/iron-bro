@@ -103,6 +103,41 @@ read-only JSON endpoints serve to agents:
 - This is a **public, informational navigation API**, not the MCP tool/business
   API at `/api/mcp`. Never add sensitive or private data to public content.
 
+### Public signal catalog API discovery for agents
+
+`GET /api/agents/home` now includes
+`homePageContent.agentNative.publicCatalogApi`. It describes the two existing
+**public, read-only JSON endpoints** without creating proxy routes or executing
+MCP tools:
+
+| Endpoint (relative to Express) | Purpose |
+| --- | --- |
+| `GET /api/visitor/signals?category=architecture&limit=20` | Index of compact signal summaries, with optional `cursor` continuation |
+| `GET /api/visitor/signals/{id}` | Full published signal record using an ID obtained from the index |
+
+The index accepts **one required category**, optional `limit` (1–50; default
+20) and optional `cursor`. Its `signals` entries have `id`, `name`,
+`summary`, `source`, `categories`, `architectureStyles`, `languages`,
+and `frameworks`; `nextCursor` is null when no more rows are available.
+The detail endpoint includes the problem, detection, possible remediation,
+exceptions, applicability and optional source attribution.
+
+Discovery also exposes the **backend origin boundary**: these paths belong to
+the **separate Express API**, *not* the Next.js website. The object contains
+`connection.origin.configuredBaseUrl` (from the public
+`NEXT_PUBLIC_API_BASE_URL` build configuration, or `null` if unset) and
+`connection.origin.configurationVariable` so clients do not guess the
+origin. A configured origin is **not** evidence that it is externally
+reachable or currently serving published PostgreSQL records. Production
+deployment of the backend is not confirmed by this discovery document.
+
+These reads need **no authentication, MCP account, review session, or report**;
+they are independent of the authenticated `/api/mcp` review workflow. This
+is a machine-readable catalog *description*, not a new REST API or a way to
+bypass MCP business rules. The static `/api/agents/home` response mirrors the
+same `homePageContent` used by the homepage. Tests check both advertised
+paths against `@iron-bro/api` canonical route constants.
+
 ### Structured MCP connection metadata
 
 `homePageContent.agentNative.integration` is an optional, machine-readable
