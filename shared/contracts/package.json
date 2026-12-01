@@ -16,7 +16,9 @@
         "modules:install": "npm install",
         "modules:reinstall": "rm -rf node_modules && npm install",
         "modules:uninstall": "npm uninstall",
-        "modules:update": "npm update"
+        "modules:update": "npm update",
+        "mcp:check-types": "tsc --noEmit -p tsconfig.mcp.build.json",
+        "mcp:build": "tsc -p tsconfig.mcp.build.json && tsc-alias -p tsconfig.mcp.build.json -f"
     },
     "dependencies": {
         "@art/db": "^0.1.0",
@@ -35,6 +37,10 @@
         },
         "./types": {
             "types": "./dist/index.d.ts"
+        },
+        "./mcp": {
+            "types": "./dist/mcp/index.d.ts",
+            "import": "./dist/mcp/index.js"
         }
     }
 }
