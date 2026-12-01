@@ -1,42 +1,59 @@
 # Frontend framework review signals
 
-This directory contains candidate review signals for frontend engineering. Each record is an **investigation prompt**, not a universal prohibition or an automatic refactoring instruction. Reviewers must confirm an observable risk, check valid exceptions, and avoid duplicate findings.
+This directory contains **23 framework-specific literature-backed candidate review signals**: React (6), Angular (8) and Vue (9). The original framework-independent `FE-001`–`FE-010` entries remain at the top of `signals/frontend/`.
 
-## Framework-specific signals
+A catalog entry is **a reason to investigate, not a confirmed defect or an automatic refactoring mandate**. Review observable behavior, project constraints, version support, valid exceptions and evidence before reporting.
 
-| Framework | ID | Signal |
+## Framework-specific index
+
+| Framework | Signal ID | Investigation topic |
 | --- | --- | --- |
 | React | [FE-RE-001](react/FE-RE-001.md) | Stale closure across reactive updates |
 | React | [FE-RE-002](react/FE-RE-002.md) | Effect with missing resource cleanup |
 | React | [FE-RE-003](react/FE-RE-003.md) | Async Effect allows stale result to win |
 | React | [FE-RE-004](react/FE-RE-004.md) | Unstable identity for reorderable list items |
+| React | [FE-RE-005](react/FE-RE-005.md) | Effect resubscribes due to unstable dependencies |
+| React | [FE-RE-006](react/FE-RE-006.md) | Local state preserved across different logical entities |
 | Angular | [FE-NG-001](angular/FE-NG-001.md) | Effect used to propagate derived state |
 | Angular | [FE-NG-002](angular/FE-NG-002.md) | Subscription outlives its intended owner |
-| Angular | [FE-NG-003](angular/FE-NG-003.md) | Template performs repeated expensive work |
+| Angular | [FE-NG-003](angular/FE-NG-003.md) | Expensive work during change detection |
 | Angular | [FE-NG-004](angular/FE-NG-004.md) | Collection tracking breaks logical item identity |
 | Angular | [FE-NG-005](angular/FE-NG-005.md) | Sanitization bypass accepts untrusted values |
+| Angular | [FE-NG-006](angular/FE-NG-006.md) | RxJS teardown fails across higher-order operators |
+| Angular | [FE-NG-007](angular/FE-NG-007.md) | Effect leaves work running after invalidation |
+| Angular | [FE-NG-008](angular/FE-NG-008.md) | Direct DOM sink receives untrusted content |
 | Vue | [FE-VU-001](vue/FE-VU-001.md) | Computed getter has side effects |
 | Vue | [FE-VU-002](vue/FE-VU-002.md) | Watcher lets superseded work continue |
 | Vue | [FE-VU-003](vue/FE-VU-003.md) | Child mutates parent-owned prop data |
 | Vue | [FE-VU-004](vue/FE-VU-004.md) | Deep watch traverses large state without need |
 | Vue | [FE-VU-005](vue/FE-VU-005.md) | Large list fully rendered despite measured cost |
+| Vue | [FE-VU-006](vue/FE-VU-006.md) | Asynchronously created watcher outlives component |
+| Vue | [FE-VU-007](vue/FE-VU-007.md) | Async watchEffect misses dependencies after await |
+| Vue | [FE-VU-008](vue/FE-VU-008.md) | v-for fails to preserve stateful item identity |
+| Vue | [FE-VU-009](vue/FE-VU-009.md) | Unnecessary deep reactivity for large immutable data |
 
-## Existing general signals — avoid duplication
+## Existing general signals and duplicate-finding boundaries
 
-- [FE-002 — Derived State Duplication](FE-002.md) already covers independent copies of derived state across frontend frameworks. React's [Choosing the State Structure](https://react.dev/learn/choosing-the-state-structure) supports that topic; no duplicate React record was added.
-- [FE-005 — Effect-Driven Architecture](FE-005.md) already covers unnecessary React Effects. React's [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect) supports that topic; no duplicate React record was added.
-- [FE-006 — Premature Memoization](FE-006.md) already covers adding React memoization without demonstrated value. Do not infer performance bugs merely from the absence of caching.
-
-For any underlying code issue, report **one** most specific actionable finding unless there are independently evidenced problems. In particular, FE-RE-002 concerns persistent resource ownership while FE-RE-003 concerns out-of-order async results; they may coexist, but should not generate two findings for the same symptom without distinct evidence.
+- [FE-002 — Derived State Duplication](FE-002.md) covers independent copies of derived UI state. It now includes mirrored props, copied selected records versus selected IDs, and direct supporting publications; do **not** add a redundant React derived-state signal. For a single redundant-state defect, do not also issue [FE-005](FE-005.md) merely because an Effect performs synchronization.
+- [FE-005 — Effect-Driven Architecture](FE-005.md) covers React Effect chains, event-owned actions performed through Effects, and unnecessary child-to-parent synchronization. [FE-RE-005](react/FE-RE-005.md) is different: it covers *unnecessary resubscription* by an otherwise justified Effect; [FE-RE-001](react/FE-RE-001.md) covers *stale captures*.
+- [FE-006 — Premature Memoization](FE-006.md) covers caching/memoization without a justified performance or reference-stability benefit. Do not treat the absence of memoization as a defect.
+- [FE-RE-002](react/FE-RE-002.md) is resource teardown; [FE-RE-003](react/FE-RE-003.md) is a stale asynchronous result; [FE-RE-006](react/FE-RE-006.md) is a logical entity reset. An overlapping symptom should yield one finding unless distinct failures are demonstrated.
+- [FE-NG-002](angular/FE-NG-002.md) is a subscription without suitable ownership/disposal; [FE-NG-006](angular/FE-NG-006.md) is an operator-ordering failure even though teardown appears present. [FE-NG-007](angular/FE-NG-007.md) is about cleanup of resources started by Angular signal Effects, not about copying derived state in [FE-NG-001](angular/FE-NG-001.md).
+- [FE-NG-005](angular/FE-NG-005.md) is an unsafe `bypassSecurityTrust...` trust assertion; [FE-NG-008](angular/FE-NG-008.md) is an unsafe imperative DOM sink. They may point to the same trust-boundary defect: report it once.
+- [FE-VU-002](vue/FE-VU-002.md) concerns work left active when a watcher *reruns*; [FE-VU-006](vue/FE-VU-006.md) concerns a watcher not bound to component lifetime *when created*. [FE-VU-007](vue/FE-VU-007.md) concerns reactive sources not tracked after `await`, not stale results.
+- [FE-VU-004](vue/FE-VU-004.md) concerns expensive `deep` **watcher traversal**, [FE-VU-009](vue/FE-VU-009.md) concerns expensive **deep reactive property access**, and [FE-VU-005](vue/FE-VU-005.md) concerns excessive **rendered DOM**. The root cause must be confirmed by profiling.
+- List identity is framework-specific: [FE-RE-004](react/FE-RE-004.md), [FE-NG-004](angular/FE-NG-004.md), and [FE-VU-008](vue/FE-VU-008.md). Apply only the relevant framework signal.
 
 ## Review method
 
-1. Confirm the project uses the relevant framework and feature/API version. Some guidance is version-specific (for example, Vue `onWatcherCleanup()` requires Vue 3.5+).
-2. Read the in-file **Problem**, **Consequences**, **Detection**, **Remediation** and **Exceptions** without treating cited publications as mandatory rules.
-3. Investigate actual behavior and ownership. For performance findings, prefer representative measurements over syntax-only inferences.
-4. Check the project's existing lint rules and framework diagnostics: a static warning can be useful evidence, but should not be reissued as a separate semantic finding without added context.
-5. Provide a concrete, context-sensitive recommendation; the repository owner makes the final decision.
+1. Confirm framework and feature/API version. Vue `onWatcherCleanup()` requires Vue **3.5+**; some other optimization APIs have different version support.
+2. Read the self-contained **Problem**, **Consequences**, **Detection**, **Remediation**, **Exceptions** and `supportingPublications`. Publications document behaviors and trade-offs; they are **not** statistical evidence of defect prevalence.
+3. Observe the suspected behavior. Record a concrete ownership or dependency chain; for performance, prefer representative measurements. A syntactic marker alone is not a confirmed defect.
+4. Check what the framework's linter, diagnostics and compiler already enforce. A static warning can be useful evidence but should not become a redundant semantic finding without additional context.
+5. Report one most-specific actionable finding per underlying defect; explain why an exception does not apply, and propose a context-sensitive remedy. The repository owner retains the decision to change or keep the design.
 
-Each signal includes one or more direct `supportingPublications` links, primarily to official React, Angular or Vue documentation. Sources establish recognized behaviors and recommended patterns, **not** a measured frequency ranking of production defects.
+## Deferred source candidates
 
-See [catalog conventions](../KNOWLEDGE-CONTRACT.md) for required metadata and interpretation.
+The source-coverage audit also identified possible future signals for **contradictory React UI states**, **external store synchronization**, **Vue props/computed stability**, and **unnecessary component abstraction overhead**. They have **not** been automatically promoted to records: first check actual relevance, overlap with FE-002/FE-006 or other performance signals, and whether framework linting already covers the behavior. The Vue `v-if` plus `v-for` same-element pattern is normally a tooling concern rather than a distinct semantic signal.
+
+See [knowledge capture conventions](../KNOWLEDGE-CONTRACT.md) for record semantics and attribution.
