@@ -1,5 +1,5 @@
-import { GetSignal_Input_Schema, GetSignal_Output_Schema } from '@art/contracts/api';
-import type { GetSignal_Input } from '@art/contracts/api';
+import { GetSignal_Input_Schema, GetSignal_Output_Schema } from '@iron-bro/contracts/api';
+import type { GetSignal_Input } from '@iron-bro/contracts/api';
 import { apiModule } from '../../constants/modules';
 import { visitorRoute } from '../../routes/visitor.routes';
 import { publicGet } from '../client';
