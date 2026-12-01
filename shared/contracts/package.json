@@ -1,14 +1,14 @@
 {
     "name": "@art/contracts",
     "version": "0.1.0",
-    "description": "Shared type contracts and schemas for Art application",
+    "description": "Iron Bro public MCP tool contracts and validation schemas",
     "type": "module",
     "files": [
         "dist"
     ],
     "scripts": {
         "app:build": "rm -rf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json -f",
-        "code:check-types": "tsc --noEmit",
+        "code:check-types": "tsc --noEmit -p tsconfig.build.json",
         "code:clean-artifacts": "rm -rf dist",
         "code:lint": "eslint . --ext ts --report-unused-disable-directives",
         "code:format": "prettier --write --log-level warn .",
@@ -16,9 +16,7 @@
         "modules:install": "npm install",
         "modules:reinstall": "rm -rf node_modules && npm install",
         "modules:uninstall": "npm uninstall",
-        "modules:update": "npm update",
-        "mcp:check-types": "tsc --noEmit -p tsconfig.mcp.build.json",
-        "mcp:build": "tsc -p tsconfig.mcp.build.json && tsc-alias -p tsconfig.mcp.build.json -f"
+        "modules:update": "npm update"
     },
     "dependencies": {
         "@art/db": "^0.1.0",
@@ -33,10 +31,8 @@
     },
     "exports": {
         ".": {
+            "types": "./dist/index.d.ts",
             "import": "./dist/index.js"
-        },
-        "./types": {
-            "types": "./dist/index.d.ts"
         },
         "./mcp": {
             "types": "./dist/mcp/index.d.ts",
