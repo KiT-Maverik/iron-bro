@@ -10,6 +10,7 @@ import { ReviewProjectContextPatch_Schema, ReviewReportItem_Schema } from '../sc
 import { reportPlaceholderValues, reportedCheckStatuses, reviewCheckConstraints } from './reviewCheck.constraints.js';
 import { reviewSessionConstraints } from './reviewSession.constraints.js';
 import { signalConstraints, technologyFacetKeys } from './signal.constraints.js';
+import type { Framework, KnownTechnologyFacetValue, Language, TechnologyFacetArray } from './signal.constraints.js';
 import { signalProposalConstraints } from './signalProposal.constraints.js';
 import { subscriptionConstraints } from './subscription.constraints.js';
 
@@ -45,5 +46,25 @@ describe('reusable entity constraints', () => {
 
     test('all six catalog technology facets are available to report validation', () => {
         assert.deepEqual(Object.keys(ReviewProjectContextPatch_Schema.shape), [...technologyFacetKeys]);
+    });
+
+    test('technology facets suggest known values but allow arbitrary strings', () => {
+        const known: KnownTechnologyFacetValue<'languages'> = 'rust';
+        const custom: Language = 'yet-unknown-language';
+        const newFramework: Framework = 'yet-unknown-framework';
+        const values: TechnologyFacetArray<'languages'> = [known, custom];
+
+        assert.deepEqual(values, ['rust', 'yet-unknown-language']);
+        assert.equal(newFramework, 'yet-unknown-framework');
+        assert.equal(signalConstraints.languages.items.suggestedValues.includes(known), true);
+
+        for (const key of technologyFacetKeys) {
+            const suggestions: readonly string[] = signalConstraints[key].items.suggestedValues;
+            assert.ok(suggestions.length > 0, `Missing suggestions for ${key}`);
+            assert.equal(new Set(suggestions).size, suggestions.length, `Duplicate suggestions for ${key}`);
+            assert.equal(ReviewProjectContextPatch_Schema.safeParse({ [key]: ['brand-new-technology'] }).success, true);
+        }
+        assert.equal(ReviewProjectContextPatch_Schema.safeParse({ languages: 'withheld' }).success, true);
+        assert.equal(ReviewProjectContextPatch_Schema.safeParse({ languages: [12] }).success, false);
     });
 });
