@@ -1,6 +1,6 @@
 # Frontend engineering review signals
 
-This directory contains **34 literature-backed frontend review candidates** across React (6), Angular (8), Vue (10), TanStack Query (3), Next.js (1), cross-framework SSR/hydration (1), CSS (1), browser performance (3) and accessibility (1). The original 10 general `FE-001`–`FE-010` signals remain at the top level.
+This directory contains **47 literature-backed frontend review candidates** across React (7), Angular (9), Vue (11), TanStack Query (4), Next.js (4), cross-framework SSR/hydration (2), CSS (2), browser performance (5) and accessibility (3). The original 10 general `FE-001`–`FE-010` signals remain at the top level.
 
 A catalog entry is **a reason to investigate, not a confirmed defect or an automatic refactoring mandate**. Review observable behavior, project constraints, version support, valid exceptions and evidence before reporting.
 
@@ -14,6 +14,7 @@ A catalog entry is **a reason to investigate, not a confirmed defect or an autom
 | React | [FE-RE-004](react/FE-RE-004.md) | Unstable identity for reorderable list items |
 | React | [FE-RE-005](react/FE-RE-005.md) | Effect resubscribes due to unstable dependencies |
 | React | [FE-RE-006](react/FE-RE-006.md) | Local state preserved across different logical entities |
+| React | [FE-RE-007](react/FE-RE-007.md) | Observable side effects during render |
 | Angular | [FE-NG-001](angular/FE-NG-001.md) | Effect used to propagate derived state |
 | Angular | [FE-NG-002](angular/FE-NG-002.md) | Subscription outlives its intended owner |
 | Angular | [FE-NG-003](angular/FE-NG-003.md) | Expensive work during change detection |
@@ -22,6 +23,7 @@ A catalog entry is **a reason to investigate, not a confirmed defect or an autom
 | Angular | [FE-NG-006](angular/FE-NG-006.md) | RxJS teardown fails across higher-order operators |
 | Angular | [FE-NG-007](angular/FE-NG-007.md) | Effect leaves work running after invalidation |
 | Angular | [FE-NG-008](angular/FE-NG-008.md) | Direct DOM sink receives untrusted content |
+| Angular | [FE-NG-009](angular/FE-NG-009.md) | Zone.js causes redundant change detection |
 | Vue | [FE-VU-001](vue/FE-VU-001.md) | Computed getter has side effects |
 | Vue | [FE-VU-002](vue/FE-VU-002.md) | Watcher lets superseded work continue |
 | Vue | [FE-VU-003](vue/FE-VU-003.md) | Child mutates parent-owned prop data |
@@ -32,16 +34,27 @@ A catalog entry is **a reason to investigate, not a confirmed defect or an autom
 | Vue | [FE-VU-008](vue/FE-VU-008.md) | v-for fails to preserve stateful item identity |
 | Vue | [FE-VU-009](vue/FE-VU-009.md) | Unnecessary deep reactivity for large immutable data |
 | Vue | [FE-VU-010](vue/FE-VU-010.md) | Composable destructuring loses reactivity |
+| Vue | [FE-VU-011](vue/FE-VU-011.md) | Untrusted template execution |
 | TanStack Query | [FE-TQ-001](tanstack-query/FE-TQ-001.md) | Cache key misses or misidentifies request inputs |
 | TanStack Query | [FE-TQ-002](tanstack-query/FE-TQ-002.md) | Placeholder data persisted as initialData |
 | TanStack Query | [FE-TQ-003](tanstack-query/FE-TQ-003.md) | Background error replaces usable cache data |
+| TanStack Query | [FE-TQ-004](tanstack-query/FE-TQ-004.md) | Concurrent optimistic mutation race |
 | Next.js | [FE-NX-001](nextjs/FE-NX-001.md) | Avoidable sequential server-fetch waterfall |
+| Next.js | [FE-NX-002](nextjs/FE-NX-002.md) | Redundant same-app Route Handler HTTP call |
+| Next.js | [FE-NX-003](nextjs/FE-NX-003.md) | Mutation leaves cached views stale |
+| Next.js | [FE-NX-004](nextjs/FE-NX-004.md) | Redirect swallowed by catch handler |
 | SSR (React/Next.js, Angular) | [FE-SSR-001](ssr/FE-SSR-001.md) | Server and initial client hydration trees diverge |
+| SSR / HTTP streaming | [FE-SSR-002](ssr/FE-SSR-002.md) | Buffering delays browser resource discovery |
 | CSS | [FE-CSS-001](css/FE-CSS-001.md) | Overlay trapped inside a lower stacking context |
+| CSS | [FE-CSS-002](css/FE-CSS-002.md) | Measured runtime CSS generation overhead |
 | Browser performance | [FE-PF-001](performance/FE-PF-001.md) | Repeated synchronous layout thrashing |
 | Browser performance | [FE-PF-002](performance/FE-PF-002.md) | Critical LCP resource starts loading late |
 | Browser performance | [FE-PF-003](performance/FE-PF-003.md) | Dynamic content causes unexpected layout shifts |
+| Browser performance | [FE-PF-004](performance/FE-PF-004.md) | Unmounted UI remains retained in memory |
+| Browser performance | [FE-PF-005](performance/FE-PF-005.md) | Virtualized content loses scroll anchor |
 | Accessibility | [FE-AX-001](accessibility/FE-AX-001.md) | CSS-only widget lacks accessible interaction semantics |
+| Accessibility | [FE-AX-002](accessibility/FE-AX-002.md) | Sortable drag-and-drop excludes non-pointer users |
+| Accessibility | [FE-AX-003](accessibility/FE-AX-003.md) | Alternative text exists but lacks meaning |
 
 ## Existing general signals and duplicate-finding boundaries
 
@@ -61,13 +74,21 @@ A catalog entry is **a reason to investigate, not a confirmed defect or an autom
 - [FE-PF-001](performance/FE-PF-001.md) is measured **forced synchronous browser layout**, whereas [FE-NG-003](angular/FE-NG-003.md) is broader Angular change-detection cost. Prefer the most specific demonstrated mechanism.
 - [FE-AX-001](accessibility/FE-AX-001.md) is a specific broken interactive widget; [FE-008](FE-008.md) is the wider process problem of deferring accessibility, not a second finding for the same widget.
 
+- [FE-TQ-004](tanstack-query/FE-TQ-004.md) addresses **concurrent optimistic mutation and refetch races**, separate from [FE-TQ-001](tanstack-query/FE-TQ-001.md) query-key identity and [FE-TQ-003](tanstack-query/FE-TQ-003.md) UI handling of background failures.
+- [FE-NG-009](angular/FE-NG-009.md) is limited to **zone-based Angular** and redundant **triggers**; [FE-NG-003](angular/FE-NG-003.md) concerns **expensive computations per change-detection pass**. Do not issue both for one unqualified "slow change detection" symptom.
+- [FE-NX-002](nextjs/FE-NX-002.md) addresses a redundant **same-app server HTTP hop**, whereas [FE-NX-001](nextjs/FE-NX-001.md) addresses **serial independent requests**; [FE-NX-003](nextjs/FE-NX-003.md) addresses actual **Next.js cache staleness after mutation**, not default caching assumptions from older releases. [FE-NX-004](nextjs/FE-NX-004.md) is a separate redirect-control error.
+- [FE-RE-007](react/FE-RE-007.md) concerns **impure render-time operations**, not post-commit Effects in [FE-005](FE-005.md). [FE-VU-011](vue/FE-VU-011.md) is a framework-specific manifestation of untrusted executable contributions ([SE-003](../security/SE-003.md)); report one finding per trust-boundary violation.
+- [FE-PF-004](performance/FE-PF-004.md) requires verified **heap retention after ownership ends**, distinct from the mere presence of a missing cleanup syntax in React/Vue. [FE-PF-005](performance/FE-PF-005.md) concerns **scroll anchor stability** under virtual item-height changes, not excessive DOM count.
+- [FE-SSR-002](ssr/FE-SSR-002.md) concerns **server buffering before useful HTML/resource hints arrive**; [FE-PF-002](performance/FE-PF-002.md) concerns **client LCP resource discovery**. Diagnose the measured critical-path problem and avoid double-counting.
+- [FE-CSS-002](css/FE-CSS-002.md) requires measurable **runtime style-generation cost**, not stylistic opposition to CSS-in-JS. [FE-AX-002](accessibility/FE-AX-002.md) requires a tested failure of drag-and-drop non-pointer workflows; [FE-AX-003](accessibility/FE-AX-003.md) requires image-purpose-aware assessment, not mandatory nonempty `alt` on decorative images.
+
 ## Source author affiliation
 
-Where a cited publication has an identifiable author with a verified company affiliation, the individual signal may end with an **Article author affiliation** note containing the author, company, verification link and time context. **An author's employer is not evidence that this signal was found in that company, nor a company-issued publication or validated real-world finding.** For team-authored documentation without a named verified individual, do not infer an employment claim from the publishing domain. If the company has changed since publication, distinguish historical and current employers.
+Where a cited publication has an identifiable author with a verified company affiliation, the individual signal may end with an **Article author affiliation** note or an **Article author affiliation and observed company case** note containing the author, company, verification link and time context. **An author's employer is not evidence that this signal was found in that company, nor a company-issued publication or validated real-world finding.** For team-authored documentation without a named verified individual, do not infer an employment claim from the publishing domain. If the company has changed since publication, distinguish historical and current employers. For first-party engineering reports that explicitly document work performed inside a company, a **Corporate case** note can identify that published internal example separately from the author's employer. A first-party article still does **not** prove an occurrence in another user's repository.
 
 ## Review method
 
-1. Confirm framework and feature/API version. Vue `onWatcherCleanup()` requires Vue **3.5+**; some other optimization APIs have different version support.
+1. Confirm framework and feature/API version. Vue `onWatcherCleanup()` requires Vue **3.5+**; Angular zone-pollution guidance concerns **Zone.js-based** apps, not zoneless setups. Next.js App Router caching and revalidation rules differ materially across versions (including changes in v15/v16); assess actual configuration and behavior.
 2. Read the self-contained **Problem**, **Consequences**, **Detection**, **Remediation**, **Exceptions** and `supportingPublications`. Publications document behaviors and trade-offs; they are **not** statistical evidence of defect prevalence.
 3. Observe the suspected behavior. Record a concrete ownership or dependency chain; for performance, prefer representative measurements. A syntactic marker alone is not a confirmed defect.
 4. Check what the framework's linter, diagnostics and compiler already enforce. A static warning can be useful evidence but should not become a redundant semantic finding without additional context.
