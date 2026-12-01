@@ -11,7 +11,9 @@ A book heuristic is an investigation lead, not a prohibition. A useful signal ne
 | Batch | Source heuristics | Count | Status |
 | --- | --- | ---: | --- |
 | 1 | C1–C5, E1–E2, F1–F4, G1–G11 | 22 | Reviewed: 10 new, 11 mapped to existing, 1 not promoted |
-| 2 | G12–G33 | 22 | Pending |
+| 2 | G12–G33 | 22 | Reviewed: 8 new signals from 6 heuristics, 15 mapped to established coverage, 1 not promoted |
 | 3 | G34–G36, J1–J3, N1–N7, T1–T9 | 22 | Pending |
+
+Batch 2 new documents: **CC-011–CC-018**. G26 is deliberately decomposed into three concrete checks (uniqueness assumptions, monetary precision, concurrent updates) instead of publishing a vague generic rule. G32 reuses CC-011 and G33 enriches CC-006; G29 is not promoted as an independently actionable syntax/style signal.
 
 The [PR #31 description](https://github.com/KiT-Maverik/iron-bro/pull/31) records the exact batch mappings and follow-ups; it is the progress tracker. Source links for documents owned by the still-open PR #30 must be added after those documents become available on the target branch. No runtime schema or database change is required.
