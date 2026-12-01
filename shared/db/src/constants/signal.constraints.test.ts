@@ -50,7 +50,7 @@ describe('canonical signal taxonomy', () => {
         }
         assert.deepEqual(signalConstraints.architectureStyles.items.suggestedValues, [
             'agnostic', 'monolith', 'modular-monolith', 'microservices',
-            'microfrontends', 'serverless', 'event-driven',
+            'microfrontends', 'serverless', 'event-driven', 'other',
         ]);
         assert.equal(signalProposalConstraints.architectureStyles, signalConstraints.architectureStyles);
     });
