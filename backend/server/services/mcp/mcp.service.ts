@@ -1,7 +1,7 @@
 import { and, asc, eq, gt, notInArray, sql, type SQL } from 'drizzle-orm';
 import {
   createReportRequiredError, ReviewChecks_Table, ReviewSessions_Table,
-  SignalProposals_Table, Signals_Table, Subscriptions_Table,
+  SignalProposals_Table, Signals_Table, SignalStatistics_Table, Subscriptions_Table,
   Users_Table, syncReviewReportedState,
 } from '@art/db/restricted';
 import { technologyFacetKeys } from '@art/db/safe';
@@ -15,6 +15,7 @@ import type {
 import { AddSignal_Validation_Schema, Report_Validation_Schema } from '@art/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
+import { collectStatisticDeltas } from './report-statistics.js';
 
 const projection = {
   id: Signals_Table.id,
@@ -118,9 +119,6 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
   });
 }
 
-const nullable = (value: string): string | null =>
-  value === 'skipped' || value === 'withheld' ? null : value;
-
 export async function saveReport(raw: ReportApi_Request, userId: string) {
   const input = Report_Validation_Schema.parse(raw);
   return db.transaction(async (tx) => {
@@ -135,23 +133,32 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
     if (input.checks.some(c => !issued.has(c.signalId))) {
       throw new McpHttpError(400, 'UNKNOWN_CHECK', 'Report references a signal not issued in this review');
     }
+    const changes = [];
     for (const check of input.checks) {
-      const checked = check.checkStatus === 'checked';
       const previous = issued.get(check.signalId)!;
-      const finding = checked ? check.finding as 'not-found' | 'suspected' | 'not-applicable' : null;
-      const userVerdict = checked ? nullable(check.userVerdict) as 'confirmed' | 'false-positive' | 'irrelevant' | 'trivial' | 'spam' | null : null;
-      const fixStatus = checked ? nullable(check.fixStatus) as 'fixed' | 'deferred' | 'wont-fix' | null : null;
-      const userNote = checked ? nullable(check.userNote) : null;
-      // Repeated identical reports are idempotent: do not rewrite audit timestamps.
-      if (previous.checkStatus === check.checkStatus && previous.finding === finding &&
-          previous.userVerdict === userVerdict && previous.fixStatus === fixStatus &&
-          previous.userNote === userNote) continue;
+      // Keep the original, validated placeholders: NULL means the check was never reported.
+      if (previous.checkStatus === check.checkStatus && previous.finding === check.finding &&
+          previous.userVerdict === check.userVerdict && previous.fixStatus === check.fixStatus &&
+          previous.userNote === check.userNote) continue;
+
       await tx.update(ReviewChecks_Table).set({
-        checkStatus: check.checkStatus, finding, userVerdict, fixStatus, userNote,
-        checkedAt: checked ? previous.checkedAt ?? new Date() : null,
+        checkStatus: check.checkStatus, finding: check.finding,
+        userVerdict: check.userVerdict, fixStatus: check.fixStatus, userNote: check.userNote,
+        checkedAt: check.checkStatus === 'checked' ? previous.checkedAt ?? new Date() : null,
         reportedAt: previous.reportedAt ?? new Date(),
       }).where(and(eq(ReviewChecks_Table.reviewSessionId, session.id),
         eq(ReviewChecks_Table.signalId, check.signalId)));
+      changes.push({before: previous, after: check});
+    }
+
+    const deltas = collectStatisticDeltas(changes);
+    if (deltas.length) {
+      // Atomic INSERT/UPSERT; negative deltas retract replaced answers. The DB CHECK
+      // constraint catches unseeded or corrupt aggregate state instead of silently drifting.
+      await tx.insert(SignalStatistics_Table).values(deltas).onConflictDoUpdate({
+        target: [SignalStatistics_Table.signalId, SignalStatistics_Table.parameter, SignalStatistics_Table.value],
+        set: {count: sql`${SignalStatistics_Table.count} + excluded.count`},
+      });
     }
 
     await tx.update(ReviewSessions_Table).set({

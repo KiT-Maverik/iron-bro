@@ -7,11 +7,14 @@ export const signalQueryKeys = {
         ['listSignals', category, limit, cursor] as const,
     detail: (id: GetSignal_Input['id'] | undefined) =>
         ['getSignal', id] as const,
+    statistics: (id: GetSignal_Input['id'] | undefined) =>
+        ['getSignalStatistics', id] as const,
 } as const;
 
 export type SignalQueryKey =
     | ReturnType<typeof signalQueryKeys.list>
-    | ReturnType<typeof signalQueryKeys.detail>;
+    | ReturnType<typeof signalQueryKeys.detail>
+    | ReturnType<typeof signalQueryKeys.statistics>;
 
 export type UnifiedQueryOptions<
     ResponsePayload,

@@ -3,5 +3,5 @@ export type { TechnologyFacetKey, KnownTechnologyFacetValue, TechnologyFacetValu
 export { signalProposalConstraints } from './signalProposal.constraints.js';
 export { userConstraints } from './user.constraints.js';
 export { reviewSessionConstraints, reportDisclosureValue } from './reviewSession.constraints.js';
-export { reviewCheckConstraints, reportedCheckStatuses, reportPlaceholderValues } from './reviewCheck.constraints.js';
+export { reviewCheckConstraints, reportedCheckStatuses, reportPlaceholderValues, reviewStatisticParameters } from './reviewCheck.constraints.js';
 export { subscriptionConstraints } from './subscription.constraints.js';

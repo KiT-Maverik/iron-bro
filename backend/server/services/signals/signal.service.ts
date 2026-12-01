@@ -1,8 +1,9 @@
 import { and, asc, eq, gt, sql } from 'drizzle-orm';
-import { Signals_Table } from '@art/db/restricted';
+import { Signals_Table, SignalStatistics_Table } from '@art/db/restricted';
 import {
   GetSignal_Input_Schema, GetSignal_Output_Schema,
   ListSignals_Input_Schema, ListSignals_Output_Schema,
+  GetSignalStatistics_Output_Schema,
 } from '@art/contracts/api';
 import type { GetSignal_Input, ListSignals_Input } from '@art/contracts/api';
 import { db } from '../../lib/postgres.js';
@@ -31,4 +32,33 @@ export async function getPublishedSignal(raw: GetSignal_Input) {
   const [signal] = await db.select(signalPublicProjection).from(Signals_Table)
     .where(eq(Signals_Table.id, id)).limit(1);
   return signal ? GetSignal_Output_Schema.parse(signal) : null;
+}
+
+// Minimum global reporting volume and bucket frequency for public read access.
+// Suppressed buckets are *unknown*, not zeros; no per-user data is exposed.
+const MIN_PUBLIC_REPORTS = 10;
+const MIN_PUBLIC_BUCKET_COUNT = 5;
+
+export async function getPublishedSignalStatistics(raw: {id: string}) {
+  const {id} = GetSignal_Input_Schema.parse(raw);
+  const [signal] = await db.select({id: Signals_Table.id}).from(Signals_Table)
+    .where(eq(Signals_Table.id, id)).limit(1);
+  if (!signal) return null;
+
+  const rows = await db.select({
+    parameter: SignalStatistics_Table.parameter,
+    value: SignalStatistics_Table.value,
+    count: SignalStatistics_Table.count,
+  }).from(SignalStatistics_Table).where(eq(SignalStatistics_Table.signalId, id));
+
+  const total = rows
+    .filter(row => row.parameter === 'checkStatus')
+    .reduce((count, row) => count + row.count, 0);
+  return GetSignalStatistics_Output_Schema.parse({
+    signalId: id,
+    available: total >= MIN_PUBLIC_REPORTS,
+    buckets: total >= MIN_PUBLIC_REPORTS
+      ? rows.filter(row => row.count >= MIN_PUBLIC_BUCKET_COUNT)
+      : [],
+  });
 }

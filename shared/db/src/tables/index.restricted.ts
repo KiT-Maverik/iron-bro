@@ -5,3 +5,4 @@ export { ReviewChecks_Table } from './reviewCheck.table';
 export { Users_Table } from './user.table';
 export { Subscriptions_Table } from './subscription.table';
 export { SignalSourceCounts_View } from './signalSourceCounts.view';
+export { SignalStatistics_Table } from './signalStatistics.table';

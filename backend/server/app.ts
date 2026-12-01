@@ -1,7 +1,7 @@
 import express from 'express';
 import { apiModule } from '@art/api';
 import { mcpApiBase } from '@art/api/mcp';
-import { listSignalsRouter, getSignalRouter } from './routes/visitor/signals/index.js';
+import { listSignalsRouter, getSignalRouter, statisticsRouter } from './routes/visitor/signals/index.js';
 import { mcpRouter } from './routes/mcp/index.js';
 
 /** Backend/server hosts public catalog reads and protected MCP business endpoints. */
@@ -11,7 +11,7 @@ export const createApp = () => {
   app.use(express.json({limit: '32kb'}));
   app.get('/health', (_req, res) => res.json({status: 'ok'}));
   // Public UI catalog only: no cookies, API key or MCP report policy.
-  app.use(apiModule.visitor, listSignalsRouter, getSignalRouter);
+  app.use(apiModule.visitor, listSignalsRouter, getSignalRouter, statisticsRouter);
   app.use(mcpApiBase, mcpRouter);
   return app;
 };
