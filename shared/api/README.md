@@ -1,0 +1,23 @@
+# `@art/api` — Iron Bro HTTP transport
+
+This package contains **typed transport functions and canonical route constants**, not database queries or application business logic. It serves two independent audiences:
+
+- `mcp/` — server-to-server calls from MCP tool handlers to protected backend `/api/mcp/*` business endpoints. `McpApiContext` carries verified caller identity plus a server-only service credential; do not expose it to the browser.
+- `visitor/` — public read-only HTTP clients for UI signal browsing. These calls send no credentials and cannot trigger MCP reporting requirements.
+
+## Conventions
+
+| Responsibility | Live example |
+| --- | --- |
+| HTTP module prefix | `constants/modules.ts` — `apiModule.visitor` |
+| Canonical resource path | `routes/visitor.routes.ts` — `visitorRoute.signal.index/getById` |
+| One transport function per operation | `visitor/signals/listSignals.ts`, `visitor/signals/getSignal.ts` |
+| Shared HTTP transport + typed errors | `visitor/client.ts`, `mcp/client.ts` |
+| Colocated behavioral tests | `visitor/signals/*.test.ts`, `mcp/client.test.ts` |
+| Public package entrypoints | `index.ts`, `mcp/index.ts`, `visitor/index.ts` |
+
+The backend uses the **same** `apiModule` and `visitorRoute` constants; do not retype URL paths in route handlers. The public API and MCP API intentionally have different access policies. The UI client reads request/response Zod schemas and inferred types from `@art/contracts/api`, and validates returned data at the transport boundary.
+
+The prior Art commerce/Axios endpoint clients, token-refresh logic, nested-query serializer and universal contract parser were removed. Their patterns are not live Iron Bro requirements: particularly, the old email/password and Axios refresh-token model must **not** be reused as an OAuth implementation. If a future feature needs authenticated UI endpoints, complex filters, sorting or another transport, implement it against Iron Bro contracts and requirements at that time.
+
+Historical implementations remain recoverable through Git history; do not keep unused executable files as pseudo-documentation.
