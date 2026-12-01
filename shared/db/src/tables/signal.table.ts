@@ -30,9 +30,9 @@ export const Signals_Table = pgTable(
         detection: text('detection').notNull(),
         remediation: text('remediation').notNull(),
         exceptions: text('exceptions').notNull(),
-        /** Optional third-party sources; validate item shapes with SignalAttribution_Schema before persistence. */
+        /** Nullable SQL column; authoring must explicitly supply publications or null. */
         supportingPublications: jsonb('supporting_publications').$type<SignalSupportingPublication[]>(),
-        /** Optional named discoverer with self-reported LinkedIn profile. */
+        /** Nullable SQL column; authoring must explicitly supply a reporter or null. */
         reporter: jsonb('reporter').$type<SignalReporter>(),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
         updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
