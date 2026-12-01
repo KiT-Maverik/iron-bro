@@ -39,6 +39,12 @@ describe('Scripts', () => {
                 assert.doesNotMatch(content, /@satisfies</);
                 assert.match(content, /\.strict\(\);/);
 
+                if (entityName === 'Signal' || entityName === 'SignalProposal') {
+                    for (const field of ['supportingPublications', 'reporter']) {
+                        assert.ok(content.includes(field), `Missing ${field} from generated ${entityName} schema`);
+                    }
+                }
+
                 if (entityName === 'Signal') {
                     for (const category of ['architecture', 'ci', 'context', 'dependencies', 'documentation', 'frontend', 'github', 'mcp', 'security', 'skills', 'testing', 'tooling', 'types']) {
                         assert.ok(content.includes(category), `Missing category ${category} from generated signal schema`);
