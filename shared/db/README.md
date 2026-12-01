@@ -46,6 +46,8 @@ Each answered check has `reportedAt`. A `served` row has `reportedAt=null`. Othe
 
 The `REPORT_REQUIRED` error should return `requestId`, remaining `review_checks` with names and summaries from `signals`, progress counts, and missing context fields. Instruct the agent to ask its user for permission to send reports, present the free-with-report and premium-without-report options, and explain that every result/context field can be set to `withheld` instead of revealing private data. The response must remain useful after a lost or changed agent context.
 
+The canonical safe `createReportRequiredError` response constructor and `REPORT_REQUIRED_AGENT_MESSAGE` are exported from `@art/db/safe`. They additionally instruct the agent: **if it cannot reliably determine a parameter, it must ask its human rather than inventing it**, including provider/model/version, the agent or harness, execution platform, agent environment, and project technology stack. Do not claim a self-reported model/harness identity is verified. Where the schema supports it, `withheld` remains a valid outcome when the human cannot confirm or declines disclosure; unknown optional runtime metadata should otherwise be omitted. The MCP server must supply real pending data and use this canonical message when it implements `REPORT_REQUIRED` (there is no deployed MCP handler yet).
+
 ## MCP reporting contract
 
 `src/schemas/reviewReport.schema.ts` exports strict `ReviewReport_Schema` and `ReviewReportItem_Schema`. A report supports incremental disclosure:
