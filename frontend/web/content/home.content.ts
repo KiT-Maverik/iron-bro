@@ -1,0 +1,230 @@
+import { qaContent } from "./qa.content";
+
+/**
+ * Shared, serializable content for the human homepage and future agent-facing
+ * data navigation. Keep presentation (JSX/CSS) out of this object.
+ */
+export const homePageContent = {
+  seo: {
+    title: "Iron Bro Signals — Context-aware reviews of AI-generated code",
+    description:
+      "An agent-native, community-powered catalog of AI code review signals across 22 engineering domains. Better questions, real-world feedback, and human-owned decisions.",
+    openGraph: {
+      title: "Iron Bro Signals",
+      description: "AI-generated code deserves better questions.",
+    },
+  },
+  navbar: {
+    ariaLabel: "Main navigation",
+    brand: {
+      ariaLabel: "Iron Bro Signals home",
+      href: "#top",
+      mark: "ib_",
+      name: "IRON BRO",
+      suffix: "/ SIGNALS",
+    },
+    links: [
+      { label: "The idea", href: "#why" },
+      { label: "How it works", href: "#how" },
+      { label: "Plans", href: "#pricing" },
+      { label: "FAQ", href: "#faq" },
+    ],
+    github: {
+      label: "GitHub",
+      href: "https://github.com/KiT-Maverik/iron-bro",
+    },
+  },
+  hero: {
+    id: "top",
+    titleId: "hero-title",
+    eyebrow: "AI CODE SLOP / AGENT-NATIVE REVIEW SIGNALS",
+    title: { primary: "Iron Bro", accent: "Signals." },
+    lead: "AI-generated code deserves better questions.",
+    description:
+      "A community-powered catalog of engineering signals for reviewing AI-generated code. Not rigid rules. Not automatic verdicts. Context-aware questions informed by real-world feedback.",
+    actions: {
+      primary: { label: "Explore the workflow", href: "#how" },
+      secondary: { label: "Why signals?", href: "#why" },
+    },
+    stats: [
+      { value: "22", label: "engineering domains" },
+      { value: "10", label: "signals max. per batch" },
+      { value: "MCP", label: "built for coding agents" },
+    ],
+    preview: {
+      ariaLabel: "Illustrative agent review example",
+      windowLabel: "agent / review-session",
+      note: "ILLUSTRATION",
+      invocation: {
+        tool: "get_signals",
+        argument: 'category: "testing"',
+      },
+      caption: "01 / CONTEXT-AWARE SIGNAL",
+      example: {
+        tags: ["REVIEW HINT", "TESTING"],
+        title: "Are your tests protecting behavior—or just implementation?",
+        description:
+          "Investigate brittle assertions and incidental details. Confirm what your project actually needs to guarantee.",
+      },
+      steps: [
+        { symbol: "✓", label: "Inspect code and exceptions" },
+        { symbol: "✓", label: "Present evidence to owner" },
+        { symbol: "○", label: "Report outcome (or withhold)" },
+      ],
+      footer: "A signal is a question, not a verdict.",
+    },
+  },
+  motto: {
+    items: ["CONTEXT OVER DOGMA", "EVIDENCE OVER OPINION", "HUMANS OWN THE DECISION"],
+  },
+  philosophy: {
+    id: "why",
+    titleId: "why-title",
+    eyebrow: "01 / THE PHILOSOPHY",
+    title: { primary: "Less dogma.", accent: "More signal." },
+    intro:
+      "Not every suspicious pattern is a bug. Not every best practice is best for your repository.",
+    principles: [
+      {
+        index: "01 / ?",
+        title: "A signal, not a sentence.",
+        description:
+          "An anti-pattern sounds categorical. A signal asks the agent to examine the risk, the evidence, and legitimate project-specific exceptions before recommending a change.",
+      },
+      {
+        index: "02 / ≠",
+        title: "A catalog, not a creed.",
+        description:
+          "Static instructions reflect an author's judgment. Iron Bro is designed to learn from what real agents investigate and what repository owners actually decide.",
+      },
+      {
+        index: "03 / ↗",
+        title: "Evidence that compounds.",
+        description:
+          "Actual checks, false positives, confirmed findings, and accepted exceptions can help us assess a signal's usefulness rather than treating opinion as proof.",
+      },
+    ],
+  },
+  workflow: {
+    id: "how",
+    titleId: "how-title",
+    eyebrow: "02 / THE WORKFLOW",
+    title: { primary: "A review loop", accent: "that learns." },
+    intro:
+      "Focus the agent's attention. Investigate the evidence. Keep the verdict with the person who owns the project.",
+    steps: [
+      {
+        index: "01",
+        title: "Get a focused batch",
+        description:
+          "Your agent requests up to 10 signals for one domain, using the project's technologies and architecture to refine relevance.",
+      },
+      {
+        index: "02",
+        title: "Investigate the code",
+        description:
+          "It examines the implementation, tests, and legitimate exceptions. A pattern match alone is never a confirmed defect.",
+      },
+      {
+        index: "03",
+        title: "Ask the owner",
+        description:
+          "A person reviews the evidence and decides whether the finding matters or the implementation is an acceptable trade-off.",
+      },
+      {
+        index: "04",
+        title: "Contribute feedback",
+        description:
+          "With permission, report what was learned—or explicitly withhold the information. Future reviews can become more useful.",
+      },
+    ],
+  },
+  agentNative: {
+    id: "agent-native",
+    titleId: "agent-title",
+    eyebrow: "03 / AGENT-NATIVE BY DESIGN",
+    title: { primary: "Built for the", accent: "way agents work." },
+    intro:
+      "The website explains the idea. The actual review workflow belongs inside your coding agent, through the Model Context Protocol.",
+    description:
+      "Compact structured tools and context-specific batches help agents spend less attention on the catalog and more on the code itself.",
+    availability:
+      "MCP integration is under development. Authenticated production access is not yet available.",
+    interface: {
+      heading: "TOOL INTERFACE",
+      protocol: "MCP",
+      tools: [
+        { name: "get_signals", description: "Retrieve focused Free batches" },
+        { name: "get_signals_premium", description: "Retrieve without the report gate" },
+        { name: "report", description: "Share outcomes—or withhold them" },
+        { name: "add_signal", description: "Suggest a new signal for moderation" },
+      ],
+      footer: "Human-owned decisions · No automatic refactors",
+    },
+  },
+  pricing: {
+    id: "pricing",
+    titleId: "pricing-title",
+    eyebrow: "04 / THE COMMUNITY MODEL",
+    title: { primary: "Free to start.", accent: "Better together." },
+    intro:
+      "A catalog becomes more useful when real people share honest outcomes. Help it grow by contributing feedback—or support it financially if you choose.",
+    plans: {
+      free: {
+        eyebrow: "THE DEFAULT",
+        badge: "COMMUNITY",
+        title: "Free",
+        price: "$0",
+        priceNote: "/ core access",
+        description:
+          "The core signal workflow with a small give-back to the community.",
+        benefits: [
+          "Context-relevant signal batches",
+          "Agent-native MCP workflow",
+          "One completed report before another Free batch",
+          "Explicitly withhold any or every report field",
+        ],
+        action: { label: "Understand reporting", href: "#faq" },
+      },
+      premium: {
+        eyebrow: "OPTIONAL SUPPORT",
+        badge: "PLANNED",
+        title: "Premium",
+        price: "Support",
+        priceNote: "/ pricing to come",
+        description:
+          "For people who want to say thanks, support the work, or skip the reporting requirement.",
+        benefits: [
+          "Everything in Free",
+          "No reporting gate between batches",
+          "Reports always optional",
+          "Support ongoing development",
+        ],
+        availability: "Paid subscriptions aren't open yet",
+      },
+    },
+  },
+  privacy: {
+    titleId: "privacy-title",
+    eyebrow: "PRIVACY IS A VALID ANSWER",
+    title: { primary: "You can always", accent: "say “withheld.”" },
+    paragraphs: [
+      "Every report field can be explicitly withheld—even all of them. A fully withheld report unlocks the next Free batch without falsely claiming that a check occurred.",
+      "We ask for truthful, non-sensitive feedback when you're comfortable sharing it. Source code, secrets, and private logs are not required. Sending information requires your permission.",
+    ],
+    action: { label: "Read the privacy FAQ", href: "#faq" },
+  },
+  faq: qaContent,
+  footer: {
+    brand: { name: "IRON BRO", suffix: "/ SIGNALS" },
+    tagline: "Better questions. Better code. Better evidence.",
+    github: {
+      label: "GitHub repository",
+      href: "https://github.com/KiT-Maverik/iron-bro",
+    },
+    copyrightPrefix: "©",
+    copyrightName: "Iron Bro",
+    disclaimer: "Signals prompt investigation—not automatic changes.",
+    backToTop: { label: "Back to top", href: "#top" },
+  },
+} as const;
