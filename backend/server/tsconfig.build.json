@@ -13,7 +13,11 @@
     "routes/mcp/**/*.ts",
     "services/mcp/**/*.ts",
     "services/signals/**/*.ts",
-    "routes/visitor/signals/**/*.ts"
+    "services/reporters/**/*.ts",
+    "services/reporterProfile/**/*.ts",
+    "routes/visitor/signals/**/*.ts",
+    "routes/visitor/reporters/**/*.ts",
+    "routes/user/**/*.ts"
   ],
   "exclude": [
     "node_modules",
