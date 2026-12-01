@@ -1,22 +1,10 @@
-import { sql } from 'drizzle-orm';
+import { inArray, sql } from 'drizzle-orm';
 import { check, pgEnum, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 
+import { signalConstraints } from '../constants/signal.constraints.js';
+
 /** Stable, editorially controlled categories; technology facets remain open text arrays. */
-export const SignalCategory_Enum = pgEnum('signal_category', [
-    'architecture',
-    'ci',
-    'context',
-    'dependencies',
-    'documentation',
-    'frontend',
-    'github',
-    'mcp',
-    'security',
-    'skills',
-    'testing',
-    'tooling',
-    'types',
-]);
+export const SignalCategory_Enum = pgEnum('signal_category', signalConstraints.categories.items.enum);
 
 /** A review signal is an investigation hint, not an automatically confirmed defect. */
 export const Signals_Table = pgTable(
@@ -25,7 +13,7 @@ export const Signals_Table = pgTable(
         id: text('id').primaryKey(),
         name: text('name').notNull(),
         summary: text('summary').notNull(),
-        source: text('source', { enum: ['human', 'ai'] }).notNull(),
+        source: text('source', { enum: signalConstraints.source.enum }).notNull(),
         categories: SignalCategory_Enum('categories').array().notNull().default(sql`ARRAY[]::signal_category[]`),
         languages: text('languages').array().notNull().default(sql`ARRAY[]::text[]`),
         frameworks: text('frameworks').array().notNull().default(sql`ARRAY[]::text[]`),
@@ -43,7 +31,7 @@ export const Signals_Table = pgTable(
         updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
     },
     (table) => [
-        check('signals_source_valid', sql`${table.source} IN ('human', 'ai')`),
+        check('signals_source_valid', inArray(table.source, signalConstraints.source.enum)),
         check('signals_languages_agnostic_exclusive', sql`NOT ('agnostic' = ANY(${table.languages})) OR ${table.languages} = ARRAY['agnostic']::text[]`),
         check('signals_frameworks_agnostic_exclusive', sql`NOT ('agnostic' = ANY(${table.frameworks})) OR ${table.frameworks} = ARRAY['agnostic']::text[]`),
     ],
