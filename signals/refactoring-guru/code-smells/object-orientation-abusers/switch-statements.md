@@ -1,12 +1,12 @@
 ---
 id: RG-CS-008
 name: "Switch Statements"
-summary: "The same variation axis drives repeated branching that must evolve in lockstep."
+summary: "Conditional dispatch embeds variant-specific behavior that is complex or repeatedly scattered."
 source: ai
 categories: ["code-quality","architecture"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -26,16 +26,16 @@ reporter: null
 # Switch Statements
 
 ## Problem
-Several operations independently dispatch on the same type or state discriminator.
+A complex switch or if/else cascade decides behavior by type code, object kind or runtime state. The same discriminator may be examined at multiple locations, forcing every new variant to change several decisions, but a **single overly complex conditional** can also be the smell. Syntax alone is not the issue: the question is whether variation-specific policy lacks a coherent home.
 
 ## Consequences
-New variants require scattered edits and omitted branches cause inconsistent behavior.
+Adding a new variant can miss one branch, duplicate default behavior or produce inconsistent state transitions. Large conditionals obscure which cases share logic and which invariants apply to each variant.
 
 ## Detection
-Locate repeated dispatch and compare its evolution, exhaustiveness and policy ownership.
+Find the discriminator and list all its branches and callers. Evaluate cognitive complexity, nested conditions, duplicated policies, exhaustiveness and change history. Confirm a meaningful variant model or a simpler cohesive dispatch location. A single exhaustive match on a closed discriminated union may be safer than polymorphism; a factory choosing one constructor is also normal. Where a raw type code is the underlying issue, coordinate with Primitive Obsession instead of duplicating one finding.
 
 ## Remediation
-If the same discriminator drives repeated behavior in multiple modules, define a cohesive home for each variant's behavior (for example explicit implementations or a strategy table), and migrate dispatch sites toward that home. Preserve exhaustive matching and state-transition rules; do not introduce subclass hierarchies to eliminate one clear local switch.
+First **Extract Method**, then **Move Method** if dispatch belongs nearer its data. For genuinely variant-dependent behavior use **Replace Type Code with Subclasses**, **Replace Type Code with State/Strategy** and **Replace Conditional with Polymorphism** as appropriate; a strategy table or exhaustive pattern match can be a lighter alternative. For a small conditional routing to one method with varied parameters, **Replace Parameter with Explicit Methods** may be simpler. Consider **Introduce Null Object** only when null represents coherent alternative behavior. Test every branch, default and state transition before and after.
 
 ## Exceptions
-A single clear exhaustive match, especially over a closed union, is often preferable to polymorphism.
+Simple switches, exhaustive unions, parsers and factories often express intent better than a hierarchy. Do not introduce one class per branch without clear behavioral variation or real extension pressure.

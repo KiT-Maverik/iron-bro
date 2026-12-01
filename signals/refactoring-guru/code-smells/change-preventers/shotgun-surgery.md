@@ -1,12 +1,12 @@
 ---
 id: RG-CS-012
 name: "Shotgun Surgery"
-summary: "A single policy change requires coordinated edits across otherwise unrelated locations."
+summary: "One policy change requires coordinated small edits in many otherwise independent classes or modules."
 source: ai
-categories: ["architecture"]
+categories: ["architecture","code-quality"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -20,16 +20,16 @@ reporter: null
 # Shotgun Surgery
 
 ## Problem
-Knowledge of one rule is dispersed rather than owned at a clear boundary.
+A single responsibility or business rule is scattered across owners, sometimes after overly aggressive splitting of a once-cohesive class. A discount-rule change that requires hand-editing validation, calculations and responses across many modules is more indicative than one deployment that legitimately updates several independent interfaces. This is the inverse of **Divergent Change**.
 
 ## Consequences
-Partial updates produce inconsistent behavior and make change costly.
+A required edit can be overlooked, causing inconsistent decisions across execution paths. Regression tests and reviews become diffuse, and a small policy change demands understanding many unrelated modules.
 
 ## Detection
-Trace a representative change through history and distinguish mandatory repeated edits from legitimate integration updates.
+Select one concrete rule or representative change and follow its implementation through callers, branches and commits. Confirm that multiple edits encode the *same fact or policy* rather than independent integration obligations. Check whether a canonical owner or generated source already exists. If the real defect is several manual copies of one contract, also consider **AR-015**, but report the root cause once.
 
 ## Remediation
-Centralize the policy or contract and derive dependent representations where feasible.
+Move related behavior via **Move Method** and shared state via **Move Field** to the most appropriate owner, or extract a new focused owner when none exists. If former classes become empty delegates, **Inline Class** may remove them. A canonical contract plus generated derivatives may be better for repeated representations. Establish representative before/after behavior and test all affected call paths.
 
 ## Exceptions
-Cross-cutting migrations and deliberate independent deployments can legitimately require multiple edits.
+Security reviews, public API migrations and independent deployment boundaries can legitimately require coordinated changes. Centralizing every edit may create unwanted coupling or a single oversized module.

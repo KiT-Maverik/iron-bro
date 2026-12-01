@@ -1,12 +1,12 @@
 ---
 id: RG-CS-006
 name: "Alternative Classes with Different Interfaces"
-summary: "Interchangeable implementations expose incompatible contracts without a meaningful reason."
+summary: "Alternative implementations of the same capability impose inconsistent interfaces on consumers."
 source: ai
-categories: ["architecture","types"]
+categories: ["architecture","types","code-quality"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -20,16 +20,16 @@ reporter: null
 # Alternative Classes with Different Interfaces
 
 ## Problem
-Consumers must know implementation-specific method names or shapes for the same capability.
+Two classes were built independently to perform comparable work but expose different method names, parameter contracts or return conventions. Consumers that should be able to substitute one implementation for another instead know both interfaces. This differs from two classes that merely look similar while intentionally serving different domains.
 
 ## Consequences
-Substitution requires branching or repetitive adaptation.
+Clients duplicate adaptation code or conditionally branch on implementation type. Equivalent fixes may be applied only to one class, obscuring which behavior is authoritative and preventing meaningful interchangeability.
 
 ## Detection
-Compare consumer expectations, behavior and error semantics before treating implementations as equivalent.
+Find clients switching between candidate classes; compare their observable behavior, error handling, side effects and lifecycle, not just similarly named methods. Confirm that at least one real use case requires interchangeability or that both reimplement one coherent capability. If one is a different protocol or external library with incompatible contracts, unification may be impractical. Distinguish **AR-008**: if the core issue is a second unnecessary implementation, report it once rather than raising both signals.
 
 ## Remediation
-Define a narrow shared capability or adapter where substitution is genuinely required.
+Use **Rename Method** for identical semantics under different names. **Move Method**, **Add Parameter** or **Parameterize Method** can align capabilities and signatures when their behavior truly matches. For shared partial implementations, **Extract Superclass** is a source technique; in codebases without an appropriate subtype relationship, a narrow interface or adapter may be safer. Consider retiring one redundant class only after mapping consumers and verifying behavior with the same contract tests.
 
 ## Exceptions
-Different semantics or intentionally distinct external contracts do not require forced unification.
+Separate public libraries may need different APIs; adapters can be less disruptive than forcing a common class. Do not erase meaningful semantic differences or create inheritance purely to reduce the number of interfaces.
