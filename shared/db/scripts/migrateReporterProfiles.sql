@@ -5,6 +5,7 @@ BEGIN;
 
 CREATE TABLE reporter_profiles (
     user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    public_id uuid NOT NULL DEFAULT gen_random_uuid() UNIQUE,
     first_name text NOT NULL,
     last_name text NOT NULL,
     linkedin_url text NOT NULL,
