@@ -101,7 +101,7 @@
 - Verified canonical ID, header structure, categories and source fields against the repository's `signals/KNOWLEDGE-CONTRACT.md` and `shared/db/src/constants/signal.constraints.ts`.
 - Book attribution in each new or enriched signal uses the same Manning URL and printed chapter/page references.
 - No signal is a reported defect in the Iron Bro implementation; the work is a literature-derived review catalog.
-- Batch 2 subsequently completed chapters 6–10. Remaining scope: chapters 11–15 and final book-wide review; do not pre-create container-API-dependent signals without inspecting those chapters.
+- At the end of batch 1, chapters 6–15 still remained; batch 2 subsequently completed chapters 6–10, and batch 3 completed chapters 11–15. Later results supersede these intermediate workflow notes.
 - Workspace build/CI execution and cross-branch merge-conflict checks are separate from this editorial review; no local/npm CI success is claimed.
 
 
@@ -247,3 +247,18 @@
 - Static metadata/ID/duplicate checks and GitHub PR mergeability review must be recorded separately from **npm test/build/CI**. This editorial content change is not proof that any underlying application violates the catalog. A complete source review is not the same as an exhaustive review of all third-party container versions.
 
 **All three five-chapter batches are complete.** PR remains **Draft** for review; no merge was requested.
+
+## Final repository-level verification
+
+Conducted after all three batches were committed:
+
+1. **Coverage:** Confirmed exactly 15 chapter rows, all marked analyzed; no chapter remains in `Not started` status.
+2. **Changed-file inventory:** GitHub PR reports **27 files**: **9 new** `DI-001`–`DI-009` documents, **17 pre-existing signal documents** changed, and **1** book-analysis document.
+3. **Metadata contract:** Re-fetched and checked **all 26 modified signal files** against the required `id`, `name`, `summary`, `source`, `categories`, `supportingPublications` and `reporter` fields; verified all required substantive headings (`Problem`, `Consequences`, `Detection`, `Remediation`, `Exceptions`). Checked every listed category against the current curated taxonomy.
+4. **Supporting publications:** All 26 modified signal files contain **exactly one structured citation to this book**, its Manning publisher URL, and a title no longer than the schema maximum of **300 characters**. Previous supporting publications are preserved.
+5. **Stable identifiers:** New files have unique matching `DI-001`–`DI-009` path/metadata IDs; existing IDs and legacy mappings are unchanged. The tree scan confirms each of those nine new IDs occurs at one canonical file path.
+6. **Overlap:** Evaluated against the existing CC-035, CC-036, CC-048, CC-050, AR-005, AR-009, CA-003, CA-004, CC-018, DB-014, REL-007, RG-CS-002, RG-CS-004 and others. New signals concern distinct observable root causes; evidence gates require suppressing duplicate findings in an individual application.
+7. **Source review:** Reviewed the complete supplied PDF's chapter 11–15 text and the lifetime/verification diagrams, in addition to earlier documented chapter 1–10 source analysis. Vendor/API illustrations are historical, and no current container-version behavior is assumed without specific verification.
+8. **Limitations:** This is a **structural and editorial validation**, not a passing automated workspace build, application runtime integration test, or exhaustive semantic search of every catalog entry. GitHub may recompute mergeability asynchronously; inspect its current result at review time. No CI/npm pass is claimed.
+
+**Disposition:** Content analysis complete. Retain PR #63 as **Draft** for human review; do not merge automatically.
