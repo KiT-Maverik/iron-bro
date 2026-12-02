@@ -16,7 +16,7 @@ This folder contains **diagnostic signals, not prescriptive refactoring recipes*
 - LC-006: externally mutable aliases violate a component's intended ownership and state assumptions.
 - LC-007: a disputed characterization baseline is mistaken for an authoritative behavior specification.
 
-Related existing catalog entries enriched or source-attributed: `TE-002`, `TE-004`, `TE-006`, `TE-020`, `CI-001`, `CI-004`, `AR-005`, `AR-017`, `TE-021`, `AR-003`, `AR-004`, `AR-006`, `AR-015`, `TE-020`, and publication-only `AR-012`. Open PR #38 also owns CA-001 (overwide consumer interfaces, Chapter 20); add this publication after integration. The open Clean Code PR #31 independently owns `CC-023` and `CC-037` (regression protection and behavior-preserving refactoring); record a cross-PR citation follow-up rather than copying those draft files.
+Related existing catalog entries enriched or source-attributed: `TE-002`, `TE-004`, `TE-006`, `TE-020`, `CI-001`, `CI-004`, `AR-005`, `AR-017`, `TE-021`, `AR-003`, `AR-004`, `AR-006`, `AR-015`, and publication-only `AR-012`. CA-001 (originating in PR #38 and now present on PR #31's branch) (overwide consumer interfaces, Chapter 20); add this publication after integration. The open Clean Code PR #31 independently owns `CC-023` and `CC-037` (regression protection and behavior-preserving refactoring); record a cross-PR citation follow-up rather than copying those draft files.
 
 **Chapter 21–25 outcome:** 0 new IDs; existing signal descriptions were enriched where the book provides distinguishing evidence, detection and false-positive boundaries. Chapter 25 is a collection of dependency-breaking techniques, not a set of automatic defect rules.
 
