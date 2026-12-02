@@ -12,8 +12,8 @@ This document is kept **separate from the initial analysis document** because ch
 | 6–10 | [#60](https://github.com/KiT-Maverik/iron-bro/pull/60) | 3 (SEG-003–005) | 3 | 1 |
 | 11–15 | [#61](https://github.com/KiT-Maverik/iron-bro/pull/61) | 3 (SEG-006–008) | 7 | 4 |
 | 16–20 | [#65](https://github.com/KiT-Maverik/iron-bro/pull/65) | 3 (SEG-009–011) | 6 | 2 |
-| 21–25 | [#68](https://github.com/KiT-Maverik/iron-bro/pull/68) | 5 (SEG-012–016) | 12 | 0 |
-| **Total proposed** | **5 drafts** | **16 new** | **32 enrichment operations** | **9 citation-only operations** |
+| 21–25 | [#68](https://github.com/KiT-Maverik/iron-bro/pull/68) | 3 (SEG-012, SEG-013, SEG-016) | 13 | 1 |
+| **Total proposed** | **5 drafts** | **14 new** | **33 enrichment operations** | **10 citation-only operations** |
 
 Counts are *per child PR*, not a deduplicated count of existing source records: a canonical signal can receive source support from multiple chapters and siblings. Other chapter citations have been committed directly to their owning sibling branch rather than copied into later PRs. Details, exact paths and rejected candidates are recorded in child-specific analysis files:
 
@@ -23,12 +23,15 @@ Counts are *per child PR*, not a deduplicated count of existing source records: 
 - `docs/book-analysis/software-engineering-at-google-2020-ch16-20.md` in #65.
 - `docs/book-analysis/software-engineering-at-google-2020-ch21-25.md` in #68.
 
+**Current-master reconciliation:** parent #58 was brought forward to the newer `master` state without merging any PR. The originally drafted SEG-014/SEG-015 were identified as duplicates of `REL-014` and `REL-019` from the newer *Release It!* catalog. They were removed from #68; Chapter 25 source attribution now enriches those canonical REL records. Missing SEG ID numbers are deliberate withdrawn draft candidates, not missing chapter coverage.
+
 ## Integration and verification gates
 - [x] Original PDF identified; all numbered chapters examined in consecutive batches of five.
 - [x] Qualifying candidates compared with canonical existing catalog and open sibling work.
 - [x] Each batch has a Draft PR, structured supporting source references and per-chapter dispositions.
 - [ ] Integrate child branches carefully into parent #58, preserving concurrent edits and chapter-specific source citations.
-- [ ] Verify no duplicate IDs, semantic overlap, stale references, invalid frontmatter or unsupported categories after integration.
+- [x] Check final-batch new signals against current master; remove two duplicates and preserve new master source updates.
+- [ ] Verify all sibling signals have no duplicate IDs, semantic overlap, stale references, invalid frontmatter or unsupported categories after integration.
 - [ ] Run repository executable checks/CI and inspect actual workflow results.
 - [ ] Obtain explicit approval before merging any PR to its base.
 
