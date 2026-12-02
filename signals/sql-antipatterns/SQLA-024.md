@@ -41,4 +41,5 @@ A managed external database can have an independently governed, versioned change
 
 ## Supporting publications
 - [Ambler and Sadalage, *Refactoring Databases* (2006), Chs. 1, 3–5 — Versioned DB artifacts; Ch. 11 — Insert Data and Update Data (source PDF pp. 287–301)](https://www.informit.com/store/refactoring-databases-evolutionary-database-design-9780321293534)
+- [Vladimir Khorikov, *Unit Testing: Principles, Practices, and Patterns* (2020), Ch. 10 — Versioned schema and reference data](https://www.manning.com/books/unit-testing)
 - [Bill Karwin, SQL Antipatterns (2010), Ch. 24 — Diplomatic Immunity, pp. 267–277](https://www.pragprog.com/titles/bksqla/) — Pragmatic Bookshelf, first printing, ISBN 978-1-934356-55-5.
