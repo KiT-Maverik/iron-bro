@@ -43,7 +43,7 @@ Distinguish from **RG-RT-002** (opaque expression complexity) and **RG-RT-010** 
 
 ## Remediation
 
-Prefer an ordinary function, `inline` function, template, `constexpr`/named constant, or language-native typed construct when it provides the required semantics. If a macro is necessary, group the full expression and each substituted argument appropriately, use a safe statement-like structure for multi-statement macros, and avoid evaluating a side-effectful argument more than once. Some goals require a different API or a language/compiler-specific mechanism to bind an argument exactly once. Verify behavior by inspecting the expansion and testing realistic call sites.
+Prefer an ordinary function, `inline` function, template, `constexpr`/named constant, or language-native typed construct when it provides the required semantics. If a macro is necessary, group the full expression and each substituted argument appropriately and avoid evaluating a side-effectful argument more than once. For a multi-statement C/C++ macro used as a statement, a `do { ... } while (0)` wrapper usually preserves single-statement behavior at `if`/`else` call sites, including when the caller adds a trailing semicolon; bare `{ ... }` does not reliably provide that property. Verify that the wrapper does not change an intentional `break` or `continue` contract, and account for any language-specific macro extension. Some goals require a different API or a language/compiler-specific mechanism to bind an argument exactly once. Verify behavior by inspecting the expansion and testing realistic call sites.
 
 ## Exceptions
 
