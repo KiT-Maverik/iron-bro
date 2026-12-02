@@ -236,3 +236,13 @@ describe('MCP contract tools', () => {
         assert.equal(error.nextAction.tool, 'report');
     });
 });
+
+
+describe('curated signal sets', () => {
+    test('both review tiers accept a cross-category set ID without a category', () => {
+        assert.equal(GetSignals_Input_Schema.safeParse({setId:'clean-code'}).success, true);
+        assert.equal(GetSignalsPremium_Input_Schema.safeParse({setId:'clean-code'}).success, true);
+        assert.equal(GetSignals_Input_Schema.safeParse({setId:''}).success, false);
+        assert.equal(GetSignals_Input_Schema.safeParse({setId:'x'.repeat(129)}).success, false);
+    });
+});
