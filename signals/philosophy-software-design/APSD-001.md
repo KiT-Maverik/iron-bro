@@ -1,0 +1,36 @@
+---
+id: APSD-001
+name: "Shallow Interface with Insufficient Abstraction Value"
+summary: "An active module exposes a comparatively complex interface but hides little meaningful complexity from its consumers."
+source: ai
+basis: literature-derived
+categories: ["architecture"]
+supportingPublications:
+  - title: "John Ousterhout, A Philosophy of Software Design (1st ed., 2018), Ch. 4, Sections 4.3-4.7 and Ch. 5, Section 5.7"
+    link: https://web.stanford.edu/~ouster/cgi-bin/book.php
+reporter: null
+---
+
+# Shallow Interface with Insufficient Abstraction Value
+
+## Problem
+A module makes callers learn numerous methods, implementation-specific operations, or low-level sequences while providing little useful encapsulation. Consumers still need to understand the underlying mechanism to use the module correctly; the extra interface and navigation cost exceeds the useful abstraction it supplies. This can affect a busy, non-empty class or service, not just an unused tiny class.
+
+## Consequences
+- Consumers must understand implementation details and coordinate several calls to perform one routine operation.
+- Minor implementation changes propagate through an unnecessarily exposed surface.
+- Many thin functions or classes increase navigation, documentation and API maintenance cost without reducing total cognitive load.
+
+## Detection
+1. Select an actual common consumer operation and trace the calls and concepts it must understand. Inspect the public signatures, required call order and how much implementation-specific knowledge is left to the caller.
+2. Compare the externally visible interface with the useful policy, invariants or behavior the module encapsulates. Determine whether methods merely expose individual implementation steps, especially when the same callers always invoke them in sequence.
+3. Check representative callers and changes. Confirm that simplifying or combining the interface would reduce their work, without concealing details callers genuinely need.
+4. Do **not** report solely because a file, class or method is short, or because an interface has many methods. Identify a concrete consumer cost and a feasible improved boundary.
+
+This signal concerns **interface depth**, not merely an almost-empty class (Refactoring.Guru Lazy Class, RG-CS-017), a forwarding middleman (RG-CS-023), or an individual trivial method (RG-RT-001). Prefer the more specific signal when it fully captures the same root cause.
+
+## Remediation
+Redesign around a small number of coherent, complete operations for common tasks. Move relevant handling into the module that owns the mechanism; hide internal storage details and mechanical sequencing, while keeping necessary user decisions explicit. Merge or remove layers only when this genuinely simplifies consumers and preserves contracts. Test common call paths before changing public interfaces.
+
+## Exceptions
+Thin ports, security gates, interoperability adapters, stable compatibility facades, intentionally composable primitives and interface contracts for multiple independent implementations can justify a small implementation or a broad surface. A larger module is not automatically deeper, and unnecessary centralization can damage separation of concerns.
