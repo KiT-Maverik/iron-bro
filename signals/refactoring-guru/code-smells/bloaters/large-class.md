@@ -20,6 +20,8 @@ supportingPublications:
     link: https://refactoring.guru/extract-subclass
   - title: "Refactoring.Guru — Extract Interface"
     link: https://refactoring.guru/extract-interface
+  - title: "Clean Code (2nd ed.), Chapter 13 — Clean Classes: HoldingService responsibilities and change-driven decomposition, pp. 267–285"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
 reporter: null
 ---
 
@@ -32,6 +34,8 @@ An initially focused class attracts unrelated features because it already has ac
 Unrelated changes touch the same owner and can interfere; tests need dependencies that the targeted operation does not use. Callers may become coupled to excessive state, and behavior may be duplicated because responsibility boundaries are hard to identify.
 
 ## Detection
+
+Chapter 13 examines a library `HoldingService` with only a handful of public methods but multiple possible business-policy change drivers, so file length and method count do not decide cohesion. Inspect implementation-level decisions such as return lateness, fine strategies and checkout periods, rather than judging the public UML view alone. The chapter explicitly recommends waiting for a real new requirement before speculative splitting, and warns that one-class-per-trivial-method extremes can be overengineering.
 Group methods by the fields they use and the business or technical reasons they change. Look for clusters with little shared state, rare feature-specific fields and consumers that require only a small portion of the interface. Verify with change requests or representative commits, rather than equating a large cohesive aggregate with a defect. **AR-005** covers broad under-decomposition and **FE-001** covers monolithic UI components; for the same class with the same root cause, select the most diagnostic signal and report it only once.
 
 ## Remediation
