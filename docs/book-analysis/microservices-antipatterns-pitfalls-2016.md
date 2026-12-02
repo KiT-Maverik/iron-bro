@@ -18,11 +18,11 @@ One draft PR for all ten chapters, based on **master**, which contains the activ
 | 3 | The “I Was Taught to Share” AntiPattern | **Analyzed — batch 1** | AR-035 enriched; Supporting Publications added |
 | 4 | Reach-in Reporting AntiPattern | **Analyzed — batch 1** | New MAP-AR-002 and MAP-AR-003 |
 | 5 | Grains of Sand Pitfall | **Analyzed — batch 1** | AR-032 and AR-030 enriched; Supporting Publications added |
-| 6 | Developer Without a Cause Pitfall | Not started — batch 2 | — |
-| 7 | Jump on the Bandwagon Pitfall | Not started — batch 2 | — |
-| 8 | The Static Contract Pitfall | Not started — batch 2 | — |
-| 9 | Are We There Yet Pitfall | Not started — batch 2 | — |
-| 10 | Give It a Rest Pitfall | Not started — batch 2 | — |
+| 6 | Developer Without a Cause Pitfall | **Analyzed — batch 2** | New MAP-AR-004; AR-032 enriched |
+| 7 | Jump on the Bandwagon Pitfall | **Analyzed — batch 2** | MAP-AR-004 (shared source with Ch. 6); no standalone technology-fashion judgment |
+| 8 | The Static Contract Pitfall | **Analyzed — batch 2** | New MAP-API-001; API-010 enriched; BE-013 Supporting Publications only |
+| 9 | Are We There Yet Pitfall | **Analyzed — batch 2** | AR-032 enriched; no duplicate generic latency signal |
+| 10 | Give It a Rest Pitfall | **Analyzed — batch 2** | New MAP-AR-005; AR-030 enriched |
 
 ## Batch 1 — Chapters 1–5 (complete)
 
@@ -91,10 +91,88 @@ MAP-AR-002 is distinct from MAP-AR-003: private-schema reach-in is an **ownershi
 - All new files include canonical ID/name/summary, allowed category strings, `source: ai`, `basis: literature-derived`, `reporter: null`, structured `supportingPublications`, and Problem/Consequences/Detection/Remediation/Exceptions headings.
 - All six existing signal files include the book as a structured Supporting Publication and as a readable body reference; chapter-level citations match this audit.
 - Verified PR #66's changed-file list and remote unified diff: exactly **10 files** (3 new signals, 6 existing signal edits and this audit). Fetched all nine signal files from the PR head: all have the required six metadata keys, all five diagnostic sections, and structured plus readable book references; new signals also have explicit `reporter: null`.
-- This is a content/documentation PR. A full monorepo build or automated test suite has **not** been run; no green CI result is asserted. The remaining book chapters and final overlap review are pending.
+- This was the **batch-1 checkpoint**. A full monorepo build or automated test suite was **not** run at that point; the remaining chapters were addressed in batch 2 below.
 
-## Batch 2 — chapters 6–10
-Not started. Next: `Developer Without a Cause Pitfall`, `Jump on the Bandwagon Pitfall`, `The Static Contract Pitfall`, `Are We There Yet Pitfall`, `Give It a Rest Pitfall`. Analyze all five in the **same PR**, then update this audit and commit before reporting.
+## Batch 2 — chapters 6–10 (complete)
 
-## Final review
-Pending analysis of chapters 6–10. Verify every chapter, no silent gaps, attribution for all surviving findings, semantic uniqueness, valid metadata, actionable checks/remediation, exceptions, link accuracy and applicable repository checks. Keep PR **Draft** and do not merge without explicit user approval.
+**Outcome:** **3 new signals; 3 existing signals substantively enriched; 1 existing signal given Supporting Publications only; 11 rejected/consolidated interpretations.** All five chapters and every named section were examined in the user-provided 2016 first-edition PDF (printed pages **33–54**).
+
+### New signals
+| ID | Diagnostic mechanism | Source |
+| --- | --- | --- |
+| MAP-AR-004 — Distributed Service Boundaries Without a Demonstrable Independence Benefit | Independently hosted services impose consequential distribution/deployment overhead while observed release/scaling/ownership boundaries remain operationally coupled and provide no demonstrable offsetting need | Ch. 6, `Making the Wrong Decisions`; `Understanding Business Drivers` (pp. 33–36); Ch. 7, `Advantages and Disadvantages`, `Matching Business Needs`, `Other Architecture Patterns` (pp. 37–41); Figures 6-1–6-3 |
+| MAP-API-001 — Unknown Contract Versions Silently Routed to an Incompatible Schema | Unsupported or missing version identifiers silently choose a different parser and contract without an explicit compatibility agreement | Ch. 8, `Changing a Contract`, `Header Versioning`, `Schema Versioning` (pp. 43–48); Figures 8-1–8-2 |
+| MAP-AR-005 — Independent Event Consumers Hard-Wired into Synchronous Service Fan-Out | A producer explicitly enumerates optional notification subscribers and waits for remote calls instead of decoupling a domain-event publication contract | Ch. 10, `Asynchronous Requests`, `Broadcast Capabilities` (pp. 52–53); Figures 10-1–10-2 |
+
+### Existing signals substantively enriched
+| ID | Source | Addition |
+| --- | --- | --- |
+| AR-032 — Microservice Granularity Forces Chatty Request Orchestration | Ch. 6, `Making the Wrong Decisions` and `Understanding Business Drivers` (pp. 33–36); Ch. 9, `Measuring Latency` and `Comparing Protocols` (pp. 49–50) | Verify business-driven priority among deployability/reliability/latency before modifying boundaries; measure serial/parallel remote-call critical path, p95/p99 tail latency under representative load instead of assuming a fixed RTT or faster protocol |
+| AR-030 — Atomic Business Operation Split Across Independent Event Processors | Ch. 10, `Transacted Requests` (p. 54; Fig. 10-3) | Distinguish atomic **message publication** across queues from atomic **downstream business side effects**; verify after consumer crashes/redelivery, and choose appropriate consistency/compensation boundaries |
+| API-010 — Backward-Incompatible API Change Without Consumer Transition | Ch. 8, `Changing a Contract`, `Header Versioning`, `Schema Versioning` (pp. 43–48) | Added real version-negotiation choices, overlapping supported consumers and version-specific validation; clarified that compatible additive schema evolution need not always introduce an explicit new version |
+
+### Supporting Publications only
+| ID | Source | Deduplication |
+| --- | --- | --- |
+| BE-013 — Breaking Event Schema Change Without Consumer Compatibility | Ch. 8, `Header Versioning` and `Schema Versioning` (pp. 45–48) | Versioned messaging payloads and headers are explicitly discussed, but the existing consumer-compatibility signal already provides sufficient actionable investigation and remediation |
+
+### Full chapter/section outcomes
+| Chapter and section | Decision | Reasoning |
+| --- | --- | --- |
+| Ch. 6 — `Making the Wrong Decisions` | MAP-AR-004; AR-032 | Figures 6-1 and 6-2 show opposite service-boundary choices with opposing deployment, reliability, and performance trade-offs. Distribution without a verified independence benefit can be a code-visible design concern; no fixed service granularity is universally correct. |
+| Ch. 6 — `Understanding Business Drivers` | MAP-AR-004; AR-032 | Figure 6-3 emphasizes architecture goals. Missing meeting notes or architectural rationale alone is **not** a signal; require inspectable release/ownership/topology evidence and credible costs. |
+| Ch. 7 — `Advantages and Disadvantages` | MAP-AR-004 | Independent deployments, smaller tests and selective scaling must be weighed against network calls, release automation and operational load. A monolith or service-based alternative may better meet concrete requirements. |
+| Ch. 7 — `Matching Business Needs` | MAP-AR-004 | A technology trend or resume objective is not inferable from a repository. Judge actual consequences and architecture fitness only when constraints are available; request missing constraints. |
+| Ch. 7 — `Other Architecture Patterns` | MAP-AR-004 | Valid alternatives include layered, service-based and event-driven arrangements; selection is a trade-off, not an automatic recommendation to dismantle microservices. |
+| Ch. 8 — `Changing a Contract` | API-010; MAP-API-001 | The CUSIP→SEDOL field change breaks old consumers if one contract is replaced; version coexistence or a compatible transition avoids coordinated deployment. |
+| Ch. 8 — `Header Versioning` | API-010; MAP-API-001; BE-013 | Version negotiation in media-type or messaging headers requires explicit routing and rejection/compatibility semantics. The author warns against silently selecting a default when a version cannot be found; an intentionally documented backward-compatible default may still be legitimate. |
+| Ch. 8 — `Schema Versioning` | API-010; MAP-API-001; BE-013 | Payload versioning is protocol-agnostic but may require per-version field validation. The PDF's illustration shows **string values for fields declared numeric/integer**; treat the example as conceptual rather than a known-valid serialized payload. |
+| Ch. 9 — `Measuring Latency` | AR-032 | The text explicitly calls for average and 95/99/99.5th-percentile RTTs in realistic environments. Chattiness already has canonical AR-032; do not create a duplicate 'missing latency benchmark' signal with no demonstrated harmful call topology. |
+| Ch. 9 — `Comparing Protocols` | AR-032 | Figure 9-1 is hypothetical. It does **not** establish that AMQP, REST or any other protocol is faster for a particular codebase or workload. Benchmark only where communication performance is consequential. |
+| Ch. 10 — `Asynchronous Requests` | MAP-AR-005; AR-030 context only | Asynchronous delivery can decouple notifications from request latency. The author's strong broker-delivery claims need modern qualification: acknowledgement, durability and end-to-end processing are separate concerns. |
+| Ch. 10 — `Broadcast Capabilities` | MAP-AR-005 | Figure 10-2 shows producer-independent pub/sub recipients. A fixed synchronous list of independent subscribers is the inspectable adverse design, not HTTP as a transport. |
+| Ch. 10 — `Transacted Requests` | AR-030 | Figure 10-3 shows an atomic commit of several queued **messages**, not a global transaction across later recipient databases and external effects; no duplicate standalone distributed-transaction signal. |
+
+### Rejected or consolidated interpretations (11)
+1. **No written business drivers means the architecture is defective.** A documentation absence is not proof of harmful distribution. Require concrete code, deployment and economic evidence for MAP-AR-004.
+2. **All microservice architectures are overengineering.** Security isolation, independently scaled load, team ownership and regulatory boundaries may justify distribution.
+3. **A fixed number of services, hops or teams determines correct granularity.** No such threshold is supported; AR-032 examines real call and change patterns.
+4. **Every API must expose an explicit numeric version from day one.** Additive compatible evolution can avoid a new version; API-010/MAP-API-001 cover actual compatibility and dispatch risks.
+5. **Header versioning is always superior to schema versioning (or the reverse).** Neither form is universally superior. The chosen protocol and validation contracts matter.
+6. **Every missing version discriminator must be rejected.** A formally documented, compatible default may be a supported legacy behavior; MAP-API-001 requires unsafe or undocumented dispatch.
+7. **The hypothetical Figure 9-1 proves AMQP is twice as fast as REST.** The book labels the comparison hypothetical; actual protocol latency is workload and environment dependent.
+8. **A performance benchmark missing from source control proves latency harm.** Monitoring can live outside the repository; first locate a consequential and unsafely assumed call topology.
+9. **REST must be replaced with messaging.** Synchronous interactions, HTTP webhooks and managed message services all have legitimate roles; MAP-AR-005 is about unwanted subscriber coupling.
+10. **A broker provides unqualified end-to-end guaranteed/exactly-once business processing.** Durable publication and downstream processing are separate. AR-030/AR-029 already cover the relevant consistency/failure questions.
+11. **A transactional queue commit guarantees atomic updates in multiple independently committing services.** The transaction scope shown in Figure 10-3 is the *message enqueue/release*; downstream writes need their own explicit consistency design (AR-030).
+
+### Cross-catalog deduplication
+- Reused AR-032/AR-030 for service choreography, tail-latency evidence and transactional invariants. Existing PERF-003 concerns N+1 network calls by an item-collection consumer; chapter 9 does not describe that particular mechanism, so it was not given a merely superficial publication citation.
+- API-010 owns unplanned breaking changes and supported consumer transitions; MAP-API-001 is specifically about wrong *version dispatch/validation* even when multiple versions otherwise exist. BE-013 already handles event producer/consumer compatibility.
+- AR-029 covers failures **within** an existing asynchronous messaging design. MAP-AR-005 instead inspects **why independent subscribers are bound to the producer's synchronous notification list**. AR-032 continues to cover genuinely required synchronous business choreography.
+- AR-035 covers disproportionate release coupling in independently replaceable units; MAP-AR-004 requires a broader evidenced **distributed topology without proportionate benefit**, not simply a library dependency.
+- No signal is added for the historically specific JMS/MSMQ/Akka/AMQP preferences, or for architecture/style opinions without actionable repository evidence.
+
+## Whole-book coverage summary (chapters 1–10)
+
+| Metric | Distinct result |
+| --- | ---: |
+| Numbered chapters inspected | **10 / 10** |
+| Newly created signals | **6**: MAP-AR-001–005 and MAP-API-001 |
+| Existing signals substantively enriched at least once | **4 unique**: AR-030, AR-032, AR-035, API-010 |
+| Existing signals with Supporting Publications only | **4 unique**: BE-001, BE-013, REL-003, REL-007 |
+| Rejected/consolidated interpretations documented | **21 groups** across two batches |
+| Total distinct signal records touched | **14** |
+
+**Iteration accounting:** batch 1: 3 new, 3 enriched, 3 publication-only. Batch 2: 3 new, 3 enriched, 1 publication-only. AR-030 and AR-032 were enriched in **both** batches and count once as distinct records. Therefore 6 new + 4 distinct enriched + 4 publication-only = 14 distinct signal records, plus this audit.
+
+## Final review and limitations
+
+- All 10 numbered chapters and every named subsection from the PDF's full table of contents have an explicit outcome in the two batch tables, including sections without independent new signals.
+- All six new signals are original diagnostic descriptions with recognition evidence, consequences, verification criteria, remediation, false-positive exceptions, structured source attribution and named chapter/sections. They are source-derived candidates, **not claims of confirmed incidents in any real repository**.
+- Existing relevant records were reused where root cause and remediation overlap, and both original metadata and existing Supporting Publications were preserved. Recheck against concurrently merged content PRs before merging PR #66.
+- Bibliographic accuracy: the supplied first-edition PDF's copyright page gives ISBN **978-1-491-96331-9**, while O'Reilly's online catalog uses ISBN **9781492042716** for its ebook listing. These represent separately cataloged formats; the cited chapter/printed-page numbering follows the supplied PDF, not a claimed matching page numbering in O'Reilly's web reader.
+- The 2016 examples include historically specific technology/tooling choices. Modern gateway, queue, broker, saga, event-sourcing and CDC alternatives are legitimate when they satisfy the underlying contracts. Neither an unavailable business driver nor absent runtime measurements can be silently inferred as negative evidence.
+- A **full monorepo build/test suite was not executed** during book-only content authoring. Static metadata/heading verification and PR diff audit are performed separately and must not be reported as equivalent to green CI.
+- PR stays **Draft**. Do not merge without explicit user approval.
+
