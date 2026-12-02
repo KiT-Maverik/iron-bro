@@ -346,6 +346,7 @@ The last **13 items were reviewed together** at the owner's request, while prese
 - [x] Every item 1–83 actually inspected (companion summaries and available examples), including items rejected as non-signals.
 - [x] Every accepted finding mapped to a canonical signal and exact companion-item publication.
 - [ ] No duplicate root-cause records or cross-PR ID collisions.
-- [ ] All supporting links, metadata and signal sections verified.
+- [x] Changed-signal metadata, mandatory sections and companion-item publication paths structurally verified across the 38 changed signal files.
 - [ ] Repository formatting/validation and source-version-sensitive advice checked.
-- [ ] Review audit reconciled to the committed PR diff; owner explicitly approves any merge.
+- [x] Audit reconciled to the committed PR diff: 83 reviewed items, 17 added signals, 0 pending items.
+- [ ] Owner explicitly approves any merge.
