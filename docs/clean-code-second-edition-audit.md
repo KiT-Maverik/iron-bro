@@ -41,14 +41,14 @@ All ten candidates are **literature-derived**, **not reports of observed inciden
 
 - **Roman numeral cleanup / The Cleaning Process (pp. 19–37):** small reversible transformations with tests retained; existing **`CC-037`** enriched and second-edition citation added (pp. 30–37). Function extraction, decipherability, repeated conditional checks and obscure encodings are already covered by `AR-005`, `CC-019`, `CC-022`, and Refactoring.Guru records in PR #30. Do not promote personal preferences around regex or intermediate representations by themselves.
 - **Grok3 postscript (pp. 37–40):** the tool produced compiling/passing code and tests, yet its test suite did not reject the invalid Roman numeral `IM`; the author evaluates the generated tests independently of the code. Existing **`TE-017`** enriched with a concrete failure-to-test negative input and a new-edition citation (pp. 38–40). Existing **`CC-055`** enriched with the related independent-oracle problem and new-edition citation (pp. 37–40). Keep `CC-055` framed as a conditional Iron Bro inference, not a blanket allegation that AI tests are bad.
-- **Conclusion / Postscript Conclusion:** author ownership and continued skills are professional principles, not independently detectable code defects. **Decision:** 0 new; **3 existing records enriched**, preserving prior IDs/attribution.
+- **Conclusion / Postscript Conclusion:** author ownership and continued skills are professional principles, not independently detectable code defects. **Decision:** 0 new; **2 parent-catalog records (`CC-037`, `TE-017`) and 1 new PR #39 candidate (`CC-055`) enriched**, preserving their IDs/attribution.
 
 ### Chapter 3 — First Principles (pp. 41–70): complete
 
 - **Everything Small, Well Named, Organized, and Ordered / Functions (pp. 41–43):** naming and small focused functions are already covered by `CC-022`, `AR-005`, `CC-019`. **No arbitrary line count** signal.
 - **Conference room / rental catalog refactoring (pp. 43–68):** separation of pricing, tax and discount change drivers → **`AR-005`** now cites Ch. 3 pp. 46–49. Incrementally preserving an existing test baseline → **`CC-037`** now cites Ch. 3 pp. 43–68. Inversion of high-level rental policy dependency on lower-level catalog details → **`CC-054`** now cites Ch. 3 pp. 50–69. Separating high-level policy for more independent compilation/redeployment → **`CC-057`** now cites Ch. 3 pp. 49–69. The latter two are different mechanisms: layer direction versus stability/release coupling.
 - **Independent Deployability / A Final Thought (pp. 68–70):** build and deployment independence is a *trade-off*, not a universal mandate: the book acknowledges added indirection and a possible (usually insignificant) runtime cost. These qualify exceptions to `CC-054` and `CC-057`; speculative decomposition and unnecessary abstractions already covered by `AR-009`.
-- **Decision:** 0 new; **4 existing records enriched**, preserving attribution.
+- **Decision:** 0 new; **2 parent-catalog records (`AR-005`, `CC-037`) and 2 new PR #39 candidates (`CC-054`, `CC-057`) enriched**, preserving attribution.
 
 ### Chapter 4 — Meaningful Names (pp. 71–88): complete
 
@@ -56,7 +56,7 @@ All ten candidates are **literature-derived**, **not reports of observed inciden
 - **Avoid Encodings / Parts of Speech / Keyword Parameters (pp. 80–83):** encoded types and naming syntax already part of `CC-022` and `RG-RT-017` (operation names misrepresent behavior); broad positional/flag argument contracts already covered in PR #30's `RG-CS-004`. Language-specific keyword arguments are an option, **not a universal required refactor**.
 - **Pick One Word per Concept / Domain Naming (pp. 83–84):** shared vocabulary across otherwise equivalent modules covered by **`AR-006`**, now cites Ch. 4 pp. 83–85. True semantic differences warrant distinct terms.
 - **Meaningful Context / Gratuitous Context / Final Words (pp. 84–88):** no new standalone finding: code contexts and misleading or redundant name prefixes belong to `CC-022`; primitive obsession maps to **`RG-CS-003`** in PR #30. The book explicitly recognizes audience-dependent naming and legitimate variation. **No mandatory universal naming style**.
-- **Decision:** 0 new; **2 existing records enriched**; PR #30 overlap noted for later source-attribution synchronization.
+- **Decision:** 0 new; **2 parent-catalog records (`CC-022`, `AR-006`) enriched**; PR #30 overlap noted for later source-attribution synchronization.
 
 ### Chapters 5–37 and the appendix
 
