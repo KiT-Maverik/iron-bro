@@ -21,9 +21,10 @@ A workflow uses a two-phase commit or XA-style coordinator whose durable state, 
 - Operators may be forced into dangerous manual transaction resolution with incomplete provenance.
 
 ## Detection
-- Locate transaction coordinator configuration, transaction log storage, HA topology, recovery jobs and participant transaction timeout behavior.
-- Simulate coordinator termination after prepare but before the outcome is recorded/communicated; verify that it can recover the original decision and that in-doubt transactions are visible and operationally recoverable.
-- Do not mark every use of 2PC or every nonreplicated coordinator as automatically defective; establish failure tolerance and transaction duration requirements.
+- Locate coordinator configuration, durable decision log, transaction identifiers, participant list, recovery procedures and actual failure-tolerance requirement. Confirm that every participant's prepared transaction can be correlated with a recoverable coordinator decision.
+- Exercise at least two crash boundaries: after some/all participants prepare but **before** the commit/abort decision becomes durable, and after a decision is durably recorded but **before** every participant learns it. Recover the coordinator and verify that it safely decides or re-drives completion without unilateral participant commit/abort.
+- Check whether in-doubt transactions are observable, how long locks remain held and whether an operator can perform documented recovery after coordinator storage loss. A temporary coordinator outage alone does not prove an unrecoverable decision-log defect.
+- Do not condemn 2PC itself or demand replication beyond the promised availability/recovery target; managed systems may provide the needed persistence internally.
 
 ## Remediation
 - Make coordinator decision records durable/recoverable with appropriate replication, persistent logs and recovery procedures; observe in-doubt transaction counts and lock age.
