@@ -14,6 +14,8 @@ agentEnvironments: []
 supportingPublications:
   - title: "Refactoring.Guru — Inline Method"
     link: https://refactoring.guru/inline-method
+  - title: "Clean Code (2nd ed.), Chapter 10 — One Thing: meaningful extraction, entanglement and strategic inlining, pp. 212–217, 239–240"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
 reporter: null
 ---
 
@@ -26,6 +28,8 @@ A helper adds another hop to a call chain but provides neither a useful semantic
 Readers follow unnecessary indirection and changes require coordinated editing of trivial wrappers.
 
 ## Detection
+
+In Chapter 10, the author cautions that extracting an entire function into a pure delegator or splitting two trivial assignment lines into helpers adds **no meaningful abstraction**; he also acknowledges that deeply entangled helper functions can be worse than one cohesive unit and that strategic inlining after exploration may be wise. Weigh the informational value of a helper's name against actual navigation cost, not its line count. 
 Find trivial wrappers, then trace their callers, overrides, visibility and delegated implementation. Check whether the wrapper names a business step, protects API stability, enforces authorization, supports dependency substitution or is used as a framework hook. Report only when removing the hop has a concrete readability or maintenance benefit, not just because the body is short. Distinguish from **Middle Man** (RG-CS-023), which concerns a class dominated by pass-through delegation; one root cause merits one finding.
 
 ## Remediation
