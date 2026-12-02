@@ -1,12 +1,11 @@
 name: Temporary lockfile regeneration
 
 on:
-  pull_request:
-    branches: [develop]
-    types: [edited]
+  push:
+    branches: [ci/three-tier-quality-gates]
 
 concurrency:
-  group: lockfile-regeneration-${{ github.event.pull_request.number }}
+  group: lockfile-regeneration-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -14,14 +13,14 @@ permissions:
 
 jobs:
   regenerate:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'ci/three-tier-quality-gates'
+    if: github.repository == 'KiT-Maverik/iron-bro' && github.ref == 'refs/heads/ci/three-tier-quality-gates'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - name: Checkout trusted PR branch
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.ref }}
+          ref: ci/three-tier-quality-gates
           persist-credentials: true
       - name: Set up Node.js
         uses: actions/setup-node@v7
