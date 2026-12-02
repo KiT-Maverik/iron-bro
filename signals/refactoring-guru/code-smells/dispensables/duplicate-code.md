@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.2 p. 565 — duplicated behavior and parallel maintenance"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Duplicate Code"
     link: https://refactoring.guru/smells/duplicate-code
   - title: "Refactoring.Guru — Replace Temp with Query"
