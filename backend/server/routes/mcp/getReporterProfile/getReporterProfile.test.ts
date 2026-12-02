@@ -1,9 +1,10 @@
+import type { createApp as createAppType } from '../../../app.js';
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
 import supertest from 'supertest';
 import { mcpApiRoutes } from '@iron-bro/api/mcp';
 
-let createApp: typeof import('../../../app.js').createApp;
+let createApp: typeof createAppType;
 before(async () => {
     process.env.IRON_BRO_INTERNAL_API_KEY = 'a'.repeat(64);
     ({createApp} = await import('../../../app.js'));

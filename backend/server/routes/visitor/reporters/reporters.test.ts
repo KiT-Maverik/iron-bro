@@ -1,9 +1,10 @@
+import type { createApp as createAppType } from '../../../app.js';
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
 import supertest from 'supertest';
 import { apiModule, visitorRoute } from '@iron-bro/api';
 
-let createApp: typeof import('../../../app.js').createApp;
+let createApp: typeof createAppType;
 before(async () => {
     ({createApp} = await import('../../../app.js'));
 });
