@@ -1,6 +1,6 @@
 # Engineering review signals — provisional catalog
 
-**224 candidate signals** organized into 16 review-category directories and an additional SQL Antipatterns source group. IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
+**228 candidate signals** organized into 16 review-category directories and an additional SQL Antipatterns source group. IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
 
 ## How to interpret a candidate
 
@@ -27,4 +27,4 @@ The literature-derived extension adds **DB-001–DB-013**, **BE-001–BE-008**, 
 
 ## SQL Antipatterns source review
 
-See [the sequential chapter audit](sql-antipatterns/README.md) for new SQLA records and publication enrichment of existing DB signals.
+See [the sequential chapter audit](sql-antipatterns/README.md) for new SQLA records and publication enrichment of existing DB and architecture signals. Counts refer to this branch snapshot; reconcile with the moving parent PR #42 before merge.

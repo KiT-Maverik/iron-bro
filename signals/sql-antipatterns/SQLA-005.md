@@ -7,6 +7,8 @@ categories: ["database","reliability"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 5 — Keyless Entry, pp. 65–72"
     link: "https://www.pragprog.com/titles/bksqla/"
+  - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 7 — Polymorphic Associations, pp. 89–101"
+    link: "https://www.pragprog.com/titles/bksqla/"
 reporter: null
 ---
 
@@ -25,7 +27,10 @@ Compare ORM relationships, migrations and deployed constraints; check enforcemen
 Add appropriately scoped foreign keys where supported, selecting RESTRICT, CASCADE, SET NULL or another supported policy from domain lifecycle requirements. Audit and reconcile existing orphans before validation; index relevant columns where workload warrants it. If enforcement must be external, document and test its atomicity and reconciliation guarantees.
 
 ## Exceptions
+SQLA-007 covers type-discriminated references to multiple tables, where target identity and exclusivity need specialized checks. Avoid reporting both for the same missing integrity mechanism.
+
 Cross-service/store references, deliberately weak historical references and constrained platforms may require explicit alternative policies. A nullable relationship is not a violation when null is legitimate. Do not add destructive cascading behavior by default.
 
 ## Supporting publications
 - [Bill Karwin, SQL Antipatterns (2010), Ch. 5 — Keyless Entry, pp. 65–72](https://www.pragprog.com/titles/bksqla/) — Pragmatic Bookshelf, first printing, ISBN 978-1-934356-55-5.
+- [Bill Karwin, SQL Antipatterns (2010), Ch. 7 — Polymorphic Associations, pp. 89–101](https://www.pragprog.com/titles/bksqla/)

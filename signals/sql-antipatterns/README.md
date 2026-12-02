@@ -16,9 +16,30 @@ Chapter 1 (Introduction, pp. 13–23) describes scope and the pattern structure;
 
 All five substantive chapters cover objective, problematic design, recognition, legitimate cases and remedies. The signals are independently authored review guidance rather than reproductions of the source. Modern database features (e.g. recursive queries or native JSON) must be assessed against the actual deployed engine; the book's 2010 vendor-support matrix is not current guidance.
 
+## Batch 2 — chapters 7–11 (pp. 89–138)
+
+| Chapter | Disposition |
+| --- | --- |
+| 7. Polymorphic Associations, 89–101 | SQLA-007; SQLA-005 enriched with supporting citation and scope boundary. |
+| 8. Multicolumn Attributes, 102–109 | SQLA-008; SQLA-001 enriched with supporting citation and scope boundary. |
+| 9. Metadata Tribbles, 110–121 | SQLA-009; distinguish deliberate partitioning/sharding/archival and fixed role columns. |
+| 10. Rounding Errors, 123–130 | Existing CC-015 (PR #31) covers monetary storage/arithmetic. Cross-PR enrichment staged below; no duplicate record. |
+| 11. 31 Flavors, 131–138 | SQLA-010; AR-015 enriched for separately maintained vocabularies. |
+
+### Pending cross-PR attribution: CC-015
+
+CC-015 exists on PR #31's separate branch, not in the ancestry of this PR. To preserve the user's separate-PR scope, do not copy the record or mutate PR #31 here. Once the branches are integrated, append the following to the existing `supportingPublications` array (retain the Clean Code reference):
+
+```yaml
+  - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 10 — Rounding Errors, pp. 123–130"
+    link: "https://www.pragprog.com/titles/bksqla/"
+```
+
+Extend the existing detection to inspect effective SQL column types and ORM conversions/aggregations: approximate binary representation may violate exact decimal requirements, including nonmonetary quantities. Extend remediation to choose DECIMAL/NUMERIC with sufficient precision/scale or validated fixed-point units, inspect rounding on conversion, and verify representative aggregates, range and migration results. Retain scientific/approximate measurement exceptions. This source supports the more general exact-decimal contract; do not treat every SQL FLOAT spelling as equivalent across engines. **Pending application to the canonical file**, not counted as an updated signal. No duplicate signal is created.
+
 ## Remaining reading
 
-- [ ] Chapters 7–11
+- [x] Chapters 7–11
 - [ ] Chapters 12–16
 - [ ] Chapters 17–21
 - [ ] Chapters 22–25 and Appendix A (normalization)

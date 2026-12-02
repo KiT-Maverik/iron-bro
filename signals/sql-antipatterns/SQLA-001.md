@@ -7,6 +7,8 @@ categories: ["database","architecture"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 2 — Jaywalking, pp. 25–33"
     link: "https://www.pragprog.com/titles/bksqla/"
+  - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 8 — Multicolumn Attributes, pp. 102–109"
+    link: "https://www.pragprog.com/titles/bksqla/"
 reporter: null
 ---
 
@@ -25,7 +27,10 @@ Inspect migrations and ORM mappings for plural IDs in text columns; trace split/
 Model many-to-many relationships with an intersection table and appropriate foreign keys plus a unique pair or composite primary key; for dependent values, use a child table with suitable constraints. Backfill parsed values, quarantine malformed or dangling references, verify counts and migrate reads/writes safely.
 
 ## Exceptions
+For repeated equivalent numbered columns rather than serialized strings, SQLA-008 provides more precise detection. Do not report both for a single collection-modeling defect.
+
 Opaque source payloads or intentionally cached/exported strings that are consumed as a whole are valid. Native collection types may fit independent non-relational values when membership, validation and update semantics are adequate; do not prohibit them mechanically.
 
 ## Supporting publications
 - [Bill Karwin, SQL Antipatterns (2010), Ch. 2 — Jaywalking, pp. 25–33](https://www.pragprog.com/titles/bksqla/) — Pragmatic Bookshelf, first printing, ISBN 978-1-934356-55-5.
+- [Bill Karwin, SQL Antipatterns (2010), Ch. 8 — Multicolumn Attributes, pp. 102–109](https://www.pragprog.com/titles/bksqla/)
