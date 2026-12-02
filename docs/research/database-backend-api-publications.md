@@ -46,7 +46,7 @@ A signal is an investigation lead, not a defect verdict. Repository context and 
 ## Deduplication and scope
 
 - Existing canonical signals **SE-011**, **SE-012**, **SE-013**, **SE-014**, **SE-015** and **SE-017** were enriched in place; no parallel database/backend/API records were created for mass assignment, unknown-property policy, unsafe public entity exposure, object-level authorization, rate limiting or sensitive errors.
-- New **DB-001–DB-013**, **BE-001–BE-013**, **API-001–API-017** and **SE-019–SE-024** focus on distinct, evidence-checkable mechanisms. Closely related signals (for example BE-001/BE-002/BE-003) have different confirmation criteria and should not be reported redundantly for the same underlying defect.
+- New **DB-001–DB-013**, **BE-001–BE-014**, **API-001–API-024** and **SE-019–SE-024** focus on distinct, evidence-checkable mechanisms. Closely related signals (for example BE-001/BE-002/BE-003) have different confirmation criteria and should not be reported redundantly for the same underlying defect.
 - Open concurrent signal PRs were considered during scoping. Before merging this PR, re-check the evolving catalog for semantic overlap.
 - The company note reflects **source-time attribution when evidenced**, never a claim of current employment without verification. Organizational publication is not proof of an actual incident at that organization.
 
@@ -148,10 +148,44 @@ Ten **additional distinct sources were linked**, raising the source count to **4
 | [AIP-154: Resource freshness validation](https://google.aip.dev/154) | Institutional Google AIP | Enrich **API-004** |
 | [Zalando RESTful API and Event Guidelines — Caching](https://opensource.zalando.com/restful-api-guidelines/) | Existing institutional Zalando SE guideline | **API-017**, authenticated/private response shared-cache isolation |
 
-**Accounting note:** This PR adds 49 new records and changes 10 signals that existed before the PR; API-004 and API-006 were created within this PR and later enriched, so they are counted among the 49 new records, not as two additional pre-existing changes.
+**Earlier accounting note:** The PR had 49 new records at the previous checkpoint and changes 10 signals that existed before the PR; API-004 and API-006 were created within this PR and later enriched, so they are counted among the 49 new records, not as two additional pre-existing changes.
 
 **User-origin signal:** SE-024 was explicitly raised in this conversation and is marked `source: human`; its `basis: literature-derived` is a separate statement about technical support. The condition is an externally distinguishable failure response for *existing versus non-existing accounts*, not merely a detailed internal exception (SE-017). The record checks message body, status, headers, redirects, consistent timing difference and password-recovery endpoints, with privacy-policy exceptions.
 
 **Diagnostic boundaries:** API-013 is about accepted-versus-completed async semantics; API-014 is about undisclosed partial results; API-015 is a documented no-commit validation contract; API-016 is silent rewriting of client-owned values; API-017 is verified cross-principal cache scope failure, not a generic ban on HTTP caching.
 
 The review remains a **targeted pass**. No claim of exhaustive Google AIP or Zalando guideline clause coverage is made; style-only mandates and duplicate mechanisms were deliberately omitted.
+
+## Third focused Google AIP / Zalando pass (2026-12-02)
+
+**11 additional distinct sources** were linked to signal metadata (ten supporting new signals, plus AIP-155 enriching existing signals), increasing the cumulative total from **45 to 56**. Zalando is reused and not counted twice.
+
+| Source | Publication attribution | Disposition |
+| --- | --- | --- |
+| [AIP-159: Reading across collections](https://google.aip.dev/159) | Google institutional API guidance | **API-018**; cross-collection scope and completeness |
+| [AIP-217: Unreachable resources](https://google.aip.dev/217) | Google institutional API guidance | **API-018**; signal unreachable sources of a partial read |
+| [AIP-165: Criteria-based delete](https://google.aip.dev/165) | Google institutional API guidance | **API-019**; dangerous broad destructive filtering |
+| [AIP-235: Batch methods: Delete](https://google.aip.dev/235) | Google institutional API guidance | **API-019**, **API-024**; batch safeguards and atomicity; enrich **API-014** |
+| [AIP-149: Unset field values](https://google.aip.dev/149) | Google institutional API guidance | **API-020**; explicit default values vs absent fields |
+| [AIP-214: Resource expiration](https://google.aip.dev/214) | Google institutional API guidance | **API-021**; expiry contract not enforced across operations |
+| [AIP-126: Enumerations](https://google.aip.dev/126) | Google institutional API guidance | **API-022**; consumer handling of extensible enum values |
+| [AIP-157: Partial responses](https://google.aip.dev/157) | Google institutional API guidance | **API-023**; expensive details computed despite lightweight requests |
+| [AIP-194: Automatic retry configuration](https://google.aip.dev/194) | Google institutional API guidance | **BE-014**; enrich **BE-004**, **BE-007** |
+| [AIP-234: Batch methods: Update](https://google.aip.dev/234) | Google institutional API guidance | **API-024**; batch atomicity; enrich **API-014** |
+| [AIP-155: Request identification](https://google.aip.dev/155) | Google institutional API guidance | Enrich **BE-001** and **BE-003**; no new signal |
+| [Zalando RESTful API and Event Guidelines](https://opensource.zalando.com/restful-api-guidelines/) | Zalando SE API Guild; institutional guidelines, no named individual author inferred | **API-020**, **API-022**, **API-023**, strengthen **SE-015**, **API-017**, **API-010**; existing source reused |
+
+**Signals added:** API-018–API-024 (7) and BE-014 (1). Each requires a specific failure mode, impact, investigation steps and contextual exceptions rather than treating every ecosystem recommendation as universally mandatory. Earlier API-009 addresses updates disregarding field masks; API-020 instead checks loss of intentionally explicit zero/false values at the input boundary. API-014 concerns *silent partial failure*; API-024 concerns *violated promised atomicity*, whether or not the partial result was clearly reported.
+
+**Review caution:** AIP-214 documents representation of resource expiration; API-021 is an explicit engineering inference that expiry must be enforced only when the resource's own contract makes expiration operationally significant. Do not infer a vulnerability from the existence of an `expire_time` column alone. Google AIP design advice is not evidence of a company production incident.
+
+**No extra signals:** AIP-155 fits existing retry/idempotency findings; AIP-194 also reinforces retry failure classifications. Zalando's prescribed header spelling, JSON naming, version-in-URL prohibition and other house-style decisions were not promoted to universal Iron Bro defects.
+
+### Progress and limitations
+
+- [x] Google AIP guidance for requests, partial responses, enumeration, cross-collection reads, unreachable resources, criteria deletion, resource expiry, batch updates/deletes, automatic retries
+- [x] Zalando semantics for null/absent inputs, extensible enums, HTTP 429 backoff, cache isolation and API deprecation reviewed for code-level relevance
+- [x] Cross-check new candidates against the 49 pre-existing entries introduced earlier in this PR; avoid another idempotency, pagination, or generic API compatibility clone
+- [ ] Entire Google AIP index reviewed individually — **not yet complete**
+- [ ] Entire Zalando guideline reviewed clause-by-clause — **not yet complete**
+- [ ] Final semantic overlap audit after the other parallel content PRs land
