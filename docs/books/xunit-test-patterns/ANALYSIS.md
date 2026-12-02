@@ -63,7 +63,7 @@ A. Test Refactorings; B. xUnit Terminology; C. xUnit Family Members; D. Tools; E
 ## Batch 1: Chapters 1–5
 
 ### Chapter 1 — A Brief Tour (pp. 3–8)
-Read the minimal automation strategy across development, customer tests, unit tests, design for testability, and organization. **New:** TE-030 (self-checking result verification). **Existing publication only:** TE-004 (separate runnable suites), TE-006 (testability), TE-017 (coverage of meaningful errors). The book's preferred workflow (test-first and a particular class-oriented organization) is not automatically an Iron Bro signal.
+Read the minimal automation strategy across development, customer tests, unit tests, design for testability, and organization. **New:** TE-030 (self-checking result verification). **Existing:** TE-004 and TE-006 received publication attribution only; TE-017 received additional negative-path detection and remediation guidance. The book's preferred workflow (test-first and a particular class-oriented organization) is not automatically an Iron Bro signal.
 
 ### Chapter 2 — Test Smells (pp. 9–17)
 Read project-level, behavior and code smells and traced their relationships to underlying causes. **New:** TE-025 (Assertion Roulette), TE-026 (Obscure Test), TE-027 (Conditional Test Logic), TE-028 (Context/Data Sensitivity), TE-029 (Test Logic in Production), TE-031 (Test Code Duplication), TE-032 (Slow Tests). **Existing:** TE-005 (Lost Tests), TE-011 (interface/behavior sensitivity), TE-013 (test overlap), TE-020 (Interacting Tests). The source provides an overview; later detailed smell chapters will be revisited for omissions, aliases, false positives and stronger diagnostic criteria.
@@ -106,6 +106,8 @@ Checked design for testability, front-door verification, expressive tests, repre
 All eight new signals and ten modified existing signals attribute the relevant chapters of this book in the repository's `supportingPublications: [{title, link}]` format.
 
 ## Deduplication and rejected candidates
+
+**Disposition count for batch 1:** 10 already-cataloged problem classes were routed to existing master signals rather than reintroduced; one candidate was deferred to existing unmerged TE-023; six groups of prescriptive choices were rejected as context-dependent non-signals.
 
 - **Existing master catalog, not new:** unnecessary individual-test scope → TE-002; inability to select focused suites → TE-004; lost tests → TE-005; untestable architecture → TE-006; implementation-coupled assertions → TE-011; excessive doubles → TE-012; duplicate scenarios → TE-013; absent negative-path tests → TE-017; interacting test state → TE-020; nonrepresentative fixtures → TE-021.
 - **Existing unmerged PR #31:** recurring acceptance regression reliant on a broad manual gate → TE-023. No duplicate was created in this PR. **Follow-up attribution needed:** once PR #31 is integrated, add the Meszaros Chapter 2/3 citation to that canonical signal; editing #31 here would violate the one-branch-per-book workflow and importing its unmerged file could create conflicting PR content.
