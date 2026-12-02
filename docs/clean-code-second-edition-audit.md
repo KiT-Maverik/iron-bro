@@ -1,6 +1,6 @@
 # Clean Code, Second Edition — differential signal audit
 
-**Status:** the supplied EPUB is verified. **Sequential complete-review progress: Chapters 1–16 of 37; Chapters 17–37 and the appendix remain pending for this method.** Earlier selective extraction of ten candidate signals from later chapters is retained provisionally and must be rechecked when those chapters are reached in order. **Not a claim of a completed 37-chapter close reading.** This is a stacked follow-up to [PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31), based on its `content/clean-code` branch.
+**Status:** the supplied EPUB is verified. **Sequential complete-review progress: Chapters 1–21 of 37; Chapters 22–37 and the appendix remain pending for this method.** Earlier selectively extracted candidate signals are being checked in source order. The Chapters 17, 19 and 20 candidates have now been re-audited and the CC-049/RG-CS-007 overlap addressed; candidate records sourced from later chapters still await sequential re-audit. **Not a claim of a completed 37-chapter close reading.** This is a stacked follow-up to [PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31), based on its `content/clean-code` branch.
 
 ## Editions and source integrity
 
@@ -325,9 +325,119 @@ All ten candidates are **literature-derived**, **not reports of observed inciden
 
 **Batch 12–16 conclusion:** 0 new independent signal IDs. Fourteen existing signals were substantively enriched on stacked PR #39 and five existing Refactoring.Guru signals on their owning PR #30, preserving original attribution, metadata and previous publications. Chapter 13's AI-test review requirement reinforces `CC-055` rather than creating an overlapping new signal. Chapter 15's clarification of the Single Assert vs Single Act distinction directly improves `TE-002` false-positive prevention.
 
-### Chapters 17–37 and the appendix
+### Chapter 17 — AIs, LLMs, and God Knows What (pp. 317–328): complete
 
-**Not yet sequentially completed.** Earlier additions `CC-049`–`CC-058` remain provisional and will be revisited in the relevant chapters. **Next five-chapter batch: Chapters 17–21.**
+**Source:** supplied second-edition EPUB `OEBPS/xhtml/ch17.xhtml`, the original generated Clojure Markov walker, revised prompt/re-generated code, and the author's formalized specification plus generated Speclj tests.
+
+**Decision:** 0 new; enriched existing `CC-055` and `CC-037` with edition-specific citations and source fidelity qualifications.
+
+| Section / passage | Decision and false-positive boundary |
+| --- | --- |
+| Historical compiler/abstraction introductions (pp. 317–319) | **Not promoted.** Predictions about AI adoption and the future of programmer productivity are the author's perspective, not observable source-code defects |
+| Programming by Prompt / original Markov prompt (pp. 319–321) | **`CC-055`**: undefined sentence/word/subsequence/punctuation semantics create a materially ambiguous contract; locate a *specific* unresolved behavior rather than reporting any prose prompt |
+| First model output and symptom-fixing prompt (pp. 320–324) | **`CC-037`**: one whitespace fix regenerates the implementation and changes end-of-sentence and case handling. Compare behavior and independent regression checks across revisions |
+| Infancy / need for formalized specifications (p. 324) | **`CC-055`, `CC-023`**: independently expressed behavior is a better oracle than agreement with model-generated code; a specific unsupported assumption is needed for a signal |
+| A SWAG / formal definitions and BDD scenarios (pp. 324–327) | **`CC-055`**: the later example generates tests from scenarios that **fail** (not a false claim that they pass). The proposal for future precise prompt languages is speculative, not a mandatory Iron Bro implementation requirement |
+| Conclusion (pp. 327–328) | **Not promoted.** No universal prohibition on AI programming; model, tooling and process characteristics alone do not prove a code defect |
+
+**Important source qualification:** The common-mode risk of *generated code and tests agreeing on a mistaken interpretation* remains an **Iron Bro editorial inference** supported jointly by Ch. 2, Ch. 13 and Ch. 17. Chapter 17's final tests fail visibly. The direct, source-demonstrated mechanism is ambiguous prompted behavior and regeneration drift.
+
+### Chapter 18 — Simple Design (pp. 331–340): complete
+
+**Source:** `OEBPS/xhtml/ch18.xhtml`, Kent Beck's four-rule framing and the sections on coverage, expression, duplication and size.
+
+**Decision:** 0 new; enriched `AR-009`, `TE-006`, `CC-023`, `AR-015`. Refactoring.Guru `RG-CS-018` and `RG-CS-014` enriched on PR #30.
+
+| Section | Decision and false-positive boundary |
+| --- | --- |
+| YAGNI (pp. 332–333) | **`AR-009`, `RG-CS-018`**: ask whether an unneeded abstraction has present cost and whether deferring it would materially hurt supported evolution. One implementation behind a credible port is not automatically overengineering |
+| Covered by Tests (p. 333) | **`CC-023` / `TE-006`**: test coverage is a valuable feedback mechanism, not proof that every covered line checks a contract |
+| An Asymptotic Goal (pp. 333–334) | **`CC-023` exception:** the author's 100% line/branch target is acknowledged as potentially impractical, **not** an Iron Bro hard gate |
+| Design? (pp. 334–335) | **`TE-006`**: independently testable meaningful behavior may reveal better decoupling. Do not export private implementation solely to improve a metric |
+| Maximize Expression (pp. 335–336) | **Covered `CC-022`, `CC-019`:** intention-revealing expressions and clear concept boundaries; not a minimum-name-length rule |
+| The Underlying Abstraction (p. 336) | **Covered `CC-019`, `CC-045`:** readable conceptual layers should be traceable; avoid needless one-line forwarding wrappers |
+| Tests: The Other Half of the Problem (pp. 336–337) | **Covered `CC-023`, `CC-034`:** tests express supported use cases and contract examples, not only line execution |
+| Minimize Duplication (pp. 337–338) | **`RG-CS-014`, `AR-015`**: consolidate actual shared policy when duplicate evolution creates inconsistency |
+| Accidental Duplication (pp. 338–339) | **`RG-CS-014`, `AR-015` exceptions:** similar fragments belonging to independently changing actors may intentionally remain separate |
+| Minimize Size / Simple Design (pp. 339–340) | **`AR-009`**: minimize entities after preserving required tests, expression and duplication boundaries; no simple lower-count-is-better rule |
+
+### Chapter 19 — The SOLID Principles (pp. 341–362): complete
+
+**Source:** `OEBPS/xhtml/ch19.xhtml`, SRP actors/Employee, OCP financial report, LSP Square/Rectangle plus Taxi Aggregator, ISP OPS clients and DIP/factory diagram.
+
+**Decision:** 0 new. Existing `CC-049` and `CC-050` **re-audited**, with `CC-049` substantively narrowed; `AR-005`, `CC-054`, `CC-035` enriched; `RG-CS-002` enriched in PR #30.
+
+| Section | Decision and false-positive boundary |
+| --- | --- |
+| SRP: The Single Responsibility Principle (pp. 341–343) | **`AR-005`**: a module is responsible to a change-driving actor; **SRP is not the one-function/one-method-per-class rule** |
+| Accidental Duplication / Employee example (pp. 343–345) | **`AR-005`, `RG-CS-002`**: finance pay, HR hours and DBA persistence evolve for distinct actors; mixing concerns can cause policy collisions |
+| Solutions / Higher Levels (pp. 345–347) | **`AR-005`, `CC-052`**: separated policies, facade/data variants and component-level closure are options; splitting always adds coordination overhead |
+| OCP: The Open–Closed Principle (p. 347) | **`CC-028`, `CC-054`**: extend at evidence-backed variation points while containing expected changes; not a demand to create hierarchies everywhere |
+| A Thought Experiment (pp. 347–350) | **`CC-054`**: financial reports in web/print forms should not force core calculations to know delivery code; reason about concrete dependency direction |
+| Directional Control / Information Hiding / Conclusion (pp. 350–351) | **`CC-054`**: policy-owned interfaces can isolate implementation details; do not introduce duplicate adapters if no genuine supported boundary exists |
+| LSP: The Liskov Substitution Principle (pp. 351–352) | **`RG-CS-007` (PR #30)** already includes mutable Square/Rectangle subtype-invariant failure. **Do not duplicate this mechanism in `CC-049`** |
+| LSP and Design / Taxi Aggregator (pp. 352–354) | **`CC-049` re-scoped:** several otherwise interchangeable services promise the same REST semantics, but one uses `dest` instead of `destination`, contaminating shared dispatch logic with partner-specific branches. An explicit supported adapter is a valid response |
+| ISP: The Interface Segregation Principle (pp. 354–355) | **`CC-050`**: the client using only op1 should not incur consequential coupling to unrelated op2/op3 changes; interface size alone is not sufficient evidence |
+| ISP and Language / ISP and Design (pp. 355–356) | **`CC-050`**: static source includes, Java declarations and dynamic deployments propagate dependencies differently; verify real build/test/release impact |
+| DIP: The Dependency Inversion Principle (pp. 356–358) | **`CC-054`**: high-level policy should not be coupled to volatile outer implementations across a justified design boundary |
+| Stable Abstractions / Factories / Concrete Components (pp. 358–362) | **`CC-035`, `CC-054`**: a factory at composition time may bridge concrete construction; a handful of concrete dependencies is normal and not every `new` requires a factory |
+
+**Deduplication correction completed:** `CC-049` was renamed **Protocol Implementation Breaks a Shared Client Contract**, source pages changed to Ch. 19 Taxi Aggregator pp. 352–354, and Detection/Remediation/Exceptions rewritten for legitimate multiprovider service contracts. `RG-CS-007` remains the existing home for invalid inheritance and Square/Rectangle. `CC-005` remains the more general single-API behavior gap; choose the most specific root cause once.
+
+### Chapter 20 — Component Principles (pp. 363–388): complete
+
+**Source:** `OEBPS/xhtml/ch20.xhtml`; full historical introduction, REP/CCP/CRP, ADP cycles, SDP stable dependencies, SAP and graph metrics including Zone of Pain/Zone of Uselessness.
+
+**Decision: 2 new signals** (`CC-060` from REP, `CC-061` from SAP); existing `CC-051`, `CC-052`, `CC-053`, `CC-057` re-audited, with more precise detection/exception text where useful.
+
+| Section | Decision and false-positive boundary |
+| --- | --- |
+| Components / A Brief History / Relocatability / Linkers (pp. 363–369) | **Not promoted:** component and linker history explains independent release, not a standalone review failure |
+| Component Cohesion / Reuse-Release Equivalence (REP) (pp. 369–370) | **NEW `CC-060`**: independently consumed reusable components need a selectable, stable release identity; an unversioned mutable artifact can break compatibility and rollback. Distinct from **`DE-009`**, which diagnoses the consuming repository's dependency resolution/lockfile behavior |
+| Common Closure Principle (CCP) / Similarity with SRP / Different Times? (pp. 370–371) | **`CC-052`**: repeated same-reason changes require lockstep changes across otherwise separately released components. One shared security patch or protocol migration is not proof |
+| Common Reuse Principle (CRP) / Relation to ISP (pp. 371–373) | **`CC-053`, `CC-050`**: a consumer should not have to take unrelated dependencies/release changes merely to use one capability; tree-shaking and targeted exports may resolve the cost |
+| Tension Diagram / In Summary… (pp. 372–373) | **Qualify `CC-052`, `CC-053`**: CCP vs CRP pull component boundaries in different directions. No unconditional instruction to split or consolidate all modules |
+| Component Coupling / Acyclic Dependencies Principle (ADP) (pp. 373–375) | **`CC-051`**: a cycle across independently released components can obstruct build/release order. Internal files within one cohesive unit are not equivalent |
+| Eliminating Dependency Cycles / Effect of a Cycle (pp. 374–376) | **`CC-051`**: the morning-after build-breakage example illustrates coordination cost; identify actual dependency edges and strongly connected component scope |
+| Breaking the Cycle (pp. 376–377) | **`CC-051`**: extract a stable contract or invert an edge; don't introduce speculative interfaces where the release boundary is artificial |
+| The Jitters / Top-Down Design (pp. 377–378) | **`CC-051` exceptions**: component dependency topology emerges and evolves during work, not a static top-down decomposition requirement |
+| Stable Dependencies Principle (SDP) (pp. 378–379) | **`CC-057`**: a highly change-constrained component importing a deliberately volatile one can force coordination and unwanted stability |
+| Stability / Stability Metrics (pp. 379–382) | **`CC-057`**, not a new numeric-threshold signal: incoming/outgoing edge counts are screening hints, not a substitute for real consumer change cost |
+| Not All Components Should Be Stable / Abstract Components (pp. 382–383) | **`CC-057`**: volatile components are legitimate where intended; a stable component may need stable abstractions to preserve supported extension boundaries |
+| Stable Abstractions Principle (SAP) (pp. 383–385) | **NEW `CC-061`**: a frequently changing concrete implementation with many independent dependents creates a different failure mode from one **stable consumer importing a volatile source** (`CC-057`) |
+| Where Do We Put the High-Level Policy? / Measuring Abstraction (pp. 384–385) | **`CC-061` / `CC-054`**: protect justified policy with a stable contract, not a required abstract-class percentage |
+| The Main Sequence / Zone of Pain (pp. 385–386) | **`CC-061`**: high-dependence, concrete, **volatile** components may be rigid. Explicit exception: a widely shared but *nonvolatile* string utility is entirely healthy |
+| Zone of Uselessness (p. 386) | **Already covered `AR-009`, `RG-CS-018`**: abstract interfaces with no real consumers or implementation may add useless indirection |
+| Main Sequence / Distance from the Main Sequence (pp. 386–387) | **Not promoted** as a metric-only defect. The author says these ratios are theoretical heuristics and need not be calculated for every project |
+| Conclusion (pp. 387–388) | **Not a new signal:** judge stability and abstraction in actual context; no required instability score or chart shape |
+
+**Component dedup map:** `CC-050` is at *consumer interface granularity*; `CC-053` is *effective component reuse/release dependency*; `CC-052` is *same-reason co-change across release units*; `CC-051` is *a cross-unit cycle*; `CC-057` is *dependency direction relative to stability*; `CC-061` is *a frequently changing concrete producer constrained by multiple consumers*; `CC-060` is *no stable published release identity for independently reusing consumers*. One reported problem may intersect several: select its primary actionable cause.
+
+### Chapter 21 — Continuous Design (pp. 389–422): complete
+
+**Source:** `OEBPS/xhtml/ch21.xhtml`; Jeff Langr's continuous-design four Cs, JavaScript pipelines, error-handling controller, checkout receipt and Czecher vocabulary persistence/refactoring examples. **Decision:** 0 new; enriched `AR-005`, `TE-006`, `CC-019`, `CC-023`, `TE-015`; existing Refactoring.Guru `RG-CS-001` enriched on PR #30.
+
+| Section | Decision and false-positive boundary |
+| --- | --- |
+| Continuous Change / Continuous Design (pp. 389–392) | **Covered `CC-037`, `AR-005`**: ongoing refactoring and behavioral units support maintainability, not a new mandatory process signal |
+| Sailing on the Four Cs (pp. 392–393) | **Clarity, Conciseness, Confirmability, Cohesion**: diagnostic framework, not a single reportable "unclean design" catch-all |
+| Clarity / Editing Our Code / Quick Steps to Clarity (pp. 393–395) | **Covered `CC-022`, `CC-019`, `AR-005`**: domain names, cohesive helpers, removing explanatory-only comments; no maximum function length |
+| Objections to Clarity / Declare Intent (pp. 395–397) | **`CC-019`**: a pipeline can reveal policy more clearly than nested procedural details; language familiarity matters |
+| Keeping Pipelines Streamlined (pp. 397–398) | **Enrich `CC-019`**: named predicates reduce incidental complexity in a dense functional flow; not every inline lambda is wrong |
+| Conciseness (pp. 398–403) | **Covered `AR-009`, `CC-022`**: shortest token count is *not* the goal; readability beats obfuscation |
+| Code Duplication (pp. 403–405) | **Covered `RG-CS-014`**: repeated error-handling paths may obscure policy; extract only truly shared behavior, preserve error semantics |
+| Conciseness Nits (pp. 405–406) | **Not promoted:** optional JS idioms, ternary punctuation and local stylistic preferences are not independently diagnosable failures |
+| Confirmability / Fear Degrades Design (pp. 406–408) | **`CC-023`, `TE-006`**: risk-weighted regression tests enable safe change; no unsupported empirical claim that all unit tests run within seconds |
+| Conflated Units Imply Tough Tests (pp. 408–410) | **`TE-006`, `RG-CS-001`**: checkout/receipt calculations coupled to external lookup and HTTP processing require unnecessary setup for policy tests |
+| Small, Isolated Units Imply Simple Tests (pp. 410–416) | **Enrich `TE-006`**: extract meaningful receipt rules while preserving a small set of integration tests for full workflow |
+| When Should We Ensure Confirmability? (pp. 416–417) | **`TE-015`, `CC-023`**: a coverage threshold can bias toward easy lines. A stated 75% target is **not** by itself evidence of metric gaming; find a concrete unprotected important decision |
+| Cohesion / Czecher example (pp. 417–420) | **`AR-005`**: dictionary operations initially mix word definition policy with in-memory storage; a documented anticipated persistence change justifies a storage abstraction. A small MVP using an object initially is not a defect |
+| When Else Do We Design? / Up-front Design (pp. 420–421) | **Covered `AR-009`**: sketches and constraints can help; no speculative architectural refactor solely for a prediction |
+| Readying for Work / Starting Work / Doing Work (pp. 421–422) | **Covered `CC-037`, `CC-023`**: small behavior slices, executable examples and continuous cleanup are practices, not standalone code-review problems |
+
+### Chapters 22–37 and the appendix
+
+**Not yet completed sequentially.** Source-sensitive initial candidates from Chapters 26–28 and 32 remain provisional until those chapters are reached. **Next five-chapter batch: Chapters 22–26.**
 
 ## Entire-book chapter inventory and next editorial pass
 
@@ -351,11 +461,11 @@ Legend: **Sequential source audit complete** = the chapter has been read in orde
 | 14 | Testing Disciplines | **Sequential complete:** 0 new; three valid test disciplines, Humble Object and dirty-test costs mapped with source-specific exceptions |
 | 15 | Clean Tests | **Sequential complete:** 0 new; corrected Single Assert vs Single Act, FIRST, AAA and test design source citations |
 | 16 | Acceptance Testing | **Sequential complete:** 0 new; acceptance-oracle independence and negative-path verification mapped to existing signals |
-| 17 | AIs, LLMs, and God Knows What | **Deep pass**; `CC-055`; regeneration/drift overlaps `CC-037` and deserves source attribution review |
-| 18 | Simple Design | Screened; compare `AR-009`, `AR-010`, `CC-023`; book's 100% coverage is an aspirational position, **not** an Iron Bro threshold |
-| 19 | SOLID Principles | **Deep pass LSP/ISP**; `CC-049`, `CC-050`; OCP/DIP overlap other architecture signals |
-| 20 | Component Principles | **Deep pass**; `CC-051`–`CC-053` and `CC-057`; SAP requires follow-up |
-| 21 | Continuous Design | Screened; compare `AR-005`, `CC-019`, `TE-006`; further section review pending |
+| 17 | AIs, LLMs, and God Knows What | **Sequential complete:** 0 new; `CC-055` and `CC-037` strengthened; distinguish failing generated tests from inferred common-mode agreement |
+| 18 | Simple Design | **Sequential complete:** 0 new; YAGNI, aspirational test coverage, expression, accidental duplication and size mapped |
+| 19 | SOLID Principles | **Sequential complete:** 0 new; `CC-049` narrowed to taxi-protocol conformance, Square/Rectangle reserved for `RG-CS-007`; SOLID mappings verified |
+| 20 | Component Principles | **Sequential complete:** **2 new: `CC-060` (REP) and `CC-061` (SAP)**; `CC-051`–`CC-053` and `CC-057` re-audited |
+| 21 | Continuous Design | **Sequential complete:** 0 new; four Cs and examples mapped to cohesion, testability and coverage-metric signals |
 | 22 | Concurrency | Screened incl. 2025 update heading; compare `CC-016` and `CC-038`–`CC-044`; review report details |
 | 23 | Two Values of Software | Screened; philosophy, seek code-observable condition before promotion |
 | 24 | Independence | Screened; compare `CC-052`, `CC-054` |
@@ -377,7 +487,7 @@ Legend: **Sequential source audit complete** = the chapter has been read in orde
 ## Remaining validation and editorial work
 
 - [x] Verify the supplied second-edition EPUB metadata, full chapter list and the passages used for new records.
-- [x] Add ten nonduplicate, testable **candidate** signals with chapter/page-specific second-edition references.
+- [x] Add thirteen testable **candidate** signals (`CC-049`–`CC-061`) with chapter/page-specific second-edition references, subject to independent editorial verification and potential consolidation.
 - [ ] Finish close reading of the **screened** chapters and the debate appendix; revisit all candidate additions.
 - [ ] Check original first-edition passages and PR #30 overlaps where a distinction is borderline.
 - [ ] Validate every new signal's frontmatter, category names, attribution, links, internal references and source fidelity; run executable repository checks where possible.
