@@ -20,6 +20,8 @@ supportingPublications:
     link: https://refactoring.guru/push-down-method
   - title: "Refactoring.Guru — Replace Inheritance with Delegation"
     link: https://refactoring.guru/replace-inheritance-with-delegation
+  - title: "Clean Architecture (Robert C. Martin), Chapter 9 — Guiding the Use of Inheritance; The Square/Rectangle Problem (supplied PDF pp. 75–77)"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-architecture-a-craftsmans-guide-to-software-structure-and-design/P200000009528/9780134494166
 reporter: null
 ---
 
@@ -32,12 +34,14 @@ Inheritance is chosen to reuse convenient parent implementation although the sub
 The public shape misleads clients about supported operations and burdens implementations with irrelevant state. When consumers do call unsupported members, substitution can fail at runtime or produce inconsistent behavior; unused members make the hierarchy harder to navigate.
 
 ## Detection
-Map inherited fields and methods to the subtype's legitimate responsibilities. Check for unused inherited API, unsupported-operation overrides, empty hooks and weakened pre/postconditions. Test the behavior expected by actual base-type clients. For example, a ReadOnlyRepository subclass that throws on save violates a base repository contract promising writes; a framework subtype inheriting unused optional hooks may still be supported.
+Map inherited fields and methods to the subtype's legitimate responsibilities. Check for unused inherited API, unsupported-operation overrides, empty hooks and weakened pre/postconditions. Test the behavior expected by actual base-type clients. Check not only whether inherited methods exist, but whether a subtype preserves the base contract's observable postconditions and invariants. For example, a mutable `Rectangle` client may set width and height independently; if a `Square` subtype silently couples both setters, the same client assertion can fail without any missing or unsupported method. For example, a ReadOnlyRepository subclass that throws on save violates a base repository contract promising writes; a framework subtype inheriting unused optional hooks may still be supported.
 
 ## Remediation
 If the two entities share implementation but not subtype meaning, apply **Replace Inheritance with Delegation** and expose only supported capabilities. If there is a genuine shared abstraction but the parent is oversized, **Extract Superclass** for members both types really need and adjust the hierarchy. Narrow capability interfaces can improve callers' static expectations. Verify base-type consumers, serialization and override behavior after restructuring.
 
-Where inheritance is otherwise correct but one member belongs to only a subset of subtypes, **Push Down Field** or **Push Down Method** into those subtypes and adjust constructors and callers. If the subclass is not substitutable for its parent, prefer **Replace Inheritance with Delegation** instead; moving a public method down must not break supported base-type consumers.
+Where inheritance is otherwise correct but one member belongs to only a subset of subtypes, **Push Down Field** or **Push Down Method** into those subtypes and adjust constructors and callers. If the subclass is not substitutable for its parent, prefer **Replace Inheritance with Delegation** instead; moving a public method down must not break supported base-type consumers. Where two concepts only appear structurally related, redesign the common contract around genuinely shared operations or use independent types rather than forcing a false subtype. Add consumer-level tests that run the same valid operations and expected invariants against each implementation.
 
 ## Exceptions
 Abstract framework hooks, explicitly optional capabilities and stable inherited contracts can justify seemingly unused methods. Do not replace inheritance with delegation if it breaks useful substitutability merely to remove method surface.
+
+**Clean Architecture source note (Chapter 9):** Robert C. Martin, *Clean Architecture*, Chapter 9 (supplied PDF pp. 75–77; Figures 9.1–9.2), contrasts substitutable `PersonalLicense`/`BusinessLicense` implementations with a mutable `Square` inheriting independently mutable `Rectangle` width and height. The latter breaks the client's expected behavior despite exposing the inherited methods. This supports the existing refused-bequest / invalid subtype-contract signal; it does **not** imply that all geometrical square/rectangle models, immutable value objects, or interface inheritance are defective.
