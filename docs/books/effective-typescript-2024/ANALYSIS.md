@@ -17,7 +17,7 @@
 | 2 | 11–20 | Complete (companion source) | 2 | 3 | 1 | 2 |
 | 3 | 21–30 | Complete (companion source) | 2 | 4 | 1 | 1 |
 | 4 | 31–40 | Complete (companion source) | 2 | 6 | 2 | 0 |
-| 5 | 41–50 | Pending | — | — | — | — |
+| 5 | 41–50 | Complete (companion source) | 2 | 6 | 2 | 0 |
 | 6 | 51–60 | Pending | — | — | — | — |
 | 7 | 61–70 | Pending | — | — | — | — |
 | 8 | 71–80 | Pending | — | — | — | — |
@@ -49,7 +49,7 @@ A source item may map to another signal created in the *same* batch without incr
 - **1 item additionally attributed to a record created in this batch:** 8 -> TY-013.
 - **Source attribution:** all 3 new signals and all 3 enriched signals cite relevant individual companion files.
 - **Open limits:** no printed pagination or full-book prose verification; TypeScript behavior should be evaluated using the analyzed project's compiler version. Cross-PR duplication should be rechecked before final merge.
-- **Next:** Items 41–50 after Batch 4. Do not merge this PR before explicit owner approval.
+- **Next:** Items 51–60 after Batch 5. Do not merge this PR before explicit owner approval.
 
 ## Batch 2 (Items 11–20): decisions and evidence
 
@@ -124,6 +124,30 @@ A source item may map to another signal created in the *same* batch without incr
 - **Source limitation:** companion-repository item summaries and code samples, not the complete book text.
 - **Next:** Items 41–50; do not merge this draft PR without the owner's approval.
 
+## Batch 5 (Items 41–50): decisions and evidence
+
+| Item | Disposition | Canonical signal / reason |
+| ---: | --- | --- |
+| 41 | CC-022 enriched | Domain vocabulary in type/interface names is valuable when inaccurate or ambiguous generic naming causes a concrete misreading; avoid blanket naming-style prescriptions. |
+| 42 | TY-021 enriched | Handwritten external types extrapolated from a few sample payloads may omit supported variants, nullability or geometry collections; compare with official source schemas and supported versions. |
+| 43 | TY-002 enriched | An `any` at a broad object/function or exported return scope propagates loss of checking; narrow unavoidable compatibility casts at the use site. |
+| 44 | TY-002 enriched | Where type information is available, precise array, object or callable shapes are preferable to unconstrained `any`; prefer `unknown[]` or other accurate safer types as appropriate. The companion author's summary notes its own examples could use `unknown[]`. |
+| 45 | TY-001 enriched | Encapsulate a justified assertion in a small, truthful, testable helper rather than loosening its whole public API; this does **not** make unchecked external JSON valid. |
+| 46 | TY-013 enriched | Use `unknown` for untrusted parsed data. Return-only generic parsers such as `parseYAML<T>(): T` without a validator create a caller-selected false shape guarantee. |
+| 47 | **New TY-022** | Adding custom platform-object properties through `as any` hides typos, wrong value types and pre-initialization reads. Type-safe declared extensions with accurate optionality are permitted. |
+| 48 | **New TY-023; CC-049 enriched; TY-017/TY-018 publication-only** | A dynamic index lookup may return `undefined` despite `T` inference. Narrower subclass overrides can violate base contracts; mutation and stale guards already have canonical signals. |
+| 49 | TY-002 enriched | Type-coverage changes and untyped third-party imports can reveal `any` propagation despite `noImplicitAny`. Report a real lost guarantee, not a drop in a metric alone. |
+| 50 | TY-021 enriched | Inaccurate generic parameter domains such as a `Pick<T,K>` analog without `K extends keyof T` can produce misleading types for invalid keys; the generic-as-function analogy alone is not a defect. |
+
+### Batch 5 result
+
+- **2 new records:** `TY-022` and `TY-023`.
+- **6 existing records substantively enriched and cited:** `CC-022` (41), `TY-021` (42, 50), `TY-002` (43, 44, 49), `TY-001` (45), `TY-013` (46), `CC-049` (48).
+- **2 existing records attributed only:** `TY-017`, `TY-018` (48, separate already-covered consequences of mutation and stale refinements).
+- **0 unreviewed/rejected entries in this batch:** all ten source items have documented dispositions, not all code idioms automatically become findings.
+- **Known source limitation:** item summaries and examples from the author's GitHub companion, not complete printed book prose; inspect TypeScript compiler version and effective flags before treating version-dependent checking as universal.
+- **Next:** Items 51–60. This draft PR requires explicit owner approval to merge.
+
 ## Complete companion-repository table of contents and review status
 
 ### Chapter 1: Getting to Know TypeScript
@@ -177,22 +201,22 @@ A source item may map to another signal created in the *same* batch without incr
 - [38. Avoid Repeated Parameters of the Same Type](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/same-type-params.md) — analyzed
 - [39. Prefer Unifying Types to Modeling Differences](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/unify.md) — analyzed
 - [40. Prefer Imprecise Types to Inaccurate Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/incomplete-over-inaccurate.md) — analyzed
-- [41. Name Types Using the Language of Your Problem Domain](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/language-of-domain.md) — pending
-- [42. Avoid Types Based on Anecdotal Data](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/consider-codegen.md) — pending
+- [41. Name Types Using the Language of Your Problem Domain](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/language-of-domain.md) — analyzed
+- [42. Avoid Types Based on Anecdotal Data](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/consider-codegen.md) — analyzed
 
 ### Chapter 5: Unsoundness and the any Type
 
-- [43. Use the Narrowest Possible Scope for `any` Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-any/narrowest-any.md) — pending
-- [44. Prefer More Precise Variants of `any` to Plain `any`](https://github.com/danvk/effective-typescript/blob/main/samples/ch-any/specific-any.md) — pending
-- [45. Hide Unsafe Type Assertions in Well-Typed Functions](https://github.com/danvk/effective-typescript/blob/main/samples/ch-any/hide-unsafe-casts.md) — pending
-- [46. Use unknown Instead of `any` for Values with an Unknown Type](https://github.com/danvk/effective-typescript/blob/main/samples/ch-any/never-unknown.md) — pending
-- [47. Prefer Type-Safe Approaches to Monkey Patching](https://github.com/danvk/effective-typescript/blob/main/samples/ch-any/type-safe-monkey.md) — pending
-- [48. Avoid Soundness Traps](https://github.com/danvk/effective-typescript/blob/main/samples/ch-any/unsoundness.md) — pending
-- [49. Track Your Type Coverage to Prevent Regressions in Type Safety](https://github.com/danvk/effective-typescript/blob/main/samples/ch-any/type-percentage.md) — pending
+- [43. Use the Narrowest Possible Scope for `any` Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-any/narrowest-any.md) — analyzed
+- [44. Prefer More Precise Variants of `any` to Plain `any`](https://github.com/danvk/effective-typescript/blob/main/samples/ch-any/specific-any.md) — analyzed
+- [45. Hide Unsafe Type Assertions in Well-Typed Functions](https://github.com/danvk/effective-typescript/blob/main/samples/ch-any/hide-unsafe-casts.md) — analyzed
+- [46. Use unknown Instead of `any` for Values with an Unknown Type](https://github.com/danvk/effective-typescript/blob/main/samples/ch-any/never-unknown.md) — analyzed
+- [47. Prefer Type-Safe Approaches to Monkey Patching](https://github.com/danvk/effective-typescript/blob/main/samples/ch-any/type-safe-monkey.md) — analyzed
+- [48. Avoid Soundness Traps](https://github.com/danvk/effective-typescript/blob/main/samples/ch-any/unsoundness.md) — analyzed
+- [49. Track Your Type Coverage to Prevent Regressions in Type Safety](https://github.com/danvk/effective-typescript/blob/main/samples/ch-any/type-percentage.md) — analyzed
 
 ### Chapter 6: Generics and Type-Level Programming
 
-- [50. Think of Generics as Functions Between Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/functions-on-types.md) — pending
+- [50. Think of Generics as Functions Between Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/functions-on-types.md) — analyzed
 - [51. Avoid Unnecessary Type Parameters](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/golden-rule.md) — pending
 - [52. Prefer Conditional Types to Overload Signatures](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/conditional-overload.md) — pending
 - [53. Know How to Control the Distribution of Unions over Conditional Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/control-distribution.md) — pending
