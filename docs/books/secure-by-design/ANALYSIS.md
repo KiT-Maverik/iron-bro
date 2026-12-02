@@ -23,12 +23,12 @@
 | 8 | Leveraging your delivery pipeline for security | 189–222 | 2 | **Analyzed** — new SBD-SE-003; TE-017, SE-016, RI-OB-005 enriched; SE-019, TE-024 cited |
 | 9 | Handling failures securely | 223–250 | 2 | **Analyzed** — TY-008, SE-002, SE-004, SE-017 enriched; REL-004, REL-007, BE-005 cited |
 | 10 | Benefits of cloud thinking | 251–277 | 2 | **Analyzed** — new SBD-SE-004 and SBD-OB-001; SE-008, REL-019 cited |
-| 11 | Intermission: An insurance policy for free | 278–292 | 3 | Pending |
-| 12 | Guidance in legacy code | 295–321 | 3 | Pending |
-| 13 | Guidance on microservices | 322–342 | 3 | Pending |
-| 14 | A final word: Don’t forget about security! | 343–360 | 3 | Pending |
+| 11 | Intermission: An insurance policy for free | 278–292 | 3 | **Analyzed** — SBD-AR-001 broadened; API-013, SE-022 enriched |
+| 12 | Guidance in legacy code | 295–321 | 3 | **Analyzed** — new SBD-SE-005; AR-009, AR-015, TY-007, TY-009, CC-015 enriched; TY-006, API-031 cited |
+| 13 | Guidance on microservices | 322–342 | 3 | **Analyzed** — new SBD-SE-006; SBD-AR-001, API-010, API-028, SE-004, SE-014, RI-OB-004, SBD-OB-001 enriched; SE-013, SE-002 cited |
+| 14 | A final word: Don’t forget about security! | 343–359 | 3 | **Analyzed** — DE-002 and TE-017 enriched; remaining themes process/methodology rather than standalone code signals |
 
-The unnumbered front matter, brief contents, table of contents, and appendices/index were screened for bibliography and navigation; they are not extra numbered chapters. **Overall numbered coverage: 10/14 (71.4%).** Next batch: Chapters 11–14. Do not infer the pending chapters' findings from their headings.
+The unnumbered front matter, brief contents, table of contents, and appendices/index were screened for bibliography and navigation; they are not extra numbered chapters. **Overall numbered coverage: 14/14 (100%).** All numbered chapters inspected. Final PR checks and cross-branch integration are tracked below. Do not infer the pending chapters' findings from their headings.
 
 ## Batch 1 — Chapters 1–5
 
@@ -152,7 +152,77 @@ The authored PDF covers Chapter 6 on printed pp. 137–163, Chapter 7 on pp. 164
 - **Mapped to canonical signals:** invalid construction, mutable aliases, forbidden transitions, missing negative tests, insecure deployment configuration, string-parsed error contracts, exposed errors, unsafe lossy normalization, sensitive logs, degraded dependency circuit breakers, missing timeouts, unisolated workloads, committed secrets, missing function authorization, unverified production assembly and lost critical workflow state.
 - **Rejected as independent signals:** pattern-prescriptive immutable entities/builders/state objects, entity-count thresholds, every feature toggle/test combination, mandatory specific CI stage structure, all exceptions forbidden, centralized logging as a universal rule, all administrator shell access forbidden, fixed rotation and instance replacement periods. These are not reliably diagnosable without more specific causal and contextual evidence.
 
-**Overall chapter coverage after batch 2: 10/14 (71.4%).** Next batch will analyze Chapter 11's cross-service insurance example, Chapter 12's legacy-code findings, Chapter 13's microservices security model, and Chapter 14's final security guidance.
+**Overall chapter coverage at the end of batch 2 was 10/14 (71.4%).** Batch 3 (Chapters 11–14) is documented below.
+
+
+
+## Batch 3 — Chapters 11–14 (final)
+
+**Source examined:** Chapters 11–14 in the user's complete PDF, printed pp. 278–359. The illustrations and tabular examples were cross-checked against the book's text: the bank giro status table on **printed p. 283 (PDF p. 314)**, context/event map on **pp. 288–291 (PDF pp. 319–322)**, identical but independent validation regexes in **§12.5, pp. 311–313**, monetary historical currency example on **pp. 318–320**, and mixed confidentiality categories in **Listing 13.6, p. 340 (PDF p. 371)**. No proprietary book pages were committed.
+
+**Batch 3 outcome:** **2 new signal documents**, **14 existing signal documents substantively enriched**, **2 previously uncited existing documents receiving only Supporting Publications** (`API-031`, `SE-013`). Three prior-batch enriched records (`SE-002`, `TY-006`, and the new-in-this-PR `SBD-OB-001`) received additional chapter-specific attribution. Two newly authored signals from prior batches (`SBD-AR-001`, `SBD-OB-001`) were further enriched, not counted again as new or as existing documents. **All 14 numbered chapters of the book have now been examined.**
+
+### Chapter 11 — Cross-context insurance payment failure (pp. 278–292)
+
+- **SBD-AR-001 — Conflated Domain Semantics Across Context Boundaries (broadened and enriched):** the same-named `Payment` event has differing lifecycle meaning across the bank-giro, finance and insurance-policy contexts. A bank `Payment` means the transfer was *registered*, `Confirm` means money arrived, and `Bounce` may mean terminal failure (Table 11.1, printed p. 283). The event was passed on as a settled premium, prematurely issuing an insurance policy. The important general mechanism is **semantic equivalence assumed from labels or structural compatibility**, whether through a shared model or a direct event mapping.
+- **API-013 — Asynchronous Operation Acknowledgement Mistaken for Completion (enriched):** the example supplies exact diagnostic checks for accepted vs settled vs failed asynchronous states and dependent irreversible effects. When an event's name has different context-specific meanings, prefer SBD-AR-001 for the primary finding.
+- **SE-022 — Third-Party API Response Treated as Trusted Internal State (enriched):** a well-formed and authentic partner event may still be semantically unsuitable for a business decision. Verify the provider's documented transitions, not just schema validity.
+- **Rejected separate signals:** “bank-giro payment bug,” “insurance renewal after unconfirmed bank transfer,” and “services must always coordinate” as independent IDs. They are a case-study manifestation or process advice, not three separate code-level failure mechanisms.
+- **Important caution:** the book describes the insurance company anonymously and changes court-case details to prevent identification. Do not claim that any named real organization committed this failure.
+
+### Chapter 12 — Legacy-code review, pp. 295–321
+
+- **New SBD-SE-005 — Untrusted Input Can Forge or Corrupt Operational Log Records (§12.3.1, pp. 303–304):** untrusted IDs and text written into a logger can alter record boundaries or downstream parsing, enabling second-order log injection. Investigate the *effective* serializer/collector and formatting/encoding/size constraints; writing a raw string through a safe structured logger is not automatically exploitable. This is distinct from SE-004's **confidentiality leak**.
+- **TY-009 — Primitive Obsession (enriched, §§12.1–12.2, 12.8):** positional same-typed arguments (item ID vs quantity, shipping vs billing address) and domain values that omit crucial currency semantics provide practical diagnostic checks. A builder may improve call-site clarity without establishing value invariants.
+- **TY-007 — Optionality Overuse (enriched, §12.4.3):** a final Order whose address is mandatory but typed `Optional<Address>` forces artificial defensive paths. Confirm whether the model instead represents a legitimate draft or staged lifecycle; no categorical ban on Optional.
+- **AR-009 — Premature Abstraction (enriched, §12.5):** unrelated order-number and postal-code constraints happen to share the same regex; centralizing them in a single domain helper can tie independent rule changes together. This source supports distinguishing accidental textual similarity from genuine shared meaning.
+- **AR-015 — Multiple Sources of Truth (enriched, §12.5):** two syntactically different checks can implement the *same* postal-code business rule and drift. DRY is about the duplicate authoritative *knowledge*, not the duplicate *text*; neither same regexes nor different syntax alone proves duplication.
+- **CC-015 — Imprecise Arithmetic in Monetary Calculations (enriched, §12.8):** an `Amount` without currency can add dollars and tolars, and reconstructing a historical purchase order's currency from the supplier's *current* country may change it after currency migration. Correct currency semantics are independent of floating-point precision.
+- **SE-004 — Sensitive Diagnostic Output (enriched, §12.3.2):** a reservation object logged through implicit `toString` may begin disclosing newly added personal data. Classify based on effective data sensitivity, not superficial log levels.
+- **TE-017 — Missing Negative Path Coverage (enriched, §12.7):** invalid/extreme input and downstream timeout/failure checks remain necessary beyond successful and normal boundary tests; source does not prove an arbitrary input size must always be tested.
+- **TY-006 — Invalid States Representable (publication reference expanded, §§12.4,12.6):** validation of a named domain value can still be too weak (e.g. only non-null when quantity requires a bounded range). Already covered.
+- **API-031 — Financial Amount Representation Loses Exact Decimal Semantics (Supporting Publications only, §12.8):** the book discusses exact money and currency at the bank boundary. No new API currency signal needed without a separate boundary-specific mechanism.
+- **Rejected standalone:** a universal requirement for wrappers around every string; forbidding all unchecked text from all log calls; banning all null checks; a mandatory big-bang migration; using the book's exact direct/discovery/new-API refactoring methods as independently discoverable defects.
+
+### Chapter 13 — Microservices and security across services, pp. 322–342
+
+- **New SBD-SE-006 — Cross-Service Data Correlation Creates Unprotected Sensitive Information (§13.3.2, pp. 331–332):** a location + timestamp + public license plate can reveal a person's whereabouts, or a room number becomes sensitive when linked to a guest. The *joined relationship* needs correct authorization and retention even if the input fields are public individually. This is distinct from direct field-level disclosure in SE-013.
+- **SBD-AR-001 (enriched, §13.2):** semantic translation at a bounded-context boundary is important during extraction from a monolith and when a service evolves. Detect failed translation, not simply absence of a “context map” document.
+- **API-028 (enriched, §13.2.1):** generic `setCustomerActivated(true)` bypasses prerequisites of a signed agreement and confirmed payment; a domain-specific API can enforce the state machine. A generic setter is only defective when it truly allows invariant bypass.
+- **API-010 (enriched, §13.2.3):** a versioned API may remain syntactically compatible while meaning changes; consumers must have an explicit supported transition when semantics shift.
+- **SE-014 (enriched, §13.3.1):** multi-hop requests and asynchronous queues can lose original principal context. Verify downstream object authorization based on the real subject/delegation policy, without prescribing raw forwarding of a JWT across every hop.
+- **SE-004 (enriched, §13.4.3):** mixed audit, behavior and error records must not leak sensitive audit content through broadly available views. The book favors separate logging streams, but equally enforceable category-level policy in shared storage remains a legitimate alternative.
+- **RI-OB-004 (enriched, §13.4.2):** cross-service correlation also needs enough effective service/version/instance attribution to diagnose mixed-version rollouts and incident paths. OpenTelemetry-equivalent metadata can satisfy the requirement; no mandate to add a unique ID manually to every log call.
+- **SBD-OB-001 (enriched, §13.4.3):** audit records sometimes require durable retention past instance or application retirement; verify event-category retention contracts independently of temporary operational logs.
+- **SE-013 (Supporting Publications only, §13.2.1):** public microservice APIs should not expose internal domain entities in ways that violate actual read contracts. Existing field-level exposure signal covers this fully.
+- **SE-002 (prior enriched signal, citation extended, §13.2.2):** context-boundary value translation/validation is already covered.
+- **Considered, not made new:** log normalization changing audit integrity (§13.4.1) warrants a threat-model-specific review, but the book states that normalization itself is not automatically an unauthorized transformation; a blanket “logs must be cryptographically signed” signal would be weak. Likewise, microservices need not match one deployment pattern or require all original identity tokens forwarded unchanged.
+- **Visual cross-check:** Figure 13.2 on printed p. 334 shows local structured logging before aggregation; Listing 13.6 on p. 340 contrasts sensitive audit records with generic behavior records. These support *preserving record meaning and access controls*, not a universal ban on any shared log backend.
+
+### Chapter 14 — Security practice and response, pp. 343–359
+
+- **DE-002 — Neglected Dependency Vulnerabilities (enriched, §14.2):** inventory and triage advisories across a large stack; verify actual affected deployed versions and exposure, not blindly fail every update or warning.
+- **TE-017 (enriched, §14.3):** convert meaningful penetration-test weaknesses into corresponding regression coverage, especially for business-rule abuse and evolution; a fixed annual/monthly testing cadence cannot be inferred.
+- **Code-security reviews (§14.1), pen test/bounty programs (§14.3), continuing training (§14.4), incident handling and antifragile organizational learning (§14.5):** important methodologies, but no independent new Iron Bro signal without a concrete repository-observable decision and causal mechanism. Eventual code-level injection, secret exposure, incorrect authorization and missing negative paths are already covered by canonical records.
+- **Rejected standalone:** compulsory bug-bounty programs, mandatory pentest schedules, absence of a particular security checklist, team composition or training style, and “every incident must automatically generate a new code signal.” These are organizational/context-specific recommendations, not inspectable recurring code defects.
+- **Safe interpretation:** the source's incident-handling examples are illustrative, not instructions for reviewers to modify or destroy live data during an incident. Audits should use authorized synthetic test environments.
+
+### Batch 3 changed files by disposition
+
+| Type | Signal files |
+| --- | --- |
+| New (2) | `SBD-SE-005`, `SBD-SE-006` |
+| Enriched existing (14) | `API-013`, `SE-022`, `AR-015`, `AR-009`, `TY-009`, `TY-007`, `CC-015`, `API-010`, `API-028`, `SE-014`, `RI-OB-004`, `SE-004`, `DE-002`, `TE-017` |
+| Newly cited existing, publication-only (2) | `API-031`, `SE-013` |
+| Citation/description updated on signals changed in earlier batches | `TY-006`, `SE-002`; new-in-this-PR `SBD-AR-001` and `SBD-OB-001` also enriched |
+
+### Final chapter-wide reconciliation
+
+- **14/14 numbered chapters examined**, with each chapter in the table above linked to its actual disposition, including topics that produced no independent signals.
+- **Eight newly authored signals across the book**, each with structured publication provenance and contextual diagnostic sections (`SBD-SE-001` through `SBD-SE-006`, `SBD-AR-001`, `SBD-OB-001`). Numbering was not reused or made to match chapter numbers.
+- **Preserve original IDs** for existing signals; any chapter-specific additions must not overwrite unrelated sources.
+- **Do not count individual examples or design techniques as new signals.** The key distinctions are: accepted payment versus settled payment; shared code versus distinct business meaning; low-level field exposure versus newly sensitive correlation; diagnostic leakage versus log injection; log existence versus log retention; and unsafe defaults versus unsupported toggle verification.
+- **Final checks:** compare PR diff to chapter ledger, validate required YAML/frontmatter and metadata fields, verify every changed signal cites the book, inspect canonical overlap and concurrent branches, and run available CI where feasible. Record any unavailable validation honestly; a draft PR should not be merged just because chapter coverage is 100%.
 
 
 ## Modified-file inventory after batch 1
@@ -180,5 +250,5 @@ The authored PDF covers Chapter 6 on printed pp. 137–163, Chapter 7 on pp. 164
 
 ## Next actions
 
-1. **Stop after batch 2**; on user `go`, analyze Chapters **11–14** in the existing PR and update this ledger.
-2. After the final (11–14) batch, review every chapter's source-to-signal mapping, source attribution, duplicate suppression, metadata and CI before asking for merge approval. PR remains draft until all of that is complete.
+1. **All chapter batches completed**. The remaining work is final source-to-signal reconciliation, metadata/CI validation and integration checks; no further book chapters remain.
+2. Preserve the PR as Draft until final validation is confirmed, and do not merge without explicit user approval. Any CI limitation or cross-branch conflict must be documented in the PR.
