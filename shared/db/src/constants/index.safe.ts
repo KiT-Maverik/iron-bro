@@ -5,3 +5,4 @@ export { userConstraints } from './user.constraints.js';
 export { reviewSessionConstraints, reportDisclosureValue } from './reviewSession.constraints.js';
 export { reviewCheckConstraints, reportedCheckStatuses, reportPlaceholderValues, reviewStatisticParameters, signalStatisticParameters } from './reviewCheck.constraints.js';
 export { subscriptionConstraints } from './subscription.constraints.js';
+export { reporterProfileConstraints } from './reporterProfile.constraints.js';

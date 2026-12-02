@@ -7,6 +7,8 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | Table | Meaning |
 | --- | --- |
 | `signals` | Published and editorially approved signal definitions |
+| `signal_sets` | Curated cross-category groupings with stable `id`, `name` and `signal_ids text[]` |
+| `signal_set_statistics` | One lifetime `delivery_count` counter per set; every successful signals-page request counts once |
 | `signal_proposals` | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved |
 | `users` | Identity from OAuth issuer + subject, without passwords or access tokens |
 | `review_sessions` | **One `get_signals` or `get_signals_premium` delivery**, its owner, entitlement snapshot, report completion and project context |
@@ -15,6 +17,23 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | `signal_statistics` | Lifetime issuance counts plus reported-result counts, grouped by signal, parameter and value |
 
 The earlier credit economy (`credit_transactions`, `accessType`, `rewardEligible`, `currentBatchNumber`, `batchNumber`, `finish_review`) is obsolete. There are **no credits and no batch orchestration**. A signal-delivery request is represented by a single `review_sessions` row and N `review_checks` rows.
+
+## Per-set delivery statistics
+
+`signal_set_statistics` has one row per requested set (`set_id`, `delivery_count bigint`).
+A successful `get_signals`, `get_signals_premium` or public
+`GET /api/visitor/signals?setId=...` increments the counter **once per request**,
+regardless of cursor/page. Three successfully fetched pages count as three
+deliveries. There is no session deduplication, first-page special case, or
+unique-agent tracking. `get_sets`, set-directory browsing and requests without
+a `setId` do not count. Rejected/failed MCP requests do not count; public
+requests for unknown IDs return an empty page without creating a statistic.
+Public empty pages for a valid set are successful requests and do count.
+
+Increments use PostgreSQL `INSERT ... ON CONFLICT DO UPDATE`, adding to the
+existing value atomically in the same transaction as the corresponding signal
+read or issuance. The foreign key cascades if a set is removed. The aggregate
+is internal and requires no extra public endpoint or generated Zod schema.
 
 ## Request lifecycle: free or premium
 
@@ -195,3 +214,14 @@ For an existing installation, apply the reviewed one-off SQL delta `scripts/migr
 ### Hall of Fame public projection
 
 `reporter_profiles.public_id` is an independent opaque UUID for shareable profile URLs, with a unique index. It is **not** the account's `users.id`. Public `GET /api/visitor/reporters` ranks consenting `show_on_leaderboard=true` profiles by the count of existing published `signals.reporter_user_id` links descending, with public ID as deterministic tie-breaker. `GET /api/visitor/reporters/:id` returns a public profile plus a bounded page of its published signals. Both routes hide non-consenting profiles entirely, include no raw user IDs, and never backfill a legacy `reporter` name into an account link. The approved-signal publication flow must explicitly copy the consented FK from the moderated proposal. Profiles are self-reported and should not display verification badges until an actual verification process exists.
+
+
+## Curated signal sets
+
+`signal_sets` stores a lightweight named collection of references to published `signals.id` values, regardless of category. Its only fields are `id`, `name`, and `signal_ids` (a PostgreSQL text array). A set may have zero signals; the same signal can belong to multiple sets. Duplicated IDs do not duplicate rows in retrieval.
+
+**Integrity trade-off:** PostgreSQL arrays cannot enforce a foreign key on each element. Curators must check that every ID exists in `signals` before writing a set; read paths resolve membership through `signals`, so missing IDs are never returned as signal records. Deleting a signal does not clean existing arrays automatically. Reconcile set membership on catalog changes.
+
+Apply `scripts/migrateSignalSets.sql` to existing databases or use the canonical `db:push` workflow for fresh schemas; do not apply both. Set data is editorially managed, not editable by anonymous public or MCP clients.
+
+Public `GET /api/visitor/sets` and read-only MCP `get_sets` return only IDs and names. Public signal listing and Free/Premium MCP `get_signals` accept `category`, `setId`, or their intersection. The MCP backend rejects requests with neither, binds cursors to set selection, and retains its ordinary reporting and entitlement rules.

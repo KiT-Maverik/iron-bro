@@ -1,4 +1,5 @@
 export * from './generated/signal.schema';
+export * from './generated/signalSet.schema';
 export * from './generated/reviewSession.schema';
 export * from './generated/reviewCheck.schema';
 export * from './generated/user.schema';

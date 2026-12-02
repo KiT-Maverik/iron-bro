@@ -31,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
   const ids = signals.status === "fulfilled" ? signals.value : [];
   const publicReporterIds = reporters.status === "fulfilled" ? reporters.value : [];
-  if (ids.length + publicReporterIds.length > 49996) {
+  if (ids.length + publicReporterIds.length > 49995) {
     console.warn("Iron Bro sitemap exceeds 50,000 entries; split into multiple sitemaps before indexing all records");
     return buildSitemap(origin);
   }

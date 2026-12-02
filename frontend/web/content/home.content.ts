@@ -25,9 +25,11 @@ export const homePageContent = {
       { label: "The idea", href: "/#why" },
       { label: "How it works", href: "/#how" },
       { label: "Signals", href: "/signals" },
+      { label: "Sets", href: "/sets" },
       { label: "Hall of Fame", href: "/hall-of-fame" },
       { label: "Plans", href: "/#pricing" },
       { label: "Q&A", href: "/qa" },
+      { label: "About", href: "/about" },
     ],
     github: {
       label: "GitHub",
@@ -117,7 +119,7 @@ export const homePageContent = {
         index: "01",
         title: "Get a focused batch",
         description:
-          "Your agent requests up to 10 signals for one domain, using the project's technologies and architecture to refine relevance.",
+          "Your agent requests up to 10 signals from a category or curated set, using the project's technologies and architecture to refine relevance.",
       },
       {
         index: "02",
@@ -170,7 +172,7 @@ export const homePageContent = {
       id: "iron-bro-public-signal-catalog",
       title: "Public signal catalog HTTP API",
       description:
-        "Read published signal summaries by category and full signal details by ID. This is a public, read-only HTTP API, separate from the authenticated MCP review workflow.",
+        "Read published signal summaries by category or curated set and full signal details by ID. This is a public, read-only HTTP API, separate from the authenticated MCP review workflow.",
       connection: {
         protocol: "HTTP",
         mediaType: "application/json",
@@ -198,7 +200,8 @@ export const homePageContent = {
           method: "GET",
           path: "/api/visitor/signals",
           query: {
-            category: { required: true, description: "One supported engineering category." },
+            category: { required: false, description: "One supported engineering category; provide this or setId." },
+            setId: { required: false, description: "Curated signal set ID. At least category or setId is required." },
             limit: { required: false, default: 20, min: 1, max: 50 },
             cursor: {
               required: false,
@@ -219,6 +222,7 @@ export const homePageContent = {
             },
           },
         },
+        sets: {method: 'GET', path: '/api/visitor/sets', description: 'Curated cross-category signal sets; returns id and name.'},
         reporters: {
           list: {method: "GET", path: "/api/visitor/reporters", description: "Opt-in contributors ranked by published attributed signals."},
           detail: {method: "GET", pathTemplate: "/api/visitor/reporters/{id}", description: "A public contributor profile and its published signals; the id is NOT the account UUID."},
@@ -247,6 +251,7 @@ export const homePageContent = {
       heading: "TOOL INTERFACE",
       protocol: "MCP",
       tools: [
+        { name: "get_sets", description: "Discover curated signal sets" },
         { name: "get_signals", description: "Retrieve focused Free batches" },
         { name: "get_signals_premium", description: "Retrieve without the report gate" },
         { name: "report", description: "Share outcomes—or withhold them" },

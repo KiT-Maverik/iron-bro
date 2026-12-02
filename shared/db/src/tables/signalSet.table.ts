@@ -1,0 +1,19 @@
+import { sql } from 'drizzle-orm';
+import { check, pgTable, text } from 'drizzle-orm/pg-core';
+
+/**
+ * A curated cross-category set of existing signal IDs.
+ * Membership is intentionally a PostgreSQL text array; its elements cannot
+ * individually carry foreign keys. Readers always resolve through signals.
+ */
+export const SignalSets_Table = pgTable('signal_sets', {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    signalIds: text('signal_ids').array().notNull().default(sql`ARRAY[]::text[]`),
+}, table => [
+    check('signal_sets_id_nonempty', sql`length(btrim(${table.id})) > 0`),
+    check('signal_sets_name_nonempty', sql`length(btrim(${table.name})) > 0`),
+]);
+
+export type SignalSet_Select = typeof SignalSets_Table.$inferSelect;
+export type SignalSet_Insert = typeof SignalSets_Table.$inferInsert;
