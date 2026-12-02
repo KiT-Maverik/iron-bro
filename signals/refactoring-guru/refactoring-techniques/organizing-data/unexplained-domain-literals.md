@@ -5,8 +5,8 @@ summary: "An unexplained literal hides a policy, unit or threshold that should h
 source: ai
 categories: ["code-quality"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -20,16 +20,16 @@ reporter: null
 # Unexplained Domain Literals
 
 ## Problem
-Repeated numbers or strings encode meaningful constraints with no shared explanation or ownership.
+A literal number or string embeds a domain policy, unit, format or threshold without a meaningful name or explanation. For example, `if (retryCount > 7)` hides whether `7` is a contractual retry cap or an arbitrary choice. **A single consequential literal can be a problem; repetition is additional evidence, not a prerequisite.**
 
 ## Consequences
 Policy changes can miss call sites and reviewers may misread units or intent.
 
 ## Detection
-Identify literals whose meaning depends on business rules or shared configuration; distinguish those from obvious neutral values and protocol-mandated constants.
+Inspect literals in conditions, calculations and configuration across the change or call path. Ask whether the literal has an obvious mathematical/protocol meaning or encodes a policy likely to change, needs a unit, or must agree across consumers. Check whether an existing canonical constant, schema or named type already captures the meaning. Do not flag every numeric token or every nonrepeated string.
 
 ## Remediation
-Introduce a clearly named constant at the correct ownership boundary, document non-obvious units or rationale, and replace equivalent occurrences while preserving the value.
+Use **Replace Magic Number with Symbolic Constant** where the name conveys policy and ownership. Define a single appropriately scoped constant (or configuration setting for an actual deployment choice), specify units where ambiguous, and update only semantically identical uses. Cover policy boundaries with tests; keep protocol values synchronized with their external specification.
 
 ## Exceptions
-Simple zero/one cases, mathematics, small localized expressions and directly specified protocol literals often remain clearer inline.
+`0`, `1`, obvious arithmetic, simple local table indexes and self-evident standard/protocol literals are often clearer inline. Avoid global constant registries or extracting a constant solely to satisfy a style rule.
