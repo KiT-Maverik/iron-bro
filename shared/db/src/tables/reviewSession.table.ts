@@ -2,7 +2,8 @@ import { inArray, sql } from 'drizzle-orm';
 import { boolean, check, index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 import { reporterProfileConstraints } from '../constants/reporterProfile.constraints.js';
-import { reviewSessionConstraints, reportDisclosureValue } from '../constants/reviewSession.constraints.js';
+import { reviewSessionConstraints } from '../constants/reviewSession.constraints.js';
+import type { reportDisclosureValue } from '../constants/reviewSession.constraints.js';
 
 import type { TechnologyFacetArray, TechnologyFacetKey } from '../constants/signal.constraints.js';
 
