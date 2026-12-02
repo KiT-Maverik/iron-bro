@@ -43,8 +43,12 @@
 | 24 | Partial Boundaries | **Reviewed** | 1 new **CA-008**; enriched **AR-009** |
 | 25 | Layers and Boundaries | **Reviewed** | 0 new; enriched **CC-009**, **AR-009**, **AR-005**, **CA-005** |
 | 26 | The Main Component | **Reviewed** | 0 new; enriched **CC-035** |
-| 27–29 | Architecture (remaining) | Pending | Inspect separately |
-| 30–34 | Details and case studies | Pending | Inspect separately |
+| 27 | Services: Great and Small | **Reviewed** | 0 new; **RG-CS-012** enriched in PR #30 and **CC-028** enriched in PR #38 |
+| 28 | The Test Boundary | **Reviewed** | 0 new; **TE-011**, **TE-006**, **SE-010** enriched |
+| 29 | Clean Embedded Architecture (James Grenning) | **Reviewed** | **1 new CA-009**; **AR-005**, **TE-006** enriched in PR #38 and **RG-CS-014** in PR #30 |
+| 30 | The Database Is a Detail | **Reviewed** | 0 new; **CC-031**, **AR-016**, **CC-009** enriched |
+| 31 | The Web Is a Detail | **Reviewed** | 0 new; **FE-004**, **CC-009** enriched |
+| 32–34 | Remaining details and case studies | Pending | Inspect individually |
 | Appendix A | Architecture Archaeology | Pending | Inspect after the numbered chapters |
 
 ### Chapter 1 — What Is Design and Architecture? (supplied PDF pp. 25–32)
@@ -353,6 +357,76 @@
 
 **Five chapters reviewed; 1 new signal (CA-008); 8 distinct existing documents enriched:** **CC-009**, **CC-031**, **AR-016**, **TE-006**, **AR-009**, **AR-005**, **CA-005**, **CC-035**. Every confirmed existing signal has a Chapter 22–26 *Clean Architecture* source entry in `supportingPublications` with exact supplied-PDF page references and the official publisher URL; substantive source notes and qualified diagnostic/remediation language were added where useful. No files were copied from or edited in PR #30 for this batch. Earlier source entries and signal IDs were retained.
 
+### Chapter 27 — Services: Great and Small (supplied PDF pp. 185–191)
+
+**Source analysis:** Martin distinguishes **physical process/service boundaries** from the **architecturally significant policy/dependency boundaries** inside each component or service. Services isolate variables but not necessarily *shared data semantics*: a field added to a record shared between services can require coordinated edits (p. 186). Their separate deployments do **not** prove independent feature release.
+
+**Taxi/Kitty example (pp. 187–191; Figures 27.1–27.4):** TaxiUI, TaxiFinder, TaxiSelector and TaxiDispatcher must all change to deliver kittens with special supplier and driver-allergy rules. The book contrasts functionally split services with distinct feature-specific strategy components (Rides/Kittens) that can be plugged into appropriately bounded services. This is not evidence that microservices are always a mistake; the book explicitly permits services for scaling and process/platform separation.
+
+**Existing-signal decisions:**
+- **RG-CS-012 — Shotgun Surgery** was directly enriched in its **owning [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30)** with an exact Chapter 27 `supportingPublications` entry, a test for the *same business variation* being scattered across multiple services, contextual remediation and a bottom book note. Mere coordinated deployment does not count.
+- **CC-028 — Extensibility Model Mismatched to Actual Change Direction** was enriched in PR #38 with a separate Chapter 27 citation and guidance for feature variants cutting across stable service stages. A strategy/plugin is justified by observed extension pressure, not automatically by service count.
+- No extra 'microservices violate architecture' or 'services must have an internal plugin framework' signal. **CA-005** already covers actually unjustified remote boundaries, which this chapter does **not** establish for every taxi service.
+
+**Decision:** **0 new, 2 existing enriched** across PR #30 and PR #38. Keep service deployment independence distinct from actual policy change independence.
+
+### Chapter 28 — The Test Boundary (supplied PDF pp. 192–194)
+
+**Source analysis:** tests are an outer system component depending inward on production code, but production code need not depend on tests. The 'Fragile Tests Problem' (p. 193) includes business-rule tests that navigate a volatile login/GUI structure just to reach policy. Structural coupling (p. 194) includes suites that mirror every production class and private method, creating false failures after harmless refactors. Martin also proposes a testing API capable of setting up states, substituting costly storage and **bypassing security** for tests. He explicitly warns that those privileges can be dangerous if shipped to production (p. 194).
+
+**Reused signals, each with Chapter 28 in `supportingPublications`:**
+- **TE-011 — Implementation-Coupled Tests:** expanded to tests mirroring private class/method structure, requiring concrete churn when behavior has not changed.
+- **TE-006 — Insufficient Testability by Design:** expanded to meaningful business tests that require GUI navigation solely because the application has no stable, focused testing/use-case seam.
+- **SE-010 — Development Configuration Leakage:** expanded to truly dangerous privileged test-control endpoints and security bypass hooks that accidentally remain reachable by untrusted production callers. This is a production-access diagnosis, **not** a requirement to deploy test bypasses or proof that a safe test interface is intrinsically vulnerable.
+
+**Decision:** **0 new, 3 existing enriched**. Testing API is an optional method to decouple tests; don't turn this into a blanket mandate to expose private methods or create production security bypasses.
+
+### Chapter 29 — Clean Embedded Architecture (James Grenning; supplied PDF pp. 195–207)
+
+**Source attribution:** Chapter **29 is written by James Grenning**, within Robert C. Martin's *Clean Architecture*. The source's distinction between 'software' and 'firmware' is primarily about **hardware/platform dependence**, not storage medium (pp. 195–196).
+
+**Concrete source examples and remediation:** application message parsing is mixed with UART register access (pp. 196–197); a mixed source file contains `calc_RPM`, measurement averaging, interrupts, ADC and FLASH persistence (pp. 197–199). The *Target-Hardware Bottleneck* (pp. 199–200) prevents testing independent app policy until real boards work. Grenning proposes **HAL** for device functions (pp. 200–202), **PAL** for processor/toolchain-specific types and registers (pp. 202–204), **OSAL** for RTOS changes and off-target substitution (pp. 204–206). Finally, scattered `#ifdef BOARD_V2` definitions can duplicate a shared platform-selection decision (p. 207). The recommendations **do not prohibit** drivers accessing registers, time-critical code, or conditional compilation localized to one platform adapter.
+
+**Catalog mapping:**
+- **Created CA-009 — Embedded Application Policy Coupled to Device or RTOS Details** in PR #38, with precise Chapter 29 `supportingPublications`, actual hardware-leakage/off-target detection, conditional HAL/PAL/OSAL remedies, hardware-performance exceptions and bottom **James Grenning** attribution. This specifically targets meaningful embedded application policy bound to silicon/toolchain/RTOS details, not every device driver.
+- **AR-005 — Insufficient Functional Decomposition:** enriched with Chapter 29's mixed algorithm/ISR/FLASH file and verification of distinct change drivers.
+- **TE-006 — Insufficient Testability by Design:** enriched with a separate Chapter 29 citation and host/off-target test seam analysis; real hardware-timing guarantees still need on-target tests.
+- **RG-CS-014 — Duplicate Code**, enriched directly in its existing [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30), now cites Chapter 29 and distinguishes repeated platform-selection *policy* from a justifiable localized `#ifdef` in a target driver.
+- **CC-009**, **CA-004**, and **TE-006** can describe general overlap, but should not all be reported for one real silicon-dependent root cause; prefer the most diagnostic evidence.
+
+**Decision:** **1 new, 3 existing enriched** (two in PR #38, one in PR #30). Attribution remains faithful to the guest chapter author.
+
+### Chapter 30 — The Database Is a Detail (supplied PDF pp. 209–213)
+
+**Source analysis:** Martin insists that the application's **data model** is architecturally important, while choosing a relational engine, file storage, SQL table layout or indexing mechanism is an implementation concern. He explicitly criticizes ORM/table-row types leaking into application use cases and UI code (p. 210). The chapter's historical disk latency and 'all data in RAM' argument are context and predictions, not facts to turn into a contemporary signal or a benchmark.
+
+**Critical counterexample (pp. 212–213):** the author's startup adopted an RDBMS despite an engineering argument for random-access files because **customers expected a database**. He admits the customer requirement was real and suggests separating the database integration from core policy rather than rejecting customer needs. Do not infer that the presence of SQL/RDBMS is ever by itself a code defect.
+
+**Existing documents enriched with Chapter 30 source entries:**
+- **CC-031 — Third-Party API Details Leak Across Application Boundaries:** a persistence framework's row/query types escaping from adapters into domain/use-case contracts.
+- **AR-016 — Unnecessary Data Transformation:** meaningful mapping between storage representation and domain model is a **legitimate exception** even if fields initially match.
+- **CC-009 — Base Abstraction Coupled to Concrete Derivatives:** a higher-level use-case contract should not import the replaceable concrete storage framework when actual independent evolution is required.
+
+**Decision:** **0 new, 3 existing enriched**. No new 'using a relational database is wrong' or 'SQL must be replaced with in-memory collections' signal.
+
+### Chapter 31 — The Web Is a Detail (supplied PDF pp. 214–216)
+
+**Source analysis:** web GUI is a delivery/I/O mechanism, and the industry has repeatedly moved work between browser and server. The author argues for separating durable business-use-case rules from GUI framework choices. Importantly, he concedes that fine-grained UI interaction can be necessarily browser-specific; the feasible boundary is a **complete use-case input structure → business operation → output structure** (p. 216), not a universal abstraction around every event/drag-and-drop widget.
+
+**Existing documents enriched with Chapter 31 `supportingPublications`:**
+- **FE-004 — Business Logic Embedded in UI:** concrete test for business decisions trapped in rendering or framework handlers even when an independent desktop/batch/mobile caller would need the same rule; UI-specific display logic remains an exception.
+- **CC-009 — Base Abstraction Coupled to Concrete Derivatives:** evidence for misplaced source imports from stable application policy to replaceable web/desktop implementation details, while preserving legitimate transport-specific behavior in adapters.
+
+**Decision:** **0 new, 2 existing enriched**. No ban on JavaScript, rich web UIs, SSR, full-stack frameworks or framework-native CRUD code without proven domain/change isolation needs.
+
+## Batch summary — Chapters 27–31
+
+**Five chapters reviewed; 1 new signal (CA-009); 11 distinct existing documents enriched**, including two owned by PR #30:
+- **In [PR #38](https://github.com/KiT-Maverik/iron-bro/pull/38):** CC-028, TE-011, TE-006, SE-010, AR-005, CC-031, AR-016, CC-009, FE-004.
+- **In [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30):** RG-CS-012, RG-CS-014.
+
+Every changed existing signal received at least one verified Chapter 27–31 *Clean Architecture* `supportingPublications` entry (Chapter 29 is attributed to its author **James Grenning**) plus a bottom source note and chapter-specific diagnostics/false-positive checks. Prior citations, signal identities and provenance were preserved. No changes to application API, database, or MCP implementation.
+
 ## Next batch
 
-Chapters **27–31** — *Services: Great and Small*, *The Test Boundary*, *Clean Embedded Architecture*, *The Database Is a Detail*, and *The Web Is a Detail*. Evaluate five chapters in order, avoid duplicate diagnostics, and distinguish book examples from contextual Iron Bro inferences.
+Chapters **32–34** — *Frameworks Are Details*, *Case Study: Video Sales*, and *The Missing Chapter* — then **Appendix A: Architecture Archaeology** and a final corpus-wide source/overlap/schema review. Complete remaining materials before merging this Draft PR.
