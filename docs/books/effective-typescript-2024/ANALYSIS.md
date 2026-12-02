@@ -14,7 +14,7 @@
 | Batch | Items | Status | New | Existing substantively enriched | Publication-only on existing | Rejected/no separate signal |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
 | 1 | 1–10 | Complete (companion source) | 3 | 3 | 0 | 3 |
-| 2 | 11–20 | Pending | — | — | — | — |
+| 2 | 11–20 | Complete (companion source) | 2 | 3 | 1 | 2 |
 | 3 | 21–30 | Pending | — | — | — | — |
 | 4 | 31–40 | Pending | — | — | — | — |
 | 5 | 41–50 | Pending | — | — | — | — |
@@ -49,7 +49,31 @@ A source item may map to another signal created in the *same* batch without incr
 - **1 item additionally attributed to a record created in this batch:** 8 -> TY-013.
 - **Source attribution:** all 3 new signals and all 3 enriched signals cite relevant individual companion files.
 - **Open limits:** no printed pagination or full-book prose verification; TypeScript behavior should be evaluated using the analyzed project's compiler version. Cross-PR duplication should be rechecked before final merge.
-- **Next:** Items 11–20. Do not merge this PR before explicit owner approval.
+- **Next:** Items 21–30 after Batch 2. Do not merge this PR before explicit owner approval.
+
+## Batch 2 (Items 11–20): decisions and evidence
+
+| Item | Disposition | Canonical signal / reason |
+| ---: | --- | --- |
+| 11 | **New TY-016** | Excess-property checks on fresh object literals are not exact-object guarantees for passed variables; flag only material unknown/typo keys in closed configuration contracts. |
+| 12 | **Existing AR-015 enriched** | Repeated function and callback signatures expressing one evolving contract may diverge. Prefer derived/shared types where ownership genuinely matches. |
+| 13 | **Not promoted** | `type` versus `interface` and declaration merging are trade-offs, not standalone detectable code smells based on these examples. |
+| 14 | **New TY-017** | Unadvertised mutation of caller-owned input; source's destructive array-sum example demonstrates the hazard. Intentional in-place APIs are exceptions. |
+| 15 | **Existing AR-015 enriched** | Repeated type-level knowledge with independent update paths; refrain from merging coincidentally similar contracts that evolve independently. |
+| 16 | **Existing TY-002 enriched** | Unconstrained index signatures erase known field/value contracts; truly dynamic keys remain valid. |
+| 17 | **Not promoted** | Numeric index-signature use versus `ArrayLike`/tuples/`Iterable` is insufficient alone to establish a recurring defect beyond concrete modeling errors. |
+| 18 | **Existing TY-005 enriched** | Redundant inferred type annotations may add maintenance churn; public APIs and object-literal checks justify explicit types. |
+| 19 | **Existing RG-RT-003 Supporting Publications only** | Variable reused for unrelated semantic values already covered; no duplicate/new body changes necessary. |
+| 20 | **Existing TY-002 enriched** | Loss of useful narrow literal inference may lead to avoidable casts; legitimate widening from mutation/context is not a finding. |
+
+### Batch 2 outcome
+
+- **2 new signals:** TY-016 and TY-017.
+- **3 existing signals substantively enriched:** AR-015 (Items 12, 15), TY-002 (Items 16, 20), TY-005 (Item 18).
+- **1 existing signal attributed only:** RG-RT-003 (Item 19).
+- **2 declined for no standalone evidence:** Items 13 and 17.
+- **Source scope:** exact per-item companion summaries and code samples, not unseen complete book prose. No printed pages invented.
+- **Next:** Items 21–30. PR remains draft; do not merge without owner approval.
 
 ## Complete companion-repository table of contents and review status
 
@@ -68,19 +92,19 @@ A source item may map to another signal created in the *same* batch without incr
 - [8. Know How to Tell Whether a Symbol Is in the Type Space or Value Space](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/type-value-space.md) — analyzed
 - [9. Prefer Type Annotations to Type Assertions](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/prefer-declarations-to-assertions.md) — analyzed
 - [10. Avoid Object Wrapper Types (String, Number, Boolean, Symbol, BigInt)](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/avoid-object-wrapper-types.md) — analyzed
-- [11. Distinguish Excess Property Checking from Type Checking](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/excess-property-checking.md) — pending
-- [12. Apply Types to Entire Function Expressions When Possible](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/type-entire-functions.md) — pending
-- [13. Know the Differences Between `type` and `interface`](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/type-vs-interface.md) — pending
-- [14. Use `readonly` to Avoid Errors Associated with Mutation](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/readonly.md) — pending
-- [15. Use Type Operations and Generic Types to Avoid Repeating Yourself](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/map-between-types.md) — pending
-- [16. Prefer More Precise Alternatives to Index Signatures](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/index-for-dynamic.md) — pending
-- [17. Avoid Numeric Index Signatures](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/number-index.md) — pending
+- [11. Distinguish Excess Property Checking from Type Checking](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/excess-property-checking.md) — analyzed
+- [12. Apply Types to Entire Function Expressions When Possible](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/type-entire-functions.md) — analyzed
+- [13. Know the Differences Between `type` and `interface`](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/type-vs-interface.md) — analyzed
+- [14. Use `readonly` to Avoid Errors Associated with Mutation](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/readonly.md) — analyzed
+- [15. Use Type Operations and Generic Types to Avoid Repeating Yourself](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/map-between-types.md) — analyzed
+- [16. Prefer More Precise Alternatives to Index Signatures](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/index-for-dynamic.md) — analyzed
+- [17. Avoid Numeric Index Signatures](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/number-index.md) — analyzed
 
 ### Chapter 3: Type Inference and Control Flow Analysis
 
-- [18. Avoid Cluttering Your Code with Inferable Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/avoid-inferable.md) — pending
-- [19. Use Different Variables for Different Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/one-var-one-type.md) — pending
-- [20. Understand How a Variable Gets Its Type](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/widening.md) — pending
+- [18. Avoid Cluttering Your Code with Inferable Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/avoid-inferable.md) — analyzed
+- [19. Use Different Variables for Different Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/one-var-one-type.md) — analyzed
+- [20. Understand How a Variable Gets Its Type](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/widening.md) — analyzed
 - [21. Create Objects All at Once](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/all-at-once.md) — pending
 - [22. Understand Type Narrowing](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/narrowing.md) — pending
 - [23. Be Consistent in Your Use of Aliases](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/avoid-aliasing.md) — pending

@@ -14,6 +14,8 @@ agentEnvironments: []
 supportingPublications:
   - title: "Refactoring.Guru — Split Temporary Variable"
     link: https://refactoring.guru/split-temporary-variable
+  - title: "Dan Vanderkam, Effective TypeScript (2nd ed., 2024), Item 19 — Use Different Variables for Different Types"
+    link: https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/one-var-one-type.md
 reporter: null
 ---
 
