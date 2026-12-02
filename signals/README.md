@@ -1,6 +1,6 @@
 # Engineering review signals — provisional catalog
 
-**181 candidate signals** organized into 13 category directories. IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
+**205 candidate signals** organized into 16 category directories. IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
 
 ## How to interpret a candidate
 
@@ -20,3 +20,7 @@ For complex agent tasks, GH-003 concerns persistent progress and stage checklist
 - A record can intentionally lack an optional field. No `status`, `relatedPatterns`, external review telemetry, rankings, API contracts or editorial approval flags are needed to preserve the conversation.
 
 See [the authoring guide](KNOWLEDGE-CONTRACT.md) and [project notes](../PROJECT-NOTES.md). The Git history/PR preserves the original enrichment-stage reports and earlier drafts.
+
+## Database, backend and API source review (December 2026)
+
+The literature-derived extension adds **DB-001–DB-010**, **BE-001–BE-007** and **API-001–API-007**. Existing security entries **SE-011–SE-015** (excluding SE-016) and **SE-017** have been enriched with applicable publications, without duplicate signals. See [the source review and attribution index](../docs/research/database-backend-api-publications.md) for all reviewed publications and source-to-signal mapping. Each entry is an investigation prompt, not a claim of confirmed defective code or AI authorship.
