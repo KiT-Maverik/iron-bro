@@ -29,11 +29,11 @@ The book synthesizes published research and professional experience from many so
 | 8 | Defensive Programming | Analyzed (batch 2) |
 | 9 | The Pseudocode Programming Process | Analyzed (batch 2) |
 | 10 | General Issues in Using Variables | Analyzed (batch 2) |
-| 11 | The Power of Variable Names | Pending |
-| 12 | Fundamental Data Types | Pending |
-| 13 | Unusual Data Types | Pending |
-| 14 | Organizing Straight-Line Code | Pending |
-| 15 | Using Conditionals | Pending |
+| 11 | The Power of Variable Names | Analyzed (batch 3) |
+| 12 | Fundamental Data Types | Analyzed (batch 3) |
+| 13 | Unusual Data Types | Analyzed (batch 3) |
+| 14 | Organizing Straight-Line Code | Analyzed (batch 3) |
+| 15 | Using Conditionals | Analyzed (batch 3) |
 | 16 | Controlling Loops | Pending |
 | 17 | Unusual Control Structures | Pending |
 | 18 | Table-Driven Methods | Pending |
@@ -143,6 +143,78 @@ These should not populate Iron Bro's production findings/agent report counts, no
 - Changes are limited to Markdown signal documents and this audit file, without application/database/API edits.
 - No confirmed executable CI checks or full local build; a connector-only source/metadata validation is not the same as green CI.
 - **Next batch:** chapters **11–15**. Stop here until the user's next `go`. PR must stay **draft** pending full-book audit; no merge without explicit approval.
+
+
+
+## Batch 3 — chapters 11–15 (complete)
+
+**Scope and source page boundaries:** Ch. 11 *The Power of Variable Names* (printed pp. 259–290; PDF pp. 296–327), Ch. 12 *Fundamental Data Types* (printed pp. 291–318; PDF pp. 328–355), Ch. 13 *Unusual Data Types* (printed pp. 319–346; PDF pp. 356–383), Ch. 14 *Organizing Straight-Line Code* (printed pp. 347–354; PDF pp. 384–391), Ch. 15 *Using Conditionals* (printed pp. 355–366; PDF pp. 392–403). The complete five-chapter text was inspected in the supplied edition; this pass does not infer implementation evidence from the chapter headings.
+
+**Batch-3 result:** **5 new signals** (`CCOMP-003`–`CCOMP-007`); **3 existing signals substantively enriched** (`CC-022`, `TY-009`, `RG-RT-016`); **18 additional existing signals updated with Supporting Publications only**. Across the 21 distinct existing records touched, 12 received their first `Code Complete` reference and 9 had a previously introduced `Code Complete` locator extended. No book publication was converted to a Microsoft engineering finding or personal reporter attribution.
+
+### New signals — source, specific mechanism, and duplicate boundary
+
+| ID | Source | Independent code-review risk; difference from existing coverage |
+| --- | --- | --- |
+| `CCOMP-003` — Intermediate Integer Arithmetic Exceeds Its Representation | Ch. 12 §12.2, pp. 293–295 | Integer product or division uses narrower/earlier intermediate arithmetic than the final mathematical result permits. Different from the generic `CC-006` boundary checklist and `CC-015` decimal monetary precision; requires real intermediate range evidence. |
+| `CCOMP-004` — Approximate Floating-Point Results Compared as Exact Values | Ch. 12 §12.3, pp. 295–297 | Exact equality is used to decide approximate quantitative agreement across independently rounded computations. Distinguish legitimate exact bit-value comparisons; do not prescribe a universal epsilon. |
+| `CCOMP-005` — Text Encoding Contract Changes Silently Between Boundaries | Ch. 12 §12.4, pp. 298–300 | Different implicit decode/encode assumptions cause actual text corruption, byte-boundary truncation or inconsistent transport/storage semantics. Distinct from `API-027`, which concerns normalization of equivalently decoded Unicode identifiers. |
+| `CCOMP-006` — Resource Allocation and Release Ownership Is Implicit Across Callers | Ch. 13 §13.2, pp. 325–333 | Unclear transfer, borrow and release responsibility for an explicitly managed allocation or handle. `CC-062` instead requires overlapping independently scheduled owners disposing/using the **same** resource; avoid two reports for one lifetime defect. |
+| `CCOMP-007` — Unmarked Switch Fallthrough Creates Hidden Cross-Case Execution | Ch. 15 §15.2, pp. 363–365 | Unexpected or ambiguous case-to-case execution in fallthrough-capable switch syntax. Distinct from `RG-CS-008` (variant dispatch scattered or too complex); explicitly annotated, verified cumulative behavior is allowed. |
+
+### Chapter-by-chapter source-to-catalog coverage
+
+| Chapter / sections | Existing signal outcomes | Reasoning and applicability |
+| --- | --- | --- |
+| **11, §§11.1–11.2, 11.7** | **`CC-022` enriched** and publisher citation extended | Naming must communicate a real domain role; added diagnostics for count versus index, affirmative boolean meaning, ambiguous flags and double negation. No universal fixed name-length range or ban on conventional loop names. |
+| **11, §§11.3–11.6** | `AR-006` publication extended | Consistent nomenclature can prevent contradictory conventions, but Hungarian notation and historical Windows-style prefixes are not mandatory modern standards. |
+| **12, §§12.1, 12.7** | `RG-RT-010` and `AR-015` publication extended | Distinguish unexplained literals and independently maintained copies of the same changeable value; the book permits common literal 0 and 1. Do not replace every literal with an unnecessary constant. |
+| **12, §12.2** | **New `CCOMP-003`** | Includes both intermediate overflow and unexpectedly early integer truncation; modern handling must honor actual language arithmetic/checked-operation semantics. |
+| **12, §12.3** | **New `CCOMP-004`**; `CC-015` given publication | Approximate floating-point comparison differs from exact decimal monetary amounts and rounding policy. |
+| **12, §12.4** | **New `CCOMP-005`**; `CC-006` given publication | Conversion across text-representation boundaries versus array/string bounds and off-by-one. Older C string function advice is contextual and not accepted as a modern universal safety fix. |
+| **12, §§12.5–12.6** | `TY-006` and `RG-RT-015` given publication | Represent mutually exclusive multi-state values explicitly and check unexpected enumeration states when reachable. This is not a rule that every enum needs an invalid first value. |
+| **12, §12.8** | `CC-006` publication includes array indexes | Confirm actual first, middle and last valid indices; avoid recommending the historical `sizeof(array)/sizeof(array[0])` macro for pointer parameters where array length is lost. |
+| **12, §12.9** | **`TY-009` substantively enriched** | Domain-distinct values should use meaningfully strong types *when interchangeability causes consequential risk*. Added concrete detection/remediation, plus caveat that C/C++ `typedef` and other structural aliases are not necessarily nominal safeguards. |
+| **13, §13.1** | `RG-CS-005` given publication; `RG-CS-004` publication extended | Preserve cohesive groups in value objects or structured parameters; avoid replacing an appropriate narrow signature with an unrelated catch-all bag. |
+| **13, §13.2** | **New `CCOMP-006`**; `TY-001` given publication | Pointer ownership and resource lifetime are a distinct diagnostic mechanism; casts that bypass meaningful compiler checks are covered by existing `TY-001`, but safe interop casts are legitimate. |
+| **13, §13.3** | **`RG-RT-016` enriched**; `APSD-008`, `CC-016` given publication; `AR-017`, `CC-018` publication extended | Global state creates hidden per-call inputs, aliasing and reentrant/concurrent risks; the new diagnostic explicitly checks a shared global passed as an argument and also accessed ambiently. `APSD-008` covers the giant pseudo-global context; `CC-016` covers overlapping shared-state mutation; `CC-018` covers global initialization-order dependencies. Constant, immutable or correctly scoped globals are legitimate. |
+| **14, §§14.1–14.2** | `CC-018` and `CC-022` publication extended; **0 new** | The core is clear program order and declared dependencies, already covered. Simple grouping of related statements is not a standalone inspectable antipattern without a meaningful violation. |
+| **15, §15.1** | `CC-005`, `CC-006`, `RG-RT-002`, `RG-RT-011` publication attributed/extended | Confirm missing valid behavior, incorrect boundary equality, truly opaque conditional logic or redundant branches; neither reordering common cases nor preferring a particular `if/else` style is universally necessary. |
+| **15, §15.2** | **New `CCOMP-007`**; `RG-CS-008`, `RG-RT-015` given/extended publication | Distinguish accidental case fallthrough from complex duplicated variant dispatch. Missing/default cases require actual domain coverage and runtime/language semantics. |
+
+### Existing-file change inventory
+
+- **Substantively enriched (3):** `CC-022` (boolean/name-role diagnostics), `TY-009` (full domain-primitive detection and remediation), `RG-RT-016` (global aliasing, hidden call input and reentrancy diagnostic).
+- **Publication attribution only (18):** `AR-006`, `RG-RT-010`, `AR-015`, `CC-015`, `CC-006`, `RG-CS-005`, `RG-CS-004`, `APSD-008`, `CC-016`, `TY-001`, `AR-017`, `CC-018`, `RG-RT-015`, `RG-CS-008`, `RG-RT-002`, `CC-005`, `TY-006`, `RG-RT-011`.
+- Previously present supporting publications were preserved; where this PR had already cited the same book, the source locator was extended rather than adding a duplicate entry. Metadata titles were kept within the supported 300-character length.
+
+### Rejected, consolidated or historically unsuitable ideas
+
+The following **15 conceptual candidates** were reviewed but **not promoted** to new signals:
+
+1. **Every identifier must be 10–16 characters long** (Ch. 11): a historical debugging study is a clue, not a valid global length gate.
+2. **Conventional short loop variables are universally unacceptable** (Ch. 11): they can be clear in narrow scopes; the real issue is semantic ambiguity (CC-022).
+3. **Hungarian notation or legacy environment-specific prefixes must always be used** (Ch. 11): not a portable modern quality requirement; use actual repository conventions.
+4. **All literals other than 0 or 1 must be named** (Ch. 12): only literals with hidden domain meaning or change risk justify RG-RT-010/AR-015.
+5. **Every exact floating-point equality is defective** (Ch. 12): exact discrete, sentinel, bit-level and verified-equal values may be intentionally compared.
+6. **A constant absolute tolerance is always the remedy for floats** (Ch. 12): tolerance depends on scale, domain and numerical error budget.
+7. **Replace every C string operation with `strncpy`** (Ch. 12): historical advice can still produce truncated/non-terminated strings; validate modern bounds-safe APIs and their contracts.
+8. **Every enum must reserve its first value as invalid** (Ch. 12): language/runtime exhaustiveness and domain values differ; inspect reachability.
+9. **C `sizeof(array)` length macro works on arbitrary pointer parameters** (Ch. 12): an actual pointer argument is not the original array object and may yield the wrong length.
+10. **Always create a class instead of a value alias or primitive** (Ch. 12): use the least expensive meaningful domain type; separate readability from nominal enforcement.
+11. **Use `auto_ptr` as a modern blanket C++ ownership solution** (Ch. 13): obsolete ownership primitive; prefer current standard library RAII/unique/shared ownership appropriate to the design.
+12. **Never use global data** (Ch. 13): immutable configuration, shared constants and deliberate owned global services can be valid.
+13. **Always replace all global data with one passed “context” object** (Ch. 13): the source explicitly warns against a giant pseudo-global object; existing APSD-008 covers the mechanism.
+14. **Every sequentially ordered operation needs a new signal** (Ch. 14): CC-018 already addresses meaningful hidden preconditions; simple dataflow needs no separate record.
+15. **Every switch must be replaced by polymorphism, have a default that throws, or forbid all fallthrough** (Ch. 15): finite closed-variant dispatch and explicit cumulative cases are valid when checked.
+
+### Microsoft provenance and source limitations
+
+In these five chapters the source contains historic **Microsoft Windows naming-convention** discussion (Ch. 11, pp. 275 and 279), language examples, and citations to other literature. The inspected chapters do **not** provide independently substantiated examples of the catalog's newly extracted defects having occurred inside Microsoft's production code. Continue recording **publisher: Microsoft Press**, not “Microsoft-observed finding,” on all new or reused signal source entries.
+
+**Validation scope:** compared the source text/section locators and canonical catalog concepts; verified that all five new files provide complete frontmatter, the five core diagnostic sections and a Microsoft Press source. No complete local checkout/CI build is claimed from the GitHub connector. Recheck branch integration against concurrent PRs prior to merge.
+
+**Next batch:** Ch. **16–20** (*Controlling Loops*, *Unusual Control Structures*, *Table-Driven Methods*, *General Control Issues*, *The Software-Quality Landscape*). Stop after this batch and await `go`. Keep PR #69 draft until full-book review.
 
 
 ## Validation and limitations
