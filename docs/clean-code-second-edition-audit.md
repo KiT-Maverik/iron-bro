@@ -1,6 +1,6 @@
 # Clean Code, Second Edition — differential signal audit
 
-**Status:** the supplied EPUB is verified. **Sequential complete-review progress: Chapters 1–11 of 37; Chapters 12–37 and the appendix remain pending for this method.** Earlier selective extraction of ten candidate signals from later chapters is retained provisionally and must be rechecked when those chapters are reached in order. **Not a claim of a completed 37-chapter close reading.** This is a stacked follow-up to [PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31), based on its `content/clean-code` branch.
+**Status:** the supplied EPUB is verified. **Sequential complete-review progress: Chapters 1–16 of 37; Chapters 17–37 and the appendix remain pending for this method.** Earlier selective extraction of ten candidate signals from later chapters is retained provisionally and must be rechecked when those chapters are reached in order. **Not a claim of a completed 37-chapter close reading.** This is a stacked follow-up to [PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31), based on its `content/clean-code` branch.
 
 ## Editions and source integrity
 
@@ -226,9 +226,108 @@ All ten candidates are **literature-derived**, **not reports of observed inciden
 | This Is How We Write, but Not How We Want to Read (pp. 247–248) | **Covered `CC-037`**: refactor after getting code to work; author explicitly refuses dogmatic application |
 | **Overall verdict** | No new independent failure mechanism beyond `CC-019`, `CC-045`, `AR-005`, `CC-037` |
 
-### Chapters 12–37 and the appendix
+### Chapter 12 — Objects and Data Structures (pp. 249–266): complete
 
-**Not yet completed in the sequential method.** The ten earlier provisional candidates `CC-049`–`CC-058` are still subject to complete source re-audit when reached. **Next five-chapter batch: Chapters 12–16.**
+**Primary source:** user-supplied second-edition EPUB `OEBPS/xhtml/ch12.xhtml`, including procedural and polymorphic Shapes, Point/Vehicle interfaces, Demeter/Trainwreck scratch-file examples, DTOs, ORMs and render/rotate switches. **Decision:** 0 new signals. Enriched existing `CC-028` and `CC-027` in PR #39; enriched `RG-CS-015`, `RG-CS-022` and `RG-CS-008` in PR #30. All cited by new, chapter/page-specific second-edition `supportingPublications`.
+
+| Source section | Catalog decision and diagnostic boundary |
+| --- | --- |
+| What Is an Object? (p. 250) | **Already covered `CC-028` / `RG-CS-015`:** objects bundle behavior and hide private representation; exposed DTOs are a deliberately different design, not deficient objects |
+| Data Abstraction (pp. 251–252) | **Enrich `RG-CS-015`** with Point cartesian/polar and Vehicle percentage vs gallon representation. A getter/setter pair alone does not conceal representation or establish a useful invariant |
+| Data/Object Antisymmetry (pp. 252–255) | **Enrich `CC-028`:** procedural shapes ease adding operations; polymorphic shapes ease adding variants. Neither is universally superior; actual supported change direction controls the finding |
+| The Law of Demeter (p. 255) | **Enrich `RG-CS-022`:** inspect a behavior-bearing object's contract and transitive knowledge, not literal dot count |
+| Trainwrecks (p. 255) | **Enrich `RG-CS-022`:** chain `context.options.scratchDir` is a coupling clue if those are opaque objects; a structured public data graph or fluent/query API may be legitimate |
+| Hybrids (p. 256) | **Already covered `RG-CS-015`, `RG-CS-019`, `CC-027`:** externally computed domain rules and fully exposed mutable state can combine both downsides; do not condemn intentional functional records |
+| Hiding Structure (p. 257) | **Enrich `RG-CS-022`:** caller may ask owner to create a scratch-file stream rather than know its internal path; avoid the opposite extreme of one pass-through facade method per property |
+| Data Transfer Objects (p. 258) | **Enrich `RG-CS-015`, `CC-027` exceptions:** a DTO or transport payload is purposefully data-forward; no mandatory behavior or private accessors |
+| The Object/Relational Impedance Mismatch (p. 258) | **Enrich `CC-027` exceptions:** ORM row mapping is a transport/storage concern; only conflicting persistence/domain change drivers create this signal |
+| Using Objects and Data Structures (p. 259) | **Enrich `CC-028`:** shelter the more volatile of data structure vs behavior behind the stable interface, based on real extension needs |
+| Switch Statements (pp. 260–262) | **Enrich `RG-CS-008`:** shapes repeatedly dispatched by type across render, erase, rotate and scale make new variant additions fragile |
+| The OO Solution (pp. 262–264) | **Covered `CC-028`, `RG-CS-008`:** behavior per subtype can separate deployable variants but isn't mandated for stable record-oriented workloads |
+| Not So Fast, Johnson (p. 264) | **Explicit false-positive guardrail:** adding a new operation to polymorphic shape classes may require more edits than adding one procedural operation |
+| The OO/Procedural Trade-off (pp. 264–265) | **Enrich `RG-CS-008` exceptions:** the author prefers a peripheral factory for type selection, but accepts procedural switches where adding operations dominates |
+| But What About Performance? (p. 265) | **Not a new signal:** dispatch-performance trade-off can matter at measured hot spots; no rule to replace every interface dispatch |
+| Conclusion (pp. 265–266) | **Covered:** deliberate mixed OO/procedural choices, depending on change axis; don't report both `CC-028` and `RG-CS-008` for the same change fan-out |
+
+### Chapter 13 — Clean Classes (pp. 267–288): complete
+
+**Primary source:** `OEBPS/xhtml/ch13.xhtml`; chapter authored by **Jeff Langr** in the second edition. Reviewed the library HoldingService/Holding, patron/branch, `isLate`, fine calculation, `LateStrategy`, `MaterialType`, tests and the AI discussion. **Decision:** 0 new. Enriched `AR-005`, `AR-009`, `TE-006`, `CC-055`, `TE-011` in PR #39; `RG-CS-019`, `RG-CS-002`, `RG-CS-008` in PR #30.
+
+| Source section | Catalog decision and diagnostic boundary |
+| --- | --- |
+| Classes and Modules versus Files (p. 267) | **Covered `AR-004`, `AR-005`:** one class/module per file is a preference with explicit exceptions for closely related small types; not a universal error |
+| What Should a Class Contain? (p. 268) | **Covered `AR-005` / `RG-CS-002`:** both monolithic classes and extreme one-method-per-class fragmentation can add costs |
+| Characterizing Class Design (p. 269) | **Not a new signal:** judge classes against real change cost and defect risk, not aesthetic purity |
+| Heuristics and Characteristics (pp. 269–271) | **Enrich `AR-009`:** SOLID, design rules and smells are overlapping diagnostic perspectives, not a mechanical scorecard |
+| When Is a Class Too Large? (pp. 271–273) | **Enrich `RG-CS-002`, `AR-005`:** even few public HoldingService methods may hide independent policy changes; assess source internals and callers |
+| Policies in Code (pp. 273–274) | **Enrich `AR-005`:** policies for checkout duration, check-in and due dates can change independently; don't split speculation-only cases |
+| Where Reasons to Change Hide (pp. 274–275) | **Enrich `RG-CS-002`:** lateness condition buried inside `checkIn` is a domain-policy change driver invisible in public method counts |
+| Fixing the Problem (pp. 275–277) | **Enrich `RG-CS-019`:** move `isLate` toward the actual Holding policy owner; meaningful predicate extraction precedes move |
+| An Overly Open Implementation (pp. 277–278) | **Enrich `RG-CS-019`, `RG-CS-008`:** fine algorithm asks Material for type and policy, then switches; identify distinct owners for schemes and rates |
+| Should We Do Anything Now? / What About Now? (pp. 278–282) | **Enrich `AR-009`, `RG-CS-002`:** delay speculative restructuring until supported new game/puzzle fine scheme requires variation; Strategy now has a demonstrated purpose |
+| Closed, Cohesive, Single-Responsibility Classes (pp. 282–284) | **Covered `CC-028` / `AR-005`:** new fine schemes add implementations, but `MaterialType` still needs a new enum case: do not overclaim perfect OCP |
+| When Policies Change (p. 284) | **Enrich `AR-005`:** distinguish policy orchestration from its independent implementation details where doing so lowers change cost |
+| Is This Overengineering? (pp. 284–285) | **Enrich `AR-009`:** small classes can help, but one class per controller route or every conditional is not universally required |
+| Simpler Testing (pp. 285–286) | **Enrich `TE-006`, `TE-011`:** test independently meaningful public policy objects directly; avoid exposing private internals merely for unit test access |
+| Enter AI (p. 286) | **Enrich `CC-055`:** small class-level contracts and supplied examples help AI-assisted implementation; no evidence that AI authorship is automatically a code smell |
+| It Will Be Wrong (pp. 286–287) | **Enrich `CC-055`:** *vet AI-generated tests against the provided examples* before treating green tests as proof; the author's approximate numerical forecast for AI defects is not presented as measured Iron Bro evidence |
+
+**Source-fidelity caveat:** An illustrative `MaterialType` delegation uses a different `calculateFine` argument shape from the displayed single-parameter `LateStrategy` interface. It is not copied into signals as an executable example or treated as a new catalog finding.
+
+### Chapter 14 — Testing Disciplines (pp. 289–302): complete
+
+**Primary source:** `OEBPS/xhtml/ch14.xhtml`, including timer test and mocked clock, TDD three laws, Kent Beck's TCR, John Ousterhout's Small Bundles, trusted fast tests, difficult-to-automate boundaries, the Humble Object pattern, framework isolation, test maintenance. **Decision:** 0 new. Enriched `CC-037`, `CC-023`, `TE-003`, `TE-006` in PR #39.
+
+| Source section | Catalog decision and diagnostic boundary |
+| --- | --- |
+| Intro / timer example (pp. 289–291) | **Covered `CC-034`, `TE-006`:** discardable manual observation gives poor regression protection; controllable time/command boundary can support deterministic tests |
+| Discipline 1: TDD / Three Laws / First, Second, Third Law (pp. 291–292) | **Enrich `CC-037`:** tight test-code/production cycles build feedback, but failure to use TDD by name is not a separate code defect |
+| Discipline 2: Test && Commit || Revert (TCR) (p. 292) | **Enrich `CC-037` exceptions:** alternative tested-development discipline, not a general requirement to auto-revert failed code |
+| Discipline 3: Small Bundles (p. 293) | **Enrich `CC-037` exceptions:** code-first, test-first or interleaved development can all be valid if small coherent batches have meaningful passing tests |
+| Design (pp. 293–294) | **Not promoted:** strategic architecture and local test cycles serve different concerns, neither makes other one unnecessary |
+| Discipline / Tedious, Boring, and Slow (p. 294) | **Covered `CC-037` / `CI-001`:** only real feedback or verification gaps warrant findings, not arbitrary seconds per cycle |
+| Debugging / Documentation / Reliability / Design (pp. 294–296) | **Covered `CC-023`, `TE-006`:** tests aid discovery, contract documentation, reliability and testable design without implying a numeric coverage guarantee |
+| Reprise / The Angel and the Devil / Muzzling the Devil (pp. 296–298) | **Enrich `CC-037`:** a credible fast regression suite makes safe refactoring possible; no finding for a developer's subjective fear alone |
+| Complications and Loopholes (pp. 298–299) | **Enrich `TE-006`, `CC-023` exceptions:** hardware, GUIs, third-party Swing and subjective output may be expensive to automate; keep complex policy outside these boundaries when valuable. The book's strong “impossible” wording is **source-specific**, not a claim that modern GUI/browser testing is impossible |
+| Costs and Repercussions / Keeping Tests Clean (pp. 299–301) | **Enrich `TE-003`:** messy, highly coupled tests become costly and may be discarded. Diagnose observable test-navigation/coupling costs, not a demand that all tests have identical style |
+| Tests Enable the -ilities (pp. 301–302) | **Enrich `CC-023`:** useful regression protection sustains maintainability; no blanket 100% coverage/line-count threshold |
+
+### Chapter 15 — Clean Tests (pp. 303–312): complete
+
+**Primary source:** `OEBPS/xhtml/ch15.xhtml`, FitNesse XML serialization tests, AAA rewrite, test-specific DSL helpers, environment-controller character state, dual production/testing performance standards, Single Act and F.I.R.S.T. **Decision:** 0 new. Enriched `TE-003`, `TE-002`, `TE-020`, `TE-011`, `CC-034` in PR #39.
+
+| Source section | Catalog decision and diagnostic boundary |
+| --- | --- |
+| Intro / FitNesse XML before-and-after examples (pp. 303–306) | **Enrich `TE-003`:** irrelevant request parsing, scaffolding and response casting obscure tested behavior; compact AAA helpers may improve intent without changing guarantee |
+| Domain-Specific Testing Language (p. 306) | **Enrich `TE-003`:** reusable test-oriented API emerges from real common scenarios; no requirement to create a generic testing framework |
+| Composed Assertions (p. 307) | **Covered `TE-002`, `TE-003`:** scenario-language assertions should preserve clear, independently justified expected results |
+| Composed Test Results (pp. 307–309) | **Covered `TE-003`, `CC-034`:** compressed state representation is helpful if its alphabet/order is documented; opaque magic strings can instead create an assertion-oracle failure |
+| Dual Standard (p. 309) | **Explicit exception:** test helper performance allocations may differ safely from production's real-time budget; no automatic requirement to optimize test-only string concatenation |
+| The Single Assert Rule (p. 309) | **Enrich `TE-002`:** the author explicitly says multiple assertions can validate **one logical fact**; never promote “more than one assert” by itself |
+| The Single Act Rule (p. 309) | **Enrich `TE-002`:** the actual unit-test concern is mixing independent `act→assert` cycles or unrelated actions; end-to-end workflows may intentionally be multi-step |
+| F.I.R.S.T. / Fast (p. 310) | **Covered `CI-001`, `TE-002`:** measure actual feedback and avoidable setup cost, not an unqualified per-test millisecond limit |
+| Isolated / Repeatable (p. 310) | **Enrich `TE-020`:** test-order dependence and unreset shared state harm trust; separately diagnose external environment repeatability |
+| Self-Validating (p. 310) | **Enrich `CC-034`:** a deterministic test needs machine-readable pass/fail, not manual log/file comparison; subjective visual judgment is a counterexample |
+| Timely (p. 311) | **Covered `CC-023`, `TE-008`:** late tests can cause design coupling, but test-first methodology is not a universally reportable rule |
+| Test Design / Conclusion (pp. 311–312) | **Enrich `TE-011`:** changing one production signature should not require hundreds of test implementation changes absent an intentionally changed public contract |
+
+### Chapter 16 — Acceptance Testing (pp. 313–316): complete
+
+**Primary source:** `OEBPS/xhtml/ch16.xhtml`, including BA/QA authoring, FitNesse-style tables, Given/When/Then, executable acceptance examples, definition of done and continuous build. **Decision:** 0 new. Enriched `CC-023`, `CC-055`, `TE-017` in PR #39.
+
+| Source section | Catalog decision and diagnostic boundary |
+| --- | --- |
+| Introduction (p. 313) | **Covered `CC-023`:** release QA tests are practical requirements, but a formal departmental sign-off procedure isn't itself evidence of defective source code |
+| The Acceptance Testing Discipline (pp. 313–314) | **Enrich `CC-055`:** acceptance examples reviewed by business stakeholders can provide a **separate oracle** from an AI implementation and its generated assertions; no mandatory tool, file format or job title |
+| The Discipline (pp. 314–315) | **Enrich `TE-017`, `CC-023`:** BA happy-path and QA negative-path examples define supported feature behavior. Confirm a particular consequential scenario is untested, not merely the absence of BA-authored Gherkin |
+| The Continuous Build (p. 316) | **Covered `CC-001`, `CC-002`, `CC-023`, `CI-001`:** acceptance tests should be part of appropriate automated regression gates; not a blanket mandate that every expensive end-to-end test run on every short-lived draft commit |
+| Conclusion (p. 316) | **Not a new code signal:** cross-role collaboration and specification process; report concrete contract, automation or verification gaps using already scoped signals |
+
+**Batch 12–16 conclusion:** 0 new independent signal IDs. Fourteen existing signals were substantively enriched on stacked PR #39 and five existing Refactoring.Guru signals on their owning PR #30, preserving original attribution, metadata and previous publications. Chapter 13's AI-test review requirement reinforces `CC-055` rather than creating an overlapping new signal. Chapter 15's clarification of the Single Assert vs Single Act distinction directly improves `TE-002` false-positive prevention.
+
+### Chapters 17–37 and the appendix
+
+**Not yet sequentially completed.** Earlier additions `CC-049`–`CC-058` remain provisional and will be revisited in the relevant chapters. **Next five-chapter batch: Chapters 17–21.**
 
 ## Entire-book chapter inventory and next editorial pass
 
@@ -247,11 +346,11 @@ Legend: **Sequential source audit complete** = the chapter has been read in orde
 | 9 | The Clean Method | **Sequential complete:** **new `CC-059` test-oracle circularity**, plus existing testing/architecture/reference enrichment |
 | 10 | One Thing | **Sequential complete:** 0 new; meaningful extraction, Video Store changes, fragile test coverage and false-positive tradeoffs |
 | 11 | Be Polite | **Sequential complete:** 0 new; stepdown/readability mechanisms map to `CC-019` and `CC-045` |
-| 12 | Objects and Data Structures | Screened; compare `CC-028`, `CC-027`, PR #30 |
-| 13 | Clean Classes | Screened; compare `AR-005`, `CC-028` |
-| 14 | Testing Disciplines | Screened; TDD/TCR are practices, not defect evidence by themselves; inspect `TE-008`, `CC-037` |
-| 15 | Clean Tests | Screened; compare `TE-002`, `TE-011`, `TE-020` |
-| 16 | Acceptance Testing | Screened; compare `CC-023`, `TE-017` and CI validation |
+| 12 | Objects and Data Structures | **Sequential complete:** 0 new; `CC-028`, `CC-027` plus three existing PR #30 signals enriched |
+| 13 | Clean Classes | **Sequential complete:** 0 new; SRP/OCP and AI-test source details mapped to existing catalog; 5 PR #39 + 3 PR #30 files touched across chapters 12–13 |
+| 14 | Testing Disciplines | **Sequential complete:** 0 new; three valid test disciplines, Humble Object and dirty-test costs mapped with source-specific exceptions |
+| 15 | Clean Tests | **Sequential complete:** 0 new; corrected Single Assert vs Single Act, FIRST, AAA and test design source citations |
+| 16 | Acceptance Testing | **Sequential complete:** 0 new; acceptance-oracle independence and negative-path verification mapped to existing signals |
 | 17 | AIs, LLMs, and God Knows What | **Deep pass**; `CC-055`; regeneration/drift overlaps `CC-037` and deserves source attribution review |
 | 18 | Simple Design | Screened; compare `AR-009`, `AR-010`, `CC-023`; book's 100% coverage is an aspirational position, **not** an Iron Bro threshold |
 | 19 | SOLID Principles | **Deep pass LSP/ISP**; `CC-049`, `CC-050`; OCP/DIP overlap other architecture signals |
