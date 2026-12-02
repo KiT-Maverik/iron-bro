@@ -22,6 +22,8 @@ supportingPublications:
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
   - title: "Clean Code (2nd ed.), Chapter 28 — No Harm to Structure: dormant but still executable Power-Peg, pp. 499–500"
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
+  - title: "William J. Brown et al., AntiPatterns (1998), Ch. 5 — Lava Flow (source PDF pp. 49–54)"
+    link: https://www.wiley-vch.de/en/areas-interest/computing-computer-sciences/computer-science-17cs/object-technologies-17cs6/antipatterns-978-0-471-19713-3
 reporter: null
 ---
 
