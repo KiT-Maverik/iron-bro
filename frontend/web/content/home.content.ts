@@ -29,6 +29,7 @@ export const homePageContent = {
       { label: "Hall of Fame", href: "/hall-of-fame" },
       { label: "Plans", href: "/#pricing" },
       { label: "Q&A", href: "/qa" },
+      { label: "About", href: "/about" },
     ],
     github: {
       label: "GitHub",

@@ -47,6 +47,7 @@ test("sitemap includes stable human routes and only deduplicated published IDs",
   assert.deepEqual(urls.map((entry) => entry.url), [
     "https://ironbro.example/",
     "https://ironbro.example/qa",
+    "https://ironbro.example/about",
     "https://ironbro.example/signals",
     "https://ironbro.example/sets",
     "https://ironbro.example/hall-of-fame",
@@ -55,7 +56,7 @@ test("sitemap includes stable human routes and only deduplicated published IDs",
     "https://ironbro.example/signals/SE-018",
   ]);
   assert.ok(urls.every((entry) => !entry.url.includes("/api/")));
-  assert.equal(buildSitemap(new URL("https://ironbro.example")).length, 5);
+  assert.equal(buildSitemap(new URL("https://ironbro.example")).length, 6);
 });
 
 test("published IDs are fetched across all categories and cursor pages, not from draft Markdown", async () => {
@@ -107,7 +108,7 @@ test("published IDs are fetched across all categories and cursor pages, not from
 test("llms.txt links only existing paths and explains the separate Express backend", () => {
   const llms = readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8");
   assert.match(llms, /^# Iron Bro Signals/m);
-  for (const path of ["/", "/qa", "/signals", "/api/agents/home", "/api/agents/qa"]) {
+  for (const path of ["/", "/qa", "/about", "/signals", "/api/agents/home", "/api/agents/qa", "/api/agents/about"]) {
     assert.ok(llms.includes(`](${path})`), `Missing link to ${path}`);
   }
   assert.match(llms, /separate Express backend/);

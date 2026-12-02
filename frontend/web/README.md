@@ -131,24 +131,26 @@ build checks.
 
 ## Human pages and agent data routes (single source of truth)
 
-Two human-facing pages render the same structured content that the corresponding
+Three informational human-facing pages render the same structured content that the corresponding
 read-only JSON endpoints serve to agents:
 
 | Human HTML | Agent JSON | Canonical source |
 | --- | --- | --- |
 | `/` | `GET /api/agents/home` | `content/home.content.ts` → `homePageContent` |
 | `/qa` | `GET /api/agents/qa` | `content/qa.content.ts` → `qaContent` |
+| `/about` | `GET /api/agents/about` | `content/about.content.ts` → `aboutContent` |
 
 - `homePageContent` is one nested object grouped by page sections (`navbar`,
   `hero`, `philosophy`, `workflow`, `agentNative`, `pricing`, `privacy`,
   `footer`) plus `seo`. All homepage UI copy and navigation links live here.
+- `aboutContent` independently owns the author introduction, project motivation, experience, and LinkedIn contact CTA. Both the HTML and public static JSON present the same facts.
 - `qaContent` independently owns the Q&A page's heading, intro, SEO metadata,
   and an array of questions and answers with stable IDs suitable for deep links
   (`/qa#<question-id>`). Q&A content is **not duplicated** in the homepage.
 - `app/_components/SiteChrome.tsx` renders the shared header/footer from the
-  homepage chrome data; both pages reuse it.
-- `app/page.tsx` and `app/qa/page.tsx` only render the canonical objects;
-  the two `app/api/agents/*/route.ts` handlers return those objects as JSON,
+  homepage chrome data; all informational pages reuse it.
+- `app/page.tsx`, `app/qa/page.tsx`, and `app/about/page.tsx` only render canonical objects;
+  the corresponding `app/api/agents/*/route.ts` handlers return those objects as JSON,
   without HTML, JSX, or duplicate text. Routes are static GET endpoints; no
   request parameters, user account access, database or agent-specific MCP logic.
 - This is a **public, informational navigation API**, not the MCP tool/business

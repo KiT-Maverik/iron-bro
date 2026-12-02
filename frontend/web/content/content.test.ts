@@ -6,6 +6,8 @@ import test from "node:test";
 
 import { GET as getHomeJson, dynamic as homeMode } from "../app/api/agents/home/route";
 import { GET as getQaJson, dynamic as qaMode } from "../app/api/agents/qa/route";
+import { GET as getAboutJson, dynamic as aboutMode } from "../app/api/agents/about/route";
+import { aboutContent } from "./about.content";
 import { homePageContent } from "./home.content";
 import { hallOfFameContent } from "./hallOfFame.content";
 import { qaContent } from "./qa.content";
@@ -16,7 +18,9 @@ test("each human page has an independent, JSON-serializable canonical data sourc
   assert.ok(homePageContent.seo.title);
   assert.ok(hallOfFameContent.seo.title);
 
-  for (const content of [homePageContent, qaContent, hallOfFameContent]) {
+  assert.ok(aboutContent.seo.title);
+
+  for (const content of [homePageContent, qaContent, aboutContent, hallOfFameContent]) {
     assert.deepEqual(JSON.parse(JSON.stringify(content)), content);
   }
 });
@@ -24,10 +28,12 @@ test("each human page has an independent, JSON-serializable canonical data sourc
 test("agent routes return the exact source objects as public JSON", async () => {
   assert.equal(homeMode, "force-static");
   assert.equal(qaMode, "force-static");
+  assert.equal(aboutMode, "force-static");
 
   for (const [getJson, expected] of [
     [getHomeJson, homePageContent],
     [getQaJson, qaContent],
+    [getAboutJson, aboutContent],
   ] as const) {
     const response = getJson();
     assert.equal(response.status, 200);
@@ -107,7 +113,7 @@ test("agent homepage discovers both public signal endpoints without inventing a 
   assert.deepEqual(response.agentNative.publicCatalogApi, catalog);
 });
 
-test("navigation and calls to action resolve to the two human pages", () => {
+test("navigation and calls to action resolve to existing human pages", () => {
   const homeSections = new Set([
     homePageContent.hero.id,
     homePageContent.philosophy.id,
@@ -126,13 +132,14 @@ test("navigation and calls to action resolve to the two human pages", () => {
   ];
 
   for (const { href } of links) {
-    if (href === "/" || href === "/qa" || href === "/signals" || href === "/sets" || href === "/hall-of-fame") continue;
+    if (href === "/" || href === "/qa" || href === "/about" || href === "/signals" || href === "/sets" || href === "/hall-of-fame") continue;
 
     const fragment = href.startsWith("/#") ? href.slice(2) : href.startsWith("#") ? href.slice(1) : null;
     assert.ok(fragment && homeSections.has(fragment), "Unknown navigation destination: " + href);
   }
 
   assert.equal(homePageContent.navbar.links.find(({ label }) => label === "Q&A")?.href, "/qa");
+  assert.equal(homePageContent.navbar.links.find(({ label }) => label === "About")?.href, "/about");
   assert.equal(homePageContent.navbar.links.find(({ label }) => label === "Signals")?.href, "/signals");
   assert.equal(homePageContent.navbar.links.find(({ label }) => label === "Sets")?.href, "/sets");
   assert.equal(homePageContent.navbar.links.find(({ label }) => label === "Hall of Fame")?.href, "/hall-of-fame");
@@ -157,4 +164,13 @@ test("Hall of Fame copy and public API discovery keep contributor privacy explic
   assert.equal(reporters.list.path, `${apiModule.visitor}${visitorRoute.reporter.index}`);
   assert.equal(reporters.detail.pathTemplate,
     `${apiModule.visitor}${visitorRoute.reporter.getById("{id}")}`);
+});
+
+
+test("About page introduces the creator and offers a real LinkedIn contact", async () => {
+  assert.match(aboutContent.experience.value, /20 years/);
+  assert.ok(aboutContent.introduction.some((paragraph) => paragraph.includes("AI")));
+  assert.ok(aboutContent.project.paragraphs.length > 0);
+  assert.equal(aboutContent.contact.action.href, "https://www.linkedin.com/in/orlovn/");
+  assert.deepEqual(await getAboutJson().json(), aboutContent);
 });
