@@ -22,11 +22,11 @@ One **draft PR** for all 18 chapters. Analyze sequentially in batches of five; a
 | 8 | Introducing Capacity | Analyzed | Capacity/constraint analysis supports PERF-001 and RI-TE-002; no standalone conceptual signal |
 | 9 | Capacity Antipatterns | Analyzed | PERF-001, PERF-003, PERF-006–007; REL-010–011; DB-001/005, SE-002, API-010 |
 | 10 | Capacity Patterns | Analyzed | PERF-002, PERF-004–005, REL-013; REL-002/005/006, DB-010 |
-| 11 | Networking | Pending | — |
-| 12 | Security | Pending | — |
-| 13 | Availability | Pending | — |
-| 14 | Administration | Pending | — |
-| 15 | Design Summary | Pending | — |
+| 11 | Networking | Analyzed | RI-SE-001, RI-SE-005, REL-014/019, RI-API-001; BE-001 and REL-005 enhanced |
+| 12 | Security | Analyzed | RI-SE-002/003/004; privilege and secret-handling risk; no blanket ban on secure diagnostic access |
+| 13 | Availability | Analyzed | REL-015/016/019, RI-API-001; REL-003/009 enhanced; SLA measurement and failover |
+| 14 | Administration | Analyzed | REL-017/018, RI-TL-001–004; REL-012 enhanced; AR-015 attribution |
+| 15 | Design Summary | Analyzed | Analyzed — synthesis of chapters 11–14; no new independent signal |
 | 16 | Case Study: Phenomenal Cosmic Powers, Itty-Bitty Living Space | Pending | — |
 | 17 | Transparency | Pending | — |
 | 18 | Adaptation | Pending | — |
@@ -218,9 +218,96 @@ One **draft PR** for all 18 chapters. Analyze sequentially in batches of five; a
 - **Executable validation:** GitHub reports **zero check runs and zero commit statuses** for the audited head. The repository test suite and full application build were not executed in the available connector environment. Static correctness is not CI green.
 - **Source:** all section references were read in the user-provided PDF. Source snippets are paraphrased and not copied into the repository.
 
+## Batch 3: chapters 11–15 — completed
+
+**Source:** user-provided PDF of Michael T. Nygard's *Release It!* (first edition, 2007), printed pp. 219–250. The chapter's example technology stack reflects 2007 practices; signals are grounded in its **actual mechanisms**, not assumed to endorse all modern implementations. Chapter 15 was assessed as a summary, not artificially inverted into additional findings.
+
+**Batch outcome:** 16 new signals; 5 pre-existing-in-PR or catalog signals substantively expanded with detection guidance; one existing catalog signal has its first-edition source range extended. Other proposals were consolidated into existing signals or rejected as unsafe/universal assumptions.
+
+### New signals (16)
+
+| Signal | Reviewable mechanism | Book location |
+| --- | --- | --- |
+| RI-SE-001 | Privileged listener bound to an unintended interface/network | Ch. 11 §11.1; Ch. 15 |
+| RI-SE-005 | Sensitive integration egress follows the wrong network route | Ch. 11 §11.2; Ch. 15 |
+| REL-014 | Consumer binds to a particular cluster member, defeating stable endpoint failover | Ch. 11 §11.3; Ch. 13 §13.3 |
+| REL-019 | Critical workflow state remains volatile on a failover-prone node | Ch. 11 §11.3; Ch. 13 §13.4 |
+| RI-SE-002 | Serving process retains unnecessary administrative privileges | Ch. 12 §12.1 |
+| RI-SE-003 | Production secrets are packaged with install/release/support artifacts | Ch. 12 §12.2; Ch. 14 §14.2 |
+| RI-SE-004 | Unrestricted core/crash dumps expose sensitive process memory | Ch. 12 §12.2 |
+| REL-015 | Failed backends remain eligible because routing lacks effective health-aware removal | Ch. 13 §13.3 |
+| REL-016 | HA deployment relies on a single irreplaceable controller | Ch. 13 §13.4 |
+| RI-API-001 | Backend generates external absolute URLs using internal proxy-side origin | Ch. 13 §13.3 |
+| RI-TL-001 | Operators edit internal component wiring to change environment properties | Ch. 14 §14.2; Ch. 15 |
+| RI-TL-002 | Install/restore lifecycle silently overwrites current production configuration | Ch. 14 §14.2 |
+| RI-TL-003 | Replicas meant to share configuration drift without a consistency mechanism | Ch. 14 §14.2 |
+| REL-017 | Startup advertises readiness or accepts work before required initialization | Ch. 14 §14.3 |
+| REL-018 | Shutdown aborts in-flight transactions instead of bounded drain/recovery | Ch. 14 §14.3 |
+| RI-TL-004 | Essential repeated administrative actions are manual GUI-only without safe scripting | Ch. 14 §14.4; Ch. 15 |
+
+### Enrichments and supporting publications
+
+| Signal | Change and dedup boundary | Source |
+| --- | --- | --- |
+| REL-003 (new in batch 1) | **Enriched:** functional/synthetic checks must distinguish successful business outcome from mere process liveness or an HTTP 200; preserve liveness/readiness distinction and avoid test-induced business mutations | Ch. 13 §§13.2–13.3 |
+| REL-009 (new in batch 1) | **Enriched:** explicit availability expectations must be per business capability, with accepted response times/success and sampling criteria; absence of a precise SLA is not itself proof of faulty code | Ch. 13 §§13.1–13.2 |
+| REL-012 (new in batch 2) | **Enriched:** focus on topology, multiple-instance behavior, network boundaries and filesystem separation rather than arbitrary equality of QA and production configuration | Ch. 14 §14.1 |
+| REL-005 (new in batch 1) | **Enriched:** cluster failover can invalidate a transport connection despite a stable virtual IP; pool invalidation and reconnect must be verified | Ch. 11 §11.3 |
+| BE-001 (existing catalog signal) | **Enriched:** an interrupted update around an ambiguous node failover needs idempotent or transaction-aware recovery; preserve the retry-safety contract | Ch. 11 §11.3 |
+| AR-015 (existing catalog signal) | **Supporting Publications expanded:** environment-specific property ownership and copy/paste configuration facts, not all replica-level operational drift | Ch. 14 §14.2 (also Ch. 7 §7.2) |
+
+**Other existing-signal choices without duplicate files:** SE-018 already covers database-specific unnecessary public exposure; SE-016 covers unsafe security defaults; SE-004 covers logged diagnostic data (raw dumps add another exposure mechanism); SE-008 covers secrets **committed to Git**, but Ch. 12 does not endorse a blanket prohibition on securing versioned configuration. REL-003 already covers false-positive health probes, while REL-015 requires the separate failure of routing decisions. BE-001 already covers ambiguous replay instead of adding a failover-specific duplicate. RI-TL-001/003 are distinct from AR-015: risky operator *editing surface*, diverging effective *replica runtime values*, and independently maintained *authoritative definitions* have different evidence and fixes.
+
+### Chapter and section decisions
+
+| Source | Disposition | Notes |
+| --- | --- | --- |
+| 11.1 Multihomed Servers | RI-SE-001 | Unexpected listener bindings can broaden administrative exposure. Not every wildcard bind is insecure if correct network policy isolates it. |
+| 11.2 Routing | RI-SE-005 | Evaluate explicitly required VPN/private network egress and actual routing. Do not declare all publicly routed encrypted APIs unsafe. |
+| 11.3 Virtual IP Addresses | REL-014, REL-019; REL-005, BE-001 | Stable addresses do not migrate in-memory state or live TCP/transaction context; no fixed “use a VIP” prescription because modern gateways and service discovery exist. |
+| 12.1 Principle of Least Privilege | RI-SE-002 | Check **effective retained** process privileges rather than relying on root UID or public port alone. |
+| 12.2 Configured Passwords | RI-SE-003, RI-SE-004 | Secrets may leak through install/support copies or raw crash dumps; do not duplicate committed-secret signal SE-008 or require blanket dump prohibition. |
+| 13.1 Gathering Availability Requirements | REL-009 enrichment | Cost/benefit estimates are business input; book's numeric 'nines' and cost multipliers are examples, not universal forecasts or code signal thresholds. |
+| 13.2 Documenting Availability Requirements | REL-003 and REL-009 enrichment | Define capability, correct results, response time, monitoring perspective and sampling; no standalone “ambiguous SLA” code defect. |
+| 13.3 DNS Round-Robin | REL-015, REL-014 | Static DNS selection without health-aware failover may send clients to dead nodes; DNS alone not categorically defective, including modern health-checked routing. |
+| 13.3 Reverse Proxy | RI-API-001, REL-015 | Generate external links/callbacks for public host and trusted proxy context; avoid naive internal-host redirects. No categorical preference for a specific historical reverse proxy product. |
+| 13.3 Load Balancers | REL-003, REL-015 | Validate business-service health and effective target removal, not just appliance choice or legacy SSL offload preference. |
+| 13.4 Clustering | REL-016, REL-019 | A unique, unprotected controller and volatile state can undermine promised HA; singleton **leader roles** are acceptable with proven failover. |
+| 14.1 Does QA Match Production? | REL-012 enrichment | Compare **graph topology** and critical network/cluster characteristics before cataloguing harmless hostname differences. |
+| 14.2 Configuration Files | RI-TL-001/002/003; RI-SE-003; AR-015 | Distinguish editing internal wiring, overwriting live state during releases, unexpected replica drift and independent sources of truth. |
+| 14.3 Start-up and Shutdown | REL-017/018 | Initialize before advertising readiness; stop admission and drain active work with deadline on shutdown. No universal requirement to abort process on every startup failure. |
+| 14.4 Administrative Interfaces | RI-TL-004 | Repeatable operations should be safely scriptable; GUIs remain appropriate when backed by a controlled operational API. |
+| Ch. 15 Design Summary | No new | Consolidates chapters 11–14, including network bindings, privilege, availability, config and lifecycle. No fifth-chapter quota. |
+
+### Rejected or consolidated interpretations
+1. Every application must bind to exactly one fixed interface — platform-specific and may be safely restricted by network controls.
+2. Every third-party integration must use a VPN — architecture-specific; encrypted, approved public APIs remain valid.
+3. All failover-aware clients must use a *virtual IP* — modern cloud service discovery and managed load balancers are equivalent when tested.
+4. Retrying *all* failed failover operations is safe — writes may have ambiguous commit status (BE-001).
+5. Running as UID 0 inside every isolated container automatically means unrestricted host root — requires effective capability/mapping assessment.
+6. All production credentials in configuration necessarily belong in Git or should never be versioned — the actual issue is access, copy/distribution and secret lifecycle, not a universal storage-tool rule.
+7. Always disable memory dumps — secure incident debugging can be justified with access and retention controls.
+8. Five nines is always necessary, or the book's specific dollar-per-downtime formulas apply to every company — business-dependent targets.
+9. DNS round-robin is invariably defective — provider health checks, client failover and explicit accepted availability levels can make it appropriate.
+10. An HA leader is inherently a single point of failure — a singleton *role* with election and standby can be correct.
+11. Reverse proxies must terminate all TLS — end-to-end encryption, proxy termination and offloading require case-specific trust and latency analysis.
+12. All configuration differences between QA and production are defects — intentional names, secrets, budgets and host counts are necessary differences.
+13. Configuration must be moved outside release directories in all software — immutable versioned desired state can intentionally update it with explicit controls.
+14. Any GUI administration is wrong — rare interactive or safety-gated actions may be appropriate; only routine manual-only workflows justify RI-TL-004.
+15. Processes must never accept **any** connection before everything initializes — status/liveness and deliberately degraded independent routes can function correctly.
+16. Every shutdown must complete all in-flight operations at any cost — bounded shutdown, durable handoff and emergency termination remain valid.
+17. Every cluster must use a pair of dedicated hardware load balancers — obsolete/cost-specific recommendation; choose mechanisms according to actual traffic and guarantees.
+
+### Audit notes
+- The book's networking diagrams and service failover descriptions were inspected in the original PDF; related signals use paraphrase, not copied illustrations or long quotations.
+- New IDs were chosen to avoid cross-book clashes: reliability IDs `REL-014`–`REL-019`, and book-namespaced `RI-SE-*`, `RI-TL-*`, `RI-API-*`. Verify again after concurrent PRs merge.
+- Readiness and shutdown evidence may reside in code, IaC, PaaS configuration or operational policy. **Do not report a confirmed defect when those resources are unavailable**; record a testable hypothesis.
+- No merge. The remaining chapters 16–18 and the full-catalog audit belong to the next batch.
+
+
 ## Review checklist
-- [x] Chapters 1–10 examined, including chapters 1 and 6 with no standalone new signal
-- [x] Batches 1 and 2 source-to-signal candidate decisions recorded
+- [x] Chapters 1–15 examined, including chapters 1, 6 and 15 with no standalone new signal
+- [x] Batches 1–3 source-to-signal candidate decisions recorded
 - [x] Batch 1 and 2 cross-PR collision check: RI-TE-001 avoids TE-025 conflict with xUnit PR #47; recheck at final integration
 - [x] Batch 1 Supporting Publications cite first edition, 2007
 - [ ] Actionable detection, uncertainty, consequences, contextual remediation and exceptions
