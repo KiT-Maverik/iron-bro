@@ -1,12 +1,12 @@
 # Software Engineering at Google — Parent draft progress and child-PR integration
 
-This document is kept **separate from the initial analysis document** because child #59 also edits `docs/book-analysis/software-engineering-at-google-2020.md`. Preserve the original parent version of that file until integrating child #59 to avoid competing edits.
+All five chapter batches are integrated into this **one parent Draft PR #58**. Original child PR links below are historical audit references, not outstanding parallel work.
 
 ## Batch results
 
-**Source reading:** 25 / 25 numbered chapters analyzed (100%) across five independent, still-open child draft PRs. This parent branch contains the coordination document only; **the proposed signal changes and batch analyses remain on child branches until explicitly integrated and reviewed.**
+**Source reading:** 25 / 25 numbered chapters analyzed (100%). The proposed signal files and five chapter analyses are **now integrated in this single parent PR**, which remains a Draft and has not been merged into `master`.
 
-| Chapters | Child PR | New SEG signals | Existing substantive enrichments in the child | Existing citation-only updates in the child |
+| Chapters | Historical batch PR | New SEG signals | Existing substantive enrichments in the child | Existing citation-only updates in the child |
 | --- | --- | ---: | ---: | ---: |
 | 1–5 | [#59](https://github.com/KiT-Maverik/iron-bro/pull/59) | 2 (SEG-001–002) | 4 | 2 |
 | 6–10 | [#60](https://github.com/KiT-Maverik/iron-bro/pull/60) | 3 (SEG-003–005) | 2 | 1 |
@@ -15,7 +15,7 @@ This document is kept **separate from the initial analysis document** because ch
 | 21–25 | [#68](https://github.com/KiT-Maverik/iron-bro/pull/68) | 3 (SEG-012, SEG-013, SEG-016) | 13 | 1 |
 | **Total proposed** | **5 drafts** | **14 new** | **32 enrichment operations** | **11 citation-only operations** |
 
-During reconciliation with current `master`, the Chapter 10 DO-002 enrichment from #60 was consolidated into the existing DO-002 record in #59; the cross-chapter TE-019 publication from Chapter 23 was added directly to #61. The counts above reflect the **current child-branch diffs**. Counts are *per child PR*, not a deduplicated count of existing source records: a canonical signal can receive source support from multiple chapters and siblings. Other chapter citations have been committed directly to their owning sibling branch rather than copied into later PRs. Details, exact paths and rejected candidates are recorded in child-specific analysis files:
+During reconciliation with current `master`, the Chapter 10 DO-002 enrichment from #60 was consolidated into the existing DO-002 record in #59; the cross-chapter TE-019 publication from Chapter 23 was added directly to #61. The counts above reflect the original batch contributions as assembled into this single PR. Counts are *per former batch PR*, not a deduplicated count of existing source records: a canonical signal can receive source support from multiple chapters and siblings. Other chapter citations have been committed directly to their owning sibling branch rather than copied into later PRs. Details, exact paths and rejected candidates are recorded in child-specific analysis files:
 
 - `docs/book-analysis/software-engineering-at-google-2020.md` expanded in child #59 for Chapters 1–5 (on its own branch).
 - `docs/book-analysis/software-engineering-at-google-2020-ch06-10.md` in #60.
@@ -29,9 +29,11 @@ During reconciliation with current `master`, the Chapter 10 DO-002 enrichment fr
 - [x] Original PDF identified; all numbered chapters examined in consecutive batches of five.
 - [x] Qualifying candidates compared with canonical existing catalog and open sibling work.
 - [x] Each batch has a Draft PR, structured supporting source references and per-chapter dispositions.
-- [ ] Integrate child branches carefully into parent #58, preserving concurrent edits and chapter-specific source citations.
+- [x] Integrate all five chapter batches into parent #58, preserving concurrent edits and chapter-specific source citations.
 - [x] Check final-batch new signals against current master; remove two duplicates and preserve new master source updates.
 - [ ] Verify all sibling signals have no duplicate IDs, semantic overlap, stale references, invalid frontmatter or unsupported categories after integration.
 - [ ] Run repository executable checks/CI and inspect actual workflow results.
 - [ ] Obtain explicit approval before merging any PR to its base.
 
+
+**Current release status:** Only parent Draft PR #58 is intended to remain open for this book. Full executable CI and independent editorial review remain outstanding. No book change has been merged to `master`.
