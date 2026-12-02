@@ -6,7 +6,7 @@ source: ai
 basis: literature-derived
 categories: ["architecture", "documentation", "code-quality"]
 supportingPublications:
-  - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Ch. 12, Section 12.1; Ch. 13, Sections 13.3 and 13.5"
+  - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Ch. 12, Section 12.1; Ch. 13, Sections 13.3 and 13.5; Ch. 18, Section 18.2"
     link: https://web.stanford.edu/~ouster/cgi-bin/book.php
 reporter: null
 ---
@@ -29,6 +29,8 @@ A public method, data type or service operation has behavioral semantics that ca
 5. Report the missing *consumer-required* semantics rather than proposing boilerplate comments for every field or method.
 
 **Boundary:** DO-002 covers important contracts already documented but hard to discover; CX-003 covers confirmed knowledge not durably recorded; CC-005 (in unmerged Clean Code PR #31) concerns an implementation that violates an actual public behavior expectation. This signal concerns an *unresolved observable contract* and must not generate multiple findings for the same root cause.
+
+**Event-driven contract check (Ousterhout, Chapter 18.2):** an event-handler interface may need to state the invocation trigger, execution context/thread, allowed repetition or reentrancy, and relevant lifetime/cancellation behavior when those facts affect callers. Trace event registration and dispatch, plus any constructor that starts long-lived background threads, to determine which consumer-observable semantics remain unstated. The book's transport-failure notifier and RaftClient examples illustrate potentially surprising invocation and process lifetime. An event loop is not inherently a defect; do not require internal scheduling details that are not part of the supported contract. For hidden *mandatory business work* behind a listener, prefer the specific RG-DP-009 signal from the sibling design-pattern catalog.
 
 ## Remediation
 Express the missing semantics at the narrowest authoritative interface point. Prefer type-level constraints, schema validation, domain-specific units, explicit result variants and checked invariants where practical; use concise documentation for behavior that types cannot convey. Specify edge cases, side effects, preconditions and caller-visible failures, but do not expose irrelevant algorithms. Add representative contract tests and verify all implementations and consumers against the clarified agreement. Avoid independently maintained copies.
