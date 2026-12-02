@@ -6,6 +6,8 @@ source: ai
 basis: literature-derived
 categories: ["database", "reliability", "architecture"]
 supportingPublications:
+  - title: "Martin Kleppmann, Designing Data-Intensive Applications (Sixth Early Release, July 2016), Ch. 9 — Implementing linearizable systems; limitations of leaderless quorums, printed pp. 323–326"
+    link: "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/"
   - title: "Martin Kleppmann, Designing Data-Intensive Applications (Sixth Early Release, July 2016), Ch. 5 — Leaderless replication; Quorums for reading and writing; Limitations of quorum consistency; Sloppy quorums, printed pp. 173–177"
     link: "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/"
 reporter: null
@@ -34,4 +36,5 @@ An application relies on values of N, R and W (sometimes R + W > N) as proof tha
 - A datastore that *actually* supplies the needed guarantee, with verified request settings and operations, need not be changed merely because it is replicated.
 
 ## Supporting publications
+- [Martin Kleppmann, Designing Data-Intensive Applications (Sixth Early Release, July 2016), Ch. 9 — Implementing linearizable systems; limitations of leaderless quorums, printed pp. 323–326](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/) — The book revisits why quorum arithmetic and replication style do not by themselves establish a linearizable read contract.
 - [Martin Kleppmann, *Designing Data-Intensive Applications*, Sixth Early Release (July 2016), Ch. 5 — Leaderless replication; Quorums for reading and writing; Limitations of quorum consistency; Sloppy quorums, printed pp. 173–177](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/). Page labels refer to the supplied early-release PDF rather than the final 2017 edition.
