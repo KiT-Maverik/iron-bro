@@ -612,6 +612,8 @@ The original batch of ten candidates is **literature-derived**, **not a report o
 | Continuous Build (pp. 527–528) | **TE-018**; disabling a failing test solely to obtain a green status destroys regression evidence. Valid owned quarantine with an agreed remediation is different |
 | Run checks locally before pushing (p. 528) | **CI-009 / CI-001 already covered**; diagnose real local/CI contract mismatch or avoidable feedback cost, not merely a non-green draft run |
 
+**Source-fidelity note on CC-063:** the chapter recommends keeping unfinished features disabled until release, and gives examples of toggles and branches; it does **not** document a real incident of an unfinished feature accidentally exposed via a direct HTTP API or background worker. These concrete bypass checks are a clearly labeled **Iron Bro editorial inference**. A warning still requires demonstrated unwanted production reachability.
+
 **CC-063 versus CC-058:** CC-063 requires an intentionally unfinished feature, a released production artifact, and a reachable path contrary to the release policy. CC-058 requires a reused old flag meaning and a still executable *retired* handler (possibly only in an older deployment). A single incident can have both ingredients; choose the primary independently actionable root cause.
 
 ### Chapters 32–37 and the appendix
