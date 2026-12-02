@@ -12,7 +12,7 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 13, §13.3, pp. 335–338 — global-state side effects, argument aliasing and reentrancy"
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 13, §13.3, pp. 335–338 — global-state side effects, argument aliasing and reentrancy; Ch. 24 §24.2 p. 568 — global data conceal call dependencies"
     link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Add Parameter"
     link: https://refactoring.guru/add-parameter
