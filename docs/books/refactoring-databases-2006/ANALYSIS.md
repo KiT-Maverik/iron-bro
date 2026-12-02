@@ -39,7 +39,7 @@ Appendices: The UML Data Modeling Notation; Glossary; References and Recommended
 | 8. Referential Integrity Refactorings | 205–229 | Analyzed, batch 2 | 7 named refactorings checked; three new distinct signals |
 | 9. Architectural Refactorings | 230–270 | Analyzed, batch 2 | 12 named refactorings checked; existing source-of-truth and cache signals enriched |
 | 10. Method Refactorings | 271–285 | Analyzed, batch 2 | Six interface and eleven internal refactorings mapped to existing signals |
-| 11. Transformations | 286 onward | Pending, batch 3 | Distinguish transformations from semantics-preserving refactorings |
+| 11. Transformations | 286–301 | Analyzed, batch 3 | Five transformations checked; one new signal, six substantive source-linked enrichments, two publication-locator updates |
 
 ## Batch 1 — Chapters 1–5
 
@@ -241,5 +241,50 @@ Chapter 10 explicitly differentiates interface-changing stored routines from int
 - **Chapters 9–10:** no new ID; supplement existing cache, source-of-truth, architecture, compatibility and decomposition signals.
 - **Next:** Chapter 11 (Transformations; source PDF p. 286 onward), then full deduplication/source/metadata audit and PR readiness checks.
 - **Caution:** repository-file checks are static editorial/metadata checks; no claim is made that all application CI jobs have passed unless GitHub actually reports them.
+
+
+## Batch 3 — Chapter 11: Transformations (source PDF pp. 286–301)
+
+The authors distinguish **transformations**, which deliberately add or change database semantics, from semantics-preserving refactorings. This chapter contains **five** operations, all read directly in the supplied PDF. Its SQL examples illustrate migration and consumer-update considerations; they should not be elevated to production-ready SQL templates or universal architecture mandates.
+
+| Transformation | Source PDF | Disposition and signal-evidence boundary |
+| --- | --- | --- |
+| Insert Data | pp. 287–290, Figure 11.1 (p. 288) | **Existing SQLA-024 substantially enriched:** released reference-data inserts must be reproducible. **Existing AR-015 substantially enriched:** new `AccountType` values can leave separately maintained Java enum/SQL filter definitions stale. A new lookup row alone is not a code smell. |
+| Introduce New Column | pp. 291–292, Figure 11.2 | **NEW DB-024:** mass backfill scope must correspond to actual data semantics; example sets `CountryCode='USA'` for all null rows, which is valid only with an established uniform-country precondition. **Existing DB-021 publication locator extended** for shared invariants; SQLA-005 referenced for enforcing the new parent relationship. |
+| Introduce New Table | pp. 293–294, Figure 11.3 | **Existing SQLA-005 publication locator extended** for the newly introduced relationship; AR-015 covers situations where a new table replicates an independently authoritative customer data source. Adding a legitimate table is not an independent defect. |
+| Introduce View | pp. 295–298, Figure 11.4 (p. 296) | **Existing AR-027 substantively enriched:** views can be intentional access/compatibility boundaries but need actual grants and consumers checked. **Existing SQLA-025 substantively enriched:** verify aggregated view output using representative data. **Existing DB-004 substantively enriched:** Figure 11.4 joins independent Account/Insurance child relations before `SUM`, which can multiply results. This is expressly an **editorial analysis of the example**; the book does not diagnose this failure. |
+| Update Data | pp. 299–301, Figure 11.5 (p. 300) | **NEW DB-024** covers consequential bulk updates whose target set is not validated against requirements. **Existing DB-020 substantively enriched:** a renamed `AccountType.Name` can strand literal comparisons in views and validators. **AR-015** also covers duplicated reference vocabulary across independent consumers. |
+
+### New signal and overlaps
+
+- **DB-024 — Bulk Data Transformation Lacks a Verified Target Scope:** distinct from SQLA-024 (missing versioned/reproducible migration), DB-009 (read cutover before verified backfill), SQLA-025 (database-owned behavior lacks test coverage), API-019 (broad destructive API endpoint), DB-014 (non-atomic persistence) and DB-013 (row-by-row bulk writes). DB-024 demands a concrete, consequential gap in targeting **and** adequate safeguards, rather than banning all global updates.
+- **Substantively enriched existing signals:** SQLA-024, AR-015, SQLA-025, DB-004, AR-027, DB-020 (**6**).
+- **Publication locator extended only:** SQLA-005, DB-021 (**2**); both had already been cited for other book chapters.
+- **New:** DB-024 (**1**). No duplicate of the five transformation names was created.
+
+### Rejected/folded Chapter 11 candidate rules
+
+| Proposal | Decision |
+| --- | --- |
+| Each INSERT/UPDATE/DDL statement should itself generate a new signal | Not a recurring problem without a concrete wrong engineering decision; techniques are not defects |
+| Every bulk `UPDATE` must have `WHERE` | A deliberate full-table update can be correct; DB-024 instead checks **actual intended population** |
+| Every new column must receive a fixed non-null default | Can destroy meaningful unknowns; existing SQLA-014 and DB-021 provide contextual checks |
+| Every new lookup value should require manual enum edits in every application | Repeating independent sources can drift (AR-015); central lookup consumers or versioned compatibility models are valid |
+| Every view should be replaced by stored methods, or vice versa | Architectural trade-off, already contextualized in AR-027 |
+| Every multi-table aggregate is defective | A safe aggregation strategy depends on cardinality and query grain; existing DB-004 covers independently repeating joins |
+| The supplied SQL examples are proven safe at arbitrary production scale | Illustrative source examples lack universal assumptions for cardinality, foreign keys, transaction boundaries and data distributions; no automatic endorsement |
+
+The book's Appendix on UML data-model notation (source PDF pp. 302 onward) defines PK/FK/alternate key and multiplicity notation; this is supplementary modeling reference, not an independently diagnosable smell. Its relevant constraints are already covered by SQLA-003, SQLA-004 and SQLA-005.
+
+### Source fidelity notes
+
+- The source explicitly warns, in `Update Data`, that only the **correct** rows and attributes should change; using preview checks, idempotency guards and postconditions in DB-024 is additional modern editorial advice, not a quoted 2006 procedure.
+- The `CountryCode='USA'` backfill and `CustomerPortfolio` aggregate view are examples in the book, not evidence that the authors condemn those statements. Report risks only if real repository requirements contradict the assumed data domain or join grain.
+- `Introduce View` supports deliberate access encapsulation and privilege restriction, **not** a guarantee that a view always enforces user authorization.
+- The source's use of JDBC, Hibernate, PL/SQL and Oracle utilities reflects its 2006 context; signals are framed in terms of broader persistence semantics.
+
+### Coverage status after Batch 3
+
+All **11 / 11 chapters** reviewed. Across the complete PR: **10 new signal IDs DB-015–DB-024**, including DB-024 from Chapter 11. Final independent validation of all changed records and the PR is recorded in the section below when available. No chapter was skipped.
 
 All cited findings must be independently corroborated from inspected repository artifacts before an agent reports a concrete defect.
