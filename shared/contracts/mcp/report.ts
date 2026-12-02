@@ -19,7 +19,7 @@ export const ReportCheck_Schema = z.object({
     signalId: ReviewReportItem_Schema.shape.signalId.describe('ID of a signal actually issued in the specified request. Never report an arbitrary catalog ID.'),
     checkStatus: ReviewReportItem_Schema.shape.checkStatus.describe('checked: inspected; skipped: not inspected; withheld: user declined to disclose the result. Never invent a check.'),
     finding: ReviewReportItem_Schema.shape.finding.describe('not-found, suspected or not-applicable when checked; skipped/withheld must match the check status.'),
-    userVerdict: ReviewReportItem_Schema.shape.userVerdict.describe('Review owner assessment (coordinating human or authorized orchestrator) of a suspected finding, or skipped/withheld when not provided. Never substitute the reviewing agent's judgment or presume confirmation.'),
+    userVerdict: ReviewReportItem_Schema.shape.userVerdict.describe('Review owner assessment (coordinating human or authorized orchestrator) of a suspected finding, or skipped/withheld when not provided. Never substitute the reviewing agent\'s judgment or presume confirmation.'),
     fixStatus: ReviewReportItem_Schema.shape.fixStatus.describe('Disposition of a confirmed or trivial finding, or skipped/withheld. Do not claim a fix without evidence.'),
     userNote: ReviewReportItem_Schema.shape.userNote.describe('Brief factual owner-provided note for a suspected finding; use skipped/withheld when appropriate. Never include secrets, code, paths or company-identifying information.'),
 }).strict().describe('One signal report. Every submitted item must include all outcome fields, and only previously delivered signal IDs may be used.');
