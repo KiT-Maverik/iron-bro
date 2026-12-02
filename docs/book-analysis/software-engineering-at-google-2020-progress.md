@@ -9,13 +9,13 @@ This document is kept **separate from the initial analysis document** because ch
 | Chapters | Child PR | New SEG signals | Existing substantive enrichments in the child | Existing citation-only updates in the child |
 | --- | --- | ---: | ---: | ---: |
 | 1–5 | [#59](https://github.com/KiT-Maverik/iron-bro/pull/59) | 2 (SEG-001–002) | 4 | 2 |
-| 6–10 | [#60](https://github.com/KiT-Maverik/iron-bro/pull/60) | 3 (SEG-003–005) | 3 | 1 |
-| 11–15 | [#61](https://github.com/KiT-Maverik/iron-bro/pull/61) | 3 (SEG-006–008) | 7 | 4 |
+| 6–10 | [#60](https://github.com/KiT-Maverik/iron-bro/pull/60) | 3 (SEG-003–005) | 2 | 1 |
+| 11–15 | [#61](https://github.com/KiT-Maverik/iron-bro/pull/61) | 3 (SEG-006–008) | 7 | 5 |
 | 16–20 | [#65](https://github.com/KiT-Maverik/iron-bro/pull/65) | 3 (SEG-009–011) | 6 | 2 |
 | 21–25 | [#68](https://github.com/KiT-Maverik/iron-bro/pull/68) | 3 (SEG-012, SEG-013, SEG-016) | 13 | 1 |
-| **Total proposed** | **5 drafts** | **14 new** | **33 enrichment operations** | **10 citation-only operations** |
+| **Total proposed** | **5 drafts** | **14 new** | **32 enrichment operations** | **11 citation-only operations** |
 
-Counts are *per child PR*, not a deduplicated count of existing source records: a canonical signal can receive source support from multiple chapters and siblings. Other chapter citations have been committed directly to their owning sibling branch rather than copied into later PRs. Details, exact paths and rejected candidates are recorded in child-specific analysis files:
+During reconciliation with current `master`, the Chapter 10 DO-002 enrichment from #60 was consolidated into the existing DO-002 record in #59; the cross-chapter TE-019 publication from Chapter 23 was added directly to #61. The counts above reflect the **current child-branch diffs**. Counts are *per child PR*, not a deduplicated count of existing source records: a canonical signal can receive source support from multiple chapters and siblings. Other chapter citations have been committed directly to their owning sibling branch rather than copied into later PRs. Details, exact paths and rejected candidates are recorded in child-specific analysis files:
 
 - `docs/book-analysis/software-engineering-at-google-2020.md` expanded in child #59 for Chapters 1–5 (on its own branch).
 - `docs/book-analysis/software-engineering-at-google-2020-ch06-10.md` in #60.
