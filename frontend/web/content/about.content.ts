@@ -21,6 +21,7 @@ export const aboutContent = {
     "Today I actively bring AI into the projects I work on. I experiment with coding agents, rethink engineering workflows, and try to make the development process more effective without losing the judgment and craftsmanship that good software requires.",
   ],
   experience: {
+    eyebrow: "ENGINEERING EXPERIENCE",
     value: "20 years",
     label: "of software development experience",
     focus: "Practical engineering. AI-assisted workflows. Continuous improvement.",
