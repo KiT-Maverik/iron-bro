@@ -13,7 +13,7 @@
 
 | Source in second edition | Editorial decision | Distinguishing diagnostic mechanism |
 | --- | --- | --- |
-| Ch. 19 LSP, pp. 351–354 | **Candidate `CC-049` — dedup boundary review required** | A *legitimate* subtype/interface implementation violates a **behavioral** contract; exclude inherited unsupported capabilities already covered by `RG-CS-007` in PR #30 and `CC-008` |
+| Ch. 19 LSP Taxi Aggregator, pp. 352–354 | **Re-audited `CC-049`, narrowed** | One provider of a legitimate shared REST protocol deviates from the agreed field semantics; the inherited Square/Rectangle contract case remains with `RG-CS-007` in PR #30 |
 | Ch. 19 ISP, pp. 354–356 | **New `CC-050`** | A client suffers actual change/build/test coupling from **unused interface members**; not just a large interface |
 | Ch. 20 ADP, pp. 373–378 | **New `CC-051`** | A cross-component dependency **cycle** impedes independently managed packages, distinct from illegal private imports (`AR-018`) |
 | Ch. 20 CCP, pp. 370–371 | **New `CC-052`** | Recurring same-reason changes force lockstep **component releases**; distinct from generic source-level shotgun surgery |
@@ -24,7 +24,17 @@
 | Ch. 20 SDP, pp. 378–383 | **New `CC-057`** | A stable, widely depended-on component constrains a volatile implementation; not just a cycle or a layer violation |
 | Ch. 28 Harm to Function, pp. 497–500 | **New `CC-058`** | Reused control flag reaches still-executable retired behavior in supported mixed versions; not ordinary unused code |
 
-All ten candidates are **literature-derived**, **not reports of observed incidents**. They retain conditional detection, falsification checks, scoped remedies, and exceptions. These are context-sensitive prompts for reviewers, not categorical design commandments. **Borderline overlap:** `CC-049` and PR #30's `RG-CS-007` share substitutability symptoms. `CC-049` is deliberately restricted to incorrect implementation of an otherwise legitimate interface/subtype contract, while `RG-CS-007` concerns a poor inheritance relationship or irrelevant inherited capabilities. Recheck this distinction in independent review; merge the attribution into `RG-CS-007` rather than duplicate if the distinction is not useful. Cross-check overlapping open [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30) before any future near-duplicate addition.
+The original batch of ten candidates is **literature-derived**, **not a report of observed incidents**. They retain conditional detection, falsification checks, scoped remedies, and exceptions. These are context-sensitive prompts for reviewers, not categorical design commandments. **Resolved source-level overlap:** `CC-049` initially resembled PR #30's `RG-CS-007` on mutable Square/Rectangle behavior. The final `CC-049` is limited to the taxi-aggregator case: a provider breaks an otherwise legitimate shared service protocol, and the consumer inherits provider-specific workarounds. `RG-CS-007` already covers invalid inherited substitutability in Square/Rectangle. The two remain independently reviewable for possible additional consolidation. Cross-check overlapping open [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30) before any future near-duplicate addition.
+
+## New source-supported findings from sequential batches
+
+| Chapter source | ID | Mechanism and distinction |
+| --- | --- | --- |
+| Ch. 9 — independently specified tax expectations, pp. 199–204 | **New `CC-059`** | Test oracle directly reuses production calculation or mutable rule table; narrower than general `TE-011` implementation-coupled assertions and not AI-authorship-specific like `CC-055` |
+| Ch. 20 — Reuse/Release Equivalence Principle, pp. 369–370 | **New `CC-060`** | Independent consumers cannot reliably select or retain a stable release of a reusable component; contrasts with `DE-009` for consumer-side resolution/lockfile faults |
+| Ch. 20 — Stable Abstractions Principle and Zone of Pain, pp. 383–387 | **New `CC-061`** | Concrete, *genuinely volatile* shared producer forces downstream change propagation; distinct from wrong-way dependency imports in `CC-057`. Widely used *nonvolatile* concrete utilities are excluded |
+
+**All thirteen new second-edition signal files are candidate review cues, not verified incident reports**; the ten earlier selective candidates must still be checked against their respective full chapters. Chapter 17 and Chapter 19/20 candidates have now been source-revisited; later-chapter records still await source-order coverage.
 
 ## Sequential chapter-by-chapter decision log
 
