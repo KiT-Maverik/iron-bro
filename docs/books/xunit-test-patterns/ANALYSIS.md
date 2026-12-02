@@ -23,11 +23,11 @@ Front matter: Visual Summary of the Pattern Language; Foreword; Preface; Acknowl
 | 3 | Goals of Test Automation | Analyzed — batch 1 |
 | 4 | Philosophy of Test Automation | Analyzed — batch 1 |
 | 5 | Principles of Test Automation | Analyzed — batch 1 |
-| 6 | Test Automation Strategy | Pending |
-| 7 | xUnit Basics | Pending |
-| 8 | Transient Fixture Management | Pending |
-| 9 | Persistent Fixture Management | Pending |
-| 10 | Result Verification | Pending |
+| 6 | Test Automation Strategy | Analyzed — batch 2 |
+| 7 | xUnit Basics | Analyzed — batch 2 |
+| 8 | Transient Fixture Management | Analyzed — batch 2 |
+| 9 | Persistent Fixture Management | Analyzed — batch 2 |
+| 10 | Result Verification | Analyzed — batch 2 |
 | 11 | Using Test Doubles | Pending |
 | 12 | Organizing Our Tests | Pending |
 | 13 | Testing with Databases | Pending |
@@ -114,13 +114,74 @@ All eight new signals and ten modified existing signals attribute the relevant c
 - **Rejected as non-signals:** unconditional TDD mandate, inside-out versus outside-in mandates, automatic preference for behavior or state verification, one-assertion-per-test dogma, mandatory object-oriented patterns, fixed line-count or seconds thresholds. A test smell is evidence to investigate, not proof of bad code.
 - **Not separate here:** generic manual acceptance gate (already TE-023); general flakiness retries (TE-019); implementation-coupled tests (TE-011); the same failure reported under multiple related signals.
 
+## Batch 2: Chapters 6–10
+
+### Chapter 6 — Test Automation Strategy (pp. 49–73)
+Examined the fit between functional/cross-functional tests and tools, the strategic costs of changing fixture approaches, Fresh versus Shared Fixtures, and control/observation points. Analyzed round-trip and layer-crossing testing, test doubles, test hooks, layered architecture, UI/business logic separation and asynchronous messaging (especially Figs. 6.6–6.12, pp. 66–72). **New:** none. **Existing:** TE-002, TE-004, TE-006, TE-011, TE-012, TE-017, TE-020, TE-028, TE-029, TE-032. The author's tool and architecture preferences were not elevated into categorical prohibitions.
+
+### Chapter 7 — xUnit Basics (pp. 75–83)
+Reviewed test methods, suites-of-suites, discovery/enumeration, targeted execution, pass/fail/error diagnosis and four-phase test structure. **New:** none. **Existing:** TE-004, TE-005, TE-009, TE-025, TE-030. The text distinguishes assertion failure from unexpected test error; catching all errors merely to reclassify them was rejected as a required practice.
+
+### Chapter 8 — Transient Fixture Management (pp. 85–94)
+Reviewed inline, delegated, implicit and hybrid setup; in-memory fresh fixtures; unnecessary General Fixtures; hidden preconditions and shared creation methods. **New:** none. **Existing:** TE-026 (implicit setup obscures relevant values), TE-031 (repeated fixture construction), TE-032 (unneeded setup overhead). Distinct setup styles are alternatives, not a signal just because a test uses a framework hook.
+
+### Chapter 9 — Persistent Fixture Management (pp. 95–106)
+Traced persistent resources through failing assertions, partial setup, teardown errors, database rollback, table truncation and shared fixture lifetime; reviewed identifier collisions, delta assertions and concurrent runners (including Table 9.1 and the sandbox limitation on p. 100). **New:** TE-033 (cleanup skipped or aborted after a failure); TE-034 (destructive cleanup not demonstrably restricted to a sandbox). **Existing:** TE-020 (shared mutable fixture dependence), TE-028 (ambient data/identifier collisions), TE-032 (unnecessary persistent fixture overhead). These new signals require different evidence and remediation from the broad isolation signals.
+
+### Chapter 10 — Result Verification (pp. 107–123)
+Reviewed self-checking tests, state versus behavior verification, diagnostic assertion messages, delta assertions, external expected-result files, custom assertions, expected objects, parameterized tests, and conditional verification (pp. 115–122). **New:** TE-035 (nontrivial custom verifier or interpreter lacks negative-case checking); TE-036 (whole-object equality ignores contract-relevant differences). **Existing:** TE-011, TE-012, TE-025, TE-026, TE-027, TE-030, TE-031. Using production equality or behavior verification is not inherently wrong; each new finding requires a demonstrably weakened oracle.
+
+### Actual catalog modifications — batch 2
+
+**Four new signals (all have Supporting Publications):**
+- [TE-033](../../../signals/testing/TE-033.md) — failure-unsafe persistent fixture cleanup
+- [TE-034](../../../signals/testing/TE-034.md) — destructive cleanup without reliable sandbox isolation
+- [TE-035](../../../signals/testing/TE-035.md) — unverified complex assertion/test interpreter
+- [TE-036](../../../signals/testing/TE-036.md) — object equality omits behavior under test
+
+**Eleven existing signals substantively enriched (and chapter references updated):**
+- [TE-006](../../../signals/testing/TE-006.md)
+- [TE-009](../../../signals/testing/TE-009.md)
+- [TE-011](../../../signals/testing/TE-011.md)
+- [TE-012](../../../signals/testing/TE-012.md)
+- [TE-013](../../../signals/testing/TE-013.md)
+- [TE-020](../../../signals/testing/TE-020.md)
+- [TE-026](../../../signals/testing/TE-026.md)
+- [TE-028](../../../signals/testing/TE-028.md)
+- [TE-029](../../../signals/testing/TE-029.md)
+- [TE-031](../../../signals/testing/TE-031.md)
+- [TE-032](../../../signals/testing/TE-032.md)
+
+**Seven existing signals updated with Supporting Publications chapter references only:**
+- [TE-002](../../../signals/testing/TE-002.md)
+- [TE-004](../../../signals/testing/TE-004.md)
+- [TE-005](../../../signals/testing/TE-005.md)
+- [TE-017](../../../signals/testing/TE-017.md)
+- [TE-025](../../../signals/testing/TE-025.md)
+- [TE-027](../../../signals/testing/TE-027.md)
+- [TE-030](../../../signals/testing/TE-030.md)
+
+For signals already attributed to this book in batch 1, the existing Supporting Publications entry was extended with accurate chapter references rather than duplicating the same book as a second source.
+
+### Batch 2 semantic deduplication and exclusions
+**14 overlapping candidate themes mapped to existing signals** without new records: focused suites (TE-004/009); test discovery (TE-005); difficult-to-isolate UI/asynchronous code (TE-006); incidental interaction verification (TE-011/012); excessive implicit/general fixtures (TE-026/032); shared mutable fixtures and tests that cannot run alone (TE-020); persistent data/ID collisions (TE-028); insufficient failure diagnostics (TE-025); conditional assertions (TE-027); permanent test hooks (TE-029); non-self-checking tests (TE-030); duplicate fixture/verification mechanics (TE-031); equivalent parameterized scenarios (TE-013); and missing meaningful fault cases (TE-017).
+
+**Six practice-only candidates rejected:** mandatory test-first development; mandatory preference for state over behavior verification; one-assertion-per-test as a fixed rule; universal use of fake databases; banning every Shared Fixture; and prescribing a specific xUnit/Fit/tool selection without demonstrated project consequences. None is an actionable code-review signal without additional context and evidence.
+
+**Design distinctions:** TE-033 concerns an unreliable lifecycle even when cleanup targets correctly isolated resources; TE-034 concerns destructive scope even when cleanup executes reliably. TE-035 inspects the correctness of reusable comparison code; TE-036 inspects a specific inadequate object-equality contract. Do not report both for the same underlying oracle defect without independent evidence.
+
+### Batch 2 unresolved issues
+- Later detailed reference chapters (15–27) may require revisions to symptoms, aliases, exceptions and overlapping fixture signals.
+- TE-023 exists on unmerged PR #31, so its book citation remains a tracked cross-PR follow-up rather than an incorrectly claimed edit here.
+- Review of source-derived prose and metadata is not a substitute for executing candidate checks against representative real repositories.
+
 ## Open questions / limitations
-- Only Chapters 1–5 have been analyzed in this batch; detailed Chapters 6–27 may justify stronger remediation distinctions, additional signals or merge/reword decisions.
+- Chapters 1–10 have been analyzed. Detailed Chapters 11–27 may justify stronger distinctions, additional signals or merge/reword decisions.
 - Publication reference to pending TE-023 is tracked as a cross-PR dependency rather than falsely claiming a direct edit.
 - Each new signal was reviewed for repository-detectable evidence and contextual exceptions; runtime exercise against example repositories remains future work.
 
 ## Next batch
-**Chapters 6–10**: Test Automation Strategy; xUnit Basics; Transient Fixture Management; Persistent Fixture Management; Result Verification.
+**Chapters 11–15**: Using Test Doubles; Organizing Our Tests; Testing with Databases; A Roadmap to Effective Test Automation; Code Smells.
 
 ## Completion
-5/27 numbered chapters reviewed (**18.5%**). Draft PR must remain unmerged and in draft state until all 27 chapters and final consistency/attribution review are complete.
+10/27 numbered chapters reviewed (**37.0%**). Draft PR must remain unmerged and in draft state until all 27 chapters and final consistency/attribution review are complete.
