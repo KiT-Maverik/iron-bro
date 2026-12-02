@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 6, §6.3, pp. 144–147 — Liskov substitutability and inheritance contract"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Refused Bequest"
     link: https://refactoring.guru/smells/refused-bequest
   - title: "Refactoring.Guru — Push Down Field"
