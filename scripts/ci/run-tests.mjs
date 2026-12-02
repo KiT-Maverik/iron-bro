@@ -1,10 +1,10 @@
-import { readdirSync, existsSync } from 'node:fs';
+import { readdirSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const patterns = JSON.parse((await import(join(root, 'package.json'), { with: { type: 'json' } })).default.workspaces);
+const patterns = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).workspaces;
 const ignored = new Set(['node_modules', 'dist', '.next', 'coverage', '.turbo', '.git']);
 
 function discover(directory, relative = '') {
