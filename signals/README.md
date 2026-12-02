@@ -1,6 +1,6 @@
 # Engineering review signals — provisional catalog
 
-**230 candidate signals** organized into 16 category directories. IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
+**238 candidate signals** organized into 16 category directories. IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
 
 ## How to interpret a candidate
 
@@ -23,8 +23,10 @@ See [the authoring guide](KNOWLEDGE-CONTRACT.md) and [project notes](../PROJECT-
 
 ## Database, backend and API source review (December 2026)
 
-The literature-derived extension adds **DB-001–DB-013**, **BE-001–BE-013**, **API-001–API-017** and **SE-019–SE-024**. Ten pre-existing entries **SE-002**, **SE-010**, **SE-011**, **SE-012**, **SE-013**, **SE-014**, **SE-015**, **SE-016**, **SE-017** and **AR-014** were enriched without renumbering. Two new entries in this PR, **API-004** and **API-006**, also received additional supporting sources. The bibliography contains the exact changed-file inventory, OWASP coverage map and remaining source-audit gaps. See [the source review and attribution index](../docs/research/database-backend-api-publications.md) for all reviewed publications and source-to-signal mapping. Each entry is an investigation prompt, not a claim of confirmed defective code or AI authorship.
+The literature-derived extension adds **DB-001–DB-013**, **BE-001–BE-014**, **API-001–API-024** and **SE-019–SE-024**. Ten pre-existing entries **SE-002**, **SE-010**, **SE-011**, **SE-012**, **SE-013**, **SE-014**, **SE-015**, **SE-016**, **SE-017** and **AR-014** were enriched without renumbering. Two new entries in this PR, **API-004** and **API-006**, also received additional supporting sources. The bibliography contains the exact changed-file inventory, OWASP coverage map and remaining source-audit gaps. See [the source review and attribution index](../docs/research/database-backend-api-publications.md) for all reviewed publications and source-to-signal mapping. Each entry is an investigation prompt, not a claim of confirmed defective code or AI authorship.
 
 The Zalando event-guideline pass additionally covers **event-driven backend** signals BE-009–BE-013 and SE-023, distinguishing delivery retries, ordering, partitioning, schema compatibility and data minimization from unrelated HTTP rules.
 
 SE-024 was user-raised and documents account enumeration through failed authentication/recovery response discrepancies. API-013–API-016 extend Google AIP correctness coverage, while API-017 checks cross-principal API cache isolation; each links relevant primary material.
+
+The latest Google AIP/Zalando pass adds **API-018–API-024** and **BE-014** for partial cross-collection reads, destructive filters, input presence, resource expiration, extensible enums, representation cost, batch atomicity and transaction retries. Existing retry/batch/throttling/cache/compatibility signals received further documentation and diagnostic checks. See the bibliography for the exact 56-source map and coverage limitations.
