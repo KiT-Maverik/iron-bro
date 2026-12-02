@@ -20,10 +20,10 @@ reporter: null
 # Local Variable Reused for Unrelated Values
 
 ## Problem
-The same mutable binding represents distinct concepts at different points in the flow.
+One mutable local binding is assigned values belonging to **different semantic roles**, such as a parsed request followed by a persistence result. The variable name stays the same even though later statements need to interpret it differently.
 
 ## Consequences
-A reader must track hidden changes of meaning, and later edits can use the wrong value.
+A later edit can read the wrong phase's value or make assumptions from its original type or meaning. Branch-specific assignments can make debugging and review harder than using distinct local names.
 
 ## Detection
 Trace a mutable local through assignments and reads, recording what it represents at each point. Flag a binding if it holds conceptually unrelated values—for example, `result` first stores a parsed request and later a database response—and a later use depends on remembering which role it currently has. Check scopes and branches: reusing a loop accumulator for the same quantity is not this issue, even if its numeric value changes.
