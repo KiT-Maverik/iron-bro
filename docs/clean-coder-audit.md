@@ -18,15 +18,27 @@ A recommendation becomes a signal only if an agent can investigate a concrete co
 | 4. Coding | 57–76 | **Enrich existing:** circular-buffer state used by application and interrupt contexts; require a demonstrable concurrent invariant violation. Fatigue/flow and personal process advice are not signals. | CC-016 |
 | 5. Test Driven Development | 77–84 | **Enrich existing:** test-first exposes unnecessary coupling and can help keep structure changeable. No signal for not using TDD itself. | TE-006, CC-037 |
 | 6. Practicing | 85–94 | **No signal:** katas, coding dojos, practice are not observable repository defects. | — |
-| 7. Acceptance Testing | 95–111 | **Pending analysis:** acceptance oracle validity, repeatable manual regression, GUI test coupling, broken CI gate. | — |
-| 8. Testing Strategies | 113–119 | **Pending:** composition and testing-layer gaps; avoid numerical test-pyramid mandates. | — |
-| 9. Time Management | 121–133 | Pending | — |
-| 10. Estimation | 135–148 | Pending | — |
-| 11. Pressure | 149–155 | Pending | — |
-| 12. Collaboration | 157–166 | Pending | — |
-| 13. Teams and Projects | 167–171 | Pending | — |
-| 14. Mentoring, Apprenticeship, and Craftsmanship | 173–185 | Pending | — |
-| Appendix A. Tooling | 187–204 | Pending | — |
+| 7. Acceptance Testing | 95–111 | **3 new:** incorrect acceptance oracle (the book illustrates requirements ambiguity; the test-oracle form is an explicit editorial inference), repeatedly manual acceptance gate, perpetually broken CI baseline. **Enrich existing:** GUI-vs-API test scope, self-validating tests, deliberate test weakening. | **TE-022, TE-023, CI-019**; TE-002, CC-034, TE-018 |
+| 8. Testing Strategies | 113–119 | **1 new:** real production component composition lacks a meaningful wiring/interoperability check. **Enrich existing:** the testing pyramid is a heuristic, not mandatory numerical quotas. | **TE-024**; TE-015 |
+| 9. Time Management | 121–133 | **No new signal:** scheduling, meetings, concentration and time-boxing are not specific reviewable code defects. | — |
+| 10. Estimation | 135–148 | **1 new:** the embedded-software case on pp. 136–137 shows a local edit forcing replacement of 32 separately replaceable ROM chips because the entire executable was globally linked. This is a deployment-coupling signal when independent replacement has real cost. Probability/PERT/commitments are not code defects. | **AR-024** |
+| 11. Pressure | 149–155 | **Existing:** knowingly sacrificing necessary checks for a deadline is already covered by CC-023/TE-018. Stress response and professional boundaries are not code evidence. | CC-023, TE-018 (no new ID) |
+| 12. Collaboration | 157–166 | **No new signal:** team communication, collective ownership and pairing are collaboration practices; absence of pairing is not itself a defect. | — |
+| 13. Teams and Projects | 167–171 | **No new signal:** team staffing and project allocation are management decisions; no separately verifiable code failure mode established. | — |
+| 14. Mentoring, Apprenticeship, and Craftsmanship | 173–185 | **No new signal:** knowledge transfer, teaching and apprenticeship are not independently diagnosable defects in code. | — |
+| Appendix A. Tooling | 187–204 | **Enrich existing:** local and CI environment mismatch, test discovery, test order isolation, and the importance of restoring a broken build baseline. No universal requirements for a particular IDE, SCM, CI server or testing framework. | CI-009, CI-010, TE-005, TE-020, CI-019 |
+
+## New signals produced
+
+| ID | Source | Primary observable failure mode | Distinct from |
+| --- | --- | --- | --- |
+| TE-022 | Ch. 7, pp. 99–103, 107–109 | A verified acceptance oracle contradicts the independently established requirement | AI-specific second-edition CC-055; TE-021 fixtures; CC-023 missing protection |
+| TE-023 | Ch. 7, pp. 100–105 | Repeatedly executing stable acceptance checks manually has material regression cost/omission risk | CC-034 automatic run with no machine verdict; CC-023 isolated unprotected behavior |
+| CI-019 | Ch. 7, pp. 110–111; App. A, p. 197 | A required red build is normalized while integration continues | TE-018 changing checks to fake green; CI-009 divergent environments |
+| TE-024 | Ch. 8, pp. 117–118 | Production component wiring/communication has no representative check | CC-032 external-provider API semantics; TE-006 focused testability |
+| AR-024 | Ch. 10, pp. 136–137 | A local code change forces materially costly replacement of unrelated independently replaceable deployment units | CI-004 unnecessary build scope; pending second-edition CC-052/CC-053 |
+
+All new signals are **literature-derived**, not observed incidents; claims beyond the book's concrete examples are clearly editorially qualified. New codes use the respective primary category (`TE`, `CI`, `AR`), not an arbitrary new book-based category. Existing IDs preserve their original source/reporter attribution.
 
 ## Deduplication boundaries
 
@@ -40,6 +52,6 @@ A recommendation becomes a signal only if an agent can investigate a concrete co
 
 - [x] Confirmed 2011 edition and page ranges from the user-uploaded PDF.
 - [x] Reviewed Chapters 1–6; added attribution to mapped existing signals, preserving ID, origin and reporter.
-- [ ] Review Chapters 7–8; introduce independent candidates only when distinct.
-- [ ] Review Chapters 9–14 and Appendix A sequentially.
-- [ ] Validate unique IDs, metadata, cited source fidelity, semantic overlap and repo checks; independent editorial review before Ready for Review.
+- [x] Reviewed Chapters 7–8 in sequence and created TE-022, TE-023, TE-024, CI-019 with cited source and exceptions.
+- [x] Reviewed Chapters 9–14 and Appendix A; created AR-024 from a specific deployment case; enriched existing testing/CI records.
+- [ ] Verify unique IDs and metadata/frontmatter against the current repository validator; inspect the complete PR diff and branch checks. Source pages and duplicate boundaries were reviewed manually, but executable checks and independent editorial review have **not** been completed.
