@@ -25,7 +25,8 @@
 | 6 | Functional Programming | **Reviewed** | 0 new; enriched **CC-016** with confined mutability / atomicity source |
 | 7 | SRP: The Single Responsibility Principle | **Reviewed** | 0 new; enriched **AR-005** with actor-based change drivers, accidental cross-policy sharing and merge-risk evidence |
 | 8 | OCP: The Open-Closed Principle | **Reviewed** | 0 new; **AR-005**, **CC-009**, **CC-028** enriched with Chapter 8 supporting publications and diagnostic examples |
-| 9–11 | Remaining SOLID principles | Pending | Inspect separately |
+| 9 | LSP: The Liskov Substitution Principle | **Reviewed** | 0 new; **RG-CS-007** and **RG-CS-006** enriched directly in their owning open PR #30, each with a Clean Architecture supporting publication |
+| 10–11 | Remaining SOLID principles | Pending | Inspect separately |
 | 12–14 | Component principles | Pending | Inspect separately |
 | 15–29 | Architecture | Pending | Inspect separately |
 | 30–34 | Details and case studies | Pending | Inspect separately |
@@ -121,6 +122,25 @@
 
 **Decision:** **0 new signals; 3 existing signals enriched**, all with explicit supporting-publication entries. The cases have sufficient overlap with existing signals to avoid a redundant OCP signal.
 
+### Chapter 9 — LSP: The Liskov Substitution Principle (supplied PDF pp. 75–79)
+
+**Main claim:** substitutability concerns observable behavior of a consumer when a conforming implementation is replaced, **not** simply class inheritance or method names. The chapter deliberately moves from class hierarchies to interchangeable REST service contracts.
+
+**Source examples inspected:**
+
+1. **License/Billing (PDF pp. 75–76; Figure 9.1).** The `PersonalLicense` and `BusinessLicense` algorithms differ, but each honors `License.calcFee()` as used by `Billing`. This is an acceptable implementation variant, not a code smell.
+2. **Square/Rectangle (PDF pp. 76–77; Figure 9.2).** A client may set `Rectangle` width and height independently and expect their product as the area. A `Square` that couples both setters violates that behavioral contract even though it exposes the expected method names. The defect is **false subtype substitutability**, not the word "Square" or the use of inheritance alone.
+3. **Taxi-dispatch REST integration (PDF pp. 77–79).** An aggregator builds standardized dispatch requests to third-party services. One provider expects `dest` where the shared request contract specifies `destination`, creating provider-specific command formatting. The author describes special-case logic and a configuration-driven workaround. The issue is a broken shared **service interface contract**, even without object-oriented inheritance.
+
+**Existing signals enriched directly in the owning [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30):**
+
+- **RG-CS-007 — Refused Bequest** (`signals/refactoring-guru/code-smells/object-orientation-abusers/refused-bequest.md`): appended `Clean Architecture`, Chapter 9, pp. 75–77 to **supportingPublications**, plus a bottom book source note and precise detection/remediation for subtype invariants and client-visible expectations. Preserved the existing ID and Refactoring.Guru sources.
+- **RG-CS-006 — Alternative Classes with Different Interfaces** (`signals/refactoring-guru/code-smells/object-orientation-abusers/alternative-classes-with-different-interfaces.md`): appended `Clean Architecture`, Chapter 9, pp. 77–79 to **supportingPublications**, plus a bottom book source note and guidance for comparing and adapting inconsistent REST request schemas. Preserved the existing ID and Refactoring.Guru sources.
+
+**Other matches not treated as standalone findings:** **RG-CS-008** (Switch Statements) can describe the secondary provider-specific conditional, but the underlying problem is the contract mismatch and should be reported once. **CC-009** concerns reversed dependency direction rather than substitutability; **CC-028** concerns the cost of an unsuitable extension model. Neither receives a generic chapter citation in the absence of its particular diagnostic condition. A purposeful, correctly normalized vendor adapter is not inherently defective.
+
+**Decision:** **0 new signals; 2 existing signals enriched in PR #30.** Since those documents are owned by another open PR, the source edits were made in **its existing branch**, not copied into PR #38. Chapter 9 is complete; PR #38's file diff will therefore show a ledger update, while the signal publication edits are in PR #30.
+
 ## Next chapter
 
-Chapter 9 — *LSP: The Liskov Substitution Principle* (supplied PDF pp. 75–79). Check both class-level substitution and the chapter's REST-service interoperability example against existing substitutability and API-contract signals.
+Chapter 10 — *ISP: The Interface Segregation Principle* (supplied PDF pp. 80–82). Compare dependency on unused capabilities and transitive framework/database baggage against existing architectural, dependency and type-contract signals before creating any new signal.
