@@ -6,6 +6,8 @@ source: ai
 basis: literature-derived
 categories: ["database","reliability"]
 supportingPublications:
+  - title: "Martin Kleppmann, Designing Data-Intensive Applications (Sixth Early Release, July 2016), Ch. 7 — The need for multi-object transactions, printed pp. 222–223"
+    link: "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/"
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 5 — Keyless Entry, pp. 65–72"
     link: "https://www.pragprog.com/titles/bksqla/"
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 7 — Polymorphic Associations, pp. 89–101"
@@ -33,5 +35,6 @@ SQLA-007 covers type-discriminated references to multiple tables, where target i
 Cross-service/store references, deliberately weak historical references and constrained platforms may require explicit alternative policies. A nullable relationship is not a violation when null is legitimate. Do not add destructive cascading behavior by default.
 
 ## Supporting publications
+- [Martin Kleppmann, Designing Data-Intensive Applications (Sixth Early Release, July 2016), Ch. 7 — The need for multi-object transactions, printed pp. 222–223](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/) — Coordinated multi-object changes may be required to maintain intended reference validity under failures and concurrency.
 - [Bill Karwin, SQL Antipatterns (2010), Ch. 5 — Keyless Entry, pp. 65–72](https://www.pragprog.com/titles/bksqla/) — Pragmatic Bookshelf, first printing, ISBN 978-1-934356-55-5.
 - [Bill Karwin, SQL Antipatterns (2010), Ch. 7 — Polymorphic Associations, pp. 89–101](https://www.pragprog.com/titles/bksqla/)
