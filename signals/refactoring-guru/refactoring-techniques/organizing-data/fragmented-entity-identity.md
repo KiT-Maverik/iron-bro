@@ -3,7 +3,7 @@ id: RG-RT-006
 name: "Fragmented Entity Identity"
 summary: "Multiple mutable copies of a single logical entity lack an intentional ownership strategy."
 source: ai
-categories: ["architecture","types"]
+categories: ["architecture","types","code-quality"]
 architectureStyles: ["agnostic"]
 languages: ["agnostic"]
 frameworks: ["agnostic"]
