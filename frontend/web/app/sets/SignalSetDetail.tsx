@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useGetSignalSet, useListBooks } from '@iron-bro/api-hooks/endpoints/visitor';
 import { categoryLabel } from '../signals/_utils/categoryLabel';
+import { SignalSetAnalytics } from './SignalSetAnalytics';
 import styles from './setDetails.module.css';
 
 export function SignalSetDetail({setId}: {setId: string}) {
@@ -39,6 +40,7 @@ export function SignalSetDetail({setId}: {setId: string}) {
                     </div>
                 </div>)}</div> : <p>No published signals in this set yet.</p>}
         </section>
+        <SignalSetAnalytics setId={set.id}/>
         <section aria-label="Included signals">
             <h2>Signals in this set</h2>
             <div className={styles.signals}>{set.signals.map(signal => <div key={signal.id} className={styles.signal}>

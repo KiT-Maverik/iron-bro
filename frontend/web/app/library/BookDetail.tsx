@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useGetBook, useGetSignalSet } from '@iron-bro/api-hooks/endpoints/visitor';
 import { categoryLabel } from '../signals/_utils/categoryLabel';
+import { SignalSetAnalytics } from '../sets/SignalSetAnalytics';
 import styles from './library.module.css';
 
 function BookCategories({setId}: {setId: string}) {
@@ -40,6 +41,7 @@ export function BookDetail({slug}: {slug: string}) {
                 {book.authorDescription && <section><h2>About the author</h2><p className={styles.prose}>{book.authorDescription}</p></section>}
                 {book.isbn && <p className={styles.meta}>ISBN: {book.isbn}</p>}
                 <BookCategories setId={book.signalSetId}/>
+                <SignalSetAnalytics setId={book.signalSetId}/>
                 <div className={styles.links}>
                     <Link href={`/sets/${encodeURIComponent(book.signalSetId)}`}>Explore the signal set ↗</Link>
                     {book.url && <a href={book.url} target="_blank" rel="noopener noreferrer">Publisher / book website ↗</a>}

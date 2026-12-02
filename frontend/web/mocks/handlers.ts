@@ -6,7 +6,7 @@ import {
   GetSignal_Output_Schema,
   ListSignals_Input_Schema,
   ListSignals_Output_Schema,
-  ListSignalSets_Output_Schema, GetSignalSet_Output_Schema, PublicSignalSummary_Schema,
+  ListSignalSets_Output_Schema, GetSignalSet_Output_Schema, PublicSignalSummary_Schema, GetSignalSetAnalytics_Output_Schema,
   ListBooks_Output_Schema, GetBook_Output_Schema,
   PublicSignalSummary_Schema,
   GetReporter_Input_Schema,
@@ -51,6 +51,14 @@ export const signalHandlers = [
   http.get(`${booksEndpoint}/:slug`, ({params}) => params.slug === mockBook.slug
     ? HttpResponse.json(GetBook_Output_Schema.parse(mockBook))
     : HttpResponse.json({code:'BOOK_NOT_FOUND', message:'Book not found'}, {status:404})),
+  http.get(`${setsEndpoint}/:id/analytics`, ({params}) => {
+    const set = mockSignalSets.find(item => item.id === params.id);
+    if (!set) return HttpResponse.json({code:'SET_NOT_FOUND', message:'Signal set not found'}, {status:404});
+    return HttpResponse.json(GetSignalSetAnalytics_Output_Schema.parse({
+        setId:set.id, available:false, setPageRequests:null, issuedChecks:null,
+        checked:null, suspected:null, confirmed:null, falsePositive:null, confirmationRate:null,
+    }));
+  }),
   http.get(`${setsEndpoint}/:id`, ({params}) => {
     const set = mockSignalSets.find(item => item.id === params.id);
     if (!set) return HttpResponse.json({code:'SET_NOT_FOUND', message:'Signal set not found'}, {status:404});
