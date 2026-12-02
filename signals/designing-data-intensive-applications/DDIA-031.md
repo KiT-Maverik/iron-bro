@@ -21,9 +21,10 @@ A processor joins historical user activity, transaction or inventory events with
 - Consumers running at different times can produce conflicting derived data from identical event history.
 
 ## Detection
-- Identify whether enrichment is defined as 'latest value at processing time' or 'value as of event time'; inspect temporal joins, CDC version histories, stream partitions and table update ordering.
-- Replay a historical event before and after a reference-record update and compare outputs; examine whether changes are timestamped and whether out-of-order table updates have a defined rule.
-- Distinguish this from DDIA-023's generic mutable external input in batch retries and BE-010's older event overwriting new projection state. Prefer this signal for a specific incorrect temporal-join contract.
+- Determine whether the contract requires reference values **at event time** or the current value at processing time. Trace where the join obtains its reference version: latest-state table lookup, CDC history, bitemporal/effective-time table, or versioned snapshot.
+- Replay an event from before a price/profile change both before and after the reference update. Verify the same historical version is selected, including exact validity-boundary timestamps, out-of-order reference updates and late events. Inspect whether the historical versions needed for the replay horizon are retained.
+- Check whether the timestamp denotes the business-valid time or only the database commit/processing time; a timestamped update log is not automatically a valid as-of reference history when retroactive corrections are possible.
+- Prefer this signal to DDIA-023 when the concrete problem is a temporal-join contract, not generic nondeterministic input to a replayable task. Keep BE-010 for a distinct out-of-order projection overwrite.
 
 ## Remediation
 - Use versioned reference snapshots or a temporal/as-of join with effective timestamps and a defined late-arrival ordering policy when historical semantics are required.
