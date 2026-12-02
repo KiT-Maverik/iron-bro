@@ -22,10 +22,10 @@ reporter: null
 # Opaque Complex Expressions
 
 ## Problem
-Nested arithmetic, boolean or transformation expressions bury intermediate concepts in one line.
+An expression combines multiple transformations, units or decisions in a form that hides intermediate domain meaning. A reviewer must mentally reconstruct which intermediate values are being compared or rounded, and the code gives no useful names for those steps. This is about *obscured intent*, not a fixed operator count.
 
 ## Consequences
-Mistakes become harder to review and repeated subexpressions are difficult to explain.
+Incorrect precedence, grouping or conversion can survive review because the intended intermediate result is unclear. Reusing the same calculation elsewhere may duplicate an unrecognized business rule.
 
 ## Detection
 Inspect expressions that combine multiple predicates, nested ternaries, arithmetic conversions or transformations. Ask the reviewer to restate the intermediate concepts without relying on a comment; identify a specific ambiguous branch, unit, domain term or repeated subexpression. For example, `price * (1 - discount) * (1 + tax)` may benefit from named net-price and tax steps if their rounding rules differ; `a && b` rarely does. Check operator precedence, short-circuiting and whether proposed names reveal intent rather than merely mirroring syntax.
