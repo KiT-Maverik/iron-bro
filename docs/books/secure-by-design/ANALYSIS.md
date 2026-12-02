@@ -314,3 +314,11 @@ This review was performed **after** the chapter-extraction and integration audit
 - **Structural verification:** all 44 PR signal documents were re-fetched and checked for required headings, ID/name, recognized category values, explicit `reporter`, structured `supportingPublications` and the book citation. The three Refactoring.Guru files use intentional named slugs with separate canonical `RG-CS-...` IDs; these are not filename/ID errors. No new YAML field or unsupported category was introduced.
 - **Validation not run:** `npm run code:format:check`, `npm run code:lint`, `npm run code:check-types` require a full installed checkout; they were not executed through this GitHub connector. GitHub Actions and commit-status checks had no runs/statuses on the inspected follow-up head. A custom document-structure audit is **not** an executable repository quality gate.
 - **PR state:** remain Draft, unmerged and not marked Ready for Review; independent human/agent review and actual execution of available quality gates remain before merge. Do not treat earlier "mergeable clean" snapshots as current mergeability guarantees.
+
+## Post-review master integration for PR #67 — 2026-12-02
+
+The final merge attempt discovered that `master` had advanced by **215 commits** relative to merge base `0fee71d4344f933bc1c1b3dc26b6ccc50e735603`. The independent-review branch had **10 overlapping files** with the updated `master`.
+
+All 10 were manually reconciled while keeping the newly added book citations and relevant detection guidance: `API-028`, `AR-005`, `AR-015`, `BE-005`, `RG-CS-004` (long-parameter-list), `REL-019`, `TE-024`, `TY-006`, `TY-007` and `TY-009`. In the three `TY-*` files, the newer *Effective TypeScript* source citations and expanded diagnostic guidance from `master` were preserved together with the *Secure by Design* material. Other changed files were taken from the PR without overwriting unrelated `master` changes.
+
+This entry records **content-level conflict reconciliation**, not proof that the full repository's executable test, lint, type or formatting gates passed. The final PR merge commit and GitHub merge status are authoritative for whether the integrated tree was accepted.

@@ -6,6 +6,8 @@ source: ai
 basis: literature-derived
 categories: ["database","performance"]
 supportingPublications:
+  - title: "Scott W. Ambler and Pramod J. Sadalage, Refactoring Databases: Evolutionary Database Design (2006), Ch. 9 — Introduce Index (PDF pp. 246–248)"
+    link: "https://www.informit.com/store/refactoring-databases-evolutionary-database-design-9780321293534"
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 13 — Index Shotgun, pp. 148–160"
     link: "https://www.pragprog.com/titles/bksqla/"
 reporter: null
@@ -29,4 +31,5 @@ Use workload measurement, plan inspection and representative experiments to nomi
 New systems with unknown workloads may reasonably start with a conservative estimate. Rare disaster-recovery, reporting or integrity-enforcing indexes can be essential. A wider index does not automatically replace a narrower index. DB-005 addresses an actual query-plan mismatch, not independent write overhead.
 
 ## Supporting publications
+- [Ambler and Sadalage, *Refactoring Databases* (2006), Ch. 9 — Introduce Index (PDF pp. 246–248)](https://www.informit.com/store/refactoring-databases-evolutionary-database-design-9780321293534)
 - [Bill Karwin, SQL Antipatterns (2010), Ch. 13 — Index Shotgun, pp. 148–160](https://www.pragprog.com/titles/bksqla/) — Pragmatic Bookshelf, first printing, ISBN 978-1-934356-55-5.
