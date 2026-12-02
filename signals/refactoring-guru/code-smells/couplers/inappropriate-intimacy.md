@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.2 p. 567 — excessive cross-class knowledge"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Inappropriate Intimacy"
     link: https://refactoring.guru/smells/inappropriate-intimacy
   - title: "Refactoring.Guru — Move Field"
