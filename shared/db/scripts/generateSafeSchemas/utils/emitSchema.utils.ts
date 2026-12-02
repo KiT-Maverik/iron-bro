@@ -49,6 +49,14 @@ export const emitSchema = (schema: unknown, metadataOverride?: SchemaMetadata): 
         case 'enum':
             return emitEnumSchema(definition);
 
+        case 'literal': {
+            const values = definition.values;
+            if (!Array.isArray(values) || values.length !== 1 || typeof values[0] !== 'string') {
+                throw new Error('Only single string Zod literals can be generated.');
+            }
+            return `z.literal(${JSON.stringify(values[0])})`;
+        }
+
         case 'array':
             return emitArraySchema(definition, metadata, emitSchema);
 

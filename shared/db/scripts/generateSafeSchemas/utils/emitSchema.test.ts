@@ -54,6 +54,10 @@ describe('Scripts', () => {
                     assert.match(result, /z\.array/);
                 });
 
+                test('emits single string literals used by project disclosure', () => {
+                    assert.equal(emitSchema(z.literal('withheld')), 'z.literal("withheld")');
+                });
+
                 test('emits union schemas', () => {
                     const result = emitSchema(z.union([z.string(), z.number()]));
                     assert.match(result, /z\.union/);
