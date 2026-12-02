@@ -12,6 +12,7 @@
     "index.ts",
     "query.client.ts",
     "endpoints/visitor/index.ts",
+    "endpoints/visitor/useListSignalSets.ts",
     "endpoints/visitor/signals/*.ts",
     "endpoints/visitor/reporters/*.ts",
     "types/index.ts",

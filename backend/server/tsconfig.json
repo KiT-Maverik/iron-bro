@@ -22,10 +22,12 @@
     "lib/postgres.ts",
     "routes/mcp/**/*.ts",
     "routes/visitor/signals/**/*.ts",
+    "routes/visitor/sets/**/*.ts",
     "routes/visitor/reporters/**/*.ts",
     "routes/user/**/*.ts",
     "services/mcp/**/*.ts",
     "services/signals/**/*.ts",
+    "services/sets/**/*.ts",
     "services/reporters/**/*.ts",
     "services/reporterProfile/**/*.ts",
     "scripts/smoke.ts"

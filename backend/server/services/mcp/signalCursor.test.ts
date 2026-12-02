@@ -49,10 +49,11 @@ test('equivalent filter order and withheld/unknown facets do not invalidate curs
   assert.equal(readSignalCursor(reordered), 'AR-002');
 });
 
-test('cursor rejects changed category, tech filter, malformed token and unknown version', () => {
+test('cursor rejects changed category, setId, tech filter, malformed token and unknown version', () => {
   const cursor = makeSignalCursor(filters, 'AR-002');
   const invalid = [
     {...filters, category: 'security' as const, cursor},
+    {...filters, setId: 'other-set', cursor},
     {...filters, projectContext: {frameworks: ['angular']}, cursor},
     {...filters, architectureStyles: ['monolith'], cursor},
     {...filters, cursor: '!invalid!'},
@@ -91,4 +92,13 @@ test('both tool output contracts require metadata and reject inconsistent types'
   assert.deepEqual(premiumSchema.parse(page), page);
   assert.equal(schema.safeParse({totalMatches: -1, hasMore: true, nextCursor: null}).success, false);
   assert.equal(premiumSchema.safeParse({totalMatches: 27, hasMore: 'yes', nextCursor: null}).success, false);
+});
+
+
+test('set-only cursors can be paginated and cannot switch sets', () => {
+  const request = GetSignals_Input_Schema.parse({setId:'clean-code', size:2});
+  const cursor = makeSignalCursor(request, 'CI-001');
+  assert.equal(readSignalCursor({...request, cursor}), 'CI-001');
+  assert.throws(() => readSignalCursor({...request, setId:'design-patterns', cursor}),
+    (error:unknown) => error instanceof McpHttpError && error.code === 'INVALID_CURSOR');
 });

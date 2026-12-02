@@ -1,4 +1,6 @@
-import { boolean, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { inArray, sql } from 'drizzle-orm';
+import { boolean, check, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { reporterProfileConstraints } from '../constants/reporterProfile.constraints.js';
 import { Users_Table } from './user.table';
 
 /** Optional contributor identity; never inferred from mere authentication. */
@@ -9,9 +11,21 @@ export const ReporterProfiles_Table = pgTable('reporter_profiles', {
     firstName: text('first_name').notNull(),
     lastName: text('last_name').notNull(),
     linkedinUrl: text('linkedin_url').notNull(),
+    /** Optional professional link; not identity verification. */
+    githubUrl: text('github_url'),
+    professionalBackground: text('professional_background', { enum: reporterProfileConstraints.professionalBackground.enum }),
+    engineeringExperience: text('engineering_experience', { enum: reporterProfileConstraints.engineeringExperience.enum }),
+    aiCodingExperience: text('ai_coding_experience', { enum: reporterProfileConstraints.aiCodingExperience.enum }),
+    aiCodingAdoption: text('ai_coding_adoption', { enum: reporterProfileConstraints.aiCodingAdoption.enum }),
     showOnLeaderboard: boolean('show_on_leaderboard').notNull().default(false),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
-});
+}, (table) => [
+    check('reporter_profiles_github_url_valid', sql`${table.githubUrl} IS NULL OR length(btrim(${table.githubUrl})) BETWEEN 1 AND 2048`),
+        check('reporter_profiles_professional_background_valid', sql`${table.professionalBackground} IS NULL OR ${inArray(table.professionalBackground, [...reporterProfileConstraints.professionalBackground.enum]).inlineParams()}`),
+        check('reporter_profiles_engineering_experience_valid', sql`${table.engineeringExperience} IS NULL OR ${inArray(table.engineeringExperience, [...reporterProfileConstraints.engineeringExperience.enum]).inlineParams()}`),
+        check('reporter_profiles_ai_coding_experience_valid', sql`${table.aiCodingExperience} IS NULL OR ${inArray(table.aiCodingExperience, [...reporterProfileConstraints.aiCodingExperience.enum]).inlineParams()}`),
+        check('reporter_profiles_ai_coding_adoption_valid', sql`${table.aiCodingAdoption} IS NULL OR ${inArray(table.aiCodingAdoption, [...reporterProfileConstraints.aiCodingAdoption.enum]).inlineParams()}`),
+]);
 export type ReporterProfile_Select = typeof ReporterProfiles_Table.$inferSelect;
 export type ReporterProfile_Insert = typeof ReporterProfiles_Table.$inferInsert;

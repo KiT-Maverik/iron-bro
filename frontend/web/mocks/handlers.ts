@@ -6,6 +6,8 @@ import {
   GetSignal_Output_Schema,
   ListSignals_Input_Schema,
   ListSignals_Output_Schema,
+  ListSignalSets_Output_Schema, GetSignalSet_Output_Schema, PublicSignalSummary_Schema, GetSignalSetAnalytics_Output_Schema,
+  ListBooks_Output_Schema, GetBook_Output_Schema,
   PublicSignalSummary_Schema,
   GetReporter_Input_Schema,
   ListReporters_Input_Schema,
@@ -13,9 +15,19 @@ import {
 } from '@iron-bro/contracts/api';
 
 import { mockSignals } from './fixtures';
+import { mockSignalSets } from './sets';
 
 const apiOrigin = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000';
 const listEndpoint = new URL(`${apiModule.visitor}${visitorRoute.signal.index}`, apiOrigin).toString();
+const setsEndpoint = new URL(`${apiModule.visitor}${visitorRoute.set.index}`, apiOrigin).toString();
+const booksEndpoint = new URL(`${apiModule.visitor}${visitorRoute.book.index}`, apiOrigin).toString();
+const mockBook = {
+  id: '11111111-1111-4111-8111-111111111111', slug:'development-book',
+  title:'Development book example', authors:['Example author'], coverUrl:null,
+  publicationYear:null, signalSetId:'development-cross-category',
+  subtitle:null, description:'Development-only catalog illustration.',
+  authorDescription:null, url:null, isbn:null,
+};
 const reportersEndpoint = new URL(`${apiModule.visitor}${visitorRoute.reporter.index}`, apiOrigin).toString();
 
 const summary = (signal: (typeof mockSignals)[number]) =>
@@ -31,6 +43,36 @@ const summary = (signal: (typeof mockSignals)[number]) =>
   });
 
 export const signalHandlers = [
+  http.get(booksEndpoint, () => HttpResponse.json(ListBooks_Output_Schema.parse({books: [{
+    id:mockBook.id, slug:mockBook.slug, title:mockBook.title,
+    authors:mockBook.authors, coverUrl:mockBook.coverUrl,
+    publicationYear:mockBook.publicationYear, signalSetId:mockBook.signalSetId,
+  }]}))),
+  http.get(`${booksEndpoint}/:slug`, ({params}) => params.slug === mockBook.slug
+    ? HttpResponse.json(GetBook_Output_Schema.parse(mockBook))
+    : HttpResponse.json({code:'BOOK_NOT_FOUND', message:'Book not found'}, {status:404})),
+  http.get(`${setsEndpoint}/:id/analytics`, ({params}) => {
+    const set = mockSignalSets.find(item => item.id === params.id);
+    if (!set) return HttpResponse.json({code:'SET_NOT_FOUND', message:'Signal set not found'}, {status:404});
+    return HttpResponse.json(GetSignalSetAnalytics_Output_Schema.parse({
+        setId:set.id, available:false, setPageRequests:null, issuedChecks:null,
+        checked:null, suspected:null, confirmed:null, falsePositive:null, confirmationRate:null,
+    }));
+  }),
+  http.get(`${setsEndpoint}/:id`, ({params}) => {
+    const set = mockSignalSets.find(item => item.id === params.id);
+    if (!set) return HttpResponse.json({code:'SET_NOT_FOUND', message:'Signal set not found'}, {status:404});
+    const signals = mockSignals.filter(s => set.signalIds.includes(s.id)).map(s => PublicSignalSummary_Schema.parse(s));
+    const counts = new Map<string,number>();
+    for (const signal of signals) for(const category of new Set(signal.categories)) counts.set(category, (counts.get(category) ?? 0) + 1);
+    return HttpResponse.json(GetSignalSet_Output_Schema.parse({
+        id:set.id, name:set.name, description:set.description, signals, signalCount:signals.length,
+        categories:[...counts].map(([category,count])=>({category,count})),
+    }));
+  }),
+  http.get(setsEndpoint, () => HttpResponse.json(ListSignalSets_Output_Schema.parse({
+    sets: mockSignalSets.map(({id, name, description}) => ({id, name, description})),
+  }))),
   http.get(listEndpoint, ({ request }) => {
     const params = new URL(request.url).searchParams;
     // Match the strict backend contract rather than silently accepting duplicate parameters.
@@ -49,9 +91,12 @@ export const signalHandlers = [
       );
     }
 
-    const { category, limit, cursor } = parsed.data;
+    const { category, setId, limit, cursor } = parsed.data;
+    const set = mockSignalSets.find(item => item.id === setId);
     const matching = mockSignals
-      .filter((signal) => signal.categories.includes(category) && (!cursor || signal.id > cursor))
+      .filter((signal) => (!category || signal.categories.includes(category)) &&
+        (!setId || (set ? set.signalIds.includes(signal.id) : false)) &&
+        (!cursor || signal.id > cursor))
       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
     const page = matching.slice(0, limit);
