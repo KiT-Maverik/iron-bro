@@ -6,6 +6,8 @@ source: ai
 basis: literature-derived
 categories: ["database","reliability"]
 supportingPublications:
+  - title: "Scott W. Ambler and Pramod J. Sadalage, Refactoring Databases: Evolutionary Database Design (2006), Ch. 2 §2.2.3 — Adding a column can break positional database consumers"
+    link: "https://www.informit.com/store/refactoring-databases-evolutionary-database-design-9780321293534"
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 19 — Implicit Columns, pp. 214–220"
     link: "https://www.pragprog.com/titles/bksqla/"
   - title: "Bill Karwin, SQL Antipatterns (2010), Appendix A — Rules of Normalization, p. 295"
@@ -33,5 +35,6 @@ Explicitly name target and source columns for durable statements; alias ambiguou
 Ad hoc inspection, controlled bulk imports with a versioned column-order contract, or stable ORM-managed complete-entity mappings can be legitimate. COUNT(*) is not a wildcard projection defect. DB-003 covers excess data cost; SE-013 covers actual inappropriate exposure; report the specific mechanism.
 
 ## Supporting publications
+- [Ambler and Sadalage, *Refactoring Databases* (2006), Ch. 2 §2.2.3 — Adding a column can break positional database consumers](https://www.informit.com/store/refactoring-databases-evolutionary-database-design-9780321293534)
 - [Bill Karwin, SQL Antipatterns (2010), Ch. 19 — Implicit Columns, pp. 214–220](https://www.pragprog.com/titles/bksqla/) — Pragmatic Bookshelf, first printing, ISBN 978-1-934356-55-5.
 - [Bill Karwin, SQL Antipatterns (2010), Appendix A — Rules of Normalization, p. 295](https://www.pragprog.com/titles/bksqla/)

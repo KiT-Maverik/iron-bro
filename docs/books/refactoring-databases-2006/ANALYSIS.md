@@ -64,9 +64,10 @@
 ## Batch 1 changed records and disposition
 
 - **New:** DB-015, DB-016, DB-017.
-- **Existing substantively enriched / publication added:** DB-008, DB-009, SQLA-020, SQLA-024, SQLA-025, SQLA-008 (consult actual PR diff).
-- **Existing, publication only:** SQLA-028 (consult actual PR diff).
+- **Existing substantively enriched and publication added:** DB-008, DB-009, SQLA-024, SQLA-025.
+- **Existing publication only:** SQLA-008, SQLA-020, SQLA-028.
 - **Rejected or folded into existing:** oversized table without measured workload, fear-of-change as a standalone code smell, unconditional TDD and DAO mandates, prescribed triggers or deployment windows, duplicate EAV/delimited fields signals, migration processes already covered by SQLA-024/DB-008.
+- **Batch 1 total:** 3 new signals, 4 existing substantively enriched, 3 existing publication-only; other concerns rejected or deduplicated as listed above.
 - **Outstanding:** sequential audit of chapters 6–11; recheck coverage against concurrent catalog PRs and validate all references before final review.
 
 All cited findings must be independently corroborated from inspected repository artifacts before an agent reports a concrete defect.
