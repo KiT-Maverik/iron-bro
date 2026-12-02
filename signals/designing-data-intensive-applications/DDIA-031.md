@@ -1,0 +1,37 @@
+---
+id: DDIA-031
+name: "Stream-Table Enrichment Uses Wrong Historical State Version"
+summary: "A time-dependent stream join enriches events against whichever reference state is currently available, although the output requires the reference values valid when each event occurred."
+source: ai
+basis: literature-derived
+categories: ["data-engineering", "database", "backend"]
+supportingPublications:
+  - title: "Martin Kleppmann, Designing Data-Intensive Applications (Sixth Early Release, July 2016), Ch. 11 — Processing Streams; Stream-table join; Time-dependence of joins, printed pp. 458–460"
+    link: "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/"
+reporter: null
+---
+
+# Stream-Table Enrichment Uses Wrong Historical State Version
+
+## Problem
+A processor joins historical user activity, transaction or inventory events with a mutable customer/profile/price table. The contract requires attributes at event time, but the implementation uses the current table contents or nondeterministic cross-stream arrival ordering. Replaying the same events after a profile change then changes historical results.
+
+## Consequences
+- Rebuilt historical reports, prices or attribution may drift with later profile updates even though the original input events did not change.
+- Consumers running at different times can produce conflicting derived data from identical event history.
+
+## Detection
+- Identify whether enrichment is defined as 'latest value at processing time' or 'value as of event time'; inspect temporal joins, CDC version histories, stream partitions and table update ordering.
+- Replay a historical event before and after a reference-record update and compare outputs; examine whether changes are timestamped and whether out-of-order table updates have a defined rule.
+- Distinguish this from DDIA-023's generic mutable external input in batch retries and BE-010's older event overwriting new projection state. Prefer this signal for a specific incorrect temporal-join contract.
+
+## Remediation
+- Use versioned reference snapshots or a temporal/as-of join with effective timestamps and a defined late-arrival ordering policy when historical semantics are required.
+- Persist enough historical lookup changes for deterministic replay and test both old and new versions around update boundaries.
+
+## Exceptions
+- Enriching with deliberately current values is valid for up-to-date personalisation and live notifications.
+- When the reference attributes are immutable or the contract tolerates current-value enrichment, historical versioning is unnecessary.
+
+## Supporting publications
+- [Martin Kleppmann, Designing Data-Intensive Applications (Sixth Early Release, July 2016), Ch. 11 — Processing Streams; Stream-table join; Time-dependence of joins, printed pp. 458–460](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/) — chapter section and page numbers refer to the supplied 2016 early-release PDF, not the final 2017 edition.
