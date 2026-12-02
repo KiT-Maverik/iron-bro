@@ -38,7 +38,7 @@ The supplied book also includes early praise, foreword by Michael Feathers and a
 
 ## Batch 1 — numbered chapters 1–5
 
-**Source coverage:** five of fifteen numbered chapters fully reviewed (printed pp. 1–53, excluding intervening part title). **Created:** 1 new signal. **Substantively enriched:** 1 existing signal. **Publication-only:** 0 existing signals on this branch. **Rejected/deferred candidate families:** 6, detailed below.
+**Source coverage:** five of fifteen numbered chapters fully reviewed (printed pp. 1–53, excluding intervening part title). **Created:** 1 new signal. **Substantively enriched:** 1 existing signal. **Publication-only:** 0 existing signals on this branch. **Not promoted as new signals:** 6 candidate families (4 rejected; 1 deferred to Chapters 7–8; 1 mapped to existing CC-022), detailed below.
 
 | Chapter | Source-grounded diagnostic knowledge | Catalog decision |
 | --- | --- | --- |
