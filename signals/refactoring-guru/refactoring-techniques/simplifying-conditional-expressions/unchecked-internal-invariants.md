@@ -5,8 +5,8 @@ summary: "Important internal assumptions are relied upon without a check at an a
 source: ai
 categories: ["reliability","code-quality"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -20,16 +20,16 @@ reporter: null
 # Unchecked Internal Invariants
 
 ## Problem
-Code proceeds assuming state constraints established elsewhere, although violations can produce silent corruption or misleading failures.
+Code relies on a critical internal relationship—for example, a state transition requiring an initialized identifier—without enforcing it at construction or the transition boundary. A realistic violation can then travel further as silently invalid state or a misleading error.
 
 ## Consequences
 Unexpected internal states can spread far from the defect and become difficult to diagnose.
 
 ## Detection
-Identify critical internal preconditions not enforced by types, constructors or validated entrypoints; establish realistic violating paths.
+State the exact invariant and where it is supposedly established. Trace entrypoints, deserialization, concurrent mutations and state transitions to identify a feasible path that can violate it; check whether types, validated constructors or database constraints already guarantee it. Report only if a concrete uncontrolled path or consequential diagnostic gap exists, not merely because an `assert` is absent.
 
 ## Remediation
-Enforce invariants at construction or transition boundaries; add a clear runtime assertion or internal guard where static guarantees cannot express the requirement, with actionable failure context.
+Apply **Introduce Assertion** for genuine programmer-error invariants, or enforce them in constructors and transition methods. If violating the condition must be stopped in production, use a runtime check that cannot be disabled by build/runtime assertion settings and include useful failure context. Validate untrusted inputs explicitly with recoverable errors rather than assertions. Test the violating state and intended normal transitions.
 
 ## Exceptions
-Do not use assertions as a substitute for validating untrusted input or for handling legitimate recoverable outcomes; avoid redundant checks for already guaranteed invariants.
+Redundant assertions increase noise when invariants are statically guaranteed or already validated at trusted boundaries. Some optimizations deliberately avoid repeated checks on hot paths after proving an invariant; preserve correct performance/security trade-offs.
