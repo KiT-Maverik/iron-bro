@@ -6,7 +6,7 @@
 - **Input:** user-provided complete first-edition PDF, 188 PDF pages. Source content is paraphrased; no book pages or illustrations are committed.
 - **Scope:** one book, one Draft PR; batches of five chapters; after each batch stop pending `go`.
 - **Signal gate:** a repeatable and repository-inspectable issue with concrete diagnostic evidence, real consequences, legitimate exceptions and contextual remediation. No mechanical inversion of every recommendation.
-- **Cross-PR dedup:** working master and in-progress PRs #30 (Refactoring.Guru), #31 (Clean Code) and #39 (Clean Code second edition) considered. Do not duplicate their still-unmerged files, and revisit publication links upon eventual integration.
+- **Cross-PR dedup:** PRs #30 (Refactoring.Guru) and #31 (Clean Code) remain unmerged; PR #39 was merged into the PR #31 branch. Inspect the actual sibling branch contents before claiming that a publication update is missing; recheck integration before merge.
 
 **Current progress: 21/21 numbered chapters, Preface, Index, 15 Design Principles and 14 Red Flags reviewed. 13 newly authored APSD signals and 10 original baseline signals enriched. Editorial audit complete; CI and cross-PR attribution integration remain outstanding. Draft PR #49, no merge.**
 
@@ -60,7 +60,7 @@
 - **RG-CS-020 Inappropriate Intimacy** concerns direct internals coupling; APSD-003 specifically requires a live mutable representation escaping its owner.
 - **CC-031 Third-Party API Details Leak Across Application Boundaries** concerns externally controlled vendor types, not all module-owned representation leaks.
 - If the same root cause matches AR-015, APSD-002 and RG-CS-012, report once with the most diagnostic evidence.
-- Publication updates to signals living exclusively in *unmerged* PR #30/#31 are **pending integration**, rather than adding dummy duplicate files or silently overwriting another PR's branch.
+- Canonical sibling documents remain in their own branches. An independent PR #49 review confirmed that many already have the 2018 Ousterhout reference; preserve them at integration instead of creating duplicate records or duplicate citations.
 
 ## Changes made in batch 1
 - **New:** APSD-001, APSD-002, APSD-003, APSD-004 (4).
@@ -72,7 +72,7 @@
 
 ## Outstanding
 1. Recheck semantic uniqueness against all open sibling branches after their integration; no one PR has the entire unmerged catalog.
-2. Add exact Ousterhout supporting-publication references to relevant canonical signals from PR #30/#31 when those signals become part of the baseline, preserving independent edits and attribution.
+2. Preserve and recheck Ousterhout references already present on sibling records during integration; assess remaining uncited candidates (for example RG-RT-002) individually rather than adding references mechanically.
 3. Chapter 21 and both summaries completed. Remaining: executable CI / quality checks, publication reconciliation with sibling PRs, integration review.
 
 ## Batch 2 — Chapters 6–10 (PDF pages 50–98)
@@ -125,7 +125,7 @@ When PR #30 / #31 integrate, cite this Ousterhout edition on their canonical sig
 | Ch. 13 §13.5 | `IndexLookup` interface comment exposes internal RPC names, concurrency constants, or low-level implementation while obscuring real API | **New APSD-010** | Private mechanics misrepresented as consumer contract. Distinct from APSD-001 (underlying weak abstraction) and DO-001 (unhelpful boilerplate) |
 | Ch. 13 §13.5 | Correct use depends on unstated argument, return, failure, side-effect or progress semantics; e.g. `isReady()` | **APSD-009** | Define caller-observable behavior, not how the operation implements it |
 | Ch. 13 §13.7 | Distributed invariants for statuses or zombie servers have no discoverable canonical design explanation | **DO-002 and DO-003 enriched** | One authoritative design explanation with specific references; when possible derive/enforce shared facts rather than duplicate checklists |
-| Ch. 14 §§14.1–14.4 | One name `block` stands for both logical file-block and physical disk-block numbers, making misuse plausible | **Existing CC-022 in unmerged PR #31; no new record** | Same misleading-identifier defect, with a concrete book example. Add citation to owning CC-022 on integration |
+| Ch. 14 §§14.1–14.4 | One name `block` stands for both logical file-block and physical disk-block numbers, making misuse plausible | **Existing CC-022 in unmerged PR #31; no new record** | Same misleading-identifier defect; CC-022 already carries the first-edition source in PR #31, subject to integration verification |
 | Ch. 14 §§14.3–14.5 | Vague names, overloaded meaning, predicate booleans and scope-dependent short names | **Existing CC-022; no new signal** | No universal minimum identifier length; established conventions and very local loop indices may suffice |
 | Ch. 14 §14.3 | Name impossible to make precise because one variable embodies several concepts | **CC-022 / broader decomposition checks** | Inspect underlying concept and representation, not merely rename by style rule |
 | Ch. 15 §§15.1–15.2 | Write interface comments before the implementation | **No new signal** | Process chronology is not observable as an enduring code-level defect; absence of evidence of earlier comment writing cannot be a finding |
@@ -136,7 +136,7 @@ When PR #30 / #31 integrate, cite this Ousterhout edition on their canonical sig
 - **New signals (2):** APSD-009 (missing consequential consumer-facing API semantics), APSD-010 (private implementation mechanics advertised as public API contract).
 - **Existing signals substantively enriched and cited (4):** DO-001 (obvious code-comment noise), DO-002 (discoverability of cross-module design decisions), DO-003 (traceability from documented invariant to enforcing code), APSD-001 (hard-to-describe interface red flag).
 - **Existing signal citation-only (0)** in this PR batch; each citation update includes diagnostic or remediation content.
-- **Cross-PR dedup:** Do not create a new naming signal: `CC-022` in open PR [#31](https://github.com/KiT-Maverik/iron-bro/pull/31) already covers identifiers that conceal concepts; its canonical source attribution to Ousterhout Chapter 14 is pending merge/integration, not shadow-written in this PR.
+- **Cross-PR dedup:** CC-022 in open PR [#31](https://github.com/KiT-Maverik/iron-bro/pull/31) already covers misleading identifiers **and already cites Ousterhout Chapter 14**. No shadow copy or new signal is needed; verify citation retention after integration.
 - **Source-specific qualification:** no categorical mandate to comment every declaration, increase variable-name length, choose one API design by process alone or require a comments-first git chronology.
 - **Source location:** direct review of user-provided first-edition PDF pp. **99–141**, including Chapter 13 code and interface-documentation examples and Chapter 14's file-block/disk-block ambiguity. The author-page link is bibliographic; it is not claimed to contain the text.
 - **Running total (Chapters 1–15):** **10 new APSD signals**, **9 distinct original baseline signals** substantively enriched (`AR-005`, `AR-009`, `AR-013`, `AR-014`, `AR-015`, `AR-017`, `DO-001`, `DO-002`, `DO-003`). Newly created APSD-001/APSD-004 have also received subsequent enrichment.
@@ -157,10 +157,10 @@ When PR #30 / #31 integrate, cite this Ousterhout edition on their canonical sig
 | Ch. 17 §17.3 | Overly rigid consistency forces dissimilar concepts into identical patterns | **AR-006 false-positive clarification** | Uniformity is inappropriate where real requirements differ |
 | Ch. 18 §18.1 | Intentional white space and clear code layout | **No new signal** | Style alone does not establish meaningful potential defect, and automated formatting may already address it |
 | Ch. 18 §18.2, event handlers | Dispatch/thread/lifecycle assumptions unstated at a public callback boundary | **APSD-009 enriched** | Missing caller-required behavior distinct from RG-DP-009 hidden mandatory observer action in unmerged design-pattern branch |
-| Ch. 18 §18.2, Pair | Pair/tuple members hide domain roles | **Existing RG-RT-008 in PR #30** | Named domain fields when ambiguity has tangible consequences; no duplicate APSD signal; source citation pending owning-branch integration |
+| Ch. 18 §18.2, Pair | Pair/tuple members hide domain roles | **Existing RG-RT-008 in PR #30** | Existing record already cites Ousterhout Chapter 18.2 in its own branch; preserve during integration |
 | Ch. 18 §18.2, declaration/allocation types | Declaring `List` but constructing `ArrayList` | **Rejected as a universal signal** | Interface-based programming and deliberate polymorphism can improve decoupling; report only concrete hidden behavior/contract risk |
 | Ch. 18 §18.2, RaftClient | Constructor starts threads that outlive `main` contrary to caller expectations | **APSD-009** | Need documented execution/lifecycle contract; constructor side effects may also be covered by specific RG-RT signal |
-| Ch. 19 §19.1 | Implementation inheritance exposes parent and child internals | **Existing RG-CS-020 in PR #30** | Specific inheritance-boundary failure; distinguish harmless interface inheritance; citation deferred |
+| Ch. 19 §19.1 | Implementation inheritance exposes parent and child internals | **Existing RG-CS-020 in PR #30** | Existing record already cites Ousterhout Chapter 19.1 in its own branch; distinguish harmless interface inheritance |
 | Ch. 19 §19.2 | Feature increments vs coherent abstraction design | **No standalone signal** | Methodology/trade-off, not automatically a defect in code |
 | Ch. 19 §19.3 | Unit/system test regression protection enables safe refactoring | **Existing CC-023 and CC-037 in PR #31** | Not a new "unit tests are mandatory" signal; precise regression gaps already covered |
 | Ch. 19 §19.4 | Author criticizes TDD as overly tactical but accepts tests-first for bug fixes | **Not promoted** | Contested procedural preference; specific unprotected behavior is captured elsewhere |
@@ -182,7 +182,7 @@ When PR #30 / #31 integrate, cite this Ousterhout edition on their canonical sig
 - **Next:** Chapter **21**, then the book's **Summary of Design Principles**, **Summary of Red Flags** and final full-book audit.
 
 ### Cross-branch attribution follow-up
-Preserve existing IDs and authorship; after integration, add this book to relevant canonical signals currently authored only on sibling branches: **RG-RT-008** (generic tuple/Pair, Chapter 18), **RG-CS-020** (implementation inheritance coupling, Chapter 19), **CC-023/CC-037** (test protection for refactors, Chapter 19), and where warranted **RG-DP-009** (event-driven invisible mandatory business effects). Do not add a source without chapter-specific support and do not overwrite other branches' citations.
+Preserve IDs and authorship when integrating sibling branches. Independent review verified that RG-RT-008, RG-CS-020, CC-023 and CC-037 already contain first-edition Ousterhout citations. RG-DP-009 remains an optional attribution candidate only if a precise source mechanism matches the canonical record; avoid mechanically attaching publications.
 
 ## Final batch — Chapter 21 and supplementary source audit
 
@@ -231,7 +231,7 @@ Preserve existing IDs and authorship; after integration, add this book to releva
 | 13 | Hard to Describe | APSD-001 for an overly complex interface; APSD-009 for truly unspecified contract details; do not treat comment length as the defect |
 | 14 | Nonobvious Code | Broad symptom; investigate concrete CC-022, RG-RT-002 Opaque Complex Expressions (**sibling PR #30**) or APSD-009; no catch-all new ID |
 
-**Result:** 14/14 red flags considered. The appendix chiefly confirms existing coverage. Do not duplicate canonical sibling signals. Citation attributions still pending in unmerged branches are **not** represented as completed publications in this PR.
+**Result:** 14/14 red flags considered. Most targeted sibling citation records already contain Ousterhout references in their respective branches; remaining integration and source-fit checks are documented below.
 
 ### Final PR editorial review
 
@@ -239,7 +239,7 @@ Preserve existing IDs and authorship; after integration, add this book to releva
 - **New records:** 13 stable APSD IDs, each with `Problem`, `Consequences`, `Detection`, `Remediation`, `Exceptions`, literature-derived attribution, contextual exceptions and supporting publication.
 - **Previously existing baseline records enriched:** 10 distinct original records: `AR-005`, `AR-006`, `AR-009`, `AR-013`, `AR-014`, `AR-015`, `AR-017`, `DO-001`, `DO-002`, `DO-003`. APSD-001, APSD-004 and APSD-009 were also enriched in later batches.
 - **Final batch:** 0 new signals, 1 existing-in-this-PR signal substantively enriched (`APSD-001` for common-case overexposure), 0 citation-only changes.
-- **Legacy category remediation:** DO-001 and DO-002 were corrected to use only categories allowed by the current signal constraints (`documentation`, `code-quality`, `architecture`), preserving their stable IDs, user source attribution and existing content.
+- **Legacy category remediation:** DO-001 and DO-002 use allowed categories. Independent PR #49 review further replaced the misleading frontend/testing tags on general-purpose AR-005 with architecture/code-quality, and added mechanism-relevant tags on AR-009, AR-013 and AR-014.
 - **Read-only structural audit:** all 13 new APSD records and 10 enriched baseline records have required headings, matching IDs and Ousterhout Supporting Publications; the new records' publication titles are within the 300-character limit. The PR diff contains 24 Markdown files only, no app/API/DB changes.
 - **Metadata remediation:** all 13 new records now explicitly use valid primary categories and `architectureStyles/languages/frameworks: [agnostic]` with other facets left unclassified; first-edition publication titles consistently use John K. Ousterhout.
 - **False-positive controls:** do not condemn large methods solely by line count, legitimate phases, useful contexts, explicit policy choices, immutable/generated duplicate data, correct failure containment, proper accessors, design patterns, tests-first chronology or measured optimizations solely due to their presence.
@@ -247,7 +247,15 @@ Preserve existing IDs and authorship; after integration, add this book to releva
 
 ### Remaining limitations before merge-readiness
 
-1. **Cross-PR publication reconciliation.** The canonical document for some book-supported existing signals lives in open sibling branches, not in PR #49's `master` base. Relevant examples: PR #30 `RG-CS-014`, `RG-CS-020`, `RG-CS-023`, `RG-RT-001`, `RG-RT-002`, `RG-RT-008`; PR #31 `CC-022`, `CC-023`, `CC-037`, `CC-045`, `CC-030`. Add the relevant **Ousterhout** citation to their canonical owner file during branch integration, retaining all existing publication entries. Do not clone whole sibling records or create shadow signal IDs in this PR. Every citation requires a matching first-edition passage, not just thematic similarity.
+1. **Cross-PR publication reconciliation.** Direct reads from the open PR #30/#31 branches verified first-edition Ousterhout citations already present in RG-CS-014, RG-CS-020, RG-CS-023, RG-RT-001, RG-RT-008, RG-RT-022, CC-022, CC-023, CC-030, CC-037 and CC-045. Do **not** add them again. RG-RT-002 has no such citation; determine whether Chapter 18's code-obviousness discussion supports its precise mechanism before any owner-branch change. Recheck source union and potential conflicts only when the sibling branches are integrated into this PR's base.
 2. **Executable checks.** A GitHub-only editing environment cannot run local repository formatter, schema, lint, type or application build checks. Read-only metadata/source review does **not** prove green CI. Recheck after branch integration.
 3. **Concurrent edits — reconciled for current base.** Merged `master` at `b26bb04e6270a8299453eded63bab78e05d94407` into this book branch with an explicit two-parent merge commit (`1a9ad8625b9e02ec143f550072762bf0ed328d03`), preserving both master revisions and Ousterhout additions to 10 shared AR/DO records. All existing master Supporting Publications entries in those 10 files were rechecked and retained. GitHub reported `mergeable_state: clean` after reconciliation. Future concurrent merges should still be rechecked.
-4. **Status:** editorial analysis finished but merge-readiness is **conditional** on checks and cross-branch attribution reconciliation. Keep the PR in Draft until this work is reviewed; no automatic merge.
+4. **Status:** editorial/content review completed, but merge readiness remains conditional on executable checks and independent review of these amendments. Keep the PR Draft; do not merge.
+
+### Independent signal-quality review — 2026-12-02, PR #49
+
+- **Scope:** 13 new APSD documents and all 10 amended AR/DO documents individually inspected for mechanism, evidence threshold, consequences, remediation, false-positive guards, metadata and overlap. The 24th changed Markdown file is this analysis.
+- **Substantive corrections on this review branch:** AR-009 now requires evidence of a *currently used* abstraction that adds cost without value, explicitly deferring unused speculative scaffolding to RG-CS-018; AR-013 now separates invariant checks from essential trust/concurrency protections; AR-014 supplies general fault-propagation remediation before its database-specific case; DO-001 includes an audience-sensitive evidence gate and distinguishes RG-CS-013's code-clarity problem; AR-005 has appropriately general categories; APSD-011 can detect an inherited stale contract even without a current-diff trigger.
+- **Other reviewed signals:** retained their current text because the content gives usable investigation procedures, contextual exceptions and appropriate source mappings without a demonstrated corrective edit. Lack of editing is not a substitute for future independent review.
+- **Source check:** first-edition PDF page text was reopened for the context/pass-through analysis (Chapter 7), design cost and module boundaries (Chapters 8–9), and the performance rationale/critical-path example (Chapter 20). The Stanford book page explicitly describes the *2021 second edition* and is bibliographic only, not a substitute for the supplied first-edition text. AWS and Dropbox original articles were available for cross-check; some other historical book references were not directly accessible in this session.
+- **Outstanding verification:** editable checkout, full formatter/schema/lint/type execution and exhaustive validation of every non-Ousterhout secondary book publication were not available in the GitHub-only environment. Read-only metadata checks do not prove green CI.
