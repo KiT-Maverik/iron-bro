@@ -24,7 +24,8 @@
 | 5 | Object-Oriented Programming | **Reviewed** | 0 new; enriched **CC-009** with plugin-style dependency inversion source |
 | 6 | Functional Programming | **Reviewed** | 0 new; enriched **CC-016** with confined mutability / atomicity source |
 | 7 | SRP: The Single Responsibility Principle | **Reviewed** | 0 new; enriched **AR-005** with actor-based change drivers, accidental cross-policy sharing and merge-risk evidence |
-| 8–11 | Remaining SOLID principles | Pending | Inspect separately |
+| 8 | OCP: The Open-Closed Principle | **Reviewed** | 0 new; **AR-005**, **CC-009**, **CC-028** enriched with Chapter 8 supporting publications and diagnostic examples |
+| 9–11 | Remaining SOLID principles | Pending | Inspect separately |
 | 12–14 | Component principles | Pending | Inspect separately |
 | 15–29 | Architecture | Pending | Inspect separately |
 | 30–34 | Details and case studies | Pending | Inspect separately |
@@ -100,6 +101,26 @@
 
 **Decision:** **0 new signals, 1 existing signal enriched.** No new standalone signal for 'one class, multiple actors' or 'shared helper' because the underlying defects are covered. Keep a note about the outstanding PR #30 source enrichments, without importing its unmerged files into PR #38.
 
+### Chapter 8 — OCP: The Open-Closed Principle (supplied PDF pp. 70–74)
+
+**Primary chapter claim:** extend supported behavior by adding new implementation code while minimizing modifications to existing stable policies. This is a change-cost principle, not an absolute zero-edit rule. The architectural technique combines SRP (separate reasons to change) and DIP (make dependencies point toward policies that must be protected).
+
+**Source examples inspected:**
+
+- **A Thought Experiment** (PDF pp. 70–71, Figure 8.1): add a printer-friendly output to an existing on-screen financial report. Report analysis is a separate reason to change from screen/print formatting (pagination, negative-number representation and headers). New formats should not force unnecessary modifications to financial-report calculations.
+- **Component partitioning and directional dependencies** (PDF pp. 71–73, Figures 8.2–8.3): the report `Interactor` contains the central policies; a data mapper depends on the gateway interface rather than the report generator importing concrete database internals. `Presenter` and `View` components vary at the periphery, with source-dependency arrows protecting the more central policies. Distinguish **source-code dependencies** from runtime call flow.
+- **Information Hiding** (PDF p. 74): the `FinancialReportRequester` interface prevents a controller from acquiring unwanted transitive knowledge of interactor internals such as `FinancialEntities`. This supports careful contract design, but is not by itself proof of uncontrolled public API growth, a private-file import violation, or vendor-specific API leakage.
+
+**Established signals updated in this child PR:**
+
+1. **AR-005 — Insufficient Functional Decomposition**: added a distinct Chapter 8 `supportingPublications` item and a bottom source note; detection/remediation now recognize genuinely distinct report calculation versus presentation changes.
+2. **CC-009 — Base Abstraction Coupled to Concrete Derivatives**: added a distinct Chapter 8 `supportingPublications` item and a bottom source note; diagnosis traces source-code dependency arrows and whether concrete display/storage choices invade domain policy.
+3. **CC-028 — Extensibility Model Mismatched to Actual Change Direction**: added a distinct Chapter 8 `supportingPublications` item and a bottom source note; recognizes an actual new output-format variation that would otherwise cause unnecessary changes to shared analysis.
+
+**Other comparisons:** `AR-017` (Uncontrolled Public API Growth) relates to the information-hiding discussion, but the book's example does not establish growth of exports as that signal requires; `AR-018` concerns illegal private-file imports that are not demonstrated here; `CC-031` concerns third-party API leakage specifically, also not established by this example. No publication citations were attached to these partial matches merely on thematic similarity. No universal interface-per-class, zero-modification, or abstract-factory mandate.
+
+**Decision:** **0 new signals; 3 existing signals enriched**, all with explicit supporting-publication entries. The cases have sufficient overlap with existing signals to avoid a redundant OCP signal.
+
 ## Next chapter
 
-Chapter 8 — *OCP: The Open-Closed Principle* (supplied PDF pp. 70–74). Compare chapter-specific boundary and change-propagation mechanisms to existing dependency and architecture signals before adding any new IDs.
+Chapter 9 — *LSP: The Liskov Substitution Principle* (supplied PDF pp. 75–79). Check both class-level substitution and the chapter's REST-service interoperability example against existing substitutability and API-contract signals.
