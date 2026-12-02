@@ -6,8 +6,6 @@ source: ai
 basis: literature-derived
 categories: ["database","architecture","reliability"]
 supportingPublications:
-  - title: "Scott W. Ambler and Pramod J. Sadalage, Refactoring Databases: Evolutionary Database Design (2006), Ch. 2 §2.4 — Redundant customer facts and inconsistent writable copies"
-    link: "https://www.informit.com/store/refactoring-databases-evolutionary-database-design-9780321293534"
   - title: "Bill Karwin, SQL Antipatterns (2010), Appendix A — Rules of Normalization, pp. 300–303"
     link: "https://www.pragprog.com/titles/bksqla/"
 reporter: null
@@ -31,5 +29,4 @@ Decompose into relations whose keys match the determinants, using appropriate ke
 Historical invoice addresses, immutable event snapshots, derived caches and measured denormalization can legitimately duplicate values with different semantics or controlled synchronization. AR-015 covers generic multiple sources of truth; report this narrower relational mechanism once. Do not require a specific normal form without evidence of a relevant anomaly.
 
 ## Supporting publications
-- [Ambler and Sadalage, *Refactoring Databases* (2006), Ch. 2 §2.4 — Redundant customer facts and inconsistent writable copies](https://www.informit.com/store/refactoring-databases-evolutionary-database-design-9780321293534)
 - [Bill Karwin, SQL Antipatterns (2010), Appendix A — Rules of Normalization, pp. 300–303](https://www.pragprog.com/titles/bksqla/) — Pragmatic Bookshelf, first printing, ISBN 978-1-934356-55-5.
