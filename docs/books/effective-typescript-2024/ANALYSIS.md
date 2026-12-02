@@ -18,7 +18,7 @@
 | 3 | 21–30 | Complete (companion source) | 2 | 4 | 1 | 1 |
 | 4 | 31–40 | Complete (companion source) | 2 | 6 | 2 | 0 |
 | 5 | 41–50 | Complete (companion source) | 2 | 6 | 2 | 0 |
-| 6 | 51–60 | Pending | — | — | — | — |
+| 6 | 51–60 | Complete (companion source) | 2 | 4 | 1 | 0 |
 | 7 | 61–70 | Pending | — | — | — | — |
 | 8 | 71–80 | Pending | — | — | — | — |
 | 9 | 81–83 | Pending | — | — | — | — |
@@ -49,7 +49,7 @@ A source item may map to another signal created in the *same* batch without incr
 - **1 item additionally attributed to a record created in this batch:** 8 -> TY-013.
 - **Source attribution:** all 3 new signals and all 3 enriched signals cite relevant individual companion files.
 - **Open limits:** no printed pagination or full-book prose verification; TypeScript behavior should be evaluated using the analyzed project's compiler version. Cross-PR duplication should be rechecked before final merge.
-- **Next:** Items 51–60 after Batch 5. Do not merge this PR before explicit owner approval.
+- **Next:** Items 61–70 after Batch 6. Do not merge this PR before explicit owner approval.
 
 ## Batch 2 (Items 11–20): decisions and evidence
 
@@ -148,6 +148,30 @@ A source item may map to another signal created in the *same* batch without incr
 - **Known source limitation:** item summaries and examples from the author's GitHub companion, not complete printed book prose; inspect TypeScript compiler version and effective flags before treating version-dependent checking as universal.
 - **Next:** Items 51–60. This draft PR requires explicit owner approval to merge.
 
+## Batch 6 (Items 51–60): decisions and evidence
+
+| Item | Disposition | Canonical signal / reason |
+| ---: | --- | --- |
+| 51 | TY-010 enriched | Extra generic parameters without a meaningful relation can add cognitive cost and unsound return-only type guarantees; avoid mechanical occurrence-count rules because inference and constraints matter. |
+| 52 | TY-021 enriched | Multiple overload signatures may reject a valid union argument or erase the input/output correlation; compare actual behavior to conditional-return modeling or distinct named operations. |
+| 53 | TY-021 enriched | Unwanted conditional union distribution can accept invalid cross-member combinations or lose an intended tuple-length alternative; test both distributive and non-distributive cases including `never` and `boolean`. |
+| 54 | TY-009 enriched | A documented structured string grammar may justify a template-literal key or finite string relationship; arbitrary text and open future protocols do not. |
+| 55 | **New TY-024** | Important exported type-level contracts can regress in inference/rejection semantics without runtime test failures. Require specific missing compile-level checks, not a test for every alias. |
+| 56 | TY-010 enriched | Poorly presented public generic type expansions can conceal intended API behavior and impose maintenance cost, but hover formatting alone is not a defect. |
+| 57 | TY-010 enriched | Unsupported deep type recursion can cause compiler instantiation-depth errors on realistic inputs; use accumulators/tail recursion only when justified by verified compiler behavior. |
+| 58 | TY-010 enriched | Deep type-level interpreters may be costlier than deterministic codegen from an authoritative schema, with a CI generation/diff gate; generation has trade-offs and is not always better. |
+| 59 | **New TY-025** | A closed discriminated union can gain a new case without a required dispatcher handling it. Exhaustive `never`, typed handler maps or equivalent checks enforce the update-time invariant. |
+| 60 | TY-023 enriched; TY-001 source-only | Structurally typed object parameters can carry extra enumerable keys; casting every `for...in` key to `keyof T` does not establish safe indexed reads or accurate value types. |
+
+### Batch 6 outcome
+
+- **2 new records:** `TY-024` and `TY-025`.
+- **4 existing records substantively enriched:** `TY-010` (51, 56–58), `TY-021` (52–53), `TY-009` (54), `TY-023` (60).
+- **1 existing publication-only record:** `TY-001` (60, the unchecked assertion is a symptom of the indexed-read issue).
+- **0 items unassigned:** all ten have source-grounded dispositions and explicit false-positive gates.
+- **Source limitation:** the author's companion item summaries and examples, not the complete printed book; compiler-specific behavior reflects the companion's TypeScript 5.4.5 examples and should be rechecked against target versions.
+- **Next:** Items 61–70. PR remains Draft and must not be merged without explicit owner approval.
+
 ## Complete companion-repository table of contents and review status
 
 ### Chapter 1: Getting to Know TypeScript
@@ -217,19 +241,19 @@ A source item may map to another signal created in the *same* batch without incr
 ### Chapter 6: Generics and Type-Level Programming
 
 - [50. Think of Generics as Functions Between Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/functions-on-types.md) — analyzed
-- [51. Avoid Unnecessary Type Parameters](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/golden-rule.md) — pending
-- [52. Prefer Conditional Types to Overload Signatures](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/conditional-overload.md) — pending
-- [53. Know How to Control the Distribution of Unions over Conditional Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/control-distribution.md) — pending
-- [54. Use Template Literal Types to Model DSLs and Relationships Between Strings](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/template-dsl.md) — pending
-- [55. Write Tests for Your Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/test-your-types.md) — pending
-- [56. Pay Attention to How Types Display](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/type-display.md) — pending
-- [57. Prefer Tail-Recursive Generic Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/tail-recursion.md) — pending
-- [58. Consider Codegen as an Alternative to Complex Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/codegen-alt.md) — pending
+- [51. Avoid Unnecessary Type Parameters](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/golden-rule.md) — analyzed
+- [52. Prefer Conditional Types to Overload Signatures](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/conditional-overload.md) — analyzed
+- [53. Know How to Control the Distribution of Unions over Conditional Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/control-distribution.md) — analyzed
+- [54. Use Template Literal Types to Model DSLs and Relationships Between Strings](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/template-dsl.md) — analyzed
+- [55. Write Tests for Your Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/test-your-types.md) — analyzed
+- [56. Pay Attention to How Types Display](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/type-display.md) — analyzed
+- [57. Prefer Tail-Recursive Generic Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/tail-recursion.md) — analyzed
+- [58. Consider Codegen as an Alternative to Complex Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/codegen-alt.md) — analyzed
 
 ### Chapter 7: TypeScript Recipes
 
-- [59. Use `never` Types to Perform Exhaustiveness Checking](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/exhaustiveness.md) — pending
-- [60. Know How to Iterate Over Objects](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/iterate-objects.md) — pending
+- [59. Use `never` Types to Perform Exhaustiveness Checking](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/exhaustiveness.md) — analyzed
+- [60. Know How to Iterate Over Objects](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/iterate-objects.md) — analyzed
 - [61. Use `Record` Types to Keep Values in Sync](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/values-in-sync.md) — pending
 - [62. Use Rest Parameters and Tuple Types to Model Variadic Functions](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/conditional-varargs.md) — pending
 - [63. Use Optional `never` Properties to Model Exclusive Or](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/optional-never.md) — pending
