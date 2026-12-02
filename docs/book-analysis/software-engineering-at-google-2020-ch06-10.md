@@ -12,13 +12,13 @@
 | 7. Measuring Engineering Productivity | **Analyzed — 1 new** | **SEG-003**: metrics must represent the population and goal they purport to measure. "Selecting Meaningful Metrics with Goals and Signals" and "Using Data to Validate Metrics" describe the difference between a desired signal and an imperfect proxy, including a build-latency metric contaminated by unattended tool-initiated builds. Constrain the signal to observable instrumentation code and queries; do not generalize productivity ratings to individuals. |
 | 8. Style Guides and Rules | **Analyzed — 1 new, 1 publication-only** | **SEG-004**: a consequential, deterministic mandatory rule may be bypassed when no required validation checks eligible changes ("Applying the Rules," "Error Checkers," "Code Formatters"). **AR-006**: source support for consistency in equivalent coding conventions ("Guiding Principles," "The Style Guide"). No arbitrary universal style rules or formatter mandate for every project. |
 | 9. Code Review | **Analyzed — 1 new, 1 enrichment** | **SEG-005**: a patch with independently deliverable concerns increases review and rollback risk ("Write Small Changes," "Bug Fixes and Rollbacks"). **GH-004** enriched with an evidence-based change-history rationale check from "Write Good Change Descriptions." Do not interpret Google's rough 200-line preference or one-reviewer convention as universal hard limits. |
-| 10. Documentation | **Analyzed — 2 enrichments** | **DO-001**: audience/purpose matters when boilerplate or internal implementation detail obscures relevant usage ("Know Your Audience," "The Parameters of Good Documentation"). **DO-002**: readers need an effective entry point from landing pages and API references to authoritative tutorials and constraints ("Documentation Types"). **SEG-002**, added in unmerged child #59, already addresses stale authoritative documentation; cite this chapter on that record during integration rather than creating a duplicate in this child. |
+| 10. Documentation | **Analyzed — 2 enrichments** | **DO-001**: audience/purpose matters when boilerplate or internal implementation detail obscures relevant usage ("Know Your Audience," "The Parameters of Good Documentation"). **DO-002**: readers need an effective entry point from landing pages and API references to authoritative tutorials and constraints ("Documentation Types"). **SEG-002**, introduced in sibling #59, already addresses stale authoritative documentation. Its structured Supporting Publications citation was updated in #59 to include this chapter, avoiding a duplicate in this child. |
 
 ## Changes in this child PR
 - **New signals (3):** `SEG-003`, `SEG-004`, `SEG-005` in `signals/software-engineering-google/`.
 - **Substantive enrichments with structured Supporting Publications (3):** `DO-001`, `DO-002`, `GH-004`.
 - **Supporting Publications only (1):** `AR-006`.
-- **Existing signal in sibling child requiring integration citation (1):** `SEG-002` from #59, Chapter 10 (Deprecating Documents / Documentation Is Like Code); no conflicting duplicate file added.
+- **Existing sibling signal updated directly (1, source-only on sibling #59):** `SEG-002` now cites Chapter 10 (Deprecating Documents / Documentation Is Like Code); no conflicting duplicate file was added to this child.
 - **Zero-result chapter (1):** chapter 6.
 - **New and updated documents:** 7 signal files and this batch coverage document.
 
@@ -39,7 +39,7 @@
 - SEG-004 requires a material mandatory policy and a verifiable gap in machine-checkable coverage; distinct from AR-006 inconsistency, TL-007 duplicated rule configurations and CI-019 a broken required gate.
 - SEG-005 requires genuinely separable concerns with actual review/rollback impact; distinct from insufficient issue or PR prose (GH-002, GH-004). Atomic migrations and generated sweeping edits are not inherently problematic.
 - DO-001 and DO-002 were enriched instead of generating article-style duplicate documentation signals; pre-existing metadata and attributions are preserved.
-- **Integration note:** chapter 10's explicit "Deprecating Documents" section belongs in SEG-002's Supporting Publications in sibling #59. Ensure that update when assembling the parent; this branch deliberately does not create the same file.
+- **Integration note:** the SEG-002 Chapter 10 attribution has been applied to sibling #59 (commit `5388bfdf39c5008b759b538295e379527f7794de`). Preserve this update when merging both children; this branch deliberately does not create the same file.
 
 ## Validation and remaining checks
 - Book chapters 6–10 inspected in source PDF; all chapter outcomes recorded, including zero-signal chapter 6.
