@@ -9,5 +9,6 @@ const differentCategory = mockSignals.find(signal =>
 export const mockSignalSets = [{
     id: 'development-cross-category',
     name: 'Cross-category (development sample)',
+    description: 'Development-only example of a curated signal set.',
     signalIds: [first.id, differentCategory.id],
 }];

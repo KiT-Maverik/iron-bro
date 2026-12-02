@@ -6,9 +6,9 @@ export const GetSets_Input_Schema = z.object({}).strict().describe(
 );
 export const GetSets_Output_Schema = ListSignalSets_Output_Schema.safeExtend({
     sets: ListSignalSets_Output_Schema.shape.sets.describe(
-        'Stable IDs and names of published sets, without membership arrays.',
+        'Stable IDs, names and nullable descriptions of published sets, without membership arrays.',
     ),
-}).describe('All published signal sets, each with its stable ID and human-readable name.');
+}).describe('All published signal sets, each with a stable ID, name, and nullable description.');
 
 export type GetSets_Input = z.input<typeof GetSets_Input_Schema>;
 export type GetSets_Output = z.output<typeof GetSets_Output_Schema>;

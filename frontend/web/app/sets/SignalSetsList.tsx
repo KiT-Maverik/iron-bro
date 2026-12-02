@@ -23,11 +23,11 @@ export function SignalSetsList() {
       {sets.map(set => (
         <article className={styles.signalCard} key={set.id}>
           <div className={styles.signalMeta}><code>{set.id}</code><span>CURATED SET</span></div>
-          <h3><Link href={`/signals?setId=${encodeURIComponent(set.id)}`}>{set.name}</Link></h3>
-          <p>Browse signals from this selection, across categories.</p>
+          <h3><Link href={`/sets/${encodeURIComponent(set.id)}`}>{set.name}</Link></h3>
+          <p>{set.description ?? 'Browse signals from this selection, across categories.'}</p>
           <div className={styles.cardBottom}>
             <Link href={`/signals?setId=${encodeURIComponent(set.id)}`}>
-              Explore set <span aria-hidden="true">↗</span>
+              Browse signals <span aria-hidden="true">↗</span>
             </Link>
           </div>
         </article>
