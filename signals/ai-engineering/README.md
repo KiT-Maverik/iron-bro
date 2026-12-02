@@ -32,7 +32,7 @@ These are **contextual engineering review leads**, not product-specific bug list
 | [Anthropic — Patterns and problems in multiagent systems](https://www.anthropic.com/research/multiagent-systems) | AI-009 |
 | [Anthropic — Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) | AI-009 |
 
-Related evidence should **enrich** existing signals rather than become copies of them: `MC-002` (excessively exposed tools), `MC-003` (redundant overlapping tool capabilities), `MC-004` (excess privileges), `CX-002` (unscoped excessive context), and `SK-013` (missing continuation handoff). The parallel-edit signal is about conflict-free integration, not a duplicate of session handoff. The evaluation signal is about actual agent action and environment outcomes, beyond general negative-path test coverage.
+The same provider material **also enriches five existing records directly on this branch**, rather than creating copies: `MC-002` (excessively exposed tools), `MC-003` (redundant overlapping tool capabilities), `MC-004` (excess privileges), `CX-002` (unscoped excessive context), and `SK-013` (missing continuation handoff). The parallel-edit signal is about conflict-free integration, not a duplicate of session handoff. The evaluation signal is about actual agent action and environment outcomes, beyond general negative-path test coverage.
 
 ### Rejected as standalone signals
 
@@ -42,3 +42,15 @@ Related evidence should **enrich** existing signals rather than become copies of
 - “Every agent trajectory must match one precise trace”: valid outcomes can be reached along several safe tool paths.
 
 No new database, API, MCP or frontend contract is introduced by this content-only PR. The `ai-engineering` category already exists in `shared/db/src/constants/signal.constraints.ts`.
+
+## Existing signal enrichment in this branch
+
+| Existing signal | Provider material used for refinement |
+| --- | --- |
+| [MC-002](../mcp/MC-002.md) | [Anthropic — Writing effective tools for AI agents](https://www.anthropic.com/research/writing-tools-for-agents); [Anthropic — Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) |
+| [MC-003](../mcp/MC-003.md) | [Anthropic — Writing effective tools for AI agents](https://www.anthropic.com/research/writing-tools-for-agents) |
+| [MC-004](../mcp/MC-004.md) | [Microsoft — Secure autonomous agentic AI systems](https://learn.microsoft.com/en-us/security/zero-trust/sfi/secure-agentic-systems); [OpenAI — Guardrails and human review](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals) |
+| [CX-002](../context/CX-002.md) | [Anthropic — Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents); [Google Cloud — A developer's guide to production-ready AI agents](https://cloud.google.com/blog/products/ai-machine-learning/a-devs-guide-to-production-ready-ai-agents) |
+| [SK-013](../skills/SK-013.md) | [Anthropic — Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents); [OpenAI — Running agents](https://developers.openai.com/api/docs/guides/agents/running-agents) |
+
+Provider publications are evidence for context-sensitive diagnosis; neither all tool count nor all context length nor all handoffs are automatic defects.
