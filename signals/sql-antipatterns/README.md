@@ -81,6 +81,12 @@ Screened all 16 bibliography entries as possible future independent source audit
 
 CC-015 remains staged above. For CC-027, CC-036 and CC-054, Chapter 25 (pp. 282–292) supports narrower persistence/domain coupling, bypassed policies and domain dependency boundaries; review their full canonical text before adding citations in owning branches or after merge. SQLA-026 targets a distinct reachable CRUD bypass rather than generic layer coupling. API-002 covers unstable pagination; SQLA-027 covers non-pagination order-dependent reads. CA-034 covers exclusion of generated migrations from review, not missing reproducible schema history. Do not copy sibling records into this child. Full cross-PR semantic audit and CI remain open.
 
+## Independent review and enrichment (December 2, 2026)
+
+All 29 SQLA records and the 15 pre-existing signal records modified by this PR were individually reviewed against the knowledge contract, their chapter mapping, contextual detection, false-positive safeguards and cross-signal boundaries. The new literature-derived records now explicitly carry `basis: literature-derived` (which does not assert that defects were observed in a real repository). Targeted edits improve database error handling, documentation traceability, negative-path and isolation tests, safe SQL construction and password migration edge cases. The DB-004 body bibliography was also reconciled with its frontmatter. No stable signal ID was changed and no new overlapping signal was introduced.
+
+The supplied book was consulted in its first-printing text for the relevant mechanisms, including Chapter 23 (handling SQL API failures and non-public diagnostics), Chapter 25 (reachable CRUD bypass), and Appendix A (normalization, ordering and independent relationship sets). OWASP's current password-storage and SQL injection guidance was checked as a separate modern supplement; the 2010 book is not credited with today's password work factors or injection mitigations. This is an editorial review, **not** evidence that the repository's executable checks have passed. The local repository cannot be cloned in this environment, so workspace scripts and a full application build remain unexecuted. Cross-branch CC-015 and related sibling citations, moving parent PR #42 synchronization, and full catalog-wide deduplication remain follow-up items.
+
 ## Remaining reading
 
 - [x] Chapters 7–11

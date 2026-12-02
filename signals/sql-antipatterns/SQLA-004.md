@@ -20,7 +20,7 @@ A persistent relational entity is modeled without a primary key or equivalent no
 Updates and deletes may affect multiple indistinguishable rows; duplicates can be hard to reconcile; dependent relationships and ORM identity handling become unreliable.
 
 ## Detection
-Inspect effective DDL and database catalog, not just ORM annotations. Trace how rows are read, updated, deleted or referenced; determine the intended unique identity and whether existing non-null unique constraints already enforce it. Reproduce ambiguous addressing or forbidden duplicates before reporting.
+Inspect effective DDL and database catalog, not just ORM annotations. Trace how rows are read, updated, deleted or referenced; determine the intended unique identity and whether existing non-null unique constraints already enforce it. Demonstrate ambiguous addressing or prohibited duplicates from schema evidence or with a disposable test database; never insert artificial duplicates into production to prove a point.
 
 ## Remediation
 Choose an immutable-enough natural, compound or generated key that fits the entity. Clean existing duplicates and ensure non-null semantics before applying the key; verify all reference paths and migrations.
