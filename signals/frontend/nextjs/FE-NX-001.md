@@ -3,7 +3,7 @@ id: FE-NX-001
 name: "Next.js Server Render Creates Avoidable Sequential Fetch Waterfall"
 summary: "Independent requests during Next.js server rendering are serialized into a performance waterfall."
 source: ai
-categories: ["frontend", "code-quality"]
+categories: ["frontend", "code-quality", "performance"]
 languages: ["javascript", "typescript"]
 frameworks: ["nextjs"]
 supportingPublications:

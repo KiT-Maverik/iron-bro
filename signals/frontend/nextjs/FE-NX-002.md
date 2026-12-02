@@ -3,7 +3,7 @@ id: FE-NX-002
 name: "Server Component Calls Its Own Route Handler Through HTTP"
 summary: "A Next.js Server Component makes an avoidable HTTP request to its application's own Route Handler instead of calling trusted server-side logic directly."
 source: ai
-categories: ["frontend", "code-quality"]
+categories: ["frontend", "code-quality", "performance"]
 languages: ["javascript", "typescript"]
 frameworks: ["nextjs"]
 supportingPublications:

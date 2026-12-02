@@ -3,7 +3,7 @@ id: FE-VU-009
 name: "Vue Deep Reactivity Imposes Unnecessary Large-Data Overhead"
 summary: "A large effectively immutable dataset is deeply proxied and tracked despite no need for nested reactive mutations, and profiling shows excessive overhead."
 source: ai
-categories: ["frontend", "code-quality"]
+categories: ["frontend", "code-quality", "performance"]
 languages: ["javascript", "typescript"]
 frameworks: ["vue"]
 supportingPublications:

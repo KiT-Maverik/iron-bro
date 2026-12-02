@@ -3,8 +3,8 @@ id: FE-CSS-002
 name: "Measured Runtime CSS Generation Dominates UI Rendering"
 summary: "A runtime styling system injects or evaluates styles on hot paths with verified server or client rendering overhead that could be avoided."
 source: ai
-categories: ["frontend", "code-quality"]
-languages: ["css", "javascript", "typescript"]
+categories: ["frontend", "code-quality", "performance"]
+languages: ["javascript", "typescript"]
 frameworks: ["agnostic"]
 supportingPublications:
   - title: "Josh Black and Marie Lucca — Improving site performance by shipping more CSS"

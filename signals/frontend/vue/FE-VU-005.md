@@ -3,7 +3,7 @@ id: FE-VU-005
 name: "Vue Large List Fully Rendered Despite Measured Cost"
 summary: "A Vue view mounts far more list DOM nodes than needed for the viewport, causing a demonstrated responsiveness problem."
 source: ai
-categories: ["frontend", "code-quality"]
+categories: ["frontend", "code-quality", "performance"]
 languages: ["javascript", "typescript"]
 frameworks: ["vue"]
 supportingPublications:

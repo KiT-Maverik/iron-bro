@@ -5,7 +5,8 @@ summary: "A TanStack Query key does not identify all request-shaping inputs or u
 source: ai
 categories: ["frontend", "code-quality"]
 languages: ["javascript", "typescript"]
-frameworks: ["tanstack-query"]
+frameworks: ["agnostic"]
+tools: ["tanstack-query"]
 supportingPublications:
   - title: "TanStack Query — Query Keys"
     link: https://tanstack.com/query/latest/docs/framework/react/guides/query-keys

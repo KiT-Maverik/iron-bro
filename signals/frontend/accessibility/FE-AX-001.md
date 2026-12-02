@@ -3,7 +3,7 @@ id: FE-AX-001
 name: "CSS-Only Widget Lacks Accessible Interaction Semantics"
 summary: "A visually interactive CSS-only control does not expose or support the keyboard, role, state and interaction behavior users need."
 source: ai
-categories: ["frontend", "code-quality"]
+categories: ["frontend", "code-quality", "accessibility"]
 languages: ["agnostic"]
 frameworks: ["agnostic"]
 supportingPublications:

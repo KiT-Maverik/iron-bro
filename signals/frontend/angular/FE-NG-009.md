@@ -3,7 +3,7 @@ id: FE-NG-009
 name: "Zone.js Triggers Change Detection for Non-State Tasks"
 summary: "A zone-based Angular app repeatedly runs change detection for external timers/events that never update relevant application state."
 source: ai
-categories: ["frontend", "code-quality"]
+categories: ["frontend", "code-quality", "performance"]
 languages: ["javascript", "typescript"]
 frameworks: ["angular"]
 supportingPublications:

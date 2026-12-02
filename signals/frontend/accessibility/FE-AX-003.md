@@ -3,7 +3,7 @@ id: FE-AX-003
 name: "Alternative Text Exists but Fails Its Image's Purpose"
 summary: "An image has syntactically present alt text yet fails to convey the information, destination or action that image represents in context."
 source: ai
-categories: ["frontend", "code-quality"]
+categories: ["frontend", "code-quality", "accessibility"]
 languages: ["html", "javascript", "typescript"]
 frameworks: ["agnostic"]
 supportingPublications:

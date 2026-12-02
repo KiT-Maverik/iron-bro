@@ -3,7 +3,7 @@ id: FE-NG-008
 name: "Angular Direct DOM Sink Receives Untrusted Content"
 summary: "Untrusted HTML, URL or other injection-capable data reaches an imperative DOM API without the sanitization Angular template bindings would provide."
 source: ai
-categories: ["frontend", "code-quality"]
+categories: ["frontend", "code-quality", "security"]
 languages: ["javascript", "typescript"]
 frameworks: ["angular"]
 supportingPublications:

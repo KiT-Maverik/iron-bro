@@ -3,7 +3,7 @@ id: FE-PF-002
 name: "Critical LCP Resource Discovered or Prioritized Too Late"
 summary: "A page's actual Largest Contentful Paint resource starts loading late because it is hidden from early discovery, incorrectly lazy-loaded or given ineffective priority."
 source: ai
-categories: ["frontend", "code-quality"]
+categories: ["frontend", "code-quality", "performance"]
 languages: ["agnostic"]
 frameworks: ["agnostic"]
 supportingPublications:
@@ -25,13 +25,11 @@ The main visible content appears substantially after HTML is available, increasi
 ## Detection
 Measure representative page loads with DevTools/Lighthouse and field Core Web Vitals where available. Determine the actual LCP element in target viewports, split its timing into TTFB, resource load delay, resource load duration and element render delay, and inspect the waterfall for late resource start. Establish that earlier discovery/priority would address the measured bottleneck; do not equate any lazy-loaded image with a broken LCP.
 
-For client-side route transitions, check whether code and data fetching are unintentionally serialized because the data-fetching module lives inside a lazy-loaded route bundle. This may delay useful content or critical resources beyond the initial visit. Measure the actual load dependency chain, then distinguish LCP from transition latency, which is not itself the same metric.
 
 
 ## Remediation
 Make above-the-fold LCP resources discoverable in initial markup when feasible, avoid lazy-loading an actual LCP image, and apply a narrowly targeted preload or fetchpriority='high' hint if metrics show it helps. Optimize compression, image formats, responsive srcsets, server response and render blocking as appropriate for the identified bottleneck. Retest across devices and network classes rather than setting high priority everywhere.
 
-When appropriate, expose route data and critical module dependencies early or preload them based on a measured navigation signal, rather than deferring all discoveries until the lazy component executes. Keep conditional prefetching selective so unused bundles do not saturate the network.
 
 
 ## Exceptions

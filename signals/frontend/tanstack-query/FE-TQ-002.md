@@ -5,7 +5,8 @@ summary: "Partial or placeholder data is persisted through initialData and treat
 source: ai
 categories: ["frontend", "code-quality"]
 languages: ["javascript", "typescript"]
-frameworks: ["tanstack-query"]
+frameworks: ["agnostic"]
+tools: ["tanstack-query"]
 supportingPublications:
   - title: "TanStack Query — Initial Query Data"
     link: https://tanstack.com/query/latest/docs/framework/react/guides/initial-query-data

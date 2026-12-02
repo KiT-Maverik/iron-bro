@@ -5,7 +5,8 @@ summary: "A background refetch error replaces a useful cached view with a blocki
 source: ai
 categories: ["frontend", "code-quality"]
 languages: ["javascript", "typescript"]
-frameworks: ["tanstack-query"]
+frameworks: ["agnostic"]
+tools: ["tanstack-query"]
 supportingPublications:
   - title: "TkDodo — Status Checks in React Query"
     link: https://tkdodo.eu/status-checks-in-react-query

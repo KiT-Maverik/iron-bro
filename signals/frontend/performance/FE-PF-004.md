@@ -3,7 +3,7 @@ id: FE-PF-004
 name: "Unmounted UI Retained Through JavaScript References"
 summary: "Navigated-away UI objects and detached DOM remain strongly reachable, causing memory to accumulate across repeat visits."
 source: ai
-categories: ["frontend", "code-quality"]
+categories: ["frontend", "code-quality", "performance"]
 languages: ["javascript", "typescript"]
 frameworks: ["agnostic"]
 supportingPublications:

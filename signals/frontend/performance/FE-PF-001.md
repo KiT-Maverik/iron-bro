@@ -3,7 +3,7 @@ id: FE-PF-001
 name: "Repeated DOM Read-Write Interleaving Forces Synchronous Layout"
 summary: "Interleaved DOM geometry reads and layout-changing writes repeatedly force the browser to recalculate layout on a hot interaction path."
 source: ai
-categories: ["frontend", "code-quality"]
+categories: ["frontend", "code-quality", "performance"]
 languages: ["agnostic"]
 frameworks: ["agnostic"]
 supportingPublications:

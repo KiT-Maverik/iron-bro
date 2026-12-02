@@ -3,7 +3,7 @@ id: FE-NG-003
 name: "Angular Change Detection Performs Repeated Expensive Work"
 summary: "An Angular template or frequently invoked lifecycle hook repeats expensive work or forces browser layout during change detection."
 source: ai
-categories: ["frontend", "code-quality"]
+categories: ["frontend", "code-quality", "performance"]
 languages: ["javascript", "typescript"]
 frameworks: ["angular"]
 supportingPublications:

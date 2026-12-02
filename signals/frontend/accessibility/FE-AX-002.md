@@ -3,7 +3,7 @@ id: FE-AX-002
 name: "Sortable Drag-and-Drop Excludes Non-Pointer Input"
 summary: "A sortable control can be reordered with a pointer but not reliably through keyboard, screen reader or voice-control interaction."
 source: ai
-categories: ["frontend", "code-quality"]
+categories: ["frontend", "code-quality", "accessibility"]
 languages: ["javascript", "typescript"]
 frameworks: ["agnostic"]
 supportingPublications:

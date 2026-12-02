@@ -3,7 +3,7 @@ id: FE-VU-011
 name: "Untrusted Content Compiled as a Vue Component Template"
 summary: "User- or third-party-controlled markup is supplied as a Vue template, allowing untrusted expressions to execute with application privileges."
 source: ai
-categories: ["frontend", "code-quality"]
+categories: ["frontend", "code-quality", "security"]
 languages: ["javascript", "typescript"]
 frameworks: ["vue"]
 supportingPublications:

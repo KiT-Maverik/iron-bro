@@ -3,7 +3,7 @@ id: FE-PF-003
 name: "Dynamically Inserted Content Causes Unreserved Layout Shift"
 summary: "Visible content unexpectedly moves when an image, embed, font, banner or asynchronous block appears without sufficient reserved space."
 source: ai
-categories: ["frontend", "code-quality"]
+categories: ["frontend", "code-quality", "performance"]
 languages: ["agnostic"]
 frameworks: ["agnostic"]
 supportingPublications:

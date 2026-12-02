@@ -3,7 +3,7 @@ id: FE-VU-004
 name: "Vue Deep Watch Traverses Large State Without Need"
 summary: "A deep watcher observes a large reactive graph even though only a small subset of changes is relevant."
 source: ai
-categories: ["frontend", "code-quality"]
+categories: ["frontend", "code-quality", "performance"]
 languages: ["javascript", "typescript"]
 frameworks: ["vue"]
 supportingPublications:

@@ -3,7 +3,7 @@ id: FE-NG-005
 name: "Angular Sanitization Bypass Accepts Untrusted Values"
 summary: "Angular security-trust bypass APIs mark attacker-controlled content as safe without a verified trust boundary."
 source: ai
-categories: ["frontend", "code-quality"]
+categories: ["frontend", "code-quality", "security"]
 languages: ["javascript", "typescript"]
 frameworks: ["angular"]
 supportingPublications:

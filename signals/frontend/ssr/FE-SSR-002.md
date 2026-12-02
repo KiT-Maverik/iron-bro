@@ -3,7 +3,7 @@ id: FE-SSR-002
 name: "Buffered Server Rendering Delays Critical Resource Discovery"
 summary: "SSR waits for slow data or complete HTML before flushing usable markup and resource hints, delaying the browser's critical rendering work."
 source: ai
-categories: ["frontend", "code-quality"]
+categories: ["frontend", "code-quality", "performance"]
 languages: ["javascript", "typescript"]
 frameworks: ["agnostic"]
 supportingPublications:
