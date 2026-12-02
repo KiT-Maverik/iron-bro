@@ -15,7 +15,7 @@
 | --- | --- | --- | ---: | ---: | ---: | ---: |
 | 1 | 1–10 | Complete (companion source) | 3 | 3 | 0 | 3 |
 | 2 | 11–20 | Complete (companion source) | 2 | 3 | 1 | 2 |
-| 3 | 21–30 | Pending | — | — | — | — |
+| 3 | 21–30 | Complete (companion source) | 2 | 4 | 1 | 1 |
 | 4 | 31–40 | Pending | — | — | — | — |
 | 5 | 41–50 | Pending | — | — | — | — |
 | 6 | 51–60 | Pending | — | — | — | — |
@@ -49,7 +49,7 @@ A source item may map to another signal created in the *same* batch without incr
 - **1 item additionally attributed to a record created in this batch:** 8 -> TY-013.
 - **Source attribution:** all 3 new signals and all 3 enriched signals cite relevant individual companion files.
 - **Open limits:** no printed pagination or full-book prose verification; TypeScript behavior should be evaluated using the analyzed project's compiler version. Cross-PR duplication should be rechecked before final merge.
-- **Next:** Items 21–30 after Batch 2. Do not merge this PR before explicit owner approval.
+- **Next:** Items 31–40 after Batch 3. Do not merge this PR before explicit owner approval.
 
 ## Batch 2 (Items 11–20): decisions and evidence
 
@@ -74,6 +74,31 @@ A source item may map to another signal created in the *same* batch without incr
 - **2 declined for no standalone evidence:** Items 13 and 17.
 - **Source scope:** exact per-item companion summaries and code samples, not unseen complete book prose. No printed pages invented.
 - **Next:** Items 21–30. PR remains draft; do not merge without owner approval.
+
+## Batch 3 (Items 21–30): decisions and evidence
+
+| Item | Disposition | Canonical signal / reason |
+| ---: | --- | --- |
+| 21 | Existing TY-001 enriched | A partially built object created via `{} as CompleteType` can bypass required-field checks; use complete literals/spreads or an explicit draft stage. Do not flag validated builders. |
+| 22 | Existing TY-001 enriched | Type narrowing and real discriminant guards are preferable to unsupported assertions. TypeScript control-flow limits alone do not constitute a new defect. |
+| 23 | **New TY-018** | Shared mutable aliases and calls can make earlier type refinements stale; require a reachable writer, use and broken invariant. |
+| 24 | Existing TY-002 enriched | Contextual inference can be lost when a narrow tuple or literal is extracted into a variable, leading to gratuitous assertions. |
+| 25 | Existing TY-002 enriched (exception) | Evolving inference from empty arrays, null or undefined can be **legitimate**; avoid mechanically treating intermediate editor-displayed `any[]` as a defect. |
+| 26 | Not promoted | Functional libraries or utility combinators are sometimes clearer and more type-friendly, but the choice of imperative versus functional form is not an independently supported recurring code defect. |
+| 27 | **New TY-019** | Cached/synchronous callback completion versus delayed/asynchronous completion can violate caller ordering assumptions; source demonstrates `success` overwritten by `loading`. Do not universally ban callbacks. |
+| 28 | Existing TY-010 enriched | Partial generic inference may legitimately motivate a class or curried factory; distinguish justified staged type relationships from needlessly elaborate types. |
+| 29 | Existing TY-006 publication-only | The book's mutually exclusive request state model directly supports the already comprehensive `Invalid States Representable` signal; no new record or redundant rewrite. |
+| 30 | Existing TY-007 enriched | Reusing permissive input/options types for normalized output can falsely make guaranteed fields optional; separate canonical output from loose input contracts. |
+
+### Batch 3 outcome
+
+- **2 new:** TY-018, TY-019.
+- **4 existing substantively enriched:** TY-001, TY-002, TY-010, TY-007.
+- **1 existing source-only:** TY-006.
+- **1 rejected without separate actionable evidence:** Item 26.
+- **Other maintenance:** TY-017 now explicitly distinguishes CC-003's ambiguous output parameters from unexpected consumption of a caller-owned input, to avoid a duplicate finding.
+- **Verification scope:** source repository item-level summaries and examples, not the unseen full book.
+- **Next:** Items 31–40. Keep this PR draft and do not merge without owner approval.
 
 ## Complete companion-repository table of contents and review status
 
@@ -105,19 +130,19 @@ A source item may map to another signal created in the *same* batch without incr
 - [18. Avoid Cluttering Your Code with Inferable Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/avoid-inferable.md) — analyzed
 - [19. Use Different Variables for Different Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/one-var-one-type.md) — analyzed
 - [20. Understand How a Variable Gets Its Type](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/widening.md) — analyzed
-- [21. Create Objects All at Once](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/all-at-once.md) — pending
-- [22. Understand Type Narrowing](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/narrowing.md) — pending
-- [23. Be Consistent in Your Use of Aliases](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/avoid-aliasing.md) — pending
-- [24. Understand How Context Is Used in Type Inference](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/context-inference.md) — pending
-- [25. Understand Evolving Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/evolving-any.md) — pending
-- [26. Use Functional Constructs and Libraries to Help Types Flow](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/functional-libraries.md) — pending
-- [27. Use async Functions Instead of Callbacks to Improve Type Flow](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/use-async-await.md) — pending
-- [28. Use Classes and Currying to Create New Inference Sites](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/inference-sites.md) — pending
+- [21. Create Objects All at Once](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/all-at-once.md) — analyzed
+- [22. Understand Type Narrowing](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/narrowing.md) — analyzed
+- [23. Be Consistent in Your Use of Aliases](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/avoid-aliasing.md) — analyzed
+- [24. Understand How Context Is Used in Type Inference](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/context-inference.md) — analyzed
+- [25. Understand Evolving Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/evolving-any.md) — analyzed
+- [26. Use Functional Constructs and Libraries to Help Types Flow](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/functional-libraries.md) — analyzed
+- [27. Use async Functions Instead of Callbacks to Improve Type Flow](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/use-async-await.md) — analyzed
+- [28. Use Classes and Currying to Create New Inference Sites](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/inference-sites.md) — analyzed
 
 ### Chapter 4: Type Design
 
-- [29. Prefer Types That Always Represent Valid States](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/valid-states.md) — pending
-- [30. Be Liberal in What You Accept and Strict in What You Produce](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/loose-accept-strict-produce.md) — pending
+- [29. Prefer Types That Always Represent Valid States](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/valid-states.md) — analyzed
+- [30. Be Liberal in What You Accept and Strict in What You Produce](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/loose-accept-strict-produce.md) — analyzed
 - [31. Don’t Repeat Type Information in Documentation](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/jsdoc-repeat.md) — pending
 - [32. Avoid Including `null` or `undefined` in Type Aliases](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/null-in-type.md) — pending
 - [33. Push Null Values to the Perimeter of Your Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/null-values-to-perimeter.md) — pending
