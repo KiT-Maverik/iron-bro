@@ -33,7 +33,7 @@ In a language or switch syntax where finishing one case does **not** automatical
 
 ## Detection
 
-1. Identify switch-like constructs **with fallthrough semantics** in the actual language and syntax variant. Do not apply this rule to modern non-fallthrough pattern matching or exhaustive expressions.
+1. Identify switch-like constructs **with fallthrough semantics** in the actual language and syntax variant. For example, Java's traditional colon-labeled switch statement groups can fall through, while arrow-labeled switch rules do not fall through to the next label. Do not apply this signal to non-fallthrough pattern matching or exhaustive expressions merely because they use `switch` syntax.
 2. Trace each case from label to termination, including nested `if`, loops, `break`, `return`, `throw`, `continue`, `goto` and explicit fallthrough constructs. Check whether a `break` exits the intended switch or only an inner construct.
 3. For cases flowing into subsequent labels, inspect the domain contract and evidence of intent: explicit `[[fallthrough]]`, recognized annotation/comment, shared empty labels, or an intentional cumulative operation. A comment is not a substitute for correctness.
 4. Confirm unintended effects, confusing/fragile flow or unverified shared semantics on a supported branch; where feasible execute tests selecting both the first and subsequent cases. A missing keyword by itself is not always a finding.
