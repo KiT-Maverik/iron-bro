@@ -18,6 +18,8 @@ supportingPublications:
     link: https://refactoring.guru/extract-method
   - title: "Refactoring.Guru — Replace Method with Method Object"
     link: https://refactoring.guru/replace-method-with-method-object
+  - title: "Robert C. Martin, ub-mode, SKILL.md — Crapper — Review function complexity together with test protection (rev. 3da62bf)"
+    link: https://github.com/unclebob/ub-mode/blob/3da62bf3fcfd2034de41f30d920d2739e566171f/SKILL.md
 reporter: null
 ---
 
