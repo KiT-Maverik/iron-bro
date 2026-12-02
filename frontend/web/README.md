@@ -138,10 +138,12 @@ read-only JSON endpoints serve to agents:
 | --- | --- | --- |
 | `/` | `GET /api/agents/home` | `content/home.content.ts` → `homePageContent` |
 | `/qa` | `GET /api/agents/qa` | `content/qa.content.ts` → `qaContent` |
+| `/about` | `GET /api/agents/about` | `content/about.content.ts` → `aboutContent` |
 
 - `homePageContent` is one nested object grouped by page sections (`navbar`,
   `hero`, `philosophy`, `workflow`, `agentNative`, `pricing`, `privacy`,
   `footer`) plus `seo`. All homepage UI copy and navigation links live here.
+- `aboutContent` independently owns the author introduction, project motivation, experience, and LinkedIn contact CTA. Both the HTML and public static JSON present the same facts.
 - `qaContent` independently owns the Q&A page's heading, intro, SEO metadata,
   and an array of questions and answers with stable IDs suitable for deep links
   (`/qa#<question-id>`). Q&A content is **not duplicated** in the homepage.
