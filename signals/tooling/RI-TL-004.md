@@ -4,7 +4,7 @@ name: "Critical Routine Administration Is Manual-UI Only"
 summary: "An essential repeated operational workflow cannot be scripted or safely automated and requires fragile per-instance GUI interactions."
 source: ai
 basis: literature-derived
-categories: ["tooling","reliability","code-quality"]
+categories: ["tooling","reliability"]
 supportingPublications:
   - title: "Michael T. Nygard, Release It! (1st ed., 2007), Ch. 14, §14.4 (Administrative Interfaces); Ch. 15 (Design Summary); Ch. 16, §16.3 (Taking the Pulse: multi-instance administration); Ch. 16, §16.10 (Does the Condition Respond to Treatment?)"
     link: "https://openlibrary.org/books/OL8592978M/Release_It%21"

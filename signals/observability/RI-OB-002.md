@@ -21,12 +21,12 @@ A system reports errors *during* scheduled work but does not track whether manda
 - Downstream functions continue operating on old information with no reliable indication of its age or expected update deadline.
 
 ## Detection
-- Identify business-critical recurring jobs, file deliveries and feeds with actual expected frequency and completion criteria. Inspect scheduler state, start/finish/abort events, last-success time, units processed and deadline checks.
-- Simulate a missed trigger or stalled job; verify that an independent monitor detects *non-occurrence*, not only a thrown exception or job-process crash.
+- Identify business-critical recurring jobs, file deliveries and feeds with actual expected frequency and completion criteria. Inspect scheduler state, start/finish/abort events, last-success time, units processed and deadline checks. Verify whether a success event means the required delivery or durable update happened, not merely that the scheduler invoked a worker.
+- Simulate a missed trigger, stalled job or nominally successful run with zero required output; verify that an independent monitor detects *non-occurrence* or incomplete results, not only thrown exceptions or job-process crashes.
 - Do not demand absence alerts for optional or best-effort jobs without a stated freshness obligation; a managed scheduler may already provide effective completion monitoring.
 
 ## Remediation
-- Publish observable start, success, failure and processed-count events with stable job identity; monitor missed completions against context-aware schedules and accepted delay windows.
+- Record per-run start, failure, committed completion and processed counts against a stable job identity; publish success only after the promised delivery or data update is durable. Independently evaluate last-success age and missing runs against time-zone/holiday-aware schedules, required output and accepted grace windows.
 - Alert a responsible owner with the affected business capability and safe retry/replay guidance, rather than treating process uptime as proof of batch health.
 
 ## Exceptions

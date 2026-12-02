@@ -26,7 +26,7 @@ During a relevant production network failure, monitoring agents cannot reach the
 - A shared network is not automatically defective: independent heartbeat expiry, alternate probes or resilient transport may still detect the incident. Avoid confusing this with RI-OB-006, which covers process death without any emitted signal.
 
 ## Remediation
-- Add independently evaluated missing-data/agent-loss detection, external probes or appropriate segregated monitoring transport where required by operational recovery objectives.
+- Evaluate no-data/agent-loss alarms outside the partitioned failure domain and verify alert delivery still reaches responders when the monitored network is down. Add external probes or segregated monitoring transport if local missing-data detection cannot meet recovery objectives.
 - Protect monitoring data confidentiality with proper network and authentication controls and test failure visibility under partitions.
 
 ## Exceptions
