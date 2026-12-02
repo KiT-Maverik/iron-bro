@@ -1,6 +1,6 @@
 # AI engineering — provider-published engineering signals
 
-These are **contextual, code-reviewable engineering leads**, not product-specific bug lists, unconditional rules or claims of production incidents. Each candidate must identify a repeatable source/configuration-level cause; runtime failures only corroborate it. Validate the actual code, autonomy need, trust boundaries, tool effects and project trade-offs before opening a finding. All twenty-two new candidates use canonical category `ai-engineering`, `source: ai`, `basis: literature-derived`, explicit `reporter: null`, and per-record supporting publications.
+These are **contextual, code-reviewable engineering leads**, not product-specific bug lists, unconditional rules or claims of production incidents. Each candidate must identify a repeatable source/configuration-level cause; runtime failures only corroborate it. Validate the actual code, autonomy need, trust boundaries, tool effects and project trade-offs before opening a finding. All twenty-five new candidates use canonical category `ai-engineering`, `source: ai`, `basis: literature-derived`, explicit `reporter: null`, and per-record supporting publications.
 
 ## Signal index
 
@@ -28,6 +28,9 @@ These are **contextual, code-reviewable engineering leads**, not product-specifi
 | [AI-021](AI-021.md) | RAG Index Lifecycle Omits Source Revocation Propagation |
 | [AI-022](AI-022.md) | RAG Answer Pipeline Lacks an Evidence-to-Claim Contract |
 | [AI-023](AI-023.md) | Retrieval Errors Are Collapsed Into a Successful Fresh-Data Contract |
+| [AI-024](AI-024.md) | Long-Running Agent Work Relies on Ephemeral Runtime State |
+| [AI-025](AI-025.md) | Retrieval Relevance Threshold Has No Valid Scoring Contract |
+| [AI-026](AI-026.md) | Agent Evaluation Exposes Its Ground-Truth Oracle to the Agent |
 
 ## Provider research and coverage
 
@@ -163,3 +166,13 @@ The original draft candidate `AI-003` was **not retained as a separate new signa
 ## Code-level editorial audit (PR #43)
 
 A signal qualifies only when an agent can locate a suspicious implementation decision in code or repository-visible configuration, evaluate its causal risk and exceptions, and propose a structural remedy. The audit retained 22 new AI signals, reframed 12 symptom-oriented descriptions, and consolidated the draft duplicate `AI-003` into canonical `SE-005`. The original ID gap is deliberate; no previously published signal was renumbered. See [the authoring contract](../KNOWLEDGE-CONTRACT.md) and PR #43 for the per-signal review.
+
+## Fifth research batch — durable execution, retrieval scoring and evaluation integrity
+
+| New signal | Company | Source publications |
+| --- | --- | --- |
+| [AI-024](AI-024.md) | Cloudflare | [Cloudflare — Long-running agents](https://developers.cloudflare.com/agents/concepts/agentic-patterns/long-running-agents/); [Cloudflare — Lifecycle of a Durable Object](https://developers.cloudflare.com/durable-objects/concepts/durable-object-lifecycle/); [Cloudflare — Agent harness architecture](https://developers.cloudflare.com/agents/concepts/harness/) |
+| [AI-025](AI-025.md) | Cohere | [Cohere — Best Practices for using Rerank](https://docs.cohere.com/v2/docs/reranking-best-practices); [Cohere — Rerank 5 release notes](https://docs.cohere.com/v2/changelog/rerank-v5) |
+| [AI-026](AI-026.md) | Google Cloud | [Google Cloud — Evaluate agent skills before they bloat your context window](https://cloud.google.com/blog/topics/developers-practitioners/evaluate-agent-skills-before-they-bloat-your-context-window) |
+
+**Boundary decisions:** Cloudflare's hibernation documentation supports inspecting missing durable recovery state, not forbidding ordinary in-memory variables; Cohere explicitly distinguishes version-specific calibration, so a constant threshold is not automatically wrong; Google's benchmark study supports protecting held-out evaluation oracles, not a blanket ban on readable test fixtures. Each new record includes the code evidence to inspect, causal mechanism and valid exceptions. IBM and Databricks publications are treated as corroboration of existing observability/evaluation signals rather than new IDs.
