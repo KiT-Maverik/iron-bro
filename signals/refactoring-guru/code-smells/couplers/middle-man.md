@@ -18,6 +18,8 @@ supportingPublications:
     link: https://refactoring.guru/remove-middle-man
   - title: "Refactoring.Guru — Replace Delegation with Inheritance"
     link: https://refactoring.guru/replace-delegation-with-inheritance
+  - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Chapter 7, Sections 7.1–7.3 — pass-through methods, interface duplication and decorators"
+    link: https://web.stanford.edu/~ouster/cgi-bin/book.php
 reporter: null
 ---
 

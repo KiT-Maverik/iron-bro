@@ -40,6 +40,8 @@ supportingPublications:
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-architecture-a-craftsmans-guide-to-software-structure-and-design/P200000009528/9780134494166
   - title: "Clean Architecture (Robert C. Martin), Chapter 7 — SRP; Accidental Sharing of Non-Overtime Hours (supplied PDF pp. 65–67, Figures 7.1–7.3)"
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-architecture-a-craftsmans-guide-to-software-structure-and-design/P200000009528/9780134494166
+  - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Chapters 5 and 9, Sections 5.2 and 9.1–9.3 — shared knowledge and duplicated implementation"
+    link: https://web.stanford.edu/~ouster/cgi-bin/book.php
 reporter: null
 ---
 

@@ -16,6 +16,8 @@ supportingPublications:
     link: https://refactoring.guru/smells/shotgun-surgery
   - title: "Clean Architecture (Robert C. Martin), Chapter 27 — The Kitty Problem; Component-Based Services (supplied PDF pp. 187–191, Figures 27.1–27.4)"
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-architecture-a-craftsmans-guide-to-software-structure-and-design/P200000009528/9780134494166
+  - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Chapters 2 and 5, Sections 2.2–2.3 and 5.2 — change amplification through knowledge leakage"
+    link: https://web.stanford.edu/~ouster/cgi-bin/book.php
 reporter: null
 ---
 

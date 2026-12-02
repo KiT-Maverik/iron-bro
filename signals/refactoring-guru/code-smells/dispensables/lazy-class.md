@@ -20,6 +20,8 @@ supportingPublications:
     link: https://refactoring.guru/replace-subclass-with-fields
   - title: "Refactoring.Guru — Collapse Hierarchy"
     link: https://refactoring.guru/collapse-hierarchy
+  - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Chapter 4, Sections 4.5–4.6 — shallow modules and classitis"
+    link: https://web.stanford.edu/~ouster/cgi-bin/book.php
 reporter: null
 ---
 

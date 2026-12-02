@@ -18,6 +18,8 @@ supportingPublications:
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
   - title: "Clean Code (2nd ed.), Appendix — Martin/Ousterhout Debate: shallow interfaces and entangled helpers, pp. 563–576"
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
+  - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Chapters 7 and 9, Sections 7.1–7.3 and 9.8 — pass-through layers and over-splitting methods"
+    link: https://web.stanford.edu/~ouster/cgi-bin/book.php
 reporter: null
 ---
 

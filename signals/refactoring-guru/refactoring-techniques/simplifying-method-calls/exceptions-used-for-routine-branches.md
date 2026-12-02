@@ -14,6 +14,8 @@ agentEnvironments: []
 supportingPublications:
   - title: "Refactoring.Guru — Replace Exception with Test"
     link: https://refactoring.guru/replace-exception-with-test
+  - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Chapter 10, Sections 10.2–10.5 — ordinary conditions modeled as exceptions"
+    link: https://web.stanford.edu/~ouster/cgi-bin/book.php
 reporter: null
 ---
 

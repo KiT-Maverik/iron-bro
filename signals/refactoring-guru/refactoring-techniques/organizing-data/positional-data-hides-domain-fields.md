@@ -14,6 +14,8 @@ agentEnvironments: []
 supportingPublications:
   - title: "Refactoring.Guru — Replace Array with Object"
     link: https://refactoring.guru/replace-array-with-object
+  - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Chapter 18, Section 18.2 — generic Pair classes conceal field meaning"
+    link: https://web.stanford.edu/~ouster/cgi-bin/book.php
 reporter: null
 ---
 
