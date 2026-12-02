@@ -6,6 +6,8 @@ source: ai
 basis: literature-derived
 categories: ["database","architecture"]
 supportingPublications:
+  - title: "Scott W. Ambler and Pramod J. Sadalage, Refactoring Databases: Evolutionary Database Design (2006), Ch. 7 — Add Lookup Table (PDF pp. 166–168)"
+    link: "https://www.informit.com/store/refactoring-databases-evolutionary-database-design-9780321293534"
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 11 — 31 Flavors, pp. 131–138"
     link: "https://www.pragprog.com/titles/bksqla/"
 reporter: null
@@ -29,4 +31,5 @@ For genuinely mutable reference data, use a lookup table with a stable key and f
 Stable closed sets and code-defined state machines with transitions tied to releases can legitimately use enums or CHECK constraints. Cross-field CHECK rules remain valuable. Do not replace stable domain invariants with arbitrary runtime configuration. AR-015 covers independent copies of the same vocabulary when drift is the actual issue.
 
 ## Supporting publications
+- [Ambler and Sadalage, *Refactoring Databases* (2006), Ch. 7 — Add Lookup Table (PDF pp. 166–168)](https://www.informit.com/store/refactoring-databases-evolutionary-database-design-9780321293534)
 - [Bill Karwin, SQL Antipatterns (2010), Ch. 11 — 31 Flavors, pp. 131–138](https://www.pragprog.com/titles/bksqla/) — Pragmatic Bookshelf, first printing, ISBN 978-1-934356-55-5.
