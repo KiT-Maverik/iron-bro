@@ -5,7 +5,7 @@ summary: "An endpoint or message consumer substitutes a default or unrelated con
 source: ai
 basis: literature-derived
 categories: ["api", "backend", "reliability"]
-architectureStyles: ["microservices"]
+architectureStyles: ["agnostic"]
 supportingPublications:
   - title: "Mark Richards, Microservices AntiPatterns and Pitfalls (1st ed., 2016), Ch. 8 — The Static Contract Pitfall, Changing a Contract, Header Versioning and Schema Versioning (pp. 43–48)"
     link: https://www.oreilly.com/library/view/microservices-antipatterns-and/9781492042716/
@@ -18,13 +18,13 @@ reporter: null
 A service supports materially different request or message contract versions, but its dispatch logic silently interprets a missing, malformed or unsupported version as another valid format. A caller can therefore trigger a handler with different required fields or business semantics from the contract it actually sent. The core problem is an **ambiguous compatibility negotiation and validation boundary**, not the mere absence of an explicit version number on every API.
 
 ## Consequences
-- A wrong schema/parser path rejects valid older clients or, worse, silently accepts fields with unintended meaning.
+- A wrong schema/parser path rejects valid older clients or, worse, silently accepts fields with unintended meaning or bypasses required version-specific checks.
 - Consumers and providers lose a reliable way to distinguish an unsupported version from bad input, complicating migration and diagnosis.
 - Conditional parsing logic can accumulate invalid cross-version combinations that pass superficial validation.
 
 ## Detection
 - Locate real contract-discriminator logic in HTTP media-type headers, API routes, message headers, envelope fields or payload schemas. Compare supported-version manifests, server routing, generated validators, consumer code and migration tests.
-- Trace what happens for an absent, malformed, unknown, retired or mismatched version and for a payload valid only under another version. Check that the selected validator enforces the correct version-specific field combinations *before* business side effects.
+- Trace what happens for an absent, malformed, unknown, retired or mismatched version, and for a payload valid only under another version. Check conflicting version declarations (for example envelope versus header) and whether implicit parsing, numeric conversion or a catch-all branch silently selects the wrong validator. Check that the selected validator enforces the correct version-specific field combinations *before* business side effects.
 - Establish whether the contract deliberately documents a stable default for unversioned legacy clients. A documented and compatibility-tested default is not automatically wrong; this signal requires a credible unsupported-to-wrong-version path.
 - Treat published breaking changes without a consumer transition as API-010; use this signal only where the dispatch/validation ambiguity is distinct. Inspect event consumers under BE-013 for actual compatibility failures, not two reports on one version mismatch.
 
