@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 17 §17.1 pp. 391–393; Ch. 19 §19.4 pp. 445–454 — guard clauses and layered nesting"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Replace Nested Conditional with Guard Clauses"
     link: https://refactoring.guru/replace-nested-conditional-with-guard-clauses
   - title: "Clean Code (2nd ed.), Chapter 8 — Function Heuristics: Error Codes and extracted error handling, pp. 165–168"
