@@ -2,6 +2,8 @@
 
 Source: Robert C. Martin, *Clean Code: A Handbook of Agile Software Craftsmanship*, first edition (2008), ISBN 978-0-13-235088-4. [Official Pearson edition](https://www.pearson.com/en-us/subject-catalog/p/redirected-product/P200000009044/9780132350884).
 
+**Second-edition supplement (stacked follow-up to PR #31):** `CC-049`–`CC-058` are new, separately sourced candidates from *Clean Code*, second edition (released 2025; © 2026), ebook ISBN 9780135398548 / print ISBN 9780135398579. [Official Pearson second edition](https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579). See the [differential source audit](../../docs/clean-code-second-edition-audit.md) for examined chapters, deduplication decisions and pending review. The original `CC-001`–`CC-048` retain their **first-edition** citations. Do not treat a new chapter title or a recommendation alone as evidence of a new defect.
+
 This directory contains independently authored, contextual review signals inspired by the book. It does not reproduce the source text or examples. Each new signal follows the [knowledge contract](../KNOWLEDGE-CONTRACT.md), cites the official publication in `supportingPublications`, and identifies the printed page and chapter 17 heuristic (where applicable).
 
 A book heuristic is an investigation lead, not a prohibition. A useful signal needs concrete detection evidence, possible consequences, conditional remediation and realistic exceptions. Check the existing catalog and the Refactoring.Guru work in [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30) before creating any new signal. Enrich an existing signal if it covers the same actionable defect; preserve its ID and attribution.
