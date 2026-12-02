@@ -1,6 +1,6 @@
 # AI engineering — provider-published engineering signals
 
-These are **contextual, code-reviewable engineering leads**, not product-specific bug lists, unconditional rules or claims of production incidents. Each candidate must identify a repeatable source/configuration-level cause; runtime failures only corroborate it. Validate the actual code, autonomy need, trust boundaries, tool effects and project trade-offs before opening a finding. All twenty-five new candidates use canonical category `ai-engineering`, `source: ai`, `basis: literature-derived`, explicit `reporter: null`, and per-record supporting publications.
+These are **contextual, code-reviewable engineering leads**, not product-specific bug lists, unconditional rules or claims of production incidents. Each candidate must identify a repeatable source/configuration-level cause; runtime failures only corroborate it. Validate the actual code, autonomy need, trust boundaries, tool effects and project trade-offs before opening a finding. All twenty-eight new candidates use canonical category `ai-engineering`, `source: ai`, `basis: literature-derived`, explicit `reporter: null`, and per-record supporting publications.
 
 ## Signal index
 
@@ -31,6 +31,9 @@ These are **contextual, code-reviewable engineering leads**, not product-specifi
 | [AI-024](AI-024.md) | Long-Running Agent Work Relies on Ephemeral Runtime State |
 | [AI-025](AI-025.md) | Retrieval Relevance Threshold Has No Valid Scoring Contract |
 | [AI-026](AI-026.md) | Agent Evaluation Exposes Its Ground-Truth Oracle to the Agent |
+| [AI-027](AI-027.md) | MCP Tool Definitions Change After Consent Without Trust Re-Evaluation |
+| [AI-028](AI-028.md) | MCP Resource Server Passes Inbound Access Tokens to Downstream APIs |
+| [AI-029](AI-029.md) | RAG Ingestion Pipeline Promotes Unverified Sources to Trusted Retrieval Data |
 
 ## Provider research and coverage
 
@@ -185,3 +188,9 @@ A signal qualifies only when an agent can locate a suspicious implementation dec
 - [Cloudflare — Agent harness architecture](https://developers.cloudflare.com/agents/concepts/harness/) → enriches [AI-008](AI-008.md) while [AI-024](AI-024.md) exclusively covers loss of durably promised work across runtime eviction.
 
 The provider articles are evidence for inspectable decisions in code and configuration; vendor product capabilities, single model hallucinations and historical one-off incidents do not independently qualify as Iron Bro signals.
+
+## Final OWASP standards sweep — four primary documents
+
+The [four-source OWASP coverage matrix](OWASP-FOUR-SOURCE-AUDIT.md) maps AISVS 1.0 chapters C1–C12, the 2026 Agentic Top 10 (ASI01–ASI10), MCP Security Cheat Sheet best practices 1–12 and RAG Security Cheat Sheet sections 1–14 to canonical Iron Bro signals.
+
+This final pass added [AI-027](AI-027.md), [AI-028](AI-028.md) and [AI-029](AI-029.md) only for **distinct, code-observable engineering decisions**. The remaining security requirements corroborate existing signals or depend on a deployment-specific threat model, so no artificial catalog entries were manufactured.
