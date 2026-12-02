@@ -77,13 +77,35 @@ Appendices: The UML Data Modeling Notation; Glossary; References and Recommended
 - **AR-015 existing:** §5.5, p. 85: unsynchronized dual schema storage creates conflicting writable copies of a fact. DB-008 and DB-009 retain precedence for a specific migration compatibility/backfill defect; do not report both on identical evidence.
 - **Rejected:** strict bans on duplicate SQL and hard-coded SQL, mandated DAO classes, schema table containing only one numeric version, specific change-control board approval cadence. Evidence of real duplicated source-of-truth or brittle consumer coupling is needed before raising a finding.
 
+### Rejected or folded candidates — 15 distinct hypotheses
+
+| Candidate or proposed blanket rule | Disposition / primary reason |
+| --- | --- |
+| Mandatory TDD for every database edit | Methodology choice; SQLA-025 captures missing executable contract verification |
+| Mandatory isolated physical sandbox per developer | Context- and infrastructure-dependent process; SQLA-024 covers reproducibility failures |
+| Every schema change must be evolutionary rather than coordinated | Operational choice; DB-008 checks actual mixed-version compatibility |
+| Any table with many rows is defective | No performance evidence; DB-005 requires an observed workload/plan issue |
+| 'Fear of change' as a standalone code smell | Sentiment is not directly inspectable repository evidence |
+| Delimited collection stored in a column | Already SQLA-001; no duplicate |
+| EAV/generic attributes in database | Already SQLA-006; no duplicate |
+| Triggers must always implement schema synchronization | Historical preference, competing synchronization trade-offs already handled by DB-008 |
+| Only fixed overnight deployment windows are acceptable | Depends on deployment constraints; no independently diagnostic code smell |
+| Every database rollback must restore a full backup | Unsafe as universal advice; recovery strategy depends on write volume and recovery contract |
+| All duplicated SQL snippets are always defects | Need evidence of harmful drift or repeated change; syntax repetition alone is insufficient |
+| All hard-coded SQL must be replaced | SQL may be appropriate in a bounded, reviewed data-access layer |
+| Every domain entity must have a DAO | Architectural style preference; effectiveness of access encapsulation matters |
+| Every schema version must be one integer in one configuration table | Mechanism-specific 2006 technique; SQLA-024 tests actual reproducible history |
+| A prescribed CCB meeting/approval cadence | Organizational process preference, not code-level defect |
+
+A proposal's rejection does not reject the book's underlying concern; actionable variants were mapped to existing signals, where appropriate.
+
 ## Batch 1 changed records and disposition
 
 - **New:** DB-015, DB-016, DB-017.
 - **Existing substantively enriched and publication added:** DB-008, DB-009, SQLA-024, SQLA-025.
 - **Existing publication only:** SQLA-008, SQLA-020, AR-015.
 - **Rejected or folded into existing:** oversized table without measured workload, fear-of-change as a standalone code smell, unconditional TDD and DAO mandates, prescribed triggers or deployment windows, duplicate EAV/delimited fields signals, migration processes already covered by SQLA-024/DB-008.
-- **Batch 1 total:** 3 new signals, 4 existing substantively enriched, 3 existing publication-only; other concerns rejected or deduplicated as listed above.
+- **Batch 1 total:** 3 new signals, 4 existing substantively enriched, 3 existing publication-only, and 15 distinct candidate rules rejected or folded into existing records.
 - **Outstanding:** sequential audit of chapters 6–11; recheck coverage against concurrent catalog PRs and validate all references before final review.
 
 All cited findings must be independently corroborated from inspected repository artifacts before an agent reports a concrete defect.
