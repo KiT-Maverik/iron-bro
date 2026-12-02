@@ -34,11 +34,11 @@ The book synthesizes published research and professional experience from many so
 | 13 | Unusual Data Types | Analyzed (batch 3) |
 | 14 | Organizing Straight-Line Code | Analyzed (batch 3) |
 | 15 | Using Conditionals | Analyzed (batch 3) |
-| 16 | Controlling Loops | Pending |
-| 17 | Unusual Control Structures | Pending |
-| 18 | Table-Driven Methods | Pending |
-| 19 | General Control Issues | Pending |
-| 20 | The Software-Quality Landscape | Pending |
+| 16 | Controlling Loops | Analyzed (batch 4) |
+| 17 | Unusual Control Structures | Analyzed (batch 4) |
+| 18 | Table-Driven Methods | Analyzed (batch 4) |
+| 19 | General Control Issues | Analyzed (batch 4) |
+| 20 | The Software-Quality Landscape | Analyzed (batch 4) |
 | 21 | Collaborative Construction | Pending |
 | 22 | Developer Testing | Pending |
 | 23 | Debugging | Pending |
@@ -215,6 +215,72 @@ In these five chapters the source contains historic **Microsoft Windows naming-c
 **Validation scope:** compared the source text/section locators and canonical catalog concepts; verified that all five new files provide complete frontmatter, the five core diagnostic sections and a Microsoft Press source. No complete local checkout/CI build is claimed from the GitHub connector. Recheck branch integration against concurrent PRs prior to merge.
 
 **Next batch:** Ch. **16–20** (*Controlling Loops*, *Unusual Control Structures*, *Table-Driven Methods*, *General Control Issues*, *The Software-Quality Landscape*). Stop after this batch and await `go`. Keep PR #69 draft until full-book review.
+
+
+
+## Batch 4 — chapters 16–20 (complete)
+
+**Verified source and page scope:** Ch. 16 *Controlling Loops* (printed pp. 367–389), Ch. 17 *Unusual Control Structures* (pp. 391–410), Ch. 18 *Table-Driven Methods* (pp. 411–430), Ch. 19 *General Control Issues* (pp. 431–460), Ch. 20 *The Software-Quality Landscape* (pp. 463–477). The complete substantive chapter text, examples, checklists and summaries were inspected from the supplied second-edition PDF. Unnumbered blank and part-divider pages were also checked for chapter boundaries.
+
+**Batch-4 result:** **4 genuinely new signals** (`CCOMP-008`–`CCOMP-011`), **1 existing signal substantively enriched** (`CC-023`), and **11 additional existing signals given or extended exact supporting-publication locators**. Thus **12 distinct existing records were modified** during this batch; **4** were first attributed to *Code Complete* and **8** already had a single Code Complete citation whose source scope was extended. No Microsoft enterprise code finding was created.
+
+### New records and semantic deduplication
+
+| Signal | Printed source | Independently inspectable mechanism / canonical boundary |
+| --- | --- | --- |
+| **`CCOMP-008` — Loop Control Variable Reassigned to Force Termination** | Ch. 16 §16.2, pp. 377–378 | Assigning a magic exit value to a loop's induction index hides the termination contract and can invalidate increment/post-loop semantics. Distinct from generic **`CC-006`** off-by-one boundary defects or **`RG-RT-012`** redundant boolean flags. Do not flag legitimate skip-ahead cursors. |
+| **`CCOMP-009` — Recursive Traversal Lacks a Viable Termination or Depth Bound** | Ch. 17 §17.2, pp. 395–397 | Uncontrolled revisits/cycles and supported input depths that can exhaust call stacks require specific recursive call-path analysis, visited-state or progress evidence, and actual runtime limits. Bounded recursion is valid; **`REL-006`** addresses persistent-state growth instead. |
+| **`CCOMP-010` — Guard Condition Uses Eager Evaluation Instead of Required Short-Circuiting** | Ch. 19 §19.1, pp. 437–440 | A purported guard (e.g. `denominator != 0`) does not prevent unsafe operand evaluation when `&` is used instead of a guaranteed short-circuit operator in the actual language. Distinct from **`RG-RT-002`** expression readability and **`CC-006`** general boundary failures. |
+| **`CCOMP-011` — Reference Identity Compared Where Value Equality Is Required** | Ch. 19 §19.1, p. 443 | Production branching or matching uses reference identity where the contract requires value equality (Java `==` vs `.equals` example). **`TE-036`** covers a deficient *test oracle*, not general production comparison; **`CCOMP-004`** addresses floating-point approximate equivalence. |
+
+### Existing catalog mapping by chapter
+
+| Source | Existing signal result | Assessment |
+| --- | --- | --- |
+| **16 §16.2, pp. 375–376** | **`CC-047`** — Supporting Publications only | An empty statement masquerading as a loop body is already documented. Intentional polling/draining is excluded; do not manufacture a new blanket rule against empty bodies. |
+| **16 §16.2, pp. 377–378, 387–389** | **`CC-006`** — citation expanded | Off-by-one, wrong final-index semantics, mismatched loop/array bounds and failure to terminate at real boundaries are already a broader canonical problem. The magic-reassigned-induction-variable mechanism requires separate **CCOMP-008** diagnostics. |
+| **16 §16.2, pp. 379–380** | **`RG-RT-012`** — Supporting Publications only | A mutable boolean that merely emulates `break` can add unnecessary indirection; legitimate state/results are not redundant flags. |
+| **16 §16.2, pp. 382–384** | **`CC-022`** — citation expanded | Index cross-talk from reused or ambiguous names, especially nested loops. Scope-local `i` in trivial loops remains valid. |
+| **17 §17.1, pp. 391–393; 19 §19.4, pp. 445–454** | **`RG-RT-013`** — Supporting Publications only | Guard clauses and other structural changes can expose the nominal path; neither multiple returns nor nesting are categorically forbidden. |
+| **17 §17.2, pp. 397–398; 18 §§18.1–18.2, pp. 411–422** | **`RG-RT-005`** — Supporting Publications only | An unnecessarily elaborate algorithm can often be replaced by a simpler behaviorally equivalent loop/table; actual algorithm constraints matter. Unbounded recursion itself is more precisely **CCOMP-009**. |
+| **17 §17.3, pp. 399–405** | **`REL-001`** — Supporting Publications only | Shared cleanup paths can prevent resources being skipped on error exits. The author's conditional defense of forward `goto` for cleanup is **not** a universal ban/requirement for `goto`; modern `finally`/RAII/defer equivalents may suffice. |
+| **18 §§18.1–18.2, pp. 411–422** | **`RG-CS-008`**, **`AR-015`** — citations expanded | Dispersed switch policies or multiple independently edited decision rules can legitimately be consolidated in tables. One simple switch can be clearer than a table, and tables carrying distinct change drivers should not be over-consolidated. |
+| **18 §18.4, pp. 426–429** | **`CC-006`** — citation expanded | Stair-step/threshold lookups require accurate ordering and boundary inclusivity. Specific wrong thresholds are implementation defects supported by the existing boundary-behavior signal, not new kinds of signals. |
+| **19 §19.1, pp. 431–440** | **`CC-022`**, **`RG-RT-011`**, **`RG-RT-002`**, **`CC-006`** — citation expanded | Clear boolean roles, appropriately simplified predicates, actual guard semantics and boundary correctness are already in the catalog; short-circuit guarding that fails due to *operator evaluation semantics* is separately **CCOMP-010**. |
+| **19 §19.3, pp. 444–445** | **`CC-047`** — citation expanded | Intentional empty/null statements are not a finding until their binding hides unintended execution or broken termination. |
+| **19 §19.4, pp. 445–454** | **`RG-RT-013`** — citation expanded | Excessive conditional nesting already has an actionable causal model. The numerical nesting threshold mentioned in Ch. 19 is a heuristic, not a strict code-quality failure rule. |
+| **20 §§20.2–20.4, pp. 466–473** | **`CC-023` substantively enriched** | Added a source-backed diagnostic note: for consequential behavior, evaluate complementary verification (tests, static/contract checks, review of critical assumptions and relevant integration checks) and actual residual risk. Passing one QA gate is not proof that every failure class is protected; formal inspections are not mandatory for all repositories. |
+
+**Chapters with no new IDs:** Ch. **18** and Ch. **20**. Both were analyzed and yielded source-backed consolidation into existing records, not skipped. Existing-file inventory, distinct by path:
+
+- **Substantive enrichment (1):** `CC-023`.
+- **Supporting Publications only (11):** `CC-006`, `CC-022`, `CC-047`, `RG-RT-012`, `RG-RT-013`, `RG-RT-005`, `REL-001`, `RG-CS-008`, `AR-015`, `RG-RT-011`, `RG-RT-002`.
+
+### Rejected or consolidated candidate interpretations (14 conceptual groups)
+
+1. **Always use `for` rather than `while` or vice versa** (Ch. 16): appropriate loop form depends on exit and iteration semantics; no independently bad source construct.
+2. **Ban all `break` or `continue` statements** (Ch. 16): legitimate local exits reduce nesting; report real ambiguous control flow or broken behavior instead.
+3. **Every loop requires a safety counter** (Ch. 16): counters add complexity; use a bounded-work contract when supported inputs and resource risks require it.
+4. **An ordinary short loop using `i` is necessarily a naming defect** (Ch. 16): CC-022 requires demonstrable semantic ambiguity or cross-talk.
+5. **Prohibit all multiple returns or enforce one return per routine** (Ch. 17): guard returns can clarify validated unhappy paths; RG-RT-013 already addresses buried success paths.
+6. **Ban all recursion and replace it with iteration** (Ch. 17): natural bounded recursion is valid; CCOMP-009 needs reachable infinite/deep behavior.
+7. **Every recursive factorial is an independent signal** (Ch. 17): it is a context-dependent algorithm choice; RG-RT-005 covers demonstrably unnecessary complexity.
+8. **Treat any `goto` as a code-quality finding** (Ch. 17): author considers structured cleanup use legitimate in constrained languages; focus on actual resource leaks, hidden control flow or incorrect refactoring.
+9. **All conditional dispatch must become a lookup table** (Ch. 18): tables improve some complex/stable mappings but can overengineer small, clear branches; RG-CS-008 covers problematic variant dispatch.
+10. **Every boundary/threshold lookup needs its own signal** (Ch. 18): CC-006 already describes demonstrated missed endpoints, incorrect inclusivity and index ranges.
+11. **Every boolean test should be split into functions or parentheses** (Ch. 19): clarity and semantics depend on complexity; RG-RT-002 already covers opaque expressions; harmless simple predicates need no rewrite.
+12. **Ban all intentionally empty bodies** (Ch. 19): CC-047 differentiates a hidden binding mistake from explicit intentional no-op behavior.
+13. **Enforce an absolute cyclomatic-complexity maximum or hard nesting depth** (Ch. 19): the book explicitly calls McCabe counts a warning indicator, not an inflexible limit (pp. 458–459).
+14. **Require formal inspections and a fixed number of QA activities for every repository** (Ch. 20): evidence favors complementary techniques, but the actionable condition is a specific high-risk behavior with inadequate effective verification, not compliance with a process quota.
+
+### Explicit Microsoft-attribution evidence in this batch
+
+- **Printed p. 473, Ch. 20 §20.3 (as a historical study):** McConnell reports that *Microsoft's applications division* found a comparatively lower cost to detect and fix a defect through code inspection than through testing (three staff-hours vs twelve; citing Moore 1992). This is a **reported historical quality-engineering measurement**, not independent evidence of a specified recurring antipattern observed inside a Microsoft production repository, not modern performance data, and not an Iron Bro signal finding. It can be preserved in source notes but must **not** alter `reporter`, `basis` or consent-based confirmation counts.
+- **Printed p. 380, Ch. 16 §16.2:** a New York City telephone outage is described with an additional `break` as its purported cause, citing Software Engineering Notes (1990). It is a historical example, **not a Microsoft incident**. The case can motivate control-flow investigation but should not be stored as a validated company-specific finding without the primary report.
+
+**Progress:** chapters **1–20 of 35** analyzed. All four new records include a specific relevant source locator, actionable detection/remediation, contextual exceptions, `source: ai`, `basis: literature-derived`, `reporter: null`. Same draft PR. No CI success claim without actual checks.
+
+**Next batch:** chapters **21–25** (*Collaborative Construction*, *Developer Testing*, *Debugging*, *Refactoring*, *Code-Tuning Strategies*). Stop pending user's next `go`.
 
 
 ## Validation and limitations
