@@ -23,7 +23,7 @@ reporter: null
 A literal number or string embeds a domain policy, unit, format or threshold without a meaningful name or explanation. For example, `if (retryCount > 7)` hides whether `7` is a contractual retry cap or an arbitrary choice. **A single consequential literal can be a problem; repetition is additional evidence, not a prerequisite.**
 
 ## Consequences
-Policy changes can miss call sites and reviewers may misread units or intent.
+Reviewers cannot tell whether a number represents a business limit, unit, timeout or arbitrary choice. Policy changes may miss other uses or unintentionally modify unrelated occurrences with the same literal value.
 
 ## Detection
 Inspect literals in conditions, calculations and configuration across the change or call path. Ask whether the literal has an obvious mathematical/protocol meaning or encodes a policy likely to change, needs a unit, or must agree across consumers. Check whether an existing canonical constant, schema or named type already captures the meaning. Do not flag every numeric token or every nonrepeated string.
