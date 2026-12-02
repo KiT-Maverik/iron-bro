@@ -1,6 +1,6 @@
 # AI engineering — provider-published engineering signals
 
-These are **contextual engineering review leads**, not product-specific bug lists, unconditional rules or claims of production incidents. Validate the actual code, autonomy need, trust boundaries, tool effects and project trade-offs before opening a finding. All nine new candidates use canonical category `ai-engineering`, `source: ai`, `basis: literature-derived`, explicit `reporter: null`, and per-record supporting publications.
+These are **contextual engineering review leads**, not product-specific bug lists, unconditional rules or claims of production incidents. Validate the actual code, autonomy need, trust boundaries, tool effects and project trade-offs before opening a finding. All fifteen new candidates use canonical category `ai-engineering`, `source: ai`, `basis: literature-derived`, explicit `reporter: null`, and per-record supporting publications.
 
 ## Signal index
 
@@ -54,3 +54,38 @@ No new database, API, MCP or frontend contract is introduced by this content-onl
 | [SK-013](../skills/SK-013.md) | [Anthropic — Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents); [OpenAI — Running agents](https://developers.openai.com/api/docs/guides/agents/running-agents) |
 
 Provider publications are evidence for context-sensitive diagnosis; neither all tool count nor all context length nor all handoffs are automatic defects.
+
+## Second research batch — provider architecture and operations
+
+| Signal | Company | Review concern |
+| --- | --- | --- |
+| [AI-010](AI-010.md) | Amazon Web Services (AWS) | Agent Retries Can Repeat Committed Side Effects |
+| [AI-011](AI-011.md) | Amazon Web Services (AWS) | Agent Memory Crosses User or Tenant Boundaries |
+| [AI-012](AI-012.md) | Amazon Web Services (AWS); Google Cloud | Agent Behavior Changes Bypass Versioned Evaluation and Rollback |
+| [AI-013](AI-013.md) | Amazon Web Services (AWS); Microsoft | Agent Execution Cannot Be Correlated Across Model and Tool Calls |
+| [AI-014](AI-014.md) | OpenAI | Model Output Is Trusted as a Domain Contract Without Validation |
+| [AI-015](AI-015.md) | Amazon Web Services (AWS) | Agent Resource Limits Do Not Follow Tenant Work Downstream |
+
+### Publication mapping
+
+| Publication | Signals |
+| --- | --- |
+| [AWS — Implement idempotent task execution patterns](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentrel06-bp04.html) | AI-010 |
+| [AWS — Implement memory isolation and integrity controls](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec01-bp01.html) | AI-011 |
+| [AWS — Implement agent behavior versioning and rollback capabilities](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentops02-bp03.html) | AI-012 |
+| [AWS — Prompt and configuration lifecycle management](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentops02.html) | AI-012 |
+| [AWS — Agent observability and non-repudiation](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec05.html) | AI-013 |
+| [AWS — Agentic AI Lens design principles](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/design-principles.html) | AI-013 |
+| [AWS — Implement tenant-aware performance isolation and throttling](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentperf07-bp02.html) | AI-015 |
+| [Microsoft — AI Agent Orchestration Patterns](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/ai-agent-design-patterns) | AI-013, AI-001, AI-005 |
+| [Google Cloud — Choose a design pattern for your agentic AI system](https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system/) | AI-001 |
+| [OpenAI — Evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices) | AI-001, AI-006 |
+| [OpenAI — Testing Agent Skills Systematically with Evals](https://developers.openai.com/blog/eval-skills) | AI-006 |
+| [Google Cloud — Migrate to the latest Gemini models](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/migrate) | AI-012 |
+| [AWS — Develop fallback behavior and error handling for tool invocations](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentops04-bp03.html) | AI-002 |
+| [AWS — Security design principles](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/security-design-principles.html) | AI-011, AI-003 |
+| [AWS — Secure agent tool usage](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec02.html) | AI-004 |
+| [Anthropic — How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) | AI-009 |
+| [OpenAI — Structured model outputs](https://developers.openai.com/api/docs/guides/structured-outputs) | AI-014 |
+
+All new records explicitly identify publishing companies; no individual author employment is inferred from institutional documentation.
