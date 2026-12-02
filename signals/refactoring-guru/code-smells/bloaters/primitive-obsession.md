@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.2 p. 567 — primitive domain values lacking distinct type"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Primitive Obsession"
     link: https://refactoring.guru/smells/primitive-obsession
   - title: "Refactoring.Guru — Replace Data Value with Object"
