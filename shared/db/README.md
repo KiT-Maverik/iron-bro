@@ -7,6 +7,10 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | Table | Meaning |
 | --- | --- |
 | `signals` | Published and editorially approved signal definitions |
+| `signal_sets` | Curated cross-category groupings with stable `id`, `name`, optional `description`, and `signal_ids text[]` |
+| `books` | Bibliographic records with title, authors, cover, link and exactly one required `signal_set_id` |
+| `signal_books` | Many-to-many attribution of published signals to books, with `derived_from` / `supports` relationships |
+| `signal_set_statistics` | One lifetime `delivery_count` counter per set; every successful signals-page request counts once |
 | `signal_proposals` | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved |
 | `users` | Identity from OAuth issuer + subject, without passwords or access tokens |
 | `review_sessions` | **One `get_signals` or `get_signals_premium` delivery**, its owner, entitlement snapshot, report completion and project context |
@@ -15,6 +19,64 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | `signal_statistics` | Lifetime issuance counts plus reported-result counts, grouped by signal, parameter and value |
 
 The earlier credit economy (`credit_transactions`, `accessType`, `rewardEligible`, `currentBatchNumber`, `batchNumber`, `finish_review`) is obsolete. There are **no credits and no batch orchestration**. A signal-delivery request is represented by a single `review_sessions` row and N `review_checks` rows.
+
+## Library / book attribution
+
+`books.signal_set_id` is `NOT NULL UNIQUE` and references `signal_sets.id` with
+`ON DELETE RESTRICT`. Create the curated set before inserting its book; a set
+may exist without a book, but a book cannot exist without its set. The set ID
+is stored on `books` (not on `signal_sets`).
+
+`signal_books` links published signals to any number of books without
+duplicating the signal. `derived_from` means the book inspired the catalog
+signal; `supports` means it also discusses an already existing signal.
+Each book/signal pair has one relationship. The curated set may have deliberately
+different membership from all sources related to its book; do not mutate set
+membership when book references are edited.
+
+Existing `signals.supporting_publications` JSONB citations remain valid for
+articles and other supporting sources. Do not auto-match free-form titles to
+books: each attribution needs an explicitly reviewed book ID and relationship.
+`BookAuthoring_Schema` and `SignalBookAuthoring_Schema` enforce constraints
+beyond the generated database schemas.
+
+For existing installations, inspect and apply `scripts/migrateBooksLibrary.sql`
+after a backup. Fresh installations can use the canonical Drizzle schema.
+No live migration or book import is performed by this repository change.
+
+## Set-specific review analytics
+
+`review_sessions.signal_set_id` is a nullable foreign key to `signal_sets`,
+populated on future MCP deliveries explicitly requested with a setId. Historic
+sessions remain NULL; never infer historical set attribution from signal overlap.
+For existing installations, apply `scripts/migrateSetReviewAttribution.sql`
+before deploying backend writes.
+
+The analytics route counts review checks for sessions launched with this set,
+rather than the global lifetime statistics of included signals. Set page requests
+are counted separately (public browsing + paginated MCP reads; not unique users).
+Public aggregates are suppressed below 10 issued checks; individual reported
+outcomes below 5 are suppressed. The share of confirmed explicit owner verdicts
+is rounded to 5% and withheld below 20 explicit verdicts or for one-sided small
+samples. Every suppressed field is NULL, never a fabricated zero. All verdicts
+remain self-reported rather than independently verified.
+
+## Per-set delivery statistics
+
+`signal_set_statistics` has one row per requested set (`set_id`, `delivery_count bigint`).
+A successful `get_signals`, `get_signals_premium` or public
+`GET /api/visitor/signals?setId=...` increments the counter **once per request**,
+regardless of cursor/page. Three successfully fetched pages count as three
+deliveries. There is no session deduplication, first-page special case, or
+unique-agent tracking. `get_sets`, set-directory browsing and requests without
+a `setId` do not count. Rejected/failed MCP requests do not count; public
+requests for unknown IDs return an empty page without creating a statistic.
+Public empty pages for a valid set are successful requests and do count.
+
+Increments use PostgreSQL `INSERT ... ON CONFLICT DO UPDATE`, adding to the
+existing value atomically in the same transaction as the corresponding signal
+read or issuance. The foreign key cascades if a set is removed. The aggregate
+is internal and requires no extra public endpoint or generated Zod schema.
 
 ## Request lifecycle: free or premium
 
@@ -182,3 +244,27 @@ The old Art migrations have been removed. **Never run `db:push` against an exist
 The migrations folder currently has no Drizzle baseline. For an **existing Iron Bro database with the prior six-table schema**, apply `scripts/migrateSignalStatistics.sql` once, followed by the included aggregate backfill. The script refuses to silently guess the original meanings of ambiguous legacy `NULL` values on checked rows. Resolve such rows explicitly before migration. For a **fresh database**, generate the full initial Drizzle migration from the current schema (`npm run db:generate`); do not apply the existing-database delta on an empty database. Do not mix the one-off SQL delta with a newly generated initial baseline on the same database.
 
 Public statistics suppress all results for signals with fewer than 10 deliveries and individual buckets with fewer than 5 reports. Suppressed buckets are unknown rather than zero. These are basic privacy guardrails, not a guarantee of anonymity.
+
+
+## Reporter profiles, account linkage and privacy
+
+`reporter_profiles` stores one opt-in, self-reported contributor profile per authenticated user (`user_id` PK/FK), with name, LinkedIn URL and `show_on_leaderboard` (false unless explicitly selected). A profile is separate from OAuth identity. New proposals carry `attributeToMyAccount` in the MCP request, never a caller-supplied user ID or name. The server sets `signal_proposals.reporter_user_id` only for affirmative, explicit per-submission consent and only when a profile exists; otherwise NULL. The old `signal_proposals.submitted_by_user_id` column is removed, with **no historical identity backfill**. `signals.reporter_user_id` is available for future moderation to copy a consented profile link. Both nullable FKs point to reporter profiles and become NULL if the profile is removed. Legacy `reporter` JSONB on published signals and proposals remains for historical attributed records; new MCP proposals leave that field NULL. Ranking should use approved published signals with `show_on_leaderboard=true`; a stored account link alone never implies permission to list a person publicly.
+
+`get_signals` and `get_signals_premium` return `hasReporterProfile`, and blocked Free responses include it under the canonical `REPORT_REQUIRED` details. The profile MCP tools do not accept a user ID. The separate internal `GET/POST/PATCH /api/user/reporter-profile` account API is **server-to-server only**, protected by the trusted internal service key and authenticated account ID; it must not be called by browser code or exposed to unauthenticated clients. A direct browser-facing route needs verified end-user sessions before it can be enabled. Keep user IDs, request payloads and raw DB exceptions out of application logs. HTTP metadata, access logs, infrastructure telemetry, historical rows and backups may still correlate submissions; do not promise absolute anonymity. Reconcile data retention separately.
+
+For an existing installation, apply the reviewed one-off SQL delta `scripts/migrateReporterProfiles.sql` exactly once, after ensuring the account tables exist; it creates the profile table, adds both nullable FKs and removes the old submitter ID column inside one transaction. For a fresh database, generate the complete initial Drizzle schema instead and do not apply the one-off delta. Existing databases require a reviewed schema migration (`db:generate` / reviewed migration deployment); do **not** migrate old submitter IDs into reporterUserId because historical consent is not established. Do not rely on `db:push` against a production database without reviewing the destructive drop of the old column.
+
+### Hall of Fame public projection
+
+`reporter_profiles.public_id` is an independent opaque UUID for shareable profile URLs, with a unique index. It is **not** the account's `users.id`. Public `GET /api/visitor/reporters` ranks consenting `show_on_leaderboard=true` profiles by the count of existing published `signals.reporter_user_id` links descending, with public ID as deterministic tie-breaker. `GET /api/visitor/reporters/:id` returns a public profile plus a bounded page of its published signals. Both routes hide non-consenting profiles entirely, include no raw user IDs, and never backfill a legacy `reporter` name into an account link. The approved-signal publication flow must explicitly copy the consented FK from the moderated proposal. Profiles are self-reported and should not display verification badges until an actual verification process exists.
+
+
+## Curated signal sets
+
+`signal_sets` stores a lightweight named collection of references to published `signals.id` values, regardless of category. Its only fields are `id`, `name`, and `signal_ids` (a PostgreSQL text array). A set may have zero signals; the same signal can belong to multiple sets. Duplicated IDs do not duplicate rows in retrieval.
+
+**Integrity trade-off:** PostgreSQL arrays cannot enforce a foreign key on each element. Curators must check that every ID exists in `signals` before writing a set; read paths resolve membership through `signals`, so missing IDs are never returned as signal records. Deleting a signal does not clean existing arrays automatically. Reconcile set membership on catalog changes.
+
+Apply `scripts/migrateSignalSets.sql` to existing databases or use the canonical `db:push` workflow for fresh schemas; do not apply both. Set data is editorially managed, not editable by anonymous public or MCP clients.
+
+Public `GET /api/visitor/sets` and read-only MCP `get_sets` return IDs, names, and nullable descriptions. Public signal listing and Free/Premium MCP `get_signals` accept `category`, `setId`, or their intersection. The MCP backend rejects requests with neither, binds cursors to set selection, and retains its ordinary reporting and entitlement rules.

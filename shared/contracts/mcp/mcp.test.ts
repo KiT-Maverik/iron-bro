@@ -10,6 +10,10 @@ import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals'
 import { GetSignalsPremium_Input_Schema, GetSignalsPremium_Output_Schema } from './getSignalsPremium';
 import { Report_Input_Schema, Report_Validation_Schema } from './report';
 import { ReportRequired_Error_Schema } from './reportRequired';
+import {
+    CreateReporterProfile_Input_Schema, GetReporterProfile_Input_Schema,
+    GetReporterProfile_Output_Schema, UpdateReporterProfile_Input_Schema,
+} from './reporterProfile';
 import { IRON_BRO_MCP_INSTRUCTIONS, MCP_TOOL_DEFINITIONS } from './tools';
 
 const pendingId = '11111111-1111-4111-8111-111111111111';
@@ -32,13 +36,13 @@ const proposedSignal = {
     remediation: 'Reduce repetitive log output.',
     exceptions: 'Short-lived debug sessions.',
     supportingPublications: null,
-    reporter: null,
+    attributeToMyAccount: false,
 } as const;
 
 describe('MCP contract tools', () => {
-    test('exports exactly four tools with documented input and output fields', () => {
+    test('exports exactly seven tools with documented input and output fields', () => {
         assert.deepEqual(Object.keys(MCP_TOOL_DEFINITIONS).sort(), [
-            'add_signal', 'get_signals', 'get_signals_premium', 'report',
+            'add_signal', 'create_reporter_profile', 'get_reporter_profile', 'get_sets', 'get_signals', 'get_signals_premium', 'report',
         ]);
         for (const tool of Object.values(MCP_TOOL_DEFINITIONS)) {
             assert.ok(tool.title.length > 5);
@@ -63,7 +67,9 @@ describe('MCP contract tools', () => {
     });
 
     test('get_signals cannot be used to assert user identity or premium entitlement', () => {
-        assert.equal(GetSignals_Input_Schema.safeParse({}).success, false);
+        // JSON-Schema tool inputs leave both filters optional; the backend rejects neither supplied.
+        assert.equal(GetSignals_Input_Schema.safeParse({}).success, true);
+        assert.equal(GetSignals_Input_Schema.safeParse({setId: 'clean-code'}).success, true);
         assert.equal(GetSignals_Input_Schema.safeParse({
             category: 'ci',
             projectContext: { languages: ['brand-new-language'] },
@@ -91,13 +97,15 @@ describe('MCP contract tools', () => {
         assert.equal(categories.length, 22);
 
         for (const schema of [GetSignals_Input_Schema, GetSignalsPremium_Input_Schema]) {
-            assert.equal(schema.safeParse({}).success, false);
+            assert.equal(schema.safeParse({}).success, true);
+            assert.equal(schema.safeParse({setId: 'clean-code'}).success, true);
+            assert.equal(schema.safeParse({setId: 'clean-code', category: 'ci'}).success, true);
             assert.equal(schema.safeParse({
                 category: 'ai-engineering',
                 architectureStyles: ['microservices', 'event-driven'],
                 projectContext: { languages: ['typescript'], frameworks: ['nextjs'] },
                 size: 10,
-                exclude: ['CI-001'],
+                cursor: undefined,
             }).success, true);
             assert.equal(schema.parse({ category: 'ci' }).size, 10);
             for (const category of categories) {
@@ -110,17 +118,18 @@ describe('MCP contract tools', () => {
             for (const size of [0, 11, 10000, 1.5]) {
                 assert.equal(schema.safeParse({ category: 'ci', size }).success, false);
             }
-            assert.equal(schema.safeParse({ category: 'ci', exclude: Array(101).fill('CI-001') }).success, false);
+            assert.equal(schema.safeParse({ category: 'ci', exclude: ['CI-001'] }).success, false);
             assert.equal(schema.safeParse({ category: 'ci', architectureStyles: [] }).success, false);
             assert.equal(schema.safeParse({ category: 'ci', architectureStyles: ['other'] }).success, true);
             assert.equal(schema.safeParse({ category: 'ci', architectureStyles: ['new-architecture-style'] }).success, true);
             const json = z.toJSONSchema(schema, { io: 'input' });
             const properties = json.properties as Record<string, Record<string, unknown>>;
-            assert.ok(json.required?.includes('category'));
+            assert.equal(json.required?.includes('category') ?? false, false);
+            assert.equal(properties.setId.type, 'string');
             assert.equal(properties.category.type, 'string');
             assert.deepEqual(properties.category.enum, [...categories]);
             assert.equal(properties.size.maximum, 10);
-            assert.equal(properties.exclude.maxItems, 100);
+            assert.equal(properties.cursor.type, 'string');
             const styleJson = properties.architectureStyles;
             assert.equal(styleJson.type, 'array');
             assert.ok(String(styleJson.description).includes('Optional architecture applicability filter'));
@@ -138,14 +147,51 @@ describe('MCP contract tools', () => {
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, architectureStyles: ['agnostic'] }).success, true);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, architectureStyles: ['other'] }).success, true);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, architectureStyles: [123] }).success, false);
-        const { reporter: _reporter, ...noReporter } = valid;
-        assert.equal(AddSignal_Input_Schema.safeParse(noReporter).success, false);
+        const { attributeToMyAccount: _consent, ...withoutConsent } = valid;
+        assert.equal(AddSignal_Input_Schema.safeParse(withoutConsent).success, false);
+        assert.equal(AddSignal_Validation_Schema.safeParse(withoutConsent).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, reporter: null }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, reporterUserId: pendingId }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, attributeToMyAccount: true }).success, true);
         const { supportingPublications: _publications, ...noPublications } = valid;
         assert.equal(AddSignal_Input_Schema.safeParse(noPublications).success, false);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, supportingPublications: [] }).success, false);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, submittedByUserId: pendingId }).success, false);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, status: 'approved' }).success, false);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, approvedSignalId: 'CI-001' }).success, false);
+    });
+
+    test('reporter profile tools use explicit consent and never accept caller-supplied IDs', () => {
+        const profile = {
+            firstName: 'Ada', lastName: 'Lovelace',
+            linkedinUrl: 'https://www.linkedin.com/in/ada-lovelace',
+            showOnLeaderboard: false,
+        };
+        assert.equal(GetReporterProfile_Input_Schema.safeParse({}).success, true);
+        assert.equal(GetReporterProfile_Input_Schema.safeParse({userId: pendingId}).success, false);
+        assert.equal(CreateReporterProfile_Input_Schema.safeParse(profile).success, true);
+        assert.equal(CreateReporterProfile_Input_Schema.safeParse({...profile, userId: pendingId}).success, false);
+        assert.equal(CreateReporterProfile_Input_Schema.safeParse({...profile, reporterUserId: pendingId}).success, false);
+        assert.equal(CreateReporterProfile_Input_Schema.safeParse({...profile, showOnLeaderboard: undefined}).success, false);
+        assert.equal(CreateReporterProfile_Input_Schema.safeParse({...profile, linkedinUrl: 'https://linkedin.com/company/iron-bro'}).success, false);
+        assert.equal(GetReporterProfile_Output_Schema.safeParse({exists: false, profile: null}).success, true);
+        assert.equal(GetReporterProfile_Output_Schema.safeParse({exists: true, profile}).success, true);
+        assert.equal(GetReporterProfile_Output_Schema.safeParse({exists: true, profile: {...profile, userId: pendingId}}).success, false);
+        assert.equal(UpdateReporterProfile_Input_Schema.safeParse({}).success, false);
+        assert.equal(UpdateReporterProfile_Input_Schema.safeParse({showOnLeaderboard: true}).success, true);
+        assert.equal(UpdateReporterProfile_Input_Schema.safeParse({userId: pendingId}).success, false);
+    });
+
+    test('get_signals always reports profile presence on both successful tiers', () => {
+        const base = {
+            requestId: pendingId, signals: [],
+            pagination: {totalMatches: 0, hasMore: false, nextCursor: null},
+        };
+        assert.equal(GetSignals_Output_Schema.safeParse({...base, isPremium: false}).success, false);
+        assert.equal(GetSignals_Output_Schema.safeParse({...base, isPremium: false, hasReporterProfile: false}).success, true);
+        assert.equal(GetSignals_Output_Schema.safeParse({...base, isPremium: false, hasReporterProfile: true}).success, true);
+        assert.equal(GetSignalsPremium_Output_Schema.safeParse({...base, isPremium: true}).success, false);
+        assert.equal(GetSignalsPremium_Output_Schema.safeParse({...base, isPremium: true, hasReporterProfile: true}).success, true);
     });
 
     test('report accepts partial or withheld information but preserves DB cross-field validation', () => {
@@ -181,8 +227,22 @@ describe('MCP contract tools', () => {
             pendingChecks: [{ signalId: 'CI-001', name: 'Noisy CI', summary: 'Check oversized logs' }],
             missingProjectContext: ['languages', 'agentEnvironments'],
             missingCompany: true,
+            hasReporterProfile: false,
         });
         assert.equal(ReportRequired_Error_Schema.safeParse(error).success, true);
+        assert.equal(error.hasReporterProfile, false);
+        const {hasReporterProfile: _status, ...withoutStatus} = error;
+        assert.equal(ReportRequired_Error_Schema.safeParse(withoutStatus).success, false);
         assert.equal(error.nextAction.tool, 'report');
+    });
+});
+
+
+describe('curated signal sets', () => {
+    test('both review tiers accept a cross-category set ID without a category', () => {
+        assert.equal(GetSignals_Input_Schema.safeParse({setId:'clean-code'}).success, true);
+        assert.equal(GetSignalsPremium_Input_Schema.safeParse({setId:'clean-code'}).success, true);
+        assert.equal(GetSignals_Input_Schema.safeParse({setId:''}).success, false);
+        assert.equal(GetSignals_Input_Schema.safeParse({setId:'x'.repeat(129)}).success, false);
     });
 });

@@ -7,16 +7,13 @@ import { check, index, pgTable, text, timestamp, uuid, jsonb } from 'drizzle-orm
 import { signalProposalConstraints } from '../constants/signalProposal.constraints.js';
 
 import { SignalCategory_Enum, Signals_Table } from './signal.table';
-import { Users_Table } from './user.table';
+import { ReporterProfiles_Table } from './reporterProfile.table';
 
 /** Editorial inbox; proposals never become published signals without approval. */
 export const SignalProposals_Table = pgTable(
     'signal_proposals',
     {
         id: uuid('id').defaultRandom().primaryKey(),
-        submittedByUserId: uuid('submitted_by_user_id')
-            .notNull()
-            .references(() => Users_Table.id, { onDelete: 'restrict' }),
         status: text('status', { enum: signalProposalConstraints.status.enum })
             .notNull()
             .default('pending'),
@@ -42,13 +39,15 @@ export const SignalProposals_Table = pgTable(
         /** Nullable SQL column; authoring must explicitly supply publications or null. */
         supportingPublications: jsonb('supporting_publications').$type<SignalSupportingPublication[]>(),
         /** Nullable SQL column; authoring must explicitly supply a reporter or null. */
+        /** Historical attribution snapshots are preserved; new submissions use the profile link. */
         reporter: jsonb('reporter').$type<SignalReporter>(),
+        reporterUserId: uuid('reporter_user_id').references(() => ReporterProfiles_Table.userId, { onDelete: 'set null' }),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
         reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
     },
     (table) => [
         index('signal_proposals_status_created_idx').on(table.status, table.createdAt),
-        index('signal_proposals_submitted_by_idx').on(table.submittedByUserId),
+        index('signal_proposals_reporter_user_idx').on(table.reporterUserId),
         check('signal_proposals_status_valid', inArray(table.status, [...signalProposalConstraints.status.enum]).inlineParams()),
         check('signal_proposals_supporting_publications_array', sql`${table.supportingPublications} IS NULL OR jsonb_typeof(${table.supportingPublications}) = 'array'`),
         check('signal_proposals_reporter_object', sql`${table.reporter} IS NULL OR jsonb_typeof(${table.reporter}) = 'object'`),

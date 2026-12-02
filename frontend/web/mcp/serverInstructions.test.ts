@@ -6,9 +6,10 @@ import { test } from "node:test";
 import * as tools from "./index";
 import { IRON_BRO_SERVER_INSTRUCTIONS } from "./serverInstructions";
 
-test("barrel exposes exactly the four MCP tool registrations", () => {
+test("barrel exposes exactly six MCP tool registrations", () => {
   assert.deepEqual(Object.keys(tools).sort(), [
-    "registerAddSignal", "registerGetSignals", "registerGetSignalsPremium", "registerReport",
+    "registerAddSignal", "registerCreateReporterProfile", "registerGetReporterProfile",
+    "registerGetSignals", "registerGetSignalsPremium", "registerReport",
   ]);
 });
 
@@ -29,8 +30,9 @@ test("server instructions explain contextual signals, consent and contribution",
   }
   assert.match(markdown, /do not claim they are completely anonymous/i);
   assert.match(markdown, /do not send one/i);
-  assert.match(markdown, /required `category` as the \*\*primary topic filter\*\*/);
-  assert.match(markdown, /exactly one category per request/);
+  assert.match(markdown, /`category` as the \*\*primary topic filter\*\*/);
+  assert.match(markdown, /at least one is required/);
+  assert.match(markdown, /get_sets/);
   assert.match(markdown, /retrieve signals → inspect the actual project → present findings → obtain owner decisions → obtain disclosure consent → call/);
   assert.match(markdown, /coordinating human or authorized orchestrator owns the decision/);
   assert.match(markdown, /do not silently dismiss findings/i);
@@ -42,7 +44,7 @@ test("server instructions explain contextual signals, consent and contribution",
   assert.match(markdown, /`other` for a known but unlisted architecture/);
   assert.match(markdown, /not classified, not universal/);
   assert.match(markdown, /other.*fallback/);
-  assert.match(markdown, /projectContext.*size.*exclude/s);
+  assert.match(markdown, /projectContext.*size.*cursor/s);
   assert.match(markdown, /all-`withheld` report/i);
   assert.match(markdown, /if the proposal is approved and displayed/i);
   assert.match(markdown, /^## REPORTING — WHY IT MATTERS/m);
@@ -65,7 +67,7 @@ test("server instructions explain contextual signals, consent and contribution",
     "add_signal",
     "LinkedIn",
     "AI-native engineer",
-    "reporter=null",
+    "attributeToMyAccount",
     "supportingPublications",
     "moderated",
   ]) {

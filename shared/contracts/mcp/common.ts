@@ -118,11 +118,14 @@ export const McpSignalQuery_Schema = z.object({
         .describe(
             'Optional architecture applicability filter, independent of category and technology facets. Examples: monolith, modular-monolith, microservices, microfrontends, serverless, event-driven, other (for unlisted architecture styles). Multiple values select signals relevant to any selected style. Omit when the project architecture is unknown; do not infer universality from an unclassified empty signal field. New style names are allowed.',
         ),
-    category: z.enum(signalConstraints.categories.items.enum).describe(
-        'Required primary topic filter: exactly one DB-defined category per request. Choose a separate request for each additional category.',
+    category: z.enum(signalConstraints.categories.items.enum).optional().describe(
+        'Optional single category. Provide category, setId, or both. If both are present, use their intersection.',
+    ),
+    setId: z.string().trim().min(1).max(128).optional().describe(
+        'Optional stable ID from get_sets. Selects signals across categories; no category is needed when setId is provided.',
     ),
     cursor: z.string().trim().min(1).max(512).optional().describe(
-        'Opaque nextCursor from the previous get_signals result. Use it with the SAME category, architectureStyles and projectContext; omit for the first page. Do not construct or change cursor values.',
+        'Opaque nextCursor from the previous get_signals result. Use it with the SAME category, setId, architectureStyles and projectContext; omit for the first page. Do not construct or change cursor values.',
     ),
     projectContext: McpProjectContext_Schema.optional().describe(
         'Optional project stack for selecting relevant signals. Ask for confirmation or use "withheld" for uncertain facets; this is not the report.',
@@ -136,6 +139,7 @@ export const McpSignalDelivery_Schema = z.object({
     requestId: ReviewSession_Select_Schema.shape.id.describe(
         'Server-issued review-session UUID; keep it for later reporting of these exact signals.',
     ),
+    hasReporterProfile: z.boolean().describe('Presence of an authenticated reporter profile; never returns an account UUID.'),
     isPremium: ReviewSession_Select_Schema.shape.isPremium.describe(
         'Server-recorded subscription entitlement for this delivery; clients cannot choose it.',
     ),
@@ -144,7 +148,7 @@ export const McpSignalDelivery_Schema = z.object({
     ),
     pagination: z.object({
         totalMatches: z.number().int().nonnegative().describe(
-            'Exact count of published signals matching the category and technology filters, independent of cursor.',
+            'Exact count of published signals matching the set/category and technology filters, independent of cursor.',
         ),
         hasMore: z.boolean().describe('Whether a next page currently exists for the same filters.'),
         nextCursor: z.string().nullable().describe(

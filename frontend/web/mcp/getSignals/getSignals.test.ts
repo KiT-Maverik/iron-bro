@@ -25,6 +25,7 @@ describe("getSignals", () => {
       ],
       missingProjectContext: ["languages", "agentEnvironments"],
       missingCompany: true,
+      hasReporterProfile: true,
     });
     const result = reportRequiredToolResult(pending);
     assert.equal(result.isError, true);
@@ -36,6 +37,7 @@ describe("getSignals", () => {
     assert.deepEqual(payload.progress, { total: 3, reported: 1, remaining: 2 });
     assert.deepEqual(payload.missingProjectContext, ["languages", "agentEnvironments"]);
     assert.equal(payload.missingCompany, true);
+    assert.equal(payload.hasReporterProfile, true);
     assert.deepEqual(payload.nextAction, { tool: "report", requestId });
     assert.match(payload.agentInstructions, /permission before disclosing/i);
     assert.match(payload.agentInstructions, /withhold every report value/i);

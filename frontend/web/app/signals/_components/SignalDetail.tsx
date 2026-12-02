@@ -12,12 +12,15 @@ import styles from "../signals.module.css";
 type Props = {
   signalId: string;
   category: SignalCategory | null;
+  setId?: string;
 };
 
-export function SignalDetail({ signalId, category }: Props) {
+export function SignalDetail({ signalId, category, setId }: Props) {
   const { signal, getSignal: query } = useGetSignal(signalId);
   const fallbackCategory = category ?? signal?.categories[0] ?? "architecture";
-  const backLink = `/signals?category=${encodeURIComponent(fallbackCategory)}`;
+  const backLink = setId
+    ? `/signals?setId=${encodeURIComponent(setId)}`
+    : `/signals?category=${encodeURIComponent(fallbackCategory)}`;
 
   if (query.isPending) {
     return (

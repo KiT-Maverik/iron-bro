@@ -1,4 +1,8 @@
 export type { Signal_Select, Signal_Insert } from './signal.table';
+export type { SignalSet_Select, SignalSet_Insert } from './signalSet.table';
+export type { Book_Select, Book_Insert } from './book.table';
+export type { SignalBook_Select, SignalBook_Insert } from './signalBook.table';
+export type { SignalSetStatistic_Select, SignalSetStatistic_Insert } from './signalSetStatistics.table';
 export type { SignalProposal_Select, SignalProposal_Insert } from './signalProposal.table';
 export type { ReviewProjectContext, ReviewProjectFacet } from './reviewSession.table';
 export type { ReviewSession_Select, ReviewSession_Insert } from './reviewSession.table';
@@ -7,3 +11,5 @@ export type { User_Select, User_Insert } from './user.table';
 export type { Subscription_Select, Subscription_Insert } from './subscription.table';
 export type { SignalSourceCount } from './signalSourceCounts.view';
 export type { SignalStatistic_Select, SignalStatistic_Insert } from './signalStatistics.table';
+
+export type { ReporterProfile_Select, ReporterProfile_Insert } from './reporterProfile.table';

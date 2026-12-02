@@ -10,8 +10,8 @@
     "app:build": "tsc -p tsconfig.build.json",
     "code:check-types": "tsc --noEmit -p tsconfig.build.json",
     "code:clean-artifacts": "rm -rf dist",
-    "code:format": "prettier --write --log-level warn index.ts query.client.ts types endpoints/visitor/signals package.json tsconfig.json tsconfig.build.json",
-    "code:format:check": "prettier --check --log-level warn index.ts query.client.ts types endpoints/visitor/signals package.json tsconfig.json tsconfig.build.json",
+    "code:format": "prettier --write --log-level warn index.ts query.client.ts types endpoints/visitor package.json tsconfig.json tsconfig.build.json",
+    "code:format:check": "prettier --check --log-level warn index.ts query.client.ts types endpoints/visitor package.json tsconfig.json tsconfig.build.json",
     "code:lint": "eslint index.ts query.client.ts types endpoints/visitor --ext ts --report-unused-disable-directives",
     "test": "tsx --test query.client.test.ts"
   },
@@ -46,6 +46,10 @@
     "./query-client": {
       "types": "./dist/query.client.d.ts",
       "import": "./dist/query.client.js"
+    },
+    "./endpoints/visitor/reporters": {
+      "types": "./dist/endpoints/visitor/reporters/index.d.ts",
+      "import": "./dist/endpoints/visitor/reporters/index.js"
     }
   }
 }

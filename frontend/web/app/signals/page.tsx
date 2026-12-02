@@ -20,12 +20,13 @@ export const metadata: Metadata = {
 };
 
 type PageProps = {
-  searchParams: Promise<{ category?: string | string[] }>;
+  searchParams: Promise<{ category?: string | string[]; setId?: string | string[] }>;
 };
 
 export default async function SignalsPage({ searchParams }: PageProps) {
   const params = await searchParams;
-  const category = validCategory(params.category) ?? "architecture";
+  const setId = typeof params.setId === 'string' && params.setId.trim() ? params.setId.trim() : undefined;
+  const category = validCategory(params.category) ?? (setId ? undefined : 'architecture');
 
   return (
     <div className={siteStyles.site}>
@@ -40,7 +41,7 @@ export default async function SignalsPage({ searchParams }: PageProps) {
             </h1>
             <p>{signalsPageContent.catalog.intro}</p>
           </header>
-          <SignalCatalog key={category} category={category} categories={signalCategories} />
+          <SignalCatalog key={`${category ?? ''}:${setId ?? ''}`} category={category} setId={setId} categories={signalCategories} />
         </div>
       </main>
       <SiteFooter />
