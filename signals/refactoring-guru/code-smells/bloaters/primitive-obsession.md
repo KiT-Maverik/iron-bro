@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Dan Bergh Johnsson et al., Secure by Design (2019), Ch. 5 §§5.1–5.3; Ch. 12 §§12.1, 12.6–12.8 — domain values with missing semantic constraints"
+    link: "https://www.manning.com/books/secure-by-design"
   - title: "Refactoring.Guru — Primitive Obsession"
     link: https://refactoring.guru/smells/primitive-obsession
   - title: "Refactoring.Guru — Replace Data Value with Object"
