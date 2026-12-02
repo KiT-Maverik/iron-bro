@@ -20,6 +20,8 @@ supportingPublications:
     link: https://refactoring.guru/replace-delegation-with-inheritance
   - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Chapter 7, Sections 7.1–7.3 — pass-through methods, interface duplication and decorators"
     link: https://web.stanford.edu/~ouster/cgi-bin/book.php
+  - title: "William J. Brown et al., AntiPatterns (1998), Ch. 5 — Poltergeists (source PDF pp. 57–60)"
+    link: https://www.wiley-vch.de/en/areas-interest/computing-computer-sciences/computer-science-17cs/object-technologies-17cs6/antipatterns-978-0-471-19713-3
 reporter: null
 ---
 
