@@ -28,10 +28,9 @@ Two concurrent transactions read an invariant involving several records or a pre
 - Distinguish from DB-006's direct read-modify-write/lost update and SQLA-003's unenforced single-table domain uniqueness; report the most specific root cause once.
 
 ## Remediation
-For globally unique names or cross-shard reservations, verify that an enforcement boundary provides the required atomic/linearizable decision rather than relying on read checks from potentially stale replicas. Prefer SQLA-003 when the exact defect is a missing ordinary database UNIQUE constraint and DDIA-017 when concurrent disjoint writes evade the chosen isolation guarantee.
-
-- Enforce an appropriate database invariant (e.g., unique/exclusion constraint), use serializable isolation with whole-transaction retries, or lock/materialize the shared contention boundary safely.
-- For predicate/absence checks, do not assume SELECT FOR UPDATE protects a row that does not exist; verify protection for phantoms.
+- Express the invariant at an authoritative enforcement boundary. Use a database UNIQUE/exclusion constraint when the rule can actually be represented by such a constraint; a UNIQUE constraint alone cannot enforce arbitrary predicates such as "at least one on-call worker remains." For ordinary missing uniqueness, prefer SQLA-003.
+- For cross-row or absence-based predicates, use verified serializable isolation with **whole-transaction retries**, lock a stable shared guard row, or materialize and atomically maintain the relevant contention boundary. Do not assume `SELECT FOR UPDATE` protects a row that does not exist or prevents phantom inserts.
+- If decisions span shards or replicas, verify that the chosen coordination protocol enforces the required invariant despite stale reads and competing writers. Test an overlapping two-transaction schedule that passes each local check but must not allow both commits; check retry and deadlock behavior.
 
 ## Exceptions
 - A single-writer coordinator, effective predicate locks or enforced constraints may already serialize conflicting decisions.
