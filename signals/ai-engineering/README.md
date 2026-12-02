@@ -165,7 +165,7 @@ The original draft candidate `AI-003` was **not retained as a separate new signa
 
 ## Code-level editorial audit (PR #43)
 
-A signal qualifies only when an agent can locate a suspicious implementation decision in code or repository-visible configuration, evaluate its causal risk and exceptions, and propose a structural remedy. The audit retained 22 new AI signals, reframed 12 symptom-oriented descriptions, and consolidated the draft duplicate `AI-003` into canonical `SE-005`. The original ID gap is deliberate; no previously published signal was renumbered. See [the authoring contract](../KNOWLEDGE-CONTRACT.md) and PR #43 for the per-signal review.
+A signal qualifies only when an agent can locate a suspicious implementation decision in code or repository-visible configuration, evaluate its causal risk and exceptions, and propose a structural remedy. The earlier code-signal audit retained 22 new AI signals, reframed 12 symptom-oriented descriptions, and consolidated the draft duplicate `AI-003` into canonical `SE-005`. The fifth research batch added three more candidates under the same code-evidence gate, bringing the current count to **25** without renumbering the deliberate `AI-003` gap. The original ID gap is deliberate; no previously published signal was renumbered. See [the authoring contract](../KNOWLEDGE-CONTRACT.md) and PR #43 for the per-signal review.
 
 ## Fifth research batch — durable execution, retrieval scoring and evaluation integrity
 
@@ -176,3 +176,12 @@ A signal qualifies only when an agent can locate a suspicious implementation dec
 | [AI-026](AI-026.md) | Google Cloud | [Google Cloud — Evaluate agent skills before they bloat your context window](https://cloud.google.com/blog/topics/developers-practitioners/evaluate-agent-skills-before-they-bloat-your-context-window) |
 
 **Boundary decisions:** Cloudflare's hibernation documentation supports inspecting missing durable recovery state, not forbidding ordinary in-memory variables; Cohere explicitly distinguishes version-specific calibration, so a constant threshold is not automatically wrong; Google's benchmark study supports protecting held-out evaluation oracles, not a blanket ban on readable test fixtures. Each new record includes the code evidence to inspect, causal mechanism and valid exceptions. IBM and Databricks publications are treated as corroboration of existing observability/evaluation signals rather than new IDs.
+
+### Publications reviewed without creating new IDs
+
+- [IBM — Observability in the agentic era](https://www.ibm.com/think/insights/observability-in-the-agentic-era) → enriches [AI-013](AI-013.md) (cross-call trace propagation), not a separate generic observability signal.
+- [Databricks — Evaluate and improve an agent](https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-app) → enriches [AI-006](AI-006.md) (agent outcome, judge and trace evaluation), not a standalone vendor-specific regression rule.
+- [Google Cloud — From Vibe Checks to Continuous Evaluation](https://cloud.google.com/blog/topics/developers-practitioners/from-vibe-checks-to-continuous-evaluation-engineering-reliable-ai-agents) → enriches [AI-006](AI-006.md), [AI-012](AI-012.md) and [AI-013](AI-013.md); repeated instructions to run evals are not new mechanisms on their own.
+- [Cloudflare — Agent harness architecture](https://developers.cloudflare.com/agents/concepts/harness/) → enriches [AI-008](AI-008.md) while [AI-024](AI-024.md) exclusively covers loss of durably promised work across runtime eviction.
+
+The provider articles are evidence for inspectable decisions in code and configuration; vendor product capabilities, single model hallucinations and historical one-off incidents do not independently qualify as Iron Bro signals.
