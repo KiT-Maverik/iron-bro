@@ -6,9 +6,7 @@ source: ai
 basis: literature-derived
 categories: ["tooling","reliability","code-quality"]
 supportingPublications:
-  - title: "Michael T. Nygard, Release It! (1st ed., 2007), Ch. 14, §14.4 (Administrative Interfaces); Ch. 15 (Design Summary)"
-    link: "https://openlibrary.org/books/OL8592978M/Release_It%21"
-  - title: "Michael T. Nygard, Release It! (1st ed., 2007), Ch. 16, §16.3 (Taking the Pulse: multi-instance administration)"
+  - title: "Michael T. Nygard, Release It! (1st ed., 2007), Ch. 14, §14.4 (Administrative Interfaces); Ch. 15 (Design Summary); Ch. 16, §16.3 (Taking the Pulse: multi-instance administration)"
     link: "https://openlibrary.org/books/OL8592978M/Release_It%21"
 reporter: null
 ---
@@ -36,5 +34,4 @@ Common operations such as draining, enabling maintenance, resetting a worker or 
 - Rarely used destructive actions can properly require explicit human approval or additional interactive confirmation; automation can remain gated even when the underlying operation is scriptable.
 
 ## Supporting publications
-- [Michael T. Nygard, Release It! (1st ed., 2007), Ch. 16, §16.3 (Taking the Pulse: multi-instance administration)](https://openlibrary.org/books/OL8592978M/Release_It%21)
-- [Michael T. Nygard, Release It! (1st ed., 2007), Ch. 14, §14.4 (Administrative Interfaces); Ch. 15 (Design Summary)](https://openlibrary.org/books/OL8592978M/Release_It%21)
+- [Michael T. Nygard, Release It! (1st ed., 2007), Ch. 14, §14.4 (Administrative Interfaces); Ch. 15 (Design Summary); Ch. 16, §16.3 (Taking the Pulse: multi-instance administration)](https://openlibrary.org/books/OL8592978M/Release_It%21)
