@@ -35,11 +35,11 @@
 | 18 | My Test Code Is in the Way | **Reviewed (batch 4)** — enriched AR-003 and AR-004 with deployment/test-navigation criteria; naming/location preferences excluded |
 | 19 | My Project Is Not Object Oriented. How Do I Make Safe Changes? | **Reviewed (batch 4)** — enriched LC-001, LC-002, LC-003, LC-004 and TE-006; procedural programming and test-only seams are not defects |
 | 20 | This Class Is Too Big and I Don't Want It to Get Any Bigger | **Reviewed (batch 4)** — enriched AR-005 and AR-017; client-specific interface already owned by CA-001 in PR #38 |
-| 21 | I'm Changing the Same Code All Over the Place | Not reviewed |
-| 22 | I Need to Change a Monster Method and I Can't Write Tests for It | Not reviewed |
-| 23 | How Do I Know That I'm Not Breaking Anything? | Not reviewed |
-| 24 | We Feel Overwhelmed. It Isn't Going to Get Any Better | Not reviewed |
-| 25 | Dependency-Breaking Techniques | Not reviewed — individual techniques are remedies, only resulting diagnosable problems should become signals |
+| 21 | I'm Changing the Same Code All Over the Place | **Reviewed (batch 5)** — AR-015 enriched; existing Refactoring.Guru duplication and CC-028 overlap |
+| 22 | I Need to Change a Monster Method and I Can't Write Tests for It | **Reviewed (batch 5)** — AR-005 and TE-006 enriched; existing large-method / code-smell signals |
+| 23 | How Do I Know That I'm Not Breaking Anything? | **Reviewed (batch 5)** — source cross-reference to existing CC-037 (open PR #31); compiler can miss dispatch changes |
+| 24 | We Feel Overwhelmed. It Isn't Going to Get Any Better | **Reviewed (batch 5)** — team/process improvement rather than an independent code defect |
+| 25 | Dependency-Breaking Techniques | **Reviewed (batch 5)** — techniques mapped to LC-001, LC-002, LC-003, TE-020; no blanket new signals |
 | Appendix | Refactoring | Not reviewed — appendix analysis after main chapters |
 | Glossary | Glossary | Not reviewed for semantic candidate definitions |
 
@@ -150,5 +150,47 @@
 ### Verification
 The original uploaded PDF chapter text and visual examples (especially Figure 20.6 and Figure 20.13) were inspected. All touched signals cite the publication; the existing schema, stable IDs and human/AI attribution were retained. Normalized obsolete `context` and `skills` category tags in AR-004/AR-006 to current permitted taxonomy. Executable repository checks and independent editorial review remain outstanding.
 
-**Next batch:** Chapters 21–25.
+## Batch 5 — Chapters 21–25
+
+**New signals: 0.** The book's last five chapters refine the recognition and remediation of defects already represented in Iron Bro; techniques and workflows are not reportable issues by themselves.
+
+**Existing records substantively enriched:** AR-015 (one shared behavior/invariant maintained in multiple places), AR-005 (sequential and tangled monster-method responsibilities), TE-006 (actual testability obstacles in monster methods), TE-020 (global test seam leakage). **This PR's existing signals enriched:** LC-001 (sensing fake must assert the effect), LC-002 (choose an actual separation boundary), LC-003 (verify link/runtime test-vs-production resolution). **No new LC IDs** were created.
+
+| Chapter | Specific source evidence and diagnostic boundary | Catalog decision |
+| --- | --- | --- |
+| **21 — I'm Changing the Same Code All Over the Place** (printed pp. 269–287) | `AddEmployeeCmd` and `LoginCommand` independently encode command framing, field terminators and sizes. **Figure 21.1 (p. 272)** shows parallel implementations; changing the shared field terminator would otherwise require multiple edits (p. 286). Feathers incrementally centralizes shared operations after characterization tests. | Enriched **AR-015** to check for independently maintained *shared protocol invariants*, not merely superficial similarity. Refactoring.Guru **Duplicate Code** / **Shotgun Surgery** in open PR #30 and **CC-028** in open PR #31 overlap; add book attribution to owner records after integration, not copies here. No universal requirement for inheritance or polymorphism. |
+| **22 — I Need to Change a Monster Method and I Can't Write Tests for It** (pp. 289–307) | Bulleted methods consist of long sequential regions (**Figure 22.1, p. 291**); snarled methods have entangled nested control flow and dependencies. Chapter discusses reliable tool-assisted extraction, manual sensing variables, method objects and skeletonizing. | Enriched **AR-005** with responsibility/scope criteria and staged extraction; **TE-006** with narrowly evidenced testability blockers. Refactoring.Guru **Long Method / Large Class** in open PR #30 owns the generic smell. No line-count-only signal. |
+| **23 — How Do I Know That I'm Not Breaking Anything?** (pp. 309–317) | Hyperaware single-goal editing, preserving signatures and compiler-guided refactoring can limit risk. **Compiler success does not prove behavioral equivalence**: removing an override may silently fall back to a superclass implementation (p. 316); changes to C++ non-virtual dispatch during interface extraction are also illustrated in Ch. 25 (pp. 367–368). | Existing **CC-037** (PR #31) already covers a supposedly behavior-preserving refactor without credible verification. Record source attribution follow-up; do **not** invent a signal making mandatory pair programming, every intermediate full test run, or compiler usage itself a defect. |
+| **24 — We Feel Overwhelmed. It Isn't Going to Get Any Better** (pp. 319–322) | Discusses team morale, working in small increments, and the risk of rewriting an old system while the active system continues evolving. | **0 signal edits.** Organizational outcomes or a migration program are not automatically detectable code-quality defects. If code includes competing, stale implementations, investigate **AR-008 / AR-019** with concrete evidence rather than a new generic morale or big-rewrite signal. |
+| **25 — Dependency-Breaking Techniques** (pp. 325–413) | Catalog of concrete, language-specific refactoring techniques, not an indictment of code that does not use them. Covers parameter/constructor seams; extracting interfaces, implementers, method objects; wrapping or overriding calls/getters/factories; controlling global providers; link substitution, definition completion, function pointers, template redefinition and runtime text redefinition. Some techniques are temporary and intentionally invasive. | Enriched **LC-002** with how to choose a seam for an actual blocker (e.g. *Adapt Parameter*, *Extract Interface*, *Parameterize Constructor*); **LC-003** with test/production identity for *Definition Completion*, *Link Substitution*, Ruby *Text Redefinition*; **LC-001** with recording fakes; **TE-020** with restoration/isolation of static providers and runtime method patches. Do not turn each of Feathers's techniques into a new code signal. |
+
+### Technique mapping for Chapter 25 (not signal generation)
+
+- **Substitution and seam methods:** `Definition Completion`, `Link Substitution`, `Template Redefinition`, `Text Redefinition`, `Replace Function with Function Pointer` → LC-003 for *opaque/unverified* selection, TE-020 for *leaked test-global substitution*, LC-004 for only genuinely unmanaged compile-time variants.
+- **Separating an untestable dependency:** `Adapt Parameter`, `Extract Interface`, `Extract Implementer`, `Parameterize Constructor`, `Parameterize Method`, `Primitivize Parameter`, `Introduce Instance Delegator` → LC-002 or TE-006 when an independently meaningful operation truly cannot be exercised without irrelevant infrastructure.
+- **Controlled access to hardwired dependencies:** `Extract and Override Call`, `Extract and Override Factory Method`, `Extract and Override Getter`, `Subclass and Override Method`, `Replace Global Reference with Getter`, `Introduce Static Setter`, `Encapsulate Global References` → LC-002 for separation; LC-001 for observability; TE-020 / CC-048 for confirmed cross-test or process-wide state hazards.
+- **Structure/encapsulation transformations:** `Break Out Method Object`, `Expose Static Method`, `Pull Up Feature`, `Push Down Dependency`, `Supersede Instance Variable` → AR-005 / TE-006 if responsibility/testability boundaries are the actual issue; CC-037 if a substantial behavior-preserving transformation lacks credible checks. A newly public helper may implicate AR-017 only if it becomes a supported external contract.
+
+### Explicit rejected candidates
+
+- Duplicate command encoding → existing AR-015 plus Refactoring.Guru duplicate behavior; not a new LC signal.
+- Monster method / excessive size → existing AR-005 / TE-006 / Refactoring.Guru Long Method; no rule based on numeric line count or indentation alone.
+- Compiler-guided edits without a full test suite → CC-037 requires concrete unverified behavior; compiler usage alone is not a smell.
+- Absent pair programming → a collaboration choice, not a code defect.
+- Large-scale legacy rewrite / demoralized team → organizational or migration risk, not a direct signature in code.
+- Absence of factories, interfaces, DI, virtual methods, preprocessor seams, fakes, etc. → choices of technique, not signals without actual testability or behavioral risk.
+- C++ dispatch changing when a non-virtual method becomes virtual (p. 368) → a **specific refactoring hazard**, covered by CC-037's verified-behavior criterion rather than a generic code-style prohibition.
+- Unscoped static test provider or monkey-patching → existing TE-020 / CC-048; testability changes require clear restoration and actual leakage evidence.
+
+### Cross-PR reconciliation as of 2026-12-02
+- **PR #30:** still open draft; owns Refactoring.Guru duplicate-code, shotgun-surgery and long-method records for Chapters 21–22. Add source references after integration without copying files into this PR.
+- **PR #31:** still open draft; owns CC-028 (extension/change direction), CC-037 (safe refactor), and CC-048 (mutable global provider). Chs. 21, 23, 25 may add evidence after integration.
+- **PR #38:** merged *into PR #31's Clean Code branch*, not into master; CA-001 is therefore still dependent on PR #31 integration. This corrects the earlier batch's description of #38 as open. Do not copy CA-001 into PR #46.
+
+### Validation boundary
+- Source text and examples from user-supplied PDF checked, including rendered Figures 21.1 and 22.1 and the C++ non-virtual dispatch example on printed p. 367.
+- All changes are editorial documentation and citations, not runtime code.
+- Structural signal checks and GitHub checks are tracked separately; executable format/type/lint/build and independent final content audit remain to be done.
+
+**All 25 numbered chapters reviewed. Next stage: Appendix (Refactoring), then the full-book independent review and executable checks.
 
