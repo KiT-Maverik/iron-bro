@@ -5,11 +5,12 @@
 - **Book:** William J. Brown, Raphael C. Malveau, Hays W. McCormick III, Thomas J. Mowbray, *AntiPatterns: Refactoring Software, Architectures, and Projects in Crisis* (John Wiley & Sons, 1998), ISBN **0-471-19713-0** / **978-0-471-19713-3**.
 - **Publisher reference / URL used by Supporting Publications:** https://www.wiley-vch.de/en/areas-interest/computing-computer-sciences/computer-science-17cs/object-technologies-17cs6/antipatterns-978-0-471-19713-3
 - **Source actually read:** user-supplied 157-page PDF with text, diagrams, examples, seven chapters and four appendices. The PDF is **not** committed to the repository.
+- **Source/pagination limitation:** Wiley catalogs a 310-page edition, while this supplied file is 157 pages with its own printed page labels (1–156). All page citations here and in signal metadata refer to the **labels in the supplied PDF**, not verified locations in the retail edition. The supplied file ends in Appendix D's bibliography; its coverage does not establish that the edition's contents or pagination are identical.
 - **PR:** [#54](https://github.com/KiT-Maverik/iron-bro/pull/54), branch `content/antipatterns-1998`, based on `master` (not the unrelated, much older `main`). One draft PR for the whole book.
 - **Interpretation:** a harmful solution *in context* is distinct from an automatic prohibition; detect inspectable choices in code/configuration/repository artifacts, check consequences and valid exceptions, and recommend justified improvement. The book is from 1998: CORBA, proprietary vendor release practices, compulsory OOP and lex/yacc prescriptions are not timeless standards.
 - **Catalog checks:** read the current knowledge contract, taxonomy and representative canonical signals; checked relevant overlapping records in open [Refactoring.Guru PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30). Do not duplicate sibling records in this separate PR.
 
-## Complete book table of contents and coverage
+## Supplied PDF table of contents and coverage
 
 | Part / item | Book's heading | Batch | Status |
 | --- | --- | --- | --- |
@@ -49,7 +50,7 @@
 | **Golden Hammer** (61–64) | **New [APB-003](../../../signals/antipatterns-1998/APB-003.md)** | Verify actual technology-to-requirement mismatch, not developer familiarity. Distinct from AR-023's platform-resource budget and DE-001's unnecessary addition |
 | **Dead End** (64) | **New [APB-002](../../../signals/antipatterns-1998/APB-002.md)** | Untracked private modifications and unmergeable vendor upgrades, unlike DE-010's inherently abandoned upstream |
 | **Spaghetti Code** (65–71) | **[AR-005](../../../signals/architecture/AR-005.md) enriched**, source cited | Investigate entangled change drivers and lack of coherent boundaries; valid isolated procedural implementations are exceptions. PR #30's long-method/large-class smells may be more exact for some cases |
-| **Input Kludge** (72) | **New [APB-001](../../../signals/antipatterns-1998/APB-001.md)** | Misimplementation of a real input grammar, not a blanket instruction to adopt parser generators or a generic bug report |
+| **Input Kludge** (72) | **New [APB-001](../../../signals/antipatterns-1998/APB-001.md)** | Misimplementation of a real input grammar; the book's separate GUI feature-matrix variation concerns state transitions and is not automatically a parser defect |
 | **Walking through a Mine Field** (73–74) | **Rejected** | A general warning that software products contain bugs and need tests is not a code-reviewable design mechanism. Do not reproduce historical bug-density claims as modern evidence |
 | **Cut-and-Paste Programming** (74–77) | **[AR-008](../../../signals/architecture/AR-008.md) enriched**, source cited | Separate redundant independently owned implementations from textual duplication; RG-CS-014 in PR #30 covers the latter. One root cause should not produce duplicate findings |
 | **Mushroom Management** (77–78) | **Rejected** | Isolation of developers from end users is primarily managerial/process behavior; cannot assume a specific code defect from repository absence of direct contact |
