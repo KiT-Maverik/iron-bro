@@ -12,7 +12,7 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 7, §§7.1–7.2, pp. 162–169 — hide complexity behind clear operations"
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 7, §§7.1–7.2, pp. 162–169 — hide complexity behind clear operations; Ch. 15, §15.1, pp. 357–359 — named predicates for complicated conditional decisions"
     link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Extract Variable"
     link: https://refactoring.guru/extract-variable
