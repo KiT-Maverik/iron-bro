@@ -5,8 +5,8 @@ summary: "One local variable changes semantic meaning during a routine."
 source: ai
 categories: ["code-quality"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -26,10 +26,10 @@ The same mutable binding represents distinct concepts at different points in the
 A reader must track hidden changes of meaning, and later edits can use the wrong value.
 
 ## Detection
-Follow assignments and later reads: flag reassignments that change a variable's conceptual role, not ordinary loop counters or accumulators.
+Trace a mutable local through assignments and reads, recording what it represents at each point. Flag a binding if it holds conceptually unrelated values—for example, `result` first stores a parsed request and later a database response—and a later use depends on remembering which role it currently has. Check scopes and branches: reusing a loop accumulator for the same quantity is not this issue, even if its numeric value changes.
 
 ## Remediation
-Introduce separately named locals for each semantic role and update references to each value while preserving execution order.
+Create independently named bindings such as `parsedRequest` and `savedRecord`, and rewrite references based on the intended role; use narrower scopes where possible. Verify assignment timing, conditions, side effects and any captures by closures before removing the old variable. This refactoring is about preserving meaning, not forcing immutable syntax everywhere.
 
 ## Exceptions
-Counters, accumulators and intentional state transitions may legitimately change values without changing meaning.
+Loop indices, running totals, state-machine variables and intentionally updated values retain the same semantic role across writes. Do not split a variable merely because it is reassigned.
