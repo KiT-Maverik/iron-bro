@@ -7,6 +7,8 @@ basis: literature-derived
 categories: ["architecture", "reliability"]
 architectureStyles: ["microservices"]
 supportingPublications:
+  - title: "Dan Bergh Johnsson et al., Secure by Design (2019), Ch. 13 §13.1, pp. 323–325 — distributed monolith with seven interdependent processes"
+    link: "https://www.manning.com/books/secure-by-design"
   - title: "Mark Richards, Microservices AntiPatterns and Pitfalls (1st ed., 2016), Ch. 6 — Developer Without a Cause Pitfall, Making the Wrong Decisions and Understanding Business Drivers (pp. 33–36); Ch. 7 — Jump on the Bandwagon Pitfall, Advantages and Disadvantages, Matching Business Needs and Other Architecture Patterns (pp. 37–41)"
     link: https://www.oreilly.com/library/view/microservices-antipatterns-and/9781492042716/
 reporter: null

@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Dan Bergh Johnsson et al., Secure by Design (2019), Ch. 12 §12.2, pp. 297–303 — ambiguous same-typed arguments"
+    link: "https://www.manning.com/books/secure-by-design"
   - title: "Refactoring.Guru — Long Parameter List"
     link: https://refactoring.guru/smells/long-parameter-list
   - title: "Refactoring.Guru — Introduce Parameter Object"

@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Dan Bergh Johnsson et al., Secure by Design (2019), Ch. 12 §12.5, pp. 310–313 — duplicated knowledge versus coincidental textual similarity"
+    link: "https://www.manning.com/books/secure-by-design"
   - title: "Refactoring.Guru — Duplicate Code"
     link: https://refactoring.guru/smells/duplicate-code
   - title: "Refactoring.Guru — Replace Temp with Query"
