@@ -305,13 +305,22 @@ One **draft PR** for all 18 chapters. Analyze sequentially in batches of five; a
 - No merge. The remaining chapters 16–18 and the full-catalog audit belong to the next batch.
 
 
+### Batch 3 validation and follow-up
+- **PR snapshot:** 57 changed files overall: **38 new signal documents**, **18 existing signal documents modified**, plus this analysis ledger. All 16 batch-3 additions are included; no deleted files.
+- **Static checks:** every one of the 38 new Markdown files was reconstructed from the PR patch and checked for unique ID matching filename, YAML frontmatter, supported category labels, required source/basis/reporter/publication metadata, five investigation sections and a duplicated readable first-edition source citation: **38/38 passed**.
+- **Existing signal citations:** fetched each of the 18 modified canonical signal files and checked for matching first-edition publication records in both YAML and prose: **18/18 passed**. BE-001 intentionally has **two distinct citations to the same book** (Ch. 9 reloads; Ch. 11 failover) rather than a duplicate identical reference.
+- **Source coverage:** numbered chapters **1–15** now marked Analyzed; chapters 1, 6 and 15 intentionally produced no independent new signal. Chapters 16–18 remain pending.
+- **Cross-PR check:** examined new signal file paths on sibling book branches (including Clean Code, xUnit Test Patterns, Ousterhout, Software Architecture Patterns and other in-progress PRs); no direct path collisions with the new batch-3 IDs found. Semantic overlap should be rechecked at integration because branches continue to evolve.
+- **Executable CI:** a full repository test/build has not been run through these GitHub-only authoring tools; do not treat static content checks as a green CI pipeline.
+- **Work remains draft:** no merge or Ready-for-Review transition was performed.
+
 ## Review checklist
 - [x] Chapters 1–15 examined, including chapters 1, 6 and 15 with no standalone new signal
 - [x] Batches 1–3 source-to-signal candidate decisions recorded
-- [x] Batch 1 and 2 cross-PR collision check: RI-TE-001 avoids TE-025 conflict with xUnit PR #47; recheck at final integration
+- [x] Batches 1–3 cross-PR file path check, including xUnit and Clean Code test signal ID conflicts; recheck at final integration
 - [x] Batch 1 Supporting Publications cite first edition, 2007
 - [ ] Actionable detection, uncertainty, consequences, contextual remediation and exceptions
-- [x] Batches 1–2 static metadata and publication audit: 22 new + 18 modified signal documents; full repository tests not executed
+- [x] Batches 1–3 static metadata/publication audit: 38 new + 18 modified signal documents; full repository tests not executed
 - [ ] Entire book final review, PR kept draft until complete
 
 ## Pending concerns
