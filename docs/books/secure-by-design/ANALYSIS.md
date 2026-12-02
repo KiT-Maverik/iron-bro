@@ -92,6 +92,30 @@ The unnumbered front matter, brief contents, table of contents, and appendices/i
 | Generic money-as-float statement | **Deferred to Chapter 12** | Book provides later dedicated discussion; avoid premature duplicate of CC-015/API-031 |
 
 
+## Modified-file inventory after batch 1
+
+| Change type | Canonical file |
+| --- | --- |
+| New | `signals/security/SBD-SE-001.md` |
+| New | `signals/architecture/SBD-AR-001.md` |
+| New | `signals/security/SBD-SE-002.md` |
+| Enriched + cited | `signals/types/TY-009.md` |
+| Enriched + cited | `signals/types/TY-006.md` |
+| Enriched + cited | `signals/security/SE-002.md` |
+| Enriched + cited | `signals/security/SE-004.md` |
+| Enriched + cited | `signals/philosophy-software-design/APSD-003.md` |
+| Enriched + cited | `signals/reliability/REL-004.md` |
+| Enriched + cited | `signals/architecture/AR-005.md` |
+| Supporting Publications only | `signals/security/SE-014.md` |
+
+### Source and integration caveats
+
+- **Source citation:** this is an original analytical summary; no original book pages/figures or substantial quotations are committed. All new and amended signal records cite the actual book and relevant chapters using the existing structured publication field.
+- **False-positive sensitivity:** allow frameworks' verified built-in validation, parser protections, role authorization, correct shared models and protected secret storage to satisfy the requirement. No presumption that an uploaded book alone proves a repo bug.
+- **Catalog reconciliation:** reviewed the current knowledge contract, canonical taxonomy, targeted catalog records on `master`, and related long-form source audits; the repository also contains evolving draft content PRs. Before final merge, recheck new signals for semantic collision with simultaneously merged or independently active branches and resolve related citations without duplication.
+- **Validation:** verify YAML source attribution, unique IDs, recognized category values, required sections and URL references; run or document available repository checks before closing the entire book. This analysis is not a claim that all CI checks have passed yet.
+
+
 ## Batch 2 — Chapters 6–10
 
 **Committed on this branch:** **3 new** signals; **10 existing** signals substantively enriched; **7 existing** signals given *Supporting Publications only* in this batch. Count each file once per batch even when multiple chapters support it. `REL-004` was already substantively enriched in batch 1, but was **citation-only** in batch 2; avoid double-counting it as a new enriched record across the whole book.
@@ -271,29 +295,6 @@ The above sources are also relevant to the narrower TY-009, AR-015 and AR-009. *
 - If further concurrent PRs land before merging, recheck master freshness and semantic collisions; the recorded clean mergeability was a snapshot, not a permanent guarantee.
 - **No merge performed.** User approval is required before merging.
 
-
-## Modified-file inventory after batch 1
-
-| Change type | Canonical file |
-| --- | --- |
-| New | `signals/security/SBD-SE-001.md` |
-| New | `signals/architecture/SBD-AR-001.md` |
-| New | `signals/security/SBD-SE-002.md` |
-| Enriched + cited | `signals/types/TY-009.md` |
-| Enriched + cited | `signals/types/TY-006.md` |
-| Enriched + cited | `signals/security/SE-002.md` |
-| Enriched + cited | `signals/security/SE-004.md` |
-| Enriched + cited | `signals/philosophy-software-design/APSD-003.md` |
-| Enriched + cited | `signals/reliability/REL-004.md` |
-| Enriched + cited | `signals/architecture/AR-005.md` |
-| Supporting Publications only | `signals/security/SE-014.md` |
-
-### Source and integration caveats
-
-- **Source citation:** this is an original analytical summary; no original book pages/figures or substantial quotations are committed. All new and amended signal records cite the actual book and relevant chapters using the existing structured publication field.
-- **False-positive sensitivity:** allow frameworks' verified built-in validation, parser protections, role authorization, correct shared models and protected secret storage to satisfy the requirement. No presumption that an uploaded book alone proves a repo bug.
-- **Catalog reconciliation:** reviewed the current knowledge contract, canonical taxonomy, targeted catalog records on `master`, and related long-form source audits; the repository also contains evolving draft content PRs. Before final merge, recheck new signals for semantic collision with simultaneously merged or independently active branches and resolve related citations without duplication.
-- **Validation:** verify YAML source attribution, unique IDs, recognized category values, required sections and URL references; run or document available repository checks before closing the entire book. This analysis is not a claim that all CI checks have passed yet.
 
 ## Next actions
 
