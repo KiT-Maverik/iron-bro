@@ -2,7 +2,7 @@ const signalRouteBase = 'signals';
 
 /** Canonical visitor endpoint paths used by both API clients and backend routes. */
 export const visitorRoute = {
-    set: { index: 'sets' },
+    set: { index: 'sets', getById: (id: string) => `sets/${id}` },
     book: { index: 'books', getBySlug: (slug: string) => `books/${slug}` },
     reporter: {
         index: 'reporters',
