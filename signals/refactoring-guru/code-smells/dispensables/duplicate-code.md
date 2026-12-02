@@ -28,6 +28,8 @@ supportingPublications:
     link: https://refactoring.guru/extract-superclass
   - title: "Refactoring.Guru — Form Template Method"
     link: https://refactoring.guru/form-template-method
+  - title: "Robert C. Martin, ub-mode, SKILL.md — Dryer — Use similarity as a clue to shared duplicated decisions (rev. 3da62bf)"
+    link: https://github.com/unclebob/ub-mode/blob/3da62bf3fcfd2034de41f30d920d2739e566171f/SKILL.md
 reporter: null
 ---
 
