@@ -1,4 +1,6 @@
 export { signalConstraints, technologyFacetKeys, supportingPublicationConstraints, signalReporterConstraints } from './signal.constraints.js';
+export { signalBookRelationships } from './book.constraints.js';
+export type { SignalBookRelationship } from './book.constraints.js';
 export type { TechnologyFacetKey, KnownTechnologyFacetValue, TechnologyFacetValue, TechnologyFacetArray, Language, Framework, Runtime, Ecosystem, Tool, AgentEnvironment, ArchitectureStyle, ArchitectureStyleArray } from './signal.constraints.js';
 export { signalProposalConstraints } from './signalProposal.constraints.js';
 export { userConstraints } from './user.constraints.js';

@@ -82,10 +82,10 @@ test('dev Hall of Fame mocks do not fabricate names or attribution', async () =>
 });
 
 
-test('curated sets list only IDs and names, and set filtering spans categories', async () => {
+test('curated sets list identities and descriptions, and set filtering spans categories', async () => {
   const response = await listSignalSets(options);
   assert.equal(response.sets[0]?.id, 'development-cross-category');
-  assert.deepEqual(Object.keys(response.sets[0]).sort(), ['id', 'name']);
+  assert.deepEqual(Object.keys(response.sets[0]).sort(), ['description', 'id', 'name']);
   const page = await listSignals({setId: 'development-cross-category'}, options);
   assert.equal(page.signals.length, 2);
   const category = page.signals[0].categories[0];
