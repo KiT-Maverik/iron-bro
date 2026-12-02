@@ -257,8 +257,8 @@ The authored PDF covers Chapter 6 on printed pp. 137–163, Chapter 7 on pp. 164
 | Disposition | Number | Criteria |
 | --- | ---: | --- |
 | **New book-derived signals** | **8** | SBD-SE-001–SBD-SE-006; SBD-AR-001; SBD-OB-001 |
-| **Existing signals substantively enriched** | **23** | Changed diagnostic, context, false-positive or remediation guidance and added/extended Supporting Publications |
-| **Existing signals with Supporting Publications only** | **13** | Book supports an already sufficiently covered mechanism; no unnecessary duplicate record |
+| **Existing signals substantively enriched** | **24** | Includes SE-008, enriched substantively in the subsequent independent review |
+| **Existing signals with Supporting Publications only** | **12** | Book supports an already sufficiently covered mechanism; no unnecessary duplicate record |
 | **Total signal documents changed** | **44** | Eight new + 36 existing |
 | **Analysis documents changed** | **1** | This `ANALYSIS.md` |
 | **Total PR files** | **45** | Verified from PR #67 changed-file inventory |
@@ -300,3 +300,17 @@ The above sources are also relevant to the narrower TY-009, AR-015 and AR-009. *
 
 1. **All chapter batches and the final source-to-signal editorial review are complete.** See the Final integration and editorial audit above for exact counts and outcomes.
 2. **Outstanding:** execute repository formatting, lint and type checks in a suitable full-checkout CI/local environment; check branch freshness before merge. Keep PR Draft and do not merge without explicit user approval.
+
+## Independent signal review — 2026-12-02 (PR #67 follow-up)
+
+This review was performed **after** the chapter-extraction and integration audit recorded above, on the existing PR branch. Its numbers describe only the changes introduced by the independent review, not all work originally present in the PR.
+
+- **Scope:** all 44 signal documents in PR #67 were inspected against the current knowledge contract, original `Secure by Design` chapter examples, in-PR neighbors, and related canonical signals. **12 were modified**, **32 needed no additional content edits**; no signal was added, deleted, or assigned a new stable ID. The final inventory remains **8 new + 24 substantively enriched existing + 12 citation-only existing**.
+- **Precise scope corrections:** SBD-SE-006 applies to sensitive relationships derived within one service as well as across services; SBD-OB-001 now describes missing audit **durability** rather than incorrectly implying ephemeral logs are durable.
+- **Evidence and false-positive improvements:** SE-002 (trust-boundary validation), SE-004 (diagnostic confidentiality), TY-008 (machine parsing of error text), SE-008 (committed usable secrets versus fixtures/ciphertext), DE-002 (advisory reachability and risk decisions), TE-017 (consequential negative-path tests).
+- **Semantic overlap correction:** API-013 is reserved for a publisher's misleading async-completion contract; the book's bank-giro case primarily illustrates consumer-side semantic mismatch already covered by SBD-AR-001 and potentially third-party trust-boundary validation under SE-022. Do not issue all three for one incorrect mapping.
+- **Editorial deduplication:** AR-009 repeated its own Problem, Consequences, Detection, Remediation and Exceptions; duplicate guidance was removed while retaining unique source-specific mechanisms. TY-007 and SE-017 contained redundant Description sections; these were removed. No taxonomy field, publication title, source attribution, or legacy ID required alteration.
+- **Source verification:** relevant primary passages of the 400-page book were inspected directly (XML resource amplification, feature flags, payment-registration/confirmation semantics, error classification, raw log input, log durability, data correlation and domain-boundary API design). Its citation points to the verified Manning publisher page. The many independent **non-book** citations already attached to canonical records were not all re-opened in this pass; this does not imply every prior publication was independently reverified.
+- **Structural verification:** all 44 PR signal documents were re-fetched and checked for required headings, ID/name, recognized category values, explicit `reporter`, structured `supportingPublications` and the book citation. The three Refactoring.Guru files use intentional named slugs with separate canonical `RG-CS-...` IDs; these are not filename/ID errors. No new YAML field or unsupported category was introduced.
+- **Validation not run:** `npm run code:format:check`, `npm run code:lint`, `npm run code:check-types` require a full installed checkout; they were not executed through this GitHub connector. GitHub Actions and commit-status checks had no runs/statuses on the inspected follow-up head. A custom document-structure audit is **not** an executable repository quality gate.
+- **PR state:** remain Draft, unmerged and not marked Ready for Review; independent human/agent review and actual execution of available quality gates remain before merge. Do not treat earlier "mergeable clean" snapshots as current mergeability guarantees.
