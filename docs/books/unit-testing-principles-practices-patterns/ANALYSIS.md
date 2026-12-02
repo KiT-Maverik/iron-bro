@@ -190,3 +190,7 @@ This final chapter was checked against the supplied PDF itself, including table 
 - Batch 2 (complete): Chapters 6–10 — 2 new (DB-014, TE-046), 11 enriched (including TE-045 from batch 1), 0 citation-only.
 - Batch 3 (complete): Chapter 11 — 0 new, 5 existing enriched, 2 source-only within this batch (AR-005 was substantively enriched in batch 2; CC-059 is citation-only for the PR).
 - **Final totals (distinct signal files): 3 new, 14 pre-existing substantially enriched, 2 pre-existing citation-only; 19 changed signals + this analysis document.** The full 11-chapter reading and source mapping are complete. **Open:** executable validation and cross-PR #47 reconciliation; PR #57 remains Draft, not merged.
+
+## Final integration with current master (2026-12-02)
+
+- Reconciled 11 overlapping documents against the current master, preserving the upstream versions and adding the Khorikov publication entries and diagnostics from PR #57. The xUnit catalog from PR #47 is now present on master. The previously documented TE-037/CC-059 overlap is therefore an existing cross-catalog follow-up; it was not silently removed during conflict resolution. Executable CI checks remain unverified.
