@@ -26,6 +26,8 @@ supportingPublications:
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
   - title: "Clean Code (2nd ed.), Chapter 21 — Continuous Design: conflated checkout/receipt logic and Confirmability, pp. 408–416"
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
+  - title: "Clean Code (2nd ed.), Appendix — Martin/Ousterhout Debate: method length and PrimeGenerator, pp. 563–576, 591–603"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
 reporter: null
 ---
 
@@ -48,4 +50,6 @@ Trace a representative execution path, labeling each phase, its inputs, outputs 
 Apply **Extract Method** to cohesive steps and **Decompose Conditional** to named business decisions. If locals obstruct extraction, evaluate **Replace Temp with Query** for safe calculations, **Introduce Parameter Object** for related inputs or **Preserve Whole Object** without unwanted dependencies. If interdependent local state truly dominates, **Replace Method with Method Object** can contain it. First capture outputs, side-effect order and error paths with tests; avoid extracting a helper that merely forwards every local.
 
 ## Exceptions
+
+The appendix preserves disagreement over *how far* to decompose. Ousterhout shows that tiny methods can hide shared assumptions and force callers to reconstruct one algorithm; Martin values small descriptive abstractions but acknowledges over-decomposition is possible. The two PrimeGenerator rewrites and subsequent performance regression show that a longer cohesive algorithm with a clear contract can be safer and faster than a superficially shorter one with entangled helpers. Do not report this smell solely because of line count, or demand method extraction that breaks meaningful early termination. When extraction specifically creates redundant full traversal on a measured hot path, use **CC-064** rather than duplicate the performance problem as 'Long Method'.
 Keep a routine intact when splitting it would obscure a cohesive algorithm, transaction boundary or critical sequence. Generated code and linear scripts need not be decomposed based solely on length.
