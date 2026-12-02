@@ -48,8 +48,10 @@
 | 29 | Clean Embedded Architecture (James Grenning) | **Reviewed** | **1 new CA-009**; **AR-005**, **TE-006** enriched in PR #38 and **RG-CS-014** in PR #30 |
 | 30 | The Database Is a Detail | **Reviewed** | 0 new; **CC-031**, **AR-016**, **CC-009** enriched |
 | 31 | The Web Is a Detail | **Reviewed** | 0 new; **FE-004**, **CC-009** enriched |
-| 32–34 | Remaining details and case studies | Pending | Inspect individually |
-| Appendix A | Architecture Archaeology | Pending | Inspect after the numbered chapters |
+| 32 | Frameworks Are Details | **Reviewed** | 0 new; **CC-031**, **CC-035** enriched |
+| 33 | Case Study: Video Sales | **Reviewed** | 0 new; **AR-005**, **CC-009** enriched |
+| 34 | The Missing Chapter (Simon Brown) | **Reviewed** | 0 new; **AR-017**, **CA-008**, **CA-007** enriched |
+| Appendix A | Architecture Archaeology | **Reviewed** | 0 new; **AR-009**, **CC-009**, **CC-031**, **CA-009** enriched; historical examples used selectively |
 
 ### Chapter 1 — What Is Design and Architecture? (supplied PDF pp. 25–32)
 
@@ -427,6 +429,70 @@
 
 Every changed existing signal received at least one verified Chapter 27–31 *Clean Architecture* `supportingPublications` entry (Chapter 29 is attributed to its author **James Grenning**) plus a bottom source note and chapter-specific diagnostics/false-positive checks. Prior citations, signal identities and provenance were preserved. No changes to application API, database, or MCP implementation.
 
-## Next batch
+### Chapter 32 — Frameworks Are Details (supplied PDF pp. 217–219)
 
-Chapters **32–34** — *Frameworks Are Details*, *Case Study: Video Sales*, and *The Missing Chapter* — then **Appendix A: Architecture Archaeology** and a final corpus-wide source/overlap/schema review. Complete remaining materials before merging this Draft PR.
+**Source evidence:** Martin distinguishes a useful framework from a sound application architecture, describes asymmetric commitment to framework internals (pp. 217–218), and recommends keeping framework-owned base classes, annotations and infrastructure choices out of independently evolving core business policy (p. 219). He explicitly permits Spring dependency injection when its configuration stays in low-level `Main`, and acknowledges that some framework or standard-library commitments may be deliberate and unavoidable.
+
+**Existing matches:** **CC-031** now has a Chapter 32 `supportingPublications` entry, a direct inspection of framework API/base types leaking across independently intended application boundaries, and a bottom source note. **CC-035** now cites the book's Spring/`Main` example and distinguishes composition/bootstrap from ordinary application behavior. No unsupported claim that using Spring, frameworks, inheritance or annotations is itself a defect.
+
+**Decision:** **0 new, 2 existing enriched**.
+
+### Chapter 33 — Case Study: Video Sales (supplied PDF pp. 220–224)
+
+**Source evidence:** the sample video-sales product distinguishes Author, Purchaser, Viewer and Administrator as sources of actor-driven change (Figure 33.1), then sketches controllers, interactors, presenters and views separated by actor and policy role (Figure 33.2). Runtime control proceeds controller → interactor → presenter → view, while source dependencies follow the intended stable policy direction. Crucially, the author explicitly says these **potential build components need not be deployed as individually separate JARs or DLLs**: several grouping options remain valid (p. 223). He also states the illustrated use-case inventory is intentionally incomplete (p. 222).
+
+**Existing matches:** **AR-005** enriched with actor-specific change-driver diagnostics and exception for actual shared invariants; **CC-009** enriched with runtime-call-versus-source-import direction and contract ownership. Both have Chapter 33 `supportingPublications` entries, detailed evidence and bottom source notes. No new signal for "a different architecture diagram" or a requirement to create separate modules for each depicted box.
+
+**Decision:** **0 new, 2 existing enriched**.
+
+### Chapter 34 — The Missing Chapter, **by Simon Brown** (supplied PDF pp. 225–239; notes p. 240)
+
+**Source evidence:** Brown compares **package by layer**, **package by feature**, **ports and adapters** and his **package by component** approach using the same order-viewing use case (Figures 34.1–34.6). The explicit problem is not any single folder structure; it is that ordinary Java visibility permits `OrdersController` to bypass `OrdersService` and query `OrdersRepository` directly, even though all dependency arrows still point down and there is no graph cycle (pp. 231–233). The result can bypass domain/security behavior belonging to the service. Brown **explicitly allows intentional CQRS queries as an exception** (p. 231). Figures 34.7–34.8 show how public implementation classes negate package-level encapsulation; p. 238 discusses Java modules and explicit publication. Figure 34.9 warns that one permissive infrastructure package can allow controller-to-database shortcuts (*Périphérique anti-pattern*).
+
+**Existing matches, with author-accurate chapter citations and source notes:**
+
+- **AR-017 — Uncontrolled Public API Growth:** Chapter 34 supports narrowing publicly accessible implementation types where an intentional component contract needs protection. A broad public SDK is not automatically a defect.
+- **CA-008 — Declared Architectural Boundary Bypassed by Backchannel Dependencies:** `OrdersController → OrdersRepository` bypassing the sanctioned service is a direct source example. Require actual policy-boundary consequences; preserve authorized CQRS and test/composition paths.
+- **CA-007 — Application Use Cases Obscured by Framework-Centric Organization:** layered technical buckets can hide order-specific workflows, whereas feature/component-oriented navigation can reveal domain ownership. Keep this only as a *demonstrated discoverability problem*; package-by-component is not mandatory.
+
+**Decision:** **0 new, 3 existing enriched**. **Simon Brown** is the chapter author, not Robert C. Martin.
+
+### Appendix A — Architecture Archaeology (supplied PDF pp. 242–273; notes p. 274)
+
+**Source format:** Martin's **autobiographical history**, not an additional standalone set of rules. It reviews projects from the 1960s through early 1990s. Only stories with concrete, recognizable present-day code risks were mapped to signals.
+
+**Verified illustrative cases:**
+
+- **Union Accounting / early overlays (pp. 247–248):** applications used a fixed output contract while the supervisor could invoke them through a common entry address without importing their implementation; historic evidence for the distinction between runtime control and source dependency.
+- **4-TEL EPROM vectors (pp. 253–254):** stable vectors allowed patching and replacement of individual chips instead of replacing all 30 every time the executable layout changed. **CC-009** gained an Appendix A source entry contextualizing genuine plugin/independent replacement boundaries.
+- **4-TEL SAC modem coupling (pp. 255–256):** raw modem commands were spread throughout business and UI code, forcing an elaborate command-translation hack when modem hardware changed. **CA-009** gained an Appendix A citation, explicit change-path detection and source note. This corroborates embedded policy/hardware coupling, not a ban on low-level drivers.
+- **VRS / UNIFY (pp. 263–264):** SQL and vendor API usage was scattered through application C code. A later UNIFY replacement attempt was abandoned and ongoing vendor maintenance became necessary. **CC-031** gained an Appendix A supporting publication and an upgrade/migration-fanout diagnostic.
+- **ROSE (pp. 270–271):** traditional GUI → representation → manipulation → database source dependency direction and an intrusive OO database framework contributed to coupling; the author's description of excessive layers also cautions against over-architecture. **CC-009** and **AR-009** gained contextual supporting evidence.
+- **ETS exam vignettes (pp. 272–273):** a framework generalized from the first vignette did not fit subsequent applications. A redesigned framework tested against several concrete vignette implementations then proved reusable. **AR-009** gained a source entry and specific test for abstractions prematurely derived from one consumer.
+
+**Not promoted:** historical programming languages, disk/EPROM hardware, precise story line counts, C++/OO library choices, or the author's business outcomes do not by themselves establish a modern code defect. The examples are source provenance, not numeric thresholds.
+
+**Decision:** **0 new; 4 existing enriched (AR-009, CC-009, CC-031, CA-009).**
+
+### Closing editorial follow-up — Chapter 7 confirmation in PR #30
+
+During the final cross-PR coverage review, two previously deferred citations from **Chapter 7, SRP** (supplied PDF pp. 64–69) were filled directly in [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30):
+
+- **RG-CS-010 — Divergent Change:** the Employee module combines payroll, HR hours reporting and persistence policies for separate actors, increasing change and merge risk.
+- **RG-CS-014 — Duplicate Code:** the shared `regularHours` helper incorrectly assumes CFO and COO calculations have the same future obligations; this strengthens the **false-positive guard against accidentally coupling independent rules through deduplication**.
+
+Each has a distinct *Clean Architecture* Chapter 7 `supportingPublications` entry and bottom source note. These records remain in their **owning open PR #30**, not copied into #38.
+
+## Completed source-extraction review
+
+- **34/34 numbered chapters and Appendix A reviewed against the uploaded PDF**. The source of Chapter 29 is **James Grenning** and Chapter 34 **Simon Brown**, each credited individually; Appendix A is Martin's autobiography.
+- **9 distinct new signals**: `CA-001`–`CA-009`, all in [PR #38](https://github.com/KiT-Maverik/iron-bro/pull/38).
+- **15 other, previously existing signal documents enriched in PR #38**, including architecture, clean-code, dependencies, frontend, security and testing; **5 distinct Refactoring.Guru documents enriched in PR #30** (`RG-CS-006`, `RG-CS-007`, `RG-CS-010`, `RG-CS-012`, `RG-CS-014`). Totals count distinct documents, **not** every repeated chapter citation.
+- Source coverage checked against concrete figures and narrative; Chapter 7's outstanding Refactoring.Guru citations resolved. New signals were retained only with an independently diagnosable failure mode, evidence requirements, realistic remediation and explicit exceptions.
+- **Structural audit:** fetched all 9 `CA` files and all 15 other signal files changed by PR #38. Checked ID-to-filename identity, `source` attribution, standard section completeness, structured `supportingPublications`, citation list indentation/placement, duplicate publication titles and positive author/source notes. All **24 signal documents passed those checks**. Review additionally checked targeted files in PR #30.
+- **Semantic overlap review:** `CA-001` versus `CC-031` / `DE-011`; `CA-003` versus `CC-009` / `AR-018`; `CA-004` versus `CC-009`; `CA-005` versus `CA-006`; `CA-007` versus `AR-004`; and `CA-008` versus `AR-017` / `AR-018` were assessed by trigger condition, evidence and corrective action. Retain their distinctions; **one underlying issue should not generate duplicate findings**. All 9 new documents express these boundaries.
+- **Limitations:** documentation-only structural/content checks are not a full repository CI run, nor a validation against arbitrary third-party production projects. Keep the stacked PR **Draft** until its actual GitHub checks and any review requirements are resolved.
+
+## Next step
+
+The numbered-book extraction and Appendix A are **complete**. There is no remaining chapter batch. Future work, if needed, is final PR validation, independent content review and integration sequencing of [PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31), PR #38 and cross-cited PR #30. No source-based reason to create a tenth `CA` signal was found in the final chapters.
