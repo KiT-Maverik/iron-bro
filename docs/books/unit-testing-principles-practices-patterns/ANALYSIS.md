@@ -18,11 +18,11 @@
 | 3. The anatomy of a unit test | 41–63 | Analyzed, batch 1 | Cohesive scenarios, setup independence, naming, parameterization |
 | 4. The four pillars of a good unit test | 67–91 | Analyzed, batch 1 | Regression protection, refactoring resistance, speed, maintainability |
 | 5. Mocks and test fragility | 92–118 | Analyzed, batch 1 | Stubs/mocks, externally observable contracts, interaction verification |
-| 6. Styles of unit testing | 119–150 | Pending, batch 2 | — |
-| 7. Refactoring toward valuable unit tests | 151–178 | Pending, batch 2 | — |
-| 8. Why integration testing? | 185–213 | Pending, batch 2 | — |
-| 9. Mocking best practices | 216–227 | Pending, batch 2 | — |
-| 10. Testing the database | 229–254 | Pending, batch 2 | — |
+| 6. Styles of unit testing | 119–150 | Analyzed, batch 2 | Output/state/communication assertions; functional-core trade-offs |
+| 7. Refactoring toward valuable unit tests | 151–178 | Analyzed, batch 2 | Humble Object; high-value decisions; business invariants |
+| 8. Why integration testing? | 185–213 | Analyzed, batch 2 | Real managed dependencies; interfaces, testing scope and layers |
+| 9. Mocking best practices | 216–227 | Analyzed, batch 2 | System-edge mocks/spies; owned adapters; noncontractual logging |
+| 10. Testing the database | 229–254 | Analyzed, batch 2 | Versioned schema, atomic writes, ORM-context assertions and data isolation |
 | 11. Unit testing anti-patterns | 259–273 | Pending, batch 3 | — |
 
 ## Batch 1 — Chapters 1–5
@@ -66,6 +66,55 @@
 - **Existing TE-006:** sections 5.2 and 5.3 (pp. 99–110) show externally visible APIs that leak implementation details, making legitimate behavior difficult to test.
 - **Rejected:** “never mock out-of-process dependencies” and “mock every dependency.” Whether a communication is observable to *another independently deployed system* and the test objective determine its treatment. A private application database may merit a real integration test but not per-call mock assertions.
 
+
+## Batch 2 — Chapters 6–10
+
+### Chapter 6 — Styles of unit testing (pp. 119–150)
+
+- **Existing TE-011, TE-012:** output-based, state-based and communication-based tests have different maintenance and refactoring trade-offs. Check *what* is asserted, not an unconditional preference for one style or the number of mocks (sections 6.1–6.2, pp. 120–127).
+- **Existing TE-006, AR-005:** functional-core/mutable-shell separation can move decision logic away from I/O and improve focused testability (sections 6.3–6.4, pp. 128–146). Source-specific caution: eager input gathering, extra data transport and new layers can worsen performance/size, and not every application merits this refactoring (section 6.5, pp. 146–150).
+- **Rejected:** pure functions as an architectural requirement; marking state-based tests wrong; banning communication-based tests. The author argues for output-based testing, but the source also discusses important exceptions.
+
+### Chapter 7 — Refactoring toward valuable unit tests (pp. 151–178)
+
+- **Existing TE-045:** four-code-quadrant model distinguishes meaningful domain/algorithm decisions, trivial plumbing, simple controllers and overcomplicated hybrids (sections 7.1 and 7.3, pp. 152–169). Calibrate test allocation to significance and required collaborators, not simplistic line counts.
+- **Existing TE-006, AR-005:** Humble Object and domain-model extraction separate testable decisions from infrastructure; where business rules are fragmented across controllers and entities, inspect invariant protection and whether a focused seam would help (sections 7.1–7.2, pp. 155–166).
+- **Existing TE-011:** domain events can express consequential business transitions for testing while outer adapters deliver notifications; verify required events and actual externally observable effects, not incidental database call counts (section 7.4, pp. 169–178).
+- **Rejected:** automatically converting every conditional controller into a domain event; treating the CanExecute/Execute pattern as required syntax; removing all controller integration tests after extracting domain logic.
+
+### Chapter 8 — Why integration testing? (pp. 185–213)
+
+- **Existing TE-002:** selectively combining actions in a slow integration workflow may amortize expensive setup when the actions form a meaningful state transition (section 8.5.4, pp. 204–205); this does not justify mixing unrelated unit-test assertions.
+- **Existing TE-012, SQLA-025:** distinguish application-managed persistence from genuinely external integration effects; test material database outcomes with a compatible engine and replace independent external-service effects at a contractual boundary (section 8.2, pp. 190–193). A shared database visible to other services may have both managed and external-contract aspects.
+- **Existing AR-026:** unnecessary abstraction layers make simple flows hard to trace and encourage per-layer mocked integration checks (section 8.5, pp. 200–203). The source's three-layer layout is illustrative, not universal.
+- **Existing TE-011:** support/business-required logs may be part of a supported observable contract; diagnostic logs generally need no rigid per-call assertions. Trace which audience owns the message semantics and protect only significant logs (section 8.6, pp. 205–213).
+- **Rejected:** a fixed unit-to-integration ratio, all interfaces being unnecessary, and a rule that all logging must be tested. Keep genuine observable API/infrastructure contracts.
+
+### Chapter 9 — Mocking best practices (pp. 216–228)
+
+- **Existing TE-011, TE-012:** verify significant outgoing interactions at an appropriate owned external-system adapter when the concrete payload/protocol is contractual, using mocks or recording spies; avoid coupling tests to incidental internal collaborator order (sections 9.1–9.2, pp. 217–227).
+- **Existing TE-012:** use cases can legitimately have multiple outward effects; exact mock count is not a quality criterion. A mock against a third-party SDK can create upgrade coupling; a narrow owned adapter may make an independently testable boundary, but do not add a wrapper without an actual contract need (section 9.2, pp. 225–227).
+- **Rejected:** exactly one mock per test; a categorical prohibition on mocks in all unit tests; logging message-format assertions when exact format is not a consumer contract; unconditional interface creation for every vendor call.
+
+### Chapter 10 — Testing the database (pp. 229–254)
+
+- **Existing SQLA-024:** chapter 10.1 (pp. 230–234) independently corroborates that authoritative schema, procedures and fixed application reference data need reviewed, reproducible release artifacts. Schema-as-code and migration-based approaches have different trade-offs; no migration framework is mandatory.
+- **New DB-014:** chapter 10.2.1 (pp. 235–242) demonstrates independent commits of related user/company updates breaking an all-or-nothing invariant under partial failure. This is a single-caller *atomicity gap*, distinct from DB-006 concurrency races and AR-030 distributed event consistency.
+- **New TE-046:** chapter 10.2.2 (pp. 242–243) explains why sharing one ORM session/identity map across arrange/act/assert can create passing assertions of tracked state instead of durable results; independently scoped verification makes the claimed integration contract meaningful. Distinct from TE-020 cross-test contamination and pending TE-044 rollback ownership.
+- **Existing TE-020, TE-021:** chapter 10.3 (pp. 243–246) supports isolation of database fixtures and preservation of canonical reference rows. Cleanup guidance must never authorize uncontrolled destructive resets against shared/non-test databases; per-test databases and scoped rollback are valid alternatives if they preserve the tested transaction semantics.
+- **Existing SQLA-025:** section 10.3.3 (p. 246) demonstrates that a different in-memory DBMS can diverge from production constraints/queries. This is an existing *compatible-engine contract gap*, not an independent “in-memory database is always bad” signal.
+- **Existing TE-045:** section 10.5 (pp. 252–254) illustrates test-value trade-offs between writes, reads and repositories. Correct for present-day context: complex or privacy/security-critical reads may merit tests, and repository contract tests are justified when they protect distinct database behavior.
+- **Rejected:** creating duplicate schema-versioning or DB-compatibility signals; mandating a specific DBMS product, cleanup algorithm, three SQL transactions for every test, universal repository-test deletion, or treating read paths as intrinsically unimportant.
+
+### Batch 2 result and overlap safeguards
+
+- **2 new independent signals:** [DB-014](../../../signals/database/DB-014.md) (multi-write atomicity) and [TE-046](../../../signals/testing/TE-046.md) (test assertions reading the same ORM cache).
+- **11 existing records substantively enriched:** [AR-005](../../../signals/architecture/AR-005.md), [AR-026](../../../signals/architecture/AR-026.md), [SQLA-024](../../../signals/sql-antipatterns/SQLA-024.md), [SQLA-025](../../../signals/sql-antipatterns/SQLA-025.md), [TE-002](../../../signals/testing/TE-002.md), [TE-006](../../../signals/testing/TE-006.md), [TE-011](../../../signals/testing/TE-011.md), [TE-012](../../../signals/testing/TE-012.md), [TE-020](../../../signals/testing/TE-020.md), [TE-021](../../../signals/testing/TE-021.md), [TE-045](../../../signals/testing/TE-045.md).
+- **0 attribution-only updates:** each updated existing record gained independent practical guidance as well as a chapter-specific Supporting Publications entry.
+- **9 rejected / deduplicated candidate families:** duplicate schema history (SQLA-024); incompatible in-memory database tests (SQLA-025); over-prescribed functional architecture; strict test pyramids; one-mock/zero-mock rules; needless extra interfaces; absolute no-logging-tests rule; ban on multi-step integrations; automatic prohibition on repository/read tests.
+- **Cross-PR guards:** pending xUnit branch includes TE-032 (slow focused tests), TE-033/034 (cleanup safety), TE-039 (missing indirect effects) and TE-044 (rollback scope). Do not copy those records here; if merged, add this book's relevant citations to their canonical locations. This batch changes neither sibling branch nor stable legacy IDs.
+- **Validation limitation:** source-based editorial mapping and GitHub content-structure checks do not constitute successful workspace npm/CI execution. No CI pass is claimed.
+
 ## Cross-catalog semantic guards
 
 - **TE-015** concerns *misleading quality inference from weak tests/coverage*; **TE-045** concerns *misallocation of test protection away from consequential code*, even with no coverage score at all. Do not report both for one untested behavior unless they independently explain different actionable failures.
@@ -76,6 +125,6 @@
 ## Status and next steps
 
 - Batch 1: chapters 1–5 of 11 reviewed; **1 newly created signal** (TE-045), **9 existing signals substantively enriched** (TE-002, TE-004, TE-006, TE-007, TE-011, TE-012, TE-015, TE-020, TE-021), and **1 existing signal receiving publication attribution only** (TE-017); further chapters are not yet claimed.
-- Batch 2: read chapters 6–10 and amend the same branch/PR.
-- Batch 3: chapter 11 followed by full-catalog overlap review, source-reference checks, metadata validation and a final PR review.
+- Batch 2: chapters 6–10 analyzed and amended in this PR; **2 new**, **11 substantively enriched**, **0 citation-only** records.
+- Batch 3 (next): analyze chapter 11, then perform full-catalog overlap review, source-reference checks, metadata validation and a final PR review.
 - **Limitations:** editorial source audit and structural review are not a substitute for running the repository's formatter/schema ingestion/CI in an executable checkout; no CI success is asserted here.
