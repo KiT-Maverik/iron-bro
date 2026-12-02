@@ -5,6 +5,7 @@ import { listSignalsRouter, getSignalRouter, statisticsRouter } from './routes/v
 import { mcpRouter } from './routes/mcp/index.js';
 import { listSetsRouter } from './routes/visitor/sets/listSets.js';
 import { getSetRouter } from './routes/visitor/sets/getSet.js';
+import { setAnalyticsRouter } from './routes/visitor/sets/setAnalytics.js';
 import { booksRouter } from './routes/visitor/books/books.js';
 import { listReportersRouter, getReporterRouter } from './routes/visitor/reporters/index.js';
 import { reporterProfileRouter } from './routes/user/reporterProfile.js';
@@ -16,7 +17,7 @@ export const createApp = () => {
   app.use(express.json({limit: '32kb'}));
   app.get('/health', (_req, res) => res.json({status: 'ok'}));
   // Public UI catalog only: no cookies, API key or MCP report policy.
-  app.use(apiModule.visitor, listSignalsRouter, getSignalRouter, statisticsRouter, listReportersRouter, getReporterRouter, listSetsRouter, getSetRouter, booksRouter);
+  app.use(apiModule.visitor, listSignalsRouter, getSignalRouter, statisticsRouter, listReportersRouter, getReporterRouter, listSetsRouter, getSetRouter, setAnalyticsRouter, booksRouter);
   app.use(mcpApiBase, mcpRouter);
   app.use(apiModule.user, reporterProfileRouter);
   return app;

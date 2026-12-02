@@ -44,6 +44,23 @@ For existing installations, inspect and apply `scripts/migrateBooksLibrary.sql`
 after a backup. Fresh installations can use the canonical Drizzle schema.
 No live migration or book import is performed by this repository change.
 
+## Set-specific review analytics
+
+`review_sessions.signal_set_id` is a nullable foreign key to `signal_sets`,
+populated on future MCP deliveries explicitly requested with a setId. Historic
+sessions remain NULL; never infer historical set attribution from signal overlap.
+For existing installations, apply `scripts/migrateSetReviewAttribution.sql`
+before deploying backend writes.
+
+The analytics route counts review checks for sessions launched with this set,
+rather than the global lifetime statistics of included signals. Set page requests
+are counted separately (public browsing + paginated MCP reads; not unique users).
+Public aggregates are suppressed below 10 issued checks; individual reported
+outcomes below 5 are suppressed. The share of confirmed explicit owner verdicts
+is rounded to 5% and withheld below 20 explicit verdicts or for one-sided small
+samples. Every suppressed field is NULL, never a fabricated zero. All verdicts
+remain self-reported rather than independently verified.
+
 ## Per-set delivery statistics
 
 `signal_set_statistics` has one row per requested set (`set_id`, `delivery_count bigint`).

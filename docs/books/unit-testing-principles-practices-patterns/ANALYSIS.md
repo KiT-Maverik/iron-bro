@@ -132,7 +132,7 @@ This final chapter was checked against the supplied PDF itself, including table 
 
 ### §11.3 — Leaking domain knowledge to tests (pp. 264–266)
 
-- **No new signal:** the source's copied `value1 + value2` expected-value logic is precisely an existing test-oracle failure mechanism. **CC-059** on newer `master` already covers it, and **TE-037** on the separate xUnit branch covers the same concern. Add source attribution to CC-059 once the PR branch is synchronized with the newer `master`; do not recreate an overlapping signal.
+- **No new signal:** the source's copied `value1 + value2` expected-value logic is precisely an existing test-oracle failure mechanism. **CC-059** on newer `master` already covers it, and **TE-037** on the separate xUnit branch covers the same concern. The source is attributed to the canonical `CC-059` during synchronization with newer `master`; no overlapping signal is recreated.
 - The author recommends independent, precomputed examples, with explicit known outputs. This is **not** a prohibition on all arithmetic in tests, metamorphic relations or independently derived test oracles.
 
 ### §11.4 — Code pollution (pp. 266–268)
@@ -155,7 +155,7 @@ This final chapter was checked against the supplied PDF itself, including table 
 - **0 new signals.** All six topical failure families already have canonical or pending coverage.
 - **5 existing signals substantively enriched:** `AR-017`, `TE-006`, `TE-011`, `TE-012`, `TE-020`.
 - **1 existing signal publication-only:** `AR-005`.
-- **1 additional publication-only synchronization pending at this stage:** `CC-059` on newer `master` (not present in this PR's original base).
+- **1 additional publication-only update applied during master integration:** `CC-059` on newer `master`, which corroborates the independent test-oracle problem of §11.3.
 - **3 pending xUnit source-attribution cases:** `TE-029` test-only production branches, `TE-037` test oracles, `TE-028` uncontrolled ambient time. These are already authored in another PR and **must not be copied or assigned new IDs here**.
 - **Rejected duplicate groups:** private-member testing (TE-011), private-state exposure (AR-017), copied calculation oracle (CC-059/TE-037), test-mode switch (TE-029), partial concrete mock/mixed responsibilities (TE-012/TE-006), static mutable clock (TE-020/TE-028). Also rejected categorical bans on reflection, private-ctor tests, concrete mocks, all use of implicit time, all test-only interfaces and all dynamically computed expectations.
 
@@ -166,9 +166,18 @@ This final chapter was checked against the supplied PDF itself, including table 
 - **TE-020** concerns shared dependencies affecting test behavior or maintenance; an immutable shared fixture is not a bug.
 - Pending xUnit branch: **TE-026** (Obscured Test Intent), **TE-027** (Conditional Assertions That Can Be Bypassed), **TE-032** (Disproportionately Slow Focused Tests), **TE-039** (Required Indirect Effects Are Unverified); any later merge must reconcile source attribution rather than adding overlapping files.
 
+
+## Final source and integration audit (2026-12-02)
+
+- **Source coverage:** All 11 numbered chapters inspected; chapter 11 independently reopened in the supplied 305-page PDF. All §§11.1–11.7 and summary, the observable-behavior table (11.1), code listings 11.1–11.17 and specific exceptions were checked. Earlier batches document their source decisions and printed page locators.
+- **Master synchronization:** The PR originally branched from `master` SHA `ace74cb744e0f16e24ac0f16bbc96e7489ca7764` and was subsequently reconciled with `master` SHA `d227656b8490e673370b8c837bf4ef56d3a36b90`. Existing signal documents retain the *newer master bodies*, supplemented by the book's source citations and diagnostic paragraphs. Thus later changes from other publications are not silently reverted. The final PR merge commit keeps both histories as parents; it does **not** merge the PR into `master`.
+- **Cumulative unique changes:** Three new signals (`DB-014`, `TE-045`, `TE-046`); 14 pre-existing signals substantively enriched (`AR-005`, `AR-017`, `AR-026`, `SQLA-024`, `SQLA-025`, `TE-002`, `TE-004`, `TE-006`, `TE-007`, `TE-011`, `TE-012`, `TE-015`, `TE-020`, `TE-021`); two pre-existing citation-only (`TE-017`, `CC-059`).
+- **Cross-PR constraints:** The `content/xunit-test-patterns` branch maintains `TE-028`, `TE-029`, `TE-037` plus other pertinent signals. Do not copy these records into this branch or create competing IDs. Once integrated, Ch. 11 citations to the relevant original owner files are still necessary: §§11.3 → TE-037, 11.4 → TE-029, 11.6 → TE-028. `CC-059` now has this book's source attribution as the current canonical oracle signal.
+- **Pending quality gates:** GitHub-only structural checks can verify YAML/frontmatter shape and chapter coverage but do not constitute repository build, formatter, schema ingestion or CI. Review the applicable executable validation before marking the PR ready for review.
+
 ## Status and next steps
 
 - Batch 1: chapters 1–5 of 11 reviewed; **1 newly created signal** (TE-045), **9 existing signals substantively enriched** (TE-002, TE-004, TE-006, TE-007, TE-011, TE-012, TE-015, TE-020, TE-021), and **1 existing signal receiving publication attribution only** (TE-017); further chapters are not yet claimed.
 - Batch 2: chapters 6–10 analyzed and amended in this PR; **2 new**, **11 substantively enriched**, **0 citation-only** records.
-- Batch 3: chapter 11 analyzed with 0 new, 5 existing enriched and 1 source-only on this branch; follow-up source attribution for CC-059 and pending xUnit records is tracked. Final catalog/metadata checks follow below.
+- Batch 3: chapter 11 analyzed with 0 new, 5 existing enriched, AR-005 citation-only for this batch and CC-059 citation-only after master synchronization; pending xUnit records remain tracked. Final catalog/metadata checks follow below.
 - **Limitations:** editorial source audit and structural review are not a substitute for running the repository's formatter/schema ingestion/CI in an executable checkout; no CI success is asserted here.

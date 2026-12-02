@@ -1,6 +1,7 @@
 export * from './mcp';
 export * from './signals';
 export * from './sets';
+export * from './setAnalytics';
 export * from './books';
 
 export * from './reporterProfile';
