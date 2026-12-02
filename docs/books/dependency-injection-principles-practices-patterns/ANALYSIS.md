@@ -7,7 +7,7 @@
 - **Publisher:** https://www.manning.com/books/dependency-injection-principles-practices-patterns
 - **Repository baseline:** `master` (the active Iron Bro source tree; default `main` contains an older, structurally different catalog).
 - **Method:** sequential five-chapter batches; diagnose recurring code/repository-visible problems, then inspect catalog overlap. Record exact book sections in canonical `supportingPublications`. Avoid treating DI-container usage, interface-per-class design, or author-specific C# practices as universal requirements.
-- **Review state:** in progress; draft PR. Do not merge without explicit approval.
+- **Review state:** all 15 chapters analyzed in three five-chapter batches; draft PR retained for external review. Do not merge without explicit approval.
 
 ## Complete chapter coverage
 
@@ -23,11 +23,11 @@
 | 8. Object lifetime | 236–280 | 2 | Analyzed — batch 2 |
 | 9. Interception | 281–300 | 2 | Analyzed — batch 2 |
 | 10. Aspect-Oriented Programming by design | 301–340 | 2 | Analyzed — batch 2 |
-| 11. Tool-based Aspect-Oriented Programming | 341–356 | 3 | Not started |
-| 12. DI Container introduction | 359–392 | 3 | Not started |
-| 13. The Autofac DI Container | 393–426 | 3 | Not started |
-| 14. The Simple Injector DI Container | 427–465 | 3 | Not started |
-| 15. The Microsoft.Extensions.DependencyInjection DI Container | 466–498 | 3 | Not started |
+| 11. Tool-based Aspect-Oriented Programming | 341–356 | 3 | Analyzed — batch 3 |
+| 12. DI Container introduction | 359–392 | 3 | Analyzed — batch 3 |
+| 13. The Autofac DI Container | 393–426 | 3 | Analyzed — batch 3 |
+| 14. The Simple Injector DI Container | 427–465 | 3 | Analyzed — batch 3 |
+| 15. The Microsoft.Extensions.DependencyInjection DI Container | 466–498 | 3 | Analyzed — batch 3 |
 
 ## Audit rules
 
@@ -173,4 +173,77 @@
 - The 2019 .NET Core/UWP API examples are historical; use generalizable patterns and verify modern framework-specific guidance independently if implementing a fix.
 - CI/npm validation and final catalog-wide audit remain outstanding; no workspace test pass or full-book completion is claimed.
 
-**Next batch:** Chapters 11–15 (tool-based AOP, container basics, Autofac, Simple Injector, Microsoft.Extensions.DependencyInjection). Remain in the **same PR branch**, then perform the required comprehensive final review.
+**All five-chapter batches have been analyzed.** A final cross-catalog and metadata review follows in the next section; retain the same PR branch and do not merge without explicit approval.
+
+
+## Batch 3 — Chapters 11–15 (complete)
+
+**Chapter-by-chapter inventory:** 2 new signals (**DI-008**, **DI-009**); 12 existing signal documents further enriched during this batch (**DI-001**, **DI-002**, **DI-003**, **DI-004**, **DI-005**, **DI-007**, **CC-018**, **CC-035**, **CC-036**, **CC-048**, **AR-009**, **DE-001**). Six of those existing records were new earlier in this PR; the batch count is **not** a count of new canonical catalog records. All changes are documented in canonical YAML supporting-publication entries and evidence-gated bodies.
+
+### Chapter 11 — Tool-based Aspect-Oriented Programming (pp. 341–356)
+
+- **Existing [CC-036](../../../signals/clean-code/CC-036.md), enriched:** §11.1 (pp. 342–349) compares dynamic interceptors with handwritten decorators: a generated proxy normally acts at eligible virtual/interface method boundaries. Required authorization, auditing or transaction policy may be bypassed by calls not reaching the proxy. Check actual coverage and order of policy; availability of the proxy tool alone is not a guarantee.
+- **Existing [CC-048](../../../signals/clean-code/CC-048.md) and [CC-018](../../../signals/clean-code/CC-018.md), enriched:** §11.2 (pp. 350–355) shows compile-time-woven attribute aspects unable to receive a runtime-constructed circuit breaker through normal constructor injection in that .NET attribute model. The illustrated public static breaker workaround introduces global override/isolation and pre-initialization risks. Diagnose the **actual unsafe startup or shared state**, not mere use of attributes.
+- **Existing [DI-001](../../../signals/dependencies/DI-001.md), relevant:** dynamically resolving a breaker from a global registry at every aspect invocation may hide requirements; report as consumer-side locator only if the aspect really escapes a controlled composition boundary.
+- **Rejected:** an unconditional anti-weaving or anti-dynamic-proxy signal. The authors strongly disfavor compile-time weaving for DI, but some weaving, generated instrumentation and platform interceptors may expose stable, testable injection boundaries. Tool preference alone is not an inspectable recurring code defect. Also rejected: an automatic performance finding from proxy reflection; the source notes the overhead is often negligible relative to actual I/O.
+
+### Chapter 12 — DI Container introduction (pp. 359–392)
+
+- **New [DI-008](../../../signals/dependencies/DI-008.md) — Unverified Dependency Composition Fails on a Supported Activation Path:** §§12.1–12.3 (pp. 360–389) show why a container's weakly typed `Resolve`, reflection-based auto-wiring and convention registration can defer a missing binding until one graph is activated. A **reachable supported root with an invalid registration** plus missing effective activation validation is an independent diagnostic mechanism.
+- **New [DI-009](../../../signals/dependencies/DI-009.md) — One Intended Shared Dependency Is Assembled as Independent Instances:** §12.3.2 (pp. 388–389) names torn/ambiguous lifestyles in manual composition: the intended application- or scope-wide instance is independently created or registered in different paths. Distinct from **DI-004**, which is a *short-lived dependency captured too long*, not duplicated shared identity. Verify actual identity requirement before reporting.
+- **Existing [DI-001](../../../signals/dependencies/DI-001.md), enriched:** §12.1.1 (pp. 361–363) emphasizes that the container's `Resolve` API looks like Service Locator, yet is legitimate at a **Composition Root**. The question is whether ordinary consumers have undisclosed required collaborators.
+- **Existing [AR-009](../../../signals/architecture/AR-009.md), [CC-035](../../../signals/clean-code/CC-035.md), [DE-001](../../../signals/dependencies/DE-001.md), enriched:** §§12.2–12.3 (pp. 373–392) frame container versus Pure DI selection as a cost/benefit decision: convention-based assembly reduces registration repetition, while reflection and third-party tooling add deferred errors and learning costs. No DI framework, container-free codebase or custom implementation is automatically superior.
+- **Existing [DI-008](../../../signals/dependencies/DI-008.md), further context:** §12.2.3 (pp. 379–384) warns that auto-registered components must be constructible by the chosen convention. Factory-only modules may need explicit registration and exemption from scans.
+- **Rejected:** “JSON configuration is always wrong,” “all registration entries must be handwritten,” “scan all types ending in Service,” “a container is always necessary,” or “Pure DI always compiles safely.” Runtime registries, dynamic plugins and alternate deployment-specific configuration have legitimate use cases; compiler checks alone do not prove scope/disposal correctness.
+
+### Chapter 13 — The Autofac DI Container (pp. 393–426)
+
+- **Existing [DI-005](../../../signals/dependencies/DI-005.md), enriched:** §13.2.2 (pp. 406–409) and **Figure 13.3 (printed p. 407)** distinguish application Singletons, per-scope instances, and transients tracked for release. Root resolution of disposable transients can retain instances until root disposal. Check actual creation/retention and scope teardown.
+- **Existing [DI-004](../../../signals/dependencies/DI-004.md), enriched:** §13.2 (pp. 404–409) demonstrates that a transient inside a Singleton can appropriately share the singleton's lifetime **if its actual contract permits**; a scoped non-thread-safe collaborator captured by a singleton is not safe merely because a container constructed it.
+- **Existing [DI-002](../../../signals/dependencies/DI-002.md), enriched:** §13.3 (pp. 409–414) shows factory registration of primitives or special constructors at the composition boundary. The use of factories is a tool, not proof that implementations must all share a parameterless signature.
+- **Existing [CC-036](../../../signals/clean-code/CC-036.md), supporting source extended:** §13.4 (pp. 414–426) builds decorators and composites; inspect wrapper order and the actual policy inclusion rule.
+- **Rejected:** Autofac-specific register-method names, assembly conventions, or scope helper APIs as Iron Bro signals. No standalone new signal: lifetime and activation mechanisms already covered.
+
+### Chapter 14 — The Simple Injector DI Container (pp. 427–465)
+
+- **Existing [DI-008](../../../signals/dependencies/DI-008.md), new supporting case:** §14.2.4 (pp. 444–447) and **Figure 14.4 (printed p. 445)** separate `Register` → `Verify` → `Resolve`. Merely resolving one graph does not detect every lifetime mismatch; effective startup verification can detect invalid supported graphs. Inspect framework support and activation coverage rather than requiring a literal `Verify()` call.
+- **Existing [DI-004](../../../signals/dependencies/DI-004.md), enriched:** §14.2.4 (pp. 445–447) demonstrates stricter lifestyle mismatch diagnostics than the book's Autofac/MS.DI default behavior. A singleton with a transient *can* be correct where the retained collaborator is immutable/stateless. Diagnostic suppression needs demonstrated contract reasoning; do not treat all suppression as automatically invalid.
+- **Existing [DI-005](../../../signals/dependencies/DI-005.md), supporting source extended:** §14.2 (pp. 437–443) discusses scope-owned disposal and different root-versus-scope tracking semantics.
+- **Existing [DI-002](../../../signals/dependencies/DI-002.md), enriched:** §14.3 (pp. 448–453) illustrates container factory registration for constructors with primitive configuration.
+- **Rejected:** “ambient DI scopes are the Ambient Context anti-pattern.” §14.2.3 (pp. 443–444) describes an **async-flow-aware scoped resolution mechanism**, which need not be a writable process-wide provider. Thread identity problems remain correctly represented by **DI-006**, not this implementation technique.
+
+### Chapter 15 — The Microsoft.Extensions.DependencyInjection DI Container (pp. 466–498)
+
+- **Existing [DI-004](../../../signals/dependencies/DI-004.md) and [DI-005](../../../signals/dependencies/DI-005.md), enriched:** §15.2.2 (pp. 477–480), **Figure 15.3 (printed p. 478)**, shows per-scope reuse, transients tracked by the creating provider and root-held disposable transients. The 2019 authors warn that scope validation detects scoped-to-singleton captures but not all transient-to-singleton captures. Check current host/version behavior instead of asserting all present-day MS.DI builds are identical.
+- **Existing [DI-001](../../../signals/dependencies/DI-001.md) and [DI-007](../../../signals/dependencies/DI-007.md), enriched:** §15.4.4 (pp. 494–498) locates `IServiceProvider`/type-list handling inside a **composition-side generic composite adapter** when native registration cannot assemble a specific closed-generic handler sequence. This is not automatically an end-user business service using Service Locator; the exception depends on actual ownership.
+- **Existing [DI-003](../../../signals/dependencies/DI-003.md), enriched:** §15.4.4 (pp. 494–496) demonstrates an assembly scan for `INotificationService` mistakenly including its **own Composite** in the wrapped sequence, yielding self-reference and failure/stack overflow on activation. This is an existing mandatory composition cycle, not a new vendor-specific signal. Exclude composite/decorator registrations from their underlying implementation sets.
+- **Existing [DI-002](../../../signals/dependencies/DI-002.md), supporting source extended:** §15.3 (pp. 480–485) covers implementation-specific factories and parameter objects without forcing every implementation to use one constructor signature.
+- **Rejected:** “all injectable transients are short-lived,” “`IServiceProvider` must never appear anywhere,” “all open-generic composites are harmful,” “MS.DI always produces the 2019 exception message,” and a separate recursive-composite signal duplicating DI-003. Treat provider capabilities and diagnostics as **version- and host-specific**.
+
+## Final book-wide coverage and deduplication check
+
+| Batch | Chapters | New IDs added | Existing canonical records enriched or source-cited |
+| --- | --- | --- | --- |
+| 1 | 1–5 | DI-001, DI-002 | AR-009, CA-003, CA-004, CC-018, CC-020, CC-035, CC-048, CC-054 |
+| 2 | 6–10 | DI-003, DI-004, DI-005, DI-006, DI-007 | AR-005, AR-009, CC-035, CC-036, CC-050, CC-054, DB-014, REL-007, SE-019, RG-CS-002, RG-CS-004 |
+| 3 | 11–15 | DI-008, DI-009 | AR-009, CC-018, CC-035, CC-036, CC-048, DE-001, DI-001, DI-002, DI-003, DI-004, DI-005, DI-007 |
+
+### Canonical problem boundaries
+
+- **CC-035:** consumer constructs volatile infrastructure inside business code; **DI-001:** consumer *locates* undeclared services through a generic resolver; **DI-008:** a *supported root* has invalid or incomplete registration not effectively validated before use.
+- **DI-003:** mandatory runtime **construction** cycle; **CA-003/CC-051:** **source/release** cycle between intended independent components. The same repository might exhibit both, but report separately only with independently actionable evidence.
+- **DI-004:** captive instance retained past the intended logical scope; **DI-005:** resource owned by composition lacks a valid release path; **DI-006:** thread identity incorrectly models logical async operation scope; **DI-009:** intended shared service is accidentally split into separately created instances. Scope keywords alone do not prove any of these.
+- **DI-002:** plugin loader requires unreasonably uniform constructors; **DI-007:** consumer-facing *behavior* contract exposes otherwise unnecessary activation/lifecycle mechanics.
+- **RG-CS-002, AR-005 and RG-CS-004:** diagnose the underlying cohesion/constructor-argument confusion only once. The book's numerical threshold for constructor dependencies is not a signal.
+- **CC-036, SE-019, DB-014, REL-007:** policy enforcement, authentication/authorization, transaction atomicity and outage containment already have canonical problem owners; interception/decorator tools provide conditional remedies rather than duplicate new signal IDs.
+- **CC-048 and CC-018:** mutable global aspect configuration versus startup-order prerequisites. Do not issue two reports for one single evidenced startup/configuration defect.
+
+### Source and validation status
+
+- All 15 chapters have a disposition, including chapters with **zero** new signals, and named cases that were rejected or consolidated.
+- New signals **DI-001–DI-009** remain cross-language/contextual, with supporting publication entries and distinct code evidence, causal consequences, diagnostic steps, practical remediation and exceptions.
+- Original catalog records preserve stable IDs and pre-existing citations. Book attribution identifies it as **literature-derived design guidance**, not first-hand incident reporting or proof the author's employer experienced a defect.
+- Book figures reviewed in context: Autofac lifetime-scope diagram (13.3, printed p. 407), Simple Injector configure/verify/resolve flow (14.4, printed p. 445) and MS.DI scope diagram (15.3, printed p. 478). Their layouts reinforce why **scope ownership, composition verification, and dependency lifetime** are distinct diagnostics.
+- Static metadata/ID/duplicate checks and GitHub PR mergeability review must be recorded separately from **npm test/build/CI**. This editorial content change is not proof that any underlying application violates the catalog. A complete source review is not the same as an exhaustive review of all third-party container versions.
+
+**All three five-chapter batches are complete.** PR remains **Draft** for review; no merge was requested.
