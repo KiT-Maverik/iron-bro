@@ -1,0 +1,31 @@
+---
+id: SQLA-004
+name: "Persistent Entity Rows Without Stable Key"
+summary: "A relational entity that needs unique row identity or references has no enforced stable candidate key."
+source: ai
+categories: ["database","reliability"]
+supportingPublications:
+  - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 4 — ID Required, pp. 55–56, 61–64"
+    link: "https://www.pragprog.com/titles/bksqla/"
+reporter: null
+---
+
+# Persistent Entity Rows Without Stable Key
+
+## Problem
+A persistent relational entity is modeled without a primary key or equivalent non-null uniqueness guarantee even though application operations need to identify specific rows, prevent duplicate logical records or reference them.
+
+## Consequences
+Updates and deletes may affect multiple indistinguishable rows; duplicates can be hard to reconcile; dependent relationships and ORM identity handling become unreliable.
+
+## Detection
+Inspect effective DDL and database catalog, not just ORM annotations. Trace how rows are read, updated, deleted or referenced; determine the intended unique identity and whether existing non-null unique constraints already enforce it. Reproduce ambiguous addressing or forbidden duplicates before reporting.
+
+## Remediation
+Choose an immutable-enough natural, compound or generated key that fits the entity. Clean existing duplicates and ensure non-null semantics before applying the key; verify all reference paths and migrations.
+
+## Exceptions
+Staging tables, transient import buffers, append-only multisets or views that intentionally permit indistinguishable rows may not require a primary key. An equivalent enforced candidate key may satisfy the actual requirement even if a specific PRIMARY KEY declaration is absent.
+
+## Supporting publications
+- [Bill Karwin, SQL Antipatterns (2010), Ch. 4 — ID Required, pp. 55–56, 61–64](https://www.pragprog.com/titles/bksqla/) — Pragmatic Bookshelf, first printing, ISBN 978-1-934356-55-5.

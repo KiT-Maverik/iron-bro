@@ -1,0 +1,31 @@
+---
+id: SQLA-003
+name: "Surrogate Key Without Required Domain Uniqueness"
+summary: "A generated row identifier exists but the database permits duplicate logical entities or associations forbidden by the domain."
+source: ai
+categories: ["database","reliability"]
+supportingPublications:
+  - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 4 — ID Required, pp. 54–64"
+    link: "https://www.pragprog.com/titles/bksqla/"
+reporter: null
+---
+
+# Surrogate Key Without Required Domain Uniqueness
+
+## Problem
+A generated primary key identifies each physical row while a business identifier or relationship tuple that must be unique has no corresponding database constraint. A join table can therefore hold the same relationship more than once.
+
+## Consequences
+Duplicate associations distort counts and joins; concurrent inserts can bypass application-only duplicate checks; redundant keys and indexes may add needless storage when no separate row identity is needed.
+
+## Detection
+Inspect primary keys, UNIQUE constraints and association-table migrations. Identify the actual business identity, including tenant scope, null semantics and whether multiple historical associations are allowed. Demonstrate that two prohibited equivalent rows can be inserted with different surrogate IDs. A generic id column is not itself evidence.
+
+## Remediation
+Enforce the actual invariant with an appropriate composite primary key or unique constraint. Keep surrogate identity when referenced externally or needed by the ORM; otherwise consider a composite or stable natural key. Deduplicate existing rows using domain rules before adding constraints; test concurrent insertion.
+
+## Exceptions
+Generated identifiers are appropriate for mutable, long or externally referenced natural keys. Repeated associations may represent legitimate history, quantities or distinct events; model their identity accordingly. Consistent id naming alone is a style choice.
+
+## Supporting publications
+- [Bill Karwin, SQL Antipatterns (2010), Ch. 4 — ID Required, pp. 54–64](https://www.pragprog.com/titles/bksqla/) — Pragmatic Bookshelf, first printing, ISBN 978-1-934356-55-5.
