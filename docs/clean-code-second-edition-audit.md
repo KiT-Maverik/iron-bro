@@ -13,7 +13,7 @@
 
 | Source in second edition | Editorial decision | Distinguishing diagnostic mechanism |
 | --- | --- | --- |
-| Ch. 19 LSP, pp. 351–354 | **New `CC-049`** | An accepted subtype violates a **behavioral** parent contract; not merely a specialized base capability (`CC-008`) |
+| Ch. 19 LSP, pp. 351–354 | **Candidate `CC-049` — dedup boundary review required** | A *legitimate* subtype/interface implementation violates a **behavioral** contract; exclude inherited unsupported capabilities already covered by `RG-CS-007` in PR #30 and `CC-008` |
 | Ch. 19 ISP, pp. 354–356 | **New `CC-050`** | A client suffers actual change/build/test coupling from **unused interface members**; not just a large interface |
 | Ch. 20 ADP, pp. 373–378 | **New `CC-051`** | A cross-component dependency **cycle** impedes independently managed packages, distinct from illegal private imports (`AR-018`) |
 | Ch. 20 CCP, pp. 370–371 | **New `CC-052`** | Recurring same-reason changes force lockstep **component releases**; distinct from generic source-level shotgun surgery |
@@ -24,7 +24,7 @@
 | Ch. 20 SDP, pp. 378–383 | **New `CC-057`** | A stable, widely depended-on component constrains a volatile implementation; not just a cycle or a layer violation |
 | Ch. 28 Harm to Function, pp. 497–500 | **New `CC-058`** | Reused control flag reaches still-executable retired behavior in supported mixed versions; not ordinary unused code |
 
-All ten candidates are **literature-derived**, **not reports of observed incidents**. They retain conditional detection, falsification checks, scoped remedies, and exceptions. These are context-sensitive prompts for reviewers, not categorical design commandments. Cross-check against overlapping open [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30) before any future near-duplicate addition.
+All ten candidates are **literature-derived**, **not reports of observed incidents**. They retain conditional detection, falsification checks, scoped remedies, and exceptions. These are context-sensitive prompts for reviewers, not categorical design commandments. **Borderline overlap:** `CC-049` and PR #30's `RG-CS-007` share substitutability symptoms. `CC-049` is deliberately restricted to incorrect implementation of an otherwise legitimate interface/subtype contract, while `RG-CS-007` concerns a poor inheritance relationship or irrelevant inherited capabilities. Recheck this distinction in independent review; merge the attribution into `RG-CS-007` rather than duplicate if the distinction is not useful. Cross-check overlapping open [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30) before any future near-duplicate addition.
 
 ## Entire-book chapter inventory and next editorial pass
 
