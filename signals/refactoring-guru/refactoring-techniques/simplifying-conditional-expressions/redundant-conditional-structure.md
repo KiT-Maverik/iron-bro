@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 15, §§15.1–15.2, pp. 356–361 — simplify branch decisions without losing distinctions"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Consolidate Conditional Expression"
     link: https://refactoring.guru/consolidate-conditional-expression
   - title: "Refactoring.Guru — Consolidate Duplicate Conditional Fragments"
