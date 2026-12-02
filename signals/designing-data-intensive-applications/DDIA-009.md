@@ -6,6 +6,8 @@ source: ai
 basis: literature-derived
 categories: ["database", "reliability", "architecture"]
 supportingPublications:
+  - title: "Martin Kleppmann, Designing Data-Intensive Applications (Sixth Early Release, July 2016), Ch. 8 — Knowledge, Truth and Lies; The leader and the lock; Fencing tokens, printed pp. 291–295; Ch. 9 — Relying on linearizability; Locking and leader election, printed pp. 320–321"
+    link: "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/"
   - title: "Martin Kleppmann, Designing Data-Intensive Applications (Sixth Early Release, July 2016), Ch. 5 — Leaders and Followers; Leader failure: failover, printed pp. 150–152"
     link: "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/"
 reporter: null
@@ -34,4 +36,5 @@ After a suspected failure or network partition, the cluster promotes a replaceme
 - Read-only replicated nodes and independent idempotent workers do not require a global single-writer constraint without a relevant invariant.
 
 ## Supporting publications
+- [Martin Kleppmann, Designing Data-Intensive Applications (Sixth Early Release, July 2016), Ch. 8 — Knowledge, Truth and Lies; The leader and the lock; Fencing tokens, printed pp. 291–295; Ch. 9 — Relying on linearizability; Locking and leader election, printed pp. 320–321](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/) — Stale lease owners after pauses can continue writing unless a newer authority is enforced at the resource, and election must rely on effective coordination.
 - [Martin Kleppmann, *Designing Data-Intensive Applications*, Sixth Early Release (July 2016), Ch. 5 — Leaders and Followers; Leader failure: failover, printed pp. 150–152](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/). Page labels refer to the supplied early-release PDF rather than the final 2017 edition.
