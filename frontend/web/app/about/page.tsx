@@ -40,7 +40,7 @@ export default function AboutPage() {
               </div>
             </div>
             <aside className={aboutStyles.experience} aria-label={content.experience.label}>
-              <span className={aboutStyles.experienceEyebrow}>ENGINEERING EXPERIENCE</span>
+              <span className={aboutStyles.experienceEyebrow}>{content.experience.eyebrow}</span>
               <strong>{content.experience.value}</strong>
               <span className={aboutStyles.experienceLabel}>{content.experience.label}</span>
               <p>{content.experience.focus}</p>
