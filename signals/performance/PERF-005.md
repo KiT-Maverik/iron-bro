@@ -6,9 +6,7 @@ source: ai
 basis: literature-derived
 categories: ["performance","reliability","backend"]
 supportingPublications:
-  - title: "Michael T. Nygard, Release It! (1st ed., 2007), Ch. 10, §10.2 (Use Caching Carefully; invalidation strategy)"
-    link: "https://openlibrary.org/books/OL8592978M/Release_It%21"
-  - title: "Michael T. Nygard, Release It! (1st ed., 2007), Ch. 17, §17.2 (Designing for Transparency: cross-replica cache invalidation)"
+  - title: "Michael T. Nygard, Release It! (1st ed., 2007), Ch. 10, §10.2 (Use Caching Carefully; invalidation strategy); Ch. 17, §17.2 (Designing for Transparency: cross-replica cache invalidation)"
     link: "https://openlibrary.org/books/OL8592978M/Release_It%21"
 reporter: null
 ---
@@ -36,5 +34,4 @@ A shared invalidation or expiry event evicts the same hot key across instances, 
 - Strict consistency can prohibit stale serving, and small/low-traffic caches may safely reload in parallel. An external cache tier may already coalesce hot-key fetches.
 
 ## Supporting publications
-- [Michael T. Nygard, Release It! (1st ed., 2007), Ch. 17, §17.2 (Designing for Transparency: cross-replica cache invalidation)](https://openlibrary.org/books/OL8592978M/Release_It%21)
-- [Michael T. Nygard, Release It! (1st ed., 2007), Ch. 10, §10.2 (Use Caching Carefully; invalidation strategy)](https://openlibrary.org/books/OL8592978M/Release_It%21)
+- [Michael T. Nygard, Release It! (1st ed., 2007), Ch. 10, §10.2 (Use Caching Carefully; invalidation strategy); Ch. 17, §17.2 (Designing for Transparency: cross-replica cache invalidation)](https://openlibrary.org/books/OL8592978M/Release_It%21)
