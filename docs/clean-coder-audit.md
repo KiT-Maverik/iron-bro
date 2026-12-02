@@ -26,7 +26,7 @@ A recommendation becomes a signal only if an agent can investigate a concrete co
 | 12. Collaboration | 157–166 | **No new signal:** team communication, collective ownership and pairing are collaboration practices; absence of pairing is not itself a defect. | — |
 | 13. Teams and Projects | 167–171 | **No new signal:** team staffing and project allocation are management decisions; no separately verifiable code failure mode established. | — |
 | 14. Mentoring, Apprenticeship, and Craftsmanship | 173–185 | **No new signal:** knowledge transfer, teaching and apprenticeship are not independently diagnosable defects in code. | — |
-| Appendix A. Tooling | 187–204 | **Enrich existing:** local and CI environment mismatch, test discovery, test order isolation, and the importance of restoring a broken build baseline. No universal requirements for a particular IDE, SCM, CI server or testing framework. | CI-009, CI-010, TE-005, TE-020, CI-019 |
+| Appendix A. Tooling | 187–204 | **Enrich existing:** local/CI environment mismatch, test discovery/isolation, concise test feedback, rapid focused validation, and keeping a meaningful build baseline. Neither a particular IDE nor numerical test-pyramid quota is mandatory. | CI-001, CI-009, CI-010, CI-019, TE-005, TE-020, TL-005, CC-034 |
 
 ## New signals produced
 
@@ -47,6 +47,10 @@ All new signals are **literature-derived**, not observed incidents; claims beyon
 - **CC-016**: realistic non-atomic shared-state interleaving, not all concurrent code.
 - **TE-006**: unreasonable production-code coupling that prevents economical focused tests, not a blanket ban on private helpers.
 - Compare any new candidate to CC-034, TE-015, TE-018, TE-021, CC-032, and the separately preserved second-edition CC-055 before creating a new ID.
+
+## Citation completeness (Appendix A follow-up)
+
+Appendix A, p. 198 additionally confirms that tests should be inexpensive to invoke, that the normal result should communicate an unambiguous verdict, and that concise success reports avoid low-value output. The source was added to existing **CI-001** (slow validation feedback) and **TL-005** (excessive log verbosity), while the existing *The Clean Coder* citation in **CC-034** was expanded to cover Appendix A. No new signal was created for these repeated mechanisms. This brings the count of existing enriched signals to **15**.
 
 ## Validation and next steps
 
