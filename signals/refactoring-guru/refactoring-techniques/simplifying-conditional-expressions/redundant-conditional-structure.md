@@ -5,8 +5,8 @@ summary: "Branches repeat the same outcome or statements without independently m
 source: ai
 categories: ["code-quality"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -22,16 +22,16 @@ reporter: null
 # Redundant Conditional Structure
 
 ## Problem
-Multiple checks trigger the same result, or both arms of a conditional repeat an identical operation.
+Several conditions lead to the same outcome or branches repeat a common operation without a meaningful distinction. For example, two independent checks each return the same error while expressing the same eligibility rule, or both branches call identical cleanup code. Similar text alone does not guarantee equivalent behavior.
 
 ## Consequences
 The control flow obscures common intent and modifications drift across branches.
 
 ## Detection
-Compare branch side effects, evaluation order and the purpose of each condition; find actions that are semantically identical and safe to share.
+Compare branch outcomes **and observable effects**, including logging, exceptions, mutation, short-circuiting and termination. Prove that repeated operations serve the same purpose and can execute at the proposed shared location for every path. Check whether guards intentionally distinguish error reasons or authorization states; an equal return value is insufficient evidence.
 
 ## Remediation
-Combine compatible guards into a named predicate or move the common operation before or after the branch, preserving short-circuit evaluation, exceptions and side effects.
+Apply **Consolidate Conditional Expression** for truly equivalent decisions, ideally naming a coherent predicate, or **Consolidate Duplicate Conditional Fragments** for common operations. Place shared work only where it preserves which paths execute it, execution order, early returns and exception behavior. Add branch tests before deleting conditions.
 
 ## Exceptions
-Separate checks may intentionally yield different diagnostics, auditing behavior or readability; do not combine merely because return values match.
+Distinct diagnostics, auditing, priority/precedence requirements or independent change drivers can justify similar-looking checks. Do not merge conditions when this hides critical decisions or changes side effects.
