@@ -26,7 +26,8 @@
 | 7 | SRP: The Single Responsibility Principle | **Reviewed** | 0 new; enriched **AR-005** with actor-based change drivers, accidental cross-policy sharing and merge-risk evidence |
 | 8 | OCP: The Open-Closed Principle | **Reviewed** | 0 new; **AR-005**, **CC-009**, **CC-028** enriched with Chapter 8 supporting publications and diagnostic examples |
 | 9 | LSP: The Liskov Substitution Principle | **Reviewed** | 0 new; **RG-CS-007** and **RG-CS-006** enriched directly in their owning open PR #30, each with a Clean Architecture supporting publication |
-| 10–11 | Remaining SOLID principles | Pending | Inspect separately |
+| 10 | ISP: The Interface Segregation Principle | **Reviewed** | **1 new: CA-001**; **2 enriched: CC-031, DE-011**, all with specific Chapter 10 supporting-publication entries |
+| 11 | DIP: The Dependency Inversion Principle | Pending | Next chapter |
 | 12–14 | Component principles | Pending | Inspect separately |
 | 15–29 | Architecture | Pending | Inspect separately |
 | 30–34 | Details and case studies | Pending | Inspect separately |
@@ -141,6 +142,25 @@
 
 **Decision:** **0 new signals; 2 existing signals enriched in PR #30.** Since those documents are owned by another open PR, the source edits were made in **its existing branch**, not copied into PR #38. Chapter 9 is complete; PR #38's file diff will therefore show a ledger update, while the signal publication edits are in PR #30.
 
+### Chapter 10 — ISP: The Interface Segregation Principle (supplied PDF pp. 80–82)
+
+**Main claim:** consumers should not be required to depend on capabilities they do not use when that dependency imposes a real change, redeployment, or failure cost. The chapter's motivation extends from source-level interface segregation to architectural transitive dependencies. It explicitly distinguishes effects in statically typed languages like Java from the different source-dependency mechanics in dynamically typed languages.
+
+**Specific source evidence (the supplied PDF):**
+
+- **Figures 10.1 and 10.2 (pp. 80–81):** `User1`, `User2`, and `User3` call only `op1`, `op2`, and `op3`, respectively, but all originally depend on `OPS`. In the described Java-style compilation/deployment setup, changes to otherwise irrelevant operations may recompile/redeploy uninvolved consumers. Separate `U1Ops` / `U2Ops` / `U3Ops` interfaces can remove those unwanted source-level dependencies; this is a *mechanism*, not a universal one-interface-per-method rule.
+- **ISP and Language (p. 81):** dynamic languages need not have those imported type declarations; do **not** attribute the same inevitable recompilation outcome to all language/build systems. Any runtime/binary/deployment coupling must be established separately.
+- **ISP and Architecture; Figure 10.3 (pp. 81–82):** `System S → Framework F → Database D`. The framework binds the application to `D` even if some of its features are unused, potentially carrying unwelcome redeployment and failure exposure. This is an architectural dependency concern; confirm an actual unwanted and costly closure before recommending changes.
+
+**Catalog comparison and decisions:**
+
+1. **New CA-001 — Consumers Coupled to Unused Provider Capabilities.** Existing signals did not specifically cover **first-party clients depending on irrelevant operations** with a demonstrable rebuild/redeployment or runtime-failure consequence. Authored a standalone contextual signal, with investigation criteria, exceptions, conditional remediation, a `Clean Architecture` Chapter 10 `supportingPublications` entry and bottom **Clean Architecture — Robert C. Martin** source note. Its transitive framework case must be distinguished from pure package-size or vendor-leakage issues.
+2. **Existing CC-031 — Third-Party API Details Leak Across Application Boundaries.** Added `Clean Architecture`, Chapter 10, pp. 80–81 to `supportingPublications`, a specific consumer-needs-only-part-of-provider-API detection check, and a bottom book source note. Applies where a **replaceable external API** is spread through application interfaces, not every large first-party provider.
+3. **Existing DE-011 — Excessive Transitive Dependency Footprint.** Added `Clean Architecture`, Chapter 10, pp. 81–82 to `supportingPublications`, a concrete `S → F → D` transitive dependency diagnostic, and a bottom source note. Retains its **disproportionate footprint/cost** threshold; merely having a transitive dependency does not establish this signal.
+4. **Not duplicates to create:** **AR-017** addresses uncontrolled public export *growth*, **AR-018** private-file import boundary violations, **AR-009** premature indirection, and **TY-012** heterogeneous contracts. None covers the precise internal unused-provider-capability change surface. `CC-031` and `DE-011` overlap only in special manifestations; **report the most diagnostic root cause once** rather than issuing CA-001 as an automatic additional finding.
+
+**Decision:** **1 new, 2 existing enriched** directly in stacked [PR #38](https://github.com/KiT-Maverik/iron-bro/pull/38). All three documents cite this chapter in **supportingPublications**, retain prior records' identity and attribution, and explicitly discuss false positives. No unrelated package, database, API, or MCP changes.
+
 ## Next chapter
 
-Chapter 10 — *ISP: The Interface Segregation Principle* (supplied PDF pp. 80–82). Compare dependency on unused capabilities and transitive framework/database baggage against existing architectural, dependency and type-contract signals before creating any new signal.
+Chapter 11 — *DIP: The Dependency Inversion Principle* (supplied PDF pp. 83–86). Compare stable policy abstractions, volatile concrete dependencies and factories/composition roots with existing `CC-009`, `CC-035`, `CC-031`, and related architecture records before creating any new ID.
