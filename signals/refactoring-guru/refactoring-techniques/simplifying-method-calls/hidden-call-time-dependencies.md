@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 13, §13.3, pp. 335–338 — global-state side effects, argument aliasing and reentrancy"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Add Parameter"
     link: https://refactoring.guru/add-parameter
 reporter: null
@@ -27,6 +29,8 @@ The same apparent call may yield different results depending on execution contex
 
 ## Detection
 Trace the method's data dependencies, including configuration reads, context-local values, globals and injected services. Confirm that a value varies by invocation and materially affects the result or an invariant; compare call sites and a parallel/test invocation. Distinguish stable process-wide configuration or a correctly scoped injected collaborator from a request-specific argument. Report only when the hidden input creates observable uncertainty, coupling or incorrect behavior.
+
+**Global aliasing check (Code Complete, Ch. 13 §13.3):** look for a mutable global or shared context value passed as an explicit argument to a routine that also reads or updates that **same underlying value** through ambient state. The parameter and global then appear to be independent inputs while aliasing one object, so a write through either path can silently affect subsequent reads. Confirm the alias using the actual reference/value semantics and supported call path; merely passing a shared object as an argument is not automatically a defect. Prefer this signal when the consequential error is an unexpressed call-specific dependency, and CC-016 when it is specifically an unprotected concurrent transition.
 
 ## Remediation
 Apply **Add Parameter** when the caller already owns the relevant per-call value: make its meaning explicit in the signature, pass it through call sites and validate it at the boundary. If the dependency is a service or stable policy, prefer a clear constructor-injected collaborator instead of threading it through every invocation. Cover multiple input values and concurrency to verify that no stale ambient state remains.
