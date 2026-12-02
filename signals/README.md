@@ -1,10 +1,10 @@
 # Engineering review signals — provisional catalog
 
-**280 candidate signals** organized into 16 review-category directories and an additional SQL Antipatterns source group. IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
+Proposed review signals are organized by primary-category directories. Counts vary across branches and concurrent content PRs. Existing stable IDs and legacy `AP-xxx` mappings are preserved; newer signals may have no legacy mapping. This is conversation preservation, not an independently tested rule set.
 
 ## How to interpret a candidate
 
-A catalog match is **a lead for investigation, not a confirmed defect**. Review the actual code, project constraints, intended architecture and documented trade-offs. Some seemingly problematic practices are deliberate and appropriate. An AI reviewer may identify relevant evidence and explain possible consequences or alternatives, but **the user owns the final decision to change or retain the implementation**. Do not auto-fix from a match alone.
+A catalog match is **a lead for investigation, not a confirmed defect**. It must point to a questionable decision observable in code or implementation artifacts; one-off AI errors and vendor-specific incidents do not qualify without a generalizable code-level mechanism. Review the actual code, project constraints, intended architecture and documented trade-offs. Some seemingly problematic practices are deliberate and appropriate. An AI reviewer may identify relevant evidence and explain possible consequences or alternatives, but **the user owns the final decision to change or retain the implementation**. Do not auto-fix from a match alone.
 
 **Overlap is not automatically duplication.** Preserve a broad pattern and a narrower domain-specific instance when they offer meaningfully different review scopes or checks. For example, AR-015 concerns independent sources of truth generally, while TY-004 addresses separately maintained TypeScript types and runtime schemas. Likewise, TL-002 identifies fragile file enumeration in tooling, while TE-005 checks for actual gaps in test discovery. The same underlying repository defect should not be reported twice without separately actionable evidence.
 
@@ -18,6 +18,8 @@ For complex agent tasks, GH-003 concerns persistent progress and stage checklist
 - Extra category tags and explicit language/framework/tool facets are for finding relevant rules; absence of a technology facet is not a finding about that technology.
 - `source: human | ai` uses the **user's attribution rule**: a human-raised idea or an assistant suggestion explicitly recognized by the user from real experience is `human`; other assistant proposals are `ai`. `basis` independently records observed or theoretical support, and does not certify the finding. Never infer statistics or attach private personal details.
 - A record can intentionally lack an optional field. No `status`, `relatedPatterns`, external review telemetry, rankings, API contracts or editorial approval flags are needed to preserve the conversation.
+
+The [AI engineering catalog](ai-engineering/README.md) curates provider-backed signals for autonomous agents, RAG, memory, tool use, evaluation and their trust boundaries. Its research index maps signals to provider publications.
 
 See [the authoring guide](KNOWLEDGE-CONTRACT.md) and [project notes](../PROJECT-NOTES.md). The Git history/PR preserves the original enrichment-stage reports and earlier drafts.
 
@@ -37,4 +39,4 @@ The fifth source pass adds **API-033–API-037**: unsafe side effects of safe HT
 
 ## SQL Antipatterns source review
 
-See [the sequential chapter audit](sql-antipatterns/README.md) for 29 new SQLA signals and source-specific enrichment of existing database, architecture, security, documentation, and testing signals. These new signals were independently reviewed for diagnostic precision, context-sensitive exceptions and semantic overlap. The total above includes the current parent catalog and the new SQLA source group.
+See [the sequential chapter audit](sql-antipatterns/README.md) for 29 new SQLA signals and source-specific enrichment of existing database, architecture, security, documentation, and testing signals. These new signals were independently reviewed for diagnostic precision, context-sensitive exceptions and semantic overlap. The catalog includes these SQLA signals alongside the primary-category records.
