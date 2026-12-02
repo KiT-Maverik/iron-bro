@@ -41,7 +41,7 @@ McConnell illustrates this with an action invoked inside a Visual Basic `Debug.A
 4. Distinguish intentional debug-only verification from effects required by the ordinary program. An assertion that calls an expensive *pure* integrity check need not be problematic merely because it is disabled in production.
 5. Where feasible, compare a release build with assertions disabled against a debug build for the same relevant inputs; avoid treating a hypothetical build variant as a production defect without evidence.
 
-Do not conflate this with **CC-007**, where an existing safety check is unjustifiably disabled; this signal concerns the **hidden required side effect inside the assertion expression**. **RG-RT-012** covers internal invariants not checked at a suitable boundary, which is a separate diagnosis.
+Do not conflate this with **CC-007**, where an existing safety check is unjustifiably disabled; this signal concerns the **hidden required side effect inside the assertion expression**. **RG-RT-015** covers internal invariants not checked at a suitable boundary, which is a separate diagnosis.
 
 ## Remediation
 
