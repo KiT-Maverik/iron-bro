@@ -6,6 +6,8 @@ source: ai
 basis: literature-derived
 categories: ["database", "reliability", "data-engineering"]
 supportingPublications:
+  - title: "Martin Kleppmann, Designing Data-Intensive Applications (Sixth Early Release, July 2016), Ch. 11 — Databases and streams; Log compaction, printed p. 441"
+    link: "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/"
   - title: "Martin Kleppmann, Designing Data-Intensive Applications (Sixth Early Release, July 2016), Ch. 5 — Leaderless replication; Detecting concurrent writes; deletion tombstones, printed pp. 183–186"
     link: "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/"
 reporter: null
@@ -34,4 +36,5 @@ Replicas or offline clients merge state after independent writes. One replica de
 - Where the data are intentionally append-only or state is not replicated across independently writable copies, this mechanism is not applicable.
 
 ## Supporting publications
+- [Martin Kleppmann, Designing Data-Intensive Applications (Sixth Early Release, July 2016), Ch. 11 — Databases and streams; Log compaction, printed p. 441](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/) — Compacted change streams require a deletion marker to preserve the fact that a key was removed when reconstructing current state.
 - [Martin Kleppmann, *Designing Data-Intensive Applications*, Sixth Early Release (July 2016), Ch. 5 — Leaderless replication; Detecting concurrent writes; deletion tombstones, printed pp. 183–186](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/). Page labels refer to the supplied early-release PDF rather than the final 2017 edition.
