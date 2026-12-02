@@ -23,7 +23,7 @@ reporter: null
 A tuple or array is used as a domain record whose slots represent different concepts—such as `[customerId, currency, amount]`—and callers must remember numeric positions. The risk comes from an **implicit schema** shared across call sites, not from arrays as a data structure.
 
 ## Consequences
-Reordering or adding fields silently corrupts meaning and makes maintenance error-prone.
+A field added or reordered at one boundary can be interpreted as a different field by another consumer, even when both values share a compatible primitive type. Required validation, units and meaning are also harder to discover.
 
 ## Detection
 Search for repeated numeric indexes, destructuring with inconsistent names, tuples passed between modules or serializers that treat each slot as a separate domain field. Confirm that changing an element order or introducing a new field could silently alter meaning in more than one consumer. Compare whether named tuples, typed records or a documented wire schema already provide an enforceable contract.
