@@ -5,8 +5,8 @@ summary: "Value-like data requires shared-identity infrastructure without a doma
 source: ai
 categories: ["architecture","code-quality"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -20,16 +20,16 @@ reporter: null
 # Unnecessary Reference Lifecycle for Values
 
 ## Problem
-Immutable or rarely changed values are stored behind mutable shared references, registries or factories despite having value semantics.
+A concept whose instances are interchangeable by **value** is modeled as a shared mutable identity with lookup registries, lifecycle management or synchronization that its domain does not require. For example, every small immutable coordinate object must be registered and reused by instance identity despite operations depending only on its coordinates.
 
 ## Consequences
 Unnecessary ownership and synchronization complicate concurrency, testing and data flow.
 
 ## Detection
-Check whether equality is by content and whether independent instances should be interchangeable; review actual mutation and lifecycle needs.
+Inspect equality, mutation and lifecycle requirements for a candidate class. Check whether two separately constructed objects with the same fields should behave identically everywhere and whether observers or persistence depend on object identity. Identify actual costs of shared registration, invalidation or synchronization; merely using references in a reference-based language is not a defect.
 
 ## Remediation
-Make the representation immutable, compare it by value, and allow independent instances without mandatory central registration; remove reference-management infrastructure when safe.
+Apply **Change Reference to Value** when equality is domain-value equality and no supported behavior depends on unique identity. Make value objects immutable or copy-on-write as appropriate, implement consistent equality and hashing, and remove redundant registries or reference tracking. Verify use as map/set keys, serialized forms, memory costs and call-site semantics.
 
 ## Exceptions
-Entities with identity, shared mutable state or lifecycle semantics require references rather than interchangeable value copies.
+Entities, identity-aware caches, mutable shared resources and lifecycle-bound handles need reference semantics. Large values may also be intentionally shared for performance even if logically immutable; benchmark before introducing excessive copies.
