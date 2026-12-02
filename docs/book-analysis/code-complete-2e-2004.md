@@ -222,7 +222,7 @@ In these five chapters the source contains historic **Microsoft Windows naming-c
 
 **Verified source and page scope:** Ch. 16 *Controlling Loops* (printed pp. 367–389), Ch. 17 *Unusual Control Structures* (pp. 391–410), Ch. 18 *Table-Driven Methods* (pp. 411–430), Ch. 19 *General Control Issues* (pp. 431–460), Ch. 20 *The Software-Quality Landscape* (pp. 463–477). The complete substantive chapter text, examples, checklists and summaries were inspected from the supplied second-edition PDF. Unnumbered blank and part-divider pages were also checked for chapter boundaries.
 
-**Batch-4 result:** **4 genuinely new signals** (`CCOMP-008`–`CCOMP-011`), **1 existing signal substantively enriched** (`CC-023`), and **11 additional existing signals given or extended exact supporting-publication locators**. Thus **12 distinct existing records were modified** during this batch; **4** were first attributed to *Code Complete* and **8** already had a single Code Complete citation whose source scope was extended. No Microsoft enterprise code finding was created.
+**Batch-4 result:** **4 genuinely new signals** (`CCOMP-008`–`CCOMP-011`), **1 existing signal substantively enriched** (`CC-023`), and **11 additional existing signals given or extended exact supporting-publication locators**. Thus **12 distinct existing records were modified** during this batch; **6** were first attributed to *Code Complete* and **6** already had a single Code Complete citation whose source scope was extended. No Microsoft enterprise code finding was created.
 
 ### New records and semantic deduplication
 
@@ -238,7 +238,7 @@ In these five chapters the source contains historic **Microsoft Windows naming-c
 | Source | Existing signal result | Assessment |
 | --- | --- | --- |
 | **16 §16.2, pp. 375–376** | **`CC-047`** — Supporting Publications only | An empty statement masquerading as a loop body is already documented. Intentional polling/draining is excluded; do not manufacture a new blanket rule against empty bodies. |
-| **16 §16.2, pp. 377–378, 387–389** | **`CC-006`** — citation expanded | Off-by-one, wrong final-index semantics, mismatched loop/array bounds and failure to terminate at real boundaries are already a broader canonical problem. The magic-reassigned-induction-variable mechanism requires separate **CCOMP-008** diagnostics. |
+| **16 §§16.2, 16.4, pp. 377–389** | **`CC-006`** — citation expanded | Off-by-one, wrong final-index semantics, mismatched loop/array bounds and failure to terminate at real boundaries are already a broader canonical problem. The magic-reassigned-induction-variable mechanism requires separate **CCOMP-008** diagnostics. |
 | **16 §16.2, pp. 379–380** | **`RG-RT-012`** — Supporting Publications only | A mutable boolean that merely emulates `break` can add unnecessary indirection; legitimate state/results are not redundant flags. |
 | **16 §16.2, pp. 382–384** | **`CC-022`** — citation expanded | Index cross-talk from reused or ambiguous names, especially nested loops. Scope-local `i` in trivial loops remains valid. |
 | **17 §17.1, pp. 391–393; 19 §19.4, pp. 445–454** | **`RG-RT-013`** — Supporting Publications only | Guard clauses and other structural changes can expose the nominal path; neither multiple returns nor nesting are categorically forbidden. |
