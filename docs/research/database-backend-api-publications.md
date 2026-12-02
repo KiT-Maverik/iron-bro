@@ -46,7 +46,7 @@ A signal is an investigation lead, not a defect verdict. Repository context and 
 ## Deduplication and scope
 
 - Existing canonical signals **SE-011**, **SE-012**, **SE-013**, **SE-014**, **SE-015** and **SE-017** were enriched in place; no parallel database/backend/API records were created for mass assignment, unknown-property policy, unsafe public entity exposure, object-level authorization, rate limiting or sensitive errors.
-- New **DB-001–DB-013**, **BE-001–BE-014**, **API-001–API-024** and **SE-019–SE-024** focus on distinct, evidence-checkable mechanisms. Closely related signals (for example BE-001/BE-002/BE-003) have different confirmation criteria and should not be reported redundantly for the same underlying defect.
+- New **DB-001–DB-013**, **BE-001–BE-014**, **API-001–API-032** and **SE-019–SE-024** focus on distinct, evidence-checkable mechanisms. Closely related signals (for example BE-001/BE-002/BE-003) have different confirmation criteria and should not be reported redundantly for the same underlying defect.
 - Open concurrent signal PRs were considered during scoping. Before merging this PR, re-check the evolving catalog for semantic overlap.
 - The company note reflects **source-time attribution when evidenced**, never a claim of current employment without verification. Organizational publication is not proof of an actual incident at that organization.
 
@@ -189,3 +189,42 @@ The review remains a **targeted pass**. No claim of exhaustive Google AIP or Zal
 - [ ] Entire Google AIP index reviewed individually — **not yet complete**
 - [ ] Entire Zalando guideline reviewed clause-by-clause — **not yet complete**
 - [ ] Final semantic overlap audit after the other parallel content PRs land
+
+## Fourth focused AIP / Zalando pass (2026-12-02)
+
+**Nine additional distinct publications** were linked during this pass, raising the number of unique cited sources from **56 to 65**. Zalando's already listed guideline is reused and not counted again. Each source was checked for an actionable, evidence-based diagnostic failure rather than importing its editorial conventions.
+
+| Source | Attribution | Result |
+| --- | --- | --- |
+| [Google AIP-128: Declarative-friendly interfaces](https://google.aip.dev/128) | Google institutional guidance | **API-029** — actual-vs-desired resource convergence reported inaccurately |
+| [Google AIP-141: Quantities](https://google.aip.dev/141) | Google institutional guidance | **API-026** — real unit/scale mismatch across service boundaries (not a suffix naming rule) |
+| [Google AIP-142: Time and duration](https://google.aip.dev/142) | Google institutional guidance | **API-025** — ambiguous instant, local time or duration |
+| [Google AIP-210: Unicode](https://google.aip.dev/210) | Google institutional guidance | **API-027** — canonically equivalent identifiers with inconsistent equality |
+| [Google AIP-216: States](https://google.aip.dev/216) | Google institutional guidance | **API-028** — illegal lifecycle transition violates domain preconditions |
+| [Google AIP-236: Policy preview](https://google.aip.dev/236) | Google institutional guidance | **API-030** — preview and live policy evaluator disagree |
+| [Google AIP-147: Sensitive fields](https://google.aip.dev/147) | Google institutional guidance | Enrich **SE-013** — sensitive write-only credential echoed in public API response |
+| [Google AIP-231: Batch methods: Get](https://google.aip.dev/231) | Google institutional guidance | Enrich **DB-012** — batch-read contract promises a consistent snapshot |
+| [Google AIP-233: Batch methods: Create](https://google.aip.dev/233) | Google institutional guidance | Enrich **API-024** — atomic batch-create precondition and rollback |
+| [Zalando RESTful API and Event Guidelines](https://opensource.zalando.com/restful-api-guidelines/) | Zalando SE API Guild, institutionally maintained | **API-025**, **API-026**, **API-031**, **API-032** — time/unit semantics, money and runtime/spec agreement; reused source |
+
+**New signal IDs:** API-025–API-032 (8), bringing this PR to **65 new entries** and **246 catalog entries**. The count of ten previously existing entries modified within this PR does not change; DB-012 and API-024 were created earlier within this PR, while SE-013 was already counted as an existing record.
+
+### Screened without creating a separate signal
+
+- [Google AIP-202: Fields](https://google.aip.dev/202) describes type-specific format metadata and normalized UUID comparisons. This was treated as additional context for API-027 and API-016; no distinct new failure mode or citation was introduced in this pass.
+- AIP-141 also prescribes specific field suffixes, and AIP-216 prescribes a specific enum name. These are **Google API style conventions**, not universal code-review problems.
+- AIP-147 was incorporated into canonical **SE-013**, instead of inventing another generic secret-exposure signal that would overlap SE-004 and SE-017.
+- AIP-231 was added to **DB-012** rather than creating another multi-query snapshot problem.
+- AIP-233 reinforces **API-024** and does not automatically make all partial-success batch APIs defective.
+
+### Interpretation and boundaries
+
+- API-025 focuses on a measurable instant/duration misinterpretation, not a mandate for UTC in every local-civil-time system.
+- API-026 requires a demonstrated or plausible *unit* mismatch, not just noncompliance with a suffix convention.
+- API-027 addresses Unicode canonical equivalence and domain identity rules; it must not be conflated with all Unicode lookalike attacks.
+- API-028 requires a violated state-machine invariant; it does not demand dedicated endpoint naming when a generic update is safe.
+- API-029 depends on a declarative desired/observed resource contract, rather than duplicating API-013's accepted-vs-completed async response.
+- API-030 requires preview/live decision divergence rather than insisting all policy engines implement a preview.
+- API-031 concerns authoritative exact-money semantics and real precision loss, not the mere presence of JSON numbers.
+- API-032 is deployed protocol-vs-contract drift, narrower than AR-015's generic multiple sources of truth.
+- **Full Google AIP and full Zalando clause-by-clause reviews remain incomplete.** All new claims remain proposed investigation cues, not incidents at the publishing organizations.
