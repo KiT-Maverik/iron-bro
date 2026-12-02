@@ -6,7 +6,7 @@ source: ai
 basis: literature-derived
 categories: ["tooling","reliability","code-quality"]
 supportingPublications:
-  - title: "Michael T. Nygard, Release It! (1st ed., 2007), Ch. 14, §14.4 (Administrative Interfaces); Ch. 15 (Design Summary); Ch. 16, §16.3 (Taking the Pulse: multi-instance administration)"
+  - title: "Michael T. Nygard, Release It! (1st ed., 2007), Ch. 14, §14.4 (Administrative Interfaces); Ch. 15 (Design Summary); Ch. 16, §16.3 (Taking the Pulse: multi-instance administration); Ch. 16, §16.10 (Does the Condition Respond to Treatment?)"
     link: "https://openlibrary.org/books/OL8592978M/Release_It%21"
 reporter: null
 ---
@@ -21,6 +21,7 @@ Common operations such as draining, enabling maintenance, resetting a worker or 
 - Consistent repeatability, auditability and rollback across multiple nodes become difficult.
 
 ## Detection
+- When an operational CLI/API can change live configuration, verify whether a setter updates effective behavior immediately or only after component restart. Observe the runtime state and required reinitialization explicitly; a successful command that changes only an inactive property must not be mistaken for a completed recovery action.
 - Inspect whether an operator can collect the same necessary diagnostic indicators across every replica using a single authorized script or query rather than manually opening each server's GUI. The book's screen-scraping workaround is evidence of the need for automation, not a recommended modern implementation.
 - Identify essential recurring operations and current administrative entrypoints. Inspect available CLIs, authenticated APIs, orchestration commands and automation hooks; verify whether they can accomplish the same task safely.
 - Determine repetition frequency, number of nodes and consequences of interrupted/manual execution. A GUI is not a defect merely because one exists; confirm a **required repeatable workflow** cannot be automated.
@@ -34,4 +35,4 @@ Common operations such as draining, enabling maintenance, resetting a worker or 
 - Rarely used destructive actions can properly require explicit human approval or additional interactive confirmation; automation can remain gated even when the underlying operation is scriptable.
 
 ## Supporting publications
-- [Michael T. Nygard, Release It! (1st ed., 2007), Ch. 14, §14.4 (Administrative Interfaces); Ch. 15 (Design Summary); Ch. 16, §16.3 (Taking the Pulse: multi-instance administration)](https://openlibrary.org/books/OL8592978M/Release_It%21)
+- [Michael T. Nygard, Release It! (1st ed., 2007), Ch. 14, §14.4 (Administrative Interfaces); Ch. 15 (Design Summary); Ch. 16, §16.3 (Taking the Pulse: multi-instance administration); Ch. 16, §16.10 (Does the Condition Respond to Treatment?)](https://openlibrary.org/books/OL8592978M/Release_It%21)
