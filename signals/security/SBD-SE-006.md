@@ -1,7 +1,7 @@
 ---
 id: SBD-SE-006
-name: "Cross-Service Data Correlation Creates Unprotected Sensitive Information"
-summary: "An aggregate or correlation joins individually low-sensitivity records into a sensitive relationship but retains the weaker permissions and disclosure rules of its inputs."
+name: "Data Correlation Exposes Unprotected Sensitive Relationships"
+summary: "A derived view combines individually low-sensitivity records into a sensitive relationship while retaining insufficient disclosure or retention controls."
 source: ai
 basis: literature-derived
 categories: ["security", "api", "data-engineering"]
@@ -11,12 +11,12 @@ supportingPublications:
 reporter: null
 ---
 
-# Cross-Service Data Correlation Creates Unprotected Sensitive Information
+# Data Correlation Exposes Unprotected Sensitive Relationships
 
 ## Problem
-An application joins data from different contexts or services and assumes the combined result has the same confidentiality requirements as its individual inputs. A public license plate may not be private, and a location or timestamp may be innocuous alone; their combination can reveal where a person was at a specific time. Similarly, a room number becomes sensitive when linked to a named hotel guest, and aggregation can expose a profile that none of its upstream sources reveals individually.
+An application joins data within one system or across contexts and services and assumes the combined result has the same confidentiality requirements as its individual inputs. A public license plate may not be private, and a location or timestamp may be innocuous alone; their combination can reveal where a person was at a specific time. Similarly, a room number becomes sensitive when linked to a named hotel guest, and aggregation can expose a profile that none of its upstream sources reveals individually.
 
-The risky decision is **propagating insufficient access, retention or disclosure controls to an identifiable derived relationship**, not generic aggregation, reuse of public data or the number of services involved.
+The risky decision is **propagating insufficient access, retention or disclosure controls to an identifiable derived relationship**, not generic aggregation, reuse of public data or the number of services involved. Neither microservices nor an explicit database join are prerequisites: a single-service materialized view or export can introduce the same risk.
 
 ## Consequences
 - Authorized consumers of separate low-risk datasets can obtain sensitive identity, location, behavioral or financial associations outside their intended policy.
