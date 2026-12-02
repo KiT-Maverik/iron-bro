@@ -6,7 +6,7 @@ source: ai
 basis: literature-derived
 categories: ["observability", "security", "reliability"]
 supportingPublications:
-  - title: "Dan Bergh Johnsson, Daniel Deogun, Daniel Sawano, Secure by Design (2019), Ch. 10 §10.4, pp. 261–266"
+  - title: "Dan Bergh Johnsson et al., Secure by Design (2019), Ch. 10 §10.4, pp. 261–266; Ch. 13 §13.4.3, pp. 337–342"
     link: "https://www.manning.com/books/secure-by-design"
 reporter: null
 ---
@@ -22,6 +22,8 @@ A service promises business/security auditability but records consequential even
 - Locally mutable evidence may fail to meet required tamper-resistance.
 
 ## Detection
+
+**Audit retention by data category (Secure by Design, Chapter 13):** Where audit records are needed after an instance or even the application is decommissioned, verify the authoritative audit store's retention independently from short-lived behavior/error logs. Check whether a shared logging pipeline accidentally inherits a shorter default retention or deletes the only compliant copy. The source favors separate streams, but a shared storage system with enforceable per-category retention and access policies can also meet the contract.
 1. Identify events whose security, compliance or business contract needs a retained authoritative record.
 2. Follow data from log calls and local files/stdout through sidecars, collectors, queues and persistent destinations. Verify access, retention and integrity properties.
 3. Test controlled instance loss or rotation with synthetic events. Determine whether mandatory records survive and remain accessible for the specified period.
