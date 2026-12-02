@@ -27,7 +27,9 @@ jobs:
         with:
           node-version: 22
       - name: Regenerate lockfile with npm resolution
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+        run: npm update zod --workspaces --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Verify clean-install resolution
+        run: npm ci --ignore-scripts --dry-run --no-audit --no-fund
       - name: Commit regenerated lockfile
         shell: bash
         run: |
