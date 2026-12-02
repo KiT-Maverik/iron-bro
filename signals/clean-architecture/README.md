@@ -28,8 +28,12 @@
 | 9 | LSP: The Liskov Substitution Principle | **Reviewed** | 0 new; **RG-CS-007** and **RG-CS-006** enriched directly in their owning open PR #30, each with a Clean Architecture supporting publication |
 | 10 | ISP: The Interface Segregation Principle | **Reviewed** | **1 new: CA-001**; **2 enriched: CC-031, DE-011**, all with specific Chapter 10 supporting-publication entries |
 | 11 | DIP: The Dependency Inversion Principle | **Reviewed** | 0 new; enriched **CC-009**, **CC-035**, and **AR-009**, all with Chapter 11 supporting publications |
-| 12–14 | Component principles | Pending | Inspect separately |
-| 15–29 | Architecture | Pending | Inspect separately |
+| 12 | Components | **Reviewed** | 0 new, 0 enriched; definitions and historical linker/relocatability story, no independent diagnosed code failure |
+| 13 | Component Cohesion | **Reviewed** | 1 new **CA-002**; enriched **AR-005**, **CA-001** (REP, CCP, CRP) |
+| 14 | Component Coupling | **Reviewed** | 2 new **CA-003**, **CA-004**; enriched **CC-009**, **AR-009** (ADP, SDP, SAP) |
+| 15 | What Is Architecture? | **Reviewed** | 0 separately new; enriched **CC-009**, **AR-009**; deployment problem also sourced in **CA-005** |
+| 16 | Independence | **Reviewed** | 1 new **CA-005** (also sourced to Ch. 15); enriched **AR-005**, **AR-016**, and **RG-CS-014 in PR #30** |
+| 17–29 | Architecture (remaining) | Pending | Inspect separately |
 | 30–34 | Details and case studies | Pending | Inspect separately |
 | Appendix A | Architecture Archaeology | Pending | Inspect after the numbered chapters |
 
@@ -181,6 +185,61 @@
 
 **Decision:** **0 new, 3 existing enriched** in this stacked PR, with chapter-specific `supportingPublications`, source notes, and contextual diagnostic guidance. No backend/MCP/database changes.
 
-## Next chapter
+### Chapter 12 — Components (supplied PDF pp. 88–92)
 
-Chapter 12 — *Components* (supplied PDF starts at p. 88). Inspect the chapter's history of linkers, relocatable code and independent deployment units for **concrete, actionable** component-boundary failures; do not infer a signal solely from historical compiler/linker mechanics.
+**Original chapter content:** components as deployment units (JAR, gem, DLL and analogous source/binary aggregates), followed by the evolution from absolute memory addresses to relocatable object files, linkers and dynamically linked plugins. The example PDP-8 memory layouts illustrate historical tool constraints, rather than a current source-level flaw with a reliable detection threshold.
+
+**Decision:** **0 new, 0 enriched.** Do not promote historical loading strategies, static/dynamic linking choices or a blanket "every package must be independently deployable" preference to unconditional Iron Bro signals. Concrete release/cohesion and dependency problems are addressed by Chapters 13–14.
+
+### Chapter 13 — Component Cohesion (supplied PDF pp. 93–97)
+
+**Three distinct chapter principles, with contextual outcomes:**
+
+- **Reuse/Release Equivalence (REP, pp. 93–94):** independently consumed reusable components need coherent, identifiable releases and change information so consumers can decide when to upgrade. **Created CA-002 — Reusable Component Lacks a Consumable Release Contract.** Evidence requires actual independent consumers without adequate release/compatibility mechanisms; a lockstep-monorepo package does not automatically qualify.
+- **Common Closure (CCP, pp. 94–95):** classes changing for the same reasons should be grouped to limit coordinated component releases. **Enriched AR-005** with an explicit Chapter 13 `supportingPublications` entry, component-scale change-history test and conditional grouping remedy. No class count or arbitrary release-unit size threshold.
+- **Common Reuse (CRP, pp. 95–96):** consumers should not acquire a release dependency on classes they do not use; classes genuinely reused together (e.g. container with iterators) should remain cohesive. **Enriched CA-001** with its own Chapter 13 `supportingPublications` entry, concrete package-consumer test and source note.
+- **Tension diagram (pp. 96–97, Fig. 13.1):** REP/CCP encourage larger components and CRP smaller ones. The book explicitly treats their balance as varying with project maturity, not a single optimum package size.
+
+**Decision:** **1 new, 2 enriched** in PR #38. Independent component versioning is distinct from `DE-007` (unnecessarily divergent dependency versions); overbroad consumer dependency is covered by `CA-001`, not duplicated.
+
+### Chapter 14 — Component Coupling (supplied PDF pp. 98–115)
+
+**Evidence and mapping:**
+
+- **Acyclic Dependencies Principle (ADP, pp. 98–103; Figs. 14.1–14.4):** a new `Entities → Authorizer` dependency completes a cycle through `Interactors`, invalidating previously independent build, testing and component release. **Created CA-003 — Circular Component Dependencies Defeat Independent Changes**, with graph-based detection and two context-dependent remedies (dependency inversion or shared component), not a prohibition on object-level runtime mutual references.
+- **Stable Dependencies Principle (SDP, pp. 104–109; Figs. 14.5–14.11):** high-dependents components become hard to change; importing a volatile component from a stable one propagates otherwise isolated revisions. **Created CA-004 — Stable Components Constrained by Volatile Dependencies** for proven change propagation. **Enriched CC-009** with the `Stable → Flexible` inversion example and a distinct Chapter 14 `supportingPublications` entry.
+- **Stable Abstractions Principle (SAP, pp. 110–114; Figs. 14.12–14.15):** the *Zone of Pain* concerns **volatile** highly concrete/high-dependents packages; the *Zone of Uselessness* concerns abstract components with no dependents or implementations. **Enriched AR-009** with its own Chapter 14 `supportingPublications` entry and a targeted detection for orphaned abstractions. These are not numeric hard-fail rules.
+- **Metric limitations:** the text defines `I = fanOut/(fanIn+fanOut)`, `A = Na/Nc`, `D = |A+I−1|`; **p. 114 explicitly describes the metrics as imperfect**, and p. 112 cites stable concrete string facilities as a legitimate exception. Do not equate positional stability with empirical change frequency or treat a graph number alone as a defect.
+
+**Decision:** **2 new, 2 enriched** in PR #38. `CA-003` addresses component cycles; `CA-004` addresses asymmetric volatility; `CC-009` remains narrower (base/policy depends on a concrete derivative); `AR-009` concerns unjustified abstraction. Do not raise all for one root cause.
+
+### Chapter 15 — What Is Architecture? (supplied PDF pp. 117–124)
+
+**Main thesis:** architecture serves development, deployment, operation and maintenance, keeping practical technology choices open where possible; a working application can still have expensive maintenance/deployment constraints. Concrete examples include device-independent output (printer vs magnetic tape) and removal of hardcoded disk cylinder/head/sector details. The author also acknowledges that a small team can reasonably build a monolith, while a large organization may need stronger component boundaries.
+
+**Direct mappings:**
+
+- **Enriched CC-009** with Chapter 15 `supportingPublications` and device/physical-addressing evidence where business rules are coupled to replaceable infrastructure.
+- **Enriched AR-009** with Chapter 15 `supportingPublications` and the caveat that an early DI framework, web transport or database commitment may be unjustified when it constrains policy, not that specific frameworks are always wrong.
+- **Deployment counterexample (p. 119):** excessive microservice interconnection and startup configuration can create errors and deployment cost. It is documented together with the detailed decoupling-mode analysis of Chapter 16 in **CA-005**; do not treat this chapter as a second new signal ID.
+
+**Decision:** **0 separately new, 2 existing enriched**; `CA-005` carries additional Chapter 15 attribution. No signal for "architects must write code" or the blanket claim that every framework choice must be deferred.
+
+### Chapter 16 — Independence (supplied PDF pp. 125–132)
+
+**Main mechanisms:**
+
+- **Use-case visibility and separate change drivers (pp. 125–129):** the application should make key use cases discoverable; UI, application-specific rules, domain rules and storage can change for different reasons. Distinguish horizontal layers and vertical add-/delete-order use-case slices. **Enriched AR-005** with Chapter 16 publication and change-driver diagnostics; no duplicate generic 'separate concerns' signal.
+- **Deployment modes and operational cost (pp. 126–132):** the book distinguishes **source-level**, **independently deployable unit** and **network service-level** decoupling. It explicitly criticizes choosing services by default when the extra distributed boundary has no compelling requirement, while acknowledging that some workloads truly need service isolation. **Created CA-005 — Unnecessary Remote Service Boundary**, with `supportingPublications` citations to both Chapters 15 and 16, concrete overhead detection, legitimate scaling/security/team exceptions, and bottom author attribution.
+- **True versus accidental duplication (pp. 129–130):** a real duplicate is expected to need the same future edit; look-alike screens or operations owned by independent use cases can diverge and should not automatically be merged. **Enriched RG-CS-014 — Duplicate Code directly in its owning [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30)** with Chapter 16 citation, diagnostics and bottom source note (not copied into #38).
+- **Database record versus view model (p. 130):** identical current fields can legitimately represent separately evolving persistence and presentation contracts. **Enriched AR-016 — Unnecessary Data Transformation** with Chapter 16 citation and false-positive guidance; do not remove a meaningful boundary mapping merely to reduce apparent duplication.
+
+**Decision:** **1 new, 3 existing enriched** (two directly in PR #38; RG-CS-014 in PR #30). A genuinely justified monolith, plugin, microservice or database-to-view mapping is not an Iron Bro finding by default.
+
+## Batch summary — Chapters 12–16
+
+**Five chapters reviewed; 4 new signals (CA-002–CA-005); 6 existing documents enriched:** AR-005, CA-001, CC-009, AR-009, AR-016 (all in PR #38), and RG-CS-014 (in PR #30). Every enriched document now has a chapter-specific **Clean Architecture** item in `supportingPublications` and a bottom source note. Files changed are limited to source-based signal documents and this chapter ledger, with the one external-PR attribution edit as documented.
+
+## Next batch
+
+Chapters **17–21** — *Boundaries: Drawing Lines*, *Boundary Anatomy*, *Policy and Level*, *Business Rules*, and *Screaming Architecture*. Continue source-first comparison with existing signals; cite precise supplied-PDF pages and make no automatic rules from architectural preferences.
