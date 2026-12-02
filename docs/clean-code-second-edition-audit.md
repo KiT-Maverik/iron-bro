@@ -1,6 +1,6 @@
 # Clean Code, Second Edition — differential signal audit
 
-**Status:** the supplied EPUB is verified. **Sequential complete-review progress: Chapters 1–6 of 37; Chapters 7–37 and the appendix remain pending for this method.** Earlier selective extraction of ten candidate signals from later chapters is retained provisionally and must be rechecked when those chapters are reached in order. **Not a claim of a completed 37-chapter close reading.** This is a stacked follow-up to [PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31), based on its `content/clean-code` branch.
+**Status:** the supplied EPUB is verified. **Sequential complete-review progress: Chapters 1–11 of 37; Chapters 12–37 and the appendix remain pending for this method.** Earlier selective extraction of ten candidate signals from later chapters is retained provisionally and must be rechecked when those chapters are reached in order. **Not a claim of a completed 37-chapter close reading.** This is a stacked follow-up to [PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31), based on its `content/clean-code` branch.
 
 ## Editions and source integrity
 
@@ -131,9 +131,104 @@ All ten candidates are **literature-derived**, **not reports of observed inciden
 
 **Source-fidelity / false-positive safeguards:** This chapter discusses *communication through layout* more than functional bugs. `AR-006` is appropriate only for material, unjustified divergence in equivalent responsibilities; formatter-only discrepancies should normally be corrected automatically instead of yielding an agent issue. `CC-045` requires a real discovery/maintenance burden; `AR-005` requires evidence of separate responsibilities; `DO-001` excludes essential contract/rationale documentation; `CC-020` requires an actual configuration-ownership mismatch. Do not diagnose based solely on indentation width, alignment columns, blank-line spacing, or hard numerical line-length limits.
 
-### Chapters 7–37 and the appendix
+### Chapter 7 — Clean Functions (pp. 137–158): complete
 
-**Not yet completed sequentially.** The initial batch of `CC-049`–`CC-058` remains provisional, from selected later sections rather than full chapter audits. **Next: Chapter 7 — Clean Functions.**
+**Primary source:** supplied EPUB `OEBPS/xhtml/ch07.xhtml`, including the original and extracted Go Video Store functions, `RentalType` factory/switch, the `TurnstileFSM` example, orientation/cross-product steps and `sigma`/file-scoped purity examples.
+
+**Decision:** 0 new; enrich `CC-019`, `CC-045`, `CC-022`, `AR-005` and `CC-018` with separate chapter-specific second-edition publications.
+
+| Section | Decision and justification |
+| --- | --- |
+| Small! / Well-Written Prose (pp. 138–139) | **Covered `RG-CS-001` (PR #30), `AR-005`, `CC-022`**: small, well-named operations support understanding; author expressly admits over-extraction can be worse, so no 4/12-line maximum |
+| One Level of Abstraction per Function (pp. 139–140) | **Enrich `CC-019`**: original rental statement interleaves reporting, pricing branches, state updates and formatting; check actual lost conceptual boundary |
+| Reading Code from Top to Bottom / Stepdown Rule (pp. 140–142) | **Enrich `CC-019`, `CC-045`**: high-level report first, distinct implementations next; not a mandatory physical function ordering |
+| Entanglement (p. 142) | **Enrich `CC-045` exceptions**: acknowledges Ousterhout's concern that extracting entangled helpers can increase navigation |
+| Switch Statements (pp. 142–144) | **Enrich `RG-CS-008` in PR #30**: repeated type-dependent behavior is a change hazard; a single concrete factory switch is an allowed exception |
+| Clean Functions: A Deeper Look / Contextual (pp. 144–145) | **Enrich `AR-005`**: public interface vs private implementation defines context; module/class count or language syntax not sufficient evidence |
+| Nameable / Descriptive / Convenient (pp. 145–148) | **Enrich `CC-022`**: name must communicate behavior at a useful abstraction; short global vocabulary vs more descriptive private names is a heuristic, not formula |
+| Insulated (pp. 148–151) | **Enrich `AR-005`, `RG-CS-004` (PR #30)**: turnstile event/action boundaries limit coupling; >3 parameters triggers investigation, not an error by count |
+| Homogenous (pp. 151–153) | **Enrich `CC-019`**: geometric orientation's cross-product and classification steps illustrate nested abstractions; avoid pointless wrappers |
+| Pure / Partial Purity (pp. 153–156) | **Enrich `CC-018`**: purity is externally observable at the relevant contract boundary, even with hidden internal mutations; only externally consequential order dependence is an issue |
+| Conclusion (pp. 157–158) | **Already covered**; author summary does not yield an independent review failure |
+
+### Chapter 8 — Function Heuristics (pp. 159–184): complete
+
+**Primary source:** supplied EPUB `OEBPS/xhtml/ch08.xhtml`, including function-argument language examples (Java, Go, C#, Clojure, Ruby), CQS `set` and `pop`, C++ exception-safety discussion, `error.h` vs Java/Go error types, FitNesse repeated snippets, building traversal/feature computation, and side-effect encapsulation with `LineCounter`.
+
+**Decision:** 0 new; enrich `CC-003`, `CC-046`, `CC-018`, `CC-029`, `CC-016`, `AR-015`, and in PR #30 `RG-CS-004`, `RG-CS-014`, `RG-RT-018`, `RG-RT-013`.
+
+| Section | Decision and justification |
+| --- | --- |
+| Function Arguments / Variadic Arguments / More Than Three? / Keyword Arguments (pp. 159–161) | **Enrich `RG-CS-004`**; no arbitrary three-argument limit. Variadic and named parameters can be clearer than introducing a hidden dependency or giant options object |
+| Flag Arguments (pp. 161–162) | **Enrich `RG-CS-004`**; name separate operations when a boolean obscures divergent behavior; explicit, conventional binary setters are a documented exception |
+| Output Arguments / Error Codes (pp. 162–164) | **Enrich `CC-003`**; hidden output mutation is the failure, not idiomatic multiple return values or typed `(value,error)` outcomes |
+| Command Query Separation (pp. 164–165) | **Enrich `RG-RT-018` / `CC-029`**; confusing `if(set(...))` can hide mutation; atomic pop is a legitimate exception, and exception safety may change the design decision |
+| Prefer Exceptions to Returning Error Codes / Caveat Emptor (pp. 165–167) | **Covered `CC-029`, `CC-030` and `RG-RT-013`**. Exception-first is an author preference; Go/Result-style explicit errors are not universally bad |
+| Extract Try/Catch Blocks / Error Handling Is One Thing (pp. 167–168) | **Enrich `RG-RT-013`**, map to `AR-005`; separate failure orchestration from normal logic only where it clarifies and preserves resource/error behavior; reject a compulsory first-line `try` lint rule |
+| Dependency Magnet of Error Codes (pp. 168–169) | **Enrich `CC-046`**; C header rebuild fan-out differs materially from Java enum and Go error interfaces. Check actual build/consumer cost |
+| DRY / Simple Repeated Code / Similar Code (pp. 169–174) | **Enrich `RG-CS-014`**. Assess duplicated rule length, number of copies, co-change risk and comprehensibility; tiny repetition may be better than extracting |
+| Loop Duplication (pp. 174–176) | **Enrich `RG-CS-014`**: duplicated building traversal across many feature calculators can be consolidated through a common owner and callback/strategy/template method if all variants share the same traversal |
+| Accidental versus Essential Duplication (pp. 176–177) | **Enrich `RG-CS-014`, `AR-015`**: visually similar rules belonging to independent actors should **not** be consolidated. Different change drivers are a first-class false-positive guardrail |
+| Side Effects / We Are Bad at This (pp. 177–178) | **Enrich `CC-018`**: externally visible mutation can create temporal ordering through resource acquisition/release; actual call contracts, not mutation itself, define the finding |
+| Functional Languages / Object-Oriented Languages (pp. 178–181) | **Enrich `CC-018`, `CC-016`**: functional style does not eliminate all effects; OO can encapsulate effects, but mutable static fields may still race across threads |
+| Structured Programming / Sequence / Selection / Iteration (pp. 181–183) | **Already covered by `RG-RT-013` and `CC-019`**: control-flow reasoning is relevant; no separate signal penalizing every `goto` or harmless nested statement |
+| This Is Too Much to Constantly Keep in Mind / Conclusion (pp. 183–184) | **Covered `CC-037`**; progressive cleanup with repeated relevant tests is a method, not an independently diagnosed code smell |
+
+### Chapter 9 — The Clean Method (pp. 185–210): complete
+
+**Primary source:** supplied EPUB `OEBPS/xhtml/ch09.xhtml`, full Bobolia tax-calculator development, tests, refactorings, rate-table transitions and diagrams discussed in the text.
+
+**Decision:** **1 new, `CC-059`**, *Test Oracle Reuses the Production Decision Logic* (pp. 199–204). Existing `CC-037`, `CC-035`, `CC-054`, `AR-005`, `TE-011`, `TE-003` and `AR-015` enriched with separate second-edition citations where the source applies.
+
+| Section and example | Decision and justification |
+| --- | --- |
+| The Clean Method / Make It Right (pp. 185–188) | **Enrich `CC-037`**: incremental clean-and-retest/refactor cycle; fast trustworthy tests are a prerequisite for higher-risk structural change, not a universal timer/commit-size threshold |
+| Example: Bobolia tax calculator and income floor (pp. 188–191) | **Covered `CC-006`, `TE-017`**: explicit tax bracket boundaries, positive/negative tax and minimum-after-tax constraints; no broad duplicate boundary-testing signal |
+| Bobolia return-builder / badbob scenarios (pp. 191–197) | **Enrich `TE-003`**: fixture builders remove unrelated setup churn but leave scenario-specific inputs and outcomes clear. Pricing/tax/demerit change drivers support `AR-005` |
+| Generic data-driven tax rate brackets / oracle separation (pp. 197–204) | **New `CC-059`**: a test must not compute the *expected* tax amount by the same mutable `tax_brackets` table it purports to verify; independently specified values detect common-mode rule errors. **`TE-011`** (test tied to private structure) and **`CC-055`** (shared unverified *AI* contract interpretation) are distinct; general missing tests are **`CC-023`** |
+| Negative-tax mistake and corrections (pp. 197–198) | **Covered `CC-006`, `CC-024`**: even test-first code can have logic bugs; no slogan treating TDD as proof of correctness |
+| Considering the Design and Architecture (pp. 205–209) | **Enrich `AR-005`, `CC-035`, `CC-054`**: separate business tax and demerit policy responsibilities; `main` supplies strategies; arrows cross the core boundary inward. No mandatory nominal interfaces for Python duck typing |
+| Conclusion (p. 210) | **Covered**: architecture/test evolution summarizing existing signals, no second new failure mechanism |
+
+**Deduplication decision for `CC-059`:** A test can be independent of private *calls* (`TE-011`) yet still use the production rate table as the expected-value oracle. Conversely, a human-authored test can share the same oracle logic without any AI-generation condition (`CC-055`), so the rule applies to a different set of repositories. This narrow shared-business-rule mechanism warrants a standalone signal. **Exceptions:** independently approved golden data, shared stable types/input factories, protocol schemas, property tests and trusted reference implementations.
+
+### Chapter 10 — One Thing (pp. 211–240): complete
+
+**Primary source:** supplied EPUB `OEBPS/xhtml/ch10.xhtml`, including the Go Video Store rewrite, Java quadratic-formula simplification and Clojure variable-closure alternative, and a note about more idiomatic Go refactoring.
+
+**Decision:** 0 new; enrich existing `AR-005`, `AR-009`, `CC-045`, `CC-028`, `CC-037`, `TE-011`, `TE-003` and, in PR #30, `RG-CS-001`, `RG-CS-008`, `RG-RT-001`.
+
+| Section | Decision and justification |
+| --- | --- |
+| One Thing / Extract Method Refactoring (pp. 211–214) | **Enrich `AR-009` and `RG-RT-001`**; "meaningful extraction" excludes a one-line wrapper whose name merely restates code, while a named domain step can be useful |
+| This Shouldn't Be Controversial / 1. Drowning / 2. Small Functions Don't Obscure Intent (pp. 214–216) | **Covered `AR-005`, `CC-022`, `CC-045`**: grouping meaningful operations inside contexts can improve navigation, but function proliferation is not inherently good |
+| 3. Performance (p. 216) | **Not a new signal**: author discusses inlining and measurement in constrained workloads; no claim that function calls are *always* free, nor a blanket prohibition on extraction in performance-critical paths |
+| 4. Bouncing Around / 5. Entanglement (pp. 216–217) | **Enrich `CC-045`, `AR-009`, `RG-RT-001`**: relative locality matters; severely entangled helpers may warrant inlining |
+| What Are Large Functions Anyway? (pp. 217–235) | **Enrich `RG-CS-001`, `AR-005`, `CC-037`**: extract workflow steps; regroup ownership when local state blocks meaningful extraction. **Concurrently** avoid promoting local scratch variables to shared static mutable state without reviewing lifetime/thread safety (`CC-016`) |
+| Video Store fragile formatted-output tests (pp. 222–225) | **Enrich `TE-011`, `TE-003`**: check computations at their actual contract level and separately test presentation output where the presentation itself is intentional behavior |
+| Video Store type/dispatch refactor (pp. 228–235) | **Enrich `CC-028`, `RG-CS-008`**: rental-type policy belongs to rental context rather than fixed film metadata; repeated switches can reveal a required variation boundary |
+| Extraction and Classes (pp. 235–239) | **Covered `AR-005`, `CC-016`, `AR-009`**: stateful class context may replace many passed locals, but static state can race; Clojure lexical scoping is a separate valid approach |
+| Conclusion (pp. 239–240) | **Enrich `AR-009`, `RG-RT-001`**: after extraction uncovers true structure, **strategic inlining** can improve readability. "Extract till you drop" is an exploration method, not a permanent lint rule |
+
+### Chapter 11 — Be Polite (pp. 241–248): complete
+
+**Primary source:** supplied EPUB `OEBPS/xhtml/ch11.xhtml`; chapter revisits Go `makeStatement` and the 30-line original in depth.
+
+**Decision:** 0 new; existing `CC-019`, `CC-045` already enriched with chapter-specific references. Other content maps to `AR-005` and `CC-022`.
+
+| Section | Decision and justification |
+| --- | --- |
+| Be Polite (pp. 241–243) | **Enrich `CC-019`**: public operations should communicate their policy level without requiring immediate descent into unrelated implementation detail; ordinary encapsulation already covers this |
+| Newspaper Metaphor (pp. 243–244) | **Enrich `CC-045`**: top-level intent first, details afterward in a coherent module; author explicitly notes Clojure-style languages may invert textual order |
+| Be Polite (pp. 244–245) | **Covered `CC-022` and `CC-045`**: recognizable operation names and discoverable owned helpers prevent reader navigation cost |
+| Stepdown Rule: Once Again (p. 246) | **Enrich `CC-019`**: descend abstraction levels where it meaningfully helps; no compiler-checkable requirement of exactly one level |
+| Abstraction Roller Coaster (p. 246) | **Enrich `CC-019`**: original report mixes zeroing totals, formatting, loops and pricing; check a real disrupted domain narrative |
+| This Is How We Write, but Not How We Want to Read (pp. 247–248) | **Covered `CC-037`**: refactor after getting code to work; author explicitly refuses dogmatic application |
+| **Overall verdict** | No new independent failure mechanism beyond `CC-019`, `CC-045`, `AR-005`, `CC-037` |
+
+### Chapters 12–37 and the appendix
+
+**Not yet completed in the sequential method.** The ten earlier provisional candidates `CC-049`–`CC-058` are still subject to complete source re-audit when reached. **Next five-chapter batch: Chapters 12–16.**
 
 ## Entire-book chapter inventory and next editorial pass
 
@@ -147,11 +242,11 @@ Legend: **Sequential source audit complete** = the chapter has been read in orde
 | 4 | Meaningful Names | **Sequential source audit complete**; 0 new; cited/enriched `CC-022`, `AR-006`. Primitive Obsession and long-argument examples deferred to existing PR #30 findings |
 | 5 | Comments | **Sequential complete**; 0 new, 6 parent-catalog records enriched in PR #39 and 2 Refactoring.Guru records sourced in PR #30; explicit 32-subsection mapping above |
 | 6 | Formatting | **Sequential complete:** 0 new, 5 parent-catalog signals enriched with second-edition citations; all named sections mapped above |
-| 7 | Clean Functions | Screened; compare `AR-005`, `CC-019` |
-| 8 | Function Heuristics | Screened; compare `CC-003`, `CC-029`, existing Refactoring.Guru work |
-| 9 | The Clean Method | Screened; compare `CC-037` |
-| 10 | One Thing | Screened; compare `AR-005`, `AR-009` |
-| 11 | Be Polite | Screened; compare `CC-045` |
+| 7 | Clean Functions | **Sequential complete:** 0 new; 5 parent signals and 3 PR #30 signals referenced/enriched as mapped above |
+| 8 | Function Heuristics | **Sequential complete:** 0 new; explicit argument, CQS, DRY, side-effect and structured-programming mapping |
+| 9 | The Clean Method | **Sequential complete:** **new `CC-059` test-oracle circularity**, plus existing testing/architecture/reference enrichment |
+| 10 | One Thing | **Sequential complete:** 0 new; meaningful extraction, Video Store changes, fragile test coverage and false-positive tradeoffs |
+| 11 | Be Polite | **Sequential complete:** 0 new; stepdown/readability mechanisms map to `CC-019` and `CC-045` |
 | 12 | Objects and Data Structures | Screened; compare `CC-028`, `CC-027`, PR #30 |
 | 13 | Clean Classes | Screened; compare `AR-005`, `CC-028` |
 | 14 | Testing Disciplines | Screened; TDD/TCR are practices, not defect evidence by themselves; inspect `TE-008`, `CC-037` |
