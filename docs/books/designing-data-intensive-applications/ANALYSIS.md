@@ -24,7 +24,7 @@
 | 2 | 8 | The Trouble with Distributed Systems | 265–302 | Analyzed; committed |
 | 2 | 9 | Consistency and Consensus | 311–363 | Analyzed; committed |
 | 2 | 10 | Batch Processing | 377–416 | Analyzed; committed |
-| 3 | 11 | Stream Processing | 425–462 | Not started |
+| 3 | 11 | Stream Processing | 425–464 | Analyzed; committed |
 
 **Source limitation:** The early-release contents end with Chapter 11, not with Chapter 12 of the final first edition; a review of this PDF cannot certify final-edition coverage.
 
@@ -173,8 +173,99 @@
 
 **Validation limits:** Content and citation structure can be inspected through the GitHub connector; this does not substitute for local build/CI results. Final cross-PR semantic reconciliation and authoritative schema validation are still required before the PR is marked ready.
 
-## Remaining work
+## Batch 3 — Chapter 11: Stream Processing (completed 2026-12-02)
 
-- Batch 3 — **Chapter 11: Stream Processing** (printed pp. 425–462), followed by full-book coverage and PR review.
-- The supplied Sixth Early Release omits the final 2017 edition's Chapter 12; this PR can certify only the actual supplied source, not material absent from it.
-- Keep PR in **Draft**. No merge without explicit user approval. Continue only on the user's next `go`.
+The user-supplied Sixth Early Release's final numbered chapter begins at PDF page 447 / printed page 425 and continues through its chapter summary on printed pp. 463–464. Its substantial sections cover transmitting event streams, broker delivery semantics, log-based streams, databases and change capture, event sourcing, stream joins/windowing, and fault tolerance. The results below reflect direct inspection of the chapter text and illustrative figures.
+
+### New signals (9)
+
+| Signal | Source mechanism and concrete review distinction |
+| --- | --- |
+| [DDIA-026](../../../signals/designing-data-intensive-applications/DDIA-026.md) — Uncoordinated Dual Writes Diverge Across Primary and Derived Stores | **Figure 11-4, p. 438:** two concurrent writers leave the primary database at B and the search index at A because each store sees a different write order. Also consider a partial commit. Distinct from independent ownership (AR-015), simple out-of-order consumer updates (BE-010), and atomic changes inside one DB (DB-014). |
+| [DDIA-027](../../../signals/designing-data-intensive-applications/DDIA-027.md) — Required Stream Replay Exceeds Available Broker Retention | **Consumer offsets and Disk space usage, pp. 435–436:** a consumer that falls behind deleted log segments cannot replay required changes. Check supported recovery horizon, durable snapshots and archived logs; best-effort telemetry may accept loss. |
+| [DDIA-028](../../../signals/designing-data-intensive-applications/DDIA-028.md) — Event-Sourced History Is Compacted as Replaceable State | **Event sourcing, pp. 442–444:** a domain event describes a fact/operation rather than necessarily replacing prior value; CDC latest-value compaction must not silently destroy required event histories. Full-state CDC compaction and deliberate snapshot/archival policy are legitimate exceptions. |
+| [DDIA-029](../../../signals/designing-data-intensive-applications/DDIA-029.md) — Processing-Time Windows Misstate Event-Time Activity | **Figure 11-7, pp. 453–454:** a consumer's restart creates fake traffic spikes under processing-time buckets, although source events arrived steadily. Appropriate processing-time metrics are not defects. |
+| [DDIA-030](../../../signals/designing-data-intensive-applications/DDIA-030.md) — Late Event Handling Silently Violates Finalized Window Accuracy | **Knowing when you're ready, pp. 454–456:** straggler events arrive after window finality and need an explicit allowed-lateness/retraction/drop policy. Unlike DDIA-029, the window may already use the correct event-time timestamp. |
+| [DDIA-031](../../../signals/designing-data-intensive-applications/DDIA-031.md) — Stream-Table Enrichment Uses Wrong Historical State Version | **Time-dependence of joins, pp. 458–460:** current reference values can retrospectively change required as-of-event-time enrichment; distinguish intentionally current-value lookup and generic batch nondeterminism (DDIA-023). |
+| [DDIA-032](../../../signals/designing-data-intensive-applications/DDIA-032.md) — Stream Checkpoint Advances Input Position Without Recoverable Operator State | **Fault tolerance and Rebuilding state after a failure, pp. 460–462:** advancing consumer offsets before durable window/join state creates unrecoverable gaps. Separate this from duplicate *external* side effects (BE-009) and source-log expiration (DDIA-027). |
+| [DDIA-033](../../../signals/designing-data-intensive-applications/DDIA-033.md) — Required Personal-Data Erasure Cannot Reach Immutable Event Copies | **Limits of immutability, pp. 447–448:** the book explicitly cautions that append-only logs and backups may retain data that must be deleted. Requires an *actual* retention/erasure obligation; distinct from preventing unnecessarily broad event payloads (SE-023). |
+| [DDIA-034](../../../signals/designing-data-intensive-applications/DDIA-034.md) — Independent Event Consumers Accidentally Share Work-Queue Delivery | **Figure 11-1, pp. 430–431:** load balancing delivers a message to one competing consumer, whereas fan-out reaches each logically independent subscriber. Shared processing workers for a single function are legitimate. |
+
+### Canonical existing signals substantively enriched (6)
+
+- **[AR-029](../../../signals/architecture/AR-029.md)** — broker publication, acknowledgement and consumer-offset boundaries (pp. 431–432, 435–436, 460–462). Clarify that acking before durable processing may skip an event; external duplicates belong to BE-009, operator-state gaps to DDIA-032.
+- **[DB-009](../../../signals/database/DB-009.md)** — CDC bootstrap must pair initial consistent snapshot with the exact matching change-log offset (pp. 439–441). The existing backfill signal already covers missing/changed records, so a separate CDC snapshot-gap signal was rejected.
+- **[BE-009](../../../signals/backend/BE-009.md)** — duplicated side effects after broker redelivery and limits of framework exactly-once with external sinks (pp. 431–432, 460–462); no new generic “exactly once” signal.
+- **[REL-006](../../../signals/reliability/REL-006.md)** — required bounds on stream-stream/session-join state and safe cleanup for unmatched events (pp. 457–459). The established persistent-state-growth record already supplies the root cause.
+- **[API-028](../../../signals/api/API-028.md)** — command validation versus accepted immutable business events (pp. 443–444). Accepted domain state transitions must preserve preconditions, but tentative/pending workflows are valid.
+- **[REL-013](../../../signals/reliability/REL-013.md)** — materialized views fed by multiple mutable tables must incorporate relevant updates from all inputs, not just the obvious event stream (pp. 451, 458–459).
+
+### Canonical existing signals — Supporting Publications only (4, per-batch)
+
+- **[BE-010](../../../signals/backend/BE-010.md)** — Figure 11-2 (pp. 431–432) demonstrates delayed redelivery changing processing order. Already cited in Batch 1, so do not count as a new distinct cumulative existing file.
+- **[BE-012](../../../signals/backend/BE-012.md)** — Figure 11-3 (pp. 433–435) supports per-partition ordering boundaries, already covered by the record's version/partition checks.
+- **[REL-019](../../../signals/reliability/REL-019.md)** — recovery of stream operator state via replication, snapshots or replay (§Rebuilding state after a failure, p. 462). Existing signal sufficiently covers lost volatile workflow state.
+- **[PERF-003](../../../signals/performance/PERF-003.md)** — per-event remote lookup in stream-table joins (pp. 457–458) supports the existing chatty network access mechanism; this file was already substantively enriched in Batch 2.
+
+**Additional source attribution to two earlier new DDIA files:** DDIA-010 (tombstone/delete representation in log compaction, p. 441); DDIA-023 (nondeterministic cross-stream interleaving and replay, pp. 459–462). These are not newly created signals or independent canonical enrichments.
+
+### Screened and rejected / absorbed candidates (11; R26–R36)
+
+- **R26:** “Every event must have durable guaranteed delivery” contradicts the chapter's explicitly valid best-effort sensor/telemetry workloads (pp. 427–429).
+- **R27:** “Always use append-only log brokers instead of work queues” ignores independent task scheduling and queue acknowledgements (pp. 430–435, 463).
+- **R28:** “Message ack/offset always constitutes processed business work” is already covered by AR-029, with a narrower operator-state problem in DDIA-032.
+- **R29:** “Stream framework exactly-once eliminates all duplicate external effects” collapses to BE-009's existing external idempotency mechanism; the book warns about this (pp. 460–462).
+- **R30:** “All events require one global order” contradicts independent-key parallelism; BE-012 already covers the case where *related* events need partition order.
+- **R31:** “A new derived database can safely begin CDC from the latest offset after a standalone dump” is already a specific backfill/CDC gap covered by DB-009.
+- **R32:** “Every stream join needs a new unbounded-state signal” would duplicate REL-006; valid windows and watermark rules are now present in that canonical record.
+- **R33:** “Every materialized view must update synchronously with the primary DB” ignores acceptable, bounded eventual consistency; REL-013 and DDIA-026 have conditional consistency and propagation gates.
+- **R34:** “All commands are final events at first receipt” contradicts the command-versus-accepted-event distinction; API-028 covers validated state transitions and explicit pending alternatives.
+- **R35:** “Every event log must retain all records permanently” ignores compaction for full-state CDC, replay snapshots and data-erasure needs; DDIA-027, DDIA-028 and DDIA-033 distinguish these contracts.
+- **R36:** “Exact stream aggregation always beats approximate statistics” is a performance/cost choice, not a universally inspectable failure; the book explicitly permits bounded approximate algorithms (pp. 450–451).
+
+### Batch 3 totals
+
+| Outcome | Files |
+| --- | ---: |
+| Chapters completed | **1/1** (the supplied PDF now **11/11**) |
+| New DDIA signals | **9**, DDIA-026–DDIA-034 |
+| Canonical existing files substantively enriched | **6** |
+| Canonical existing files with publication attribution only in this batch | **4** |
+| Earlier new DDIA files with extra Chapter 11 sources | **2** |
+| Rejected/absorbed candidate clusters | **11** (R26–R36) |
+
+## Final cross-book PR audit (December 2, 2026)
+
+### Coverage, distinct-file totals and deduplication
+
+| Measure | Total |
+| --- | ---: |
+| Supplied book chapters reviewed | **11/11** |
+| New distinct signal files | **34** (DDIA-001–DDIA-034, no gaps) |
+| Existing canonical signals substantively enriched at least once | **11** (DB-003, DB-008, API-036, BE-001, PERF-003, AR-029, DB-009, BE-009, REL-006, API-028, REL-013) |
+| Existing canonical signals with only publication additions across the PR | **15** (AR-015, BE-010, BE-012, BE-013, BE-014, BE-005, DB-005, DB-006, DB-012, DB-014, REL-014, REL-016, REL-019, SQLA-003, SQLA-005) |
+| Distinct changed signal files | **60** |
+| Audit documents | **1**, this file |
+| Total expected PR files | **61** |
+| Rejected or absorbed candidate clusters (book-wide) | **36** (R1–R36; groupings, not count of individual sentences) |
+
+**Deduplication controls:** DDIA-026 (cross-store dual writes) versus AR-015/DB-014/BE-010; DDIA-027 (retention horizon) versus AR-029 (recovery delivery) and DDIA-032 (operator state); DDIA-028 (semantic event-history loss) versus CDC compaction and DDIA-027; DDIA-029 (incorrect time axis) versus DDIA-030 (late arrivals to valid event-time windows); DDIA-031 (incorrect as-of lookup) versus DDIA-023 (general replay nondeterminism); DDIA-033 (verified erasure lifecycle) versus SE-023 (unnecessary sensitive event payload). Domain-specific entries have different evidence and remediation gates; issue only one finding per underlying confirmed cause.
+
+### Source fidelity
+
+- The **actual supplied PDF** is the **Sixth Early Release, July 11, 2016**, created on that date and containing **491 PDF pages**; file naming referring to “2017” is not a verified edition label. The 2017 published edition has an additional twelfth chapter not included in this file. No coverage of unseen Chapter 12 is claimed.
+- All book references in new DDIA records identify the 2016 early release and refer to actual chapter sections with **printed** page labels. The publisher link identifies the book but does not assert identical pagination.
+- Illustrations were independently inspected: **Figure 11-1 (p. 431, delivery fan-out)**; **Figure 11-2 (p. 432, reordering after redelivery)**; **Figure 11-4 (p. 438, divergent cross-store writes)**; **Figure 11-7 (p. 454, processing-time artifacts)**. Figures are evidence for the relevant mechanisms, not proof that all systems using those technologies fail.
+- No user-uploaded copyrighted book PDF is committed. Supporting Publications use a concise bibliography with the book URL and contextual section references.
+
+### Structural/editorial check
+
+- Reviewed the complete PR patch, **61 files / 60 signal files**, including **34 new unique sequential IDs**, all with required YAML attributes, recognized category values, valid publication URLs, Problem/Consequences/Detection/Remediation/Exceptions sections and source citations.
+- Checked substantive overlap against canonical related records (notably BE-009, BE-010, BE-012, AR-015, AR-029, DB-009, DB-014, REL-006, REL-013, REL-019, API-028, PERF-003). Enriched canonical signals rather than reissuing their findings.
+- Signal heuristics remain conditional; no finding is claimed for an actual customer codebase without source and context evidence.
+- **Validation limitation:** Structural review through the connected GitHub API is not executable YAML/schema parsing, npm CI or a real code-review replay. GitHub did not expose passing checks for the PR head. The container cannot resolve GitHub for a local checkout. Before ready-for-review/merge, run the repository's available formatter/schema/content validation (if any) and check PR mergeability and current branch protections. No green checks are claimed.
+- **Review comments:** inspect live PR review and discussion state separately at final status time; no historical comments inferred.
+
+### Completion decision
+
+The **supplied 11-chapter PDF has been fully processed in one draft PR**, with new records, canonical enrichment and source references. No next chapters remain *in this source*. The final 2017 book's Chapter 12 would require that distinct source to be provided or verified; it is not silently treated as reviewed. Leave the PR **Draft** pending actual executable checks and any integration/review decisions. Do not merge without the user's explicit authorization.
