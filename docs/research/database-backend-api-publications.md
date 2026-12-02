@@ -46,7 +46,7 @@ A signal is an investigation lead, not a defect verdict. Repository context and 
 ## Deduplication and scope
 
 - Existing canonical signals **SE-011**, **SE-012**, **SE-013**, **SE-014**, **SE-015** and **SE-017** were enriched in place; no parallel database/backend/API records were created for mass assignment, unknown-property policy, unsafe public entity exposure, object-level authorization, rate limiting or sensitive errors.
-- New **DB-001–DB-010**, **BE-001–BE-007** and **API-001–API-007** focus on distinct, evidence-checkable mechanisms. Closely related signals (for example BE-001/BE-002/BE-003) have different confirmation criteria and should not be reported redundantly for the same underlying defect.
+- New **DB-001–DB-013**, **BE-001–BE-013**, **API-001–API-012** and **SE-019–SE-023** focus on distinct, evidence-checkable mechanisms. Closely related signals (for example BE-001/BE-002/BE-003) have different confirmation criteria and should not be reported redundantly for the same underlying defect.
 - Open concurrent signal PRs were considered during scoping. Before merging this PR, re-check the evolving catalog for semantic overlap.
 - *SQL Antipatterns* by Bill Karwin is a **book**, not part of this article/documentation pass; reserve chapter-by-chapter analysis for a separate effort.
 - The company note reflects **source-time attribution when evidenced**, never a claim of current employment without verification. Organizational publication is not proof of an actual incident at that organization.
@@ -100,7 +100,7 @@ This pass evaluated **18 additional distinct publications and guidance pages** b
 | Source family | Sections / documents examined | Result and open scope |
 | --- | --- | --- |
 | Google AIP | AIP-132, 134, 135, 158, 160, 161, 163, 164, 180 plus the General AIP index | API-001–API-003, API-009–API-012; API-004 already addresses conditional update. AIP-135/163 screened with no novel signal. **The full AIP catalog was not exhausted.** |
-| Zalando REST and Event Guidelines | API definition/specification, error/status semantics, idempotency, pagination, filtering, concurrency, security and lifecycle portions | Supports API-001–API-010 and security enrichment where cited. Organization-specific syntax/style mandates were not converted to universal defects. **Full clause-by-clause coverage not claimed.** |
+| Zalando REST and Event Guidelines | API definition/specification, error/status semantics, idempotency, pagination, filtering, concurrency, security, deprecation, event delivery/ordering and event schema evolution | Supports API-001–API-010, BE-009–BE-013, SE-023 and security enrichment where cited. Organization-specific syntax/style mandates were not converted to universal defects. **Full clause-by-clause coverage not claimed.** |
 | AWS Builders' Library | Idempotency, timeout/retry/jitter, load shedding, fallback behavior | BE-001–BE-008 and AR-014; this is a targeted pass, not every Builders' Library article |
 | EF Core | Efficient Querying, Tracking vs No-Tracking, Single vs Split, Efficient Updating | DB-001–DB-005, DB-011–DB-013; only relevant documented patterns extracted |
 | Prisma, PostgreSQL, Stripe, PlanetScale | Original focused pages from this index | Existing DB/BE references retained. Entire product documentation ecosystems not exhausted |
@@ -116,3 +116,18 @@ This pass evaluated **18 additional distinct publications and guidance pages** b
 - [ ] Review every Zalando guideline clause; current pass concentrates on diagnostic code-level failures
 - [ ] Complete chapter-by-chapter SQL Antipatterns book extraction in a **separate** PR
 - [ ] Check signal overlap again when other open content PRs land on master
+
+### Event-driven backend — reviewed Zalando clauses
+
+[Zalando RESTful API and Event Guidelines](https://opensource.zalando.com/restful-api-guidelines/) — sections **19–21 (Event Types, Event Categories and Event Design)** were explicitly reviewed in the follow-up. The same source is already present in the 35-source bibliography, so it is **not** counted again.
+
+| Guideline concern | Added signal | Confirmable failure mechanism |
+| --- | --- | --- |
+| Duplicate events during retries/redelivery | BE-009 | Non-idempotent consumer applies business effect more than once |
+| Out-of-order consumer processing | BE-010 | Older change overwrites a newer entity projection |
+| Event identifiers across publisher retries | BE-011 | Publisher changes ID for retransmission of the same event |
+| Per-entity stream partitioning | BE-012 | Dependent changes cross unordered broker partitions without an alternative sequencing mechanism |
+| Published event schema compatibility | BE-013 | Active consumers cannot parse or interpret schema changes |
+| Sensitive data in event payloads | SE-023 | Event broadcasts unnecessarily expand data access or retention |
+
+These are **engineering review cues**, not categorical rules to use Zalando's proprietary event model in all systems. Consider out-of-order-tolerant and commutative designs as valid exceptions. These six mechanisms complement BE-001–BE-003's HTTP idempotency focus and SE-004's diagnostic log disclosure scope. No new publication was added for this section.

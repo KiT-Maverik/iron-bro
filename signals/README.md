@@ -1,6 +1,6 @@
 # Engineering review signals — provisional catalog
 
-**218 candidate signals** organized into 16 category directories. IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
+**224 candidate signals** organized into 16 category directories. IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
 
 ## How to interpret a candidate
 
@@ -23,4 +23,6 @@ See [the authoring guide](KNOWLEDGE-CONTRACT.md) and [project notes](../PROJECT-
 
 ## Database, backend and API source review (December 2026)
 
-The literature-derived extension adds **DB-001–DB-013**, **BE-001–BE-008**, **API-001–API-012** and **SE-019–SE-022**. Existing entries **SE-002**, **SE-010**, **SE-011**, **SE-012**, **SE-013**, **SE-014**, **SE-015**, **SE-016**, **SE-017** and **AR-014** have been enriched without renumbering. The bibliography contains the exact changed-file inventory, OWASP coverage map and remaining source-audit gaps. See [the source review and attribution index](../docs/research/database-backend-api-publications.md) for all reviewed publications and source-to-signal mapping. Each entry is an investigation prompt, not a claim of confirmed defective code or AI authorship.
+The literature-derived extension adds **DB-001–DB-013**, **BE-001–BE-013**, **API-001–API-012** and **SE-019–SE-023**. Existing entries **SE-002**, **SE-010**, **SE-011**, **SE-012**, **SE-013**, **SE-014**, **SE-015**, **SE-016**, **SE-017** and **AR-014** have been enriched without renumbering. The bibliography contains the exact changed-file inventory, OWASP coverage map and remaining source-audit gaps. See [the source review and attribution index](../docs/research/database-backend-api-publications.md) for all reviewed publications and source-to-signal mapping. Each entry is an investigation prompt, not a claim of confirmed defective code or AI authorship.
+
+The Zalando event-guideline pass additionally covers **event-driven backend** signals BE-009–BE-013 and SE-023, distinguishing delivery retries, ordering, partitioning, schema compatibility and data minimization from unrelated HTTP rules.
