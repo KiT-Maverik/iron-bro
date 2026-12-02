@@ -1,6 +1,6 @@
 # Clean Code, Second Edition — differential signal audit
 
-**Status:** the supplied EPUB is verified. **Sequential complete-review progress: Chapters 1–31 of 37; Chapters 32–37 and the appendix remain pending for this method.** Selected-source candidates have been rechecked in order through Chapter 31, including CC-054 (Chapter 27) and CC-058 (Chapter 28). Only CC-056, sourced from Chapter 32, still needs its full chapter re-audit. **Not a claim of a completed 37-chapter close reading.** This is a stacked follow-up to [PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31), based on its `content/clean-code` branch.
+**Status:** the supplied EPUB is verified. **Sequential complete-review progress: Chapters 1–36 of 37; Chapter 37 and the appendix remain pending for this method.** All fifteen new second-edition candidates, including CC-056 sourced from Chapter 32, have now had their source chapters re-audited sequentially. Final Chapter 37, the appendix, and independent cross-catalog technical review remain outstanding. **Not a claim of a completed 37-chapter close reading.** This is a stacked follow-up to [PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31), based on its `content/clean-code` branch.
 
 ## Editions and source integrity
 
@@ -616,9 +616,72 @@ The original batch of ten candidates is **literature-derived**, **not a report o
 
 **CC-063 versus CC-058:** CC-063 requires an intentionally unfinished feature, a released production artifact, and a reachable path contrary to the release policy. CC-058 requires a reused old flag meaning and a still executable *retired* handler (possibly only in an older deployment). A single incident can have both ingredients; choose the primary independently actionable root cause.
 
-### Chapters 32–37 and the appendix
 
-**Not yet completed sequentially.** CC-056 (mutation testing) awaits full Chapter 32 review. Next batch: Chapters 32–36, followed by Chapter 37 and The Clean Code Debate appendix.
+### Chapter 32 — Relentless Improvement (pp. 529–532): complete
+
+**Source:** uploaded second-edition EPUB, OEBPS/xhtml/ch32.xhtml, all five named subsections. **Decision: 0 new signal IDs.** Re-audited original candidate CC-056 against the complete Mutation Testing/Semantic Stability discussion, and substantively enriched TE-015, TE-007, CC-023 and CC-037. Added individual chapter/page-identified second-edition publications where appropriate. CC-056 already had the correct Chapter 32 edition citation; preserved it rather than adding a redundant citation.
+
+| Named section | Decision, actual source, and false-positive guardrail |
+| --- | --- |
+| Relentless Improvement / Boy Scout Rule (p. 529) | **Covered CC-037, AR-005.** The author advocates continual small cleanups but admits some are subjective or primarily improve developer understanding. No signal for failing to edit unrelated code during every commit |
+| Test Coverage (pp. 529–530) | **Enrich TE-007, TE-015.** Line/branch coverage is execution evidence, not assertion quality. The author **explicitly rejects using raw coverage targets as punitive management metrics or universal build-failure gates**. Diagnose missing useful instrumentation or demonstrably hollow assertions, not a threshold alone |
+| Mutation Testing (p. 530) | **Re-audit CC-056.** A mutant changes semantics; if a relevant non-equivalent behavioral mutant survives assertions that claim to protect the required result, there is a substantive oracle gap. Equivalent, irrelevant, unobserved and unspecified mutations are not confirmed defects; the author's ideal of killing every mutant is not an unconditional numerical gate |
+| Runtime of mutation testing (p. 530) | **CC-056 exceptions.** The author acknowledges even small systems can spend hours in mutation runs and suggests occasional batch execution. No requirement to run full mutation testing on each draft commit |
+| Semantic Stability (pp. 530–531) | **Enrich CC-023.** The intent is tests failing for broken *required behaviors*; coverage, mutation testing and acceptance examples complement each other, none proves correctness |
+| Cleaning (p. 531) | **Enrich CC-037 exceptions.** Tiny naming and organizational refactors can exercise design flexibility; without a concrete risk, disliking the author's style or the programmer's learning process is not a reportable smell |
+| Creations (pp. 531–532) | **Not promoted.** Continuously improving plans, schedules, documentation and code is a broad professional principle, not an independent source-localizable defect |
+
+**Important source distinction:** Chapter 32 rhetorically connects 100% coverage with semantic sensitivity, but executable line/branch coverage *alone* cannot establish that every meaningful mutation fails. The very next discussion introduces mutation testing to find assertion gaps; Iron Bro's CC-056 requires a **demonstrated non-equivalent surviving mutation**, not a claim that high coverage equals correctness. **Dedup:** TE-015 requires specific metric-oriented misleading verification; TE-007 requires unavailable coverage tooling/reporting; CC-023 is general missing credible contract assurance; CC-056 is the narrower existing-tests-but-undetected-semantic-change case. Prefer one root cause.
+
+### Chapter 33 — Maintain High Productivity (pp. 533–538): complete
+
+**Source:** OEBPS/xhtml/ch33.xhtml, including Viscosity, Building, Testing, Debugging, Deploying, Managing Distractions, Meetings, Music, Mood, The Flow, and Time Management. **Decision: 0 new signal IDs.** Enriched CI-001 and TE-006 with Chapter 33 publications and conditional criteria. Other points describe workflow, subjective preferences or management conduct, not code-review-localizable anti-quality mechanisms.
+
+| Named section | Decision, actual source, and false-positive guardrail |
+| --- | --- |
+| Productivity / Viscosity (pp. 533–534) | **CI-001.** Developer throughput includes build, test, debugging and deployment feedback. A slow pipeline becomes actionable when the wasted time and safe alternative are identifiable |
+| Building (p. 534) | **Enrich CI-001**; measure waiting, relevant cache/affected packages and validation cost. The author's blanket 'one or two minutes' target is an aspiration, **not** an Iron Bro build-time defect threshold. CI-004, CI-007 and CI-012 remain available for demonstrated specific root causes |
+| Testing (pp. 534–535) | **Enrich TE-006, CI-001.** Examples include repeated login, UI navigation, slow DB queries and peripheral devices merely to set up unrelated assertions. Add an appropriate test-only seam, builder or mock while retaining independently valuable real auth/navigation/integration tests. The claim 'one login test should be enough' is an author preference, not a general security contract |
+| Debugging (p. 535) | **Covered CC-023, CC-056.** Trustworthy automated verification reduces some debugging uncertainty. No source-derived rule that sufficient coverage or mutation scores make debugging negligible |
+| Deploying (p. 535) | **Not promoted as new.** Author recommends scripted, one-click, tested deployments. Manual delivery can be a genuine operational risk, but this chapter supplies no independently diagnosed source-code defect; investigate concrete automation/reproducibility needs under existing CI/tooling work |
+| Managing Distractions / Meetings (pp. 535–536) | **Not promoted.** Meeting attendance and team scheduling are workplace decisions, not code conditions; do not prescribe leaving meetings to an automated code reviewer |
+| Music (p. 536) | **Not promoted.** The writer's personal theory about music and concentration is not established source-code evidence or a universal cognitive result |
+| Mood / The Flow (pp. 536–537) | **Not promoted.** Subjective working-state advice and personal anecdotes cannot support inspecting a developer's character or musical habits from code |
+| Time Management / Pomodoro (pp. 537–538) | **Not promoted.** 25-minute focus blocks are one voluntary productivity method, not a compliance rule or code signal |
+
+### Chapter 34 — Work as a Team (pp. 539–542): complete
+
+**Source:** OEBPS/xhtml/ch34.xhtml, including both named subsections and all concluding remote-team guidance. **Decision: 0 new IDs, 0 signal changes.**
+
+| Section | Decision |
+| --- | --- |
+| Team resiliency / coverage for absent teammate (p. 539) | **Not a source-code signal by itself.** Knowledge silos may affect continuity; require a concrete repository artifact/undocumented operational dependency for a relevant existing documentation or workflow finding, rather than judging team composition |
+| Collaborative Programming (pp. 539–540) | **Not promoted.** Pairing/mobbing is the author's preferred knowledge-sharing practice; absence is not evidence of defective code |
+| Open/Virtual Office (pp. 540–542) | **Not promoted.** Co-location, always-on audio/video, six overlapping hours and quarterly in-person meetings are author preferences, not technical code standards. Do not infer that remote teams necessarily produce poor code from this book claim |
+
+### Chapter 35 — Estimate Honestly and Fairly (pp. 543–552): complete
+
+**Source:** OEBPS/xhtml/ch35.xhtml including its two personal historical stories, three-point estimates and PERT calculations. **Decision: 0 new IDs, 0 signal changes.** The chapter is about communicating project uncertainty and avoiding dishonest commitments, not recognizing a poor implementation pattern inside code.
+
+| Section | Decision |
+| --- | --- |
+| Lies (pp. 543–544) | **Not promoted.** Back-solving from a mandated date can disguise uncertainty, but the presence of a deadline or target schedule is not itself evidence a source file contains a defect |
+| Honesty, Accuracy, Precision (pp. 544–545) | **Not promoted.** A project estimate as an honest range is a planning/review-process concept, not a code signature |
+| Lessons from Me / Story #1 Vectors (pp. 545–546) | **Not promoted.** The author's 1978 firmware/ROM chip-vectoring underestimate illustrates planning uncertainty; no independent modern code signal can be extracted without an actual technical symptom |
+| Story #2 pCCU / The Lesson (pp. 546–547) | **Not promoted.** A special-case customer configuration simplified a hardware project far beyond the original estimate. Illustrates asymmetric uncertainty, not a universal instruction to special-case customer requirements |
+| Accuracy and Precision (pp. 547–548) | **Not promoted.** Three estimates (best/normal/worst, approx 5/50/95%) communicate uncertainty. Their numeric assumptions are author guidance and not independently validated by this audit |
+| Aggregation (pp. 548–549) | **Not promoted.** The source uses PERT formulas for expected time and variance aggregation; applicability depends on project/task distributions and correlation, and no code-review defect should be inferred from not using PERT |
+| Honesty (pp. 549–550) | **Not promoted.** Distinguish a risk-informed estimate from a commitment in stakeholder communication |
+| Pressure (pp. 550–552) | **Not promoted.** Negotiation and manager pressure concern work policy, not code quality. No generalized 'optimistic estimates are AI slop' signal |
+
+### Chapter 36 — Respect for Fellow Programmers (pp. 553–554): complete
+
+**Source:** OEBPS/xhtml/ch36.xhtml, one short section after the chapter heading. **Decision: 0 new IDs, 0 changes.** The text calls for professional respect without discrimination. This is important interpersonal conduct, **not** a machine-checkable warning about a code fragment; the review agent must not infer a developer's identity, beliefs or personal attributes from source code.
+
+### Chapter 37 and The Clean Code Debate appendix
+
+**Not yet sequentially reviewed.** The remaining source is Chapter 37 (Never Stop Learning, pp. 555–556) and the debate appendix (pp. 561–614). Next batch: **Chapter 37 + appendix**, then final cross-catalog duplicate/category and source-integrity review.
+
 
 
 ## Entire-book chapter inventory and next editorial pass
@@ -658,11 +721,11 @@ Legend: **Sequential source audit complete** = the chapter has been read in orde
 | 29 | No Defect in Behavior or Structure | **Sequential complete:** 0 new; CC-037, AR-005 enriched; rigidity, fragility, immobility are diagnostic effects |
 | 30 | Repeatable Proof | **Sequential complete:** 0 new; CC-034 and TE-020 enriched; tests are empirical evidence, not mathematical proof |
 | 31 | Small Cycles | **Sequential complete:** **new CC-063**; CI-001, CI-002, TE-018, CC-058 enriched or clarified |
-| 32 | Relentless Improvement | **Deep pass on mutation/semantic stability**; `CC-056` |
-| 33 | Maintain High Productivity | Screened; workflow/feedback guidance usually outside standalone code signals |
-| 34 | Work as a Team | Screened; no automatic signal for collaboration preferences |
-| 35 | Estimate Honestly and Fairly | Screened; estimations are not intrinsic code smells |
-| 36 | Respect for Fellow Programmers | Screened; ethical principle, not a detectable defect by itself |
+| 32 | Relentless Improvement | **Sequential complete:** 0 new; CC-056 re-audited; TE-015, TE-007, CC-023, CC-037 enriched; mutation and coverage not score-based hard gates |
+| 33 | Maintain High Productivity | **Sequential complete:** 0 new; CI-001, TE-006 enriched; build/test bottlenecks require measured concrete impact, not personal timing targets |
+| 34 | Work as a Team | **Sequential complete:** 0 new, 0 enriched; collaboration/co-location are organizational practices, not code defects |
+| 35 | Estimate Honestly and Fairly | **Sequential complete:** 0 new, 0 enriched; uncertainty/PERT and commitments belong to project planning, not code-review signals |
+| 36 | Respect for Fellow Programmers | **Sequential complete:** 0 new, 0 enriched; professional respect is not a source-code finding |
 | 37 | Never Stop Learning | Screened; professional value, not a standalone code signal |
 | Appendix | Clean Code Debate | TOC inspected; inspect substantive objections/qualifications before closing audit |
 
