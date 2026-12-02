@@ -7,13 +7,14 @@
     "node": ">=22"
   },
   "scripts": {
-    "app:start:dev": "next dev",
+    "deps:build": "npm run -w @iron-bro/db app:build && npm run -w @iron-bro/contracts app:build && npm run -w @iron-bro/api app:build && npm run -w @iron-bro/api-hooks app:build",
+    "app:start:dev": "npm run dev",
     "app:start": "next start",
-    "app:build": "next build",
+    "app:build": "npm run build",
     "code:check-types": "tsc --noEmit",
     "code:lint": "eslint app content mcp mocks seo next.config.ts",
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "npm run deps:build && next dev",
+    "build": "npm run deps:build && next build",
     "start": "next start",
     "test:mcp": "tsx --test mcp/*.test.ts mcp/**/*.test.ts",
     "test:content": "tsx --test content/*.test.ts",
