@@ -8,7 +8,7 @@
 - **Source/pagination limitation:** Wiley catalogs a 310-page edition, while this supplied file is 157 pages with its own printed page labels (1–156). All page citations here and in signal metadata refer to the **labels in the supplied PDF**, not verified locations in the retail edition. The supplied file ends in Appendix D's bibliography; its coverage does not establish that the edition's contents or pagination are identical.
 - **PR:** [#54](https://github.com/KiT-Maverik/iron-bro/pull/54), branch `content/antipatterns-1998`, based on `master` (not the unrelated, much older `main`). One draft PR for the whole book.
 - **Interpretation:** a harmful solution *in context* is distinct from an automatic prohibition; detect inspectable choices in code/configuration/repository artifacts, check consequences and valid exceptions, and recommend justified improvement. The book is from 1998: CORBA, proprietary vendor release practices, compulsory OOP and lex/yacc prescriptions are not timeless standards.
-- **Catalog checks:** read the current knowledge contract, taxonomy and representative canonical signals; checked relevant overlapping records in open [Refactoring.Guru PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30). Do not duplicate sibling records in this separate PR.
+- **Catalog checks:** read the current knowledge contract, taxonomy and representative canonical signals; checked relevant overlapping records from [Refactoring.Guru PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30), merged to `master` on 2026-12-02. This branch still requires integration with `master`; avoid duplicating the now-canonical records or importing the same files into this PR without conflict review.
 
 ## Supplied PDF table of contents and coverage
 
@@ -40,19 +40,19 @@
 
 | Book antipattern (printed pages) | Outcome in PR #54 | Deduplication / context decision |
 | --- | --- | --- |
-| **The Blob** (42–48) | **[AR-005](../../../signals/architecture/AR-005.md) enriched**, source cited | Detect actual concentration of unrelated responsibilities and passive collaborators, not a class-member threshold. Also overlaps with proposed RG-CS-002 in PR #30 |
+| **The Blob** (42–48) | **[AR-005](../../../signals/architecture/AR-005.md) enriched**, source cited | Detect actual concentration of unrelated responsibilities and passive collaborators, not a class-member threshold. Also overlaps with now-canonical RG-CS-002 on `master` |
 | **Continuous Obsolescence** (48–49) | No standalone signal; **rejected** | Vendor release churn itself is not a code-level decision. Existing DE-007/DE-009/DE-010 apply to distinct demonstrated risks, but the source does not prove all of their exact mechanisms |
-| **Lava Flow** (49–54) | **[AR-012](../../../signals/architecture/AR-012.md) and [AR-019](../../../signals/architecture/AR-019.md) enriched**, source cited | Obsolete dead artifacts versus unfinished *still-active* migration paths need different evidence; do not double-report. Exact individual dead-code smell RG-CS-016 is in PR #30 |
+| **Lava Flow** (49–54) | **[AR-012](../../../signals/architecture/AR-012.md) and [AR-019](../../../signals/architecture/AR-019.md) enriched**, source cited | Obsolete dead artifacts versus unfinished *still-active* migration paths need different evidence; do not double-report. Exact individual dead-code smell RG-CS-016 is merged to `master` |
 | **Ambiguous Viewpoint** (54) | No standalone signal; **rejected for insufficient distinct code-level mechanism** | Mixing business, interface and implementation models is suspicious when it causes demonstrable contract confusion; missing or mixed diagrams alone are not a repository defect. Revisit only with independent evidence |
-| **Functional Decomposition** (54–57) | No new signal; **overlap deferred to sibling PR #30** | Class-per-operation without independent responsibility may be a needless class; but procedural/functional style is not inherently inferior or disallowed. Compare with RG-CS-017 and AR-009 before any additional record |
+| **Functional Decomposition** (54–57) | No new signal; **covered by RG-CS-017 on `master`; no new signal** | Class-per-operation without independent responsibility may be a needless class; but procedural/functional style is not inherently inferior or disallowed. Compare with RG-CS-017 and AR-009 before any additional record |
 | **Poltergeists** (57–60) | No new signal; **overlap deferred to sibling PR #30** | Superfluous short-lived forwarding classes resemble RG-CS-017 (Lazy Class) or RG-CS-023 (Middle Man). Do not ban stateless coordinators, transaction boundaries or thin adapters |
 | **Boat Anchor** (60–61) | **[DE-001](../../../signals/dependencies/DE-001.md) enriched; [DE-006](../../../signals/dependencies/DE-006.md) Supporting Publications only** | Only actual repository-integrated unnecessary/unused dependencies qualify; merely procuring unsuitable hardware or software cannot be established from source |
 | **Golden Hammer** (61–64) | **New [APB-003](../../../signals/antipatterns-1998/APB-003.md)** | Verify actual technology-to-requirement mismatch, not developer familiarity. Distinct from AR-023's platform-resource budget and DE-001's unnecessary addition |
 | **Dead End** (64) | **New [APB-002](../../../signals/antipatterns-1998/APB-002.md)** | Untracked private modifications and unmergeable vendor upgrades, unlike DE-010's inherently abandoned upstream |
-| **Spaghetti Code** (65–71) | **[AR-005](../../../signals/architecture/AR-005.md) enriched**, source cited | Investigate entangled change drivers and lack of coherent boundaries; valid isolated procedural implementations are exceptions. PR #30's long-method/large-class smells may be more exact for some cases |
+| **Spaghetti Code** (65–71) | **[AR-005](../../../signals/architecture/AR-005.md) enriched**, source cited | Investigate entangled change drivers and lack of coherent boundaries; valid isolated procedural implementations are exceptions. Now-canonical Refactoring.Guru long-method/large-class smells may be more exact for some cases |
 | **Input Kludge** (72) | **New [APB-001](../../../signals/antipatterns-1998/APB-001.md)** | Misimplementation of a real input grammar; the book's separate GUI feature-matrix variation concerns state transitions and is not automatically a parser defect |
 | **Walking through a Mine Field** (73–74) | **Rejected** | A general warning that software products contain bugs and need tests is not a code-reviewable design mechanism. Do not reproduce historical bug-density claims as modern evidence |
-| **Cut-and-Paste Programming** (74–77) | **[AR-008](../../../signals/architecture/AR-008.md) enriched**, source cited | Separate redundant independently owned implementations from textual duplication; RG-CS-014 in PR #30 covers the latter. One root cause should not produce duplicate findings |
+| **Cut-and-Paste Programming** (74–77) | **[AR-008](../../../signals/architecture/AR-008.md) enriched**, source cited | Separate redundant independently owned implementations from textual duplication; RG-CS-014 on `master` covers the latter. One root cause should not produce duplicate findings |
 | **Mushroom Management** (77–78) | **Rejected** | Isolation of developers from end users is primarily managerial/process behavior; cannot assume a specific code defect from repository absence of direct contact |
 
 **Visual/source verification:** Chapter 5's Figure 5.2 (controller surrounded by passive data objects) supports the **responsibility-distribution** test for The Blob, not mandatory OOP or an absolute size cutoff. The printed Spaghetti Code example (around p. 69) combines UI setup, database and event behavior in one long implementation. These are case studies, not proof that every long method is a signal.
@@ -77,11 +77,11 @@ All three have `basis: literature-derived`, distinct diagnosis and exceptions, s
 
 - **DE-006 — Unused Dependencies:** Boat Anchor supports its narrower, code-visible form; existing detection, remediation and exceptions already suffice.
 
-### Rejected and deferred candidates
+### Rejected candidates and catalog overlap
 
 - **4 rejected as independent signals:** Continuous Obsolescence (release trend only), Ambiguous Viewpoint (insufficient code-level consequence without evidence), Walking through a Mine Field (generic quality statement), Mushroom Management (managerial process).
-- **2 deferred sibling-overlap cases:** Functional Decomposition and Poltergeists; inspect canonical lazy/middle-man signals after PR #30 is integrated before adding new records or source citations.
-- **Additional sibling citation candidates to reconcile after integration:** RG-CS-002 (Large Class), RG-CS-016 (Dead Code), RG-CS-014 (Duplicate Code), RG-CS-017 (Lazy Class), RG-CS-023 (Middle Man). These are **not changed** in PR #54 while they live in another open PR. This is an explicitly tracked attribution gap, not completed coverage.
+- **2 resolved overlap decisions:** Functional Decomposition and Poltergeists do not warrant new book-specific IDs. The merged `RG-CS-017` and `RG-CS-023` provide the closer mechanism; avoid reporting both where they describe the same shell.
+- **Cross-branch supporting-publication candidates:** `RG-CS-002` (Large Class), `RG-CS-016` (Dead Code), `RG-CS-014` (Duplicate Code), `RG-CS-017` (Lazy Class), `RG-CS-023` (Middle Man) are now merged into `master`. Their technical boundaries were rechecked against this PR. Add book-specific citations to the canonical records only during a conflict-aware integration, since the current PR branch predates their merge.
 - For all 14 book entries, any existing-record changes are counted by **distinct file** rather than number of book headings.
 
 ## Batch 1 completion and checks
@@ -94,7 +94,7 @@ All three have `basis: literature-derived`, distinct diagnosis and exceptions, s
 | Existing documents substantively enriched | **5** |
 | Existing documents cited only | **1** |
 | Rejected independent candidates | **4** |
-| Overlap dispositions pending sibling integration | **2** |
+| Overlap dispositions with canonical signals confirmed | **2** |
 | Changed signal documents in PR #54, batch 1 | **9** |
 | Connector-based structural checks of all changed signal files | **9 / 9 passed** |
 
@@ -183,8 +183,20 @@ Structural check: each touched signal has a valid-looking YAML wrapper, stable I
 - [x] Review all seven chapters and four appendices with no unnamed or skipped source entries.
 - [x] Add book-specific structured Supporting Publications to all actual changed signals and retain stable pre-existing IDs.
 - [x] Distinguish code-observable engineering causes from managerial, personnel or marketing practices.
-- [ ] Reconcile close sibling Refactoring.Guru overlaps **RG-CS-002**, **RG-CS-014**, **RG-CS-016**, **RG-CS-017**, **RG-CS-023** after PR #30 is integrated or explicitly coordinated. These sibling files are **not modified in PR #54**; attribution remains an acknowledged gap outside this branch.
-- [ ] Perform full semantic deduplication across simultaneously advancing PRs before merge; currently only selected relevant stable records and open sibling candidates were compared.
+- [x] Recheck the diagnostic boundaries of merged Refactoring.Guru records **RG-CS-002**, **RG-CS-014**, **RG-CS-016**, **RG-CS-017**, **RG-CS-023**; no new duplicate APB signal is justified. 
+- [ ] Synchronize this PR with `master` **without overwriting concurrent edits** to AR-005, AR-006, AR-019, DO-001, DO-003 and TE-017. Add book-specific citations to canonical RG-CS records, if technically justified, after synchronization.
+- [ ] Re-evaluate semantic deduplication against the fully integrated catalog before merge; the relevant merged RG-CS records have been checked, but the PR branch still predates their integration.
 - [ ] Run applicable executable workspace schema/format/lint and CI checks when available. Connector structural inspection is **not** executable CI.
 - [ ] Final independent editorial review of this complete PR and its publication links before Ready for Review.
 - [ ] **Do not merge until explicitly approved by the user.**
+
+## Independent content review — 2026-12-02
+
+An independent review inspected all **18/18 signal files** changed by this PR and the available original 157-page PDF. All seven APB signals were checked against the source chapters, the knowledge contract and canonical category list. The five overlapping RG-CS records from merged PR #30 were also inspected for semantic duplication.
+
+- **Substantive editorial corrections:** AR-010 (confirmation of speculative variants, consumer and compatibility evidence), DE-006 (runtime, peer, transitive and tool consumers), DO-001 (audience- and decision-specific evidence), DE-001 (observable need rather than presumed failure to evaluate a dependency), DO-003 (traceability of consequential decisions); APB-001/002/006/007 also received mechanism and verification clarifications.
+- **Metadata correction:** DO-001's unsupported `context` category was removed. The new APB signals explicitly declare language/framework independence; their category selections are permitted by the current taxonomy.
+- **Source fidelity:** source PDF page citations are distinguished from the retail edition's pagination; the publisher catalogs 310 pages but the uploaded source is 157 PDF pages. The Input Kludge chapter additionally discusses user-interface feature-state coordination, which is not the same mechanism as an ad hoc input parser.
+- **Duplicates and boundaries:** AR-005 versus RG-CS-002; AR-008 versus RG-CS-014; AR-012/AR-019 versus RG-CS-016; APB-007 versus AR-010/AR-017; and legacy class shells versus RG-CS-017/023 were checked. Distinct investigation scopes remain explicit; report only one finding per root cause.
+- **Validation:** targeted connector-based content checks performed for stable IDs, required sections, current taxonomy, structured book citations and documented evidence gates. No repository executable schema/format/lint/build run has been performed; the source checkout is inaccessible from the execution environment. GitHub CI must not be reported as passing without actual results.
+- **Integration limitation:** source branch has not been merged or rebased onto the newer `master`; the six listed shared files changed concurrently. Do not overwrite those changes or mark this review fully integration-ready without a separate three-way reconciliation.
