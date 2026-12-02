@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.3 p. 573 — consolidate coherent null-specific behavior"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Introduce Null Object"
     link: https://refactoring.guru/introduce-null-object
 reporter: null
