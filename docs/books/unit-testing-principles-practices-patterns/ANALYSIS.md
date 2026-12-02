@@ -31,6 +31,7 @@
 
 - **Existing TE-015 (Coverage Metric Gaming):** add source citation to section 1.3 (pp. 8–15) and distinguish executed lines/branches from independently asserted results; a coverage threshold alone is not evidence of adequacy.
 - **Existing TE-007 (Missing Test Coverage Instrumentation):** chapter 1 establishes that metrics are gap indicators, not proof of quality; reference the source without imposing a numerical target.
+- **Existing TE-017 (Missing Negative Path Coverage):** chapter 1 (pp. 12–15) demonstrates valid input passing while hidden parser/library error paths remain untested. This is source corroboration only, not a new signal or new diagnostic rule.
 - **New TE-045 (Critical Behavior Neglected in Test Selection):** chapters 1 and 4 distinguish valuable tests of domain-critical, complex behavior from cheap tests of trivial getters/boilerplate. Candidate is **not** TE-015: it requires evidence of neglected consequential behavior and misallocated tests, independently of reporting or gaming a coverage statistic.
 - **Rejected:** “Every project must have unit tests” as an unqualified repository signal; fixed percentages of coverage as quality requirements; all low-level/trivial tests are bad. These lack the context gate demanded by Iron Bro.
 
@@ -74,7 +75,7 @@
 
 ## Status and next steps
 
-- Batch 1: chapters 1–5 of 11 reviewed; further chapters are not yet claimed.
+- Batch 1: chapters 1–5 of 11 reviewed; **1 newly created signal** (TE-045), **9 existing signals substantively enriched** (TE-002, TE-004, TE-006, TE-007, TE-011, TE-012, TE-015, TE-020, TE-021), and **1 existing signal receiving publication attribution only** (TE-017); further chapters are not yet claimed.
 - Batch 2: read chapters 6–10 and amend the same branch/PR.
 - Batch 3: chapter 11 followed by full-catalog overlap review, source-reference checks, metadata validation and a final PR review.
 - **Limitations:** editorial source audit and structural review are not a substitute for running the repository's formatter/schema ingestion/CI in an executable checkout; no CI success is asserted here.
