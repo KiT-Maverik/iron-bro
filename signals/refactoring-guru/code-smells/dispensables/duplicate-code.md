@@ -36,6 +36,8 @@ supportingPublications:
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-architecture-a-craftsmans-guide-to-software-structure-and-design/P200000009528/9780134494166
   - title: "Clean Code (2nd ed.), Chapter 18 — Simple Design: Minimize Duplication and Accidental Duplication, pp. 337–339"
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
+  - title: "Clean Architecture (James Grenning), Chapter 29 — DRY Conditional Compilation Directives (supplied PDF p. 207)"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-architecture-a-craftsmans-guide-to-software-structure-and-design/P200000009528/9780134494166
 reporter: null
 ---
 
@@ -52,10 +54,14 @@ Bug fixes and policy changes may reach only one copy, leaving inconsistent outpu
 Chapter 8 of the second edition explicitly separates **essential duplication**, which should evolve with one actor's rule, from **accidental duplication**, whose owners have distinct reasons to change. The latter must not be merged just because the fragments look alike. Confirm shared policy ownership and change history before extracting a shared helper, even when an identical traversal or calculation is copied into two modules. 
 Compare copied fragments, similar operations in siblings and differently written algorithms with the same contract. Check that inputs, outputs, error handling and evolution genuinely coincide; ask whether one expected change must update all copies. Chapter 16 proposes a decisive change-driver check: if a change to one instance must also be made to the other, the duplication is likely genuine; if two visually similar use-case screens, algorithms or data structures are expected to evolve for different reasons, treating them as one abstraction can create harmful coupling. Verify with requirements and representative history, not just textual similarity. A repeated test setup or deliberate independent bounded-context implementation may be legitimate. **AR-008** concerns creation of a parallel implementation; for one duplicate root cause, report a single finding.
 
+**Hardware-target selector check (Chapter 29):** search repeated compile-time target decisions such as `#ifdef BOARD_V2` across otherwise reusable application modules. Confirm that the repeated condition is one common **platform-selection decision** that must be updated together; a single conditional in a board driver is not a duplicate-code defect. When substantial code differs legitimately by target, do not combine unrelated implementations merely because their macros match.
+
 ## Remediation
 Use **Extract Method** within one class; for sibling subclasses, evaluate **Pull Up Field**, **Pull Up Constructor Body** or **Form Template Method** only if the shared hierarchy is sound. For unrelated classes, **Extract Class** and composition may be preferable to **Extract Superclass**. Use **Substitute Algorithm** when truly equivalent algorithms can be consolidated. **Consolidate Conditional Expression** or **Consolidate Duplicate Conditional Fragments** addresses repeated condition logic. Capture representative behavior and edge cases before deduplicating; sharing code that will evolve independently creates coupling.
 
 When copies differ only in legitimate data values, **Parameterize Method** instead of retaining one method per constant. For siblings, **Pull Up Method** after aligning both contracts and behavior; **Pull Up Field** only for the same domain property, and **Pull Up Constructor Body** only when initialization order and invariants match. **Form Template Method** can share an algorithm sequence while leaving true variant steps in subclasses. **Extract Superclass** only for a genuine subtype abstraction; otherwise favor composition.
+
+For genuinely repeated hardware selection policy, centralize board/processor binding in a HAL, driver package or build configuration while preserving the target-specific branches where they belong. Verify builds for supported targets and off-target test configurations; avoid replacing clear local platform variants with opaque global behavior.
 
 ## Exceptions
 
@@ -63,3 +69,5 @@ Chapter 18 explicitly states that nearly identical code serving distinct actors 
 Similar syntax can implement different domain obligations, or duplication may intentionally isolate independent modules, deployment boundaries or readable tests. In particular, two initially identical screens for independent use cases can be valid deliberate duplication, and a persistence DTO and view model can legitimately share fields without sharing their lifecycle. Do not collapse copies if the extracted abstraction is less clear than the original implementations.
 
 **Clean Architecture source note (Chapter 16):** Robert C. Martin, *Clean Architecture*, Chapter 16 (supplied PDF pp. 129–130), separates **true duplication** (copies expected to require the same future edit) from **accidental duplication** (similar code owned by independently evolving use cases). He uses similar UI screens, algorithms, queries and data structures as examples where eager consolidation can misplace responsibility. This directly supports RG-CS-014's evidence rule and false-positive checks; it is not a recommendation to preserve every copy.
+
+**Clean Architecture source note (Chapter 29):** James Grenning, 'Clean Embedded Architecture,' in Robert C. Martin's *Clean Architecture* (supplied PDF p. 207), describes thousands of scattered `#ifdef BOARD_V2` switches and recommends confining hardware selection behind a HAL with linker/runtime binding where viable. This supports **RG-CS-014** when selectors duplicate the same change decision; it is not a blanket rule against conditional compilation.
