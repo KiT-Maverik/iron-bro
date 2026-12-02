@@ -287,4 +287,52 @@ The book's Appendix on UML data-model notation (source PDF pp. 302 onward) defin
 
 All **11 / 11 chapters** reviewed. Across the complete PR: **10 new signal IDs DB-015–DB-024**, including DB-024 from Chapter 11. Final independent validation of all changed records and the PR is recorded in the section below when available. No chapter was skipped.
 
+
+## Final cross-chapter audit — 2 December 2026
+
+### Inventory and coverage
+
+- **11 / 11 chapters analyzed** from the user-provided **356-page original PDF**. Chapter 6–10 coverage lists all 66 named refactorings; chapter 11 lists all five transformations. Appendix UML notation was reviewed for key/reference overlap, with no independent new signal.
+- **New signal files:** DB-015, DB-016, DB-017, DB-018, DB-019, DB-020, DB-021, DB-022, DB-023, DB-024 (**10 total**).
+- **Pre-existing signal files substantively enriched:** DB-004, DB-008, DB-009, AR-005, AR-010, AR-015, AR-019, AR-026, AR-027, REL-013, SQLA-003, SQLA-005, SQLA-014, SQLA-024, SQLA-025 (**15 total**).
+- **Pre-existing signal files with publication attribution only:** SQLA-004, SQLA-008, SQLA-010, SQLA-012, SQLA-020, SQLA-028 (**6 total**).
+- Total: **31 signal documents** plus this analysis document = **32 changed files**.
+- The audit recorded **15** candidate rules rejected/folded in Batch 1, **12** in Batch 2 and **7** in Batch 3. These are editorial candidate decisions, not a statistical measure of all possible ideas in the book.
+
+### Semantic-uniqueness checks
+
+| New signal | Distinct diagnostic mechanism | Nearest existing coverage (do not double-report same evidence) |
+| --- | --- | --- |
+| DB-015 | One stored column conflates incompatible independent business facts | SQLA-001 for packed collections; DB-017 for encoded fields |
+| DB-016 | One table hosts entity kinds with divergent invariants but no effective separation | SQLA-006 for EAV; SQLA-028 for functional-dependency anomalies |
+| DB-017 | Encoded scalar hides independently queried/constrained domain attributes | SQLA-001 for packed relational lists; DB-015 for multiple different meanings |
+| DB-018 | Enforced cascade removes separately owned/lifecycle-independent records | SQLA-005 for *missing* required referential integrity |
+| DB-019 | Soft-deletion visibility/lifecycle contract inconsistent across normal paths | REL-006 for retention growth, not visibility |
+| DB-020 | Same domain value persists under uncoordinated equivalent encodings | SQLA-010 for vocabulary in DDL; AR-015 for multiple independently edited sources |
+| DB-021 | Shared scalar business invariant can be bypassed by some database writers | SQLA-003 for business uniqueness; SQLA-005 for FK/parent validity |
+| DB-022 | Independently combinable traits encoded as a mutually exclusive type set | DB-015 for an overloaded field with unrelated facts |
+| DB-023 | Audit-required mutations lack complete history/actor attribution | SQLA-025 for no execution-level verification of database guarantees |
+| DB-024 | Consequential bulk DML targets an unverified/wrong row population | SQLA-024 for reproducibility; DB-009 for cutover; API-019 for destructive API scope |
+
+All new documents are **investigation leads**, not automatic defects. Each describes inspectable repository constructs, causal risks, false-positive gates and an implementation-level remedy.
+
+### Source-fidelity review
+
+- Reopened the actual supplied PDF and checked the explicitly cited examples for the 10 new signals: database smells (**PDF p. 43**); standard codes and common formats (**pp. 169, 189–191**); column constraints (**p. 186**); combinable type properties (**p. 200**); cascade deletion (**p. 216 onward**); soft delete (**pp. 223–225**); change history (**pp. 227–229**); final transformations (**pp. 286–301**).
+- The final chapter's *Figure 11.2* backfill (PDF p. 292) and *Figure 11.4* aggregate view (PDF p. 296) are examples, not explicit author warnings. DB-024 and DB-004 transparently distinguish our contextual risk analysis from the authors' stated instructions.
+- The named historical Oracle/JDBC/Hibernate implementation choices remain **illustrative**, not mandatory modernization advice. Triggers, views, stored methods, hard/soft deletion and denormalization are evaluated conditionally.
+- Every changed signal contains the structured publication reference to the 2006 book; records cite an appropriate chapter, section, named example or source-PDF page range. The published source URL is the same official InformIT/Pearson title/ISBN entry for all.
+- Each new signal and materially updated existing signal contains a Problem, Consequences, Detection, Remediation and Exceptions section; no new `legacyId` was invented.
+
+### Repository validation and limitations
+
+- **Static audit performed:** 31 changed signal files checked for file-name/ID agreement, a single structured book citation, supporting-publication URL, required YAML header fields, allowed canonical categories, and key diagnostic headings. No substantive format/metadata error detected. The two full-title bibliography labels DB-018 and DB-019 were also manually verified after a narrow short-title checker produced false alarms.
+- **Catalog overlap:** checked against existing database, SQL-antipattern, architecture, reliability and API signals, including the newer `master` branch. DB-015–DB-024 did not conflict with existing DB filenames at the time of this audit. A final recheck is still prudent if concurrent PRs change the catalog before merge.
+- **Pull request:** single draft [PR #70](https://github.com/KiT-Maverik/iron-bro/pull/70) targeting `master`; no open inline review threads or PR comments were returned; GitHub REST reported clean mergeability at inspection time.
+- **Automated validation limitation:** no GitHub Actions PR/push workflow runs or combined status checks were returned for the reviewed head. Repository-wide executable build, formatting and test commands were **not run**, because the container cannot fetch the remote repository. Therefore **CI is unverified**, not claimed to pass. Only source/metadata editorial validation is established.
+- **Source and data limitations:** no real application database or production incident was inspected; findings are literature-derived proposals. Bibliographic chapter locators were inspected from the provided PDF, but no external claim of official modern endorsement has been made.
+- **Open technical questions:** none that block adding the reviewed signals. The remaining operational work is ordinary human PR review and any repository CI required by the maintainer; do not treat missing CI as an implicit pass.
+
+**Full-book analysis and substantive editorial review complete. Do not merge without explicit owner approval.**
+
 All cited findings must be independently corroborated from inspected repository artifacts before an agent reports a concrete defect.
