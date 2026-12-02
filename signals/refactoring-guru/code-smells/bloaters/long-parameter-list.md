@@ -26,9 +26,9 @@ supportingPublications:
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
   - title: "Clean Code (2nd ed.), Chapter 8 — Function Heuristics: Function Arguments and Flag Arguments, pp. 159–163"
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
-reporter: null
   - title: "Dan Vanderkam, Effective TypeScript (2nd ed., 2024), Item 38 — Avoid Repeated Parameters of the Same Type"
     link: https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/same-type-params.md
+reporter: null
 ---
 
 # Long Parameter List
