@@ -1,6 +1,6 @@
 # AI engineering — provider-published engineering signals
 
-These are **contextual engineering review leads**, not product-specific bug lists, unconditional rules or claims of production incidents. Validate the actual code, autonomy need, trust boundaries, tool effects and project trade-offs before opening a finding. All twenty-three new candidates use canonical category `ai-engineering`, `source: ai`, `basis: literature-derived`, explicit `reporter: null`, and per-record supporting publications.
+These are **contextual engineering review leads**, not product-specific bug lists, unconditional rules or claims of production incidents. Validate the actual code, autonomy need, trust boundaries, tool effects and project trade-offs before opening a finding. All twenty-two new candidates use canonical category `ai-engineering`, `source: ai`, `basis: literature-derived`, explicit `reporter: null`, and per-record supporting publications.
 
 ## Signal index
 
@@ -8,7 +8,6 @@ These are **contextual engineering review leads**, not product-specific bug list
 | --- | --- |
 | [AI-001](AI-001.md) | Autonomous Agent Loop Replaces a Deterministic Workflow |
 | [AI-002](AI-002.md) | Agent Loop Has No Effective Stop or Recovery Boundary |
-| [AI-003](AI-003.md) | Untrusted Agent Content Is Promoted to Control Instructions |
 | [AI-004](AI-004.md) | High-Impact Agent Actions Are Not Reviewed Against Exact Arguments |
 | [AI-005](AI-005.md) | Agent Handoff Output Bypasses Routing or Authorization Validation |
 | [AI-006](AI-006.md) | Agent Evaluation Verifies Answers but Not Actions or Outcomes |
@@ -36,9 +35,9 @@ These are **contextual engineering review leads**, not product-specific bug list
 | --- | --- |
 | [Anthropic — Building effective agents](https://www.anthropic.com/research/building-effective-agents) | AI-001, AI-002 |
 | [OpenAI — Running agents](https://developers.openai.com/api/docs/guides/agents/running-agents) | AI-002, AI-008 |
-| [OpenAI — Guardrails and human review](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals) | AI-003, AI-004, AI-005 |
-| [OpenAI — Designing AI agents to resist prompt injection](https://openai.com/index/designing-agents-to-resist-prompt-injection/) | AI-003 |
-| [Microsoft — Transparency Note for Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/agents/transparency-note) | AI-003, AI-004, AI-005 |
+| [OpenAI — Guardrails and human review](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals) | SE-005, AI-004, AI-005 |
+| [OpenAI — Designing AI agents to resist prompt injection](https://openai.com/index/designing-agents-to-resist-prompt-injection/) | SE-005 |
+| [Microsoft — Transparency Note for Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/agents/transparency-note) | SE-005, AI-004, AI-005 |
 | [OpenAI — Evaluate agent workflows](https://developers.openai.com/api/docs/guides/agent-evals) | AI-006 |
 | [Anthropic — Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) | AI-006 |
 | [Google Cloud — A developer's guide to production-ready AI agents](https://cloud.google.com/blog/products/ai-machine-learning/a-devs-guide-to-production-ready-ai-agents) | AI-006 |
@@ -97,7 +96,7 @@ Provider publications are evidence for context-sensitive diagnosis; neither all 
 | [OpenAI — Testing Agent Skills Systematically with Evals](https://developers.openai.com/blog/eval-skills) | AI-006 |
 | [Google Cloud — Migrate to the latest Gemini models](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/migrate) | AI-012 |
 | [AWS — Develop fallback behavior and error handling for tool invocations](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentops04-bp03.html) | AI-002 |
-| [AWS — Security design principles](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/security-design-principles.html) | AI-011, AI-003 |
+| [AWS — Security design principles](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/security-design-principles.html) | AI-011, SE-005 |
 | [AWS — Secure agent tool usage](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec02.html) | AI-004 |
 | [Anthropic — How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) | AI-009 |
 | [OpenAI — Structured model outputs](https://developers.openai.com/api/docs/guides/structured-outputs) | AI-014 |
@@ -127,7 +126,7 @@ All new records explicitly identify publishing companies; no individual author e
 | [NVIDIA — Output Rail Streaming Configuration](https://docs.nvidia.com/nemo/guardrails/configure-guardrails/yaml-schema/streaming/output-rail-streaming) | AI-017 |
 | [NVIDIA — AI Runtime Security FAQ](https://docs.nvidia.com/nemo/guardrails/resources/runtime-security-faq) | AI-017 |
 | [Mistral AI — Known limitations: function calling and JSON mode](https://docs.mistral.ai/resources/known-limitations) | AI-018, AI-007, AI-014 |
-| [Meta — Prompt Guard Model Card](https://github.com/meta-llama/PurpleLlama/blob/main/Prompt-Guard/MODEL_CARD.md) | SE-005, AI-003 |
+| [Meta — Prompt Guard Model Card](https://github.com/meta-llama/PurpleLlama/blob/main/Prompt-Guard/MODEL_CARD.md) | SE-005, SE-005 |
 | [AWS — AGENTCOST04-BP01 Design cost effective tool selection to minimize unnecessary invocations](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentcost04-bp01.html) | AI-019 |
 | [AWS — Memory, context, and RAG optimization](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentperf03.html) | CX-002 |
 | [AWS — Agent cost governance and continuous optimization](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentcost07.html) | AI-002 |
@@ -147,12 +146,16 @@ Meta's classifier limitations corroborate existing prompt-injection signals; the
 
 - Retrieval-time authorization belongs primarily to existing `SE-014`; its provider evidence should enrich that signal, not introduce a second finding for the same unauthorized document read.
 - Source deletion/revocation propagation is independently actionable only when derived artifacts remain accessible after permissions or content change (AI-021).
-- Agent state poisoning (AI-020) concerns persisted false *facts*, whereas AI-003 concerns hostile content promoted into *instructions* and AI-011 concerns tenant boundaries.
+- Agent state poisoning (AI-020) concerns persisted false *facts*, whereas SE-005 concerns hostile content promoted into *instructions* and AI-011 concerns tenant boundaries.
 - Retrieval-grounding (AI-022) is not equivalent to tool-trajectory evaluation (AI-006); relevance and factual entailment are separately testable.
 - Retrieval fallback (AI-023) is intentionally conditional on a task's real freshness contract; no blanket requirement to fail closed for every read.
 
 ## Fourth batch — enrichment of existing records
 
-New provider references were added directly to [SE-014](../security/SE-014.md), [AI-001](AI-001.md), [AI-003](AI-003.md), [AI-006](AI-006.md), [AI-007](AI-007.md), [AI-011](AI-011.md), [AI-013](AI-013.md), [AI-019](AI-019.md), [CX-002](../context/CX-002.md) and [SE-005](../security/SE-005.md). These include Microsoft Foundry RAG, Azure Architecture Center, Microsoft AI observability, AWS Agentic AI Lens and AWS AI security guidance.
+New provider references were added directly to [SE-014](../security/SE-014.md), [AI-001](AI-001.md), [SE-005](SE-005.md), [AI-006](AI-006.md), [AI-007](AI-007.md), [AI-011](AI-011.md), [AI-013](AI-013.md), [AI-019](AI-019.md), [CX-002](../context/CX-002.md) and [SE-005](../security/SE-005.md). These include Microsoft Foundry RAG, Azure Architecture Center, Microsoft AI observability, AWS Agentic AI Lens and AWS AI security guidance.
 
 **Mapping:** SE-014 is the canonical broad object-authorization signal for retrieval-time ACL failures, while AI-021 is limited to changes in source access that do not propagate to derived RAG artifacts. AI-020 concerns persistent factual contamination, AI-022 answer-to-evidence correctness, and AI-023 freshness misrepresentation after retrieval failure. No duplicate AI-024 was created for merely reading from a knowledge base without a model-based reasoner.
+
+## Semantic consolidation during code-signal review
+
+The original draft candidate `AI-003` was **not retained as a separate new signal**: it described the same untrusted-instruction control-boundary failure as the existing [SE-005](../security/SE-005.md). Its diagnostic content and supporting publications were transferred into SE-005 while preserving `SE-005` and its legacy ID. The resulting catalog should report only one finding for that failure mode. Numbering gaps among unmerged draft IDs are intentional; existing published IDs were not renumbered.
