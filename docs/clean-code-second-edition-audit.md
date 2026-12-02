@@ -1,6 +1,6 @@
 # Clean Code, Second Edition — differential signal audit
 
-**Status:** the supplied EPUB is verified. **Sequential complete-review progress: Chapters 1–36 of 37; Chapter 37 and the appendix remain pending for this method.** All fifteen new second-edition candidates, including CC-056 sourced from Chapter 32, have now had their source chapters re-audited sequentially. Final Chapter 37, the appendix, and independent cross-catalog technical review remain outstanding. **Not a claim of a completed 37-chapter close reading.** This is a stacked follow-up to [PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31), based on its `content/clean-code` branch.
+**Status:** the supplied EPUB is verified. **Sequential complete-review progress: all 37 chapters and The Clean Code Debate appendix (printed pp. 561–614) have now been reviewed in source order.** All sixteen new second-edition candidates, including CC-056 (Chapter 32) and CC-064 (appendix), have now had their supporting passages and source chapters examined. Remaining work concerns cross-catalog technical review, metadata checks, executable repository tests and independent editorial validation. The source-order chapter-and-appendix reading is complete. This is a stacked follow-up to [PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31), based on its `content/clean-code` branch.
 
 ## Editions and source integrity
 
@@ -678,9 +678,44 @@ The original batch of ten candidates is **literature-derived**, **not a report o
 
 **Source:** OEBPS/xhtml/ch36.xhtml, one short section after the chapter heading. **Decision: 0 new IDs, 0 changes.** The text calls for professional respect without discrimination. This is important interpersonal conduct, **not** a machine-checkable warning about a code fragment; the review agent must not infer a developer's identity, beliefs or personal attributes from source code.
 
-### Chapter 37 and The Clean Code Debate appendix
+### Chapter 37 — Never Stop Learning (printed pp. 555–556): complete
 
-**Not yet sequentially reviewed.** The remaining source is Chapter 37 (Never Stop Learning, pp. 555–556) and the debate appendix (pp. 561–614). Next batch: **Chapter 37 + appendix**, then final cross-catalog duplicate/category and source-integrity review.
+**Primary source:** supplied second-edition EPUB `OEBPS/xhtml/ch37.xhtml` (read in full). **Decision: 0 new signals, 0 enrichment.** This chapter completes the author's ten professional commitments but does not present a demonstrable source-code quality problem.
+
+| Source passage | Decision and distinction |
+| --- | --- |
+| Learn across static, dynamic, functional, procedural, logic and stack languages (p. 555) | **Not a code-review finding.** Familiarity with multiple paradigms can improve engineering judgment but agent inspection cannot confirm a person's professional education from the presence of one language in a repository |
+| Read old and new literature, study frameworks and methodologies (p. 555) | **Not promoted.** A programmer may use established patterns correctly without citing books, and code cannot prove the author has or has not read them |
+| Responsibility for training and the stated 50–60 weekly work hours (p. 556) | **Not promoted.** These are Martin's personal career/workload recommendations, not universal professional obligations or machine-checkable quality criteria. No signal about insufficient hours or employer-provided training |
+
+### Appendix — The Clean Code Debate (printed pp. 561–614): complete
+
+**Primary source:** supplied EPUB `OEBPS/xhtml/app.xhtml`, full text and included Java code for both authors' PrimeGenerator rewrites, as well as the comments and TDD arguments. This is a debate **between Robert C. Martin and Dr. John Kenneth Ousterhout**, conducted September 2024–February 2025. Record the author's individual position explicitly: disagreement in the source is **not a universal Clean Code rule**.
+
+**Decision: 1 new narrow signal, `CC-064`** (*Performance-Critical Refactor Discards Early Termination*, from measured PrimeGenerator regression, pp. 599–603). Existing `AR-009`, `CC-045`, `CC-018`, `DO-001`, `DO-002`, `CC-022`, `CC-037`, `TE-006` and `TE-011` enriched with separate appendix source citations. The two relevant Refactoring.Guru records—`RG-CS-001` Long Method and `RG-RT-001` Unnecessary Method Indirection—were enriched on their owning PR #30, not copied into PR #39.
+
+| Original appendix section | Decision and source-based qualification |
+| --- | --- |
+| Introductions (pp. 561–563) | **Not a new signal.** Both authors state the engineering aim is to make systems understandable and modifiable; Ousterhout frames complexity as amount/accessibility of required information and Martin emphasizes code readers. This is a diagnostic objective, not an independently reproducible defect |
+| Method Length (pp. 563–575) | **Enrich `AR-009`, `CC-045`, `CC-018`, `RG-CS-001`, `RG-RT-001`.** Ousterhout favors *deep* interfaces and warns that many shallow, entangled methods can hide essential cross-call state. Martin favors more named decomposition, but agrees it can go too far. In PrimeGenerator, `isMultipleOfNthPrimeFactor` indirectly requires `candidate` to increase monotonically across invocations. A long cohesive algorithm can be clearer than several entangled small helpers; a useful short named function is not automatically shallow |
+| Method Length Summary (pp. 575–576) | **No new rule.** They agree modularity matters and over-decomposition is possible, but **disagree** about how much entanglement/extra navigation is justified and whether method order compensates. Do not encode an arbitrary 2–4/20-line limit or one level of abstraction as a categorical gate |
+| Comments (pp. 576–589) | **Enrich `DO-001`, `DO-002`, `CC-022`.** Ousterhout argues API comments and explanations of nonobvious algorithmic rationale are essential; Martin doubts redundant/stale comments and prefers intention-revealing code. They **both** allow useful comments and acknowledge misleading comments cost readers. They disagree on ordinary comment frequency and trust. Specific contract examples include hidden state mutation and why a prime's square is a valid starting multiple. Neither every comment nor every absence of Javadoc is a valid issue |
+| Comments Summary (pp. 589–591) | **No new rule.** Ousterhout says missing comments are more harmful and Martin reports high cost from inaccurate/redundant comments. These are opposing experiential assessments, not measured universal relative costs. Preserve both public and internal interface contract exceptions |
+| John's Rewrite of PrimeGenerator (pp. 591–596) | **`DO-002`, `CC-045`, `AR-009`.** Ousterhout's single-method rewrite uses explanatory comments for the nonobvious sieve algorithm; Martin accepts that it is clearer than earlier code but finds real inaccuracies or confusing terms in some comments (e.g. a claim of odd multiples includes the even multiple of 2). Check actual accuracy/reader benefit, not density or the author's preferred approach |
+| A Tale of Two Programmers (pp. 596–599) | **`DO-001` and `DO-002` safeguard:** each author struggles to explain a mechanism familiar to them: names may be opaque and comments may be wrong. They agree other readers should review such explanations. A source comment's mere existence is not evidence that necessary contract knowledge is discoverable |
+| Bob's Rewrite of PrimeGenerator2 (pp. 599–603) | **NEW `CC-064`.** Martin's first rewrite splits a formerly early-exiting candidate scan into a full update of all tracked multiples followed by a second test. Ousterhout reports 5–10× extra loop iterations and a 3–4× slowdown on his tested inputs. Martin accepts the problem and revises the code; both report later timings. **These are author-reported measurements, not independently re-run benchmarks**. Only report if a real refactor introduces unnecessary unconditional scanning on a relevant performance-sensitive path. The narrow performance regression is distinct from `CC-037` (missing behavior-preservation verification) and generic abstraction cost `AR-009`. No new signal merely for using a labeled `continue`—the authors disagree on its readability |
+| Test-Driven Development (pp. 603–612) | **Enrich `CC-037`, `TE-006`, `TE-011`.** Ousterhout supports prompt small *code-first bundles* then complete tests, worries about TDD's focus on tactical increments, and values initial design. Martin explains TDD's three laws, Red–Green–Refactor, test feedback and intentional design alongside small cycles. Both agree unit tests and safe refactoring are essential, and either disciplined method can produce good outcomes. The source contains **no comparative empirical evidence establishing TDD or bundling as globally superior**; do not signal TDD usage or absence |
+| TDD Summary (pp. 612–613) | **No new method mandates.** They continue to disagree about typical risks/benefits and agree that disciplined TDD and bundling can both yield acceptable designs. Diagnosis requires an actual observed coupling, missing test, or unsafe refactor, not selection of one workflow |
+| Closing Remarks (pp. 613–614) | **Not a new signal.** Ousterhout maintains that short-methods/no-comments/TDD prescriptions can obscure design trade-offs; Martin respectfully disagrees and says some of Ousterhout's ideas informed the second edition. This appendix expressly undercuts treating one author’s subjective preference as Iron Bro's absolute standard |
+
+**Appendix signal dedup map:** `CC-064` = objectively relevant lost early exit/full traversal in a performance-sensitive refactor; `CC-037` = meaningful change claimed to preserve a verified contract without proportionate validation; `AR-009`/`RG-RT-001` = shallow or redundant abstraction; `CC-045` = discoverability of actually intertwined implementation; `CC-018` = hidden cross-call precondition; `DO-002` = important contract/rationale inaccessible where needed; `DO-001` = demonstrably redundant or misleading documentation. A single PrimeGenerator example may illustrate several, but an agent should report one primary root cause and avoid stacking generic labels.
+
+**Source attribution:** The book includes both sides. In particular, assertions that missing comments cost Ousterhout more, that Martin finds misleading comments dangerous, and the reported 3–4× PrimeGenerator slowdown are **speaker-attributed statements**, not independent experimental facts established by Iron Bro.
+
+### Sequential source reading complete
+
+All 37 main chapters and the appendix have been reviewed from the supplied second-edition EPUB. The next phase is *catalog verification*, not inventing additional work from the book: validate the 16 new signals' categories, frontmatter, source locators, duplicates against PR #31 and PR #30, and run executable repository quality checks if an environment can be accessed. Keep PR #39 in Draft until those gates are satisfied.
+
 
 
 
@@ -726,13 +761,13 @@ Legend: **Sequential source audit complete** = the chapter has been read in orde
 | 34 | Work as a Team | **Sequential complete:** 0 new, 0 enriched; collaboration/co-location are organizational practices, not code defects |
 | 35 | Estimate Honestly and Fairly | **Sequential complete:** 0 new, 0 enriched; uncertainty/PERT and commitments belong to project planning, not code-review signals |
 | 36 | Respect for Fellow Programmers | **Sequential complete:** 0 new, 0 enriched; professional respect is not a source-code finding |
-| 37 | Never Stop Learning | Screened; professional value, not a standalone code signal |
-| Appendix | Clean Code Debate | TOC inspected; inspect substantive objections/qualifications before closing audit |
+| 37 | Never Stop Learning | **Sequential complete:** 0 new, 0 enriched; professional learning and work-hour preferences not source-code findings |
+| Appendix | Clean Code Debate | **Sequential complete:** **new CC-064**; balanced Martin/Ousterhout method, comment and TDD debate; 9 existing signals + 2 PR #30 signals enriched |
 
 ## Remaining validation and editorial work
 
 - [x] Verify the supplied second-edition EPUB metadata, full chapter list and the passages used for new records.
-- [x] Add fourteen testable **candidate** signals (`CC-049`–`CC-062`) with chapter/page-specific second-edition references, subject to independent editorial verification and possible consolidation.
+- [x] Add sixteen contextual **candidate** signals (`CC-049`–`CC-064`) with chapter/page-specific second-edition references, subject to final cross-catalog technical review and possible consolidation.
 - [ ] Finish close reading of the **screened** chapters and the debate appendix; revisit all candidate additions.
 - [ ] Check original first-edition passages and PR #30 overlaps where a distinction is borderline.
 - [ ] Validate every new signal's frontmatter, category names, attribution, links, internal references and source fidelity; run executable repository checks where possible.
