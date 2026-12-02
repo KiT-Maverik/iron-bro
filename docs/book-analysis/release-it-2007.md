@@ -15,8 +15,8 @@ One **draft PR** for all 18 chapters. Analyze sequentially in batches of five; a
 | 1 | Introduction | Analyzed | Scope/target framing only; no standalone code signal |
 | 2 | Case Study: The Exception That Grounded an Airline | Analyzed | REL-001, REL-002, REL-003; cross-service failure propagation |
 | 3 | Introducing Stability | Analyzed | REL-002 and REL-006; resilience and longevity framing |
-| 4 | Stability Antipatterns | Analyzed | REL-002–005, REL-007–009, TE-025; existing signal attribution |
-| 5 | Stability Patterns | Analyzed | REL-004, REL-006, REL-007, TE-025; existing signal attribution |
+| 4 | Stability Antipatterns | Analyzed | REL-002–005, REL-007–009, RI-TE-001; existing signal attribution |
+| 5 | Stability Patterns | Analyzed | REL-004, REL-006, REL-007, RI-TE-001; existing signal attribution |
 | 6 | Stability Summary | Pending | — |
 | 7 | Case Study: Trampled by Your Own Customers | Pending | — |
 | 8 | Introducing Capacity | Pending | — |
@@ -47,7 +47,7 @@ One **draft PR** for all 18 chapters. Analyze sequentially in batches of five; a
 | REL-007 | Repeated expensive calls continue against a persistently failing dependency | Ch. 4, §§4.1, 4.3, 4.9; Ch. 5, §§5.1–5.2 |
 | REL-008 | Peer coordination creates superlinear connection/message growth | Ch. 4, §4.7 |
 | REL-009 | Critical availability target depends on unprotected less-available services | Ch. 4, §4.10; Ch. 5, §§5.2–5.3, 5.8 |
-| TE-025 | Tests omit failures below a cooperating application's response layer | Ch. 2, §2.5; Ch. 4, §4.1; Ch. 5, §5.7 |
+| RI-TE-001 | Tests omit failures below a cooperating application's response layer | Ch. 2, §2.5; Ch. 4, §4.1; Ch. 5, §5.7 |
 
 ### Existing catalog: publication attribution and enrichment
 | Signal | Disposition | Source and substantive addition |
@@ -57,7 +57,7 @@ One **draft PR** for all 18 chapters. Analyze sequentially in batches of five; a
 | BE-008 — Unbounded Pending Work Accumulation Under Overload | **Enriched** | Ch. 4, §§4.4, 4.8–4.9; Ch. 5, §5.5; added upstream/back-end capacity and critical transaction-mix investigation |
 | API-001 — Unbounded Collection API Response | Supporting Publications only | Ch. 4, §4.11; Ch. 5, §5.1 |
 | DB-002 — Unbounded Database Result Materialization | Supporting Publications only | Ch. 4, §4.11 |
-| TE-017 — Missing Negative Path Coverage | Supporting Publications only | Ch. 4, §4.1; Ch. 5, §5.7; TE-025 is narrower to transport/protocol faults |
+| TE-017 — Missing Negative Path Coverage | Supporting Publications only | Ch. 4, §4.1; Ch. 5, §5.7; RI-TE-001 is narrower to transport/protocol faults |
 | API-006 — Underspecified Machine-Readable API Errors | **Enriched** | Ch. 5, §§5.2, 5.5; added distinction between input and dependency failures to prevent bad retry/breaker decisions |
 | BE-007 — Unconditional Retry of Permanent Failures | Supporting Publications only | Ch. 5, §§5.1, 5.5 |
 
@@ -65,9 +65,9 @@ One **draft PR** for all 18 chapters. Analyze sequentially in batches of five; a
 | Section | Outcome | Reasoning |
 | --- | --- | --- |
 | Ch. 1, 1.1–1.6 | None new | Production readiness, lifecycle economics and pragmatic architecture are evaluation principles; not independently detectable failure mechanisms without concrete evidence |
-| Ch. 2, 2.1–2.5 | REL-001, REL-002, REL-003; TE-025 | Exception-induced resource leak, connection-pool exhaustion and a misleading HTTP-only health check in the airline incident; negative/fault tests demonstrate failure propagation |
+| Ch. 2, 2.1–2.5 | REL-001, REL-002, REL-003; RI-TE-001 | Exception-induced resource leak, connection-pool exhaustion and a misleading HTTP-only health check in the airline incident; negative/fault tests demonstrate failure propagation |
 | Ch. 3, 3.1–3.5 | REL-002, REL-006; REL-004 | Failure modes and chain-of-failure explain bounded waits, steady-state longevity and containment; general resilience aspirations are not separate signals |
-| Ch. 4, 4.1 Integration Points | REL-005, REL-007, TE-025; BE-005 | Stale sockets, faults and timeouts; client library details from 2007 are not modern universal assumptions |
+| Ch. 4, 4.1 Integration Points | REL-005, REL-007, RI-TE-001; BE-005 | Stale sockets, faults and timeouts; client library details from 2007 are not modern universal assumptions |
 | Ch. 4, 4.2 Chain Reactions | REL-004 | Workload and failure-domain coupling; no separate near-duplicate “chain reaction” signal |
 | Ch. 4, 4.3 Cascading Failures | REL-002, REL-004; BE-004 | Pool/resource exhaustion and repeated calls transmit failure between services |
 | Ch. 4, 4.4 Users | BE-008, REL-004 | Oversized sessions and workload mix; “users are risky” is not a usable signal |
@@ -84,7 +84,7 @@ One **draft PR** for all 18 chapters. Analyze sequentially in batches of five; a
 | Ch. 5, 5.4 Steady State | REL-006 | Capacity/retention/automatic reclamation across logs, data, memory |
 | Ch. 5, 5.5 Fail Fast | BE-008, API-006, BE-007 | Reject impossible work early; do not confuse invalid input with dependency outage |
 | Ch. 5, 5.6 Handshaking | BE-008, REL-004 | Backpressure/admission control and workload isolation; avoid new duplicate of bounded pending work |
-| Ch. 5, 5.7 Test Harness | TE-025; TE-017 | Inject transport-level failures while preserving existing negative-path coverage |
+| Ch. 5, 5.7 Test Harness | RI-TE-001; TE-017 | Inject transport-level failures while preserving existing negative-path coverage |
 | Ch. 5, 5.8 Decoupling Middleware | REL-004, REL-007, REL-009 | Temporal coupling and fault containment; synchronous communication is a legitimate choice when bounded and appropriate |
 
 ### Rejected or consolidated candidate interpretations (11 groups)
@@ -98,7 +98,7 @@ One **draft PR** for all 18 chapters. Analyze sequentially in batches of five; a
 8. All-to-all peer communication is always wrong — false where membership is small, bounded or required by consensus.
 9. Every external call must use a circuit breaker — excessive unconditional prescription; REL-007 requires outage evidence.
 10. All synchronous RPC should be replaced with messaging — not a sound universal trade-off; investigate actual availability and semantics.
-11. Every test must reproduce every possible transport failure — excessively broad; TE-025 targets credible, consequential paths.
+11. Every test must reproduce every possible transport failure — excessively broad; RI-TE-001 targets credible, consequential paths.
 
 ### Cross-PR deduplication and open issues
 - Current master already includes API-001, API-006, BE-004, BE-005, BE-007, BE-008, DB-002 and TE-017. Enriched these files directly; no duplicate “new” records.
@@ -112,14 +112,14 @@ One **draft PR** for all 18 chapters. Analyze sequentially in batches of five; a
 - Verified PR diff consists of **19 files** (10 new signal files, 8 existing signal edits, 1 coverage document).
 - Checked all 10 new files for matching IDs, canonical category list shape, `source`, `basis`, explicit `reporter: null`, first-edition source citation and the five mandatory diagnostic sections plus Supporting publications: **10/10 passed**.
 - Checked the 8 existing edits for both YAML and body first-edition attribution, exactly once each, plus required sections: **8/8 passed**.
-- Cross-checked related PR branches for ID collisions. `TE-022` through `TE-024` are already used on the unmerged Clean Code branch; this PR uses `TE-025`. No matching `REL-001`–`REL-009` paths found on the checked sibling branches.
+- Cross-checked sibling branches for identifier collisions. `TE-022`–`TE-024` are already used on the Clean Code branch and `TE-025`–`TE-039` on xUnit Test Patterns PR #47. This PR uses the dedicated `RI-TE-*` namespace for its testing findings. No matching `REL-001`–`REL-009` paths were found on the checked sibling branches.
 - CI/check-runs are **not configured or not yet reported for this head** at the time of checking; do not call the full repository test suite green. No local complete checkout/build was available through this GitHub connector.
 - The external bibliographic link resolves to a 2007 first-edition Open Library record. Section references follow the user-provided 2007 PDF.
 
 ## Review checklist
 - [x] Chapters 1–5 examined, including chapter 1 with no new signal
 - [x] Batch 1 source-to-signal candidate decisions recorded
-- [x] Batch 1 cross-PR ID check completed (TE-025 avoids conflict with PR #31); recheck at integration
+- [x] Batch 1 cross-PR ID check completed (RI-TE-001 avoids conflict with PR #31); recheck at integration
 - [x] Batch 1 Supporting Publications cite first edition, 2007
 - [ ] Actionable detection, uncertainty, consequences, contextual remediation and exceptions
 - [x] Batch 1 metadata and publication presence checked statically (10 new + 8 modified records); full repository tests not executed
