@@ -26,11 +26,11 @@
 | 8. Detect Architectural Decay | 77–90 | Support Your Redesigns with Data; Analyze Temporal Coupling; Catch Architectural Decay; React to Structural Trends; Scale to System Architectures | **Reviewed — batch 2:** YCS-002 (architectural decay) and AR-015 (duplicate command knowledge) |
 | 9. Build a Safety Net for Your Architecture | 91–104 | Know What's in an Architecture; Analyze the Evolution on a System Level; Differentiate Between the Level of Tests; Create a Safety Net for Your Automated Tests; Know the Costs of Automation Gone Wrong | **Reviewed — batch 2:** TE-011 enriched for representation-coupled fixtures, TE-015 publication-only |
 | 10. Use Beauty as a Guiding Principle | 105–118 | Learn Why Attractiveness Matters; Write Beautiful Code; Avoid Surprises in Your Architecture; Analyze Layered Architectures; Find Surprising Change Patterns; Expand Your Analyses | **Reviewed — batch 2:** AR-006 enriched for expectations/patterns; YCS-002 extended to architecture boundaries |
-| 11. Norms, Groups, and False Serial Killers | 121–132 | Learn Why the Right People Don't Speak Up; Understand Pluralistic Ignorance; Witness Groupthink in Action; Discover Your Team's Modus Operandi; Mine Organizational Metrics from Code | Pending — batch 3 |
-| 12. Discover Organizational Metrics in Your Codebase | 133–145 | Let's Work in the Communication Business; Find the Social Problems of Scale; Measure Temporal Coupling over Organizational Boundaries; Evaluate Communication Costs; Take It Step by Step | Pending — batch 3 |
-| 13. Build a Knowledge Map of Your System | 147–161 | Know Your Knowledge Distribution; Grow Your Mental Maps; Investigate Knowledge in the Scala Repository; Visualize Knowledge Loss; Get More Details with Code Churn | Pending — batch 3 |
-| 14. Dive Deeper with Code Churn | 163–174 | Cure the Disease, Not the Symptoms; Discover Your Process Loss from Code; Investigate the Disposal Sites of Killers and Code; Predict Defects; Time to Move On | Pending — batch 3 |
-| 15. Toward the Future | 175–182 | Let Your Questions Guide Your Analysis; Take Other Approaches; Let's Look into the Future; Write to Evolve | Pending — batch 3 |
+| 11. Norms, Groups, and False Serial Killers | 121–132 | Learn Why the Right People Don't Speak Up; Understand Pluralistic Ignorance; Witness Groupthink in Action; Discover Your Team's Modus Operandi; Mine Organizational Metrics from Code | **Reviewed — batch 3:** team bias, commit-message language and process loss; no code-level signal from social indicators alone |
+| 12. Discover Organizational Metrics in Your Codebase | 133–145 | Let's Work in the Communication Business; Find the Social Problems of Scale; Measure Temporal Coupling over Organizational Boundaries; Evaluate Communication Costs; Take It Step by Step | **Reviewed — batch 3:** organizational cross-boundary co-change and contributor identity/alias ambiguity; enriched YCS-002 |
+| 13. Build a Knowledge Map of Your System | 147–161 | Know Your Knowledge Distribution; Grow Your Mental Maps; Investigate Knowledge in the Scala Repository; Visualize Knowledge Loss; Get More Details with Code Churn | **Reviewed — batch 3:** fragmentation and knowledge-map heuristics, not source-code defects; enriched YCS-002 |
+| 14. Dive Deeper with Code Churn | 163–174 | Cure the Disease, Not the Symptoms; Discover Your Process Loss from Code; Investigate the Disposal Sites of Killers and Code; Predict Defects; Time to Move On | **Reviewed — batch 3:** code churn, integration batching, regression exposure; new YCS-003 and enriched YCS-001/YCS-002 |
+| 15. Toward the Future | 175–182 | Let Your Questions Guide Your Analysis; Take Other Approaches; Let's Look into the Future; Write to Evolve | **Reviewed — batch 3:** source-aware method-level change clusters for AR-005; no speculative tooling signal |
 | Appendix A1. Refactoring Hotspots | 183–186 | Refactor Guided by Names | Pending — separately track after the numbered chapters |
 | Back matter | 187 onward | Bibliography; Index | Pending reference screening; these are not additional substantive chapters |
 
@@ -123,10 +123,68 @@ The supplied book also includes early praise, foreword by Michael Feathers and a
 - **Executable checks:** attempting `git ls-remote` from the execution container failed because `github.com` DNS was unavailable. No npm lint, test, formatting, build or schema execution is claimed.
 - **Next source batch:** Chapters 11–15; Appendix A1 and final cross-branch/source review remain separately pending.
 
+## Batch 3 — numbered chapters 11–15
+
+**Source coverage:** all **15 of 15** numbered chapters reviewed. **New:** 1 signal (`YCS-003`). **Existing records substantively enriched:** 3 (`YCS-001`, `YCS-002`, `AR-005`). **Publication-only:** 0. **Ten additional candidate families rejected** as standalone signals, mapped in the table below. Appendix A1, bibliography and final independent/source validation are **not** yet complete.
+
+| Chapter | Source-specific finding and limitation | Catalog decision |
+| --- | --- | --- |
+| **11 — Norms, Groups, and False Serial Killers (printed pp. 121–132)** | Pluralistic ignorance and groupthink affect decision making; the book recommends independent challenges, multiple perspectives and evidence. The commit-message word-cloud example identifies a team spending more effort on test maintenance than expected (pp. 129–131), but the author explicitly describes the method as a discussion heuristic, *not scientific measurement*. | **No new signal.** Social bias and distribution of work are not by themselves repository-diagnosable harmful implementation choices. Chapter 9's actual test coupling is already represented by TE-011 and the book's earlier analysis. |
+| **12 — Discover Organizational Metrics in Your Codebase (printed pp. 133–146)** | Author count per file, same-day co-changes and the roles of developers can support investigation into hidden cross-team coordination costs. Hibernate's `AbstractEntityPersister` example combines hotspot and same-day co-change evidence, then shows how the author alias `Eric Dalquist` / `edalquist` **changes the apparent primary contributor** (pp. 139–144; comparison table on printed p. 144). Main-owner estimates based on added lines or commits are uncertain and must be checked with the team. | **YCS-002 enriched** with ownership/alias verification *after* a code-level cross-boundary mechanism has been confirmed; no blanket signal for parallel authorship, team distance, or Conway's Law. |
+| **13 — Build a Knowledge Map of Your System (printed pp. 147–161)** | Fractal figures classify different author-contribution distributions (figure on printed p. 151). The Scala knowledge map (figure p. 154) helps locate collaborators; the abandoned-code visualization (figure p. 160) estimates knowledge exposure after a developer's departure. The author expressly warns against using these measures to judge individual programmers (p. 161). | **YCS-002 enriched** with contributor-fragmentation context and explicit exceptions. No standalone code-quality signal from multi-author ownership, presumed skill, absence of a historical contributor, or a knowledge map's color. |
+| **14 — Dive Deeper with Code Churn (printed pp. 163–174)** | Churn graphs reveal potential workflow risks, but the large Code Maat spike (printed pp. 165–166) was a **static test-log fixture**. Repeated deadline-aligned mainline spikes can reflect parallel feature branches merged in batches, leaving separately tested features' interactions unverified (pp. 166–168). Combining Craft.Net's change coupling and added/deleted lines prioritizes substantial evolving dependencies (figure printed p. 170, table printed p. 171). Absolute vs. relative churn is a disputed predictor; the book compares contrasting research and warns about generated code, refactoring, renames and reordering (pp. 172–174). | **New YCS-003**, only for a demonstrably missing **combined-revision verification** with a credible cross-feature interaction. **YCS-001 enriched** for churn/complexity triage, historical branch bias and false positives. **YCS-002 enriched** for comparing coupling to substantive changed-line volumes. |
+| **15 — Toward the Future (printed pp. 175–182)** | The author recommends beginning with hotspots, then temporal dependencies, churn and team context as needed, *not* enforcing a universal metric. He describes Michael Feathers's **method-level temporal coupling** as a way to discover separate responsibilities inside a class (pp. 178–179). Developer networks, code-reading recommendations and live IDE warning prototypes are directions for future tooling, not proof that existing tools are defective. | **AR-005 enriched** with method-level change clusters as corroborating evidence for independent reasons to change. No new signal requiring Code Maat, developer-network visualization, surveillance of editing sessions or a particular refactoring tool. |
+
+### New and enriched record mapping
+
+| Record | Why changed | What the agent must investigate |
+| --- | --- | --- |
+| **New YCS-003 — Parallel Changes Integrated Without Combined Behavior Verification** | Chapter 14's branch-convergence case creates a distinct, repository-visible verification gap. | The actual combined source revision and release/test gate, applicable cross-component behavior, whether a merge queue/integration/release candidate was **meaningfully tested** before delivery, and whether separate green branch runs fail to establish the required interaction. |
+| **YCS-001 — Persistent High-Churn Complexity Hotspot** | Chapter 14 refines historical modification-frequency signals and demonstrates false-positive churn from static fixtures. | Both change exposure and present source-level maintainability friction, not an automatic conclusion from LOC or churn thresholds; compare absolute and relative measures only as informative alternative heuristics. |
+| **YCS-002 — Hidden Cross-Boundary Change Dependency** | Chapters 12–14 link real co-change, organizational coordination and uneven revision volumes. | First establish a specific implicit contract or misplaced dependency; use owner distribution, alias-normalized history and change size **only to understand the cost and choose investigation priority**, not to rate people. |
+| **AR-005 — Insufficient Functional Decomposition** | Chapter 15's method-level temporal coupling is additional evidence for separating genuinely distinct responsibilities. | Actual method/function clusters, recurring independent reasons to change, stable ownership boundaries, material test/maintenance impact and safe extraction options. |
+
+### Candidate families not promoted as independent signals (10)
+
+| Candidate or heuristic | Decision / reason |
+| --- | --- |
+| Social groupthink, pluralistic ignorance or ineffective brainstorming | **Rejected as a signal** — team discussion/decision practice, without a specific repository-visible bad engineering decision; do not turn a broad cultural observation into a code finding. |
+| Commit-message word clouds showing many `Fix` or `Test` tokens | **Rejected** — author's own discussion aid, highly sensitive to commit vocabulary and naming; not proof of poor tests or quality. |
+| Many authors editing one hotspot | **Rejected** — risk-ranking evidence only; turnover and parallel contribution are legitimate, and cannot establish a bad code construct. |
+| Cross-team temporal co-change without an implicit violated implementation boundary | **Existing YCS-002 only if independently proven** — communication inconvenience or different time zones cannot by themselves establish a defective design. |
+| Low estimated code ownership or departure of an expert | **Rejected** — may help prioritize knowledge transfer and tests, but a historical attribution proportion is not a code-level defect or proof that no current maintainer understands the software. |
+| Absolute versus relative churn as a required universal standard | **Rejected** — source reports conflicting research and contextual trade-offs; both are analysis methods. |
+| Churn spike, growth or large deletion count automatically equals defects | **Rejected** — test fixtures, refactorings, formatting and branch strategy distort metrics; needs actual source-code risk. |
+| Every feature branch must run the same full test suite on every commit | **Rejected** — YCS-003 requires *appropriate combined-revision assurance before consequential delivery*, not compulsory full-suite validation on every intermediate change. |
+| Methods that happen to change on the same day must move into one class | **Existing AR-005 only if separate responsibilities are demonstrated** — method-level change analysis is a clue, not a mechanical SRP proof. |
+| Author contribution maps as productivity scores / mandatory individual surveillance | **Rejected** — source explicitly cautions against using the analysis to evaluate individuals; also not a source-code defect. |
+
+### Cross-catalog overlap and ownership
+
+- **PR #31: CC-023** covers a specific consequential behavior without adequate regression protection; **YCS-003** is narrower in one dimension and broader in another: the *combined branch/artifact's integration gate* is absent even when each branch has meaningful focused tests. Report only the actual missing assurance.
+- **TE-004** covers absence of usable focused/full testing tiers; **TE-005** covers silent omission of eligible tests; **CI-009** covers local-CI validation disparity. These are different mechanics and do not require a new copy or edit here.
+- **PR #30: RG-CS-010 Divergent Change** and existing **AR-005** both concern responsibilities inside one module; Chapter 15's method-cluster evidence is attributed to **AR-005** on this branch. Do not transplant a draft RG-CS record just to add a bibliography link.
+- **YCS-001 and YCS-002** remain metrics-assisted *investigations*: no direct issue classification from a contributor count, commits/day, knowledge-map color, churn percentage or team affiliation.
+- The first edition's findings on predictors describe the cited research populations, **not** verified defect rates in a specific Iron Bro user repository.
+
+### Batch 3 changed-file inventory
+
+- **Created:** `signals/code-forensics/YCS-003.md`.
+- **Substantively enriched with structured book publication entries:** `signals/code-forensics/YCS-001.md`, `signals/code-forensics/YCS-002.md`, `signals/architecture/AR-005.md`.
+- **No publication-only changes.**
+- **Audit:** this `ANALYSIS.md`; no backend, DB, API, MCP or UI source changes.
+
+### Remaining work after the numbered chapters
+
+- [ ] Read **Appendix A1 — Refactoring Hotspots** (printed pp. 183–186): distinguish new mechanism from Chapter 15 method clustering and existing decomposition signals.
+- [ ] Screen the bibliography for *actually used* primary publications, without claiming they were all independently read.
+- [ ] Cross-PR semantic and attribution audit before Ready for Review.
+- [ ] Check full repository build/lint/tests in an executable checkout; connector-level signal-structure validation is not equivalent.
+
 ### Open items and validation
 
 - [x] Chapters 6–10 (source-read, mapped, implemented and attribution tracked).
-- [ ] Chapters 11–15 (next five-chapter batch).
+- [x] Chapters 11–15 (source-read, mapped and committed; 15/15 main chapters).
 - [ ] Appendix A1 and bibliography screening.
 - [ ] Reconcile book attribution for `CC-022` after the owner PR is integrated or an appropriate integration strategy is chosen.
 - [x] Revisit temporal coupling / change clusters against Chapters 7–8 and active sibling PRs; new YCS-002 scoped to distinct hidden contract mechanism, with sibling attribution follow-ups retained.
