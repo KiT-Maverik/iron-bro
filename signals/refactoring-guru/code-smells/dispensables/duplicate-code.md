@@ -34,6 +34,8 @@ supportingPublications:
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
   - title: "Clean Architecture (Robert C. Martin), Chapter 16 — Duplication (supplied PDF pp. 129–130)"
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-architecture-a-craftsmans-guide-to-software-structure-and-design/P200000009528/9780134494166
+  - title: "Clean Code (2nd ed.), Chapter 18 — Simple Design: Minimize Duplication and Accidental Duplication, pp. 337–339"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
 reporter: null
 ---
 
@@ -56,6 +58,8 @@ Use **Extract Method** within one class; for sibling subclasses, evaluate **Pull
 When copies differ only in legitimate data values, **Parameterize Method** instead of retaining one method per constant. For siblings, **Pull Up Method** after aligning both contracts and behavior; **Pull Up Field** only for the same domain property, and **Pull Up Constructor Body** only when initialization order and invariants match. **Form Template Method** can share an algorithm sequence while leaving true variant steps in subclasses. **Extract Superclass** only for a genuine subtype abstraction; otherwise favor composition.
 
 ## Exceptions
+
+Chapter 18 explicitly states that nearly identical code serving distinct actors or change drivers can be **accidental duplication** that should remain separate and evolve independently. Group only one real shared rule; do not use textual match percentage or code token counts as a mandatory deduplication trigger.
 Similar syntax can implement different domain obligations, or duplication may intentionally isolate independent modules, deployment boundaries or readable tests. In particular, two initially identical screens for independent use cases can be valid deliberate duplication, and a persistence DTO and view model can legitimately share fields without sharing their lifecycle. Do not collapse copies if the extracted abstraction is less clear than the original implementations.
 
 **Clean Architecture source note (Chapter 16):** Robert C. Martin, *Clean Architecture*, Chapter 16 (supplied PDF pp. 129–130), separates **true duplication** (copies expected to require the same future edit) from **accidental duplication** (similar code owned by independently evolving use cases). He uses similar UI screens, algorithms, queries and data structures as examples where eager consolidation can misplace responsibility. This directly supports RG-CS-014's evidence rule and false-positive checks; it is not a recommendation to preserve every copy.
