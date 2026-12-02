@@ -7,7 +7,9 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | Table | Meaning |
 | --- | --- |
 | `signals` | Published and editorially approved signal definitions |
-| `signal_sets` | Curated cross-category groupings with stable `id`, `name` and `signal_ids text[]` |
+| `signal_sets` | Curated cross-category groupings with stable `id`, `name`, optional `description`, and `signal_ids text[]` |
+| `books` | Bibliographic records with title, authors, cover, link and exactly one required `signal_set_id` |
+| `signal_books` | Many-to-many attribution of published signals to books, with `derived_from` / `supports` relationships |
 | `signal_set_statistics` | One lifetime `delivery_count` counter per set; every successful signals-page request counts once |
 | `signal_proposals` | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved |
 | `users` | Identity from OAuth issuer + subject, without passwords or access tokens |
@@ -17,6 +19,30 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | `signal_statistics` | Lifetime issuance counts plus reported-result counts, grouped by signal, parameter and value |
 
 The earlier credit economy (`credit_transactions`, `accessType`, `rewardEligible`, `currentBatchNumber`, `batchNumber`, `finish_review`) is obsolete. There are **no credits and no batch orchestration**. A signal-delivery request is represented by a single `review_sessions` row and N `review_checks` rows.
+
+## Library / book attribution
+
+`books.signal_set_id` is `NOT NULL UNIQUE` and references `signal_sets.id` with
+`ON DELETE RESTRICT`. Create the curated set before inserting its book; a set
+may exist without a book, but a book cannot exist without its set. The set ID
+is stored on `books` (not on `signal_sets`).
+
+`signal_books` links published signals to any number of books without
+duplicating the signal. `derived_from` means the book inspired the catalog
+signal; `supports` means it also discusses an already existing signal.
+Each book/signal pair has one relationship. The curated set may have deliberately
+different membership from all sources related to its book; do not mutate set
+membership when book references are edited.
+
+Existing `signals.supporting_publications` JSONB citations remain valid for
+articles and other supporting sources. Do not auto-match free-form titles to
+books: each attribution needs an explicitly reviewed book ID and relationship.
+`BookAuthoring_Schema` and `SignalBookAuthoring_Schema` enforce constraints
+beyond the generated database schemas.
+
+For existing installations, inspect and apply `scripts/migrateBooksLibrary.sql`
+after a backup. Fresh installations can use the canonical Drizzle schema.
+No live migration or book import is performed by this repository change.
 
 ## Per-set delivery statistics
 
@@ -224,4 +250,4 @@ For an existing installation, apply the reviewed one-off SQL delta `scripts/migr
 
 Apply `scripts/migrateSignalSets.sql` to existing databases or use the canonical `db:push` workflow for fresh schemas; do not apply both. Set data is editorially managed, not editable by anonymous public or MCP clients.
 
-Public `GET /api/visitor/sets` and read-only MCP `get_sets` return only IDs and names. Public signal listing and Free/Premium MCP `get_signals` accept `category`, `setId`, or their intersection. The MCP backend rejects requests with neither, binds cursors to set selection, and retains its ordinary reporting and entitlement rules.
+Public `GET /api/visitor/sets` and read-only MCP `get_sets` return IDs, names, and nullable descriptions. Public signal listing and Free/Premium MCP `get_signals` accept `category`, `setId`, or their intersection. The MCP backend rejects requests with neither, binds cursors to set selection, and retains its ordinary reporting and entitlement rules.

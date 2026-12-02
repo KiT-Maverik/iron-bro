@@ -1,5 +1,9 @@
 export * from './generated/signal.schema';
 export * from './generated/signalSet.schema';
+export * from './generated/book.schema';
+export * from './generated/signalBook.schema';
+export { BookAuthoring_Schema, SignalBookAuthoring_Schema } from './bookAuthoring.schema';
+export type { BookAuthoring, SignalBookAuthoring } from './bookAuthoring.schema';
 export * from './generated/reviewSession.schema';
 export * from './generated/reviewCheck.schema';
 export * from './generated/user.schema';

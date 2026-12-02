@@ -35,7 +35,7 @@ const summary = (signal: (typeof mockSignals)[number]) =>
 
 export const signalHandlers = [
   http.get(setsEndpoint, () => HttpResponse.json(ListSignalSets_Output_Schema.parse({
-    sets: mockSignalSets.map(({id, name}) => ({id, name})),
+    sets: mockSignalSets.map(({id, name, description}) => ({id, name, description})),
   }))),
   http.get(listEndpoint, ({ request }) => {
     const params = new URL(request.url).searchParams;

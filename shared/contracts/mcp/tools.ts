@@ -24,7 +24,7 @@ export const MCP_TOOL_DEFINITIONS = {
     get_sets: {
         name: 'get_sets',
         title: 'List curated signal sets',
-        description: 'List stable IDs and names of curated, cross-category Iron Bro signal sets. Use a returned ID as setId with get_signals or get_signals_premium. This read-only call does not create a review session or require reporting.',
+        description: 'List stable IDs, names, and optional descriptions of curated, cross-category Iron Bro signal sets. Use a returned ID as setId with get_signals or get_signals_premium. This read-only call does not create a review session or require reporting.',
         inputSchema: GetSets_Input_Schema,
         outputSchema: GetSets_Output_Schema,
         annotations: { readOnlyHint: true, openWorldHint: false },

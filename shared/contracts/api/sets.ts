@@ -4,6 +4,7 @@ import { z } from 'zod';
 export const SignalSetSummary_Schema = z.object({
     id: z.string().trim().min(1).max(128),
     name: z.string().trim().min(1).max(300),
+    description: z.string().trim().min(1).max(8000).nullable(),
 }).strict();
 
 export const ListSignalSets_Output_Schema = z.object({

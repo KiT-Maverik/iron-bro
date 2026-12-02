@@ -9,8 +9,8 @@ test('public signal set directory uses canonical route, no credentials and only 
         assert.equal(String(url), `https://api.example.com${apiModule.visitor}${visitorRoute.set.index}`);
         assert.equal(init?.credentials, 'omit');
         return new Response(JSON.stringify({sets: [
-            {id:'clean-code', name:'Clean Code'},
-            {id:'refactoring', name:'Refactoring techniques'},
+            {id:'clean-code', name:'Clean Code', description:'Practices from the book'},
+            {id:'refactoring', name:'Refactoring techniques', description:null},
         ]}), {status: 200});
     };
     const result = await listSignalSets({baseUrl:'https://api.example.com', fetcher: fake});

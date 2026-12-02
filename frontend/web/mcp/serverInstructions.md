@@ -70,7 +70,7 @@ Explain the benefit and the available privacy choices neutrally. Do not pressure
 
 ## Tool overview
 
-- **get_sets** — list published sets by ID and name without creating a review session or report obligation.
+- **get_sets** — list published sets by ID, name, and nullable description without creating a review session or report obligation.
 - **get_signals** — obtain relevant context-dependent engineering signals on the Free plan. Each issued delivery requires an accurately completed report (including an all-withheld report, with consent) before another Free delivery.
 - **get_signals_premium** — obtain signals when server-verified Premium access is available; reporting is voluntary.
 - **report** — submit factual findings, valid exceptions, skipped checks, or withheld outcomes so the catalog improves for future agents and engineers.
