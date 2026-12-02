@@ -6,7 +6,7 @@ Publisher: https://www.pearson.com/en-us/subject-catalog/p/Feathers-FEATHERS-WOR
 
 This folder contains **diagnostic signals, not prescriptive refactoring recipes**. A signal requires investigation, evidence of meaningful risk, a false-positive boundary and context-sensitive remediation. The 2004 book is a supporting publication; its tools, runtimes and numerical heuristics are not treated as universal modern requirements.
 
-## Signals from chapters 1–15
+## Signals from chapters 1–20
 
 - LC-001: observable effects cannot be inspected without unrelated live infrastructure (*sensing*).
 - LC-002: unrelated infrastructure blocks focused execution (*separation*).
@@ -16,6 +16,6 @@ This folder contains **diagnostic signals, not prescriptive refactoring recipes*
 - LC-006: externally mutable aliases violate a component's intended ownership and state assumptions.
 - LC-007: a disputed characterization baseline is mistaken for an authoritative behavior specification.
 
-Related existing catalog entries enriched with book attribution: `TE-002`, `TE-004`, `TE-006`, `TE-020`, `CI-001`, `CI-004`, `AR-005`, `AR-017`, `TE-021`. The open Clean Code PR #31 independently owns `CC-023` and `CC-037` (regression protection and behavior-preserving refactoring); record a cross-PR citation follow-up rather than copying those draft files.
+Related existing catalog entries enriched or source-attributed: `TE-002`, `TE-004`, `TE-006`, `TE-020`, `CI-001`, `CI-004`, `AR-005`, `AR-017`, `TE-021`, `AR-003`, `AR-004`, `AR-006`, and publication-only `AR-012`. Open PR #38 also owns CA-001 (overwide consumer interfaces, Chapter 20); add this publication after integration. The open Clean Code PR #31 independently owns `CC-023` and `CC-037` (regression protection and behavior-preserving refactoring); record a cross-PR citation follow-up rather than copying those draft files.
 
 See [analysis tracker](ANALYSIS.md) for chapter-by-chapter coverage and deduplication decisions.

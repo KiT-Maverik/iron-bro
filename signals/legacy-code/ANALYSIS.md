@@ -30,11 +30,11 @@
 | 13 | I Need to Make a Change, but I Don't Know What Tests to Write | **Reviewed (batch 3)** — new LC-007, enriched TE-021; cross-PR CC-023/CC-037 follow-up |
 | 14 | Dependencies on Libraries Are Killing Me | **Reviewed (batch 3)** — enriched LC-002 and TE-006; overlaps with PR #31 CC-031/CC-032 |
 | 15 | My Application Is All API Calls | **Reviewed (batch 3)** — enriched AR-005, TE-006, LC-002; core business responsibility versus API mechanics |
-| 16 | I Don't Understand the Code Well Enough to Change It | Not reviewed |
-| 17 | My Application Has No Structure | Not reviewed |
-| 18 | My Test Code Is in the Way | Not reviewed |
-| 19 | My Project Is Not Object Oriented. How Do I Make Safe Changes? | Not reviewed |
-| 20 | This Class Is Too Big and I Don't Want It to Get Any Bigger | Not reviewed |
+| 16 | I Don't Understand the Code Well Enough to Change It | **Reviewed (batch 4)** — AR-012 publication-only; scratch refactoring and sketches are investigation techniques, not new defects |
+| 17 | My Application Has No Structure | **Reviewed (batch 4)** — enriched AR-006 with demonstrable architectural drift; do not demand prescribed diagrams |
+| 18 | My Test Code Is in the Way | **Reviewed (batch 4)** — enriched AR-003 and AR-004 with deployment/test-navigation criteria; naming/location preferences excluded |
+| 19 | My Project Is Not Object Oriented. How Do I Make Safe Changes? | **Reviewed (batch 4)** — enriched LC-001, LC-002, LC-003, LC-004 and TE-006; procedural programming and test-only seams are not defects |
+| 20 | This Class Is Too Big and I Don't Want It to Get Any Bigger | **Reviewed (batch 4)** — enriched AR-005 and AR-017; client-specific interface already owned by CA-001 in PR #38 |
 | 21 | I'm Changing the Same Code All Over the Place | Not reviewed |
 | 22 | I Need to Change a Monster Method and I Can't Write Tests for It | Not reviewed |
 | 23 | How Do I Know That I'm Not Breaking Anything? | Not reviewed |
@@ -126,5 +126,29 @@
 - All findings describe **conditional agent-review signals**, not proven defects in an actual repository.
 - Executable formatting, build, and repository CI remain unrun; structural verification and GitHub commit checks are separate.
 
-**Next batch:** Chapters 16–20.
+## Batch 4 — Chapters 16–20
+
+**New signals: 0.** All applicable source-derived findings in these five chapters map to existing work. **Substantively enriched and attributed pre-existing signals: 6 distinct** (AR-003, AR-004, AR-005, AR-006, AR-017, TE-006). **Supporting Publications only: 1** (AR-012). **Previously created in this PR and further enriched: 4 distinct** (LC-001–LC-004).
+
+| Chapter | Source-based review | Catalog action |
+| --- | --- | --- |
+| 16 — Understand the code (printed pp. 209–213) | Sketching, listing markup and scratch refactoring are techniques to explore effects and responsibilities. **Scratch refactoring is explicitly experimental and discarded** rather than a safe untested production change. The chapter also recommends removing genuinely unused code (p. 213). | Added book to **AR-012** only; CC-037 in open PR #31 already covers unsafe behavior-preserving changes. No signal that prohibits working without UML or mandates sketches. |
+| 17 — Application structure (pp. 215–225) | Teams fall back on known 'hack points' instead of clear responsibility boundaries; an architect's conception can drift from actual code. Simple architecture stories, CRC cards and conversational review are investigative techniques, not compulsory architecture artifacts. | **AR-006** now probes demonstrable mismatches between the current shared model and actual responsibility placement, with legitimate exceptions. No duplicate generic 'architecture has no structure' signal. |
+| 18 — Test code organization (pp. 227–229) | Test naming and proximity influence navigation, while deployment constraints may require excluding test binaries even when sources are colocated. Feathers explicitly accepts multiple naming/location arrangements. | **AR-004** adds evidence-based navigation criteria. **AR-003** checks real unnecessary test-only code in production bundles, not source proximity. No Test-prefix or colocation mandate. |
+| 19 — Procedural legacy code (pp. 231–244) | A simple C function with controllable inputs may already be testable; a network-notification call may need a link seam or test-only macro. Chapter examples distinguish suppressing I/O from asserting requested effects. | **LC-001, LC-002, LC-003, LC-004** and **TE-006** enriched with C-specific diagnosis and false-positive boundaries. No universal 'procedural code is bad' or '`#ifdef TESTING` is bad' signal. |
+| 20 — Overlarge classes (pp. 245–268) | Responsibility groups emerge from method and field usage, shared change drivers and clients' requested capabilities, not numeric size. **Figure 20.6 (printed p. 255)** groups a Reservation feature graph. **Figure 20.13 (printed p. 263)** introduces `JobController` as a consumer-specific interface for `ScheduledJob`, separating interface-level coupling from internal cohesion. | **AR-005** gains method/field cluster diagnostics and incremental extraction guidance. **AR-017** gains extraction-related API-widening risk. Broad interface coupling is already **CA-001** in open PR #38; large-class smell exists in open PR #30. No duplicates created. |
+
+### Candidate triage: 11 rejected as separate signals
+- **Covered elsewhere (6):** unverified scratch refactoring (CC-037, PR #31); architecture drift as a separate signal (AR-006/AR-005); deployed test-only code as an independent signal (AR-003); blanket disallowance of test seam macros (LC-003/LC-004); broad public provider interfaces (CA-001, PR #38); large-class decomposition without regression evidence (CC-037 and AR-005).
+- **Not qualifying as defects (5):** missing scratch sketches/UML; absence of a particular system-story/CRC technique; different legitimate test naming/directory layout; procedural implementation without OO classes; numerical class-size threshold by itself.
+
+### Cross-PR supporting publication to apply after integration
+- **PR #31:** CC-037 (Ch. 16 / Ch. 20 behavior-preserving refactor verification) and CC-023 where high-risk behavior lacks appropriate protection.
+- **PR #30:** Refactoring.Guru Large Class and related responsibility/code-smell records (Ch. 20) if the definition matches.
+- **PR #38:** CA-001 *Consumers Coupled to Unused Provider Capabilities* (Ch. 20, particularly printed p. 263, Figure 20.13 and Interface Segregation Principle). Do **not** create a duplicate in this PR or silently modify the stacked PR branch.
+
+### Verification
+The original uploaded PDF chapter text and visual examples (especially Figure 20.6 and Figure 20.13) were inspected. All touched signals cite the publication; the existing schema, stable IDs and human/AI attribution were retained. Normalized obsolete `context` and `skills` category tags in AR-004/AR-006 to current permitted taxonomy. Executable repository checks and independent editorial review remain outstanding.
+
+**Next batch:** Chapters 21–25.
 
