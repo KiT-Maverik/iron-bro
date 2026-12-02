@@ -46,9 +46,8 @@ A signal is an investigation lead, not a defect verdict. Repository context and 
 ## Deduplication and scope
 
 - Existing canonical signals **SE-011**, **SE-012**, **SE-013**, **SE-014**, **SE-015** and **SE-017** were enriched in place; no parallel database/backend/API records were created for mass assignment, unknown-property policy, unsafe public entity exposure, object-level authorization, rate limiting or sensitive errors.
-- New **DB-001–DB-013**, **BE-001–BE-013**, **API-001–API-012** and **SE-019–SE-023** focus on distinct, evidence-checkable mechanisms. Closely related signals (for example BE-001/BE-002/BE-003) have different confirmation criteria and should not be reported redundantly for the same underlying defect.
+- New **DB-001–DB-013**, **BE-001–BE-013**, **API-001–API-017** and **SE-019–SE-024** focus on distinct, evidence-checkable mechanisms. Closely related signals (for example BE-001/BE-002/BE-003) have different confirmation criteria and should not be reported redundantly for the same underlying defect.
 - Open concurrent signal PRs were considered during scoping. Before merging this PR, re-check the evolving catalog for semantic overlap.
-- *SQL Antipatterns* by Bill Karwin is a **book**, not part of this article/documentation pass; reserve chapter-by-chapter analysis for a separate effort.
 - The company note reflects **source-time attribution when evidenced**, never a claim of current employment without verification. Organizational publication is not proof of an actual incident at that organization.
 
 ## Systematic follow-up — additional primary sources (2026-12-02)
@@ -76,7 +75,7 @@ This pass evaluated **18 additional distinct publications and guidance pages** b
 | [OWASP API9:2023 Improper Inventory Management](https://api-security.owasp.org/editions/2023/en/0xa9-improper-inventory-management/) | OWASP community guidance | API-008 |
 | [OWASP API10:2023 Unsafe Consumption of APIs](https://api-security.owasp.org/editions/2023/en/0xaa-unsafe-consumption-of-apis/) | OWASP community guidance | SE-002, SE-022 |
 
-**Coverage inventory:** 35 distinct publications have been linked to signals across the two passes. Separately screened without introducing a new signal: [Google AIP-135 Delete](https://google.aip.dev/135) and [AIP-163 Change validation](https://google.aip.dev/163); design conventions alone did not establish a sufficiently distinct diagnostic failure mode for this batch.
+**Original coverage inventory:** 35 distinct publications linked to signals in the first two passes. [Google AIP-135 Delete](https://google.aip.dev/135) was screened without a separate signal; AIP-163 was revisited and subsequently informed API-015.
 
 ### OWASP API Security Top 10 — category-level completeness
 
@@ -99,7 +98,7 @@ This pass evaluated **18 additional distinct publications and guidance pages** b
 
 | Source family | Sections / documents examined | Result and open scope |
 | --- | --- | --- |
-| Google AIP | AIP-132, 134, 135, 158, 160, 161, 163, 164, 180 plus the General AIP index | API-001–API-003, API-009–API-012; API-004 already addresses conditional update. AIP-135/163 screened with no novel signal. **The full AIP catalog was not exhausted.** |
+| Google AIP | AIP-132, 134, 135, 158, 160, 161, 163, 164, 180 plus the General AIP index | API-001–API-003, API-009–API-012; API-004 already addresses conditional update. AIP-135 screened without a novel signal; AIP-163 now supports API-015. **The full AIP catalog was not exhausted.** |
 | Zalando REST and Event Guidelines | API definition/specification, error/status semantics, idempotency, pagination, filtering, concurrency, security, deprecation, event delivery/ordering and event schema evolution | Supports API-001–API-010, BE-009–BE-013, SE-023 and security enrichment where cited. Organization-specific syntax/style mandates were not converted to universal defects. **Full clause-by-clause coverage not claimed.** |
 | AWS Builders' Library | Idempotency, timeout/retry/jitter, load shedding, fallback behavior | BE-001–BE-008 and AR-014; this is a targeted pass, not every Builders' Library article |
 | EF Core | Efficient Querying, Tracking vs No-Tracking, Single vs Split, Efficient Updating | DB-001–DB-005, DB-011–DB-013; only relevant documented patterns extracted |
@@ -114,7 +113,6 @@ This pass evaluated **18 additional distinct publications and guidance pages** b
 - [x] Map all OWASP API Top 10 headings to canonical review targets
 - [ ] Audit every Google AIP individually; current pass sampled only the relevant operations, fields and compatibility documents
 - [ ] Review every Zalando guideline clause; current pass concentrates on diagnostic code-level failures
-- [ ] Complete chapter-by-chapter SQL Antipatterns book extraction in a **separate** PR
 - [ ] Check signal overlap again when other open content PRs land on master
 
 ### Event-driven backend — reviewed Zalando clauses
@@ -131,3 +129,27 @@ This pass evaluated **18 additional distinct publications and guidance pages** b
 | Sensitive data in event payloads | SE-023 | Event broadcasts unnecessarily expand data access or retention |
 
 These are **engineering review cues**, not categorical rules to use Zalando's proprietary event model in all systems. Consider out-of-order-tolerant and commutative designs as valid exceptions. These six mechanisms complement BE-001–BE-003's HTTP idempotency focus and SE-004's diagnostic log disclosure scope. No new publication was added for this section.
+
+### Account enumeration and Google AIP follow-up (2026-12-02)
+
+Ten **additional distinct sources were linked**, raising the source count to **45** for this PR; the existing Zalando URL was reused for API-017 and is not counted again.
+
+| Primary source | Attribution | Catalog outcome |
+| --- | --- | --- |
+| [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) | Community OWASP guidance; no individual corporate employment inferred | **SE-024** |
+| [OWASP Forgot Password Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) | Community OWASP guidance | **SE-024** |
+| [MITRE CWE-204 Observable Response Discrepancy](https://cwe.mitre.org/data/definitions/204.html) | MITRE institutional classification | **SE-024** |
+| [AIP-151: Long-running operations](https://google.aip.dev/151) | Institutional Google AIP | **API-013** |
+| [AIP-153: Import and export](https://google.aip.dev/153) | Institutional Google AIP | **API-014** |
+| [AIP-193: Errors](https://google.aip.dev/193) | Institutional Google AIP | **API-014**, enrich **API-006** |
+| [AIP-163: Change validation](https://google.aip.dev/163) | Institutional Google AIP | **API-015** (revised from earlier screen-only disposition) |
+| [AIP-129: Server-modified values and defaults](https://google.aip.dev/129) | Institutional Google AIP | **API-016** |
+| [AIP-211: Authorization checks](https://google.aip.dev/211) | Institutional Google AIP | Enrich **SE-014**; existence disclosure when authorization fails, distinct from account-login enumeration |
+| [AIP-154: Resource freshness validation](https://google.aip.dev/154) | Institutional Google AIP | Enrich **API-004** |
+| [Zalando RESTful API and Event Guidelines — Caching](https://opensource.zalando.com/restful-api-guidelines/) | Existing institutional Zalando SE guideline | **API-017**, authenticated/private response shared-cache isolation |
+
+**User-origin signal:** SE-024 was explicitly raised in this conversation and is marked `source: human`; its `basis: literature-derived` is a separate statement about technical support. The condition is an externally distinguishable failure response for *existing versus non-existing accounts*, not merely a detailed internal exception (SE-017). The record checks message body, status, headers, redirects, consistent timing difference and password-recovery endpoints, with privacy-policy exceptions.
+
+**Diagnostic boundaries:** API-013 is about accepted-versus-completed async semantics; API-014 is about undisclosed partial results; API-015 is a documented no-commit validation contract; API-016 is silent rewriting of client-owned values; API-017 is verified cross-principal cache scope failure, not a generic ban on HTTP caching.
+
+The review remains a **targeted pass**. No claim of exhaustive Google AIP or Zalando guideline clause coverage is made; style-only mandates and duplicate mechanisms were deliberately omitted.
