@@ -4,9 +4,16 @@ name: "Shallow Interface with Insufficient Abstraction Value"
 summary: "An active module exposes a comparatively complex interface but hides little meaningful complexity from its consumers."
 source: ai
 basis: literature-derived
-categories: ["architecture"]
+categories: ["architecture", "api", "code-quality"]
+architectureStyles: ["agnostic"]
+languages: ["agnostic"]
+frameworks: ["agnostic"]
+runtimes: []
+ecosystems: []
+tools: []
+agentEnvironments: []
 supportingPublications:
-  - title: "John Ousterhout, A Philosophy of Software Design (1st ed., 2018), Ch. 4, Sections 4.3–4.7; Ch. 5, Section 5.7; Ch. 6, Sections 6.3–6.5; Ch. 7, Sections 7.1–7.3; Ch. 9, Section 9.8; Ch. 15, Section 15.3; Ch. 19, Section 19.6; Ch. 20, Section 20.4"
+  - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Ch. 4, Sections 4.3–4.7; Ch. 5, Section 5.7; Ch. 6, Sections 6.3–6.5; Ch. 7, Sections 7.1–7.3; Ch. 9, Section 9.8; Ch. 15, Section 15.3; Ch. 19, Section 19.6; Ch. 20, Section 20.4"
     link: https://web.stanford.edu/~ouster/cgi-bin/book.php
 reporter: null
 ---
@@ -34,6 +41,8 @@ This signal concerns **interface depth**, not merely an almost-empty class (Refa
 **Hard-to-describe countercheck (Ousterhout, Chapter 15.3):** try explaining the *complete, observable* contract of one API in a short, caller-focused statement. If the contract inevitably demands a long list of special cases, order dependencies or implementation details, test whether the API itself can be simplified. Conversely, an overly short or incomplete comment is not evidence of a deep module, and a long comment may be justified by inherently complex external semantics. Use actual consumer friction as the reporting criterion, not comment length alone.
 
 **Accessor and critical-path counterchecks (Ousterhout, Chapters 19–20):** one public getter/setter per internal field may expose representation with little abstraction value. Confirm actual consumer work, unsupported mutations or compatibility costs; legitimate read-only properties and framework protocols are exceptions. The RAMCloud Buffer case also demonstrates that multiple shallow forwarding layers can impose measured overhead on a high-frequency path. If the decisive evidence is redundant work on a proven hot path, prefer APSD-013 and performance measurements, rather than applying this generic shallow-interface signal twice to the same defect.
+
+**Common-case overexposure check (Summary of Red Flags):** trace the simplest intended operation for a normal consumer. If that caller must understand unusual flags, exceptional options, internal helper methods or rarely used protocol steps merely to use the common feature correctly, the interface may be too shallow or overexposed. Confirm an actual consumer burden and a viable simpler entry point; powerful specialized options can remain available through an advanced path without polluting the normal one. Prefer APSD-004 where the issue is specifically a needlessly caller-supplied value.
 
 ## Remediation
 Redesign around a small number of coherent, complete operations for common tasks. Move relevant handling into the module that owns the mechanism; hide internal storage details and mechanical sequencing, while keeping necessary user decisions explicit. Merge or remove layers only when this genuinely simplifies consumers and preserves contracts. Test common call paths before changing public interfaces.

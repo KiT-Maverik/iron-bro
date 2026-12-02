@@ -5,6 +5,13 @@ summary: "A redundant special-state representation forces repeated branches wher
 source: ai
 basis: literature-derived
 categories: ["architecture", "code-quality"]
+architectureStyles: ["agnostic"]
+languages: ["agnostic"]
+frameworks: ["agnostic"]
+runtimes: []
+ecosystems: []
+tools: []
+agentEnvironments: []
 supportingPublications:
   - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Chapter 10, Section 10.9"
     link: https://web.stanford.edu/~ouster/cgi-bin/book.php

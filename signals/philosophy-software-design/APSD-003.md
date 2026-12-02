@@ -4,9 +4,16 @@ name: "Mutable Internal Representation Escapes Its Owner"
 summary: "A module returns or shares its mutable internal data structure, enabling consumers to depend on or bypass its representation and invariants."
 source: ai
 basis: literature-derived
-categories: ["architecture"]
+categories: ["architecture", "code-quality"]
+architectureStyles: ["agnostic"]
+languages: ["agnostic"]
+frameworks: ["agnostic"]
+runtimes: []
+ecosystems: []
+tools: []
+agentEnvironments: []
 supportingPublications:
-  - title: "John Ousterhout, A Philosophy of Software Design (1st ed., 2018), Ch. 5, Sections 5.1-5.2 and 5.6"
+  - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Ch. 5, Sections 5.1-5.2 and 5.6"
     link: https://web.stanford.edu/~ouster/cgi-bin/book.php
 reporter: null
 ---

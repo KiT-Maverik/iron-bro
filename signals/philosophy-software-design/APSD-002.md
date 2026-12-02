@@ -4,9 +4,16 @@ name: "Temporal Decomposition Duplicates Shared Knowledge"
 summary: "Modules are split by execution phase even though multiple phases must interpret the same underlying design decision or data format."
 source: ai
 basis: literature-derived
-categories: ["architecture"]
+categories: ["architecture", "code-quality"]
+architectureStyles: ["agnostic"]
+languages: ["agnostic"]
+frameworks: ["agnostic"]
+runtimes: []
+ecosystems: []
+tools: []
+agentEnvironments: []
 supportingPublications:
-  - title: "John Ousterhout, A Philosophy of Software Design (1st ed., 2018), Ch. 5, Sections 5.2-5.5"
+  - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Ch. 5, Sections 5.2-5.5"
     link: https://web.stanford.edu/~ouster/cgi-bin/book.php
 reporter: null
 ---

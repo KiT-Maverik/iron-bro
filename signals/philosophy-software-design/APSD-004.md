@@ -4,9 +4,16 @@ name: "Internally Knowable Decisions Delegated to API Callers"
 summary: "A commonly used operation forces consumers to repeat configuration or supply values that the responsible module can determine safely itself."
 source: ai
 basis: literature-derived
-categories: ["architecture"]
+categories: ["architecture", "api", "code-quality"]
+architectureStyles: ["agnostic"]
+languages: ["agnostic"]
+frameworks: ["agnostic"]
+runtimes: []
+ecosystems: []
+tools: []
+agentEnvironments: []
 supportingPublications:
-  - title: "John Ousterhout, A Philosophy of Software Design (1st ed., 2018), Ch. 5, Section 5.7; Ch. 8, Sections 8.1-8.3"
+  - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Ch. 5, Section 5.7; Ch. 8, Sections 8.1-8.3"
     link: https://web.stanford.edu/~ouster/cgi-bin/book.php
 reporter: null
 ---
