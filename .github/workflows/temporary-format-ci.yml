@@ -32,12 +32,18 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Prettier all added and modified files
         env:
-          GITHUB_BASE_REF: master
+          FORMAT_BASE_BRANCH: master
         run: node scripts/ci/check-format.mjs --write
+      - name: Export formatted CI workflow
+        shell: bash
+        run: |
+          printf 'FORMATTED_CI_YML_BASE64='
+          base64 -w0 .github/workflows/ci.yml
+          printf '\n'
       - name: Commit formatter changes once
         shell: bash
         run: |
-          git add -u
+          git add -u -- . ':(exclude).github/**'
           if git diff --cached --quiet; then
             echo "Changed files already formatted"
             exit 0

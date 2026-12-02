@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const baseBranch = process.env.GITHUB_BASE_REF;
+const baseBranch = process.env.FORMAT_BASE_BRANCH || process.env.GITHUB_BASE_REF;
 const before = process.env.CI_PREVIOUS_SHA;
 const write = process.argv.includes('--write');
 
