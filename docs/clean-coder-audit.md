@@ -58,7 +58,7 @@ Appendix A, p. 198 additionally confirms that tests should be inexpensive to inv
 - [x] Reviewed Chapters 1–6; added attribution to mapped existing signals, preserving ID, origin and reporter.
 - [x] Reviewed Chapters 7–8 in sequence and created TE-022, TE-023, TE-024, CI-019 with cited source and exceptions.
 - [x] Reviewed Chapters 9–14 and Appendix A; created AR-024 from a specific deployment case; enriched existing testing/CI records.
-- [x] Independent editorial review of all **20** changed signals (5 new, 15 existing) against the authoring contract and chapter evidence; 13 signal documents refined in the follow-up review.
+- [x] Independent editorial review of all **20** changed signals (5 new, 15 existing) against the authoring contract and chapter evidence; 14 signal documents refined in the follow-up review.
 - [x] Re-read the accessible full *The Clean Coder* PDF, including the relevant Chapters 1, 4–5, 7–8, 10 and Appendix A passages. Verified the 2011 publisher record, the first-edition *Clean Code* publisher record, and the referenced `ub-mode` revision. Corrected TE-022 to reflect Chapter 7's explicit negotiation of mistaken acceptance tests.
 - [x] Executed a programmatic static scan of all 20 changed files for matching IDs/paths, expected Markdown sections, populated publication references and allowed category values; corrected unsupported `context` on TL-005 and overbroad tags on TE-002, TE-006, TE-007, TE-022 and AR-024.
 - [x] Inspected the branch-vs-parent comparison: still 20 changed signals plus this audit, with no deletions and no unrelated application changes. Updates used an expected-HEAD check to avoid overwriting concurrent branch work.
