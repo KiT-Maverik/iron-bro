@@ -107,13 +107,22 @@ One **draft PR** for all 18 chapters. Analyze sequentially in batches of five; a
 - Some operational evidence (deployment traffic, dependency SLAs, infrastructure policy) can lie outside a repository. Such signals explicitly instruct agents to mark hypotheses as unverified when data are missing.
 - The 2007 source predates modern service mesh, managed load balancer, cloud queues and client libraries; modern mechanisms are accepted as substitutes, not treated as missing merely because they do not resemble historical examples.
 
+
+### Batch 1 validation and limitations
+- Verified PR diff consists of **19 files** (10 new signal files, 8 existing signal edits, 1 coverage document).
+- Checked all 10 new files for matching IDs, canonical category list shape, `source`, `basis`, explicit `reporter: null`, first-edition source citation and the five mandatory diagnostic sections plus Supporting publications: **10/10 passed**.
+- Checked the 8 existing edits for both YAML and body first-edition attribution, exactly once each, plus required sections: **8/8 passed**.
+- Cross-checked related PR branches for ID collisions. `TE-022` through `TE-024` are already used on the unmerged Clean Code branch; this PR uses `TE-025`. No matching `REL-001`–`REL-009` paths found on the checked sibling branches.
+- CI/check-runs are **not configured or not yet reported for this head** at the time of checking; do not call the full repository test suite green. No local complete checkout/build was available through this GitHub connector.
+- The external bibliographic link resolves to a 2007 first-edition Open Library record. Section references follow the user-provided 2007 PDF.
+
 ## Review checklist
 - [x] Chapters 1–5 examined, including chapter 1 with no new signal
 - [x] Batch 1 source-to-signal candidate decisions recorded
-- [ ] Compare with other open content PRs; avoid silent duplication
+- [x] Batch 1 cross-PR ID check completed (TE-025 avoids conflict with PR #31); recheck at integration
 - [x] Batch 1 Supporting Publications cite first edition, 2007
 - [ ] Actionable detection, uncertainty, consequences, contextual remediation and exceptions
-- [ ] Schema/metadata and validation checked
+- [x] Batch 1 metadata and publication presence checked statically (10 new + 8 modified records); full repository tests not executed
 - [ ] Entire book final review, PR kept draft until complete
 
 ## Pending concerns
