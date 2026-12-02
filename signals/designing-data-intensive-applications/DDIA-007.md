@@ -6,6 +6,8 @@ source: ai
 basis: literature-derived
 categories: ["database", "reliability", "data-engineering"]
 supportingPublications:
+  - title: "Martin Kleppmann, Designing Data-Intensive Applications (Sixth Early Release, July 2016), Ch. 8 — Relying on synchronized clocks; Timestamps for ordering events, printed pp. 282–285"
+    link: "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/"
   - title: "Martin Kleppmann, Designing Data-Intensive Applications (Sixth Early Release, July 2016), Ch. 5 — Multi-leader replication; Handling write conflicts; Leaderless replication; Detecting concurrent writes, printed pp. 164–166 and 178–184"
     link: "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/"
 reporter: null
@@ -34,4 +36,5 @@ Concurrent writes to the same logical item arrive through different leaders or r
 - A single-writer authority with proven serialization may remove the concurrent-write condition entirely; do not infer it from a replicated deployment alone.
 
 ## Supporting publications
+- [Martin Kleppmann, Designing Data-Intensive Applications (Sixth Early Release, July 2016), Ch. 8 — Relying on synchronized clocks; Timestamps for ordering events, printed pp. 282–285](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/) — Cross-node wall-clock skew can make timestamp-based latest-value arbitration discard a causally later write; the original Ch. 5 LWW discussion remains canonical.
 - [Martin Kleppmann, *Designing Data-Intensive Applications*, Sixth Early Release (July 2016), Ch. 5 — Multi-leader replication; Handling write conflicts; Leaderless replication; Detecting concurrent writes, printed pp. 164–166 and 178–184](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/). Page labels refer to the supplied early-release PDF rather than the final 2017 edition.
