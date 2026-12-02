@@ -38,7 +38,12 @@
 | 19 | Policy and Level | **Reviewed** | 0 new; enriched **CC-009**, **CA-004**, **AR-005** |
 | 20 | Business Rules | **Reviewed** | 0 new; enriched **CC-009**, **CC-027**, **CC-031**, **AR-016**, **AR-005** |
 | 21 | Screaming Architecture | **Reviewed** | 1 new **CA-007**; enriched **TE-006** |
-| 22–29 | Architecture (remaining) | Pending | Inspect separately |
+| 22 | The Clean Architecture | **Reviewed** | 0 new; enriched **CC-009**, **CC-031**, **AR-016** |
+| 23 | Presenters and Humble Objects | **Reviewed** | 0 new; enriched **TE-006**, **AR-016** |
+| 24 | Partial Boundaries | **Reviewed** | 1 new **CA-008**; enriched **AR-009** |
+| 25 | Layers and Boundaries | **Reviewed** | 0 new; enriched **CC-009**, **AR-009**, **AR-005**, **CA-005** |
+| 26 | The Main Component | **Reviewed** | 0 new; enriched **CC-035** |
+| 27–29 | Architecture (remaining) | Pending | Inspect separately |
 | 30–34 | Details and case studies | Pending | Inspect separately |
 | Appendix A | Architecture Archaeology | Pending | Inspect after the numbered chapters |
 
@@ -301,6 +306,53 @@
 
 **Five chapters reviewed; 2 new signals (CA-006–CA-007); 8 distinct existing documents enriched in PR #38:** **CC-009**, **CA-005**, **TE-006**, **CA-004**, **AR-005**, **CC-027**, **CC-031**, **AR-016**. Some existing documents legitimately gain citations to multiple chapters, because the book supplies different concrete supporting examples. Each has one or more exact chapter entries in **supportingPublications** with the official Pearson book link, additional source-based diagnostic guidance and a bottom author/source note. No signal changes in PR #30 were needed for this batch; existing code-smell records were considered for overlap.
 
+### Chapter 22 — The Clean Architecture (supplied PDF pp. 161–166)
+
+**Source mechanics:** Figures 22.1–22.2 show `Entities`, `Use Cases`, `Interface Adapters` and `Frameworks and Drivers` as a **schematic** hierarchy (p. 164 explicitly allows a different number of layers). Source imports of inner policy must not depend on outer framework details. A use-case `OutputBoundary` is implemented by an outer `Presenter` despite the outward flow of runtime control. The author shows a `DatabaseAccessInterface` implemented by concrete storage and requires boundary-crossing data to be plain inputs/outputs, **not** framework-owned row objects (pp. 164–165).
+
+**Reused signals:** **CC-009** received a distinct Chapter 22 `supportingPublications` item and notes about the source-dependency direction of output ports. **CC-031** received a chapter citation and concrete diagnosis for ORM/database row data leaking inward. **AR-016** received a citation and a positive counterexample: adapting `OutputData` through `Presenter` into a formatted `ViewModel` (Figure 22.2) can be a meaningful transformation, not automatically redundant copying.
+
+**Decision:** 0 new, 3 existing enriched. No unconditional four-ring architecture, one-interface-per-class requirement, or rejection of intentional small framework-native apps.
+
+### Chapter 23 — Presenters and Humble Objects (supplied PDF pp. 167–170)
+
+**Source mechanics:** the **Humble Object** pattern places deterministic work in easily testable collaborators while keeping hard-to-test view, database adapter and service listener behavior thin. The source's `Presenter` formats Date/Currency objects into strings, color/enablement flags, and other view-ready data; `View` transfers those values into UI controls (p. 168). Database gateways expose application-required operations; the persistence implementation and service listener perform boundary I/O and mapping (pp. 168–169).
+
+**Reused signals:** **TE-006 — Insufficient Testability by Design** received a Chapter 23 book citation, a concrete Presenter/View diagnosis and testing/remediation guardrails. **AR-016** received a Chapter 23 citation explaining why a use-case-to-view-model or DB adapter conversion can be justified when it protects a genuine boundary.
+
+**Decision:** 0 new, 2 enriched. The problem of testable presentation decisions trapped in imperative UI code is already diagnosable under TE-006; do not create a duplicate UI-specific ID. A passive view is an example, **not** a universal framework prohibition.
+
+### Chapter 24 — Partial Boundaries (supplied PDF pp. 171–173)
+
+**Source mechanics:** Martin compares a full reciprocal boundary to (1) a separately designed interface compiled/deployed together, (2) a **one-dimensional Strategy** port, and (3) a simple **Facade**. These options have very different release and maintenance costs. Figure 24.1 includes a dotted **`Client → ServiceImpl` backchannel** bypassing the declared `ServiceBoundary` interface. Figure 24.2 explicitly acknowledges that a facade has transitive implementation dependencies and no dependency inversion guarantee.
+
+**Catalog decisions:**
+
+- **Created CA-008 — Declared Architectural Boundary Bypassed by Backchannel Dependencies.** It requires proof of a real intended boundary, an actual bypass, and consequential loss of isolation. This differs from **AR-018** (private-file import path), **CC-009** (stable base importing its concrete derivative) and **CA-003** (cross-component dependency cycles). No finding is warranted just because a facade knowingly offers convenience without promising component isolation.
+- **Enriched AR-009 — Premature Abstraction** with a Chapter 24 publication and explicit cost/benefit evidence: an early full boundary can be too expensive, while a partial seam can be a reasonable temporary choice if a real future variation is credible.
+
+**Decision:** 1 new, 1 existing enriched. Do not require full reciprocal interfaces for every potential plugin.
+
+### Chapter 25 — Layers and Boundaries (supplied PDF pp. 174–180)
+
+**Source mechanics:** the **Hunt the Wumpus** example first isolates `GameRules` from language, text delivery and data storage (Figures 25.1–25.4). It then splits game mechanics (`MoveManagement`) from higher-level player health/win-loss policy (`PlayerManagement`); for a hypothetical multiplayer scenario, `PlayerManagement` can be hosted remotely (Figures 25.6–25.7). The final discussion cautions that both speculative full boundaries and missing a newly necessary boundary can be costly; the footnote states the 200-line game **would not warrant** this full architecture.
+
+**Reused signals:** **CC-009** received an independent chapter citation for ownership of ports and inward source dependencies. **AR-005** received a citation and a separate-policy change-driver investigation. **AR-009** received Chapter 25 evidence for the cost of premature separation and continuous reevaluation. **CA-005** received a book citation as a **false-positive counterexample**: some remote state ownership is justified by real multiplayer coordination, so a service boundary must not be condemned on its name or network transport alone.
+
+**Decision:** 0 new, 4 enriched. Do not turn a deliberately exaggerated example into a universal layering or microservice rule.
+
+### Chapter 26 — The Main Component (supplied PDF pp. 181–184)
+
+**Source mechanics:** the `Main` component is a **low-level composition plugin**, the place where an app selects concrete factories, strategies, I/O resources, environment configuration and startup state before handing control to higher-level policy. The chapter's example instantiates a `HtwFactory`, loads strings, prepares game state and interprets console commands. It permits different composition configurations for development, test, production, countries or clients.
+
+**Reused signal:** **CC-035 — Application Dependency Construction Embedded in Runtime Logic** received Chapter 26 in `supportingPublications`, diagnostic guidance distinguishing infrastructure bootstrap from ordinary domain object creation, and an explicit source note. The example's use of static/global fields is **not** presented by the book as a defect; do not attribute a new global-state warning to it.
+
+**Decision:** 0 new, 1 enriched; `CC-048` remains the separate investigation for harmful unscoped mutable provider selection.
+
+## Batch summary — Chapters 22–26
+
+**Five chapters reviewed; 1 new signal (CA-008); 8 distinct existing documents enriched:** **CC-009**, **CC-031**, **AR-016**, **TE-006**, **AR-009**, **AR-005**, **CA-005**, **CC-035**. Every confirmed existing signal has a Chapter 22–26 *Clean Architecture* source entry in `supportingPublications` with exact supplied-PDF page references and the official publisher URL; substantive source notes and qualified diagnostic/remediation language were added where useful. No files were copied from or edited in PR #30 for this batch. Earlier source entries and signal IDs were retained.
+
 ## Next batch
 
-Chapters **22–26** — *The Clean Architecture*, *Presenters and Humble Objects*, *Partial Boundaries*, *Layers and Boundaries*, and *The Main Component*. Continue in original order, checking for genuinely distinct failure mechanisms and adding chapter-specific supporting-publication evidence to existing signals.
+Chapters **27–31** — *Services: Great and Small*, *The Test Boundary*, *Clean Embedded Architecture*, *The Database Is a Detail*, and *The Web Is a Detail*. Evaluate five chapters in order, avoid duplicate diagnostics, and distinguish book examples from contextual Iron Bro inferences.
