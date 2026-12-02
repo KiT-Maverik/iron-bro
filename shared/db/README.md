@@ -250,4 +250,4 @@ For an existing installation, apply the reviewed one-off SQL delta `scripts/migr
 
 Apply `scripts/migrateSignalSets.sql` to existing databases or use the canonical `db:push` workflow for fresh schemas; do not apply both. Set data is editorially managed, not editable by anonymous public or MCP clients.
 
-Public `GET /api/visitor/sets` and read-only MCP `get_sets` return only IDs and names. Public signal listing and Free/Premium MCP `get_signals` accept `category`, `setId`, or their intersection. The MCP backend rejects requests with neither, binds cursors to set selection, and retains its ordinary reporting and entitlement rules.
+Public `GET /api/visitor/sets` and read-only MCP `get_sets` return IDs, names, and nullable descriptions. Public signal listing and Free/Premium MCP `get_signals` accept `category`, `setId`, or their intersection. The MCP backend rejects requests with neither, binds cursors to set selection, and retains its ordinary reporting and entitlement rules.
