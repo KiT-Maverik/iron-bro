@@ -22,3 +22,21 @@ For complex agent tasks, GH-003 concerns persistent progress and stage checklist
 The [AI engineering catalog](ai-engineering/README.md) curates provider-backed signals for autonomous agents, RAG, memory, tool use, evaluation and their trust boundaries. Its research index maps signals to provider publications.
 
 See [the authoring guide](KNOWLEDGE-CONTRACT.md) and [project notes](../PROJECT-NOTES.md). The Git history/PR preserves the original enrichment-stage reports and earlier drafts.
+
+## Database, backend and API source review (December 2026)
+
+The literature-derived extension adds **DB-001–DB-013**, **BE-001–BE-014**, **API-001–API-037** and **SE-019–SE-024**. Ten pre-existing entries **SE-002**, **SE-010**, **SE-011**, **SE-012**, **SE-013**, **SE-014**, **SE-015**, **SE-016**, **SE-017** and **AR-014** were enriched without renumbering. Two new entries in this PR, **API-004** and **API-006**, also received additional supporting sources. The bibliography contains the exact changed-file inventory, OWASP coverage map and remaining source-audit gaps. See [the source review and attribution index](../docs/research/database-backend-api-publications.md) for all reviewed publications and source-to-signal mapping. Each entry is an investigation prompt, not a claim of confirmed defective code or AI authorship.
+
+The Zalando event-guideline pass additionally covers **event-driven backend** signals BE-009–BE-013 and SE-023, distinguishing delivery retries, ordering, partitioning, schema compatibility and data minimization from unrelated HTTP rules.
+
+SE-024 was user-raised and documents account enumeration through failed authentication/recovery response discrepancies. API-013–API-016 extend Google AIP correctness coverage, while API-017 checks cross-principal API cache isolation; each links relevant primary material.
+
+The latest Google AIP/Zalando pass adds **API-018–API-024** and **BE-014** for partial cross-collection reads, destructive filters, input presence, resource expiration, extensible enums, representation cost, batch atomicity and transaction retries. Existing retry/batch/throttling/cache/compatibility signals received further documentation and diagnostic checks. See the bibliography for the exact 56-source map and coverage limitations.
+
+The fourth literature review added **API-025–API-032** for temporal, unit, Unicode, state lifecycle, reconciliation, policy preview, financial precision and implementation/contract mismatches. Supporting publications were added to SE-013, DB-012 and API-024; the cumulative bibliography tracks **69 distinct cited sources**.
+
+The fifth source pass adds **API-033–API-037**: unsafe side effects of safe HTTP methods, JSON duplicate-key parsing discrepancies, URL path canonicalization across trust boundaries, loss of unknown fields on full-replacement updates, and mutable remote OpenAPI references. Google AIP-122/136 and RFC 8259/9110 support the new and related signals. The research bibliography tracks **69 distinct cited sources**; the full source catalogs are not yet claimed to be exhausted.
+
+## SQL Antipatterns source review
+
+See [the sequential chapter audit](sql-antipatterns/README.md) for 29 new SQLA signals and source-specific enrichment of existing database, architecture, security, documentation, and testing signals. These new signals were independently reviewed for diagnostic precision, context-sensitive exceptions and semantic overlap. The catalog includes these SQLA signals alongside the primary-category records.

@@ -16,6 +16,8 @@ export const reviewCheckConstraints = {
     },
     fixStatus: { type: 'string', enum: ['deferred', 'wont-fix', 'fixed', ...reportPlaceholderValues] as const },
     userNote: { type: 'string' },
+    /** Whether a person independently checked this particular finding; null until collected. */
+    humanValidation: { type: 'string', enum: ['validated', 'not-validated', 'withheld'] as const },
 } as const satisfies RefinementConfig;
 
 /** Public per-signal aggregate dimensions; never aggregate free-form note text. */
