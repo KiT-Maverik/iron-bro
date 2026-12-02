@@ -1,6 +1,6 @@
 # AI engineering — provider-published engineering signals
 
-These are **contextual engineering review leads**, not product-specific bug lists, unconditional rules or claims of production incidents. Validate the actual code, autonomy need, trust boundaries, tool effects and project trade-offs before opening a finding. All fifteen new candidates use canonical category `ai-engineering`, `source: ai`, `basis: literature-derived`, explicit `reporter: null`, and per-record supporting publications.
+These are **contextual engineering review leads**, not product-specific bug lists, unconditional rules or claims of production incidents. Validate the actual code, autonomy need, trust boundaries, tool effects and project trade-offs before opening a finding. All nineteen new candidates use canonical category `ai-engineering`, `source: ai`, `basis: literature-derived`, explicit `reporter: null`, and per-record supporting publications.
 
 ## Signal index
 
@@ -95,3 +95,27 @@ All new records explicitly identify publishing companies; no individual author e
 - [MC-004](../mcp/MC-004.md) — [AWS — Secure agent tool usage](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec02.html)
 - [CX-002](../context/CX-002.md) — [AWS — Agent memory and state cost management](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentcost03.html)
 - [SK-013](../skills/SK-013.md) — [AWS — Reliability design principles](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/reliability-design-principles.html)
+
+## Third research batch — execution boundaries and tool contracts
+
+| Signal | Company | Concern |
+| --- | --- | --- |
+| [AI-016](AI-016.md) | Hugging Face | Agent-Generated Code Executes Without an Appropriate Isolation Boundary |
+| [AI-017](AI-017.md) | NVIDIA | Streaming Model Output Escapes Required Safety Checks Before Release |
+| [AI-018](AI-018.md) | Mistral AI | Agent Tool Dependencies Are Implicitly Inferred From Parallel Call Order |
+| [AI-019](AI-019.md) | Amazon Web Services (AWS) | Agent Repeats Equivalent Information Retrieval Without New Evidence |
+
+### Source mapping
+
+| Publication | New or enriched signals |
+| --- | --- |
+| [Hugging Face — Secure code execution](https://huggingface.co/docs/smolagents/main/tutorials/secure_code_execution) | AI-016, SE-003 |
+| [NVIDIA — Output Rail Streaming Configuration](https://docs.nvidia.com/nemo/guardrails/configure-guardrails/yaml-schema/streaming/output-rail-streaming) | AI-017 |
+| [NVIDIA — AI Runtime Security FAQ](https://docs.nvidia.com/nemo/guardrails/resources/runtime-security-faq) | AI-017 |
+| [Mistral AI — Known limitations: function calling and JSON mode](https://docs.mistral.ai/resources/known-limitations) | AI-018, AI-007, AI-014 |
+| [Meta — Prompt Guard Model Card](https://github.com/meta-llama/PurpleLlama/blob/main/Prompt-Guard/MODEL_CARD.md) | SE-005, AI-003 |
+| [AWS — AGENTCOST04-BP01 Design cost effective tool selection to minimize unnecessary invocations](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentcost04-bp01.html) | AI-019 |
+| [AWS — Memory, context, and RAG optimization](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentperf03.html) | CX-002 |
+| [AWS — Agent cost governance and continuous optimization](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentcost07.html) | AI-002 |
+
+Meta's classifier limitations corroborate existing prompt-injection signals; they do not justify a duplicate signal or universal classifier requirement. Mistral-specific API limitations are evidence for general contract handling, not a product bug list. Sources checked directly against official pages; this is a targeted batch, not a complete audit of every provider's documentation.
