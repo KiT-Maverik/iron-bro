@@ -45,3 +45,6 @@ Simple storage adapters with adequate existing integration coverage do not need 
 
 ## Supporting publications
 - [Ambler and Sadalage, *Refactoring Databases* (2006), Chs. 1, 3–4 — DB regression tests; Ch. 11 — Introduce View (PDF pp. 295–298)](https://www.informit.com/store/refactoring-databases-evolutionary-database-design-9780321293534)
+- [Vladimir Khorikov, *Unit Testing: Principles, Practices, and Patterns* (2020), Chs. 8, 10 — Real database engine versus substitute](https://www.manning.com/books/unit-testing)
+- [Bill Karwin, *SQL Antipatterns* (2010), Ch. 24 — Diplomatic Immunity](https://www.pragprog.com/titles/bksqla/)
+- [Gerard Meszaros, *xUnit Test Patterns* (2007), Chs. 13, 25 — Database Contract and Stored Procedure Test](https://www.informit.com/store/xunit-test-patterns-refactoring-test-code-9780131495050)
