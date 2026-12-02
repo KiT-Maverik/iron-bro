@@ -13,7 +13,7 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 13, §13.3, pp. 335–343 — global data and indiscriminate all-purpose context objects"
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 13, §13.3, pp. 335–343 — global data and indiscriminate all-purpose context objects; Ch. 24 §24.2 p. 568 — excessive global data"
     link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Chapter 7, Section 7.5"
     link: https://web.stanford.edu/~ouster/cgi-bin/book.php
