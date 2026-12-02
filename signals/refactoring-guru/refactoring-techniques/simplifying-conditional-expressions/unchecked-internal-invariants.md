@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 8, §8.2, pp. 189–193 — assert meaningful internal invariants"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Introduce Assertion"
     link: https://refactoring.guru/introduce-assertion
 reporter: null
