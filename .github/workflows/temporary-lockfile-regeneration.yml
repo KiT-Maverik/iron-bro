@@ -27,18 +27,18 @@ jobs:
         with:
           node-version: 22
       - name: Regenerate lockfile with npm resolution
-        run: npm update zod --workspaces --package-lock-only --ignore-scripts --no-audit --no-fund
+        run: npm install 'zod@^4.6.7' --workspace @iron-bro/web --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Verify clean-install resolution
         run: npm ci --no-audit --no-fund
       - name: Commit regenerated lockfile
         shell: bash
         run: |
-          if git diff --quiet -- package-lock.json; then
+          if git diff --quiet -- package-lock.json frontend/web/package.json; then
             echo "Lockfile already synchronized"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
+          git add package-lock.json frontend/web/package.json
           git commit -m "fix(ci): regenerate npm lockfile after Gallery removal"
           git push origin HEAD:ci/three-tier-quality-gates
