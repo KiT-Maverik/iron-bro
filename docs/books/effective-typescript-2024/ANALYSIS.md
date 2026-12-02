@@ -20,8 +20,8 @@
 | 5 | 41–50 | Complete (companion source) | 2 | 6 | 2 | 0 |
 | 6 | 51–60 | Complete (companion source) | 2 | 4 | 1 | 0 |
 | 7 | 61–70 | Complete (companion source) | 2 | 7 | 1 | 0 |
-| 8 | 71–80 | Pending | — | — | — | — |
-| 9 | 81–83 | Pending | — | — | — | — |
+| 8 | 71–80 | Complete (companion source) | 2 | 5 | 4 | 2 |
+| 9 | 81–83 | Complete (companion source) | 0 | 1 | 0 | 2 |
 
 A source item may map to another signal created in the *same* batch without incrementing the "new signal" count twice.
 
@@ -196,6 +196,36 @@ A source item may map to another signal created in the *same* batch without incr
 - **Source limitations:** conclusions use the author's published companion samples and Things to Remember, not the unseen complete book. Compiler and package behaviors should be verified against the consumer's supported versions.
 - **Next:** Items 71–80, continuing in the same Draft PR without merging.
 
+## Batch 8–9 (Items 71–83): final decisions and evidence
+
+The last **13 items were reviewed together** at the owner's request, while preserving the original ten-item batch 8 and three-item batch 9 progress rows. Outcomes may overlap where one source contributes to the primary signal and another canonical signal receives only a supporting publication.
+
+| Item | Disposition | Canonical signal / reason |
+| ---: | --- | --- |
+| 71 | **TY-021 enriched** | Type-level method/global augmentation may deliberately narrow existing APIs but can also claim behavior the runtime never supplies. Verify supported overload/call semantics before reporting; declaration merging itself is legitimate. |
+| 72 | **New TY-028** | A TypeScript-only runtime-emitted construct can break a supported type-stripping loader or incompatible transpilation path. A correctly supported `enum`, parameter property or decorator is not automatically a code smell. |
+| 73 | **New TL-012** | Missing or stale source-map links through generated JS and bundlers can make runtime diagnostics impossible to map to authored source; preserve private debugging without unintended source disclosure. |
+| 74 | **TY-013 enriched; TY-004 publication-only** | Runtime request validation cannot be performed by erased TypeScript interfaces. A canonical schema/generated validator avoids schema/type drift; separate the missing boundary guard from duplicated sources of truth. |
+| 75 | **TY-001 enriched** | Unchecked casts between `EventTarget`, `HTMLElement`, specific DOM elements and events can mask null/mismatched runtime values. Narrow from actual event/DOM evidence; no blanket ban on assertions. |
+| 76 | **TY-021 enriched; TY-022 publication-only** | Effective `tsconfig`/ambient globals/asset declarations must match the *actual target environment*; declaring browser or Node globals does not create runtime capabilities. |
+| 77 | **CC-023 enriched; TY-024 publication-only** | Static checking proves type relationships but cannot prove the function computes the right behavior; tests should target material semantic requirements, with type-level tests covering the distinct public inference contract. |
+| 78 | **TY-010 enriched; CI-001 publication-only** | Diagnose `tsc` versus `tsserver` costs and prove expensive generic types are responsible before simplifying. Independent CI/build-graph slowness belongs in feedback-loop signals. |
+| 79 | **Not promoted** | Prefer modern syntax where justified, but legacy constructor/prototype style alone is not a context-sensitive recurring defect. Preserve compatibility requirements. |
+| 80 | **Not promoted** | `@ts-check` and JSDoc are transitional checking techniques; absence of this particular migration step is not a code-level defect. |
+| 81 | **Not promoted** | `allowJs` for mixed-language migration is optional implementation strategy; no standalone signal without an actual unsupported source/build path. |
+| 82 | **Not promoted** | Dependency-graph migration order and avoiding opportunistic refactoring are useful process guidance, not a distinct recurring code-quality mechanism beyond existing scope/dependency signals. |
+| 83 | **TY-002 enriched** | A completed TS migration with `noImplicitAny` disabled can leave actionable untyped flows; a staged migration and deliberate explicit `any` are not by themselves a finding. |
+
+### Final source-review outcome
+
+- **2 new signals in the final 13:** `TY-028` and `TL-012`.
+- **6 existing signals substantively enriched:** `TY-021`, `TY-013`, `TY-001`, `CC-023`, `TY-010`, `TY-002`.
+- **4 existing signals received supporting references only:** `TY-004`, `TY-022`, `TY-024`, `CI-001`.
+- **4 items intentionally not promoted:** 79–82.
+- **All 83 companion items reviewed**, with a recorded individual outcome; none pending.
+- **Review limit:** this is an analysis of published companion summaries and code examples, **not** proof that the full book prose was read or that every underlying claim applies to modern compilers without version-specific verification.
+- **Operational limit:** remote connector allows source/metadata verification and Git commits; repository tests, type checking, and content-validation CI have not been run in this session. This PR remains Draft until owner approval.
+
 ## Complete companion-repository table of contents and review status
 
 ### Chapter 1: Getting to Know TypeScript
@@ -291,30 +321,30 @@ A source item may map to another signal created in the *same* batch without incr
 - [68. Use TSDoc for API Comments](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/use-tsdoc.md) — analyzed
 - [69. Provide a Type for `this` in Callbacks if It's Part of Their API](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/this-in-callbacks.md) — analyzed
 - [70. Mirror Types to Sever Dependencies](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/mirror-types-for-deps.md) — analyzed
-- [71. Use Module Augmentation to Improve Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/augment-improve.md) — pending
+- [71. Use Module Augmentation to Improve Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/augment-improve.md) — analyzed
 
 ### Chapter 9: Writing and Running Your Code
 
-- [72. Prefer ECMAScript Features to TypeScript Features](https://github.com/danvk/effective-typescript/blob/main/samples/ch-write-run/avoid-non-ecma.md) — pending
-- [73. Use Source Maps to Debug TypeScript](https://github.com/danvk/effective-typescript/blob/main/samples/ch-write-run/source-maps-debug.md) — pending
-- [74. Know How to Reconstruct Types at Runtime](https://github.com/danvk/effective-typescript/blob/main/samples/ch-write-run/runtime-types.md) — pending
-- [75. Understand the DOM Hierarchy](https://github.com/danvk/effective-typescript/blob/main/samples/ch-write-run/understand-the-dom.md) — pending
-- [76. Create an Accurate Model of Your Environment](https://github.com/danvk/effective-typescript/blob/main/samples/ch-write-run/model-env.md) — pending
-- [77. Understand the Relationship Between Type Checking and Unit Testing](https://github.com/danvk/effective-typescript/blob/main/samples/ch-write-run/types-or-tests.md) — pending
-- [78. Pay Attention to Compiler Performance](https://github.com/danvk/effective-typescript/blob/main/samples/ch-write-run/performance.md) — pending
+- [72. Prefer ECMAScript Features to TypeScript Features](https://github.com/danvk/effective-typescript/blob/main/samples/ch-write-run/avoid-non-ecma.md) — analyzed
+- [73. Use Source Maps to Debug TypeScript](https://github.com/danvk/effective-typescript/blob/main/samples/ch-write-run/source-maps-debug.md) — analyzed
+- [74. Know How to Reconstruct Types at Runtime](https://github.com/danvk/effective-typescript/blob/main/samples/ch-write-run/runtime-types.md) — analyzed
+- [75. Understand the DOM Hierarchy](https://github.com/danvk/effective-typescript/blob/main/samples/ch-write-run/understand-the-dom.md) — analyzed
+- [76. Create an Accurate Model of Your Environment](https://github.com/danvk/effective-typescript/blob/main/samples/ch-write-run/model-env.md) — analyzed
+- [77. Understand the Relationship Between Type Checking and Unit Testing](https://github.com/danvk/effective-typescript/blob/main/samples/ch-write-run/types-or-tests.md) — analyzed
+- [78. Pay Attention to Compiler Performance](https://github.com/danvk/effective-typescript/blob/main/samples/ch-write-run/performance.md) — analyzed
 
 ### Chapter 10: Modernization and Migration
 
-- [79. Write Modern JavaScript](https://github.com/danvk/effective-typescript/blob/main/samples/ch-migrate/write-modern-js.md) — pending
-- [80. Use `@ts-check` and JSDoc to Experiment with TypeScript](https://github.com/danvk/effective-typescript/blob/main/samples/ch-migrate/jsdoc-tscheck.md) — pending
-- [81. Use `allowJs` to Mix TypeScript and JavaScript](https://github.com/danvk/effective-typescript/blob/main/samples/ch-migrate/allowjs.md) — pending
-- [82. Convert Module by Module Up Your Dependency Graph](https://github.com/danvk/effective-typescript/blob/main/samples/ch-migrate/convert-up-the-graph.md) — pending
-- [83. Don't Consider Migration Complete Until You Enable `noImplicitAny`](https://github.com/danvk/effective-typescript/blob/main/samples/ch-migrate/start-loose.md) — pending
+- [79. Write Modern JavaScript](https://github.com/danvk/effective-typescript/blob/main/samples/ch-migrate/write-modern-js.md) — analyzed
+- [80. Use `@ts-check` and JSDoc to Experiment with TypeScript](https://github.com/danvk/effective-typescript/blob/main/samples/ch-migrate/jsdoc-tscheck.md) — analyzed
+- [81. Use `allowJs` to Mix TypeScript and JavaScript](https://github.com/danvk/effective-typescript/blob/main/samples/ch-migrate/allowjs.md) — analyzed
+- [82. Convert Module by Module Up Your Dependency Graph](https://github.com/danvk/effective-typescript/blob/main/samples/ch-migrate/convert-up-the-graph.md) — analyzed
+- [83. Don't Consider Migration Complete Until You Enable `noImplicitAny`](https://github.com/danvk/effective-typescript/blob/main/samples/ch-migrate/start-loose.md) — analyzed
 
-## Final review checklist (pending completion of all nine batches)
+## Final review checklist (all 83 companion items reviewed; full repository validation pending)
 
-- [ ] Every item 1–83 actually inspected (summary and examples), including items rejected as non-signals.
-- [ ] Every accepted finding linked to an appropriate canonical signal and publication.
+- [x] Every item 1–83 actually inspected (companion summaries and available examples), including items rejected as non-signals.
+- [x] Every accepted finding mapped to a canonical signal and exact companion-item publication.
 - [ ] No duplicate root-cause records or cross-PR ID collisions.
 - [ ] All supporting links, metadata and signal sections verified.
 - [ ] Repository formatting/validation and source-version-sensitive advice checked.
