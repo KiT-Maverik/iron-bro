@@ -34,12 +34,12 @@ Appendices: The UML Data Modeling Notation; Glossary; References and Recommended
 | 3. The Process of Database Refactoring | 50–68 | Analyzed, batch 1 | Compatibility, migrating values, consumer testing, reversible scripts |
 | 4. Deploying into Production | 69–78 | Analyzed, batch 1 | Bundles, integration gates, rollback/verification, deprecated schema removal |
 | 5. Database Refactoring Strategies | 79–96 | Analyzed, batch 1 | Migration IDs, synchronization trade-offs, access encapsulation, reproducibility |
-| 6. Structural Refactorings | 97 onward | Pending, batch 2 | Examine all structural transformations |
-| 7. Data Quality Refactorings | — | Pending, batch 2 | Examine constraints and formats |
-| 8. Referential Integrity Refactorings | — | Pending, batch 2 | Examine integrity/deletion semantics |
-| 9. Architectural Refactorings | — | Pending, batch 2 | Examine DB access boundaries |
-| 10. Method Refactorings | — | Pending, batch 2 | Examine routines and triggers |
-| 11. Transformations | — | Pending, batch 3 | Distinguish transformations from semantics-preserving refactorings |
+| 6. Structural Refactorings | 97–163 | Analyzed, batch 2 | 17 named refactorings checked; keys, LOB fields, splits/merges, migration compatibility |
+| 7. Data Quality Refactorings | 164–204 | Analyzed, batch 2 | 13 named refactorings checked; three new distinct signals |
+| 8. Referential Integrity Refactorings | 205–229 | Analyzed, batch 2 | 7 named refactorings checked; three new distinct signals |
+| 9. Architectural Refactorings | 230–270 | Analyzed, batch 2 | 12 named refactorings checked; existing source-of-truth and cache signals enriched |
+| 10. Method Refactorings | 271–285 | Analyzed, batch 2 | Six interface and eleven internal refactorings mapped to existing signals |
+| 11. Transformations | 286 onward | Pending, batch 3 | Distinguish transformations from semantics-preserving refactorings |
 
 ## Batch 1 — Chapters 1–5
 
@@ -106,6 +106,140 @@ A proposal's rejection does not reject the book's underlying concern; actionable
 - **Existing publication only:** SQLA-008, SQLA-020, AR-015.
 - **Rejected or folded into existing:** oversized table without measured workload, fear-of-change as a standalone code smell, unconditional TDD and DAO mandates, prescribed triggers or deployment windows, duplicate EAV/delimited fields signals, migration processes already covered by SQLA-024/DB-008.
 - **Batch 1 total:** 3 new signals, 4 existing substantively enriched, 3 existing publication-only, and 15 distinct candidate rules rejected or folded into existing records.
-- **Outstanding:** sequential audit of chapters 6–11; recheck coverage against concurrent catalog PRs and validate all references before final review.
+- **After batch 1:** chapters 6–10 were scheduled next; their completed review is detailed below. Chapter 11 and the final cross-catalog audit remain outstanding.
+
+
+
+## Batch 2 — Chapters 6–10
+
+**Book coverage after batch:** 10 of 11 chapters; no chapters skipped. **New:** DB-018–DB-023 (6). **Existing substantively enriched:** SQLA-003, SQLA-005, SQLA-014, REL-013, AR-010, AR-019, AR-027, DB-015, DB-016, DB-017, DB-008, DB-009, AR-015, AR-026, AR-005 (15). **Existing updated with Supporting Publications only:** SQLA-004, SQLA-010, SQLA-012, SQLA-028 (4). New signal IDs remain in the canonical database category rather than book-specific folders.
+
+### Chapter 6 — Structural Refactorings (source PDF pp. 97–163)
+
+The chapter explicitly cautions about trigger cycles and reversible migrations. Split/merge and naming changes are **techniques**, not themselves defects. In source PDF p. 148 the authors warn that speculative associative tables add joins; pp. 139–143 distinguish opaque LOB storage from independently addressable fields.
+
+| Reviewed refactoring | Disposition and evidence gate |
+| --- | --- |
+| Drop Column | DB-008, DB-009, AR-019 — active consumers and preservation before removal |
+| Drop Table | DB-009, AR-019 — historical data and required consumers before retirement |
+| Drop View | AR-019, AR-027 — compatibility and access-control boundary |
+| Introduce Calculated Column | REL-013 / AR-015 — derived value refresh/consistency when actually required |
+| Introduce Surrogate Key | SQLA-003, SQLA-004 — retain actual business key uniqueness and stable row identity |
+| Merge Columns | DB-015, DB-009 — verify that merged facts are semantically identical, avoid precision loss |
+| Merge Tables | DB-016 — confirm entity cohesion and retained security/read boundaries |
+| Move Column | SQLA-028, DB-009 — functional dependency and relation-aware migration |
+| Rename Column | DB-008, SQLA-020 — old clients and ordinal access |
+| Rename Table | DB-008, AR-019 — preserve supported schema contracts |
+| Rename View | DB-008, AR-019 — preserve old queries/views until compatible |
+| Replace LOB With Table | DB-017 — decompose only independently useful data, not opaque payloads |
+| Replace Column | DB-009 — avoid invalid type casts, truncation and broken references |
+| Replace One-To-Many With Associative Table | AR-010 — future cardinality alone is speculative |
+| Replace Surrogate Key With Natural Key | SQLA-004, SQLA-003 — stable candidate keys and dependent foreign keys |
+| Split Column | DB-015, DB-017 — distinguish overloaded meanings/structured values from cohesive scalars |
+| Split Table | DB-016 — independent lifecycle, access control and payload trade-offs |
+
+### Chapter 7 — Data Quality Refactorings (source PDF pp. 164–204)
+
+Common issues include broken constraints, hard-coded view predicates, stored routines, ORM mappings and external code during data changes (PDF pp. 164–165). Stronger diagnosis comes from demonstrated inconsistent meaning or an enforcement gap, not from prescribing a preferred physical schema.
+
+| Reviewed refactoring | Disposition and evidence gate |
+| --- | --- |
+| Add Lookup Table | SQLA-010, DB-021 — mutable canonical reference codes and integrity |
+| Apply Standard Codes | NEW DB-020 — equivalent domain codes represented inconsistently |
+| Apply Standard Type | DB-009, DB-020 — preserve type, precision and meaning during conversion |
+| Consolidate Key Strategy | SQLA-003, SQLA-004 — candidate identity plus dependent references |
+| Drop Column Constraint | DB-021 — avoid removing a common invariant without equivalent enforcement |
+| Drop Default Value | SQLA-014 — a formerly assumed value may have meaning to old consumers |
+| Drop Non-Nullable | SQLA-014 / DB-021 — model true optionality, do not force sentinels |
+| Introduce Column Constraint | NEW DB-021 — shared persistent value invariant missing across writers |
+| Introduce Common Format | NEW DB-020 — normalization ambiguity, multi-format querying |
+| Introduce Default Value | SQLA-014 — avoid replacing meaningful unknown with fake known |
+| Make Column Non-Nullable | DB-021, SQLA-014 — validate semantics and historical nulls |
+| Move Data | DB-009 — relationship-aware and lossless backfill |
+| Replace Type Code With Property Flags | NEW DB-022 — overlapping roles cannot safely be mutually exclusive codes |
+
+### Chapter 8 — Referential Integrity Refactorings (source PDF pp. 205–229)
+
+The cascading-deletion example explicitly warns about large unintended deletions and deadlocks (PDF p. 216). Soft delete requires adjusting reads and delete writers (p. 225). History tracking must cover required writes and actor context (pp. 227–229). These are independent investigable failure modes.
+
+| Reviewed refactoring | Disposition and evidence gate |
+| --- | --- |
+| Add Foreign Key Constraint | SQLA-005 — enforced required parent relationships |
+| Add Trigger For Calculated Column | AR-015, REL-013 — derived value recomputation and multi-writer consistency |
+| Drop Foreign Key Constraint | SQLA-005 — whether substitute integrity works across actual writers |
+| Introduce Cascading Delete | NEW DB-018 — destructive cascade crosses independent lifecycle |
+| Introduce Hard Delete | No new: historical retention is requirement-specific; SQLA-005 for references |
+| Introduce Soft Delete | NEW DB-019 — active-row contract bypass; REL-006 for bounded retention |
+| Introduce Trigger For History | NEW DB-023 — required change history misses writers or actor information |
+
+### Chapter 9 — Architectural Refactorings (source PDF pp. 230–270)
+
+The book presents multiple database access patterns and acknowledges trade-offs of each. Mirrored and batch-populated read models have explicit staleness costs; no blanket prohibition on replicas or requirement for stored procedures is justified.
+
+| Reviewed refactoring | Disposition and evidence gate |
+| --- | --- |
+| Add CRUD Methods | AR-027 — only a defined encapsulation/authorization boundary |
+| Add Mirror Table | REL-013, AR-015 — read freshness versus independently writable sources |
+| Add Read Method | AR-027, DB-019 — centralize active-record filters when contract requires |
+| Encapsulate Table With View | AR-027 — avoid coupling to physical schema, preserve updatable-view exceptions |
+| Introduce Calculation Method | AR-005, AR-015 — meaningful shared calculation; DB placement is a trade-off |
+| Introduce Index | SQLA-012 — index has justified read benefit versus write upkeep |
+| Introduce Read-Only Table | REL-013 — bounded lag on derived materialized read model |
+| Migrate Method From Database | AR-005, AR-027 — portability and scaling trade-off, not mandatory |
+| Migrate Method To Database | AR-005, AR-027 — shared execution and data-locality trade-off |
+| Replace Method(s) With View | AR-027 — accessible query interface when semantics preserved |
+| Replace View With Method(s) | AR-027 — capabilities and security contracts, not style ban |
+| Use Official Data Source | AR-015 — authoritative data ownership versus local copies |
+
+### Chapter 10 — Method Refactorings (source PDF pp. 271–285)
+
+Chapter 10 explicitly differentiates interface-changing stored routines from internal refactors. Interface changes require client migration; internal changes are conventional source-code refactorings and do not justify duplicate database-specific signals.
+
+| Reviewed refactoring | Disposition and evidence gate |
+| --- | --- |
+| 10.1.1 Add Parameter | DB-008 — signature compatibility during parallel deployment |
+| 10.1.2 Parameterize Method | AR-005, AR-010 — appropriate abstraction, avoid speculative parameters |
+| 10.1.3 Remove Parameter | AR-019 — remove deprecated signature only after client migration |
+| 10.1.4 Rename Method | DB-008, AR-019 — staged compatible routine names |
+| 10.1.5 Reorder Parameters | DB-008 — ordinal callers and changed meaning |
+| 10.1.6 Replace Parameter with Explicit Methods | DB-008, AR-005 — validate behavior and public compatibility |
+| 10.2.1 Consolidate Conditional Expression | AR-005 — focused decision logic, no arbitrary syntax ban |
+| 10.2.2 Decompose Conditional | AR-005 — extract meaningful predicate/behavior boundaries |
+| 10.2.3 Extract Method | AR-005 — cohesive stored routines; avoid gratuitous indirection |
+| 10.2.4 Introduce Variable | No new: local readability improvement is context-dependent |
+| 10.2.5 Remove Control Flag | No new: investigate only demonstrated confusing control flow |
+| 10.2.6 Remove Middle Man | AR-026, AR-019 — unnecessary forwarding except live compatibility wrappers |
+| 10.2.7 Rename Parameter | No new: name alone needs substantive diagnostic consequence |
+| 10.2.8 Replace Literal with Table Lookup | AR-015 — centralize mutable domain values only when independent copies may drift |
+| 10.2.9 Replace Nested Conditional with Guard Clauses | AR-005 — comprehensibility and semantic preservation |
+| 10.2.10 Split Temporary Variable | No new: repeated unrelated meanings may impair readability; no universal ban |
+| 10.2.11 Substitute Algorithm | No new: algorithm replacement is a technique, not an independent flaw |
+
+### Rejected or folded proposals — 12 distinct blanket rules
+
+| Proposed rule | Reason not promoted as a new signal |
+| --- | --- |
+| Always prefer surrogate keys over natural keys (or vice versa) | Both have valid uses; enforce stable identity and domain uniqueness (SQLA-003/004) |
+| Always split every structured LOB | Opaque payloads consumed atomically can be valid (DB-017) |
+| Always normalize/denormalize tables and columns | Workload and functional dependencies determine real issues (DB-016, SQLA-028) |
+| Introduce associative tables in anticipation of any many-to-many future | Book itself warns of overbuilding without a credible need (AR-010) |
+| Every datum must use a new lookup table | Stable enums and genuinely fixed value domains can be suitable (SQLA-010) |
+| Every type code must become boolean property columns | Closed exclusive states are valid; changing traits may prefer membership tables (DB-022) |
+| Every database should forbid all NULL and provide defaults | Absence can be meaningful; sentinel defaults may corrupt meaning (SQLA-014) |
+| Every relationship must cascade deletes | Wrong ownership can destroy independently valuable entities (DB-018) |
+| Hard delete always wrong, or soft delete always right | Retention, privacy, freshness and lifecycle requirements vary (DB-019) |
+| All history tracking must use triggers | Temporal tables, CDC, outbox and service-bound enforcement can be equivalent (DB-023) |
+| All database access must use stored CRUD procedures/views | The book provides options; require evidence of a real bypass (AR-027) |
+| All business logic must move either into or out of the database | Performance, reusability, portability and deployment contracts vary (AR-005) |
+
+### Batch 2 completion and outstanding work
+
+- **6 new signals**, **15 existing signals substantively enriched**, **4 existing signals with source attribution only**, **12 rejected blanket rules**. All findings have code/repository-evidence gates and allow legitimate alternatives.
+- **Chapter 6:** no new ID; structural problems and migration techniques map to existing signals.
+- **Chapter 7:** DB-020, DB-021, DB-022 new; formats, writer-side constraints and combinable traits are independent diagnostic mechanisms.
+- **Chapter 8:** DB-018, DB-019, DB-023 new; deletion ownership, active-row visibility and history completeness require different checks and remediations.
+- **Chapters 9–10:** no new ID; supplement existing cache, source-of-truth, architecture, compatibility and decomposition signals.
+- **Next:** Chapter 11 (Transformations; source PDF p. 286 onward), then full deduplication/source/metadata audit and PR readiness checks.
+- **Caution:** repository-file checks are static editorial/metadata checks; no claim is made that all application CI jobs have passed unless GitHub actually reports them.
 
 All cited findings must be independently corroborated from inspected repository artifacts before an agent reports a concrete defect.
