@@ -512,3 +512,27 @@ The following 13 records were linked to this book's five-chapter batch without d
 - Source chapters and specific sections verified against the supplied PDF. Existing canonical signal descriptions and metadata checked before amendments.
 - Citation must match the *2004 second edition* and its printed chapter/section/pages; Microsoft Press is the publisher, **not** a real-world finding reporter.
 - Executable local repository validation/CI is not claimed green from this connector-only review. Recheck every affected file in the final PR review.
+
+## Independent PR #69 signal review — 2026-12-02
+
+### Scope and method
+
+- PR diff contains **115 changed Markdown files**: **21 newly authored `CCOMP-001`–`CCOMP-021` signals**, **93 existing signal documents** with amended book attribution and occasional targeted content enhancements, and **this book-analysis record**. The 21 new signals predate this independent review.
+- Retrieved all **114 changed signal files** at the reviewed branch commit. Checked stable IDs/frontmatter, exactly one Code Complete (second edition) `supportingPublications` entry per changed signal, publication title lengths (maximum 300 characters), and the required five diagnostic sections in each newly created signal. No omissions or structural/bibliographic anomalies surfaced in those checks. These are connector-based structural checks, **not an executable Markdown/YAML schema-validation run**.
+- Read and evaluated the **21 new signals**, including their contextual detection criteria, remediation, false-positive safeguards and boundaries with named existing signals. Cross-checked the relevant book passages for the 21 new signals against the user-provided 952-page second-edition PDF, using *printed* page numbering; the prior chapter-by-chapter review records the source mappings for the existing signals. This independent pass did **not** verify all 93 existing entries' individual publication page ranges word-for-word.
+- Compared diagnostic boundaries where overlap was likely: preprocessor argument substitution versus language sequencing; switch fallthrough versus misleading visual scope; missing build input dependencies versus build orchestration; cross-pass ordering versus poor data locality; and generic testing/code-quality signals versus more specific mechanisms. No further new ID or catalog-wide merge was justified.
+
+### Corrections made in this independent review
+
+1. **`CCOMP-001`:** Corrected the multi-statement C/C++ macro remediation: a bare brace block does not behave as one statement when used before `else` with a caller-supplied semicolon; explained the usual `do { ... } while (0)` wrapper and its `break`/`continue` caveat. The original book example recommends braces; this refinement is *editorial technical guidance*, not a quotation from McConnell.
+2. **`CCOMP-007`:** Clarified that traditional Java colon-labeled switch statement groups can fall through, while Java arrow-labeled switch rules cannot fall through to the next rule.
+3. **`CCOMP-021`:** Distinguished C and pre-C++17 unsequenced conflicting accesses (potential undefined behavior) from C++17+ ordinary call arguments that are indeterminately sequenced (unspecified relative order but not automatically undefined behavior). Added applicable diagnostic leads and remediation that preserves the intended previous/new value semantics.
+
+The 93 existing signals were **not bulk-rewritten** merely to increase length. Their existing attribution and unchanged stable IDs were preserved. Microsoft Press remains a publisher citation, **not an observed Microsoft code-defect finding**. No reporter profile or observed-finding metric was created.
+
+### Validation and open gate
+
+- Connector-based file/structure and publication-count checks were completed on **114/114 changed signal files**. All 21 new signals have the expected five named sections. The three revised files were fetched again after their commits and their changed passages confirmed.
+- Executable repository scripts (`npm` lint, formatter, type checks, tests and full build) **were not run**: a local Git checkout/package runtime was not available through this review environment. The initial reviewed head had no reported GitHub workflow runs or commit status contexts; **no CI success is claimed**.
+- Remaining before merge: run the repository's actual catalog/schema/format and CI checks in a checked-out environment, and independently spot-check the 93 existing signals' detailed page mappings if exhaustive source-level sign-off is required. No unverified check should be marked green.
+- The review stays in the **same Draft PR #69**, without merging or transitioning to Ready for Review.
