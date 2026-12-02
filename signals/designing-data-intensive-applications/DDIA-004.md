@@ -24,6 +24,7 @@ An architecture routes resource-intensive full-dataset aggregation or reporting 
 - Trace report/job connections, scheduled SQL, data source configuration and online request dependencies to their actual database cluster and resource pools.
 - Verify material workload size and latency expectations; inspect query plans, resource-group quotas, read replicas, scheduling windows, limits and observed contention.
 - Do not infer an incident merely because a small application uses one database for both OLTP and reports. Check whether the competing workload is large and relevant.
+- REL-004 covers general shared-capacity failure domains. Prefer this record only for the specific OLAP/OLTP query-and-storage mismatch; report the same capacity incident once, not as two separate findings.
 
 ## Remediation
 - Apply measured workload isolation: resource pools/quotas, off-peak scheduling, bounded queries, dedicated analytical replicas or an analytical store/ETL when justified.
