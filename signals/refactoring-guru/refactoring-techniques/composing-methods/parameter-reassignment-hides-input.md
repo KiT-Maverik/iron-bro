@@ -5,8 +5,8 @@ summary: "Overwriting input parameters obscures the original argument and may af
 source: ai
 categories: ["code-quality","api"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -20,16 +20,16 @@ reporter: null
 # Parameter Reassignment Hides Original Input
 
 ## Problem
-A parameter is assigned a new value or a mutable parameter object is modified as part of local normalization.
+A function rebinds a parameter name to a derived or normalized value, so the same identifier means both the caller-supplied input and the computed value. For example, `price = price - discount` obscures the original price during later calculations. **Reassigning a parameter variable is distinct from mutating an object passed as an argument**: rebinding does not normally change the caller's variable in pass-by-value languages, while writing to a referenced object can change caller-visible state.
 
 ## Consequences
-Readers cannot readily distinguish caller-provided input from derived state; mutable arguments may acquire unintended side effects.
+Later statements can accidentally use the normalized rather than original value, and debugging no longer exposes the input under its original name. Mutating a referenced argument introduces a separate caller-visible effect that can violate an API contract; do not assume simple rebinding has that effect.
 
 ## Detection
-Check reassignment and mutation paths, language passing semantics and caller expectations; determine whether original input and normalized value must be distinguished.
+Locate assignments to function parameters and follow all subsequent reads. Confirm that the original and derived values play different semantic roles, or that rebinding makes an actual branch or calculation misleading. Distinguish `parameter = replacement` from `parameter.field = value`, `parameter.push(...)`, and language-specific `ref`/`inout` semantics. A simple accumulator parameter intentionally used as mutable local state may not warrant a finding.
 
 ## Remediation
-Leave the incoming parameter untouched, store normalized or derived data in a clearly named local, and return a new value or make intentional mutation explicit in the contract.
+Use a new, meaningfully named local for derived state (for example, `discountedPrice`) and keep the incoming parameter available under its original name. Update dependent reads and test branches that use original vs transformed values. If the actual problem is mutation of a caller-owned object, make ownership explicit, copy before mutation or return an updated value as appropriate; do not present local rebinding as a caller-side mutation.
 
 ## Exceptions
-Inout/ref APIs and algorithms whose documented purpose is mutation may intentionally update parameters.
+Explicit in-place APIs, reference/inout parameters and documented stateful operations may intentionally update an argument. Even with pass-by-value rebinding, a short routine with no semantic ambiguity may be clearer without another binding.
