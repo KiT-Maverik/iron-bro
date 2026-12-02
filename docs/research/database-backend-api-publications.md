@@ -46,7 +46,7 @@ A signal is an investigation lead, not a defect verdict. Repository context and 
 ## Deduplication and scope
 
 - Existing canonical signals **SE-011**, **SE-012**, **SE-013**, **SE-014**, **SE-015** and **SE-017** were enriched in place; no parallel database/backend/API records were created for mass assignment, unknown-property policy, unsafe public entity exposure, object-level authorization, rate limiting or sensitive errors.
-- New **DB-001–DB-013**, **BE-001–BE-014**, **API-001–API-032** and **SE-019–SE-024** focus on distinct, evidence-checkable mechanisms. Closely related signals (for example BE-001/BE-002/BE-003) have different confirmation criteria and should not be reported redundantly for the same underlying defect.
+- New **DB-001–DB-013**, **BE-001–BE-014**, **API-001–API-037** and **SE-019–SE-024** focus on distinct, evidence-checkable mechanisms. Closely related signals (for example BE-001/BE-002/BE-003) have different confirmation criteria and should not be reported redundantly for the same underlying defect.
 - Open concurrent signal PRs were considered during scoping. Before merging this PR, re-check the evolving catalog for semantic overlap.
 - The company note reflects **source-time attribution when evidenced**, never a claim of current employment without verification. Organizational publication is not proof of an actual incident at that organization.
 
@@ -228,3 +228,32 @@ The review remains a **targeted pass**. No claim of exhaustive Google AIP or Zal
 - API-031 concerns authoritative exact-money semantics and real precision loss, not the mere presence of JSON numbers.
 - API-032 is deployed protocol-vs-contract drift, narrower than AR-015's generic multiple sources of truth.
 - **Full Google AIP and full Zalando clause-by-clause reviews remain incomplete.** All new claims remain proposed investigation cues, not incidents at the publishing organizations.
+
+## Fifth focused AIP / Zalando / HTTP+JSON standards pass (2026-12-02)
+
+**Four newly cited distinct sources** were added, bringing the tracked total from **65 to 69**: RFC 8259, RFC 9110, Google AIP-122 and Google AIP-136. The existing Zalando guideline link was reused rather than counted again. Sources are technical guidance, not evidence that these issues occurred within the publishing organizations.
+
+| Source | Attribution | Outcome |
+| --- | --- | --- |
+| [Zalando RESTful API and Event Guidelines](https://opensource.zalando.com/restful-api-guidelines/) | Zalando SE API Guild, institutional guidance; previously counted | New **API-033–API-037** |
+| [RFC 8259: JSON Data Interchange Format](https://www.rfc-editor.org/rfc/rfc8259) | IETF standards-track RFC by Tim Bray, 2017; not a company incident | **API-034**; parser disagreement on duplicate JSON object keys |
+| [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html) | IETF standards-track RFC edited by Roy T. Fielding, Mark Nottingham and Julian Reschke, 2022; not an incident | **API-033**; intended unsafe effects under GET/HEAD |
+| [Google AIP-136: Custom methods](https://google.aip.dev/136) | Google institutional API design guidance | Supports **API-033**; read methods must not execute intended business mutations |
+| [Google AIP-122: Resource names](https://google.aip.dev/122) | Google institutional guidance | Supports previously added **API-027**; consistent resource name normalization |
+
+### Added mechanisms, with diagnostic boundaries
+
+- **API-033**: GET or HEAD performs an intended business mutation. Do not flag incidental telemetry/logging or a harmless confirmation page.
+- **API-034**: duplicate JSON keys are interpreted differently by gateway validation and backend execution. Not a complaint about all JSON with duplicates if they are rejected at the boundary.
+- **API-035**: mismatched URL normalization causes materially different authorization or handler routing. Merely having trailing-slash aliases is insufficient.
+- **API-036**: forward-compatible fields lost during an older client's read-modify-full-replace loop. This differs from **API-022** (unknown extensible enum breaks parsing) and **API-009** (wrong field-mask application).
+- **API-037**: mutable, unpinned external OpenAPI/JSON Schema references change the effective published API contract unexpectedly. Immutable version-pinned references are valid.
+
+### Additional AIPs screened but not promoted to signals
+
+- [AIP-123: Resource types](https://google.aip.dev/123): principally resource type naming and annotation; no new independently actionable defect mechanism over existing identifiers and public-contract signals.
+- [AIP-124: Resource association](https://google.aip.dev/124): constraints on modeling a canonical parent and relation names. Useful domain-modeling guidance, but no general code defect can be inferred from alternative valid association strategies.
+- [AIP-156: Singleton resources](https://google.aip.dev/156): an API-specific modeling convention; different singleton/create/delete shapes are not universally bad code.
+- Other Zalando house rules (snake_case, media-type-only versioning, path spelling, mandated link presentation) remain **style or local ecosystem policy**, not unconditional Iron Bro signals.
+
+**Coverage limitation:** This is another **focused** pass and still not a line-by-line audit of every Google AIP or the full Zalando guidelines. The 69-source count is a bibliography accounting total; it does not imply comprehensive coverage of those publishers' documentation.
