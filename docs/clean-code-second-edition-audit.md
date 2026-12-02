@@ -1,6 +1,6 @@
 # Clean Code, Second Edition — differential signal audit
 
-**Status:** the supplied EPUB is verified. **Sequential complete-review progress: Chapters 1–5 of 37; Chapters 6–37 and the appendix remain pending for this method.** Earlier selective extraction of ten candidate signals from later chapters is retained provisionally and must be rechecked when those chapters are reached in order. **Not a claim of a completed 37-chapter close reading.** This is a stacked follow-up to [PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31), based on its `content/clean-code` branch.
+**Status:** the supplied EPUB is verified. **Sequential complete-review progress: Chapters 1–6 of 37; Chapters 7–37 and the appendix remain pending for this method.** Earlier selective extraction of ten candidate signals from later chapters is retained provisionally and must be rechecked when those chapters are reached in order. **Not a claim of a completed 37-chapter close reading.** This is a stacked follow-up to [PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31), based on its `content/clean-code` branch.
 
 ## Editions and source integrity
 
@@ -105,9 +105,35 @@ All ten candidates are **literature-derived**, **not reports of observed inciden
 
 **False-positive guardrail:** never report a comment merely for existing, being long, or expressing intent. Legal/license requirements, verified public APIs, non-obvious concurrency/rationale warnings, externally fixed contracts and important algorithmic invariants may require prose. Conversely, correct code does not make a *contradictory* comment harmless. Choose the root-cause-specific signal, not every overlapping general comment label.
 
-### Chapters 6–37 and the appendix
+### Chapter 6 — Formatting (printed pp. 117–136): complete
 
-**Not yet completed in the sequential review.** The previous initial batch of `CC-049`–`CC-058` remains as provisional signal candidates drawn from selected later sections, not evidence that Chapters 17, 19, 20, 26, 27, 28 and 32 have been fully audited. Next required chapter: **Chapter 6 — Formatting**.
+**Primary source:** uploaded second-edition EPUB, `OEBPS/xhtml/ch06.xhtml`. Read all chapter text, both statistical charts' accompanying interpretations, and illustrative Java snippets (including `BoldWidget`, `ReporterConfig`, `TestSuite`, `WikiPageResponder`, `Assert`, `FitNesseExpediter`, `FitNesseServer`, `CommentWidget`, `CodeAnalyzer`). The author opens by saying the chapter has changed little since the first edition; the sampled projects are from decades ago. Do not treat these historical distributions as modern validation thresholds.
+
+**Result: 0 new signals; 5 parent-catalog signals enriched** with separate `Clean Code (2nd ed.)` publications: `CC-045`, `AR-006`, `AR-005`, `DO-001`, `CC-020`. Existing IDs, author-attribution fields and first-edition publications were preserved. No files from PR #30 copied to this branch.
+
+| Chapter section / printed page | Decision | Actual diagnostic distinction |
+| --- | --- | --- |
+| Intro / The Purpose of Formatting (117–118) | **Enrich `AR-006`** | Formatter/team consistency can make visual scope and concept boundaries predictable. **Reject** the broad "code looks unprofessional" accusation as lacking a testable code defect |
+| Vertical Formatting (118–119) | **Enrich `AR-005`** | Historical sample projects show small files can support large systems. **Reject** absolute 200- or 500-line file-size rules; investigate independent responsibilities and demonstrated navigation cost |
+| Vertical Openness between Concepts (120–121) | **Covered `AR-006`** | Blank lines can reveal different conceptual units; avoid a warning for every missing blank line if canonical autoformatting or existing conventions already suffice |
+| Vertical Density (121–122) | **Enrich `DO-001`** | `ReporterConfig` repeats trivial field information in Javadocs and breaks a tightly related visual unit; distinguish genuinely useful contractual docs |
+| Vertical Distance (122) | **Enrich `CC-045`** | Closely related implementation pieces become hard to discover when scattered; physical distance **alone** is not evidence of a defect |
+| Variable Declarations (122–124) | **Enrich `CC-045`** | Prefer local declarations near actual use and class fields in a predictable place, but there is no universal prohibition on legitimate shared scope or language-specific declaration layouts |
+| Dependent Functions (125–126) | **Enrich `CC-045`; `CC-020`** | Caller/callee proximity aids top-down reading where practical; the `FrontPage` default passed by a higher-level handler rather than buried in `getPageNameOrDefault` is a **positive example** of policy ownership |
+| Conceptual Affinity (126) | **Enrich `CC-045`** | Related `Assert` method variants belong discoverably together, even without direct calls; no mandate to put every reused function in one file |
+| Horizontal Formatting (127–128) | **Not promoted** | The source mentions 80/100/120-column preferences and the author's personal 120-column soft limit. They are not context-independent code-quality findings |
+| Horizontal Openness and Density (128–129) | **Covered `AR-006`** | Space around operators and arguments conveys local structure, but precedence-aware artistic spacing can conflict with standard autoformatters; prefer the established tool output |
+| Horizontal Alignment (129–130) | **Covered `AR-006`; enrich `AR-005`** | Visually aligned assignment/declaration columns are a preference; a very long list of fields may **suggest** a cohesion review, not prove an oversized class |
+| Indentation (130–132) | **Covered `AR-006`** | Inconsistent or misleading nesting layout can impede understanding of scopes. Standard formatter fixes take precedence over new architecture signals |
+| Breaking Indentation (132) | **Not promoted** | The author generally prefers expanded one-line blocks but explicitly accepts occasional single-line getters; reject style-only mandatory expansions |
+| Team Rules (132–133) | **Enrich `AR-006`** | Agree on and automate project-wide formatting; do not prescribe the author's personal brace style or a duplicate style policy |
+| Uncle Bob's Formatting Rules (133–134; ending page markers through 136) | **Not promoted** | `CodeAnalyzer` provides a concrete style example. No additional independent failure condition emerges from the listing |
+
+**Source-fidelity / false-positive safeguards:** This chapter discusses *communication through layout* more than functional bugs. `AR-006` is appropriate only for material, unjustified divergence in equivalent responsibilities; formatter-only discrepancies should normally be corrected automatically instead of yielding an agent issue. `CC-045` requires a real discovery/maintenance burden; `AR-005` requires evidence of separate responsibilities; `DO-001` excludes essential contract/rationale documentation; `CC-020` requires an actual configuration-ownership mismatch. Do not diagnose based solely on indentation width, alignment columns, blank-line spacing, or hard numerical line-length limits.
+
+### Chapters 7–37 and the appendix
+
+**Not yet completed sequentially.** The initial batch of `CC-049`–`CC-058` remains provisional, from selected later sections rather than full chapter audits. **Next: Chapter 7 — Clean Functions.**
 
 ## Entire-book chapter inventory and next editorial pass
 
@@ -120,7 +146,7 @@ Legend: **Sequential source audit complete** = the chapter has been read in orde
 | 3 | First Principles | **Sequential source audit complete**; 0 new; cited/enriched `AR-005`, `CC-037`, `CC-054`, `CC-057`. SRP/OCP/DIP and deployable component boundaries |
 | 4 | Meaningful Names | **Sequential source audit complete**; 0 new; cited/enriched `CC-022`, `AR-006`. Primitive Obsession and long-argument examples deferred to existing PR #30 findings |
 | 5 | Comments | **Sequential complete**; 0 new, 6 parent-catalog records enriched in PR #39 and 2 Refactoring.Guru records sourced in PR #30; explicit 32-subsection mapping above |
-| 6 | Formatting | Screened; separate significant readability effects from preference |
+| 6 | Formatting | **Sequential complete:** 0 new, 5 parent-catalog signals enriched with second-edition citations; all named sections mapped above |
 | 7 | Clean Functions | Screened; compare `AR-005`, `CC-019` |
 | 8 | Function Heuristics | Screened; compare `CC-003`, `CC-029`, existing Refactoring.Guru work |
 | 9 | The Clean Method | Screened; compare `CC-037` |
