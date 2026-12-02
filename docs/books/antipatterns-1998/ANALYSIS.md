@@ -176,7 +176,7 @@ Structural check: each touched signal has a valid-looking YAML wrapper, stable I
 | Existing signal documents substantively enriched, unique across batches | **10** |
 | Existing signals attribution-only, unique | **1** (DE-006) |
 | Unique signal documents modified | **18** (7 new + 11 existing) |
-| Overall disposition status | **Source analysis complete; integration and executable QA remain** |
+| Overall disposition status | **Source analysis and conflict-aware integration complete; executable QA not verified** |
 
 ## Remaining integration and validation work
 
@@ -184,11 +184,11 @@ Structural check: each touched signal has a valid-looking YAML wrapper, stable I
 - [x] Add book-specific structured Supporting Publications to all actual changed signals and retain stable pre-existing IDs.
 - [x] Distinguish code-observable engineering causes from managerial, personnel or marketing practices.
 - [x] Recheck the diagnostic boundaries of merged Refactoring.Guru records **RG-CS-002**, **RG-CS-014**, **RG-CS-016**, **RG-CS-017**, **RG-CS-023**; no new duplicate APB signal is justified. 
-- [ ] Synchronize this PR with `master` **without overwriting concurrent edits** to AR-005, AR-006, AR-019, DO-001, DO-003 and TE-017. Add book-specific citations to canonical RG-CS records, if technically justified, after synchronization.
-- [ ] Re-evaluate semantic deduplication against the fully integrated catalog before merge; the relevant merged RG-CS records have been checked, but the PR branch still predates their integration.
+- [x] Reconcile six concurrently modified documents against `master`: retain the current canonical content, add the distinct book-specific diagnostic guidance and publication metadata, and preserve independent author work. Add the relevant AntiPatterns source citations to canonical RG-CS-002, RG-CS-014, RG-CS-016, RG-CS-017 and RG-CS-023 without creating duplicates.
+- [x] Re-evaluate semantic overlap against the integrated catalog on `master`; maintain separate diagnosis for large-class, duplicate-code, dead-code, middle-man and lazy-class situations, and do not report the same root cause under multiple signals.
 - [ ] Run applicable executable workspace schema/format/lint and CI checks when available. Connector structural inspection is **not** executable CI.
 - [ ] Final independent editorial review of this complete PR and its publication links before Ready for Review.
-- [ ] **Do not merge until explicitly approved by the user.**
+- [x] User explicitly approved merging PR #54 on 2026-12-02.
 
 ## Independent content review — 2026-12-02
 
@@ -199,4 +199,12 @@ An independent review inspected all **18/18 signal files** changed by this PR an
 - **Source fidelity:** source PDF page citations are distinguished from the retail edition's pagination; the publisher catalogs 310 pages but the uploaded source is 157 PDF pages. The Input Kludge chapter additionally discusses user-interface feature-state coordination, which is not the same mechanism as an ad hoc input parser.
 - **Duplicates and boundaries:** AR-005 versus RG-CS-002; AR-008 versus RG-CS-014; AR-012/AR-019 versus RG-CS-016; APB-007 versus AR-010/AR-017; and legacy class shells versus RG-CS-017/023 were checked. Distinct investigation scopes remain explicit; report only one finding per root cause.
 - **Validation:** targeted connector-based content checks performed for stable IDs, required sections, current taxonomy, structured book citations and documented evidence gates. No repository executable schema/format/lint/build run has been performed; the source checkout is inaccessible from the execution environment. GitHub CI must not be reported as passing without actual results.
-- **Integration limitation:** source branch has not been merged or rebased onto the newer `master`; the six listed shared files changed concurrently. Do not overwrite those changes or mark this review fully integration-ready without a separate three-way reconciliation.
+- **Integration reconciliation:** newer `master` was retained for AR-005, AR-006, AR-019, DO-001, DO-003 and TE-017; book-specific detection and publications were grafted onto each without deleting concurrent content. Five canonical RG-CS records received relevant book citations. The integration merge includes `master` as a parent, preserving unrelated advances.
+
+
+## Merge reconciliation (2026-12-02)
+
+- Added book-specific supporting publications to five previously merged canonical Refactoring.Guru Code Smells records without adding any new overlapping signal IDs.
+- Conflict resolution is additive: the latest `master` version of each independently changed canonical signal is kept as the baseline; the relevant book-specific publications and contextual detection guidance are merged into it.
+- This PR's historical extraction counts remain **7 new + 11 existing**; the final integration additionally touches **5 existing RG-CS records**, for **23 distinct signal files** introduced or modified by the combined work.
+- The executable workspace checks have not been confirmed; do not interpret the earlier connector-based metadata check as a successful build or CI run.
