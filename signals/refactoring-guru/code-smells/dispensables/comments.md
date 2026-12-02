@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.2 p. 568 — comments compensating for opaque implementation"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Comments"
     link: https://refactoring.guru/smells/comments
   - title: "Clean Code (2nd ed.), Chapter 5 — Compensating for Failure, Explain Your Intent in Code, Redundant and Misleading Comments, pp. 89–92, 97–100, 106"
