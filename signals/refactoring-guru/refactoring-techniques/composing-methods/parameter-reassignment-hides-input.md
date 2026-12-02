@@ -1,7 +1,7 @@
 ---
 id: RG-RT-004
 name: "Parameter Reassignment Hides Original Input"
-summary: "Overwriting input parameters obscures the original argument and may affect callers."
+summary: "Rebinding a parameter obscures the caller-supplied value and the meaning of subsequent calculations."
 source: ai
 categories: ["code-quality","api"]
 architectureStyles: ["agnostic"]
