@@ -4,7 +4,14 @@ name: "Implementation Mechanics Presented as a Public API Contract"
 summary: "Public interface documentation describes private execution mechanics as if clients need or may depend on them, obscuring the actual stable abstraction."
 source: ai
 basis: literature-derived
-categories: ["documentation", "architecture", "code-quality"]
+categories: ["api", "architecture", "documentation", "code-quality"]
+architectureStyles: ["agnostic"]
+languages: ["agnostic"]
+frameworks: ["agnostic"]
+runtimes: []
+ecosystems: []
+tools: []
+agentEnvironments: []
 supportingPublications:
   - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Ch. 13, Section 13.5"
     link: https://web.stanford.edu/~ouster/cgi-bin/book.php

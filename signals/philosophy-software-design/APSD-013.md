@@ -5,6 +5,13 @@ summary: "Repeated guards, shallow call hops or avoidable intermediate operation
 source: ai
 basis: literature-derived
 categories: ["performance", "architecture", "code-quality"]
+architectureStyles: ["agnostic"]
+languages: ["agnostic"]
+frameworks: ["agnostic"]
+runtimes: []
+ecosystems: []
+tools: []
+agentEnvironments: []
 supportingPublications:
   - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Chapter 20, Sections 20.3–20.4; Figures 20.2–20.3"
     link: https://web.stanford.edu/~ouster/cgi-bin/book.php

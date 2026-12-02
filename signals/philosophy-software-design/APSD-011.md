@@ -5,6 +5,13 @@ summary: "Comments or API guidance retained after a code change state consequent
 source: ai
 basis: literature-derived
 categories: ["documentation", "code-quality", "reliability"]
+architectureStyles: ["agnostic"]
+languages: ["agnostic"]
+frameworks: ["agnostic"]
+runtimes: []
+ecosystems: []
+tools: []
+agentEnvironments: []
 supportingPublications:
   - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Chapter 16, Sections 16.2–16.6"
     link: https://web.stanford.edu/~ouster/cgi-bin/book.php

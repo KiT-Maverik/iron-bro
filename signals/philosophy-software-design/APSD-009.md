@@ -4,7 +4,14 @@ name: "Public API Omits Consequential Behavioral Semantics"
 summary: "An exposed operation leaves behavior necessary for correct use unspecified by its signature, types or discoverable interface contract."
 source: ai
 basis: literature-derived
-categories: ["architecture", "documentation", "code-quality"]
+categories: ["api", "architecture", "documentation", "code-quality"]
+architectureStyles: ["agnostic"]
+languages: ["agnostic"]
+frameworks: ["agnostic"]
+runtimes: []
+ecosystems: []
+tools: []
+agentEnvironments: []
 supportingPublications:
   - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Ch. 12, Section 12.1; Ch. 13, Sections 13.3 and 13.5; Ch. 18, Section 18.2"
     link: https://web.stanford.edu/~ouster/cgi-bin/book.php
