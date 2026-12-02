@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 7, introductory routine case, p. 163 — unexplained numeric literals"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Replace Magic Number with Symbolic Constant"
     link: https://refactoring.guru/replace-magic-number-with-symbolic-constant
 reporter: null
