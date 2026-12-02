@@ -24,6 +24,8 @@ supportingPublications:
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
   - title: "Clean Code (2nd ed.), Chapter 10 — One Thing: meaningful extraction and method/class ownership, pp. 211–240"
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
+  - title: "Clean Code (2nd ed.), Chapter 21 — Continuous Design: conflated checkout/receipt logic and Confirmability, pp. 408–416"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
 reporter: null
 ---
 
@@ -36,6 +38,8 @@ A method gradually absorbs branches, loops, validation and side effects because 
 A reviewer cannot isolate the preconditions and effects of each phase; changing one path may unintentionally alter another. Repeated rules can hide inside a large body, while unit tests for one decision require setup for the entire routine.
 
 ## Detection
+
+Chapter 21's checkout operation interleaves persistent lookup, discount and tax calculations, response formatting and workflow orchestration. To confirm this smell, identify separate policy or infrastructure steps that could be verified independently and measure the resulting test setup or change burden. A long cohesive transaction with a clear invariant is not automatically decomposable.
 
 In the second edition, a broad rental-statement routine hides pricing, loyalty, formatting and state-management levels inside one body. Chapter 10's extraction exercise surfaces actual responsibility boundaries, but the author explicitly rejects mechanical extractions that merely delegate to an equally trivial name and accepts strategic inlining after understanding the design. Confirm a real lost concept or change driver rather than using line count as the verdict. 
 Trace a representative execution path, labeling each phase, its inputs, outputs and state changes. Look for comments dividing business steps, nested conditions and temporaries reused for unrelated purposes. Confirm that at least one step has a meaningful name and independent reason to change. **AR-005** covers insufficient decomposition of independently useful functions or modules more generally; if the evidence is the same tangled routine, raise one finding rather than both IDs. A checkout routine mixing tax calculation, persistence and receipt delivery is a stronger candidate than a single clearly ordered numerical algorithm.
