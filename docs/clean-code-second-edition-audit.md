@@ -1,6 +1,6 @@
 # Clean Code, Second Edition — differential signal audit
 
-**Status:** the supplied EPUB is verified. **Sequential complete-review progress: Chapters 1–26 of 37; Chapters 27–37 and the appendix remain pending for this method.** Earlier selectively extracted candidate signals are being checked in source order. The Chapters 17, 19 and 20 candidates have now been re-audited and the CC-049/RG-CS-007 overlap addressed; candidate records sourced from later chapters still await sequential re-audit. **Not a claim of a completed 37-chapter close reading.** This is a stacked follow-up to [PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31), based on its `content/clean-code` branch.
+**Status:** the supplied EPUB is verified. **Sequential complete-review progress: Chapters 1–31 of 37; Chapters 32–37 and the appendix remain pending for this method.** Selected-source candidates have been rechecked in order through Chapter 31, including CC-054 (Chapter 27) and CC-058 (Chapter 28). Only CC-056, sourced from Chapter 32, still needs its full chapter re-audit. **Not a claim of a completed 37-chapter close reading.** This is a stacked follow-up to [PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31), based on its `content/clean-code` branch.
 
 ## Editions and source integrity
 
@@ -535,9 +535,89 @@ The original batch of ten candidates is **literature-derived**, **not a report o
 
 **Chapter 26 source reconciliation:** `CC-054` remains partly grounded in the still-upcoming Chapter 27 Dependency Rule but now also has an explicit standalone Chapter 26 source entry and an explanation of the Hydra boundary. All source citations preserved. Chapter 27 must still be checked in its own sequence.
 
-### Chapters 27–37 and the appendix
 
-**Not yet reviewed sequentially.** Earlier selected-source candidates `CC-054` (Chapter 27), `CC-058` (Chapter 28) and `CC-056` (Chapter 32) remain to be re-audited when their chapters arrive. **Next five-chapter batch: Chapters 27–31.**
+### Chapter 27 — The Clean Architecture (pp. 475–482): complete
+
+**Primary source:** uploaded second-edition EPUB, OEBPS/xhtml/ch27.xhtml, including the four schematic architecture circles and the controller–use-case–presenter flow. **Decision: 0 new signals.** Re-audited CC-054 and enriched CC-031, CC-035 and AR-009 with independent second-edition chapter/page citations. Replaced the imprecise combined Chapters 26–27 publication in CC-054 with already-present individual Chapter 26 and newly added Chapter 27 references.
+
+| Section | Decision and diagnostic qualification |
+| --- | --- |
+| Hexagonal, DCI, BCE and separation of concerns (p. 475) | **Already covered CC-054 / AR-009**; source presents several related styles, not one mandatory named architecture |
+| Independence from frameworks, UI, database and external agency (pp. 475–476) | **CC-054 / TE-006**; inspect actual business-policy dependence on replaceable outer details and impeded independent testing |
+| The Dependency Rule (p. 476) | **CC-054**; source-level dependencies should point to protected policy across an intended boundary; not all concrete imports are disallowed in an application |
+| Entities (p. 477) | **Covered AR-005 / CC-054**; enterprise-level invariants can be functions and data, not necessarily a class literally named Entity |
+| Use Cases (pp. 477–478) | **Covered CC-054 / CC-045**; application behavior may change with requirements, while database/UI frameworks should not dictate its implementation |
+| Interface Adapters (p. 478) | **Enrich CC-031**; translate external formats into an application-owned model without exposing vendor ORM rows across the policy boundary |
+| Frameworks and Drivers (p. 478) | **Covered CC-035 / CC-054**; outer-layer glue and concrete constructors can be legitimate |
+| Only Four Circles? (p. 478) | **Enrich AR-009**; the author explicitly calls four circles schematic. Do not require four folders, interfaces everywhere or artificial DTO layers |
+| Crossing Boundaries (pp. 478–479) | **Enrich CC-054**; runtime flow may call an outward presenter through a use-case-owned output port while source dependencies point inward |
+| What Data Crosses the Boundaries (p. 479) | **Enrich CC-031**; application-owned DTOs, records, maps and function arguments are valid, framework-specific database rows in core contracts are the counterexample |
+| A Typical Scenario (pp. 479–480) | **Enrich CC-035 exceptions**; controller, interactor and presenter arrangement is illustrative, not evidence that every concrete adapter must be injected |
+| Conclusion (pp. 480–482) | **Not promoted**; avoid generic findings merely because a repository does not resemble the diagram |
+
+**Cross-signal distinction:** CC-054 is business policy importing replaceable outer types; CC-031 is broad third-party detail leakage; CC-035 is operational implementation selection during runtime behavior. Prefer the most specific demonstrated coupling.
+
+### Chapter 28 — Harm (pp. 495–502): complete
+
+**Primary source:** OEBPS/xhtml/ch28.xhtml. Ethical commitments and incidents described by the author are **book claims and examples**, not new independent historical investigations. **Decision: 0 new signals.** Re-audited CC-058 and enriched CC-023, AR-019; RG-CS-016 Dead Code received a separate source citation in its owning PR #30.
+
+| Section | Decision and diagnostic qualification |
+| --- | --- |
+| The professional pledge and No Harm to Society (pp. 495–497) | **Not promoted**; moral responsibility, Volkswagen and Healthcare.gov accounts are not themselves localizable code findings. Use specific security/functional signals if there is evidence |
+| Harm to Function — Knight Capital (pp. 497–498) | **Re-audit CC-058**; the book states only seven of eight servers were updated; an older server still ran the retired Power-Peg algorithm under a newly repurposed flag. Check both older-handler reachability and mixed-version flag semantics |
+| Harm to Function — safety and financial impact (pp. 498–499) | **CC-023**; test assurance should be proportional to real, consequential contract risks; no absolute guarantee or mandatory coverage percentage |
+| No Harm to Structure (pp. 499–500) | **AR-019 / RG-CS-016**; the supposedly dead path could still execute. Prefer narrower CC-058 if a reused flag triggers retired behavior; do not call merely dormant code unreachable |
+| Soft (pp. 500–501) | **Covered AR-005 / CC-054 / CC-037**; the author's priority for maintainable structure is not a standalone defect condition |
+| Tests (pp. 501–502) | **Covered CC-023 / CC-037**; author values TDD/TCR/small bundles, but another adequately verified workflow is not inherently defective |
+
+**False-positive guardrail:** Chapter 31 explicitly endorses safely controlled feature toggles for unfinished new work. Chapter 28 warns about *reusing a control value while old behavior remains executable*. The general existence of a feature flag is never sufficient evidence for CC-058.
+
+### Chapter 29 — No Defect in Behavior or Structure (pp. 503–510): complete
+
+**Primary source:** OEBPS/xhtml/ch29.xhtml. **Decision: 0 new signals.** Existing CC-037 and AR-005 enriched.
+
+| Section | Decision and diagnostic qualification |
+| --- | --- |
+| Do not knowingly accumulate defects (p. 503) | **Not promoted**; a professional oath is not a concrete condition an agent can establish from a diff |
+| Making It Right (p. 504) | **CC-037**; clean up after small verified behavior increments. Choosing a different workflow is not proof of unverified refactoring |
+| What Is Good Structure? (pp. 504–505) | **AR-005**; rigidity (small change forces widespread builds), fragility (one change risks unrelated behavior), immobility (reuse drags unrelated system) are observable symptoms, not three independent catch-all findings |
+| Eisenhower’s Matrix (pp. 506–507) | **Not promoted**; prioritization of long-term structure over short-term urgency is an opinion, not a stand-alone code defect |
+| Programmers Are Stakeholders / Do Your Best (pp. 507–510) | **Covered CC-023 / CC-037 in principle**; no objective basis for diagnosing a person's professionalism or intention from source code alone |
+
+### Chapter 30 — Repeatable Proof (pp. 511–518): complete
+
+**Primary source:** OEBPS/xhtml/ch30.xhtml, including Dijkstra's mathematical proof example, structured programming, decomposition, and tests as empirical evidence. **Decision: 0 new signals.** Existing CC-034 and TE-020 enriched.
+
+| Section | Decision and diagnostic qualification |
+| --- | --- |
+| Repeatable Proof / Dijkstra (pp. 511–512) | **Not promoted**; biographical and historical material is context, not a code review signal |
+| Proving Correctness (pp. 512–514) | **Covered CC-023 / CC-034**; enumeration, induction and abstraction describe mathematical verification; the text also explains why handwritten proofs for every ordinary function are impractical |
+| Structured Programming (pp. 514–516) | **Covered CC-019 / AR-005**; sequence, selection, iteration support reasoned control flow. Do not flag a language feature such as GOTO or early return without a concrete harmful path |
+| Functional Decomposition (pp. 516–517) | **Covered AR-005 / TE-006**; separable behavior contracts support focused reasoning and tests; not a maximum function-length rule |
+| Test-Driven Development et al. (pp. 517–518) | **CC-034 / TE-020**; tests offer repeatable empirical *evidence*, not formal mathematical proof that all possible behaviors are correct. Seconds/minutes is the author's aspiration rather than a universal CI time limit |
+
+### Chapter 31 — Small Cycles (pp. 519–528): complete
+
+**Primary source:** OEBPS/xhtml/ch31.xhtml, all headings including source-control history, Continuous Integration, Branches versus Toggles, Continuous Deployment, Continuous Build. **Decision: 1 new signal, CC-063 — Incomplete Feature Is Reachable in a Production Release** (pp. 525–527). Existing CI-001, CI-002, TE-018 and CC-058 enriched.
+
+| Section | Decision and diagnostic qualification |
+| --- | --- |
+| The History of Source Code Control / Punch Cards (pp. 519–523) | **Not promoted**; history motivates short feedback cycles but is not independently reportable code risk |
+| Early Continuous Integration / Short Cycles (pp. 523–524) | **CI-001**; assess actual validation and integration waiting, not arbitrary minutes per commit |
+| Continuous Integration (pp. 524–525) | **CI-001 / CI-002**; shorten feedback while retaining necessary assurance; no mandate to run a full production-quality suite after every draft push |
+| Branches versus Toggles (pp. 525–526) | **NEW CC-063**; an unfinished feature included in a production build must remain unreachable to unapproved cohorts through relevant routes, jobs and APIs, not just a hidden UI button |
+| Isolated parser rewrite exception (p. 526) | **CC-063 exception**; author deliberately allowed a weeks-long isolated feature branch. No arbitrary branch-age limit is justified |
+| Toggles unnecessary if feature completes before next release (p. 526) | **CC-063 exception**; don't require a toggle framework for every branch, unfinished Draft or fully completed feature |
+| Continuous Deployment (pp. 526–527) | **CI-002 exceptions**; being technically deploy-ready differs from business release scheduling and approval |
+| Continuous Build (pp. 527–528) | **TE-018**; disabling a failing test solely to obtain a green status destroys regression evidence. Valid owned quarantine with an agreed remediation is different |
+| Run checks locally before pushing (p. 528) | **CI-009 / CI-001 already covered**; diagnose real local/CI contract mismatch or avoidable feedback cost, not merely a non-green draft run |
+
+**CC-063 versus CC-058:** CC-063 requires an intentionally unfinished feature, a released production artifact, and a reachable path contrary to the release policy. CC-058 requires a reused old flag meaning and a still executable *retired* handler (possibly only in an older deployment). A single incident can have both ingredients; choose the primary independently actionable root cause.
+
+### Chapters 32–37 and the appendix
+
+**Not yet completed sequentially.** CC-056 (mutation testing) awaits full Chapter 32 review. Next batch: Chapters 32–36, followed by Chapter 37 and The Clean Code Debate appendix.
+
 
 ## Entire-book chapter inventory and next editorial pass
 
@@ -571,11 +651,11 @@ Legend: **Sequential source audit complete** = the chapter has been read in orde
 | 24 | Independence | **Sequential complete:** 0 new; use-case/operation/development/deployment independence mapped to existing signals |
 | 25 | Architectural Boundaries | **Sequential complete:** 0 new; FitNesse WikiPage deferred-persistence case supports existing ports, boundaries and YAGNI exceptions |
 | 26 | Clean Boundaries | **Sequential complete:** 0 new; Hydra IoT and Transmitter seam, learning tests and core isolation map to `CC-031`–`CC-035` and `CC-054` |
-| 27 | Clean Architecture | **Deep pass on Dependency Rule**; `CC-054` |
-| 28 | Harm | **Deep pass on the feature-flag/mixed-version example**; `CC-058`; broader ethical responsibilities are not, alone, code signals |
-| 29 | No Defect in Behavior or Structure | Screened; compare `CC-037` and general architecture signals |
-| 30 | Repeatable Proof | Screened; compare `CC-023`, `CC-056` |
-| 31 | Small Cycles | Screened; compare `CI-001`, `CC-001`, `CC-002`; assess concrete release hazards |
+| 27 | Clean Architecture | **Sequential complete:** 0 new; CC-054 re-audited; CC-031, CC-035, AR-009 enriched; boundary direction and DTO exceptions |
+| 28 | Harm | **Sequential complete:** 0 new; CC-058 re-audited; AR-019, CC-023 and RG-CS-016 enriched |
+| 29 | No Defect in Behavior or Structure | **Sequential complete:** 0 new; CC-037, AR-005 enriched; rigidity, fragility, immobility are diagnostic effects |
+| 30 | Repeatable Proof | **Sequential complete:** 0 new; CC-034 and TE-020 enriched; tests are empirical evidence, not mathematical proof |
+| 31 | Small Cycles | **Sequential complete:** **new CC-063**; CI-001, CI-002, TE-018, CC-058 enriched or clarified |
 | 32 | Relentless Improvement | **Deep pass on mutation/semantic stability**; `CC-056` |
 | 33 | Maintain High Productivity | Screened; workflow/feedback guidance usually outside standalone code signals |
 | 34 | Work as a Team | Screened; no automatic signal for collaboration preferences |
