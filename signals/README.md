@@ -1,6 +1,6 @@
 # Engineering review signals — provisional catalog
 
-**251 candidate signals** organized into 16 category directories. IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
+**280 candidate signals** organized into 16 review-category directories and an additional SQL Antipatterns source group. IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
 
 ## How to interpret a candidate
 
@@ -34,3 +34,7 @@ The latest Google AIP/Zalando pass adds **API-018–API-024** and **BE-014** for
 The fourth literature review added **API-025–API-032** for temporal, unit, Unicode, state lifecycle, reconciliation, policy preview, financial precision and implementation/contract mismatches. Supporting publications were added to SE-013, DB-012 and API-024; the cumulative bibliography tracks **69 distinct cited sources**.
 
 The fifth source pass adds **API-033–API-037**: unsafe side effects of safe HTTP methods, JSON duplicate-key parsing discrepancies, URL path canonicalization across trust boundaries, loss of unknown fields on full-replacement updates, and mutable remote OpenAPI references. Google AIP-122/136 and RFC 8259/9110 support the new and related signals. The research bibliography tracks **69 distinct cited sources**; the full source catalogs are not yet claimed to be exhausted.
+
+## SQL Antipatterns source review
+
+See [the sequential chapter audit](sql-antipatterns/README.md) for 29 new SQLA signals and source-specific enrichment of existing database, architecture, security, documentation, and testing signals. These new signals were independently reviewed for diagnostic precision, context-sensitive exceptions and semantic overlap. The total above includes the current parent catalog and the new SQLA source group.
