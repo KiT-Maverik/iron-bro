@@ -8,7 +8,9 @@ This directory contains independently authored, contextual review signals inspir
 
 A book heuristic is an investigation lead, not a prohibition. A useful signal needs concrete detection evidence, possible consequences, conditional remediation and realistic exceptions. Check the existing catalog and the Refactoring.Guru work in [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30) before creating any new signal. Enrich an existing signal if it covers the same actionable defect; preserve its ID and attribution.
 
-**Chapters 12–16 (second edition):** reviewed as one consecutive batch against the supplied EPUB and current catalog. No new independent signal IDs were necessary. The relevant object/data trade-offs, SRP/OCP and feature ownership, testability, TDD/TCR/Small Bundles, expressive isolated tests, and business acceptance-oracle practices now cite their source pages in existing signals. See the [audit](../../docs/clean-code-second-edition-audit.md) for full section-level decisions. The book's *Single Assert Rule* does **not** require exactly one assertion statement; the practical concern is keeping a test focused on one meaningful action.\n\n## Chapter 17 processing batches
+**Chapters 12–16 (second edition):** reviewed as one consecutive batch against the supplied EPUB and current catalog. No new independent signal IDs were necessary. The relevant object/data trade-offs, SRP/OCP and feature ownership, testability, TDD/TCR/Small Bundles, expressive isolated tests, and business acceptance-oracle practices now cite their source pages in existing signals. See the [audit](../../docs/clean-code-second-edition-audit.md) for full section-level decisions. The book's *Single Assert Rule* does **not** require exactly one assertion statement; the practical concern is keeping a test focused on one meaningful action.
+
+## Chapter 17 processing batches
 
 | Batch | Source heuristics | Count | Status |
 | --- | --- | ---: | --- |
