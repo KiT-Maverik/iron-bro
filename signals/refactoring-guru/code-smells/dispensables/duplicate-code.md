@@ -30,6 +30,8 @@ supportingPublications:
     link: https://refactoring.guru/form-template-method
   - title: "Robert C. Martin, ub-mode, SKILL.md — Dryer — Use similarity as a clue to shared duplicated decisions (rev. 3da62bf)"
     link: https://github.com/unclebob/ub-mode/blob/3da62bf3fcfd2034de41f30d920d2739e566171f/SKILL.md
+  - title: "Clean Code (2nd ed.), Chapter 8 — Function Heuristics: DRY; Accidental versus Essential Duplication, pp. 169–177"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
 reporter: null
 ---
 
@@ -42,6 +44,8 @@ Identical or conceptually equivalent logic is maintained in more than one place.
 Bug fixes and policy changes may reach only one copy, leaving inconsistent outputs. Separate implementations expand test and review effort, and repeated code can conceal the canonical behavior.
 
 ## Detection
+
+Chapter 8 of the second edition explicitly separates **essential duplication**, which should evolve with one actor's rule, from **accidental duplication**, whose owners have distinct reasons to change. The latter must not be merged just because the fragments look alike. Confirm shared policy ownership and change history before extracting a shared helper, even when an identical traversal or calculation is copied into two modules. 
 Compare copied fragments, similar operations in siblings and differently written algorithms with the same contract. Check that inputs, outputs, error handling and evolution genuinely coincide; ask whether one expected change must update all copies. A repeated test setup or deliberate independent bounded-context implementation may be legitimate. **AR-008** concerns creation of a parallel implementation; for one duplicate root cause, report a single finding.
 
 ## Remediation
