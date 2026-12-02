@@ -39,11 +39,11 @@ The book synthesizes published research and professional experience from many so
 | 18 | Table-Driven Methods | Analyzed (batch 4) |
 | 19 | General Control Issues | Analyzed (batch 4) |
 | 20 | The Software-Quality Landscape | Analyzed (batch 4) |
-| 21 | Collaborative Construction | Pending |
-| 22 | Developer Testing | Pending |
-| 23 | Debugging | Pending |
-| 24 | Refactoring | Pending |
-| 25 | Code-Tuning Strategies | Pending |
+| 21 | Collaborative Construction | Analyzed (batch 5) |
+| 22 | Developer Testing | Analyzed (batch 5) |
+| 23 | Debugging | Analyzed (batch 5) |
+| 24 | Refactoring | Analyzed (batch 5) |
+| 25 | Code-Tuning Strategies | Analyzed (batch 5) |
 | 26 | Code-Tuning Techniques | Pending |
 | 27 | How Program Size Affects Construction | Pending |
 | 28 | Managing Construction | Pending |
@@ -281,6 +281,77 @@ In these five chapters the source contains historic **Microsoft Windows naming-c
 **Progress:** chapters **1–20 of 35** analyzed. All four new records include a specific relevant source locator, actionable detection/remediation, contextual exceptions, `source: ai`, `basis: literature-derived`, `reporter: null`. Same draft PR. No CI success claim without actual checks.
 
 **Next batch:** chapters **21–25** (*Collaborative Construction*, *Developer Testing*, *Debugging*, *Refactoring*, *Code-Tuning Strategies*). Stop pending user's next `go`.
+
+
+## Batch 5 — chapters 21–25 (complete)
+
+**Source:** Steve McConnell, *Code Complete*, 2nd edition (Microsoft Press, 2004), PDF supplied by the user. Printed-page boundaries: Ch. 21 *Collaborative Construction* (479–497); Ch. 22 *Developer Testing* (499–533); Ch. 23 *Debugging* (535–562); Ch. 24 *Refactoring* (563–585); Ch. 25 *Code-Tuning Strategies* (587–608). The chapters were read from the supplied source, with rendered verification of diagnostic examples on printed pp. 511 and 599 and other source pages.
+
+**Outcome:** **4 new signals**, **0 existing signal bodies substantively rewritten**, **51 distinct pre-existing signals updated with book references only**. Of those 51 existing records, **29 received a Code Complete citation for the first time** and **22 had their already-present book citation extended**. The same book is not inserted as duplicate publication entries. **20 conceptual candidates rejected or consolidated** below. The 4 new files and 51 modified signal documents are on the same draft PR, without changes to application code or statistics.
+
+### New independent signals
+
+| ID | Source | Diagnostic distinction |
+| --- | --- | --- |
+| **CCOMP-012 — Branch Coverage Masks Untested Definition-Use Combinations** | Ch. 22 §22.3, printed pp. 509–512 | Test cases execute true/false branches but fail to cover important *reachable* combinations of value definitions and downstream uses; review a feasible data-flow matrix. Unlike TE-015 (metric gaming) or TE-017 (negative/boundary omissions), branch coverage can be genuine but insufficient. |
+| **CCOMP-013 — Performance-Driven Code Complexity Lacks Representative Measurement** | Ch. 25 §§25.2,25.4–25.6, pp. 591–596,603–606 | Performance-motivated complexity imposes real maintenance or correctness costs without representative measurement of a meaningful hotspot or benefit. Must confirm optimization intent and supported workload. Distinct from specialized existing PERF-004, CC-044 and CC-064. |
+| **CCOMP-014 — Hot-Path Traversal Order Defeats Proven Data Locality** | Ch. 25 §25.3, p. 599 | Inner-loop access repeatedly crosses actual nonlocal rows/pages despite a safe equivalent locality-aware traversal. Requires confirmed storage layout, hot-path/workload evidence and valid operation-order independence; no unconditional row-major policy. |
+| **CCOMP-015 — Caller-Side Setup and Takedown Ceremony Hides an Operation's Real Contract** | Ch. 24 §24.2, pp. 568–569 | Routine clients repeatedly construct temporary wrappers, copy fields, invoke operations, copy results back and tear down solely to adapt a misaligned signature. This differs from long parameter lists (RG-CS-004), hidden operation order (CC-018) and resource ownership (CCOMP-006). The book explicitly allows either parameter shape when its abstraction is justified. |
+
+### Chapter-by-chapter decisions and supporting publications
+
+| Chapter | New records | Existing canonical coverage and direct source evidence | Additional decision |
+| --- | --- | --- | --- |
+| **21 — Collaborative Construction** | **0** | CC-023 gained Ch. 21 §21.3 pp. 485–491 attribution for meaningful complementary inspections and risk protection | Pair programming, mandatory inspection roles, meeting sizes and process statistics are not automatically repository-visible code defects. The book favors independent checking but does not justify a blanket new code-smell ID for absence of a formal review meeting. |
+| **22 — Developer Testing** | **CCOMP-012** | CC-023, TE-006, TE-007, TE-008, TE-015, TE-017, TE-021, TE-023, TE-030 receive/extend relevant Ch. 22 citations (testing architecture, coverage instrumentation, real boundary/invalid scenarios, regression repeatability, credible expected outcomes and fixtures). | The pp. 509–512 example demonstrates four feasible definition/use combinations even when two tests have executed every branch. Not every Cartesian-product combination is meaningful or feasible. |
+| **23 — Debugging** | **0** | CC-037 (root cause/fix verification), CC-022 (easily confused identifiers), TY-011 (unjustified compiler-warning suppression), AR-013 (symptom-fixing fallback instead of investigating the broken invariant), each cited to the exact relevant Ch. 23 section. | Debugging by guessing, verbalizing the problem, debugger use, reproducing a failure, and studying a defect are investigative activities, not independent code smells without a recurring code-level cause. |
+| **24 — Refactoring** | **CCOMP-015** | Numerous existing Refactoring.Guru, architecture, clean-code and types records were cited to §§24.2–24.3 (pp. 565–579): duplication, long methods, low cohesion, inconsistent interfaces, parameter burdens, change coupling, feature envy, primitive misuse, unnecessary middlemen, low-value abstractions, unsafe exposed state, speculative code, redundant flags, misleading naming, query side effects, and mismatched associations. CC-037 cites §24.4 for behavior-preserving verification. | Many refactorings directly address existing signals, so no second ID for each technique; author's 2004 categorical preferences (e.g. all public members are bad) must remain contextual. |
+| **25 — Code-Tuning Strategies** | **CCOMP-013, CCOMP-014** | DB-005 citation added for the pp. 601 example: an unindexed table was the actual reason for slow queries, not an inherently slow algorithm. | Avoid universal microbenchmark claims or fixed operation costs derived from the 2004 tables; source §§25.2–25.6 makes profiling and *measuring each change* central to tuning decisions. |
+
+### Exact existing-file inventory (Supporting Publications only)
+
+- **Architecture and clean-code (8):** `signals/architecture/AR-005.md`, `signals/architecture/AR-013.md`, `signals/architecture/AR-015.md`, `signals/architecture/AR-017.md`, `signals/clean-code/CC-019.md`, `signals/clean-code/CC-022.md`, `signals/clean-code/CC-023.md`, `signals/clean-code/CC-037.md`.
+- **Refactoring.Guru code smells (17):** `signals/refactoring-guru/code-smells/bloaters/data-clumps.md`, `signals/refactoring-guru/code-smells/bloaters/long-method.md`, `signals/refactoring-guru/code-smells/bloaters/long-parameter-list.md`, `signals/refactoring-guru/code-smells/bloaters/primitive-obsession.md`, `signals/refactoring-guru/code-smells/change-preventers/divergent-change.md`, `signals/refactoring-guru/code-smells/change-preventers/parallel-inheritance-hierarchies.md`, `signals/refactoring-guru/code-smells/change-preventers/shotgun-surgery.md`, `signals/refactoring-guru/code-smells/couplers/feature-envy.md`, `signals/refactoring-guru/code-smells/couplers/inappropriate-intimacy.md`, `signals/refactoring-guru/code-smells/couplers/middle-man.md`, `signals/refactoring-guru/code-smells/dispensables/comments.md`, `signals/refactoring-guru/code-smells/dispensables/dead-code.md`, `signals/refactoring-guru/code-smells/dispensables/duplicate-code.md`, `signals/refactoring-guru/code-smells/dispensables/lazy-class.md`, `signals/refactoring-guru/code-smells/dispensables/speculative-generality.md`, `signals/refactoring-guru/code-smells/object-orientation-abusers/refused-bequest.md`, `signals/refactoring-guru/code-smells/object-orientation-abusers/switch-statements.md`.
+- **Refactoring.Guru techniques (14):** `signals/refactoring-guru/refactoring-techniques/composing-methods/opaque-complex-expressions.md`, `signals/refactoring-guru/refactoring-techniques/composing-methods/parameter-reassignment-hides-input.md`, `signals/refactoring-guru/refactoring-techniques/composing-methods/reused-local-variable-for-unrelated-values.md`, `signals/refactoring-guru/refactoring-techniques/composing-methods/unnecessarily-complex-algorithm.md`, `signals/refactoring-guru/refactoring-techniques/composing-methods/unnecessary-method-indirection.md`, `signals/refactoring-guru/refactoring-techniques/organizing-data/association-direction-misaligned-with-use.md`, `signals/refactoring-guru/refactoring-techniques/organizing-data/unexplained-domain-literals.md`, `signals/refactoring-guru/refactoring-techniques/simplifying-conditional-expressions/redundant-conditional-structure.md`, `signals/refactoring-guru/refactoring-techniques/simplifying-conditional-expressions/redundant-control-flags.md`, `signals/refactoring-guru/refactoring-techniques/simplifying-conditional-expressions/repeated-null-specific-behavior.md`, `signals/refactoring-guru/refactoring-techniques/simplifying-method-calls/hidden-call-time-dependencies.md`, `signals/refactoring-guru/refactoring-techniques/simplifying-method-calls/misleading-operation-names.md`, `signals/refactoring-guru/refactoring-techniques/simplifying-method-calls/mutable-fields-with-invariant-lifecycle.md`, `signals/refactoring-guru/refactoring-techniques/simplifying-method-calls/query-methods-with-hidden-mutations.md`.
+- **Testing (8):** `signals/testing/TE-006.md`, `signals/testing/TE-007.md`, `signals/testing/TE-008.md`, `signals/testing/TE-015.md`, `signals/testing/TE-017.md`, `signals/testing/TE-021.md`, `signals/testing/TE-023.md`, `signals/testing/TE-030.md`.
+- **Types, database and design (4):** `signals/database/DB-005.md`, `signals/philosophy-software-design/APSD-008.md`, `signals/types/TY-009.md`, `signals/types/TY-011.md`.
+
+Every existing-file change in this fifth batch is a bibliography entry addition or extension, **not** a substantive rewrite of that record. No record received the book citation merely because it shares a broad chapter theme: each corresponding issue or technique is directly described in the relevant cited section. Chapters 21 and 23 yielded no distinct new ID, but produced legitimate source attribution.
+
+### Rejected or consolidated proposals (20)
+
+1. **Mandate pair programming for all development** (Ch. 21) — collaboration is a practice, with legitimate alternatives and no single code-level cause.
+2. **Demand a fixed three-to-six-person formal inspection for every change** (Ch. 21) — historical role/meeting advice is not a general code-review signal.
+3. **Use the number of code-review defects as developer performance telemetry** (Ch. 21) — author warns against confusing review outcomes with employee assessment; not a new source-code smell.
+4. **Treat all code without a synchronous group review as defective** (Ch. 21) — other credible quality techniques can provide equivalent protection; CC-023 handles specific consequential coverage risk.
+5. **Require test-first development for every function** (Ch. 22) — supported practice, not a universally defective absence.
+6. **Treat 100% branch/line execution as proof of correctness** (Ch. 22) — refuted by the source; TE-015 and CCOMP-012 separate metric misuse from missing feasible data-flow pairs.
+7. **Exhaustively test all cross-products of branch conditions** (Ch. 22) — analyze *reachable and consequential* combinations, not infeasible or equivalent paths.
+8. **Declare every missing invalid-input case a new signal** (Ch. 22) — TE-017 and CC-006 already cover meaningful invalid/boundary behavior.
+9. **Require a specific testing tool, randomized fuzz engine or test-data harness** (Ch. 22) — mechanisms and available safeguards vary by repository; use TE-006/TE-007/TE-021 when a concrete assurance gap is established.
+10. **Turn generic debug habits, debugger preference or speculative diagnostic steps into code-smell IDs** (Ch. 23) — process advice without a repository-observable structural cause.
+11. **Assume that every compiler warning proves a production defect** (Ch. 23) — warnings require investigation; TY-011 specifically concerns unjustified suppression of meaningful guarantees.
+12. **Treat any hotfix without a broad architectural redesign as symptom masking** (Ch. 23) — corrections must fit the verified cause; AR-013 applies only to actual invariant-masking guards.
+13. **Demand refactoring on every edit to working legacy code** (Ch. 24) — change risk, compatibility and maintenance cost may justify leaving stable code alone.
+14. **Enforce historical code-smell heuristics as fixed thresholds** (Ch. 24) — cohesive long routines, useful small classes or public value fields can be appropriate.
+15. **Replace every switch, inheritance relationship or data carrier by a new hierarchy** (Ch. 24) — code-review evidence must establish real variation/contract failure; existing RG-CS coverage suffices.
+16. **Assume any setup-call-takedown sequence is bad** (Ch. 24) — FFI, transactional staging and resource protocols may require it; CCOMP-015 requires repeated, unnecessary signature ceremony.
+17. **Always refactor rather than rewrite (or always rewrite rather than refactor)** (Ch. 24) — source explicitly weighs both options; no universal method requirement.
+18. **Shorter source code must execute faster** (Ch. 25) — author refutes this; runtime/compiler evidence matters more than line count.
+19. **Treat measured 2004 operation-cost tables as universally current in modern runtimes** (Ch. 25) — architecture, optimization settings and compilers have changed; no transferable absolute timings.
+20. **Always reorder nested loops to use rows first or optimize any code without benchmarking** (Ch. 25) — storage layouts and side effects differ; CCOMP-013/014 require actual cost, representative measurement and safe behavior.
+
+### Publisher versus observed Microsoft findings
+
+**Microsoft Press is the publisher, not an empirical reporter for these signals.** The chapters include examples using Microsoft-branded languages/development environments and research from multiple organizations. None of those passages establishes a specific recurring source-code defect observed in Microsoft's production codebase. No Microsoft reporter, basis change or observed-finding tally was recorded.
+
+### Validation and next handoff
+
+- Book analysis progress: **25 / 35 numbered chapters** (71.4%). Numbered chapters 21–25 were examined individually and are marked analyzed above, including chapters producing zero new IDs.
+- New signal files have stable `CCOMP-012` through `CCOMP-015` IDs, appropriate categories, `source: ai`, `basis: literature-derived`, `reporter: null`, detailed Problem/Consequences/Detection/Remediation/Exceptions and one relevant *Code Complete* publication each.
+- Existing-file citations were updated in place, retaining canonical IDs and other publications. No live code, API, database or agent metrics changed.
+- The PR stays **draft** on base `master`. A connector-level metadata/source audit is not equivalent to executable validation; **CI remains unverified**.
+- **Next batch:** Chapters **26–30** (*Code-Tuning Techniques*, *How Program Size Affects Construction*, *Managing Construction*, *Integration*, *Programming Tools*). Stop here until the user's next `go`. Do not merge without explicit approval.
 
 
 ## Validation and limitations
