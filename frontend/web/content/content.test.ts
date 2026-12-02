@@ -113,7 +113,7 @@ test("agent homepage discovers both public signal endpoints without inventing a 
   assert.deepEqual(response.agentNative.publicCatalogApi, catalog);
 });
 
-test("navigation and calls to action resolve to the two human pages", () => {
+test("navigation and calls to action resolve to existing human pages", () => {
   const homeSections = new Set([
     homePageContent.hero.id,
     homePageContent.philosophy.id,
