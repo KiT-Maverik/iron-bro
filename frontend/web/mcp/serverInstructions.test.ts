@@ -44,7 +44,7 @@ test("server instructions explain contextual signals, consent and contribution",
   assert.match(markdown, /`other` for a known but unlisted architecture/);
   assert.match(markdown, /not classified, not universal/);
   assert.match(markdown, /other.*fallback/);
-  assert.match(markdown, /projectContext[\\s\\S]*size[\\s\\S]*cursor/);
+  assert.match(markdown, /projectContext[\s\S]*size[\s\S]*cursor/);
   assert.match(markdown, /all-`withheld` report/i);
   assert.match(markdown, /if the proposal is approved and displayed/i);
   assert.match(markdown, /^## REPORTING — WHY IT MATTERS/m);
