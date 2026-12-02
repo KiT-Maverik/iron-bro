@@ -9,3 +9,11 @@ CREATE TABLE IF NOT EXISTS signal_sets (
 );
 -- IDs in signal_ids are catalog references, not foreign keys.
 -- Check membership against signals(id) when curating rows.
+
+-- One row per set. Every successful signals request with setId counts once,
+-- including every cursor/page request. No review/session deduplication.
+CREATE TABLE IF NOT EXISTS signal_set_statistics (
+    set_id text PRIMARY KEY REFERENCES signal_sets(id) ON DELETE CASCADE,
+    delivery_count bigint NOT NULL DEFAULT 0,
+    CONSTRAINT signal_set_statistics_nonnegative_count CHECK (delivery_count >= 0)
+);

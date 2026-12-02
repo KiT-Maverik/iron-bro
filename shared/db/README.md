@@ -8,6 +8,7 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | --- | --- |
 | `signals` | Published and editorially approved signal definitions |
 | `signal_sets` | Curated cross-category groupings with stable `id`, `name` and `signal_ids text[]` |
+| `signal_set_statistics` | One lifetime `delivery_count` counter per set; every successful signals-page request counts once |
 | `signal_proposals` | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved |
 | `users` | Identity from OAuth issuer + subject, without passwords or access tokens |
 | `review_sessions` | **One `get_signals` or `get_signals_premium` delivery**, its owner, entitlement snapshot, report completion and project context |
@@ -16,6 +17,23 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | `signal_statistics` | Lifetime issuance counts plus reported-result counts, grouped by signal, parameter and value |
 
 The earlier credit economy (`credit_transactions`, `accessType`, `rewardEligible`, `currentBatchNumber`, `batchNumber`, `finish_review`) is obsolete. There are **no credits and no batch orchestration**. A signal-delivery request is represented by a single `review_sessions` row and N `review_checks` rows.
+
+## Per-set delivery statistics
+
+`signal_set_statistics` has one row per requested set (`set_id`, `delivery_count bigint`).
+A successful `get_signals`, `get_signals_premium` or public
+`GET /api/visitor/signals?setId=...` increments the counter **once per request**,
+regardless of cursor/page. Three successfully fetched pages count as three
+deliveries. There is no session deduplication, first-page special case, or
+unique-agent tracking. `get_sets`, set-directory browsing and requests without
+a `setId` do not count. Rejected/failed MCP requests do not count; public
+requests for unknown IDs return an empty page without creating a statistic.
+Public empty pages for a valid set are successful requests and do count.
+
+Increments use PostgreSQL `INSERT ... ON CONFLICT DO UPDATE`, adding to the
+existing value atomically in the same transaction as the corresponding signal
+read or issuance. The foreign key cascades if a set is removed. The aggregate
+is internal and requires no extra public endpoint or generated Zod schema.
 
 ## Request lifecycle: free or premium
 

@@ -1,5 +1,6 @@
 export type { Signal_Select, Signal_Insert } from './signal.table';
 export type { SignalSet_Select, SignalSet_Insert } from './signalSet.table';
+export type { SignalSetStatistic_Select, SignalSetStatistic_Insert } from './signalSetStatistics.table';
 export type { SignalProposal_Select, SignalProposal_Insert } from './signalProposal.table';
 export type { ReviewProjectContext, ReviewProjectFacet } from './reviewSession.table';
 export type { ReviewSession_Select, ReviewSession_Insert } from './reviewSession.table';

@@ -2,7 +2,8 @@ import { and, asc, count, eq, gt, sql, type SQL } from 'drizzle-orm';
 import {
   createReportRequiredError, ReviewChecks_Table, ReviewSessions_Table,
   SignalProposals_Table, Signals_Table, SignalStatistics_Table, Subscriptions_Table,
-  Users_Table, ReporterProfiles_Table, SignalSets_Table, syncReviewReportedState,
+  Users_Table, ReporterProfiles_Table, SignalSets_Table, SignalSetStatistics_Table,
+  syncReviewReportedState,
 } from '@iron-bro/db/restricted';
 import { technologyFacetKeys } from '@iron-bro/db/safe';
 import {
@@ -152,7 +153,18 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
         set: {count: sql`${SignalStatistics_Table.count} + excluded.count`},
       });
     const result = {requestId: session.id, isPremium, signals, pagination, hasReporterProfile};
-    return isPremium ? GetSignalsPremiumApi_Response_Schema.parse(result) : GetSignalsApi_Response_Schema.parse(result);
+    const validated = isPremium ? GetSignalsPremiumApi_Response_Schema.parse(result)
+      : GetSignalsApi_Response_Schema.parse(result);
+    if (input.setId) {
+      // Count each successfully issued page, without agent/session/cursor deduplication.
+      // The upsert shares the delivery transaction and increments atomically.
+      await tx.insert(SignalSetStatistics_Table).values({setId: input.setId, deliveryCount: 1})
+        .onConflictDoUpdate({
+          target: SignalSetStatistics_Table.setId,
+          set: {deliveryCount: sql`${SignalSetStatistics_Table.deliveryCount} + 1`},
+        });
+    }
+    return validated;
   });
 }
 
