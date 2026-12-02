@@ -28,6 +28,8 @@ supportingPublications:
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
   - title: "Steven van Deursen and Mark Seemann, Dependency Injection: Principles, Practices, and Patterns (Manning, 2019), Ch. 6 §6.1.1 — Recognizing Constructor Over-injection, pp. 164–167"
     link: https://www.manning.com/books/dependency-injection-principles-practices-patterns
+  - title: "Dan Vanderkam, Effective TypeScript (2nd ed., 2024), Item 38 — Avoid Repeated Parameters of the Same Type"
+    link: https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/same-type-params.md
 reporter: null
 ---
 
