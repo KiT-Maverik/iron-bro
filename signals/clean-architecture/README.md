@@ -11,7 +11,7 @@
 3. If an existing signal already covers it, preserve its identity and earlier attribution, append a precise **Clean Architecture** entry to `supportingPublications`, and strengthen detection/remediation/false-positive guidance **only when** the chapter adds specific evidence. Where useful, append a short `Clean Architecture source note` identifying the book and printed page.
 4. Create `CA-...` records only for genuinely independent, testable failure modes. Each new document must have a bottom-of-document `## Source note` explicitly attributing **Clean Architecture — Robert C. Martin**, with chapter/printed page and a distinction between the author's claim and our editorial inference.
 5. The book expresses architectural opinions. Do not convert preferences, hypothetical future flexibility, project-level outcome metrics, or rhetorical examples into automatic code defects. Document exceptions and the evidence needed before recommending a fix.
-6. Cite the publisher's book page for bibliographic provenance; add chapter and printed page references (PDF file pagination has an offset). Do not upload the book text or reproduce long passages.
+6. Cite the publisher's book page for bibliographic provenance; add chapter and verifiable page references to the supplied PDF; do not claim printed-edition pagination when it cannot be verified. Do not upload the book text or reproduce long passages.
 
 ## Sequential chapter ledger
 
@@ -19,14 +19,17 @@
 | --- | --- | --- | --- |
 | 1 | What Is Design and Architecture? | **Reviewed** | 0 new, 0 enriched; architectural goals and change-cost outcomes are not independent code-local diagnoses |
 | 2 | A Tale of Two Values | **Reviewed** | 0 new, 0 enriched; behavior versus changeability is a prioritization argument, not a separately detectable defect |
-| 3–6 | Programming paradigms | Pending | Inspect separately, chapters 3, 4, 5 and 6 |
+| 3 | Paradigm Overview | **Reviewed** | 0 new, 0 enriched; explanation of paradigms is not an independently actionable defect |
+| 4 | Structured Programming | **Reviewed** | 0 new; enriched **AR-005** with functional decomposition / testability source |
+| 5 | Object-Oriented Programming | **Reviewed** | 0 new; enriched **CC-009** with plugin-style dependency inversion source |
+| 6 | Functional Programming | **Reviewed** | 0 new; enriched **CC-016** with confined mutability / atomicity source |
 | 7–11 | SOLID principles | Pending | Inspect separately |
 | 12–14 | Component principles | Pending | Inspect separately |
 | 15–29 | Architecture | Pending | Inspect separately |
 | 30–34 | Details and case studies | Pending | Inspect separately |
 | Appendix A | Architecture Archaeology | Pending | Inspect after the numbered chapters |
 
-### Chapter 1 — What Is Design and Architecture? (printed pp. 1–8)
+### Chapter 1 — What Is Design and Architecture? (supplied PDF pp. 25–32)
 
 **Main argument:** software architecture and lower-level design together determine how expensive continued development becomes. The anonymous case study illustrates how delivery effort can grow as the system accumulates structural problems. The author also warns that deferring cleanup and expecting a complete rewrite to solve everything can be misleading.
 
@@ -38,7 +41,7 @@
 
 **Decision:** no new records and no publication-only edits. Existing code-quality and architecture signals already address concrete instances of high coupling and change friction, but this introductory chapter adds no narrow diagnostic mechanism that warrants a new claim in one of those records.
 
-### Chapter 2 — A Tale of Two Values (printed pp. 9–12)
+### Chapter 2 — A Tale of Two Values (supplied PDF pp. 33–36)
 
 **Main argument:** software provides both behavior and changeability; an apparently working system can lose value when modifying it becomes prohibitively costly. The distinction between urgent feature delivery and important structural work is an organizational prioritization concern.
 
@@ -49,6 +52,36 @@
 
 **Decision:** no new records and no publication-only edits. Revisit this motivation when subsequent chapters yield demonstrable module, component, and dependency evidence.
 
+### Chapter 3 — Paradigm Overview (supplied PDF pp. 38–40)
+
+**Main argument:** structured programming constrains direct jumps, OO disciplines indirect control transfer, and functional programming limits assignment/mutation. These are categories of reasoning rather than a general prohibition on particular modern syntaxes.
+
+**Decision:** 0 new, 0 enriched. A generic 'not functional programming' or 'not object-oriented' finding would be a false positive. Concrete architectural and concurrency violations appear in later chapters.
+
+### Chapter 4 — Structured Programming (supplied PDF pp. 41–45)
+
+**Main argument:** decomposition into manageable units enables falsifiable checks; testing can expose an error, but passing tests cannot establish universal correctness.
+
+**Mapped to:** existing **AR-005 — Insufficient Functional Decomposition** (book citation + source note added). Decompose only where independent behavior and real maintenance/testability costs justify it. The testability thesis is supporting reasoning rather than a separate 'missing tests' finding; **CC-023** already covers specific uncovered high-risk behavior.
+
+**Decision:** 0 new, 1 enriched. Do not create an unconditional anti-goto or 'all code requires formal proof' signal.
+
+### Chapter 5 — Object-Oriented Programming (supplied PDF pp. 46–55)
+
+**Main argument:** interfaces/polymorphism can invert source dependency direction independently of runtime call direction; core business rules need not import UI/database implementation details.
+
+**Mapped to:** existing **CC-009 — Base Abstraction Coupled to Concrete Derivatives**, whose scope also covers higher-level policy coupled to particular downstream implementations. Added a Chapter 5 source citation and caveat that interfaces should be justified by an actual extension/stability boundary.
+
+**Decision:** 0 new, 1 enriched. The chapter's historical account of encapsulation/inheritance and its architectural argument are not themselves new code-review failure modes.
+
+### Chapter 6 — Functional Programming (supplied PDF pp. 56–61)
+
+**Main argument:** immutable computations avoid many shared-state hazards; state changes should be controlled and, where multiple actors can update a shared invariant, appropriately atomic. Examples include Clojure atoms and event sourcing.
+
+**Mapped to:** existing **CC-016 — Unprotected Concurrent State Transition**. Added Chapter 6 source citation and explicit author attribution. The signal retains its interleaving-based detection threshold.
+
+**Decision:** 0 new, 1 enriched. Do not treat every mutable field, CRUD operation, or absence of event sourcing as a code smell. Event sourcing is an optional architecture with its own operational costs.
+
 ## Next chapter
 
-Chapter 3 — *Paradigm Overview* (printed pp. 13–16). Continue in book order, updating this ledger and existing signal documents with source-verified findings.
+Chapter 7 — *SRP: The Single Responsibility Principle* (supplied PDF pp. 64–69). Continue in book order, checking whether multi-actor change drivers are fully covered by **AR-005** and other catalog records before considering a new signal.
