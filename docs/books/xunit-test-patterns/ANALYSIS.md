@@ -28,16 +28,16 @@ Front matter: Visual Summary of the Pattern Language; Foreword; Preface; Acknowl
 | 8 | Transient Fixture Management | Analyzed — batch 2 |
 | 9 | Persistent Fixture Management | Analyzed — batch 2 |
 | 10 | Result Verification | Analyzed — batch 2 |
-| 11 | Using Test Doubles | Pending |
-| 12 | Organizing Our Tests | Pending |
-| 13 | Testing with Databases | Pending |
-| 14 | A Roadmap to Effective Test Automation | Pending |
+| 11 | Using Test Doubles | Analyzed — batch 3 |
+| 12 | Organizing Our Tests | Analyzed — batch 3 |
+| 13 | Testing with Databases | Analyzed — batch 3 |
+| 14 | A Roadmap to Effective Test Automation | Analyzed — batch 3 |
 
 ### Part II — The Test Smells
 
 | Chapter | Title | Status |
 | --- | --- | --- |
-| 15 | Code Smells | Pending |
+| 15 | Code Smells | Analyzed — batch 3 |
 | 16 | Behavior Smells | Pending |
 | 17 | Project Smells | Pending |
 
@@ -175,13 +175,80 @@ For signals already attributed to this book in batch 1, the existing Supporting 
 - TE-023 exists on unmerged PR #31, so its book citation remains a tracked cross-PR follow-up rather than an incorrectly claimed edit here.
 - Review of source-derived prose and metadata is not a substitute for executing candidate checks against representative real repositories.
 
+## Batch 3: Chapters 11–15
+
+### Chapter 11 — Using Test Doubles (pp. 125–151)
+Examined indirect inputs/outputs, control and observation points, dummy/stub/spy/mock/fake distinctions, test-double configuration and installation through dependency injection, lookup or test hooks. **New:** [TE-039](../../../signals/testing/TE-039.md), when a *contractually required* indirect effect is never checked. **Existing enriched:** TE-012 (choose double by purpose), TE-017 (use controlled failure-inducing stubs for consequential failure paths). **Existing attributed:** TE-006, TE-011 and TE-021. Neither state verification nor behavior verification is universally preferred; a required outbound event can be a genuine contract.
+
+### Chapter 12 — Organizing Our Tests (pp. 153–165)
+Read right-sizing tests, grouping by class/feature/fixture, suite organization, discoverability, single-test execution, utility-method placement and production/test module separation. **New:** no separate signal from organizational style alone; TE-038's test-dependency boundary is additionally supported by pp. 164–165. **Existing enriched:** TE-002 (Eager Test), TE-005 (stranded tests from disabling/renaming for focused runs). **Existing attributed:** TE-003, TE-004, TE-009, TE-013 and TE-031. No mandatory one-testcase-class-per-production-class or fixture-specific placement rule.
+
+### Chapter 13 — Testing with Databases (pp. 167–174)
+Read persistent data, shared fixtures, general database fixtures, layered tests without a DB, in-memory/fake databases, vendor-specific features and transactions, real data-access testing, rollback/truncation and sandboxing (including Figure 13.2, p. 170). **New:** [TE-040](../../../signals/testing/TE-040.md), a persistence substitute with material semantic differences from production. **Existing enriched:** TE-020 (parallel-run Test Run War and sandbox ownership). **Existing attributed:** TE-021, TE-028, TE-032, TE-033 and TE-034. The existence of in-memory tests is not itself an issue; the comparison requires a consequential unverified database behavior.
+
+### Chapter 14 — A Roadmap to Effective Test Automation (pp. 175–181)
+Read progressive coverage of direct outcomes, important alternate paths, indirect outputs and sustainable test code; distinguished a pedagogical learning roadmap from a repository compliance standard. **New:** none beyond added support for TE-039's indirect-outcome requirement. **Existing attributed:** TE-017 (failure paths), TE-030 (no self-checking oracle), TE-032 (unnecessary slow tests) and TE-035 (verify nontrivial test utility logic). Discarded test-automation maturity levels as ungrounded universal review gates.
+
+### Chapter 15 — Code Smells (pp. 185–222)
+Examined all five major smells and their named causes: **Obscure Test** (Eager Test, Mystery Guest, General Fixture, Irrelevant Information, Hard-Coded Test Data and Indirect Testing); **Conditional Test Logic** (including Production Logic in Test, Complex Teardown and Multiple Test Conditions); **Hard-to-Test Code** (coupling, asynchronous design and untestable test code); **Test Code Duplication** (including cut-and-paste); and **Test Logic in Production** (Test Hooks, For Tests Only, Test Dependency in Production and Equality Pollution). **New:** [TE-037](../../../signals/testing/TE-037.md) (expected oracle mirrors SUT), [TE-038](../../../signals/testing/TE-038.md) (production depends on test modules), [TE-041](../../../signals/testing/TE-041.md) (production equality polluted by test needs). **Existing enriched:** TE-006, TE-026, TE-027, TE-029, TE-031 and TE-036; other existing TE-002/025/033/035 received supporting content or attribution. Similar named causes were grouped under the most useful diagnostic signal rather than copied into one signal per label.
+
+### Catalog modifications — batch 3
+
+**Five new signals:**
+- [TE-037](../../../signals/testing/TE-037.md) — Test Oracle Reimplements Production Logic
+- [TE-038](../../../signals/testing/TE-038.md) — Production Artifact Depends on Test-Only Modules
+- [TE-039](../../../signals/testing/TE-039.md) — Required Indirect Effects Are Unverified
+- [TE-040](../../../signals/testing/TE-040.md) — Persistence Double Diverges from Production Database Behavior
+- [TE-041](../../../signals/testing/TE-041.md) — Production Equality Semantics Are Distorted for Tests
+
+**Eleven existing signals substantively enriched**, each retaining exactly one book Supporting Publications entry:
+- [TE-002](../../../signals/testing/TE-002.md)
+- [TE-005](../../../signals/testing/TE-005.md)
+- [TE-006](../../../signals/testing/TE-006.md)
+- [TE-012](../../../signals/testing/TE-012.md)
+- [TE-017](../../../signals/testing/TE-017.md)
+- [TE-020](../../../signals/testing/TE-020.md)
+- [TE-026](../../../signals/testing/TE-026.md)
+- [TE-027](../../../signals/testing/TE-027.md)
+- [TE-029](../../../signals/testing/TE-029.md)
+- [TE-031](../../../signals/testing/TE-031.md)
+- [TE-036](../../../signals/testing/TE-036.md)
+
+**Thirteen existing signals with Supporting Publications added/extended only:**
+- [TE-003](../../../signals/testing/TE-003.md)
+- [TE-004](../../../signals/testing/TE-004.md)
+- [TE-009](../../../signals/testing/TE-009.md)
+- [TE-011](../../../signals/testing/TE-011.md)
+- [TE-013](../../../signals/testing/TE-013.md)
+- [TE-021](../../../signals/testing/TE-021.md)
+- [TE-025](../../../signals/testing/TE-025.md)
+- [TE-028](../../../signals/testing/TE-028.md)
+- [TE-030](../../../signals/testing/TE-030.md)
+- [TE-032](../../../signals/testing/TE-032.md)
+- [TE-033](../../../signals/testing/TE-033.md)
+- [TE-034](../../../signals/testing/TE-034.md)
+- [TE-035](../../../signals/testing/TE-035.md)
+
+**Semantic deduplication:** 24 existing canonical signals were reused/enriched instead of replicating their concerns; principal overlaps include Eager Test→TE-002, test file organization→TE-003, lost test discovery→TE-005, hard-to-test architecture→TE-006, excessive mocking→TE-012, test fixture conflicts→TE-020, Obscure Test→TE-026, conditional verification→TE-027, test logic in production→TE-029, duplication→TE-031, complex teardown→TE-033, test-utility reliability→TE-035 and weak equality assertions→TE-036. Related alternatives are not independently actionable just because Meszaros names them.
+
+**Rejected practice-only candidates (5 groups):** compulsory use of any single test-double type; blanket avoidance of real databases; fixed testcase-class-per-class/feature/fixture organization; a universal one-assertion-per-test rule; and mandatory inlining versus abstraction of all test setup. Their value depends on the test's observable contract and operational constraints, so none was published as an unconditional signal.
+
+**Distinctness and follow-ups:**
+- TE-037 (oracle duplicates the SUT algorithm) differs from TE-035 (buggy custom assertion helper) and TE-036 (insufficient equality fields).
+- TE-038 (test module imported into production) differs from TE-029 (test-mode behavior embedded in production).
+- TE-039 (required side effect missing from verification) differs from TE-011 (overspecifying incidental calls).
+- TE-040 (database semantic mismatch) differs from TE-021 (input fixture representativeness).
+- TE-041 (production equality changed for tests) differs from TE-036 (test assumes unsuitable equality).
+- **Cross-PR dependencies:** TE-023 and TE-024 are already proposed in unmerged PR #31; this PR does not copy or change those records. Reconsider attribution/overlap against their canonical versions when PR #31 is integrated.
+- Chapter 15 supplies a detailed taxonomy of smells; later chapters may revisit specific symptoms, requiring source-aware enrichment or cross-references rather than duplicate entries.
+
 ## Open questions / limitations
-- Chapters 1–10 have been analyzed. Detailed Chapters 11–27 may justify stronger distinctions, additional signals or merge/reword decisions.
+- Chapters 1–15 have been analyzed. Detailed Chapters 16–27 may justify stronger distinctions, additional signals or merge/reword decisions.
 - Publication reference to pending TE-023 is tracked as a cross-PR dependency rather than falsely claiming a direct edit.
 - Each new signal was reviewed for repository-detectable evidence and contextual exceptions; runtime exercise against example repositories remains future work.
 
 ## Next batch
-**Chapters 11–15**: Using Test Doubles; Organizing Our Tests; Testing with Databases; A Roadmap to Effective Test Automation; Code Smells.
+**Chapters 16–20**: Behavior Smells; Project Smells; Test Strategy Patterns; xUnit Basics Patterns; Fixture Setup Patterns.
 
 ## Completion
-10/27 numbered chapters reviewed (**37.0%**). Draft PR must remain unmerged and in draft state until all 27 chapters and final consistency/attribution review are complete.
+15/27 numbered chapters reviewed (**55.6%**). Draft PR must remain unmerged and in draft state until all 27 chapters and final consistency/attribution review are complete.
