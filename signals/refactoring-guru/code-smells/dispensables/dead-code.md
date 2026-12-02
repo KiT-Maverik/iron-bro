@@ -20,6 +20,8 @@ supportingPublications:
     link: https://refactoring.guru/collapse-hierarchy
   - title: "Clean Code (2nd ed.), Chapter 5 — Commented-Out Code, pp. 107–108"
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
+  - title: "Clean Code (2nd ed.), Chapter 28 — No Harm to Structure: dormant but still executable Power-Peg, pp. 499–500"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
 reporter: null
 ---
 
@@ -32,6 +34,8 @@ A variable, parameter, field, function, class, file or conditional branch is lef
 Obsolete paths obscure available capabilities, leave unnecessary dependencies or misleading APIs, and may lead future developers or agents to extend discarded behavior. Dead branches can hide missing coverage or contradictions in control flow.
 
 ## Detection
+
+Chapter 28 describes a retired trading algorithm still deployed behind a flag. Although the author calls it dead code, it was **operationally reachable** through an older flag interpretation. Determine whether the implementation is truly unsupported and unreachable or still an active legacy compatibility path. For a repurposed control activating that older path across releases, **CC-058** diagnoses the narrower release hazard. Do not mistake a flag-off default for proof that a branch can never execute.
 Combine static reference search, reachability analysis and IDE diagnostics with an inventory of entrypoints, reflection, dynamic imports, configuration, public consumers and deployments. Prove that the symbol or branch has no supported user; a string reference or externally invoked export may escape static analysis. Distinguish **AR-012** (dead-code accumulation) and **AR-019** (incomplete migration cleanup), which focus on broader repository and migration consequences; do not file multiple findings for the same obsolete symbol.
 
 ## Remediation
