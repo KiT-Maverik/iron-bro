@@ -33,7 +33,12 @@
 | 14 | Component Coupling | **Reviewed** | 2 new **CA-003**, **CA-004**; enriched **CC-009**, **AR-009** (ADP, SDP, SAP) |
 | 15 | What Is Architecture? | **Reviewed** | 0 separately new; enriched **CC-009**, **AR-009**; deployment problem also sourced in **CA-005** |
 | 16 | Independence | **Reviewed** | 1 new **CA-005** (also sourced to Ch. 15); enriched **AR-005**, **AR-016**, and **RG-CS-014 in PR #30** |
-| 17–29 | Architecture (remaining) | Pending | Inspect separately |
+| 17 | Boundaries: Drawing Lines | **Reviewed** | 0 separately new; enriched **CC-009**, **CA-005**, **TE-006**; Chapter 17 also supports **CA-006** |
+| 18 | Boundary Anatomy | **Reviewed** | 1 new **CA-006**; enriched **CC-009**, **CA-005** |
+| 19 | Policy and Level | **Reviewed** | 0 new; enriched **CC-009**, **CA-004**, **AR-005** |
+| 20 | Business Rules | **Reviewed** | 0 new; enriched **CC-009**, **CC-027**, **CC-031**, **AR-016**, **AR-005** |
+| 21 | Screaming Architecture | **Reviewed** | 1 new **CA-007**; enriched **TE-006** |
+| 22–29 | Architecture (remaining) | Pending | Inspect separately |
 | 30–34 | Details and case studies | Pending | Inspect separately |
 | Appendix A | Architecture Archaeology | Pending | Inspect after the numbered chapters |
 
@@ -240,6 +245,62 @@
 
 **Five chapters reviewed; 4 new signals (CA-002–CA-005); 6 existing documents enriched:** AR-005, CA-001, CC-009, AR-009, AR-016 (all in PR #38), and RG-CS-014 (in PR #30). Every enriched document now has a chapter-specific **Clean Architecture** item in `supportingPublications` and a bottom source note. Files changed are limited to source-based signal documents and this chapter ledger, with the one external-PR attribution edit as documented.
 
+### Chapter 17 — Boundaries: Drawing Lines (supplied PDF pp. 133–143)
+
+**Primary claim:** draw architectural change boundaries around business rules so their source code does not import delivery, persistence or framework choices. Unlike a blanket plug-in mandate, the author offers concrete examples of both *premature costly isolation* and *deliberate inexpensive policy separation*.
+
+**Evidence examined:**
+
+- **The 'sad stories' (pp. 134–135):** a product uses three physically separated tiers and numerous serialization/messages, although later deployments remain on one server; adding a small field requires coordinated protocol and class edits. Another organization adopts service infrastructure requiring many unrelated fields, queues and supporting servers for one contact creation. The author explicitly states that a service architecture **is not inherently wrong**.
+- **FitNesse (pp. 135–137):** the `WikiPage` contract isolates application wiki operations from the choice among `MockWikiPage`, `InMemoryPage`, `FileSystemWikiPage` and a customer-contributed `MySqlWikiPage`. The example supports delayed storage choice and fast tests without a live database, not a universal recommendation to write a custom web server.
+- **Database and GUI boundaries (pp. 137–142, Figs. 17.1–17.6):** `DatabaseAccess` implements an application-facing `DatabaseInterface`; business rules do not import the concrete database or GUI. Lower-level plugins depend toward business policies. Boundaries correspond to independently changing concerns, not necessarily remote processes.
+
+**Catalog mapping:** **CC-009** enriched with Chapter 17 publication and database/UI plugin import evidence; **CA-005** enriched with Chapter 17 publication and the cost of unjustified network tiers; **TE-006** enriched with Chapter 17 publication and the ability to test the application independently of a database. The example of unnecessary serialized multi-tier conversation additionally supports the new **CA-006** (authored with Chapter 18). The source does *not* imply that each system should defer every database or framework decision.
+
+**Decision:** **0 separately new; 3 existing enriched**; Chapter 17 also appears in **CA-006**'s supporting publications.
+
+### Chapter 18 — Boundary Anatomy (supplied PDF pp. 144–148)
+
+**Primary claim:** boundaries share the requirement to control **source dependencies**, but their **physical** crossing costs differ. The book distinguishes functions in a monolith, dynamically loaded deployment components, threads (scheduling mechanisms, **not** architectural boundaries), local processes with IPC, and network services. Within one address space call frequency can be high; process/service boundaries incur serialization, switching and/or network latency (pp. 145–148).
+
+**Evidence and mapping:** Figures 18.1–18.2 distinguish runtime call direction from compile-time dependency direction and where shared data contracts are owned. **CC-009** enriched with explicit Chapter 18 source citation. **CA-005** enriched with the different costs of physical separation. **Created CA-006 — Chatty Cross-Process Boundary**, with Chapter 17–18 citations, evidence checks for repeated synchronous calls, and conditional batching/aggregation remedies. CA-006 applies even when **keeping the separate service is justified**, unlike CA-005; do not report both for the same root cause.
+
+**Decision:** **1 new, 2 existing enriched.** No signal against monoliths, function pointers, local processes or threads merely due to the chosen implementation.
+
+### Chapter 19 — Policy and Level (supplied PDF pp. 149–152)
+
+**Primary claim:** policies can be grouped by what changes together; a higher-level policy is farther from the application's input/output mechanics. The `Translate`/encryption example (Figs. 19.1–19.3) separates a stable transformation policy from `ConsoleReader` and `ConsoleWriter` and reverses source imports so lower-level adapters depend on the policy. Actual runtime data flows need not match source-code dependency arrows.
+
+**Catalog mapping:** enriched **CC-009** with the direct import-direction example, **CA-004** with the stable-policy-versus-volatile-driver change-propagation test, and **AR-005** with grouping-by-real-reasons-for-change. Each document has a Chapter 19 `supportingPublications` item and source note. Avoid making the author's 'distance from I/O' definition a hard-coded stability ranking or requiring an interface for stable I/O operations without a real change boundary.
+
+**Decision:** **0 new, 3 existing enriched.** The mechanisms are already diagnosable under the corresponding signal IDs.
+
+### Chapter 20 — Business Rules (supplied PDF pp. 153–157)
+
+**Distinct concepts:** **Critical Business Rules** and **Critical Business Data** exist independently of automation (e.g., loan interest), and can be grouped into a domain **Entity** (pp. 153–154). Application-specific **Use Cases** coordinate Entities and contain rules about the automated workflow (e.g., gathering and validating loan-application information; pp. 154–155). Entities are higher-level and do not import use cases (p. 156). Use-case request/response data should not derive from framework `HttpRequest`/`HttpResponse`, nor pass entire Entity objects simply because fields look similar (p. 156).
+
+**Direct supporting-publication edits:**
+
+- **CC-009** — the dependency direction **Use Case → Entity**, not Entity → application-specific use case.
+- **CC-027** — keep genuinely reusable critical business rules independent of ORM/table-row lifecycle; a cohesive CRUD Active Record is still an exception.
+- **CC-031** — `HttpRequest` and `HttpResponse` leaking into independently intended use-case contracts are a specific third-party framework coupling mechanism; ordinary transport handlers remain free to use them.
+- **AR-016** — DTO/Entity mapping that preserves separate change drivers is **not** automatically an unnecessary conversion.
+- **AR-005** — distinguish change drivers of critical business policy from application workflow orchestration without mechanically extracting every method.
+
+**Decision:** **0 new, 5 existing enriched.** Avoid creating another generically named 'business rules must be pure' or 'every entity requires its own layer' record.
+
+### Chapter 21 — Screaming Architecture (supplied PDF pp. 158–160)
+
+**Primary claim:** high-level organization should communicate **what the application does** through discoverable use cases, not merely which framework implements it. An application should remain as independent as practical from the delivery framework, and its use cases should be testable without running web servers or connecting databases (p. 160).
+
+**Catalog comparison:** **created CA-007 — Application Use Cases Obscured by Framework-Centric Organization** for a *confirmed* loss of discoverable domain ownership and demonstrable navigation/change cost. It differs from **AR-004** (a layout that disregards chosen stack conventions), **AR-005** (entangled code responsibilities), **TE-006** (production design blocks focused tests) and **CC-009** (incorrect source dependency direction). A conventional framework route directory alone **does not** trigger CA-007; a feature index or clear application-service navigation can make it appropriate. **Enriched TE-006** with explicit Chapter 21 publication and the no-web-server/no-database use-case testability example.
+
+**Decision:** **1 new, 1 existing enriched.** No new signal imposing a particular Clean Architecture folder tree or requiring every feature to support console delivery.
+
+## Batch summary — Chapters 17–21
+
+**Five chapters reviewed; 2 new signals (CA-006–CA-007); 8 distinct existing documents enriched in PR #38:** **CC-009**, **CA-005**, **TE-006**, **CA-004**, **AR-005**, **CC-027**, **CC-031**, **AR-016**. Some existing documents legitimately gain citations to multiple chapters, because the book supplies different concrete supporting examples. Each has one or more exact chapter entries in **supportingPublications** with the official Pearson book link, additional source-based diagnostic guidance and a bottom author/source note. No signal changes in PR #30 were needed for this batch; existing code-smell records were considered for overlap.
+
 ## Next batch
 
-Chapters **17–21** — *Boundaries: Drawing Lines*, *Boundary Anatomy*, *Policy and Level*, *Business Rules*, and *Screaming Architecture*. Continue source-first comparison with existing signals; cite precise supplied-PDF pages and make no automatic rules from architectural preferences.
+Chapters **22–26** — *The Clean Architecture*, *Presenters and Humble Objects*, *Partial Boundaries*, *Layers and Boundaries*, and *The Main Component*. Continue in original order, checking for genuinely distinct failure mechanisms and adding chapter-specific supporting-publication evidence to existing signals.
