@@ -1,6 +1,6 @@
 # Clean Code, Second Edition — differential signal audit
 
-**Status:** the supplied EPUB is verified. **Sequential complete-review progress: Chapters 1–21 of 37; Chapters 22–37 and the appendix remain pending for this method.** Earlier selectively extracted candidate signals are being checked in source order. The Chapters 17, 19 and 20 candidates have now been re-audited and the CC-049/RG-CS-007 overlap addressed; candidate records sourced from later chapters still await sequential re-audit. **Not a claim of a completed 37-chapter close reading.** This is a stacked follow-up to [PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31), based on its `content/clean-code` branch.
+**Status:** the supplied EPUB is verified. **Sequential complete-review progress: Chapters 1–26 of 37; Chapters 27–37 and the appendix remain pending for this method.** Earlier selectively extracted candidate signals are being checked in source order. The Chapters 17, 19 and 20 candidates have now been re-audited and the CC-049/RG-CS-007 overlap addressed; candidate records sourced from later chapters still await sequential re-audit. **Not a claim of a completed 37-chapter close reading.** This is a stacked follow-up to [PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31), based on its `content/clean-code` branch.
 
 ## Editions and source integrity
 
@@ -33,8 +33,9 @@ The original batch of ten candidates is **literature-derived**, **not a report o
 | Ch. 9 — independently specified tax expectations, pp. 199–204 | **New `CC-059`** | Test oracle directly reuses production calculation or mutable rule table; narrower than general `TE-011` implementation-coupled assertions and not AI-authorship-specific like `CC-055` |
 | Ch. 20 — Reuse/Release Equivalence Principle, pp. 369–370 | **New `CC-060`** | Independent consumers cannot reliably select or retain a stable release of a reusable component; contrasts with `DE-009` for consumer-side resolution/lockfile faults |
 | Ch. 20 — Stable Abstractions Principle and Zone of Pain, pp. 383–387 | **New `CC-061`** | Concrete, *genuinely volatile* shared producer forces downstream change propagation; distinct from wrong-way dependency imports in `CC-057`. Widely used *nonvolatile* concrete utilities are excluded |
+| Ch. 22 — 2025 Update: async React Native/Skia resource cleanup, pp. 440–441 | **New `CC-062`** | Independently scheduled lifecycle owners can both dispose a single native resource or use it after teardown; narrower than generic `CC-016` shared-state races or `CC-040` blocked shutdown |
 
-**All thirteen new second-edition signal files are candidate review cues, not verified incident reports**; the ten earlier selective candidates must still be checked against their respective full chapters. Chapter 17 and Chapter 19/20 candidates have now been source-revisited; later-chapter records still await source-order coverage.
+**All fourteen new second-edition signal files are candidate review cues, not verified incident reports**; the ten earlier selective candidates must still be checked against their respective full chapters. Chapter 17 and Chapter 19/20 candidates have now been source-revisited; later-chapter records still await source-order coverage.
 
 ## Sequential chapter-by-chapter decision log
 
@@ -445,9 +446,98 @@ The original batch of ten candidates is **literature-derived**, **not a report o
 | When Else Do We Design? / Up-front Design (pp. 420–421) | **Covered `AR-009`**: sketches and constraints can help; no speculative architectural refactor solely for a prediction |
 | Readying for Work / Starting Work / Doing Work (pp. 421–422) | **Covered `CC-037`, `CC-023`**: small behavior slices, executable examples and continuous cleanup are practices, not standalone code-review problems |
 
-### Chapters 22–37 and the appendix
+### Chapter 22 — Concurrency (pp. 423–442): complete
 
-**Not yet completed sequentially.** Source-sensitive initial candidates from Chapters 26–28 and 32 remain provisional until those chapters are reached. **Next five-chapter batch: Chapters 22–26.**
+**Primary source:** user-uploaded second-edition EPUB, `OEBPS/xhtml/ch22.xhtml`, including all 26 core named concurrency subsections and the **2025 Update and Report from the Field** with five first-hand 2024–25 application examples. The chapter's named author is **Brett L. Schuchert**; Future Bob contributes remarks. Read the full example text, not just the update section headings.
+
+**Decision:** **1 new `CC-062`** (*Overlapping Lifecycle Owners Can Dispose the Same Resource Twice*, pp. 440–441); **10 existing signals enriched** with second-edition `supportingPublications` and source-dependent diagnostic/false-positive details: `CC-016`, `CC-018`, `CC-038`, `CC-039`, `CC-040`, `CC-041`, `CC-042`, `CC-043`, `CC-044`, `TE-019`. An additional contextual Chapter 22 reference was added to `AR-005`. Distinguish correctness of shared-state invariants from test coverage, performance tuning, resource lifecycle, and global formatting preferences; report the primary cause once.
+
+| Section / example | Decision and source-fidelity guardrail |
+| --- | --- |
+| Why Concurrency? (pp. 424–425) | **`CC-044`**: I/O-wait aggregation, responsiveness and separate independent work can justify concurrency. Do not require raw speedup when responsiveness/isolation is the actual goal |
+| Myths and Misconceptions (pp. 425–426) | **`CC-044`**: concurrency may worsen performance and changes the structural design; not every additional thread is useful |
+| Challenges: shared `getNextId` increment (p. 426) | **`CC-016`**: increment is not an indivisible shared update merely because the source line is short; show a feasible conflicting schedule |
+| Concurrency Defense Principles / SRP (p. 427) | **`AR-005`**: isolate scheduling and synchronization from independently testable domain behavior, if mixing creates material cost |
+| Limit the Scope of Data (p. 427) | **`CC-016`**: multiple writers create multiple locking obligations; use constrained ownership, encapsulation or atomic update |
+| Use Copies of Data (p. 428) | **`CC-016` exceptions**: isolated immutable copies and owned merge paths can avoid locks; measure copying cost if material |
+| Threads Should Be as Independent as Possible (p. 428) | **`CC-016` exceptions**: thread-local requests/shared-nothing design may remove a race entirely |
+| Know Your Language and Library / Thread-Safe Collections (pp. 428–429) | **`CC-016`**: a thread-safe primitive or collection does **not** automatically make a multi-operation business invariant atomic. Prefer a suitable built-in operation rather than handwritten synchronization |
+| Know Your Execution Models (p. 429) | **`CC-038`–`CC-041`**: distinguish bounded resources, exclusion, starvation, deadlock and livelock by actual failure condition |
+| Producer–Consumer (p. 430) | **`CC-039`, `CC-040`**: bounded queue/backpressure and wake-up or closure contract; a queue itself is not a defect |
+| Readers–Writers (pp. 430–431) | **`CC-041`**: choose progress/fairness guarantee with real workload and latency needs; continuous readers may starve writers |
+| Dining Philosophers (p. 431) | **`CC-038`**: cyclic resource acquisition may deadlock, but multiple locks alone are not a finding |
+| Beware Dependencies between Synchronized Methods (p. 431) | **`CC-016`**: individually synchronized methods do not protect a compound caller-level transaction. Client locking, server atomic operations or an adapter may be valid |
+| Keep Synchronized Sections Small (pp. 431–432) | **`CC-042`**: avoid proven unnecessary contention but preserve critical atomic state operations |
+| Writing Correct Startup and Shutdown Code Is Hard (p. 432) | **`CC-040`**: a producer exits while consumer waits indefinitely and parent cannot complete. No finding for intentionally indefinite servers without a stop contract |
+| Testing Threaded Code / Spurious Failures (pp. 432–434) | **`CC-043`, `TE-019`**: credible scheduling-sensitive tests should vary relevant interleavings; don't dismiss intermittent failures after one green rerun |
+| Get Your Nonthreaded Code Working First (p. 433) | **`AR-005`, `TE-006`**: meaningful policy units can be tested independently of scheduler; not a mandatory TDD sequence |
+| Make Your Threaded Code Pluggable / Tunable (p. 434) | **`CC-043`, `CC-044`**: test doubles, worker counts and workload variation when they address meaningful risks. Do not add knobs without needs |
+| Run with More Threads Than Processors / On Different Platforms (pp. 434–435) | **`CC-043`**: supported ways to trigger interleavings; not a universal production overprovisioning recommendation |
+| Instrument Your Code / Hand-Coded / Automated (pp. 435–437) | **`CC-043`**: temporary test-only jiggling, randomized scheduling and recorded seeds; passing stress tests do not prove all schedules safe |
+| 2025 Update: Data Integrity (p. 437) | **`CC-016`**: cloud functions and mobile UIs still share distributed state; no automatic assertion that all React Native/AWS Lambda architectures are unsafe |
+| Joining a Game (pp. 438–439) | **`CC-016`**: eventually consistent DynamoDB role assignment produced duplicate roles and too many players; moving assignment to an administrator's serialized phase avoided this need for concurrent atomic allocation. DynamoDB can offer other consistency primitives; the failure is the *particular workflow*, not the mere database product |
+| Working on a Shared Design (p. 439) | **`CC-016` positive example**: per-element logical lock with suitable transaction isolation avoided long DB transactions. A flag without atomic acquisition would not suffice; the source explicitly states the isolation caveat |
+| Players Creating a Deck of Cards (pp. 439–440) | **`CC-016` exception**: the author intentionally accepted duplicate cards because the instructor can reject/reconcile them and collaboration is part of the game. Not every technically possible race must be "fixed" |
+| Double-Deleting of Resources on Rerender (pp. 440–441) | **NEW `CC-062`**: independent React Native/Skia render lifecycles overlap asynchronous design loading/teardown, double-disposing native resources. This is specific *resource-lifetime ownership* distinct from generic lost updates (`CC-016`) or stuck shutdown (`CC-040`). Stop old rendering before replacement; only mount when ready |
+| Loading Icon Resources (p. 441) | **`CC-018`**: missing icon initialization is a real prerequisite; parent provider ensures initialization precedes dependent rendering |
+| Sharing Data (p. 441) | **Summary only, not new**: five case studies justify five different remedies, including deliberately doing nothing when conflict has no unacceptable product consequence |
+| Conclusion (p. 442) | **Not a new signal**: source recommends small focused modules, narrow sharing and repeatable concurrency tests; no automatic "use locks" recommendation |
+
+**Deduplication and false-positive control:** The new double-disposal condition requires demonstrated overlapping teardown or use-after-release of the *same resource identity*, not merely an async hook. If an idempotent disposer/reference owner already enforces lifetime, there may be no issue. For atomic updates, an eventually consistent store is not automatically unsafe: the required domain invariant and actual atomicity guarantees must be examined. Scope `CC-043` to an untested **credible** concurrency interleaving; no universal fixed stress-run count.
+
+### Chapter 23 — The Two Values of Software (pp. 445–448): complete
+
+**Primary source:** `OEBPS/xhtml/ch23.xhtml`, including “Keeping Options Open.” **Decision:** 0 new; existing `CC-054` and `AR-009` enriched with a second-edition citation and conditional exceptions.
+
+| Section | Decision |
+| --- | --- |
+| Two Values: behavior versus structure (p. 445) | **Not promoted** as a standalone “bad structure” signal. The author values changeability, but a candidate still needs a specific detectable change-coupling or failure mechanism |
+| Keeping Options Open (pp. 446–447) | **`CC-054`**: business policy's coupling to an incidental database/Web/transport implementation can prevent a supported change. **`AR-009`** counterbalance: do not build every hypothetical alternative or DI abstraction today |
+| Database/Web/REST/DI framework examples (p. 446) | **Already covered `CC-054`, `CC-035`, `AR-009`**. No requirement to avoid all committed framework decisions or prove every DB can be swapped instantly |
+| Conclusion (p. 447–448) | **Not promoted**: delaying *deferrable* decisions is an architecture design objective, not evidence that a chosen, low-volatility database itself is bad code |
+
+### Chapter 24 — Independence (pp. 449–452): complete
+
+**Primary source:** `OEBPS/xhtml/ch24.xhtml`. **Decision:** 0 new; enriched `CC-045` (use-case discoverability), `CC-052` (team/release coupling), `CC-054` (policy/operation topology), and `CC-035` (startup wiring).
+
+| Section | Decision |
+| --- | --- |
+| Use Cases (p. 450) | **`CC-045`**: domain use cases should be discoverable in a shopping-cart application; no mandatory package naming/one-class-per-use-case rule |
+| Operation (pp. 450–451) | **`CC-054`**: an architecture can support threads, processes or services as real requirements change. A monolith may also be entirely appropriate when it meets the supported operational contract |
+| Development (p. 451) | **`CC-052`**: independent teams can benefit from a stable component boundary when they actually need independent change/release; organizational Conway/SRP concerns are not a mandate for one service per team |
+| Deployment (p. 451) | **`CC-035`**: explicit startup/integration responsibilities enable deployability. Manual scripts/property tweaks may be operational problems but do not themselves prove a source-code dependency inversion failure |
+| Leaving Options Open (pp. 451–452) | **`AR-009` exception and `CC-054`**: architecture balances uncertain use cases, deployment targets and team structure; speculative distributed decomposition can be worse than a coherent monolith |
+
+### Chapter 25 — Architectural Boundaries (pp. 453–460): complete
+
+**Primary source:** `OEBPS/xhtml/ch25.xhtml`, full boundary diagrams in the source, WikiPage/FitNesse narrative and conclusion. **Decision:** 0 new; enriched `CC-054` and `AR-009`; existing `CC-035`/port & adapter mechanisms already cover remaining meaningful conditions.
+
+| Section | Decision |
+| --- | --- |
+| What Lines Do You Draw, and When? (pp. 453–456) | **`CC-054`**: policy code depends on a stable DatabaseInterface it owns; DatabaseAccess is the adapter depending *toward* policy. A dependency diagram's arrow direction is an investigation aid, not evidence without a material boundary |
+| Plug-in Architecture (p. 457) | **`CC-054`, `CC-031`**: UI and DB can be plugins to independent business rules when replaceability/testing needs justify them. The author admits UI migration may still require significant adapter work, so no claim of effortless replacement |
+| Case Study: FitNesse (pp. 457–459) | **`AR-009` exception**: the small WikiPage seam allowed an initial MockWikiPage, then in-memory pages, then flat-file persistence; a customer's optional MySQL adapter was not a feature the core had to implement preemptively. DB choice was deferred because the boundary cost was low and actually useful |
+| Conclusion / Dependency Rule (pp. 459–460) | **`CC-054`**: source dependencies point toward business policy across an intended boundary. No requirement to introduce multiple deployable services in a monolith solely to resemble the diagrams |
+
+### Chapter 26 — Clean Boundaries (pp. 461–474): complete
+
+**Primary source:** `OEBPS/xhtml/ch26.xhtml`, written by **James Grenning**, including full Hydra hub/radio/ADC asynchronous communication, vendor RPC integration, Flask WebServer/Collector queue boundary, Python Queue/Process learning tests, and undefined Transmitter interface example. **Decision:** 0 new; selectively re-audited `CC-054` (originally sourced from Chapters 26–27) and enriched existing `CC-031`, `CC-032`, `CC-033`, `CC-035` and `CC-054`, without creating duplicate provider-boundary signals.
+
+| Section | Decision |
+| --- | --- |
+| Third-Party IoT Framework: Lots o' Boundaries (pp. 462–466) | **`CC-031`**: HydraNetwork encapsulates vendor RPC; reply dispatcher and sensor-domain logic remain free of vendor-specific types. A low-cost one-off wrapper is not required without genuine integration change exposure |
+| Hydra measurement and sync tokens (pp. 464–466) | **Covered `CC-016`, `CC-018`, `CC-031`**: async replies correlate by measurement interval. The source depicts a working boundary design, **not** evidence that the example code contains a real stale-reply bug |
+| UI/Application Boundary / Collector and WebServer queues (pp. 466–469) | **`CC-054`, `CC-035`**: isolate Flask request handling from data collection/policy and use explicit message queues. Having two processes does not itself confer correctness; no universal requirement for multi-process architecture |
+| SOLID and Hexagonal Architecture (pp. 469–470) | **`CC-054`, `CC-031`**: adapter can protect core from volatile or replaceable IoT vendor details. The example hypothesizes a new provider without built-in broadcast and shows such translation can be nontrivial |
+| Exploring and Learning Boundaries (pp. 470–473) | **`CC-032`**: focused Queue/Process tests assert the operations Hydra relies on—success, full queue, timeout, process communication—and later help with Python 2→3 migration. Not a call to retest every third-party library method |
+| Using Code That Does Not Yet Exist (pp. 473–474) | **`CC-033`**: consumer-owned Transmitter port can be defined while hardware API is unknown, followed by TransmitterAdapter and boundary tests when available. A FakeTransmitter alone is not proof the eventual vendor integration conforms |
+| Clean Boundaries / conclusion (p. 474) | **Covered `CC-031`, `CC-032`, `CC-033`, `CC-054`**: minimize uncontrolled provider knowledge outside seams, maintain tests of actual consumer assumptions, and avoid copying speculative whole-vendor APIs |
+
+**Chapter 26 source reconciliation:** `CC-054` remains partly grounded in the still-upcoming Chapter 27 Dependency Rule but now also has an explicit standalone Chapter 26 source entry and an explanation of the Hydra boundary. All source citations preserved. Chapter 27 must still be checked in its own sequence.
+
+### Chapters 27–37 and the appendix
+
+**Not yet reviewed sequentially.** Earlier selected-source candidates `CC-054` (Chapter 27), `CC-058` (Chapter 28) and `CC-056` (Chapter 32) remain to be re-audited when their chapters arrive. **Next five-chapter batch: Chapters 27–31.**
 
 ## Entire-book chapter inventory and next editorial pass
 
@@ -476,11 +566,11 @@ Legend: **Sequential source audit complete** = the chapter has been read in orde
 | 19 | SOLID Principles | **Sequential complete:** 0 new; `CC-049` narrowed to taxi-protocol conformance, Square/Rectangle reserved for `RG-CS-007`; SOLID mappings verified |
 | 20 | Component Principles | **Sequential complete:** **2 new: `CC-060` (REP) and `CC-061` (SAP)**; `CC-051`–`CC-053` and `CC-057` re-audited |
 | 21 | Continuous Design | **Sequential complete:** 0 new; four Cs and examples mapped to cohesion, testability and coverage-metric signals |
-| 22 | Concurrency | Screened incl. 2025 update heading; compare `CC-016` and `CC-038`–`CC-044`; review report details |
-| 23 | Two Values of Software | Screened; philosophy, seek code-observable condition before promotion |
-| 24 | Independence | Screened; compare `CC-052`, `CC-054` |
-| 25 | Architectural Boundaries | Screened; compare `CC-054`, `CC-035` |
-| 26 | Clean Boundaries | **Deep pass on boundary mechanisms**; `CC-054` with `CC-031` dedup checks |
+| 22 | Concurrency | **Sequential complete:** **1 new `CC-062`** cross-lifecycle double disposal; 2025 update cases mapped to existing concurrency/test/lifecycle signals |
+| 23 | Two Values of Software | **Sequential complete:** 0 new; option-preserving policy boundaries mapped to `CC-054` and `AR-009` with exceptions |
+| 24 | Independence | **Sequential complete:** 0 new; use-case/operation/development/deployment independence mapped to existing signals |
+| 25 | Architectural Boundaries | **Sequential complete:** 0 new; FitNesse WikiPage deferred-persistence case supports existing ports, boundaries and YAGNI exceptions |
+| 26 | Clean Boundaries | **Sequential complete:** 0 new; Hydra IoT and Transmitter seam, learning tests and core isolation map to `CC-031`–`CC-035` and `CC-054` |
 | 27 | Clean Architecture | **Deep pass on Dependency Rule**; `CC-054` |
 | 28 | Harm | **Deep pass on the feature-flag/mixed-version example**; `CC-058`; broader ethical responsibilities are not, alone, code signals |
 | 29 | No Defect in Behavior or Structure | Screened; compare `CC-037` and general architecture signals |
@@ -497,7 +587,7 @@ Legend: **Sequential source audit complete** = the chapter has been read in orde
 ## Remaining validation and editorial work
 
 - [x] Verify the supplied second-edition EPUB metadata, full chapter list and the passages used for new records.
-- [x] Add thirteen testable **candidate** signals (`CC-049`–`CC-061`) with chapter/page-specific second-edition references, subject to independent editorial verification and potential consolidation.
+- [x] Add fourteen testable **candidate** signals (`CC-049`–`CC-062`) with chapter/page-specific second-edition references, subject to independent editorial verification and possible consolidation.
 - [ ] Finish close reading of the **screened** chapters and the debate appendix; revisit all candidate additions.
 - [ ] Check original first-edition passages and PR #30 overlaps where a distinction is borderline.
 - [ ] Validate every new signal's frontmatter, category names, attribution, links, internal references and source fidelity; run executable repository checks where possible.
