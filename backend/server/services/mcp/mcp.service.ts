@@ -140,7 +140,7 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
     if (!signals.length) throw new McpHttpError(404, 'NO_SIGNALS', 'No signals remain for the selected filters and cursor');
 
     const [session] = await tx.insert(ReviewSessions_Table)
-      .values({userId, isPremium}).returning({id: ReviewSessions_Table.id});
+      .values({userId, isPremium, signalSetId: input.setId ?? null}).returning({id: ReviewSessions_Table.id});
     if (!session) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not create review session');
     await tx.insert(ReviewChecks_Table).values(signals.map(s => ({
       reviewSessionId: session.id, signalId: s.id,

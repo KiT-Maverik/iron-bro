@@ -7,6 +7,7 @@ import { reviewSessionConstraints, reportDisclosureValue } from '../constants/re
 import type { TechnologyFacetArray, TechnologyFacetKey } from '../constants/signal.constraints.js';
 
 import { Users_Table } from './user.table';
+import { SignalSets_Table } from './signalSet.table';
 
 /** Each technology facet accepts suggested values and arbitrary new strings. */
 export type ReviewProjectFacet<K extends TechnologyFacetKey = TechnologyFacetKey> =
@@ -26,6 +27,8 @@ export const ReviewSessions_Table = pgTable(
     {
         id: uuid('id').defaultRandom().primaryKey(),
         userId: uuid('user_id').notNull().references(() => Users_Table.id, { onDelete: 'restrict' }),
+        /** The set used to issue this review, when explicitly selected. */
+        signalSetId: text('signal_set_id').references(() => SignalSets_Table.id, {onDelete: 'set null'}),
         /** Snapshot of premium entitlement when this request was served. */
         isPremium: boolean('is_premium').notNull().default(false),
         /** True only after every served check and context field has been reported. */
@@ -62,6 +65,7 @@ export const ReviewSessions_Table = pgTable(
     (table) => [
         index('review_sessions_created_at_idx').on(table.createdAt),
         index('review_sessions_user_id_idx').on(table.userId),
+        index('review_sessions_signal_set_id_idx').on(table.signalSetId),
         /** A free account may hold only one pending delivery; premium deliveries do not block. */
         uniqueIndex('review_sessions_user_pending_free_uq')
             .on(table.userId)
