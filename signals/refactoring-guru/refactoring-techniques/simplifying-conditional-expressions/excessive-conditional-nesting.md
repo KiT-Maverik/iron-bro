@@ -14,6 +14,8 @@ agentEnvironments: []
 supportingPublications:
   - title: "Refactoring.Guru — Replace Nested Conditional with Guard Clauses"
     link: https://refactoring.guru/replace-nested-conditional-with-guard-clauses
+  - title: "Clean Code (2nd ed.), Chapter 8 — Function Heuristics: Error Codes and extracted error handling, pp. 165–168"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
 reporter: null
 ---
 
@@ -26,6 +28,8 @@ Independent preconditions or exceptional cases are expressed as a pyramid of nes
 Reading the main operation requires tracing many scopes and exceptions are easy to overlook.
 
 ## Detection
+
+Chapter 8 contrasts conditionally handling return codes at each nested call with using an appropriate error channel and extracting normal work from error recovery. The author prefers exceptions where available but acknowledges languages and contracts where explicit returned errors are idiomatic (notably Go). Look for an actual buried success path or inconsistent cleanup contract; do not demand exceptions in languages whose safe error flow uses `Result` or explicit error values. 
 Mark the success path, exit points, side effects and cleanup obligations in a candidate method. Look for nested guards such as `if (user) { if (enabled) { if (authorized) { ... }}}` where failure cases could return early without changing meaning. Confirm that extraction reduces reasoning effort; nested business decision trees and structured resource handling may be clearer as-is.
 
 ## Remediation
