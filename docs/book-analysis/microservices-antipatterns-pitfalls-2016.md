@@ -90,7 +90,8 @@ MAP-AR-002 is distinct from MAP-AR-003: private-schema reach-in is an **ownershi
 - Three new `MAP-AR-*` signal files; six existing signal records updated; this analysis document updated: **10 changed files** relative to `master`.
 - All new files include canonical ID/name/summary, allowed category strings, `source: ai`, `basis: literature-derived`, `reporter: null`, structured `supportingPublications`, and Problem/Consequences/Detection/Remediation/Exceptions headings.
 - All six existing signal files include the book as a structured Supporting Publication and as a readable body reference; chapter-level citations match this audit.
-- Remote content diff and validation still need to be checked against the PR after commit. This document does not claim an entire monorepo build or test suite was run.
+- Verified PR #66's changed-file list and remote unified diff: exactly **10 files** (3 new signals, 6 existing signal edits and this audit). Fetched all nine signal files from the PR head: all have the required six metadata keys, all five diagnostic sections, and structured plus readable book references; new signals also have explicit `reporter: null`.
+- This is a content/documentation PR. A full monorepo build or automated test suite has **not** been run; no green CI result is asserted. The remaining book chapters and final overlap review are pending.
 
 ## Batch 2 — chapters 6–10
 Not started. Next: `Developer Without a Cause Pitfall`, `Jump on the Bandwagon Pitfall`, `The Static Contract Pitfall`, `Are We There Yet Pitfall`, `Give It a Rest Pitfall`. Analyze all five in the **same PR**, then update this audit and commit before reporting.
