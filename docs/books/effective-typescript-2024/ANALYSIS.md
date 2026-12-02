@@ -19,7 +19,7 @@
 | 4 | 31–40 | Complete (companion source) | 2 | 6 | 2 | 0 |
 | 5 | 41–50 | Complete (companion source) | 2 | 6 | 2 | 0 |
 | 6 | 51–60 | Complete (companion source) | 2 | 4 | 1 | 0 |
-| 7 | 61–70 | Pending | — | — | — | — |
+| 7 | 61–70 | Complete (companion source) | 2 | 7 | 1 | 0 |
 | 8 | 71–80 | Pending | — | — | — | — |
 | 9 | 81–83 | Pending | — | — | — | — |
 
@@ -49,7 +49,7 @@ A source item may map to another signal created in the *same* batch without incr
 - **1 item additionally attributed to a record created in this batch:** 8 -> TY-013.
 - **Source attribution:** all 3 new signals and all 3 enriched signals cite relevant individual companion files.
 - **Open limits:** no printed pagination or full-book prose verification; TypeScript behavior should be evaluated using the analyzed project's compiler version. Cross-PR duplication should be rechecked before final merge.
-- **Next:** Items 61–70 after Batch 6. Do not merge this PR before explicit owner approval.
+- **Next:** Items 71–80 after Batch 7. Do not merge this PR before explicit owner approval.
 
 ## Batch 2 (Items 11–20): decisions and evidence
 
@@ -172,6 +172,30 @@ A source item may map to another signal created in the *same* batch without incr
 - **Source limitation:** the author's companion item summaries and examples, not the complete printed book; compiler-specific behavior reflects the companion's TypeScript 5.4.5 examples and should be rechecked against target versions.
 - **Next:** Items 61–70. PR remains Draft and must not be merged without explicit owner approval.
 
+## Batch 7 (Items 61–70): decisions and evidence
+
+| Item | Disposition | Canonical signal / reason |
+| ---: | --- | --- |
+| 61 | **AR-015 enriched** | A separate policy table can omit newly added typed properties, silently causing stale refresh, cache or serialization rules. An authoritative `Record<keyof T, ...>` keeps required decisions synchronized. |
+| 62 | **TY-021 enriched** | Route/parameter contracts may allow extra arguments or reject legitimate zero-argument calls when the rest tuple depends on the route; match actual supported input relationships. |
+| 63 | **TY-006 enriched; TY-012 publication-only** | Structural `A | B` can admit a value satisfying both variants when the domain requires XOR. Optional `never` or a discriminator may model genuinely exclusive alternatives; all combinations could instead be valid. |
+| 64 | **TY-009 enriched** | Same-shaped identifiers, paths or measurement values can be confused when the domain requires nominal separation; a validated brand can help without creating runtime enforcement by itself. |
+| 65 | **DE-008 enriched** | TypeScript compiler/build-only declarations belong in correct dependency groups; keep publicly required declaration dependencies available to consumers. |
+| 66 | **TY-021 enriched** | Actual library, `@types`, and compiler version mismatch can make published declarations inaccurate for the installed runtime. Version difference alone is not a finding. |
+| 67 | **New TY-026** | Named public parameter and return types that are not exported may force consumers into deep imports or reconstruction despite being part of a supported API. |
+| 68 | **DO-002 enriched** | TSDoc/JSDoc makes material public API semantics, parameters and deprecation discoverable at use sites; avoid duplicating type signatures in prose. |
+| 69 | **New TY-027** | Callback declarations and invocation can disagree on required dynamic `this` context, including detached methods and DOM callbacks. |
+| 70 | **DE-011 enriched** | Published declaration files can force browser consumers to install unnecessary Node-only types; structural mirroring may reduce nonessential transitive type requirements if it accurately expresses the used capability. |
+
+### Batch 7 outcome
+
+- **2 new signals:** `TY-026`, `TY-027`.
+- **7 existing signals enriched:** `AR-015`, `TY-021`, `TY-006`, `TY-009`, `DE-008`, `DO-002`, `DE-011`.
+- **1 publication-only existing signal:** `TY-012` (Item 63; the canonical XOR invalid-state finding is `TY-006`).
+- **0 items rejected/no separate source mapping.** All ten companion entries have an explicit disposition, without treating every suggestion as a finding.
+- **Source limitations:** conclusions use the author's published companion samples and Things to Remember, not the unseen complete book. Compiler and package behaviors should be verified against the consumer's supported versions.
+- **Next:** Items 71–80, continuing in the same Draft PR without merging.
+
 ## Complete companion-repository table of contents and review status
 
 ### Chapter 1: Getting to Know TypeScript
@@ -254,19 +278,19 @@ A source item may map to another signal created in the *same* batch without incr
 
 - [59. Use `never` Types to Perform Exhaustiveness Checking](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/exhaustiveness.md) — analyzed
 - [60. Know How to Iterate Over Objects](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/iterate-objects.md) — analyzed
-- [61. Use `Record` Types to Keep Values in Sync](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/values-in-sync.md) — pending
-- [62. Use Rest Parameters and Tuple Types to Model Variadic Functions](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/conditional-varargs.md) — pending
-- [63. Use Optional `never` Properties to Model Exclusive Or](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/optional-never.md) — pending
-- [64. Consider Brands for Nominal Typing](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/brands.md) — pending
+- [61. Use `Record` Types to Keep Values in Sync](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/values-in-sync.md) — analyzed
+- [62. Use Rest Parameters and Tuple Types to Model Variadic Functions](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/conditional-varargs.md) — analyzed
+- [63. Use Optional `never` Properties to Model Exclusive Or](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/optional-never.md) — analyzed
+- [64. Consider Brands for Nominal Typing](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/brands.md) — analyzed
 
 ### Chapter 8: Type Declarations and @types
 
-- [65. Put TypeScript and `@types` in `devDependencies`](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/dev-dependencies.md) — pending
-- [66. Understand the Three Versions Involved in Type Declarations](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/three-versions.md) — pending
-- [67. Export All Types That Appear in Public APIs](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/export-your-types.md) — pending
-- [68. Use TSDoc for API Comments](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/use-tsdoc.md) — pending
-- [69. Provide a Type for `this` in Callbacks if It's Part of Their API](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/this-in-callbacks.md) — pending
-- [70. Mirror Types to Sever Dependencies](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/mirror-types-for-deps.md) — pending
+- [65. Put TypeScript and `@types` in `devDependencies`](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/dev-dependencies.md) — analyzed
+- [66. Understand the Three Versions Involved in Type Declarations](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/three-versions.md) — analyzed
+- [67. Export All Types That Appear in Public APIs](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/export-your-types.md) — analyzed
+- [68. Use TSDoc for API Comments](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/use-tsdoc.md) — analyzed
+- [69. Provide a Type for `this` in Callbacks if It's Part of Their API](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/this-in-callbacks.md) — analyzed
+- [70. Mirror Types to Sever Dependencies](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/mirror-types-for-deps.md) — analyzed
 - [71. Use Module Augmentation to Improve Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/augment-improve.md) — pending
 
 ### Chapter 9: Writing and Running Your Code
