@@ -9,7 +9,7 @@ test('book references one unique, non-null curated set', () => {
     assert.equal(config.name, 'books');
     assert.equal(config.foreignKeys.length, 1);
     assert.equal(Books_Table.signalSetId.notNull, true);
-    assert.ok(config.uniqueConstraints.some(unique => unique.name?.includes('signal_set_id') === true));
+    assert.equal(Books_Table.signalSetId.isUnique, true);
     assert.ok(config.checks.some(check => check.name === 'books_authors_nonempty'));
     assert.equal(Books_Table.id.hasDefault, true);
 });

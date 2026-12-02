@@ -20,5 +20,5 @@ test('book detail is addressed by a validated slug', async () => {
         return new Response(JSON.stringify({...book,subtitle:null,description:'A sample.',authorDescription:null,url:null,isbn:null}),{status:200});
     };
     assert.equal((await getBook({slug:'sample-book'},{baseUrl:'https://api.example.com',fetcher})).title,'Sample Book');
-    await assert.rejects(getBook({slug:'../x'}));
+    assert.throws(() => getBook({slug:'../x'}));
 });

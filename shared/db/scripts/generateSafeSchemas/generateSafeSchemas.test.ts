@@ -14,16 +14,20 @@ import { signalConstraints } from '../../src/constants/signal.constraints.js';
 
 describe('Scripts', () => {
     describe('generateSafeSchemas', () => {
-        test('generates schemas for all six persisted entities', async () => {
+        test('generates schemas for all registered persisted entities', async () => {
             const { stdout } = await execFileAsync(npxCommand, ['tsx', scriptPath], {
                 cwd: packageRoot,
             });
 
-            assert.match(stdout, /Generated 12 standalone Zod schemas\./);
-            assert.match(stdout, /Wrote 6 generated schema files to/);
+            assert.match(stdout, /Generated 20 standalone Zod schemas\./);
+            assert.match(stdout, /Wrote 10 generated schema files to/);
 
             for (const [fileName, entityName] of [
                 ['signal.schema.ts', 'Signal'],
+                ['signalSet.schema.ts', 'SignalSet'],
+                ['book.schema.ts', 'Book'],
+                ['signalBook.schema.ts', 'SignalBook'],
+                ['reporterProfile.schema.ts', 'ReporterProfile'],
                 ['reviewSession.schema.ts', 'ReviewSession'],
                 ['reviewCheck.schema.ts', 'ReviewCheck'],
                 ['user.schema.ts', 'User'],

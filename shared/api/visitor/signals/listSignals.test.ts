@@ -29,5 +29,5 @@ test('listSignals supports set-only and category/set intersection without passin
         'https://api.example.com/api/visitor/signals?setId=clean-code&limit=20');
     assert.equal(requests[1],
         'https://api.example.com/api/visitor/signals?category=architecture&setId=clean-code&limit=20');
-    await assert.rejects(() => listSignals({}, {baseUrl:'https://api.example.com',fetcher:fake}));
+    assert.throws(() => listSignals({}, {baseUrl:'https://api.example.com',fetcher:fake}));
 });

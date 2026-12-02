@@ -12,7 +12,7 @@ export const SignalSupportingPublication_Schema = z.object({
         .min(supportingPublicationConstraints.title.minLength)
         .max(supportingPublicationConstraints.title.maxLength),
     link: z.string().trim().url().refine(
-        value => ['http:', 'https:'].includes(new URL(value).protocol),
+        value => URL.canParse(value) && ['http:', 'https:'].includes(new URL(value).protocol),
         'Supporting publication must have an HTTP(S) URL',
     ),
 }).strict();
@@ -29,6 +29,7 @@ export const SignalReporter_Schema = z.object({
         .min(signalReporterConstraints.lastName.minLength)
         .max(signalReporterConstraints.lastName.maxLength),
     linkedinUrl: z.string().trim().url().refine(value => {
+        if (!URL.canParse(value)) return false;
         const parsed = new URL(value);
         return parsed.protocol === 'https:' &&
             (parsed.hostname === 'linkedin.com' || parsed.hostname === 'www.linkedin.com') &&

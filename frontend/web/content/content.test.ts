@@ -132,7 +132,7 @@ test("navigation and calls to action resolve to existing human pages", () => {
   ];
 
   for (const { href } of links) {
-    if (href === "/" || href === "/qa" || href === "/about" || href === "/signals" || href === "/sets" || href === "/hall-of-fame") continue;
+    if (href === "/" || href === "/qa" || href === "/about" || href === "/signals" || href === "/sets" || href === "/library" || href === "/hall-of-fame") continue;
 
     const fragment = href.startsWith("/#") ? href.slice(2) : href.startsWith("#") ? href.slice(1) : null;
     assert.ok(fragment && homeSections.has(fragment), "Unknown navigation destination: " + href);

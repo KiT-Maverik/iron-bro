@@ -94,7 +94,7 @@ describe('MCP contract tools', () => {
         for (const retired of ['context', 'mcp', 'skills']) {
             assert.equal((categories as readonly string[]).includes(retired), false, `Retired category ${retired}`);
         }
-        assert.equal(categories.length, 22);
+        assert.equal(categories.length, 24);
 
         for (const schema of [GetSignals_Input_Schema, GetSignalsPremium_Input_Schema]) {
             assert.equal(schema.safeParse({}).success, true);

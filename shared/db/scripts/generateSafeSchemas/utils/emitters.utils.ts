@@ -48,8 +48,11 @@ export const emitStringSchema = (
     }
 
     let expression: string;
-
-    const format = definition.format;
+    const checks = getChecks(definition);
+    const embeddedFormat = checks.map(getCheckDefinition).find((check) =>
+        (check.check ?? check.type) === 'string_format' &&
+        ['email', 'url', 'uuid'].includes(String(check.format)))?.format;
+    const format = definition.format ?? embeddedFormat;
 
     if (format === 'uuid') {
         expression = 'z.uuid()';
@@ -66,8 +69,6 @@ export const emitStringSchema = (
     if (normalize) {
         expression = applyNormalize(expression, normalize);
     }
-
-    const checks = getChecks(definition);
 
     let overwriteCount = 0;
 
@@ -97,6 +98,13 @@ export const emitStringSchema = (
             checkDefinition.pattern instanceof RegExp
         ) {
             expression += `.regex(${emitRegExp(checkDefinition.pattern)})`;
+            continue;
+        }
+
+        if (checkType === 'string_format' && ['email', 'url', 'uuid'].includes(String(checkDefinition.format))) {
+            if (checkDefinition.format !== format) {
+                throw new Error('Conflicting string formats.');
+            }
             continue;
         }
 
