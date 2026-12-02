@@ -148,6 +148,8 @@ Ten **additional distinct sources were linked**, raising the source count to **4
 | [AIP-154: Resource freshness validation](https://google.aip.dev/154) | Institutional Google AIP | Enrich **API-004** |
 | [Zalando RESTful API and Event Guidelines — Caching](https://opensource.zalando.com/restful-api-guidelines/) | Existing institutional Zalando SE guideline | **API-017**, authenticated/private response shared-cache isolation |
 
+**Accounting note:** This PR adds 49 new records and changes 10 signals that existed before the PR; API-004 and API-006 were created within this PR and later enriched, so they are counted among the 49 new records, not as two additional pre-existing changes.
+
 **User-origin signal:** SE-024 was explicitly raised in this conversation and is marked `source: human`; its `basis: literature-derived` is a separate statement about technical support. The condition is an externally distinguishable failure response for *existing versus non-existing accounts*, not merely a detailed internal exception (SE-017). The record checks message body, status, headers, redirects, consistent timing difference and password-recovery endpoints, with privacy-policy exceptions.
 
 **Diagnostic boundaries:** API-013 is about accepted-versus-completed async semantics; API-014 is about undisclosed partial results; API-015 is a documented no-commit validation contract; API-016 is silent rewriting of client-owned values; API-017 is verified cross-principal cache scope failure, not a generic ban on HTTP caching.
