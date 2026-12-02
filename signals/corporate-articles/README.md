@@ -4,6 +4,8 @@
 
 These are context-sensitive engineering **review candidates**, not automatic violations or claims that a named company shipped a defect. They are grouped by **research origin** as requested; the `categories` facets express technical applicability.
 
+Each article-backed record also includes structured YAML `supportingPublications` references and `reporter: null` when no discoverer has consented to attribution. Editorial author/employer notes in the body are **not** substitutes for the reporter's consent. Technical review categories use the canonical database enum rather than folder names such as `corporate-articles`.
+
 The source metadata at the end of each signal has four separate meanings:
 - **Supporting publication:** direct reference to the article or primary talk.
 - **Article author works at:** verified employer when available; historical affiliations are labeled, never silently treated as present employment.

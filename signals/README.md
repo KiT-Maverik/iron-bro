@@ -15,9 +15,10 @@ For complex agent tasks, GH-003 concerns persistent progress and stage checklist
 - Name, compact `summary` and stable IDs appear in a brief YAML header.
 - The body records a **Problem**, **Consequences**, **Detection**, **Remediation**, and **Exceptions**. **Description** is included only when it adds context not already captured by summary and problem.
 - **Detection** is one field incorporating both investigation procedure and criteria. There is no separate mandatory detection-method field.
-- Extra category tags and explicit language/framework/tool facets are for finding relevant rules; absence of a technology facet is not a finding about that technology.
+- Category values must belong to the current curated `signalConstraints.categories` taxonomy (for example `ai-engineering`, `api`, `data-engineering`, `database`, `mobile`, `security`, `testing` and `tooling`). Legacy directory names such as `context`, `skills` and `mcp` are not category enum values. Technology and architecture applicability are independent facets; an omitted facet is unclassified, not universal. Use explicit `agnostic` only when justified.
 - `source: human | ai` uses the **user's attribution rule**: a human-raised idea or an assistant suggestion explicitly recognized by the user from real experience is `human`; other assistant proposals are `ai`. `basis` independently records observed or theoretical support, and does not certify the finding. Never infer statistics or attach private personal details.
-- A record can intentionally lack an optional field. No `status`, `relatedPatterns`, external review telemetry, rankings, API contracts or editorial approval flags are needed to preserve the conversation.
+- For publication-linked Markdown records, also maintain structured YAML `supportingPublications` entries (`title` and HTTP(S) `link`) and an explicit `reporter` attribution decision (`null` if no named, consenting discoverer is provided). The `source` field denotes the idea's human/AI origin; it is not the reporter's identity. Attribution notes in the body must distinguish publication authors/employers from verified company incidents.
+- A record can intentionally lack an optional applicability field. No `status`, `relatedPatterns`, external review telemetry, rankings, API contracts or editorial approval flags are needed to preserve the conversation.
 
 See [the authoring guide](KNOWLEDGE-CONTRACT.md) and [project notes](../PROJECT-NOTES.md). The Git history/PR preserves the original enrichment-stage reports and earlier drafts.
 
