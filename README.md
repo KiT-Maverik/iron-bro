@@ -1,6 +1,6 @@
 # Iron Bro — engineering review signals
 
-**181 proposed engineering review signals** collected from the Iron Bro planning discussions. The catalog is provisional; website, MCP, and API development is tracked separately.
+**183 proposed engineering review signals** collected from the Iron Bro planning discussions. The catalog is provisional; website, MCP, and API development is tracked separately.
 
 **These are review signals, not universal prohibitions.** A practice that resembles an anti-pattern may be a conscious project-specific trade-off. Iron Bro should point to what deserves investigation, explain the potential risk and exceptions, and leave the decision to fix or retain it to the user.
 
