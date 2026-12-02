@@ -1,43 +1,43 @@
 {
-  "name": "@iron-bro/api",
-  "version": "0.1.0",
-  "type": "module",
-  "description": "Iron Bro typed HTTP API transport for MCP and public UI",
-  "files": [
-    "dist"
-  ],
-  "scripts": {
-    "app:build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json -f",
-    "code:check-types": "tsc --noEmit -p tsconfig.build.json",
-    "code:clean-artifacts": "rm -rf dist",
-    "code:format": "prettier --write --log-level warn index.ts mcp visitor",
-    "code:format:check": "prettier --check --log-level warn index.ts mcp visitor",
-    "code:lint": "eslint . --ext ts --report-unused-disable-directives",
-    "test": "tsx --test mcp/*.test.ts visitor/*.test.ts visitor/signals/*.test.ts visitor/reporters/*.test.ts"
-  },
-  "dependencies": {
-    "@iron-bro/contracts": "^0.1.0",
-    "zod": "^4.5.4"
-  },
-  "devDependencies": {
-    "@types/node": "^24.3.1",
-    "eslint": "^10.10.0",
-    "tsc-alias": "^1.8.10",
-    "tsx": "^4.20.5",
-    "typescript": "^5.6.3"
-  },
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+    "name": "@iron-bro/api",
+    "version": "0.1.0",
+    "type": "module",
+    "description": "Iron Bro typed HTTP API transport for MCP and public UI",
+    "files": [
+        "dist"
+    ],
+    "scripts": {
+        "app:build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json -f",
+        "code:check-types": "tsc --noEmit -p tsconfig.build.json",
+        "code:clean-artifacts": "rm -rf dist",
+        "code:format": "prettier --write --log-level warn index.ts mcp visitor",
+        "code:format:check": "prettier --check --log-level warn index.ts mcp visitor",
+        "code:lint": "eslint . --ext ts --report-unused-disable-directives",
+        "test": "tsx --test mcp/*.test.ts visitor/*.test.ts visitor/signals/*.test.ts visitor/reporters/*.test.ts"
     },
-    "./mcp": {
-      "types": "./dist/mcp/index.d.ts",
-      "import": "./dist/mcp/index.js"
+    "dependencies": {
+        "@iron-bro/contracts": "^0.1.0",
+        "zod": "^4.5.4"
     },
-    "./visitor": {
-      "types": "./dist/visitor/index.d.ts",
-      "import": "./dist/visitor/index.js"
+    "devDependencies": {
+        "@types/node": "^24.3.1",
+        "eslint": "^10.10.0",
+        "tsc-alias": "^1.8.10",
+        "tsx": "^4.20.5",
+        "typescript": "^5.6.3"
+    },
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        },
+        "./mcp": {
+            "types": "./dist/mcp/index.d.ts",
+            "import": "./dist/mcp/index.js"
+        },
+        "./visitor": {
+            "types": "./dist/visitor/index.d.ts",
+            "import": "./dist/visitor/index.js"
+        }
     }
-  }
 }

@@ -49,9 +49,13 @@ export const emitStringSchema = (
 
     let expression: string;
     const checks = getChecks(definition);
-    const embeddedFormat = checks.map(getCheckDefinition).find((check) =>
-        (check.check ?? check.type) === 'string_format' &&
-        ['email', 'url', 'uuid'].includes(String(check.format)))?.format;
+    const embeddedFormat = checks
+        .map(getCheckDefinition)
+        .find(
+            (check) =>
+                (check.check ?? check.type) === 'string_format' &&
+                ['email', 'url', 'uuid'].includes(String(check.format)),
+        )?.format;
     const format = definition.format ?? embeddedFormat;
 
     if (format === 'uuid') {

@@ -19,14 +19,14 @@ The monorepo's npm root is `iron-bro`. Current workspace packages use the
 `@iron-bro/` scope, consistently in manifests, TypeScript imports, package
 exports and scripts:
 
-| Workspace path | npm package |
-| --- | --- |
-| `shared/db` | `@iron-bro/db` |
+| Workspace path     | npm package           |
+| ------------------ | --------------------- |
+| `shared/db`        | `@iron-bro/db`        |
 | `shared/contracts` | `@iron-bro/contracts` |
-| `shared/api` | `@iron-bro/api` |
+| `shared/api`       | `@iron-bro/api`       |
 | `shared/api-hooks` | `@iron-bro/api-hooks` |
-| `backend/server` | `@iron-bro/server` |
-| `frontend/web` | `@iron-bro/web` |
+| `backend/server`   | `@iron-bro/server`    |
+| `frontend/web`     | `@iron-bro/web`       |
 
 Re-run `npm ci` from the repository root after checking out the rename so
 npm regenerates workspace symlinks. Only the root `package-lock.json` is

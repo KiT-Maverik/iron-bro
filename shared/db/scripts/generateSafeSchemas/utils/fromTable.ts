@@ -12,7 +12,11 @@ export type TableSchemaSource = {
     overrides?: SchemaOverrides;
 };
 
-export const fromTable = <TTable>(entityName: string, table: TTable, overrides?: SchemaOverrides): TableSchemaSource => ({
+export const fromTable = <TTable>(
+    entityName: string,
+    table: TTable,
+    overrides?: SchemaOverrides,
+): TableSchemaSource => ({
     kind: 'fromTable',
     entityName,
     table,
@@ -25,7 +29,11 @@ export const isTableSchemaSource = (value: unknown): value is TableSchemaSource 
     return candidate.kind === 'fromTable' && typeof candidate.entityName === 'string' && 'table' in candidate;
 };
 
-export const expandTableSchemaSource = ({ entityName, table, overrides }: TableSchemaSource): Array<[string, unknown]> => [
+export const expandTableSchemaSource = ({
+    entityName,
+    table,
+    overrides,
+}: TableSchemaSource): Array<[string, unknown]> => [
     [`${entityName}_Insert_Schema`, createInsertSchemaUntyped(table, overrides?.insert)],
     [`${entityName}_Select_Schema`, createSelectSchemaUntyped(table, overrides?.select)],
 ];

@@ -9,11 +9,11 @@
 
 The single **CI / Quality Gate** job name is deliberately stable across tiers so a branch protection rule can require the same check for draft and ready pull requests. A draft success is **not** production validation.
 
-| Trigger | Tier | Scope |
-| --- | --- | --- |
-| Draft PR into develop/master | Draft FastGate | Changed-line whitespace, workspace manifest/lockfile sanity |
-| Ready PR into develop or push to develop | Develop FastGate | Draft checks, npm ci, ordered shared builds, all workspace type checks and lint, backend HTTP smoke |
-| Ready PR into master or push to master | Production Quality | Develop checks, Prettier on every added/modified file, every discovered workspace test, backend and web production builds |
+| Trigger                                  | Tier               | Scope                                                                                                                     |
+| ---------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Draft PR into develop/master             | Draft FastGate     | Changed-line whitespace, workspace manifest/lockfile sanity                                                               |
+| Ready PR into develop or push to develop | Develop FastGate   | Draft checks, npm ci, ordered shared builds, all workspace type checks and lint, backend HTTP smoke                       |
+| Ready PR into master or push to master   | Production Quality | Develop checks, Prettier on every added/modified file, every discovered workspace test, backend and web production builds |
 
 PR transitions, edits, and branch updates retrigger CI. Concurrency cancellation prevents obsolete runs from accumulating for one PR/branch.
 

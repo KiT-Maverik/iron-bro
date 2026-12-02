@@ -34,10 +34,7 @@ describe('Scripts', () => {
                 ['signalProposal.schema.ts', 'SignalProposal'],
                 ['subscription.schema.ts', 'Subscription'],
             ] as const) {
-                const content = await readFile(
-                    path.join(packageRoot, 'src/schemas/generated', fileName),
-                    'utf8',
-                );
+                const content = await readFile(path.join(packageRoot, 'src/schemas/generated', fileName), 'utf8');
 
                 assert.match(content, new RegExp(`export const ${entityName}_Insert_Schema =`));
                 assert.match(content, new RegExp(`export const ${entityName}_Select_Schema =`));
@@ -52,7 +49,10 @@ describe('Scripts', () => {
 
                 if (entityName === 'Signal') {
                     for (const category of signalConstraints.categories.items.enum) {
-                        assert.ok(content.includes(category), `Missing category ${category} from generated signal schema`);
+                        assert.ok(
+                            content.includes(category),
+                            `Missing category ${category} from generated signal schema`,
+                        );
                     }
                     for (const removed of ['legacyId', 'basis', 'conversationContext']) {
                         assert.ok(!content.includes(removed), `Obsolete field ${removed} in generated signal schema`);
@@ -60,14 +60,33 @@ describe('Scripts', () => {
                 }
 
                 if (entityName === 'ReviewSession') {
-                    assert.ok(!content.includes('catalogVersion'), 'Obsolete catalogVersion field in review-session schema');
+                    assert.ok(
+                        !content.includes('catalogVersion'),
+                        'Obsolete catalogVersion field in review-session schema',
+                    );
                     for (const field of ['userId', 'isPremium', 'isReported', 'projectContext', 'reportedAt']) {
                         assert.ok(content.includes(field), `Missing ${field} from review-session schema`);
                     }
                 }
 
                 if (entityName === 'ReviewCheck') {
-                    for (const field of ['reportedAt', 'checkedAt', 'withheld', 'skipped', 'userVerdict', 'fixStatus', 'userNote', 'deferred', 'wont-fix', 'fixed', 'not-applicable', 'false-positive', 'irrelevant', 'trivial', 'spam']) {
+                    for (const field of [
+                        'reportedAt',
+                        'checkedAt',
+                        'withheld',
+                        'skipped',
+                        'userVerdict',
+                        'fixStatus',
+                        'userNote',
+                        'deferred',
+                        'wont-fix',
+                        'fixed',
+                        'not-applicable',
+                        'false-positive',
+                        'irrelevant',
+                        'trivial',
+                        'spam',
+                    ]) {
                         assert.ok(content.includes(field), `Missing ${field} from generated review-check schema`);
                     }
                     assert.doesNotMatch(content, /userDecision|resolution|'pending'/);
@@ -79,7 +98,15 @@ describe('Scripts', () => {
                 }
 
                 if (entityName === 'SignalProposal') {
-                    for (const field of ['reporterUserId', 'status', 'approvedSignalId', 'name', 'categories', 'problem', 'detection']) {
+                    for (const field of [
+                        'reporterUserId',
+                        'status',
+                        'approvedSignalId',
+                        'name',
+                        'categories',
+                        'problem',
+                        'detection',
+                    ]) {
                         assert.ok(content.includes(field), `Missing ${field} from signal-proposal schema`);
                     }
                 }

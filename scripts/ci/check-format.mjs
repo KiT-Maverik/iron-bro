@@ -23,7 +23,10 @@ if (baseBranch) {
 const changed = execFileSync('git', ['diff', '--name-only', '-z', '--diff-filter=ACMRT', range], {
     cwd: root,
     encoding: 'utf8',
-}).split('\0').filter(Boolean).filter((path) => existsSync(join(root, path)));
+})
+    .split('\0')
+    .filter(Boolean)
+    .filter((path) => existsSync(join(root, path)));
 
 if (changed.length === 0) {
     console.log('No added or modified files to format-check.');
@@ -35,10 +38,14 @@ const prettier = join(root, 'node_modules', '.bin', 'prettier');
 let failures = 0;
 for (let index = 0; index < changed.length; index += 100) {
     const files = changed.slice(index, index + 100);
-    const result = spawnSync(prettier, [write ? '--write' : '--check', '--log-level', 'warn', '--ignore-unknown', ...files], {
-        cwd: root,
-        stdio: 'inherit',
-    });
+    const result = spawnSync(
+        prettier,
+        [write ? '--write' : '--check', '--log-level', 'warn', '--ignore-unknown', ...files],
+        {
+            cwd: root,
+            stdio: 'inherit',
+        },
+    );
     if (result.error) {
         console.error(result.error);
         failures += 1;

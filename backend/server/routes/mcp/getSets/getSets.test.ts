@@ -10,7 +10,7 @@ let createApp: typeof createAppType;
 
 before(async () => {
     process.env.IRON_BRO_INTERNAL_API_KEY = key;
-    ({createApp} = await import('../../../app.js'));
+    ({ createApp } = await import('../../../app.js'));
 });
 
 test('get_sets is protected by the same service authentication', async () => {
@@ -18,9 +18,11 @@ test('get_sets is protected by the same service authentication', async () => {
     assert.equal(response.status, 401);
 });
 test('get_sets cannot accept caller-controlled identity or filtering arguments', async () => {
-    const response = await supertest(createApp()).post(mcpApiRoutes.getSets)
-        .set('x-ironbro-internal-key', key).set('x-ironbro-user-id', userId)
-        .send({userId});
+    const response = await supertest(createApp())
+        .post(mcpApiRoutes.getSets)
+        .set('x-ironbro-internal-key', key)
+        .set('x-ironbro-user-id', userId)
+        .send({ userId });
     assert.equal(response.status, 400);
     assert.equal(response.body.code, 'INVALID_ARGUMENTS');
 });

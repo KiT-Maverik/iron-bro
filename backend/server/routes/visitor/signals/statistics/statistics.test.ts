@@ -7,7 +7,7 @@ import { apiModule, visitorRoute } from '@iron-bro/api';
 let createApp: typeof createAppType;
 
 before(async () => {
-    ({createApp} = await import('../../../../app.js'));
+    ({ createApp } = await import('../../../../app.js'));
 });
 
 test('statistics endpoint rejects invalid ID before querying storage', async () => {

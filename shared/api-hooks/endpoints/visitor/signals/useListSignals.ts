@@ -21,7 +21,12 @@ export const useListSignals = (input: ListSignals_Input, options: ListSignals_Qu
     const normalizedInput = ListSignals_Input_Schema.parse(input);
     const query: ListSignals_QueryResult = useQuery({
         ...options,
-        queryKey: signalQueryKeys.list(normalizedInput.category, normalizedInput.limit, normalizedInput.cursor ?? null, normalizedInput.setId),
+        queryKey: signalQueryKeys.list(
+            normalizedInput.category,
+            normalizedInput.limit,
+            normalizedInput.cursor ?? null,
+            normalizedInput.setId,
+        ),
         queryFn: () => listSignals(normalizedInput),
     });
 
