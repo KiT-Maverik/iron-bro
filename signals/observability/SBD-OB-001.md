@@ -1,7 +1,7 @@
 ---
 id: SBD-OB-001
-name: "Ephemeral Instance Logs Are the Only Durable Audit Evidence"
-summary: "Critical events exist only in replaceable instance-local logs without a verified durable collection and retention path."
+name: "Ephemeral Instance Logs Lack Required Audit Durability"
+summary: "Required audit events exist only in replaceable instance-local logs and may disappear before their mandated retention period."
 source: ai
 basis: literature-derived
 categories: ["observability", "security", "reliability"]
@@ -11,7 +11,7 @@ supportingPublications:
 reporter: null
 ---
 
-# Ephemeral Instance Logs Are the Only Durable Audit Evidence
+# Ephemeral Instance Logs Lack Required Audit Durability
 
 ## Problem
 A service promises business/security auditability but records consequential events only in local files on ephemeral instances, without verified collection, retention or recovery. When the node is replaced, its only event record may disappear. The issue requires an actual integrity/traceability requirement, not a universal preference for centralized logging.
@@ -22,13 +22,11 @@ A service promises business/security auditability but records consequential even
 - Locally mutable evidence may fail to meet required tamper-resistance.
 
 ## Detection
-
-**Audit retention by data category (Secure by Design, Chapter 13):** Where audit records are needed after an instance or even the application is decommissioned, verify the authoritative audit store's retention independently from short-lived behavior/error logs. Check whether a shared logging pipeline accidentally inherits a shorter default retention or deletes the only compliant copy. The source favors separate streams, but a shared storage system with enforceable per-category retention and access policies can also meet the contract.
-1. Identify events whose security, compliance or business contract needs a retained authoritative record.
-2. Follow data from log calls and local files/stdout through sidecars, collectors, queues and persistent destinations. Verify access, retention and integrity properties.
-3. Test controlled instance loss or rotation with synthetic events. Determine whether mandatory records survive and remain accessible for the specified period.
-4. Check collection backpressure, delivery guarantees and whether the producer incorrectly assumes that local persistence means cross-instance durability.
-5. Do not flag local files when a working shipper safely retains the relevant events. Distinguish SE-004 (sensitive log contents) and RI-OB-005 (an event was not emitted at all).
+1. Establish which concrete events require an authoritative audit record, who must be able to retrieve it, and the applicable durability, integrity and retention obligations. Do not infer these obligations from the presence of ordinary debug logs.
+2. Trace those events from their emission through stdout or local files, sidecars, collectors, queues and authoritative storage. Verify that the required category is actually collected, access-controlled, protected against unauthorized alteration and retained for the specified period.
+3. Check whether audit, behavior and error logs are combined under a single short-lived retention policy. Where audit records must survive application decommissioning, verify the independent lifecycle of the retained copy. Separate streams are one option; enforceable per-category policies in shared infrastructure can be equivalent.
+4. Test controlled instance replacement, local rotation and collector unavailability with synthetic events where safe. Check buffering, delivery acknowledgements, backpressure and recovery; merely configuring a remote destination does not demonstrate successful delivery.
+5. Confirm the lack of an effective durable path for a required record before reporting. Local log output is not a defect where a working shipper and durable store already satisfy the contract. Distinguish missing emission (RI-OB-005) and confidentiality leakage (SE-004).
 
 ## Remediation
 Provide a durable, access-controlled audit/log channel with a tested retention and delivery contract, such as reliable file forwarding, a managed collector, or a transactional audit store for high-assurance events. Use appropriate redaction and tamper resistance. Verify restart/loss behavior and do not require synchronous remote logging for every diagnostic message.
