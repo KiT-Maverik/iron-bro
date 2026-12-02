@@ -8,7 +8,7 @@
 - **Signal gate:** a repeatable and repository-inspectable issue with concrete diagnostic evidence, real consequences, legitimate exceptions and contextual remediation. No mechanical inversion of every recommendation.
 - **Cross-PR dedup:** working master and in-progress PRs #30 (Refactoring.Guru), #31 (Clean Code) and #39 (Clean Code second edition) considered. Do not duplicate their still-unmerged files, and revisit publication links upon eventual integration.
 
-**Current progress:** 15/21 chapters analyzed; 10 newly authored APSD signals; next batch chapters 16–20. All changes in PR #49.
+**Current progress:** 20/21 chapters analyzed; 13 newly authored APSD signals; final numbered chapter 21 and supplementary Principles/Red Flags summaries remain. All changes in Draft PR #49.
 
 ## Complete table of contents and coverage
 | Chapter | Title | Status | Recorded result |
@@ -28,11 +28,11 @@
 | 13 | Comments Should Describe Things that Aren't Obvious from the Code | Analyzed | New APSD-009 and APSD-010; DO-001, DO-002 and DO-003 enriched |
 | 14 | Choosing Names | Analyzed | Existing unmerged CC-022 covers vague names; no duplicate; naming trade-offs documented |
 | 15 | Write The Comments First | Analyzed | APSD-001 enriched; comments-first workflow is methodology, not a code defect |
-| 16 | Modifying Existing Code | Pending | — |
-| 17 | Consistency | Pending | — |
-| 18 | Code Should Be Obvious | Pending | — |
-| 19 | Software Trends | Pending | — |
-| 20 | Designing for Performance | Pending | — |
+| 16 | Modifying Existing Code | Analyzed | New APSD-011; DO-002 and AR-015 enriched; tactical fixes as method are not an independent signal |
+| 17 | Consistency | Analyzed | AR-006 enriched; distinguish meaningful conventions from forced uniformity |
+| 18 | Code Should Be Obvious | Analyzed | APSD-009 enriched; generic Pair/tuple issues already in RG-RT-008; avoid categorical style bans |
+| 19 | Software Trends | Analyzed | AR-009, AR-017 and APSD-001 enriched; inheritance/test/TDD conclusions scoped; existing sibling signals cover overlaps |
+| 20 | Designing for Performance | Analyzed | New APSD-012/013; APSD-001 and AR-015 enriched; require context and performance evidence |
 | 21 | Conclusion | Pending | — |
 
 **Supplementary material:** Preface; Index; Summary of Design Principles; Summary of Red Flags. The summaries and index remain to be audited after the numbered chapters.
@@ -73,7 +73,7 @@
 ## Outstanding
 1. Recheck semantic uniqueness against all open sibling branches after their integration; no one PR has the entire unmerged catalog.
 2. Add exact Ousterhout supporting-publication references to relevant canonical signals from PR #30/#31 when those signals become part of the baseline, preserving independent edits and attribution.
-3. Complete chapters 16–21 and the final Red Flags/Principles summaries.
+3. Complete chapter 21 and the final Red Flags/Principles summaries.
 
 ## Batch 2 — Chapters 6–10 (PDF pages 50–98)
 
@@ -141,4 +141,45 @@ When PR #30 / #31 integrate, cite this Ousterhout edition on their canonical sig
 - **Source location:** direct review of user-provided first-edition PDF pp. **99–141**, including Chapter 13 code and interface-documentation examples and Chapter 14's file-block/disk-block ambiguity. The author-page link is bibliographic; it is not claimed to contain the text.
 - **Running total (Chapters 1–15):** **10 new APSD signals**, **9 distinct original baseline signals** substantively enriched (`AR-005`, `AR-009`, `AR-013`, `AR-014`, `AR-015`, `AR-017`, `DO-001`, `DO-002`, `DO-003`). Newly created APSD-001/APSD-004 have also received subsequent enrichment.
 - **Verification scope:** records and source-to-signal mapping checked for canonical metadata/sections, semantic overlap and source attribution; full repository formatter/schema/CI runs and integration of sibling branches still pending.
-- **Next:** chapters **16–20**. After that, chapter 21 and supplemental Principles/Red Flags summaries.
+- **Next at the end of Batch 3:** chapters 16–20 (now completed in Batch 4); chapter 21 and supplemental Principles/Red Flags summaries remain.
+
+## Batch 4 — Chapters 16–20 (first-edition PDF pp. 142–175)
+
+| Source | Candidate / source-grounded mechanism | Decision | Semantic overlap and boundary |
+| --- | --- | --- | --- |
+| Ch. 16 §16.1 | Tactical minimal patch increases special cases and long-term complexity | **No standalone signal** | Development-process pressure is not itself an inspectable code defect; diagnose concrete state/dependency/API issues when present |
+| Ch. 16 §16.2 | Behavioral comments become stale after nearby changes | **New APSD-011** | Current documentation contradicts implementation, not merely low knowledge locality |
+| Ch. 16 §16.3 | Non-obvious bug-fix reasoning exists only in the commit log | **DO-002 enriched** | Durable constraint must be discoverable from the current implementation; commit history remains useful for provenance |
+| Ch. 16 §16.4 | Same design decision explained independently in multiple code comments | **AR-015 enriched** | Independently edited duplicate rationale can drift; use authoritative text with concise local pointers |
+| Ch. 16 §16.5 | Review diffs for comments and leftover debugging work | **No standalone signal** | Good workflow; missing review ritual alone is not a code-level failure |
+| Ch. 16 §16.6 | Comments that describe intent instead of volatile implementation details | **APSD-011 / DO-001 already cover** | High-level accurate rationale may survive implementation changes; no forced comment style |
+| Ch. 17 §§17.1–17.2 | Inconsistent naming, patterns, invariants or interfaces for equivalent responsibilities | **AR-006 enriched** | Require evidence of semantic equivalence and reader/agent confusion; do not create duplicate "inconsistent design" signal |
+| Ch. 17 §17.3 | Overly rigid consistency forces dissimilar concepts into identical patterns | **AR-006 false-positive clarification** | Uniformity is inappropriate where real requirements differ |
+| Ch. 18 §18.1 | Intentional white space and clear code layout | **No new signal** | Style alone does not establish meaningful potential defect, and automated formatting may already address it |
+| Ch. 18 §18.2, event handlers | Dispatch/thread/lifecycle assumptions unstated at a public callback boundary | **APSD-009 enriched** | Missing caller-required behavior distinct from RG-DP-009 hidden mandatory observer action in unmerged design-pattern branch |
+| Ch. 18 §18.2, Pair | Pair/tuple members hide domain roles | **Existing RG-RT-008 in PR #30** | Named domain fields when ambiguity has tangible consequences; no duplicate APSD signal; source citation pending owning-branch integration |
+| Ch. 18 §18.2, declaration/allocation types | Declaring `List` but constructing `ArrayList` | **Rejected as a universal signal** | Interface-based programming and deliberate polymorphism can improve decoupling; report only concrete hidden behavior/contract risk |
+| Ch. 18 §18.2, RaftClient | Constructor starts threads that outlive `main` contrary to caller expectations | **APSD-009** | Need documented execution/lifecycle contract; constructor side effects may also be covered by specific RG-RT signal |
+| Ch. 19 §19.1 | Implementation inheritance exposes parent and child internals | **Existing RG-CS-020 in PR #30** | Specific inheritance-boundary failure; distinguish harmless interface inheritance; citation deferred |
+| Ch. 19 §19.2 | Feature increments vs coherent abstraction design | **No standalone signal** | Methodology/trade-off, not automatically a defect in code |
+| Ch. 19 §19.3 | Unit/system test regression protection enables safe refactoring | **Existing CC-023 and CC-037 in PR #31** | Not a new "unit tests are mandatory" signal; precise regression gaps already covered |
+| Ch. 19 §19.4 | Author criticizes TDD as overly tactical but accepts tests-first for bug fixes | **Not promoted** | Contested procedural preference; specific unprotected behavior is captured elsewhere |
+| Ch. 19 §19.5 | Inappropriate over-application of design patterns | **AR-009 enriched** | Inspect *unjustified speculative abstraction* rather than treating all patterns as suspect; more specific RG-DP misuse signals take precedence |
+| Ch. 19 §19.6 | Trivial getter/setter exposure increases supported surface and representation knowledge | **AR-017 and APSD-001 enriched** | Accessors are context-dependent; distinguish escaping mutable data (APSD-003) and useful stable domain queries |
+| Ch. 20 §§20.1–20.2 | Speed-related complexity added without grounded bottleneck or benefit | **New APSD-012** | Require an actual complexity-adding optimization and meaningful missing evidence; no blanket profiling obligation |
+| Ch. 20 §§20.3–20.4, Figs. 20.2–20.3 | Repeated allocation checks and shallow calls on proven frequent Buffer operation | **New APSD-013** | More diagnostic than broad shallow interfaces, special-state branches or CC-064 lost early termination |
+| Ch. 20 §20.4 | Buffer keeps cached `totalLength` instead of recomputing from every chunk | **AR-015 exception enriched** | Derived redundant state can be justified by measured common-path cost if one owner enforces consistency |
+| Ch. 20 §20.5 | Design simplification can improve both readability and speed | **APSD-001 enriched** | No assertion that every method call is expensive in modern runtimes; measure before performance findings |
+
+### Batch 4 change inventory
+- **New signals (3):** APSD-011 (stale behavioral documentation), APSD-012 (unjustified optimization complexity), APSD-013 (measurable redundant work on critical paths).
+- **Existing signals substantively enriched and cited (7):** AR-006, AR-009, AR-015, AR-017, DO-002, APSD-001 and APSD-009. AR-015 received a further false-positive qualification from Chapter 20.
+- **Citation-only updates (0):** every changed Supporting Publications attribution in this batch accompanied practical review guidance.
+- **Consolidation:** rejected generic Agile/TDD and code-style mandates; mapped generic tuple misuse, deep inheritance coupling, unit test/refactor confidence and observer lifecycle to existing open sibling PR signals. No duplicate files were created for those signals.
+- **Running totals (Chapters 1–20):** **13 new APSD signals**, **10 distinct original baseline records substantively enriched** (`AR-005`, `AR-006`, `AR-009`, `AR-013`, `AR-014`, `AR-015`, `AR-017`, `DO-001`, `DO-002`, `DO-003`). New APSD records may also be enriched in later batches.
+- **Source verification:** reviewed first-edition PDF Chapter 16 at p. 142 through Chapter 20 at p. 175, including RAMCloud Buffer code/figure descriptions. The book's historical latency and storage cost examples are not assumed to be present-day universal constants.
+- **Validation:** metadata and required sections checked when authoring; full formatter/schema/CI and sibling-PR integration still pending.
+- **Next:** Chapter **21**, then the book's **Summary of Design Principles**, **Summary of Red Flags** and final full-book audit.
+
+### Cross-branch attribution follow-up
+Preserve existing IDs and authorship; after integration, add this book to relevant canonical signals currently authored only on sibling branches: **RG-RT-008** (generic tuple/Pair, Chapter 18), **RG-CS-020** (implementation inheritance coupling, Chapter 19), **CC-023/CC-037** (test protection for refactors, Chapter 19), and where warranted **RG-DP-009** (event-driven invisible mandatory business effects). Do not add a source without chapter-specific support and do not overwrite other branches' citations.
