@@ -29,7 +29,7 @@ A behaviorally significant source comment, API contract, design note or caller-f
 - As contradictions accumulate, reviewers stop trusting useful documentation, increasing the need to rediscover behavior manually.
 
 ## Detection
-1. Inspect a real source change and nearby interface, field, state-transition and implementation comments, including authoritative design notes referenced from the code. Compare what each comment **actually promises** with post-change behavior.
+1. Inspect an actively used interface, state transition or implementation alongside nearby comments and authoritative design notes. Compare what each statement **actually promises** with current behavior; prioritize recently changed code, but recognize that an inherited contradiction can be found without a relevant diff in the current PR.
 2. Trace high-risk changes to return values, units, side effects, exceptional outcomes, ownership, lifecycle and concurrency behavior. Follow references when the relevant explanation is deliberately centralized elsewhere.
 3. Show an explicit mismatch with code, a verified contract test or a changed invariant. A comment unchanged in the diff is **not** proof that it is stale; a comment that describes rationale may remain valid after internal refactoring.
 4. Determine whether a reader or consumer could make a materially wrong decision because of the contradiction. If so, identify the canonical intended behavior before revising the prose.
