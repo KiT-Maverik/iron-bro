@@ -19,11 +19,11 @@
 | 1 | 3 | Storage and Retrieval | 67–100 | Analyzed; committed |
 | 1 | 4 | Encoding and Evolution | 107–135 | Analyzed; committed |
 | 1 | 5 | Replication | 145–186 | Analyzed; committed |
-| 2 | 6 | Partitioning | 191–208 | Not started |
-| 2 | 7 | Transactions | 213–257 | Not started |
-| 2 | 8 | The Trouble with Distributed Systems | 265–302 | Not started |
-| 2 | 9 | Consistency and Consensus | 311–363 | Not started |
-| 2 | 10 | Batch Processing | 377–416 | Not started |
+| 2 | 6 | Partitioning | 191–208 | Analyzed; committed |
+| 2 | 7 | Transactions | 213–257 | Analyzed; committed |
+| 2 | 8 | The Trouble with Distributed Systems | 265–302 | Analyzed; committed |
+| 2 | 9 | Consistency and Consensus | 311–363 | Analyzed; committed |
+| 2 | 10 | Batch Processing | 377–416 | Analyzed; committed |
 | 3 | 11 | Stream Processing | 425–462 | Not started |
 
 **Source limitation:** The early-release contents end with Chapter 11, not with Chapter 12 of the final first edition; a review of this PDF cannot certify final-edition coverage.
@@ -87,7 +87,7 @@
 - Chapter 5's quorum and replication consistency caveats are not proof any named database is broken; the required guarantee and actual engine settings must be established.
 - Some existing signals may change in concurrent PR branches after this audit; final cross-branch semantic deduplication is required before merge. No user-private PDF is committed.
 
-**Next:** Batch 2 covers Chapters 6–10 on the same draft PR. Stop here until the user says `go`; after the final batch re-audit the entire book and the actual PR diff.
+**Batch 1 was completed at the prior stop boundary.** Batch 2 (Chapters 6–10) was resumed only after the user's `go`; final cross-book review remains deferred until Chapter 11 is complete.
 
 ## Editorial constraints and collision checks
 
@@ -100,7 +100,81 @@
 - Existing `DB-006` covers unprotected read-modify-write; concurrent multi-replica reconciliation needs independent evidence before a narrower finding is justified.
 - This audit cannot infer successful CI execution from GitHub connector content reads. Validation results must be stated separately.
 
-## Future batches
 
-- Batch 2: Chapters 6–10 in this same PR. Stop and report after completing these five.
-- Batch 3: Chapter 11 and final cross-book review, with unresolved source-version limitations clearly documented. No merge without owner authorization.
+## Batch 2 — chapters 6–10 (completed 2026-12-02)
+
+**Result:** 5/5 numbered chapters examined, **14 new signal files**, **2 existing canonical files substantively enriched**, and **9 existing canonical files updated only with this book's Supporting Publications**. In addition, Chapters 8–9 added supporting-publication entries to **4 signals created earlier in this same PR** (DDIA-007, DDIA-008, DDIA-009 and DDIA-017); those four are **not** counted as separate existing-catalog updates. The outcome counts are distinct signal files per batch, not section citations.
+
+### Chapter 6 — Partitioning (pp. 191–208)
+
+- **New [DDIA-012](../../../signals/designing-data-intensive-applications/DDIA-012.md) — Monotonic Partition Key Concentrates Current Writes.** §Partitioning by key range (pp. 193–195) warns that time-leading keys can route most new writes to the newest partition. Check the actual key order, shard-level traffic and range-query requirements before changing it.
+- **New [DDIA-013](../../../signals/designing-data-intensive-applications/DDIA-013.md) — Single Hot Entity Defeats Hash-Based Shard Distribution.** §Skewed workloads and relieving hot spots (pp. 196–197): hash placement distributes distinct keys, not load on one key. Unlike DDIA-012, this problem remains even when the key itself is hashed.
+- **New [DDIA-014](../../../signals/designing-data-intensive-applications/DDIA-014.md) — Shard Routing Uses Hash Modulo Mutable Node Count.** §How not to do it: hash mod N (pp. 201–202): changing physical node count remaps excessive existing keys. A fixed logical partition count does **not** qualify.
+- **New [DDIA-015](../../../signals/designing-data-intensive-applications/DDIA-015.md) — Secondary-Index Query Fans Out Across All Shards Without a Workload Bound.** §Partitioning and secondary indexes (pp. 197–201). Check selective query fan-out and global/local index choice; broad analytical queries are a valid exception.
+- **New [DDIA-016](../../../signals/designing-data-intensive-applications/DDIA-016.md) — Failure-Triggered Rebalancing Amplifies Existing Cluster Overload.** §Operations: automatic or manual rebalancing (pp. 204–205), cross-referenced to Chapter 8 §Timeouts and unbounded delays. It concerns rebalancing work amplifying a mistaken failure suspicion, not every automated rebalancer.
+- **[REL-014](../../../signals/reliability/REL-014.md): Supporting Publications only.** §Request routing (pp. 205–207) supports dynamic discovery and reassignment of partition owners rather than hardcoded physical member addresses. Existing implementation/exception checks suffice.
+- **Rejected/absorbed:** **R11** blanket “hash sharding eliminates hotspots” fails for DDIA-013's skew; **R12** a universal ban on all scatter/gather is too broad for analytical/bounded searches; **R13** requiring either always-automatic or always-manual rebalancing ignores SLA, budgets and coordination design.
+
+### Chapter 7 — Transactions (pp. 213–257)
+
+- **New [DDIA-017](../../../signals/designing-data-intensive-applications/DDIA-017.md) — Cross-Row Write Skew Breaks a Predicate-Based Invariant.** §Preventing write skew and phantoms (pp. 237–242); **Figure 7-8** shows doctors independently leaving an on-call shift even though each transaction saw an acceptable snapshot. The writes target different rows, so a simple lost-update check is insufficient. Detection includes the phantom case where `SELECT FOR UPDATE` returns no row to lock.
+- **New [DDIA-018](../../../signals/designing-data-intensive-applications/DDIA-018.md) — Live Database Backup Mixes Incompatible Committed Snapshots.** §Snapshot isolation and repeatable read (pp. 228–230) explains that long-running backups may preserve mutually inconsistent versions if writes continue without a consistent snapshot. Unlike DB-012, this concerns a **restorable backup**, not an assembled runtime query result.
+- **[DB-006](../../../signals/database/DB-006.md): Supporting Publications only.** §Preventing lost updates (pp. 233–236), including conditional writes and engine-specific behavior of compare-and-set.
+- **[DB-012](../../../signals/database/DB-012.md): Supporting Publications only.** §Snapshot isolation and read skew (pp. 228–232) supports its already-documented inconsistent split-query case.
+- **[DB-014](../../../signals/database/DB-014.md): Supporting Publications only.** §Single-object and multi-object operations (pp. 219–223) supports single-business-invariant multi-write atomicity.
+- **[SQLA-005](../../../signals/sql-antipatterns/SQLA-005.md): Supporting Publications only.** §The need for multi-object transactions (pp. 222–223) supports preserving required cross-record references under concurrent changes.
+- **[BE-014](../../../signals/backend/BE-014.md): Supporting Publications only.** §Serializable snapshot isolation (pp. 252–257) supports full-transaction retry rather than retrying only an individual query.
+- **Rejected/absorbed:** **R14** “transactions are always required/always harmful” is a contextual technology trade-off; **R15** ordinary same-row lost update is already DB-006; **R16** missing simple business-key uniqueness is already SQLA-003, while DDIA-017 concerns a different, broader predicate-isolation failure; **R17** equating all snapshot-isolated transactions with serializability would generate incorrect rules.
+
+### Chapter 8 — The Trouble with Distributed Systems (pp. 265–302)
+
+- **New [DDIA-019](../../../signals/designing-data-intensive-applications/DDIA-019.md) — Elapsed-Time Logic Uses Adjustable Wall-Clock Timestamps.** §Monotonic vs. time-of-day clocks (pp. 279–280): a clock that can jump is unsuitable for measuring elapsed durations; civil-time scheduling is an explicit exception.
+- **New [DDIA-020](../../../signals/designing-data-intensive-applications/DDIA-020.md) — Causal Event Order Is Inferred from Unsynchronized Host Clocks.** §Timestamps for ordering events (pp. 282–285), **Figure 8-3**, shows a causally later update carrying a smaller timestamp. The signal covers causally ordered decisions, not approximate audit-log sorting. Distinguish specific LWW and event-projection findings.
+- **[BE-001](../../../signals/backend/BE-001.md): substantively enriched.** §Unreliable Networks (pp. 269–272) explains why an unanswered request has unknown effects. Chapter 10's batch replay philosophy motivates an added test for side-effecting retryable tasks (no duplicate batch-retry signal).
+- **[BE-005](../../../signals/backend/BE-005.md): Supporting Publications only.** §Detecting faults and Timeouts (pp. 272–275), on bounded remote waits.
+- **DDIA-007:** new secondary source reference for LWW under unsynchronized wall clocks (pp. 282–285); no new LWW duplicate.
+- **DDIA-009:** added the lease/process-pause and fencing-token mechanism (pp. 291–295). An expired process's *belief* that it owns a lock cannot substitute for fencing at the protected resource.
+- **DDIA-016:** Chapter 8's overly short failure timeouts reinforce the earlier Ch. 6 rebalancing-cascade mechanism; one signal file remains canonical.
+- **Rejected/absorbed:** **R18** unanswered RPC does not prove nonexecution; existing BE-001 already covers ambiguous side effects; **R19** a distributed lock's mere existence or an unexpired-looking local lease does not prove safe exclusive writes (DDIA-009); **R20** Byzantine adversarial protocols are not universally required when the book explicitly assumes faulty but honest nodes.
+
+### Chapter 9 — Consistency and Consensus (pp. 311–363)
+
+- **New [DDIA-021](../../../signals/designing-data-intensive-applications/DDIA-021.md) — Two-Phase Commit Coordinator Has No Recoverable Decision Log.** §Distributed transactions in practice (pp. 350–354): prepared participants can hold locks while the coordinator cannot recover its commit decision. This is narrower than a general single control-plane node failure and requires an actual 2PC recovery need.
+- **[SQLA-003](../../../signals/sql-antipatterns/SQLA-003.md): Supporting Publications only.** §Constraints and uniqueness guarantees (pp. 320–322) supports its canonical database-enforced domain uniqueness mechanism rather than a duplicate distributed-username signal.
+- **[REL-016](../../../signals/reliability/REL-016.md): Supporting Publications only.** §Limitations of distributed transactions (pp. 350–354) on a nonredundant coordinator as a critical single point of failure, while DDIA-021 covers recovery of prepared outcomes.
+- **DDIA-008:** secondary source reference to §Implementing linearizable systems (pp. 323–326), explaining why quorum reads do not generically imply strong recency.
+- **DDIA-009:** secondary source reference to §Locking and leader election (pp. 320–321) for actual exclusivity/fencing.
+- **DDIA-017:** secondary source reference to §Constraints and uniqueness (pp. 320–322) for cross-shard predicate decisions.
+- **Rejected/absorbed:** **R21** mandatory linearizability for every read would ignore valid causal/eventual models; **R22** conceptual consensus algorithm descriptions are not independently inspectable defects, and a proposed homemade consensus solution is not itself an Iron Bro signal.
+
+### Chapter 10 — Batch Processing (pp. 377–416)
+
+- **New [DDIA-022](../../../signals/designing-data-intensive-applications/DDIA-022.md) — Consumers Observe Partially Produced Batch Results.** §MapReduce job execution and §Output of batch workflows (pp. 387–390, 398–402). Publish complete immutable dataset versions or an equivalent atomic checkpoint; incremental streams that intentionally expose intermediate state are exceptions.
+- **New [DDIA-023](../../../signals/designing-data-intensive-applications/DDIA-023.md) — Replayed Dataflow Stage Uses Non-Deterministic External Inputs.** §Materialization of intermediate state (pp. 407–411). Retry can recompute different partitions from mutable external data, unseeded random values or wall time while retaining incompatible downstream state. Reproducibility requirements are essential.
+- **New [DDIA-024](../../../signals/designing-data-intensive-applications/DDIA-024.md) — Skewed Grouping Key Serializes Distributed Batch Completion.** §Handling skew (pp. 393–396). Distinct from DDIA-013's live single-key hotspot: this concerns an oversized batch reducer that delays downstream completion.
+- **New [DDIA-025](../../../signals/designing-data-intensive-applications/DDIA-025.md) — Map-Side Join Assumes Incompatible Partitioning or Sort Order.** §Map-side joins (pp. 396–398). Local joins require matching partitions/hash rules, and merge joins additionally require compatible sort order. A planner that validates and compensates for layout is an exception.
+- **[PERF-003](../../../signals/performance/PERF-003.md): substantive enrichment.** §Reduce-side joins and grouping (pp. 391–393) supplies a concrete large-scale, per-input remote lookup diagnosis and batch/snapshot join alternative; no new generic N+1 RPC signal.
+- **[BE-001](../../../signals/backend/BE-001.md):** additional retryable batch-task detection was added and counted **once** under Chapter 8; intentional replay must be reconciled with external effects.
+- **Rejected/absorbed:** **R23** universal MapReduce, Spark, Flink or Unix-pipeline prescriptions are engine preferences; **R24** per-record network lookups already fit PERF-003's chatty remote access root cause; **R25** nondeterminism alone is not a defect without a conflicting replay/consistency contract.
+
+### Batch 2 totals and independent verification points
+
+| Outcome | Distinct files (batch 2) |
+| --- | ---: |
+| Chapters examined | **5/5** (overall **10/11** in supplied PDF) |
+| New signal files | **14** (`DDIA-012`–`DDIA-025`) |
+| Existing files substantively enriched | **2** (`BE-001`, `PERF-003`) |
+| Existing files updated with source references only | **9** (`REL-014`, `DB-006`, `DB-012`, `DB-014`, `SQLA-003`, `SQLA-005`, `BE-014`, `BE-005`, `REL-016`) |
+| Additional references/enrichment within earlier new DDIA signals | **4** (`DDIA-007`, `DDIA-008`, `DDIA-009`, `DDIA-017`), not counted as existing |
+| Rejected/absorbed proposal clusters | **15** (R11–R25) |
+| Distinct newly touched signal files in this batch | **25** |
+
+**Source/technical caution:** The uploaded PDF was compiled in July 2016; product/version-specific implementation details (partitioning, read isolation, join planners, managed coordination and failover) must be verified against the reviewed repository's actual database/engine/runtime before reporting a finding. The signals preserve valid counterexamples and do not claim to describe observed incidents.
+
+**Validation limits:** Content and citation structure can be inspected through the GitHub connector; this does not substitute for local build/CI results. Final cross-PR semantic reconciliation and authoritative schema validation are still required before the PR is marked ready.
+
+## Remaining work
+
+- Batch 3 — **Chapter 11: Stream Processing** (printed pp. 425–462), followed by full-book coverage and PR review.
+- The supplied Sixth Early Release omits the final 2017 edition's Chapter 12; this PR can certify only the actual supplied source, not material absent from it.
+- Keep PR in **Draft**. No merge without explicit user approval. Continue only on the user's next `go`.
