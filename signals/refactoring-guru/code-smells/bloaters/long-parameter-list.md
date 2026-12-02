@@ -22,6 +22,10 @@ supportingPublications:
     link: https://refactoring.guru/replace-parameter-with-explicit-methods
   - title: "Refactoring.Guru — Replace Parameter with Method Call"
     link: https://refactoring.guru/replace-parameter-with-method-call
+  - title: "Clean Code (2nd ed.), Chapter 7 — Clean Functions: Insulated function boundaries, pp. 148–151"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
+  - title: "Clean Code (2nd ed.), Chapter 8 — Function Heuristics: Function Arguments and Flag Arguments, pp. 159–163"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
 reporter: null
 ---
 
@@ -34,6 +38,8 @@ The signature grows when algorithms are combined behind mode flags or object cre
 Callers may swap same-typed arguments, pass inconsistent configurations or omit a signature change. Preparation and validation are duplicated, and booleans may mask distinct operations.
 
 ## Detection
+
+Chapter 8 of the second edition explicitly calls the author's preference for at most three declared arguments **arbitrary**, and recognizes coherent ordered coordinate tuples, named/keyword arguments and documented mode setters as legitimate exceptions. Examine whether call sites actually swap same-typed values, reconstruct a domain object or require mentally decoding a boolean mode, not whether the signature exceeds a numeric limit. 
 Examine several real call sites, not only the signature. Identify repeated argument groups, values extracted from one object, redundant derivatives and flags selecting mutually exclusive behavior. Verify an actual source of confusion or coupling. A mathematical function with several independent inputs or a fixed foreign interface may be clearer as explicit parameters.
 
 ## Remediation
