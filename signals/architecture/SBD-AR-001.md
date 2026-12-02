@@ -1,23 +1,23 @@
 ---
 id: SBD-AR-001
-name: "Shared Domain Model Conflates Different Bounded-Context Semantics"
-summary: "Components with materially different business meanings share one mutable domain contract, allowing changes for one context to violate another context's invariants."
+name: "Conflated Domain Semantics Across Context Boundaries"
+summary: "Shared domain models or direct event mappings treat distinct business meanings as equivalent, allowing locally valid messages or changes to violate another context’s invariants."
 source: ai
 basis: literature-derived
 categories: ["architecture", "reliability", "code-quality"]
 supportingPublications:
-  - title: "Dan Bergh Johnsson, Daniel Deogun, Daniel Sawano, Secure by Design (2019), Ch. 3 §§3.3–3.4"
+  - title: "Dan Bergh Johnsson et al., Secure by Design (2019), Ch. 3 §§3.3–3.4; Ch. 11 §§11.3–11.7, pp. 281–292; Ch. 13 §13.2, pp. 325–329"
     link: "https://www.manning.com/books/secure-by-design"
 reporter: null
 ---
 
-# Shared Domain Model Conflates Different Bounded-Context Semantics
+# Conflated Domain Semantics Across Context Boundaries
 
 ## Problem
 
-Two independently evolving business contexts use the same entity, validation rules, or mutable shared value object despite assigning different meanings to its fields and invariants. A change that is valid for one context then becomes a hidden behavioral change in another. In *Secure by Design*, Shipping and Finance assign different meaning and calculations to an `Order` and its prices; forcing them into a single shared model causes a formerly valid Finance invariant to fail after a Shipping change.
+Two independently evolving business contexts share one domain representation **or directly map same-named events across their boundary**, despite different meanings, lifecycle stages or invariants. A change that is valid for one context then becomes a hidden behavioral change in another. In *Secure by Design*, Shipping and Finance use different meanings of `Order` and its prices (Chapter 3). The bank giro case (Chapter 11) demonstrates a related semantic mismatch: a bank’s `Payment` event means a transfer is *registered*, but internal Finance/Policy contexts treat it as completed payment and issue coverage before `Confirm`. The individual protocols can be syntactically valid while their business mapping is wrong.
 
-This is a **semantic ownership mismatch**, not an objection to code reuse or shared types as such. It differs from multiple independently maintained sources of truth (AR-015): here a *single* shared representation incorrectly pretends that two distinct concepts are one.
+This is a **semantic ownership or translation mismatch**, not an objection to code reuse or shared types as such. It differs from multiple independently maintained sources of truth (AR-015): here a *single* shared representation incorrectly pretends that two distinct concepts are one.
 
 ## Consequences
 
@@ -27,15 +27,15 @@ This is a **semantic ownership mismatch**, not an objection to code reuse or sha
 
 ## Detection
 
-1. Identify two actual bounded contexts and their business definitions, responsibilities and invariants; department or microservice names alone do not prove separate semantics.
-2. Trace shared DTOs, domain entities, enums, schemas, constructors and shared library versioning across those contexts. Look for context-specific conditional branches, fields meaningful only to one consumer, or updates made for one workflow that affect another.
-3. Trace one concrete field or operation end to end (for example, displayed price versus reserved/charged amount). Compare the semantics and invariants that each context requires, including transformations at the boundary.
-4. Confirm a plausible or reproduced cross-context mismatch and that the shared model is its causal mechanism. A shared stable wire envelope or genuinely common value object does not qualify.
+1. Identify producer and consumer contexts, the precise meanings and lifecycle stages of transferred fields or events, and each consequential downstream business precondition; service/team names alone do not establish different semantics.
+2. Trace shared DTOs, domain entities, schemas, *event-to-domain mappings*, constructors and shared library versioning across those contexts. Look for context-specific conditional branches, fields meaningful only to one consumer, or updates made for one workflow that affect another.
+3. Trace one concrete field, event or operation end to end (for example, displayed price versus charged amount, or bank `Payment` registration versus confirmed funds transfer). Compare the semantics and invariants that each context requires, including transformations at the boundary.
+4. Confirm a plausible or reproduced cross-context mismatch and that the shared representation or unchecked semantic mapping is its causal mechanism. A shared stable wire envelope or genuinely common value object does not qualify.
 5. Before reporting, distinguish deliberate anti-corruption translation or versioned integration contracts from accidental sharing of one domain model. Do not flag duplication of a field name without divergent meaning.
 
 ## Remediation
 
-Let each context own its domain terminology, constraints and operations. Translate between the models at an explicit integration boundary, testing key value and state semantics across the translation. Reuse common transport structures or immutable value objects only where their meaning and evolution contract are genuinely shared. Avoid an unnecessary microservice split merely to obtain separate domain models.
+Let each context own its domain terminology, constraints and operations. Translate both models and event lifecycles at an explicit integration boundary; test delayed, failed and terminal messages before downstream side effects. In the book’s insurance case, a `PolicyPayment` should be emitted only after a cash receipt or bank confirmation, not mere bank registration. Reuse common transport structures or immutable value objects only where their meaning and evolution contract are genuinely shared. Avoid an unnecessary microservice split merely to obtain separate domain models.
 
 ## Exceptions
 
