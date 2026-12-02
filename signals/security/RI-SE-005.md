@@ -8,6 +8,8 @@ categories: ["security","reliability","cloud"]
 supportingPublications:
   - title: "Michael T. Nygard, Release It! (1st ed., 2007), Ch. 11, §11.2 (Routing); Ch. 15 (Design Summary)"
     link: "https://openlibrary.org/books/OL8592978M/Release_It%21"
+  - title: "Michael T. Nygard, Release It! (1st ed., 2007), Ch. 17, §17.5 (Monitoring Systems: sensitive monitoring traffic)"
+    link: "https://openlibrary.org/books/OL8592978M/Release_It%21"
 reporter: null
 ---
 
@@ -21,6 +23,7 @@ A service is required to communicate with a backend over a private segment, VPN,
 - A correct development route can fail in multihomed production environments where subnets, DNS and default gateways differ.
 
 ## Detection
+- When operational monitoring sends hostnames, usernames, stack traces or internal addresses across network segments, inspect confidentiality and network isolation requirements for telemetry transport. Do not assume an ordinary encrypted managed observability endpoint is an improper external route solely because the network is shared.
 - Trace outbound endpoint hostnames, IP resolution, egress proxies/VPN settings, routing tables, Kubernetes egress/network policies and required client network identity.
 - Establish the intended route and data sensitivity, then confirm effective egress path using authorized network tests or infrastructure evidence. Do not infer an exposure solely from a public-looking hostname when a VPN/private endpoint or transport protection is active.
 - Separate routing requirements from encryption requirements: traffic can be encrypted over a public network as an intentionally approved architecture.
@@ -33,4 +36,5 @@ A service is required to communicate with a backend over a private segment, VPN,
 - Approved internet-facing encrypted APIs with appropriate authentication can be safe. Some platforms abstract routes entirely via managed private connectivity.
 
 ## Supporting publications
+- [Michael T. Nygard, Release It! (1st ed., 2007), Ch. 17, §17.5 (Monitoring Systems: sensitive monitoring traffic)](https://openlibrary.org/books/OL8592978M/Release_It%21)
 - [Michael T. Nygard, Release It! (1st ed., 2007), Ch. 11, §11.2 (Routing); Ch. 15 (Design Summary)](https://openlibrary.org/books/OL8592978M/Release_It%21)
