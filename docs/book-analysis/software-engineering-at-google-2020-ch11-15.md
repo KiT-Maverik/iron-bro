@@ -13,7 +13,7 @@
 | --- | --- |
 | **11. Testing Overview** — Designing a Test Suite: Test Size; Test Scope | The book's size classification is about isolation, runtime resources and determinism, while scope is the breadth of code verified. Cite **TE-004** for practical focused versus broad validation without imposing Google's small/medium/large labels. |
 | **11. Testing Overview** — A Note on Code Coverage | A coverage ratio records code execution, not assertion strength. Cite existing **TE-015**, which already requires a demonstrated mismatch between apparent coverage and behavioral confidence; do not introduce a threshold-based signal. |
-| **11. Testing Overview** — Testing at the Speed of Modern Development; The Limits of Automated Testing | Machine-checkable stable regression cases can be automated, while subjective and exploratory evaluation remains human. Cite **TE-023**; do not ban manual testing. Chapter 11 also reinforces **TE-005** on tests being actually exercised in the intended CI gate; the sibling #59 citation is a separate integration concern. |
+| **11. Testing Overview** — Testing at the Speed of Modern Development; The Limits of Automated Testing | Machine-checkable stable regression cases can be automated, while subjective and exploratory evaluation remains human. Cite **TE-023**; do not ban manual testing. Chapter 11 also reinforces **TE-005** on tests being actually exercised in the intended CI gate; its existing Supporting Publications entry was updated directly on sibling #59. |
 | **12. Unit Testing** — Preventing Brittle Tests: Test via Public APIs; Test State, Not Interactions | **TE-011 enriched**: prefer public behavioral outcomes over incidental collaborator call sequences, with explicit side-effect/interaction exceptions. No universal prohibition on mocking or interaction testing. |
 | **12. Unit Testing** — Writing Clear Tests: Test Behaviors, Not Methods; Make Your Tests Complete and Concise | **TE-002 enriched**: avoid packaging independent behaviors merely because one production method implements them; one cohesive test may have multiple assertions. |
 | **12. Unit Testing** — Tests and Code Sharing: DAMP, Not DRY; Shared Setup; Shared Helpers and Validation | **TE-003 enriched**: trace whether shared fixtures and validator helpers hide relevant inputs or independent expected outcomes. A few repeated visible test facts can aid comprehension; deliberate shared infrastructure remains valid. |
@@ -22,7 +22,7 @@
 | **14. Larger Testing** — Common Gaps in Unit Tests; The System Under Test; Types of Larger Tests | **TE-024 enriched**: verify an actual production-relevant composition boundary, not every class or every unit test. **SEG-006** additionally cites Chapter 14's "Unfaithful doubles" discussion. |
 | **14. Larger Testing** — The System Under Test: Hermeticity; Large Tests and the Developer Workflow | **TE-020 enriched**: shared state and external services can make larger tests nondeterministic, but isolation should preserve sufficient real-system fidelity. |
 | **14. Larger Testing** — Large Tests and the Developer Workflow: Owning Large Tests | **New SEG-008**: consequential shared integration suites lack actionable responsibility for triage and maintenance, *only* when the existing ownership model does not supply a workable path. A named individual per test is not required. |
-| **14. Larger Testing** — Test Data | **TE-021** in sibling #59 is the canonical signal for behavior-relevant unrealistic test fixtures, not a new batch-3 signal. Add Chapter 14 attribution to that sibling document and retain its earlier Chapter 4 citation. |
+| **14. Larger Testing** — Test Data | **TE-021** in sibling #59 is the canonical signal for behavior-relevant unrealistic test fixtures, not a new batch-3 signal. Chapter 14 attribution was added directly to sibling #59 alongside its earlier Chapter 4 citation. |
 | **15. Deprecation** — Why Is Deprecation So Hard?; Deprecation During Design; Types of Deprecation | Cite **AR-011** on real consumer/compatibility constraints; it is not safe to delete a deprecated API based only on local search. |
 | **15. Deprecation** — Managing the Deprecation Process: Milestones; Deprecation Tooling | **AR-019 enriched**: unfinished cleanup after completion differs from legitimate controlled coexistence during migration. |
 | **15. Deprecation** — Deprecation Warnings; Deprecation Tooling: Preventing Backsliding | **New SEG-007**: new consumers adopt a demonstrably deprecated interface during an active migration when a viable supported replacement exists. Require evidence of new adoption after the policy decision; existing consumers may remain intentionally. |
@@ -32,7 +32,7 @@
 - **3 new signals:** `SEG-006` (fake/real contract mismatch), `SEG-007` (deprecation backsliding), `SEG-008` (unowned consequential larger test suites).
 - **7 substantive enrichments:** `TE-002`, `TE-003`, `TE-011`, `TE-012`, `TE-020`, `TE-024`, `AR-019`.
 - **4 Supporting Publications only:** `TE-004`, `TE-015`, `TE-023`, `AR-011`.
-- **Two cross-child citation follow-ups:** `TE-005` (Ch. 11) and `TE-021` (Ch. 14) belong to sibling #59; do not independently overwrite that sibling's substantive edits in this child. Reconcile explicitly before integrating parent #58.
+- **Two cross-child source updates completed on sibling #59:** `TE-005` (Ch. 11) and `TE-021` (Ch. 14). They were updated directly in their existing files to avoid competing edits in this child.
 
 ## Rejected, consolidated and constrained candidate groups (12)
 
@@ -61,7 +61,7 @@
 - [x] Write full required signal sections, exceptions, concrete diagnosis, source metadata.
 - [x] Record decisions for each chapter and declined candidate groups.
 - [ ] Execute full repository lint, types or CI checks; GitHub-only authoring has not run them.
-- [ ] Reconcile chapter 11/14 source citations on sibling #59, then verify sibling attribution survives parent integration.
+- [x] Add chapter 11/14 citations directly to sibling #59 (commits `c9e8a0fa1b07af07f7df4a2a5c17373d417a1d80`, `d822ce457543e7bd94c0a3566ac36eaa47c72002`).\n- [ ] Verify those sibling citations survive parent integration.
 - [ ] Perform independent final multi-PR overlap/metadata audit before merging any child.
 
 **Cumulative coverage:** 15 / 25 source chapters examined across the three *open* child PRs (60%), **not** yet merged into parent #58. Next batch: **16–20** (Version Control and Branch Management; Code Search; Build Systems and Build Philosophy; Critique: Google's Code Review Tool; Static Analysis). Stop after this batch pending the next `go`.
