@@ -26,6 +26,10 @@ supportingPublications:
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
   - title: "Clean Code (2nd ed.), Chapter 10 — One Thing: RentalType variants and repeated dispatch, pp. 229–235"
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
+  - title: "Clean Code (2nd ed.), Chapter 12 — Objects and Data Structures: Switch Statements and the OO/Procedural Trade-off, pp. 260–266"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
+  - title: "Clean Code (2nd ed.), Chapter 13 — Clean Classes: policy-specific LateStrategy extraction, pp. 277–285"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
 reporter: null
 ---
 
@@ -48,4 +52,6 @@ First **Extract Method**, then **Move Method** if dispatch belongs nearer its da
 For a public method whose flag selects substantially distinct operations, **Replace Parameter with Explicit Methods** can remove dispatch and give callers intent-revealing names. Choose this over subclassing when only a small, stable set of operations is involved; verify both paths remain reachable and consumers can migrate without breaking compatibility.
 
 ## Exceptions
+
+Chapter 12 supplies the strongest counterexample to unconditional polymorphism: when business changes mainly add **new operations** over a stable set of record types, procedural/exhaustive switches can be easier to extend than editing each subtype. Conversely, when adding a new type forces many scattered switches to change, per-type behavior may localize updates. Chapter 13's library fines use a Strategy for independently changing fee policies, but even the shown enum needs a new case for a new material category. Always establish the real change axis and supported extension contract before recommending a pattern.
 Simple switches, exhaustive unions, parsers and factories often express intent better than a hierarchy. Do not introduce one class per branch without clear behavioral variation or real extension pressure.
