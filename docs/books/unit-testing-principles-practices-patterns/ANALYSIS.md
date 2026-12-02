@@ -23,7 +23,7 @@
 | 8. Why integration testing? | 185–213 | Analyzed, batch 2 | Real managed dependencies; interfaces, testing scope and layers |
 | 9. Mocking best practices | 216–227 | Analyzed, batch 2 | System-edge mocks/spies; owned adapters; noncontractual logging |
 | 10. Testing the database | 229–254 | Analyzed, batch 2 | Versioned schema, atomic writes, ORM-context assertions and data isolation |
-| 11. Unit testing anti-patterns | 259–273 | Pending, batch 3 | — |
+| 11. Unit testing anti-patterns | 259–274 | Analyzed, batch 3 | Private-member tests; independent test oracles; test-only production switches; concrete mocks; ambient time |
 
 ## Batch 1 — Chapters 1–5
 
@@ -115,6 +115,50 @@
 - **Cross-PR guards:** pending xUnit branch includes TE-032 (slow focused tests), TE-033/034 (cleanup safety), TE-039 (missing indirect effects) and TE-044 (rollback scope). Do not copy those records here; if merged, add this book's relevant citations to their canonical locations. This batch changes neither sibling branch nor stable legacy IDs.
 - **Validation limitation:** source-based editorial mapping and GitHub content-structure checks do not constitute successful workspace npm/CI execution. No CI pass is claimed.
 
+
+## Batch 3 — Chapter 11: Unit testing anti-patterns (printed pp. 259–274; PDF pp. 281–296)
+
+This final chapter was checked against the supplied PDF itself, including table 11.1 (printed p. 262), the order/pricing extraction (listing 11.2, p. 261), the private ORM constructor exception (pp. 262–263), the expected-results examples (listings 11.5–11.7, pp. 265–266), the test-environment logger switch (listings 11.8–11.10, pp. 266–268), partial class mock versus gateway separation (listings 11.11–11.15, pp. 268–271), and the static time-provider example (listings 11.16–11.17, pp. 271–273).
+
+### §11.1 — Unit testing private methods (pp. 260–263)
+
+- **Enriched TE-011, TE-006, AR-017:** private helper invocation for its own sake couples tests to implementation. When important calculation logic is buried in a private helper behind a thin description/rendering API, test public observable outcomes and investigate a meaningful extraction only if focused testing otherwise becomes difficult.
+- **Source-only AR-005:** the mixed responsibility example in §11.5 corroborates a known decomposition problem; its existing guidance is sufficient.
+- **Exception grounded in the source:** a private ORM/factory constructor may itself implement an externally meaningful reconstruction contract. A validated public factory/constructor or a controlled testing seam may be legitimate. Do **not** emit blanket “private = never testable” findings.
+
+### §11.2 — Exposing private state (pp. 263–264)
+
+- **Enriched AR-017, TE-011:** changing an internal status field to public only to assert promotion leaks representation; prefer the business discount/behavior actually consumed by callers. Assess package/export/access boundaries and supported APIs, not `public` syntax alone.
+
+### §11.3 — Leaking domain knowledge to tests (pp. 264–266)
+
+- **No new signal:** the source's copied `value1 + value2` expected-value logic is precisely an existing test-oracle failure mechanism. **CC-059** on newer `master` already covers it, and **TE-037** on the separate xUnit branch covers the same concern. Add source attribution to CC-059 once the PR branch is synchronized with the newer `master`; do not recreate an overlapping signal.
+- The author recommends independent, precomputed examples, with explicit known outputs. This is **not** a prohibition on all arithmetic in tests, metamorphic relations or independently derived test oracles.
+
+### §11.4 — Code pollution (pp. 266–268)
+
+- **No new signal:** the shipped test-only logger branch is already the central mechanism of pending **TE-029** from `content/xunit-test-patterns`. **AR-017** covers the narrower issue of test-induced public interface expansion, not the whole branch-bypass mechanism. On xUnit integration, cite this chapter in the canonical TE-029; don't import a duplicate record here.
+- The proposed interface/fake example is a useful dependency boundary **when it removes a real test-only control path**, not grounds for demanding an extra interface for every logger or tool.
+
+### §11.5 — Mocking concrete classes (pp. 268–271)
+
+- **Enriched TE-012, TE-006; source-only AR-005:** a test that partially mocks a statistics calculator to replace one virtual I/O method can reveal the mixing of external data gathering and domain calculations. Extracting a gateway may let tests use a real calculator while substituting the external service.
+- **Exceptions:** framework-encouraged partial fakes, documented virtual extension points and transitional legacy seams are not defects on their own. An abstract interface is not automatically superior.
+
+### §11.6 — Working with time (pp. 271–273)
+
+- **Enriched TE-020:** a mutable static time provider can leak across parallel tests and make outcomes dependent on execution order; prefer appropriately scoped explicit clocks/value inputs where warranted.
+- **No new signal:** broader environmental nondeterminism is already covered by pending xUnit **TE-028**. A shared mutable clock is distinct from a deliberately deterministic per-test clock; do not report both for the same root cause.
+
+### Batch 3 outcome
+
+- **0 new signals.** All six topical failure families already have canonical or pending coverage.
+- **5 existing signals substantively enriched:** `AR-017`, `TE-006`, `TE-011`, `TE-012`, `TE-020`.
+- **1 existing signal publication-only:** `AR-005`.
+- **1 additional publication-only synchronization pending at this stage:** `CC-059` on newer `master` (not present in this PR's original base).
+- **3 pending xUnit source-attribution cases:** `TE-029` test-only production branches, `TE-037` test oracles, `TE-028` uncontrolled ambient time. These are already authored in another PR and **must not be copied or assigned new IDs here**.
+- **Rejected duplicate groups:** private-member testing (TE-011), private-state exposure (AR-017), copied calculation oracle (CC-059/TE-037), test-mode switch (TE-029), partial concrete mock/mixed responsibilities (TE-012/TE-006), static mutable clock (TE-020/TE-028). Also rejected categorical bans on reflection, private-ctor tests, concrete mocks, all use of implicit time, all test-only interfaces and all dynamically computed expectations.
+
 ## Cross-catalog semantic guards
 
 - **TE-015** concerns *misleading quality inference from weak tests/coverage*; **TE-045** concerns *misallocation of test protection away from consequential code*, even with no coverage score at all. Do not report both for one untested behavior unless they independently explain different actionable failures.
@@ -126,5 +170,5 @@
 
 - Batch 1: chapters 1–5 of 11 reviewed; **1 newly created signal** (TE-045), **9 existing signals substantively enriched** (TE-002, TE-004, TE-006, TE-007, TE-011, TE-012, TE-015, TE-020, TE-021), and **1 existing signal receiving publication attribution only** (TE-017); further chapters are not yet claimed.
 - Batch 2: chapters 6–10 analyzed and amended in this PR; **2 new**, **11 substantively enriched**, **0 citation-only** records.
-- Batch 3 (next): analyze chapter 11, then perform full-catalog overlap review, source-reference checks, metadata validation and a final PR review.
+- Batch 3: chapter 11 analyzed with 0 new, 5 existing enriched and 1 source-only on this branch; follow-up source attribution for CC-059 and pending xUnit records is tracked. Final catalog/metadata checks follow below.
 - **Limitations:** editorial source audit and structural review are not a substitute for running the repository's formatter/schema ingestion/CI in an executable checkout; no CI success is asserted here.
