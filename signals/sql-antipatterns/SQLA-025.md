@@ -3,6 +3,7 @@ id: SQLA-025
 name: "Database-Owned Behavior Lacks Executable Contract Verification"
 summary: "Application tests substitute or bypass the database behaviors that actually enforce important persistence invariants."
 source: ai
+basis: literature-derived
 categories: ["database","testing","reliability"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 24 — Diplomatic Immunity, pp. 274–277"

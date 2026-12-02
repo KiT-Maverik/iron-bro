@@ -3,6 +3,7 @@ id: SQLA-016
 name: "Full-Result Randomization for Small Samples"
 summary: "A frequently executed sample query randomizes a growing candidate population to return only a small number of records."
 source: ai
+basis: literature-derived
 categories: ["database","performance"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 16 — Random Selection, pp. 183–189"

@@ -3,6 +3,7 @@ id: SQLA-020
 name: "Implicit SQL Column Contract Depends on Physical Schema"
 summary: "A read or write depends on implicit column order, count or names, making routine schema changes alter behavior without an explicit contract."
 source: ai
+basis: literature-derived
 categories: ["database","reliability"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 19 — Implicit Columns, pp. 214–220"

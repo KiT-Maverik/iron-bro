@@ -3,6 +3,7 @@ id: SQLA-023
 name: "Surrogate Identity Reassigned to Fill Sequence Gaps"
 summary: "Existing surrogate keys are renumbered or retired identifiers reused merely to make the sequence contiguous, violating identity stability."
 source: ai
+basis: literature-derived
 categories: ["database","reliability"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 22 — Pseudokey Neat-Freak, pp. 250–258"

@@ -3,6 +3,7 @@ id: SQLA-027
 name: "Required Result Ordering Relies on Implicit Row Order"
 summary: "A query consumer assumes a stable first row or meaningful ordering although the query does not establish that order."
 source: ai
+basis: literature-derived
 categories: ["database","reliability"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Appendix A — Rules of Normalization, pp. 295–296; Ch. 22, pp. 254–255"

@@ -3,6 +3,7 @@ id: SQLA-026
 name: "Unrestricted Persistence CRUD Bypasses Domain Operations"
 summary: "A persistence-oriented interface permits callers to mutate domain state without invoking required business operations or invariants."
 source: ai
+basis: literature-derived
 categories: ["database","architecture","reliability"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 25 — Magic Beans, pp. 278–292"

@@ -3,6 +3,7 @@ id: SQLA-019
 name: "Independent Query Responsibilities Forced into One SQL Statement"
 summary: "A single SQL statement combines independently understandable operations in a way that prevents reliable validation or maintenance."
 source: ai
+basis: literature-derived
 categories: ["database","code-quality"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 18 — Spaghetti Query, pp. 204–213"

@@ -3,6 +3,7 @@ id: SQLA-017
 name: "Random Selection Violates Required Sampling Distribution"
 summary: "A shortcut maps random numbers to database rows in a way that systematically favors some eligible records or omits others despite an equal-chance requirement."
 source: ai
+basis: literature-derived
 categories: ["database","reliability"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 16 — Random Selection, pp. 185–189"

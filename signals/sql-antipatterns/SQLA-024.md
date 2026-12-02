@@ -3,6 +3,7 @@ id: SQLA-024
 name: "Database Schema Changes Lack Versioned Reproduction"
 summary: "Durable schema changes are applied manually without a versioned, reproducible representation or controlled migration history."
 source: ai
+basis: literature-derived
 categories: ["database","tooling","reliability"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 24 — Diplomatic Immunity, pp. 267–277"

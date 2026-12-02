@@ -3,6 +3,7 @@ id: SQLA-018
 name: "Substring Matching Used as Full-Text Search"
 summary: "A search feature relies on substring predicates despite requiring word-aware matching, ranking, or scalable text retrieval."
 source: ai
+basis: literature-derived
 categories: ["database","performance","architecture"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 17 — Poor Man’s Search Engine, pp. 190–203"

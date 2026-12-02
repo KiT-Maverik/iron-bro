@@ -3,6 +3,7 @@ id: SQLA-028
 name: "Repeated Relational Facts Violate Functional Dependencies"
 summary: "A writable relation stores the same fact under multiple keys because attributes depend on a different determinant than the row's intended identity."
 source: ai
+basis: literature-derived
 categories: ["database","architecture","reliability"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Appendix A — Rules of Normalization, pp. 300–303"

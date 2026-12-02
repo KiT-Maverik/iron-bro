@@ -3,6 +3,7 @@ id: SQLA-029
 name: "Independent Many-to-Many Relationships Share One Intersection Table"
 summary: "Several independently varying relationship sets are encoded as one tuple, introducing redundant combinations or losing facts."
 source: ai
+basis: literature-derived
 categories: ["database","architecture","reliability"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Appendix A — Rules of Normalization, pp. 303–307"
