@@ -27,9 +27,9 @@ One **draft PR** for all 18 chapters. Analyze sequentially in batches of five; a
 | 13 | Availability | Analyzed | REL-015/016/019, RI-API-001; REL-003/009 enhanced; SLA measurement and failover |
 | 14 | Administration | Analyzed | REL-017/018, RI-TL-001–004; REL-012 enhanced; AR-015 attribution |
 | 15 | Design Summary | Analyzed | Analyzed — synthesis of chapters 11–14; no new independent signal |
-| 16 | Case Study: Phenomenal Cosmic Powers, Itty-Bitty Living Space | Pending | — |
-| 17 | Transparency | Pending | — |
-| 18 | Adaptation | Pending | — |
+| 16 | Case Study: Phenomenal Cosmic Powers, Itty-Bitty Living Space | Analyzed | RI-OB-001; REL-002/004/007 and BE-008 enriched; RI-TL-004 extended |
+| 17 | Transparency | Analyzed | RI-OB-002–011, REL-020; REL-003/009, PERF-005, RI-SE-005 enhanced |
+| 18 | Adaptation | Analyzed | REL-021, RI-AR-001, RI-TL-005; existing schema, API, test, architecture and rollout signals enriched |
 
 ## Batch 1: chapters 1–5 — completed
 
@@ -308,20 +308,108 @@ One **draft PR** for all 18 chapters. Analyze sequentially in batches of five; a
 ### Batch 3 validation and follow-up
 - **PR snapshot:** 57 changed files overall: **38 new signal documents**, **18 existing signal documents modified**, plus this analysis ledger. All 16 batch-3 additions are included; no deleted files.
 - **Static checks:** every one of the 38 new Markdown files was reconstructed from the PR patch and checked for unique ID matching filename, YAML frontmatter, supported category labels, required source/basis/reporter/publication metadata, five investigation sections and a duplicated readable first-edition source citation: **38/38 passed**.
-- **Existing signal citations:** fetched each of the 18 modified canonical signal files and checked for matching first-edition publication records in both YAML and prose: **18/18 passed**. BE-001 intentionally has **two distinct citations to the same book** (Ch. 9 reloads; Ch. 11 failover) rather than a duplicate identical reference.
+- **Existing signal citations:** fetched each of the 18 modified canonical signal files and checked for matching first-edition publication records in both YAML and prose: **18/18 passed**. BE-001 originally had **two** book entries for different sections; these have since been consolidated into **one publication record** retaining both chapter references.
 - **Source coverage:** numbered chapters **1–15** now marked Analyzed; chapters 1, 6 and 15 intentionally produced no independent new signal. Chapters 16–18 remain pending.
 - **Cross-PR check:** examined new signal file paths on sibling book branches (including Clean Code, xUnit Test Patterns, Ousterhout, Software Architecture Patterns and other in-progress PRs); no direct path collisions with the new batch-3 IDs found. Semantic overlap should be rechecked at integration because branches continue to evolve.
 - **Executable CI:** a full repository test/build has not been run through these GitHub-only authoring tools; do not treat static content checks as a green CI pipeline.
 - **Work remains draft:** no merge or Ready-for-Review transition was performed.
 
+## Batch 4: chapters 16–18 — completed
+
+**Source:** Michael T. Nygard, *Release It!*, **first edition (2007)**, user-provided PDF, printed pp. 252–334. All three numbered chapters were read, including sections without a distinct actionable finding. The chapter 16 incident and 17–18 advice are interpreted as diagnostic cues, not as claims that a pattern automatically makes code wrong.
+
+### New signals (15)
+| Signal | Mechanism | Source |
+| --- | --- | --- |
+| RI-OB-001 | Completed-only latency averages hide blocked/in-flight requests | Ch. 16 §16.6; Ch. 17 §17.1 |
+| RI-OB-002 | Mandatory scheduled job/entry feed silently fails to run or complete | Ch. 17 §§17.1, 17.7 |
+| RI-OB-003 | Noisy false-positive alerts obscure action-required failures | Ch. 16 §16.8; Ch. 17 §§17.4, 17.7 |
+| RI-OB-004 | Cross-service transaction logs lack stable correlation identity | Ch. 17 §17.4 |
+| RI-OB-005 | Critical runtime state changes cannot be observed or reconstructed | Ch. 17 §§17.1, 17.4, 17.7 |
+| RI-OB-006 | In-process-only monitoring cannot detect its own dead/hung process | Ch. 17 §17.5 |
+| RI-OB-007 | Infrastructure status is not mapped to impacted business capabilities | Ch. 17 §§17.1–17.2, 17.5 |
+| RI-OB-008 | Saturated bounded resources have no useful occupancy/wait metrics | Ch. 16 §§16.6–16.7; Ch. 17 §17.1 |
+| RI-OB-009 | Monitor-specific alert/rollup policy is intertwined with core business code | Ch. 17 §17.2 |
+| RI-OB-010 | Network-monitoring transport shares outage mode without silence alerts | Ch. 17 §17.5 |
+| RI-OB-011 | Misleading operational log severity or wording prompts wrong action | Ch. 17 §17.4 |
+| REL-020 | Failure of optional telemetry persistence blocks a business operation | Ch. 17 §17.7 |
+| REL-021 | Mutable static asset URL breaks N/N+1 rolling coexistence | Ch. 18 §18.4 |
+| RI-AR-001 | Independent applications depend on another system's private DB schema | Ch. 18 §18.3 |
+| RI-TL-005 | Repeated releases require unique manual coordination instead of a repeatable workflow | Ch. 18 §18.4 |
+
+### Existing signals enriched (18, all with Supporting Publications)
+Here “existing” means present in the working PR before the final batch; some were first introduced in batches 1–3. Every entry below received **substantive** diagnostic text and a first-edition attribution, not only a citation:
+
+| IDs | Additions and reason for reuse |
+| --- | --- |
+| REL-002, BE-008 | Low CPU and benign completed-request latency can conceal blocked pools and saturation of a much smaller downstream integration; no new duplicate pool-wait signal |
+| REL-004, REL-007 | Isolation and timely rejection of persistently failing optional integrations are distinct existing mechanisms; the scheduling case illustrates both |
+| REL-003, REL-009 | Distinguish process green from business-feature success; explicitly tie availability metrics to the capability users require |
+| PERF-005 | A read/display path that accidentally updates state can broadcast invalidation and repeatedly flush every peer's cache |
+| REL-008, REL-014, REL-016 | Peer/discovery graph and replaceable leader/cluster membership constraints; avoid new names for already cataloged scale/failover issues |
+| RI-SE-005 | Observability traffic includes potentially sensitive operational metadata; use intended network boundary and transport protections |
+| RI-TL-004 | Scriptable cross-instance diagnosis instead of repeated GUI inspection on every server |
+| REL-018 | Ensure traffic draining and in-flight work handling during staged release overlap |
+| DB-008 | Mixed-version reads/writes during phased schema migration; validate **semantic** compatibility and rollback |
+| API-010 | Version negotiation and supported old clients across independently deployed service protocols |
+| TE-006, AR-005 | Explicit collaborators and cohesive object boundaries for focused testing; not a ban on long classes or a demand for ubiquitous DI |
+| AR-019 | Remove temporary migration bridges and old assets only after retirement criteria and rollback window |
+
+**Publication-only changes in batch 4:** zero. All qualifying book-supported findings in this batch either required a new distinct signal or added concrete new criteria to an existing one.
+
+### Section-level coverage decisions
+| Section | Outcome |
+| --- | --- |
+| 16.1–16.5 Peak Season; Baby's First Christmas; Taking the Pulse; Thanksgiving Day; Black Friday | Scenario and baseline metrics; no generic “retailer traffic is dangerous” signal. Monitoring methods inform RI-OB-001/008 |
+| 16.6–16.7 Vital Signs; Diagnostic Tests | RI-OB-001 and RI-OB-008; enrich REL-002/BE-008 with pool/thread evidence and low CPU in a service that cannot complete requests |
+| 16.8–16.10 Call in a Specialist; Compare Treatment Options; Does the Condition Respond to Treatment? | REL-004/007, RI-TL-004, RI-OB-003; degraded optional scheduling, scripts and alarm quality. Emergency thread-pool tuning is an incident response, **not** a recommended universal setting |
+| 16.11 Winding Down | Follow-up recovery as incident context; do not create another generic “outages are bad” signal |
+| 17.1 Perspectives | RI-OB-001/002/005/007/008; feature status and historical/technical business perspectives are distinct but only diagnosable gaps become signals |
+| 17.2 Designing for Transparency | RI-OB-007/009, PERF-005; decouple measurement/alert policy from app code; observe cross-node cache invalidation effects |
+| 17.3 Enabling Technologies | Instrumentation capability already represented in RI-OB-005/008; no arbitrary requirement for Java MBeans |
+| 17.4 Logging | RI-OB-003/004/011; distinguish log quality, correlation and actionable severity. Message catalogs/JDBC client details are not universal syntax requirements |
+| 17.5 Monitoring Systems | RI-OB-006/010; external observation, agent-loss detection and shared network-partition risk. Do not assume a particular monitoring vendor or SNMP implementation |
+| 17.6 Standards, De Jure and De Facto | JMX/SNMP technical examples inform discoverable scriptable metrics; no new generic rule requiring SNMP/JMX |
+| 17.7 Operations Database | RI-OB-002/005, REL-020; job completion and meaningful state, while optional telemetry should not create an unprotected blocking business dependency |
+| 17.8 Supporting Processes | Feedback/decision loop improves operational practice, but organizational OODA/Deming process is not a standalone code signal |
+| 17.9 Summary | No new: synthesis of transparency findings |
+| 18.1 Adaptation Over Time | Evolution as an imperative is not independently detectable bad code |
+| 18.2 Adaptable Software Design | TE-006, AR-005: cohesive responsibilities and explicit testable dependencies; no blanket requirement to introduce DI patterns |
+| 18.3 Adaptable Enterprise Architecture | RI-AR-001; API-010, REL-008/014/016: service ownership, database/schema/version coupling and per-node identity concerns. Shared databases with deliberately governed contracts remain valid |
+| 18.4 Releases Shouldn't Hurt | RI-TL-005, REL-021; DB-008, API-010, REL-018, AR-019: repeatable deployments, asset versioning, mixed-version correctness, safe cleanup |
+| 18.5 Summary | No new: adaption and feedback synthesis |
+
+### Rejected or consolidated interpretations (14)
+1. The retailer's exact Thanksgiving/Black Friday traffic levels are an industry-wide capacity threshold (event-specific, not portable).
+2. Higher average latency of only **completed** requests proves end-to-end performance is healthy (RI-OB-001 addresses what completion-only measurement misses).
+3. High thread count or low CPU alone proves a missing timeout or resource leak (requires waiting-state and actual dependency evidence; REL-002/BE-008).
+4. Every optional dependency needs the same bulkhead and hard request cap (risk/cost must justify isolation; REL-004/007).
+5. Every operator must log into each JVM to run JConsole or JMX scripts (legacy platform implementation detail, not a cross-platform requirement).
+6. Every metric needs a separate custom exporter or one consolidated proprietary dashboard (existing tracing and managed platform telemetry may suffice).
+7. Every application should adopt SNMP, JMX, MBeans and a central OpsDB (2007-specific tooling; modern alternatives are valid).
+8. Every log message requires a numeric code or exact programmer-chosen severity (report only consequential diagnostic ambiguity).
+9. Any lost telemetry makes a transaction fail (business auditing/regulated events may explicitly require durability; REL-020 is conditional).
+10. All external monitoring must run on a physically separate network (independent failure visibility can be achieved with protected silence alarms and external checks).
+11. All objects must depend only on abstract interfaces, regardless of cohesion, actual change patterns or test cost (overly broad DI prescription).
+12. Every system integration must be replaced with asynchronous messaging (synchronous protocols can be well-defined and appropriate).
+13. Any direct database read by another app is wrong (governed analytics/read models and explicit shared data contracts may be valid).
+14. Every deployment must be zero-downtime with no human approval (availability requirements, maintenance contracts and safety/regulatory approvals vary).
+
+### Final integration reconciliation
+- Renamed the original `signals/architecture/AR-024.md` candidate to **`signals/architecture/RI-AR-001.md`** because `AR-024` now exists on `master` with a different meaning. Its diagnostic content and first-edition attribution were retained. This avoids overwriting a canonical signal after parallel PR merges.
+- Testing signals use **`RI-TE-001`** and **`RI-TE-002`**, because Clean Code and xUnit book PRs own other newly allocated `TE-0xx` identifiers.
+- Citation metadata has been normalized to **one book entry per signal**, with distinct relevant chapters consolidated in the title rather than duplicated identical publication records.
+- Review again before merge if other book PRs change canonical contracts or expose *semantic* overlap; a file-path collision check alone cannot certify semantic uniqueness.
+
+
 ## Review checklist
-- [x] Chapters 1–15 examined, including chapters 1, 6 and 15 with no standalone new signal
-- [x] Batches 1–3 source-to-signal candidate decisions recorded
-- [x] Batches 1–3 cross-PR file path check, including xUnit and Clean Code test signal ID conflicts; recheck at final integration
-- [x] Batch 1 Supporting Publications cite first edition, 2007
-- [ ] Actionable detection, uncertainty, consequences, contextual remediation and exceptions
-- [x] Batches 1–3 static metadata/publication audit: 38 new + 18 modified signal documents; full repository tests not executed
-- [ ] Entire book final review, PR kept draft until complete
+- [x] All 18 numbered chapters examined, including chapters 1, 6 and 15 with no standalone new signal
+- [x] All four batches' source-to-signal candidate decisions recorded
+- [x] Cross-PR file path check completed for every open signal PR; renamed colliding AR-024 to RI-AR-001, isolated test IDs; recheck at final merge
+- [x] All Supporting Publications checked against first edition, 2007; single book record per signal
+- [x] All 53 newly added records have Problem, Consequences, Detection, Remediation and Exceptions, with contextual evidence criteria
+- [x] Full static metadata/publication audit: 53 new + 22 modified existing signal documents; full repository build/tests still unverified
+- [x] Entire book final editorial audit complete; PR remains Draft pending external review and CI
 
 ## Pending concerns
-Open sibling PRs can contain semantically overlapping signals absent from master. Record cross-PR candidates for reconciliation after merges rather than copying records or manufacturing duplicate IDs.
+Other book PRs may introduce semantic overlap after this review. Before merge, reconcile newly updated master and rerun any repository content validators; no automatic merge or READY transition is authorized.
