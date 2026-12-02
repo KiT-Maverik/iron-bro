@@ -16,6 +16,8 @@ supportingPublications:
     link: https://refactoring.guru/smells/feature-envy
   - title: "Refactoring.Guru — Move Method"
     link: https://refactoring.guru/move-method
+  - title: "Clean Code (2nd ed.), Chapter 13 — Clean Classes: Moving isLate and calculateLateFine toward their domain owner, pp. 275–284"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
 reporter: null
 ---
 
@@ -28,6 +30,8 @@ A method repeatedly reads another object's fields, extracts several values, and 
 When the other class changes its representation or invariants, the envious method and other clients must change with it. Repeated client-side calculations can diverge from the data owner's rules; tests of that rule depend on an unrelated service and its setup.
 
 ## Detection
+
+Chapter 13 traces the library HoldingService's `isLate` predicate: it asks a Holding for several dates to decide a rule that may change with Holding policy, so moving the predicate to Holding makes the ownership clear. The later late-fine example reveals a further reason to move calculation toward MaterialType and its Strategy. Identify the **changing domain rule** and true owner, not merely a method making several property accesses; cross-domain orchestration or external reporting can remain valid.
 1. Select a suspect method and identify the objects whose data and methods it accesses. Does most substantive work derive from another object's state rather than the method owner's responsibilities? Compare fields read, transformations performed and actual reasons for change; raw access counts are only clues.
 2. Trace callers and the likely change owner. For example, if `InvoiceExporter` calculates an invoice's overdue status from invoice dates and terms, check whether the invoice domain owns that rule and whether other clients recompute it. If the exporter merely formats already-computed status, it may be correctly placed.
 3. Verify that moving the operation would reduce dependencies without importing exporter-specific formatting, I/O or unrelated collaborators into the domain object. A functional core that deliberately operates on immutable records is also a counterexample.
