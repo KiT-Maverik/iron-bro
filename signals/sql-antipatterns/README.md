@@ -37,10 +37,22 @@ CC-015 exists on PR #31's separate branch, not in the ancestry of this PR. To pr
 
 Extend the existing detection to inspect effective SQL column types and ORM conversions/aggregations: approximate binary representation may violate exact decimal requirements, including nonmonetary quantities. Extend remediation to choose DECIMAL/NUMERIC with sufficient precision/scale or validated fixed-point units, inspect rounding on conversion, and verify representative aggregates, range and migration results. Retain scientific/approximate measurement exceptions. This source supports the more general exact-decimal contract; do not treat every SQL FLOAT spelling as equivalent across engines. **Pending application to the canonical file**, not counted as an updated signal. No duplicate signal is created.
 
+## Batch 3 — chapters 12–16 (pp. 139–189)
+
+| Chapter | Disposition |
+| --- | --- |
+| 12. Phantom Files, 139–147 | SQLA-011: externally stored referenced objects without coordinated lifecycle. Includes deletion, isolation, rollback, backup/restore, access and reference validity. BLOBs are an option, not a mandate. |
+| 13. Index Shotgun, 148–160 | SQLA-012: unjustified index maintenance; DB-005 enriched for missing or unusable access paths and workload-based index choice. |
+| 14. Fear of the Unknown, 162–172 | SQLA-013: incorrect SQL three-valued logic; SQLA-014: ordinary stored values used as absence sentinels. Distinct mechanisms and fixes. |
+| 15. Ambiguous Groups, 173–182 | SQLA-015: representative-row ambiguity, functional dependencies, tie handling and unrelated maxima. |
+| 16. Random Selection, 183–189 | SQLA-016: expensive randomization; SQLA-017: sampling distribution mismatch; DB-002 enriched for loading all candidates in application memory. |
+
+Editorial scope: keep query-plan evidence in DB-005; index-maintenance costs require separate evidence. SQLA-011 is specifically a persistent database-to-object reference lifecycle, not every non-atomic operation. SQLA-014 concerns persisted absence, not generic error return sentinels (RG-RT-020 in PR #30); no duplicate generic sentinel record. SQLA-015 differs from a generic uniqueness assumption (CC-014) by targeting selection of a row corresponding to a group extremum. The modern object-storage coordination, window-function and sampling alternatives are editorial remediation extensions; the source establishes the underlying failure mechanism. In particular, no 2010 vendor-support claims or off-by-one offset examples are copied as current recommendations.
+
 ## Remaining reading
 
 - [x] Chapters 7–11
-- [ ] Chapters 12–16
+- [x] Chapters 12–16
 - [ ] Chapters 17–21
 - [ ] Chapters 22–25 and Appendix A (normalization)
 - [ ] Appendix B: bibliography review and final semantic deduplication

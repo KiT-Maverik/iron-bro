@@ -1,6 +1,6 @@
 # Engineering review signals — provisional catalog
 
-**228 candidate signals** organized into 16 review-category directories and an additional SQL Antipatterns source group. IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
+**235 candidate signals** organized into 16 review-category directories and an additional SQL Antipatterns source group. IDs and legacy `AP-xxx` mapping are stable. This is conversation preservation, not an independently tested rule set.
 
 ## How to interpret a candidate
 
