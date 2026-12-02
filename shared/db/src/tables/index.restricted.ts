@@ -1,5 +1,7 @@
 export { Signals_Table } from './signal.table';
 export { SignalSets_Table } from './signalSet.table';
+export { Books_Table } from './book.table';
+export { SignalBooks_Table } from './signalBook.table';
 export { SignalSetStatistics_Table } from './signalSetStatistics.table';
 export { SignalProposals_Table } from './signalProposal.table';
 export { ReviewSessions_Table } from './reviewSession.table';
