@@ -17,11 +17,11 @@ One **draft PR** for all 18 chapters. Analyze sequentially in batches of five; a
 | 3 | Introducing Stability | Analyzed | REL-002 and REL-006; resilience and longevity framing |
 | 4 | Stability Antipatterns | Analyzed | REL-002–005, REL-007–009, RI-TE-001; existing signal attribution |
 | 5 | Stability Patterns | Analyzed | REL-004, REL-006, REL-007, RI-TE-001; existing signal attribution |
-| 6 | Stability Summary | Pending | — |
-| 7 | Case Study: Trampled by Your Own Customers | Pending | — |
-| 8 | Introducing Capacity | Pending | — |
-| 9 | Capacity Antipatterns | Pending | — |
-| 10 | Capacity Patterns | Pending | — |
+| 6 | Stability Summary | Analyzed | No standalone signal; reiterates failure inevitability and contextual design judgment |
+| 7 | Case Study: Trampled by Your Own Customers | Analyzed | REL-010–012, PERF-002, RI-TE-002; AR-015, SE-008 |
+| 8 | Introducing Capacity | Analyzed | Capacity/constraint analysis supports PERF-001 and RI-TE-002; no standalone conceptual signal |
+| 9 | Capacity Antipatterns | Analyzed | PERF-001, PERF-003, PERF-006–007; REL-010–011; DB-001/005, SE-002, API-010 |
+| 10 | Capacity Patterns | Analyzed | PERF-002, PERF-004–005, REL-013; REL-002/005/006, DB-010 |
 | 11 | Networking | Pending | — |
 | 12 | Security | Pending | — |
 | 13 | Availability | Pending | — |
@@ -116,10 +116,103 @@ One **draft PR** for all 18 chapters. Analyze sequentially in batches of five; a
 - CI/check-runs are **not configured or not yet reported for this head** at the time of checking; do not call the full repository test suite green. No local complete checkout/build was available through this GitHub connector.
 - The external bibliographic link resolves to a 2007 first-edition Open Library record. Section references follow the user-provided 2007 PDF.
 
+## Batch 2: chapters 6–10 — completed
+
+**Scope:** Stability Summary; Trampled by Your Own Customers; Introducing Capacity; Capacity Antipatterns; Capacity Patterns. Source is the user-provided **2007 first edition**, PDF pages/printed pages **144–217**. Twelve new signals, seven existing signals substantively enriched, seven existing signals given Supporting Publications references only. All 5 chapters analyzed, including chapter 6 with no new signal.
+
+### New signals
+| Signal | Diagnostic mechanism | Source |
+| --- | --- | --- |
+| REL-010 | Session allocated by anonymous, cookie-less, error or other stateless request | Ch. 7 §§7.4–7.5; Ch. 9 §9.3 |
+| REL-011 | Large serialized session data multiplied by request-time replication | Ch. 7 §§7.4, 7.6; Ch. 9 §9.4 |
+| REL-012 | QA validation topology fails to exercise critical production network/cluster differences | Ch. 7 §§7.2–7.3 |
+| REL-013 | Mutable cached data outlives required freshness without invalidation | Ch. 10 §10.2 |
+| PERF-001 | Per-instance connection pool maxima multiply beyond backend budget across replicas | Ch. 9 §9.1; Ch. 10 §10.1 |
+| PERF-002 | Shared infrequently updated content unnecessarily rendered or computed per request | Ch. 7 §7.6; Ch. 10 §10.3 |
+| PERF-003 | Consumer makes N+1 calls over a remote service API instead of a bounded batch | Ch. 9 §9.9 |
+| PERF-004 | Cheap/rarely reused entries do not justify cache maintenance and memory overhead | Ch. 10 §10.2 |
+| PERF-005 | Cache invalidation synchronizes repeated hot-key fetches against origin | Ch. 10 §10.2 |
+| PERF-006 | Excessively large cookies are resent and parsed across requests | Ch. 9 §9.10 |
+| PERF-007 | Unchanged UI state triggers redundant background requests | Ch. 9 §9.3 |
+| RI-TE-002 | Load tests simulate polite cookie-aware clients but omit plausible real-world noise | Ch. 7 §§7.3–7.5; Ch. 8 §§8.1–8.2 |
+
+### Existing signals: substantive enrichment (7)
+| Existing ID | Substantive improvement and book attribution |
+| --- | --- |
+| REL-005 | Chapter 10 §10.1: a poisoned pooled connection returned repeatedly can cause disproportionate failures; extended pool-error validation and replacement criteria |
+| REL-006 | Chapters 9 §9.8 and 10 §10.2: historical transaction data retention and effective cache budget/lifecycle checks |
+| DB-005 | Chapters 9 §§9.7–9.8: compare SQL execution plans against representative production-sized cardinalities and dynamic query shapes, not a rule against handwritten SQL |
+| TE-021 | Chapters 9 §§9.7–9.8: data-volume and distribution realism for performance-sensitive fixtures; distinguish RI-TE-002's traffic mix |
+| SE-002 | Chapter 9 §9.10: cookies holding client-modifiable prices, permissions and authoritative business data must not bypass server validation |
+| API-010 | Chapter 9 §9.10: browser-retained serialized state/cookies can outlive releases and break parser schema compatibility |
+| AR-015 | Chapter 7 §7.2: independently maintained repeated environment-specific secrets/hostnames are sources of configuration drift; distinct from intentional override references |
+
+### Existing signals: publication only (7)
+| Existing ID | Source | Deduplication reason |
+| --- | --- | --- |
+| REL-002 | Ch. 9 §9.1, Ch. 10 §10.1 | Already describes unbounded resource checkout; not the same as aggregate connection budget PERF-001 |
+| BE-008 | Ch. 7 §§7.4–7.5, Ch. 8 §8.2 | Already covers unbounded admission/queueing after overload |
+| SE-008 | Ch. 7 §7.2 | Already covers real secrets stored in source control |
+| BE-001 | Ch. 9 §9.6 | Repeated browser reload can duplicate side effects; existing retry/idempotency signal |
+| SE-015 | Ch. 7 §§7.4–7.6 | Existing abuse/rate limit signal includes excessive bot and scraper demand |
+| DB-001 | Ch. 9 §9.7 | Database N+1 already covered separately from new network-RPC PERF-003 |
+| DB-010 | Ch. 10 §10.1 | Existing per-request database client/pool construction already covers connection setup waste |
+
+### Section-by-section analysis decisions
+| Chapter/section | Outcome and explanation |
+| --- | --- |
+| 6 — Stability Summary | No new signal. Failure inevitably occurs over many requests; whether resilience investment is justified is an engineering trade-off, not an isolated repository defect. Existing chapter 1–5 signals cover mechanisms. |
+| 7.1–7.2 — Launch / Aiming for QA | REL-012 for production/test topology mismatch; AR-015 and SE-008 for scattered overrides and secrets. Launch ceremony, team size and Conway's law are context, not independent signals. |
+| 7.3 — Load Testing | RI-TE-002; sessions and "concurrent users" alone poorly represent workload and resource costs. Retain script mix, think times and realistic production demand evidence. |
+| 7.4–7.5 — Murder by the Masses / Testing Gap | REL-010 and RI-TE-002 for no-cookie/invalid-URL traffic, BE-008 and SE-015 existing for overload and abuse controls. Do not universalize the exact historical retailer's session counts or CAPTCHA/cookie rules. |
+| 7.6 — Aftermath | REL-011 for large replicated session objects; PERF-002 for unchanged dynamic homepage. Ad hoc throttling and loss of failover are consequences, not universally prescribed fixes. |
+| 8.1–8.4 — Definitions, Constraints, Interrelations, Scalability | PERF-001 and RI-TE-002 use system-wide demand and bottleneck reasoning. Not a new signal merely because software can scale horizontally/vertically or throughput depends on workload. |
+| 8.5–8.6 — Capacity Myths / Summary | Large resource multipliers inform PERF-001–002; no invariant based on 2007 CPU, SAN, bandwidth pricing or fixed capacity estimates. |
+| 9.1 — Resource Pool Contention | PERF-001 newly captures aggregate pool budget, REL-002 already captures unbounded acquisition waits. Pool size cannot be chosen independently of backend capacity. |
+| 9.2 — Excessive JSP Fragments | Historically specific permanent-generation/JSP-class loading behavior; broader unbounded retention already in REL-006. No unqualified "JSP fragment" rule. |
+| 9.3 — AJAX Overkill | PERF-007 for redundant requests, REL-010 where background calls create new sessions; old "AJAX vs HTML" and universal JSON-over-HTML opinions not converted to rules. |
+| 9.4 — Overstaying Sessions | REL-011 addresses material payload/retention overhead; the book's hard-coded short session timeout heuristics are not universal across security and UX requirements. |
+| 9.5 — Wasted Space in HTML | Avoid historical spacer GIF/HTML table rules; inspect actual payload and rendering budgets. Not enough evidence for a separate unavoidable code smell without measurable waste. |
+| 9.6 — The Reload Button | BE-001 already covers repeatable side effects; users pressing reload is not a code defect. |
+| 9.7 — Handcrafted SQL | DB-001 and DB-005 plus TE-021. Handwritten SQL is not intrinsically wrong; use representative query plans, data and actual access patterns. |
+| 9.8 — Database Eutrophication | REL-006 and DB-005 capture long-run growth and plan effects; archival and partitioning remain context-sensitive. |
+| 9.9 — Integration Point Latency | New PERF-003 for per-element network/RPC round trips; DB-001 stays scoped to actual database query N+1. |
+| 9.10 — Cookie Monsters | New PERF-006 for large repeated cookie payload; existing SE-002 and API-010 address authoritative untrusted client state and format compatibility respectively. |
+| 10.1 — Pool Connections | PERF-001, REL-002, REL-005 and DB-010; avoid universal "pool all connections" and unqualified "pool size = request thread count" rules. |
+| 10.2 — Use Caching Carefully | PERF-004 (low-value cache), PERF-005 (reload stampede), REL-013 (stale mutable cache) and REL-006 (unbounded retention) each have distinct diagnostics. |
+| 10.3 — Precompute Content | PERF-002 when content changes less frequently than requests and computation matters; fully dynamic output can be legitimate for personalized or volatile state. |
+| 10.4–10.5 — Garbage Collector / Summary | Monitoring memory/GC is valuable, but 2007 JVM generation flags, SoftReference prescriptions and fixed GC target percentages are not universal modern rules. No new signal. |
+
+### Rejected / consolidated candidate groups (at least 13)
+1. Capacity can be inferred directly from session count or "concurrent users" — metric misconception, included in RI-TE-002 evaluation rather than standalone defect.
+2. Always maximize connection-pool size to match request handlers — can overload downstream; contextual PERF-001.
+3. "All JSP fragments are bad" or disable historical JDK class GC — outdated implementation-specific prescription; monitor real memory behavior under REL-006.
+4. Avoid AJAX itself, serialize every web interaction as page navigation — stylistic/UX trade-off, not code smell; PERF-007 targets truly redundant requests.
+5. Every session should time out after a single standard deviation of think time — domain-specific 2007 heuristic, not universal.
+6. Whitespace, spacer GIFs or HTML table layout always constitute a capacity defect — old delivery-era techniques and absence of evidence; focus on measured impact.
+7. Handcrafted SQL is necessarily inferior to ORM output — unsupported absolute claim; DB-005/DB-001 use query evidence.
+8. A specific DBA must own every index — organizational workflow, not repository-detectable signal.
+9. Always partition, purge or move every historical record off transactional databases — retention/consistency/business trade-offs; REL-006 investigates actual growth and needs.
+10. User pressing reload is a defect — user behavior; check non-idempotent effects via BE-001.
+11. Cookies must contain only session identifiers — modern signed, encrypted or bounded stateless tokens can be valid; PERF-006/SE-002 are evidence- and trust-boundary-based.
+12. All data should always be cached or precomputed — misses, freshness and complexity can outweigh gains; PERF-002/004/013 constrain claims.
+13. SoftReference, JDK 1.4/5 flags and a universal GC utilization threshold are mandatory — historically specific and obsolete across runtimes.
+14. Every ordinary object pool is wrong — context-dependent creation costs, false positive without measured overhead.
+15. Never serve reports from a transactional database — better investigated through measurable query contention and workload budget, not universal separation.
+16. Every stale cached value is a defect — only where freshness contract is violated (REL-013).
+
+### Cross-book consistency and limitations
+- `RI-TE-001` is the prior batch's integration-fault test signal. It was renamed from `TE-025` **because PR #47 already uses TE-025–TE-039**; new `RI-TE-002` keeps the dedicated, collision-resistant namespace.
+- The 2007 examples describe J2EE, Oracle 9i, permanent generation, RMI, early AJAX, dial-up and SAN assumptions. Signal definitions generalize only observable mechanisms; historical constants and vendor recommendations do not become validation thresholds.
+- Some tests require deployment manifests, traffic models or production metrics not present in the inspected repository. Agent guidance explicitly treats missing operational evidence as an **unverified hypothesis**, not a confirmed defect.
+- Report exact source chapters instead of invented page ranges; citations use the Open Library edition record and do not redistribute source text.
+- As other in-progress book PRs merge, check semantic overlaps and resolve further ID collisions before final merge; batch 2 catalog validation is recorded separately.
+
+
 ## Review checklist
-- [x] Chapters 1–5 examined, including chapter 1 with no new signal
-- [x] Batch 1 source-to-signal candidate decisions recorded
-- [x] Batch 1 cross-PR ID check completed (RI-TE-001 avoids conflict with PR #31); recheck at integration
+- [x] Chapters 1–10 examined, including chapters 1 and 6 with no standalone new signal
+- [x] Batches 1 and 2 source-to-signal candidate decisions recorded
+- [x] Batch 1 and 2 cross-PR collision check: RI-TE-001 avoids TE-025 conflict with xUnit PR #47; recheck at final integration
 - [x] Batch 1 Supporting Publications cite first edition, 2007
 - [ ] Actionable detection, uncertainty, consequences, contextual remediation and exceptions
 - [x] Batch 1 metadata and publication presence checked statically (10 new + 8 modified records); full repository tests not executed
