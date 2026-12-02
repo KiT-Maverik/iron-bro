@@ -25,11 +25,11 @@
 | 8 | How Do I Add a Feature? | **Reviewed (batch 2)** — TDD and inheritance-based extension; no universal TDD/LSP signal; overlaps with open PR #30 |
 | 9 | I Can't Get This Class into a Test Harness | **Reviewed (batch 2)** — LC-002 and TE-006 enriched; constructor/global/parameter problems largely covered |
 | 10 | I Can't Run This Method in a Test Harness | **Reviewed (batch 2)** — LC-001, LC-002, TE-006 and AR-017 enriched; sealed vendor API boundaries cross-map to PR #31 |
-| 11 | I Need to Make a Change. What Methods Should I Test? | Not reviewed |
-| 12 | I Need to Make Many Changes in One Area | Not reviewed |
-| 13 | I Need to Make a Change, but I Don't Know What Tests to Write | Not reviewed |
-| 14 | Dependencies on Libraries Are Killing Me | Not reviewed |
-| 15 | My Application Is All API Calls | Not reviewed |
+| 11 | I Need to Make a Change. What Methods Should I Test? | **Reviewed (batch 3)** — new LC-006, enriched LC-001; impact-path reasoning and false-positive lifecycles |
+| 12 | I Need to Make Many Changes in One Area | **Reviewed (batch 3)** — enriched TE-002 and AR-005; interception/pinch points as test selection techniques |
+| 13 | I Need to Make a Change, but I Don't Know What Tests to Write | **Reviewed (batch 3)** — new LC-007, enriched TE-021; cross-PR CC-023/CC-037 follow-up |
+| 14 | Dependencies on Libraries Are Killing Me | **Reviewed (batch 3)** — enriched LC-002 and TE-006; overlaps with PR #31 CC-031/CC-032 |
+| 15 | My Application Is All API Calls | **Reviewed (batch 3)** — enriched AR-005, TE-006, LC-002; core business responsibility versus API mechanics |
 | 16 | I Don't Understand the Code Well Enough to Change It | Not reviewed |
 | 17 | My Application Has No Structure | Not reviewed |
 | 18 | My Test Code Is in the Way | Not reviewed |
@@ -98,5 +98,33 @@
 - PR #31: CC-023, CC-037, CC-035, CC-048 and CC-031 may receive book references once integrated.
 - PR #30: source evidence about inheritance and substitutability from Chapter 8 can support an existing inheritance misuse signal if semantically equivalent.
 
-**Next batch:** Chapters 11–15.
+## Batch 3 — Chapters 11–15
+
+**New:** LC-006, LC-007 (2). **Pre-existing signals substantively enriched and cited:** TE-002, TE-006, AR-005, TE-021 (4 distinct). **This PR's previously introduced signals enriched:** LC-001 and LC-002 (2 distinct). No source-derived signal is added just because the book describes a testing technique or API wrapper.
+
+| Chapter | Evidence and candidate triage | Outcome |
+| --- | --- | --- |
+| 11 — Effect reasoning | Return values, externally modified parameter aliases, and static/global state can propagate changes far beyond a call site (pp. 151–171). An externally retained mutable list is shown as **hypothetically unsafe**, but tracing its actual creation/use reveals the example is not mutated after construction (pp. 153–157). | **New LC-006** requires a real post-handoff mutable alias and observable invariant/contract risk; **LC-001** gains effect tracing. No automatic prohibition on mutable references or a new rule requiring sketches. |
+| 12 — Interception and pinch points | Testing close to a change reduces ambiguity; a well-chosen high-level interception point can characterize a cluster, but mini-integration unit tests eventually become costly (pp. 173–184). Figures 12.5–12.7 demonstrate when one pinch point does and does not cover every effect. | **TE-002 / AR-005 enriched.** No duplicate of CC-023 or CC-037 for test-point selection; impact graph is diagnostic technique. |
+| 13 — Characterization and targeted tests | Characterization documents **actual** legacy behavior without claiming it is the **intended** behavior (pp. 185–190). Disputed outcomes should be clarified, and targeted inputs need to exercise affected paths and conversions (pp. 190–195). | **New LC-007** for evidenced misclassification of a disputed legacy baseline as a requirement; **TE-021** receives conversion-sensitive fixture criteria. Broader test gaps map to PR #31 CC-023/CC-037. |
+| 14 — Vendor-library dependencies | Uncontrolled external APIs may make separation/fakes hard; sealed/final and singleton constraints are mentioned as historical obstacles, not categorical defects (pp. 197–198). | **LC-002 / TE-006 enriched**; CC-031/CC-032 in open PR #31 already own broad vendor contract/coupling signals. No new universal ban on sealed classes. |
+| 15 — API-heavy applications | Separate a core application's meaningful policy and state transformation from send/receive and scheduling mechanics. The book compares API Skin-and-Wrap with Responsibility-Based Extraction (pp. 199–207); Figure 15.1 shows the mailing-list responsibilities. | **AR-005 / TE-006 / LC-002 enriched**; API leakage maps to CC-031 and need for regression evidence to CC-032. A one-to-one wrapper is not mandatory. |
+
+### Candidates not promoted as independent signals
+- **Affect analysis not performed**: agent investigation practice, not independently a repository defect without material missing verification; existing CC-023/CC-037 cover the risk.
+- **Pinch point not used**: a choice of test arrangement, not proof of an inadequate suite. TE-002 already covers disproportionate test scope.
+- **Moved code has no targeted branch/conversion test**: CC-037 and TE-021 cover meaningful assertions, wiring and input representativeness; no duplicate generic signal.
+- **Vendor classes are final/sealed or have nonvirtual methods**: language/interface design constraints; require demonstrated testability or change issue, not blanket condemnation.
+- **Application makes frequent API calls**: not itself a defect; investigate whether separately meaningful policy is buried (AR-005 / TE-006) or vendor contracts leak across boundaries (CC-031).
+
+### Cross-PR attribution to reconcile
+- **PR #31**: CC-023 (high-risk behavior test protection), CC-037 (behavior-preserving refactoring), CC-031 (vendor API leakage), CC-032 (consumer-specific external API tests), plus CC-048 where global mutable provider ownership truly overlaps. Add book chapters after that branch's integration, without copying its draft records.
+- **PR #30**: check related code-smell signals only when they describe the same underlying issue; do not create a proxy document solely to cite the book.
+
+### Verification and limitations
+- Reviewed the user-supplied PDF's chapter text and representative figures (12.7 on printed p. 181; 15.1 on printed p. 204), not only headings.
+- All findings describe **conditional agent-review signals**, not proven defects in an actual repository.
+- Executable formatting, build, and repository CI remain unrun; structural verification and GitHub commit checks are separate.
+
+**Next batch:** Chapters 16–20.
 
