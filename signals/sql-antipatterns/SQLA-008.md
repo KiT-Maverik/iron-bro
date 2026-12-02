@@ -7,6 +7,8 @@ categories: ["database","architecture"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 8 — Multicolumn Attributes, pp. 102–109"
     link: "https://www.pragprog.com/titles/bksqla/"
+  - title: "Bill Karwin, SQL Antipatterns (2010), Appendix A — Rules of Normalization, pp. 298–299"
+    link: "https://www.pragprog.com/titles/bksqla/"
 reporter: null
 ---
 
@@ -21,6 +23,8 @@ The schema imposes an arbitrary capacity; filtering, counting, uniqueness and de
 ## Detection
 Look for numbered columns of the same type, repeated OR predicates or code scanning slots. Determine whether the fields represent interchangeable items or distinct named roles. Check actual maximum cardinality, membership queries, duplicate rules and how a new value is inserted or removed. Confirm mismatch with required variable cardinality or constraints.
 
+Figure A.2 illustrates separating repeating groups into child rows; fixed semantically distinct roles are not repeating groups.
+
 ## Remediation
 Use a dependent table with a foreign key to the parent and suitable uniqueness, value and ordering constraints. For many-to-many links use an association table. Backfill nonempty slots, preserving order only when meaningful; validate duplicates and compare counts before switching reads.
 
@@ -29,3 +33,4 @@ Fixed semantically distinct roles such as creator, approver and assignee, or inh
 
 ## Supporting publications
 - [Bill Karwin, SQL Antipatterns (2010), Ch. 8 — Multicolumn Attributes, pp. 102–109](https://www.pragprog.com/titles/bksqla/) — Pragmatic Bookshelf, first printing, ISBN 978-1-934356-55-5.
+- [Bill Karwin, SQL Antipatterns (2010), Appendix A — Rules of Normalization, pp. 298–299](https://www.pragprog.com/titles/bksqla/)

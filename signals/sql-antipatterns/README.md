@@ -61,13 +61,34 @@ Editorial scope: keep query-plan evidence in DB-005; index-maintenance costs req
 
 Modern security supplement: [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) and [OWASP SQL Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html). The 2010 book supports the failure mechanisms, but its general-purpose salted SHA-256 example and generic input filtering guidance are not copied as contemporary primary defenses. Use an adaptive password verifier and parameterization/strict structural allowlists respectively. Search indexing, CTEs and modern object mappings are contextual alternatives rather than blanket bans. No attack payloads or actual credentials are included.
 
+## Batch 5 — chapters 22–25 and Appendix A (pp. 250–308)
+
+| Source | Disposition |
+| --- | --- |
+| 22. Pseudokey Neat-Freak, 250–258 | SQLA-023: gap-filling identity reassignment; DB-006: concurrent gap allocation; SQLA-027: result ordering distinct from surrogate identity. CA-023 covers serialized code identifiers, not runtime row identity reuse. |
+| 23. See No Evil, 259–265 | AR-014: unchecked database return status and exceptions; SE-004 and SE-017: safe diagnostic context and separation of internal SQL diagnostics from public errors. No duplicate error-handling signal. |
+| 24. Diplomatic Immunity, 266–277 | SQLA-024: missing versioned schema reproduction; SQLA-025: missing database-owned contract verification; DO-003, TE-017 and TE-020 enriched for database documentation, negative cases and isolation. |
+| 25. Magic Beans, 278–292 | SQLA-026: generic CRUD bypass of business operations; TE-006: domain testability. Related CC-036 (PR #31), CC-054 (PR #39) and CC-027 (PR #31) require separate-branch attribution review. Active Record is not prohibited. |
+| Appendix A, 294–308 | SQLA-027: implicit row ordering; SQLA-028: functional dependencies and update anomalies; SQLA-029: independent relationship sets. SQLA-001, 003, 006, 007, 008, 020 and AR-015 enriched. 1NF repeating groups map to SQLA-001/008; 2NF/3NF/BCNF to SQLA-028; independent relationships in the 4NF/5NF examples to SQLA-029. DKNF and 6NF are contextual theory, not standalone defects. No mandatory highest normal form or unsupported generalization of the book's simplified examples. |
+
+Appendix A figures A.2 (p. 299), A.3–A.5 (pp. 301–303) and A.6–A.7 (pp. 305–306) illustrate repeating groups, inconsistent repeated facts and independent relationships respectively. Assess actual functional/multivalued/join dependencies; the figures provide concrete examples, not proof that every ternary table is decomposable.
+
+### Appendix B — bibliography (pp. 309–310)
+
+Screened all 16 bibliography entries as possible future independent source audits. Particularly relevant: Codd's relational model paper; Celko's trees/hierarchies and SQL programming style; Goldberg's floating-point paper; Fowler's enterprise application architecture; Evans' domain-driven design; Gulutzan/Pelzer's SQL performance tuning; Schwartz et al.'s High Performance MySQL; and Tropashko's SQL Design Patterns. Remaining works cover general antipatterns, software engineering, security, Rails and OO design. Bibliography presence alone does not establish that a publication supports a specific signal; no uninspected secondary publication was added as direct evidence. Separate source research is outside this book audit.
+
+### Remaining cross-PR attribution and integration
+
+CC-015 remains staged above. For CC-027, CC-036 and CC-054, Chapter 25 (pp. 282–292) supports narrower persistence/domain coupling, bypassed policies and domain dependency boundaries; review their full canonical text before adding citations in owning branches or after merge. SQLA-026 targets a distinct reachable CRUD bypass rather than generic layer coupling. API-002 covers unstable pagination; SQLA-027 covers non-pagination order-dependent reads. CA-034 covers exclusion of generated migrations from review, not missing reproducible schema history. Do not copy sibling records into this child. Full cross-PR semantic audit and CI remain open.
+
 ## Remaining reading
 
 - [x] Chapters 7–11
 - [x] Chapters 12–16
 - [x] Chapters 17–21
-- [ ] Chapters 22–25 and Appendix A (normalization)
-- [ ] Appendix B: bibliography review and final semantic deduplication
+- [x] Chapters 22–25 and Appendix A (normalization)
+- [x] Appendix B: bibliography screened
+- [ ] Final cross-PR semantic deduplication, pending attribution, parent synchronization and executable validation
 
 ## Integration boundaries
 

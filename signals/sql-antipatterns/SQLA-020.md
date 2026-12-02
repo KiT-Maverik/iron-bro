@@ -7,6 +7,8 @@ categories: ["database","reliability"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 19 — Implicit Columns, pp. 214–220"
     link: "https://www.pragprog.com/titles/bksqla/"
+  - title: "Bill Karwin, SQL Antipatterns (2010), Appendix A — Rules of Normalization, p. 295"
+    link: "https://www.pragprog.com/titles/bksqla/"
 reporter: null
 ---
 
@@ -19,6 +21,8 @@ An INSERT omits the target columns or a wildcard projection is consumed by ordin
 Adding or rearranging columns can break inserts or map values to wrong fields; joined duplicate names can overwrite values in some drivers. Newly added fields can accidentally become part of an externally visible contract.
 
 ## Detection
+Do not treat physical column position as a domain identity; inspect any explicit positional contract before reporting.
+
 Inspect positional inserts, INSERT SELECT mappings, wildcard projections, ordinal row access and driver result mapping. Trace the consumer's actual output contract and reproduce a plausible additive/reordered schema change or ambiguous joined result name. Confirm a dependency on physical layout or unintended output shape rather than merely detecting SELECT *.
 
 ## Remediation
@@ -29,3 +33,4 @@ Ad hoc inspection, controlled bulk imports with a versioned column-order contrac
 
 ## Supporting publications
 - [Bill Karwin, SQL Antipatterns (2010), Ch. 19 — Implicit Columns, pp. 214–220](https://www.pragprog.com/titles/bksqla/) — Pragmatic Bookshelf, first printing, ISBN 978-1-934356-55-5.
+- [Bill Karwin, SQL Antipatterns (2010), Appendix A — Rules of Normalization, p. 295](https://www.pragprog.com/titles/bksqla/)
