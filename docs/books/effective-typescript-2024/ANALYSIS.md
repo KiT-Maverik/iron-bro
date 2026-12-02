@@ -1,0 +1,176 @@
+# Effective TypeScript (2nd edition) — Iron Bro signal extraction audit
+
+## Bibliography and boundaries
+
+- **Book:** Dan Vanderkam, *Effective TypeScript: 83 Specific Ways to Improve Your TypeScript*, second edition, O'Reilly Media, May 2024.
+- **Public source analyzed:** the [author's companion repository](https://github.com/danvk/effective-typescript), with 83 numbered "Things to Remember" summaries and TypeScript code samples. The companion README says these samples were checked using TypeScript **5.4.5** and strict mode unless noted.
+- **Source limitation:** the companion repository is **not the full book**. Findings and citations below derive from its per-item summaries and examples, not from unseen prose, chapter pages or unverified book statements. We do not invent printed page references.
+- **Base/catalog:** `KiT-Maverik/iron-bro` branch `master`; a dedicated draft PR and branch `content/effective-typescript-2e` carry all batches.
+- **Method:** examine ten numbered items per batch (last batch: 81–83), seek the code-level cause and context gate, search for semantic overlaps, create only distinct actionable signals, and cite each source in its corresponding `supportingPublications`. No ranking by number of new signals.
+- **Review caution:** these samples target TS 5.4.5. Check compiler/tool version-sensitive claims separately before making them universal. No full-book fidelity is claimed.
+
+## Batch progress
+
+| Batch | Items | Status | New | Existing substantively enriched | Publication-only on existing | Rejected/no separate signal |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 1 | 1–10 | Complete (companion source) | 3 | 3 | 0 | 3 |
+| 2 | 11–20 | Pending | — | — | — | — |
+| 3 | 21–30 | Pending | — | — | — | — |
+| 4 | 31–40 | Pending | — | — | — | — |
+| 5 | 41–50 | Pending | — | — | — | — |
+| 6 | 51–60 | Pending | — | — | — | — |
+| 7 | 61–70 | Pending | — | — | — | — |
+| 8 | 71–80 | Pending | — | — | — | — |
+| 9 | 81–83 | Pending | — | — | — | — |
+
+A source item may map to another signal created in the *same* batch without incrementing the "new signal" count twice.
+
+## Batch 1 (Items 1–10): decisions and evidence
+
+| Item | Disposition | Canonical signal / reason |
+| ---: | --- | --- |
+| 1 | Not promoted | Relationship between TypeScript and JavaScript is foundational explanation, not an independently detectable defect. The relevant runtime-type misconception is investigated more precisely under Item 3 / TY-013. |
+| 2 | Enrich existing | **TY-011**: compiler options disabling `noImplicitAny`, `strictNullChecks` or broad `strict` checks without a bounded rationale are one manifestation of unjustified safety suppression. Check effective configuration and migration exceptions; do not create a duplicate. |
+| 3 | New | **TY-013**: erased/static types cannot validate external runtime JSON or API responses; source includes a typed `fetch` response and illustrates the type/runtime boundary. Distinguish unsafe assertions (TY-001), schema/type duplication (TY-004) and CI emit gates. |
+| 4 | New | **TY-014**: TypeScript structural compatibility can admit a plain object to a class-typed contract without the constructor's range check; only actionable when a consumer depends on that construction invariant. Structural mocks and extra properties are not inherently wrong. |
+| 5 | Enrich existing | **TY-002**: the source's `any` examples show loss of checking, refactor protection and reliable contracts; distinguish safe `unknown` and deliberate migration/interop cases. |
+| 6 | Not promoted | Using editor/language-service exploration and refactoring features is workflow education, not a stable code-level problem unless a separate repository-visible failure mode is shown. |
+| 7 | Not promoted | Sets-of-values and assignability rules are necessary conceptual background; no distinct repo-observable engineering failure follows from not following this explanation alone. |
+| 8 | Map to newly created signal | **TY-013** (second supporting item): erased type/value distinction underlies invalid runtime checks. Example failures are generally caught by TypeScript, so no duplicate "type-space confusion" record. Also relevant to the boundary examples in Item 3. |
+| 9 | Enrich existing | **TY-001**: annotation vs assertion; a type assertion on freshly constructed object literals may mask missing required fields/excess-property checks. Keep legitimate interoperability assertions with proved invariants. |
+| 10 | New | **TY-015**: boxed object wrapper types in APIs designed for primitives lead to assignability and runtime semantic differences. Distinguish intentional wrappers and normal `Symbol()`/`BigInt()` function calls. |
+
+### Batch 1 result
+
+- **3 new records:** `TY-013`, `TY-014`, `TY-015`.
+- **3 existing records enriched and directly attributed:** `TY-001`, `TY-002`, `TY-011`.
+- **0 publication-only changes to preexisting records:** every preexisting record updated received added diagnostic/remediation/exception detail.
+- **3 items without separate actionable signals:** 1, 6, 7.
+- **1 item additionally attributed to a record created in this batch:** 8 -> TY-013.
+- **Source attribution:** all 3 new signals and all 3 enriched signals cite relevant individual companion files.
+- **Open limits:** no printed pagination or full-book prose verification; TypeScript behavior should be evaluated using the analyzed project's compiler version. Cross-PR duplication should be rechecked before final merge.
+- **Next:** Items 11–20. Do not merge this PR before explicit owner approval.
+
+## Complete companion-repository table of contents and review status
+
+### Chapter 1: Getting to Know TypeScript
+
+- [1. Understand the Relationship Between TypeScript and JavaScript](https://github.com/danvk/effective-typescript/blob/main/samples/ch-intro/ts-vs-js.md) — analyzed
+- [2. Know Which TypeScript Options You're Using](https://github.com/danvk/effective-typescript/blob/main/samples/ch-intro/which-ts.md) — analyzed
+- [3. Understand That Code Generation Is Independent of Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-intro/independent.md) — analyzed
+- [4. Get Comfortable with Structural Typing](https://github.com/danvk/effective-typescript/blob/main/samples/ch-intro/structural.md) — analyzed
+- [5. Limit Use of the `any` Type](https://github.com/danvk/effective-typescript/blob/main/samples/ch-intro/any.md) — analyzed
+
+### Chapter 2: TypeScript's Type System
+
+- [6. Use Your Editor to Interrogate and Explore the Type System](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/editor.md) — analyzed
+- [7. Think of Types as Sets of Values](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/types-as-sets.md) — analyzed
+- [8. Know How to Tell Whether a Symbol Is in the Type Space or Value Space](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/type-value-space.md) — analyzed
+- [9. Prefer Type Annotations to Type Assertions](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/prefer-declarations-to-assertions.md) — analyzed
+- [10. Avoid Object Wrapper Types (String, Number, Boolean, Symbol, BigInt)](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/avoid-object-wrapper-types.md) — analyzed
+- [11. Distinguish Excess Property Checking from Type Checking](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/excess-property-checking.md) — pending
+- [12. Apply Types to Entire Function Expressions When Possible](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/type-entire-functions.md) — pending
+- [13. Know the Differences Between `type` and `interface`](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/type-vs-interface.md) — pending
+- [14. Use `readonly` to Avoid Errors Associated with Mutation](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/readonly.md) — pending
+- [15. Use Type Operations and Generic Types to Avoid Repeating Yourself](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/map-between-types.md) — pending
+- [16. Prefer More Precise Alternatives to Index Signatures](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/index-for-dynamic.md) — pending
+- [17. Avoid Numeric Index Signatures](https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/number-index.md) — pending
+
+### Chapter 3: Type Inference and Control Flow Analysis
+
+- [18. Avoid Cluttering Your Code with Inferable Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/avoid-inferable.md) — pending
+- [19. Use Different Variables for Different Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/one-var-one-type.md) — pending
+- [20. Understand How a Variable Gets Its Type](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/widening.md) — pending
+- [21. Create Objects All at Once](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/all-at-once.md) — pending
+- [22. Understand Type Narrowing](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/narrowing.md) — pending
+- [23. Be Consistent in Your Use of Aliases](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/avoid-aliasing.md) — pending
+- [24. Understand How Context Is Used in Type Inference](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/context-inference.md) — pending
+- [25. Understand Evolving Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/evolving-any.md) — pending
+- [26. Use Functional Constructs and Libraries to Help Types Flow](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/functional-libraries.md) — pending
+- [27. Use async Functions Instead of Callbacks to Improve Type Flow](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/use-async-await.md) — pending
+- [28. Use Classes and Currying to Create New Inference Sites](https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/inference-sites.md) — pending
+
+### Chapter 4: Type Design
+
+- [29. Prefer Types That Always Represent Valid States](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/valid-states.md) — pending
+- [30. Be Liberal in What You Accept and Strict in What You Produce](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/loose-accept-strict-produce.md) — pending
+- [31. Don’t Repeat Type Information in Documentation](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/jsdoc-repeat.md) — pending
+- [32. Avoid Including `null` or `undefined` in Type Aliases](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/null-in-type.md) — pending
+- [33. Push Null Values to the Perimeter of Your Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/null-values-to-perimeter.md) — pending
+- [34. Prefer Unions of Interfaces to Interfaces with Unions](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/union-of-interfaces.md) — pending
+- [35. Prefer More Precise Alternatives to String Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/avoid-strings.md) — pending
+- [36. Use a Distinct Type for Special Values](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/in-domain-null.md) — pending
+- [37. Limit the Use of Optional Properties](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/avoid-optional.md) — pending
+- [38. Avoid Repeated Parameters of the Same Type](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/same-type-params.md) — pending
+- [39. Prefer Unifying Types to Modeling Differences](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/unify.md) — pending
+- [40. Prefer Imprecise Types to Inaccurate Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/incomplete-over-inaccurate.md) — pending
+- [41. Name Types Using the Language of Your Problem Domain](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/language-of-domain.md) — pending
+- [42. Avoid Types Based on Anecdotal Data](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/consider-codegen.md) — pending
+
+### Chapter 5: Unsoundness and the any Type
+
+- [43. Use the Narrowest Possible Scope for `any` Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-any/narrowest-any.md) — pending
+- [44. Prefer More Precise Variants of `any` to Plain `any`](https://github.com/danvk/effective-typescript/blob/main/samples/ch-any/specific-any.md) — pending
+- [45. Hide Unsafe Type Assertions in Well-Typed Functions](https://github.com/danvk/effective-typescript/blob/main/samples/ch-any/hide-unsafe-casts.md) — pending
+- [46. Use unknown Instead of `any` for Values with an Unknown Type](https://github.com/danvk/effective-typescript/blob/main/samples/ch-any/never-unknown.md) — pending
+- [47. Prefer Type-Safe Approaches to Monkey Patching](https://github.com/danvk/effective-typescript/blob/main/samples/ch-any/type-safe-monkey.md) — pending
+- [48. Avoid Soundness Traps](https://github.com/danvk/effective-typescript/blob/main/samples/ch-any/unsoundness.md) — pending
+- [49. Track Your Type Coverage to Prevent Regressions in Type Safety](https://github.com/danvk/effective-typescript/blob/main/samples/ch-any/type-percentage.md) — pending
+
+### Chapter 6: Generics and Type-Level Programming
+
+- [50. Think of Generics as Functions Between Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/functions-on-types.md) — pending
+- [51. Avoid Unnecessary Type Parameters](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/golden-rule.md) — pending
+- [52. Prefer Conditional Types to Overload Signatures](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/conditional-overload.md) — pending
+- [53. Know How to Control the Distribution of Unions over Conditional Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/control-distribution.md) — pending
+- [54. Use Template Literal Types to Model DSLs and Relationships Between Strings](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/template-dsl.md) — pending
+- [55. Write Tests for Your Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/test-your-types.md) — pending
+- [56. Pay Attention to How Types Display](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/type-display.md) — pending
+- [57. Prefer Tail-Recursive Generic Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/tail-recursion.md) — pending
+- [58. Consider Codegen as an Alternative to Complex Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-generics/codegen-alt.md) — pending
+
+### Chapter 7: TypeScript Recipes
+
+- [59. Use `never` Types to Perform Exhaustiveness Checking](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/exhaustiveness.md) — pending
+- [60. Know How to Iterate Over Objects](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/iterate-objects.md) — pending
+- [61. Use `Record` Types to Keep Values in Sync](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/values-in-sync.md) — pending
+- [62. Use Rest Parameters and Tuple Types to Model Variadic Functions](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/conditional-varargs.md) — pending
+- [63. Use Optional `never` Properties to Model Exclusive Or](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/optional-never.md) — pending
+- [64. Consider Brands for Nominal Typing](https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/brands.md) — pending
+
+### Chapter 8: Type Declarations and @types
+
+- [65. Put TypeScript and `@types` in `devDependencies`](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/dev-dependencies.md) — pending
+- [66. Understand the Three Versions Involved in Type Declarations](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/three-versions.md) — pending
+- [67. Export All Types That Appear in Public APIs](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/export-your-types.md) — pending
+- [68. Use TSDoc for API Comments](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/use-tsdoc.md) — pending
+- [69. Provide a Type for `this` in Callbacks if It's Part of Their API](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/this-in-callbacks.md) — pending
+- [70. Mirror Types to Sever Dependencies](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/mirror-types-for-deps.md) — pending
+- [71. Use Module Augmentation to Improve Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-declarations/augment-improve.md) — pending
+
+### Chapter 9: Writing and Running Your Code
+
+- [72. Prefer ECMAScript Features to TypeScript Features](https://github.com/danvk/effective-typescript/blob/main/samples/ch-write-run/avoid-non-ecma.md) — pending
+- [73. Use Source Maps to Debug TypeScript](https://github.com/danvk/effective-typescript/blob/main/samples/ch-write-run/source-maps-debug.md) — pending
+- [74. Know How to Reconstruct Types at Runtime](https://github.com/danvk/effective-typescript/blob/main/samples/ch-write-run/runtime-types.md) — pending
+- [75. Understand the DOM Hierarchy](https://github.com/danvk/effective-typescript/blob/main/samples/ch-write-run/understand-the-dom.md) — pending
+- [76. Create an Accurate Model of Your Environment](https://github.com/danvk/effective-typescript/blob/main/samples/ch-write-run/model-env.md) — pending
+- [77. Understand the Relationship Between Type Checking and Unit Testing](https://github.com/danvk/effective-typescript/blob/main/samples/ch-write-run/types-or-tests.md) — pending
+- [78. Pay Attention to Compiler Performance](https://github.com/danvk/effective-typescript/blob/main/samples/ch-write-run/performance.md) — pending
+
+### Chapter 10: Modernization and Migration
+
+- [79. Write Modern JavaScript](https://github.com/danvk/effective-typescript/blob/main/samples/ch-migrate/write-modern-js.md) — pending
+- [80. Use `@ts-check` and JSDoc to Experiment with TypeScript](https://github.com/danvk/effective-typescript/blob/main/samples/ch-migrate/jsdoc-tscheck.md) — pending
+- [81. Use `allowJs` to Mix TypeScript and JavaScript](https://github.com/danvk/effective-typescript/blob/main/samples/ch-migrate/allowjs.md) — pending
+- [82. Convert Module by Module Up Your Dependency Graph](https://github.com/danvk/effective-typescript/blob/main/samples/ch-migrate/convert-up-the-graph.md) — pending
+- [83. Don't Consider Migration Complete Until You Enable `noImplicitAny`](https://github.com/danvk/effective-typescript/blob/main/samples/ch-migrate/start-loose.md) — pending
+
+## Final review checklist (pending completion of all nine batches)
+
+- [ ] Every item 1–83 actually inspected (summary and examples), including items rejected as non-signals.
+- [ ] Every accepted finding linked to an appropriate canonical signal and publication.
+- [ ] No duplicate root-cause records or cross-PR ID collisions.
+- [ ] All supporting links, metadata and signal sections verified.
+- [ ] Repository formatting/validation and source-version-sensitive advice checked.
+- [ ] Review audit reconciled to the committed PR diff; owner explicitly approves any merge.
