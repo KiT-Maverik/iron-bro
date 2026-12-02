@@ -2,6 +2,7 @@
 export const mcpApiBase = '/api/mcp' as const;
 
 export const mcpApiRoutes = {
+    getSets: `${mcpApiBase}/sets`,
     getSignals: `${mcpApiBase}/signals`,
     getSignalsPremium: `${mcpApiBase}/signals/premium`,
     report: `${mcpApiBase}/report`,
