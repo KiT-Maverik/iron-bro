@@ -42,6 +42,8 @@ supportingPublications:
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-architecture-a-craftsmans-guide-to-software-structure-and-design/P200000009528/9780134494166
   - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Chapters 5 and 9, Sections 5.2 and 9.1–9.3 — shared knowledge and duplicated implementation"
     link: https://web.stanford.edu/~ouster/cgi-bin/book.php
+  - title: "William J. Brown et al., AntiPatterns (1998), Ch. 5 — Cut-and-Paste Programming (source PDF pp. 74–77)"
+    link: https://www.wiley-vch.de/en/areas-interest/computing-computer-sciences/computer-science-17cs/object-technologies-17cs6/antipatterns-978-0-471-19713-3
 reporter: null
 ---
 
