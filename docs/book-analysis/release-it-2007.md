@@ -103,7 +103,7 @@ One **draft PR** for all 18 chapters. Analyze sequentially in batches of five; a
 ### Cross-PR deduplication and open issues
 - Current master already includes API-001, API-006, BE-004, BE-005, BE-007, BE-008, DB-002 and TE-017. Enriched these files directly; no duplicate “new” records.
 - Related open PRs #30, #31, #35, #43, #48 and #49 have independent, not-yet-integrated coverage. Check these again as they merge; do not overwrite or silently coalesce unmerged branches.
-- All ten new files use curated categories, unique REL/TE IDs, canonical metadata fields, `reporter: null`, first-edition `supportingPublications` and an agent-facing Supporting publications section.
+- All ten new files use curated categories, unique REL/RI-TE IDs, canonical metadata fields, `reporter: null`, first-edition `supportingPublications` and an agent-facing Supporting publications section.
 - Some operational evidence (deployment traffic, dependency SLAs, infrastructure policy) can lie outside a repository. Such signals explicitly instruct agents to mark hypotheses as unverified when data are missing.
 - The 2007 source predates modern service mesh, managed load balancer, cloud queues and client libraries; modern mechanisms are accepted as substitutes, not treated as missing merely because they do not resemble historical examples.
 
@@ -114,7 +114,7 @@ One **draft PR** for all 18 chapters. Analyze sequentially in batches of five; a
 - Checked the 8 existing edits for both YAML and body first-edition attribution, exactly once each, plus required sections: **8/8 passed**.
 - Cross-checked sibling branches for identifier collisions. `TE-022`–`TE-024` are already used on the Clean Code branch and `TE-025`–`TE-039` on xUnit Test Patterns PR #47. This PR uses the dedicated `RI-TE-*` namespace for its testing findings. No matching `REL-001`–`REL-009` paths were found on the checked sibling branches.
 - CI/check-runs are **not configured or not yet reported for this head** at the time of checking; do not call the full repository test suite green. No local complete checkout/build was available through this GitHub connector.
-- The external bibliographic link resolves to a 2007 first-edition Open Library record. Section references follow the user-provided 2007 PDF.
+- The Open Library catalog associates ISBN 9780978739218 and copyright 2007 with a later 2012 listing/reprint; the source actually analyzed is the user-provided PDF stating first printing April 2007. Section/page references follow that PDF, not a later revised edition.
 
 ## Batch 2: chapters 6–10 — completed
 
@@ -302,14 +302,14 @@ One **draft PR** for all 18 chapters. Analyze sequentially in batches of five; a
 - The book's networking diagrams and service failover descriptions were inspected in the original PDF; related signals use paraphrase, not copied illustrations or long quotations.
 - New IDs were chosen to avoid cross-book clashes: reliability IDs `REL-014`–`REL-019`, and book-namespaced `RI-SE-*`, `RI-TL-*`, `RI-API-*`. Verify again after concurrent PRs merge.
 - Readiness and shutdown evidence may reside in code, IaC, PaaS configuration or operational policy. **Do not report a confirmed defect when those resources are unavailable**; record a testable hypothesis.
-- No merge. The remaining chapters 16–18 and the full-catalog audit belong to the next batch.
+- Historical batch-3 status: chapters 16–18 and the final audit were pending at that point; both are now complete below.
 
 
 ### Batch 3 validation and follow-up
-- **PR snapshot:** 57 changed files overall: **38 new signal documents**, **18 existing signal documents modified**, plus this analysis ledger. All 16 batch-3 additions are included; no deleted files.
+- **Historical batch-3 PR snapshot:** 57 changed files overall: **38 new signal documents**, **18 existing signal documents modified**, plus this analysis ledger. All 16 batch-3 additions are included; no deleted files.
 - **Static checks:** every one of the 38 new Markdown files was reconstructed from the PR patch and checked for unique ID matching filename, YAML frontmatter, supported category labels, required source/basis/reporter/publication metadata, five investigation sections and a duplicated readable first-edition source citation: **38/38 passed**.
 - **Existing signal citations:** fetched each of the 18 modified canonical signal files and checked for matching first-edition publication records in both YAML and prose: **18/18 passed**. BE-001 originally had **two** book entries for different sections; these have since been consolidated into **one publication record** retaining both chapter references.
-- **Source coverage:** numbered chapters **1–15** now marked Analyzed; chapters 1, 6 and 15 intentionally produced no independent new signal. Chapters 16–18 remain pending.
+- **Historical batch-3 source coverage:** chapters **1–15** analyzed at that point, including chapters 1, 6 and 15 with no independent new signal. Chapters 16–18 have subsequently been completed.
 - **Cross-PR check:** examined new signal file paths on sibling book branches (including Clean Code, xUnit Test Patterns, Ousterhout, Software Architecture Patterns and other in-progress PRs); no direct path collisions with the new batch-3 IDs found. Semantic overlap should be rechecked at integration because branches continue to evolve.
 - **Executable CI:** a full repository test/build has not been run through these GitHub-only authoring tools; do not treat static content checks as a green CI pipeline.
 - **Work remains draft:** no merge or Ready-for-Review transition was performed.
@@ -400,6 +400,39 @@ Here “existing” means present in the working PR before the final batch; some
 - Testing signals use **`RI-TE-001`** and **`RI-TE-002`**, because Clean Code and xUnit book PRs own other newly allocated `TE-0xx` identifiers.
 - Citation metadata has been normalized to **one book entry per signal**, with distinct relevant chapters consolidated in the title rather than duplicated identical publication records.
 - Review again before merge if other book PRs change canonical contracts or expose *semantic* overlap; a file-path collision check alone cannot certify semantic uniqueness.
+
+
+## Final audit, integration and limitations — 2026-12-02
+
+**Outcome:** All **18 of 18** numbered chapters reviewed against the first-edition source PDF; none skipped. The final PR changes **76 files**: **53 added signal documents**, **22 enriched/attributed existing signal documents**, **1 chapter-analysis ledger**. No signals were merged to `master` and PR #50 remains **Draft**.
+
+### Canonical authoring contract
+- **53/53 new** signals have unique frontmatter `id` matching filename, `name`, `summary`, `source: ai`, `basis: literature-derived`, supported categories, explicit `reporter: null`, Supporting Publications and substantive Problem / Consequences / Detection / Remediation / Exceptions sections.
+- **22/22 existing modified** signals were reviewed for an explicit reporter decision, the Nygard first-edition book citation in both frontmatter and readable Supporting publications, and investigation/remediation sections. These changes preserve any original `source: human`, `legacyId` or independent literature attributions.
+- Canonical `supportingPublications` titles are constrained to **300 characters**; the book is represented **once per signal**, listing all relevant chapters. Consolidated duplicate book entries originating from earlier batches rather than retaining multiple identical source URLs for the same publication.
+- **Bibliography check:** user-provided PDF identifies Michael T. Nygard, first printing **April 2007**, The Pragmatic Bookshelf, ISBN **978-0-9787392-1-8**. The bibliographic Open Library record for that ISBN lists a **2012 reprint/catalog date** and original **2007 copyright**. Attribution throughout intentionally refers to the **2007 first-edition text**, not the revised 2018 edition.
+
+### Semantic overlap and duplicate-finding boundaries
+- `PERF-003` (per-item remote RPC round trips) is narrower than master `AR-032` (overfragmented service boundaries); do not report both for one root-cause request orchestration problem.
+- `REL-021` (unversioned **static asset URLs**) is a specific rolling-release failure, separate from the broader master `AR-025` (runtime-component protocol compatibility). Prefer the narrowest explanation if both match the same defect.
+- `RI-AR-001` (cross-system access to another owner's mutable DB schema) is not `AR-015` (independently maintained copies of one authoritative fact) nor `DB-008` (live schema migration compatibility).
+- `RI-OB-006` (silent process death) and `RI-OB-010` (monitoring network partition) require different fault injection and remediation, despite both involving missing observations.
+- `RI-OB-007` (no observability mapping from infrastructure to business impact) is separate from `REL-003` (incorrect health-probe result) and `REL-009` (actual end-to-end availability objective/dependency exposure).
+- `RI-TL-004` (administration is manual GUI-only) and `RI-TL-005` (multi-step release choreography is not reproducible) are separately testable. Each signal instructs reviewers to avoid duplicate findings when the same defect triggers both.
+- The new `RI-SE-003` (secrets in distributable artifacts) is distinct from `SE-008` (credentials committed to source control), though a single exposure can violate both; report one root exposure.
+- 2007-specific products, JVM flags, fixed thresholds and unconditional design prescriptions were rejected or contextualized in each batch ledger. The book is a supporting reference, not evidence of a defect in any particular repository.
+
+### Master integration and conflict resolution
+- The parent catalog advanced substantially during this book review. To avoid losing parallel work, merged the current `master` into the **draft feature branch** with merge commit `562cdddee4d77d97ef9c8ee3002453169cb6615b`; **this did not merge the PR into master**.
+- Precisely **six shared files** had simultaneous edits: `AR-005`, `AR-015`, `AR-019`, `TE-006`, `TE-017`, `TE-021`. Reconciled these by retaining **every line from current master** and applying this PR's additional citation and diagnostic text; inspected all six resulting documents.
+- Earlier `AR-024` ID conflict was resolved as `RI-AR-001` before integration. Earlier `TE-025` conflict was resolved as `RI-TE-001`; related `RI-TE-002` uses the same namespace.
+- Immediately after integration, GitHub comparison of `master...content/release-it-2007` showed **0 commits behind**, **76 changed files**, and PR #50 remained **Draft**. New commits or other parallel PR merges may change these facts later.
+- File-path collision checks across active xUnit, Clean Code, frontend, design-pattern, AntiPatterns, crime-scene and Unit Testing branches found **no direct new-path collisions**. This does not guarantee freedom from semantic overlap in future merges.
+
+### Verification boundary
+- Static content, required fields, first-edition attribution, chapter inventory, unique IDs and the six content merge resolutions have been checked. **No executable build/unit/integration test suite** was run; GitHub did not show a CI check result at the earlier audit point, and the working container cannot access the GitHub remote to run a local full checkout. Therefore this review **does not assert CI is green**.
+- Signals requiring production traffic, cloud networking, live alerting, SLA data or dependency-failure injection contain **conditional investigation criteria**. These cannot be independently confirmed from a catalog PR and must not be reported as deployed defects without evidence.
+- Final action: retain PR as **Draft** for external review and future applicable CI. **No merge is authorized.**
 
 
 ## Review checklist
