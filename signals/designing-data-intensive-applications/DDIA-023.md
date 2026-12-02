@@ -6,6 +6,8 @@ source: ai
 basis: literature-derived
 categories: ["data-engineering", "reliability", "testing"]
 supportingPublications:
+  - title: "Martin Kleppmann, Designing Data-Intensive Applications (Sixth Early Release, July 2016), Ch. 11 — Processing Streams; Time-dependence of joins; Fault tolerance, printed pp. 459–462"
+    link: "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/"
   - title: "Martin Kleppmann, Designing Data-Intensive Applications (Sixth Early Release, July 2016), Ch. 10 — Beyond MapReduce; Materialization of intermediate state, printed pp. 407–411"
     link: "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/"
 reporter: null
@@ -34,4 +36,5 @@ A dataflow engine can retry or recompute a partition after a node failure. A sta
 - Framework-managed exactly-once state snapshots may safely handle some nondeterminism without requiring identical recomputation.
 
 ## Supporting publications
+- [Martin Kleppmann, Designing Data-Intensive Applications (Sixth Early Release, July 2016), Ch. 11 — Processing Streams; Time-dependence of joins; Fault tolerance, printed pp. 459–462](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/) — Replaying input streams with different cross-stream interleavings can change results unless the state-version and ordering policy is deterministic.
 - [Martin Kleppmann, Designing Data-Intensive Applications (Sixth Early Release, July 2016), Ch. 10 — Beyond MapReduce; Materialization of intermediate state, printed pp. 407–411](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/) — Section and pages refer to the supplied 2016 early release rather than the 2017 final edition.
