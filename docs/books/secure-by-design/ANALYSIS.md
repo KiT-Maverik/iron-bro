@@ -225,6 +225,53 @@ The authored PDF covers Chapter 6 on printed pp. 137–163, Chapter 7 on pp. 164
 - **Final checks:** compare PR diff to chapter ledger, validate required YAML/frontmatter and metadata fields, verify every changed signal cites the book, inspect canonical overlap and concurrent branches, and run available CI where feasible. Record any unavailable validation honestly; a draft PR should not be merged just because chapter coverage is 100%.
 
 
+
+## Final integration and editorial audit — 2026-12-02
+
+### Result summary (unique files across all three batches)
+
+| Disposition | Number | Criteria |
+| --- | ---: | --- |
+| **New book-derived signals** | **8** | SBD-SE-001–SBD-SE-006; SBD-AR-001; SBD-OB-001 |
+| **Existing signals substantively enriched** | **23** | Changed diagnostic, context, false-positive or remediation guidance and added/extended Supporting Publications |
+| **Existing signals with Supporting Publications only** | **13** | Book supports an already sufficiently covered mechanism; no unnecessary duplicate record |
+| **Total signal documents changed** | **44** | Eight new + 36 existing |
+| **Analysis documents changed** | **1** | This `ANALYSIS.md` |
+| **Total PR files** | **45** | Verified from PR #67 changed-file inventory |
+
+Count each signal **once** in its final disposition. For example, SE-014 gained only a source in Batch 1 but was substantively enriched in Batch 3; REL-004 gained a citation in Batch 2 but had already been enriched in Batch 1. The chapter-batch counts therefore must not be summed to obtain unique cumulative counts.
+
+### Post-batch catalog reconciliation
+
+Between creating PR #67 and completing Batch 3, many other content PRs were merged to `master`. The branch was synchronized with the latest `master` snapshot **0fee71d4344f933bc1c1b3dc26b6ccc50e735603**. Five files changed concurrently and required a deliberate content-level merge: `API-010`, `AR-005`, `AR-009`, `REL-007`, `SE-019`. The merge retained the newer canonical text and added the chapter-specific *Secure by Design* source/case study. No other master changes were overwritten.
+
+Five recently merged signals were identified as **already covering independent source findings** and given Supporting Publications **without creating duplicates or rewriting their otherwise sufficient content**:
+
+- `MAP-AR-004`: the seven-service distributed monolith with enforced startup/release coupling, Chapter 13 §13.1, pp. 323–325.
+- `AR-035`: the cross-service common utility library that forces many unrelated rebuilds/redeploys, Chapter 12 §12.5.2, pp. 311–312.
+- `RG-CS-004` (*Long Parameter List*): many ambiguous arguments and same-type positional mix-ups, Chapter 12 §12.2, pp. 297–303.
+- `RG-CS-003` (*Primitive Obsession*): domain values with unexpressed constraints, Chapter 5 and Chapter 12 §§12.1, 12.6–12.8.
+- `RG-CS-014` (*Duplicate Code*): actual repeated business knowledge versus coincidentally similar textual fragments, Chapter 12 §12.5, pp. 310–313.
+
+The above sources are also relevant to the narrower TY-009, AR-015 and AR-009. **Do not report two findings for a single underlying issue** merely because both catalog paths match. Semantic overlap can be retained at different scopes only when detection and remediation genuinely differ.
+
+### Final validation performed
+
+1. Checked the **complete 45-file PR inventory**, including all eight new signals and all modified existing signals.
+2. Checked the resulting authoring frontmatter of **44/44** signal documents for a stable ID, title, summary, `source`, recognized category names, structured `supportingPublications`, explicit `reporter` decision, the book's publisher reference, and separate Problem/Consequences/Detection/Remediation/Exceptions sections. All passed these structural checks after one earlier missing `reporter: null` was corrected in SE-016.
+3. Revisited the chapter mapping and the source's concrete examples, including the bank's `Payment`/`Confirm`/`Bounce` status table, ambiguous parameters, distinct DRY cases, historical currency lookup, cross-service data correlations and audit log confidentiality.
+4. Checked the five overlapping master files after integration: all kept current master content plus exactly one *Secure by Design* structured citation; all passed heading and ID consistency checks.
+5. GitHub reported PR #67 as **mergeable: true**, **mergeable_state: clean** immediately after the master integration and bibliography reconciliation. The PR remains **Draft** and **unmerged**.
+6. **CI limitation:** the live `master` repository tree contains no `.github/workflows/` files; the last checked head had **zero workflow runs** and **zero commit status contexts**. The repository provides `code:format:check`, `code:lint` and `code:check-types` npm scripts, but a complete local repository checkout/dependency installation was unavailable to this GitHub-connector editing session, so **these executable checks were not run**. Structural and source-level review is not a substitute for them.
+
+### Final unresolved constraints
+
+- The eight new signals are **literature-derived investigation prompts**, not proof of incidents in a user repository, confirmed vulnerabilities, or corporate implementation evidence. The book's deliberately anonymized insurance story must remain anonymous.
+- GitHub integration and presence validation are complete, but automated formatting/type/lint checks remain **unverified**. Do not assert all CI is green.
+- If further concurrent PRs land before merging, recheck master freshness and semantic collisions; the recorded clean mergeability was a snapshot, not a permanent guarantee.
+- **No merge performed.** User approval is required before merging.
+
+
 ## Modified-file inventory after batch 1
 
 | Change type | Canonical file |
@@ -250,5 +297,5 @@ The authored PDF covers Chapter 6 on printed pp. 137–163, Chapter 7 on pp. 164
 
 ## Next actions
 
-1. **All chapter batches completed**. The remaining work is final source-to-signal reconciliation, metadata/CI validation and integration checks; no further book chapters remain.
-2. Preserve the PR as Draft until final validation is confirmed, and do not merge without explicit user approval. Any CI limitation or cross-branch conflict must be documented in the PR.
+1. **All chapter batches and the final source-to-signal editorial review are complete.** See the Final integration and editorial audit above for exact counts and outcomes.
+2. **Outstanding:** execute repository formatting, lint and type checks in a suitable full-checkout CI/local environment; check branch freshness before merge. Keep PR Draft and do not merge without explicit user approval.
