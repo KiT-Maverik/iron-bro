@@ -6,9 +6,7 @@ source: ai
 basis: literature-derived
 categories: ["security","reliability","cloud"]
 supportingPublications:
-  - title: "Michael T. Nygard, Release It! (1st ed., 2007), Ch. 11, §11.2 (Routing); Ch. 15 (Design Summary)"
-    link: "https://openlibrary.org/books/OL8592978M/Release_It%21"
-  - title: "Michael T. Nygard, Release It! (1st ed., 2007), Ch. 17, §17.5 (Monitoring Systems: sensitive monitoring traffic)"
+  - title: "Michael T. Nygard, Release It! (1st ed., 2007), Ch. 11, §11.2 (Routing); Ch. 15 (Design Summary); Ch. 17, §17.5 (Monitoring Systems: sensitive monitoring traffic)"
     link: "https://openlibrary.org/books/OL8592978M/Release_It%21"
 reporter: null
 ---
@@ -36,5 +34,4 @@ A service is required to communicate with a backend over a private segment, VPN,
 - Approved internet-facing encrypted APIs with appropriate authentication can be safe. Some platforms abstract routes entirely via managed private connectivity.
 
 ## Supporting publications
-- [Michael T. Nygard, Release It! (1st ed., 2007), Ch. 17, §17.5 (Monitoring Systems: sensitive monitoring traffic)](https://openlibrary.org/books/OL8592978M/Release_It%21)
-- [Michael T. Nygard, Release It! (1st ed., 2007), Ch. 11, §11.2 (Routing); Ch. 15 (Design Summary)](https://openlibrary.org/books/OL8592978M/Release_It%21)
+- [Michael T. Nygard, Release It! (1st ed., 2007), Ch. 11, §11.2 (Routing); Ch. 15 (Design Summary); Ch. 17, §17.5 (Monitoring Systems: sensitive monitoring traffic)](https://openlibrary.org/books/OL8592978M/Release_It%21)
