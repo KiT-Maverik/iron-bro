@@ -21,9 +21,10 @@ A consumer derives required durable state from an append-only topic, but its exp
 - Disaster recovery and new consumer provisioning can fail after long but contractually supported outages.
 
 ## Detection
-- Compare topic retention and compaction settings, event production rate, worst-case backlog, consumer lag alert thresholds, recovery-time objective and the earliest offset needed for a full rebuild.
-- Simulate an outage past the intended recovery horizon or inspect offset-out-of-range behavior; determine whether the consumer fails visibly, rebuilds from a valid snapshot, or skips messages.
-- Check snapshot-plus-log, tiered archive and log-compaction guarantees before inferring an issue. Retention alone need not equal all historical data if recovery has a consistent base snapshot.
+- Trace the consumer's authoritative recovery procedure: full replay, consistent snapshot plus later events, compacted latest-state log, or archive. Determine the oldest required source position and compare its age and byte volume with actual topic retention, observed peak rates, consumer lag and recovery-time commitments.
+- Simulate an outage or a new consumer starting after retention truncation; inspect offset-out-of-range handling and verify that recovery fails visibly or reconstructs complete required state rather than silently seeking to the newest offset.
+- Distinguish a **compacted latest-state topic** from an immutable domain-event history: compaction can rebuild current key values when its key/delete semantics are sufficient, but it cannot recover every historical event or audit transition (DDIA-028). Verify snapshot offsets, deletion tombstone retention and uninterrupted replay across the snapshot/log boundary.
+- Do not flag short broker retention when a proven authoritative snapshot or tiered archive covers the full supported recovery horizon.
 
 ## Remediation
 - Align log/archival retention with maximum supported lag or provide a verified consistent snapshot, compaction or long-term archive from which replay can resume.
