@@ -24,9 +24,7 @@ An INSERT omits the target columns or a wildcard projection is consumed by ordin
 Adding or rearranging columns can break inserts or map values to wrong fields; joined duplicate names can overwrite values in some drivers. Newly added fields can accidentally become part of an externally visible contract.
 
 ## Detection
-Do not treat physical column position as a domain identity; inspect any explicit positional contract before reporting.
-
-Inspect positional inserts, INSERT SELECT mappings, wildcard projections, ordinal row access and driver result mapping. Trace the consumer's actual output contract and reproduce a plausible additive/reordered schema change or ambiguous joined result name. Confirm a dependency on physical layout or unintended output shape rather than merely detecting SELECT *.
+Inspect any explicit positional contract before reporting. Inspect positional inserts, INSERT SELECT mappings, wildcard projections, ordinal row access and driver result mapping. Trace the consumer's actual output contract and reproduce a plausible additive/reordered schema change or ambiguous joined result name. Confirm a dependency on physical layout or unintended output shape rather than merely detecting SELECT *.
 
 ## Remediation
 Explicitly name target and source columns for durable statements; alias ambiguous outputs and map results by a stable named contract. Use deliberate DTO projections at boundaries. Test additive schema changes and migration compatibility; review generated SQL if an ORM manages mapping.
