@@ -32,8 +32,6 @@ The source's surrogate-key example retains a unique index on the original compos
 ## Remediation
 Enforce the actual invariant with an appropriate composite primary key or unique constraint. Keep surrogate identity when referenced externally or needed by the ORM; otherwise consider a composite or stable natural key. Deduplicate existing rows using domain rules before adding constraints; test concurrent insertion.
 
-A surrogate key does not replace uniqueness constraints on candidate business keys; verify the logical fact rather than physical row identity.
-
 ## Exceptions
 Generated identifiers are appropriate for mutable, long or externally referenced natural keys. Repeated associations may represent legitimate history, quantities or distinct events; model their identity accordingly. Consistent id naming alone is a style choice.
 
