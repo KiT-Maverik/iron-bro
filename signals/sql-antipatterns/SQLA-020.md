@@ -1,0 +1,31 @@
+---
+id: SQLA-020
+name: "Implicit SQL Column Contract Depends on Physical Schema"
+summary: "A read or write depends on implicit column order, count or names, making routine schema changes alter behavior without an explicit contract."
+source: ai
+categories: ["database","reliability"]
+supportingPublications:
+  - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 19 — Implicit Columns, pp. 214–220"
+    link: "https://www.pragprog.com/titles/bksqla/"
+reporter: null
+---
+
+# Implicit SQL Column Contract Depends on Physical Schema
+
+## Problem
+An INSERT omits the target columns or a wildcard projection is consumed by ordinal position or exposed as a fixed public shape. Table schema changes or duplicate result names can silently change which values are read or written, even when the SQL still executes.
+
+## Consequences
+Adding or rearranging columns can break inserts or map values to wrong fields; joined duplicate names can overwrite values in some drivers. Newly added fields can accidentally become part of an externally visible contract.
+
+## Detection
+Inspect positional inserts, INSERT SELECT mappings, wildcard projections, ordinal row access and driver result mapping. Trace the consumer's actual output contract and reproduce a plausible additive/reordered schema change or ambiguous joined result name. Confirm a dependency on physical layout or unintended output shape rather than merely detecting SELECT *.
+
+## Remediation
+Explicitly name target and source columns for durable statements; alias ambiguous outputs and map results by a stable named contract. Use deliberate DTO projections at boundaries. Test additive schema changes and migration compatibility; review generated SQL if an ORM manages mapping.
+
+## Exceptions
+Ad hoc inspection, controlled bulk imports with a versioned column-order contract, or stable ORM-managed complete-entity mappings can be legitimate. COUNT(*) is not a wildcard projection defect. DB-003 covers excess data cost; SE-013 covers actual inappropriate exposure; report the specific mechanism.
+
+## Supporting publications
+- [Bill Karwin, SQL Antipatterns (2010), Ch. 19 — Implicit Columns, pp. 214–220](https://www.pragprog.com/titles/bksqla/) — Pragmatic Bookshelf, first printing, ISBN 978-1-934356-55-5.

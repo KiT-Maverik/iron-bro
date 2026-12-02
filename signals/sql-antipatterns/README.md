@@ -49,11 +49,23 @@ Extend the existing detection to inspect effective SQL column types and ORM conv
 
 Editorial scope: keep query-plan evidence in DB-005; index-maintenance costs require separate evidence. SQLA-011 is specifically a persistent database-to-object reference lifecycle, not every non-atomic operation. SQLA-014 concerns persisted absence, not generic error return sentinels (RG-RT-020 in PR #30); no duplicate generic sentinel record. SQLA-015 differs from a generic uniqueness assumption (CC-014) by targeting selection of a row corresponding to a group extremum. The modern object-storage coordination, window-function and sampling alternatives are editorial remediation extensions; the source establishes the underlying failure mechanism. In particular, no 2010 vendor-support claims or off-by-one offset examples are copied as current recommendations.
 
+## Batch 4 — chapters 17–21 (pp. 190–249)
+
+| Chapter | Disposition |
+| --- | --- |
+| 17. Poor Man’s Search Engine, 190–203 | SQLA-018: search semantics and scale; DB-005 enriched for search access paths. |
+| 18. Spaghetti Query, 204–213 | SQLA-019: forcing unrelated query responsibilities into one statement; DB-004 enriched for fan-out corrupting aggregates. |
+| 19. Implicit Columns, 214–220 | SQLA-020: implicit schema/column contract; DB-003 enriched for excess projection. |
+| 20. Readable Passwords, 222–233 | SQLA-021: recoverable or weak verifier storage; SE-004 enriched for credentials in SQL diagnostics. |
+| 21. SQL Injection, 234–249 | SQLA-022: unsafe dynamic SQL including stored data and stored procedures; SE-002 enriched with a scope boundary. |
+
+Modern security supplement: [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) and [OWASP SQL Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html). The 2010 book supports the failure mechanisms, but its general-purpose salted SHA-256 example and generic input filtering guidance are not copied as contemporary primary defenses. Use an adaptive password verifier and parameterization/strict structural allowlists respectively. Search indexing, CTEs and modern object mappings are contextual alternatives rather than blanket bans. No attack payloads or actual credentials are included.
+
 ## Remaining reading
 
 - [x] Chapters 7–11
 - [x] Chapters 12–16
-- [ ] Chapters 17–21
+- [x] Chapters 17–21
 - [ ] Chapters 22–25 and Appendix A (normalization)
 - [ ] Appendix B: bibliography review and final semantic deduplication
 
