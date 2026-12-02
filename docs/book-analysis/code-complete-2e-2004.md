@@ -44,11 +44,11 @@ The book synthesizes published research and professional experience from many so
 | 23 | Debugging | Analyzed (batch 5) |
 | 24 | Refactoring | Analyzed (batch 5) |
 | 25 | Code-Tuning Strategies | Analyzed (batch 5) |
-| 26 | Code-Tuning Techniques | Pending |
-| 27 | How Program Size Affects Construction | Pending |
-| 28 | Managing Construction | Pending |
-| 29 | Integration | Pending |
-| 30 | Programming Tools | Pending |
+| 26 | Code-Tuning Techniques | Analyzed (batch 6) |
+| 27 | How Program Size Affects Construction | Analyzed (batch 6) |
+| 28 | Managing Construction | Analyzed (batch 6) |
+| 29 | Integration | Analyzed (batch 6) |
+| 30 | Programming Tools | Analyzed (batch 6) |
 | 31 | Layout and Style | Pending |
 | 32 | Self-Documenting Code | Pending |
 | 33 | Personal Character | Pending |
@@ -352,6 +352,84 @@ Every existing-file change in this fifth batch is a bibliography entry addition 
 - Existing-file citations were updated in place, retaining canonical IDs and other publications. No live code, API, database or agent metrics changed.
 - The PR stays **draft** on base `master`. A connector-level metadata/source audit is not equivalent to executable validation; **CI remains unverified**.
 - **Next batch:** Chapters **26–30** (*Code-Tuning Techniques*, *How Program Size Affects Construction*, *Managing Construction*, *Integration*, *Programming Tools*). Stop here until the user's next `go`. Do not merge without explicit approval.
+
+
+## Batch 6 — chapters 26–30 (complete)
+
+**Source and printed page boundaries:** Ch. 26 *Code-Tuning Techniques* (pp. 609–645), Ch. 27 *How Program Size Affects Construction* (pp. 649–660), Ch. 28 *Managing Construction* (pp. 661–688), Ch. 29 *Integration* (pp. 689–708), Ch. 30 *Programming Tools* (pp. 709–725). All five chapters were extracted from the exact user-supplied second-edition PDF and reviewed section by section; significant printed pages in the supplied PDF were additionally rendered for inspection (618, 621, 665, 703, 716, 717). Reference page numbers here are printed book pages, not zero-indexed PDF pages.
+
+**Batch 6 outcome:** **4 genuinely new signals** (`CCOMP-016`–`CCOMP-019`), **3 existing signals substantively enriched** (`CI-004`, `CI-006`, `CI-007`), **17 further existing signals updated with a Code Complete Supporting Publication only**. In total **20 distinct existing signal documents** were touched. **18 candidate generalizations rejected or consolidated** (see below). No changes were made to applications, databases or consent-based findings.
+
+### New signals: evidence, boundaries and actionability
+
+| Signal | Book source | Recurring, observable defect and semantic boundary |
+| --- | --- | --- |
+| **CCOMP-016 — Loop Fusion Violates a Required Cross-Iteration Execution Order** | Ch. 26 §26.2, pp. 617–618 | Merging two full passes into a single interleaved loop can execute B(i) before necessary A(j) work on other elements and change the phase-completion contract. Requires evidence of a reachable dependency, side effect or order guarantee. Different from CCOMP-014 (data locality) and CC-037 (unverified refactor generally). |
+| **CCOMP-017 — Validated Source Revision Differs from Packaged or Released Revision** | Ch. 28 §28.2, pp. 664–665 | Tested code can be an *old revision* while the artifact is built/shipped from a changed revision. Inspect the exact immutable source/artifact identity through testing, packaging and deployment; distinct from CI-010 (same-revision tool/environment variation) and CI-019 (routinely ignored red gate). |
+| **CCOMP-018 — Incomplete Build Dependency Graph Produces Stale Artifacts** | Ch. 30 §30.3, pp. 716–717 | An input affecting the generated target is absent from build invalidation/dependency keys, allowing obsolete object files or packages to be reused. Requires a real output-affecting omitted edge or clean-vs-incremental discrepancy. Different from CI-004 (too-wide build scope), CI-007 (missing task orchestration), TL-002 (fixed file enumeration). |
+| **CCOMP-019 — Invariant Hot-Loop Work Recomputed Despite Measured Reuse Opportunity** | Ch. 26 §§26.2–26.3, pp. 620–621, 626–627 | Critical loop repeatedly performs costly computation/lookup that is truly invariant and not already optimized away. Confirm actual hotspot and semantic stability; cheap expressions and intentional per-iteration effects do not qualify. Different from PERF-002 (request-level shared content) and PERF-004 (unhelpful cache maintenance). |
+
+The remediation and Detection sections of each new signal include true/false-positive gates, relevant compiler/runtime semantics, meaningful test inputs and explicit alternatives. All four have `source: ai`, `basis: literature-derived`, `reporter: null` and a single precise Microsoft Press publication.
+
+### Source-to-catalog decisions for all five chapters
+
+| Chapter and source | Canonical outcomes | Reasoning / legitimate limits |
+| --- | --- | --- |
+| **26 §26.1, pp. 610–615** | **CC-064** cited (early exit when result already known); **RG-RT-002** cited where expression opacity materially obscures decisions; **CCOMP-013** publication extended across Ch. 26. | Condition ordering, `case` versus `if` and loop optimizations differ by language/runtime. A 2004 table of timings is not a portable 2026 performance contract. No unconditional signal against a given expression form. |
+| **26 §26.2, pp. 616–623** | **New CCOMP-016**, **new CCOMP-019** (with §26.3); **CC-006** cited for unrolled-loop remainders and sentinel array bounds; **AR-015** cited for independently maintained duplicate unswitched loops; **CC-019** cited for clear operation-level values. | Unswitching duplicates loop definitions, fusion may reorder dependencies, unrolling needs tail cases, and a sentinel needs safe extra storage and restoration. These are *distinct* risks; do not report absent evidence. |
+| **26 §26.3, pp. 624–629** | **PERF-004** cited (cache cost versus reuse); **new CCOMP-019**; related existing **CCOMP-013** citation extended. | Repeated invariant array access may be hoisted, but runtime/JIT may already remove its cost; cached results require actual reuse. Array representation and access order are layout-dependent. |
+| **26 §§26.4–26.7, pp. 630–645** | **RG-RT-005** and **RG-RT-002** cited for simplification/alternatives; **CCOMP-013** citation extended (measure performance after every proposed tuning). | The source repeatedly reports transformations that regress on a given language/compiler. Reducing arithmetic operation count, inlining, using assembly, loop unrolling and eager caching are techniques to **measure**, not universal quality standards. |
+| **27 §§27.1–27.5, pp. 649–660** | **No new or existing signal amended.** | The chapter addresses team communication complexity, project-size effects on error distribution, productivity and process allocation. Historical project/team statistical trends are not a repeated *source-visible implementation decision* under the Iron Bro contract. Inference from repository size alone is not sufficient. |
+| **28 §§28.1–28.2, pp. 661–670** | **New CCOMP-017**; **CI-010** cited for compiler/linker/library version tracking; **TL-009** cited for repeatable machine setup; **GH-004** cited for revision rationale in version history. | Source distinguishes old-tested/new-modified code and advocates proportionate configuration management. A formal change-control board, strict manager-selected coding style and particular VCS models are not mandatory. |
+| **28 §§28.3–28.6, pp. 671–688** | **No additional signals.** | Schedule estimates, staffing, measurement incentives and management practices are not independently inspectable *bad code* signals unless a specific existing implementation contract is shown broken. |
+| **29 §§29.1–29.3, pp. 689–702** | **TE-024** cited (unverified assembly and inter-component integration); no new ID. | Phased integration and excessive isolated component testing can hide interface defects, but integration order and stubs are contextual, and TE-024 already covers a specific unverified composition path. |
+| **29 §29.4, pp. 702–706** | **TE-024** and **CI-019** cited (meaningful smoke test of assembled product; repair broken required integration baseline). | Automated end-to-end smoke verification need not replace deeper tests; daily cadence is a historical target, not an unconditional modern gate. Do not add a duplicate “missing smoke test” signal when TE-024 precisely covers the consequential path. |
+| **30 §§30.1–30.2, pp. 709–715** | **No new signals.** | IDE/editor, refactoring utilities and static analysis tools are valuable but a missing preferred tool or compiler warning alone is not automatically a recurring code defect. Existing tooling signals address demonstrated process/implementation risks. |
+| **30 §30.3, pp. 716–720** | **New CCOMP-018**; **CI-007** enriched to distinguish missing dependency edges; **CI-004** enriched with a full-build exception; **CI-006** enriched with a measured end-to-end strategy comparison; **CI-001**, **TE-007** cited for automated build feedback/coverage tooling. | A dependency-aware graph can save rebuilds, but the book's Microsoft Word group found a full rebuild faster than dependency checking in a specific environment (p. 717). Exact full-versus-incremental behavior must be *measured*, never assumed. |
+| **30 §§30.4–30.6, pp. 720–725** | **TL-004** cited (standard capabilities versus justified custom automation); **TE-037** cited to the separate rate-calculation checking-tool example (p. 722). | Custom tools can be valuable for repeated, narrowly defined validation; GUI tooling, code generation and vendors' grand promises are not universal requirements or code smells. An independently written checker still requires an independently valid expected-result oracle. |
+
+### Existing signals modified — exact batch inventory
+
+- **Substantively enriched (3):** `CI-004`, `CI-006`, `CI-007`. CI-004 explicitly permits a *measured* efficient full build; CI-006 adds representative end-to-end measurements, warm/cold comparisons and caveats about extrapolating the Microsoft Word example; CI-007 distinguishes missing orchestration from stale artifacts due to omitted build dependencies (CCOMP-018).
+- **Supporting Publications only (17):** `AR-015`, `CI-001`, `CI-010`, `CI-019`, `CC-006`, `CC-019`, `CC-064`, `CCOMP-013`, `GH-004`, `PERF-004`, `RG-RT-002`, `RG-RT-005`, `TE-007`, `TE-024`, `TE-037`, `TL-004`, `TL-009`. Existing citations to Code Complete were **extended in place** rather than duplicated, and other publications and existing signal IDs were preserved.
+
+### Rejected or consolidated interpretations (18)
+
+1. **Every test in a hot loop should be moved outside** (Ch. 26): a branch may depend on iteration state, and modern compiler optimizations may make manual unswitching a loss (CCOMP-013).
+2. **Loop fusion always improves performance or is always safe** (Ch. 26): a required inter-element/phase dependency can break after fusion (CCOMP-016).
+3. **Every loop-invariant-looking source expression is a performance problem** (Ch. 26): measure actual work; compilers/JITs may hoist it (CCOMP-019).
+4. **Aggressively unroll every loop** (Ch. 26): code grows, remainder handling can fail (CC-006), and gains vary by runtime.
+5. **Use sentinel arrays without spare storage or cleanup safeguards** (Ch. 26): the extra slot and state handling are essential to the author's example; guard actual bounds (CC-006).
+6. **A cache always speeds up expensive calculations** (Ch. 26): entry cost, hit ratio, memory and invalidation can make it worse (PERF-004).
+7. **Replace system math routines with bit tricks or imprecise integer approximations by default** (Ch. 26): accuracy, domain and platform constraints matter; measurements are historical.
+8. **Assembly or manual inlining is always faster** (Ch. 26): compiler and hardware performance is context-dependent (CCOMP-013).
+9. **Use a fixed lines-of-code or team-size limit as a repository-wide code defect** (Ch. 27): chapter studies project coordination, not an inspectable source defect.
+10. **Enforce a formal configuration-control board for every repository** (Ch. 28): process formality should scale with team/project risk.
+11. **Any change after a green test is automatically an untested release** (Ch. 28): CCOMP-017 requires that an artifact from the later content is actually promoted without equivalent revalidation.
+12. **Mandatory manager-selected coding standards or absolute measurement targets** (Ch. 28): the author explicitly warns about rigid imposed standards and measurement incentives.
+13. **Every project must fully build and smoke test exactly once per day** (Ch. 29): cadence and gate layering depend on project needs and ability to verify real composition (TE-024).
+14. **Every isolated component needs a custom integration stub suite** (Ch. 29): stubs are scaffolding and can themselves be misleading; prove a real untested composition contract.
+15. **Always use pure top-down or bottom-up integration** (Ch. 29): author treats the named integration approaches as contextual heuristics, not strict procedures.
+16. **Every clean/full build is wasteful compared with incremental rebuilds** (Ch. 30): author documents the opposite in Microsoft's historical Word environment; compare strategy end-to-end (CI-006).
+17. **Every code generator emits unusable code that must be handwritten** (Ch. 30): generated code may be intentionally disposable or appropriate for prototypes and boilerplate; inspect the actual maintenance contract.
+18. **Owning a particular IDE, debugger, lint tool or custom script is a quality signal by itself** (Ch. 30): tools are means to meet concrete validation/workflow needs, not compulsory brands.
+
+### Microsoft attribution: factual historical practices, not product findings
+
+These passages explicitly refer to Microsoft engineering groups, but **none demonstrates a specific bad-code incident qualifying as a Microsoft-observed Iron Bro finding**:
+
+- **Ch. 28 §28.2, printed p. 668:** author cites Moore (1992) saying Microsoft applications division regarded proprietary version-control tooling as a competitive advantage.
+- **Ch. 29 §29.4, printed pp. 704–706:** historical descriptions of an NT build group, high-profile Microsoft developers responding when their build breaks, and the Windows 2000 team's daily integration builds.
+- **Ch. 30 §30.3, printed p. 717:** Microsoft Word group's full rebuild reportedly outperformed expensive dependency analysis in that historical setup, with a reported complete rebuild time of about 13 minutes. This is *not* proof that full builds always win, or that the Word team had missing build dependencies.
+
+All relevant signals attribute Steve McConnell's book through Microsoft Press; no real-world finding/reporter profile or observation counts were added.
+
+### Validation scope and handoff
+
+- **30 / 35 chapters** of the original book reviewed; chapter 27 produced **zero new signals and zero citations**, and chapter 29 produced **zero new signals** but meaningful existing-catalog references.
+- Four newly authored records include canonical YAML metadata, five required practical diagnostic sections, source-specific Supporting Publications, legitimate exceptions and comparison against existing nearby signals.
+- No executable CI checks or local full repository validation were confirmed from connector access. Before merge, verify catalog schema and the combined PR diff against concurrently merged content branches. Keep PR **draft**.
+- **Next batch:** chapters **31–35**, then perform the separate **final comprehensive source/metadata/overlap audit** requested by the book workflow. Stop pending user's next `go`. No merge without explicit approval.
 
 
 ## Validation and limitations
