@@ -6,7 +6,7 @@ source: ai
 basis: literature-derived
 categories: ["architecture"]
 supportingPublications:
-  - title: "John Ousterhout, A Philosophy of Software Design (1st ed., 2018), Ch. 5, Section 5.7"
+  - title: "John Ousterhout, A Philosophy of Software Design (1st ed., 2018), Ch. 5, Section 5.7; Ch. 8, Sections 8.1-8.3"
     link: https://web.stanford.edu/~ouster/cgi-bin/book.php
 reporter: null
 ---
@@ -26,6 +26,8 @@ An API makes callers provide mechanical details that are already available to th
 2. Trace actual call sites and show how an omitted, stale or inconsistent value can change behavior or force coordinated maintenance.
 3. Check whether consumers legitimately need different choices, a contextual policy, observable configuration or security-sensitive explicit consent. A common-looking value is not necessarily callee-owned.
 4. Confirm that centralizing the rule measurably reduces caller work or a real correctness risk. Do not report optional parameters, explicit critical policy controls or mere configurability as defects.
+
+**Configuration handoff check (Ousterhout, Chapter 8):** inspect retry intervals, buffer sizing, cache capacity and other knobs exposed to consumers. Determine whether users have information to choose better values or whether the module can compute safe, adaptive defaults from real measurements. Demonstrate needless caller burden or drift; configuration and overrides are legitimate where workloads, objectives, operational priorities or security policy genuinely differ.
 
 ## Remediation
 Compute reliably derivable fields within the owning component and provide documented defaults for routine behavior. Keep narrowly scoped overrides for true exceptions; validate them against invariants. Preserve auditability where an explicit choice matters. Add tests for the normal behavior and for supported overrides.

@@ -6,7 +6,7 @@ source: ai
 basis: literature-derived
 categories: ["architecture"]
 supportingPublications:
-  - title: "John Ousterhout, A Philosophy of Software Design (1st ed., 2018), Ch. 4, Sections 4.3-4.7 and Ch. 5, Section 5.7"
+  - title: "John Ousterhout, A Philosophy of Software Design (1st ed., 2018), Ch. 4, Sections 4.3-4.7; Ch. 5, Section 5.7; Ch. 6, Sections 6.3-6.5; Ch. 7, Sections 7.1-7.3; Ch. 9, Section 9.8"
     link: https://web.stanford.edu/~ouster/cgi-bin/book.php
 reporter: null
 ---
@@ -28,6 +28,8 @@ A module makes callers learn numerous methods, implementation-specific operation
 4. Do **not** report solely because a file, class or method is short, or because an interface has many methods. Identify a concrete consumer cost and a feasible improved boundary.
 
 This signal concerns **interface depth**, not merely an almost-empty class (Refactoring.Guru Lazy Class, RG-CS-017), a forwarding middleman (RG-CS-023), or an individual trivial method (RG-RT-001). Prefer the more specific signal when it fully captures the same root cause.
+
+**Different-layer check (Ousterhout, Chapter 7):** trace a common operation through adjacent wrappers. A repeated signature alone does not prove redundancy: dispatchers, alternative implementations and decorators may add meaningful behavior. If the problem is chiefly forwarding, prefer RG-CS-023 or RG-RT-001 over this broader interface-depth signal. **Method-splitting check (Chapter 9):** compare comprehension before and after extraction. A long but cohesive method may be clearer than mutually entangled fragments that require constant back-and-forth navigation; see also unmerged CC-045.
 
 ## Remediation
 Redesign around a small number of coherent, complete operations for common tasks. Move relevant handling into the module that owns the mechanism; hide internal storage details and mechanical sequencing, while keeping necessary user decisions explicit. Merge or remove layers only when this genuinely simplifies consumers and preserves contracts. Test common call paths before changing public interfaces.
