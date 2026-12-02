@@ -48,11 +48,11 @@ Front matter: Visual Summary of the Pattern Language; Foreword; Preface; Acknowl
 | 18 | Test Strategy Patterns | Analyzed — batch 4 |
 | 19 | xUnit Basics Patterns | Analyzed — batch 4 |
 | 20 | Fixture Setup Patterns | Analyzed — batch 4 |
-| 21 | Result Verification Patterns | Pending |
-| 22 | Fixture Teardown Patterns | Pending |
-| 23 | Test Double Patterns | Pending |
-| 24 | Test Organization Patterns | Pending |
-| 25 | Database Patterns | Pending |
+| 21 | Result Verification Patterns | Analyzed — batch 5 |
+| 22 | Fixture Teardown Patterns | Analyzed — batch 5 |
+| 23 | Test Double Patterns | Analyzed — batch 5 |
+| 24 | Test Organization Patterns | Analyzed — batch 5 |
+| 25 | Database Patterns | Analyzed — batch 5 |
 | 26 | Design-for-Testability Patterns | Pending |
 | 27 | Value Patterns | Pending |
 
@@ -307,13 +307,91 @@ Reviewed all nine named setup patterns: **In-line Setup, Delegated Setup, Creati
 - The later reference-pattern chapters may add aliases and exceptions. They should enrich rather than duplicate established code-level signals.
 - Revalidate against newly integrated PR #31 content once available; do not copy pending records into this branch.
 
+## Batch 5: Chapters 21–25
+
+### Chapter 21 — Result Verification Patterns (pp. 461–498)
+Reviewed all six patterns: **State Verification, Behavior Verification, Custom Assertion, Delta Assertion, Guard Assertion, Unfinished Test Assertion**. Meszaros distinguishes inspecting state from observing relevant transient collaborator interactions, explains custom assertions and failures, and identifies two important caveats: Delta Assertions are vulnerable to *concurrent* writers (pp. 485–489), while Guard Assertions should make required preconditions explicit rather than allow a test to succeed without checking its result (pp. 490–493). An Unfinished Test Assertion intentionally fails until its oracle is implemented, but a permanently omitted test is not an adequate published regression check.
+
+**New:** none. **Existing enriched:** TE-011 (state versus behavior); TE-025 (failure diagnostics); TE-027 (guarding a required condition); TE-030 (unfinished tests must not silently pass); TE-020/028 (delta assertions and concurrency); TE-035 (verification of shared assertion helpers); TE-039 (indirect effects); TE-037 (independent test oracle). Additional publication references: TE-036 and TE-040. Do **not** introduce separate signals for use of mocks, state verification, or parameterization without a demonstrable contract weakness.
+
+### Chapter 22 — Fixture Teardown Patterns (pp. 499–520)
+Reviewed **Garbage-Collected Teardown, Automated Teardown, In-line Teardown, Implicit Teardown**. Automated teardown registers owned persistent resources as they are created and attempts all cleanup actions, including after one cleanup error (pp. 503–508). Implicit teardown generally runs after failed assertions, but some xUnit implementations do *not* invoke teardown when setup itself fails (pp. 516–517). Garbage collection is adequate for ordinary eligible objects, not automatically for sockets, files and database records.
+
+**New:** none. **Existing enriched:** TE-033 (partial setup and failure-safe cleanup); TE-034 (destructive scope), TE-020 (separating tests' mutable state). The choice between in-line, implicit and automatic teardown is not a defect by itself; investigate reachable resource leakage or destructive interference.
+
+### Chapter 23 — Test Double Patterns (pp. 521–590)
+Reviewed eight patterns: **Test Double, Test Stub, Test Spy, Mock Object, Fake Object, Configurable Test Double, Hard-Coded Test Double, Test-Specific Subclass**. The book distinguishes controlling indirect inputs with Test Stubs (including responder and saboteur variants), observing indirect outputs with spies/mocks, and using a Fake Object as a working substitute. A Test-Specific Subclass can add observation/control points while residing in test code rather than changing production behavior.
+
+**New:** none. **Existing enriched:** TE-012 (purpose and fidelity of doubles); TE-039 (contractual indirect output); TE-021 (representative fake/fixture); TE-029 (production test hooks versus a test-only subclass); TE-011 (call-sequence overspecification). **SQLA-025** remains the canonical database-specific contract signal. Avoid independent signals banning Hard-Coded Test Doubles, mock expectations, spies, Test-Specific Subclasses or any single type of double.
+
+### Chapter 24 — Test Organization Patterns (pp. 591–648)
+Reviewed all eight patterns: **Named Test Suite, Test Utility Method, Parameterized Test, Testcase Class per Class, Testcase Class per Feature, Testcase Class per Fixture, Testcase Superclass, Test Helper**. Confirmed that Test Selection and Named Test Suites should make relevant subsets runnable without silently omitting required tests; a Parameterized Test can reduce duplicated mechanics while preserving independently meaningful input/output cases (pp. 607–616). A Testcase Superclass is appropriate only where inherited helpers' dependencies and visibility remain cohesive; otherwise a scoped Test Helper may be clearer.
+
+**New:** none. **Existing enriched:** TE-005 (discovery versus intentionally selected subset), TE-009 (focused named suites), TE-013 (true scenario duplication versus parameterization), TE-026 (data hidden in helpers), TE-031 (reuse without brittle inheritance), TE-025 (case-identifying failure diagnostics), TE-035 (correctness of shared verification). **Existing attributed:** TE-003 and TE-004. Do not enforce one universal test-class organization.
+
+### Chapter 25 — Database Patterns (pp. 649–675)
+Reviewed all four patterns: **Database Sandbox, Stored Procedure Test, Table Truncation Teardown, Transaction Rollback Teardown**. A Database Sandbox protects *different test runners*, but does not prevent tests *within* one run from interfering (pp. 650–653). Stored Procedure Tests verify database-owned behavior directly, not only through application callers (pp. 654–660). Table Truncation Teardown requires that all truncated data is disposable and each concurrent runner has an exclusive sandbox (pp. 661–667).
+
+Crucially, Transaction Rollback Teardown assumes the tested code joins the test-managed transaction and does not independently commit (pp. 668–671). The book illustrates problems with explicit or implicit commits, DDL and stored procedures. **New:** [TE-044](../../../signals/testing/TE-044.md) — **Test Rollback Fails to Enclose Persistent Writes**. **Existing enriched:** TE-020 (run/test isolation); TE-033 (reliable teardown); TE-034 (table-truncation safety); [SQLA-025](../../../signals/sql-antipatterns/SQLA-025.md) (direct executable database contract tests). No generic "never truncate" or "always use rollback" signal was created.
+
+### Actual catalog modifications — batch 5
+
+**One new signal:**
+- [TE-044](../../../signals/testing/TE-044.md) — Test Rollback Fails to Enclose Persistent Writes
+
+**Twenty existing signals substantively enriched:** 
+- [TE-011](../../../signals/testing/TE-011.md)
+- [TE-012](../../../signals/testing/TE-012.md)
+- [TE-020](../../../signals/testing/TE-020.md)
+- [TE-025](../../../signals/testing/TE-025.md)
+- [TE-027](../../../signals/testing/TE-027.md)
+- [TE-030](../../../signals/testing/TE-030.md)
+- [TE-033](../../../signals/testing/TE-033.md)
+- [TE-034](../../../signals/testing/TE-034.md)
+- [TE-005](../../../signals/testing/TE-005.md)
+- [TE-009](../../../signals/testing/TE-009.md)
+- [TE-013](../../../signals/testing/TE-013.md)
+- [TE-021](../../../signals/testing/TE-021.md)
+- [TE-026](../../../signals/testing/TE-026.md)
+- [TE-031](../../../signals/testing/TE-031.md)
+- [TE-035](../../../signals/testing/TE-035.md)
+- [TE-039](../../../signals/testing/TE-039.md)
+- [SQLA-025](../../../signals/sql-antipatterns/SQLA-025.md)
+- [TE-028](../../../signals/testing/TE-028.md)
+- [TE-029](../../../signals/testing/TE-029.md)
+- [TE-037](../../../signals/testing/TE-037.md)
+
+**Five existing signals with Supporting Publications updated only:**
+- [TE-003](../../../signals/testing/TE-003.md)
+- [TE-004](../../../signals/testing/TE-004.md)
+- [TE-017](../../../signals/testing/TE-017.md)
+- [TE-036](../../../signals/testing/TE-036.md)
+- [TE-040](../../../signals/testing/TE-040.md)
+
+All affected signals retain a single canonical `supportingPublications` entry for this book, not multiple duplicate citations. SQLA-025 keeps its distinct SQL Antipatterns citation and receives the source-based Stored Procedure Test criteria.
+
+### Batch 5 deduplication and rejected candidates
+
+**Existing canonical outcomes instead of new IDs:** state/behavior verification and unnecessarily strict call expectations → TE-011; excessive/replaced SUT doubles → TE-012; interaction side effects → TE-039; general fixture isolation and delta assertion limitations → TE-020/028; guard assertion that silently passes → TE-027; unfinished or never-failing checks → TE-030/005; unclear failure or parameter row → TE-025; duplicated test helpers or fixture mechanics → TE-031; unverified custom comparison → TE-035; incompatible equality definition → TE-036/040; teardown errors → TE-033; destructive table cleanup → TE-034; stored procedure/engine-owned contracts → SQLA-025. A single underlying defect must not be reported under multiple related signals.
+
+**Explicitly rejected as unconditional signals:** "always use State Verification"; "ban Mock Object"; "ban Hard-Coded Test Doubles"; "test doubles must be configurable"; "always use Testcase Superclass"; "never use explicit test enumeration"; "always roll back every test transaction"; "always truncate database tables"; "always recreate every fixture"; "one test class per production class." Each choice is context-sensitive and requires a code-level risk before a finding is warranted.
+
+**Distinctness of TE-044:** The problem is an *unverified transaction boundary* where test rollback does not cover a committed database write. TE-033 instead covers a cleanup mechanism that fails or does not run, even when ownership is correct; TE-034 covers destructive cleanup touching out-of-scope resources; TE-020 covers observed inter-test state coupling. A code reviewer should select the most specific demonstrated root cause.
+
+**Source verification:** Text was extracted from the original 948-page user-provided PDF, with printed page numbers preserved; representative rendered pages (including chapter opening pages 461, 499, 521, 591, 649 and technical pages in chapters 21–25) were inspected. Chapter 25's rollback caveats were read from the source around pp. 668–675, not inferred from generic database guidance.
+
+### Remaining work
+- Chapters 26–27 remain, followed by final appendix/cross-chapter review and deduplication against all PRs integrated into `master`.
+- The catalog's per-signal metadata and referenced publication links still need final publication validation; passing a structural audit is not proof that a real repository necessarily exhibits each proposed signal.
+- TE-023 and TE-024 remain cross-PR dependencies until the relevant records on PR #31 are integrated; do not copy unmerged records into this PR.
+
 ## Open questions / limitations
-- Chapters 1–20 have been analyzed. Detailed Chapters 21–27 may justify further distinctions, supporting references and final deduplication decisions.
+- Chapters 1–25 have been analyzed. Chapters 26–27 and the appendixes may require additional source-specific evidence, links and final deduplication decisions.
 - Publication reference to pending TE-023 is tracked as a cross-PR dependency rather than falsely claiming a direct edit.
 - Each new signal was reviewed for repository-detectable evidence and contextual exceptions; runtime exercise against example repositories remains future work.
 
 ## Next batch
-**Chapters 21–25**: Result Verification Patterns; Fixture Teardown Patterns; Test Double Patterns; Test Organization Patterns; Database Patterns.
+**Chapters 26–27**, then appendixes and final repository-wide semantic/metadata audit.
 
 ## Completion
-20/27 numbered chapters reviewed (**74.1%**). Draft PR must remain unmerged and in draft state until all 27 chapters and final consistency/attribution review are complete.
+25/27 numbered chapters reviewed (**92.6%**). Draft PR must remain unmerged and in draft state until all 27 chapters and final consistency/attribution review are complete.
