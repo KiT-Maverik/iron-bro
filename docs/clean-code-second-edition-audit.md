@@ -1,6 +1,6 @@
 # Clean Code, Second Edition — differential signal audit
 
-**Status:** source EPUB verified; first substantive extraction pass committed. **Not a claim of a completed 37-chapter close reading.** This is a stacked follow-up to [PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31), based on its `content/clean-code` branch.
+**Status:** the supplied EPUB is verified. **Sequential complete-review progress: Chapters 1–4 of 37; Chapters 5–37 and the appendix remain pending for this method.** Earlier selective extraction of ten candidate signals from later chapters is retained provisionally and must be rechecked when those chapters are reached in order. **Not a claim of a completed 37-chapter close reading.** This is a stacked follow-up to [PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31), based on its `content/clean-code` branch.
 
 ## Editions and source integrity
 
@@ -26,16 +26,52 @@
 
 All ten candidates are **literature-derived**, **not reports of observed incidents**. They retain conditional detection, falsification checks, scoped remedies, and exceptions. These are context-sensitive prompts for reviewers, not categorical design commandments. **Borderline overlap:** `CC-049` and PR #30's `RG-CS-007` share substitutability symptoms. `CC-049` is deliberately restricted to incorrect implementation of an otherwise legitimate interface/subtype contract, while `RG-CS-007` concerns a poor inheritance relationship or irrelevant inherited capabilities. Recheck this distinction in independent review; merge the attribution into `RG-CS-007` rather than duplicate if the distinction is not useful. Cross-check overlapping open [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30) before any future near-duplicate addition.
 
+## Sequential chapter-by-chapter decision log
+
+**Audit rule:** finish chapters in book order, including headings, examples, false-positive boundaries and any relevant existing catalog/PR #30 matches. For each actionable idea choose **new**, **enrich existing with a second-edition supporting publication**, **already covered**, or **not a code-review signal**. Every promotion must cite the *second edition* with a source heading and EPUB printed-page marker; preserve existing first-edition citations. Do not mark a chapter complete merely because its table of contents was previously skimmed.
+
+### Chapter 1 — Clean Code (pp. 1–16): complete
+
+- **There Will Be Code / Bad Code / Attitude / The Primal Conundrum:** requirements, code precision, maintenance friction and accumulating technical debt: fundamental framing, but not a standalone review condition with independent detection/remediation. **Not promoted**.
+- **What Is Clean Code? / Productivity / Livability:** clean code is maintainable rather than perfect; specific smells already covered by existing code-quality, architecture, testing and documentation signals. **Already covered / editorial exception guidance**, no broad "unclean code" signal.
+- **We Read More Than We Write / The Boy Scout Rule:** readability and incremental local improvement support existing `CC-022`, `AR-005` and `CC-037` conceptually, but this chapter offers no additional precise diagnostic mechanism beyond later dedicated chapters; **no extra publication citation added merely for generic endorsement**.
+- **Decision:** 0 new, 0 enriched. **Chapter closed for initial extraction**, subject to later cross-chapter consistency audit.
+
+### Chapter 2 — Clean That Code! (pp. 19–40): complete
+
+- **Roman numeral cleanup / The Cleaning Process (pp. 19–37):** small reversible transformations with tests retained; existing **`CC-037`** enriched and second-edition citation added (pp. 30–37). Function extraction, decipherability, repeated conditional checks and obscure encodings are already covered by `AR-005`, `CC-019`, `CC-022`, and Refactoring.Guru records in PR #30. Do not promote personal preferences around regex or intermediate representations by themselves.
+- **Grok3 postscript (pp. 37–40):** the tool produced compiling/passing code and tests, yet its test suite did not reject the invalid Roman numeral `IM`; the author evaluates the generated tests independently of the code. Existing **`TE-017`** enriched with a concrete failure-to-test negative input and a new-edition citation (pp. 38–40). Existing **`CC-055`** enriched with the related independent-oracle problem and new-edition citation (pp. 37–40). Keep `CC-055` framed as a conditional Iron Bro inference, not a blanket allegation that AI tests are bad.
+- **Conclusion / Postscript Conclusion:** author ownership and continued skills are professional principles, not independently detectable code defects. **Decision:** 0 new; **3 existing records enriched**, preserving prior IDs/attribution.
+
+### Chapter 3 — First Principles (pp. 41–70): complete
+
+- **Everything Small, Well Named, Organized, and Ordered / Functions (pp. 41–43):** naming and small focused functions are already covered by `CC-022`, `AR-005`, `CC-019`. **No arbitrary line count** signal.
+- **Conference room / rental catalog refactoring (pp. 43–68):** separation of pricing, tax and discount change drivers → **`AR-005`** now cites Ch. 3 pp. 46–49. Incrementally preserving an existing test baseline → **`CC-037`** now cites Ch. 3 pp. 43–68. Inversion of high-level rental policy dependency on lower-level catalog details → **`CC-054`** now cites Ch. 3 pp. 50–69. Separating high-level policy for more independent compilation/redeployment → **`CC-057`** now cites Ch. 3 pp. 49–69. The latter two are different mechanisms: layer direction versus stability/release coupling.
+- **Independent Deployability / A Final Thought (pp. 68–70):** build and deployment independence is a *trade-off*, not a universal mandate: the book acknowledges added indirection and a possible (usually insignificant) runtime cost. These qualify exceptions to `CC-054` and `CC-057`; speculative decomposition and unnecessary abstractions already covered by `AR-009`.
+- **Decision:** 0 new; **4 existing records enriched**, preserving attribution.
+
+### Chapter 4 — Meaningful Names (pp. 71–88): complete
+
+- **Intention Revealing / Build a System of Names / Avoid Disinformation / Meaningful Distinctions / Pronounceable and Searchable Names / Appropriate Length (pp. 72–80):** supported by **`CC-022`**, now cites Ch. 4 pp. 71–88. In particular, missing units, misleading collection-type names, near-identical identifiers, numbered variables, opaque local scope and unsearchable shared identifiers are reviewable only when they cause meaningful confusion or maintenance cost, not based on length alone.
+- **Avoid Encodings / Parts of Speech / Keyword Parameters (pp. 80–83):** encoded types and naming syntax already part of `CC-022` and `RG-RT-017` (operation names misrepresent behavior); broad positional/flag argument contracts already covered in PR #30's `RG-CS-004`. Language-specific keyword arguments are an option, **not a universal required refactor**.
+- **Pick One Word per Concept / Domain Naming (pp. 83–84):** shared vocabulary across otherwise equivalent modules covered by **`AR-006`**, now cites Ch. 4 pp. 83–85. True semantic differences warrant distinct terms.
+- **Meaningful Context / Gratuitous Context / Final Words (pp. 84–88):** no new standalone finding: code contexts and misleading or redundant name prefixes belong to `CC-022`; primitive obsession maps to **`RG-CS-003`** in PR #30. The book explicitly recognizes audience-dependent naming and legitimate variation. **No mandatory universal naming style**.
+- **Decision:** 0 new; **2 existing records enriched**; PR #30 overlap noted for later source-attribution synchronization.
+
+### Chapters 5–37 and the appendix
+
+**Not yet completed in the sequential review.** The previous initial batch of `CC-049`–`CC-058` remains as provisional signal candidates drawn from selected later sections, not evidence that Chapters 17, 19, 20, 26, 27, 28 and 32 have been fully audited. Next required chapter: **Chapter 5 — Comments**.
+
 ## Entire-book chapter inventory and next editorial pass
 
-Legend: **Deep pass** = source passages examined and concrete decision recorded; **Screened** = source headings and representative passages inspected, but not yet complete line-by-line signal extraction. An existing-signal mapping below is a **tentative deduplication lead**, not proof that the chapter contains nothing new.
+Legend: **Sequential source audit complete** = the chapter has been read in order and each actionable mechanism mapped to new/enrich/existing/not-a-signal. **Deep pass** = selected source passages read earlier for provisional signal extraction but full sequential chapter audit is still pending. **Screened** = headings and representative passages examined earlier, **not** yet sequentially audited and not cleared as complete. An existing-signal mapping below is a **tentative deduplication lead**, not proof that the chapter contains nothing new.
 
 | Chapter | Topic | Current coverage / follow-up |
 | --- | --- | --- |
-| 1 | Clean Code | Screened; core code quality, no independent new mechanism established |
-| 2 | Clean That Code! | Screened; incremental cleanup and Grok3 case study; compare `CC-037`, `CC-055` |
-| 3 | First Principles | Screened; organization and independent deployability; inspect against `CC-052` |
-| 4 | Meaningful Names | Screened; compare `CC-022`, `AR-006` |
+| 1 | Clean Code | **Sequential source audit complete**; 0 new, 0 files edited. General readability, boy-scout maintenance and livability principles already reflected in contextual catalog; no independent new finding established |
+| 2 | Clean That Code! | **Sequential source audit complete**; 0 new; cited/enriched `CC-037`, `CC-055`, `TE-017` with new-edition source pages. Small-step refactoring and AI test gaps |
+| 3 | First Principles | **Sequential source audit complete**; 0 new; cited/enriched `AR-005`, `CC-037`, `CC-054`, `CC-057`. SRP/OCP/DIP and deployable component boundaries |
+| 4 | Meaningful Names | **Sequential source audit complete**; 0 new; cited/enriched `CC-022`, `AR-006`. Primitive Obsession and long-argument examples deferred to existing PR #30 findings |
 | 5 | Comments | Screened; compare documentation signals and PR #30 comments smell |
 | 6 | Formatting | Screened; separate significant readability effects from preference |
 | 7 | Clean Functions | Screened; compare `AR-005`, `CC-019` |
@@ -80,4 +116,4 @@ Legend: **Deep pass** = source passages examined and concrete decision recorded;
 - [ ] Validate every new signal's frontmatter, category names, attribution, links, internal references and source fidelity; run executable repository checks where possible.
 - [ ] Conduct independent technical/editorial review before changing this PR from Draft.
 
-**Do not merge PR #37 independently while PR #31 remains unmerged.**
+**Keep this stacked [PR #39](https://github.com/KiT-Maverik/iron-bro/pull/39) as Draft; do not merge it independently while PR #31 remains unmerged.**
