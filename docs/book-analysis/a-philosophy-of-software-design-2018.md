@@ -8,7 +8,7 @@
 - **Signal gate:** a repeatable and repository-inspectable issue with concrete diagnostic evidence, real consequences, legitimate exceptions and contextual remediation. No mechanical inversion of every recommendation.
 - **Cross-PR dedup:** working master and in-progress PRs #30 (Refactoring.Guru), #31 (Clean Code) and #39 (Clean Code second edition) considered. Do not duplicate their still-unmerged files, and revisit publication links upon eventual integration.
 
-**Current progress:** 20/21 chapters analyzed; 13 newly authored APSD signals; final numbered chapter 21 and supplementary Principles/Red Flags summaries remain. All changes in Draft PR #49.
+**Current progress: 21/21 numbered chapters, Preface, Index, 15 Design Principles and 14 Red Flags reviewed. 13 newly authored APSD signals and 10 original baseline signals enriched. Editorial audit complete; CI and cross-PR attribution integration remain outstanding. Draft PR #49, no merge.**
 
 ## Complete table of contents and coverage
 | Chapter | Title | Status | Recorded result |
@@ -33,9 +33,9 @@
 | 18 | Code Should Be Obvious | Analyzed | APSD-009 enriched; generic Pair/tuple issues already in RG-RT-008; avoid categorical style bans |
 | 19 | Software Trends | Analyzed | AR-009, AR-017 and APSD-001 enriched; inheritance/test/TDD conclusions scoped; existing sibling signals cover overlaps |
 | 20 | Designing for Performance | Analyzed | New APSD-012/013; APSD-001 and AR-015 enriched; require context and performance evidence |
-| 21 | Conclusion | Pending | — |
+| 21 | Conclusion | Analyzed | Reiterates complexity causes and design investment; no distinct inspectable new signal |
 
-**Supplementary material:** Preface; Index; Summary of Design Principles; Summary of Red Flags. The summaries and index remain to be audited after the numbered chapters.
+**Supplementary material:** Preface (reviewed; author's context-dependent and explicitly non-dogmatic guidance), Index (reviewed as navigational aid), Summary of Design Principles (15/15 reviewed), Summary of Red Flags (14/14 reviewed). Mapping below.
 
 ## Batch 1 (chapters 1–5): source-to-signal decisions
 | Source | Candidate/problem | Disposition | Rationale |
@@ -73,7 +73,7 @@
 ## Outstanding
 1. Recheck semantic uniqueness against all open sibling branches after their integration; no one PR has the entire unmerged catalog.
 2. Add exact Ousterhout supporting-publication references to relevant canonical signals from PR #30/#31 when those signals become part of the baseline, preserving independent edits and attribution.
-3. Complete chapter 21 and the final Red Flags/Principles summaries.
+3. Chapter 21 and both summaries completed. Remaining: executable CI / quality checks, publication reconciliation with sibling PRs, integration review.
 
 ## Batch 2 — Chapters 6–10 (PDF pages 50–98)
 
@@ -183,3 +183,69 @@ When PR #30 / #31 integrate, cite this Ousterhout edition on their canonical sig
 
 ### Cross-branch attribution follow-up
 Preserve existing IDs and authorship; after integration, add this book to relevant canonical signals currently authored only on sibling branches: **RG-RT-008** (generic tuple/Pair, Chapter 18), **RG-CS-020** (implementation inheritance coupling, Chapter 19), **CC-023/CC-037** (test protection for refactors, Chapter 19), and where warranted **RG-DP-009** (event-driven invisible mandatory business effects). Do not add a source without chapter-specific support and do not overwrite other branches' citations.
+
+## Final batch — Chapter 21 and supplementary source audit
+
+**Source inspected directly:** Chapter 21, PDF pp. 176–177; Preface pp. 9–11; Index pp. 178–184; *Summary of Design Principles* p. 185; *Summary of Red Flags* pp. 186–187. This is the supplied **2018 first edition**. The author's publication page references a revised second edition (2021), which has not been substituted for the attached source.
+
+**Chapter 21: no new signal.** The author revisits dependencies, obscurity, shallow interfaces, avoidable error cases, documentation separation and strategic design investment. These are either causal mechanisms already captured in Chapters 1–20 or engineering process guidance; an additional vague complexity signal would not aid an agent's diagnosis. The Preface explicitly states the author's views are experience-based and open to revision. The Index contains no new normative findings.
+
+### Summary of Design Principles — 15/15 source checks
+
+| # | Principle paraphrase | Existing signal or disposition |
+| --- | --- | --- |
+| 1 | Numerous minor complexities compound | A diagnostic frame, not a separate detectable issue; investigate concrete AR-015/APSD-001 conditions |
+| 2 | Functionally working code is insufficient design proof | Process framing; no new signal |
+| 3 | Invest incrementally in better structure | Process framing; no new signal |
+| 4 | Favor useful depth behind a simple interface | APSD-001 |
+| 5 | Make the frequent use case straightforward | APSD-001; APSD-004 |
+| 6 | Caller interface simplicity can matter more than internal simplicity | APSD-001; APSD-004; evaluate overall system impact |
+| 7 | General-purpose capabilities can be deeper | APSD-005, with exceptions |
+| 8 | Separate reusable mechanisms from specific policy | APSD-005 |
+| 9 | Distinct layers should supply distinct abstraction | APSD-001; RG-CS-023 / RG-RT-001 in sibling PR #30 |
+| 10 | Encapsulate owned complexity within the responsible component | APSD-004; APSD-005 |
+| 11 | Avoid needless error and exceptional states when semantics permit | APSD-007; AR-013; AR-014 |
+| 12 | Deliberately compare designs | Methodology, not an observable defect by itself |
+| 13 | Explain non-obvious matters, not obvious code | DO-001; APSD-009; APSD-010 |
+| 14 | Optimize for maintainable reading | Underlying diagnostic causes (e.g., APSD-009, sibling CC-022), not universal style rule |
+| 15 | Grow coherent abstractions as the design evolves | Process strategy; resulting policy mixing may be APSD-005 or AR-005 |
+
+**Result:** 15/15 considered, none justifies an independently actionable new signal only because it is phrased as a positive design principle.
+
+### Summary of Red Flags — 14/14 source checks
+
+| # | Red Flag | Canonical coverage |
+| --- | --- | --- |
+| 1 | Shallow Module | APSD-001 |
+| 2 | Information Leakage | AR-015; APSD-002; sibling RG-CS-012 for distributed change effects |
+| 3 | Temporal Decomposition | APSD-002 |
+| 4 | Overexposure | APSD-001 (common-use interface burden), APSD-004 (avoidable caller choices), AR-017 (excess public contract) |
+| 5 | Pass-Through Method | RG-CS-023 / RG-RT-001 **only in sibling PR #30**; APSD-001 covers broader shallow interfaces |
+| 6 | Repetition | RG-CS-014 Duplicate Code **in sibling PR #30**; AR-015 for independently copied design facts |
+| 7 | Special-General Mixture | APSD-005 |
+| 8 | Conjoined Methods | AR-005; CC-045 **in sibling PR #31** |
+| 9 | Comment Repeats Code | DO-001 |
+| 10 | Implementation Documentation Contaminates Interface | APSD-010 |
+| 11 | Vague Name | CC-022 **in sibling PR #31** |
+| 12 | Hard to Pick Name | Diagnostic symptom; investigate CC-022, AR-005 or APSD-001 depending on underlying issue; not itself proof of a defect |
+| 13 | Hard to Describe | APSD-001 for an overly complex interface; APSD-009 for truly unspecified contract details; do not treat comment length as the defect |
+| 14 | Nonobvious Code | Broad symptom; investigate concrete CC-022, RG-RT-002 Opaque Complex Expressions (**sibling PR #30**) or APSD-009; no catch-all new ID |
+
+**Result:** 14/14 red flags considered. The appendix chiefly confirms existing coverage. Do not duplicate canonical sibling signals. Citation attributions still pending in unmerged branches are **not** represented as completed publications in this PR.
+
+### Final PR editorial review
+
+- **Source coverage:** all 21 chapters; Preface; Index; 15 numbered principles; 14 explicitly labeled red flags.
+- **New records:** 13 stable APSD IDs, each with `Problem`, `Consequences`, `Detection`, `Remediation`, `Exceptions`, literature-derived attribution, contextual exceptions and supporting publication.
+- **Previously existing baseline records enriched:** 10 distinct original records: `AR-005`, `AR-006`, `AR-009`, `AR-013`, `AR-014`, `AR-015`, `AR-017`, `DO-001`, `DO-002`, `DO-003`. APSD-001, APSD-004 and APSD-009 were also enriched in later batches.
+- **Final batch:** 0 new signals, 1 existing-in-this-PR signal substantively enriched (`APSD-001` for common-case overexposure), 0 citation-only changes.
+- **Metadata remediation:** all 13 new records now explicitly use valid primary categories and `architectureStyles/languages/frameworks: [agnostic]` with other facets left unclassified; first-edition publication titles consistently use John K. Ousterhout.
+- **False-positive controls:** do not condemn large methods solely by line count, legitimate phases, useful contexts, explicit policy choices, immutable/generated duplicate data, correct failure containment, proper accessors, design patterns, tests-first chronology or measured optimizations solely due to their presence.
+- **Technical source distinction:** source PDF is 2018 first edition; do not silently borrow the 2021 edition's additional and revised material.
+
+### Remaining limitations before merge-readiness
+
+1. **Cross-PR publication reconciliation.** The canonical document for some book-supported existing signals lives in open sibling branches, not in PR #49's `master` base. Relevant examples: PR #30 `RG-CS-014`, `RG-CS-020`, `RG-CS-023`, `RG-RT-001`, `RG-RT-002`, `RG-RT-008`; PR #31 `CC-022`, `CC-023`, `CC-037`, `CC-045`, `CC-030`. Add the relevant **Ousterhout** citation to their canonical owner file during branch integration, retaining all existing publication entries. Do not clone whole sibling records or create shadow signal IDs in this PR. Every citation requires a matching first-edition passage, not just thematic similarity.
+2. **Executable checks.** A GitHub-only editing environment cannot run local repository formatter, schema, lint, type or application build checks. Read-only metadata/source review does **not** prove green CI. Recheck after branch integration.
+3. **Concurrent edits.** Rebase/merge against the latest actual `master`, resolving any overlap with sibling PRs without losing enrichments.
+4. **Status:** editorial analysis finished but merge-readiness is **conditional** on checks and cross-branch attribution reconciliation. Keep the PR in Draft until this work is reviewed; no automatic merge.
