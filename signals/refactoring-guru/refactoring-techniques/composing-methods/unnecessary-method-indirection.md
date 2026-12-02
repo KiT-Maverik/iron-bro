@@ -5,8 +5,8 @@ summary: "A tiny forwarding function adds navigation without expressing a useful
 source: ai
 categories: ["code-quality"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -20,16 +20,16 @@ reporter: null
 # Unnecessary Method Indirection
 
 ## Problem
-A method merely calls another operation without validation, adaptation, reuse or a stable public boundary.
+A helper adds another hop to a call chain but provides neither a useful semantic name nor behavior, encapsulation or compatibility. For example, a private `doWork()` that only invokes `performWork()` with identical arguments may force navigation without establishing any new contract. A one-line method is not inherently redundant.
 
 ## Consequences
 Readers follow unnecessary indirection and changes require coordinated editing of trivial wrappers.
 
 ## Detection
-Trace the call chain and confirm the wrapper adds no domain meaning, protected interface, polymorphism or security boundary.
+Find trivial wrappers, then trace their callers, overrides, visibility and delegated implementation. Check whether the wrapper names a business step, protects API stability, enforces authorization, supports dependency substitution or is used as a framework hook. Report only when removing the hop has a concrete readability or maintenance benefit, not just because the body is short. Distinguish from **Middle Man** (RG-CS-023), which concerns a class dominated by pass-through delegation; one root cause merits one finding.
 
 ## Remediation
-Move the short body into its caller, update references, and remove the redundant function once consumers and interface compatibility have been checked.
+Use **Inline Method** selectively where the helper's name is no clearer than its implementation. Replace call sites, preserve receiver binding and evaluation order, and remove the method only after checking overrides, reflection, public consumers and stack/error behavior. Prefer retaining a concise, intent-revealing helper over expanding a complex caller.
 
 ## Exceptions
-Named operations may capture intent; ports, adapters, compatibility layers and extension points can justify thin wrappers.
+A tiny domain operation, adapter, interface implementation, security boundary, test seam or compatibility alias can be valuable precisely because its public contract is stable. Do not inline methods only to decrease function count.
