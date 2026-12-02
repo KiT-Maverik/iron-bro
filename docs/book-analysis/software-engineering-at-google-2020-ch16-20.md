@@ -1,7 +1,7 @@
 # Software Engineering at Google (2020) — Batch 4: Chapters 16–20
 
 ## Source, scope, and boundaries
-- **Book:** Titus Winters, Tom Mansreck [sic in some metadata], and Hyrum Wright (curators), *Software Engineering at Google: Lessons Learned from Programming Over Time*. O'Reilly Media, first edition, 2020. The actual book and PDF metadata spell the second editor's name **Tom Manshreck**; all supporting-publication records use that spelling.
+- **Book:** Titus Winters, Tom Manshreck, and Hyrum Wright (curators), *Software Engineering at Google: Lessons Learned from Programming Over Time*. O'Reilly Media, first edition, 2020.
 - **Publisher:** https://oreil.ly/software-engineering-at-google
 - **Supplied source:** complete 602-page user PDF. Its chapters 16–20 are printed pp. **327–349**, **351–370**, **371–398**, **399–416**, and **417–428**.
 - **Parent:** draft PR #58. **Sibling children:** #59 (Ch. 1–5), #60 (Ch. 6–10), #61 (Ch. 11–15). This child is based on the parent book branch. Changes that overlap a sibling-owned signal are made on the original sibling branch, not copied into this child.
