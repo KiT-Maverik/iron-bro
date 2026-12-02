@@ -23,7 +23,8 @@
 | 4 | Structured Programming | **Reviewed** | 0 new; enriched **AR-005** with functional decomposition / testability source |
 | 5 | Object-Oriented Programming | **Reviewed** | 0 new; enriched **CC-009** with plugin-style dependency inversion source |
 | 6 | Functional Programming | **Reviewed** | 0 new; enriched **CC-016** with confined mutability / atomicity source |
-| 7–11 | SOLID principles | Pending | Inspect separately |
+| 7 | SRP: The Single Responsibility Principle | **Reviewed** | 0 new; enriched **AR-005** with actor-based change drivers, accidental cross-policy sharing and merge-risk evidence |
+| 8–11 | Remaining SOLID principles | Pending | Inspect separately |
 | 12–14 | Component principles | Pending | Inspect separately |
 | 15–29 | Architecture | Pending | Inspect separately |
 | 30–34 | Details and case studies | Pending | Inspect separately |
@@ -82,6 +83,23 @@
 
 **Decision:** 0 new, 1 enriched. Do not treat every mutable field, CRUD operation, or absence of event sourcing as a code smell. Event sourcing is an optional architecture with its own operational costs.
 
+### Chapter 7 — SRP: The Single Responsibility Principle (supplied PDF pp. 64–69)
+
+**Source-verified focus:** SRP is about a module answering to one **actor** (a group with a shared reason to change). It must not be confused with the lower-level function heuristic to 'do one thing'. The book demonstrates two concrete failure mechanisms and two possible design responses.
+
+- **Accidental duplication / cross-actor coupling** (PDF pp. 65–66, Figures 7.1–7.2): `Employee.calculatePay()` (CFO/accounting), `reportHours()` (COO/HR) and `save()` (CTO/database administration) have different specification owners. A shared `regularHours()` looks like sound deduplication until payroll and HR rules legitimately diverge: modifying the common algorithm for one actor breaks the other.
+- **Merges** (PDF pp. 66–67): unrelated HR reporting and database schema changes collide in one owner. Recurrent independent edit pressure can support an SRP diagnosis, but **merge conflict count alone is not a code defect**.
+- **Solutions** (PDF pp. 67–68, Figures 7.3–7.5): separate policy-owned operations (e.g., `PayCalculator`, `HourReporter`, `EmployeeSaver`) while retaining genuinely shared data; optionally present a thin facade. The author does **not** require one method per class.
+
+**Catalog comparison:**
+
+- **Enriched AR-005 — Insufficient Functional Decomposition.** Added the book citation and a bottom source note; detection now traces distinct actor-owned policy changes, incorrect cross-policy helper sharing, and historical merge pressure. Remediation and exceptions distinguish genuine policy separation from needless class proliferation.
+- **RG-CS-010 — Divergent Change** (open PR #30) already covers a class modified for multiple unrelated reasons; no duplicate ID. Its publication entry should be enriched **after PR #30 is integrated**, rather than copying unmerged records into this child PR.
+- **RG-CS-014 — Duplicate Code** (open PR #30) already distinguishes a genuinely shared rule from superficially similar policies that ought not be unified. This book offers an additional *counterexample to indiscriminate DRY*, not a reason to create a second duplicate-code signal. Add its citation after integration if a precise source note is warranted.
+- **RG-CS-002 — Large Class** (open PR #30) overlaps only when accumulation of independent actor-owned responsibilities is actually demonstrated; size alone does not qualify.
+
+**Decision:** **0 new signals, 1 existing signal enriched.** No new standalone signal for 'one class, multiple actors' or 'shared helper' because the underlying defects are covered. Keep a note about the outstanding PR #30 source enrichments, without importing its unmerged files into PR #38.
+
 ## Next chapter
 
-Chapter 7 — *SRP: The Single Responsibility Principle* (supplied PDF pp. 64–69). Continue in book order, checking whether multi-actor change drivers are fully covered by **AR-005** and other catalog records before considering a new signal.
+Chapter 8 — *OCP: The Open-Closed Principle* (supplied PDF pp. 70–74). Compare chapter-specific boundary and change-propagation mechanisms to existing dependency and architecture signals before adding any new IDs.
