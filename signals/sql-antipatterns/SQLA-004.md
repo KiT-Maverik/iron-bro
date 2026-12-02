@@ -3,6 +3,7 @@ id: SQLA-004
 name: "Persistent Entity Rows Without Stable Key"
 summary: "A relational entity that needs unique row identity or references has no enforced stable candidate key."
 source: ai
+basis: literature-derived
 categories: ["database","reliability"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 4 — ID Required, pp. 55–56, 61–64"

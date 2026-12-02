@@ -3,6 +3,7 @@ id: SQLA-012
 name: "Redundant or Unjustified Database Index Maintenance"
 summary: "Indexes consume material storage and write work without supporting an observed query, constraint or justified workload."
 source: ai
+basis: literature-derived
 categories: ["database","performance"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 13 — Index Shotgun, pp. 148–160"

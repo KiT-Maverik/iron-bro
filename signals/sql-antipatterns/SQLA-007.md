@@ -3,6 +3,7 @@ id: SQLA-007
 name: "Polymorphic References Without Enforced Target Identity"
 summary: "A type discriminator and shared identifier reference different tables without preserving the required target identity and relationship cardinality."
 source: ai
+basis: literature-derived
 categories: ["database","architecture","reliability"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 7 — Polymorphic Associations, pp. 89–101"

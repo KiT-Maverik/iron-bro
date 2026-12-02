@@ -3,6 +3,7 @@ id: SQLA-009
 name: "Schema Objects Proliferate With Ordinary Data Values"
 summary: "New periods, tenants or other ordinary attribute values require manually cloning tables or columns rather than extending a stable logical data model."
 source: ai
+basis: literature-derived
 categories: ["database","architecture","reliability"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 9 — Metadata Tribbles, pp. 110–121"

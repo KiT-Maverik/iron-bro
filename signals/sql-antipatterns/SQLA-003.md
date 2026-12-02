@@ -3,6 +3,7 @@ id: SQLA-003
 name: "Surrogate Key Without Required Domain Uniqueness"
 summary: "A generated row identifier exists but the database permits duplicate logical entities or associations forbidden by the domain."
 source: ai
+basis: literature-derived
 categories: ["database","reliability"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 4 — ID Required, pp. 54–64"

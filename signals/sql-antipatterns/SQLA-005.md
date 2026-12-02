@@ -3,6 +3,7 @@ id: SQLA-005
 name: "Unenforced Relational Referential Integrity"
 summary: "A relationship that requires valid parent records relies on application checks instead of an effective integrity mechanism."
 source: ai
+basis: literature-derived
 categories: ["database","reliability"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 5 — Keyless Entry, pp. 65–72"

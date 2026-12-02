@@ -3,6 +3,7 @@ id: SQLA-008
 name: "Repeated Columns for Variable-Cardinality Values"
 summary: "Numbered or repeated columns represent an arbitrarily sized collection of equivalent values instead of independently addressable rows."
 source: ai
+basis: literature-derived
 categories: ["database","architecture"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 8 — Multicolumn Attributes, pp. 102–109"

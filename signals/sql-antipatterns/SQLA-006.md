@@ -3,6 +3,7 @@ id: SQLA-006
 name: "Generic Attribute Store Replacing Known Relational Schema"
 summary: "Known, constrained domain attributes are stored as generic name/value rows instead of being modeled explicitly."
 source: ai
+basis: literature-derived
 categories: ["database","architecture"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 6 — Entity-Attribute-Value, pp. 73–88"

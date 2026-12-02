@@ -3,6 +3,7 @@ id: SQLA-015
 name: "Grouped Query Selects an Unproven Representative Row"
 summary: "A grouped aggregate projects non-grouped values or unrelated aggregates as though they came from the same selected row."
 source: ai
+basis: literature-derived
 categories: ["database","reliability"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 15 — Ambiguous Groups, pp. 173–182"

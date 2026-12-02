@@ -3,6 +3,7 @@ id: SQLA-013
 name: "SQL Predicates Ignore Unknown-Value Semantics"
 summary: "Nullable operands are handled as ordinary two-valued expressions, causing filtering, calculations or joins to violate the intended missing-value contract."
 source: ai
+basis: literature-derived
 categories: ["database","reliability"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 14 — Fear of the Unknown, pp. 162–172"

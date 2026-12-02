@@ -3,6 +3,7 @@ id: SQLA-011
 name: "External Persistent Objects Without Coordinated Lifecycle"
 summary: "Database rows reference external files or objects without preserving required consistency, recoverability and access semantics across both stores."
 source: ai
+basis: literature-derived
 categories: ["database","reliability","architecture"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 12 — Phantom Files, pp. 139–147"

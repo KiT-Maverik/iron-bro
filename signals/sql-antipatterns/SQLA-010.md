@@ -3,6 +3,7 @@ id: SQLA-010
 name: "Mutable Business Vocabulary Embedded in Database Schema"
 summary: "A value set intended to evolve as business data requires schema changes because it is encoded as a fixed database enumeration or literal constraint."
 source: ai
+basis: literature-derived
 categories: ["database","architecture"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 11 — 31 Flavors, pp. 131–138"

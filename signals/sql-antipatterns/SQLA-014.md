@@ -3,6 +3,7 @@ id: SQLA-014
 name: "Ordinary Stored Values Masquerade as Missing Data"
 summary: "An otherwise meaningful scalar or artificial referenced row stands for absence, forcing unrelated queries to recognize an implicit sentinel convention."
 source: ai
+basis: literature-derived
 categories: ["database","architecture","reliability"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 14 — Fear of the Unknown, pp. 165–172"

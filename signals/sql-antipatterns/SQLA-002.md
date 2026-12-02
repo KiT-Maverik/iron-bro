@@ -3,6 +3,7 @@ id: SQLA-002
 name: "Hierarchy Storage and Traversal Mismatch"
 summary: "A relational hierarchy representation cannot efficiently or correctly serve the required ancestor, descendant or subtree operations."
 source: ai
+basis: literature-derived
 categories: ["database","architecture","performance"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 3 — Naive Trees, pp. 34–53"

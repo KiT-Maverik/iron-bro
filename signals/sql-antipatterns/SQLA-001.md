@@ -3,6 +3,7 @@ id: SQLA-001
 name: "Delimited Relational References in a Single Column"
 summary: "A delimited string encodes individually queryable relational references that should be represented as rows."
 source: ai
+basis: literature-derived
 categories: ["database","architecture"]
 supportingPublications:
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 2 — Jaywalking, pp. 25–33"
