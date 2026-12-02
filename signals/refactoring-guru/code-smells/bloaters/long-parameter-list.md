@@ -12,7 +12,7 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 7, §7.5, pp. 174–180 — parameter abstraction and coordination"
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 7, §7.5, pp. 174–180 — parameter abstraction and coordination; Ch. 13, §13.1, pp. 322–323 — meaningful structured parameter groups"
     link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Long Parameter List"
     link: https://refactoring.guru/smells/long-parameter-list
