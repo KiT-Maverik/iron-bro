@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, master]
+  pull_request:
+    branches: [develop, master]
+    types: [opened, synchronize, reopened, edited, ready_for_review, converted_to_draft]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Quality Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      CI: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Select quality tier
+        id: tier
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          IS_DRAFT: ${{ github.event.pull_request.draft }}
+          BASE_BRANCH: ${{ github.base_ref }}
+          REF_NAME: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          if [[ "$EVENT_NAME" == "pull_request" && "$IS_DRAFT" == "true" ]]; then
+            echo "value=draft" >> "$GITHUB_OUTPUT"
+            echo "Draft FastGate"
+          elif [[ "$BASE_BRANCH" == "master" || "$REF_NAME" == "master" ]]; then
+            echo "value=production" >> "$GITHUB_OUTPUT"
+            echo "Production Quality"
+          else
+            echo "value=develop" >> "$GITHUB_OUTPUT"
+            echo "Develop FastGate"
+          fi
+
+      - name: Check changed-line whitespace
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_BRANCH: ${{ github.base_ref }}
+        shell: bash
+        run: git diff --check "origin/$BASE_BRANCH...HEAD"
+
+      - name: Validate workspace manifests and lockfile
+        run: node scripts/ci/validate-workspaces.mjs
+
+      - name: Set up Node.js
+        if: steps.tier.outputs.value != 'draft'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        if: steps.tier.outputs.value != 'draft'
+        run: npm ci --no-audit --no-fund
+
+      - name: Build shared dependencies
+        if: steps.tier.outputs.value != 'draft'
+        run: npm run app:build:dependencies
+
+      - name: Type-check every active workspace
+        if: steps.tier.outputs.value != 'draft'
+        run: npm run code:check-types
+
+      - name: Lint every active workspace
+        if: steps.tier.outputs.value != 'draft'
+        run: npm run code:lint
+
+      - name: Backend smoke tests
+        if: steps.tier.outputs.value != 'draft'
+        run: npm run -w @iron-bro/server test:smoke
+
+      - name: Check repository formatting
+        if: steps.tier.outputs.value == 'production'
+        run: npm run code:format:check
+
+      - name: Run all tests in all workspaces
+        if: steps.tier.outputs.value == 'production'
+        run: npm test
+
+      - name: Build backend for production
+        if: steps.tier.outputs.value == 'production'
+        run: npm run -w @iron-bro/server app:build
+
+      - name: Build frontend for production
+        if: steps.tier.outputs.value == 'production'
+        run: npm run -w @iron-bro/web app:build

@@ -17,9 +17,6 @@
             "path": "./shared/api-hooks"
         },
         {
-            "path": "./frontend/gallery"
-        },
-        {
             "path": "./frontend/web"
         }
     ]

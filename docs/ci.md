@@ -1,0 +1,45 @@
+# Iron Bro CI and branching
+
+## Branch policy
+
+- `master`: production branch. Pull requests targeting it must pass **Production Quality** before merge.
+- `develop`: integration branch, created from `master`. Pushes and ready pull requests into it run **Develop FastGate**.
+- Feature branches: open draft pull requests against `develop`; use `Ready for review` when the work is ready for broader checks.
+- Do not merge `develop` into `master` without a production-quality PR run.
+
+The single **CI / Quality Gate** job name is deliberately stable across tiers so a branch protection rule can require the same check for draft and ready pull requests. A draft success is **not** production validation.
+
+| Trigger | Tier | Scope |
+| --- | --- | --- |
+| Draft PR into develop/master | Draft FastGate | Changed-line whitespace, workspace manifest/lockfile sanity |
+| Ready PR into develop or push to develop | Develop FastGate | Draft checks, npm ci, ordered shared builds, all workspace type checks and lint, backend HTTP smoke |
+| Ready PR into master or push to master | Production Quality | Develop checks, repository-wide Prettier, every discovered workspace test, backend and web production builds |
+
+PR transitions, edits, and branch updates retrigger CI. Concurrency cancellation prevents obsolete runs from accumulating for one PR/branch.
+
+## Local equivalents
+
+Run from the repository root with Node.js 22:
+
+```bash
+npm ci
+npm run ci:validate                  # no dependency installation required
+npm run app:build:dependencies
+npm run code:check-types
+npm run code:lint
+npm run -w @iron-bro/server test:smoke
+npm run code:format:check            # production tier
+npm test                             # production tier
+npm run -w @iron-bro/server app:build
+npm run -w @iron-bro/web app:build
+```
+
+The test runner discovers `*.test.ts` and `*.test.tsx` recursively in every active npm workspace and fails if it finds none. Add tests next to source without editing a manual test-file list. Generated outputs, dependencies and caches are excluded. Shared packages build in topological order: **DB → contracts → API → API hooks**. The production job builds this chain only once, then the server and web.
+
+The retired Gallery frontend and its Jest/Playwright suites are removed. There are no active browser E2E checks in the current web workspace; do not interpret these unit/HTTP/build checks as E2E coverage. Database-backed integration tests will require a dedicated disposable PostgreSQL service and migrations when introduced.
+
+## GitHub branch protection setup
+
+After a successful run exists, configure rulesets for `develop` and `master` to require status check **Quality Gate** (possibly displayed as `CI / Quality Gate`). Require PRs on both branches; restrict direct pushes to `master`, including administrators if desired; require up-to-date branch checks. GitHub rulesets are not created by this workflow file and must be configured separately in repository settings. Keep `main` distinct from `master`: this repository's current GitHub default branch is still the legacy `main`.
+
+If existing TypeScript, lint, formatting or build issues fail the initial gate, fix the baseline rather than masking failures or adding `continue-on-error`. Draft PRs intentionally provide early feedback rather than a publishable quality guarantee.
