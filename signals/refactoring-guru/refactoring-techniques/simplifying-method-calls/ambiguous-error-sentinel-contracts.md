@@ -14,9 +14,9 @@ agentEnvironments: []
 supportingPublications:
   - title: "Refactoring.Guru — Replace Error Code with Exception"
     link: https://refactoring.guru/replace-error-code-with-exception
-reporter: null
   - title: "Dan Vanderkam, Effective TypeScript (2nd ed., 2024), Item 36 — Use a Distinct Type for Special Values"
     link: https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/in-domain-null.md
+reporter: null
 ---
 
 # Ambiguous Error Sentinel Contracts
