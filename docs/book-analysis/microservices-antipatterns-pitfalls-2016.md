@@ -174,5 +174,14 @@ MAP-AR-002 is distinct from MAP-AR-003: private-schema reach-in is an **ownershi
 - Bibliographic accuracy: the supplied first-edition PDF's copyright page gives ISBN **978-1-491-96331-9**, while O'Reilly's online catalog uses ISBN **9781492042716** for its ebook listing. These represent separately cataloged formats; the cited chapter/printed-page numbering follows the supplied PDF, not a claimed matching page numbering in O'Reilly's web reader.
 - The 2016 examples include historically specific technology/tooling choices. Modern gateway, queue, broker, saga, event-sourcing and CDC alternatives are legitimate when they satisfy the underlying contracts. Neither an unavailable business driver nor absent runtime measurements can be silently inferred as negative evidence.
 - A **full monorepo build/test suite was not executed** during book-only content authoring. Static metadata/heading verification and PR diff audit are performed separately and must not be reported as equivalent to green CI.
+
+### Verified PR-head audit (Dec. 2, 2026)
+- PR #66 contains **15 distinct changed files** relative to its `master` base: **6 new** signal documents, **8 pre-existing** signal documents with source attribution/enrichment, and **1** full-book analysis.
+- Re-fetched all **14** signal records from the committed PR head. Each has valid-position YAML front matter with `id`, `name`, `summary`, `source`, `categories`, and `supportingPublications`; all have Problem, Consequences, Detection, Remediation, Exceptions and human-readable Supporting publications sections. Every touched signal contains the first-edition book exactly once as a structured publication and once as a human-readable citation.
+- All **6 new** records have `reporter: null`. The 14 touched IDs are distinct and their file names match IDs. Their declared categories belong to the allowed taxonomy.
+- The chapter table has recorded status and outcomes for **all 10** numbered chapters; the first-batch and second-batch subsections cover every named section from the supplied PDF table of contents. The 6/4/4 distinct-record accounting was reconciled against the file list.
+- Reviewed the remote unified PR diff; GitHub's combined-status response for the committed head contained **no individual statuses**. This is **not** evidence that a test suite ran or passed; no full local checkout, build or test execution was performed here.
+- Reviewed overlapping current-base signal mechanisms and recorded contextual exclusions above. Before merging, inspect any concurrent book/content PRs that have since landed or are queued for integration.
+
 - PR stays **Draft**. Do not merge without explicit user approval.
 
