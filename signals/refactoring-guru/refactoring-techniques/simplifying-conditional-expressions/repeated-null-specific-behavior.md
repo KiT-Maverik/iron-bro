@@ -23,7 +23,7 @@ reporter: null
 Several consumers implement the same behavior for an absent collaborator—such as a missing notifier triggering identical no-op branches—because the optional role has no shared default contract. The signal is **duplicated stable fallback policy**, not the existence of nullable values.
 
 ## Consequences
-Fallback logic drifts and calls become crowded with repetitive checks.
+Fallback behavior can diverge across consumers as the default policy changes, and repetitive checks obscure each caller's actual work. A poorly designed null object can also hide invalid missing-state errors.
 
 ## Detection
 Find branches checking the same optional role across independent call sites. Compare their results, side effects and business semantics: are they implementing the same safe fallback, or do some treat absence as an error, missing permission or a distinct response? Verify that a proposed neutral collaborator satisfies the expected interface without concealing misuse.
