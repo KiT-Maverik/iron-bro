@@ -1,6 +1,6 @@
 # Clean Code, Second Edition — differential signal audit
 
-**Status:** the supplied EPUB is verified. **Sequential complete-review progress: Chapters 1–4 of 37; Chapters 5–37 and the appendix remain pending for this method.** Earlier selective extraction of ten candidate signals from later chapters is retained provisionally and must be rechecked when those chapters are reached in order. **Not a claim of a completed 37-chapter close reading.** This is a stacked follow-up to [PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31), based on its `content/clean-code` branch.
+**Status:** the supplied EPUB is verified. **Sequential complete-review progress: Chapters 1–5 of 37; Chapters 6–37 and the appendix remain pending for this method.** Earlier selective extraction of ten candidate signals from later chapters is retained provisionally and must be rechecked when those chapters are reached in order. **Not a claim of a completed 37-chapter close reading.** This is a stacked follow-up to [PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31), based on its `content/clean-code` branch.
 
 ## Editions and source integrity
 
@@ -58,9 +58,56 @@ All ten candidates are **literature-derived**, **not reports of observed inciden
 - **Meaningful Context / Gratuitous Context / Final Words (pp. 84–88):** no new standalone finding: code contexts and misleading or redundant name prefixes belong to `CC-022`; primitive obsession maps to **`RG-CS-003`** in PR #30. The book explicitly recognizes audience-dependent naming and legitimate variation. **No mandatory universal naming style**.
 - **Decision:** 0 new; **2 parent-catalog records (`CC-022`, `AR-006`) enriched**; PR #30 overlap noted for later source-attribution synchronization.
 
-### Chapters 5–37 and the appendix
+### Chapter 5 — Comments (pp. 89–116): complete
 
-**Not yet completed in the sequential review.** The previous initial batch of `CC-049`–`CC-058` remains as provisional signal candidates drawn from selected later sections, not evidence that Chapters 17, 19, 20, 26, 27, 28 and 32 have been fully audited. Next required chapter: **Chapter 5 — Comments**.
+**Source:** the user's supplied second-edition EPUB `OEBPS/xhtml/ch05.xhtml`, including all 32 named subsection headings, the initial argument, Good Comments/Bad Comments, two prime-generator listings and the conclusion. **Decision:** **0 new signals**. **6 parent-catalog records enriched** in PR #39 (`DO-001`, `DO-002`, `DO-004`, `CC-010`, `CC-022`, `CC-043`), and **2 existing Refactoring.Guru records enriched on PR #30's own branch** (`RG-CS-013` Comments and `RG-CS-016` Dead Code). Every edited record now has a separate `Clean Code (2nd ed.)` entry in `supportingPublications` with an EPUB-verified printed-page range. No copy of PR #30 records was introduced into PR #39. IDs and reporter provenance remain unchanged.
+
+**Materially changed recommendation:** Unlike the first edition, whose TODO guidance favored recognizable in-source reminders, Chapter 5 (p. 106, “TODO Comments”) explicitly says the author changed his position and now does not check in TODO comments. He completes/removes the need for the task or moves it into a backlog. **`DO-004` preserves the user's original finding** (important unfinished work buried in ordinary comments) while distinguishing two risks: a task without discoverable tracking and a committed TODO that is searchable but lacks ownership/acceptance criteria. It recommends a canonical backlog by default, while acknowledging repositories with intentional, enforceable temporary `TODO (BLOCKER)` policy. No blanket “any TODO is bad” signal.
+
+#### Complete subsection-to-signal mapping
+
+| Section (printed starting page) | Decision / signal mapping and important boundary |
+| --- | --- |
+| Compensating for Failure (89) | **Already covered** by `RG-CS-013` and `CC-022`; prose is not a universal failure if a contract or reason cannot be expressed clearly in code |
+| Hidden or Obscured Comments (90) | **Not a signal:** author’s red IDE coloring is preference; remove low-value comments based on evidence, not syntax highlighting |
+| Lying Comments (91) | **Enrich `RG-CS-013`**: detached/stale prose must be checked against current behavior, not treated as authoritative |
+| Comments That Are Too Intimate (91) | **Covered `DO-002`**: explanation comprehensible only after reading unrelated code fails to provide discoverable context |
+| Comments Do Not Make Up for Bad Code (92) | **Covered `RG-CS-013` / `AR-005`**: simplify an opaque implementation rather than decorating it |
+| Explain Your Intent in Code (92) | **Enrich `CC-022` / `RG-CS-013`**: meaningful predicate name can replace a line describing benefit-eligibility conditions |
+| Legal Comments (92) | **Valid exception** for `DO-001`, `CC-010`: licensing/legally required attribution may belong in the source |
+| Informative Comments (93) | **Valid with conditions** for `DO-002`: explain contract/pattern/regex meaning; regex example reveals that prose can claim more than the code validates |
+| Explanation of Intent (94) | **Valid exception + enrich `CC-043`**: rationale for surprising decisions may matter; the newly added “Future Bob” note says spawning 25,000 threads does not demonstrate the relevant race interleaving |
+| Clarification (95) | **Covered `DO-002`**: useful around an external/unmodifiable interface, but the example itself includes a mistaken clarifying assertion |
+| Warning of Consequences (95) | **Enrich `DO-002`**: explain concrete restrictions (e.g. `SimpleDateFormat` thread unsafety); ignored slow test with declared reason is not by itself the unresolved-specification risk `CC-025` |
+| Amplification (96) | **Covered `DO-002`**: keep a high-value explanation of why a subtle `trim()` affects parsing semantics |
+| Javadocs (and Their Ilk) in Public APIs (97) | **Valid exception** for `DO-001` / `DO-002`: discoverable public contracts are valuable; no mechanical docs-per-member mandate |
+| Mumbling (97) | **Covered `RG-CS-013` / `DO-002`**: unclear comment in an empty catch neither proves nor correctly documents safe defaults |
+| Redundant Comments (98) | **Enrich `DO-001`**: a method header restating visible implementation provides no additional contract |
+| Misleading Comments (99) | **Enrich `RG-CS-013`**: “returns when closed becomes true” differs from a timed wait and can mislead callers |
+| Redundancy and Imprecision (99) | **Enrich `DO-001`**: Tomcat field Javadocs repeat fields and introduce ambiguous “component/container” terminology |
+| Mandated Comments (102) | **Enrich `DO-001`**: required documentation on every trivial field/function creates boilerplate |
+| Journal Comments (102) | **Enrich `CC-010`**: revision journals duplicate version-control history |
+| Noise Comments (103) | **Enrich `DO-001`**: constructor/getter/field restatements; a justified exception-comment may still be important |
+| Scary Noise (105) | **Covered `DO-001`**: duplicated low-information Javadocs; not a separate kind of failure |
+| TODO Comments (106) | **Materially revised / enrich `DO-004`**, see detailed first-vs-second-edition decision above |
+| Use a Function or a Variable Instead of a Comment (106) | **Enrich `CC-022` / `RG-CS-013`**: name meaningful dependency concepts instead of adding prose that requires local code archaeology |
+| Position Markers (107) | **Covered `DO-001`** where noisy banners obscure useful sections; rare helpful navigation banners are valid |
+| Attributions and Bylines (107) | **Enrich `CC-010`**: “added by,” PR/Jira history and authorship belong in the canonical tracker unless legally required |
+| Commented-Out Code (107) | **Enrich `RG-CS-016` in PR #30**: committed disabled implementation is not a safe substitute for version history; local debugging is a valid exception |
+| HTML Comments (108) | **Covered `DO-001`** when source documentation is unreadable due to unnecessary markup; render-target formatting may still be legitimate |
+| Nonlocal Information (108) | **Enrich `DO-002`**: setter comment duplicates a default port owned by another part of the application |
+| Too Much Information (109) | **Covered `DO-001`**: full historical/RFC explanations in local comments may obscure the relevant reference; concise source links can help |
+| Unobvious Connection (109) | **Enrich `DO-002`**: PNG-buffer comment fails to identify what its “filter bytes” and 200-byte allowance refer to |
+| Function Headers (110) | **Enrich `CC-022` / `DO-001`**: meaningful function signature can replace a redundant large header |
+| Javadocs in Nonpublic Code (110) | **Covered `DO-001`**: blanket generated documentation for internal helpers is not a requirement; public API is the counterexample |
+| Example, prime-generator before/after (111–114) | **Existing coverage:** `RG-CS-013`, `CC-022`, `AR-005`, `DO-001`; retains two explanatory comments, including the non-obvious square-root loop-limit rationale |
+| Conclusion (114–115) | **Not promoted:** a principle balancing code and prose, rather than a separate diagnosable failure |
+
+**False-positive guardrail:** never report a comment merely for existing, being long, or expressing intent. Legal/license requirements, verified public APIs, non-obvious concurrency/rationale warnings, externally fixed contracts and important algorithmic invariants may require prose. Conversely, correct code does not make a *contradictory* comment harmless. Choose the root-cause-specific signal, not every overlapping general comment label.
+
+### Chapters 6–37 and the appendix
+
+**Not yet completed in the sequential review.** The previous initial batch of `CC-049`–`CC-058` remains as provisional signal candidates drawn from selected later sections, not evidence that Chapters 17, 19, 20, 26, 27, 28 and 32 have been fully audited. Next required chapter: **Chapter 6 — Formatting**.
 
 ## Entire-book chapter inventory and next editorial pass
 
@@ -72,7 +119,7 @@ Legend: **Sequential source audit complete** = the chapter has been read in orde
 | 2 | Clean That Code! | **Sequential source audit complete**; 0 new; cited/enriched `CC-037`, `CC-055`, `TE-017` with new-edition source pages. Small-step refactoring and AI test gaps |
 | 3 | First Principles | **Sequential source audit complete**; 0 new; cited/enriched `AR-005`, `CC-037`, `CC-054`, `CC-057`. SRP/OCP/DIP and deployable component boundaries |
 | 4 | Meaningful Names | **Sequential source audit complete**; 0 new; cited/enriched `CC-022`, `AR-006`. Primitive Obsession and long-argument examples deferred to existing PR #30 findings |
-| 5 | Comments | Screened; compare documentation signals and PR #30 comments smell |
+| 5 | Comments | **Sequential complete**; 0 new, 6 parent-catalog records enriched in PR #39 and 2 Refactoring.Guru records sourced in PR #30; explicit 32-subsection mapping above |
 | 6 | Formatting | Screened; separate significant readability effects from preference |
 | 7 | Clean Functions | Screened; compare `AR-005`, `CC-019` |
 | 8 | Function Heuristics | Screened; compare `CC-003`, `CC-029`, existing Refactoring.Guru work |
