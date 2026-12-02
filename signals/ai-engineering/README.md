@@ -132,7 +132,8 @@ All new records explicitly identify publishing companies; no individual author e
 | [NVIDIA — Output Rail Streaming Configuration](https://docs.nvidia.com/nemo/guardrails/configure-guardrails/yaml-schema/streaming/output-rail-streaming) | AI-017 |
 | [NVIDIA — AI Runtime Security FAQ](https://docs.nvidia.com/nemo/guardrails/resources/runtime-security-faq) | AI-017 |
 | [Mistral AI — Known limitations: function calling and JSON mode](https://docs.mistral.ai/resources/known-limitations) | AI-018, AI-007, AI-014 |
-| [Meta — Prompt Guard Model Card](https://github.com/meta-llama/PurpleLlama/blob/main/Prompt-Guard/MODEL_CARD.md) | SE-005, SE-005 |
+| [Mistral AI — Function calling tool-call ID requirement](https://docs.mistral.ai/resources/release-notes/2024-05-23-mandatory-tool-call-id-in-function-calling) | AI-018 |
+| [Meta — Prompt Guard Model Card](https://github.com/meta-llama/PurpleLlama/blob/main/Prompt-Guard/MODEL_CARD.md) | SE-005 |
 | [AWS — AGENTCOST04-BP01 Design cost effective tool selection to minimize unnecessary invocations](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentcost04-bp01.html) | AI-019 |
 | [AWS — Memory, context, and RAG optimization](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentperf03.html) | CX-002 |
 | [AWS — Agent cost governance and continuous optimization](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentcost07.html) | AI-002 |
@@ -158,7 +159,7 @@ Meta's classifier limitations corroborate existing prompt-injection signals; the
 
 ## Fourth batch — enrichment of existing records
 
-New provider references were added directly to [SE-014](../security/SE-014.md), [AI-001](AI-001.md), [SE-005](SE-005.md), [AI-006](AI-006.md), [AI-007](AI-007.md), [AI-011](AI-011.md), [AI-013](AI-013.md), [AI-019](AI-019.md), [CX-002](../context/CX-002.md) and [SE-005](../security/SE-005.md). These include Microsoft Foundry RAG, Azure Architecture Center, Microsoft AI observability, AWS Agentic AI Lens and AWS AI security guidance.
+New provider references were added directly to [SE-014](../security/SE-014.md), [AI-001](AI-001.md), [SE-005](../security/SE-005.md), [AI-006](AI-006.md), [AI-007](AI-007.md), [AI-011](AI-011.md), [AI-013](AI-013.md), [AI-019](AI-019.md) and [CX-002](../context/CX-002.md). These include Microsoft Foundry RAG, Azure Architecture Center, Microsoft AI observability, AWS Agentic AI Lens and AWS AI security guidance.
 
 **Mapping:** SE-014 is the canonical broad object-authorization signal for retrieval-time ACL failures, while AI-021 is limited to changes in source access that do not propagate to derived RAG artifacts. AI-020 concerns persistent factual contamination, AI-022 answer-to-evidence correctness, and AI-023 freshness misrepresentation after retrieval failure. No duplicate AI-024 was created for merely reading from a knowledge base without a model-based reasoner.
 
@@ -168,7 +169,7 @@ The original draft candidate `AI-003` was **not retained as a separate new signa
 
 ## Code-level editorial audit (PR #43)
 
-A signal qualifies only when an agent can locate a suspicious implementation decision in code or repository-visible configuration, evaluate its causal risk and exceptions, and propose a structural remedy. The earlier code-signal audit retained 22 new AI signals, reframed 12 symptom-oriented descriptions, and consolidated the draft duplicate `AI-003` into canonical `SE-005`. The fifth research batch added three more candidates under the same code-evidence gate, bringing the current count to **25** without renumbering the deliberate `AI-003` gap. The original ID gap is deliberate; no previously published signal was renumbered. See [the authoring contract](../KNOWLEDGE-CONTRACT.md) and PR #43 for the per-signal review.
+A signal qualifies only when an agent can locate a suspicious implementation decision in code or repository-visible configuration, evaluate its causal risk and exceptions, and propose a structural remedy. The earlier code-signal audit retained 22 new AI signals, reframed 12 symptom-oriented descriptions, and consolidated the draft duplicate `AI-003` into canonical `SE-005`. The fifth research batch added three more candidates under the same code-evidence gate, bringing the count *at that stage* to **25**, before the final three OWASP-backed candidates raised the current total to **28**. The `AI-003` gap remains deliberate; no previously published signal was renumbered. See [the authoring contract](../KNOWLEDGE-CONTRACT.md) and PR #43 for the per-signal review.
 
 ## Fifth research batch — durable execution, retrieval scoring and evaluation integrity
 
@@ -193,4 +194,4 @@ The provider articles are evidence for inspectable decisions in code and configu
 
 The [four-source OWASP coverage matrix](OWASP-FOUR-SOURCE-AUDIT.md) maps AISVS 1.0 chapters C1–C12, the 2026 Agentic Top 10 (ASI01–ASI10), MCP Security Cheat Sheet best practices 1–12 and RAG Security Cheat Sheet sections 1–14 to canonical Iron Bro signals.
 
-This final pass added [AI-027](AI-027.md), [AI-028](AI-028.md) and [AI-029](AI-029.md) only for **distinct, code-observable engineering decisions**. The remaining security requirements corroborate existing signals or depend on a deployment-specific threat model, so no artificial catalog entries were manufactured.
+This final pass added [AI-027](AI-027.md), [AI-028](AI-028.md) and [AI-029](AI-029.md) only for **distinct, code-observable engineering decisions**. The [official MCP authorization specification (2025-11-25)](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization) additionally supports the cross-audience token-pass-through boundary in AI-028. The remaining security requirements corroborate existing signals or depend on a deployment-specific threat model, so no artificial catalog entries were manufactured.
