@@ -18,11 +18,11 @@
 | 3. Writing loosely coupled code | 52–80 | 1 | Analyzed — batch 1 |
 | 4. DI patterns | 83–123 | 1 | Analyzed — batch 1 |
 | 5. DI anti-patterns | 124–162 | 1 | Analyzed — batch 1 |
-| 6. Code smells | 163–208 | 2 | Not started |
-| 7. Application composition | 211–235 | 2 | Not started |
-| 8. Object lifetime | 236–280 | 2 | Not started |
-| 9. Interception | 281–300 | 2 | Not started |
-| 10. Aspect-Oriented Programming by design | 301–340 | 2 | Not started |
+| 6. Code smells | 163–208 | 2 | Analyzed — batch 2 |
+| 7. Application composition | 211–235 | 2 | Analyzed — batch 2 |
+| 8. Object lifetime | 236–280 | 2 | Analyzed — batch 2 |
+| 9. Interception | 281–300 | 2 | Analyzed — batch 2 |
+| 10. Aspect-Oriented Programming by design | 301–340 | 2 | Analyzed — batch 2 |
 | 11. Tool-based Aspect-Oriented Programming | 341–356 | 3 | Not started |
 | 12. DI Container introduction | 359–392 | 3 | Not started |
 | 13. The Autofac DI Container | 393–426 | 3 | Not started |
@@ -101,6 +101,76 @@
 - Verified canonical ID, header structure, categories and source fields against the repository's `signals/KNOWLEDGE-CONTRACT.md` and `shared/db/src/constants/signal.constraints.ts`.
 - Book attribution in each new or enriched signal uses the same Manning URL and printed chapter/page references.
 - No signal is a reported defect in the Iron Bro implementation; the work is a literature-derived review catalog.
-- Remaining scope: chapters 6–15 in two batches. Chapter 6 may add more specific constructor-overinjection, abstract-factory and dependency-cycle diagnoses; chapter 8 may contain lifetime mismatch signals. Do not pre-create these before examining their actual content.
+- Batch 2 subsequently completed chapters 6–10. Remaining scope: chapters 11–15 and final book-wide review; do not pre-create container-API-dependent signals without inspecting those chapters.
 - Workspace build/CI execution and cross-branch merge-conflict checks are separate from this editorial review; no local/npm CI success is claimed.
 
+
+
+## Batch 2 — Chapters 6–10 (complete)
+
+**Change inventory:** **5 new** canonical signals (DI-003–DI-007); **10 existing substantively enriched** (RG-CS-002, RG-CS-004, AR-005, AR-009, CC-050, CC-036, CC-035, CC-054, DB-014, SE-019); **1 supporting-publication-only** existing update (REL-007). These counts describe changes made **during batch 2**, not cumulative PR change totals. Each new/enriched signal carries a chapter-specific source citation in YAML; earlier batch citations are extended in place for AR-009, CC-035 and CC-054 rather than duplicated.
+
+### Chapter 6 — Code smells (printed pp. 163–208)
+
+- **Existing [RG-CS-002](../../../signals/refactoring-guru/code-smells/bloaters/large-class.md), [RG-CS-004](../../../signals/refactoring-guru/code-smells/bloaters/long-parameter-list.md) and [AR-005](../../../signals/architecture/AR-005.md), enriched:** §6.1 (pp. 164–179) introduces *Constructor Over-injection* as a clue to an SRP/cohesion problem. Group collaborators by actual business responsibility; consider a natural *Facade Service* or genuine domain event rather than hiding constructor arguments in properties. The authors' personal threshold of four constructor arguments is **not** an Iron Bro pass/fail rule. A legitimate coarse-grained orchestration boundary can depend on many meaningful services.
+- **Existing [AR-009](../../../signals/architecture/AR-009.md), enriched:** §6.2 (pp. 180–193) distinguishes abstract factories that expose infrastructure creation/lifetime choices from legitimate runtime business selection. In the route-calculator case, a controller requiring both a factory and the algorithm it creates may be simpler with one calculator port handling a user-selected route type.
+- **Existing [CC-054](../../../signals/clean-code/CC-054.md), enriched:** §6.2.1 (pp. 182–184) shows that an `IRequestContext` interface still leaks HTTP if it exposes a concrete `HttpContext`. Recreating the entire framework as a nested set of interfaces is not automatically the solution; a domain-appropriate user/role capability can be narrower.
+- **New [DI-007](../../../signals/dependencies/DI-007.md):** §6.2.1 (pp. 180–187) diagnoses a consumer that has to call a parameterless factory and dispose a created service even though the consumer does not legitimately own a resource lifetime. The factory mechanism is appropriate *inside* composition, but may leak infrastructure ownership through the business contract.
+- **New [DI-003](../../../signals/dependencies/DI-003.md):** §6.3 (pp. 194–208) illustrates a mandatory constructor dependency graph with no valid build order and remedies based on SRP-based separation and narrower lookup ports. **Different from CA-003 and CC-051:** an in-process object graph can be unresolvable even without a cycle in independently releasable package imports.
+- **Rejected:** (1) "more than four injected services always means a defect"; (2) "always replace a multi-dependency orchestrator with domain events"; (3) "all factory return types are wrong"; (4) "property injection is a general solution for constructor cycles". Each would ignore explicit source caveats, legitimate protocols or the actual code-level root cause.
+
+### Chapter 7 — Application composition (printed pp. 211–235)
+
+- **Existing [CC-035](../../../signals/clean-code/CC-035.md), enriched:** §§7.1–7.3 (pp. 213–234) show composition at actual entrypoints, including console `Main`, GUI activation and web controller/middleware activation. The correct boundary loads configuration, wires the graph, invokes the use case and releases the graph; its implementation may be split into helpers and cooperate with framework lifecycle hooks.
+- **No new signal:** chapter 7 primarily demonstrates *how to apply* patterns in specific 2019 .NET/UWP/ASP.NET Core APIs. The actionable code-review problem of constructing infrastructure during business execution is already represented by CC-035.
+- **Rejected:** (5) "a particular 2019 ASP.NET controller activator or hand-written DI is required for current .NET applications" and "a DI container is mandatory". Platform recipes are not universal review signals.
+
+### Chapter 8 — Object lifetime (printed pp. 236–280)
+
+- **New [DI-005](../../../signals/dependencies/DI-005.md):** §§8.1–8.2 (pp. 238–255) establish that the composer, not the ordinary service consumer, owns lifecycle tracking. The book's custom controller activator creates a disposable data context that must be tracked/released at scope end. **Missing deterministic release of an owned dependency** is independently diagnosable; distinguish borrowed/shared resources, pooled return contracts and double-disposal (CC-062).
+- **New [DI-004](../../../signals/dependencies/DI-004.md):** §8.4.1 (pp. 266–269) defines the *Captive Dependency*: a singleton/long-lived collaborator retains a request-scoped or otherwise short-lived dependency, potentially sharing a non-thread-safe session across requests. Trace effective instance retention and transitive lifetime, not registration labels alone.
+- **New [DI-006](../../../signals/dependencies/DI-006.md):** §8.4.3 (pp. 275–279) documents unsafe per-thread lifestyle for logical asynchronous operations: a request can resume on a different thread while the original worker handles another request with the same cached context. Thread-local is not equivalent to request/task-local; genuine thread-affine APIs and logical async-context propagation require separate evaluation.
+- **New [DI-007](../../../signals/dependencies/DI-007.md), additional source:** §8.4.2 (pp. 269–275) illustrates how injecting `Lazy<T>`, `Func<T>` or a collection of service implementations into unrelated business consumers can leak activation/aggregation mechanics. A virtual proxy or correctly owned composite can preserve simpler contracts, but consumer-owned streams/factories are legitimate when lifecycle itself is part of the contract.
+- **Rejected:** (6) "singleton is inherently unsafe"; (7) "every consumer should dispose injected services"; (8) "all `ThreadLocal`, `Lazy`, `Func` and `IEnumerable` use is harmful". These conflate lifecycle implementation with actual ownership, scope and business responsibility.
+
+### Chapter 9 — Interception (printed pp. 281–300)
+
+- **Existing [CC-036](../../../signals/clean-code/CC-036.md), enriched:** §§9.1–9.2 (pp. 283–300) implement auditing, authorization and resilience as decorators that can be composed around services; check that required cross-cutting rules actually cover relevant entry paths.
+- **Existing [REL-007](../../../signals/reliability/REL-007.md), supporting publication only:** §9.2.1 (pp. 292–296) supports the established circuit-breaker signal: repeated calls against a persistently failing remote service may need fail-fast containment. Its already sufficient guidance on failure classification, legitimate probes and recovery does not need body duplication.
+- **No new signal:** decorator structure is a remediation mechanism; missing/ineffective outage containment and inconsistent cross-cutting enforcement are covered.
+- **Rejected:** (9) "every remote call requires its own circuit breaker" and "every service method requires a decorator". The book's examples illustrate available mechanisms, not universal applicability.
+
+### Chapter 10 — Aspect-Oriented Programming by design (printed pp. 301–340)
+
+- **Existing [CC-050](../../../signals/clean-code/CC-050.md), enriched:** §§10.3.1–10.3.3 (pp. 309–327) show an `IProductService` growing across unrelated read, inventory and product-update use cases, forcing consumers/test doubles to depend on members they never use. A typed command-handler model is **one solution**, not a mandatory architecture.
+- **Existing [AR-005](../../../signals/architecture/AR-005.md), enriched:** the SOLID refactoring separates independent change drivers, not every method into a tiny service.
+- **Existing [AR-009](../../../signals/architecture/AR-009.md), enriched:** §10.3.1 (pp. 309–311) explicitly warns that enforcing OCP and introducing many abstractions has its own cost; evidence of actual change pressure matters.
+- **Existing [DB-014](../../../signals/database/DB-014.md), enriched:** §10.3.4 (pp. 327–329) distinguishes one transaction around the *business command* from separate repository-level transactions that cannot preserve an all-or-nothing multi-repository invariant.
+- **Existing [CC-036](../../../signals/clean-code/CC-036.md), enriched:** §10.3.4 (pp. 327–336) illustrates why registered decorators need the correct ordering and scope: security before command side effects, transaction around the actual unit of work, and audit within the intended durability boundary.
+- **Existing [SE-019](../../../signals/security/SE-019.md), enriched:** §10.3.4 (pp. 331–335) describes a generic security decorator that refuses commands missing required permitted-role metadata, rather than silently treating missing metadata as authorization.
+- **No new signal:** CQRS-like command messages, decorators, passive attributes and AOP by design are optional patterns; their misuse is already covered by specific catalog records.
+- **Rejected:** (10) "every application must use generic command handlers or CQRS"; (11) "AOP requires dynamic interception tools"; (12) "serialize every business command in full for audit/replay". The last is a design example rather than a validated privacy/security requirement; command payloads can be sensitive and audit semantics depend on policy.
+
+### Cross-signal reporting safeguards
+
+| Situation to investigate | Prefer | Do not duplicate under |
+| --- | --- | --- |
+| Mandatory constructor-cycle of selected runtime implementations | DI-003 | CA-003/CC-051, unless *independent package release* cycles are separately shown |
+| Singleton or cache retains request/transaction-specific collaborator | DI-004 | DI-005 (unreleased owned resource), DI-006 (wrong thread identity) |
+| Composer allocates a disposable dependency but never releases it | DI-005 | CC-062 (competing teardown owners), DI-004 (retained beyond intended scope) |
+| Async request treated as equivalent to thread-pool worker identity | DI-006 | Generic concurrency/lifetime signals when one thread-scope root cause explains the observed effects |
+| Consumer accepts `Lazy<T>`/factory solely for service activation detail | DI-007 | DI-002 (forced plugin constructor shape), DI-005 (missing disposal), AR-009 (speculative factory) |
+| Large DI constructor manifests multiple unrelated responsibilities | RG-CS-002 / AR-005 | RG-CS-004 when it is the same evidence; number of args alone is not a finding |
+| Wide business interface forces unrelated test/mock obligations | CC-050 | APB-007 and large-class signals absent separate effects |
+| Transaction and authorization aspects configured incompletely | DB-014 / SE-019 / CC-036 | Multiple broad reports for one underlying missing operation guard |
+
+### Batch 2 validation and limitations
+
+- Read the actual uploaded PDF chapter content, with printed page references, including code examples and the book's explicit caveats on factory choice, scope, SRP and OCP.
+- Maintained one canonical book publication reference per updated signal; retained all pre-existing source entries and stable IDs.
+- Reviewed catalog overlap with DI-001/002 and the established code-quality, dependency, reliability, database, security, architecture and Refactoring.Guru signals.
+- Confirmed new content remains **investigation prompts**, not claims that repository code is broken; source code evidence and legitimate exceptions are required.
+- The 2019 .NET Core/UWP API examples are historical; use generalizable patterns and verify modern framework-specific guidance independently if implementing a fix.
+- CI/npm validation and final catalog-wide audit remain outstanding; no workspace test pass or full-book completion is claimed.
+
+**Next batch:** Chapters 11–15 (tool-based AOP, container basics, Autofac, Simple Injector, Microsoft.Extensions.DependencyInjection). Remain in the **same PR branch**, then perform the required comprehensive final review.
