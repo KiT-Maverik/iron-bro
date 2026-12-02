@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 15, §§15.1–15.2, pp. 358–363 — conditional chains, case dispatch and validity"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Switch Statements"
     link: https://refactoring.guru/smells/switch-statements
   - title: "Refactoring.Guru — Replace Type Code with Subclasses"
