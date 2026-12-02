@@ -7,6 +7,9 @@ export {
 } from './common';
 export type { McpSignal, McpProjectContext, McpSignalQuery, McpSignalDelivery } from './common';
 
+export { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
+export type { GetSets_Input, GetSets_Output } from './getSets';
+
 export { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';
 export type { GetSignals_Input, GetSignals_Output } from './getSignals';
 

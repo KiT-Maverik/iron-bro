@@ -10,7 +10,7 @@ import styles from "../signals.module.css";
 
 type PageProps = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ category?: string | string[] }>;
+  searchParams: Promise<{ category?: string | string[]; setId?: string | string[] }>;
 };
 
 export async function generateMetadata({ params }: Pick<PageProps, "params">): Promise<Metadata> {
@@ -35,7 +35,7 @@ export default async function SignalPage({ params, searchParams }: PageProps) {
       <SiteHeader />
       <main className={styles.main}>
         <div className={siteStyles.container}>
-          <SignalDetail signalId={id} category={validCategory(query.category)} />
+          <SignalDetail signalId={id} category={validCategory(query.category)} setId={typeof query.setId === 'string' ? query.setId : undefined} />
         </div>
       </main>
       <SiteFooter />

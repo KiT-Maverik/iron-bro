@@ -19,6 +19,8 @@ export const ReviewChecks_Table = pgTable(
         finding: text('finding', { enum: reviewCheckConstraints.finding.enum }),
         userVerdict: text('user_verdict', { enum: reviewCheckConstraints.userVerdict.enum }),
         fixStatus: text('fix_status', { enum: reviewCheckConstraints.fixStatus.enum }),
+        /** Optional human validation of this specific check; not a report-completion requirement. */
+        humanValidation: text('human_validation', { enum: reviewCheckConstraints.humanValidation.enum }),
         /** Free text is private and is never used as a statistic dimension. */
         userNote: text('user_note'),
         servedAt: timestamp('served_at', { withTimezone: true }).notNull().defaultNow(),
@@ -33,6 +35,8 @@ export const ReviewChecks_Table = pgTable(
         check('review_checks_finding_valid', sql`${table.finding} IS NULL OR ${inArray(table.finding, [...reviewCheckConstraints.finding.enum]).inlineParams()}`),
         check('review_checks_verdict_valid', sql`${table.userVerdict} IS NULL OR ${inArray(table.userVerdict, [...reviewCheckConstraints.userVerdict.enum]).inlineParams()}`),
         check('review_checks_fix_status_valid', sql`${table.fixStatus} IS NULL OR ${inArray(table.fixStatus, [...reviewCheckConstraints.fixStatus.enum]).inlineParams()}`),
+        check('review_checks_human_validation_valid', sql`${table.humanValidation} IS NULL OR ${inArray(table.humanValidation, [...reviewCheckConstraints.humanValidation.enum]).inlineParams()}`),
+        check('review_checks_human_validation_checked', sql`${table.humanValidation} IS NULL OR ${table.checkStatus} = 'checked'`),
         check('review_checks_results_consistent', sql`COALESCE((
             (
                 ${table.checkStatus} = 'served'

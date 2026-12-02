@@ -14,3 +14,20 @@ test('listSignals uses the central visitor route and validated query', async () 
     assert.deepEqual(await listSignals({category:'ci'}, {baseUrl:'https://api.example.com',fetcher:fake}),
         {signals:[], nextCursor:null});
 });
+
+
+test('listSignals supports set-only and category/set intersection without passing other query values', async () => {
+    const requests: string[] = [];
+    const fake: typeof fetch = async (url) => {
+        requests.push(String(url));
+        return new Response(JSON.stringify({signals: [], nextCursor: null}), {status: 200});
+    };
+    await listSignals({setId:'clean-code'}, {baseUrl:'https://api.example.com',fetcher:fake});
+    await listSignals({setId:'clean-code',category:'architecture'},
+        {baseUrl:'https://api.example.com',fetcher:fake});
+    assert.equal(requests[0],
+        'https://api.example.com/api/visitor/signals?setId=clean-code&limit=20');
+    assert.equal(requests[1],
+        'https://api.example.com/api/visitor/signals?category=architecture&setId=clean-code&limit=20');
+    await assert.rejects(() => listSignals({}, {baseUrl:'https://api.example.com',fetcher:fake}));
+});
