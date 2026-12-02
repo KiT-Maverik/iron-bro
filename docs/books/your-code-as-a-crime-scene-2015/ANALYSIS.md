@@ -31,8 +31,8 @@
 | 13. Build a Knowledge Map of Your System | 147–161 | Know Your Knowledge Distribution; Grow Your Mental Maps; Investigate Knowledge in the Scala Repository; Visualize Knowledge Loss; Get More Details with Code Churn | **Reviewed — batch 3:** fragmentation and knowledge-map heuristics, not source-code defects; enriched YCS-002 |
 | 14. Dive Deeper with Code Churn | 163–174 | Cure the Disease, Not the Symptoms; Discover Your Process Loss from Code; Investigate the Disposal Sites of Killers and Code; Predict Defects; Time to Move On | **Reviewed — batch 3:** code churn, integration batching, regression exposure; new YCS-003 and enriched YCS-001/YCS-002 |
 | 15. Toward the Future | 175–182 | Let Your Questions Guide Your Analysis; Take Other Approaches; Let's Look into the Future; Write to Evolve | **Reviewed — batch 3:** source-aware method-level change clusters for AR-005; no speculative tooling signal |
-| Appendix A1. Refactoring Hotspots | 183–186 | Refactor Guided by Names | Pending — separately track after the numbered chapters |
-| Back matter | 187 onward | Bibliography; Index | Pending reference screening; these are not additional substantive chapters |
+| Appendix A1. Refactoring Hotspots | 183–186 | Refactor Guided by Names | **Reviewed — independent audit:** task-grouped hotspot refactoring guidance incorporated in AR-005; no independent signal |
+| Back matter | 187 onward | Bibliography; Index | **Screened for independent signals:** bibliography provides references, not a separate defect |
 
 The supplied book also includes early praise, foreword by Michael Feathers and acknowledgments. They are front matter, not numbered analysis chapters.
 
@@ -201,3 +201,24 @@ The supplied book also includes early praise, foreword by Michael Feathers and a
 - [ ] Final source-publication attribution and coverage audit.
 
 **No book PDF or copyrighted chapter text is committed.** The audit records only brief source-grounded summaries, locations and editorial decisions.
+
+## Independent editorial review — 2026-12-02
+
+All eight signal records were checked against the Iron Bro knowledge contract, applicable taxonomy and metadata, their diagnostic mechanisms, and relevant current-catalog overlaps. New publication descriptions were aligned with the publisher's first-edition contents. All five existing signals were reconciled with concurrent master changes rather than overwriting them.
+
+### Appendix A1 and bibliography
+
+- **Appendix A1, Refactoring Hotspots (pp. 183–186):** the task-oriented grouping and responsibility-extraction exercise in the `SessionFactoryImpl` example provides diagnostic and remediation context for **AR-005**. Verify actual independent reasons to change; small reversible, behavior-preserving refactorings matter more than file size, naming or class count. IDE display settings, wishful class sketches and hotspot scores are not standalone code defects.
+- **Bibliography/index (pp. 187 onward):** reference material, not standalone code-level findings. Bibliographic entries were not treated as independent verification of the papers or books they cite; those require a separate primary-source analysis.
+- **Source:** Adam Tornhill, *Your Code as a Crime Scene* (first edition, March 2015), ISBN 9781680500387; https://pragprog.com/titles/atcrime/your-code-as-a-crime-scene/. First-edition chapter/appendix mapping checked against the available text and official publisher content. Older, unrelated citations in enriched signals were preserved rather than silently re-certified.
+
+### Catalog boundaries
+
+- **YCS-001:** complexity, size and churn indicate where to inspect, not a defect. AR-005 focuses on distinct reasons to change and insufficient decomposition.
+- **YCS-002:** co-change requires a confirmed hidden architectural contract; AR-015 focuses on competing sources of truth, RG-CS-012 on scattered policy updates and CC-052 on release coordination.
+- **YCS-003:** the *combined revision* must receive proportionate validation; distinct from weak individual tests, local/CI differences or missing test discovery.
+- **AR-005, AR-006, AR-015, TE-011, TE-015:** retain their distinct existing mechanisms, authorship and accumulated publications; source history and percentages are investigation tools.
+
+### Validation limits
+
+Metadata, required sections, unique IDs, taxonomy values and all existing master bibliography entries were verified programmatically for eight signals. Actual repository CLI tooling (`npm ci`, formatting, lint, tests) **was not run**, because this GitHub-connector workflow does not provide a checkout or package execution. Independent CI execution remains necessary.
