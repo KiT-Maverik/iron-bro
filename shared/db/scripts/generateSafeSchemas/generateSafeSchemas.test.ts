@@ -79,7 +79,7 @@ describe('Scripts', () => {
                 }
 
                 if (entityName === 'SignalProposal') {
-                    for (const field of ['submittedByUserId', 'status', 'approvedSignalId', 'name', 'categories', 'problem', 'detection']) {
+                    for (const field of ['reporterUserId', 'status', 'approvedSignalId', 'name', 'categories', 'problem', 'detection']) {
                         assert.ok(content.includes(field), `Missing ${field} from signal-proposal schema`);
                     }
                 }
