@@ -23,7 +23,7 @@ reporter: null
 A local mutable boolean records that the current loop or routine should stop, then is checked only to perform the corresponding `break`, `continue` or `return`. For example, a `shouldStop` flag is set inside a search loop and immediately tested to exit it. The extra flag mirrors control flow rather than representing domain state.
 
 ## Consequences
-Additional state complicates branch reasoning and can permit unintended paths.
+The extra state makes early-exit behavior harder to trace and can leave branches with an incorrect flag value. Cleanup or later consumers may accidentally depend on a variable that never represented real business state.
 
 ## Detection
 Trace every write and read of the flag and establish whether its only role is postponing a control transfer. Check whether later statements use the flag to report a result, perform cleanup, select another phase or record actual state. Identify a precise point where direct control flow would preserve required behavior; avoid relying only on variable names.
