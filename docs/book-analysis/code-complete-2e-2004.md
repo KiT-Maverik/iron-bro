@@ -49,11 +49,11 @@ The book synthesizes published research and professional experience from many so
 | 28 | Managing Construction | Analyzed (batch 6) |
 | 29 | Integration | Analyzed (batch 6) |
 | 30 | Programming Tools | Analyzed (batch 6) |
-| 31 | Layout and Style | Pending |
-| 32 | Self-Documenting Code | Pending |
-| 33 | Personal Character | Pending |
-| 34 | Themes in Software Craftsmanship | Pending |
-| 35 | Where to Find More Information | Pending |
+| 31 | Layout and Style | Analyzed (batch 7) |
+| 32 | Self-Documenting Code | Analyzed (batch 7) |
+| 33 | Personal Character | Analyzed (batch 7) |
+| 34 | Themes in Software Craftsmanship | Analyzed (batch 7) |
+| 35 | Where to Find More Information | Analyzed (batch 7) |
 
 The Preface, checklists, bibliography and index also require a final supplementary coverage review; these are not numbered chapters.
 
@@ -430,6 +430,81 @@ All relevant signals attribute Steve McConnell's book through Microsoft Press; n
 - Four newly authored records include canonical YAML metadata, five required practical diagnostic sections, source-specific Supporting Publications, legitimate exceptions and comparison against existing nearby signals.
 - No executable CI checks or local full repository validation were confirmed from connector access. Before merge, verify catalog schema and the combined PR diff against concurrently merged content branches. Keep PR **draft**.
 - **Next batch:** chapters **31–35**, then perform the separate **final comprehensive source/metadata/overlap audit** requested by the book workflow. Stop pending user's next `go`. No merge without explicit approval.
+
+
+## Batch 7 — chapters 31–35 (complete)
+
+**Book source:** Steve McConnell, *Code Complete* (2nd edition, Microsoft Press, 2004), supplied PDF. Printed pages: Chapter 31 *Layout and Style* (pp. 729–775), Chapter 32 *Self-Documenting Code* (pp. 777–817), Chapter 33 *Personal Character* (pp. 819–835), Chapter 34 *Themes in Software Craftsmanship* (pp. 837–853), Chapter 35 *Where to Find More Information* (pp. 855–862). The five chapters were read directly from the source, including the examples on printed pp. 732–733, 759–760, 788, 797, 800, 826–827, 848–849 and 851.
+
+**Result:** **2 new independently diagnostic signals**, **0 existing bodies substantively rewritten**, and **13 existing signal records cited/extended**. Chapter 35 contains a further-reading bibliography and no novel implementation smell; it was examined rather than inferred irrelevant from its title. Chapter 33 contains software-engineering professionalism and a direct, source-visible caution against suppressing compiler warnings (attributed to `TY-011`), but otherwise no new signal. **12 rejected/consolidated interpretations** are documented below.
+
+### New signals and semantic boundaries
+
+| ID | Direct source | Mechanism and overlap decision |
+| --- | --- | --- |
+| **CCOMP-020 — Visual Indentation Contradicts the Executed Control-Flow Scope** | Ch. 31 §§31.1,31.4, pp. 732–733, 748–749 | Indentation/grouping makes operations look part of a `for`, `if` or related construct although parser-enforced control scope excludes them. Demonstrate a meaningful discrepancy between visual and executable control. Distinct from `CC-047` (unintended empty statement), `AR-006` (cross-module convention inconsistency), and ordinary formatting preference. |
+| **CCOMP-021 — Side-Effectful Arguments Depend on an Unspecified Evaluation Order** | Ch. 31 §31.5, pp. 759–760 | Example: `PrintMessage(++n, n + 2)` in C++, whose result depends on operand sequencing. A reviewer must establish actual language-version semantics and a dependent read/write conflict; neither side effects nor increment operators alone qualify. Distinct from `RG-RT-002` (opaque expressions generally) and `CCOMP-010` (eager evaluation defeating a guard). |
+
+An initially considered new record for **stale comments contradicting executable behavior** was **rejected as a duplicate** after confirming that canonical **`APSD-011`** already describes *Behavioral Documentation Contradicts the Current Implementation*. The duplicate draft `CCOMP-022` was deleted from the working PR branch, leaving the required source attribution in the existing `APSD-011`. This deduplication is deliberate and no new `CCOMP-022` ID is retained.
+
+### Chapter-by-chapter source/canonical-signal mapping
+
+| Chapter / section | Canonical result | Reasoning |
+| --- | --- | --- |
+| **31 §§31.1–31.4 (pp. 729–749)** | **New `CCOMP-020`**; existing `AR-006` cited | McConnell's “Fundamental Theorem of Formatting” distinguishes indentation that actually exposes program structure from a visually pleasing but false representation. A particular house brace placement, indentation width or line length is not mandatory. Existing `AR-006` captures contradictory conventions across modules rather than this precise execution-scope mismatch. |
+| **31 §31.5 (pp. 749–760)** | **New `CCOMP-021`**; `RG-RT-002` cited | The book contrasts complex expressions whose logic is visually obscured and a C++ example with read/write side effects across arguments of unspecified order. Only the sequencing-induced actual correctness risk justifies the new specific ID; generic expression opacity is already covered. |
+| **31 §§31.6–31.8 (pp. 763–775)** | `AR-006` and existing layout/convention concepts; **no further IDs** | Comment placement, blank lines, class/member ordering and file organization require context, canonical formatter behavior and a real maintainability issue; isolated preference cannot generate a new signal. |
+| **32 §§32.2–32.3 (pp. 778–784)** | `CC-019`, `CC-022`, `RG-RT-002` already cover self-documenting abstractions, names and expressions; `DO-001` cited | Code clarity and human readability are actionable when a specific abstraction or semantic understanding problem exists. Do not require comments simply to meet a ratio or remove all comments. |
+| **32 §32.4 (pp. 785–791)** | `APSD-011` cited; `DO-004` cited | The author warns that tedious comments become stale/misleading and recommends searchable markers for unfinished work. Both mechanisms already have independent canonical records. A draft duplicate for stale documentation was removed. |
+| **32 §32.5 (pp. 792–812)** | `DO-001`, `DO-002`, `APSD-009`, `CC-010`, `RG-CS-013`, `CC-022` cited/extended | Differentiate redundant narration from useful rationale/constraints, keep consequential usage knowledge near code, document meaningful public interface semantics, do not maintain manual change logs in comments, and prefer expressive code over commentary hiding confusing design. |
+| **32 §32.6 (pp. 813–815)** | **0 new signals** | IEEE standards are catalogued as reference options; compliance is context-sensitive and no concrete source-visible misuse is presented. |
+| **33 §33.4 (pp. 826–827)** | `TY-011` cited | Intellectual honesty includes understanding a compiler warning before suppressing it. That is already a concrete repository-inspectable signal; generic honesty, humility, curiosity, professional reading and schedule estimates are not source-code defects. |
+| **34 §§34.1,34.6,34.7 (pp. 837–849)** | `AR-005`, `CC-019`, `CC-022`, `RG-RT-002` cited/extended | Conquer complexity by meaningful decomposition, choose appropriate abstraction/domain vocabulary and investigate genuine “tricky code.” Specific root causes already have canonical signals; a heuristic such as seven class members, ten decision points or three nested levels does not establish a defect. |
+| **34 §34.5, §34.9 (pp. 844–845, 851–852)** | `AR-006` cited; **0 new** | Consistent conventions can make code easier to review, but McConnell explicitly rejects dogmatic uniform methods, global-data bans and universal styles. |
+| **35 §§35.1–35.5 (pp. 855–862)** | **0 new signals and 0 citations** | Annotated book/journal lists and the author's Construx professional reading plan are educational resources, not recurring source-level code smells. The chapter is examined and deliberately excluded from signal creation. |
+
+### Exact existing-file attribution inventory
+
+The following 13 records were linked to this book's five-chapter batch without duplicating an existing publication entry:
+
+- `AR-005` — insufficient functional decomposition and complexity (Ch. 34).
+- `AR-006` — layout/conventions reflecting actual program structure (Chs. 31, 34).
+- `CC-010` — redundant historical/author metadata in source comments (Ch. 32).
+- `CC-019` — abstraction-level mismatch in domain work (Ch. 34).
+- `CC-022` — names disguising domain roles and contracts (Chs. 32, 34).
+- `DO-001` — redundant, low-information documentation (Ch. 32).
+- `DO-002` — interface usage constraints documented too far from usage (Ch. 32).
+- `DO-004` — unfinished work hidden in non-discoverable comment markers (Ch. 32).
+- `APSD-009` — consequential public API behavior missing from exposed contract (Ch. 32).
+- `APSD-011` — documentation that conflicts with implemented behavior (Ch. 32).
+- `RG-CS-013` — comments covering for opaque code rather than explanation of “why” (Ch. 32).
+- `RG-RT-002` — expressions that hide intermediate intent (Chs. 31, 34).
+- `TY-011` — compiler/other tooling warnings suppressed without supported rationale (Ch. 33).
+
+**Microsoft Press publisher is not evidence of an observed Microsoft product failure.** The book uses Microsoft Visual Basic language examples, describes historical Microsoft-related tools, and includes references to other authors; no real-world Microsoft incident/reporter was assigned or invented in this batch.
+
+### Rejected or already-covered interpretations (12)
+
+1. Every codebase must use exactly one author-selected brace style or indentation width (Ch. 31): actual scope and repository convention matter, not taste.
+2. Every line over an arbitrary character limit is a code smell (Ch. 31): line breaks must convey meaning; fixed columns are context dependent.
+3. Every multiple statement on one line constitutes a correctness defect (Ch. 31): actual ambiguity or side-effect ordering matters.
+4. Every C++ `++` in arguments is necessarily undefined in every language version (Ch. 31): distinguish actual sequencing and language-standard rules.
+5. All comments should be removed to force self-documentation (Ch. 32): rationale, workarounds, constraints, external specifications and interface semantics may be vital.
+6. A universal comments-to-code ratio establishes quality (Ch. 32): context-sensitive signal DO-001 already handles redundant prose.
+7. Stale comments need a duplicate new signal (Ch. 32): existing APSD-011 fully covers the causal mechanism.
+8. Every workaround must be removed instead of explained (Ch. 32): library/environment constraints can justify an explicit documented compatibility exception.
+9. Require exact 2004-era IEEE documentation standards or handwritten per-file author/revision histories in all projects (Ch. 32): modern project needs and VCS/document tooling differ; CC-010 covers duplication.
+10. Humility, diligence, curiosity or personal working hours should be scored as AI-generated code quality signals (Ch. 33): no repository-inspectable implementation defect.
+11. Class member counts, nesting levels and error statistics are universal red flags requiring rewrite (Ch. 34): warning heuristics, not proof; diagnose the actual underlying code structure.
+12. Require the author's professional reading list or a single favorite software methodology (Chs. 34–35): the book rejects dogmatic methods and Ch. 35 is a bibliography, not a source of novel defects.
+
+### Validation and next handoff
+
+- **All 35 numbered chapters analyzed**. The five chapters above have explicit dispositions and source locators, including those that yielded no new signals.
+- **2 new IDs (`CCOMP-020`, `CCOMP-021`)** created/retained; no `CCOMP-022` should remain after deduplication.
+- New documents provide Problem, Consequences, Detection, Remediation, Exceptions, correct basic publication metadata, `source: ai`, `basis: literature-derived` and `reporter: null`.
+- Changes limited to Markdown records, this analysis document and PR description. The source book's publisher was not converted into a Microsoft-observed finding.
+- **Next step (separate from the five-chapter batch): full final cross-chapter citation/metadata/overlap/CI review**, then PR can be considered for completion. Keep the PR **Draft**; do not merge without user approval.
 
 
 ## Validation and limitations
