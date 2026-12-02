@@ -8,7 +8,6 @@ import {
   ListSignals_Output_Schema,
   ListSignalSets_Output_Schema, GetSignalSet_Output_Schema, PublicSignalSummary_Schema, GetSignalSetAnalytics_Output_Schema,
   ListBooks_Output_Schema, GetBook_Output_Schema,
-  PublicSignalSummary_Schema,
   GetReporter_Input_Schema,
   ListReporters_Input_Schema,
   ListReporters_Output_Schema,
