@@ -14,6 +14,8 @@ agentEnvironments: []
 supportingPublications:
   - title: "Refactoring.Guru — Separate Query from Modifier"
     link: https://refactoring.guru/separate-query-from-modifier
+  - title: "Clean Code (2nd ed.), Chapter 8 — Function Heuristics: Command Query Separation and acknowledged exceptions, pp. 164–165"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
 reporter: null
 ---
 
@@ -26,6 +28,8 @@ A method returns information while silently modifying persistent domain state, s
 Repeated reads may no longer be idempotent; diagnostics, rendering, retries and tests can trigger state transitions. Access control and transaction boundaries become hard to reason about when a read path writes data.
 
 ## Detection
+
+The second edition illustrates a `set(name, value)` operation returning a boolean: in `if (set(...))`, the call reads as a query although it changes state, inviting a wrong interpretation of the condition. The same section explicitly accepts convenient atomic operations like `stack.pop()`, and explains how splitting an atomic read-and-remove can introduce races. Report only when a reasonable consumer cannot infer the mutation, not whenever a method mutates and returns a value. 
 Inspect call sites, invoked collaborators, database writes, emitted events and mutation of externally observable fields. Check whether consumers reasonably expect a pure query and whether an independent state change needs its own authorization, timing or failure handling. Reproduce a repeated-read scenario or a call from a supposedly read-only context. Do not equate all internal caching or iterator advancement with a violation.
 
 ## Remediation
