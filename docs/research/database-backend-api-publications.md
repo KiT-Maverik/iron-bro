@@ -50,3 +50,69 @@ A signal is an investigation lead, not a defect verdict. Repository context and 
 - Open concurrent signal PRs were considered during scoping. Before merging this PR, re-check the evolving catalog for semantic overlap.
 - *SQL Antipatterns* by Bill Karwin is a **book**, not part of this article/documentation pass; reserve chapter-by-chapter analysis for a separate effort.
 - The company note reflects **source-time attribution when evidenced**, never a claim of current employment without verification. Organizational publication is not proof of an actual incident at that organization.
+
+## Systematic follow-up — additional primary sources (2026-12-02)
+
+This pass evaluated **18 additional distinct publications and guidance pages** beyond the 17 listed above. All are cited by at least one new or existing signal. Original links retain their source-type distinctions. Cross-cutting signals can share a mechanism with broader entries but should never produce duplicate findings about the same underlying defect.
+
+| Source / URL | Type and attribution | Used in |
+| --- | --- | --- |
+| [Microsoft EF Core: Tracking vs No-Tracking](https://learn.microsoft.com/en-us/ef/core/querying/tracking) | Official Microsoft documentation; no individual employer byline asserted | DB-011 |
+| [Microsoft EF Core: Single vs Split Queries](https://learn.microsoft.com/en-us/ef/core/querying/single-split-queries) | Official Microsoft documentation | DB-004, DB-012 |
+| [Microsoft EF Core: Efficient Updating](https://learn.microsoft.com/en-us/ef/core/performance/efficient-updating) | Official Microsoft documentation | DB-013 |
+| [AWS: Using load shedding to avoid overload](https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/) | Authored article; AWS credits **David** and labels the author Sr. Principal Engineer, AWS Agentic AI; surname not independently established | BE-008 |
+| [AWS: Avoiding fallback in distributed systems](https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/) | Authored article; **Jacob Gabrielson**, former Senior Principal Engineer, AWS (historical byline) | AR-014 |
+| [Google AIP-132: List](https://google.aip.dev/132) | Institutional Google AIP | API-001, API-011 |
+| [Google AIP-134: Update](https://google.aip.dev/134) | Institutional Google AIP | API-009 |
+| [Google AIP-160: Filtering](https://google.aip.dev/160) | Institutional Google AIP | API-011 |
+| [Google AIP-161: Field masks](https://google.aip.dev/161) | Institutional Google AIP | API-009 |
+| [Google AIP-164: Soft delete](https://google.aip.dev/164) | Institutional Google AIP | API-012 |
+| [Google AIP-180: Backwards compatibility](https://google.aip.dev/180) | Institutional Google AIP | API-010 |
+| [OWASP API2:2023 Broken Authentication](https://api-security.owasp.org/editions/2023/en/0xa2-broken-authentication/) | OWASP community guidance | SE-021 |
+| [OWASP API5:2023 Broken Function Level Authorization](https://api-security.owasp.org/editions/2023/en/0xa5-broken-function-level-authorization/) | OWASP community guidance | SE-019 |
+| [OWASP API6:2023 Unrestricted Access to Sensitive Business Flows](https://api-security.owasp.org/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/) | OWASP community guidance | SE-015 |
+| [OWASP API7:2023 Server Side Request Forgery](https://api-security.owasp.org/editions/2023/en/0xa7-server-side-request-forgery/) | OWASP community guidance | SE-020 |
+| [OWASP API8:2023 Security Misconfiguration](https://api-security.owasp.org/editions/2023/en/0xa8-security-misconfiguration/) | OWASP community guidance | SE-010, SE-016 |
+| [OWASP API9:2023 Improper Inventory Management](https://api-security.owasp.org/editions/2023/en/0xa9-improper-inventory-management/) | OWASP community guidance | API-008 |
+| [OWASP API10:2023 Unsafe Consumption of APIs](https://api-security.owasp.org/editions/2023/en/0xaa-unsafe-consumption-of-apis/) | OWASP community guidance | SE-002, SE-022 |
+
+**Coverage inventory:** 35 distinct publications have been linked to signals across the two passes. Separately screened without introducing a new signal: [Google AIP-135 Delete](https://google.aip.dev/135) and [AIP-163 Change validation](https://google.aip.dev/163); design conventions alone did not establish a sufficiently distinct diagnostic failure mode for this batch.
+
+### OWASP API Security Top 10 — category-level completeness
+
+| 2023 risk | Canonical signal(s) | Disposition |
+| --- | --- | --- |
+| API1 Broken Object Level Authorization | SE-014 | Existing signal; cited |
+| API2 Broken Authentication | SE-021 | New: wrong token trust semantics |
+| API3 Broken Object Property Level Authorization | SE-011, SE-013 | Existing signals; cited |
+| API4 Unrestricted Resource Consumption | SE-015 | Existing signal; cited |
+| API5 Broken Function Level Authorization | SE-019 | New: authorization of operation itself (distinct from per-object SE-014) |
+| API6 Unrestricted Access to Sensitive Business Flows | SE-015 | Existing signal enriched with domain-sensitive abuse criteria; do not duplicate rate-limit findings |
+| API7 Server Side Request Forgery | SE-020 | New: user-controlled server-side fetch |
+| API8 Security Misconfiguration | SE-010, SE-016 | Existing signals; cited |
+| API9 Improper Inventory Management | API-008 | New: reachable unmanaged legacy route (not mere absent paperwork) |
+| API10 Unsafe Consumption of APIs | SE-002, SE-022 | Existing broad boundary validation plus new specialized upstream-API trust failure |
+
+**Scope note:** This is a mapping of all ten *risk headings* to actionable code-review signals, **not** exhaustive extraction of every example, scenario or sub-control on the OWASP website. Do not treat risks as confirmed defects in an examined repository.
+
+### Google AIP and Zalando source coverage
+
+| Source family | Sections / documents examined | Result and open scope |
+| --- | --- | --- |
+| Google AIP | AIP-132, 134, 135, 158, 160, 161, 163, 164, 180 plus the General AIP index | API-001–API-003, API-009–API-012; API-004 already addresses conditional update. AIP-135/163 screened with no novel signal. **The full AIP catalog was not exhausted.** |
+| Zalando REST and Event Guidelines | API definition/specification, error/status semantics, idempotency, pagination, filtering, concurrency, security and lifecycle portions | Supports API-001–API-010 and security enrichment where cited. Organization-specific syntax/style mandates were not converted to universal defects. **Full clause-by-clause coverage not claimed.** |
+| AWS Builders' Library | Idempotency, timeout/retry/jitter, load shedding, fallback behavior | BE-001–BE-008 and AR-014; this is a targeted pass, not every Builders' Library article |
+| EF Core | Efficient Querying, Tracking vs No-Tracking, Single vs Split, Efficient Updating | DB-001–DB-005, DB-011–DB-013; only relevant documented patterns extracted |
+| Prisma, PostgreSQL, Stripe, PlanetScale | Original focused pages from this index | Existing DB/BE references retained. Entire product documentation ecosystems not exhausted |
+| 2026 research on generated FastAPI backends | Source as recorded in security bibliography | Corroborates investigating authentication and input controls; not proof of AI authorship or vulnerabilities in arbitrary repositories |
+
+### Follow-up quality and merge checklist
+
+- [x] Create canonical signals only for distinct mechanisms, with explicit detection, remediation and false-positive exceptions
+- [x] Enrich the existing security signals rather than duplicating OWASP risk titles
+- [x] Record corporate affiliation only with evidence; distinguish official organizational publications from author employment and from proof of a company incident
+- [x] Map all OWASP API Top 10 headings to canonical review targets
+- [ ] Audit every Google AIP individually; current pass sampled only the relevant operations, fields and compatibility documents
+- [ ] Review every Zalando guideline clause; current pass concentrates on diagnostic code-level failures
+- [ ] Complete chapter-by-chapter SQL Antipatterns book extraction in a **separate** PR
+- [ ] Check signal overlap again when other open content PRs land on master
