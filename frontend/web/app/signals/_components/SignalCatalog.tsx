@@ -40,7 +40,7 @@ export function SignalCatalog({ category, setId, categories }: Props) {
           <p>{copy.catalog.categoriesHelp}</p>
         </div>
         <nav className={styles.categories}>
-          <Link href="/sets" className={styles.category}>Browse signal sets ↗</Link>
+          <Link href="/sets" className={styles.category}>Browse signal sets <span aria-hidden="true">↗</span></Link>
           {categories.map((item) => (
             <Link
               href={`/signals?category=${encodeURIComponent(item)}`}

@@ -13,7 +13,7 @@ listSignalsRouter.get(
     async (request: Request, response: Response) => {
         const input = ListSignals_Input_Schema.safeParse(request.query);
         if (!input.success) {
-            response.status(400).json({code:'INVALID_ARGUMENTS',message:'Invalid category or pagination'});
+            response.status(400).json({code:'INVALID_ARGUMENTS',message:'Invalid category, set ID or pagination'});
             return;
         }
         try {
