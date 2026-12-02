@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { McpReporter_Schema } from '../../mcp/common';
-import { PublicSignalSummary_Schema } from '../signals/common';
+import { McpReporter_Schema } from '../mcp/common';
+import { PublicSignalSummary_Schema } from './signals/common';
 
 /**
  * Public URL identity is unrelated to users.id. No userId, email or
