@@ -1,5 +1,7 @@
 export { useListSignals, useGetSignal } from './endpoints/visitor/signals/index.js';
 export { useListSignalSets } from './endpoints/visitor/useListSignalSets.js';
+export { useListBooks } from './endpoints/visitor/useListBooks.js';
+export { useGetBook } from './endpoints/visitor/useGetBook.js';
 export { createApiQueryClient } from './query.client.js';
 export { signalQueryKeys } from './types/query.types.js';
 export type { SignalQueryKey, UnifiedQueryOptions, UnifiedQueryResult } from './types/query.types.js';
