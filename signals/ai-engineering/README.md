@@ -15,6 +15,20 @@ These are **contextual engineering review leads**, not product-specific bug list
 | [AI-007](AI-007.md) | Agent Tool Contract Does Not Explain or Distinguish Its Operations |
 | [AI-008](AI-008.md) | Agent Conversation State Is Duplicated Across Continuation Mechanisms |
 | [AI-009](AI-009.md) | Parallel Coding Agents Lack Ownership of Shared Changes |
+| [AI-010](AI-010.md) | Agent Retries Can Repeat Committed Side Effects |
+| [AI-011](AI-011.md) | Agent Memory Crosses User or Tenant Boundaries |
+| [AI-012](AI-012.md) | Agent Behavior Changes Bypass Versioned Evaluation and Rollback |
+| [AI-013](AI-013.md) | Agent Execution Cannot Be Correlated Across Model and Tool Calls |
+| [AI-014](AI-014.md) | Model Output Is Trusted as a Domain Contract Without Validation |
+| [AI-015](AI-015.md) | Agent Resource Limits Do Not Follow Tenant Work Downstream |
+| [AI-016](AI-016.md) | Agent-Generated Code Executes Without an Appropriate Isolation Boundary |
+| [AI-017](AI-017.md) | Streaming Model Output Escapes Required Safety Checks Before Release |
+| [AI-018](AI-018.md) | Agent Tool Dependencies Are Implicitly Inferred From Parallel Call Order |
+| [AI-019](AI-019.md) | Agent Repeats Equivalent Information Retrieval Without New Evidence |
+| [AI-020](AI-020.md) | Agent Memory Promotes Unverified Model Claims Into Durable Facts |
+| [AI-021](AI-021.md) | RAG Source Revocation Leaves Derived Content Accessible |
+| [AI-022](AI-022.md) | RAG Answers Claim Support That Retrieved Evidence Does Not Provide |
+| [AI-023](AI-023.md) | Agent Silently Represents Failed Retrieval as Current Knowledge |
 
 ## Provider research and coverage
 
@@ -136,3 +150,9 @@ Meta's classifier limitations corroborate existing prompt-injection signals; the
 - Agent state poisoning (AI-020) concerns persisted false *facts*, whereas AI-003 concerns hostile content promoted into *instructions* and AI-011 concerns tenant boundaries.
 - Retrieval-grounding (AI-022) is not equivalent to tool-trajectory evaluation (AI-006); relevance and factual entailment are separately testable.
 - Retrieval fallback (AI-023) is intentionally conditional on a task's real freshness contract; no blanket requirement to fail closed for every read.
+
+## Fourth batch — enrichment of existing records
+
+New provider references were added directly to [SE-014](../security/SE-014.md), [AI-001](AI-001.md), [AI-003](AI-003.md), [AI-006](AI-006.md), [AI-007](AI-007.md), [AI-011](AI-011.md), [AI-013](AI-013.md), [AI-019](AI-019.md), [CX-002](../context/CX-002.md) and [SE-005](../security/SE-005.md). These include Microsoft Foundry RAG, Azure Architecture Center, Microsoft AI observability, AWS Agentic AI Lens and AWS AI security guidance.
+
+**Mapping:** SE-014 is the canonical broad object-authorization signal for retrieval-time ACL failures, while AI-021 is limited to changes in source access that do not propagate to derived RAG artifacts. AI-020 concerns persistent factual contamination, AI-022 answer-to-evidence correctness, and AI-023 freshness misrepresentation after retrieval failure. No duplicate AI-024 was created for merely reading from a knowledge base without a model-based reasoner.
