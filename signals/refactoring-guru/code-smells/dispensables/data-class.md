@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 6, §6.4, p. 155 — data-only class design caveat"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Data Class"
     link: https://refactoring.guru/smells/data-class
   - title: "Refactoring.Guru — Self Encapsulate Field"
