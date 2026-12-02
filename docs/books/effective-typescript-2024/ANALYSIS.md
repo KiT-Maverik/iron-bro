@@ -16,7 +16,7 @@
 | 1 | 1–10 | Complete (companion source) | 3 | 3 | 0 | 3 |
 | 2 | 11–20 | Complete (companion source) | 2 | 3 | 1 | 2 |
 | 3 | 21–30 | Complete (companion source) | 2 | 4 | 1 | 1 |
-| 4 | 31–40 | Pending | — | — | — | — |
+| 4 | 31–40 | Complete (companion source) | 2 | 6 | 2 | 0 |
 | 5 | 41–50 | Pending | — | — | — | — |
 | 6 | 51–60 | Pending | — | — | — | — |
 | 7 | 61–70 | Pending | — | — | — | — |
@@ -49,7 +49,7 @@ A source item may map to another signal created in the *same* batch without incr
 - **1 item additionally attributed to a record created in this batch:** 8 -> TY-013.
 - **Source attribution:** all 3 new signals and all 3 enriched signals cite relevant individual companion files.
 - **Open limits:** no printed pagination or full-book prose verification; TypeScript behavior should be evaluated using the analyzed project's compiler version. Cross-PR duplication should be rechecked before final merge.
-- **Next:** Items 31–40 after Batch 3. Do not merge this PR before explicit owner approval.
+- **Next:** Items 41–50 after Batch 4. Do not merge this PR before explicit owner approval.
 
 ## Batch 2 (Items 11–20): decisions and evidence
 
@@ -100,6 +100,30 @@ A source item may map to another signal created in the *same* batch without incr
 - **Verification scope:** source repository item-level summaries and examples, not the unseen full book.
 - **Next:** Items 31–40. Keep this PR draft and do not merge without owner approval.
 
+## Batch 4 (Items 31–40): decisions and evidence
+
+| Item | Disposition | Canonical signal / reason |
+| ---: | --- | --- |
+| 31 | AR-015 enriched; TY-017 publication-only | Duplicated TypeScript information in documentation can drift from type declarations; non-mutation belongs in enforceable parameter contracts when appropriate. |
+| 32 | TY-007 enriched | A nullable core alias may force absence handling even where a contract guarantees presence. A nullable boundary or explicitly named nullable alias can be correct. |
+| 33 | TY-006 enriched | Correlated absent/present fields should avoid representing impossible half-initialized states. The source's falsy-zero check is a separate value-level mistake. |
+| 34 | TY-012 enriched | Independent union-valued properties can permit unsupported cross-variant combinations. Use a correlated variant union where domain invariants justify it. |
+| 35 | TY-009 enriched | Unrestricted `string` loses finite vocabulary, key or date semantics; do not ban user-provided text or open domains. |
+| 36 | RG-RT-021 enriched | In-domain sentinels such as `-1` can be used accidentally in a valid numeric operation; guard missing values explicitly. |
+| 37 | TY-007 enriched | Excessive optional fields create repeated, drifting defaults and hide guaranteed normalized values. |
+| 38 | RG-CS-004 publication-only | Easily swapped same-typed positional parameters already fall under confusing parameter-list contracts. |
+| 39 | **New TY-020** | Redundant parallel internal representations of the same concept cause repeated unnecessary conversion; genuine external/persistence boundaries justify adapters. |
+| 40 | **New TY-021** | Types that look precise but misrepresent supported value spaces create false rejections or unsupported acceptance; diagnose against the real grammar. |
+
+### Batch 4 outcome
+
+- **2 new signals:** TY-020 and TY-021.
+- **6 existing records substantively enriched:** AR-015, TY-007, TY-006, TY-012, TY-009, RG-RT-021.
+- **2 existing records attributed by supporting publication only:** TY-017 and RG-CS-004.
+- **0 items without a mapping:** each item either yields a distinct signal or improves canonical existing coverage. This does not imply all instances of the discussed coding practices are defects.
+- **Source limitation:** companion-repository item summaries and code samples, not the complete book text.
+- **Next:** Items 41–50; do not merge this draft PR without the owner's approval.
+
 ## Complete companion-repository table of contents and review status
 
 ### Chapter 1: Getting to Know TypeScript
@@ -143,16 +167,16 @@ A source item may map to another signal created in the *same* batch without incr
 
 - [29. Prefer Types That Always Represent Valid States](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/valid-states.md) — analyzed
 - [30. Be Liberal in What You Accept and Strict in What You Produce](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/loose-accept-strict-produce.md) — analyzed
-- [31. Don’t Repeat Type Information in Documentation](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/jsdoc-repeat.md) — pending
-- [32. Avoid Including `null` or `undefined` in Type Aliases](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/null-in-type.md) — pending
-- [33. Push Null Values to the Perimeter of Your Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/null-values-to-perimeter.md) — pending
-- [34. Prefer Unions of Interfaces to Interfaces with Unions](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/union-of-interfaces.md) — pending
-- [35. Prefer More Precise Alternatives to String Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/avoid-strings.md) — pending
-- [36. Use a Distinct Type for Special Values](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/in-domain-null.md) — pending
-- [37. Limit the Use of Optional Properties](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/avoid-optional.md) — pending
-- [38. Avoid Repeated Parameters of the Same Type](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/same-type-params.md) — pending
-- [39. Prefer Unifying Types to Modeling Differences](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/unify.md) — pending
-- [40. Prefer Imprecise Types to Inaccurate Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/incomplete-over-inaccurate.md) — pending
+- [31. Don’t Repeat Type Information in Documentation](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/jsdoc-repeat.md) — analyzed
+- [32. Avoid Including `null` or `undefined` in Type Aliases](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/null-in-type.md) — analyzed
+- [33. Push Null Values to the Perimeter of Your Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/null-values-to-perimeter.md) — analyzed
+- [34. Prefer Unions of Interfaces to Interfaces with Unions](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/union-of-interfaces.md) — analyzed
+- [35. Prefer More Precise Alternatives to String Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/avoid-strings.md) — analyzed
+- [36. Use a Distinct Type for Special Values](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/in-domain-null.md) — analyzed
+- [37. Limit the Use of Optional Properties](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/avoid-optional.md) — analyzed
+- [38. Avoid Repeated Parameters of the Same Type](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/same-type-params.md) — analyzed
+- [39. Prefer Unifying Types to Modeling Differences](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/unify.md) — analyzed
+- [40. Prefer Imprecise Types to Inaccurate Types](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/incomplete-over-inaccurate.md) — analyzed
 - [41. Name Types Using the Language of Your Problem Domain](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/language-of-domain.md) — pending
 - [42. Avoid Types Based on Anecdotal Data](https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/consider-codegen.md) — pending
 

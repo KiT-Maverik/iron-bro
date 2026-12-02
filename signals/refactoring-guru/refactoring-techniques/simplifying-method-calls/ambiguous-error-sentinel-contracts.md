@@ -15,6 +15,8 @@ supportingPublications:
   - title: "Refactoring.Guru — Replace Error Code with Exception"
     link: https://refactoring.guru/replace-error-code-with-exception
 reporter: null
+  - title: "Dan Vanderkam, Effective TypeScript (2nd ed., 2024), Item 36 — Use a Distinct Type for Special Values"
+    link: https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/in-domain-null.md
 ---
 
 # Ambiguous Error Sentinel Contracts
@@ -27,6 +29,8 @@ Callers omit checks, conflate absence with failure or propagate fabricated succe
 
 ## Detection
 Trace the return type, documented states and several consumers. Check whether the sentinel overlaps the valid domain, whether every caller handles it, and whether the error can be distinguished and logged. Demonstrate one ambiguous or ignored failure path before reporting. Structured status enums, typed `Result` values and protocol-defined error codes are not automatically defects.
+
+**In-domain sentinel misuse (Effective TypeScript, Item 36):** check whether a special value such as `-1`, `0` or `''` can be passed onward as if it were normal successful data. The source's index lookup example returns `-1` for absence, but `slice(-1)` is a legal operation with a surprising result, so an unchecked sentinel silently changes the algorithm. A `number | null` or tagged result can make missing values explicit, provided callers actually branch on that state. A documented `indexOf`-style return convention is not defective by itself.
 
 ## Remediation
 For *exceptional* failures in an exception-oriented API, **Replace Error Code with Exception** and handle the specific error at an appropriate boundary. For expected validation failures, use a discriminated result type, explicit error object or checked status. Migrate callers so no success path accepts the old sentinel; test normal values, each failure case and logging/telemetry. Preserve API compatibility where contractual.
