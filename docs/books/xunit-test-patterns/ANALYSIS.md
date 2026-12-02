@@ -107,10 +107,10 @@ All eight new signals and ten modified existing signals attribute the relevant c
 
 ## Deduplication and rejected candidates
 
-**Disposition count for batch 1:** 10 already-cataloged problem classes were routed to existing master signals rather than reintroduced; one candidate was deferred to existing unmerged TE-023; six groups of prescriptive choices were rejected as context-dependent non-signals.
+**Disposition count for batch 1:** 10 already-cataloged problem classes were routed to existing master signals rather than reintroduced; one candidate was routed to TE-023, which was unmerged at the time and later integrated; six groups of prescriptive choices were rejected as context-dependent non-signals.
 
 - **Existing master catalog, not new:** unnecessary individual-test scope → TE-002; inability to select focused suites → TE-004; lost tests → TE-005; untestable architecture → TE-006; implementation-coupled assertions → TE-011; excessive doubles → TE-012; duplicate scenarios → TE-013; absent negative-path tests → TE-017; interacting test state → TE-020; nonrepresentative fixtures → TE-021.
-- **Existing unmerged PR #31:** recurring acceptance regression reliant on a broad manual gate → TE-023. No duplicate was created in this PR. **Follow-up attribution needed:** once PR #31 is integrated, add the Meszaros Chapter 2/3 citation to that canonical signal; editing #31 here would violate the one-branch-per-book workflow and importing its unmerged file could create conflicting PR content.
+- **TE-023 cross-PR resolution:** the recurring manual acceptance regression gate already had a canonical TE-023 record on PR #31, so no duplicate was created. After #31 merged into master, the independent review synchronized the branches and added the Meszaros Chapters 2–3 Supporting Publications entry directly to TE-023.
 - **Rejected as non-signals:** unconditional TDD mandate, inside-out versus outside-in mandates, automatic preference for behavior or state verification, one-assertion-per-test dogma, mandatory object-oriented patterns, fixed line-count or seconds thresholds. A test smell is evidence to investigate, not proof of bad code.
 - **Not separate here:** generic manual acceptance gate (already TE-023); general flakiness retries (TE-019); implementation-coupled tests (TE-011); the same failure reported under multiple related signals.
 
@@ -172,7 +172,7 @@ For signals already attributed to this book in batch 1, the existing Supporting 
 
 ### Batch 2 unresolved issues
 - Later detailed reference chapters (15–27) may require revisions to symptoms, aliases, exceptions and overlapping fixture signals.
-- TE-023 exists on unmerged PR #31, so its book citation remains a tracked cross-PR follow-up rather than an incorrectly claimed edit here.
+- TE-023 was initially unmerged on PR #31; this dependency was resolved by the independent review after #31 landed, with an added Chapters 2–3 bibliography entry.
 - Review of source-derived prose and metadata is not a substitute for executing candidate checks against representative real repositories.
 
 ## Batch 3: Chapters 11–15
@@ -239,7 +239,7 @@ Examined all five major smells and their named causes: **Obscure Test** (Eager T
 - TE-039 (required side effect missing from verification) differs from TE-011 (overspecifying incidental calls).
 - SQLA-025 (database behavior unverified against a compatible engine) absorbs the former database-fake candidate; TE-021 separately concerns input fixture representativeness.
 - TE-040 (production equality changed for tests) differs from TE-036 (test assumes unsuitable equality).
-- **Cross-PR dependencies:** TE-023 and TE-024 are already proposed in unmerged PR #31; this PR does not copy or change those records. **Updated-master deduplication:** once SQLA-025 landed in master, the database-fake candidate was consolidated into that existing signal instead of keeping a duplicate TE record. Reconsider attribution/overlap against their canonical versions when PR #31 is integrated.
+- **Cross-PR reconciliation:** TE-023 and TE-024 originally lived on unmerged PR #31; that historical dependency is now resolved. TE-023 received the Meszaros Chapters 2–3 attribution after merging master; TE-024 remains a distinct production-composition signal with no new source-specific attribution required here. **Updated-master deduplication:** once SQLA-025 landed in master, the database-fake candidate was consolidated into it instead of creating a duplicate TE record.
 - Chapter 15 supplies a detailed taxonomy of smells; later chapters may revisit specific symptoms, requiring source-aware enrichment or cross-references rather than duplicate entries.
 
 ## Batch 4: Chapters 16–20
@@ -299,13 +299,13 @@ Reviewed all nine named setup patterns: **In-line Setup, Delegated Setup, Creati
 
 **New-signal distinctions:**
 - TE-041 is a concrete sleep-as-synchronization decision; TE-032 is broad unnecessary execution cost; TE-019 is masking known flakes with retries.
-- TE-042 concerns *unattended execution preconditions*, TE-030 concerns *machine-verifiable results*, and pending PR #31's TE-023 concerns the separate repeated manual acceptance regression gate.
+- TE-042 concerns *unattended execution preconditions*, TE-030 concerns *machine-verifiable results*, and the now-integrated TE-023 concerns the separate repeated manual acceptance regression gate.
 - TE-043 concerns random input generation and repeatability, rather than TE-028's ambient/external dependencies or TE-021's representative fixture shape. Property-based and fuzz tests are valid when counterexamples can be replayed and properties are independently meaningful.
 
 ### Batch 4 evidence boundaries and follow-ups
 - Printed pagination is recorded above; pages 235, 246, 251, 256, 336, 399 and 455 were additionally inspected in source render or extracted text for nuanced fixture, manual-intervention, timing and discovery claims.
 - The later reference-pattern chapters may add aliases and exceptions. They should enrich rather than duplicate established code-level signals.
-- Revalidate against newly integrated PR #31 content once available; do not copy pending records into this branch.
+- Completed in the independent review: reconciled the now-integrated PR #31 records with this branch and added the appropriate Meszaros citation to TE-023 without duplicating the signal.
 
 ## Batch 5: Chapters 21–25
 
@@ -383,7 +383,7 @@ All affected signals retain a single canonical `supportingPublications` entry fo
 ### Batch 5 handoff (now resolved)
 - Chapters 26–27 and Appendixes A–G were analyzed in the final batch above.
 - Publication metadata was cross-checked against the official publisher page and the current repository constraints; full repository CI remains unavailable.
-- TE-023 and TE-024 remain unmerged on PR #31 and are tracked as cross-PR dependencies, not copied into this branch.
+- TE-023 and TE-024 were unmerged on PR #31 at this stage; both are now in master, and TE-023 was subsequently attributed to Meszaros in this review branch.
 
 ## Final batch: Chapters 26–27 and Appendixes A–G
 
@@ -432,7 +432,7 @@ All affected signals retain a single canonical `supportingPublications` entry fo
 - **Existing signals updated with Supporting Publications only:** 0.
 - **Additional final editorial consolidation:** TE-026, TE-028, TE-029, TE-031, TE-033 and TE-035 had repetitive multi-batch diagnostics and remedies compressed, preserving substantive checks and exceptions (approximately 12,000 fewer characters across six documents).
 - **Unsuitable candidates:** two chapters' technology/architecture prescriptions and cookbook variants rejected because they have no independently verified code-level adverse mechanism.
-- **Potential overlap from other PRs:** PR #31 remains unmerged, so its TE-023 (manual acceptance gate) and TE-024 (production composition) were not copied here. Upon integration, review possible additional bibliography attribution to those canonical entries.
+- **Cross-PR follow-up completed:** after PR #31 merged, TE-023 and TE-024 were inspected as canonical records. The Meszaros Chapters 2–3 bibliography entry was added to TE-023. TE-024 remains an independently actionable production-composition issue; no unsupported xUnit citation was added.
 
 ## Final review and integrity checks
 
@@ -450,8 +450,20 @@ All affected signals retain a single canonical `supportingPublications` entry fo
 
 **Execution limitation:** the connected repository has no `.github/workflows` entries and this branch has no Actions runs; npm dependencies or a GitHub checkout are unavailable in this execution environment. Document/content metadata were checked directly against the current repository schema and recorded sources, but no full `code:format:check`, TypeScript build, or live example-repository test run is claimed. Reviewers should run relevant repository checks before merging.
 
+## Independent review and post-merge reconciliation — December 2, 2026
+
+The independently requested PR #47 signal-quality pass reviewed **all 36 originally in-scope signals** (20 newly introduced TE-025–TE-044 and 16 existing records) against the current knowledge contract, source guidance and catalog overlaps. **35 original signals required changes; TE-003 initially required no direct editorial change**, but later received additional source reconciliation during the master merge. The final PR scope is **37 signal records** after the source-specific TE-023 cross-PR attribution.
+
+- **Substantive corrections:** condensed repeated Detection/Remediation material across 24 original signals while preserving independently useful procedures; improved evidence gates, negative controls, actual test-runner failure diagnostics, false-positive safeguards and narrowly scoped fixes. TE-003 gained source-specific guidance during reconciliation.
+- **Taxonomy and metadata:** removed misleading frontend-only categories from technology-agnostic testing signals TE-002, TE-006, TE-012 and TE-021; removed empty unclassified facet arrays from new signals where present; preserved stable IDs, source attribution and explicit reporter decisions. Corrected Google Cloud's article title and author attribution in TE-020.
+- **Semantic boundaries:** distinguished test setup or evaluation state leaks (TE-020) from failure-unsafe cleanup (TE-033), out-of-sandbox deletion (TE-034) and transaction-ownership errors (TE-044); separated false-positive causes for TE-025/027/030/035/036/037/039, and prevented duplicate findings for testability seams LC-001/LC-002/TE-006.
+- **Concurrent master changes:** synchronized master after PR #31 merged. Reconciled the seven overlapping TE files, retaining the Clean Code, Clean Coder, Clean Architecture, Feathers and corporate-article citations introduced on master alongside this xUnit review. Added Meszaros Chapters 2–3 to TE-023; did not fabricate a publication link for TE-024.
+- **Source verification:** checked Meszaros's original uploaded text in representative sections (including Assertion Roulette, persistent fixture teardown and generated/random test values) and the official InformIT/Pearson author/bibliography records; compared the additional Google Cloud and Joshua Levy original articles. The original text of all non-Meszaros books was not fully available in this review session, so their detailed chapter claims have not all been independently re-verified.
+- **Read-only quality gate:** checked every final signal for matching IDs/filenames, five required substantive headings, populated support metadata, permissible category choices and absence of empty unclassified technology facets; no failures in the inspected catalog. Compared the final branch against master: 38 changed Markdown files, consisting of 37 signal records and this analysis; no application code, schemas or database modifications.
+- **Execution caveat:** no full checkout, npm formatter, TypeScript build, or GitHub Actions check ran in this environment. This work does not claim green repository CI or empirical detection accuracy in representative projects.
+
 ## Open questions / limitations
-- PR #31 has not been merged: references for its canonical TE-023 and TE-024 should be reconsidered after that PR lands rather than copied into this book branch.
+- The former PR #31 dependency is resolved: master is merged into this review branch, TE-023's Meszaros reference is present, and TE-024 remains distinct.
 - No remote CI or full checkout-based build ran for this content-only PR; structural/source checks do not establish empirical signal detection performance in an actual repository.
 - Signal evidence remains an investigation prompt, not a claim that a given codebase contains a confirmed defect.
 
@@ -459,4 +471,4 @@ All affected signals retain a single canonical `supportingPublications` entry fo
 **No numbered chapters or appendixes remain.** PR #47 stays Draft for final user review and repository CI validation; do not merge without approval.
 
 ## Completion
-27/27 numbered chapters reviewed (**100%**), Appendixes A–G cross-checked. Final source/semantic/structural review completed, with CI and cross-PR dependencies explicitly documented.
+27/27 numbered chapters reviewed (**100%**), Appendixes A–G cross-checked. The independent review then reconciled PR #31, revalidated catalog metadata and corrected diagnostic guidance; full checkout-based validation remains unexecuted.
