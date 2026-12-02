@@ -89,3 +89,9 @@ Provider publications are evidence for context-sensitive diagnosis; neither all 
 | [OpenAI — Structured model outputs](https://developers.openai.com/api/docs/guides/structured-outputs) | AI-014 |
 
 All new records explicitly identify publishing companies; no individual author employment is inferred from institutional documentation.
+
+### Additional references for baseline signals
+
+- [MC-004](../mcp/MC-004.md) — [AWS — Secure agent tool usage](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec02.html)
+- [CX-002](../context/CX-002.md) — [AWS — Agent memory and state cost management](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentcost03.html)
+- [SK-013](../skills/SK-013.md) — [AWS — Reliability design principles](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/reliability-design-principles.html)
