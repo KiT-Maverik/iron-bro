@@ -13,7 +13,7 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 25, §§25.2,25.4–25.6, pp. 591–596,603–606 — premature tuning, profiling and measured verification"
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 25, §§25.2,25.4–25.6, pp. 591–596,603–606 — premature tuning, profiling and measured verification; Ch. 26 §§26.1–26.7 pp. 609–645 — platform-specific tuning outcomes demand measurement"
     link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
