@@ -1,6 +1,6 @@
 # AI engineering — provider-published engineering signals
 
-These are **contextual engineering review leads**, not product-specific bug lists, unconditional rules or claims of production incidents. Validate the actual code, autonomy need, trust boundaries, tool effects and project trade-offs before opening a finding. All nineteen new candidates use canonical category `ai-engineering`, `source: ai`, `basis: literature-derived`, explicit `reporter: null`, and per-record supporting publications.
+These are **contextual engineering review leads**, not product-specific bug lists, unconditional rules or claims of production incidents. Validate the actual code, autonomy need, trust boundaries, tool effects and project trade-offs before opening a finding. All twenty-three new candidates use canonical category `ai-engineering`, `source: ai`, `basis: literature-derived`, explicit `reporter: null`, and per-record supporting publications.
 
 ## Signal index
 
@@ -119,3 +119,20 @@ All new records explicitly identify publishing companies; no individual author e
 | [AWS — Agent cost governance and continuous optimization](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentcost07.html) | AI-002 |
 
 Meta's classifier limitations corroborate existing prompt-injection signals; they do not justify a duplicate signal or universal classifier requirement. Mistral-specific API limitations are evidence for general contract handling, not a product bug list. Sources checked directly against official pages; this is a targeted batch, not a complete audit of every provider's documentation.
+
+## Fourth research batch — durable memory and RAG evidence
+
+| New signal | Publishing companies | Evidence |
+| --- | --- | --- |
+| [AI-020](AI-020.md) | Amazon Web Services (AWS) | [AWS Agentic AI Lens — AGENTSEC01-BP02 Validate and sanitize memory inputs](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec01-bp02.html); [AWS Agentic AI Lens — AGENTSEC01-BP03 Monitor for hallucination propagation](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec01-bp03.html) |
+| [AI-021](AI-021.md) | Amazon Web Services (AWS); Microsoft | [AWS Prescriptive Guidance — Data and retrieval](https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture-generative-ai/data-and-retrieval.html); [Microsoft Foundry — Retrieval augmented generation (RAG) and indexes](https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation) |
+| [AI-022](AI-022.md) | Microsoft; Amazon Web Services (AWS) | [Microsoft Foundry — Retrieval augmented generation (RAG) and indexes](https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation); [Microsoft Azure Architecture Center — Information-retrieval phase](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-information-retrieval); [AWS Agentic AI Lens — AGENTREL05-BP03 Ground agent cognition in real information](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentrel05-bp03.html) |
+| [AI-023](AI-023.md) | Amazon Web Services (AWS); Microsoft | [AWS Agentic AI Lens — AGENTREL05-BP03 Ground agent cognition in real information](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentrel05-bp03.html); [Microsoft Foundry — Retrieval augmented generation (RAG) and indexes](https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation) |
+
+### Deduplication decisions
+
+- Retrieval-time authorization belongs primarily to existing `SE-014`; its provider evidence should enrich that signal, not introduce a second finding for the same unauthorized document read.
+- Source deletion/revocation propagation is independently actionable only when derived artifacts remain accessible after permissions or content change (AI-021).
+- Agent state poisoning (AI-020) concerns persisted false *facts*, whereas AI-003 concerns hostile content promoted into *instructions* and AI-011 concerns tenant boundaries.
+- Retrieval-grounding (AI-022) is not equivalent to tool-trajectory evaluation (AI-006); relevance and factual entailment are separately testable.
+- Retrieval fallback (AI-023) is intentionally conditional on a task's real freshness contract; no blanket requirement to fail closed for every read.
