@@ -6,7 +6,7 @@ source: ai
 basis: literature-derived
 categories: ["database","reliability"]
 supportingPublications:
-  - title: "Scott W. Ambler and Pramod J. Sadalage, Refactoring Databases: Evolutionary Database Design (2006), Ch. 8 — Add Foreign Key Constraint and Drop Foreign Key Constraint (PDF pp. 206–215)"
+  - title: "Scott W. Ambler and Pramod J. Sadalage, Refactoring Databases: Evolutionary Database Design (2006), Ch. 8 — Foreign Key Constraints; Ch. 11 — Introduce New Column/Table (PDF pp. 291–294)"
     link: "https://www.informit.com/store/refactoring-databases-evolutionary-database-design-9780321293534"
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 5 — Keyless Entry, pp. 65–72"
     link: "https://www.pragprog.com/titles/bksqla/"
@@ -38,6 +38,6 @@ SQLA-007 covers type-discriminated references to multiple tables, where target i
 Cross-service/store references, deliberately weak historical references and constrained platforms may require explicit alternative policies. A nullable relationship is not a violation when null is legitimate. Do not add destructive cascading behavior by default.
 
 ## Supporting publications
-- [Ambler and Sadalage, *Refactoring Databases* (2006), Ch. 8 — Add Foreign Key Constraint and Drop Foreign Key Constraint (PDF pp. 206–215)](https://www.informit.com/store/refactoring-databases-evolutionary-database-design-9780321293534)
+- [Ambler and Sadalage, *Refactoring Databases* (2006), Ch. 8 — Foreign Key Constraints; Ch. 11 — Introduce New Column/Table (PDF pp. 291–294)](https://www.informit.com/store/refactoring-databases-evolutionary-database-design-9780321293534)
 - [Bill Karwin, SQL Antipatterns (2010), Ch. 5 — Keyless Entry, pp. 65–72](https://www.pragprog.com/titles/bksqla/) — Pragmatic Bookshelf, first printing, ISBN 978-1-934356-55-5.
 - [Bill Karwin, SQL Antipatterns (2010), Ch. 7 — Polymorphic Associations, pp. 89–101](https://www.pragprog.com/titles/bksqla/)
