@@ -115,6 +115,14 @@ The supplied book also includes early praise, foreword by Michael Feathers and a
 - **Publication-only:** `signals/testing/TE-015.md`.
 - **Coverage tracking:** this document; same PR and branch.
 
+### Validation after batch 2
+
+- **Connector-backed checks on final batch-2 branch:** six batch-2 signal files passed required section, unique ID, author attribution, allowed category, required publication, and preservation-of-legacy-ID checks. The previously changed `AR-005` was structurally checked in batch 1 and was not modified in batch 2.
+- **Diff scope:** exactly eight expected files on PR #55 (seven signal files across both batches and this one analysis tracker), with no unrelated app, API, contract or database changes.
+- **GitHub commit status API:** no status checks reported for the batch-2 HEAD; this is **not** a passing CI result.
+- **Executable checks:** attempting `git ls-remote` from the execution container failed because `github.com` DNS was unavailable. No npm lint, test, formatting, build or schema execution is claimed.
+- **Next source batch:** Chapters 11–15; Appendix A1 and final cross-branch/source review remain separately pending.
+
 ### Open items and validation
 
 - [x] Chapters 6–10 (source-read, mapped, implemented and attribution tracked).
