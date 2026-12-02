@@ -4,7 +4,7 @@ name: "Unmanaged Observer Lifecycle"
 summary: "Event subscriptions outlive their consumers or are registered repeatedly without matching cleanup."
 source: ai
 basis: literature-derived
-categories: ["code-quality", "frontend"]
+categories: ["code-quality", "frontend", "reliability"]
 architectureStyles: ["agnostic"]
 languages: ["agnostic"]
 frameworks: ["agnostic"]
@@ -27,10 +27,10 @@ An object registers an event listener, store subscription or message handler dur
 Callbacks run multiple times, memory and resources leak, disposed UI or service instances receive updates and stale closures write obsolete state. Under repeated reconnect or render cycles the effect compounds.
 
 ## Detection
-Inspect subscription APIs, registration paths, component mounts, service startup and reconnect loops. Trace disposer/unsubscribe handles and ensure cleanup runs on normal, error and cancellation paths. Repeatedly create and dispose a subscriber, then emit one event; check listener count, callback multiplicity and retained references. Account for framework-managed lifetime and weak listeners before reporting.
+Inspect subscription APIs, registration paths, component mounts, service startup and reconnect loops. Trace disposer/unsubscribe handles and ensure cleanup runs on normal, error and cancellation paths. Repeatedly create and dispose a subscriber, then emit one event; check listener count, callback multiplicity and retained references. Verify the source actually outlives the consumer and the subscription is still active; absence of an explicit `unsubscribe()` call is not sufficient when the framework, weak listener or one-shot API handles teardown. Account for framework-managed lifetime and weak listeners before reporting.
 
 ## Remediation
-Pair registration with deterministic teardown using framework cleanup hooks, disposables, abort signals or scoped subscription managers. Make repeated initialization idempotent, and ensure callbacks are removed before owners are invalid. Test mount/unmount cycles, reconnects and exception paths; where the source outlives the consumer by design, use a supervised lifetime rather than relying on garbage collection.
+Pair registration with deterministic teardown using framework cleanup hooks, disposables, abort signals or scoped subscription managers. Make repeated initialization idempotent, and ensure callbacks are removed before owners are invalid. Check the cleanup function is registered on *every* initialization path, including effect dependency changes and reconnect failures. Test mount/unmount cycles, reconnects and exception paths; where the source outlives the consumer by design, use a supervised lifetime rather than relying on garbage collection.
 
 ## Exceptions
 Application-lifetime listeners and subscriptions owned by a stable process-level service may not need teardown before shutdown. Libraries can manage cleanup automatically; do not demand redundant manual unsubscription when lifetime is already guaranteed.
