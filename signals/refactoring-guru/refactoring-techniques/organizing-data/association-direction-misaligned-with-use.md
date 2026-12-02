@@ -3,7 +3,7 @@ id: RG-RT-009
 name: "Association Direction Misaligned with Usage"
 summary: "Object relationships use an unnecessary or missing navigation direction relative to real consumers."
 source: ai
-categories: ["architecture"]
+categories: ["architecture","code-quality"]
 architectureStyles: ["agnostic"]
 languages: ["agnostic"]
 frameworks: ["agnostic"]
