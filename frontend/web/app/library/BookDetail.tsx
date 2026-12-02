@@ -1,8 +1,21 @@
 'use client';
 
 import Link from 'next/link';
-import { useGetBook } from '@iron-bro/api-hooks/endpoints/visitor';
+import { useGetBook, useGetSignalSet } from '@iron-bro/api-hooks/endpoints/visitor';
+import { categoryLabel } from '../signals/_utils/categoryLabel';
 import styles from './library.module.css';
+
+function BookCategories({setId}: {setId: string}) {
+    const {set, getSignalSet: query} = useGetSignalSet(setId);
+    if (query.isPending) return <p role="status">Loading covered categories…</p>;
+    if (query.isError || !set) return null;
+    return <section>
+        <h2>Signals and categories</h2>
+        <p className={styles.prose}>{set.signalCount} published signals across {set.categories.length} categories.</p>
+        <ul>{set.categories.map(item =>
+            <li key={item.category}>{categoryLabel(item.category)} · {item.count}</li>)}</ul>
+    </section>;
+}
 
 export function BookDetail({slug}: {slug: string}) {
     const {book, getBook: query} = useGetBook(slug);
@@ -26,6 +39,7 @@ export function BookDetail({slug}: {slug: string}) {
                 <p className={styles.prose}>{book.description}</p>
                 {book.authorDescription && <section><h2>About the author</h2><p className={styles.prose}>{book.authorDescription}</p></section>}
                 {book.isbn && <p className={styles.meta}>ISBN: {book.isbn}</p>}
+                <BookCategories setId={book.signalSetId}/>
                 <div className={styles.links}>
                     <Link href={`/sets/${encodeURIComponent(book.signalSetId)}`}>Explore the signal set ↗</Link>
                     {book.url && <a href={book.url} target="_blank" rel="noopener noreferrer">Publisher / book website ↗</a>}

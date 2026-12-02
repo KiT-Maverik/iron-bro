@@ -6,7 +6,7 @@ import {
   GetSignal_Output_Schema,
   ListSignals_Input_Schema,
   ListSignals_Output_Schema,
-  ListSignalSets_Output_Schema,
+  ListSignalSets_Output_Schema, GetSignalSet_Output_Schema, PublicSignalSummary_Schema,
   ListBooks_Output_Schema, GetBook_Output_Schema,
   PublicSignalSummary_Schema,
   GetReporter_Input_Schema,
@@ -51,6 +51,17 @@ export const signalHandlers = [
   http.get(`${booksEndpoint}/:slug`, ({params}) => params.slug === mockBook.slug
     ? HttpResponse.json(GetBook_Output_Schema.parse(mockBook))
     : HttpResponse.json({code:'BOOK_NOT_FOUND', message:'Book not found'}, {status:404})),
+  http.get(`${setsEndpoint}/:id`, ({params}) => {
+    const set = mockSignalSets.find(item => item.id === params.id);
+    if (!set) return HttpResponse.json({code:'SET_NOT_FOUND', message:'Signal set not found'}, {status:404});
+    const signals = mockSignals.filter(s => set.signalIds.includes(s.id)).map(s => PublicSignalSummary_Schema.parse(s));
+    const counts = new Map<string,number>();
+    for (const signal of signals) for(const category of new Set(signal.categories)) counts.set(category, (counts.get(category) ?? 0) + 1);
+    return HttpResponse.json(GetSignalSet_Output_Schema.parse({
+        id:set.id, name:set.name, description:set.description, signals, signalCount:signals.length,
+        categories:[...counts].map(([category,count])=>({category,count})),
+    }));
+  }),
   http.get(setsEndpoint, () => HttpResponse.json(ListSignalSets_Output_Schema.parse({
     sets: mockSignalSets.map(({id, name, description}) => ({id, name, description})),
   }))),
