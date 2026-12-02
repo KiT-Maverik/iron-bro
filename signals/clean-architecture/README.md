@@ -27,7 +27,7 @@
 | 8 | OCP: The Open-Closed Principle | **Reviewed** | 0 new; **AR-005**, **CC-009**, **CC-028** enriched with Chapter 8 supporting publications and diagnostic examples |
 | 9 | LSP: The Liskov Substitution Principle | **Reviewed** | 0 new; **RG-CS-007** and **RG-CS-006** enriched directly in their owning open PR #30, each with a Clean Architecture supporting publication |
 | 10 | ISP: The Interface Segregation Principle | **Reviewed** | **1 new: CA-001**; **2 enriched: CC-031, DE-011**, all with specific Chapter 10 supporting-publication entries |
-| 11 | DIP: The Dependency Inversion Principle | Pending | Next chapter |
+| 11 | DIP: The Dependency Inversion Principle | **Reviewed** | 0 new; enriched **CC-009**, **CC-035**, and **AR-009**, all with Chapter 11 supporting publications |
 | 12–14 | Component principles | Pending | Inspect separately |
 | 15–29 | Architecture | Pending | Inspect separately |
 | 30–34 | Details and case studies | Pending | Inspect separately |
@@ -161,6 +161,26 @@
 
 **Decision:** **1 new, 2 existing enriched** directly in stacked [PR #38](https://github.com/KiT-Maverik/iron-bro/pull/38). All three documents cite this chapter in **supportingPublications**, retain prior records' identity and attribution, and explicitly discuss false positives. No unrelated package, database, API, or MCP changes.
 
+### Chapter 11 — DIP: The Dependency Inversion Principle (supplied PDF pp. 83–86)
+
+**Source claim (read from the supplied PDF):** maintain source-code dependencies toward *stable abstractions* rather than *volatile concrete implementations*, especially where high-level business policy must withstand changes in infrastructure. The text explicitly says that a literal ban on concrete dependencies is unrealistic: stable platform facilities such as Java `String` can legitimately be referenced directly (PDF pp. 83–84).
+
+**Specific mechanisms examined:**
+
+- **Stable abstractions (p. 84).** Interface changes can compel implementations to change, but changes inside implementations often need not affect the interface. Martin argues for resisting volatile concrete dependencies; extending or overriding a volatile concrete can also inherit unstable source dependencies. An interface is not an automatic improvement if the implementation is stable and no useful boundary exists.
+- **Factories (pp. 84–85, Figure 11.1).** The high-level `Application` calls `Service` through an interface and requests creation via `ServiceFactory.makeSvc`; `ServiceFactoryImpl` constructs `ConcreteImpl` on the concrete side. **Runtime call flow** may cross the boundary in a different direction from **source-code imports and references**, which point toward the abstract/policy side.
+- **Concrete components (p. 85).** Some concrete references must remain: Martin explicitly accepts concentrating them in a small number of wiring components, typically a startup `main`. The book's illustrated `main` stores a factory in a global variable; that example is **not** evidence that an unscoped mutable global provider is universally safe or desirable.
+
+**Catalog mapping, including exact publication edits:**
+
+1. **CC-009 — Base Abstraction Coupled to Concrete Derivatives.** Added `Clean Architecture`, Chapter 11, PDF pp. 83–86 to `supportingPublications`, plus dependency-direction inspection guidance, a conditional stable-side contract remediation and bottom source note. The signal still requires an **intended** extensibility/stability boundary rather than rejecting every concrete import.
+2. **CC-035 — Application Dependency Construction Embedded in Runtime Logic.** Added `Clean Architecture`, Chapter 11, PDF pp. 84–85 to `supportingPublications`, plus `ServiceFactory` / `ServiceFactoryImpl` construction mapping, composition-root recommendation and bottom source note. No factory hierarchy mandated when injecting an existing collaborator suffices.
+3. **AR-009 — Premature Abstraction.** Added `Clean Architecture`, Chapter 11, PDF pp. 83–84 to `supportingPublications`, plus an explicit counterexample to **over-applying DIP**: stable standard-library concretes do not automatically need an interface. This supports the existing signal's false-positive boundary, not a blanket anti-abstraction claim.
+
+**Not promoted:** a generic "depends on concretions" rule, a special finding for inheriting or overriding any concrete class, and a global-factory warning derived from the book's Figure 11.1; those would lack independent, contextual defect evidence. **CC-048** already investigates demonstrably unsafe mutable global provider selection, but this chapter itself does not allege such a defect in its own example. **CC-031** concerns third-party API leakage, which is not the demonstrated failure mechanism here; no Chapter 11 attribution added to it. Preserve the distinctions among the three edited signals.
+
+**Decision:** **0 new, 3 existing enriched** in this stacked PR, with chapter-specific `supportingPublications`, source notes, and contextual diagnostic guidance. No backend/MCP/database changes.
+
 ## Next chapter
 
-Chapter 11 — *DIP: The Dependency Inversion Principle* (supplied PDF pp. 83–86). Compare stable policy abstractions, volatile concrete dependencies and factories/composition roots with existing `CC-009`, `CC-035`, `CC-031`, and related architecture records before creating any new ID.
+Chapter 12 — *Components* (supplied PDF starts at p. 88). Inspect the chapter's history of linkers, relocatable code and independent deployment units for **concrete, actionable** component-boundary failures; do not infer a signal solely from historical compiler/linker mechanics.
