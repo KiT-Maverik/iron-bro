@@ -3,7 +3,6 @@ id: RG-DP-009
 name: "Implicit Event-Driven Coupling"
 summary: "Business behavior depends on hidden listener order, delivery timing or side effects of loosely documented events."
 source: ai
-basis: literature-derived
 categories: ["architecture", "reliability", "code-quality"]
 architectureStyles: ["agnostic"]
 languages: ["agnostic"]

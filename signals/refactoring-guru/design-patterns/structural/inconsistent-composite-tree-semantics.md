@@ -3,7 +3,6 @@ id: RG-DP-005
 name: "Inconsistent Composite Tree Semantics"
 summary: "Repeated leaf/container dispatch produces inconsistent results for an operation intended to apply uniformly across a tree."
 source: ai
-basis: literature-derived
 categories: ["architecture", "code-quality"]
 architectureStyles: ["agnostic"]
 languages: ["agnostic"]

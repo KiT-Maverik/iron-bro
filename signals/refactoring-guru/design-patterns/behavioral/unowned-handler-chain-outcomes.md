@@ -3,7 +3,6 @@ id: RG-DP-007
 name: "Unowned Handler-Chain Outcomes"
 summary: "A request can be silently dropped, handled multiple times or skip mandatory checks because chain completion and forwarding rules are unclear."
 source: ai
-basis: literature-derived
 categories: ["architecture", "code-quality"]
 architectureStyles: ["agnostic"]
 languages: ["agnostic"]

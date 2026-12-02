@@ -3,7 +3,6 @@ id: RG-DP-004
 name: "External Contract Leakage Across Module Boundaries"
 summary: "Vendor-specific types and operational conventions spread through domain consumers instead of remaining behind a controlled boundary."
 source: ai
-basis: literature-derived
 categories: ["architecture", "dependencies", "code-quality"]
 architectureStyles: ["agnostic"]
 languages: ["agnostic"]

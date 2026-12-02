@@ -3,7 +3,6 @@ id: RG-DP-003
 name: "Unsafe Prototype Copy Semantics"
 summary: "Cloning an object unintentionally shares mutable internals, duplicates identity or loses invariants and resource ownership."
 source: ai
-basis: literature-derived
 categories: ["code-quality", "reliability"]
 architectureStyles: ["agnostic"]
 languages: ["agnostic"]

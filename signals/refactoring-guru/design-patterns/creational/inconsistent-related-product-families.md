@@ -3,7 +3,6 @@ id: RG-DP-002
 name: "Inconsistent Related-Product Families"
 summary: "Components that must belong to one compatible product family are constructed independently and can be combined in invalid configurations."
 source: ai
-basis: literature-derived
 categories: ["architecture", "code-quality"]
 architectureStyles: ["agnostic"]
 languages: ["agnostic"]

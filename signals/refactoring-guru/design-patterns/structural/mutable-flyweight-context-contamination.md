@@ -3,7 +3,6 @@ id: RG-DP-006
 name: "Mutable Flyweight Context Contamination"
 summary: "Shared instances intended to hold intrinsic reusable data retain caller-specific mutable state and contaminate one another."
 source: ai
-basis: literature-derived
 categories: ["architecture", "code-quality"]
 architectureStyles: ["agnostic"]
 languages: ["agnostic"]

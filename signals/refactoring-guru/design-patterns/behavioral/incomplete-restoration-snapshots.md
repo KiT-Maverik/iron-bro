@@ -3,7 +3,6 @@ id: RG-DP-008
 name: "Incomplete Restoration Snapshots"
 summary: "Undo, rollback or restore logic snapshots only part of the state necessary to reconstruct a valid earlier state."
 source: ai
-basis: literature-derived
 categories: ["reliability", "code-quality"]
 architectureStyles: ["agnostic"]
 languages: ["agnostic"]

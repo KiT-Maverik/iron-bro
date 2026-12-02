@@ -3,7 +3,6 @@ id: RG-DP-001
 name: "Hidden Mutable Singleton State"
 summary: "Globally reachable mutable instance state makes operations depend on call order, request context or test execution history."
 source: ai
-basis: literature-derived
 categories: ["architecture", "code-quality"]
 architectureStyles: ["agnostic"]
 languages: ["agnostic"]

@@ -3,7 +3,6 @@ id: RG-DP-010
 name: "Unmanaged Observer Lifecycle"
 summary: "Event subscriptions outlive their consumers or are registered repeatedly without matching cleanup."
 source: ai
-basis: literature-derived
 categories: ["code-quality", "frontend", "reliability"]
 architectureStyles: ["agnostic"]
 languages: ["agnostic"]
