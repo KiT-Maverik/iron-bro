@@ -18,17 +18,17 @@
 | 3 | Core concepts of Domain-Driven Design | 49–86 | 1 | **Analyzed** — new SBD-AR-001; APSD-003 enriched |
 | 4 | Code constructs promoting security | 87–112 | 1 | **Analyzed** — SE-002, TY-006, APSD-003 enriched; corroborates SBD-SE-001 |
 | 5 | Domain primitives | 113–136 | 1 | **Analyzed** — new SBD-SE-002; TY-009, SE-004, SE-002, AR-005 enriched |
-| 6 | Ensuring integrity of state | 137–163 | 2 | Pending |
-| 7 | Reducing complexity of state | 164–188 | 2 | Pending |
-| 8 | Leveraging your delivery pipeline for security | 189–222 | 2 | Pending |
-| 9 | Handling failures securely | 223–250 | 2 | Pending |
-| 10 | Benefits of cloud thinking | 251–277 | 2 | Pending |
+| 6 | Ensuring integrity of state | 137–163 | 2 | **Analyzed** — TY-006 and APSD-003 enriched; API-028 additionally cited and enriched |
+| 7 | Reducing complexity of state | 164–188 | 2 | **Analyzed** — TY-006, APSD-003, API-028 enriched; no unnecessary standalone state-relay signal |
+| 8 | Leveraging your delivery pipeline for security | 189–222 | 2 | **Analyzed** — new SBD-SE-003; TE-017, SE-016, RI-OB-005 enriched; SE-019, TE-024 cited |
+| 9 | Handling failures securely | 223–250 | 2 | **Analyzed** — TY-008, SE-002, SE-004, SE-017 enriched; REL-004, REL-007, BE-005 cited |
+| 10 | Benefits of cloud thinking | 251–277 | 2 | **Analyzed** — new SBD-SE-004 and SBD-OB-001; SE-008, REL-019 cited |
 | 11 | Intermission: An insurance policy for free | 278–292 | 3 | Pending |
 | 12 | Guidance in legacy code | 295–321 | 3 | Pending |
 | 13 | Guidance on microservices | 322–342 | 3 | Pending |
 | 14 | A final word: Don’t forget about security! | 343–360 | 3 | Pending |
 
-The unnumbered front matter, brief contents, table of contents, and appendices/index were screened for bibliography and navigation; they are not extra numbered chapters. **Overall numbered coverage: 5/14 (35.7%).** Next batch: Chapters 6–10. Do not infer the pending chapters' findings from their headings.
+The unnumbered front matter, brief contents, table of contents, and appendices/index were screened for bibliography and navigation; they are not extra numbered chapters. **Overall numbered coverage: 10/14 (71.4%).** Next batch: Chapters 11–14. Do not infer the pending chapters' findings from their headings.
 
 ## Batch 1 — Chapters 1–5
 
@@ -91,6 +91,70 @@ The unnumbered front matter, brief contents, table of contents, and appendices/i
 | “Absence of taint-analysis tooling is a defect” | **Rejected** | Tooling/methodology suggestion; not a code-level causal mechanism |
 | Generic money-as-float statement | **Deferred to Chapter 12** | Book provides later dedicated discussion; avoid premature duplicate of CC-015/API-031 |
 
+
+## Batch 2 — Chapters 6–10
+
+**Committed on this branch:** **3 new** signals; **10 existing** signals substantively enriched; **7 existing** signals given *Supporting Publications only* in this batch. Count each file once per batch even when multiple chapters support it. `REL-004` was already substantively enriched in batch 1, but was **citation-only** in batch 2; avoid double-counting it as a new enriched record across the whole book.
+
+The authored PDF covers Chapter 6 on printed pp. 137–163, Chapter 7 on pp. 164–188, Chapter 8 on pp. 189–222, Chapter 9 on pp. 223–250, and Chapter 10 on pp. 251–277. Diagrams and listings in the PDF were checked for the feature-toggle exposure example (Chapter 8), local versus managed logging (Chapter 10), and administrative interfaces (Chapter 10). The review extracts principles rather than transcribing source listings.
+
+### Chapter 6 — Ensuring integrity of state (pp. 137–163)
+
+- **TY-006 (enriched, §§6.2–6.3):** an ownerless bank account, partially initialized entities exposed via no-argument constructor + setters, and entity invariants checked too late illustrate the same *invalid-state reachability* concern. Inspect both construction and mutation paths. The book also discusses builder and ORM alternatives; neither a no-argument constructor nor a framework-hydrated object is inherently defective when a controlled construction/validation boundary prevents invalid exposure.
+- **APSD-003 (enriched, §6.3):** unrestricted setters, live references to nested mutable objects and collections returned from entities allow state changes around aggregate constraints. Immutable top-level fields or shallow collection wrappers alone may fail to prevent mutation through aliases.
+- **API-028 (enriched, §6.3):** an externally reachable generic setter or state update can bypass domain preconditions; the narrower lifecycle-state transition issue remains canonical here rather than a new book-specific “bad setter” signal.
+- **Rejected independent IDs:** mandatory constructor arguments as a universal rule; all setters prohibited; every ORM entity must be separated from persistence; all aggregates must use builders. All are implementation techniques with legitimate alternatives, not distinct defects without a demonstrated invariant violation.
+
+### Chapter 7 — Reducing complexity of state (pp. 164–188)
+
+- **TY-006 and API-028 (enriched, §§7.1–7.2, 7.4):** state-dependent business rules and forbidden lifecycle transitions are more useful diagnostic targets than a mandate to implement the State pattern. Inspect action legality before/after meaningful events, such as payment or shipping, including cross-field constraints.
+- **APSD-003 (enriched, §§7.1, 7.3):** the book's partially immutable entities and read-only snapshots illustrate how external mutation can bypass ownership. No standalone finding for the use of in-memory caches, snapshotting or mutable domain entities; compare their declared concurrency and access contracts.
+- **Rejected standalone “too many states”:** §7.4 describes an entity-relay pattern suitable for mostly one-way phases and few transition points. A large state graph is not itself a defect; the actionable finding requires a missed transition or damaging state-policy complexity. The author's numerical threshold is a design heuristic, not an industry-wide signal criterion.
+- **Deferred to later books / not attributed here:** no automatic inference of a race condition or lost update merely because snapshots are used; such claims require actual concurrency/consistency evidence not established by this chapter's examples.
+
+### Chapter 8 — Leveraging your delivery pipeline for security (pp. 189–222)
+
+- **TE-017 (enriched, §§8.2–8.2.4):** test the *actual domain* input rules through valid, boundary, and invalid cases. The book's constrained hospital email address demonstrates why validators must use domain requirements, not a generic RFC alone; a valid fixture with one altered invalid attribute is better evidence than a mixed-invalid sample.
+- **New SBD-SE-003 (from §8.3, pp. 201–210):** production security-relevant feature flags can unexpectedly expose unfinished functionality when effective deployment values and interactions aren't verified. The book's case study uses a merged configuration that turns on a public API before authorization is finished. New signal focuses on production flag verification and security-relevant combinations, not just default values or operation authorization.
+- **RI-OB-005 (enriched, §8.3.5):** meaningful production feature-toggle changes need an inspectable active state and attributed change trail when the threat model requires them. Provider-native audit controls can satisfy this.
+- **SE-016 (enriched, §8.6):** validate *actual* security-relevant configuration and defaults in representative deployment assembly, not only an example file. Alternative validation mechanisms may be equally effective.
+- **SE-019 and TE-024 (Supporting Publications only):** the §8.3.1 case corroborates the already-defined function-level authorization failure; §8.6 supports representative production composition/configuration verification. Each is an existing mechanism; no new ID.
+- **Rejected universal requirements:** test every feature-flag combination in every project or forbid feature toggles; insist all security tests run in every tiny draft commit; insist on one pipeline design or a fixed coverage threshold. Risk, impossible flag combinations, cost and deployment controls must be considered.
+
+### Chapter 9 — Handling failures securely (pp. 223–250)
+
+- **TY-008 (enriched, §9.1):** mixing expected business errors and infrastructure failures into `IllegalStateException`, then branching on exception message text, is a real unstructured-error contract; classify failures via stable codes or typed results where callers need different behavior.
+- **SE-004 (enriched, §9.1.3):** account/customer information embedded in technical exception payloads may propagate to generic logging handlers. The occurrence and effect depend on the actual handler/access policy; avoiding raw payloads is safer than relying on broadly readable logs.
+- **SE-017 (enriched, §§9.1–9.4):** public stack traces, reflected raw input in validation errors, and exception payloads may expose sensitive data or feed downstream injection; verify output context and effective encoding, not just string matching.
+- **SE-002 (enriched, §9.4.1):** lossy repair before validation can modify input semantics or turn a forbidden representation into another active representation. The book's example strips angle brackets and leaves an encoded script representation; validate the actual processing and rendering chain. Legitimate explicitly specified canonicalization is not forbidden.
+- **REL-007, BE-005, REL-004 (Supporting Publications only, §9.3):** the circuit-breaker, timeout and bulkhead descriptions corroborate already-existing resilience mechanisms; do not introduce duplicate “missing circuit breaker”, “missing timeout”, or “missing bulkhead” signals.
+- **Rejected universal requirements:** all business failures must use return results rather than exceptions; every API needs circuit breakers or a global handler; any error message with input is automatically XSS. The book presents choices and contexts; signal evidence must identify a real contract or data-exposure hazard.
+
+### Chapter 10 — Benefits of cloud thinking (pp. 251–277)
+
+- **New SBD-SE-004 (§10.5, pp. 266–269):** recurring maintenance implemented as unversioned, highly privileged SQL or shell fragments can bypass evolved business invariants and change data with excessive rights. Distinct from general missing authorization (SE-019) or multiple sources of truth (AR-015) when the operational write path itself is uncontrolled.
+- **New SBD-OB-001 (§10.4, pp. 261–266):** losing the only copy of a business/security audit log on an ephemeral instance violates a real durability/traceability requirement. Distinct from missing event emission (RI-OB-005) and sensitive log contents (SE-004). Local files may be fine when a verified collector or persistent storage provides the needed guarantee.
+- **SE-008 (Supporting Publications only, §10.2.2):** storing live credentials in tracked resources is already covered by Committed Secrets. Environment configuration is only one valid secret-injection approach; simply using an environment variable does not prove good protection.
+- **REL-019 (Supporting Publications only, §10.3):** unnecessary instance-local conversational/workflow state can break failover/rolling replacement; the existing signal requires a *critical continuity contract* and absent recovery, not a blanket ban on stateful applications.
+- **Rejected or deferred:** mandating direct network logging for all events; banning all SSH/database admin consoles; using a fixed secret-rotation cadence of minutes or hours; compulsorily repaving all servers every few hours; requiring a particular cloud/PaaS/service discovery architecture. §§10.6–10.7 provide design strategies whose value depends on the deployment and threat model rather than distinct inspectable defects without stronger evidence.
+
+### Batch 2 unique-file inventory
+
+| Action | Canonical signal(s) |
+| --- | --- |
+| **New (3)** | `SBD-SE-003`, `SBD-SE-004`, `SBD-OB-001` |
+| **Substantively enriched + cited (10)** | `TY-006`, `APSD-003`, `API-028`, `TE-017`, `SE-016`, `SE-002`, `SE-004`, `TY-008`, `SE-017`, `RI-OB-005` |
+| **Supporting Publications only (7)** | `REL-007`, `REL-004`, `REL-019`, `SE-008`, `BE-005`, `SE-019`, `TE-024` |
+
+### Candidate overlap and disposition
+
+- **New:** feature-toggle release-state verification is distinguishable from generic unsafe defaults and missing operation authorization; unversioned privileged maintenance is distinct from routine app code; ephemeral-only *existing* audit records are distinct from missing event emission.
+- **Mapped to canonical signals:** invalid construction, mutable aliases, forbidden transitions, missing negative tests, insecure deployment configuration, string-parsed error contracts, exposed errors, unsafe lossy normalization, sensitive logs, degraded dependency circuit breakers, missing timeouts, unisolated workloads, committed secrets, missing function authorization, unverified production assembly and lost critical workflow state.
+- **Rejected as independent signals:** pattern-prescriptive immutable entities/builders/state objects, entity-count thresholds, every feature toggle/test combination, mandatory specific CI stage structure, all exceptions forbidden, centralized logging as a universal rule, all administrator shell access forbidden, fixed rotation and instance replacement periods. These are not reliably diagnosable without more specific causal and contextual evidence.
+
+**Overall chapter coverage after batch 2: 10/14 (71.4%).** Next batch will analyze Chapter 11's cross-service insurance example, Chapter 12's legacy-code findings, Chapter 13's microservices security model, and Chapter 14's final security guidance.
+
+
 ## Modified-file inventory after batch 1
 
 | Change type | Canonical file |
@@ -116,5 +180,5 @@ The unnumbered front matter, brief contents, table of contents, and appendices/i
 
 ## Next actions
 
-1. **Stop after batch 1**; on user `go`, analyze Chapters **6–10** in the existing PR and update this ledger.
+1. **Stop after batch 2**; on user `go`, analyze Chapters **11–14** in the existing PR and update this ledger.
 2. After the final (11–14) batch, review every chapter's source-to-signal mapping, source attribution, duplicate suppression, metadata and CI before asking for merge approval. PR remains draft until all of that is complete.
