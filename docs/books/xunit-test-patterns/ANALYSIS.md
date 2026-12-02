@@ -38,16 +38,16 @@ Front matter: Visual Summary of the Pattern Language; Foreword; Preface; Acknowl
 | Chapter | Title | Status |
 | --- | --- | --- |
 | 15 | Code Smells | Analyzed — batch 3 |
-| 16 | Behavior Smells | Pending |
-| 17 | Project Smells | Pending |
+| 16 | Behavior Smells | Analyzed — batch 4 |
+| 17 | Project Smells | Analyzed — batch 4 |
 
 ### Part III — The Patterns
 
 | Chapter | Title | Status |
 | --- | --- | --- |
-| 18 | Test Strategy Patterns | Pending |
-| 19 | xUnit Basics Patterns | Pending |
-| 20 | Fixture Setup Patterns | Pending |
+| 18 | Test Strategy Patterns | Analyzed — batch 4 |
+| 19 | xUnit Basics Patterns | Analyzed — batch 4 |
+| 20 | Fixture Setup Patterns | Analyzed — batch 4 |
 | 21 | Result Verification Patterns | Pending |
 | 22 | Fixture Teardown Patterns | Pending |
 | 23 | Test Double Patterns | Pending |
@@ -242,13 +242,78 @@ Examined all five major smells and their named causes: **Obscure Test** (Eager T
 - **Cross-PR dependencies:** TE-023 and TE-024 are already proposed in unmerged PR #31; this PR does not copy or change those records. **Updated-master deduplication:** once SQLA-025 landed in master, the database-fake candidate was consolidated into that existing signal instead of keeping a duplicate TE record. Reconsider attribution/overlap against their canonical versions when PR #31 is integrated.
 - Chapter 15 supplies a detailed taxonomy of smells; later chapters may revisit specific symptoms, requiring source-aware enrichment or cross-references rather than duplicate entries.
 
+## Batch 4: Chapters 16–20
+
+### Chapter 16 — Behavior Smells (pp. 223–258)
+Read all six behavior smells: **Assertion Roulette** (224–227), **Erratic Test** (228–238), **Fragile Test** (239–247), **Frequent Debugging** (248–249), **Manual Intervention** (250–252) and **Slow Tests** (253–258). The source distinguishes causes such as Interacting Tests/Suites, Lonely Test, Resource Leakage/Optimism, Unrepeatable Test, Test Run War, Nondeterministic Test, Interface/Behavior/Data/Context Sensitivity, Fragile Fixture, Overspecified Software and Sensitive Equality.
+
+**New:** [TE-041](../../../signals/testing/TE-041.md), fixed sleeps without reliable async completion; [TE-042](../../../signals/testing/TE-042.md), manually triggered fixture/event despite an unattended test contract; [TE-043](../../../signals/testing/TE-043.md), uncontrolled/random test inputs crossing behavior boundaries without reproducible examples. **Existing enriched:** TE-020, TE-025, TE-026, TE-028, TE-030, TE-032, TE-033, TE-036. Ambiguous assertion diagnostics, shared-fixture coupling, environment sensitivity, unverified outcomes and excessive test runtime were already cataloged. The book's preference for deterministic examples is interpreted with an exception for modern property-based tests with reproducible seeds and meaningful properties.
+
+### Chapter 17 — Project Smells (pp. 259–274)
+Read **Buggy Tests** (260–262), **Developers Not Writing Tests** (263–264), **High Test Maintenance Cost** (265–267) and **Production Bugs** (268–274) and their causes: Fragile/Obscure Tests, Hard-to-Test Code, wrong automation strategy, infrequently run tests, Lost Tests, Missing Unit Test, Untested Code/Requirement and Neverfail Test. **New:** none. These are largely project-level symptoms; requiring an independently inspectable code/design cause is essential. **Existing:** TE-004/005 (test discovery and execution selection), TE-006 (testability), TE-026 (obscured tests), TE-030 (neverfail tests), TE-031 (duplicated test mechanics), TE-035 (nontrivial custom verification with buggy logic), TE-017 (material missing failure/requirements cases). The mere observation of bugs or low testing activity is not a new signal without repository-visible engineering evidence.
+
+### Chapter 18 — Test Strategy Patterns (pp. 277–346)
+Analyzed all ten strategy patterns: **Recorded Test, Scripted Test, Data-Driven Test, Test Automation Framework; Minimal Fixture, Standard Fixture, Fresh Fixture, Shared Fixture; Back Door Manipulation; Layer Test**. **New:** none. **Existing enriched:** TE-020 (fresh/shared fixtures and state reuse), TE-026 (General Fixture / irrelevant information), TE-028 (resource assumptions), TE-032 (slow tests versus shared state), TE-011/012 (stable layer and interaction contracts), TE-021 (back-door fixture fidelity). Recorded/scripted/data-driven styles are legitimate alternatives; selecting one is not a defect. Page 336 explicitly explains a scenario where the database *is an intentional stable reporting interface*; back-door verification is not categorically disallowed.
+
+### Chapter 19 — xUnit Basics Patterns (pp. 347–406)
+Read **Test Method, Four-Phase Test, Assertion Method, Assertion Message, Testcase Class, Test Runner, Testcase Object, Test Suite Object, Test Discovery, Test Enumeration and Test Selection**. **New:** none. **Existing enriched:** TE-025 (actual assertion diagnostics), TE-005 (discovery versus manual enumeration), TE-004/009 (meaningful focused selection), TE-030 (self-checking expected outcomes), TE-036 (test-specific semantic comparison). Test Enumeration remains a legitimate workaround where discovery is unsupported or a specific subset must be curated; a defect requires actual omission or fragile maintenance. Specific test-phase syntax or framework implementation choices are not universal code-quality signals.
+
+### Chapter 20 — Fixture Setup Patterns (pp. 407–460)
+Reviewed all eight setup patterns: **In-line Setup, Delegated Setup, Creation Method, Implicit Setup; Prebuilt Fixture, Lazy Setup, Suite Fixture Setup, Setup Decorator, Chained Tests** (the chapter includes nine named patterns if the parent/subpattern hierarchy is flattened). **New:** none. **Existing enriched:** TE-020 (Chained Tests, implicit suite dependencies), TE-026 (hidden General Fixture), TE-031 (reusable creation methods), TE-032 (cost of expensive fixtures), TE-033 (failure-safe setup/teardown), TE-009 (focused execution requiring explicit fixture setup). A suite-level fixture is not automatically wrong: confirm lifecycle, ownership, mutation and focused-run behavior. Chained Tests are a known deliberate workaround but should not be mislabeled as independent tests if they rely on previous state.
+
+### Catalog modifications — batch 4
+
+**Three new signals, all with book-specific Supporting Publications:**
+- [TE-041](../../../signals/testing/TE-041.md) — Async Tests Rely on Fixed Delays Instead of Completion Signals
+- [TE-042](../../../signals/testing/TE-042.md) — Automated Tests Depend on Human Intervention
+- [TE-043](../../../signals/testing/TE-043.md) — Randomized Test Inputs Cannot Be Reproduced or Classified
+
+**Sixteen existing signals substantively enriched:** 
+- [TE-004](../../../signals/testing/TE-004.md)
+- [TE-005](../../../signals/testing/TE-005.md)
+- [TE-009](../../../signals/testing/TE-009.md)
+- [TE-011](../../../signals/testing/TE-011.md)
+- [TE-012](../../../signals/testing/TE-012.md)
+- [TE-020](../../../signals/testing/TE-020.md)
+- [TE-021](../../../signals/testing/TE-021.md)
+- [TE-025](../../../signals/testing/TE-025.md)
+- [TE-026](../../../signals/testing/TE-026.md)
+- [TE-028](../../../signals/testing/TE-028.md)
+- [TE-030](../../../signals/testing/TE-030.md)
+- [TE-031](../../../signals/testing/TE-031.md)
+- [TE-032](../../../signals/testing/TE-032.md)
+- [TE-033](../../../signals/testing/TE-033.md)
+- [TE-035](../../../signals/testing/TE-035.md)
+- [TE-036](../../../signals/testing/TE-036.md)
+
+**Five existing signals with book chapter references extended only:**
+- [TE-002](../../../signals/testing/TE-002.md)
+- [TE-003](../../../signals/testing/TE-003.md)
+- [TE-006](../../../signals/testing/TE-006.md)
+- [TE-017](../../../signals/testing/TE-017.md)
+- [TE-027](../../../signals/testing/TE-027.md)
+
+**Deduplicated instead of creating a new record:** Assertion Roulette→TE-025; Erratic Test/Interacting Tests→TE-020/028; Resource Leakage→TE-033; Resource Optimism→TE-028; Fragile Test→TE-011/021/026/036; Frequent Debugging→diagnostic evidence for TE-025/026 rather than a separate code smell; Manual Result Verification/Neverfail Test→TE-030; Slow Test→TE-032; Lost Tests→TE-005; Missing Requirement Test→TE-017; Data-Driven interpreter reliability→TE-035; suite selection→TE-004/009; fixture code duplication→TE-031; chained dependent test methods→TE-020. These names supply aliases, supporting evidence and diagnostic refinements, not automatically different causes or fixes.
+
+**Six rejected prescriptive candidates:** always prohibit Shared Fixture; universally prefer Fresh Fixture; mandate TDD or Scripted Test over Recorded Test; mandate particular Testcase Class organization; prohibit direct database fixture setup; prohibit every Chained Test in an intentionally explicit ordered acceptance workflow. None is an unconditional defect independent of verification contract and infrastructure context.
+
+**New-signal distinctions:**
+- TE-041 is a concrete sleep-as-synchronization decision; TE-032 is broad unnecessary execution cost; TE-019 is masking known flakes with retries.
+- TE-042 concerns *unattended execution preconditions*, TE-030 concerns *machine-verifiable results*, and pending PR #31's TE-023 concerns the separate repeated manual acceptance regression gate.
+- TE-043 concerns random input generation and repeatability, rather than TE-028's ambient/external dependencies or TE-021's representative fixture shape. Property-based and fuzz tests are valid when counterexamples can be replayed and properties are independently meaningful.
+
+### Batch 4 evidence boundaries and follow-ups
+- Printed pagination is recorded above; pages 235, 246, 251, 256, 336, 399 and 455 were additionally inspected in source render or extracted text for nuanced fixture, manual-intervention, timing and discovery claims.
+- The later reference-pattern chapters may add aliases and exceptions. They should enrich rather than duplicate established code-level signals.
+- Revalidate against newly integrated PR #31 content once available; do not copy pending records into this branch.
+
 ## Open questions / limitations
-- Chapters 1–15 have been analyzed. Detailed Chapters 16–27 may justify stronger distinctions, additional signals or merge/reword decisions.
+- Chapters 1–20 have been analyzed. Detailed Chapters 21–27 may justify further distinctions, supporting references and final deduplication decisions.
 - Publication reference to pending TE-023 is tracked as a cross-PR dependency rather than falsely claiming a direct edit.
 - Each new signal was reviewed for repository-detectable evidence and contextual exceptions; runtime exercise against example repositories remains future work.
 
 ## Next batch
-**Chapters 16–20**: Behavior Smells; Project Smells; Test Strategy Patterns; xUnit Basics Patterns; Fixture Setup Patterns.
+**Chapters 21–25**: Result Verification Patterns; Fixture Teardown Patterns; Test Double Patterns; Test Organization Patterns; Database Patterns.
 
 ## Completion
-15/27 numbered chapters reviewed (**55.6%**). Draft PR must remain unmerged and in draft state until all 27 chapters and final consistency/attribution review are complete.
+20/27 numbered chapters reviewed (**74.1%**). Draft PR must remain unmerged and in draft state until all 27 chapters and final consistency/attribution review are complete.
