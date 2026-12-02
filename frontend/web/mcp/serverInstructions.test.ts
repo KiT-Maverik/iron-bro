@@ -30,8 +30,9 @@ test("server instructions explain contextual signals, consent and contribution",
   }
   assert.match(markdown, /do not claim they are completely anonymous/i);
   assert.match(markdown, /do not send one/i);
-  assert.match(markdown, /required `category` as the \*\*primary topic filter\*\*/);
-  assert.match(markdown, /exactly one category per request/);
+  assert.match(markdown, /`category` as the \*\*primary topic filter\*\*/);
+  assert.match(markdown, /at least one is required/);
+  assert.match(markdown, /get_sets/);
   assert.match(markdown, /retrieve signals → inspect the actual project → present findings → obtain owner decisions → obtain disclosure consent → call/);
   assert.match(markdown, /coordinating human or authorized orchestrator owns the decision/);
   assert.match(markdown, /do not silently dismiss findings/i);

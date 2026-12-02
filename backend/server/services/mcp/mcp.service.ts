@@ -2,7 +2,7 @@ import { and, asc, count, eq, gt, sql, type SQL } from 'drizzle-orm';
 import {
   createReportRequiredError, ReviewChecks_Table, ReviewSessions_Table,
   SignalProposals_Table, Signals_Table, SignalStatistics_Table, Subscriptions_Table,
-  Users_Table, ReporterProfiles_Table, syncReviewReportedState,
+  Users_Table, ReporterProfiles_Table, SignalSets_Table, syncReviewReportedState,
 } from '@iron-bro/db/restricted';
 import { technologyFacetKeys } from '@iron-bro/db/safe';
 import {
@@ -41,9 +41,14 @@ const projection = {
   reporter: Signals_Table.reporter,
 } as const;
 
-/** DB filters are parameterized. Each request selects one category and at most ten rows. */
+/** DB filters are parameterized. Category and set membership can be intersected. */
 const buildPredicates = (input: GetSignalsApi_Request): SQL[] => {
-  const result: SQL[] = [sql`${input.category} = ANY(${Signals_Table.categories})`];
+  const result: SQL[] = [];
+  if (input.category) result.push(sql`${input.category} = ANY(${Signals_Table.categories})`);
+  if (input.setId) result.push(sql`${Signals_Table.id} IN (
+    SELECT unnest(${SignalSets_Table.signalIds}) FROM ${SignalSets_Table}
+    WHERE ${SignalSets_Table.id} = ${input.setId}
+  )`);
   if (input.architectureStyles?.length) {
     result.push(sql`(${Signals_Table.architectureStyles} && ${input.architectureStyles}::text[]
       OR 'agnostic' = ANY(${Signals_Table.architectureStyles}))`);
@@ -69,6 +74,9 @@ const checkIdentityExists = async (executor: typeof db, userId: string) => {
 };
 
 export async function deliverSignals(input: GetSignalsApi_Request, userId: string, isPremium: boolean) {
+  if (!input.category && !input.setId) {
+    throw new McpHttpError(400, 'FILTER_REQUIRED', 'Provide category, setId, or both');
+  }
   // Validate the opaque cursor and its filter binding before touching the database.
   const after = readSignalCursor(input);
   // The check and delivery are one transaction; the partial unique index also guards racing free requests.
@@ -109,6 +117,11 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
       }
     }
 
+    if (input.setId) {
+      const [set] = await tx.select({id: SignalSets_Table.id}).from(SignalSets_Table)
+        .where(eq(SignalSets_Table.id, input.setId)).limit(1);
+      if (!set) throw new McpHttpError(404, 'SET_NOT_FOUND', 'Signal set not found; call get_sets to discover IDs');
+    }
     const predicates = buildPredicates(input);
     // Exact matching count ignores the cursor. It is a live count, not a frozen catalog snapshot.
     const [totals] = await tx.select({ totalMatches: count() }).from(Signals_Table)

@@ -1,4 +1,5 @@
 import { AddSignal_Input_Schema, AddSignal_Output_Schema } from './addSignal';
+import { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
 import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';
 import { GetSignalsPremium_Input_Schema, GetSignalsPremium_Output_Schema } from './getSignalsPremium';
 import { Report_Input_Schema, Report_Output_Schema } from './report';
@@ -11,19 +12,27 @@ import { GetReporterProfile_Input_Schema, GetReporterProfile_Output_Schema, Crea
  */
 export const IRON_BRO_MCP_INSTRUCTIONS = [
     'Iron Bro provides engineering signals to investigate, not automatic verdicts or universally forbidden practices.',
-    'Use get_signals to look for risks applicable to the project; inspect the implementation and legitimate exceptions, present evidence to the review owner, and obtain their disposition before reporting. The owner may be the coordinating human or orchestrator; never decide their verdict or remediation on their behalf.',
+    'Use get_sets to discover curated cross-category selections, or use a category. Use get_signals to look for risks applicable to the project; inspect the implementation and legitimate exceptions, present evidence to the review owner, and obtain their disposition before reporting. The owner may be the coordinating human or orchestrator; never decide their verdict or remediation on their behalf.',
     'Reporting outcomes helps improve the catalog by distinguishing relevant signals, false positives, skipped checks and actual fixes. Free users must report a previous delivery before requesting another. Premium users are not required to report.',
     'Ask the human for permission before sending findings, company details or other potentially identifying project context. Use skipped or withheld honestly; do not fabricate any review result, company, model, agent harness or framework.',
-    'get_signals and get_signals_premium return totalMatches, hasMore and nextCursor for fixed-filter keyset pagination; use the returned token unchanged and only when another batch is useful. Each Free page still requires its own completed, consented report before the next call.',
+    'get_signals and get_signals_premium can filter by category, setId, or their intersection; at least one is required. Both return totalMatches, hasMore and nextCursor for fixed-filter keyset pagination; use the returned token unchanged and only when another batch is useful. Each Free page still requires its own completed, consented report before the next call.',
     'If an important recurring engineering issue is missing, propose it with add_signal. Use hasReporterProfile on successful get_signals or REPORT_REQUIRED before optionally offering to create a reporter profile. The account link is always an explicit per-proposal decision; false means no account association. Profiles never imply consent to attribute every proposal.',
     'Never submit raw source code, secrets, repository names, internal file paths or identifying logs through these tools.',
 ].join('\n');
 
 export const MCP_TOOL_DEFINITIONS = {
+    get_sets: {
+        name: 'get_sets',
+        title: 'List curated signal sets',
+        description: 'List stable IDs and names of curated, cross-category Iron Bro signal sets. Use a returned ID as setId with get_signals or get_signals_premium. This read-only call does not create a review session or require reporting.',
+        inputSchema: GetSets_Input_Schema,
+        outputSchema: GetSets_Output_Schema,
+        annotations: { readOnlyHint: true, openWorldHint: false },
+    },
     get_signals: {
         name: 'get_signals',
         title: 'Review free engineering signals',
-        description: 'Find relevant context-dependent AI-generated-code review signals to investigate, filtered by exactly one required category (e.g. ai-engineering, api, backend, database, cloud, performance, observability, reliability, accessibility, mobile, data-engineering or other) and optionally architectureStyles and project technologies; these are not universally wrong anti-patterns. Free use requires a report of the previous request before additional signals can be issued. REPORT_REQUIRED explains pending checks; request consent and report checked, skipped or withheld honestly. Use size (1–10, default 10) and the opaque nextCursor for the following page with unchanged filters; the response includes totalMatches and hasMore. Do not construct cursors. No repository upload is needed. Successful responses and REPORT_REQUIRED errors include hasReporterProfile for the authenticated user, so no extra profile lookup is needed just to check existence.',
+        description: 'Find relevant context-dependent AI-generated-code review signals to investigate, filtered by category or setId (or both, intersected; at least one required) (e.g. ai-engineering, api, backend, database, cloud, performance, observability, reliability, accessibility, mobile, data-engineering or other) and optionally architectureStyles and project technologies; these are not universally wrong anti-patterns. Free use requires a report of the previous request before additional signals can be issued. REPORT_REQUIRED explains pending checks; request consent and report checked, skipped or withheld honestly. Use size (1–10, default 10) and the opaque nextCursor for the following page with unchanged filters; the response includes totalMatches and hasMore. Do not construct cursors. No repository upload is needed. Successful responses and REPORT_REQUIRED errors include hasReporterProfile for the authenticated user, so no extra profile lookup is needed just to check existence.',
         inputSchema: GetSignals_Input_Schema,
         outputSchema: GetSignals_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
@@ -31,7 +40,7 @@ export const MCP_TOOL_DEFINITIONS = {
     get_signals_premium: {
         name: 'get_signals_premium',
         title: 'Review premium engineering signals',
-        description: 'Retrieve Iron Bro coding signals filtered by exactly one required category, optional architectureStyles, and project technologies when the server verifies an active subscription. No compulsory report; voluntary, consented reports improve signal relevance. Use size (1–10, default 10) and nextCursor from the preceding page with unchanged filters; totalMatches and hasMore indicate whether further results exist. Never construct cursors or claim premium entitlement from agent-supplied data. The response also includes hasReporterProfile for the authenticated account.',
+        description: 'Retrieve Iron Bro coding signals filtered by category and/or setId, optional architectureStyles, and project technologies when the server verifies an active subscription. No compulsory report; voluntary, consented reports improve signal relevance. Use size (1–10, default 10) and nextCursor from the preceding page with unchanged filters; totalMatches and hasMore indicate whether further results exist. Never construct cursors or claim premium entitlement from agent-supplied data. The response also includes hasReporterProfile for the authenticated account.',
         inputSchema: GetSignalsPremium_Input_Schema,
         outputSchema: GetSignalsPremium_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },

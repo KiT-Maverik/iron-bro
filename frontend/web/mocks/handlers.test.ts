@@ -3,7 +3,7 @@ import { after, afterEach, before, test } from 'node:test';
 
 import { setupServer } from 'msw/node';
 
-import { getSignal, listSignals, listReporters, getReporter, PublicApiError } from '@iron-bro/api';
+import { getSignal, listSignals, listSignalSets, listReporters, getReporter, PublicApiError } from '@iron-bro/api';
 import {
   GetSignal_Output_Schema,
   PublicSignal_Schema,
@@ -79,4 +79,19 @@ test('dev Hall of Fame mocks do not fabricate names or attribution', async () =>
   await assert.rejects(getReporter({id: '11111111-1111-4111-8111-111111111111'}, options),
     (error: unknown) => error instanceof PublicApiError &&
       error.status === 404 && error.code === 'REPORTER_NOT_FOUND');
+});
+
+
+test('curated sets list only IDs and names, and set filtering spans categories', async () => {
+  const response = await listSignalSets(options);
+  assert.equal(response.sets[0]?.id, 'development-cross-category');
+  assert.deepEqual(Object.keys(response.sets[0]).sort(), ['id', 'name']);
+  const page = await listSignals({setId: 'development-cross-category'}, options);
+  assert.equal(page.signals.length, 2);
+  const category = page.signals[0].categories[0];
+  const intersection = await listSignals({setId: 'development-cross-category', category}, options);
+  assert.ok(intersection.signals.every(item => item.categories.includes(category)));
+  assert.ok(intersection.signals.every(item => page.signals.some(signal => signal.id === item.id)));
+  const missing = await listSignals({setId: 'missing-set'}, options);
+  assert.deepEqual(missing.signals, []);
 });

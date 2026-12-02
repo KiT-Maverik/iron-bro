@@ -7,6 +7,7 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | Table | Meaning |
 | --- | --- |
 | `signals` | Published and editorially approved signal definitions |
+| `signal_sets` | Curated cross-category groupings with stable `id`, `name` and `signal_ids text[]` |
 | `signal_proposals` | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved |
 | `users` | Identity from OAuth issuer + subject, without passwords or access tokens |
 | `review_sessions` | **One `get_signals` or `get_signals_premium` delivery**, its owner, entitlement snapshot, report completion and project context |
@@ -195,3 +196,14 @@ For an existing installation, apply the reviewed one-off SQL delta `scripts/migr
 ### Hall of Fame public projection
 
 `reporter_profiles.public_id` is an independent opaque UUID for shareable profile URLs, with a unique index. It is **not** the account's `users.id`. Public `GET /api/visitor/reporters` ranks consenting `show_on_leaderboard=true` profiles by the count of existing published `signals.reporter_user_id` links descending, with public ID as deterministic tie-breaker. `GET /api/visitor/reporters/:id` returns a public profile plus a bounded page of its published signals. Both routes hide non-consenting profiles entirely, include no raw user IDs, and never backfill a legacy `reporter` name into an account link. The approved-signal publication flow must explicitly copy the consented FK from the moderated proposal. Profiles are self-reported and should not display verification badges until an actual verification process exists.
+
+
+## Curated signal sets
+
+`signal_sets` stores a lightweight named collection of references to published `signals.id` values, regardless of category. Its only fields are `id`, `name`, and `signal_ids` (a PostgreSQL text array). A set may have zero signals; the same signal can belong to multiple sets. Duplicated IDs do not duplicate rows in retrieval.
+
+**Integrity trade-off:** PostgreSQL arrays cannot enforce a foreign key on each element. Curators must check that every ID exists in `signals` before writing a set; read paths resolve membership through `signals`, so missing IDs are never returned as signal records. Deleting a signal does not clean existing arrays automatically. Reconcile set membership on catalog changes.
+
+Apply `scripts/migrateSignalSets.sql` to existing databases or use the canonical `db:push` workflow for fresh schemas; do not apply both. Set data is editorially managed, not editable by anonymous public or MCP clients.
+
+Public `GET /api/visitor/sets` and read-only MCP `get_sets` return only IDs and names. Public signal listing and Free/Premium MCP `get_signals` accept `category`, `setId`, or their intersection. The MCP backend rejects requests with neither, binds cursors to set selection, and retains its ordinary reporting and entitlement rules.

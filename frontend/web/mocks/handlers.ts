@@ -6,6 +6,7 @@ import {
   GetSignal_Output_Schema,
   ListSignals_Input_Schema,
   ListSignals_Output_Schema,
+  ListSignalSets_Output_Schema,
   PublicSignalSummary_Schema,
   GetReporter_Input_Schema,
   ListReporters_Input_Schema,
@@ -13,9 +14,11 @@ import {
 } from '@iron-bro/contracts/api';
 
 import { mockSignals } from './fixtures';
+import { mockSignalSets } from './sets';
 
 const apiOrigin = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000';
 const listEndpoint = new URL(`${apiModule.visitor}${visitorRoute.signal.index}`, apiOrigin).toString();
+const setsEndpoint = new URL(`${apiModule.visitor}${visitorRoute.set.index}`, apiOrigin).toString();
 const reportersEndpoint = new URL(`${apiModule.visitor}${visitorRoute.reporter.index}`, apiOrigin).toString();
 
 const summary = (signal: (typeof mockSignals)[number]) =>
@@ -31,6 +34,9 @@ const summary = (signal: (typeof mockSignals)[number]) =>
   });
 
 export const signalHandlers = [
+  http.get(setsEndpoint, () => HttpResponse.json(ListSignalSets_Output_Schema.parse({
+    sets: mockSignalSets.map(({id, name}) => ({id, name})),
+  }))),
   http.get(listEndpoint, ({ request }) => {
     const params = new URL(request.url).searchParams;
     // Match the strict backend contract rather than silently accepting duplicate parameters.
@@ -49,9 +55,12 @@ export const signalHandlers = [
       );
     }
 
-    const { category, limit, cursor } = parsed.data;
+    const { category, setId, limit, cursor } = parsed.data;
+    const set = mockSignalSets.find(item => item.id === setId);
     const matching = mockSignals
-      .filter((signal) => signal.categories.includes(category) && (!cursor || signal.id > cursor))
+      .filter((signal) => (!category || signal.categories.includes(category)) &&
+        (!setId || (set ? set.signalIds.includes(signal.id) : false)) &&
+        (!cursor || signal.id > cursor))
       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
     const page = matching.slice(0, limit);

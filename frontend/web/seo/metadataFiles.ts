@@ -22,6 +22,7 @@ export function buildSitemap(
     { url: new URL("/", origin).toString(), changeFrequency: "monthly", priority: 1 },
     { url: new URL("/qa", origin).toString(), changeFrequency: "monthly", priority: 0.6 },
     { url: new URL("/signals", origin).toString(), changeFrequency: "weekly", priority: 0.9 },
+    { url: new URL("/sets", origin).toString(), changeFrequency: "weekly", priority: 0.8 },
     { url: new URL("/hall-of-fame", origin).toString(), changeFrequency: "weekly", priority: 0.7 },
   ];
 

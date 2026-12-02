@@ -7,10 +7,9 @@ import type { PublicApiOptions } from '../client';
 
 export const listSignals = (input: ListSignals_Input, options?: PublicApiOptions) => {
     const params = ListSignals_Input_Schema.parse(input);
-    const query = new URLSearchParams({
-        category: params.category,
-        limit: String(params.limit),
-    });
+    const query = new URLSearchParams({limit: String(params.limit)});
+    if (params.category) query.set('category', params.category);
+    if (params.setId) query.set('setId', params.setId);
     if (params.cursor) query.set('cursor', params.cursor);
     return publicGet(`${apiModule.visitor}${visitorRoute.signal.index}?${query}`,
         ListSignals_Output_Schema, options);

@@ -1,5 +1,5 @@
-import { and, asc, eq, gt, sql } from 'drizzle-orm';
-import { Signals_Table, SignalStatistics_Table } from '@iron-bro/db/restricted';
+import { and, asc, eq, gt, sql, type SQL } from 'drizzle-orm';
+import { Signals_Table, SignalStatistics_Table, SignalSets_Table } from '@iron-bro/db/restricted';
 import {
   GetSignal_Input_Schema, GetSignal_Output_Schema,
   ListSignals_Input_Schema, ListSignals_Output_Schema,
@@ -12,7 +12,12 @@ import { organizeSignalStatistics } from './signalStatistics.projection.js';
 
 export async function listPublishedSignals(raw: ListSignals_Input) {
   const input = ListSignals_Input_Schema.parse(raw);
-  const predicates = [sql`${input.category} = ANY(${Signals_Table.categories})`];
+  const predicates: SQL[] = [];
+  if (input.category) predicates.push(sql`${input.category} = ANY(${Signals_Table.categories})`);
+  if (input.setId) predicates.push(sql`${Signals_Table.id} IN (
+    SELECT unnest(${SignalSets_Table.signalIds}) FROM ${SignalSets_Table}
+    WHERE ${SignalSets_Table.id} = ${input.setId}
+  )`);
   if (input.cursor) predicates.push(gt(Signals_Table.id, input.cursor));
 
   // Fetch one extra row for a stable, deterministic cursor without COUNT(*).

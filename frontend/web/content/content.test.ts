@@ -72,7 +72,9 @@ test("agent homepage discovers both public signal endpoints without inventing a 
   const { list, detail } = catalog.endpoints;
   assert.equal(list.method, "GET");
   assert.equal(list.path, `${apiModule.visitor}${visitorRoute.signal.index}`);
-  assert.equal(list.query.category.required, true);
+  assert.equal(list.query.category.required, false);
+  assert.equal(list.query.setId.required, false);
+  assert.equal(catalog.endpoints.sets.path, `${apiModule.visitor}${visitorRoute.set.index}`);
   assert.deepEqual(
     [list.query.limit.default, list.query.limit.min, list.query.limit.max],
     [20, 1, 50],
@@ -124,7 +126,7 @@ test("navigation and calls to action resolve to the two human pages", () => {
   ];
 
   for (const { href } of links) {
-    if (href === "/" || href === "/qa" || href === "/signals" || href === "/hall-of-fame") continue;
+    if (href === "/" || href === "/qa" || href === "/signals" || href === "/sets" || href === "/hall-of-fame") continue;
 
     const fragment = href.startsWith("/#") ? href.slice(2) : href.startsWith("#") ? href.slice(1) : null;
     assert.ok(fragment && homeSections.has(fragment), "Unknown navigation destination: " + href);
@@ -132,6 +134,7 @@ test("navigation and calls to action resolve to the two human pages", () => {
 
   assert.equal(homePageContent.navbar.links.find(({ label }) => label === "Q&A")?.href, "/qa");
   assert.equal(homePageContent.navbar.links.find(({ label }) => label === "Signals")?.href, "/signals");
+  assert.equal(homePageContent.navbar.links.find(({ label }) => label === "Sets")?.href, "/sets");
   assert.equal(homePageContent.navbar.links.find(({ label }) => label === "Hall of Fame")?.href, "/hall-of-fame");
   assert.equal(homePageContent.hero.actions.secondary.href, "/signals");
   assert.equal(homePageContent.pricing.plans.free.action.href, "/qa");

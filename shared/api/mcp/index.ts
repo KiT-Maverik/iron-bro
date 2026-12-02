@@ -1,4 +1,5 @@
 import {
+  GetSetsApi_Request_Schema, GetSetsApi_Response_Schema,
   GetSignalsApi_Request_Schema, GetSignalsApi_Response_Schema,
   GetSignalsPremiumApi_Request_Schema, GetSignalsPremiumApi_Response_Schema,
   ReportApi_Request_Schema, ReportApi_Response_Schema,
@@ -17,6 +18,8 @@ import { mcpApiRoutes } from './routes';
 export { McpApiError } from './client';
 export type { McpApiContext } from './client';
 export { mcpApiBase, mcpApiRoutes } from './routes';
+export const getSets = (context: McpApiContext) =>
+  postMcpApi(context, mcpApiRoutes.getSets, GetSetsApi_Request_Schema.parse({}), GetSetsApi_Response_Schema);
 export const getSignals = (input: GetSignalsApi_Request, context: McpApiContext) =>
   postMcpApi(context, mcpApiRoutes.getSignals, GetSignalsApi_Request_Schema.parse(input), GetSignalsApi_Response_Schema);
 export const getSignalsPremium = (input: GetSignalsPremiumApi_Request, context: McpApiContext) =>
