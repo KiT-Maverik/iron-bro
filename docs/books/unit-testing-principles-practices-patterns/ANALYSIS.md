@@ -161,9 +161,9 @@ This final chapter was checked against the supplied PDF itself, including table 
 
 ## Cross-catalog semantic guards
 
-- **TE-015** concerns *misleading quality inference from weak tests/coverage*; **TE-045** concerns *misallocation of test protection away from consequential code*, even with no coverage score at all. Do not report both for one untested behavior unless they independently explain different actionable failures.
+- **CC-023** already covers a specific high-risk behavior without effective regression protection. **TE-045** is justified only when that gap coexists with an independently demonstrated, avoidable **maintenance or feedback burden from disproportionate low-value tests**; otherwise report CC-023 alone. **TE-015** concerns *misleading quality inference from weak tests/coverage*. Do not report multiple catalog entries for the same assurance gap.
 - **TE-002** concerns unnecessarily broad *test scope*; **TE-006** concerns production design preventing narrower meaningful testing; **TE-011** concerns *unstable assertion targets*. Diagnose the primary cause.
-- **TE-020** concerns shared dependencies affecting test behavior or maintenance; an immutable shared fixture is not a bug.
+- **TE-020** concerns shared mutable dependencies affecting *execution isolation* across tests. A shared setup helper that merely causes maintenance coupling when changed is not test-order interference and does not establish TE-020; an immutable shared fixture is not a bug.
 - Pending xUnit branch: **TE-026** (Obscured Test Intent), **TE-027** (Conditional Assertions That Can Be Bypassed), **TE-032** (Disproportionately Slow Focused Tests), **TE-039** (Required Indirect Effects Are Unverified); any later merge must reconcile source attribution rather than adding overlapping files.
 
 
@@ -175,6 +175,13 @@ This final chapter was checked against the supplied PDF itself, including table 
 - **Cross-PR constraints:** [PR #47](https://github.com/KiT-Maverik/iron-bro/pull/47) owns `TE-028`, `TE-029`, `TE-037` and related xUnit material. This PR must not import competing versions. Upon PR #47 review, add relevant Khorikov support to `TE-029` (§11.4) and `TE-028` (§11.6), while **reconciling `TE-037` against existing `CC-059`** before publication; duplicating their shared oracle defect as two findings would violate the knowledge contract. `CC-059` here carries the original book reference for §11.3.
 - **Verified gates:** All 19 changed signal records passed read-back checks for stable path/ID, declared catalog categories, required sections, nonempty paired publication metadata, and the Khorikov publisher reference. The three new records include `source: ai`, `basis: literature-derived`, and `reporter: null`. All original nonblank lines of 16 changed pre-existing master records were verified to remain in order after synchronization, preserving concurrent publications. PR #57's GitHub REST metadata reported `mergeable: true` and `mergeable_state: clean` at HEAD `6067b87032a1640682c8f05ba6c8d2568d5e0e38`.
 - **Unavailable executable gates:** A direct checkout was attempted but container DNS could not resolve `github.com`; no `npm` formatter/type/schema command could be executed here. GitHub Actions returned **zero** runs for that HEAD, and commit-status endpoint returned no check statuses. These checks are **unverified**, not passed. Keep the PR as Draft until executable checks are available.
+
+## Independent review corrections (2026-12-02)
+
+- **TE-045 versus CC-023:** narrowed TE-045 to require both an evidenced high-risk assurance gap and an independent, avoidable cost from low-value tests. Without that additional mechanism, the canonical CC-023 is the appropriate finding. Changed summary, detection threshold, catalog boundary and remediation accordingly; retained TE-045 because the two conditions can require independent corrective work when actually evidenced.
+- **TE-020 source interpretation:** kept Khorikov's shared-mutable-dependency / test execution-isolation concern, but removed the mistaken classification of a shared setup-helper maintenance burden as an execution-order bug. Obscured setup assumptions require their own evidence and should not be reported as TE-020 without shared-state interference.
+- **Source cross-check:** reviewed the supplied book's printed Ch. 7 pp. 153–155 (code quadrants), Ch. 10 pp. 237–247 (atomic writes, ORM-context test phases, fixture lifecycle) and Ch. 11 pp. 260–274 (private API tests, independent oracles, concrete mocks and clocks). These checks corroborate the applied corrections; other chapter locators remain as originally inventoried, not independently re-verified in this pass.
+- **Validation caveat:** these editorial updates do not constitute npm/Prettier/TypeScript/ingestion validation; executable gates remain open.
 
 ## Status and next steps
 
