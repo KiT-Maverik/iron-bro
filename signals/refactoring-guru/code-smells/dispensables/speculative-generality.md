@@ -16,6 +16,8 @@ supportingPublications:
     link: https://refactoring.guru/smells/speculative-generality
   - title: "Refactoring.Guru — Collapse Hierarchy"
     link: https://refactoring.guru/collapse-hierarchy
+  - title: "Clean Code (2nd ed.), Chapter 18 — Simple Design: YAGNI, pp. 332–333"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
 reporter: null
 ---
 
@@ -28,6 +30,8 @@ Classes, interfaces, flags, fields and parameters are introduced for hypothetica
 Consumers must understand and test unneeded branches, and future work is constrained by premature assumptions. Extra layers obscure the actual supported contract and can make a simple change look like a framework migration.
 
 ## Detection
+
+Chapter 18 frames YAGNI as a practical question about the cost of *not* building a speculative hook yet. Trace whether current consumers, compatibility commitments or near-term supported variation justify an extension point, and whether the proposed generalization adds a concrete navigation or maintenance burden now. An interface with only one implementation, by itself, is not evidence of this smell.
 Trace each extension point to production consumers, supported external API clients, tests and committed requirements. Inspect whether extra types or options demonstrably complicate the current implementation; absence of internal calls alone does not prove irrelevance. **AR-009** covers premature abstractions, **AR-010** speculative functionality and **AR-012** leftover dead code: use one signal for one underlying unsupported feature, not multiple findings for its symptoms.
 
 ## Remediation
