@@ -22,6 +22,10 @@ supportingPublications:
     link: https://refactoring.guru/replace-conditional-with-polymorphism
   - title: "Refactoring.Guru — Replace Parameter with Explicit Methods"
     link: https://refactoring.guru/replace-parameter-with-explicit-methods
+  - title: "Clean Code (2nd ed.), Chapter 7 — Clean Functions: Switch Statements, pp. 142–144"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
+  - title: "Clean Code (2nd ed.), Chapter 10 — One Thing: RentalType variants and repeated dispatch, pp. 229–235"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
 reporter: null
 ---
 
@@ -34,6 +38,8 @@ A complex switch or if/else cascade decides behavior by type code, object kind o
 Adding a new variant can miss one branch, duplicate default behavior or produce inconsistent state transitions. Large conditionals obscure which cases share logic and which invariants apply to each variant.
 
 ## Detection
+
+The second edition's Video Store example shows two separate switches using the same movie/rental type to calculate charges and points; additional feature-specific switches would multiply the extension sites. It first moves variant ownership to the `Rental` and then encapsulates supported variation behind `RentalType` implementations. The author permits a dispatching switch inside a concrete factory/composition module; a single closed, exhaustive type match with stable variants needs no mandatory subclassing. 
 Find the discriminator and list all its branches and callers. Evaluate cognitive complexity, nested conditions, duplicated policies, exhaustiveness and change history. Confirm a meaningful variant model or a simpler cohesive dispatch location. A single exhaustive match on a closed discriminated union may be safer than polymorphism; a factory choosing one constructor is also normal. Where a raw type code is the underlying issue, coordinate with Primitive Obsession instead of duplicating one finding.
 
 ## Remediation
