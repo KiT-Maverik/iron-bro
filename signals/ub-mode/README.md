@@ -22,7 +22,7 @@ This is a section-by-section assessment of the **author's instructions to a codi
 | Architecture / Boundary Discipline | **AR-005** (cite in #38) | Business logic entangled with adapter/transport work is a cohesion concern; parsing at a verified trust boundary is not an unconditional one-validation-only rule |
 | Architecture / Type System Discipline | **TY-001 and CC-017** (cite in #40); TY-004 related | Unsafe type suppression and convention-only invariants can hide concrete invalid states; some casts at checked interoperability boundaries are legitimate |
 | Architecture / Make Operations Idempotent | **New UB-001**, **CC-029** enriched in #40 | Duplicate-effect replay even after successful completion has independent detection from partially failed multi-step operations |
-| Architecture / Separate Before Serializing Shared State | **CC-016** (cite in #38), **CC-042** (cite in #40) | Do not needlessly share mutable state; when mutual exclusion is required, scope it to the real invariant |
+| Architecture / Separate Before Serializing Shared State | **CC-016** (cite in #38); CC-042 related but not directly cited | Prefer reducing unnecessary shared mutable state; the skill does not explicitly address oversized critical-section scope |
 
 ## Then Make It Right
 
@@ -48,7 +48,8 @@ This is a section-by-section assessment of the **author's instructions to a codi
 ## Authored changes and integration
 
 - **New in PR #40:** `UB-001` — replayed logical operation repeats prohibited effects.
-- **Existing records cited/enriched in PR #40:** `AR-013`, `AR-015`, `CC-017`, `CC-029`, `CC-042`, `CX-002`, `GH-004`, `TE-008`, `TE-011`, `TE-019`, `TL-006`, `TY-001`.
+- **Existing records cited/enriched in PR #40:** `AR-013`, `AR-015`, `CC-017`, `CC-029`, `CX-002`, `GH-004`, `TE-008`, `TE-011`, `TE-019`, `TL-006`, `TY-001`.
+- **Reviewed but not cited from ub-mode:** `CC-042`. The skill discusses avoiding shared state and enforcing single ownership, but does not directly support diagnosing an unnecessarily broad critical section; its existing *Clean Code*, Chapter 13, citation remains.
 - **Source-only publication updates in PR #37:** `CC-023`, `CC-037`.
 - **Source-only publication updates in PR #38:** `AR-005`, `CC-016`.
 - **Source-only publication updates in PR #39:** `AR-006`, `CC-022`, `CC-056`.
