@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.2 pp. 569–570 — speculative future functionality without requirements"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Speculative Generality"
     link: https://refactoring.guru/smells/speculative-generality
   - title: "Refactoring.Guru — Collapse Hierarchy"
