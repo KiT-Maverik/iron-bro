@@ -8,7 +8,7 @@
 - **Signal gate:** a repeatable and repository-inspectable issue with concrete diagnostic evidence, real consequences, legitimate exceptions and contextual remediation. No mechanical inversion of every recommendation.
 - **Cross-PR dedup:** working master and in-progress PRs #30 (Refactoring.Guru), #31 (Clean Code) and #39 (Clean Code second edition) considered. Do not duplicate their still-unmerged files, and revisit publication links upon eventual integration.
 
-**Current progress:** 10/21 chapters analyzed; 8 newly authored APSD signals; next batch chapters 11–15. All changes in PR #49.
+**Current progress:** 15/21 chapters analyzed; 10 newly authored APSD signals; next batch chapters 16–20. All changes in PR #49.
 
 ## Complete table of contents and coverage
 | Chapter | Title | Status | Recorded result |
@@ -23,11 +23,11 @@
 | 8 | Pull Complexity Downwards | Analyzed | APSD-004 enriched; configuration burden and legitimate caller-owned choices |
 | 9 | Better Together Or Better Apart? | Analyzed | APSD-005, APSD-001, AR-005, AR-009 enriched; no cloned CC-045 |
 | 10 | Define Errors Out Of Existence | Analyzed | New APSD-007; AR-013 and AR-014 enriched; no cloned CC-030 or RG-RT |
-| 11 | Design it Twice | Pending | — |
-| 12 | Why Write Comments? The Four Excuses | Pending | — |
-| 13 | Comments Should Describe Things that Aren't Obvious from the Code | Pending | — |
-| 14 | Choosing Names | Pending | — |
-| 15 | Write The Comments First | Pending | — |
+| 11 | Design it Twice | Analyzed | Alternative-design comparison is methodology; no independent repository signal |
+| 12 | Why Write Comments? The Four Excuses | Analyzed | New APSD-009; DO-002 enriched; avoid generic comment-coverage rules |
+| 13 | Comments Should Describe Things that Aren't Obvious from the Code | Analyzed | New APSD-009 and APSD-010; DO-001, DO-002 and DO-003 enriched |
+| 14 | Choosing Names | Analyzed | Existing unmerged CC-022 covers vague names; no duplicate; naming trade-offs documented |
+| 15 | Write The Comments First | Analyzed | APSD-001 enriched; comments-first workflow is methodology, not a code defect |
 | 16 | Modifying Existing Code | Pending | — |
 | 17 | Consistency | Pending | — |
 | 18 | Code Should Be Obvious | Pending | — |
@@ -67,13 +67,13 @@
 - **Substantively enriched with Supporting Publications:** AR-005, AR-015, AR-017, DO-002 (4).
 - **Supporting Publications only:** none (0).
 - **Rejected or consolidated:** broad complexity symptoms, tactical programming as a standalone signal, generic "information leakage", change amplification, "classitis" as a second label, and other overlapping generic abstraction symptoms (7 conceptual groupings).
-- **Future:** chapters 6–10, after the current batch is reviewed.
+- **Next at the time:** chapters 6–10 (subsequently completed in Batch 2).
 - **Validation:** authored metadata and five standard signal sections reviewed manually; executable repository formatting/schema checks and integration verification not yet executed.
 
 ## Outstanding
 1. Recheck semantic uniqueness against all open sibling branches after their integration; no one PR has the entire unmerged catalog.
 2. Add exact Ousterhout supporting-publication references to relevant canonical signals from PR #30/#31 when those signals become part of the baseline, preserving independent edits and attribution.
-3. Complete chapters 11–21 and the final Red Flags/Principles summaries.
+3. Complete chapters 16–21 and the final Red Flags/Principles summaries.
 
 ## Batch 2 — Chapters 6–10 (PDF pages 50–98)
 
@@ -102,9 +102,43 @@
 - **Existing signals citation-only (0).**
 - **Rejected/consolidated dispositions:** 12 source candidates in the table were merged into earlier signals, deferred to canonical unmerged PRs, or judged too broad/contextual to report independently. The other four rows identify new signals.
 - **Running totals:** 8 new signals (APSD-001 through APSD-008) and 7 distinct baseline catalog signals enriched (AR-005, AR-009, AR-013, AR-014, AR-015, AR-017, DO-002). New signals APSD-001 and APSD-004 were also enriched in Batch 2.
-- **Coverage:** 10 / 21 chapters. Next batch: **11–15**. Supplementary red-flag and principle summaries remain for final audit.
+- **Coverage at the end of Batch 2:** 10 / 21 chapters. Chapters **11–15** were subsequently completed in Batch 3. Supplementary red-flag and principle summaries remain for final audit.
 - **Source:** supplied first-edition PDF, pages 50–98. Chapter and section locators are verified from this source; external author page is a bibliographic locator, not a substitute for chapter text.
 - **Validation:** required sections and publication citations authored; schema/format/CI executable checks not run in this GitHub-only session.
 
 ### Cross-branch publication follow-up
 When PR #30 / #31 integrate, cite this Ousterhout edition on their canonical signals where the book directly supports the underlying mechanism, particularly RG-CS-023 (pass-through methods), RG-RT-001 (shallow forwarding), RG-CS Duplicate Code, routine exceptions (RG-RT), CC-030 (error handling abstraction), and CC-045 (conjoined methods). Do not overwrite independent branch edits or create shadow copies.
+
+## Batch 3 — Chapters 11–15 (PDF pages 99–141)
+
+| Source | Candidate / evidence | Decision | Duplication / practical signal boundary |
+| --- | --- | --- | --- |
+| Ch. 11 | Designing multiple substantially different text-editing interfaces and comparing consumer costs | **No new signal** | A design exploration technique, not a discoverable defect solely because only one design was sketched |
+| Ch. 11 | Character-by-character text API forces callers into repetitive loops | **APSD-001 / APSD-005 already cover** | Caller burden and poor mechanism/use-case boundary; no duplicate design-it-twice signal |
+| Ch. 12 §12.1 | A signature cannot express a method's inclusive/exclusive range, side effects or usage limits | **New APSD-009** | Consequential unresolved consumer contract; DO-002 concerns a documented contract hidden away, not one lacking specification |
+| Ch. 12 §§12.2–12.4 | Delayed comments, reluctance to write comments, comments as a general requirement | **Not new signals** | Process/discipline observations; no blanket missing-comment violation or quantitative comment quota |
+| Ch. 12 §12.5 | Design intent and non-obvious constraints absent from code | **APSD-009 and DO-002** | Require demonstrable reader- or caller-relevant missing knowledge |
+| Ch. 13 §13.1 | Commenting conventions and tool formats | **Not a signal** | Local documentation workflow style alone is not a code weakness |
+| Ch. 13 §13.2 | Trivial comments simply repeat code or identifier names | **DO-001 enriched** | Existing low-information documentation mechanism; not a new Ousterhout-branded record |
+| Ch. 13 §13.3 | Field/container shape, units, missing-key meaning, offset semantics omitted | **APSD-009** | Same missing-consumer-semantics mechanism; comments only where types/conventions are insufficient |
+| Ch. 13 §13.4 and §13.6 | Line-by-line comment narration obscures purpose and non-obvious rationale | **DO-001 enriched** | More abstract explanation of intent may help complex code; not a blanket comment requirement |
+| Ch. 13 §13.5 | `IndexLookup` interface comment exposes internal RPC names, concurrency constants, or low-level implementation while obscuring real API | **New APSD-010** | Private mechanics misrepresented as consumer contract. Distinct from APSD-001 (underlying weak abstraction) and DO-001 (unhelpful boilerplate) |
+| Ch. 13 §13.5 | Correct use depends on unstated argument, return, failure, side-effect or progress semantics; e.g. `isReady()` | **APSD-009** | Define caller-observable behavior, not how the operation implements it |
+| Ch. 13 §13.7 | Distributed invariants for statuses or zombie servers have no discoverable canonical design explanation | **DO-002 and DO-003 enriched** | One authoritative design explanation with specific references; when possible derive/enforce shared facts rather than duplicate checklists |
+| Ch. 14 §§14.1–14.4 | One name `block` stands for both logical file-block and physical disk-block numbers, making misuse plausible | **Existing CC-022 in unmerged PR #31; no new record** | Same misleading-identifier defect, with a concrete book example. Add citation to owning CC-022 on integration |
+| Ch. 14 §§14.3–14.5 | Vague names, overloaded meaning, predicate booleans and scope-dependent short names | **Existing CC-022; no new signal** | No universal minimum identifier length; established conventions and very local loop indices may suffice |
+| Ch. 14 §14.3 | Name impossible to make precise because one variable embodies several concepts | **CC-022 / broader decomposition checks** | Inspect underlying concept and representation, not merely rename by style rule |
+| Ch. 15 §§15.1–15.2 | Write interface comments before the implementation | **No new signal** | Process chronology is not observable as an enduring code-level defect; absence of evidence of earlier comment writing cannot be a finding |
+| Ch. 15 §15.3 | A complete interface contract is extremely hard to describe concisely | **APSD-001 enriched** | A clue to inspect the *actual API* for excess complexity; long comments are not themselves grounds for a finding |
+| Ch. 15 §§15.4–15.6 | Author's experience, productivity and fun writing comments early | **No signal** | Methodology and subjective process benefits, not inspectable code weakness |
+
+### Batch 3 results and evidence
+- **New signals (2):** APSD-009 (missing consequential consumer-facing API semantics), APSD-010 (private implementation mechanics advertised as public API contract).
+- **Existing signals substantively enriched and cited (4):** DO-001 (obvious code-comment noise), DO-002 (discoverability of cross-module design decisions), DO-003 (traceability from documented invariant to enforcing code), APSD-001 (hard-to-describe interface red flag).
+- **Existing signal citation-only (0)** in this PR batch; each citation update includes diagnostic or remediation content.
+- **Cross-PR dedup:** Do not create a new naming signal: `CC-022` in open PR [#31](https://github.com/KiT-Maverik/iron-bro/pull/31) already covers identifiers that conceal concepts; its canonical source attribution to Ousterhout Chapter 14 is pending merge/integration, not shadow-written in this PR.
+- **Source-specific qualification:** no categorical mandate to comment every declaration, increase variable-name length, choose one API design by process alone or require a comments-first git chronology.
+- **Source location:** direct review of user-provided first-edition PDF pp. **99–141**, including Chapter 13 code and interface-documentation examples and Chapter 14's file-block/disk-block ambiguity. The author-page link is bibliographic; it is not claimed to contain the text.
+- **Running total (Chapters 1–15):** **10 new APSD signals**, **9 distinct original baseline signals** substantively enriched (`AR-005`, `AR-009`, `AR-013`, `AR-014`, `AR-015`, `AR-017`, `DO-001`, `DO-002`, `DO-003`). Newly created APSD-001/APSD-004 have also received subsequent enrichment.
+- **Verification scope:** records and source-to-signal mapping checked for canonical metadata/sections, semantic overlap and source attribution; full repository formatter/schema/CI runs and integration of sibling branches still pending.
+- **Next:** chapters **16–20**. After that, chapter 21 and supplemental Principles/Red Flags summaries.
