@@ -114,7 +114,7 @@ test("agent homepage discovers both public signal endpoints without inventing a 
 });
 
 test("navigation and calls to action resolve to existing human pages", () => {
-  const homeSections = new Set([
+  const homeSections = new Set<string>([
     homePageContent.hero.id,
     homePageContent.philosophy.id,
     homePageContent.workflow.id,

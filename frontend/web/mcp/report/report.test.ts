@@ -14,7 +14,7 @@ test("report handler fails closed; no synthetic success is returned", async () =
     projectContext: {},
     company: "withheld",
   });
-  assert.equal(response.isError, true);
+  assert.equal('isError' in response && response.isError, true);
   assert.match(response.content[0].text, /MCP_AUTH_REQUIRED/);
 });
 

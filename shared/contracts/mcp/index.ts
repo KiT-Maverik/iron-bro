@@ -29,3 +29,5 @@ export { MCP_TOOL_DEFINITIONS, IRON_BRO_MCP_INSTRUCTIONS } from './tools';
 export type { McpToolName } from './tools';
 
 export { ReporterProfile_Public_Schema, GetReporterProfile_Input_Schema, GetReporterProfile_Output_Schema, CreateReporterProfile_Input_Schema, CreateReporterProfile_Output_Schema, UpdateReporterProfile_Input_Schema } from './reporterProfile';
+
+export type { CreateReporterProfile_Input, GetReporterProfile_Output } from './reporterProfile';

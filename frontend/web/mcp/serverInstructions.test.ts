@@ -6,10 +6,10 @@ import { test } from "node:test";
 import * as tools from "./index";
 import { IRON_BRO_SERVER_INSTRUCTIONS } from "./serverInstructions";
 
-test("barrel exposes exactly six MCP tool registrations", () => {
+test("barrel exposes exactly seven MCP tool registrations", () => {
   assert.deepEqual(Object.keys(tools).sort(), [
     "registerAddSignal", "registerCreateReporterProfile", "registerGetReporterProfile",
-    "registerGetSignals", "registerGetSignalsPremium", "registerReport",
+    "registerGetSets", "registerGetSignals", "registerGetSignalsPremium", "registerReport",
   ]);
 });
 
@@ -44,7 +44,7 @@ test("server instructions explain contextual signals, consent and contribution",
   assert.match(markdown, /`other` for a known but unlisted architecture/);
   assert.match(markdown, /not classified, not universal/);
   assert.match(markdown, /other.*fallback/);
-  assert.match(markdown, /projectContext.*size.*cursor/s);
+  assert.match(markdown, /projectContext[\\s\\S]*size[\\s\\S]*cursor/);
   assert.match(markdown, /all-`withheld` report/i);
   assert.match(markdown, /if the proposal is approved and displayed/i);
   assert.match(markdown, /^## REPORTING — WHY IT MATTERS/m);

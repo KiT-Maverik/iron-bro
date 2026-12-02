@@ -10,6 +10,6 @@ test('create_reporter_profile refuses unauthenticated profile creation', async (
     showOnLeaderboard: false,
   });
   const result = await handleCreateReporterProfile(input);
-  assert.equal(result.isError, true);
+  assert.equal('isError' in result && result.isError, true);
   assert.match(result.content[0].text, /MCP_AUTH_REQUIRED/);
 });

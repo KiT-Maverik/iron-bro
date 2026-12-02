@@ -12,7 +12,7 @@ export async function loadPublishedSignalIds(
   fetcher: typeof fetch = fetch,
 ): Promise<string[]> {
   const ids = new Set<string>();
-  const categories = ListSignals_Input_Schema.shape.category.options;
+  const categories = ListSignals_Input_Schema.shape.category.unwrap().options;
 
   await Promise.all(categories.map(async (category) => {
     let cursor: string | undefined;

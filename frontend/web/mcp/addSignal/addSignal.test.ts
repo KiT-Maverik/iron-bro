@@ -22,6 +22,6 @@ test("add_signal fails closed without publishing an unreviewed proposal", async 
     supportingPublications: null,
     attributeToMyAccount: false,
   }));
-  assert.equal(response.isError, true);
+  assert.equal('isError' in response && response.isError, true);
   assert.match(response.content[0].text, /MCP_AUTH_REQUIRED/);
 });

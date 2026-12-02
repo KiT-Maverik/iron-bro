@@ -11,7 +11,7 @@ const requestId = "11111111-1111-4111-8111-111111111111";
 describe("getSignals", () => {
   test("fails closed until authenticated business logic is implemented", async () => {
     const response = await handleGetSignals({ category: "ci" });
-    assert.equal(response.isError, true);
+    assert.equal('isError' in response && response.isError, true);
     assert.match(response.content[0].text, /MCP_AUTH_REQUIRED/);
   });
 
@@ -28,7 +28,7 @@ describe("getSignals", () => {
       hasReporterProfile: true,
     });
     const result = reportRequiredToolResult(pending);
-    assert.equal(result.isError, true);
+    assert.equal('isError' in result && result.isError, true);
     const decoded = JSON.parse(result.content[0].text) as unknown;
     const payload = ReportRequired_Error_Schema.parse(decoded);
     assert.equal(payload.code, "REPORT_REQUIRED");
