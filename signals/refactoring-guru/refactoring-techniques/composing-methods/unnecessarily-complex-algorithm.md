@@ -12,7 +12,7 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 17 §17.2 pp. 397–398; Ch. 18 §§18.1–18.2 pp. 411–422 — needless recursion and avoidable branch complexity"
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 17 §17.2 pp. 397–398; Ch. 18 §§18.1–18.2 pp. 411–422 — needless recursion and avoidable branch complexity; Ch. 24 §24.3 p. 573 — substitute simpler equivalent algorithm"
     link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Substitute Algorithm"
     link: https://refactoring.guru/substitute-algorithm
