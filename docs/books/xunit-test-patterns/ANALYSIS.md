@@ -53,8 +53,8 @@ Front matter: Visual Summary of the Pattern Language; Foreword; Preface; Acknowl
 | 23 | Test Double Patterns | Analyzed — batch 5 |
 | 24 | Test Organization Patterns | Analyzed — batch 5 |
 | 25 | Database Patterns | Analyzed — batch 5 |
-| 26 | Design-for-Testability Patterns | Pending |
-| 27 | Value Patterns | Pending |
+| 26 | Design-for-Testability Patterns | Analyzed — final batch |
+| 27 | Value Patterns | Analyzed — final batch |
 
 ### Part IV — Appendixes
 
@@ -380,18 +380,83 @@ All affected signals retain a single canonical `supportingPublications` entry fo
 
 **Source verification:** Text was extracted from the original 948-page user-provided PDF, with printed page numbers preserved; representative rendered pages (including chapter opening pages 461, 499, 521, 591, 649 and technical pages in chapters 21–25) were inspected. Chapter 25's rollback caveats were read from the source around pp. 668–675, not inferred from generic database guidance.
 
-### Remaining work
-- Chapters 26–27 remain, followed by final appendix/cross-chapter review and deduplication against all PRs integrated into `master`.
-- The catalog's per-signal metadata and referenced publication links still need final publication validation; passing a structural audit is not proof that a real repository necessarily exhibits each proposed signal.
-- TE-023 and TE-024 remain cross-PR dependencies until the relevant records on PR #31 are integrated; do not copy unmerged records into this PR.
+### Batch 5 handoff (now resolved)
+- Chapters 26–27 and Appendixes A–G were analyzed in the final batch above.
+- Publication metadata was cross-checked against the official publisher page and the current repository constraints; full repository CI remains unavailable.
+- TE-023 and TE-024 remain unmerged on PR #31 and are tracked as cross-PR dependencies, not copied into this branch.
+
+## Final batch: Chapters 26–27 and Appendixes A–G
+
+### Chapter 26 — Design-for-Testability Patterns (pp. 677–712)
+**Patterns actually read:** **Dependency Injection** (pp. 678–685), **Dependency Lookup** (pp. 686–694), **Humble Object** (pp. 695–708) and **Test Hook** (pp. 709–712).
+
+**Findings:** Hard-coded dependencies can prevent isolated execution; Dependency Injection or a substitutable registry can expose a test control point, but global Dependency Lookup can leak test-specific dependencies to later or parallel cases. Humble Object extracts meaningful logic from GUI/executable/transaction infrastructure while preserving a thin adapter; it can address either difficult-to-execute code or unobservable effects. A Test Hook is explicitly a **last-resort legacy transition** rather than a universally forbidden construct; inspect compilation flags, release visibility, behavior changes and plans to replace the hook. The Humble Transaction Controller variant directly informs the transaction-ownership diagnosis in TE-044.
+
+**New:** none; all have existing canonical destinations. **Substantively enriched and attributed:**
+- [LC-001](../../../signals/legacy-code/LC-001.md) — hard-to-observe external effects / Humble Object
+- [LC-002](../../../signals/legacy-code/LC-002.md) — hardwired infrastructure / injection, lookup and Humble Object
+- [LC-003](../../../signals/legacy-code/LC-003.md) — build-controlled substitutions / compile-time Test Hooks
+- [TE-006](../../../signals/testing/TE-006.md) — general design-for-testability investigation
+- [TE-020](../../../signals/testing/TE-020.md) — shared mutable registry isolation
+- [TE-029](../../../signals/testing/TE-029.md) — test-only paths shipped in production
+- [TE-044](../../../signals/testing/TE-044.md) — Humble Transaction Controller and test-owned rollback
+**Rejected as universal signals:** mandatory constructor injection, wholesale banning of Service Locator, banning all Test Hooks, or always replacing a GUI/transaction entry point with a Humble Object. Their applicability depends on the concrete testability barrier and production wiring risk.
+
+### Chapter 27 — Value Patterns (pp. 713–732)
+**Patterns actually read:** **Literal Value** (pp. 714–717), **Derived Value** (pp. 718–722), **Generated Value** (pp. 723–727) and **Dummy Object** (pp. 728–732).
+
+**Findings:** Literal Values can be direct and informative, but *identical values for semantically different attributes* may allow a field-swap defect to pass (Distinct Value, p. 717). Derived Expectations express business relationships but can reproduce the same rounding/calculation error as the SUT (p. 718); independent reference edge examples prevent this common-mode oracle failure. Generated Values help avoid fixture collisions, but random values crossing meaningful input partitions need failure capture and replay (pp. 723–724). Dummy Objects are appropriate only when the substituted argument is irrelevant; ideally unexpected usage fails loudly (pp. 728–732). One Bad Attribute is a useful focused invalid-input technique, not a requirement to test every irrelevant combination.
+
+**New:** none. **Substantively enriched and attributed:**
+- [TE-021](../../../signals/testing/TE-021.md) — discriminating fixture values and field swaps
+- [TE-037](../../../signals/testing/TE-037.md) — independent derived expectations
+- [TE-043](../../../signals/testing/TE-043.md) — replayable generated/random test data
+- [TE-026](../../../signals/testing/TE-026.md) — intent-revealing values versus incidental dummy data
+- [TE-017](../../../signals/testing/TE-017.md) — valid baseline plus One Bad Attribute
+- [TE-012](../../../signals/testing/TE-012.md) — Dummy Object versus substantive Test Stub/Spy/Fake
+- [TE-028](../../../signals/testing/TE-028.md) — unique run-owned persistent IDs
+**Rejected as universal signals:** never use literal values, never derive expectations, never generate identifiers, always use a Dummy Object. Existing signals already cover the actual false-pass and reproducibility risks.
+
+### Appendixes — completed cross-reference and omission review
+- **A. Test Refactorings (pp. 735–740):** inspected Extract Testable Component, In-line Resource, Make Resource Unique, Minimize Data, Replace Dependency with Test Double, Setup External Resource. These reinforce LC-001/002, TE-006, TE-020/021, TE-026/028, TE-031/033 and the fixture-ownership diagnostics; no new independent signal.
+- **B. xUnit Terminology (pp. 741–746):** checked the role/cross-reference table for Dummy, Stub, Spy, Mock and Fake, preserving the distinctions used by TE-012 and TE-039 rather than inventing terminology-based records.
+- **C. xUnit Family Members (pp. 747–752):** historical framework-specific variations and lifecycle behavior; implementation-dependent, no new generalized signal.
+- **D. Tools (pp. 753–756):** tool inventory is time-dependent; no technology-version-specific tool recommendation promoted into an Iron Bro signal.
+- **E. Goals and Principles (pp. 757–760):** checked aliases and principles against the documented decisions in Chapters 3–5; no new signal.
+- **F. Smells, Aliases, and Causes (pp. 761–766):** reconciled, inter alia, Hard-Coded Dependency, Eager Test, Interacting Test, Resource Optimism, Test Run War, Neverfail Test, Equality Pollution, Production Logic in Test and Test Dependency in Production with existing canonical IDs. No duplicate entries added.
+- **G. Patterns, Aliases, and Variations (pp. 767–786):** cross-checked names and variants of the detailed patterns. A pattern variant is not automatically an independently actionable smell.
+
+### Final batch catalog changes
+- **New signals:** 0.
+- **Existing canonical signals substantively enriched with book Supporting Publications:** 14 (seven in Chapter 26 and seven in Chapter 27; no duplicates between these two groups).
+- **Existing signals updated with Supporting Publications only:** 0.
+- **Additional final editorial consolidation:** TE-026, TE-028, TE-029, TE-031, TE-033 and TE-035 had repetitive multi-batch diagnostics and remedies compressed, preserving substantive checks and exceptions (approximately 12,000 fewer characters across six documents).
+- **Unsuitable candidates:** two chapters' technology/architecture prescriptions and cookbook variants rejected because they have no independently verified code-level adverse mechanism.
+- **Potential overlap from other PRs:** PR #31 remains unmerged, so its TE-023 (manual acceptance gate) and TE-024 (production composition) were not copied here. Upon integration, review possible additional bibliography attribution to those canonical entries.
+
+## Final review and integrity checks
+
+**Chapter coverage:** all 27 numbered chapters examined and logged, including Chapters 4, 7, 8, 12, 14, 17–24 and 26–27 where no new independently defensible signal was necessary. All seven appendixes reviewed for alias/terminology/deduplication, not mechanically turned into signal candidates.
+
+**New signal inventory:** TE-025 through TE-044, inclusive (**20** unique IDs), in one book PR. The database-fake candidate was merged into existing SQLA-025 instead of keeping a duplicate new ID.
+
+**Attribution contract:** every new TE-025–TE-044 record has the correct Meszaros publication URL, chapter/page context and one structured book entry. Existing canonical signals enriched from the same source also carry book-specific Supporting Publications. Non-Meszaros sources such as Feathers, Karwin and Google Cloud were preserved when synchronizing `master`.
+
+**Semantic gate:** the four Chapter 26 design patterns and four Chapter 27 value patterns were mapped to LC-/TE- canonical records. Major overlaps are explicitly differentiated: LC-001 versus LC-002 (observability versus execution), LC-003 versus TE-029 (opaque build substitution versus reachable production test logic), TE-021 versus TE-026 (representative data versus test readability), TE-037 versus TE-035 (non-independent oracle versus buggy shared matcher), TE-043 versus TE-028 (generated inputs versus ambient state), and TE-044 versus TE-033/020/034 (transaction ownership versus teardown/cleanup/isolation).
+
+**Metadata/content validation:** new signals have matching IDs/filenames, allowed categories, `source: ai`, literature-derived basis, meaningful Problem/Consequences/Detection/Remediation/Exceptions, explicit legitimate exceptions, and valid Supporting Publications metadata. Updated canonical records retain stable IDs, attribution and other prior publication references.
+
+**External bibliography verification:** publisher's official InformIT record confirms Gerard Meszaros, first edition, 2007, ISBN 9780131495050, and all 27 chapters plus seven appendixes. Source page references in this log use the actual user-provided PDF's printed page numbers.
+
+**Execution limitation:** the connected repository has no `.github/workflows` entries and this branch has no Actions runs; npm dependencies or a GitHub checkout are unavailable in this execution environment. Document/content metadata were checked directly against the current repository schema and recorded sources, but no full `code:format:check`, TypeScript build, or live example-repository test run is claimed. Reviewers should run relevant repository checks before merging.
 
 ## Open questions / limitations
-- Chapters 1–25 have been analyzed. Chapters 26–27 and the appendixes may require additional source-specific evidence, links and final deduplication decisions.
-- Publication reference to pending TE-023 is tracked as a cross-PR dependency rather than falsely claiming a direct edit.
-- Each new signal was reviewed for repository-detectable evidence and contextual exceptions; runtime exercise against example repositories remains future work.
+- PR #31 has not been merged: references for its canonical TE-023 and TE-024 should be reconsidered after that PR lands rather than copied into this book branch.
+- No remote CI or full checkout-based build ran for this content-only PR; structural/source checks do not establish empirical signal detection performance in an actual repository.
+- Signal evidence remains an investigation prompt, not a claim that a given codebase contains a confirmed defect.
 
-## Next batch
-**Chapters 26–27**, then appendixes and final repository-wide semantic/metadata audit.
+## Next steps
+**No numbered chapters or appendixes remain.** PR #47 stays Draft for final user review and repository CI validation; do not merge without approval.
 
 ## Completion
-25/27 numbered chapters reviewed (**92.6%**). Draft PR must remain unmerged and in draft state until all 27 chapters and final consistency/attribution review are complete.
+27/27 numbered chapters reviewed (**100%**), Appendixes A–G cross-checked. Final source/semantic/structural review completed, with CI and cross-PR dependencies explicitly documented.
