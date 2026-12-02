@@ -18,6 +18,8 @@ supportingPublications:
     link: https://refactoring.guru/remove-parameter
   - title: "Refactoring.Guru — Collapse Hierarchy"
     link: https://refactoring.guru/collapse-hierarchy
+  - title: "Clean Code (2nd ed.), Chapter 5 — Commented-Out Code, pp. 107–108"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
 reporter: null
 ---
 
@@ -33,7 +35,7 @@ Obsolete paths obscure available capabilities, leave unnecessary dependencies or
 Combine static reference search, reachability analysis and IDE diagnostics with an inventory of entrypoints, reflection, dynamic imports, configuration, public consumers and deployments. Prove that the symbol or branch has no supported user; a string reference or externally invoked export may escape static analysis. Distinguish **AR-012** (dead-code accumulation) and **AR-019** (incomplete migration cleanup), which focus on broader repository and migration consequences; do not file multiple findings for the same obsolete symbol.
 
 ## Remediation
-Delete verified unused variables, methods, branches and files; apply **Remove Parameter** to a truly redundant argument. If an obsolete class remains in a hierarchy, **Inline Class** or **Collapse Hierarchy** can simplify it after confirming substitutability and clients. Remove associated tests only if they solely cover unsupported behavior, then run affected builds, entrypoint tests and compatibility checks. Preserve history in version control rather than commenting out old code.
+Delete verified unused variables, methods, branches and files; apply **Remove Parameter** to a truly redundant argument. If an obsolete class remains in a hierarchy, **Inline Class** or **Collapse Hierarchy** can simplify it after confirming substitutability and clients. Remove associated tests only if they solely cover unsupported behavior, then run affected builds, entrypoint tests and compatibility checks. Preserve history in version control rather than commenting out old code. Chapter 5 distinguishes a private, temporary debugging technique from committed commented-out code that falsely appears to retain a supported option; if a disabled path is intentionally retained for a concrete rollout/compatibility reason, document that rationale rather than treating it as automatic dead code.
 
 A truly unused argument can be removed with **Remove Parameter** after checking positional calls, generated bindings, overrides, public callers and serialization contracts. **Collapse Hierarchy** is suitable only when a class layer contributes no distinct behavior or contract; locally absent references are not proof that a published subtype is unsupported.
 
