@@ -6,6 +6,8 @@ source: ai
 basis: literature-derived
 categories: ["database","testing","reliability"]
 supportingPublications:
+  - title: "Vladimir Khorikov, Unit Testing: Principles, Practices, and Patterns (Manning, 2020), Chs. 8, 10 — Real managed dependencies and in-memory DB mismatch, pp. 190–193, 246"
+    link: https://www.manning.com/books/unit-testing
   - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 24 — Diplomatic Immunity, pp. 274–277"
     link: "https://www.pragprog.com/titles/bksqla/"
   - title: "Gerard Meszaros, xUnit Test Patterns (2007), Ch. 13 and 25 — Database Contract and Stored Procedure Test, pp. 169–174, 650–676"
@@ -25,6 +27,8 @@ Database-specific regressions, missing constraints, invalid cascade effects or i
 Identify meaningful rules owned by the database: constraints, triggers, stored routines, cascades, views, vendor-specific query behavior or transaction semantics. Trace which actual-engine tests execute the versioned schema and assert those rules with both accepted and rejected representative inputs. Check whether tests exercise the relevant production engine/configuration rather than only a fake or mocked repository.
 
 A fake is appropriate for storage-independent domain logic; the finding requires an important database-owned guarantee with **no adequate compatible-engine verification**. For a specific omitted invalid input handled in application code, TE-017 may be narrower. For rollback isolation problems, use TE-044, and do not count the same missing contract as multiple findings.
+
+**Incompatible database substitute (Khorikov, Chs. 8, 10):** Confirm which engine enforces the persistence contract in production and which engine the purported database-integration tests actually invoke. A memory-only fake or a different DBMS may omit, relax or reinterpret foreign keys, transaction isolation, SQL dialect, collations, generated values or ORM queries. Demonstrate a material contract difference rather than rejecting SQLite or in-memory operation by name alone. An in-memory instance of the same engine can be representative; a different engine can be appropriate for a truly engine-agnostic narrow adapter contract but cannot certify untested production-specific behavior. Retain quick fake-backed tests for application decisions and cover material persistence guarantees on a compatible real engine.
 
 ## Remediation
 Keep focused domain tests fast, but add a dedicated, reproducible compatible-engine suite for each material database contract. Use isolated schemas/migrations, check relevant valid and rejected mutations, and verify outcomes such as constraint errors, durable state and side effects. Test adapter mapping and integration at their genuine boundary; do not emulate full database semantics inside a fragile test double.
