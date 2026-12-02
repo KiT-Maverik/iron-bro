@@ -27,8 +27,9 @@ Application code updates a system-of-record database and separately writes the s
 - Distinguish this from AR-015 (independent ownership of the same fact), DB-014 (one database business invariant) and BE-010 (out-of-order events at a consumer). Report the concrete cross-store propagation defect only once.
 
 ## Remediation
-- Publish updates from a single ordered authority using database CDC, a transactional outbox or another durable atomic handoff, and apply version-aware/idempotent downstream updates.
-- Add replay and reconciliation for missed changes and test concurrent updates plus crash boundaries; state expected data-freshness limits.
+- Derive downstream changes from the committed source-of-truth log using CDC, a transactional outbox or an equivalent durable handoff. An outbox makes the source mutation and message record atomic, but **does not by itself guarantee per-entity delivery order** when multiple publishers/workers race.
+- Preserve source transaction or per-entity versions through publication, enforce version-aware/idempotent application in derived stores, and design replay/reconciliation for missed or reordered changes.
+- Test concurrent updates arriving in reverse order and crashes before and after the source commit and downstream application; verify convergence within the documented freshness and recovery budget.
 
 ## Exceptions
 - Derived data may intentionally be eventually consistent; bounded lag with reliable propagation and reconciliation is not a defect.
