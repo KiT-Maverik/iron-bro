@@ -23,7 +23,7 @@ reporter: null
 A custom or historically accumulated algorithm solves a defined task through avoidable special cases or machinery, even though a simpler **behaviorally equivalent** implementation is available. The candidate is excessive incidental algorithmic complexity, not unfamiliar syntax or an algorithm that is complex for a legitimate constraint.
 
 ## Consequences
-Complexity creates more failure paths and increases the cost of correctness reviews.
+Unnecessary state transitions and special cases expand the space of behaviors to verify and make equivalent changes risky. Poorly understood custom code may also omit edge-case handling already provided by a proven alternative, but performance gains must not be assumed.
 
 ## Detection
 Identify the algorithm's observable contract: inputs, outputs, ordering, errors, edge cases, numerical precision and time/space constraints. Compare it with a specific simpler approach (for example, a maintained library operation replacing a hand-written sort), including adversarial and boundary cases. Establish that the replacement is actually easier to maintain **and** acceptable under measured constraints; a reviewer preference alone is not evidence.
