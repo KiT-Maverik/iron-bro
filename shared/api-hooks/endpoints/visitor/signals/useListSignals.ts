@@ -19,7 +19,7 @@ type ListSignals_QueryResult = UnifiedQueryResult<ListSignals_Output, Error>;
 export const useListSignals = (input: ListSignals_Input, options: ListSignals_QueryOptions = {}) => {
     const query: ListSignals_QueryResult = useQuery({
         ...options,
-        queryKey: signalQueryKeys.list(input.category, input.setId, input.limit ?? 20, input.cursor ?? null),
+        queryKey: signalQueryKeys.list(input.category, input.limit ?? 20, input.cursor ?? null, input.setId),
         queryFn: () => listSignals(input),
     });
 
