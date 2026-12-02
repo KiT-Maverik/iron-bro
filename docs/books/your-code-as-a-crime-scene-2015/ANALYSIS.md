@@ -174,6 +174,14 @@ The supplied book also includes early praise, foreword by Michael Feathers and a
 - **No publication-only changes.**
 - **Audit:** this `ANALYSIS.md`; no backend, DB, API, MCP or UI source changes.
 
+### Validation after batch 3 (December 2, 2026)
+
+- **Connector-backed structural audit:** all 8 modified/added signal records across PR #55 passed ID uniqueness, required Problem/Consequences/Detection/Remediation/Exceptions sections, valid curated categories, book citation in `supportingPublications`, attribution values and preservation of existing `legacyId` metadata.
+- **Chapter coverage:** the analysis tracker has an explicit Reviewed decision for each of the 15 numbered chapters; the last 5 numbered chapters were source-read in this batch. The appendix and bibliography remain open.
+- **Diff scope:** exactly **9 changed paths** versus `master`: 3 new YCS signals, 5 enriched canonical signals and this chapter audit; no backend/API/DB/MCP changes.
+- **Executable workspace validation:** still **not completed**. A repeat `git ls-remote https://github.com/KiT-Maverik/iron-bro.git HEAD` in the execution container failed DNS resolution for `github.com`; GitHub connector checks are not a replacement for full lint/schema/build/tests.
+- **Readiness:** keep this PR Draft and unmerged pending appendix reading, independent semantic/source attribution review and executable validation.
+
 ### Remaining work after the numbered chapters
 
 - [ ] Read **Appendix A1 — Refactoring Hotspots** (printed pp. 183–186): distinguish new mechanism from Chapter 15 method clustering and existing decomposition signals.
