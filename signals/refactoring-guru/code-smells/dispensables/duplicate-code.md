@@ -32,6 +32,8 @@ supportingPublications:
     link: https://github.com/unclebob/ub-mode/blob/3da62bf3fcfd2034de41f30d920d2739e566171f/SKILL.md
   - title: "Clean Code (2nd ed.), Chapter 8 — Function Heuristics: DRY; Accidental versus Essential Duplication, pp. 169–177"
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
+  - title: "Clean Architecture (Robert C. Martin), Chapter 16 — Duplication (supplied PDF pp. 129–130)"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-architecture-a-craftsmans-guide-to-software-structure-and-design/P200000009528/9780134494166
 reporter: null
 ---
 
@@ -46,7 +48,7 @@ Bug fixes and policy changes may reach only one copy, leaving inconsistent outpu
 ## Detection
 
 Chapter 8 of the second edition explicitly separates **essential duplication**, which should evolve with one actor's rule, from **accidental duplication**, whose owners have distinct reasons to change. The latter must not be merged just because the fragments look alike. Confirm shared policy ownership and change history before extracting a shared helper, even when an identical traversal or calculation is copied into two modules. 
-Compare copied fragments, similar operations in siblings and differently written algorithms with the same contract. Check that inputs, outputs, error handling and evolution genuinely coincide; ask whether one expected change must update all copies. A repeated test setup or deliberate independent bounded-context implementation may be legitimate. **AR-008** concerns creation of a parallel implementation; for one duplicate root cause, report a single finding.
+Compare copied fragments, similar operations in siblings and differently written algorithms with the same contract. Check that inputs, outputs, error handling and evolution genuinely coincide; ask whether one expected change must update all copies. Chapter 16 proposes a decisive change-driver check: if a change to one instance must also be made to the other, the duplication is likely genuine; if two visually similar use-case screens, algorithms or data structures are expected to evolve for different reasons, treating them as one abstraction can create harmful coupling. Verify with requirements and representative history, not just textual similarity. A repeated test setup or deliberate independent bounded-context implementation may be legitimate. **AR-008** concerns creation of a parallel implementation; for one duplicate root cause, report a single finding.
 
 ## Remediation
 Use **Extract Method** within one class; for sibling subclasses, evaluate **Pull Up Field**, **Pull Up Constructor Body** or **Form Template Method** only if the shared hierarchy is sound. For unrelated classes, **Extract Class** and composition may be preferable to **Extract Superclass**. Use **Substitute Algorithm** when truly equivalent algorithms can be consolidated. **Consolidate Conditional Expression** or **Consolidate Duplicate Conditional Fragments** addresses repeated condition logic. Capture representative behavior and edge cases before deduplicating; sharing code that will evolve independently creates coupling.
@@ -54,4 +56,6 @@ Use **Extract Method** within one class; for sibling subclasses, evaluate **Pull
 When copies differ only in legitimate data values, **Parameterize Method** instead of retaining one method per constant. For siblings, **Pull Up Method** after aligning both contracts and behavior; **Pull Up Field** only for the same domain property, and **Pull Up Constructor Body** only when initialization order and invariants match. **Form Template Method** can share an algorithm sequence while leaving true variant steps in subclasses. **Extract Superclass** only for a genuine subtype abstraction; otherwise favor composition.
 
 ## Exceptions
-Similar syntax can implement different domain obligations, or duplication may intentionally isolate independent modules, deployment boundaries or readable tests. Do not collapse copies if the extracted abstraction is less clear than the original implementations.
+Similar syntax can implement different domain obligations, or duplication may intentionally isolate independent modules, deployment boundaries or readable tests. In particular, two initially identical screens for independent use cases can be valid deliberate duplication, and a persistence DTO and view model can legitimately share fields without sharing their lifecycle. Do not collapse copies if the extracted abstraction is less clear than the original implementations.
+
+**Clean Architecture source note (Chapter 16):** Robert C. Martin, *Clean Architecture*, Chapter 16 (supplied PDF pp. 129–130), separates **true duplication** (copies expected to require the same future edit) from **accidental duplication** (similar code owned by independently evolving use cases). He uses similar UI screens, algorithms, queries and data structures as examples where eager consolidation can misplace responsibility. This directly supports RG-CS-014's evidence rule and false-positive checks; it is not a recommendation to preserve every copy.
