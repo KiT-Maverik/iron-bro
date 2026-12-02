@@ -26,8 +26,9 @@ A verified application retention or erasure requirement applies to personal or c
 - Distinguish this from SE-023, which concerns **unnecessary sensitive data published in broad event payloads**. This signal applies even when the original sensitive event was justified but required erasure cannot be enforced.
 
 ## Remediation
-- Reduce sensitive event content where feasible, split or tokenize eraseable fields, use deletion-capable storage and retention controls, or cryptographic erasure where its security and key-destruction conditions are justified.
-- Establish an end-to-end erase workflow including relevant downstream consumers, archives and restorations, then test that replay does not restore prohibited data.
+- Minimize sensitive event content and keep erasable attributes in a separately governed store where feasible. Use documented deletion/retention controls for topics, snapshots, derived indexes, exports and backups, or cryptographic erasure only when the encryption-key granularity allows **the required subject or data scope** to be erased without destroying unrelated records.
+- Propagate erase markers or a durable erasure registry through downstream projections. Define what happens when an older backup is restored: the recovery procedure must reapply applicable erasures before exposing restored or replayed data.
+- Test deletion, delayed consumer replay, archival lookup and backup restore against the actual retention/erasure obligation. Verify effective key destruction and inaccessible residual copies when relying on cryptographic erasure.
 
 ## Exceptions
 - Some systems intentionally preserve immutable audit records under explicit, overriding retention obligations; determine which records and actors legitimately qualify.
