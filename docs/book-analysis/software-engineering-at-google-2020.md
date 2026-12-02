@@ -7,9 +7,9 @@
 - Interpretation: repository-inspectable signals, not social prescriptions, specific bug reports or unconditional rules.
 
 ## Pull request organization
-- This draft parent PR tracks the book.
-- Work is delivered in **child PRs**, each targeting this book branch, in five-chapter batches.
-- Child PRs are **not** merged automatically. The source analysis is staged and verified before final integration.
+- **PR #58 is the single active consolidated Draft PR** for all 25 chapters and is not merged into `master`.
+- Historical batch PRs #59, #60, #61, #65 and #68 were merged into the **PR #58 branch**, not directly into `master`. Their per-chapter analyses and commit references remain as an audit trail.
+- Subsequent editorial review, validation and eventual merge are tracked on PR #58. No additional child PR is required for this consolidated review.
 
 ## Complete chapter coverage
 | Batch | Ch. | Chapter | Status |
