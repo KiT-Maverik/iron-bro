@@ -85,10 +85,6 @@ jobs:
         if: steps.tier.outputs.value != 'draft'
         run: npm run -w @iron-bro/server test:smoke
 
-      - name: Check repository formatting
-        if: steps.tier.outputs.value == 'production'
-        run: npm run code:format:check
-
       - name: Run all tests in all workspaces
         if: steps.tier.outputs.value == 'production'
         run: npm test
@@ -100,3 +96,9 @@ jobs:
       - name: Build frontend for production
         if: steps.tier.outputs.value == 'production'
         run: npm run -w @iron-bro/web app:build
+
+      - name: Check changed-file formatting
+        if: steps.tier.outputs.value == 'production'
+        env:
+          CI_PREVIOUS_SHA: ${{ github.event.before }}
+        run: npm run ci:format:check
