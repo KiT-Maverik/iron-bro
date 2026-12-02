@@ -101,7 +101,7 @@
 - **Existing signals substantively enriched with relevant Supporting Publications (6):** APSD-001, APSD-004, AR-005, AR-009, AR-013, AR-014.
 - **Existing signals citation-only (0).**
 - **Rejected/consolidated dispositions:** 12 source candidates in the table were merged into earlier signals, deferred to canonical unmerged PRs, or judged too broad/contextual to report independently. The other four rows identify new signals.
-- **Running totals:** 8 new signals across Chapters 1–10; 8 distinct previously existing records enriched in this PR (AR-005, AR-009, AR-013, AR-014, AR-015, AR-017, DO-002 and APSD-001/APSD-004 are new in this PR and subsequently enriched; count distinct legacy baseline records = 6).
+- **Running totals:** 8 new signals (APSD-001 through APSD-008) and 7 distinct baseline catalog signals enriched (AR-005, AR-009, AR-013, AR-014, AR-015, AR-017, DO-002). New signals APSD-001 and APSD-004 were also enriched in Batch 2.
 - **Coverage:** 10 / 21 chapters. Next batch: **11–15**. Supplementary red-flag and principle summaries remain for final audit.
 - **Source:** supplied first-edition PDF, pages 50–98. Chapter and section locators are verified from this source; external author page is a bibliographic locator, not a substitute for chapter text.
 - **Validation:** required sections and publication citations authored; schema/format/CI executable checks not run in this GitHub-only session.
