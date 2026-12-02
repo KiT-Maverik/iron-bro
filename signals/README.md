@@ -4,7 +4,7 @@ Proposed review signals are organized by primary-category directories. Counts va
 
 ## How to interpret a candidate
 
-A catalog match is **a lead for investigation, not a confirmed defect**. Review the actual code, project constraints, intended architecture and documented trade-offs. Some seemingly problematic practices are deliberate and appropriate. An AI reviewer may identify relevant evidence and explain possible consequences or alternatives, but **the user owns the final decision to change or retain the implementation**. Do not auto-fix from a match alone.
+A catalog match is **a lead for investigation, not a confirmed defect**. It must point to a questionable decision observable in code or implementation artifacts; one-off AI errors and vendor-specific incidents do not qualify without a generalizable code-level mechanism. Review the actual code, project constraints, intended architecture and documented trade-offs. Some seemingly problematic practices are deliberate and appropriate. An AI reviewer may identify relevant evidence and explain possible consequences or alternatives, but **the user owns the final decision to change or retain the implementation**. Do not auto-fix from a match alone.
 
 **Overlap is not automatically duplication.** Preserve a broad pattern and a narrower domain-specific instance when they offer meaningfully different review scopes or checks. For example, AR-015 concerns independent sources of truth generally, while TY-004 addresses separately maintained TypeScript types and runtime schemas. Likewise, TL-002 identifies fragile file enumeration in tooling, while TE-005 checks for actual gaps in test discovery. The same underlying repository defect should not be reported twice without separately actionable evidence.
 

@@ -1,6 +1,6 @@
 # AI engineering — provider-published engineering signals
 
-These are **contextual engineering review leads**, not product-specific bug lists, unconditional rules or claims of production incidents. Validate the actual code, autonomy need, trust boundaries, tool effects and project trade-offs before opening a finding. All twenty-two new candidates use canonical category `ai-engineering`, `source: ai`, `basis: literature-derived`, explicit `reporter: null`, and per-record supporting publications.
+These are **contextual, code-reviewable engineering leads**, not product-specific bug lists, unconditional rules or claims of production incidents. Each candidate must identify a repeatable source/configuration-level cause; runtime failures only corroborate it. Validate the actual code, autonomy need, trust boundaries, tool effects and project trade-offs before opening a finding. All twenty-two new candidates use canonical category `ai-engineering`, `source: ai`, `basis: literature-derived`, explicit `reporter: null`, and per-record supporting publications.
 
 ## Signal index
 
@@ -12,22 +12,22 @@ These are **contextual engineering review leads**, not product-specific bug list
 | [AI-005](AI-005.md) | Agent Handoff Output Bypasses Routing or Authorization Validation |
 | [AI-006](AI-006.md) | Agent Evaluation Verifies Answers but Not Actions or Outcomes |
 | [AI-007](AI-007.md) | Agent Tool Contract Does Not Explain or Distinguish Its Operations |
-| [AI-008](AI-008.md) | Agent Conversation State Is Duplicated Across Continuation Mechanisms |
-| [AI-009](AI-009.md) | Parallel Coding Agents Lack Ownership of Shared Changes |
-| [AI-010](AI-010.md) | Agent Retries Can Repeat Committed Side Effects |
+| [AI-008](AI-008.md) | Agent Conversation Has Competing History Owners |
+| [AI-009](AI-009.md) | Parallel Coding-Agent Orchestrator Lacks Write Ownership and Integration Checks |
+| [AI-010](AI-010.md) | Agent Mutation Retries Lack Stable Operation Identity |
 | [AI-011](AI-011.md) | Agent Memory Crosses User or Tenant Boundaries |
-| [AI-012](AI-012.md) | Agent Behavior Changes Bypass Versioned Evaluation and Rollback |
-| [AI-013](AI-013.md) | Agent Execution Cannot Be Correlated Across Model and Tool Calls |
+| [AI-012](AI-012.md) | Agent Behavior Configuration Bypasses Versioned Release Controls |
+| [AI-013](AI-013.md) | Agent Execution Paths Do Not Propagate a Correlation Identity |
 | [AI-014](AI-014.md) | Model Output Is Trusted as a Domain Contract Without Validation |
 | [AI-015](AI-015.md) | Agent Resource Limits Do Not Follow Tenant Work Downstream |
 | [AI-016](AI-016.md) | Agent-Generated Code Executes Without an Appropriate Isolation Boundary |
-| [AI-017](AI-017.md) | Streaming Model Output Escapes Required Safety Checks Before Release |
-| [AI-018](AI-018.md) | Agent Tool Dependencies Are Implicitly Inferred From Parallel Call Order |
-| [AI-019](AI-019.md) | Agent Repeats Equivalent Information Retrieval Without New Evidence |
-| [AI-020](AI-020.md) | Agent Memory Promotes Unverified Model Claims Into Durable Facts |
-| [AI-021](AI-021.md) | RAG Source Revocation Leaves Derived Content Accessible |
-| [AI-022](AI-022.md) | RAG Answers Claim Support That Retrieved Evidence Does Not Provide |
-| [AI-023](AI-023.md) | Agent Silently Represents Failed Retrieval as Current Knowledge |
+| [AI-017](AI-017.md) | Streaming Response Bypasses a Mandatory Pre-Release Guardrail |
+| [AI-018](AI-018.md) | Agent Tool Executor Has No Explicit Dependency Contract |
+| [AI-019](AI-019.md) | Agent Tool Orchestration Omits Reuse for Stable Repeated Reads |
+| [AI-020](AI-020.md) | Agent Memory Writes Lack Provenance and Trust Classification |
+| [AI-021](AI-021.md) | RAG Index Lifecycle Omits Source Revocation Propagation |
+| [AI-022](AI-022.md) | RAG Answer Pipeline Lacks an Evidence-to-Claim Contract |
+| [AI-023](AI-023.md) | Retrieval Errors Are Collapsed Into a Successful Fresh-Data Contract |
 
 ## Provider research and coverage
 
@@ -72,10 +72,10 @@ Provider publications are evidence for context-sensitive diagnosis; neither all 
 
 | Signal | Company | Review concern |
 | --- | --- | --- |
-| [AI-010](AI-010.md) | Amazon Web Services (AWS) | Agent Retries Can Repeat Committed Side Effects |
+| [AI-010](AI-010.md) | Amazon Web Services (AWS) | Agent Mutation Retries Lack Stable Operation Identity |
 | [AI-011](AI-011.md) | Amazon Web Services (AWS) | Agent Memory Crosses User or Tenant Boundaries |
-| [AI-012](AI-012.md) | Amazon Web Services (AWS); Google Cloud | Agent Behavior Changes Bypass Versioned Evaluation and Rollback |
-| [AI-013](AI-013.md) | Amazon Web Services (AWS); Microsoft | Agent Execution Cannot Be Correlated Across Model and Tool Calls |
+| [AI-012](AI-012.md) | Amazon Web Services (AWS); Google Cloud | Agent Behavior Configuration Bypasses Versioned Release Controls |
+| [AI-013](AI-013.md) | Amazon Web Services (AWS); Microsoft | Agent Execution Paths Do Not Propagate a Correlation Identity |
 | [AI-014](AI-014.md) | OpenAI | Model Output Is Trusted as a Domain Contract Without Validation |
 | [AI-015](AI-015.md) | Amazon Web Services (AWS) | Agent Resource Limits Do Not Follow Tenant Work Downstream |
 
@@ -114,9 +114,9 @@ All new records explicitly identify publishing companies; no individual author e
 | Signal | Company | Concern |
 | --- | --- | --- |
 | [AI-016](AI-016.md) | Hugging Face | Agent-Generated Code Executes Without an Appropriate Isolation Boundary |
-| [AI-017](AI-017.md) | NVIDIA | Streaming Model Output Escapes Required Safety Checks Before Release |
-| [AI-018](AI-018.md) | Mistral AI | Agent Tool Dependencies Are Implicitly Inferred From Parallel Call Order |
-| [AI-019](AI-019.md) | Amazon Web Services (AWS) | Agent Repeats Equivalent Information Retrieval Without New Evidence |
+| [AI-017](AI-017.md) | NVIDIA | Streaming Response Bypasses a Mandatory Pre-Release Guardrail |
+| [AI-018](AI-018.md) | Mistral AI | Agent Tool Executor Has No Explicit Dependency Contract |
+| [AI-019](AI-019.md) | Amazon Web Services (AWS) | Agent Tool Orchestration Omits Reuse for Stable Repeated Reads |
 
 ### Source mapping
 
@@ -159,3 +159,7 @@ New provider references were added directly to [SE-014](../security/SE-014.md), 
 ## Semantic consolidation during code-signal review
 
 The original draft candidate `AI-003` was **not retained as a separate new signal**: it described the same untrusted-instruction control-boundary failure as the existing [SE-005](../security/SE-005.md). Its diagnostic content and supporting publications were transferred into SE-005 while preserving `SE-005` and its legacy ID. The resulting catalog should report only one finding for that failure mode. Numbering gaps among unmerged draft IDs are intentional; existing published IDs were not renumbered.
+
+## Code-level editorial audit (PR #43)
+
+A signal qualifies only when an agent can locate a suspicious implementation decision in code or repository-visible configuration, evaluate its causal risk and exceptions, and propose a structural remedy. The audit retained 22 new AI signals, reframed 12 symptom-oriented descriptions, and consolidated the draft duplicate `AI-003` into canonical `SE-005`. The original ID gap is deliberate; no previously published signal was renumbered. See [the authoring contract](../KNOWLEDGE-CONTRACT.md) and PR #43 for the per-signal review.
