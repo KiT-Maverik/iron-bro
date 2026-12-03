@@ -58,7 +58,7 @@ async function run(): Promise<void> {
     assert.deepEqual(extras, [], 'Unassigned signal seed files must not be imported');
 
     const sourceSlugs = new Map<string, string>();
-    const knownPublications = new Set(publicationSeeds.map((source) => source.slug));
+    const knownPublications = new Set<string>(publicationSeeds.map((source) => source.slug));
     let creatorSignals = 0;
     let withCreatorNotes = 0;
     let citationLinks = 0;
