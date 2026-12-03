@@ -22,6 +22,12 @@ supportingPublications:
     link: https://web.stanford.edu/~ouster/cgi-bin/book.php
   - title: "William J. Brown et al., AntiPatterns (1998), Ch. 5 — Poltergeists (source PDF pp. 57–60)"
     link: https://www.wiley-vch.de/en/areas-interest/computing-computer-sciences/computer-science-17cs/object-technologies-17cs6/antipatterns-978-0-471-19713-3
+  - title: "Refactoring.Guru — Decorator"
+    link: https://refactoring.guru/design-patterns/decorator
+  - title: "Refactoring.Guru — Facade"
+    link: https://refactoring.guru/design-patterns/facade
+  - title: "Refactoring.Guru — Proxy"
+    link: https://refactoring.guru/design-patterns/proxy
 reporter: null
 ---
 

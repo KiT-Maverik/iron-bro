@@ -28,6 +28,8 @@ supportingPublications:
     link: https://www.wiley-vch.de/en/areas-interest/computing-computer-sciences/computer-science-17cs/object-technologies-17cs6/antipatterns-978-0-471-19713-3
   - title: "Steven van Deursen and Mark Seemann, Dependency Injection: Principles, Practices, and Patterns (Manning, 2019), Ch. 6 §6.1 — Constructor Over-injection, pp. 164–179"
     link: https://www.manning.com/books/dependency-injection-principles-practices-patterns
+  - title: "Refactoring.Guru — Mediator"
+    link: https://refactoring.guru/design-patterns/mediator
 reporter: null
 ---
 
@@ -53,6 +55,8 @@ Group methods by the fields they use and the business or technical reasons they 
 Use **Extract Class** for coherent responsibilities with their own state. **Extract Subclass** can isolate genuine variants or infrequently used behavior, but consider composition when subtype semantics are weak. **Extract Interface** can provide narrow client views even when implementation remains centralized. For presentation classes, extracting domain state may require **Duplicate Observed Data** with explicit synchronization. Test preserved invariants, public behavior and lifecycle before moving state.
 
 Apply **Extract Subclass** only when behavior constitutes a real, substitutable variant rather than an optional feature flag; composition or a collaborator is often safer. **Extract Interface** provides a focused client-facing capability but does not by itself split the large implementation, so evaluate responsibility ownership separately.
+
+A **Mediator** may isolate collaboration logic when many independent peers coordinate through a central component, but adding one giant coordinator can create a different **Large Class**. Verify that responsibilities, state ownership and change reasons remain cohesive. Prefer several focused mediators or direct collaboration when there is no complex peer relationship.
 
 ## Exceptions
 A generated model, stable integration facade or cohesive domain aggregate can legitimately be large. Splitting a shared invariant across multiple objects may be worse than retaining one owner.

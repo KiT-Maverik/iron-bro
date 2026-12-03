@@ -32,6 +32,8 @@ supportingPublications:
     link: https://www.manning.com/books/dependency-injection-principles-practices-patterns
   - title: "Dan Vanderkam, Effective TypeScript (2nd ed., 2024), Item 38 — Avoid Repeated Parameters of the Same Type"
     link: https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/same-type-params.md
+  - title: "Refactoring.Guru — Builder"
+    link: https://refactoring.guru/design-patterns/builder
 reporter: null
 ---
 
@@ -55,6 +57,8 @@ Examine several real call sites, not only the signature. Identify repeated argum
 **Replace Parameter with Method Call** when a value can be safely derived from an existing collaborator; use **Preserve Whole Object** for several values already owned by one stable object, provided this does not import unwanted dependency. **Introduce Parameter Object** for a cross-source coherent group; separate functions when flags represent separate algorithms. Check order, defaults, overloads, validation and compatibility with focused tests.
 
 When a selector or mode argument actually chooses unrelated operations, **Replace Parameter with Explicit Methods**: expose descriptive operations with minimal parameters, rather than hiding distinct contracts behind one boolean or enum. For a derived argument, compute it inside the callee only when the callee legitimately owns the required context; otherwise explicit injection preserves a useful dependency boundary.
+
+A **Builder** may make construction readable when options are numerous, order-sensitive or subject to conditional invariants; it does not automatically fix an incoherent group of required arguments. A small constructor, typed options object or dedicated factory may be clearer. Validate mandatory fields before producing a usable instance, rather than moving inconsistent combinations into a fluent API.
 
 ## Exceptions
 Keep explicit parameters for pure operations or to preserve a useful narrow dependency surface. A giant options object can conceal rather than solve a poorly designed contract.

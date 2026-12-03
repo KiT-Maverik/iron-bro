@@ -22,6 +22,8 @@ supportingPublications:
     link: https://refactoring.guru/replace-inheritance-with-delegation
   - title: "Clean Architecture (Robert C. Martin), Chapter 9 — Guiding the Use of Inheritance; The Square/Rectangle Problem (supplied PDF pp. 75–77)"
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-architecture-a-craftsmans-guide-to-software-structure-and-design/P200000009528/9780134494166
+  - title: "Refactoring.Guru — Template Method"
+    link: https://refactoring.guru/design-patterns/template-method
 reporter: null
 ---
 
