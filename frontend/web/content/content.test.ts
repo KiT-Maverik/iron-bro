@@ -206,13 +206,14 @@ test('workflow uses binary zero-based numbering and addresses the coding agent',
 });
 
 test('use cases share a canonical source for public JSON, human cards and the homepage preview', async () => {
-    assert.equal(useCasesContent.items.length, 8);
+    assert.equal(useCasesContent.items.length, 13);
     assert.equal(new Set(useCasesContent.items.map(({ id }) => id)).size, useCasesContent.items.length);
     const allIds = new Set<string>(useCasesContent.items.map(({ id }) => id));
 
     for (const item of useCasesContent.items) {
         assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
         assert.ok(item.title);
+        assert.equal(typeof item.requiresPremium, 'boolean');
         if ('steps' in item) {
             assert.equal(item.kind, 'algorithm');
             assert.equal(item.steps.length, 4);
@@ -227,6 +228,11 @@ test('use cases share a canonical source for public JSON, human cards and the ho
     assert.equal(homePageContent.useCases.featuredIds.length, 3);
     assert.ok(homePageContent.useCases.featuredIds.every((id) => allIds.has(id)));
     assert.ok(homePageContent.useCases.featuredIds.every((id) => useCasesContent.items.find((item) => item.id === id)?.featured));
+    assert.deepEqual(homePageContent.useCases.featuredIds, [
+        'engineering-publications', 'no-review-brief', 'ai-blind-spots',
+    ]);
+    assert.ok(homePageContent.useCases.featuredIds.every((id) => !useCasesContent.items.find((item) => item.id === id)?.requiresPremium));
+    assert.equal(useCasesContent.items.find(({ id }) => id === 'engineering-publications')?.title, 'FAANG Review');
     const sourceBacked = useCasesContent.items.find(({ id }) => id === 'source-backed-review');
     assert.ok(sourceBacked && 'approach' in sourceBacked);
     assert.match(sourceBacked.challenge, /Clean Code/);
@@ -236,11 +242,13 @@ test('use cases share a canonical source for public JSON, human cards and the ho
     assert.ok(rankings && 'approach' in rankings);
     assert.match(rankings.approach, /^Planned:/);
     assert.match(rankings.approach, /week, month, quarter, or year/);
+    assert.equal(rankings.availability, 'planned');
     assert.ok(!homePageContent.useCases.featuredIds.includes('trending-review-findings'));
     const algorithm = useCasesContent.items.find(({ id }) => id === 'privacy-first-feedback');
     assert.ok(algorithm && 'steps' in algorithm);
     assert.equal(algorithm.title, 'The Iron Bro Algorithm');
     assert.deepEqual(algorithm.steps.map(({ number }) => number), ['01', '02', '03', '04']);
+    assert.equal(algorithm.requiresPremium, false);
     assert.equal(algorithm.steps[1].title, 'Ask the "boss"');
     assert.match(algorithm.steps[1].paragraphs.join(' '), /ask your human for permission/i);
     assert.match(algorithm.steps[2].paragraphs.join(' '), /every single one/);
@@ -249,7 +257,36 @@ test('use cases share a canonical source for public JSON, human cards and the ho
     assert.equal(algorithm.outro.headline, "We're building AGI together, remember?");
     assert.equal(algorithm.outro.paragraphs.at(-1), 'And their quality depends on you, Iron Bro.');
     assert.ok(!homePageContent.useCases.featuredIds.includes(algorithm.id));
-    assert.deepEqual(useCasesContent.items.map(({ index }) => index), ['01', '02', '03', '04', '05', '06', '07', '08']);
+    assert.deepEqual(useCasesContent.items.map(({ index }) => index), [
+        '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13',
+    ]);
+
+    // The premium legend and the Free teaser reuse canonical use case records, not duplicate copy.
+    assert.equal(homePageContent.premiumLegend.featuredIds.length, 6);
+    assert.equal(new Set(homePageContent.premiumLegend.featuredIds).size, 6);
+    for (const id of homePageContent.premiumLegend.featuredIds) {
+        const item = useCasesContent.items.find((candidate) => candidate.id === id);
+        assert.ok(item && 'legend' in item);
+        assert.equal(item.requiresPremium, true);
+        assert.ok(item.legend.title && item.legend.description);
+    }
+    assert.ok(homePageContent.premiumLegend.featuredIds.includes('remain-unseen'));
+    const unseen = useCasesContent.items.find(({ id }) => id === 'remain-unseen');
+    assert.ok(unseen && 'legend' in unseen);
+    assert.equal(unseen.legend.title, 'Remain Unseen');
+    assert.match(unseen.approach, /without the mandatory reporting gate/);
+
+    // Pricing describes the paid value truthfully but never presents an unavailable checkout.
+    assert.equal(homePageContent.pricing.plans.free.price, '$0');
+    assert.equal(homePageContent.pricing.plans.premium.price, '$10');
+    assert.equal(homePageContent.pricing.plans.premium.priceNote, '/ month');
+    assert.equal(homePageContent.pricing.plans.free.title, 'AI-nakin Scrapewalker');
+    assert.equal(homePageContent.pricing.plans.premium.title, 'The Highground');
+    assert.match(homePageContent.pricing.plans.premium.availability, /not open yet/i);
+    assert.equal(homePageContent.premiumLegend.action.href, '#premium-plan');
+    assert.equal(homePageContent.pricing.plans.premium.id, 'premium-plan');
+    assert.match(homePageContent.pricing.title.primary + ' ' + homePageContent.pricing.title.accent, /Everything above is available for free/);
+    assert.equal(homePageContent.premiumLegend.punchline, "It's ten bucks a month.");
     assert.equal(useCasesContent.finale.isJoke, true);
     assert.match(useCasesContent.finale.title, /OVER 9,000/);
 
