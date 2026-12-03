@@ -1,10 +1,11 @@
-import type { SignalSet_Insert } from '../../shared/db/src/tables/signalSet.table.js';
+import type { SignalSetSeed } from '../types.js';
 
 const signalSet = {
-    id: '67a9acc6-a904-4871-aab7-d9f8e0342ed3',
+
+    slug: 'working-effectively-with-legacy-code',
     name: 'Working Effectively with Legacy Code',
     description: "Signals for evaluating change safety in legacy code, supported by Michael C. Feathers's book.",
-    signalIds: [],
-} satisfies SignalSet_Insert;
+
+} satisfies SignalSetSeed;
 
 export default signalSet;
