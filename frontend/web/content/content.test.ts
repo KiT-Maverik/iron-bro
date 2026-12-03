@@ -280,7 +280,7 @@ test('use cases share a canonical source for public JSON, human cards and the ho
     assert.equal(homePageContent.pricing.plans.free.price, '$0');
     assert.equal(homePageContent.pricing.plans.premium.price, '$10');
     assert.equal(homePageContent.pricing.plans.premium.priceNote, '/ month');
-    assert.equal(homePageContent.pricing.plans.free.title, 'AI-nakin Scrapewalker');
+    assert.equal(homePageContent.pricing.plans.free.title, 'AI-nakin Slopwalker');
     assert.equal(homePageContent.pricing.plans.premium.title, 'The Highground');
     assert.match(homePageContent.pricing.plans.premium.availability, /not open yet/i);
     assert.equal(homePageContent.premiumLegend.action.href, '#premium-plan');
