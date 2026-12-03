@@ -1,5 +1,5 @@
 import type { ArchitectureStyleArray, TechnologyFacetArray } from '../constants/signal.constraints.js';
-import type { SignalReporter, SignalSupportingPublication } from '../schemas/signalAttribution.schema.js';
+import type { SignalReporter } from '../schemas/signalAttribution.schema.js';
 
 import { inArray, sql } from 'drizzle-orm';
 import { check, index, pgTable, text, timestamp, uuid, jsonb } from 'drizzle-orm/pg-core';
@@ -62,8 +62,6 @@ export const SignalProposals_Table = pgTable(
         detection: text('detection').notNull(),
         remediation: text('remediation').notNull(),
         exceptions: text('exceptions').notNull(),
-        /** Nullable SQL column; authoring must explicitly supply publications or null. */
-        supportingPublications: jsonb('supporting_publications').$type<SignalSupportingPublication[]>(),
         /** Nullable SQL column; authoring must explicitly supply a reporter or null. */
         /** Historical attribution snapshots are preserved; new submissions use the profile link. */
         reporter: jsonb('reporter').$type<SignalReporter>(),
@@ -77,14 +75,13 @@ export const SignalProposals_Table = pgTable(
         index('signal_proposals_status_created_idx').on(table.status, table.createdAt),
         index('signal_proposals_reporter_user_idx').on(table.reporterUserId),
         check('signal_proposals_areas_nonempty', sql`cardinality(${table.areas}) > 0`),
-        check('signal_proposals_cross_cutting_exclusive', sql`NOT ('cross-cutting' = ANY(${table.areas})) OR cardinality(${table.areas}) = 1`),
+        check(
+            'signal_proposals_cross_cutting_exclusive',
+            sql`NOT ('cross-cutting' = ANY(${table.areas})) OR cardinality(${table.areas}) = 1`,
+        ),
         check(
             'signal_proposals_status_valid',
             inArray(table.status, [...signalProposalConstraints.status.enum]).inlineParams(),
-        ),
-        check(
-            'signal_proposals_supporting_publications_array',
-            sql`${table.supportingPublications} IS NULL OR jsonb_typeof(${table.supportingPublications}) = 'array'`,
         ),
         check(
             'signal_proposals_reporter_object',

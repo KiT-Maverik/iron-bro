@@ -2,6 +2,10 @@ import { eq, inArray, sql } from 'drizzle-orm';
 import type { SignalDatabase } from '../shared/db/src/client.js';
 import { Books_Table } from '../shared/db/src/tables/book.table.js';
 import { Signals_Table } from '../shared/db/src/tables/signal.table.js';
+import { Publications_Table } from '../shared/db/src/tables/publication.table.js';
+import { SignalPublications_Table } from '../shared/db/src/tables/signalPublication.table.js';
+import { PublicationSeed_Schema } from '../shared/db/src/schemas/publication.schema.js';
+import { publicationSeeds } from './publications/index.js';
 import { SignalSets_Table } from '../shared/db/src/tables/signalSet.table.js';
 import { SignalSetMembers_Table } from '../shared/db/src/tables/signalSetMember.table.js';
 import { SignalAuthoring_Schema } from '../shared/db/src/schemas/signalAuthoring.schema.js';
@@ -75,9 +79,30 @@ export function validateReviewedSignalBatch(reviewedSignals: readonly ReviewedSi
 export async function importReviewedCatalog(
     db: SignalDatabase,
     reviewedSignals: readonly ReviewedSignalSeed[] = [],
+    additionalPublications: readonly unknown[] = [],
 ): Promise<ResolvedSignalSetIds> {
     // Reject duplicate editorial identity before opening any SQL transaction.
     const uniqueReviewedSignals = validateReviewedSignalBatch(reviewedSignals);
+    const sources = [...publicationSeeds, ...additionalPublications].map((raw) => PublicationSeed_Schema.parse(raw));
+    const publicationSlugs = new Set<string>();
+    const publicationUrlIdentities = new Map<string, string>();
+    for (const source of sources) {
+        if (publicationSlugs.has(source.slug)) throw new Error(`Duplicate publication slug in batch: ${source.slug}`);
+        // submitted-<SHA256> is reserved for provisional user proposals; editorial
+        // source slugs are durable references and must never claim this namespace.
+        if (/^submitted-[a-f0-9]{64}$/.test(source.slug)) {
+            throw new Error(`Reserved proposal publication slug cannot be imported: ${source.slug}`);
+        }
+        publicationSlugs.add(source.slug);
+        if (source.url) {
+            const identity = JSON.stringify([source.type, new URL(source.url).href]);
+            const previous = publicationUrlIdentities.get(identity);
+            if (previous && previous !== source.slug) {
+                throw new Error(`Conflicting publication URL identity in batch: ${previous} and ${source.slug}`);
+            }
+            publicationUrlIdentities.set(identity, source.slug);
+        }
+    }
     // Read complete inventory before opening the transaction.
     const sets: SignalSetSeed[] = await Promise.all(
         signalSetSlugs.map(async (slug) => {
@@ -140,6 +165,77 @@ export async function importReviewedCatalog(
                     set: { ...metadata, signalSetId },
                 });
         }
+        // Resolve publication editorial slugs to database-owned UUIDs before linking signals.
+        for (const source of sources) {
+            const metadata = {
+                type: source.type,
+                title: source.title,
+                url: source.url ? new URL(source.url).href : null,
+                year: source.year ?? null,
+                publisher: source.publisher ?? null,
+                authors: source.authors ?? null,
+            };
+            // The external proposal may have introduced this source first. Reuse its
+            // database-owned UUID and promote its slug to the trusted editorial identity.
+            const urlKey = metadata.url
+                ? JSON.stringify([metadata.type, metadata.url])
+                : JSON.stringify([metadata.type, metadata.title, metadata.year, metadata.publisher, metadata.authors]);
+            await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${urlKey}, 0))`);
+            const [sameUrl] = metadata.url
+                ? await tx
+                      .select()
+                      .from(Publications_Table)
+                      .where(
+                          sql`${Publications_Table.type} = ${metadata.type}
+                        AND ${Publications_Table.url} = ${metadata.url}`,
+                      )
+                      .for('update')
+                      .limit(1)
+                : [];
+            const [sameSlug] = await tx
+                .select()
+                .from(Publications_Table)
+                .where(eq(Publications_Table.slug, source.slug))
+                .for('update')
+                .limit(1);
+            if (sameUrl && sameSlug && sameUrl.id !== sameSlug.id) {
+                throw new Error(`Conflicting publication identity for slug: ${source.slug}`);
+            }
+            const stored = sameSlug ?? sameUrl;
+            if (stored && stored.slug !== source.slug && !/^submitted-[a-f0-9]{64}$/.test(stored.slug)) {
+                // A URL may resolve to an existing *editorial* source. That slug
+                // is a stable authored lookup key, not an alias to be overwritten.
+                // Only generated proposal slugs may be promoted automatically.
+                throw new Error(
+                    `Conflicting editorial publication slug for canonical URL: existing "${stored.slug}", incoming "${source.slug}"`,
+                );
+            }
+            if (stored) {
+                const incompatible = Object.entries(metadata).some(([key, value]) => {
+                    const saved = stored[key as keyof typeof stored];
+                    return saved != null && value != null && JSON.stringify(saved) !== JSON.stringify(value);
+                });
+                if (incompatible || stored.type !== metadata.type || stored.title !== metadata.title) {
+                    throw new Error(`Conflicting publication identity for slug: ${source.slug}`);
+                }
+                // Keep richer metadata where a trusted source intentionally leaves it unspecified.
+                await tx
+                    .update(Publications_Table)
+                    .set({
+                        ...metadata,
+                        // An omitted editorial URL is not a deletion request. Retain the
+                        // canonical (type, URL) identity and all existing source links.
+                        url: metadata.url ?? stored.url,
+                        year: metadata.year ?? stored.year,
+                        publisher: metadata.publisher ?? stored.publisher,
+                        authors: metadata.authors ?? stored.authors,
+                        slug: source.slug,
+                    })
+                    .where(eq(Publications_Table.id, stored.id));
+            } else {
+                await tx.insert(Publications_Table).values({ slug: source.slug, ...metadata });
+            }
+        }
         for (const reviewed of uniqueReviewedSignals) {
             await importPublishedSignal(tx, ids, reviewed.signal, reviewed.setSlugs);
         }
@@ -159,7 +255,7 @@ export async function importPublishedSignal(
     raw: unknown,
     memberships: readonly string[],
 ): Promise<string> {
-    const seed = SignalAuthoring_Schema.parse(raw);
+    const { supportingPublications, ...seed } = SignalAuthoring_Schema.parse(raw);
     const slugs = validateSetMemberships(memberships);
     // Serialize concurrent imports of the same slug. A failed speculative INSERT
     // would run the DB index trigger before conflict handling and waste a category number.
@@ -180,6 +276,26 @@ export async function importPublishedSignal(
               .returning({ id: Signals_Table.id })
         : await tx.insert(Signals_Table).values(seed).returning({ id: Signals_Table.id });
     if (!stored) throw new Error(`Signal not persisted: ${seed.slug}`);
+    // A published signal's linked sources are an exact, atomically replaced snapshot.
+    const sourceSlugs = [...new Set(supportingPublications ?? [])];
+    const sourceRows = sourceSlugs.length
+        ? await tx
+              .select({ id: Publications_Table.id, slug: Publications_Table.slug })
+              .from(Publications_Table)
+              .where(inArray(Publications_Table.slug, sourceSlugs))
+        : [];
+    if (sourceRows.length !== sourceSlugs.length) {
+        const available = new Set(sourceRows.map((row) => row.slug));
+        throw new Error(
+            `Unknown publication slug(s): ${sourceSlugs.filter((slug) => !available.has(slug)).join(', ')}`,
+        );
+    }
+    await tx.delete(SignalPublications_Table).where(eq(SignalPublications_Table.signalId, stored.id));
+    if (sourceRows.length)
+        await tx
+            .insert(SignalPublications_Table)
+            .values(sourceRows.map((row) => ({ signalId: stored.id, publicationId: row.id })))
+            .onConflictDoNothing();
     // Membership is an exact, evidence-backed snapshot; zero or many sets are supported.
     await tx.delete(SignalSetMembers_Table).where(eq(SignalSetMembers_Table.signalId, stored.id));
     if (slugs.length) {

@@ -1,9 +1,8 @@
 import { z } from 'zod';
 
 import { SignalProposalAuthoring_Schema, SignalProposal_Select_Schema, signalConstraints } from '@iron-bro/db/safe';
-import type { SignalProposal_Insert } from '@iron-bro/db/safe';
 
-import { McpPublication_Schema } from './common';
+import { McpPublicationInput_Schema } from './common';
 
 /** The service owns identity, moderation status, timestamps and approval state. */
 const authoring = SignalProposalAuthoring_Schema.omit({
@@ -76,15 +75,17 @@ export const AddSignal_Input_Schema = authoring
             'Legitimate situations where the practice is acceptable; avoid rigid prohibitions.',
         ),
         supportingPublications: z
-            .array(McpPublication_Schema)
+            .array(McpPublicationInput_Schema)
             .min(signalConstraints.supportingPublications.minItems)
             .nullable()
             .describe(
-                'Required decision: at least one {title, link} source, or explicit null if none are available. Never omit or invent references.',
+                'Required decision: typed source metadata (book/article, title and optional URL/year/publisher/authors), or explicit null. Never invent sources.',
             ),
     })
     .refine(
-        (value) => value.areas.length > 0 && new Set(value.areas).size === value.areas.length &&
+        (value) =>
+            value.areas.length > 0 &&
+            new Set(value.areas).size === value.areas.length &&
             (!value.areas.includes('cross-cutting') || value.areas.length === 1),
         { path: ['areas'], message: 'Areas must be non-empty and unique; cross-cutting must be used alone' },
     )
@@ -92,24 +93,21 @@ export const AddSignal_Input_Schema = authoring
         'Propose a NEW candidate engineering signal for editorial review. This does not publish a signal. Check for duplicates and taxonomy fit; if no category/area fits, propose an extension to the human instead of misclassifying. Support with evidence when possible and explicitly decide on supporting publications and whether to link this proposal to the authenticated reporter account.',
     );
 
-// Enforce compatibility with the table-inferred insert data; server-only keys excluded.
-type PublicProposalFields = Omit<
-    SignalProposal_Insert,
-    'id' | 'reporterUserId' | 'reporter' | 'status' | 'approvedSignalId' | 'createdAt' | 'reviewedAt'
->;
-export const AddSignalDatabaseProjection: z.ZodType<PublicProposalFields & { attributeToMyAccount: boolean }> =
-    AddSignal_Input_Schema;
-
 /**
  * Enforce the full DB authoring contract again at the server boundary.
  * This validator preserves the strict publication contract at the backend
  * boundary. Reporter identity and account IDs are not accepted through MCP;
  * only the authenticated server can associate the submitted proposal.
  */
-export const AddSignal_Validation_Schema = authoring.safeExtend({ attributeToMyAccount: attributionConsent })
-    .refine((value) => value.areas.length > 0 && new Set(value.areas).size === value.areas.length &&
-        (!value.areas.includes('cross-cutting') || value.areas.length === 1),
-    { path: ['areas'], message: 'Areas must be unique; cross-cutting must be used alone' });
+export const AddSignal_Validation_Schema = authoring
+    .safeExtend({ attributeToMyAccount: attributionConsent })
+    .refine(
+        (value) =>
+            value.areas.length > 0 &&
+            new Set(value.areas).size === value.areas.length &&
+            (!value.areas.includes('cross-cutting') || value.areas.length === 1),
+        { path: ['areas'], message: 'Areas must be unique; cross-cutting must be used alone' },
+    );
 
 export const AddSignal_Output_Schema = z
     .object({

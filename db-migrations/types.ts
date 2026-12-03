@@ -14,6 +14,10 @@ export type BookSeed = Omit<Book_Insert, 'id' | 'signalSetId' | 'createdAt' | 'u
 /** Published editorial seed: no client/agent generated identity, index, code or timestamps. */
 export type PublishedSignalSeed = Omit<
     Signal_Insert,
-    'id' | 'index' | 'reporterUserId' | 'createdAt' | 'updatedAt' | 'reporter' | 'supportingPublications'
-> &
-    Required<Pick<Signal_Insert, 'reporter' | 'supportingPublications'>>;
+    'id' | 'index' | 'reporterUserId' | 'createdAt' | 'updatedAt' | 'reporter'
+> & {
+    /** Explicit editorial choice; source slugs are resolved to DB UUIDs in the importer. */
+    supportingPublications: string[] | null;
+    /** A nullable, consented reporter snapshot is not a publication author. */
+    reporter: NonNullable<Signal_Insert['reporter']> | null;
+};

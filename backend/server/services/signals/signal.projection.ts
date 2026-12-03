@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { Signals_Table } from '@iron-bro/db/restricted';
+import { supportingPublicationsProjection } from './supportingPublications.projection.js';
 
 /** Explicit public columns: never expose raw persistence rows or review sessions. */
 export const signalPublicProjection = {
@@ -24,7 +25,7 @@ export const signalPublicProjection = {
     detection: Signals_Table.detection,
     remediation: Signals_Table.remediation,
     exceptions: Signals_Table.exceptions,
-    supportingPublications: Signals_Table.supportingPublications,
+    supportingPublications: supportingPublicationsProjection,
     reporter: Signals_Table.reporter,
 } as const;
 

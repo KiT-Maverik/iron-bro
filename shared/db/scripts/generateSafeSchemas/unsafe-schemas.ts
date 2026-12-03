@@ -19,6 +19,8 @@ import {
     Subscriptions_Table,
     Users_Table,
     ReporterProfiles_Table,
+    Publications_Table,
+    ReviewSessionStatistics_Table,
 } from '@tables/restricted';
 
 import { fromTable } from './utils/fromTable';
@@ -26,15 +28,12 @@ import { fromTable } from './utils/fromTable';
 // Drizzle's generic JSONB schema accepts arbitrary JSON values. Override JSONB columns
 // with structural schemas so the generated contracts match the persisted domain types.
 // Stronger authoring-time attribution validation remains in SignalAttribution_Schema.
-const publicationStructure = z.object({ title: z.string(), link: z.url() }).strict();
 const reporterStructure = z.object({ firstName: z.string(), lastName: z.string(), linkedinId: z.string() }).strict();
 const attributionOverrides = {
     insert: {
-        supportingPublications: z.array(publicationStructure).nullable().optional(),
         reporter: reporterStructure.nullable().optional(),
     },
     select: {
-        supportingPublications: z.array(publicationStructure).nullable(),
         reporter: reporterStructure.nullable(),
     },
 };
@@ -57,12 +56,13 @@ const profileConfig = z
 export const Signal_Schemas = fromTable('Signal', Signals_Table, attributionOverrides);
 export const SignalSet_Schemas = fromTable('SignalSet', SignalSets_Table);
 export const Book_Schemas = fromTable('Book', Books_Table);
+export const Publication_Schemas = fromTable('Publication', Publications_Table);
+export const ReviewSessionStatistic_Schemas = fromTable('ReviewSessionStatistic', ReviewSessionStatistics_Table);
 export const ReviewSession_Schemas = fromTable('ReviewSession', ReviewSessions_Table, {
     insert: {
         profileSnapshot: objectSnapshot.nullable().optional(),
-        resultsSnapshot: objectSnapshot.nullable().optional(),
     },
-    select: { profileSnapshot: objectSnapshot.nullable(), resultsSnapshot: objectSnapshot.nullable() },
+    select: { profileSnapshot: objectSnapshot.nullable() },
 });
 export const SignalDelivery_Schemas = fromTable('SignalDelivery', SignalDeliveries_Table, {
     insert: {

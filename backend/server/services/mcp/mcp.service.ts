@@ -1,5 +1,6 @@
 import { and, asc, count, eq, gt, sql } from 'drizzle-orm';
 import { createHash, randomBytes } from 'node:crypto';
+import { supportingPublicationsProjection } from '../signals/supportingPublications.projection.js';
 import { sampleSignals, type SamplingMode } from './sampleSignals.js';
 import { issuanceFingerprint, parseReplayResponse } from './issuanceIdempotency.js';
 import { buildSignalPredicates } from './signalPredicates.js';
@@ -11,6 +12,8 @@ import {
     ReviewSessions_Table,
     PrivateSignalSets_Table,
     SignalProposals_Table,
+    Publications_Table,
+    SignalProposalPublications_Table,
     Signals_Table,
     SignalStatistics_Table,
     Subscriptions_Table,
@@ -20,7 +23,7 @@ import {
     SignalSetStatistics_Table,
     syncReviewReportedState,
 } from '@iron-bro/db/restricted';
-import { technologyFacetKeys } from '@iron-bro/db/safe';
+import { PublicationInput_Schema, technologyFacetKeys } from '@iron-bro/db/safe';
 import { z } from 'zod';
 import {
     AddSignalApi_Response_Schema,
@@ -38,6 +41,7 @@ import { collectDeliveryIncrements, collectStatisticIncrements, selectUnreported
 import { createSignalPage, readSignalCursor } from './signalCursor.js';
 import { resolveSignalFilters, type ReviewProfileFilters } from './resolveSignalFilters.js';
 import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.service.js';
+import { recordReviewIssuance, recordReviewReport } from './reviewSessionStatistics.service.js';
 
 const projection = {
     id: Signals_Table.id,
@@ -60,7 +64,7 @@ const projection = {
     detection: Signals_Table.detection,
     remediation: Signals_Table.remediation,
     exceptions: Signals_Table.exceptions,
-    supportingPublications: Signals_Table.supportingPublications,
+    supportingPublications: supportingPublicationsProjection,
     reporter: Signals_Table.reporter,
 } as const;
 
@@ -433,6 +437,13 @@ export async function deliverSignals(
                 signalId: s.id,
             })),
         );
+        // Logical review aggregates share this issuance transaction; standalone batches are excluded.
+        if (logicalReview)
+            await recordReviewIssuance(
+                tx,
+                logicalReview.id,
+                signals.map((s) => s.id),
+            );
         // Includes Free and Premium, and signals never subsequently reported.
         // Same transaction: failed delivery persistence cannot inflate the count.
         await tx
@@ -567,6 +578,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
             newlyReported.push(check);
         }
 
+        if (session.reviewSessionId) await recordReviewReport(tx, session.reviewSessionId, newlyReported);
         const increments = collectStatisticIncrements(newlyReported);
         if (increments.length) {
             // Every counted check transitions served -> reported once. Updates are serialized
@@ -617,8 +629,35 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
     });
 }
 
+/** URL and publication type are a canonical external source identity, independent
+ * of optional disclosures (year, authors etc.). Distinct editions need distinct
+ * URLs or editorial resolution; they are never silently conflated.
+ */
+function proposalPublicationSlug(publication: {
+    type: string;
+    title: string;
+    url?: string | null;
+    year?: number | null;
+    publisher?: string | null;
+    authors?: string[] | null;
+}) {
+    const key = publication.url
+        ? JSON.stringify([publication.type, new URL(publication.url).href])
+        : JSON.stringify([
+              publication.type,
+              publication.title,
+              publication.year ?? null,
+              publication.publisher ?? null,
+              publication.authors ?? null,
+          ]);
+    return 'submitted-' + createHash('sha256').update(key).digest('hex');
+}
+
 export async function proposeSignal(raw: AddSignalApi_Request, userId: string) {
-    const { attributeToMyAccount, ...input } = AddSignal_Validation_Schema.parse(raw);
+    const { attributeToMyAccount, supportingPublications: sources, ...input } = AddSignal_Validation_Schema.parse(raw);
+    // Tool JSON Schema is intentionally refinement-free; enforce security rules again
+    // at the persistence boundary (e.g. reject URL userinfo, control chars, bad author names).
+    const supportingPublications = sources?.map((source) => PublicationInput_Schema.parse(source)) ?? [];
     await checkIdentityExists(db, userId);
     if (attributeToMyAccount && !(await getReporterProfilePresence(userId))) {
         throw new McpHttpError(
@@ -627,14 +666,114 @@ export async function proposeSignal(raw: AddSignalApi_Request, userId: string) {
             'Create a reporter profile before opting into account attribution',
         );
     }
-    const [created] = await db
-        .insert(SignalProposals_Table)
-        .values({ ...input, reporter: null, reporterUserId: attributeToMyAccount ? userId : null, status: 'pending' })
-        .returning({ id: SignalProposals_Table.id });
-    if (!created) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not queue proposal');
-    return AddSignalApi_Response_Schema.parse({
-        proposalId: created.id,
-        status: 'pending',
-        message: 'Signal proposal queued for editorial review',
+    return db.transaction(async (tx) => {
+        const [created] = await tx
+            .insert(SignalProposals_Table)
+            .values({
+                ...input,
+                reporter: null,
+                reporterUserId: attributeToMyAccount ? userId : null,
+                status: 'pending',
+            })
+            .returning({ id: SignalProposals_Table.id });
+        if (!created) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not queue proposal');
+        for (const source of supportingPublications ?? []) {
+            const slug = proposalPublicationSlug(source);
+            const metadata = {
+                type: source.type,
+                title: source.title,
+                url: source.url ? new URL(source.url).href : null,
+                year: source.year ?? null,
+                publisher: source.publisher ?? null,
+                authors: source.authors ?? null,
+            };
+            // Serialize canonical URL identity across partial and concurrent submissions.
+            // Metadata enrichment is allowed only when the stored field is missing.
+            await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${slug}, 0))`);
+            const [existing] = metadata.url
+                ? await tx
+                      .select()
+                      .from(Publications_Table)
+                      .where(and(eq(Publications_Table.type, metadata.type), eq(Publications_Table.url, metadata.url)))
+                      .for('update')
+                      .limit(1)
+                : await tx
+                      .select()
+                      .from(Publications_Table)
+                      .where(eq(Publications_Table.slug, slug))
+                      .for('update')
+                      .limit(1);
+            let stored = existing;
+            if (stored) {
+                if (stored.title !== metadata.title || stored.type !== metadata.type) {
+                    throw new McpHttpError(
+                        409,
+                        'PUBLICATION_CONFLICT',
+                        'This URL belongs to a different title or edition; provide edition-specific evidence',
+                    );
+                }
+                const enrich: Partial<typeof metadata> = {};
+                for (const field of ['year', 'publisher', 'authors'] as const) {
+                    const provided = metadata[field];
+                    const saved = stored[field];
+                    if (provided == null) continue;
+                    if (saved != null && JSON.stringify(saved) !== JSON.stringify(provided)) {
+                        throw new McpHttpError(
+                            409,
+                            'PUBLICATION_CONFLICT',
+                            'Publication metadata conflicts with an existing source; editorial resolution required',
+                        );
+                    }
+                    if (saved == null) {
+                        // All fields are nullable in the DB; type-safe updates are explicit below.
+                        if (field === 'year') enrich.year = metadata.year;
+                        if (field === 'publisher') enrich.publisher = metadata.publisher;
+                        if (field === 'authors') enrich.authors = metadata.authors;
+                    }
+                }
+                if (Object.keys(enrich).length) {
+                    const [updated] = await tx
+                        .update(Publications_Table)
+                        .set(enrich)
+                        .where(eq(Publications_Table.id, stored.id))
+                        .returning();
+                    if (!updated) throw new Error('Publication enrichment failed');
+                    stored = updated;
+                }
+            } else {
+                await tx
+                    .insert(Publications_Table)
+                    .values({ slug, ...metadata })
+                    .onConflictDoNothing();
+                const [resolved] = await tx
+                    .select()
+                    .from(Publications_Table)
+                    .where(eq(Publications_Table.slug, slug))
+                    .limit(1);
+                if (!resolved)
+                    throw new McpHttpError(
+                        409,
+                        'PUBLICATION_CONFLICT',
+                        'Source identity collides with a different editorial publication',
+                    );
+                if (
+                    resolved.title !== metadata.title ||
+                    resolved.type !== metadata.type ||
+                    resolved.url !== metadata.url
+                ) {
+                    throw new McpHttpError(409, 'PUBLICATION_CONFLICT', 'Conflicting source identity');
+                }
+                stored = resolved;
+            }
+            await tx
+                .insert(SignalProposalPublications_Table)
+                .values({ proposalId: created.id, publicationId: stored.id })
+                .onConflictDoNothing();
+        }
+        return AddSignalApi_Response_Schema.parse({
+            proposalId: created.id,
+            status: 'pending',
+            message: 'Signal proposal queued for editorial review',
+        });
     });
 }

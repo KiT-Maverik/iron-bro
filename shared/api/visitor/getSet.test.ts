@@ -14,6 +14,7 @@ test('set detail requests use a stable ID and reject unknown output', async () =
                 description: null,
                 signalCount: 0,
                 categories: [],
+                areas: [],
                 signals: [],
             }),
             { status: 200 },
@@ -25,4 +26,5 @@ test('set detail requests use a stable ID and reject unknown output', async () =
     );
     assert.equal(response.signalCount, 0);
     assert.deepEqual(response.categories, []);
+    assert.deepEqual(response.areas, []);
 });

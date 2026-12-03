@@ -22,8 +22,8 @@ export function SignalDetail({ signalId, category, area, setId }: Props) {
     const backLink = setId
         ? `/signals?setId=${encodeURIComponent(setId)}`
         : area && !category
-            ? `/signals?area=${encodeURIComponent(area)}`
-            : `/signals?category=${encodeURIComponent(fallbackCategory)}`;
+          ? `/signals?area=${encodeURIComponent(area)}`
+          : `/signals?category=${encodeURIComponent(fallbackCategory)}`;
 
     if (query.isPending) {
         return (
@@ -118,15 +118,23 @@ export function SignalDetail({ signalId, category, area, setId }: Props) {
                             <p>{body}</p>
                         </section>
                     ))}
-                    {signal.supportingPublications && signal.supportingPublications.length > 0 && (
+                    {signal.supportingPublications.length > 0 && (
                         <section className={styles.detailSection}>
                             <h2>{copy.detail.publications}</h2>
                             <ul className={styles.publications}>
-                                {signal.supportingPublications.map(({ title, link }) => (
-                                    <li key={link}>
-                                        <a href={link} target="_blank" rel="noopener noreferrer">
-                                            {title} ↗
-                                        </a>
+                                {signal.supportingPublications.map(({ id, type, title, url, year, publisher }) => (
+                                    <li key={id}>
+                                        {url ? (
+                                            <a href={url} target="_blank" rel="noopener noreferrer">
+                                                {title} ↗
+                                            </a>
+                                        ) : (
+                                            <span>{title}</span>
+                                        )}
+                                        {' · '}
+                                        {type}
+                                        {year ? ` · ${year}` : ''}
+                                        {publisher ? ` · ${publisher}` : ''}
                                     </li>
                                 ))}
                             </ul>

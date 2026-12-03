@@ -1,6 +1,11 @@
 import { and, eq } from 'drizzle-orm';
 import { createHash } from 'node:crypto';
-import { ReviewChecks_Table, ReviewSessions_Table, SignalDeliveries_Table } from '@iron-bro/db/restricted';
+import {
+    ReviewChecks_Table,
+    ReviewSessions_Table,
+    SignalDeliveries_Table,
+    ReviewSessionStatistics_Table,
+} from '@iron-bro/db/restricted';
 import { GetReviewSession_Output_Schema } from '@iron-bro/contracts/mcp';
 import type { GetReviewSession_Input, CompleteReviewSession_Input } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
@@ -60,22 +65,50 @@ function summary(row: ReviewRecord, metrics: Metrics) {
         ...metrics,
     };
 }
-async function loadMetrics(executor: Parameters<Parameters<typeof db.transaction>[0]>[0], reviewSessionId: string) {
-    const deliveries = await executor
-        .select({ id: SignalDeliveries_Table.id })
-        .from(SignalDeliveries_Table)
-        .where(eq(SignalDeliveries_Table.reviewSessionId, reviewSessionId));
-    const checks = await executor
+/** Summary reads bounded counters only; history scans are confined to trusted rebuilds. */
+async function loadMetrics(
+    executor: Parameters<Parameters<typeof db.transaction>[0]>[0],
+    reviewSessionId: string,
+): Promise<Metrics> {
+    const rows = await executor
         .select({
-            signalId: ReviewChecks_Table.signalId,
-            checkStatus: ReviewChecks_Table.checkStatus,
-            finding: ReviewChecks_Table.finding,
-            userVerdict: ReviewChecks_Table.userVerdict,
+            parameter: ReviewSessionStatistics_Table.parameter,
+            value: ReviewSessionStatistics_Table.value,
+            count: ReviewSessionStatistics_Table.count,
         })
-        .from(ReviewChecks_Table)
-        .innerJoin(SignalDeliveries_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
-        .where(eq(SignalDeliveries_Table.reviewSessionId, reviewSessionId));
-    return calculateReviewMetrics(checks, deliveries.length);
+        .from(ReviewSessionStatistics_Table)
+        .where(eq(ReviewSessionStatistics_Table.reviewSessionId, reviewSessionId));
+    const bucket = (parameter: string, value: string) =>
+        rows.find((row) => row.parameter === parameter && row.value === value)?.count ?? 0;
+    const issuedDeliveries = bucket('delivery', 'issued');
+    const uniqueSignals = bucket('uniqueSignals', 'issued');
+    const pending = bucket('checkStatus', 'served');
+    const checked = bucket('checkStatus', 'checked');
+    const skipped = bucket('checkStatus', 'skipped');
+    const withheld = bucket('checkStatus', 'withheld');
+    const issuedChecks = pending + checked + skipped + withheld;
+    const notFound = bucket('finding', 'not-found');
+    const suspected = bucket('finding', 'suspected');
+    const denominator = notFound + suspected;
+    return {
+        issuedDeliveries,
+        issuedChecks,
+        uniqueSignals,
+        checked,
+        skipped,
+        withheld,
+        pending,
+        notFound,
+        suspected,
+        notApplicable: bucket('finding', 'not-applicable'),
+        humanConfirmed: bucket('userVerdict', 'confirmed'),
+        coverage: issuedChecks ? checked / issuedChecks : null,
+        disclosureCompletion: issuedChecks ? (checked + skipped + withheld) / issuedChecks : null,
+        score: denominator ? Math.round((notFound * 10000) / denominator) / 100 : null,
+        scoreVersion: 'observed-v1' as const,
+        scoreNumerator: notFound,
+        scoreDenominator: denominator,
+    };
 }
 export async function getReviewSession(input: GetReviewSession_Input, userId: string) {
     const [row] = await db
@@ -84,10 +117,7 @@ export async function getReviewSession(input: GetReviewSession_Input, userId: st
         .where(and(eq(ReviewSessions_Table.id, input.reviewSessionId), eq(ReviewSessions_Table.userId, userId)))
         .limit(1);
     if (!row) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
-    const metrics: Metrics =
-        row.status === 'completed' && row.resultsSnapshot
-            ? (row.resultsSnapshot as Metrics)
-            : await db.transaction(async (tx) => loadMetrics(tx, row.id));
+    const metrics = await db.transaction(async (tx) => loadMetrics(tx, row.id));
     return GetReviewSession_Output_Schema.parse({ review: summary(row, metrics) });
 }
 /** A Free delivery must remain reportable until the owner explicitly finishes its disclosure. */
@@ -126,7 +156,7 @@ export async function completeReviewSession(input: CompleteReviewSession_Input, 
         if (row.status === 'cancelled')
             throw new McpHttpError(409, 'INVALID_REVIEW_TRANSITION', 'Cancelled reviews cannot be completed');
         if (row.status === 'completed') {
-            return GetReviewSession_Output_Schema.parse({ review: summary(row, row.resultsSnapshot as Metrics) });
+            return GetReviewSession_Output_Schema.parse({ review: summary(row, await loadMetrics(tx, row.id)) });
         }
         await requireNoPendingFreeDelivery(tx, row.id);
         const metrics = await loadMetrics(tx, row.id);
@@ -135,7 +165,6 @@ export async function completeReviewSession(input: CompleteReviewSession_Input, 
             .set({
                 status: 'completed',
                 completedAt: new Date(),
-                resultsSnapshot: metrics,
             })
             .where(eq(ReviewSessions_Table.id, row.id))
             .returning();
@@ -157,10 +186,7 @@ export async function getPublicReviewSummary(token: string) {
         .where(and(eq(ReviewSessions_Table.shareTokenHash, digest), eq(ReviewSessions_Table.visibility, 'unlisted')))
         .limit(1);
     if (!row) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Report not found');
-    const metrics: Metrics =
-        row.status === 'completed' && row.resultsSnapshot
-            ? (row.resultsSnapshot as Metrics)
-            : await db.transaction(async (tx) => loadMetrics(tx, row.id));
+    const metrics = await db.transaction(async (tx) => loadMetrics(tx, row.id));
     return {
         status: row.status,
         createdAt: row.createdAt.toISOString(),

@@ -4,21 +4,26 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 
 ## Data model
 
-| Table                   | Meaning                                                                                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `signals`               | Published and editorially approved signal definitions                                                                           |
-| `signal_sets`           | Curated groups with database-generated UUID `id` and unique editorial `slug`                                                    |
-| `signal_set_members`    | Many-to-many set ↔ signal membership (two UUID FKs and composite primary key)                                                   |
-| `books`                 | Bibliographic records with unique `slug` and one required UUID `signal_set_id`                                                  |
-| `signal_set_statistics` | One lifetime `delivery_count` counter per set; every successful signals-page request counts once                                |
-| `signal_proposals`      | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved              |
-| `users`                 | Identity from OAuth issuer + subject, without passwords or access tokens                                                        |
-| `review_sessions`       | **One `get_signals` or `get_signals_premium` delivery**, its owner, entitlement snapshot, report completion and project context |
-| `review_checks`         | One atomic row **per signal served in a delivery**, with individual findings and report status                                  |
-| `subscriptions`         | Provider-backed paid entitlement snapshot                                                                                       |
-| `signal_statistics`     | Lifetime issuance counts plus reported-result counts, grouped by signal, parameter and value                                    |
+| Table                          | Meaning                                                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `signals`                      | Published and editorially approved signal definitions                                                              |
+| `signal_sets`                  | Curated groups with database-generated UUID `id` and unique editorial `slug`                                       |
+| `signal_set_members`           | Many-to-many set ↔ signal membership (two UUID FKs and composite primary key)                                      |
+| `books`                        | Bibliographic records with unique `slug` and one required UUID `signal_set_id`                                     |
+| `signal_set_statistics`        | One lifetime `delivery_count` counter per set; every successful signals-page request counts once                   |
+| `signal_proposals`             | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved |
+| `users`                        | Identity from OAuth issuer + subject, without passwords or access tokens                                           |
+| `review_sessions`              | Durable multi-delivery logical review with owner, profile snapshot, visibility and lifecycle                       |
+| `signal_deliveries`            | Individual issued batch, idempotency receipt, Free/Premium state and project context                               |
+| `review_session_statistics`    | Bounded, rebuildable count buckets for one logical review                                                          |
+| `publications`                 | Reusable typed source bibliography, independent of curated books                                                   |
+| `signal_publications`          | Published signal ↔ publication M:N associations                                                                    |
+| `signal_proposal_publications` | Moderation proposal ↔ publication M:N associations                                                                 |
+| `review_checks`                | One atomic row **per signal served in a delivery**, with individual findings and report status                     |
+| `subscriptions`                | Provider-backed paid entitlement snapshot                                                                          |
+| `signal_statistics`            | Lifetime issuance counts plus reported-result counts, grouped by signal, parameter and value                       |
 
-The earlier credit economy (`credit_transactions`, `accessType`, `rewardEligible`, `currentBatchNumber`, `batchNumber`, `finish_review`) is obsolete. There are **no credits and no batch orchestration**. A signal-delivery request is represented by a single `review_sessions` row and N `review_checks` rows.
+The earlier credit economy (`credit_transactions`, `accessType`, `rewardEligible`, `currentBatchNumber`, `batchNumber`, `finish_review`) is obsolete. There are **no credits**. A review session may own multiple `signal_deliveries`; standalone batches have `review_session_id=NULL`. Each issued delivery owns N review checks.
 
 ## Library / book attribution
 
@@ -28,16 +33,24 @@ may exist without a book, but a book cannot exist without its set. The set ID
 is stored on `books` (not on `signal_sets`).
 
 Book signal membership is represented by `books.signal_set_id` →
-`signal_set_members(set_id, signal_id)`. A signal may belong to zero, one or many sets; duplicate memberships are blocked by the composite primary key. Bibliographic evidence remains in
-`signals.supporting_publications` for books, articles, and other sources.
-No separate book-to-signal relationship type is maintained.
+`signal_set_members(set_id, signal_id)`. A signal may belong to zero, one or many sets; duplicate memberships are blocked by the composite primary key. Bibliographic evidence is kept in relational `publications` with `signal_publications` links, not in signals JSONB. The curated `books` table remains independently modeled.
 `BookAuthoring_Schema` validates book metadata before insertion.
 
 The current database is empty. Generate and apply the canonical Drizzle schema only to a new PostgreSQL database. Do not apply legacy migration/backfill scripts. No live import is performed by this repository change.
 
+**Safe database startup:** `db:init:fresh` checks the target database schema is empty **before**
+running Drizzle `db:push`; it refuses any pre-existing tables, views, sequences,
+enums or routines without modifying them. `db:start` initializes only an
+empty local database; subsequent starts verify the existing schema without
+running `db:push`. `db:verify` performs read-only checks against every
+table exported by the **canonical Drizzle schema** (automatically including
+new tables) and checks the required custom SQL triggers. A partially
+initialized database fails closed and requires explicit recovery, never
+automatic destructive schema modification.
+
 ## Set-specific review analytics
 
-`review_sessions.signal_set_id` is a nullable foreign key to `signal_sets`,
+`signal_deliveries.signal_set_id` is a nullable foreign key to `signal_sets`,
 populated on future MCP deliveries explicitly requested with a setId. Historic
 sessions remain NULL; never infer historical set attribution from signal overlap.
 The set foreign key is now a UUID. Install it through the canonical fresh-schema bootstrap.
@@ -70,12 +83,12 @@ is internal and requires no extra public endpoint or generated Zod schema.
 
 ## Request lifecycle: free or premium
 
-- **Free `get_signals`:** authenticates the user, checks for a previously issued `review_sessions` row with `isPremium=false` and `isReported=false`. If one exists, do not issue new signals. Return `REPORT_REQUIRED` and explain which signal checks and project-context fields are still missing. A partial unique index on `review_sessions.user_id` where these booleans are false prevents racing requests from creating two pending free deliveries.
+- **Free `get_signals`:** authenticates the user, checks for a previously issued `signal_deliveries` row with `isPremium=false` and `isReported=false`. If one exists, do not issue new signals. Return `REPORT_REQUIRED` and explain which signal checks and project-context fields are still missing. A partial unique index on `signal_deliveries.user_id` where these booleans are false prevents racing requests from creating two pending free deliveries.
 - **`report`:** accepts partial reports and fills previously unreported `review_checks` rows plus missing project-context facets. Each submitted check object has all required fields. Only previously issued `signalId` values for the authenticated request owner are accepted. A reported check is immutable: later payloads for that signal are ignored, even if values differ. Previously provided project-context facets and company also use first-write-wins; the same request ID supports subsequent partial reports and retries without overwrites.
 - **Premium `get_signals_premium`:** the service must verify a valid subscription **before** creating a request with `isPremium=true`. This is a per-request snapshot, not a replacement for subscription verification. Premium requests never block on `isReported` and never require telemetry.
 - **`add_signal`:** creates a `signal_proposals` row with `status='pending'`. Approval must be an explicit editorial action, separately creating a published `signals` record.
 
-Use `requestId` (the `review_sessions.id`) to correlate a delivery and its checks. Request IDs alone are not authorization credentials.
+Use `requestId` (a `signal_deliveries.id`) to correlate a delivery and its checks; `reviewSessionId` identifies a separate logical review. Request IDs alone are not authorization credentials.
 
 ## Two separate report states
 
@@ -90,17 +103,17 @@ Use `requestId` (the `review_sessions.id`) to correlate a delivery and its check
 
 Each answered check has `reportedAt`. A `served` row has `reportedAt=null`. Other outcome columns are null unless the checked signal has a relevant finding. `userVerdict` (assessment of a suspected finding) and `fixStatus` (decision to remediate) remain independent. `fixStatus` is valid only for `confirmed` or `trivial` verdicts. `withheld` and `skipped` must not count as `not-found` when aggregating statistics.
 
-`review_sessions.isReported` is a stored completion flag, initially `false`, that becomes `true` when **both** conditions hold:
+`signal_deliveries.isReported` is a stored completion flag, initially `false`, that becomes `true` when **both** conditions hold:
 
 1. At least one signal was issued, and **every** issued `review_checks` row has `checkStatus != 'served'`.
 2. Every one of the six project-context facets is present: `languages`, `frameworks`, `runtimes`, `ecosystems`, `tools`, `agentEnvironments`. A value of `'withheld'` is present/complete; a missing facet is not. Empty arrays are explicit disclosed values, distinct from `withheld`.
 3. A `company` response has been provided: a user-authorized name or `'withheld'`. `company = NULL` means this part of the report is still missing.
 
-`isReported=true` always corresponds to non-null `reportedAt`; their consistency is checked by PostgreSQL. **This is not a PostgreSQL-generated column or trigger.** `syncReviewReportedState` is exported from the restricted package. The eventual MCP `report` handler must call it **within the same database transaction**, after updating the checks and merging the six context facets. It recomputes `isReported` from actual rows, and sets/clears `reportedAt` accordingly. Lock the session row before applying updates to prevent concurrent reports or requests racing with state reconciliation. A partial report cannot mark the session as complete.
+`isReported=true` always corresponds to non-null `reportedAt`; their consistency is checked by PostgreSQL. **This is not a PostgreSQL-generated column or trigger.** `syncReviewReportedState` is exported from the restricted package. The MCP `report` handler calls it **within the same database transaction**, after updating the checks and merging the six context facets. It recomputes `isReported` from actual rows, and sets/clears `reportedAt` accordingly. Lock the session row before applying updates to prevent concurrent reports or requests racing with state reconciliation. A partial report cannot mark the session as complete.
 
 The `REPORT_REQUIRED` error should return `requestId`, remaining `review_checks` with names and summaries from `signals`, progress counts, missing context fields, and a `missingCompany` boolean. Instruct the agent to ask its user for permission to send reports, present the free-with-report and premium-without-report options, and explain that every result/context field can be set to `withheld` instead of revealing private data. The response must remain useful after a lost or changed agent context.
 
-The canonical safe `createReportRequiredError` response constructor and `REPORT_REQUIRED_AGENT_MESSAGE` are exported from `@iron-bro/db/safe`. They additionally instruct the agent: **if it cannot reliably determine a parameter, it must ask its human rather than inventing it**, including provider/model/version, the agent or harness, execution platform, agent environment, and project technology stack or company. Do not claim a self-reported model/harness identity is verified. Where the schema supports it, `withheld` remains a valid outcome when the human cannot confirm or declines disclosure; unknown optional runtime metadata should otherwise be omitted. The MCP server must supply real pending data and use this canonical message when it implements `REPORT_REQUIRED` (there is no deployed MCP handler yet).
+The canonical safe `createReportRequiredError` response constructor and `REPORT_REQUIRED_AGENT_MESSAGE` are exported from `@iron-bro/db/safe`. They additionally instruct the agent: **if it cannot reliably determine a parameter, it must ask its human rather than inventing it**, including provider/model/version, the agent or harness, execution platform, agent environment, and project technology stack or company. Do not claim a self-reported model/harness identity is verified. Where the schema supports it, `withheld` remains a valid outcome when the human cannot confirm or declines disclosure; unknown optional runtime metadata should otherwise be omitted. The MCP server must supply real pending data and use this canonical message when it implements `REPORT_REQUIRED` (the report handler is implemented under `backend/server/services/mcp`).
 
 ## MCP reporting contract
 
@@ -130,45 +143,66 @@ The canonical safe `createReportRequiredError` response constructor and `REPORT_
 
 Each **submitted** check has all fields, but the `checks` list can be partial and `projectContext` can contain only some of the six facets. At least one check, context facet or company value must be supplied. Company may be sent in a later partial report, but is needed to complete the free report; `'withheld'` is accepted. A complete privacy-preserving report may set `company` and every context facet to `withheld` and every check's `checkStatus`, `finding`, `userVerdict`, `fixStatus`, `userNote` to `withheld`. This legitimately unblocks free requests without adding fabricated checked/not-found statistics. On persistence, `withheld` and `skipped` are stored explicitly in every reported check field; `null` is reserved for an unreported (`served`) check. The raw `userNote` remains private. Strict validation rejects duplicate signal IDs, extra fields and inconsistent status combinations.
 
-The report content is intended primarily for **aggregate signal frequency and usefulness statistics**. Company names are an **explicit, opt-in exception** for possible future attribution; ask the human before sending a company name, never derive it from repository metadata or code, and let the human use `'withheld'` instead. Store a supplied company on `review_sessions.company`, not on every atomic `review_checks` row. Do not send source code, repository names, file paths, secrets or raw logs. Rare technology combinations and company names can be identifying, so public statistics must use privacy thresholds, avoid exposing per-account reports, and keep company identity private by default.
+The report content is intended primarily for **aggregate signal frequency and usefulness statistics**. Company names are an **explicit, opt-in exception** for possible future attribution; ask the human before sending a company name, never derive it from repository metadata or code, and let the human use `'withheld'` instead. Store a supplied company on `signal_deliveries.company`, not on every atomic `review_checks` row. Do not send source code, repository names, file paths, secrets or raw logs. Rare technology combinations and company names can be identifying, so public statistics must use privacy thresholds, avoid exposing per-account reports, and keep company identity private by default.
 
 **Company attribution is self-reported and unverified.** A report containing `company: 'Netflix'` must not be presented as confirmed work by Netflix, employment, endorsement, or independent validation of a finding. An eventual company-backed credibility badge or public company name requires a separate, verified and consented process, beyond the current DB/MCP contract. Agent output is self-reported and not independently verified by virtue of being submitted.
 
-## Explicit publication and reporter decisions
+## Normalized publications and explicit attribution
 
-Both `signals` and `signal_proposals` have two **nullable JSONB storage fields**, with no extra tables. However, at **signal/proposal authoring time both keys are mandatory**: the author must deliberately provide attribution or explicitly enter `null` to confirm there is none / they decline to provide it. Omitting either key is a validation error. This prevents agents from saving effort by simply omitting the question.
+A publication with a canonical HTTP(S) URL is unique by **(type, URL)**. Subsequent submissions with the
+same identity enrich missing optional metadata without changing existing values; incompatible metadata or
+changed title returns an explicit conflict for editorial resolution, not a second publication. Distinct
+editions must have distinct edition URLs or be curated separately without shared URLs. Trusted imports
+reuse existing proposal sources, retain DB-issued UUIDs and adopt the editorial slug **only when the existing slug is a temporary `submitted-<SHA256>` proposal identity**. Once an editorial slug has been assigned, it is a stable lookup key and cannot be silently renamed by importing another seed with the same (type, URL); conflicting editorial identities fail transactionally. The temporary namespace is reserved and cannot be used for authored publication seeds.
+For a trusted re-import, an omitted or null source URL means **no new URL
+information**, not a request to delete the existing canonical URL. The importer
+preserves the stored URL, UUID and existing associations; an explicit conflicting
+URL is rejected. There is no implicit URL-deletion operation in catalog import.
 
-```ts
-{
-    supportingPublications: [
-        { title: 'A related research publication', link: 'https://example.org/research' }
-    ],
-    reporter: {
-        firstName: 'Ada',
-        lastName: 'Lovelace',
-        linkedinUrl: 'https://www.linkedin.com/in/example-profile'
-    }
-}
-```
+`publications` stores reusable, typed bibliography with a DB-generated UUID, unique editorial
+`slug`, `publication_type` (book/article), `title`, optional URL/year/publisher/authors and
+`created_at`. `signal_publications` and `signal_proposal_publications` enforce M:N relations
+with composite PKs. A single publication may support many signals; a single signal may cite
+both books and articles. Curated `books` stay independent, without automatic synchronization.
 
-When attribution is intentionally unavailable, the correct authoring payload is:
+Published signal seeds explicitly declare `supportingPublications: ['publication-slug']` or
+`supportingPublications: null`, while external proposals submit typed source metadata or
+`null`. Both reject an omitted decision or `[]`. The trusted importer resolves slugs
+transactionally and reconciles associations on every import; clients never choose database IDs.
+A publisher/source citation alone is not proof of author affiliation or endorsement.
 
-```ts
-{
-    supportingPublications: null,
-    reporter: null,
-}
-```
+Reporter attribution is separate: source authors do not automatically become credited signal
+discoverers. Explicit per-proposal consent is required before associating a reporter profile;
+`reporter` JSONB is retained only for historical self-reported attribution snapshots.
 
-`supportingPublications` is a list of independent source citations. Each entry requires a non-blank title (max 300 characters) and an HTTP(S) URL. `reporter` identifies the **claimed discoverer of the catalog signal**, not the reviewer who ran a specific `review_checks` row. If present, it requires first name, last name (max 100 characters each), and an HTTPS personal LinkedIn profile URL. Both fields must be explicitly supplied at authoring time. `supportingPublications: null` indicates a deliberate choice to provide no publications; `reporter: null` indicates a deliberate choice not to name a reporter. A provided publications array must contain **at least one** valid reference: `[]` is rejected to make absence explicit. The author should investigate available publications and ask the human if attribution is uncertain, rather than automatically choosing `null`.
+## Review-session statistics
 
-The browser-safe `SignalAttribution_Schema`, `SignalSupportingPublication_Schema`, `SignalReporter_Schema` and inferred types are exported from `@iron-bro/db/safe`. **Use `SignalAuthoring_Schema` / `SignalProposalAuthoring_Schema` when creating catalog entries**, not the raw generated database Insert schemas; these two strict wrappers incorporate the required nullable attribution fields while retaining the existing generated entity field validators. The field metadata lives in `signalConstraints` and is reused by `signalProposalConstraints`. **Validate these two JSONB fields using `SignalAttribution_Schema` before inserting proposals or publishing signals.** Drizzle's generated insert/select schema for JSONB does not itself enforce the nested title/URL/profile rules; database `CHECK` constraints only enforce the top-level JSONB array/object types. **SQL NULL cannot tell an omitted column apart from an explicitly submitted NULL**, so PostgreSQL alone does not enforce the author's explicit choice. The service must validate the entire input with the strict authoring schema before inserting or approving a record. There is no deployed MCP handler yet.
+`review_session_statistics` has PK `(review_session_id, parameter, value)` and nonnegative
+bigint counts. Logical review issuance increments served/delivery counters and recalculates
+the **exact distinct** signal count within the same transaction; first-write reporting
+moves served checks into the appropriate checked/skipped/withheld buckets and adds
+eligible finding, verdict and feedback counters. Repeated idempotent issuance/reporting
+must not change counts. Shared, owner, completed and CI reads use these bounded counters;
+raw deliveries/checks remain the canonical facts. No aggregate is written for standalone
+deliveries. `review_sessions.results_snapshot` is removed and
+`rebuildReviewSessionStatistics` is an internal transaction-scoped recovery routine.
+Observed-v1 score semantics and null denominators remain unchanged.
 
-Because reporter details may become public alongside a published signal, the submission/publishing workflow must obtain the reporter's permission to display the name and LinkedIn URL. Do not infer a reporter from a company, source code, or a tool invocation. Publication links and LinkedIn profiles are unverified attribution and **do not automatically prove authorship, corporate endorsement or finding validity**; moderation may verify references separately.
+## Intentional JSONB fields
+
+- `review_sessions.profile_snapshot`: captures saved profile configuration/revision at review creation
+- `signal_deliveries.selection_snapshot`: delivery-specific effective filters and sampling metadata
+- `signal_deliveries.issuance_response`: original validated idempotency receipt, **never the sharePath bearer token**
+- `review_profiles.config`: owner-edited compact preferences
+- `signal_deliveries.project_context`: consented, incremental technology disclosures
+- `signals.reporter` and `signal_proposals.reporter`: historical editorial self-reported attribution
+
+All nested JSONB requires full write-boundary Zod validation. No arbitrary raw JSON is accepted
+as publication relations or session-statistics authority.
 
 ## Signal taxonomy and provenance
 
-Signals and proposals use **one** required `category` from PostgreSQL `signal_primary_category` (13 problem classes) and a nonempty `areas` array from PostgreSQL `signal_area` (23 review surfaces). `cross-cutting` must stand alone. The stored category enum uses the three-letter `SignalCategoryCode` values (e.g. `ARC`, `SEC`); `signalCategoryCodeByCategory` maps historical slugs for migration and presentation. PostgreSQL generates a UUID and a per-category numeric index for each published INSERT. Public codes such as `ARC-001` are derived, never stored. Technology facets remain open `text[]`; `['agnostic']` is exclusive for languages/frameworks.
+Signals and proposals use **one** required `category` from PostgreSQL `signal_primary_category` (13 problem classes) and a nonempty `areas` array from PostgreSQL `signal_area` (23 review surfaces). `cross-cutting` must stand alone. The stored category enum uses the three-letter `SignalCategoryCode` values (e.g. `ARC`, `SEC`); `signalCategoryLabels` contains display names; there is no legacy data conversion. PostgreSQL generates a UUID and a per-category numeric index for each published INSERT. Public codes such as `ARC-001` are derived, never stored. Technology facets remain open `text[]`; `['agnostic']` is exclusive for languages/frameworks.
 
 Legacy catalog metadata (`legacyId`, `basis`, `conversationContext`, `catalogVersion`) is omitted from the database. The separate historical Markdown catalog is not edited. Optional self-reported AI model metadata does not constitute verified model provenance.
 
@@ -206,7 +240,7 @@ const customLanguage: Language = 'brand-new-language'; // Also valid
 const customFramework: Framework = 'brand-new-framework'; // Also valid
 ```
 
-The six `signals` and `signal_proposals` columns remain PostgreSQL `text[]` and use the extensible `TechnologyFacetArray<K>` TypeScript types. Likewise, `review_sessions.projectContext` accepts per-facet open strings or `withheld`, and `ReviewProjectContextPatch_Schema` accepts arbitrary non-empty string values. No DB or generated Zod schema should reject an unlisted technology. `['agnostic']` remains an exclusive marker for `languages` and `frameworks` in the catalog tables.
+The six `signals` and `signal_proposals` columns remain PostgreSQL `text[]` and use the extensible `TechnologyFacetArray<K>` TypeScript types. Likewise, `signal_deliveries.projectContext` accepts per-facet open strings or `withheld`, and `ReviewProjectContextPatch_Schema` accepts arbitrary non-empty string values. No DB or generated Zod schema should reject an unlisted technology. `['agnostic']` remains an exclusive marker for `languages` and `frameworks` in the catalog tables.
 
 The `RefinementConfig` type supports optional string/array limits, formatting and normalization metadata for future uses. **TypeScript `satisfies` does not enforce constraints at runtime.** Only constraints actively consumed by Drizzle/Zod are enforced; adding new refinements requires wiring them to the relevant runtime/database validator rather than assuming that Drizzle-to-Zod generation interprets all config metadata. Open-ended fields remain open-ended; no arbitrary validation limits or obsolete enum values were introduced.
 
@@ -224,7 +258,10 @@ npm run app:build
 npm run db:generate
 ```
 
-The Iron Bro database is empty. Generate a reviewed initial schema for a new PostgreSQL instance, then install the PR #86 category-index trigger. No historical migration/compatibility code is required, and no live database was modified by this PR.
+The database is not yet provisioned. With DATABASE_URL set, run `npm run -w @iron-bro/db db:init:fresh`
+to push current Drizzle declarations and install mandatory PostgreSQL signal-index allocation and
+identity-immutability triggers. `npm run db:start` performs equivalent fresh local Docker
+initialization. Do not use historical data migrations or the absent 0000 migration file.
 
 ## Per-signal statistics
 

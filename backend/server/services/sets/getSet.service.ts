@@ -3,6 +3,7 @@ import { SignalSets_Table, SignalSetMembers_Table, Signals_Table } from '@iron-b
 import { GetSignalSet_Output_Schema } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { signalSummaryProjection } from '../signals/signal.projection.js';
+import { deriveSignalSetCoverage } from './setMetadata.js';
 
 /** One bounded membership query; compose categories from its actual published signals. */
 export async function getSignalSet(id: string) {
@@ -14,13 +15,7 @@ export async function getSignalSet(id: string) {
         .innerJoin(Signals_Table, eq(SignalSetMembers_Table.signalId, Signals_Table.id))
         .where(eq(SignalSetMembers_Table.setId, id))
         .orderBy(asc(Signals_Table.name), asc(Signals_Table.id));
-    const counts = new Map<string, number>();
-    for (const signal of signals) {
-        counts.set(signal.category, (counts.get(signal.category) ?? 0) + 1);
-    }
-    const categories = [...counts.entries()]
-        .map(([category, count]) => ({ category, count }))
-        .sort((a, b) => b.count - a.count || a.category.localeCompare(b.category));
+    const { areas, categories } = deriveSignalSetCoverage(signals);
     return GetSignalSet_Output_Schema.parse({
         id: set.id,
         slug: set.slug,
@@ -28,6 +23,7 @@ export async function getSignalSet(id: string) {
         description: set.description,
         signalCount: signals.length,
         categories,
+        areas,
         signals,
     });
 }

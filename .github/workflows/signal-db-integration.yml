@@ -19,7 +19,11 @@ permissions:
 jobs:
     postgres:
         name: Fresh PostgreSQL Schema and Production Checks
-        if: ${{ github.event.pull_request.draft == false }}
+        if: >-
+            ${{
+                github.event.pull_request.draft == false ||
+                contains(github.event.pull_request.body, '<!-- ci:production-quality -->')
+            }}
         runs-on: ubuntu-latest
         timeout-minutes: 35
         env:
