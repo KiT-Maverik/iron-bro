@@ -183,7 +183,7 @@ test(
             const counterAfter = await client.query<{ last_index: string }>(
                 "SELECT last_index::text FROM signal_category_counters WHERE category='ARC'",
             );
-            assert.deepEqual(counterAfter.rows, counterBefore, 'no extra published index allocation');
+            assert.deepEqual(counterAfter.rows, counterBefore.rows, 'no extra published index allocation');
             assert.equal(
                 (await client.query<{ count: string }>('SELECT count(*) FROM signals')).rows[0]!.count,
                 '2',
