@@ -110,3 +110,42 @@ test('legacy schema: atomic migration preserves IDs, references, memberships and
     assert.equal(newSignal.rows[0]!.index, 3);
     await assert.rejects(db.query(migrationSql('migrateSignalIdentityLegacy.sql')));
 }));
+
+test('legacy migration covers all thirteen category slugs without fallback mapping', {
+    skip: !connectionString,
+}, async () => withSchema(async (db) => {
+    const categories = [
+        ['ai-engineering','AIE'], ['architecture','ARC'], ['code-quality','CDQ'],
+        ['maintainability','MNT'], ['correctness','CRS'], ['security','SEC'],
+        ['performance','PRF'], ['reliability','RLB'], ['test-quality','TST'],
+        ['accessibility','ALY'], ['user-experience','UXP'], ['observability','OBS'],
+        ['engineering-efficiency','EFC'],
+    ] as const;
+    const legacyValues = categories.map(([slug]) => "'" + slug + "'").join(',');
+    await db.query('CREATE TYPE signal_primary_category AS ENUM (' + legacyValues + ')');
+    await db.query([
+        'CREATE TABLE signals(id text PRIMARY KEY,category signal_primary_category NOT NULL,',
+        'source text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());',
+        'CREATE TABLE signal_proposals(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),',
+        'category signal_primary_category NOT NULL,status text NOT NULL,reviewed_at timestamptz,approved_signal_id text REFERENCES signals(id));',
+        'CREATE TABLE review_checks(review_session_id uuid NOT NULL,signal_id text NOT NULL REFERENCES signals(id));',
+        'CREATE TABLE signal_statistics(signal_id text NOT NULL REFERENCES signals(id),parameter text NOT NULL,value text NOT NULL);',
+        'CREATE TABLE signal_sets(id text PRIMARY KEY,signal_ids text[] NOT NULL DEFAULT ARRAY[]::text[]);',
+    ].join('\n'));
+    for (const [slug, code] of categories) {
+        await db.query('INSERT INTO signals(id,category,source) VALUES ($1,$2,$3)',
+            ['legacy-' + code, slug, 'human']);
+    }
+    await db.query(migrationSql('migrateSignalIdentityLegacy.sql'));
+    const migrated = await db.query<{ category: string; index: number }>(
+        'SELECT category::text,"index" FROM signals ORDER BY category',
+    );
+    assert.equal(migrated.rowCount, 13);
+    assert.deepEqual(migrated.rows.map((row) => row.category).sort(),
+        categories.map(([,code]) => code).sort());
+    assert.ok(migrated.rows.every((row) => row.index === 1));
+    const proposals = await db.query<{ categories: string[] }>(
+        "SELECT enum_range(NULL::signal_primary_category)::text[] AS categories",
+    );
+    assert.equal(proposals.rows[0]!.categories.length, 13);
+}));
