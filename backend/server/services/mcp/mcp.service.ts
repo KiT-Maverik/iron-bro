@@ -638,15 +638,15 @@ function proposalPublicationSlug(publication: {
     publisher?: string | null;
     authors?: string[] | null;
 }) {
-    const key = publication.url
-        ? JSON.stringify([publication.type, new URL(publication.url).href])
-        : JSON.stringify([
-              publication.type,
-              publication.title,
-              publication.year ?? null,
-              publication.publisher ?? null,
-              publication.authors ?? null,
-          ]);
+    // A URL alone is not an identity: editions, titles, author/publisher and type matter.
+    const key = JSON.stringify([
+        publication.type,
+        publication.title,
+        publication.url ? new URL(publication.url).href : null,
+        publication.year ?? null,
+        publication.publisher ?? null,
+        publication.authors ?? null,
+    ]);
     return 'submitted-' + createHash('sha256').update(key).digest('hex');
 }
 
@@ -681,26 +681,27 @@ export async function proposeSignal(raw: AddSignalApi_Request, userId: string) {
                 publisher: source.publisher ?? null,
                 authors: source.authors ?? null,
             };
-            await tx
-                .insert(Publications_Table)
-                .values({ slug, ...metadata })
-                .onConflictDoNothing();
-            const [stored] = await tx
-                .select()
-                .from(Publications_Table)
-                .where(eq(Publications_Table.slug, slug))
-                .limit(1);
-            if (
-                !stored ||
-                Object.entries(metadata).some(
-                    ([key, value]) =>
-                        JSON.stringify(stored[key as keyof typeof stored] ?? null) !== JSON.stringify(value),
-                )
-            ) {
+            // Share a matching trusted publication even if its editorial slug differs
+            // from the server-generated proposal slug. Never deduplicate by title alone.
+            await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${slug}, 0))`);
+            const sameUrlCandidates = metadata.url
+                ? await tx.select().from(Publications_Table).where(eq(Publications_Table.url, metadata.url))
+                : [];
+            const identical = (candidate: typeof Publications_Table.$inferSelect) =>
+                Object.entries(metadata).every(([key, value]) =>
+                    JSON.stringify(candidate[key as keyof typeof candidate] ?? null) === JSON.stringify(value));
+            let stored = sameUrlCandidates.find(identical);
+            if (!stored) {
+                await tx.insert(Publications_Table).values({ slug, ...metadata }).onConflictDoNothing();
+                const [resolved] = await tx.select().from(Publications_Table)
+                    .where(eq(Publications_Table.slug, slug)).limit(1);
+                stored = resolved;
+            }
+            if (!stored || !identical(stored)) {
                 throw new McpHttpError(
                     409,
                     'PUBLICATION_CONFLICT',
-                    'Source URL matches an existing publication with different metadata; editorial reconciliation is required',
+                    'Conflicting publication identity; editorial reconciliation is required',
                 );
             }
             await tx
