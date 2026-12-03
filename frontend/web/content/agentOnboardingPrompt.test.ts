@@ -10,6 +10,7 @@ test('onboarding prompt exposes official site and separate backend URLs without 
     });
 
     assert.match(prompt, /https:\/\/example\.com\/api\/agents\/home/);
+    assert.match(prompt, /https:\/\/example\.com\/api\/agents\/use-cases/);
     assert.match(prompt, /https:\/\/example\.com\/api\/agents\/qa/);
     assert.match(prompt, /https:\/\/example\.com\/llms\.txt/);
     assert.match(prompt, /https:\/\/example\.com\/api\/mcp/);
