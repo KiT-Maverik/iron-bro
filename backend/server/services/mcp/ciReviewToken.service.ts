@@ -4,6 +4,7 @@ import { ReviewCiTokens_Table, ReviewSessions_Table } from '@iron-bro/db/restric
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { getReviewSession } from './reviewSession.service.js';
+import { requireActivePremium } from './reviewProfile.service.js';
 
 const tokenPattern = /^ibci_[a-f0-9]{64}$/;
 
@@ -11,7 +12,8 @@ export async function issueReviewCiToken(
     input: { reviewSessionId: string; expiresInDays?: number },
     userId: string,
 ) {
-    // Confirm ownership BEFORE generating or storing an access credential.
+    // CI Quality Gate tokens are Premium-only, enforced at the service boundary.
+    await requireActivePremium(userId);
     await getReviewSession({ reviewSessionId: input.reviewSessionId }, userId);
     const token = `ibci_${randomBytes(32).toString('hex')}`;
     const expiresAt = new Date(Date.now() + (input.expiresInDays ?? 30) * 86400000);

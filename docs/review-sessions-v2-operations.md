@@ -27,7 +27,7 @@
 
 - Public `get_sets` and catalog APIs expose no private set membership or owner profiles. Private sets contain only already-published signal IDs; Premium is required to select from them, and owner read remains private after downgrade.
 - Dashboard login starts with MCP `create_web_login_code`; enter the 256-bit one-time code in the HTTPS `/reviews/login` form. The Next.js server exchanges it for a 7-day HttpOnly, SameSite=Lax cookie; server credentials are never exposed to the browser.
-- Free reviews receive an unlisted share link; Premium reviews are private by default and require explicit sharing. The public projection returns aggregate counters only, never reviewer identity, notes, company, project context, individual signal IDs or private set membership. Response headers disable caching and search indexing.
+- Free reviews receive an unlisted share link; Premium reviews are private by default and require explicit sharing. Revoking a Free link removes the token but keeps the review `unlisted` (never Premium `private`). Revocation is allowed after subscription expiry for privacy. Issuing new CI Quality Gate tokens requires an active Premium subscription. The public projection returns aggregate counters only, never reviewer identity, notes, company, project context, individual signal IDs or private set membership. Response headers disable caching and search indexing.
 - Never commit or log login codes, share URLs, CI tokens or raw report submissions.
 
 ## Metrics and CI integration

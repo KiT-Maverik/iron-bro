@@ -69,7 +69,9 @@ export async function updateReviewSharing(reviewSessionId:string,userId:string,a
         )).for('update').limit(1);
         if (!row) throw new McpHttpError(404,'REVIEW_NOT_FOUND','Review not found');
         if (action==='disable') {
-            await tx.update(ReviewSessions_Table).set({ visibility:'private',shareTokenHash:null })
+            // Link revocation is available to every owner, but Free-created reviews
+            // never transition into Premium-only private visibility.
+            await tx.update(ReviewSessions_Table).set({ visibility:row.createdTier==='free'?'unlisted':'private',shareTokenHash:null })
                 .where(eq(ReviewSessions_Table.id,row.id));
             return { sharing:false, sharePath:null };
         }

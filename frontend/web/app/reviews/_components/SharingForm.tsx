@@ -11,7 +11,8 @@ export function SharingForm({id,sharing,allowed}:{id:string;sharing:boolean;allo
         <h2>Unlisted sharing</h2>
         <p className={styles.hint}>Anyone with an unlisted link can read only aggregated review statistics.
             Private notes, profile defaults, account identity and signal-set membership are never included.
-            Rotating the link immediately invalidates the old link.</p>
+            Rotating the link immediately invalidates the old link. Disabling a link revokes access;
+            Free-created reviews remain unlisted and can issue another link later.</p>
         <p>Sharing is currently <strong>{sharing?'enabled':'disabled'}</strong>.</p>
         {allowed?<form action={submit} className={styles.actions}>
             <input type="hidden" name="id" value={id} />
