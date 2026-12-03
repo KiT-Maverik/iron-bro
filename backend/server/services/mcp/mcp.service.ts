@@ -1,9 +1,11 @@
 import { and, asc, count, eq, gt, sql, type SQL } from 'drizzle-orm';
+import { createHash, randomBytes } from 'node:crypto';
 import {
     createReportRequiredError,
     ReviewChecks_Table,
     SignalDeliveries_Table,
     ReviewProfiles_Table,
+    ReviewSessions_Table,
     SignalProposals_Table,
     Signals_Table,
     SignalStatistics_Table,
@@ -19,6 +21,7 @@ import {
     AddSignalApi_Response_Schema,
     GetSignalsApi_Response_Schema,
     GetSignalsPremiumApi_Response_Schema,
+    GetReviewSignalsApi_Response_Schema,
     ReportApi_Response_Schema,
 } from '@iron-bro/contracts/api';
 import type { AddSignalApi_Request, GetSignalsApi_Request, ReportApi_Request } from '@iron-bro/contracts/api';
@@ -91,7 +94,12 @@ const checkIdentityExists = async (executor: typeof db, userId: string) => {
     if (!user) throw new McpHttpError(403, 'UNKNOWN_USER', 'MCP account is not provisioned');
 };
 
-export async function deliverSignals(input: GetSignalsApi_Request, userId: string, isPremium: boolean) {
+export async function deliverSignals(
+    input: GetSignalsApi_Request,
+    userId: string,
+    isPremium: boolean,
+    reviewSessionId?: 'new' | string,
+) {
     if (!input.category && !input.area && !input.setId && !input.reviewProfileId) {
         throw new McpHttpError(400, 'FILTER_REQUIRED', 'Provide category, area, setId, or an authorized Review Profile');
     }
@@ -106,6 +114,16 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
             .where(eq(Users_Table.id, userId))
             .limit(1);
         if (!user) throw new McpHttpError(403, 'UNKNOWN_USER', 'MCP account is not provisioned');
+        let logicalReview: typeof ReviewSessions_Table.$inferSelect | undefined;
+        if (reviewSessionId && reviewSessionId !== 'new') {
+            [logicalReview] = await tx.select().from(ReviewSessions_Table).where(and(
+                eq(ReviewSessions_Table.id, reviewSessionId), eq(ReviewSessions_Table.userId, userId),
+            )).for('update').limit(1);
+            if (!logicalReview) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
+            if (logicalReview.status !== 'open') throw new McpHttpError(409, 'REVIEW_CLOSED', 'Review is not open');
+            if (logicalReview.visibility === 'private' && !isPremium)
+                throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'A private review requires verified Premium');
+        }
         const [profile] = await tx
             .select({ userId: ReporterProfiles_Table.userId })
             .from(ReporterProfiles_Table)
@@ -224,10 +242,24 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
         if (!signals.length)
             throw new McpHttpError(404, 'NO_SIGNALS', 'No signals remain for the selected filters and cursor');
 
+        let sharePath: string | undefined;
+        if (reviewSessionId === 'new') {
+            const token = isPremium ? null : randomBytes(32).toString('hex');
+            const [created] = await tx.insert(ReviewSessions_Table).values({
+                userId, reviewProfileId: savedProfile?.id ?? null,
+                profileSnapshot: savedProfile ? { ...savedProfile.config, revision: savedProfile.revision } : null,
+                visibility: isPremium ? 'private' : 'unlisted',
+                shareTokenHash: token ? createHash('sha256').update(token).digest('hex') : null,
+            }).returning();
+            if (!created) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not create logical review');
+            logicalReview = created;
+            if (token) sharePath = `/reviews/share/${token}`;
+        }
         const [session] = await tx
             .insert(SignalDeliveries_Table)
             .values({
                 userId, isPremium, signalSetId: effective.setId ?? null,
+                reviewSessionId: logicalReview?.id ?? null,
                 reviewProfileId: savedProfile?.id ?? null,
                 selectionSnapshot: { filters: effective, profileRevision: savedProfile?.revision ?? null },
             })
@@ -256,10 +288,12 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
         const result = {
             requestId: session.id, isPremium, signals, pagination, hasReporterProfile,
             ...(includeEffectiveFilters ? { effectiveFilters: expandedFilters } : {}),
+            ...(logicalReview ? { reviewSessionId: logicalReview.id } : {}),
+            ...(sharePath ? { sharePath } : {}),
         };
-        const validated = isPremium
-            ? GetSignalsPremiumApi_Response_Schema.parse(result)
-            : GetSignalsApi_Response_Schema.parse(result);
+        const validated = logicalReview
+            ? GetReviewSignalsApi_Response_Schema.parse(result)
+            : isPremium ? GetSignalsPremiumApi_Response_Schema.parse(result) : GetSignalsApi_Response_Schema.parse(result);
         if (effective.setId) {
             // Count each successfully issued page, without agent/session/cursor deduplication.
             // The upsert shares the delivery transaction and increments atomically.
@@ -285,6 +319,12 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
             .for('update')
             .limit(1);
         if (!session) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found for authenticated account');
+        if (session.reviewSessionId) {
+            const [logicalReview] = await tx.select({ status: ReviewSessions_Table.status })
+                .from(ReviewSessions_Table).where(eq(ReviewSessions_Table.id, session.reviewSessionId))
+                .for('update').limit(1);
+            if (logicalReview?.status !== 'open') throw new McpHttpError(409, 'REVIEW_CLOSED', 'Finalized reviews cannot accept new reports');
+        }
 
         const checks = await tx
             .select()

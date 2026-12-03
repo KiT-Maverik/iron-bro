@@ -9,3 +9,5 @@ export { registerGetReporterProfile } from './getReporterProfile/getReporterProf
 export { registerCreateReporterProfile } from './createReporterProfile/createReporterProfile';
 
 export { registerGetReviewProfiles, registerSaveReviewProfile } from './reviewProfiles/reviewProfiles';
+
+export { registerGetReviewSignals, registerGetReviewSession, registerCompleteReviewSession } from './reviewSessions/reviewSessions';

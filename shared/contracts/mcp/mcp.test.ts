@@ -46,9 +46,12 @@ describe('MCP contract tools', () => {
     test('exports the available MCP tools with documented input and output fields', () => {
         assert.deepEqual(Object.keys(MCP_TOOL_DEFINITIONS).sort(), [
             'add_signal',
+            'complete_review_session',
             'create_reporter_profile',
             'get_reporter_profile',
             'get_review_profiles',
+            'get_review_session',
+            'get_review_signals',
             'get_sets',
             'get_signals',
             'get_signals_premium',
@@ -118,7 +121,7 @@ describe('MCP contract tools', () => {
             assert.equal(schema.safeParse({ categories: ['architecture'] }).success, false);
             assert.equal(schema.safeParse({ category: 'architecture', size: 10000 }).success, false);
             assert.equal(schema.safeParse({ category: 'architecture', exclude: ['AR-001'] }).success, false);
-            assert.equal(schema.safeParse({ category: 'architecture', architectureStyles: [] }).success, false);
+            assert.equal(schema.safeParse({ category: 'architecture', architectureStyles: [] }).success, true);
             assert.equal(schema.safeParse({ category: 'architecture', architectureStyles: ['other'] }).success, true);
             const json = z.toJSONSchema(schema, { io: 'input' });
             const properties = json.properties as Record<string, Record<string, unknown>>;

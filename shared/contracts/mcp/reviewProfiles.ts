@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { signalConstraints, safeDisplayNamePattern } from '@iron-bro/db/safe';
+import { signalConstraints, signalReporterConstraints } from '@iron-bro/db/safe';
 import { McpProjectContext_Schema } from './common';
 
 export const SamplingMode_Schema = z.enum(['random', 'balanced', 'unexplored', 'regression']);
@@ -35,8 +35,8 @@ export const GetReviewProfiles_Output_Schema = z.object({
 export const SaveReviewProfile_Input_Schema = z.object({
     profileId: z.uuid().optional().describe('Omit to create a new profile; provide to replace a saved profile.'),
     expectedRevision: z.number().int().positive().optional().describe('Required when updating: reject concurrent edits if revision differs.'),
-    name: z.string().trim().min(1).max(120).regex(safeDisplayNamePattern).describe('Private profile display name.'),
-    description: z.string().trim().min(1).max(500).regex(safeDisplayNamePattern).nullable().optional().describe('Optional private description; null clears it.'),
+    name: z.string().trim().min(1).max(120).regex(signalReporterConstraints.firstName.regex).describe('Private profile display name.'),
+    description: z.string().trim().min(1).max(500).regex(signalReporterConstraints.firstName.regex).nullable().optional().describe('Optional private description; null clears it.'),
     config: ReviewProfileConfig_Schema.describe('Whole replacement defaults. Arrays are saved literally; XOR applies later only when a signal request is made.'),
 }).strict().describe('Create or explicitly replace your own Premium Review Profile; no regular retrieval can change it.');
 

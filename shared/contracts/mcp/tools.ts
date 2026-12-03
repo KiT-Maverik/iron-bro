@@ -2,6 +2,11 @@ import {
     GetReviewProfiles_Input_Schema, GetReviewProfiles_Output_Schema,
     SaveReviewProfile_Input_Schema, SaveReviewProfile_Output_Schema,
 } from './reviewProfiles';
+import {
+    GetReviewSignals_Input_Schema, GetReviewSignals_Output_Schema,
+    GetReviewSession_Input_Schema, GetReviewSession_Output_Schema,
+    CompleteReviewSession_Input_Schema, CompleteReviewSession_Output_Schema,
+} from './reviewSessions';
 import { AddSignal_Input_Schema, AddSignal_Output_Schema } from './addSignal';
 import { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
 import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';
@@ -72,6 +77,30 @@ export const MCP_TOOL_DEFINITIONS = {
         inputSchema: SaveReviewProfile_Input_Schema,
         outputSchema: SaveReviewProfile_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    get_review_signals: {
+        name: 'get_review_signals',
+        title: 'Get signals for a durable logical review',
+        description: 'Set required reviewSessionId="new" to create an owned logical review with the first successful batch, or use an existing open owned UUID. Returns distinct reviewSessionId and delivery requestId; report by requestId. Profile scalar fields override and array facets XOR-toggle. Free users still report each delivery first. A mistyped or unauthorized review ID never creates a new review.',
+        inputSchema: GetReviewSignals_Input_Schema,
+        outputSchema: GetReviewSignals_Output_Schema,
+        annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    get_review_session: {
+        name: 'get_review_session',
+        title: 'Read my logical review status',
+        description: 'Read owner-scoped counters and observed-v1 score for a review. Checked coverage and withheld/pending are separate; score is null if no inspected findings were eligible. This is not a quality certification; set your own CI threshold.',
+        inputSchema: GetReviewSession_Input_Schema,
+        outputSchema: GetReviewSession_Output_Schema,
+        annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    complete_review_session: {
+        name: 'complete_review_session',
+        title: 'Finalize a logical review and freeze observed results',
+        description: 'Idempotently finalize an owned open logical review, freezing a versioned observed score and counters. Pending checks remain pending, Premium reports are optional and future deliveries/reports to the completed review are rejected. Does not certify repository quality.',
+        inputSchema: CompleteReviewSession_Input_Schema,
+        outputSchema: CompleteReviewSession_Output_Schema,
+        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
     },
     report: {
         name: 'report',

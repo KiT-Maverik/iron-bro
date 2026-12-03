@@ -9,9 +9,12 @@ import { IRON_BRO_SERVER_INSTRUCTIONS } from './serverInstructions';
 test('barrel exposes the available MCP tool registrations', () => {
     assert.deepEqual(Object.keys(tools).sort(), [
         'registerAddSignal',
+        'registerCompleteReviewSession',
         'registerCreateReporterProfile',
         'registerGetReporterProfile',
         'registerGetReviewProfiles',
+        'registerGetReviewSession',
+        'registerGetReviewSignals',
         'registerGetSets',
         'registerGetSignals',
         'registerGetSignalsPremium',

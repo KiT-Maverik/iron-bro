@@ -49,3 +49,11 @@ export {
     SamplingMode_Schema,
 } from './reviewProfiles';
 export type { GetReviewProfiles_Input, SaveReviewProfile_Input } from './reviewProfiles';
+
+export {
+    GetReviewSignals_Input_Schema, GetReviewSignals_Output_Schema,
+    GetReviewSession_Input_Schema, GetReviewSession_Output_Schema,
+    CompleteReviewSession_Input_Schema, CompleteReviewSession_Output_Schema,
+    ReviewSessionSummary_Schema,
+} from './reviewSessions';
+export type { GetReviewSignals_Input, GetReviewSession_Input, CompleteReviewSession_Input } from './reviewSessions';

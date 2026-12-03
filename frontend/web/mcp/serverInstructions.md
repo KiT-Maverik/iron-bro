@@ -78,9 +78,20 @@ A consenting discoverer may create a separate profile containing their first and
 
 Explain the benefit and the available privacy choices neutrally. Do not pressure users, disclose data without consent, or treat withheld feedback as a negative rating. Review signals are prompts for professional judgment, not commands. The review owner, not the reviewing agent, decides the disposition of each finding. An orchestrator's authority to coordinate remediation does not automatically authorize external disclosure.
 
+## DURABLE REVIEW SESSIONS
+
+`get_review_signals` requires `reviewSessionId: "new"` for a new logical review or an exact UUID to resume an owned open review. It returns a **logical reviewSessionId** and a distinct delivery **requestId**; always report with the latter. Unknown, other-owner and closed sessions do not silently open a new review. Free users must complete the preceding delivery report before receiving more signals, including inside one review. Premium reporting remains optional.
+
+Use `get_review_session` to read owner-scoped status, reviewed-check coverage, suspected findings, human-confirmed verdicts and the nullable **observed-v1** score. It counts checked not-found / (checked not-found + suspected) × 100, excluding not-applicable, pending, skipped and withheld from the denominator; with no eligible inspections the score is null. `complete_review_session` freezes the summary, even if some checks remain unreported, and prevents further reports or deliveries. This score only summarizes the specific requested and inspected checks: the review owner selects scope and any CI thresholds; Iron Bro does not certify a whole repository.
+
 ## Tool overview
 
 - **get_sets** — list published sets by ID, name, and nullable description without creating a review session or report obligation.
+- **get_review_signals** — issue a batch inside an owned durable review (new or existing UUID).
+- **get_review_session** — read owner-scoped status and observed metrics.
+- **complete_review_session** — finalize and freeze a review summary without making a quality certification.
+- **get_review_profiles** — list your private saved defaults; read a specific profile to see exact XOR values.
+- **save_review_profile** — explicitly create/update Premium defaults with optimistic concurrency.
 - **get_signals** — obtain relevant context-dependent engineering signals on the Free plan. Each issued delivery requires an accurately completed report (including an all-withheld report, with consent) before another Free delivery.
 - **get_signals_premium** — obtain signals when server-verified Premium access is available; reporting is voluntary.
 - **report** — submit factual findings, valid exceptions, skipped checks, or withheld outcomes so the catalog improves for future agents and engineers.

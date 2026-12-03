@@ -3,6 +3,9 @@ import { createMcpHandler } from 'mcp-handler';
 import {
     registerGetReviewProfiles,
     registerSaveReviewProfile,
+    registerGetReviewSignals,
+    registerGetReviewSession,
+    registerCompleteReviewSession,
     registerGetSets,
     registerAddSignal,
     registerGetSignals,
@@ -25,6 +28,9 @@ const handler = createMcpHandler(
     (server) => {
         registerGetReviewProfiles(server);
         registerSaveReviewProfile(server);
+        registerGetReviewSignals(server);
+        registerGetReviewSession(server);
+        registerCompleteReviewSession(server);
         registerGetSets(server);
         registerGetSignals(server);
         registerGetSignalsPremium(server);

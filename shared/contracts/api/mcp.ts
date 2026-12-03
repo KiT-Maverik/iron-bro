@@ -16,6 +16,9 @@ import {
     CreateReporterProfile_Output_Schema,
     GetReviewProfiles_Input_Schema, GetReviewProfiles_Output_Schema,
     SaveReviewProfile_Input_Schema, SaveReviewProfile_Output_Schema,
+    GetReviewSignals_Input_Schema, GetReviewSignals_Output_Schema,
+    GetReviewSession_Input_Schema, GetReviewSession_Output_Schema,
+    CompleteReviewSession_Input_Schema, CompleteReviewSession_Output_Schema,
 } from '../mcp';
 /** HTTP wire contracts reuse exactly the existing MCP tool schemas. */
 export const GetSetsApi_Request_Schema = GetSets_Input_Schema;
@@ -52,3 +55,13 @@ export const SaveReviewProfileApi_Request_Schema = SaveReviewProfile_Input_Schem
 export const SaveReviewProfileApi_Response_Schema = SaveReviewProfile_Output_Schema;
 export type GetReviewProfilesApi_Request = z.input<typeof GetReviewProfilesApi_Request_Schema>;
 export type SaveReviewProfileApi_Request = z.input<typeof SaveReviewProfileApi_Request_Schema>;
+
+export const GetReviewSignalsApi_Request_Schema = GetReviewSignals_Input_Schema;
+export const GetReviewSignalsApi_Response_Schema = GetReviewSignals_Output_Schema;
+export const GetReviewSessionApi_Request_Schema = GetReviewSession_Input_Schema;
+export const GetReviewSessionApi_Response_Schema = GetReviewSession_Output_Schema;
+export const CompleteReviewSessionApi_Request_Schema = CompleteReviewSession_Input_Schema;
+export const CompleteReviewSessionApi_Response_Schema = CompleteReviewSession_Output_Schema;
+export type GetReviewSignalsApi_Request = z.input<typeof GetReviewSignalsApi_Request_Schema>;
+export type GetReviewSessionApi_Request = z.input<typeof GetReviewSessionApi_Request_Schema>;
+export type CompleteReviewSessionApi_Request = z.input<typeof CompleteReviewSessionApi_Request_Schema>;
