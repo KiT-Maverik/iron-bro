@@ -3,10 +3,10 @@ import { z } from 'zod';
 import {
     ReviewReport_Schema,
     ReviewReportItem_Schema,
-    ReviewSession_Select_Schema,
+    SignalDelivery_Select_Schema,
     reviewSessionConstraints,
 } from '@iron-bro/db/safe';
-import type { ReviewSession_Select } from '@iron-bro/db/safe';
+import type { SignalDelivery_Select } from '@iron-bro/db/safe';
 
 import { McpProjectContext_Schema, McpTechnologyFacet_Schema } from './common';
 
@@ -80,8 +80,8 @@ export const Report_Validation_Schema = ReviewReport_Schema;
 
 export const Report_Output_Schema = z
     .object({
-        requestId: ReviewSession_Select_Schema.shape.id.describe('UUID of the updated review session.'),
-        isReported: ReviewSession_Select_Schema.shape.isReported.describe(
+        requestId: SignalDelivery_Select_Schema.shape.id.describe('UUID of the updated signal delivery (requestId).'),
+        isReported: SignalDelivery_Select_Schema.shape.isReported.describe(
             'True only when all issued checks, all six technology facets and a company response (including withheld) have been recorded.',
         ),
         reportedChecks: z
@@ -105,7 +105,7 @@ export const Report_Output_Schema = z
     );
 
 // Schema/type alignment for the DB-maintained completion flag.
-export const ReportCompletionFromDatabase: z.ZodType<ReviewSession_Select['isReported']> =
+export const ReportCompletionFromDatabase: z.ZodType<SignalDelivery_Select['isReported']> =
     Report_Output_Schema.shape.isReported;
 
 export type Report_Input = z.input<typeof Report_Input_Schema>;
