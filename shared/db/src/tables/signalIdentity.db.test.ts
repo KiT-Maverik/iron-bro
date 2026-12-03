@@ -131,7 +131,7 @@ test('legacy schema: atomic migration preserves IDs, references, memberships and
     assert.equal(Number(beforeApproval.rows[0]!.last_index), 1,
         'creating a proposal must not allocate a published signal index');
     const published = await db.query<{ id: string; index: number }>(
-        "INSERT INTO signals(category,source,created_at) VALUES ('SEC','ai',now()) RETURNING id,"index"",
+        "INSERT INTO signals(category,source,created_at) VALUES ('SEC','ai',now()) RETURNING id,\"index\"",
     );
     assert.equal(published.rows[0]!.index, 2);
     await db.query(
