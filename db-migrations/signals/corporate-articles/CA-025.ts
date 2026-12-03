@@ -14,7 +14,7 @@ const signal = {
     detection: '- Establish the task\'s authorized change scope and accepted behavior, then classify each modified source, test, fixture and configuration hunk by its relationship to the requested outcome.\n- Trace proposed changes outside the primary module to a concrete dependency or migration requirement; check whether they change observable behavior, remove tests or disable gates despite lacking scope approval.\n- Reproduce material effects with focused tests and, where appropriate, compare the before/after public contract. Report only unjustified behavior-affecting changes; legitimate mechanical follow-up edits and explicitly approved scope expansions are not defects.',
     remediation: '- Revert unrelated changes or split them into separately reviewed work; keep necessary dependent changes with an explicit explanation.\n- Use scope-aware review gates and regression tests for affected contracts, not just generic build success.',
     exceptions: '- Cross-cutting migrations, security fixes and required dependency updates legitimately affect many files.\n- Incidental cleanup is acceptable with documented review scope and controlled risk.',
-    supportingPublications: ['article-atspotify-12-feedback-loops-background-coding-agents-part-3'],
+    supportingPublications: ['spotify-coding-agent-feedback-loops'],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

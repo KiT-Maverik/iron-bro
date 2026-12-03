@@ -14,7 +14,7 @@ const signal = {
     detection: '- Find the approved and currently applicable threat model, its trust-boundary diagrams, scope and explicitly mandatory mitigations for the affected component.\n- Trace each required control to the actual code entrypoints, shared middleware, authorization checks and verification tests. Test the trust boundary with both allowed and disallowed representative cases where feasible.\n- Distinguish missing implementation from missing document backlinks: a PR lacking a threat-model link is a traceability concern, not proof of a missing mitigation. Report a security gap only when an applicable mitigation is absent, bypassed or contradicts approved risk acceptance.',
     remediation: '- Implement the missing mitigation or obtain documented, authorized revision of the threat model; link evidence to code and tests.\n- Expose relevant security-review artifacts to the code-review workflow without copying stale requirements.',
     exceptions: '- Controls implemented elsewhere in a trusted layer may fully satisfy the model when verified.\n- Approved risk acceptance or superseding threat reviews can legitimately change requirements.',
-    supportingPublications: ['article-dropbox-security-dropbox-mcp-dash-design-code-security'],
+    supportingPublications: ['dropbox-design-to-code-security-gap'],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

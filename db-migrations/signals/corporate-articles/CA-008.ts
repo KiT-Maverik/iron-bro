@@ -14,7 +14,7 @@ const signal = {
     detection: '- Find handwritten pattern matching or naive splits used to decode general-purpose structured formats.\n- Compare accepted input forms to the official grammar; test nested, quoted, escaped, empty and multiline values.\n- Confirm whether the parser is intentionally limited to a strictly specified subset rather than assuming every regex is harmful.',
     remediation: '- Use a maintained parser for the target format, then validate the resulting shape.\n- If a restricted subset is intentional, document and reject unsupported constructs explicitly.',
     exceptions: '- Regex is appropriate for a narrow, well-defined, line-oriented format when no general parser semantics are promised.',
-    supportingPublications: ['article-github-about-lessons-in-spec-coding-md'],
+    supportingPublications: ['jlevy-lessons-spec-driven-agent-coding'],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

@@ -14,7 +14,7 @@ const signal = {
     detection: '- Locate the authoritative API contract requirement and verify that it applies to this endpoint, lifecycle stage and environment. A general preference for OpenAPI is not an organization-wide MUST.\n- Compare registered/publicly exposed routes with the published contract, including methods, request body, parameters, authentication, response schemas, required flags and error variants.\n- Check whether code-first generation or another canonical contract already supplies the missing description. Report only a required, absent or materially inaccurate contract; do not demand redundant handwritten schemas.',
     remediation: '- Document or generate accurate API schemas from the canonical source, with applicable required/optional fields and response variants.\n- Add CI drift/coverage checks when the organization enforces the policy; avoid duplicating sources of truth.',
     exceptions: '- Projects without an applicable mandatory schema policy should not be flagged under this rule.\n- Internal, experimental, generated or exempted APIs may follow an explicitly different documentation contract.',
-    supportingPublications: ['article-cloudflare-engineering-standards-enforcement'],
+    supportingPublications: ['cloudflare-engineering-standards-enforcement'],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

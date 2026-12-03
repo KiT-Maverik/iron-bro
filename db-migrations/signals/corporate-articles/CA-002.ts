@@ -14,7 +14,7 @@ const signal = {
     detection: '- Inspect new and existing `.gitignore` patterns with `git check-ignore -v` for configuration and build inputs referenced by scripts.\n- Compare referenced files to `git ls-files` and check untracked required files with `git check-ignore -v --no-index <path>`. A `.gitignore` rule does **not** untrack a file already committed: establish that a required file is absent from the index or will be lost during a move/rename before reporting this signal.\n- Trace the missing path from an actual build/runtime reference (import, configuration loader, asset manifest or workflow step) and distinguish generated-on-install files from source that must be versioned.\n- Recreate the build from a fresh checkout and compare it with an existing working directory.',
     remediation: '- Narrow ignore patterns to generated output directories or explicitly unignore required source files.\n- Commit missing configuration and add a clean-checkout validation for critical build inputs.',
     exceptions: '- Secrets and machine-local files must remain excluded; provide safe templates or generated substitutes instead.',
-    supportingPublications: ['article-andrewconnell-articles-ai-coding-agent-mistakes-lessons-learned'],
+    supportingPublications: ['source-andrewconnell-com-articles-ai-coding-agent-mistakes-lessons-learned'],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

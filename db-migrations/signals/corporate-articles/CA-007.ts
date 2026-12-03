@@ -14,7 +14,7 @@ const signal = {
     detection: '- Map touched source and conditional compilation branches to supported OS, architecture, runtime, SDK and toolchain combinations. Identify which configurations can actually execute the changed path.\n- Inspect CI evidence for compilation and behavior checks on every materially affected target, including architecture-dependent and feature-flag code, without assuming a successful Linux/x64 build covers Windows or ARM.\n- For missing coverage, choose a feasible targeted test (native runner, emulator, cross-compiler, integration fixture or documented manual verification), distinguish compilation from runtime evidence, and record the remaining blind spot.\n- Flag a significant unverified target only if it is supported and affected by the change. An explicitly unsupported platform or demonstrably platform-neutral edit is not a defect.',
     remediation: '- Use target-specific CI, emulation, cross-compilation or qualified manual verification appropriate to the affected code.\n- Clearly report unverified target paths rather than claiming full coverage.',
     exceptions: '- A platform is legitimately excluded when it is unsupported or a change is proven platform-agnostic.',
-    supportingPublications: ['ten-months-copilot-coding-agent-dotnet-runtime'],
+    supportingPublications: ['microsoft-copilot-dotnet-runtime-ten-months'],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

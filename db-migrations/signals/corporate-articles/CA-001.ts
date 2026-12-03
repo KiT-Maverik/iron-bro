@@ -14,7 +14,7 @@ const signal = {
     detection: 'Inspect new and changed assertions, fixtures, snapshots and golden outputs. Identify their oracle: approved specification, ticket acceptance criteria, protocol, domain invariant or an explicit stakeholder decision. Compare expectations against boundary and historically failing cases, and distinguish tests based only on current output from independent acceptance checks. When safe, use a controlled known-bad implementation or mutation to see whether the test identifies the violation. Report a defect only if an assertion contradicts an established contract, or the suite purports to prove correctness without a validated oracle; request clarification when the contract itself is unknown.',
     remediation: 'Express acceptance expectations from independently confirmed behavior, preserve or add representative regression scenarios and review the intended result before updating snapshots. If the requirement intentionally changed, document the decision and adjust tests accordingly, then confirm the corrected implementation and test suite agree.',
     exceptions: 'Characterization and snapshot tests may intentionally capture existing legacy behavior for migration or compatibility comparison. Such tests are useful when their role is explicit and they are not misrepresented as proof of the desired behavior.',
-    supportingPublications: ['ten-months-copilot-coding-agent-dotnet-runtime'],
+    supportingPublications: ['microsoft-copilot-dotnet-runtime-ten-months'],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

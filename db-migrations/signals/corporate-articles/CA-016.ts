@@ -15,7 +15,7 @@ const signal = {
     remediation: '- Retain stable, independently reviewed acceptance scenarios across implementation refactors.\n- When behavior intentionally changes, capture the approved new contract and update focused assertions with explicit rationale; consider protected test-data fixtures for critical behavior.',
     exceptions: '- Legitimate requirement changes warrant test changes after review.\n- Refactoring tests without changing their behavioral meaning is not an issue.',
     supportingPublications: [
-        'article-martinfowler-articles-tests-as-data-html',
+        'martin-fowler-tests-as-data',
         'article-airbnb-infrastructure-accelerating-large-scale-test-migration-with-llms',
     ],
     reporter: null,
