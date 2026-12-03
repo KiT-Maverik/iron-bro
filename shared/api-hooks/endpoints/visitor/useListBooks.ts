@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { listBooks } from '@iron-bro/api';
+import { publicQueryOptions } from '../../queries/public.js';
 
 export function useListBooks() {
-    const query = useQuery({ queryKey: ['books', 'list'] as const, queryFn: () => listBooks() });
+    const query = useQuery(publicQueryOptions.books());
     return { books: query.data?.books ?? [], listBooks: query } as const;
 }

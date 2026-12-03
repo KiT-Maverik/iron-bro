@@ -9,13 +9,12 @@ const siteOrigin = getSiteOrigin();
 export const metadata: Metadata = {
     title: homePageContent.seo.title,
     description: homePageContent.seo.description,
-    ...(siteOrigin ? { metadataBase: siteOrigin, alternates: { canonical: '/' } } : {}),
+    ...(siteOrigin ? { metadataBase: siteOrigin } : {}),
     robots: { index: Boolean(siteOrigin), follow: Boolean(siteOrigin) },
     openGraph: {
         title: homePageContent.seo.openGraph.title,
         description: homePageContent.seo.openGraph.description,
         type: 'website',
-        ...(siteOrigin ? { url: '/' } : {}),
     },
     twitter: {
         card: 'summary',

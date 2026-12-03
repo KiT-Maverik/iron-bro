@@ -6,6 +6,7 @@ import { buildRobots, buildSitemap } from './metadataFiles';
 import { loadPublishedSignalIds } from './publishedSignals';
 import { ListSignals_Input_Schema, makeListCursor, parseListCursor } from '@iron-bro/contracts/api';
 const signalUuid = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
+import { homeStructuredData, serializeStructuredData } from './structuredData';
 import { loadPublicReporterIds } from './publishedReporters';
 import { getSiteOrigin } from './siteOrigin';
 
@@ -141,4 +142,31 @@ test('sitemap discovers only opt-in public reporter IDs from the API', async () 
         });
     };
     assert.deepEqual(await loadPublicReporterIds('https://api.ironbro.example', fetcher), ids);
+});
+
+test('sitemap publishes individual books and signal sets with deduplicated encoded URLs', () => {
+    const pages = buildSitemap(
+        new URL('https://ironbro.example'),
+        [],
+        [],
+        ['book-one', 'book one', 'book-one'],
+        ['set-2', 'set-1', 'set-1'],
+    );
+    assert.deepEqual(
+        pages.slice(7).map((page) => page.url),
+        [
+            'https://ironbro.example/library/book%20one',
+            'https://ironbro.example/library/book-one',
+            'https://ironbro.example/sets/set-1',
+            'https://ironbro.example/sets/set-2',
+        ],
+    );
+});
+
+
+test('homepage structured data escapes script-closing markup', () => {
+    assert.equal(typeof homeStructuredData, 'function');
+    const serialized = serializeStructuredData({ name: '</script><script>alert(1)</script>' });
+    assert.ok(!serialized.includes('</script>'));
+    assert.ok(serialized.includes('\\u003c'));
 });
