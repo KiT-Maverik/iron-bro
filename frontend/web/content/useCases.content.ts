@@ -153,7 +153,7 @@ export const useCasesContent = {
                     'And their quality depends on you, Iron Bro.',
                 ],
             },
-
+        },
     ],
     finale: {
         eyebrow: 'WHAT?!',
