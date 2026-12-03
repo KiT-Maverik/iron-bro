@@ -1,6 +1,6 @@
 # Signal migration — integration control plan
 
-> Coordination only. This branch initially contains **no converted signal records**, does not write to PostgreSQL and does not assign numeric category codes.
+> Coordination only. This branch initially contains **no converted signal records** and does not write to PostgreSQL. Worker seeds are source content only: the database will generate published signal UUIDs and category-specific numeric indexes after [PR #86](https://github.com/KiT-Maverik/iron-bro/pull/86) is implemented and merged. The optional [Uncle Bob aggregate set PR #87](https://github.com/KiT-Maverik/iron-bro/pull/87) must also be merged/synchronized before worker assignments begin.
 
 ## Immutable source snapshot and assignments
 
@@ -34,10 +34,11 @@
 - [ ] Agent 7: **94** assigned; child PR: _not opened_; independent editorial review: _not started_; blockers: _pending_.
 - [ ] Agent 8: **94** assigned; child PR: _not opened_; independent editorial review: _not started_; blockers: _pending_.
 - [ ] All child PRs independently reviewed and integrated without overwriting neighboring work
-- [ ] All final internal IDs globally unique; old→new mappings checked, and taxonomy issues resolved
-- [ ] Final dry-run validation completed; import deployment remains a separate explicit step
+- [ ] Every seed omits DB-generated `id` and `index`; category-code and Areas schemas validated; taxonomy gaps resolved
+- [ ] Every signal has explicit, evidence-backed memberships to existing Signal Sets (possibly `[]`), and the author aggregate is resolved once from book-set memberships
+- [ ] Import/dry-run verification proves each inserted signal gets a distinct DB UUID and atomic per-category index; actual deployment remains separate
 
-Source Markdown documents are a frozen, read-only **provenance snapshot**, not canonical final IDs or a constraint on editorial changes. In the **derived seed**, agents may freely correct/replace legacy IDs, names, summaries, categories, areas, and technical content where justified; old source ID strings have no special authority. Never lose source-to-seed traceability, fabricate citations or reporter consent, or modify another agent's manifest paths. The primary deliverables are **reviewed, typed TypeScript seed files**, not lengthened copies of the Markdown.
+Source Markdown documents are a frozen, read-only **provenance snapshot**. Legacy front-matter IDs (including collisions) do not become new primary keys, and their category-like prefixes are not authoritative. In the **derived seed**, agents may correct names, summaries, categories, areas and technical content, but **must not assign UUIDs, numeric indexes, or a persisted `code`**. The source manifest path supplies provenance. Never fabricate citations, authorship or reporter consent; never modify another agent's assigned paths. Primary deliverables are **individually reviewed typed TypeScript seeds with evidence-backed Signal Set memberships**, not lengthened copies of Markdown.
 
 ## Child PR contract
 
@@ -45,27 +46,36 @@ Invocation: **`do PR 85 your agent N`**, where N is 1–8. For example, `do PR 8
 
 1. Read the parent integration PR description, this document, `manifest.json`, **only your** `agent-0N.json`, the repo's `signals/KNOWLEDGE-CONTRACT.md` and current DB types, taxonomy, seed conventions and applicable agent instructions. Review earlier comments and other agents' known blockers.
 2. Branch **from the integration PR head**, using `work/signal-migration-agent-0N` (or a unique equivalent). Create a **Draft child PR with `base=integration/signal-seed-migration-20261203`**, not `develop` or `main`. Reference the integration PR and your manifest. Do not write to the integration branch directly.
-3. Work **exclusively** on your manifest's source files and generated `db-migrations/signals/**` outputs. Other source documents may be read for de-duplication; do not edit their outputs or any shared DB/schema/API/taxonomy/seed-set files. If an issue crosses an assignment boundary, record it on the child PR and parent issue/PR; the integrator arbitrates.
-4. For **every** assigned source document, inspect front matter **and the entire body**, independently review and improve the technical content, classify under new taxonomy, verify sources, and materialize one typed seed. The manifest is a checklist, not an invitation to perform automated text reshaping.
+3. Work **exclusively** on your manifest's source files and generated `db-migrations/signals/**` outputs, including a named `signalSetIds` export per seed. Read shared set seed files under `db-migrations/signal-sets/` to identify valid IDs, but **never modify those shared files or other agents' records**. Other source documents may be read to identify overlap or references. Escalate cross-assignment issues to the child and integration PRs.
+4. For **every** assigned source document, read front matter **and the entire body**; substantively review and enrich it, classify with the **new category-code enum** and Areas, verify sources, and materialize one typed seed with **no `id` or `index`**. Independently select all justified existing book/company/standards Signal Sets (or explicitly `[]`) and export their actual set IDs via imports. Do not infer set membership from source folders. The manifest is a checklist, not an automated text-conversion shortcut.
 5. Commit incremental batches, keep a persistent child PR checklist/progress tally, add actionable blocking comments for unresolved cases, run available quality checks, and retain Draft status. **Never auto-merge** the child or parent.
 6. An independent reviewer/integrator evaluates content and validation before any child PR is marked ready/merged into the integration branch. Preserve the parent source snapshot; coordinate with the integrator if upstream changes after your branch point.
 
-## Output conventions and exact DB model
+## Output conventions and database-generated identity
 
-For `signals/<folder>/<subfolder>/<original>.md`, create exactly one default-exported record at `db-migrations/signals/<folder>/<subfolder>/<original>.ts`. Match file casing, nest level and original basename; do not name output files by a newly guessed category or code. Optional out-of-schema notes belong **next to it** as `<original>.notes.md`.
+For `signals/<folder>/<subfolder>/<original>.md`, create **one** default-exported source record in `db-migrations/signals/<folder>/<subfolder>/<original>.ts`. Keep its relative source path/basename for traceability, independent of eventual UUID and public code; the original Markdown stays read-only. Preserve source-only annotations in an optional neighboring `<original>.notes.md`.
 
-The seed is **typed by the real canonical DB insert contract**, e.g.:
+**Prerequisite:** implement and merge [PR #86](https://github.com/KiT-Maverik/iron-bro/pull/86), then synchronize this integration branch with `develop` **before** creating any worker branch. The current `develop` still uses text IDs and category slugs. The **target contract** after #86 has:
+- `id`: UUID primary key, **PostgreSQL-generated on INSERT** — not an agent/seed field.
+- `category`: one **three-letter** `SignalCategoryCode` enum value (`AIE`, `ARC`, etc.) — chosen by the author.
+- `index`: positive integer **PostgreSQL-assigned atomically inside that category**, guarded by `UNIQUE(category,index)` — not an agent/seed field.
+- `areas`: one or more valid review surfaces — chosen by the author.
+- **No stored `code`:** a public code such as `ARC-001` is displayed by padding `index` to a minimum of 3 digits and prefixing `category`. Do not generate, import or persist this composite value in a seed.
+
+**Illustrative file at `db-migrations/signals/clean-code/example.ts`** (not a real record and not a source signal):
 
 ```ts
 import type { Signal_Insert } from '../../../shared/db/src/tables/signal.table.js';
-// Relative depth depends on the source's nested directory.
+import type { SignalSet_Insert } from '../../../shared/db/src/tables/signalSet.table.js';
+import { SignalCategoryCode } from '../../../shared/db/src/constants/signal.constraints.js';
+import cleanCode from '../../signal-sets/clean-code-1e.js';
 
 const signal = {
-    id: 'UNIQUE-INTERNAL-SEED-ID',
-    name: 'Specific issue name',
-    summary: 'Specific conditional engineering risk',
+    // NO id, NO index, NO code: assigned/derived at publication.
+    name: 'Specific engineering problem',
+    summary: 'Specific, conditional engineering risk',
     source: 'ai',
-    category: 'maintainability',
+    category: SignalCategoryCode.MNT,
     areas: ['types'],
     architectureStyles: [],
     languages: [],
@@ -74,40 +84,60 @@ const signal = {
     ecosystems: [],
     tools: [],
     agentEnvironments: [],
-    problem: 'Underlying mechanism ...',
-    consequences: 'Concrete, causally linked outcomes ...',
-    detection: 'Observable code evidence, verification and false-positive gates ...',
-    remediation: 'Proportionate options and verification ...',
-    exceptions: 'Cases where retaining the design is justified ...',
+    problem: 'Causal engineering mechanism and project conditions ...',
+    consequences: 'Meaningful, causally linked outcomes ...',
+    detection: 'Observable code evidence, confirming checks and false-positive gates ...',
+    remediation: 'Proportionate options, trade-offs and verification ...',
+    exceptions: 'Cases where retaining the design is preferable ...',
     supportingPublications: null,
     reporter: null,
 } satisfies Signal_Insert;
 
+// Only cite a set when this PARTICULAR signal's sources justify it.
+// Use the stable IDs exported by the actual existing Signal Set seeds.
+export const signalSetIds = [cleanCode.id] satisfies SignalSet_Insert['id'][];
+
 export default signal;
 ```
 
-**This is a shape example, not a real signal to add.** Compute the relative import path for each output's directory (consult existing `db-migrations/books` and `db-migrations/signal-sets` examples). **No newly invented interfaces, parallel enums, JSON-only seed objects or custom runtime metadata.** Follow `Signal_Insert` from `shared/db/src/tables/signal.table.ts` and `SignalAuthoring_Schema` from `shared/db/src/schemas/signalAuthoring.schema.ts` as the authoritative insert-time validation. The eventual importer (not part of agent assignments) will call `SignalAuthoring_Schema.parse(seed)` and reject missing required fields, invalid enum values or attribution ambiguity. Include every content field with substantive prose; do not auto-fill a required field with a placeholder. Database-managed timestamps and user-account FK fields should not be invented.
+For an unsupported/uncited set, **do not import or include it**. For signals with **no justified set**, still explicitly export `signalSetIds = [] satisfies SignalSet_Insert['id'][]`. Relative import depth depends on the output folder; follow the real seed examples in `db-migrations/books` and `db-migrations/signal-sets`.
 
-The database currently declares **`signals.id: text('id').primaryKey()`**, so the **internal ID is already globally UNIQUE and NOT NULL**. There is **no separate persisted `code` column, no unique constraint for a public `ARC-001`-style code, and no DB sequence yet**. `SignalCategoryCode` supplies three-letter prefixes only. This migration may change an old ID freely and must repair known collisions. A new internal ID is **not** the future public/category code; do not claim to allocate the future sequential public codes in these seeds.
+No custom entity interfaces, parallel enums, hard-coded signal UUIDs, locally generated indexes or invented signal-set IDs. Seed objects must match the actual generated `Signal_Insert` type, and the eventual importer validates them through `SignalAuthoring_Schema` from `shared/db/src/schemas/signalAuthoring.schema.ts`. Both attribution decisions (`supportingPublications` and `reporter`) remain explicitly present as data or `null`. If #86's schema incorrectly requires agent-provided UUID/index or rejects the enum, **block and report that integration defect** instead of supplying fabricated values to satisfy the compiler. Never write runtime-generated timestamp or reporter account FK values.
 
-**Identity policy for workers (effective immediately):**
-- Each seed must have a **globally unique, stable internal `id`**, as a committed literal string, independent of its category and eventual public code. The final value may equal the original ID when unique, but **retaining the old ID is not mandatory**. Renaming/replacing a legacy ID is explicitly authorized; no per-ID owner approval is necessary.
-- **Never issue the same final `id` to distinct source signals.** Check all other agents' allocated IDs in the integration branch and the pinned full catalog; use a namespaced, source-specific internal ID when necessary. To avoid cross-agent conflicts, the nine `CA-001`…`CA-009` collisions are resolved by **Agent 8** assigning distinct namespaced IDs to the Corporate Articles records, e.g. `corp-articles/CA-001` through `corp-articles/CA-009`. **Agent 5** is free to retain or replace the Clean Architecture IDs. This is an internal ID namespace example, not a public category code. If any additional cross-agent collision appears, resolve it in the owning agent's outputs and document the change.
-- Source paths in the immutable manifests remain the unambiguous link to original documents, even if seed IDs/names/categories change. **When an ID changes, create/update the adjacent `<stem>.notes.md`** with exact source path, old ID, new internal ID and rationale. Report all ID remappings in the child PR; integrator verifies uniqueness across **all 759** before import.
-- If the reviewed signal is truly a semantic duplicate of another source signal, do not quietly throw away either source. Flag a candidate consolidation in the child PR; the integrator can authorize one canonical final record and an explicit mapping of each original source to it, adjusting the 1:1 acceptance criterion intentionally. Until then, keep a distinct typed candidate for every source document.
-- Published URLs, `signal_sets.signalIds` and any other links/references to original IDs must be translated with the reviewed old→new mapping at integration/import time. Worker agents do **not** mutate DB foreign keys or update shared signal-set seeds.
+### Database identity versus source provenance
 
+- Preserve the **exact original source path and original legacy ID in the source Markdown**; the manifest path is the authoritative cross-agent traceability key. Old IDs `CA-001` through `CA-009` collide between two source directories but no longer create inserted ID collisions because PostgreSQL generates new UUIDs per record.
+- **Do not put an old or new ID in the typed seed.** No hand-crafted UUID, old prefix, synthetic namespace, category index or public code. Do not rename the original Markdown or invent an identity mapping in advance.
+- For annotations about old IDs that are meaningful beyond the source header (e.g. external references, historical mappings, collision-sensitive citations), write a `<stem>.notes.md` alongside the typed seed, identifying the original source path and the ambiguity. Source-path → inserted UUID mapping is the **importer's responsibility**, after INSERT RETURNING; the importer must use it to resolve memberships and any historical references.
+- A genuine duplicate problem shared by two source documents should be reported for integration review; **do not silently omit** either source. The integrator must approve consolidation and account for all source paths.
+
+### Signal Set memberships: required for every seed
+
+There are **56 existing sets** on the pinned source branch: **21 book-specific, 29 company-publication, 6 standards-based**. [PR #87](https://github.com/KiT-Maverik/iron-bro/pull/87) adds `unclebob-signals` as a **57th, cross-book author aggregate**. After #87 is merged and the integration branch synchronized, read the complete `db-migrations/signal-sets/` inventory; never rely only on a count or the four sets visible in the agent's own folder.
+
+- **Each signal can belong to zero, one or multiple Signal Sets**. Inspect its actual `supportingPublications`, source links, publication attribution notes and relevant research mapping (e.g. `db-migrations/COMPANY-SOURCES.md`). Verify the match between a signal and each **specific book edition**, company publication source or standards publication.
+- **Book sets:** match to the cited authored book (including edition when distinguishable), not to every book on a similar topic. A book discussed in research but not actually supporting the signal does not qualify. One signal may cite multiple books/editions.
+- **Company sets:** `company-google` means supported by a qualifying **Google-published engineering source**, not that Google endorses a signal or experienced a defect. Check publisher, actual linked publication and attribution. An author's employment alone is not enough to attribute an independent article to a company. Distinguish `company-github` from `company-microsoft`, Amazon from AWS as the curated sets define, and use documented company mapping semantics.
+- **Standards sets:** assign only when the signal is substantively supported by the relevant explicit OWASP/WCAG document/version, not merely because it describes security or accessibility. Do not add *all* OWASP sets for a generic security citation.
+- **Uncle Bob aggregate:** for qualifying books of Robert C. Martin, assign each underlying book set (`clean-code-1e`, `clean-code-2e`, `clean-architecture`, `the-clean-coder` as applicable). The importer/integrator computes `unclebob-signals` as the **deduplicated union** of those memberships; agents do **not** manually duplicate the umbrella set in `signalSetIds`. Extend the union for future Robert C. Martin book sets when curated.
+- **No match:** export an **empty** array and explain unusually ambiguous/insufficient attribution on the child PR. Do not invent citations or membership to satisfy coverage.
+- A set can include signals from **any directory**; source folder, category, Areas, legacy ID prefix and an article author's company alone are insufficient evidence.
+- Do **not** modify shared `db-migrations/signal-sets/*.ts` files in child PRs: that causes concurrent write conflicts and their `signalIds` must eventually hold DB-generated UUIDs, which cannot be committed now.
+- Each module's named `signalSetIds` export is **deferred membership metadata outside the `Signal_Insert` object**, typed with the actual `SignalSet_Insert['id']`. At import, validate all referenced sets exist, insert the signal, obtain the database-generated UUID, then link that UUID to the referenced sets; subsequently compute the Uncle Bob union. Implementing the importer is out of worker scope.
+- If a relevant Signal Set is absent or uncertain, report the proposed addition with evidence to the integration PR rather than creating a new set or using a misleading fallback.
+
+**Every converted source must therefore have exactly one typed default-exported signal and one named, typed `signalSetIds` export**. Set assignment is part of substantive review, not optional afterwork.
 
 ## Taxonomy and applicability
 
-Use the current `shared/db/src/constants/signal.constraints.ts` as **the only canonical enumeration source** (currently 13 categories and 23 areas); it also defines `SignalCategoryCode` and `signalCategoryCodeByCategory`.
+Use the **post-#86** `shared/db/src/constants/signal.constraints.ts` and the DB's exported `Signal_Insert` as the **only canonical source**. There are 13 category-code values and 23 Areas (subject to explicitly approved taxonomy amendments).
 
-- **Exactly one `category`** representing the primary causal problem class, not the folder it came from or every consequence: `ai-engineering`, `architecture`, `code-quality`, `maintainability`, `correctness`, `security`, `performance`, `reliability`, `test-quality`, `accessibility`, `user-experience`, `observability`, `engineering-efficiency`.
-- **One or more `areas`** describing where to inspect. Use precise areas such as `api`, `backend`, `frontend`, `database`, `tests`, `ci-cd`, `types`, `mcp`, `prompts`, `agent-skills`, `agent-context`, `agent-workflows`, `rag`, `agent-personas`, `model-integration`, `dependencies`, etc. `cross-cutting` must appear **alone**, only when genuinely no specific area is applicable. Do not over-tag every surface merely because the risk might occur anywhere.
-- **AI Engineering** is a real category, not a synonym for every AI-facing area. For example an auth breach in an agent flow may be `security` + `agent-workflows`; a genuinely AI-unique orchestration failure may be `ai-engineering` + `agent-workflows`.
-- **Code Quality** is not an indiscriminate fallback; distinguish maintainability, correctness, performance, security and architecture. `types` is an **area**, not a category. `skills`, `context` and `mcp` source folders do **not** imply a `category`.
-- Interpret `languages`, `frameworks`, `architectureStyles`, `runtimes`, `ecosystems`, `tools`, `agentEnvironments` independently and based on applicability evidence. Use `['agnostic']` **only** for a proven generality where supported; an empty list means unknown/unclassified and never “automatically universal.”
-- If classification is genuinely ambiguous or the allowed taxonomy fails: use the **least misleading supported** classification if defensible, raise a clearly labeled taxonomy proposal to the parent PR with exact affected paths/reason, and do **not** add/rename enum values or invent `other` as a catchall. If none is defensible, flag the record blocked rather than misclassifying.
+- **Exactly one stored `category` code**, representing the primary causal problem, from `SignalCategoryCode`: `AIE` (AI Engineering), `ARC` (Architecture), `CDQ` (Code Quality), `MNT` (Maintainability), `CRS` (Correctness), `SEC` (Security), `PRF` (Performance), `RLB` (Reliability), `TST` (Test Quality), `ALY` (Accessibility), `UXP` (User Experience), `OBS` (Observability), `EFC` (Engineering Efficiency). **Do not put old slug values** such as `'maintainability'` or `'ai-engineering'` in a published DB seed.
+- **One or more `areas`** describing where to inspect, e.g. `api`, `backend`, `frontend`, `database`, `tests`, `ci-cd`, `types`, `mcp`, `prompts`, `agent-skills`, `agent-context`, `agent-workflows`, `rag`, `agent-personas`, `model-integration`, `dependencies`. `cross-cutting` stands **alone**, exclusively for genuinely area-independent issues.
+- **AI Engineering** is a problem category, not a synonym for all AI Areas: a trust-boundary breach may be `SEC` + `agent-workflows`; a unique agent orchestration mistake may be `AIE` + `agent-workflows`.
+- **Code Quality** is not a catch-all: prefer the appropriate `MNT`, `CRS`, `SEC`, `PRF`, `ARC` etc. when the signal has a specific mechanism. `types` is an **Area**, not a category; old folders `skills`, `context` and `mcp` do not imply category or membership.
+- `languages`, `frameworks`, `architectureStyles`, `runtimes`, `ecosystems`, `tools`, `agentEnvironments` are independent applicability facets. Use `['agnostic']` **only** when the exact facet genuinely applies regardless of technology where allowed; `[]` means unclassified, never automatically universal.
+- If genuinely no category/Area fits, report a concrete taxonomy proposal to the integration PR; do not change shared enums locally or use `other` as a fallback. A non-defensible classification is a blocker.
 
 ## Individual signal content review (substantive, not formatting)
 
@@ -121,7 +151,7 @@ Every record must enable a code-review agent to **recognize → locate → inves
 6. **Exceptions:** concrete valid intentional designs and situations where a fix has insufficient value or introduces worse risks; not generic boilerplate.
 7. **Examples:** use precise contrasting examples only when they significantly improve diagnosis or remediation. No decorative code examples, ungrounded claims or encyclopedic expansion.
 8. **Bibliography:** open original supporting publications when reasonably available, verify URLs/titles/attributions and fidelity, distinguish author assertions from additional editorial analysis. Never invent a publication or pretend to have read an inaccessible full book. If source access is blocked, report the limitation on child PR; retain honest existing citation only when still valid.
-9. **Cross-catalog overlap:** compare nearby and relevant signals across the *entire* inventory (read-only outside assignment). Distinguish actual duplicate root causes from narrow variants with independent detection. **Internal IDs, names and classification may be corrected or changed freely within owned seed outputs**; record every ID change and check uniqueness. Flag semantic consolidation across ownership boundaries for integration; do not delete another agent's source or outputs.
+9. **Cross-catalog overlap:** compare nearby and relevant signals across the *entire* inventory (read-only outside assignment). Distinguish actual duplicate root causes from narrow variants with independent detection. **Names and classification may be corrected freely within owned seed outputs, but UUIDs and category indexes are database-owned and must be omitted.** Flag semantic consolidation across ownership boundaries for integration; do not delete another agent's source or outputs.
 10. **Source/provenance:** preserve `source: human|ai` and consent-bound `reporter` accurately; no inference of a personal reporter from an article author or the company. `supportingPublications` must be actual `{title,link}` records or explicit `null`, never omitted or `[]`.
 
 Be concise but sufficiently rich that an unfamiliar agent can apply the signal independently without opening the original reference. Re-read each signal after writing the TS seed; a template-complete one-liner does **not** pass.
@@ -150,35 +180,41 @@ After writing a seed, reread **that individual seed** (not just a representative
 
 ## Out-of-schema Markdown notes (mandatory where applicable)
 
-When a source has substantive annotations **not representable in `Signal_Insert`** (e.g. `Publication attribution`, employer/author, incident-scope notes, finding origin, methodological caveats, historical IDs, conversation context), preserve them in an adjacent `<stem>.notes.md`. The note must state:
+When a source has substantive annotations **not representable in `Signal_Insert`** (e.g. `Publication attribution`, employer/author, incident-scope notes, finding origin, methodological caveats, historically referenced IDs, conversation context), preserve them in an adjacent `<stem>.notes.md`. The note must state:
 
 - Source: exact original Markdown path and original ID (and relevant source heading / front-matter key);
 - Original annotation content, with context and links preserved (not silently lost or repackaged as structured reporter attribution);
 - What the annotation **means** and whether its claim is verified, source-attributed or merely an editorial note;
 - Why it is intentionally **outside** the canonical seed object, including any unresolved interpretation or verification work.
 
-If there is no meaningful extra annotation **and no ID remapping**, do not manufacture an empty notes file. Any old→new ID remapping **requires** a note with the original source path and rationale. The original Markdown remains intact. **Do not add synthetic schema fields such as `employer`, `originCompany`, `basis`, `legacyId`, `agentNotes` to the typed seed.** Do not infer that a corporate publication establishes a real production defect at the employer.
+If there is no meaningful extra annotation, do not manufacture an empty notes file. Do **not** invent an old→new UUID mapping: the importer records it when PostgreSQL returns the new UUID. Preserve older IDs in out-of-schema notes when their historical role or ambiguity matters. The original Markdown remains intact. **Do not add synthetic schema fields such as `employer`, `originCompany`, `basis`, `legacyId`, `agentNotes` to the typed seed.** Do not infer that a corporate publication establishes a real production defect at the employer.
 
 ## Delivery / independent quality gate
 
-Per assigned source file: [ ] fully read [ ] technical review [ ] diagnosis/FP safeguards [ ] remediation/exceptions [ ] metadata + category/area [ ] sources checked or limitation recorded [ ] overlap checked [ ] typed TS seed [ ] provenance notes if warranted [ ] final reread/validation.
+Per assigned source file: [ ] fully read [ ] technical review [ ] detection and false-positive gates [ ] remediation/exceptions [ ] correct `SignalCategoryCode` and Areas [ ] supporting sources verified/limits recorded [ ] cross-catalog overlap checked [ ] typed TS seed **without DB-generated fields** [ ] **typed Signal Set IDs export, including empty membership where appropriate** [ ] extra annotations retained if warranted [ ] final reread.
 
-After finishing, the child PR description must report **assigned / processed / emitted / no-edits-needed / substantively enriched / blocked / notes-created / IDs changed / publications-verified / inaccessible / overlaps identified**, plus changed-file paths and commit SHAs. Provide links to blocking comments for every unresolved ID, taxonomy or citation issue. Report precisely which commands were run (TypeScript, Zod validation, tests, lint, source-inventory checks). Never mark an unexecuted gate as passed. The integrator performs an **independent second review** of all child PRs and can return weak signals for substantive rewrite. Do not mark ready, merge or deploy until approved.
+After finishing, the child PR description must report **assigned / processed / emitted / no-edits-needed / substantively enriched / blocked / notes-created / signals with nonempty membership / no-matching-set / total set links / publications-verified / inaccessible / semantic overlaps identified**. Provide links to blocking comments, file paths and final commit SHAs. Report exactly which commands executed: TypeScript, Zod validation, tests, lint, inventory verification and set-reference checks; do not mark skipped gates passed. An independent reviewer repeats substantive checks before child acceptance.
 
-Integration acceptance checks:
-- [ ] Exactly **759** assigned source paths accounted for exactly once; all 8 manifests fulfilled, no unapproved extras, no accidentally dropped source record.
-- [ ] Exactly one canonical typed seed per reviewed source, with independent `SignalAuthoring_Schema` validation; any unresolved blocking seed explicitly excluded from import readiness rather than silently omitted.
-- [ ] One valid category and ≥1 valid area for every seed; `cross-cutting` exclusive; clear topical taxonomy gap feedback.
-- [ ] All generated data uses the current `Signal_Insert` shape and none of the 13 documentation-only Markdown files become fake signals.
-- [ ] Verify **all 759 final internal IDs are globally unique** under PostgreSQL's `signals.id` primary key. Agent 8 must disambiguate the nine pre-existing `CA-001`…`CA-009` Corporate Articles IDs, and every remapping must have a provenance note. Original ID collisions are not blockers once distinct final IDs are assigned.
-- [ ] Publications faithfully attributed and link-validated to the extent available; source verification limitations explicitly listed.
-- [ ] Out-of-schema annotations preserved as adjacent Markdown notes with origin and significance.
-- [ ] Per-signal diagnostic guidance is substantive and has an independently checked false-positive gate; cross-agent overlap is reviewed.
-- [ ] **No seed import, live DB writes, enum/schema alterations, signal-set backfill or public code-number allocation** performed by the 8 worker agents.
-- [ ] After all approved child merges, a separate integration/import task must use the old→new ID mapping, curate `signal_sets.signalIds` based on supporting publications, implement a loader, validate atomic inserts/upserts and rehearse a dry run against a disposable DB. The integration PR **must not** be merged to `develop` until all editorial and structural gates pass.
+**Integration acceptance:**
 
-## Known integration blockers at kickoff
+- [ ] Exactly **759** frozen source paths assigned once across 8 manifests; no source silently dropped or duplicated, all output paths traceable.
+- [ ] Exactly one typed default-exported seed and one named typed `signalSetIds` export per retained source; unresolved semantic duplicates explicitly reviewed before any consolidation.
+- [ ] All published seed modules **omit `id`, `index`, and `code`**. No fake UUID, manual public code, legacy ID namespace or DB-owned timestamp.
+- [ ] Exactly one stored category from `SignalCategoryCode`, ≥1 valid Area per seed; `cross-cutting` exclusive. No category slugs in new seeds.
+- [ ] Every set association refers to an **existing `SignalSet_Insert.id`** and has publication/source evidence. `[]` is explicit when no justified source set exists. No worker edits the shared Signal Set seeds.
+- [ ] Company/author/standards attribution reviewed against original publications; *Google-published* does not mean Google endorses or experienced the defect.
+- [ ] Uncle Bob aggregate `unclebob-signals` is the **deduplicated union** of all qualifying Robert C. Martin book-set memberships after signal insertion; no agent manually duplicates umbrella membership.
+- [ ] Source-path provenance handles 9 historically duplicated `CA-001`–`CA-009` values; database-generated UUIDs are unique, legacy strings never reused as DB keys. Historical references are mapped only on import.
+- [ ] Publications faithful and link-validated to the extent available, with verification limitations listed; extra historical annotations preserved as notes.
+- [ ] Each signal provides meaningful detection, confirming evidence, false-positive exclusions, proportionate remediation and legitimate exceptions; independent second editorial review passes.
+- [ ] After #86/#87 merge and integration sync, `SignalAuthoring_Schema` validates all seed objects and category set memberships without requiring `id`/`index`. Broken schema contracts are fixed in owning PRs, never worked around by agents generating IDs.
+- [ ] Loader/import work (separate task) stores DB-generated UUIDs, atomically allocates per-category `index`, resolves signal set references to UUIDs and the aggregate union, and preserves any existing references; rehearsed with transactional/dry-run PostgreSQL tests.
+- [ ] **No live database writes, production schema changes, set backfill, importer implementation or public code allocation by the eight authoring agents.** Do not merge this integration PR to `develop` until its editorial and structural acceptance criteria are met.
 
-The pinned inventory contains **9 duplicated legacy ID strings**: `CA-001` through `CA-009`, used in both `signals/clean-architecture` (Agent 5) and `signals/corporate-articles` (Agent 8). These are **not blockers to authoring**: Agent 8 owns the Corporate Articles ID disambiguation described above, preserves an old→new map in notes, and includes it in the child PR. The integrator must still verify cross-agent uniqueness and dependent references before any import. **Future numeric public codes** are separate and must not be assigned manually.
+## Prerequisites and known provenance caveats
 
-**Deferred scope:** source-based signal-set membership and DB importer, future `SignalCategoryCode` + sequence allocation, schema changes, migration of historical review/check foreign keys, and unrelated open PRs. These are distinct explicit integration decisions, not worker-level tasks.
+**Hard prerequisites for workers:** [PR #86](https://github.com/KiT-Maverik/iron-bro/pull/86) (PostgreSQL-owned UUID, category-code enum and category-scoped numeric index) and [PR #87](https://github.com/KiT-Maverik/iron-bro/pull/87) (Uncle Bob aggregate Signal Set) must be **implemented/reviewed/merged into `develop`** first. The integrator must synchronize this integration branch and revalidate the actual `Signal_Insert`, `SignalAuthoring_Schema`, all set imports, and the changed frontend/backend contracts **before invoking `do PR 85 your agent N`**. Do not treat an unmerged Draft PR specification as implemented behavior.
+
+The pinned source inventory contains **9 repeated legacy labels**: `CA-001` through `CA-009`, each on both `signals/clean-architecture` (Agent 5) and `signals/corporate-articles` (Agent 8). These do **not** cause DB ID collisions because UUIDs are minted upon insertion. Preserve source-path provenance; flag ambiguous cross-references to the integrator, do not manufacture disambiguating DB IDs.
+
+**Deferred to a separately reviewed integration/import task:** importing all signal seeds, transactional UUID-driven Signal Set membership/backfill, existing review-check/statistic/reference migration, and database rollout. The source snapshot remains frozen; incoming documents after the snapshot require separately authorized assignments.
