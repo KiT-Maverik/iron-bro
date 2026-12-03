@@ -22,9 +22,9 @@ const signal = {
     detection: "Map dependencies between jobs and between individual build or test tasks inside each job. Inspect serial loops, workspace builds, matrix configuration and shard boundaries. Identify work items that can execute independently after required inputs are available; compare measured wall-clock latency, runner availability and compute cost before recommending a split.",
     remediation: "Run independent jobs or work items concurrently using appropriate matrices, shards or dependency-aware task scheduling. Preserve true dependencies and isolation; choose shared prerequisite builds or per-shard builds according to measured cost and reliability rather than assuming one strategy is always faster.",
     exceptions: "Serial execution can be justified by true dependency ordering, unsafe shared mutable state, runner limits or disproportionate parallelization overhead. Independent downstream consumers need not be serialized merely because they share an upstream dependency.",
-    supportingPublications: ["source-oreil-ly-software-engineering-at-google"],
+    supportingPublications: ["software-engineering-at-google"],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = [] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = ["software-engineering-at-google"] as const satisfies readonly SignalSetSlug[];
 export default signal;

@@ -22,9 +22,9 @@ const signal = {
     detection: "- Compare deployed ingress/routes and controllers with the supported API specification and version inventory; include alternate domains and canary/staging exposure.\n- Verify the endpoint is actually reachable and whether its owner, auth policy, dependency patches and retirement window are managed.\n- Do not report a merely undocumented internal route when its scope and controls are intentionally managed.",
     remediation: "- Retire unused routes or bring the active endpoint under a documented ownership, security and compatibility policy; monitor usage through deprecation.\n- Check all versions sharing production data for equivalent authorization and validation.",
     exceptions: "- Published compatibility routes may intentionally remain active with documented support and equivalent safeguards.",
-    supportingPublications: ["source-api-security-owasp-org-editions-2023-en-0xa9-improper-inventory-management","zalando-restful-api-guidelines"],
+    supportingPublications: ["source-owasp-api-security-top-10-2023","zalando-restful-api-guidelines"],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ["company-zalando"] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = ["company-zalando","source-owasp-api-security-top-10-2023"] as const satisfies readonly SignalSetSlug[];
 export default signal;
