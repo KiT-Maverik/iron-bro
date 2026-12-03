@@ -67,7 +67,7 @@ describe('ReviewReport_Schema', () => {
         assert.equal(ReviewReport_Schema.safeParse({ ...report([]), company: '   ' }).success, false);
         assert.equal(ReviewReport_Schema.safeParse({ ...report([]), company: 'x'.repeat(201) }).success, false);
         assert.equal(ReviewReport_Schema.safeParse({ ...report([]), company: 123 }).success, false);
-        assert.equal(ReviewReport_Schema.safeParse({ ...report([]), company: 'Company\\u202e' }).success, false);
+        assert.equal(ReviewReport_Schema.safeParse({ ...report([]), company: `Company${String.fromCharCode(0x202e)}` }).success, false);
     });
 
     test('accepts optional signal-quality feedback independently from the code finding', () => {
