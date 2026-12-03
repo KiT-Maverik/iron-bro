@@ -160,6 +160,11 @@ describe('MCP contract tools', () => {
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, submittedByUserId: pendingId }).success, false);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, status: 'approved' }).success, false);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, approvedSignalId: '00000000-0000-4000-8000-000000000001' }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, id: pendingId }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, index: 1 }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, code: 'EFC-001' }).success, false);
+        assert.equal(AddSignal_Validation_Schema.safeParse({ ...valid, index: 1 }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, category: 'engineering-efficiency' }).success, false);
     });
 
     test('reporter profile tools use explicit consent and never accept caller-supplied IDs', () => {

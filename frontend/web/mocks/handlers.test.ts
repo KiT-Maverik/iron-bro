@@ -4,7 +4,7 @@ import { after, afterEach, before, test } from 'node:test';
 import { setupServer } from 'msw/node';
 
 import { getSignal, listSignals, listSignalSets, listReporters, getReporter, PublicApiError } from '@iron-bro/api';
-import { GetSignal_Output_Schema, PublicSignal_Schema, ListSignals_Output_Schema, makeListCursor } from '@iron-bro/contracts/api';
+import { GetSignal_Output_Schema, PublicSignal_Schema, ListSignals_Output_Schema, ListSignals_Input_Schema, makeListCursor } from '@iron-bro/contracts/api';
 
 import { mockSignals } from './fixtures';
 import { signalHandlers } from './handlers';
@@ -103,7 +103,10 @@ test('curated sets list identities and descriptions, and set filtering spans cat
 });
 
 test('catalog supports independent area filters and category/area intersections', async () => {
-    const expected = mockSignals.filter((item) => item.areas.includes('types'));
+    const categories = ListSignals_Input_Schema.shape.category.unwrap().options;
+    const expected = mockSignals.filter((item) => item.areas.includes('types')).sort(
+        (a, b) => categories.indexOf(a.category) - categories.indexOf(b.category) || a.index - b.index,
+    );
     const area = await listSignals({ area: 'types' }, options);
     assert.deepEqual(area.signals.map((item) => item.id), expected.map((item) => item.id));
     const combined = await listSignals({ category: 'CRS', area: 'types' }, options);

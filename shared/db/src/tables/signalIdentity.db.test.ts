@@ -47,13 +47,25 @@ test('fresh schema: concurrent allocation, category isolation, immutable address
         const rows = [first.rows[0]!, next.rows[0]!];
         assert.deepEqual(rows.map((row) => row.index).sort(), [1, 2]);
         assert.equal((await db.query<{ index: number }>(insert, ['SEC','ai'])).rows[0]!.index, 1);
+        for (const forcedIndex of [-1, 0, 2, 9]) {
+            await assert.rejects(db.query(
+                'INSERT INTO signals(category,source,"index") VALUES ($1,$2,$3)', ['ARC','ai',forcedIndex],
+            ));
+        }
         await assert.rejects(db.query(
-            'INSERT INTO signals(category,source,"index") VALUES ($1,$2,$3)', ['ARC','ai',9],
+            'INSERT INTO signals(category,source) VALUES ($1,$2)', ['INVALID','human'],
         ));
         await assert.rejects(db.query('UPDATE signals SET "index"=99 WHERE id=$1', [rows[0]!.id]));
         await assert.rejects(db.query("UPDATE signals SET category='SEC' WHERE id=$1", [rows[0]!.id]));
         await db.query('DELETE FROM signals WHERE id=$1', [rows[0]!.id]);
         assert.equal((await db.query<{ index: number }>(insert, ['ARC','ai'])).rows[0]!.index, 3);
+        await db.query('BEGIN');
+        await db.query(insert, ['ARC','human']); // tentative index 4
+        await db.query('ROLLBACK');
+        assert.equal((await db.query<{ index: number }>(insert, ['ARC','human'])).rows[0]!.index, 4,
+            'rolled-back allocation must not advance a committed counter');
+        await db.query("UPDATE signal_category_counters SET last_index=2147483647 WHERE category='ARC'");
+        await assert.rejects(db.query(insert, ['ARC','human']), /exhausted/);
     } finally {
         await second.end();
     }
