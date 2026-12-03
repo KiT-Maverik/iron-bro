@@ -26,9 +26,17 @@ const signal = {
 A pass-through stored procedure introduced temporarily during a method rename is a legitimate compatibility seam while old callers remain. Inspect whether it still conveys authorization, stable interface, transactions or a live deprecation requirement before concluding the wrapper has no value.`,
     remediation: `Remove or merge demonstrated redundant forwarding components only where required contracts, policies and isolation remain intact; alternatively document a deliberately open layer for a narrow request path. Inspect callers and dependency direction before bypassing a hop, and verify authorization, transaction scope, regression tests and relevant latency or maintenance outcomes after a change. A layer that meaningfully isolates change is not redundant simply because it forwards data.`,
     exceptions: `Thin adapters may intentionally preserve public contracts, dependency inversion, observability, transactions, authorization or migration flexibility. Small pass-throughs can be cheaper than making consumers depend on infrastructure details. Distinct from AR-016, which addresses unnecessary data mapping rather than forwarding-layer topology.`,
-    supportingPublications: ['refactoring-databases', 'unit-testing-principles-practices-patterns', 'software-architecture-patterns'],
+    supportingPublications: [
+        'refactoring-databases',
+        'unit-testing-principles-practices-patterns',
+        'software-architecture-patterns',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['refactoring-databases', 'unit-testing-principles-practices-patterns', 'software-architecture-patterns'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'refactoring-databases',
+    'unit-testing-principles-practices-patterns',
+    'software-architecture-patterns',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

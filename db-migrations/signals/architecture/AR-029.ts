@@ -30,5 +30,8 @@ const signal = {
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['designing-data-intensive-applications', 'software-architecture-patterns'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'designing-data-intensive-applications',
+    'software-architecture-patterns',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

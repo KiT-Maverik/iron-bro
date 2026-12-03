@@ -35,5 +35,8 @@ Architectural decisions may legitimately prioritize independent releases over mo
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['microservices-antipatterns-pitfalls', 'software-architecture-patterns'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'microservices-antipatterns-pitfalls',
+    'software-architecture-patterns',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

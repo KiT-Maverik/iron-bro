@@ -35,5 +35,8 @@ A transactional enqueue can be appropriate for coordinating **message visibility
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['microservices-antipatterns-pitfalls', 'software-architecture-patterns'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'microservices-antipatterns-pitfalls',
+    'software-architecture-patterns',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

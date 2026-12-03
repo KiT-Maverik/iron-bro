@@ -33,5 +33,9 @@ If the project deliberately isolates physical tables behind controlled views, st
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['refactoring-databases', 'software-architecture-patterns', 'code-complete-2e'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'refactoring-databases',
+    'software-architecture-patterns',
+    'code-complete-2e',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;
