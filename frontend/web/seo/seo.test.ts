@@ -4,8 +4,9 @@ import test from 'node:test';
 
 import { buildRobots, buildSitemap } from './metadataFiles';
 import { loadPublishedSignalIds } from './publishedSignals';
-import { makeListCursor, parseListCursor } from '@iron-bro/contracts/api';
+import { ListSignals_Input_Schema, makeListCursor, parseListCursor } from '@iron-bro/contracts/api';
 const signalUuid = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
+import { homeStructuredData, serializeStructuredData } from './structuredData';
 import { loadPublicReporterIds } from './publishedReporters';
 import { getSiteOrigin } from './siteOrigin';
 
@@ -78,13 +79,15 @@ test('published UUIDs are fetched across numeric-category cursor pages', async (
         const url = new URL(input instanceof Request ? input.url : input.toString());
         assert.equal(url.origin, 'https://api.ironbro.example');
         assert.equal(url.pathname, '/api/visitor/signals');
-        const category = url.searchParams.get('category') ?? '';
+        const categoryResult = ListSignals_Input_Schema.shape.category.unwrap().safeParse(url.searchParams.get('category'));
+        if (!categoryResult.success) throw new Error('Expected canonical category query');
+        const category = categoryResult.data;
         const cursor = url.searchParams.get('cursor');
         const limit = Number(url.searchParams.get('limit'));
         assert.equal(limit, 50);
         calls.push(category);
         const all = category === 'ARC' ? architecture : category === 'SEC' ? security : [];
-        const after = cursor ? parseListCursor(cursor, { category: category as 'ARC' | 'SEC' }) : null;
+        const after = cursor ? parseListCursor(cursor, { category }) : null;
         const rows = all.map((id, i) => ({
             id, index: i + 1, code: `${category}-${String(i + 1).padStart(3, '0')}`,
             name: `Sample ${id}`, summary: 'Test-only published response', source: 'human',
@@ -93,7 +96,7 @@ test('published UUIDs are fetched across numeric-category cursor pages', async (
         const page = rows.slice(0, limit);
         return Response.json({
             signals: page,
-            nextCursor: rows.length > limit ? makeListCursor(page[page.length - 1]!, { category: category as 'ARC' | 'SEC' }) : null,
+            nextCursor: rows.length > limit ? makeListCursor(page[page.length - 1]!, { category }) : null,
         });
     };
     const ids = await loadPublishedSignalIds('https://api.ironbro.example', mockFetch);
@@ -131,7 +134,7 @@ test('sitemap discovers only opt-in public reporter IDs from the API', async () 
                 id,
                 firstName: 'Test',
                 lastName: 'Contributor',
-                linkedinUrl: 'https://www.linkedin.com/in/test-contributor',
+                linkedinId: 'test-contributor',
                 publishedSignalCount: 2,
             })),
             total: ids.length,
@@ -139,4 +142,31 @@ test('sitemap discovers only opt-in public reporter IDs from the API', async () 
         });
     };
     assert.deepEqual(await loadPublicReporterIds('https://api.ironbro.example', fetcher), ids);
+});
+
+test('sitemap publishes individual books and signal sets with deduplicated encoded URLs', () => {
+    const pages = buildSitemap(
+        new URL('https://ironbro.example'),
+        [],
+        [],
+        ['book-one', 'book one', 'book-one'],
+        ['set-2', 'set-1', 'set-1'],
+    );
+    assert.deepEqual(
+        pages.slice(7).map((page) => page.url),
+        [
+            'https://ironbro.example/library/book%20one',
+            'https://ironbro.example/library/book-one',
+            'https://ironbro.example/sets/set-1',
+            'https://ironbro.example/sets/set-2',
+        ],
+    );
+});
+
+
+test('homepage structured data escapes script-closing markup', () => {
+    assert.equal(typeof homeStructuredData, 'function');
+    const serialized = serializeStructuredData({ name: '</script><script>alert(1)</script>' });
+    assert.ok(!serialized.includes('</script>'));
+    assert.ok(serialized.includes('\\u003c'));
 });
