@@ -22,7 +22,17 @@ export const reviewCheckConstraints = {
     /** Agent assessment of the signal document itself, independent of the code-review finding. */
     signalFeedback: {
         type: 'string',
-        enum: ['ok', 'incorrect', 'incomplete', 'unclear', 'duplicate', 'ai-slop', 'not-evaluated', 'withheld'] as const,
+        enum: [
+            'ok',
+            'incorrect',
+            'incorrect-classification',
+            'incomplete',
+            'unclear',
+            'duplicate',
+            'ai-slop',
+            'not-evaluated',
+            'withheld',
+        ] as const,
     },
     signalFeedbackNote: { type: 'string', minLength: 1, maxLength: 2000 },
     /** Whether a person independently checked this particular finding; null until collected. */

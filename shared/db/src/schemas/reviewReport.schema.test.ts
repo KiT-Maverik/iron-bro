@@ -74,7 +74,17 @@ describe('ReviewReport_Schema', () => {
     });
 
     test('accepts optional signal-quality feedback independently from the code finding', () => {
-        for (const value of ['ok', 'incorrect', 'incomplete', 'unclear', 'duplicate', 'ai-slop', 'not-evaluated', 'withheld']) {
+        for (const value of [
+            'ok',
+            'incorrect',
+            'incorrect-classification',
+            'incomplete',
+            'unclear',
+            'duplicate',
+            'ai-slop',
+            'not-evaluated',
+            'withheld',
+        ]) {
             assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, signalFeedback: value }])).success, true);
         }
         assert.equal(

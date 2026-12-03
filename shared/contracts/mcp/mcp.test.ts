@@ -315,6 +315,13 @@ describe('MCP contract tools', () => {
         assert.equal(Report_Input_Schema.safeParse(withFeedback).success, true);
         assert.equal(Report_Validation_Schema.safeParse(withFeedback).success, true);
         assert.equal(
+            Report_Validation_Schema.safeParse({
+                ...base,
+                checks: [{ ...check, signalFeedback: 'incorrect-classification' }],
+            }).success,
+            true,
+        );
+        assert.equal(
             Report_Input_Schema.safeParse({ ...base, checks: [{ ...check, signalFeedback: 'unrecognized' }] }).success,
             false,
         );
@@ -328,6 +335,7 @@ describe('MCP contract tools', () => {
         assert.deepEqual(properties.signalFeedback.enum, [
             'ok',
             'incorrect',
+            'incorrect-classification',
             'incomplete',
             'unclear',
             'duplicate',

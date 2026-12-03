@@ -36,7 +36,7 @@ export const ReportCheck_Schema = z
             'Brief factual owner-provided note for a suspected finding; use skipped/withheld when appropriate. Never include secrets, code, paths or company-identifying information.',
         ),
         signalFeedback: ReviewReportItem_Schema.shape.signalFeedback.describe(
-            'Optional agent assessment of the SIGNAL INSTRUCTIONS, not the presence or validity of a code finding. Use ok, incorrect, incomplete, unclear, duplicate, ai-slop, not-evaluated, or withheld. Omit if no informed assessment is available; never manufacture an opinion.',
+            'Optional agent assessment of the SIGNAL INSTRUCTIONS, not the presence or validity of a code finding. Use ok, incorrect (factually wrong signal), incorrect-classification (wrong category or applicability), incomplete, unclear, duplicate, ai-slop, not-evaluated, or withheld. Omit if no informed assessment is available; never manufacture an opinion.',
         ),
         signalFeedbackNote: ReviewReportItem_Schema.shape.signalFeedbackNote.describe(
             'Optional private explanation (max 2000 characters) supporting signalFeedback. Must not contain code, secrets, repository paths or identifying information. Omit unless signalFeedback is supplied.',

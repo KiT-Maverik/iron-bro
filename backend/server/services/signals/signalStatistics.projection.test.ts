@@ -13,6 +13,7 @@ test('groups aggregate buckets under their categorical parameter and value', () 
                 { parameter: 'finding', value: 'not-found', count: 14 },
                 { parameter: 'userNote', value: 'provided', count: 6 },
                 { parameter: 'signalFeedback', value: 'incomplete', count: 3 },
+                { parameter: 'signalFeedback', value: 'incorrect-classification', count: 2 },
             ],
         }),
         {
@@ -23,7 +24,7 @@ test('groups aggregate buckets under their categorical parameter and value', () 
             userVerdict: {},
             fixStatus: {},
             userNote: { provided: 6 },
-            signalFeedback: { incomplete: 3 },
+            signalFeedback: { incomplete: 3, 'incorrect-classification': 2 },
         },
     );
 });
