@@ -2,8 +2,12 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import {
-    signalConstraints, signalAreaValues,
-    SignalCategoryCode, signalCategoryCodeValues, signalCategoryLabels, formatSignalCode,
+    signalConstraints,
+    signalAreaValues,
+    SignalCategoryCode,
+    signalCategoryCodeValues,
+    signalCategoryLabels,
+    formatSignalCode,
 } from './signal.constraints.js';
 import { signalProposalConstraints } from './signalProposal.constraints.js';
 import { SignalArea_Enum, SignalCategory_Enum, Signals_Table } from '../tables/signal.table.js';
@@ -81,8 +85,14 @@ describe('canonical signal taxonomy', () => {
 
     test('architecture styles are still an independent optional facet', () => {
         assert.deepEqual(signalConstraints.architectureStyles.items.suggestedValues, [
-            'agnostic', 'monolith', 'modular-monolith', 'microservices',
-            'microfrontends', 'serverless', 'event-driven', 'other',
+            'agnostic',
+            'monolith',
+            'modular-monolith',
+            'microservices',
+            'microfrontends',
+            'serverless',
+            'event-driven',
+            'other',
         ]);
         assert.equal(signalProposalConstraints.architectureStyles, signalConstraints.architectureStyles);
     });

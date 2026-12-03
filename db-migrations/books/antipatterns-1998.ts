@@ -4,7 +4,8 @@ const book = {
     slug: 'antipatterns-1998',
     title: 'AntiPatterns',
     subtitle: 'Refactoring Software, Architectures, and Projects in Crisis',
-    description: 'Describes recurring unsuccessful software and architecture solutions and contextual ways to refactor them.',
+    description:
+        'Describes recurring unsuccessful software and architecture solutions and contextual ways to refactor them.',
     authors: ['William J. Brown', 'Raphael C. Malveau', 'Hays W. McCormick III', 'Thomas J. Mowbray'],
     publicationYear: 1998,
     isbn: '9780471197133',

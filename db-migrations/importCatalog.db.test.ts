@@ -13,7 +13,10 @@ import { importReviewedCatalog } from './importCatalog.js';
 
 const connectionString = process.env.IRON_BRO_TEST_DATABASE_URL;
 const dbPackageRoot = fileURLToPath(new URL('../shared/db/', import.meta.url));
-const bootstrapSql = readFileSync(new URL('../shared/db/scripts/installSignalIndexAllocation.sql', import.meta.url), 'utf8');
+const bootstrapSql = readFileSync(
+    new URL('../shared/db/scripts/installSignalIndexAllocation.sql', import.meta.url),
+    'utf8',
+);
 
 function generateActualSchema(): string[] {
     const output = mkdtempSync(join(tmpdir(), 'iron-bro-catalog-drizzle-'));
@@ -24,7 +27,9 @@ function generateActualSchema(): string[] {
             timeout: 120000,
             stdio: 'pipe',
         });
-        const sqlFiles = readdirSync(output).filter((filename) => filename.endsWith('.sql')).sort();
+        const sqlFiles = readdirSync(output)
+            .filter((filename) => filename.endsWith('.sql'))
+            .sort();
         assert.ok(sqlFiles.length, 'Missing generated Drizzle baseline');
         return sqlFiles.flatMap((file) =>
             readFileSync(join(output, file), 'utf8')
@@ -61,64 +66,89 @@ const newSignal = (slug: string) => ({
     reporter: null,
 });
 
-test('real Drizzle catalog importer: 57 sets, 21 books, retry, multi-set links, deduplicated author union', {
-    skip: !connectionString,
-}, async () => {
-    const client = new pg.Client({ connectionString });
-    const tempSchema = 'catalog_import_test_' + randomUUID().replaceAll('-', '');
-    await client.connect();
-    try {
-        await client.query('CREATE SCHEMA "' + tempSchema + '"');
-        await client.query('SET search_path TO "' + tempSchema + '", public');
-        for (const statement of generateActualSchema()) {
-            await client.query(statement.replaceAll('"public".', '"' + tempSchema + '".'));
+test(
+    'real Drizzle catalog importer: 57 sets, 21 books, retry, multi-set links, deduplicated author union',
+    {
+        skip: !connectionString,
+    },
+    async () => {
+        const client = new pg.Client({ connectionString });
+        const tempSchema = 'catalog_import_test_' + randomUUID().replaceAll('-', '');
+        await client.connect();
+        try {
+            await client.query('CREATE SCHEMA "' + tempSchema + '"');
+            await client.query('SET search_path TO "' + tempSchema + '", public');
+            for (const statement of generateActualSchema()) {
+                await client.query(statement.replaceAll('"public".', '"' + tempSchema + '".'));
+            }
+            await client.query(bootstrapSql);
+            const db = drizzle(client, { schema });
+            const resolved = await importReviewedCatalog(db);
+            assert.equal(Object.keys(resolved).length, 57);
+            assert.equal(new Set(Object.values(resolved)).size, 57);
+            assert.equal(
+                (await client.query<{ count: string }>('SELECT count(*) FROM signal_sets')).rows[0]!.count,
+                '57',
+            );
+            assert.equal((await client.query<{ count: string }>('SELECT count(*) FROM books')).rows[0]!.count, '21');
+            const before = resolved['clean-code-1e'];
+
+            const reviewed = [
+                {
+                    signal: newSignal('cross-source-sample'),
+                    setSlugs: ['clean-code-1e', 'company-google', 'company-google'],
+                },
+                { signal: newSignal('unlinked-sample'), setSlugs: [] },
+            ];
+            await importReviewedCatalog(db, reviewed);
+            const after = await importReviewedCatalog(db, reviewed);
+            assert.equal(after['clean-code-1e'], before, 'slug upsert must preserve original DB-owned UUID');
+            assert.equal(
+                (await client.query<{ count: string }>('SELECT count(*) FROM signal_sets')).rows[0]!.count,
+                '57',
+            );
+            assert.equal((await client.query<{ count: string }>('SELECT count(*) FROM books')).rows[0]!.count, '21');
+            assert.equal((await client.query<{ count: string }>('SELECT count(*) FROM signals')).rows[0]!.count, '2');
+            const links = await client.query<{ slug: string; set_slug: string }>(
+                'SELECT s.slug, sets.slug AS set_slug FROM signal_set_members links ' +
+                    'JOIN signals s ON s.id=links.signal_id ' +
+                    'JOIN signal_sets sets ON sets.id=links.set_id ORDER BY s.slug, sets.slug',
+            );
+            assert.deepEqual(
+                links.rows
+                    .filter((row) => row.slug === 'cross-source-sample')
+                    .map((row) => row.set_slug)
+                    .sort(),
+                ['clean-code-1e', 'company-google', 'unclebob-signals'],
+                'the derived author aggregate must contain one deduplicated link',
+            );
+            assert.equal(
+                links.rows.some((row) => row.slug === 'unlinked-sample'),
+                false,
+            );
+
+            await assert.rejects(
+                importReviewedCatalog(db, [{ signal: newSignal('should-roll-back'), setSlugs: ['unknown-set'] }]),
+                /Unknown Signal Set slug/,
+            );
+            assert.equal(
+                (await client.query<{ count: string }>('SELECT count(*) FROM signals')).rows[0]!.count,
+                '2',
+                'failure must roll back the entire editorial import transaction',
+            );
+            const signalIndices = await client.query<{ slug: string; index: number }>(
+                'SELECT slug, "index" FROM signals ORDER BY "index"',
+            );
+            assert.deepEqual(
+                signalIndices.rows.map((row) => row.index),
+                [1, 2],
+                'idempotent replay must not allocate extra indices',
+            );
+        } finally {
+            await client.query('ROLLBACK').catch(() => undefined);
+            await client.query('SET search_path TO public').catch(() => undefined);
+            await client.query('DROP SCHEMA IF EXISTS "' + tempSchema + '" CASCADE').catch(() => undefined);
+            await client.end();
         }
-        await client.query(bootstrapSql);
-        const db = drizzle(client, { schema });
-        const resolved = await importReviewedCatalog(db);
-        assert.equal(Object.keys(resolved).length, 57);
-        assert.equal(new Set(Object.values(resolved)).size, 57);
-        assert.equal((await client.query<{ count: string }>('SELECT count(*) FROM signal_sets')).rows[0]!.count, '57');
-        assert.equal((await client.query<{ count: string }>('SELECT count(*) FROM books')).rows[0]!.count, '21');
-        const before = resolved['clean-code-1e'];
-
-        const reviewed = [
-            { signal: newSignal('cross-source-sample'), setSlugs: ['clean-code-1e', 'company-google', 'company-google'] },
-            { signal: newSignal('unlinked-sample'), setSlugs: [] },
-        ];
-        await importReviewedCatalog(db, reviewed);
-        const after = await importReviewedCatalog(db, reviewed);
-        assert.equal(after['clean-code-1e'], before, 'slug upsert must preserve original DB-owned UUID');
-        assert.equal((await client.query<{ count: string }>('SELECT count(*) FROM signal_sets')).rows[0]!.count, '57');
-        assert.equal((await client.query<{ count: string }>('SELECT count(*) FROM books')).rows[0]!.count, '21');
-        assert.equal((await client.query<{ count: string }>('SELECT count(*) FROM signals')).rows[0]!.count, '2');
-        const links = await client.query<{ slug: string; set_slug: string }>(
-            'SELECT s.slug, sets.slug AS set_slug FROM signal_set_members links ' +
-            'JOIN signals s ON s.id=links.signal_id ' +
-            'JOIN signal_sets sets ON sets.id=links.set_id ORDER BY s.slug, sets.slug',
-        );
-        assert.deepEqual(
-            links.rows.filter((row) => row.slug === 'cross-source-sample').map((row) => row.set_slug).sort(),
-            ['clean-code-1e', 'company-google', 'unclebob-signals'],
-            'the derived author aggregate must contain one deduplicated link',
-        );
-        assert.equal(links.rows.some((row) => row.slug === 'unlinked-sample'), false);
-
-        await assert.rejects(
-            importReviewedCatalog(db, [{ signal: newSignal('should-roll-back'), setSlugs: ['unknown-set'] }]),
-            /Unknown Signal Set slug/,
-        );
-        assert.equal((await client.query<{ count: string }>('SELECT count(*) FROM signals')).rows[0]!.count, '2',
-            'failure must roll back the entire editorial import transaction');
-        const signalIndices = await client.query<{ slug: string; index: number }>(
-            'SELECT slug, "index" FROM signals ORDER BY "index"',
-        );
-        assert.deepEqual(signalIndices.rows.map((row) => row.index), [1, 2],
-            'idempotent replay must not allocate extra indices');
-    } finally {
-        await client.query('ROLLBACK').catch(() => undefined);
-        await client.query('SET search_path TO public').catch(() => undefined);
-        await client.query('DROP SCHEMA IF EXISTS "' + tempSchema + '" CASCADE').catch(() => undefined);
-        await client.end();
-    }
-});
+    },
+);

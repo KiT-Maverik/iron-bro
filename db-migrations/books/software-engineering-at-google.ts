@@ -4,7 +4,8 @@ const book = {
     slug: 'software-engineering-at-google',
     title: 'Software Engineering at Google',
     subtitle: 'Lessons Learned from Programming Over Time',
-    description: 'Engineering practices for maintaining large software systems, including testing, review, and change management.',
+    description:
+        'Engineering practices for maintaining large software systems, including testing, review, and change management.',
     authors: ['Titus Winters', 'Tom Manshreck', 'Hyrum Wright'],
     publicationYear: 2020,
     isbn: '9781492082781',

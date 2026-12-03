@@ -11,9 +11,15 @@ export const SignalSets_Table = pgTable(
         description: text('description'),
     },
     (table) => [
-        check('signal_sets_slug_format', sql`${table.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$' AND length(${table.slug}) <= 160`),
+        check(
+            'signal_sets_slug_format',
+            sql`${table.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$' AND length(${table.slug}) <= 160`,
+        ),
         check('signal_sets_name_nonempty', sql`length(btrim(${table.name})) > 0`),
-        check('signal_sets_description_nonempty', sql`${table.description} IS NULL OR length(btrim(${table.description})) > 0`),
+        check(
+            'signal_sets_description_nonempty',
+            sql`${table.description} IS NULL OR length(btrim(${table.description})) > 0`,
+        ),
     ],
 );
 

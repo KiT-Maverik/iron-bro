@@ -11,8 +11,18 @@ test('public signal set directory uses canonical route, no credentials and only 
         return new Response(
             JSON.stringify({
                 sets: [
-                    { id: '00000000-0000-4000-8000-000000000044', slug: 'clean-code', name: 'Clean Code', description: 'Practices from the book' },
-                    { id: '00000000-0000-4000-8000-000000000099', slug: 'refactoring', name: 'Refactoring techniques', description: null },
+                    {
+                        id: '00000000-0000-4000-8000-000000000044',
+                        slug: 'clean-code',
+                        name: 'Clean Code',
+                        description: 'Practices from the book',
+                    },
+                    {
+                        id: '00000000-0000-4000-8000-000000000099',
+                        slug: 'refactoring',
+                        name: 'Refactoring techniques',
+                        description: null,
+                    },
                 ],
             }),
             { status: 200 },

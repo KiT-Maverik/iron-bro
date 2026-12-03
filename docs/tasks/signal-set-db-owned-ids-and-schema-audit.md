@@ -29,6 +29,7 @@ Membership decisions require real supporting publications and provenance. Do not
 The IMPLEMENTING AGENT must discover and inspect **all table definitions** under shared/db/src/tables (including new definitions after concurrent merges), their generated insert schemas, all seed/import scripts, migrations, HTTP/MCP handlers, UI/server actions and any other write path. This instruction PR does NOT perform the audit.
 
 Produce a table-by-table audit report with each field that is or should be DB-generated/server-owned, describing:
+
 - Table, field, type, PK/FK/unique/index constraints;
 - Current default, identity, sequence, trigger or absence of generation;
 - Intended owner: database-generated / trusted-server-managed / editorial stable key / legitimate user-controlled value;
@@ -37,6 +38,7 @@ Produce a table-by-table audit report with each field that is or should be DB-ge
 - The SQL migration required, API DTO policy and test that proves it.
 
 Audit at least:
+
 - All PK identities (UUID generation where genuinely DB-owned; don't mechanically change legitimate external slugs or composite keys).
 - Counters and per-category Signal index (coordinate with PR #86; no client allocation).
 - Created/updated timestamps, statistics, aggregate counters and server-computed fields.

@@ -4,7 +4,8 @@ const book = {
     slug: 'code-complete-2e',
     title: 'Code Complete (2nd Edition)',
     subtitle: 'A Practical Handbook of Software Construction',
-    description: 'A comprehensive guide to construction practices, implementation decisions, testing, and maintainability.',
+    description:
+        'A comprehensive guide to construction practices, implementation decisions, testing, and maintainability.',
     authors: ['Steve McConnell'],
     publicationYear: 2004,
     isbn: '9780735619678',

@@ -64,5 +64,6 @@ export const isSignalSetSlug = (value: string): value is SignalSetSlug =>
     (signalSetSlugs as readonly string[]).includes(value);
 
 /** The authoring map is deliberately unresolved until PostgreSQL returns UUIDs. */
-export const unresolvedSignalSetIds: Readonly<Record<SignalSetSlug, null>> =
-    Object.freeze(Object.fromEntries(signalSetSlugs.map((slug) => [slug, null]))) as Record<SignalSetSlug, null>;
+export const unresolvedSignalSetIds: Readonly<Record<SignalSetSlug, null>> = Object.freeze(
+    Object.fromEntries(signalSetSlugs.map((slug) => [slug, null])),
+) as Record<SignalSetSlug, null>;

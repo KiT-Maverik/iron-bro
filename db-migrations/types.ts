@@ -12,7 +12,8 @@ export type BookSeed = Omit<Book_Insert, 'id' | 'signalSetId' | 'createdAt' | 'u
 };
 
 /** Published editorial seed: no client/agent generated identity, index, code or timestamps. */
-export type PublishedSignalSeed =
-    Omit<Signal_Insert, 'id' | 'index' | 'reporterUserId' | 'createdAt' | 'updatedAt' |
-        'reporter' | 'supportingPublications'> &
+export type PublishedSignalSeed = Omit<
+    Signal_Insert,
+    'id' | 'index' | 'reporterUserId' | 'createdAt' | 'updatedAt' | 'reporter' | 'supportingPublications'
+> &
     Required<Pick<Signal_Insert, 'reporter' | 'supportingPublications'>>;

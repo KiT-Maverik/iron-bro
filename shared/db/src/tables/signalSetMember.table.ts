@@ -6,8 +6,12 @@ import { SignalSets_Table } from './signalSet.table.js';
 export const SignalSetMembers_Table = pgTable(
     'signal_set_members',
     {
-        setId: uuid('set_id').notNull().references(() => SignalSets_Table.id, { onDelete: 'cascade' }),
-        signalId: uuid('signal_id').notNull().references(() => Signals_Table.id, { onDelete: 'cascade' }),
+        setId: uuid('set_id')
+            .notNull()
+            .references(() => SignalSets_Table.id, { onDelete: 'cascade' }),
+        signalId: uuid('signal_id')
+            .notNull()
+            .references(() => Signals_Table.id, { onDelete: 'cascade' }),
     },
     (table) => [
         primaryKey({ columns: [table.setId, table.signalId], name: 'signal_set_members_pk' }),

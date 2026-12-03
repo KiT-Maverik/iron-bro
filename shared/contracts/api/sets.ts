@@ -6,7 +6,10 @@ import { signalConstraints } from '@iron-bro/db/safe';
 export const SignalSetSummary_Schema = z
     .object({
         id: z.uuid(),
-        slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(160),
+        slug: z
+            .string()
+            .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+            .max(160),
         name: z.string().trim().min(1).max(300),
         description: z.string().trim().min(1).max(8000).nullable(),
     })

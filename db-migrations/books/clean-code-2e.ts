@@ -4,7 +4,8 @@ const book = {
     slug: 'clean-code-2e',
     title: 'Clean Code (2nd Edition)',
     subtitle: 'A Handbook of Agile Software Craftsmanship',
-    description: 'Updated edition on code quality, component boundaries, tests, refactoring, and software craftsmanship.',
+    description:
+        'Updated edition on code quality, component boundaries, tests, refactoring, and software craftsmanship.',
     authors: ['Robert C. Martin'],
     publicationYear: 2025,
     isbn: '9780135398579',

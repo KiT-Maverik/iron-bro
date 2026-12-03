@@ -3,7 +3,8 @@ import type { BookSeed } from '../types.js';
 const book = {
     slug: 'microservices-antipatterns-pitfalls',
     title: 'Microservices AntiPatterns and Pitfalls',
-    description: 'Describes pitfalls in microservice boundaries, data ownership, resilience, and distributed architecture.',
+    description:
+        'Describes pitfalls in microservice boundaries, data ownership, resilience, and distributed architecture.',
     authors: ['Mark Richards'],
     publicationYear: 2016,
     isbn: '9781491963319',

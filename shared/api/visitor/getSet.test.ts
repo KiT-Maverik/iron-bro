@@ -19,7 +19,10 @@ test('set detail requests use a stable ID and reject unknown output', async () =
             { status: 200 },
         );
     };
-    const response = await getSignalSet({ id: '00000000-0000-4000-8000-000000000044' }, { baseUrl: 'https://api.example.com', fetcher });
+    const response = await getSignalSet(
+        { id: '00000000-0000-4000-8000-000000000044' },
+        { baseUrl: 'https://api.example.com', fetcher },
+    );
     assert.equal(response.signalCount, 0);
     assert.deepEqual(response.categories, []);
 });

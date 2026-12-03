@@ -58,9 +58,16 @@ describe('signal and proposal creation contracts', () => {
             { code: 'ARC-001' },
             { category: 'architecture' },
         ]) {
-            assert.equal(SignalAuthoring_Schema.safeParse({
-                ...base, supportingPublications: null, reporter: null, ...forbidden,
-            }).success, false, JSON.stringify(forbidden));
+            assert.equal(
+                SignalAuthoring_Schema.safeParse({
+                    ...base,
+                    supportingPublications: null,
+                    reporter: null,
+                    ...forbidden,
+                }).success,
+                false,
+                JSON.stringify(forbidden),
+            );
         }
     });
 });

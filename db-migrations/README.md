@@ -10,7 +10,7 @@ The canonical [57-set registry](signal-sets/index.ts) provides stable `SignalSet
 
 The database is currently empty. Only a fresh Drizzle schema/bootstrap is supported; legacy migration scripts and backwards compatibility are unnecessary. No import runs merely because these modules exist. For field ownership and security boundaries see [the DB audit](../docs/audits/db-owned-fields-and-slugs.md).
 
-Source provenance: the *Effective TypeScript* review used its author-maintained companion repository, not complete book text; the *Designing Data-Intensive Applications* review used a July 2016 early release rather than the final March 2017 edition. *Clean Code* first and second editions are distinct records (second released in 2025, copyright 2026). Unsupported optional fields, including cover images, are deliberately omitted.
+Source provenance: the _Effective TypeScript_ review used its author-maintained companion repository, not complete book text; the _Designing Data-Intensive Applications_ review used a July 2016 early release rather than the final March 2017 edition. _Clean Code_ first and second editions are distinct records (second released in 2025, copyright 2026). Unsupported optional fields, including cover images, are deliberately omitted.
 
 The catalog import library exists in [importCatalog.ts](importCatalog.ts); run it only through an explicitly authorized deployment process using a trusted DB connection. It does not write data automatically.
 

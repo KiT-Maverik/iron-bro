@@ -4,7 +4,8 @@ const book = {
     slug: 'designing-data-intensive-applications',
     title: 'Designing Data-Intensive Applications',
     subtitle: 'The Big Ideas Behind Reliable, Scalable, and Maintainable Systems',
-    description: 'Explores data models, storage engines, distributed systems, consistency, reliability, and scalability.',
+    description:
+        'Explores data models, storage engines, distributed systems, consistency, reliability, and scalability.',
     authors: ['Martin Kleppmann'],
     publicationYear: 2017,
     isbn: '9781491903063',

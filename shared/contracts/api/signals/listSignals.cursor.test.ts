@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-    ListSignals_Input_Schema, SignalListCursor_Schema, makeListCursor, parseListCursor,
-} from './listSignals';
+import { ListSignals_Input_Schema, SignalListCursor_Schema, makeListCursor, parseListCursor } from './listSignals';
 
 const signal = {
     category: 'ARC',
@@ -41,6 +39,12 @@ test('HTTP cursor refuses any changed filter combination or malformed position',
 test('HTTP cursor allows set-only pagination, but binds that set exactly', () => {
     const cursor = makeListCursor(signal, { setId: '00000000-0000-4000-8000-000000000044' });
     assert.deepEqual(parseListCursor(cursor, { setId: '00000000-0000-4000-8000-000000000044' }), signal);
-    assert.equal(ListSignals_Input_Schema.safeParse({ setId: '00000000-0000-4000-8000-000000000044', cursor }).success, true);
-    assert.equal(ListSignals_Input_Schema.safeParse({ setId: '00000000-0000-4000-8000-000000000099', cursor }).success, false);
+    assert.equal(
+        ListSignals_Input_Schema.safeParse({ setId: '00000000-0000-4000-8000-000000000044', cursor }).success,
+        true,
+    );
+    assert.equal(
+        ListSignals_Input_Schema.safeParse({ setId: '00000000-0000-4000-8000-000000000099', cursor }).success,
+        false,
+    );
 });

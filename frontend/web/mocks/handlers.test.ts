@@ -4,7 +4,13 @@ import { after, afterEach, before, test } from 'node:test';
 import { setupServer } from 'msw/node';
 
 import { getSignal, listSignals, listSignalSets, listReporters, getReporter, PublicApiError } from '@iron-bro/api';
-import { GetSignal_Output_Schema, PublicSignal_Schema, ListSignals_Output_Schema, ListSignals_Input_Schema, makeListCursor } from '@iron-bro/contracts/api';
+import {
+    GetSignal_Output_Schema,
+    PublicSignal_Schema,
+    ListSignals_Output_Schema,
+    ListSignals_Input_Schema,
+    makeListCursor,
+} from '@iron-bro/contracts/api';
 
 import { mockSignals } from './fixtures';
 import { signalHandlers } from './handlers';
@@ -40,7 +46,13 @@ test('catalog filters by category and paginates with the backend cursor contract
         first.signals.map((item) => item.id),
         ordered.slice(0, 8),
     );
-    assert.equal(first.nextCursor, makeListCursor(mockSignals.find((item) => item.id === ordered[7])!, { category: 'ARC' }));
+    assert.equal(
+        first.nextCursor,
+        makeListCursor(
+            mockSignals.find((item) => item.id === ordered[7])!,
+            { category: 'ARC' },
+        ),
+    );
     assert.equal(Object.hasOwn(first.signals[0], 'detection'), false);
 
     const second = await listSignals({ category: 'ARC', limit: 8, cursor: first.nextCursor! }, options);
@@ -104,11 +116,14 @@ test('curated sets list identities and descriptions, and set filtering spans cat
 
 test('catalog supports independent area filters and category/area intersections', async () => {
     const categories = ListSignals_Input_Schema.shape.category.unwrap().options;
-    const expected = mockSignals.filter((item) => item.areas.includes('types')).sort(
-        (a, b) => categories.indexOf(a.category) - categories.indexOf(b.category) || a.index - b.index,
-    );
+    const expected = mockSignals
+        .filter((item) => item.areas.includes('types'))
+        .sort((a, b) => categories.indexOf(a.category) - categories.indexOf(b.category) || a.index - b.index);
     const area = await listSignals({ area: 'types' }, options);
-    assert.deepEqual(area.signals.map((item) => item.id), expected.map((item) => item.id));
+    assert.deepEqual(
+        area.signals.map((item) => item.id),
+        expected.map((item) => item.id),
+    );
     const combined = await listSignals({ category: 'CRS', area: 'types' }, options);
     assert.ok(combined.signals.every((item) => item.category === 'CRS' && item.areas.includes('types')));
     assert.ok(combined.signals.length > 0);

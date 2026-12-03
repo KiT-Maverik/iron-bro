@@ -187,8 +187,11 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
         // Keyset pagination: one extra row proves that a next page exists without OFFSET.
         const size = input.size ?? 10;
         const pagePredicates = after
-            ? [...predicates, sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
-                  > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`]
+            ? [
+                  ...predicates,
+                  sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
+                  > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`,
+              ]
             : predicates;
         const rows = await tx
             .select(projection)

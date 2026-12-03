@@ -7,8 +7,10 @@ import { signalSetSlugs, unresolvedSignalSetIds, isSignalSetSlug } from './index
 
 test('registry exactly matches the existing 57 seed modules', () => {
     const dir = dirname(fileURLToPath(import.meta.url));
-    const actual = readdirSync(dir).filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts') && file !== 'index.ts')
-        .map((file) => file.slice(0, -3)).sort();
+    const actual = readdirSync(dir)
+        .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts') && file !== 'index.ts')
+        .map((file) => file.slice(0, -3))
+        .sort();
     assert.equal(signalSetSlugs.length, 57);
     assert.deepEqual([...signalSetSlugs].sort(), actual);
     assert.equal(new Set(signalSetSlugs).size, signalSetSlugs.length);
@@ -28,8 +30,11 @@ test('every authored Signal Set seed omits all database-owned identifiers and me
         const source = readFileSync(join(dir, slug + '.ts'), 'utf8');
         assert.equal(/^\s*id\s*:/m.test(source), false, slug + ': manually authored ID');
         assert.equal(/signalIds\s*:/.test(source), false, slug + ': legacy unchecked membership');
-        assert.equal(/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/i.test(source),
-            false, slug + ': committed UUID');
+        assert.equal(
+            /[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/i.test(source),
+            false,
+            slug + ': committed UUID',
+        );
         const { default: seed } = await import(`./${slug}.js`);
         assert.equal(seed.slug, slug);
         assert.equal(typeof seed.name, 'string');

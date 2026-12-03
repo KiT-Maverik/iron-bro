@@ -4,7 +4,8 @@ const book = {
     slug: 'software-architecture-patterns',
     title: 'Software Architecture Patterns',
     subtitle: 'Understanding Common Architecture Patterns and When to Use Them',
-    description: 'Compares architecture styles, their trade-offs, and how their characteristics align with system needs.',
+    description:
+        'Compares architecture styles, their trade-offs, and how their characteristics align with system needs.',
     authors: ['Mark Richards'],
     publicationYear: 2015,
     isbn: '9781491924242',

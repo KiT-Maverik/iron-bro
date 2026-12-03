@@ -26,7 +26,10 @@ const filters = GetSignals_Input_Schema.parse({
 
 test('free and premium inputs share a bounded cursor, and exclude is not accepted', () => {
     assert.deepEqual(GetSignalsPremium_Input_Schema.parse({ ...filters }), filters);
-    assert.equal(GetSignals_Input_Schema.safeParse({ ...filters, exclude: ['00000000-0000-4000-8000-000000000001'] }).success, false);
+    assert.equal(
+        GetSignals_Input_Schema.safeParse({ ...filters, exclude: ['00000000-0000-4000-8000-000000000001'] }).success,
+        false,
+    );
     assert.equal(GetSignalsPremium_Input_Schema.safeParse({ ...filters, cursor: '' }).success, false);
     assert.equal(GetSignals_Input_Schema.safeParse({ ...filters, cursor: 'x'.repeat(513) }).success, false);
     assert.equal(GetSignals_Input_Schema.safeParse({ ...filters, size: 11 }).success, false);

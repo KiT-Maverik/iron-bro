@@ -18,7 +18,9 @@ export const Signals_Table = pgTable(
         id: uuid('id').defaultRandom().primaryKey(),
         slug: text('slug').notNull().unique(),
         /** Trigger allocates a value on INSERT; NULL default keeps Drizzle inserts optional. */
-        index: integer('index').notNull().default(sql`NULL`),
+        index: integer('index')
+            .notNull()
+            .default(sql`NULL`),
         name: text('name').notNull(),
         summary: text('summary').notNull(),
         source: text('source', { enum: signalConstraints.source.enum }).notNull(),
@@ -86,7 +88,10 @@ export const Signals_Table = pgTable(
         uniqueIndex('signals_category_index_uq').on(table.category, table.index),
         check('signals_index_positive', sql`${table.index} > 0`),
         check('signals_areas_nonempty', sql`cardinality(${table.areas}) > 0`),
-        check('signals_cross_cutting_exclusive', sql`NOT ('cross-cutting' = ANY(${table.areas})) OR cardinality(${table.areas}) = 1`),
+        check(
+            'signals_cross_cutting_exclusive',
+            sql`NOT ('cross-cutting' = ANY(${table.areas})) OR cardinality(${table.areas}) = 1`,
+        ),
         check(
             'signals_supporting_publications_array',
             sql`${table.supportingPublications} IS NULL OR jsonb_typeof(${table.supportingPublications}) = 'array'`,

@@ -7,9 +7,9 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | Table                   | Meaning                                                                                                                         |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `signals`               | Published and editorially approved signal definitions                                                                           |
-| `signal_sets`           | Curated groups with database-generated UUID `id` and unique editorial `slug`                                                         |
-| `signal_set_members`    | Many-to-many set ↔ signal membership (two UUID FKs and composite primary key)                                                    |
-| `books`                 | Bibliographic records with unique `slug` and one required UUID `signal_set_id`                                               |
+| `signal_sets`           | Curated groups with database-generated UUID `id` and unique editorial `slug`                                                    |
+| `signal_set_members`    | Many-to-many set ↔ signal membership (two UUID FKs and composite primary key)                                                   |
+| `books`                 | Bibliographic records with unique `slug` and one required UUID `signal_set_id`                                                  |
 | `signal_set_statistics` | One lifetime `delivery_count` counter per set; every successful signals-page request counts once                                |
 | `signal_proposals`      | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved              |
 | `users`                 | Identity from OAuth issuer + subject, without passwords or access tokens                                                        |
