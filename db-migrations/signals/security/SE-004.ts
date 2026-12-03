@@ -9,7 +9,7 @@ const signal = {
     summary: "Logs and reports expose secrets, personal data, or confidential implementation details.",
     source: "ai",
     category: SignalCategoryCode.SEC,
-    areas: ["observability","backend"],
+    areas: ["backend","tooling"],
     architectureStyles: [],
     languages: [],
     frameworks: [],
