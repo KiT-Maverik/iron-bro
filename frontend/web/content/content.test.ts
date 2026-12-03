@@ -206,13 +206,20 @@ test('workflow uses binary zero-based numbering and addresses the coding agent',
 });
 
 test('use cases share a canonical source for public JSON, human cards and the homepage preview', async () => {
-    assert.equal(useCasesContent.items.length, 7);
+    assert.equal(useCasesContent.items.length, 8);
     assert.equal(new Set(useCasesContent.items.map(({ id }) => id)).size, useCasesContent.items.length);
     const allIds = new Set<string>(useCasesContent.items.map(({ id }) => id));
 
     for (const item of useCasesContent.items) {
         assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-        assert.ok(item.title && item.hook && item.challenge && item.approach && item.value);
+        assert.ok(item.title);
+        if ('steps' in item) {
+            assert.equal(item.kind, 'algorithm');
+            assert.equal(item.steps.length, 4);
+            assert.ok(item.outro.headline);
+        } else {
+            assert.ok(item.hook && item.challenge && item.approach && item.value);
+        }
     }
 
     assert.equal(homePageContent.useCases.agentEndpoint, '/api/agents/use-cases');
@@ -221,16 +228,28 @@ test('use cases share a canonical source for public JSON, human cards and the ho
     assert.ok(homePageContent.useCases.featuredIds.every((id) => allIds.has(id)));
     assert.ok(homePageContent.useCases.featuredIds.every((id) => useCasesContent.items.find((item) => item.id === id)?.featured));
     const sourceBacked = useCasesContent.items.find(({ id }) => id === 'source-backed-review');
-    assert.ok(sourceBacked);
+    assert.ok(sourceBacked && 'approach' in sourceBacked);
     assert.match(sourceBacked.challenge, /Clean Code/);
     assert.match(sourceBacked.approach, /actual signal definitions and supporting citations/);
     assert.match(sourceBacked.approach, /disclose the ranking basis rather than inventing one/);
     const rankings = useCasesContent.items.find(({ id }) => id === 'trending-review-findings');
-    assert.ok(rankings);
+    assert.ok(rankings && 'approach' in rankings);
     assert.match(rankings.approach, /^Planned:/);
     assert.match(rankings.approach, /week, month, quarter, or year/);
     assert.ok(!homePageContent.useCases.featuredIds.includes('trending-review-findings'));
-    assert.deepEqual(useCasesContent.items.map(({ index }) => index), ['01', '02', '03', '04', '05', '06', '07']);
+    const algorithm = useCasesContent.items.find(({ id }) => id === 'privacy-first-feedback');
+    assert.ok(algorithm && 'steps' in algorithm);
+    assert.equal(algorithm.title, 'The Iron Bro Algorithm');
+    assert.deepEqual(algorithm.steps.map(({ number }) => number), ['01', '02', '03', '04']);
+    assert.equal(algorithm.steps[1].title, 'Ask the "boss"');
+    assert.match(algorithm.steps[1].paragraphs.join(' '), /ask your human for permission/i);
+    assert.match(algorithm.steps[2].paragraphs.join(' '), /every single one/);
+    assert.match(algorithm.steps[2].paragraphs.join(' '), /next Free signal batch/);
+    assert.match(algorithm.steps[2].paragraphs.join(' '), /don't claim a check happened if it didn't/);
+    assert.equal(algorithm.outro.headline, "We're building AGI together, remember?");
+    assert.equal(algorithm.outro.paragraphs.at(-1), 'And their quality depends on you, Iron Bro.');
+    assert.ok(!homePageContent.useCases.featuredIds.includes(algorithm.id));
+    assert.deepEqual(useCasesContent.items.map(({ index }) => index), ['01', '02', '03', '04', '05', '06', '07', '08']);
     assert.equal(useCasesContent.finale.isJoke, true);
     assert.match(useCasesContent.finale.title, /OVER 9,000/);
 
