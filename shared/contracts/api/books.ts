@@ -9,7 +9,7 @@ export const BookSummary_Schema = z
         authors: z.array(z.string().min(1)).min(1),
         coverUrl: z.url().nullable(),
         publicationYear: z.number().int().nullable(),
-        signalSetId: z.string().min(1),
+        signalSetId: z.uuid(),
     })
     .strict();
 

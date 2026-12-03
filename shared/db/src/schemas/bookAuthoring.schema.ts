@@ -29,7 +29,7 @@ export const BookAuthoring_Schema = Book_Insert_Schema.safeExtend({
     url: optionalWebUrl,
     isbn: z.string().trim().min(1).max(32).nullable().optional(),
     publicationYear: z.number().int().min(1).max(9999).nullable().optional(),
-    signalSetId: z.string().trim().min(1).max(128),
+    signalSetId: z.uuid(),
 });
 
 export type BookAuthoring = z.infer<typeof BookAuthoring_Schema>;
