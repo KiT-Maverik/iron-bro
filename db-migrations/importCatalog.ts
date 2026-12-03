@@ -188,8 +188,14 @@ export async function importReviewedCatalog(
                 if (incompatible || stored.type !== metadata.type || stored.title !== metadata.title) {
                     throw new Error(`Conflicting publication identity for slug: ${source.slug}`);
                 }
-                await tx.update(Publications_Table).set({ ...metadata, slug: source.slug })
-                    .where(eq(Publications_Table.id, stored.id));
+                // Keep richer metadata where a trusted source intentionally leaves it unspecified.
+                await tx.update(Publications_Table).set({
+                    ...metadata,
+                    year: metadata.year ?? stored.year,
+                    publisher: metadata.publisher ?? stored.publisher,
+                    authors: metadata.authors ?? stored.authors,
+                    slug: source.slug,
+                }).where(eq(Publications_Table.id, stored.id));
             } else {
                 await tx.insert(Publications_Table).values({ slug: source.slug, ...metadata });
             }
