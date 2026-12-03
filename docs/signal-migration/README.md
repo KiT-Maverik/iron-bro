@@ -23,6 +23,20 @@
 | 7 | 94 | `dependencies`, `legacy-code`, `security`, `skills` | [agent-07.json](agent-07.json) |
 | 8 | 94 | `corporate-articles`, `designing-data-intensive-applications`, `github`, `tooling`, `ub-mode` | [agent-08.json](agent-08.json) |
 
+## Work status (integrator updates after verification)
+
+- [ ] Agent 1: **94** assigned; child PR: _not opened_; independent editorial review: _not started_; blockers: _pending_.
+- [ ] Agent 2: **95** assigned; child PR: _not opened_; independent editorial review: _not started_; blockers: _pending_.
+- [ ] Agent 3: **95** assigned; child PR: _not opened_; independent editorial review: _not started_; blockers: _pending_.
+- [ ] Agent 4: **97** assigned; child PR: _not opened_; independent editorial review: _not started_; blockers: _pending_.
+- [ ] Agent 5: **96** assigned; child PR: _not opened_; independent editorial review: _not started_; blockers: _pending_.
+- [ ] Agent 6: **94** assigned; child PR: _not opened_; independent editorial review: _not started_; blockers: _pending_.
+- [ ] Agent 7: **94** assigned; child PR: _not opened_; independent editorial review: _not started_; blockers: _pending_.
+- [ ] Agent 8: **94** assigned; child PR: _not opened_; independent editorial review: _not started_; blockers: _pending_.
+- [ ] All child PRs independently reviewed and integrated without overwriting neighboring work
+- [ ] All global ID collisions and taxonomy issues resolved through approved decisions
+- [ ] Final dry-run validation completed; import deployment remains a separate explicit step
+
 Source documents are read-only reference material during this migration. Existing IDs, source attribution and citations must not be casually rewritten. The primary deliverables are **reviewed, typed TypeScript seed files**, not lengthened copies of the Markdown.
 
 ## Child PR contract
@@ -103,6 +117,28 @@ Every record must enable a code-review agent to **recognize → locate → inves
 10. **Source/provenance:** preserve `source: human|ai` and consent-bound `reporter` accurately; no inference of a personal reporter from an article author or the company. `supportingPublications` must be actual `{title,link}` records or explicit `null`, never omitted or `[]`.
 
 Be concise but sufficiently rich that an unfamiliar agent can apply the signal independently without opening the original reference. Re-read each signal after writing the TS seed; a template-complete one-liner does **not** pass.
+
+## Mandatory independent 15-question quality gate
+
+After writing a seed, reread **that individual seed** (not just a representative sample) and record a pass or actionable blocker for each applicable criterion:
+
+1. Is the actual engineering mechanism accurate, causal and unambiguously defined?
+2. Can another agent recognize and **locate** the questionable implementation in a real codebase?
+3. Are there concrete, repeatable investigation steps?
+4. Is the required confirming evidence explicitly distinguished from suspicion?
+5. Are realistic false positives and appropriate counterexamples covered?
+6. Are the consequences technically meaningful and causally explained?
+7. Does the seed show when remediation is worthwhile versus unnecessary?
+8. Are specific, proportionate remediation options supplied?
+9. Are there adequate instructions on **when not to refactor**?
+10. Are supporting publications correctly cited/interpreted (or are verification limits clearly recorded)?
+11. Are `source`, `category`, `areas` and technology applicability accurate and defensible?
+12. Is the seed self-contained for an unfamiliar consuming agent?
+13. Is it semantically distinguishable from related signals in the whole catalog?
+14. Is its content informative rather than padded, generic or repetitive?
+15. Does it satisfy the live `Signal_Insert` contract, `SignalAuthoring_Schema` and Iron Bro knowledge/evidence rules?
+
+**A checked template is not completion**: fix and reevaluate if any criterion fails. A blocked criterion must have a concrete child PR comment naming the file and the missing verification or decision. The independent reviewer repeats this gate before a child PR is accepted.
 
 ## Out-of-schema Markdown notes (mandatory where applicable)
 
