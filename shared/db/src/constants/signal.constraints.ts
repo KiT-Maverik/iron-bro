@@ -74,9 +74,13 @@ export enum SignalCategoryCode {
 }
 
 /** Canonical stored PostgreSQL enum values; slugs are presentation/migration aliases only. */
-export const signalCategoryCodeValues = Object.values(SignalCategoryCode) as [SignalCategoryCode, ...SignalCategoryCode[]];
+/** The template-literal type accepts wire literals like 'ARC' without enum-member casts. */
+export type SignalCategoryCodeValue = `${SignalCategoryCode}`;
+export const signalCategoryCodeValues = Object.values(SignalCategoryCode) as [
+    SignalCategoryCodeValue, ...SignalCategoryCodeValue[],
+];
 export type SignalCategory = (typeof signalCategoryValues)[number];
-export type SignalStoredCategory = SignalCategoryCode;
+export type SignalStoredCategory = SignalCategoryCodeValue;
 export const signalCategoryCodeByCategory = {
     'ai-engineering': SignalCategoryCode.AIE,
     'architecture': SignalCategoryCode.ARC,
@@ -94,12 +98,12 @@ export const signalCategoryCodeByCategory = {
 } as const satisfies Record<SignalCategory, SignalCategoryCode>;
 
 /** Reverse lookup for labels and historical slug migration; never persist slugs. */
-export const signalCategoryByCode: Record<SignalCategoryCode, SignalCategory> = Object.fromEntries(
+export const signalCategoryByCode: Record<SignalCategoryCodeValue, SignalCategory> = Object.fromEntries(
     Object.entries(signalCategoryCodeByCategory).map(([slug, code]) => [code, slug]),
 ) as Record<SignalCategoryCode, SignalCategory>;
 
 /** Pure display formatter. The composite code is NEVER a stored column. */
-export function formatSignalCode(category: SignalCategoryCode, index: number): string {
+export function formatSignalCode(category: SignalCategoryCodeValue, index: number): string {
     if (!Number.isSafeInteger(index) || index <= 0) throw new RangeError('Signal index must be a positive safe integer');
     return `${category}-${String(index).padStart(3, '0')}`;
 }
