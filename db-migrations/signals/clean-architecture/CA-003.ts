@@ -32,5 +32,8 @@ Distinguish **CC-009** (higher-level contract directly naming a concrete derivat
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['clean-architecture', 'dependency-injection-principles-practices-patterns'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'clean-architecture',
+    'dependency-injection-principles-practices-patterns',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

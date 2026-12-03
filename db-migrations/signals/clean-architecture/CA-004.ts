@@ -38,5 +38,8 @@ Preserve stable policy contracts and let replaceable transport or storage adapte
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['clean-architecture', 'dependency-injection-principles-practices-patterns'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'clean-architecture',
+    'dependency-injection-principles-practices-patterns',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;
