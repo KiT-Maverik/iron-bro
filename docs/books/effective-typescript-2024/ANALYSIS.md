@@ -2,7 +2,7 @@
 
 ## Bibliography and boundaries
 
-- **Book:** Dan Vanderkam, *Effective TypeScript: 83 Specific Ways to Improve Your TypeScript*, second edition, O'Reilly Media, May 2024.
+- **Book:** Dan Vanderkam, _Effective TypeScript: 83 Specific Ways to Improve Your TypeScript_, second edition, O'Reilly Media, May 2024.
 - **Public source analyzed:** the [author's companion repository](https://github.com/danvk/effective-typescript), with 83 numbered "Things to Remember" summaries and TypeScript code samples. The companion README says these samples were checked using TypeScript **5.4.5** and strict mode unless noted.
 - **Source limitation:** the companion repository is **not the full book**. Findings and citations below derive from its per-item summaries and examples, not from unseen prose, chapter pages or unverified book statements. We do not invent printed page references.
 - **Base/catalog:** `KiT-Maverik/iron-bro` branch `master`; a dedicated draft PR and branch `content/effective-typescript-2e` carry all batches.
@@ -11,34 +11,34 @@
 
 ## Batch progress
 
-| Batch | Items | Status | New | Existing substantively enriched | Publication-only on existing | Rejected/no separate signal |
-| --- | --- | --- | ---: | ---: | ---: | ---: |
-| 1 | 1–10 | Complete (companion source) | 3 | 3 | 0 | 3 |
-| 2 | 11–20 | Complete (companion source) | 2 | 3 | 1 | 2 |
-| 3 | 21–30 | Complete (companion source) | 2 | 4 | 1 | 1 |
-| 4 | 31–40 | Complete (companion source) | 2 | 6 | 2 | 0 |
-| 5 | 41–50 | Complete (companion source) | 2 | 6 | 2 | 0 |
-| 6 | 51–60 | Complete (companion source) | 2 | 4 | 1 | 0 |
-| 7 | 61–70 | Complete (companion source) | 2 | 7 | 1 | 0 |
-| 8 | 71–80 | Complete (companion source) | 2 | 5 | 4 | 2 |
-| 9 | 81–83 | Complete (companion source) | 0 | 1 | 0 | 2 |
+| Batch | Items | Status                      | New | Existing substantively enriched | Publication-only on existing | Rejected/no separate signal |
+| ----- | ----- | --------------------------- | --: | ------------------------------: | ---------------------------: | --------------------------: |
+| 1     | 1–10  | Complete (companion source) |   3 |                               3 |                            0 |                           3 |
+| 2     | 11–20 | Complete (companion source) |   2 |                               3 |                            1 |                           2 |
+| 3     | 21–30 | Complete (companion source) |   2 |                               4 |                            1 |                           1 |
+| 4     | 31–40 | Complete (companion source) |   2 |                               6 |                            2 |                           0 |
+| 5     | 41–50 | Complete (companion source) |   2 |                               6 |                            2 |                           0 |
+| 6     | 51–60 | Complete (companion source) |   2 |                               4 |                            1 |                           0 |
+| 7     | 61–70 | Complete (companion source) |   2 |                               7 |                            1 |                           0 |
+| 8     | 71–80 | Complete (companion source) |   2 |                               5 |                            4 |                           2 |
+| 9     | 81–83 | Complete (companion source) |   0 |                               1 |                            0 |                           2 |
 
-A source item may map to another signal created in the *same* batch without incrementing the "new signal" count twice.
+A source item may map to another signal created in the _same_ batch without incrementing the "new signal" count twice.
 
 ## Batch 1 (Items 1–10): decisions and evidence
 
-| Item | Disposition | Canonical signal / reason |
-| ---: | --- | --- |
-| 1 | Not promoted | Relationship between TypeScript and JavaScript is foundational explanation, not an independently detectable defect. The relevant runtime-type misconception is investigated more precisely under Item 3 / TY-013. |
-| 2 | Enrich existing | **TY-011**: compiler options disabling `noImplicitAny`, `strictNullChecks` or broad `strict` checks without a bounded rationale are one manifestation of unjustified safety suppression. Check effective configuration and migration exceptions; do not create a duplicate. |
-| 3 | New | **TY-013**: erased/static types cannot validate external runtime JSON or API responses; source includes a typed `fetch` response and illustrates the type/runtime boundary. Distinguish unsafe assertions (TY-001), schema/type duplication (TY-004) and CI emit gates. |
-| 4 | New | **TY-014**: TypeScript structural compatibility can admit a plain object to a class-typed contract without the constructor's range check; only actionable when a consumer depends on that construction invariant. Structural mocks and extra properties are not inherently wrong. |
-| 5 | Enrich existing | **TY-002**: the source's `any` examples show loss of checking, refactor protection and reliable contracts; distinguish safe `unknown` and deliberate migration/interop cases. |
-| 6 | Not promoted | Using editor/language-service exploration and refactoring features is workflow education, not a stable code-level problem unless a separate repository-visible failure mode is shown. |
-| 7 | Not promoted | Sets-of-values and assignability rules are necessary conceptual background; no distinct repo-observable engineering failure follows from not following this explanation alone. |
-| 8 | Map to newly created signal | **TY-013** (second supporting item): erased type/value distinction underlies invalid runtime checks. Example failures are generally caught by TypeScript, so no duplicate "type-space confusion" record. Also relevant to the boundary examples in Item 3. |
-| 9 | Enrich existing | **TY-001**: annotation vs assertion; a type assertion on freshly constructed object literals may mask missing required fields/excess-property checks. Keep legitimate interoperability assertions with proved invariants. |
-| 10 | New | **TY-015**: boxed object wrapper types in APIs designed for primitives lead to assignability and runtime semantic differences. Distinguish intentional wrappers and normal `Symbol()`/`BigInt()` function calls. |
+| Item | Disposition                 | Canonical signal / reason                                                                                                                                                                                                                                                         |
+| ---: | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|    1 | Not promoted                | Relationship between TypeScript and JavaScript is foundational explanation, not an independently detectable defect. The relevant runtime-type misconception is investigated more precisely under Item 3 / TY-013.                                                                 |
+|    2 | Enrich existing             | **TY-011**: compiler options disabling `noImplicitAny`, `strictNullChecks` or broad `strict` checks without a bounded rationale are one manifestation of unjustified safety suppression. Check effective configuration and migration exceptions; do not create a duplicate.       |
+|    3 | New                         | **TY-013**: erased/static types cannot validate external runtime JSON or API responses; source includes a typed `fetch` response and illustrates the type/runtime boundary. Distinguish unsafe assertions (TY-001), schema/type duplication (TY-004) and CI emit gates.           |
+|    4 | New                         | **TY-014**: TypeScript structural compatibility can admit a plain object to a class-typed contract without the constructor's range check; only actionable when a consumer depends on that construction invariant. Structural mocks and extra properties are not inherently wrong. |
+|    5 | Enrich existing             | **TY-002**: the source's `any` examples show loss of checking, refactor protection and reliable contracts; distinguish safe `unknown` and deliberate migration/interop cases.                                                                                                     |
+|    6 | Not promoted                | Using editor/language-service exploration and refactoring features is workflow education, not a stable code-level problem unless a separate repository-visible failure mode is shown.                                                                                             |
+|    7 | Not promoted                | Sets-of-values and assignability rules are necessary conceptual background; no distinct repo-observable engineering failure follows from not following this explanation alone.                                                                                                    |
+|    8 | Map to newly created signal | **TY-013** (second supporting item): erased type/value distinction underlies invalid runtime checks. Example failures are generally caught by TypeScript, so no duplicate "type-space confusion" record. Also relevant to the boundary examples in Item 3.                        |
+|    9 | Enrich existing             | **TY-001**: annotation vs assertion; a type assertion on freshly constructed object literals may mask missing required fields/excess-property checks. Keep legitimate interoperability assertions with proved invariants.                                                         |
+|   10 | New                         | **TY-015**: boxed object wrapper types in APIs designed for primitives lead to assignability and runtime semantic differences. Distinguish intentional wrappers and normal `Symbol()`/`BigInt()` function calls.                                                                  |
 
 ### Batch 1 result
 
@@ -53,18 +53,18 @@ A source item may map to another signal created in the *same* batch without incr
 
 ## Batch 2 (Items 11–20): decisions and evidence
 
-| Item | Disposition | Canonical signal / reason |
-| ---: | --- | --- |
-| 11 | **New TY-016** | Excess-property checks on fresh object literals are not exact-object guarantees for passed variables; flag only material unknown/typo keys in closed configuration contracts. |
-| 12 | **Existing AR-015 enriched** | Repeated function and callback signatures expressing one evolving contract may diverge. Prefer derived/shared types where ownership genuinely matches. |
-| 13 | **Not promoted** | `type` versus `interface` and declaration merging are trade-offs, not standalone detectable code smells based on these examples. |
-| 14 | **New TY-017** | Unadvertised mutation of caller-owned input; source's destructive array-sum example demonstrates the hazard. Intentional in-place APIs are exceptions. |
-| 15 | **Existing AR-015 enriched** | Repeated type-level knowledge with independent update paths; refrain from merging coincidentally similar contracts that evolve independently. |
-| 16 | **Existing TY-002 enriched** | Unconstrained index signatures erase known field/value contracts; truly dynamic keys remain valid. |
-| 17 | **Not promoted** | Numeric index-signature use versus `ArrayLike`/tuples/`Iterable` is insufficient alone to establish a recurring defect beyond concrete modeling errors. |
-| 18 | **Existing TY-005 enriched** | Redundant inferred type annotations may add maintenance churn; public APIs and object-literal checks justify explicit types. |
-| 19 | **Existing RG-RT-003 Supporting Publications only** | Variable reused for unrelated semantic values already covered; no duplicate/new body changes necessary. |
-| 20 | **Existing TY-002 enriched** | Loss of useful narrow literal inference may lead to avoidable casts; legitimate widening from mutation/context is not a finding. |
+| Item | Disposition                                         | Canonical signal / reason                                                                                                                                                     |
+| ---: | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|   11 | **New TY-016**                                      | Excess-property checks on fresh object literals are not exact-object guarantees for passed variables; flag only material unknown/typo keys in closed configuration contracts. |
+|   12 | **Existing AR-015 enriched**                        | Repeated function and callback signatures expressing one evolving contract may diverge. Prefer derived/shared types where ownership genuinely matches.                        |
+|   13 | **Not promoted**                                    | `type` versus `interface` and declaration merging are trade-offs, not standalone detectable code smells based on these examples.                                              |
+|   14 | **New TY-017**                                      | Unadvertised mutation of caller-owned input; source's destructive array-sum example demonstrates the hazard. Intentional in-place APIs are exceptions.                        |
+|   15 | **Existing AR-015 enriched**                        | Repeated type-level knowledge with independent update paths; refrain from merging coincidentally similar contracts that evolve independently.                                 |
+|   16 | **Existing TY-002 enriched**                        | Unconstrained index signatures erase known field/value contracts; truly dynamic keys remain valid.                                                                            |
+|   17 | **Not promoted**                                    | Numeric index-signature use versus `ArrayLike`/tuples/`Iterable` is insufficient alone to establish a recurring defect beyond concrete modeling errors.                       |
+|   18 | **Existing TY-005 enriched**                        | Redundant inferred type annotations may add maintenance churn; public APIs and object-literal checks justify explicit types.                                                  |
+|   19 | **Existing RG-RT-003 Supporting Publications only** | Variable reused for unrelated semantic values already covered; no duplicate/new body changes necessary.                                                                       |
+|   20 | **Existing TY-002 enriched**                        | Loss of useful narrow literal inference may lead to avoidable casts; legitimate widening from mutation/context is not a finding.                                              |
 
 ### Batch 2 outcome
 
@@ -77,18 +77,18 @@ A source item may map to another signal created in the *same* batch without incr
 
 ## Batch 3 (Items 21–30): decisions and evidence
 
-| Item | Disposition | Canonical signal / reason |
-| ---: | --- | --- |
-| 21 | Existing TY-001 enriched | A partially built object created via `{} as CompleteType` can bypass required-field checks; use complete literals/spreads or an explicit draft stage. Do not flag validated builders. |
-| 22 | Existing TY-001 enriched | Type narrowing and real discriminant guards are preferable to unsupported assertions. TypeScript control-flow limits alone do not constitute a new defect. |
-| 23 | **New TY-018** | Shared mutable aliases and calls can make earlier type refinements stale; require a reachable writer, use and broken invariant. |
-| 24 | Existing TY-002 enriched | Contextual inference can be lost when a narrow tuple or literal is extracted into a variable, leading to gratuitous assertions. |
-| 25 | Existing TY-002 enriched (exception) | Evolving inference from empty arrays, null or undefined can be **legitimate**; avoid mechanically treating intermediate editor-displayed `any[]` as a defect. |
-| 26 | Not promoted | Functional libraries or utility combinators are sometimes clearer and more type-friendly, but the choice of imperative versus functional form is not an independently supported recurring code defect. |
-| 27 | **New TY-019** | Cached/synchronous callback completion versus delayed/asynchronous completion can violate caller ordering assumptions; source demonstrates `success` overwritten by `loading`. Do not universally ban callbacks. |
-| 28 | Existing TY-010 enriched | Partial generic inference may legitimately motivate a class or curried factory; distinguish justified staged type relationships from needlessly elaborate types. |
-| 29 | Existing TY-006 publication-only | The book's mutually exclusive request state model directly supports the already comprehensive `Invalid States Representable` signal; no new record or redundant rewrite. |
-| 30 | Existing TY-007 enriched | Reusing permissive input/options types for normalized output can falsely make guaranteed fields optional; separate canonical output from loose input contracts. |
+| Item | Disposition                          | Canonical signal / reason                                                                                                                                                                                        |
+| ---: | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|   21 | Existing TY-001 enriched             | A partially built object created via `{} as CompleteType` can bypass required-field checks; use complete literals/spreads or an explicit draft stage. Do not flag validated builders.                            |
+|   22 | Existing TY-001 enriched             | Type narrowing and real discriminant guards are preferable to unsupported assertions. TypeScript control-flow limits alone do not constitute a new defect.                                                       |
+|   23 | **New TY-018**                       | Shared mutable aliases and calls can make earlier type refinements stale; require a reachable writer, use and broken invariant.                                                                                  |
+|   24 | Existing TY-002 enriched             | Contextual inference can be lost when a narrow tuple or literal is extracted into a variable, leading to gratuitous assertions.                                                                                  |
+|   25 | Existing TY-002 enriched (exception) | Evolving inference from empty arrays, null or undefined can be **legitimate**; avoid mechanically treating intermediate editor-displayed `any[]` as a defect.                                                    |
+|   26 | Not promoted                         | Functional libraries or utility combinators are sometimes clearer and more type-friendly, but the choice of imperative versus functional form is not an independently supported recurring code defect.           |
+|   27 | **New TY-019**                       | Cached/synchronous callback completion versus delayed/asynchronous completion can violate caller ordering assumptions; source demonstrates `success` overwritten by `loading`. Do not universally ban callbacks. |
+|   28 | Existing TY-010 enriched             | Partial generic inference may legitimately motivate a class or curried factory; distinguish justified staged type relationships from needlessly elaborate types.                                                 |
+|   29 | Existing TY-006 publication-only     | The book's mutually exclusive request state model directly supports the already comprehensive `Invalid States Representable` signal; no new record or redundant rewrite.                                         |
+|   30 | Existing TY-007 enriched             | Reusing permissive input/options types for normalized output can falsely make guaranteed fields optional; separate canonical output from loose input contracts.                                                  |
 
 ### Batch 3 outcome
 
@@ -102,18 +102,18 @@ A source item may map to another signal created in the *same* batch without incr
 
 ## Batch 4 (Items 31–40): decisions and evidence
 
-| Item | Disposition | Canonical signal / reason |
-| ---: | --- | --- |
-| 31 | AR-015 enriched; TY-017 publication-only | Duplicated TypeScript information in documentation can drift from type declarations; non-mutation belongs in enforceable parameter contracts when appropriate. |
-| 32 | TY-007 enriched | A nullable core alias may force absence handling even where a contract guarantees presence. A nullable boundary or explicitly named nullable alias can be correct. |
-| 33 | TY-006 enriched | Correlated absent/present fields should avoid representing impossible half-initialized states. The source's falsy-zero check is a separate value-level mistake. |
-| 34 | TY-012 enriched | Independent union-valued properties can permit unsupported cross-variant combinations. Use a correlated variant union where domain invariants justify it. |
-| 35 | TY-009 enriched | Unrestricted `string` loses finite vocabulary, key or date semantics; do not ban user-provided text or open domains. |
-| 36 | RG-RT-021 enriched | In-domain sentinels such as `-1` can be used accidentally in a valid numeric operation; guard missing values explicitly. |
-| 37 | TY-007 enriched | Excessive optional fields create repeated, drifting defaults and hide guaranteed normalized values. |
-| 38 | RG-CS-004 publication-only | Easily swapped same-typed positional parameters already fall under confusing parameter-list contracts. |
-| 39 | **New TY-020** | Redundant parallel internal representations of the same concept cause repeated unnecessary conversion; genuine external/persistence boundaries justify adapters. |
-| 40 | **New TY-021** | Types that look precise but misrepresent supported value spaces create false rejections or unsupported acceptance; diagnose against the real grammar. |
+| Item | Disposition                              | Canonical signal / reason                                                                                                                                          |
+| ---: | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+|   31 | AR-015 enriched; TY-017 publication-only | Duplicated TypeScript information in documentation can drift from type declarations; non-mutation belongs in enforceable parameter contracts when appropriate.     |
+|   32 | TY-007 enriched                          | A nullable core alias may force absence handling even where a contract guarantees presence. A nullable boundary or explicitly named nullable alias can be correct. |
+|   33 | TY-006 enriched                          | Correlated absent/present fields should avoid representing impossible half-initialized states. The source's falsy-zero check is a separate value-level mistake.    |
+|   34 | TY-012 enriched                          | Independent union-valued properties can permit unsupported cross-variant combinations. Use a correlated variant union where domain invariants justify it.          |
+|   35 | TY-009 enriched                          | Unrestricted `string` loses finite vocabulary, key or date semantics; do not ban user-provided text or open domains.                                               |
+|   36 | RG-RT-021 enriched                       | In-domain sentinels such as `-1` can be used accidentally in a valid numeric operation; guard missing values explicitly.                                           |
+|   37 | TY-007 enriched                          | Excessive optional fields create repeated, drifting defaults and hide guaranteed normalized values.                                                                |
+|   38 | RG-CS-004 publication-only               | Easily swapped same-typed positional parameters already fall under confusing parameter-list contracts.                                                             |
+|   39 | **New TY-020**                           | Redundant parallel internal representations of the same concept cause repeated unnecessary conversion; genuine external/persistence boundaries justify adapters.   |
+|   40 | **New TY-021**                           | Types that look precise but misrepresent supported value spaces create false rejections or unsupported acceptance; diagnose against the real grammar.              |
 
 ### Batch 4 outcome
 
@@ -126,18 +126,18 @@ A source item may map to another signal created in the *same* batch without incr
 
 ## Batch 5 (Items 41–50): decisions and evidence
 
-| Item | Disposition | Canonical signal / reason |
-| ---: | --- | --- |
-| 41 | CC-022 enriched | Domain vocabulary in type/interface names is valuable when inaccurate or ambiguous generic naming causes a concrete misreading; avoid blanket naming-style prescriptions. |
-| 42 | TY-021 enriched | Handwritten external types extrapolated from a few sample payloads may omit supported variants, nullability or geometry collections; compare with official source schemas and supported versions. |
-| 43 | TY-002 enriched | An `any` at a broad object/function or exported return scope propagates loss of checking; narrow unavoidable compatibility casts at the use site. |
-| 44 | TY-002 enriched | Where type information is available, precise array, object or callable shapes are preferable to unconstrained `any`; prefer `unknown[]` or other accurate safer types as appropriate. The companion author's summary notes its own examples could use `unknown[]`. |
-| 45 | TY-001 enriched | Encapsulate a justified assertion in a small, truthful, testable helper rather than loosening its whole public API; this does **not** make unchecked external JSON valid. |
-| 46 | TY-013 enriched | Use `unknown` for untrusted parsed data. Return-only generic parsers such as `parseYAML<T>(): T` without a validator create a caller-selected false shape guarantee. |
-| 47 | **New TY-022** | Adding custom platform-object properties through `as any` hides typos, wrong value types and pre-initialization reads. Type-safe declared extensions with accurate optionality are permitted. |
-| 48 | **New TY-023; CC-049 enriched; TY-017/TY-018 publication-only** | A dynamic index lookup may return `undefined` despite `T` inference. Narrower subclass overrides can violate base contracts; mutation and stale guards already have canonical signals. |
-| 49 | TY-002 enriched | Type-coverage changes and untyped third-party imports can reveal `any` propagation despite `noImplicitAny`. Report a real lost guarantee, not a drop in a metric alone. |
-| 50 | TY-021 enriched | Inaccurate generic parameter domains such as a `Pick<T,K>` analog without `K extends keyof T` can produce misleading types for invalid keys; the generic-as-function analogy alone is not a defect. |
+| Item | Disposition                                                     | Canonical signal / reason                                                                                                                                                                                                                                          |
+| ---: | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+|   41 | CC-022 enriched                                                 | Domain vocabulary in type/interface names is valuable when inaccurate or ambiguous generic naming causes a concrete misreading; avoid blanket naming-style prescriptions.                                                                                          |
+|   42 | TY-021 enriched                                                 | Handwritten external types extrapolated from a few sample payloads may omit supported variants, nullability or geometry collections; compare with official source schemas and supported versions.                                                                  |
+|   43 | TY-002 enriched                                                 | An `any` at a broad object/function or exported return scope propagates loss of checking; narrow unavoidable compatibility casts at the use site.                                                                                                                  |
+|   44 | TY-002 enriched                                                 | Where type information is available, precise array, object or callable shapes are preferable to unconstrained `any`; prefer `unknown[]` or other accurate safer types as appropriate. The companion author's summary notes its own examples could use `unknown[]`. |
+|   45 | TY-001 enriched                                                 | Encapsulate a justified assertion in a small, truthful, testable helper rather than loosening its whole public API; this does **not** make unchecked external JSON valid.                                                                                          |
+|   46 | TY-013 enriched                                                 | Use `unknown` for untrusted parsed data. Return-only generic parsers such as `parseYAML<T>(): T` without a validator create a caller-selected false shape guarantee.                                                                                               |
+|   47 | **New TY-022**                                                  | Adding custom platform-object properties through `as any` hides typos, wrong value types and pre-initialization reads. Type-safe declared extensions with accurate optionality are permitted.                                                                      |
+|   48 | **New TY-023; CC-049 enriched; TY-017/TY-018 publication-only** | A dynamic index lookup may return `undefined` despite `T` inference. Narrower subclass overrides can violate base contracts; mutation and stale guards already have canonical signals.                                                                             |
+|   49 | TY-002 enriched                                                 | Type-coverage changes and untyped third-party imports can reveal `any` propagation despite `noImplicitAny`. Report a real lost guarantee, not a drop in a metric alone.                                                                                            |
+|   50 | TY-021 enriched                                                 | Inaccurate generic parameter domains such as a `Pick<T,K>` analog without `K extends keyof T` can produce misleading types for invalid keys; the generic-as-function analogy alone is not a defect.                                                                |
 
 ### Batch 5 result
 
@@ -150,18 +150,18 @@ A source item may map to another signal created in the *same* batch without incr
 
 ## Batch 6 (Items 51–60): decisions and evidence
 
-| Item | Disposition | Canonical signal / reason |
-| ---: | --- | --- |
-| 51 | TY-010 enriched | Extra generic parameters without a meaningful relation can add cognitive cost and unsound return-only type guarantees; avoid mechanical occurrence-count rules because inference and constraints matter. |
-| 52 | TY-021 enriched | Multiple overload signatures may reject a valid union argument or erase the input/output correlation; compare actual behavior to conditional-return modeling or distinct named operations. |
-| 53 | TY-021 enriched | Unwanted conditional union distribution can accept invalid cross-member combinations or lose an intended tuple-length alternative; test both distributive and non-distributive cases including `never` and `boolean`. |
-| 54 | TY-009 enriched | A documented structured string grammar may justify a template-literal key or finite string relationship; arbitrary text and open future protocols do not. |
-| 55 | **New TY-024** | Important exported type-level contracts can regress in inference/rejection semantics without runtime test failures. Require specific missing compile-level checks, not a test for every alias. |
-| 56 | TY-010 enriched | Poorly presented public generic type expansions can conceal intended API behavior and impose maintenance cost, but hover formatting alone is not a defect. |
-| 57 | TY-010 enriched | Unsupported deep type recursion can cause compiler instantiation-depth errors on realistic inputs; use accumulators/tail recursion only when justified by verified compiler behavior. |
-| 58 | TY-010 enriched | Deep type-level interpreters may be costlier than deterministic codegen from an authoritative schema, with a CI generation/diff gate; generation has trade-offs and is not always better. |
-| 59 | **New TY-025** | A closed discriminated union can gain a new case without a required dispatcher handling it. Exhaustive `never`, typed handler maps or equivalent checks enforce the update-time invariant. |
-| 60 | TY-023 enriched; TY-001 source-only | Structurally typed object parameters can carry extra enumerable keys; casting every `for...in` key to `keyof T` does not establish safe indexed reads or accurate value types. |
+| Item | Disposition                         | Canonical signal / reason                                                                                                                                                                                             |
+| ---: | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|   51 | TY-010 enriched                     | Extra generic parameters without a meaningful relation can add cognitive cost and unsound return-only type guarantees; avoid mechanical occurrence-count rules because inference and constraints matter.              |
+|   52 | TY-021 enriched                     | Multiple overload signatures may reject a valid union argument or erase the input/output correlation; compare actual behavior to conditional-return modeling or distinct named operations.                            |
+|   53 | TY-021 enriched                     | Unwanted conditional union distribution can accept invalid cross-member combinations or lose an intended tuple-length alternative; test both distributive and non-distributive cases including `never` and `boolean`. |
+|   54 | TY-009 enriched                     | A documented structured string grammar may justify a template-literal key or finite string relationship; arbitrary text and open future protocols do not.                                                             |
+|   55 | **New TY-024**                      | Important exported type-level contracts can regress in inference/rejection semantics without runtime test failures. Require specific missing compile-level checks, not a test for every alias.                        |
+|   56 | TY-010 enriched                     | Poorly presented public generic type expansions can conceal intended API behavior and impose maintenance cost, but hover formatting alone is not a defect.                                                            |
+|   57 | TY-010 enriched                     | Unsupported deep type recursion can cause compiler instantiation-depth errors on realistic inputs; use accumulators/tail recursion only when justified by verified compiler behavior.                                 |
+|   58 | TY-010 enriched                     | Deep type-level interpreters may be costlier than deterministic codegen from an authoritative schema, with a CI generation/diff gate; generation has trade-offs and is not always better.                             |
+|   59 | **New TY-025**                      | A closed discriminated union can gain a new case without a required dispatcher handling it. Exhaustive `never`, typed handler maps or equivalent checks enforce the update-time invariant.                            |
+|   60 | TY-023 enriched; TY-001 source-only | Structurally typed object parameters can carry extra enumerable keys; casting every `for...in` key to `keyof T` does not establish safe indexed reads or accurate value types.                                        |
 
 ### Batch 6 outcome
 
@@ -174,18 +174,18 @@ A source item may map to another signal created in the *same* batch without incr
 
 ## Batch 7 (Items 61–70): decisions and evidence
 
-| Item | Disposition | Canonical signal / reason |
-| ---: | --- | --- |
-| 61 | **AR-015 enriched** | A separate policy table can omit newly added typed properties, silently causing stale refresh, cache or serialization rules. An authoritative `Record<keyof T, ...>` keeps required decisions synchronized. |
-| 62 | **TY-021 enriched** | Route/parameter contracts may allow extra arguments or reject legitimate zero-argument calls when the rest tuple depends on the route; match actual supported input relationships. |
-| 63 | **TY-006 enriched; TY-012 publication-only** | Structural `A | B` can admit a value satisfying both variants when the domain requires XOR. Optional `never` or a discriminator may model genuinely exclusive alternatives; all combinations could instead be valid. |
-| 64 | **TY-009 enriched** | Same-shaped identifiers, paths or measurement values can be confused when the domain requires nominal separation; a validated brand can help without creating runtime enforcement by itself. |
-| 65 | **DE-008 enriched** | TypeScript compiler/build-only declarations belong in correct dependency groups; keep publicly required declaration dependencies available to consumers. |
-| 66 | **TY-021 enriched** | Actual library, `@types`, and compiler version mismatch can make published declarations inaccurate for the installed runtime. Version difference alone is not a finding. |
-| 67 | **New TY-026** | Named public parameter and return types that are not exported may force consumers into deep imports or reconstruction despite being part of a supported API. |
-| 68 | **DO-002 enriched** | TSDoc/JSDoc makes material public API semantics, parameters and deprecation discoverable at use sites; avoid duplicating type signatures in prose. |
-| 69 | **New TY-027** | Callback declarations and invocation can disagree on required dynamic `this` context, including detached methods and DOM callbacks. |
-| 70 | **DE-011 enriched** | Published declaration files can force browser consumers to install unnecessary Node-only types; structural mirroring may reduce nonessential transitive type requirements if it accurately expresses the used capability. |
+| Item | Disposition                                  | Canonical signal / reason                                                                                                                                                                                                 |
+| ---: | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|   61 | **AR-015 enriched**                          | A separate policy table can omit newly added typed properties, silently causing stale refresh, cache or serialization rules. An authoritative `Record<keyof T, ...>` keeps required decisions synchronized.               |
+|   62 | **TY-021 enriched**                          | Route/parameter contracts may allow extra arguments or reject legitimate zero-argument calls when the rest tuple depends on the route; match actual supported input relationships.                                        |
+|   63 | **TY-006 enriched; TY-012 publication-only** | Structural `A                                                                                                                                                                                                             | B`can admit a value satisfying both variants when the domain requires XOR. Optional`never` or a discriminator may model genuinely exclusive alternatives; all combinations could instead be valid. |
+|   64 | **TY-009 enriched**                          | Same-shaped identifiers, paths or measurement values can be confused when the domain requires nominal separation; a validated brand can help without creating runtime enforcement by itself.                              |
+|   65 | **DE-008 enriched**                          | TypeScript compiler/build-only declarations belong in correct dependency groups; keep publicly required declaration dependencies available to consumers.                                                                  |
+|   66 | **TY-021 enriched**                          | Actual library, `@types`, and compiler version mismatch can make published declarations inaccurate for the installed runtime. Version difference alone is not a finding.                                                  |
+|   67 | **New TY-026**                               | Named public parameter and return types that are not exported may force consumers into deep imports or reconstruction despite being part of a supported API.                                                              |
+|   68 | **DO-002 enriched**                          | TSDoc/JSDoc makes material public API semantics, parameters and deprecation discoverable at use sites; avoid duplicating type signatures in prose.                                                                        |
+|   69 | **New TY-027**                               | Callback declarations and invocation can disagree on required dynamic `this` context, including detached methods and DOM callbacks.                                                                                       |
+|   70 | **DE-011 enriched**                          | Published declaration files can force browser consumers to install unnecessary Node-only types; structural mirroring may reduce nonessential transitive type requirements if it accurately expresses the used capability. |
 
 ### Batch 7 outcome
 
@@ -200,21 +200,21 @@ A source item may map to another signal created in the *same* batch without incr
 
 The last **13 items were reviewed together** at the owner's request, while preserving the original ten-item batch 8 and three-item batch 9 progress rows. Outcomes may overlap where one source contributes to the primary signal and another canonical signal receives only a supporting publication.
 
-| Item | Disposition | Canonical signal / reason |
-| ---: | --- | --- |
-| 71 | **TY-021 enriched** | Type-level method/global augmentation may deliberately narrow existing APIs but can also claim behavior the runtime never supplies. Verify supported overload/call semantics before reporting; declaration merging itself is legitimate. |
-| 72 | **New TY-028** | A TypeScript-only runtime-emitted construct can break a supported type-stripping loader or incompatible transpilation path. A correctly supported `enum`, parameter property or decorator is not automatically a code smell. |
-| 73 | **New TL-012** | Missing or stale source-map links through generated JS and bundlers can make runtime diagnostics impossible to map to authored source; preserve private debugging without unintended source disclosure. |
-| 74 | **TY-013 enriched; TY-004 publication-only** | Runtime request validation cannot be performed by erased TypeScript interfaces. A canonical schema/generated validator avoids schema/type drift; separate the missing boundary guard from duplicated sources of truth. |
-| 75 | **TY-001 enriched** | Unchecked casts between `EventTarget`, `HTMLElement`, specific DOM elements and events can mask null/mismatched runtime values. Narrow from actual event/DOM evidence; no blanket ban on assertions. |
-| 76 | **TY-021 enriched; TY-022 publication-only** | Effective `tsconfig`/ambient globals/asset declarations must match the *actual target environment*; declaring browser or Node globals does not create runtime capabilities. |
-| 77 | **CC-023 enriched; TY-024 publication-only** | Static checking proves type relationships but cannot prove the function computes the right behavior; tests should target material semantic requirements, with type-level tests covering the distinct public inference contract. |
-| 78 | **TY-010 enriched; CI-001 publication-only** | Diagnose `tsc` versus `tsserver` costs and prove expensive generic types are responsible before simplifying. Independent CI/build-graph slowness belongs in feedback-loop signals. |
-| 79 | **Not promoted** | Prefer modern syntax where justified, but legacy constructor/prototype style alone is not a context-sensitive recurring defect. Preserve compatibility requirements. |
-| 80 | **Not promoted** | `@ts-check` and JSDoc are transitional checking techniques; absence of this particular migration step is not a code-level defect. |
-| 81 | **Not promoted** | `allowJs` for mixed-language migration is optional implementation strategy; no standalone signal without an actual unsupported source/build path. |
-| 82 | **Not promoted** | Dependency-graph migration order and avoiding opportunistic refactoring are useful process guidance, not a distinct recurring code-quality mechanism beyond existing scope/dependency signals. |
-| 83 | **TY-002 enriched** | A completed TS migration with `noImplicitAny` disabled can leave actionable untyped flows; a staged migration and deliberate explicit `any` are not by themselves a finding. |
+| Item | Disposition                                  | Canonical signal / reason                                                                                                                                                                                                                |
+| ---: | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|   71 | **TY-021 enriched**                          | Type-level method/global augmentation may deliberately narrow existing APIs but can also claim behavior the runtime never supplies. Verify supported overload/call semantics before reporting; declaration merging itself is legitimate. |
+|   72 | **New TY-028**                               | A TypeScript-only runtime-emitted construct can break a supported type-stripping loader or incompatible transpilation path. A correctly supported `enum`, parameter property or decorator is not automatically a code smell.             |
+|   73 | **New TL-012**                               | Missing or stale source-map links through generated JS and bundlers can make runtime diagnostics impossible to map to authored source; preserve private debugging without unintended source disclosure.                                  |
+|   74 | **TY-013 enriched; TY-004 publication-only** | Runtime request validation cannot be performed by erased TypeScript interfaces. A canonical schema/generated validator avoids schema/type drift; separate the missing boundary guard from duplicated sources of truth.                   |
+|   75 | **TY-001 enriched**                          | Unchecked casts between `EventTarget`, `HTMLElement`, specific DOM elements and events can mask null/mismatched runtime values. Narrow from actual event/DOM evidence; no blanket ban on assertions.                                     |
+|   76 | **TY-021 enriched; TY-022 publication-only** | Effective `tsconfig`/ambient globals/asset declarations must match the _actual target environment_; declaring browser or Node globals does not create runtime capabilities.                                                              |
+|   77 | **CC-023 enriched; TY-024 publication-only** | Static checking proves type relationships but cannot prove the function computes the right behavior; tests should target material semantic requirements, with type-level tests covering the distinct public inference contract.          |
+|   78 | **TY-010 enriched; CI-001 publication-only** | Diagnose `tsc` versus `tsserver` costs and prove expensive generic types are responsible before simplifying. Independent CI/build-graph slowness belongs in feedback-loop signals.                                                       |
+|   79 | **Not promoted**                             | Prefer modern syntax where justified, but legacy constructor/prototype style alone is not a context-sensitive recurring defect. Preserve compatibility requirements.                                                                     |
+|   80 | **Not promoted**                             | `@ts-check` and JSDoc are transitional checking techniques; absence of this particular migration step is not a code-level defect.                                                                                                        |
+|   81 | **Not promoted**                             | `allowJs` for mixed-language migration is optional implementation strategy; no standalone signal without an actual unsupported source/build path.                                                                                        |
+|   82 | **Not promoted**                             | Dependency-graph migration order and avoiding opportunistic refactoring are useful process guidance, not a distinct recurring code-quality mechanism beyond existing scope/dependency signals.                                           |
+|   83 | **TY-002 enriched**                          | A completed TS migration with `noImplicitAny` disabled can leave actionable untyped flows; a staged migration and deliberate explicit `any` are not by themselves a finding.                                                             |
 
 ### Final source-review outcome
 

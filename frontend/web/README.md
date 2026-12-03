@@ -7,12 +7,12 @@ Next.js App Router application in the npm monorepo. The homepage introduces Iron
 The web app publishes the following **website-origin** resources with Next.js
 App Router metadata conventions:
 
-| URL | Implementation | Purpose |
-| --- | --- | --- |
-| `/robots.txt` | `app/robots.ts` | Permit public crawling; exclude the authenticated MCP transport `/api/mcp` |
-| `/sitemap.xml` | `app/sitemap.ts` | Canonical public pages and real published signal detail URLs |
-| `/llms.txt` | `public/llms.txt` | Compact Markdown guide to the human pages and agent JSON discovery |
-| `/icon.svg` | `app/icon.svg` | Site icon (Next.js metadata file convention) |
+| URL            | Implementation    | Purpose                                                                    |
+| -------------- | ----------------- | -------------------------------------------------------------------------- |
+| `/robots.txt`  | `app/robots.ts`   | Permit public crawling; exclude the authenticated MCP transport `/api/mcp` |
+| `/sitemap.xml` | `app/sitemap.ts`  | Canonical public pages and real published signal detail URLs               |
+| `/llms.txt`    | `public/llms.txt` | Compact Markdown guide to the human pages and agent JSON discovery         |
+| `/icon.svg`    | `app/icon.svg`    | Site icon (Next.js metadata file convention)                               |
 
 `llms.txt` is an **optional proposed agent convention**, not a search ranking
 standard. Its links point only to implemented website endpoints, most notably
@@ -134,11 +134,11 @@ build checks.
 Three informational human-facing pages render the same structured content that the corresponding
 read-only JSON endpoints serve to agents:
 
-| Human HTML | Agent JSON | Canonical source |
-| --- | --- | --- |
-| `/` | `GET /api/agents/home` | `content/home.content.ts` → `homePageContent` |
-| `/qa` | `GET /api/agents/qa` | `content/qa.content.ts` → `qaContent` |
-| `/about` | `GET /api/agents/about` | `content/about.content.ts` → `aboutContent` |
+| Human HTML | Agent JSON              | Canonical source                              |
+| ---------- | ----------------------- | --------------------------------------------- |
+| `/`        | `GET /api/agents/home`  | `content/home.content.ts` → `homePageContent` |
+| `/qa`      | `GET /api/agents/qa`    | `content/qa.content.ts` → `qaContent`         |
+| `/about`   | `GET /api/agents/about` | `content/about.content.ts` → `aboutContent`   |
 
 - `homePageContent` is one nested object grouped by page sections (`navbar`,
   `hero`, `philosophy`, `workflow`, `agentNative`, `pricing`, `privacy`,
@@ -163,20 +163,19 @@ read-only JSON endpoints serve to agents:
 **public, read-only JSON endpoints** without creating proxy routes or executing
 MCP tools:
 
-| Endpoint (relative to Express) | Purpose |
-| --- | --- |
+| Endpoint (relative to Express)                            | Purpose                                                                |
+| --------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `GET /api/visitor/signals?category=architecture&limit=20` | Index of compact signal summaries, with optional `cursor` continuation |
-| `GET /api/visitor/signals/{id}` | Full published signal record using an ID obtained from the index |
+| `GET /api/visitor/signals/{id}`                           | Full published signal record using an ID obtained from the index       |
 
-The index accepts **one required category**, optional `limit` (1–50; default
-20) and optional `cursor`. Its `signals` entries have `id`, `name`,
+The index accepts **one required category**, optional `limit` (1–50; default 20) and optional `cursor`. Its `signals` entries have `id`, `name`,
 `summary`, `source`, `categories`, `architectureStyles`, `languages`,
 and `frameworks`; `nextCursor` is null when no more rows are available.
 The detail endpoint includes the problem, detection, possible remediation,
 exceptions, applicability and optional source attribution.
 
 Discovery also exposes the **backend origin boundary**: these paths belong to
-the **separate Express API**, *not* the Next.js website. The object contains
+the **separate Express API**, _not_ the Next.js website. The object contains
 `connection.origin.configuredBaseUrl` (from the public
 `NEXT_PUBLIC_API_BASE_URL` build configuration, or `null` if unset) and
 `connection.origin.configurationVariable` so clients do not guess the
@@ -186,7 +185,7 @@ deployment of the backend is not confirmed by this discovery document.
 
 These reads need **no authentication, MCP account, review session, or report**;
 they are independent of the authenticated `/api/mcp` review workflow. This
-is a machine-readable catalog *description*, not a new REST API or a way to
+is a machine-readable catalog _description_, not a new REST API or a way to
 bypass MCP business rules. The static `/api/agents/home` response mirrors the
 same `homePageContent` used by the homepage. Tests check both advertised
 paths against `@iron-bro/api` canonical route constants.
@@ -252,13 +251,13 @@ replaces the former `exclude` list.
 
 ```json
 {
-  "category": "architecture",
-  "architectureStyles": ["microfrontends"],
-  "projectContext": {
-    "languages": ["typescript"],
-    "frameworks": ["react"]
-  },
-  "size": 10
+    "category": "architecture",
+    "architectureStyles": ["microfrontends"],
+    "projectContext": {
+        "languages": ["typescript"],
+        "frameworks": ["react"]
+    },
+    "size": 10
 }
 ```
 
@@ -319,7 +318,6 @@ For production, configure `/api/mcp` authentication and the OAuth protected-reso
 ### Build and lockfile note
 
 This scaffold is committed without an npm lockfile refresh because the connected repository editing environment cannot run `npm install`. **Before merging this PR**, run `npm install` from the repository root and commit the updated root `package-lock.json`; then run DB → contracts → web builds and a real MCP Inspector smoke test.
-
 
 ## Hall of Fame — public opt-in contributors
 

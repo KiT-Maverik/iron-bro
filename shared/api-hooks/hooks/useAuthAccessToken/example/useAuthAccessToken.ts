@@ -9,15 +9,15 @@
  * Lines below are commented verbatim for reference.
  */
 // import { useSyncExternalStore } from 'react';
-// 
+//
 // import { getAccessToken, subscribeToAccessToken } from '@iron-bro/api';
-// 
+//
 // const subscribe = (onStoreChange: () => void) =>
 //     subscribeToAccessToken(() => {
 //         onStoreChange();
 //     });
-// 
+//
 // const getSnapshot = () => getAccessToken();
-// 
+//
 // export const useAuthAccessToken = () => useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
-// 
+//

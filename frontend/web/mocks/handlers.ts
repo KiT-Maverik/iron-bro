@@ -2,15 +2,19 @@ import { http, HttpResponse } from 'msw';
 
 import { apiModule, visitorRoute } from '@iron-bro/api';
 import {
-  GetSignal_Input_Schema,
-  GetSignal_Output_Schema,
-  ListSignals_Input_Schema,
-  ListSignals_Output_Schema,
-  ListSignalSets_Output_Schema, GetSignalSet_Output_Schema, PublicSignalSummary_Schema, GetSignalSetAnalytics_Output_Schema,
-  ListBooks_Output_Schema, GetBook_Output_Schema,
-  GetReporter_Input_Schema,
-  ListReporters_Input_Schema,
-  ListReporters_Output_Schema,
+    GetSignal_Input_Schema,
+    GetSignal_Output_Schema,
+    ListSignals_Input_Schema,
+    ListSignals_Output_Schema,
+    ListSignalSets_Output_Schema,
+    GetSignalSet_Output_Schema,
+    PublicSignalSummary_Schema,
+    GetSignalSetAnalytics_Output_Schema,
+    ListBooks_Output_Schema,
+    GetBook_Output_Schema,
+    GetReporter_Input_Schema,
+    ListReporters_Input_Schema,
+    ListReporters_Output_Schema,
 } from '@iron-bro/contracts/api';
 
 import { mockSignals } from './fixtures';
@@ -21,131 +25,182 @@ const listEndpoint = new URL(`${apiModule.visitor}${visitorRoute.signal.index}`,
 const setsEndpoint = new URL(`${apiModule.visitor}${visitorRoute.set.index}`, apiOrigin).toString();
 const booksEndpoint = new URL(`${apiModule.visitor}${visitorRoute.book.index}`, apiOrigin).toString();
 const mockBook = {
-  id: '11111111-1111-4111-8111-111111111111', slug:'development-book',
-  title:'Development book example', authors:['Example author'], coverUrl:null,
-  publicationYear:null, signalSetId:'development-cross-category',
-  subtitle:null, description:'Development-only catalog illustration.',
-  authorDescription:null, url:null, isbn:null,
+    id: '11111111-1111-4111-8111-111111111111',
+    slug: 'development-book',
+    title: 'Development book example',
+    authors: ['Example author'],
+    coverUrl: null,
+    publicationYear: null,
+    signalSetId: 'development-cross-category',
+    subtitle: null,
+    description: 'Development-only catalog illustration.',
+    authorDescription: null,
+    url: null,
+    isbn: null,
 };
 const reportersEndpoint = new URL(`${apiModule.visitor}${visitorRoute.reporter.index}`, apiOrigin).toString();
 
 const summary = (signal: (typeof mockSignals)[number]) =>
-  PublicSignalSummary_Schema.parse({
-    id: signal.id,
-    name: signal.name,
-    summary: signal.summary,
-    source: signal.source,
-    categories: signal.categories,
-    architectureStyles: signal.architectureStyles,
-    languages: signal.languages,
-    frameworks: signal.frameworks,
-  });
+    PublicSignalSummary_Schema.parse({
+        id: signal.id,
+        name: signal.name,
+        summary: signal.summary,
+        source: signal.source,
+        categories: signal.categories,
+        architectureStyles: signal.architectureStyles,
+        languages: signal.languages,
+        frameworks: signal.frameworks,
+    });
 
 export const signalHandlers = [
-  http.get(booksEndpoint, () => HttpResponse.json(ListBooks_Output_Schema.parse({books: [{
-    id:mockBook.id, slug:mockBook.slug, title:mockBook.title,
-    authors:mockBook.authors, coverUrl:mockBook.coverUrl,
-    publicationYear:mockBook.publicationYear, signalSetId:mockBook.signalSetId,
-  }]}))),
-  http.get(`${booksEndpoint}/:slug`, ({params}) => params.slug === mockBook.slug
-    ? HttpResponse.json(GetBook_Output_Schema.parse(mockBook))
-    : HttpResponse.json({code:'BOOK_NOT_FOUND', message:'Book not found'}, {status:404})),
-  http.get(`${setsEndpoint}/:id/analytics`, ({params}) => {
-    const set = mockSignalSets.find(item => item.id === params.id);
-    if (!set) return HttpResponse.json({code:'SET_NOT_FOUND', message:'Signal set not found'}, {status:404});
-    return HttpResponse.json(GetSignalSetAnalytics_Output_Schema.parse({
-        setId:set.id, available:false, setPageRequests:null, issuedChecks:null,
-        checked:null, suspected:null, confirmed:null, falsePositive:null, confirmationRate:null,
-    }));
-  }),
-  http.get(`${setsEndpoint}/:id`, ({params}) => {
-    const set = mockSignalSets.find(item => item.id === params.id);
-    if (!set) return HttpResponse.json({code:'SET_NOT_FOUND', message:'Signal set not found'}, {status:404});
-    const signals = mockSignals.filter(s => set.signalIds.includes(s.id)).map(s => PublicSignalSummary_Schema.parse(s));
-    const counts = new Map<string,number>();
-    for (const signal of signals) for(const category of new Set(signal.categories)) counts.set(category, (counts.get(category) ?? 0) + 1);
-    return HttpResponse.json(GetSignalSet_Output_Schema.parse({
-        id:set.id, name:set.name, description:set.description, signals, signalCount:signals.length,
-        categories:[...counts].map(([category,count])=>({category,count})),
-    }));
-  }),
-  http.get(setsEndpoint, () => HttpResponse.json(ListSignalSets_Output_Schema.parse({
-    sets: mockSignalSets.map(({id, name, description}) => ({id, name, description})),
-  }))),
-  http.get(listEndpoint, ({ request }) => {
-    const params = new URL(request.url).searchParams;
-    // Match the strict backend contract rather than silently accepting duplicate parameters.
-    if ([...new Set(params.keys())].some((key) => params.getAll(key).length > 1)) {
-      return HttpResponse.json(
-        { code: 'INVALID_ARGUMENTS', message: 'Invalid category or pagination' },
-        { status: 400 },
-      );
-    }
+    http.get(booksEndpoint, () =>
+        HttpResponse.json(
+            ListBooks_Output_Schema.parse({
+                books: [
+                    {
+                        id: mockBook.id,
+                        slug: mockBook.slug,
+                        title: mockBook.title,
+                        authors: mockBook.authors,
+                        coverUrl: mockBook.coverUrl,
+                        publicationYear: mockBook.publicationYear,
+                        signalSetId: mockBook.signalSetId,
+                    },
+                ],
+            }),
+        ),
+    ),
+    http.get(`${booksEndpoint}/:slug`, ({ params }) =>
+        params.slug === mockBook.slug
+            ? HttpResponse.json(GetBook_Output_Schema.parse(mockBook))
+            : HttpResponse.json({ code: 'BOOK_NOT_FOUND', message: 'Book not found' }, { status: 404 }),
+    ),
+    http.get(`${setsEndpoint}/:id/analytics`, ({ params }) => {
+        const set = mockSignalSets.find((item) => item.id === params.id);
+        if (!set) return HttpResponse.json({ code: 'SET_NOT_FOUND', message: 'Signal set not found' }, { status: 404 });
+        return HttpResponse.json(
+            GetSignalSetAnalytics_Output_Schema.parse({
+                setId: set.id,
+                available: false,
+                setPageRequests: null,
+                issuedChecks: null,
+                checked: null,
+                suspected: null,
+                confirmed: null,
+                falsePositive: null,
+                confirmationRate: null,
+            }),
+        );
+    }),
+    http.get(`${setsEndpoint}/:id`, ({ params }) => {
+        const set = mockSignalSets.find((item) => item.id === params.id);
+        if (!set) return HttpResponse.json({ code: 'SET_NOT_FOUND', message: 'Signal set not found' }, { status: 404 });
+        const signals = mockSignals
+            .filter((s) => set.signalIds.includes(s.id))
+            .map((s) => PublicSignalSummary_Schema.parse(s));
+        const counts = new Map<string, number>();
+        for (const signal of signals)
+            for (const category of new Set(signal.categories)) counts.set(category, (counts.get(category) ?? 0) + 1);
+        return HttpResponse.json(
+            GetSignalSet_Output_Schema.parse({
+                id: set.id,
+                name: set.name,
+                description: set.description,
+                signals,
+                signalCount: signals.length,
+                categories: [...counts].map(([category, count]) => ({ category, count })),
+            }),
+        );
+    }),
+    http.get(setsEndpoint, () =>
+        HttpResponse.json(
+            ListSignalSets_Output_Schema.parse({
+                sets: mockSignalSets.map(({ id, name, description }) => ({ id, name, description })),
+            }),
+        ),
+    ),
+    http.get(listEndpoint, ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        // Match the strict backend contract rather than silently accepting duplicate parameters.
+        if ([...new Set(params.keys())].some((key) => params.getAll(key).length > 1)) {
+            return HttpResponse.json(
+                { code: 'INVALID_ARGUMENTS', message: 'Invalid category or pagination' },
+                { status: 400 },
+            );
+        }
 
-    const parsed = ListSignals_Input_Schema.safeParse(Object.fromEntries(params));
-    if (!parsed.success) {
-      return HttpResponse.json(
-        { code: 'INVALID_ARGUMENTS', message: 'Invalid category or pagination' },
-        { status: 400 },
-      );
-    }
+        const parsed = ListSignals_Input_Schema.safeParse(Object.fromEntries(params));
+        if (!parsed.success) {
+            return HttpResponse.json(
+                { code: 'INVALID_ARGUMENTS', message: 'Invalid category or pagination' },
+                { status: 400 },
+            );
+        }
 
-    const { category, setId, limit, cursor } = parsed.data;
-    const set = mockSignalSets.find(item => item.id === setId);
-    const matching = mockSignals
-      .filter((signal) => (!category || signal.categories.includes(category)) &&
-        (!setId || (set ? set.signalIds.includes(signal.id) : false)) &&
-        (!cursor || signal.id > cursor))
-      .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+        const { category, setId, limit, cursor } = parsed.data;
+        const set = mockSignalSets.find((item) => item.id === setId);
+        const matching = mockSignals
+            .filter(
+                (signal) =>
+                    (!category || signal.categories.includes(category)) &&
+                    (!setId || (set ? set.signalIds.includes(signal.id) : false)) &&
+                    (!cursor || signal.id > cursor),
+            )
+            .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
-    const page = matching.slice(0, limit);
-    return HttpResponse.json(
-      ListSignals_Output_Schema.parse({
-        signals: page.map(summary),
-        nextCursor: matching.length > limit ? page[page.length - 1]?.id ?? null : null,
-      }),
-    );
-  }),
+        const page = matching.slice(0, limit);
+        return HttpResponse.json(
+            ListSignals_Output_Schema.parse({
+                signals: page.map(summary),
+                nextCursor: matching.length > limit ? (page[page.length - 1]?.id ?? null) : null,
+            }),
+        );
+    }),
 
-  http.get(`${listEndpoint}/:id`, ({ params }) => {
-    const parsed = GetSignal_Input_Schema.safeParse({ id: params.id });
-    if (!parsed.success) {
-      return HttpResponse.json(
-        { code: 'INVALID_ARGUMENTS', message: 'Invalid signal ID' },
-        { status: 400 },
-      );
-    }
+    http.get(`${listEndpoint}/:id`, ({ params }) => {
+        const parsed = GetSignal_Input_Schema.safeParse({ id: params.id });
+        if (!parsed.success) {
+            return HttpResponse.json({ code: 'INVALID_ARGUMENTS', message: 'Invalid signal ID' }, { status: 400 });
+        }
 
-    const signal = mockSignals.find((entry) => entry.id === parsed.data.id);
-    if (!signal) {
-      return HttpResponse.json(
-        { code: 'SIGNAL_NOT_FOUND', message: 'Signal not found' },
-        { status: 404 },
-      );
-    }
-    return HttpResponse.json(GetSignal_Output_Schema.parse({
-      ...signal,
-      // Development mocks carry no real metrics. Never invent public credibility data.
-      statistics: {
-        available: false,
-        delivery: {}, checkStatus: {}, finding: {},
-        userVerdict: {}, fixStatus: {}, userNote: {},
-      },
-    }));
-  }),
-  // Development mocks never invent personal names or attribute real signals to fake people.
-  http.get(reportersEndpoint, ({ request }) => {
-    const query = new URL(request.url).searchParams;
-    if ([...new Set(query.keys())].some(key => query.getAll(key).length > 1) ||
-        !ListReporters_Input_Schema.safeParse(Object.fromEntries(query)).success) {
-      return HttpResponse.json({code: 'INVALID_ARGUMENTS', message: 'Invalid reporter pagination'}, {status: 400});
-    }
-    return HttpResponse.json(ListReporters_Output_Schema.parse({reporters: [], total: 0, hasMore: false}));
-  }),
-  http.get(`${reportersEndpoint}/:id`, ({params, request}) => {
-    const query = new URL(request.url).searchParams;
-    const parsed = GetReporter_Input_Schema.safeParse({...Object.fromEntries(query), id: params.id});
-    if (!parsed.success) return HttpResponse.json({code: 'INVALID_ARGUMENTS'}, {status: 400});
-    return HttpResponse.json({code: 'REPORTER_NOT_FOUND', message: 'Reporter not found'}, {status: 404});
-  }),
+        const signal = mockSignals.find((entry) => entry.id === parsed.data.id);
+        if (!signal) {
+            return HttpResponse.json({ code: 'SIGNAL_NOT_FOUND', message: 'Signal not found' }, { status: 404 });
+        }
+        return HttpResponse.json(
+            GetSignal_Output_Schema.parse({
+                ...signal,
+                // Development mocks carry no real metrics. Never invent public credibility data.
+                statistics: {
+                    available: false,
+                    delivery: {},
+                    checkStatus: {},
+                    finding: {},
+                    userVerdict: {},
+                    fixStatus: {},
+                    userNote: {},
+                },
+            }),
+        );
+    }),
+    // Development mocks never invent personal names or attribute real signals to fake people.
+    http.get(reportersEndpoint, ({ request }) => {
+        const query = new URL(request.url).searchParams;
+        if (
+            [...new Set(query.keys())].some((key) => query.getAll(key).length > 1) ||
+            !ListReporters_Input_Schema.safeParse(Object.fromEntries(query)).success
+        ) {
+            return HttpResponse.json(
+                { code: 'INVALID_ARGUMENTS', message: 'Invalid reporter pagination' },
+                { status: 400 },
+            );
+        }
+        return HttpResponse.json(ListReporters_Output_Schema.parse({ reporters: [], total: 0, hasMore: false }));
+    }),
+    http.get(`${reportersEndpoint}/:id`, ({ params, request }) => {
+        const query = new URL(request.url).searchParams;
+        const parsed = GetReporter_Input_Schema.safeParse({ ...Object.fromEntries(query), id: params.id });
+        if (!parsed.success) return HttpResponse.json({ code: 'INVALID_ARGUMENTS' }, { status: 400 });
+        return HttpResponse.json({ code: 'REPORTER_NOT_FOUND', message: 'Reporter not found' }, { status: 404 });
+    }),
 ] as const;

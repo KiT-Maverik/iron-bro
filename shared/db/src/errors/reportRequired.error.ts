@@ -1,4 +1,4 @@
-import { technologyFacetKeys } from '../constants/signal.constraints.js';
+import type { technologyFacetKeys } from '../constants/signal.constraints.js';
 
 /**
  * Canonical agent-facing explanation for a blocked free get_signals request.

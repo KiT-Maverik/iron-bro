@@ -1,6 +1,6 @@
 # Clean Architecture — source review and signal extraction
 
-**Book:** Robert C. Martin, *Clean Architecture: A Craftsman's Guide to Software Structure and Design*, Pearson / Prentice Hall, ISBN 978-0-13-449416-6. [Official publisher catalog](https://www.pearson.com/en-us/subject-catalog/p/clean-architecture-a-craftsmans-guide-to-software-structure-and-design/P200000009528/9780134494166).
+**Book:** Robert C. Martin, _Clean Architecture: A Craftsman's Guide to Software Structure and Design_, Pearson / Prentice Hall, ISBN 978-0-13-449416-6. [Official publisher catalog](https://www.pearson.com/en-us/subject-catalog/p/clean-architecture-a-craftsmans-guide-to-software-structure-and-design/P200000009528/9780134494166).
 
 **Scope:** source-based, chapter-by-chapter extraction of actionable code-review signals, building on [Clean Code PR #31](https://github.com/KiT-Maverik/iron-bro/pull/31) and the existing Iron Bro catalog.
 
@@ -15,43 +15,43 @@
 
 ## Sequential chapter ledger
 
-| Chapter | Title | Status | Outcome |
-| --- | --- | --- | --- |
-| 1 | What Is Design and Architecture? | **Reviewed** | 0 new, 0 enriched; architectural goals and change-cost outcomes are not independent code-local diagnoses |
-| 2 | A Tale of Two Values | **Reviewed** | 0 new, 0 enriched; behavior versus changeability is a prioritization argument, not a separately detectable defect |
-| 3 | Paradigm Overview | **Reviewed** | 0 new, 0 enriched; explanation of paradigms is not an independently actionable defect |
-| 4 | Structured Programming | **Reviewed** | 0 new; enriched **AR-005** with functional decomposition / testability source |
-| 5 | Object-Oriented Programming | **Reviewed** | 0 new; enriched **CC-009** with plugin-style dependency inversion source |
-| 6 | Functional Programming | **Reviewed** | 0 new; enriched **CC-016** with confined mutability / atomicity source |
-| 7 | SRP: The Single Responsibility Principle | **Reviewed** | 0 new; enriched **AR-005** with actor-based change drivers, accidental cross-policy sharing and merge-risk evidence |
-| 8 | OCP: The Open-Closed Principle | **Reviewed** | 0 new; **AR-005**, **CC-009**, **CC-028** enriched with Chapter 8 supporting publications and diagnostic examples |
-| 9 | LSP: The Liskov Substitution Principle | **Reviewed** | 0 new; **RG-CS-007** and **RG-CS-006** enriched directly in their owning open PR #30, each with a Clean Architecture supporting publication |
-| 10 | ISP: The Interface Segregation Principle | **Reviewed** | **1 new: CA-001**; **2 enriched: CC-031, DE-011**, all with specific Chapter 10 supporting-publication entries |
-| 11 | DIP: The Dependency Inversion Principle | **Reviewed** | 0 new; enriched **CC-009**, **CC-035**, and **AR-009**, all with Chapter 11 supporting publications |
-| 12 | Components | **Reviewed** | 0 new, 0 enriched; definitions and historical linker/relocatability story, no independent diagnosed code failure |
-| 13 | Component Cohesion | **Reviewed** | 1 new **CA-002**; enriched **AR-005**, **CA-001** (REP, CCP, CRP) |
-| 14 | Component Coupling | **Reviewed** | 2 new **CA-003**, **CA-004**; enriched **CC-009**, **AR-009** (ADP, SDP, SAP) |
-| 15 | What Is Architecture? | **Reviewed** | 0 separately new; enriched **CC-009**, **AR-009**; deployment problem also sourced in **CA-005** |
-| 16 | Independence | **Reviewed** | 1 new **CA-005** (also sourced to Ch. 15); enriched **AR-005**, **AR-016**, and **RG-CS-014 in PR #30** |
-| 17 | Boundaries: Drawing Lines | **Reviewed** | 0 separately new; enriched **CC-009**, **CA-005**, **TE-006**; Chapter 17 also supports **CA-006** |
-| 18 | Boundary Anatomy | **Reviewed** | 1 new **CA-006**; enriched **CC-009**, **CA-005** |
-| 19 | Policy and Level | **Reviewed** | 0 new; enriched **CC-009**, **CA-004**, **AR-005** |
-| 20 | Business Rules | **Reviewed** | 0 new; enriched **CC-009**, **CC-027**, **CC-031**, **AR-016**, **AR-005** |
-| 21 | Screaming Architecture | **Reviewed** | 1 new **CA-007**; enriched **TE-006** |
-| 22 | The Clean Architecture | **Reviewed** | 0 new; enriched **CC-009**, **CC-031**, **AR-016** |
-| 23 | Presenters and Humble Objects | **Reviewed** | 0 new; enriched **TE-006**, **AR-016** |
-| 24 | Partial Boundaries | **Reviewed** | 1 new **CA-008**; enriched **AR-009** |
-| 25 | Layers and Boundaries | **Reviewed** | 0 new; enriched **CC-009**, **AR-009**, **AR-005**, **CA-005** |
-| 26 | The Main Component | **Reviewed** | 0 new; enriched **CC-035** |
-| 27 | Services: Great and Small | **Reviewed** | 0 new; **RG-CS-012** enriched in PR #30 and **CC-028** enriched in PR #38 |
-| 28 | The Test Boundary | **Reviewed** | 0 new; **TE-011**, **TE-006**, **SE-010** enriched |
-| 29 | Clean Embedded Architecture (James Grenning) | **Reviewed** | **1 new CA-009**; **AR-005**, **TE-006** enriched in PR #38 and **RG-CS-014** in PR #30 |
-| 30 | The Database Is a Detail | **Reviewed** | 0 new; **CC-031**, **AR-016**, **CC-009** enriched |
-| 31 | The Web Is a Detail | **Reviewed** | 0 new; **FE-004**, **CC-009** enriched |
-| 32 | Frameworks Are Details | **Reviewed** | 0 new; **CC-031**, **CC-035** enriched |
-| 33 | Case Study: Video Sales | **Reviewed** | 0 new; **AR-005**, **CC-009** enriched |
-| 34 | The Missing Chapter (Simon Brown) | **Reviewed** | 0 new; **AR-017**, **CA-008**, **CA-007** enriched |
-| Appendix A | Architecture Archaeology | **Reviewed** | 0 new; **AR-009**, **CC-009**, **CC-031**, **CA-009** enriched; historical examples used selectively |
+| Chapter    | Title                                        | Status       | Outcome                                                                                                                                     |
+| ---------- | -------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1          | What Is Design and Architecture?             | **Reviewed** | 0 new, 0 enriched; architectural goals and change-cost outcomes are not independent code-local diagnoses                                    |
+| 2          | A Tale of Two Values                         | **Reviewed** | 0 new, 0 enriched; behavior versus changeability is a prioritization argument, not a separately detectable defect                           |
+| 3          | Paradigm Overview                            | **Reviewed** | 0 new, 0 enriched; explanation of paradigms is not an independently actionable defect                                                       |
+| 4          | Structured Programming                       | **Reviewed** | 0 new; enriched **AR-005** with functional decomposition / testability source                                                               |
+| 5          | Object-Oriented Programming                  | **Reviewed** | 0 new; enriched **CC-009** with plugin-style dependency inversion source                                                                    |
+| 6          | Functional Programming                       | **Reviewed** | 0 new; enriched **CC-016** with confined mutability / atomicity source                                                                      |
+| 7          | SRP: The Single Responsibility Principle     | **Reviewed** | 0 new; enriched **AR-005** with actor-based change drivers, accidental cross-policy sharing and merge-risk evidence                         |
+| 8          | OCP: The Open-Closed Principle               | **Reviewed** | 0 new; **AR-005**, **CC-009**, **CC-028** enriched with Chapter 8 supporting publications and diagnostic examples                           |
+| 9          | LSP: The Liskov Substitution Principle       | **Reviewed** | 0 new; **RG-CS-007** and **RG-CS-006** enriched directly in their owning open PR #30, each with a Clean Architecture supporting publication |
+| 10         | ISP: The Interface Segregation Principle     | **Reviewed** | **1 new: CA-001**; **2 enriched: CC-031, DE-011**, all with specific Chapter 10 supporting-publication entries                              |
+| 11         | DIP: The Dependency Inversion Principle      | **Reviewed** | 0 new; enriched **CC-009**, **CC-035**, and **AR-009**, all with Chapter 11 supporting publications                                         |
+| 12         | Components                                   | **Reviewed** | 0 new, 0 enriched; definitions and historical linker/relocatability story, no independent diagnosed code failure                            |
+| 13         | Component Cohesion                           | **Reviewed** | 1 new **CA-002**; enriched **AR-005**, **CA-001** (REP, CCP, CRP)                                                                           |
+| 14         | Component Coupling                           | **Reviewed** | 2 new **CA-003**, **CA-004**; enriched **CC-009**, **AR-009** (ADP, SDP, SAP)                                                               |
+| 15         | What Is Architecture?                        | **Reviewed** | 0 separately new; enriched **CC-009**, **AR-009**; deployment problem also sourced in **CA-005**                                            |
+| 16         | Independence                                 | **Reviewed** | 1 new **CA-005** (also sourced to Ch. 15); enriched **AR-005**, **AR-016**, and **RG-CS-014 in PR #30**                                     |
+| 17         | Boundaries: Drawing Lines                    | **Reviewed** | 0 separately new; enriched **CC-009**, **CA-005**, **TE-006**; Chapter 17 also supports **CA-006**                                          |
+| 18         | Boundary Anatomy                             | **Reviewed** | 1 new **CA-006**; enriched **CC-009**, **CA-005**                                                                                           |
+| 19         | Policy and Level                             | **Reviewed** | 0 new; enriched **CC-009**, **CA-004**, **AR-005**                                                                                          |
+| 20         | Business Rules                               | **Reviewed** | 0 new; enriched **CC-009**, **CC-027**, **CC-031**, **AR-016**, **AR-005**                                                                  |
+| 21         | Screaming Architecture                       | **Reviewed** | 1 new **CA-007**; enriched **TE-006**                                                                                                       |
+| 22         | The Clean Architecture                       | **Reviewed** | 0 new; enriched **CC-009**, **CC-031**, **AR-016**                                                                                          |
+| 23         | Presenters and Humble Objects                | **Reviewed** | 0 new; enriched **TE-006**, **AR-016**                                                                                                      |
+| 24         | Partial Boundaries                           | **Reviewed** | 1 new **CA-008**; enriched **AR-009**                                                                                                       |
+| 25         | Layers and Boundaries                        | **Reviewed** | 0 new; enriched **CC-009**, **AR-009**, **AR-005**, **CA-005**                                                                              |
+| 26         | The Main Component                           | **Reviewed** | 0 new; enriched **CC-035**                                                                                                                  |
+| 27         | Services: Great and Small                    | **Reviewed** | 0 new; **RG-CS-012** enriched in PR #30 and **CC-028** enriched in PR #38                                                                   |
+| 28         | The Test Boundary                            | **Reviewed** | 0 new; **TE-011**, **TE-006**, **SE-010** enriched                                                                                          |
+| 29         | Clean Embedded Architecture (James Grenning) | **Reviewed** | **1 new CA-009**; **AR-005**, **TE-006** enriched in PR #38 and **RG-CS-014** in PR #30                                                     |
+| 30         | The Database Is a Detail                     | **Reviewed** | 0 new; **CC-031**, **AR-016**, **CC-009** enriched                                                                                          |
+| 31         | The Web Is a Detail                          | **Reviewed** | 0 new; **FE-004**, **CC-009** enriched                                                                                                      |
+| 32         | Frameworks Are Details                       | **Reviewed** | 0 new; **CC-031**, **CC-035** enriched                                                                                                      |
+| 33         | Case Study: Video Sales                      | **Reviewed** | 0 new; **AR-005**, **CC-009** enriched                                                                                                      |
+| 34         | The Missing Chapter (Simon Brown)            | **Reviewed** | 0 new; **AR-017**, **CA-008**, **CA-007** enriched                                                                                          |
+| Appendix A | Architecture Archaeology                     | **Reviewed** | 0 new; **AR-009**, **CC-009**, **CC-031**, **CA-009** enriched; historical examples used selectively                                        |
 
 ### Chapter 1 — What Is Design and Architecture? (supplied PDF pp. 25–32)
 
@@ -59,7 +59,7 @@
 
 **Reviewed candidates:**
 
-- **Change cost increases across releases.** A useful project diagnostic only when supported by change history, but *not* its own identifiable root-cause code defect. Inspect concrete architectural mechanisms in later chapters rather than issuing a generic 'architecture is bad' signal.
+- **Change cost increases across releases.** A useful project diagnostic only when supported by change history, but _not_ its own identifiable root-cause code defect. Inspect concrete architectural mechanisms in later chapters rather than issuing a generic 'architecture is bad' signal.
 - **Deferred cleanup / rewriting from scratch.** This is about engineering behavior and strategic risk, not sufficiently precise static code evidence for a new Iron Bro signal.
 - **TDD case-study productivity comparison.** One reported experiment is not an actionable signal for a specific codebase, nor proof of a universal development-speed guarantee.
 
@@ -118,7 +118,7 @@
 
 - **Enriched AR-005 — Insufficient Functional Decomposition.** Added the book citation and a bottom source note; detection now traces distinct actor-owned policy changes, incorrect cross-policy helper sharing, and historical merge pressure. Remediation and exceptions distinguish genuine policy separation from needless class proliferation.
 - **RG-CS-010 — Divergent Change** (open PR #30) already covers a class modified for multiple unrelated reasons; no duplicate ID. Its publication entry should be enriched **after PR #30 is integrated**, rather than copying unmerged records into this child PR.
-- **RG-CS-014 — Duplicate Code** (open PR #30) already distinguishes a genuinely shared rule from superficially similar policies that ought not be unified. This book offers an additional *counterexample to indiscriminate DRY*, not a reason to create a second duplicate-code signal. Add its citation after integration if a precise source note is warranted.
+- **RG-CS-014 — Duplicate Code** (open PR #30) already distinguishes a genuinely shared rule from superficially similar policies that ought not be unified. This book offers an additional _counterexample to indiscriminate DRY_, not a reason to create a second duplicate-code signal. Add its citation after integration if a precise source note is warranted.
 - **RG-CS-002 — Large Class** (open PR #30) overlaps only when accumulation of independent actor-owned responsibilities is actually demonstrated; size alone does not qualify.
 
 **Decision:** **0 new signals, 1 existing signal enriched.** No new standalone signal for 'one class, multiple actors' or 'shared helper' because the underlying defects are covered. Keep a note about the outstanding PR #30 source enrichments, without importing its unmerged files into PR #38.
@@ -168,7 +168,7 @@
 
 **Specific source evidence (the supplied PDF):**
 
-- **Figures 10.1 and 10.2 (pp. 80–81):** `User1`, `User2`, and `User3` call only `op1`, `op2`, and `op3`, respectively, but all originally depend on `OPS`. In the described Java-style compilation/deployment setup, changes to otherwise irrelevant operations may recompile/redeploy uninvolved consumers. Separate `U1Ops` / `U2Ops` / `U3Ops` interfaces can remove those unwanted source-level dependencies; this is a *mechanism*, not a universal one-interface-per-method rule.
+- **Figures 10.1 and 10.2 (pp. 80–81):** `User1`, `User2`, and `User3` call only `op1`, `op2`, and `op3`, respectively, but all originally depend on `OPS`. In the described Java-style compilation/deployment setup, changes to otherwise irrelevant operations may recompile/redeploy uninvolved consumers. Separate `U1Ops` / `U2Ops` / `U3Ops` interfaces can remove those unwanted source-level dependencies; this is a _mechanism_, not a universal one-interface-per-method rule.
 - **ISP and Language (p. 81):** dynamic languages need not have those imported type declarations; do **not** attribute the same inevitable recompilation outcome to all language/build systems. Any runtime/binary/deployment coupling must be established separately.
 - **ISP and Architecture; Figure 10.3 (pp. 81–82):** `System S → Framework F → Database D`. The framework binds the application to `D` even if some of its features are unused, potentially carrying unwelcome redeployment and failure exposure. This is an architectural dependency concern; confirm an actual unwanted and costly closure before recommending changes.
 
@@ -177,13 +177,13 @@
 1. **New CA-001 — Consumers Coupled to Unused Provider Capabilities.** Existing signals did not specifically cover **first-party clients depending on irrelevant operations** with a demonstrable rebuild/redeployment or runtime-failure consequence. Authored a standalone contextual signal, with investigation criteria, exceptions, conditional remediation, a `Clean Architecture` Chapter 10 `supportingPublications` entry and bottom **Clean Architecture — Robert C. Martin** source note. Its transitive framework case must be distinguished from pure package-size or vendor-leakage issues.
 2. **Existing CC-031 — Third-Party API Details Leak Across Application Boundaries.** Added `Clean Architecture`, Chapter 10, pp. 80–81 to `supportingPublications`, a specific consumer-needs-only-part-of-provider-API detection check, and a bottom book source note. Applies where a **replaceable external API** is spread through application interfaces, not every large first-party provider.
 3. **Existing DE-011 — Excessive Transitive Dependency Footprint.** Added `Clean Architecture`, Chapter 10, pp. 81–82 to `supportingPublications`, a concrete `S → F → D` transitive dependency diagnostic, and a bottom source note. Retains its **disproportionate footprint/cost** threshold; merely having a transitive dependency does not establish this signal.
-4. **Not duplicates to create:** **AR-017** addresses uncontrolled public export *growth*, **AR-018** private-file import boundary violations, **AR-009** premature indirection, and **TY-012** heterogeneous contracts. None covers the precise internal unused-provider-capability change surface. `CC-031` and `DE-011` overlap only in special manifestations; **report the most diagnostic root cause once** rather than issuing CA-001 as an automatic additional finding.
+4. **Not duplicates to create:** **AR-017** addresses uncontrolled public export _growth_, **AR-018** private-file import boundary violations, **AR-009** premature indirection, and **TY-012** heterogeneous contracts. None covers the precise internal unused-provider-capability change surface. `CC-031` and `DE-011` overlap only in special manifestations; **report the most diagnostic root cause once** rather than issuing CA-001 as an automatic additional finding.
 
 **Decision:** **1 new, 2 existing enriched** directly in stacked [PR #38](https://github.com/KiT-Maverik/iron-bro/pull/38). All three documents cite this chapter in **supportingPublications**, retain prior records' identity and attribution, and explicitly discuss false positives. No unrelated package, database, API, or MCP changes.
 
 ### Chapter 11 — DIP: The Dependency Inversion Principle (supplied PDF pp. 83–86)
 
-**Source claim (read from the supplied PDF):** maintain source-code dependencies toward *stable abstractions* rather than *volatile concrete implementations*, especially where high-level business policy must withstand changes in infrastructure. The text explicitly says that a literal ban on concrete dependencies is unrealistic: stable platform facilities such as Java `String` can legitimately be referenced directly (PDF pp. 83–84).
+**Source claim (read from the supplied PDF):** maintain source-code dependencies toward _stable abstractions_ rather than _volatile concrete implementations_, especially where high-level business policy must withstand changes in infrastructure. The text explicitly says that a literal ban on concrete dependencies is unrealistic: stable platform facilities such as Java `String` can legitimately be referenced directly (PDF pp. 83–84).
 
 **Specific mechanisms examined:**
 
@@ -224,7 +224,7 @@
 
 - **Acyclic Dependencies Principle (ADP, pp. 98–103; Figs. 14.1–14.4):** a new `Entities → Authorizer` dependency completes a cycle through `Interactors`, invalidating previously independent build, testing and component release. **Created CA-003 — Circular Component Dependencies Defeat Independent Changes**, with graph-based detection and two context-dependent remedies (dependency inversion or shared component), not a prohibition on object-level runtime mutual references.
 - **Stable Dependencies Principle (SDP, pp. 104–109; Figs. 14.5–14.11):** high-dependents components become hard to change; importing a volatile component from a stable one propagates otherwise isolated revisions. **Created CA-004 — Stable Components Constrained by Volatile Dependencies** for proven change propagation. **Enriched CC-009** with the `Stable → Flexible` inversion example and a distinct Chapter 14 `supportingPublications` entry.
-- **Stable Abstractions Principle (SAP, pp. 110–114; Figs. 14.12–14.15):** the *Zone of Pain* concerns **volatile** highly concrete/high-dependents packages; the *Zone of Uselessness* concerns abstract components with no dependents or implementations. **Enriched AR-009** with its own Chapter 14 `supportingPublications` entry and a targeted detection for orphaned abstractions. These are not numeric hard-fail rules.
+- **Stable Abstractions Principle (SAP, pp. 110–114; Figs. 14.12–14.15):** the _Zone of Pain_ concerns **volatile** highly concrete/high-dependents packages; the _Zone of Uselessness_ concerns abstract components with no dependents or implementations. **Enriched AR-009** with its own Chapter 14 `supportingPublications` entry and a targeted detection for orphaned abstractions. These are not numeric hard-fail rules.
 - **Metric limitations:** the text defines `I = fanOut/(fanIn+fanOut)`, `A = Na/Nc`, `D = |A+I−1|`; **p. 114 explicitly describes the metrics as imperfect**, and p. 112 cites stable concrete string facilities as a legitimate exception. Do not equate positional stability with empirical change frequency or treat a graph number alone as a defect.
 
 **Decision:** **2 new, 2 enriched** in PR #38. `CA-003` addresses component cycles; `CA-004` addresses asymmetric volatility; `CC-009` remains narrower (base/policy depends on a concrete derivative); `AR-009` concerns unjustified abstraction. Do not raise all for one root cause.
@@ -258,7 +258,7 @@
 
 ### Chapter 17 — Boundaries: Drawing Lines (supplied PDF pp. 133–143)
 
-**Primary claim:** draw architectural change boundaries around business rules so their source code does not import delivery, persistence or framework choices. Unlike a blanket plug-in mandate, the author offers concrete examples of both *premature costly isolation* and *deliberate inexpensive policy separation*.
+**Primary claim:** draw architectural change boundaries around business rules so their source code does not import delivery, persistence or framework choices. Unlike a blanket plug-in mandate, the author offers concrete examples of both _premature costly isolation_ and _deliberate inexpensive policy separation_.
 
 **Evidence examined:**
 
@@ -266,7 +266,7 @@
 - **FitNesse (pp. 135–137):** the `WikiPage` contract isolates application wiki operations from the choice among `MockWikiPage`, `InMemoryPage`, `FileSystemWikiPage` and a customer-contributed `MySqlWikiPage`. The example supports delayed storage choice and fast tests without a live database, not a universal recommendation to write a custom web server.
 - **Database and GUI boundaries (pp. 137–142, Figs. 17.1–17.6):** `DatabaseAccess` implements an application-facing `DatabaseInterface`; business rules do not import the concrete database or GUI. Lower-level plugins depend toward business policies. Boundaries correspond to independently changing concerns, not necessarily remote processes.
 
-**Catalog mapping:** **CC-009** enriched with Chapter 17 publication and database/UI plugin import evidence; **CA-005** enriched with Chapter 17 publication and the cost of unjustified network tiers; **TE-006** enriched with Chapter 17 publication and the ability to test the application independently of a database. The example of unnecessary serialized multi-tier conversation additionally supports the new **CA-006** (authored with Chapter 18). The source does *not* imply that each system should defer every database or framework decision.
+**Catalog mapping:** **CC-009** enriched with Chapter 17 publication and database/UI plugin import evidence; **CA-005** enriched with Chapter 17 publication and the cost of unjustified network tiers; **TE-006** enriched with Chapter 17 publication and the ability to test the application independently of a database. The example of unnecessary serialized multi-tier conversation additionally supports the new **CA-006** (authored with Chapter 18). The source does _not_ imply that each system should defer every database or framework decision.
 
 **Decision:** **0 separately new; 3 existing enriched**; Chapter 17 also appears in **CA-006**'s supporting publications.
 
@@ -304,7 +304,7 @@
 
 **Primary claim:** high-level organization should communicate **what the application does** through discoverable use cases, not merely which framework implements it. An application should remain as independent as practical from the delivery framework, and its use cases should be testable without running web servers or connecting databases (p. 160).
 
-**Catalog comparison:** **created CA-007 — Application Use Cases Obscured by Framework-Centric Organization** for a *confirmed* loss of discoverable domain ownership and demonstrable navigation/change cost. It differs from **AR-004** (a layout that disregards chosen stack conventions), **AR-005** (entangled code responsibilities), **TE-006** (production design blocks focused tests) and **CC-009** (incorrect source dependency direction). A conventional framework route directory alone **does not** trigger CA-007; a feature index or clear application-service navigation can make it appropriate. **Enriched TE-006** with explicit Chapter 21 publication and the no-web-server/no-database use-case testability example.
+**Catalog comparison:** **created CA-007 — Application Use Cases Obscured by Framework-Centric Organization** for a _confirmed_ loss of discoverable domain ownership and demonstrable navigation/change cost. It differs from **AR-004** (a layout that disregards chosen stack conventions), **AR-005** (entangled code responsibilities), **TE-006** (production design blocks focused tests) and **CC-009** (incorrect source dependency direction). A conventional framework route directory alone **does not** trigger CA-007; a feature index or clear application-service navigation can make it appropriate. **Enriched TE-006** with explicit Chapter 21 publication and the no-web-server/no-database use-case testability example.
 
 **Decision:** **1 new, 1 existing enriched.** No new signal imposing a particular Clean Architecture folder tree or requiring every feature to support console delivery.
 
@@ -357,16 +357,17 @@
 
 ## Batch summary — Chapters 22–26
 
-**Five chapters reviewed; 1 new signal (CA-008); 8 distinct existing documents enriched:** **CC-009**, **CC-031**, **AR-016**, **TE-006**, **AR-009**, **AR-005**, **CA-005**, **CC-035**. Every confirmed existing signal has a Chapter 22–26 *Clean Architecture* source entry in `supportingPublications` with exact supplied-PDF page references and the official publisher URL; substantive source notes and qualified diagnostic/remediation language were added where useful. No files were copied from or edited in PR #30 for this batch. Earlier source entries and signal IDs were retained.
+**Five chapters reviewed; 1 new signal (CA-008); 8 distinct existing documents enriched:** **CC-009**, **CC-031**, **AR-016**, **TE-006**, **AR-009**, **AR-005**, **CA-005**, **CC-035**. Every confirmed existing signal has a Chapter 22–26 _Clean Architecture_ source entry in `supportingPublications` with exact supplied-PDF page references and the official publisher URL; substantive source notes and qualified diagnostic/remediation language were added where useful. No files were copied from or edited in PR #30 for this batch. Earlier source entries and signal IDs were retained.
 
 ### Chapter 27 — Services: Great and Small (supplied PDF pp. 185–191)
 
-**Source analysis:** Martin distinguishes **physical process/service boundaries** from the **architecturally significant policy/dependency boundaries** inside each component or service. Services isolate variables but not necessarily *shared data semantics*: a field added to a record shared between services can require coordinated edits (p. 186). Their separate deployments do **not** prove independent feature release.
+**Source analysis:** Martin distinguishes **physical process/service boundaries** from the **architecturally significant policy/dependency boundaries** inside each component or service. Services isolate variables but not necessarily _shared data semantics_: a field added to a record shared between services can require coordinated edits (p. 186). Their separate deployments do **not** prove independent feature release.
 
 **Taxi/Kitty example (pp. 187–191; Figures 27.1–27.4):** TaxiUI, TaxiFinder, TaxiSelector and TaxiDispatcher must all change to deliver kittens with special supplier and driver-allergy rules. The book contrasts functionally split services with distinct feature-specific strategy components (Rides/Kittens) that can be plugged into appropriately bounded services. This is not evidence that microservices are always a mistake; the book explicitly permits services for scaling and process/platform separation.
 
 **Existing-signal decisions:**
-- **RG-CS-012 — Shotgun Surgery** was directly enriched in its **owning [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30)** with an exact Chapter 27 `supportingPublications` entry, a test for the *same business variation* being scattered across multiple services, contextual remediation and a bottom book note. Mere coordinated deployment does not count.
+
+- **RG-CS-012 — Shotgun Surgery** was directly enriched in its **owning [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30)** with an exact Chapter 27 `supportingPublications` entry, a test for the _same business variation_ being scattered across multiple services, contextual remediation and a bottom book note. Mere coordinated deployment does not count.
 - **CC-028 — Extensibility Model Mismatched to Actual Change Direction** was enriched in PR #38 with a separate Chapter 27 citation and guidance for feature variants cutting across stable service stages. A strategy/plugin is justified by observed extension pressure, not automatically by service count.
 - No extra 'microservices violate architecture' or 'services must have an internal plugin framework' signal. **CA-005** already covers actually unjustified remote boundaries, which this chapter does **not** establish for every taxi service.
 
@@ -377,6 +378,7 @@
 **Source analysis:** tests are an outer system component depending inward on production code, but production code need not depend on tests. The 'Fragile Tests Problem' (p. 193) includes business-rule tests that navigate a volatile login/GUI structure just to reach policy. Structural coupling (p. 194) includes suites that mirror every production class and private method, creating false failures after harmless refactors. Martin also proposes a testing API capable of setting up states, substituting costly storage and **bypassing security** for tests. He explicitly warns that those privileges can be dangerous if shipped to production (p. 194).
 
 **Reused signals, each with Chapter 28 in `supportingPublications`:**
+
 - **TE-011 — Implementation-Coupled Tests:** expanded to tests mirroring private class/method structure, requiring concrete churn when behavior has not changed.
 - **TE-006 — Insufficient Testability by Design:** expanded to meaningful business tests that require GUI navigation solely because the application has no stable, focused testing/use-case seam.
 - **SE-010 — Development Configuration Leakage:** expanded to truly dangerous privileged test-control endpoints and security bypass hooks that accidentally remain reachable by untrusted production callers. This is a production-access diagnosis, **not** a requirement to deploy test bypasses or proof that a safe test interface is intrinsically vulnerable.
@@ -385,15 +387,16 @@
 
 ### Chapter 29 — Clean Embedded Architecture (James Grenning; supplied PDF pp. 195–207)
 
-**Source attribution:** Chapter **29 is written by James Grenning**, within Robert C. Martin's *Clean Architecture*. The source's distinction between 'software' and 'firmware' is primarily about **hardware/platform dependence**, not storage medium (pp. 195–196).
+**Source attribution:** Chapter **29 is written by James Grenning**, within Robert C. Martin's _Clean Architecture_. The source's distinction between 'software' and 'firmware' is primarily about **hardware/platform dependence**, not storage medium (pp. 195–196).
 
-**Concrete source examples and remediation:** application message parsing is mixed with UART register access (pp. 196–197); a mixed source file contains `calc_RPM`, measurement averaging, interrupts, ADC and FLASH persistence (pp. 197–199). The *Target-Hardware Bottleneck* (pp. 199–200) prevents testing independent app policy until real boards work. Grenning proposes **HAL** for device functions (pp. 200–202), **PAL** for processor/toolchain-specific types and registers (pp. 202–204), **OSAL** for RTOS changes and off-target substitution (pp. 204–206). Finally, scattered `#ifdef BOARD_V2` definitions can duplicate a shared platform-selection decision (p. 207). The recommendations **do not prohibit** drivers accessing registers, time-critical code, or conditional compilation localized to one platform adapter.
+**Concrete source examples and remediation:** application message parsing is mixed with UART register access (pp. 196–197); a mixed source file contains `calc_RPM`, measurement averaging, interrupts, ADC and FLASH persistence (pp. 197–199). The _Target-Hardware Bottleneck_ (pp. 199–200) prevents testing independent app policy until real boards work. Grenning proposes **HAL** for device functions (pp. 200–202), **PAL** for processor/toolchain-specific types and registers (pp. 202–204), **OSAL** for RTOS changes and off-target substitution (pp. 204–206). Finally, scattered `#ifdef BOARD_V2` definitions can duplicate a shared platform-selection decision (p. 207). The recommendations **do not prohibit** drivers accessing registers, time-critical code, or conditional compilation localized to one platform adapter.
 
 **Catalog mapping:**
+
 - **Created CA-009 — Embedded Application Policy Coupled to Device or RTOS Details** in PR #38, with precise Chapter 29 `supportingPublications`, actual hardware-leakage/off-target detection, conditional HAL/PAL/OSAL remedies, hardware-performance exceptions and bottom **James Grenning** attribution. This specifically targets meaningful embedded application policy bound to silicon/toolchain/RTOS details, not every device driver.
 - **AR-005 — Insufficient Functional Decomposition:** enriched with Chapter 29's mixed algorithm/ISR/FLASH file and verification of distinct change drivers.
 - **TE-006 — Insufficient Testability by Design:** enriched with a separate Chapter 29 citation and host/off-target test seam analysis; real hardware-timing guarantees still need on-target tests.
-- **RG-CS-014 — Duplicate Code**, enriched directly in its existing [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30), now cites Chapter 29 and distinguishes repeated platform-selection *policy* from a justifiable localized `#ifdef` in a target driver.
+- **RG-CS-014 — Duplicate Code**, enriched directly in its existing [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30), now cites Chapter 29 and distinguishes repeated platform-selection _policy_ from a justifiable localized `#ifdef` in a target driver.
 - **CC-009**, **CA-004**, and **TE-006** can describe general overlap, but should not all be reported for one real silicon-dependent root cause; prefer the most diagnostic evidence.
 
 **Decision:** **1 new, 3 existing enriched** (two in PR #38, one in PR #30). Attribution remains faithful to the guest chapter author.
@@ -405,6 +408,7 @@
 **Critical counterexample (pp. 212–213):** the author's startup adopted an RDBMS despite an engineering argument for random-access files because **customers expected a database**. He admits the customer requirement was real and suggests separating the database integration from core policy rather than rejecting customer needs. Do not infer that the presence of SQL/RDBMS is ever by itself a code defect.
 
 **Existing documents enriched with Chapter 30 source entries:**
+
 - **CC-031 — Third-Party API Details Leak Across Application Boundaries:** a persistence framework's row/query types escaping from adapters into domain/use-case contracts.
 - **AR-016 — Unnecessary Data Transformation:** meaningful mapping between storage representation and domain model is a **legitimate exception** even if fields initially match.
 - **CC-009 — Base Abstraction Coupled to Concrete Derivatives:** a higher-level use-case contract should not import the replaceable concrete storage framework when actual independent evolution is required.
@@ -416,6 +420,7 @@
 **Source analysis:** web GUI is a delivery/I/O mechanism, and the industry has repeatedly moved work between browser and server. The author argues for separating durable business-use-case rules from GUI framework choices. Importantly, he concedes that fine-grained UI interaction can be necessarily browser-specific; the feasible boundary is a **complete use-case input structure → business operation → output structure** (p. 216), not a universal abstraction around every event/drag-and-drop widget.
 
 **Existing documents enriched with Chapter 31 `supportingPublications`:**
+
 - **FE-004 — Business Logic Embedded in UI:** concrete test for business decisions trapped in rendering or framework handlers even when an independent desktop/batch/mobile caller would need the same rule; UI-specific display logic remains an exception.
 - **CC-009 — Base Abstraction Coupled to Concrete Derivatives:** evidence for misplaced source imports from stable application policy to replaceable web/desktop implementation details, while preserving legitimate transport-specific behavior in adapters.
 
@@ -424,10 +429,11 @@
 ## Batch summary — Chapters 27–31
 
 **Five chapters reviewed; 1 new signal (CA-009); 11 distinct existing documents enriched**, including two owned by PR #30:
+
 - **In [PR #38](https://github.com/KiT-Maverik/iron-bro/pull/38):** CC-028, TE-011, TE-006, SE-010, AR-005, CC-031, AR-016, CC-009, FE-004.
 - **In [PR #30](https://github.com/KiT-Maverik/iron-bro/pull/30):** RG-CS-012, RG-CS-014.
 
-Every changed existing signal received at least one verified Chapter 27–31 *Clean Architecture* `supportingPublications` entry (Chapter 29 is attributed to its author **James Grenning**) plus a bottom source note and chapter-specific diagnostics/false-positive checks. Prior citations, signal identities and provenance were preserved. No changes to application API, database, or MCP implementation.
+Every changed existing signal received at least one verified Chapter 27–31 _Clean Architecture_ `supportingPublications` entry (Chapter 29 is attributed to its author **James Grenning**) plus a bottom source note and chapter-specific diagnostics/false-positive checks. Prior citations, signal identities and provenance were preserved. No changes to application API, database, or MCP implementation.
 
 ### Chapter 32 — Frameworks Are Details (supplied PDF pp. 217–219)
 
@@ -447,13 +453,13 @@ Every changed existing signal received at least one verified Chapter 27–31 *Cl
 
 ### Chapter 34 — The Missing Chapter, **by Simon Brown** (supplied PDF pp. 225–239; notes p. 240)
 
-**Source evidence:** Brown compares **package by layer**, **package by feature**, **ports and adapters** and his **package by component** approach using the same order-viewing use case (Figures 34.1–34.6). The explicit problem is not any single folder structure; it is that ordinary Java visibility permits `OrdersController` to bypass `OrdersService` and query `OrdersRepository` directly, even though all dependency arrows still point down and there is no graph cycle (pp. 231–233). The result can bypass domain/security behavior belonging to the service. Brown **explicitly allows intentional CQRS queries as an exception** (p. 231). Figures 34.7–34.8 show how public implementation classes negate package-level encapsulation; p. 238 discusses Java modules and explicit publication. Figure 34.9 warns that one permissive infrastructure package can allow controller-to-database shortcuts (*Périphérique anti-pattern*).
+**Source evidence:** Brown compares **package by layer**, **package by feature**, **ports and adapters** and his **package by component** approach using the same order-viewing use case (Figures 34.1–34.6). The explicit problem is not any single folder structure; it is that ordinary Java visibility permits `OrdersController` to bypass `OrdersService` and query `OrdersRepository` directly, even though all dependency arrows still point down and there is no graph cycle (pp. 231–233). The result can bypass domain/security behavior belonging to the service. Brown **explicitly allows intentional CQRS queries as an exception** (p. 231). Figures 34.7–34.8 show how public implementation classes negate package-level encapsulation; p. 238 discusses Java modules and explicit publication. Figure 34.9 warns that one permissive infrastructure package can allow controller-to-database shortcuts (_Périphérique anti-pattern_).
 
 **Existing matches, with author-accurate chapter citations and source notes:**
 
 - **AR-017 — Uncontrolled Public API Growth:** Chapter 34 supports narrowing publicly accessible implementation types where an intentional component contract needs protection. A broad public SDK is not automatically a defect.
 - **CA-008 — Declared Architectural Boundary Bypassed by Backchannel Dependencies:** `OrdersController → OrdersRepository` bypassing the sanctioned service is a direct source example. Require actual policy-boundary consequences; preserve authorized CQRS and test/composition paths.
-- **CA-007 — Application Use Cases Obscured by Framework-Centric Organization:** layered technical buckets can hide order-specific workflows, whereas feature/component-oriented navigation can reveal domain ownership. Keep this only as a *demonstrated discoverability problem*; package-by-component is not mandatory.
+- **CA-007 — Application Use Cases Obscured by Framework-Centric Organization:** layered technical buckets can hide order-specific workflows, whereas feature/component-oriented navigation can reveal domain ownership. Keep this only as a _demonstrated discoverability problem_; package-by-component is not mandatory.
 
 **Decision:** **0 new, 3 existing enriched**. **Simon Brown** is the chapter author, not Robert C. Martin.
 
@@ -481,7 +487,7 @@ During the final cross-PR coverage review, two previously deferred citations fro
 - **RG-CS-010 — Divergent Change:** the Employee module combines payroll, HR hours reporting and persistence policies for separate actors, increasing change and merge risk.
 - **RG-CS-014 — Duplicate Code:** the shared `regularHours` helper incorrectly assumes CFO and COO calculations have the same future obligations; this strengthens the **false-positive guard against accidentally coupling independent rules through deduplication**.
 
-Each has a distinct *Clean Architecture* Chapter 7 `supportingPublications` entry and bottom source note. These records remain in their **owning open PR #30**, not copied into #38.
+Each has a distinct _Clean Architecture_ Chapter 7 `supportingPublications` entry and bottom source note. These records remain in their **owning open PR #30**, not copied into #38.
 
 ## Completed source-extraction review
 

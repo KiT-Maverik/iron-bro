@@ -42,130 +42,229 @@ const signalFields = Signal_Select_Schema.pick({
  * authoring validator in @iron-bro/db/safe performs additional provenance checks.
  * Keep custom Zod refinements OUT of tool-advertised JSON schemas.
  */
-export const McpPublication_Schema = z.object({
-    title: z.string()
-        .min(supportingPublicationConstraints.title.minLength)
-        .max(supportingPublicationConstraints.title.maxLength)
-        .describe('Title of a publicly accessible supporting publication.'),
-    link: z.url().regex(/^https?:\/\//i)
-        .describe('HTTP(S) web link to the cited publication.'),
-}).strict().describe('Source citation; does not imply that the publisher endorses the finding.');
+export const McpPublication_Schema = z
+    .object({
+        title: z
+            .string()
+            .min(supportingPublicationConstraints.title.minLength)
+            .max(supportingPublicationConstraints.title.maxLength)
+            .describe('Title of a publicly accessible supporting publication.'),
+        link: z
+            .url()
+            .regex(/^https?:\/\//i)
+            .describe('HTTP(S) web link to the cited publication.'),
+    })
+    .strict()
+    .describe('Source citation; does not imply that the publisher endorses the finding.');
 
-export const McpReporter_Schema = z.object({
-    firstName: z.string()
-        .min(signalReporterConstraints.firstName.minLength)
-        .max(signalReporterConstraints.firstName.maxLength)
-        .describe('First name of the consenting signal discoverer.'),
-    lastName: z.string()
-        .min(signalReporterConstraints.lastName.minLength)
-        .max(signalReporterConstraints.lastName.maxLength)
-        .describe('Last name of the consenting signal discoverer.'),
-    linkedinUrl: z.url().regex(/^https:\/\/(?:www\.)?linkedin\.com\/(?:in|pub)\/[^/?#]+/i)
-        .describe('HTTPS URL of a personal LinkedIn profile; no company pages.'),
-}).strict().describe('Self-reported signal discoverer; not proof of authorship or employment.');
+export const McpReporter_Schema = z
+    .object({
+        firstName: z
+            .string()
+            .min(signalReporterConstraints.firstName.minLength)
+            .max(signalReporterConstraints.firstName.maxLength)
+            .describe('First name of the consenting signal discoverer.'),
+        lastName: z
+            .string()
+            .min(signalReporterConstraints.lastName.minLength)
+            .max(signalReporterConstraints.lastName.maxLength)
+            .describe('Last name of the consenting signal discoverer.'),
+        linkedinUrl: z
+            .url()
+            .regex(/^https:\/\/(?:www\.)?linkedin\.com\/(?:in|pub)\/[^/?#]+/i)
+            .describe('HTTPS URL of a personal LinkedIn profile; no company pages.'),
+    })
+    .strict()
+    .describe('Self-reported signal discoverer; not proof of authorship or employment.');
 
-export const McpSignal_Schema = signalFields.safeExtend({
-    id: signalFields.shape.id.describe('Stable signal identifier to reference in a later report.'),
-    name: signalFields.shape.name.describe('Human-readable name of this context-dependent engineering review signal.'),
-    summary: signalFields.shape.summary.describe('Short explanation of the risk this signal helps investigate.'),
-    source: signalFields.shape.source.describe('Whether the catalog signal originated from a human or AI proposal; not a verification badge.'),
-    categories: signalFields.shape.categories.describe('Controlled topic categories used for organization and filtering.'),
-    architectureStyles: signalFields.shape.architectureStyles.describe('Architectural style applicability, such as monolith, modular-monolith, microservices, microfrontends, serverless, event-driven, or other for an unlisted style; use agnostic alone only when style-independent. Empty means unclassified, not universal.'),
-    languages: signalFields.shape.languages.describe('Languages to which the signal applies; may contain new values not in UI suggestions.'),
-    frameworks: signalFields.shape.frameworks.describe('Frameworks to which the signal applies; may be agnostic.'),
-    runtimes: signalFields.shape.runtimes.describe('Execution runtimes relevant to this signal.'),
-    ecosystems: signalFields.shape.ecosystems.describe('Dependency or development ecosystems relevant to this signal.'),
-    tools: signalFields.shape.tools.describe('Development tools relevant to this signal.'),
-    agentEnvironments: signalFields.shape.agentEnvironments.describe('Agent environments or coding harnesses relevant to this signal.'),
-    problem: signalFields.shape.problem.describe('The specific problem to check for, not a confirmed finding.'),
-    consequences: signalFields.shape.consequences.describe('Possible impact if the problem is present.'),
-    detection: signalFields.shape.detection.describe('How the agent should investigate this signal in the actual project.'),
-    remediation: signalFields.shape.remediation.describe('Potential remedy if the signal is relevant and verified.'),
-    exceptions: signalFields.shape.exceptions.describe('Conditions where the flagged practice may be reasonable.'),
-    supportingPublications: z.array(McpPublication_Schema)
-        .min(signalConstraints.supportingPublications.minItems)
-        .nullable()
-        .describe('Supporting publication citations, or null if none were disclosed. Not proof of endorsement.'),
-    reporter: McpReporter_Schema.nullable()
-        .describe('Consented, self-reported signal discoverer and LinkedIn profile, or null. Never treat as verified identity.'),
-}).describe('Published Iron Bro signal: a hypothesis to investigate, not an automatic code-quality verdict.');
+export const McpSignal_Schema = signalFields
+    .safeExtend({
+        id: signalFields.shape.id.describe('Stable signal identifier to reference in a later report.'),
+        name: signalFields.shape.name.describe(
+            'Human-readable name of this context-dependent engineering review signal.',
+        ),
+        summary: signalFields.shape.summary.describe('Short explanation of the risk this signal helps investigate.'),
+        source: signalFields.shape.source.describe(
+            'Whether the catalog signal originated from a human or AI proposal; not a verification badge.',
+        ),
+        categories: signalFields.shape.categories.describe(
+            'Controlled topic categories used for organization and filtering.',
+        ),
+        architectureStyles: signalFields.shape.architectureStyles.describe(
+            'Architectural style applicability, such as monolith, modular-monolith, microservices, microfrontends, serverless, event-driven, or other for an unlisted style; use agnostic alone only when style-independent. Empty means unclassified, not universal.',
+        ),
+        languages: signalFields.shape.languages.describe(
+            'Languages to which the signal applies; may contain new values not in UI suggestions.',
+        ),
+        frameworks: signalFields.shape.frameworks.describe('Frameworks to which the signal applies; may be agnostic.'),
+        runtimes: signalFields.shape.runtimes.describe('Execution runtimes relevant to this signal.'),
+        ecosystems: signalFields.shape.ecosystems.describe(
+            'Dependency or development ecosystems relevant to this signal.',
+        ),
+        tools: signalFields.shape.tools.describe('Development tools relevant to this signal.'),
+        agentEnvironments: signalFields.shape.agentEnvironments.describe(
+            'Agent environments or coding harnesses relevant to this signal.',
+        ),
+        problem: signalFields.shape.problem.describe('The specific problem to check for, not a confirmed finding.'),
+        consequences: signalFields.shape.consequences.describe('Possible impact if the problem is present.'),
+        detection: signalFields.shape.detection.describe(
+            'How the agent should investigate this signal in the actual project.',
+        ),
+        remediation: signalFields.shape.remediation.describe(
+            'Potential remedy if the signal is relevant and verified.',
+        ),
+        exceptions: signalFields.shape.exceptions.describe('Conditions where the flagged practice may be reasonable.'),
+        supportingPublications: z
+            .array(McpPublication_Schema)
+            .min(signalConstraints.supportingPublications.minItems)
+            .nullable()
+            .describe('Supporting publication citations, or null if none were disclosed. Not proof of endorsement.'),
+        reporter: McpReporter_Schema.nullable().describe(
+            'Consented, self-reported signal discoverer and LinkedIn profile, or null. Never treat as verified identity.',
+        ),
+    })
+    .describe('Published Iron Bro signal: a hypothesis to investigate, not an automatic code-quality verdict.');
 
 type SignalMcpProjection = Pick<
     Signal_Select,
-    | 'id' | 'name' | 'summary' | 'source' | 'categories' | 'architectureStyles'
-    | 'languages' | 'frameworks' | 'runtimes' | 'ecosystems'
-    | 'tools' | 'agentEnvironments' | 'problem' | 'consequences'
-    | 'detection' | 'remediation' | 'exceptions'
-    | 'supportingPublications' | 'reporter'
+    | 'id'
+    | 'name'
+    | 'summary'
+    | 'source'
+    | 'categories'
+    | 'architectureStyles'
+    | 'languages'
+    | 'frameworks'
+    | 'runtimes'
+    | 'ecosystems'
+    | 'tools'
+    | 'agentEnvironments'
+    | 'problem'
+    | 'consequences'
+    | 'detection'
+    | 'remediation'
+    | 'exceptions'
+    | 'supportingPublications'
+    | 'reporter'
 >;
 
 // Compile-time compatibility with the actual database record.
 export const McpSignalDatabaseProjection: z.ZodType<SignalMcpProjection> = McpSignal_Schema;
 
 export const McpProjectContext_Schema = ReviewProjectContextPatch_Schema.safeExtend({
-    languages: ReviewProjectContextPatch_Schema.shape.languages.describe('Known programming languages, or "withheld". Ask the human if uncertain; new language strings are allowed.'),
-    frameworks: ReviewProjectContextPatch_Schema.shape.frameworks.describe('Frameworks used by the project, or "withheld". Unknown framework names are allowed.'),
-    runtimes: ReviewProjectContextPatch_Schema.shape.runtimes.describe('Runtime environments, or "withheld". Do not invent an environment.'),
-    ecosystems: ReviewProjectContextPatch_Schema.shape.ecosystems.describe('Package and technology ecosystems, or "withheld".'),
+    languages: ReviewProjectContextPatch_Schema.shape.languages.describe(
+        'Known programming languages, or "withheld". Ask the human if uncertain; new language strings are allowed.',
+    ),
+    frameworks: ReviewProjectContextPatch_Schema.shape.frameworks.describe(
+        'Frameworks used by the project, or "withheld". Unknown framework names are allowed.',
+    ),
+    runtimes: ReviewProjectContextPatch_Schema.shape.runtimes.describe(
+        'Runtime environments, or "withheld". Do not invent an environment.',
+    ),
+    ecosystems: ReviewProjectContextPatch_Schema.shape.ecosystems.describe(
+        'Package and technology ecosystems, or "withheld".',
+    ),
     tools: ReviewProjectContextPatch_Schema.shape.tools.describe('Relevant development tools, or "withheld".'),
-    agentEnvironments: ReviewProjectContextPatch_Schema.shape.agentEnvironments.describe('AI coding agents or harnesses, or "withheld"; verify identity instead of guessing.'),
-}).describe('Optional or partial project technology information. Do not send private repository details or make up unknown values.');
-
-export const McpSignalQuery_Schema = z.object({
-    architectureStyles: z.array(z.string().trim().min(1))
-        .min(1)
-        .optional()
-        .describe(
-            'Optional architecture applicability filter, independent of category and technology facets. Examples: monolith, modular-monolith, microservices, microfrontends, serverless, event-driven, other (for unlisted architecture styles). Multiple values select signals relevant to any selected style. Omit when the project architecture is unknown; do not infer universality from an unclassified empty signal field. New style names are allowed.',
-        ),
-    category: z.enum(signalConstraints.categories.items.enum).optional().describe(
-        'Optional single category. Provide category, setId, or both. If both are present, use their intersection.',
+    agentEnvironments: ReviewProjectContextPatch_Schema.shape.agentEnvironments.describe(
+        'AI coding agents or harnesses, or "withheld"; verify identity instead of guessing.',
     ),
-    setId: z.string().trim().min(1).max(128).optional().describe(
-        'Optional stable ID from get_sets. Selects signals across categories; no category is needed when setId is provided.',
-    ),
-    cursor: z.string().trim().min(1).max(512).optional().describe(
-        'Opaque nextCursor from the previous get_signals result. Use it with the SAME category, setId, architectureStyles and projectContext; omit for the first page. Do not construct or change cursor values.',
-    ),
-    projectContext: McpProjectContext_Schema.optional().describe(
-        'Optional project stack for selecting relevant signals. Ask for confirmation or use "withheld" for uncertain facets; this is not the report.',
-    ),
-    size: z.number().int().min(1).max(10).default(10).describe(
-        'Maximum number of signals to return, from 1 to 10; defaults to 10.',
-    ),
-}).strict().describe('Find signals relevant to the project without uploading source code.');
-
-export const McpSignalDelivery_Schema = z.object({
-    requestId: ReviewSession_Select_Schema.shape.id.describe(
-        'Server-issued review-session UUID; keep it for later reporting of these exact signals.',
-    ),
-    hasReporterProfile: z.boolean().describe('Presence of an authenticated reporter profile; never returns an account UUID.'),
-    isPremium: ReviewSession_Select_Schema.shape.isPremium.describe(
-        'Server-recorded subscription entitlement for this delivery; clients cannot choose it.',
-    ),
-    signals: z.array(McpSignal_Schema).max(10).describe(
-        'Signals issued in this delivery. Investigate each before reporting a checked, skipped or withheld outcome.',
-    ),
-    pagination: z.object({
-        totalMatches: z.number().int().nonnegative().describe(
-            'Exact count of published signals matching the set/category and technology filters, independent of cursor.',
-        ),
-        hasMore: z.boolean().describe('Whether a next page currently exists for the same filters.'),
-        nextCursor: z.string().nullable().describe(
-            'Opaque continuation token for the next page, or null when exhausted. Do not construct a token.',
-        ),
-    }).strict().describe(
-        'Pagination metadata. A next Free delivery still requires the previous delivery to be reported.',
-    ),
-}).strict().describe('Signal delivery from Iron Bro with an ID for follow-up reporting.');
-
-export const McpTechnologyFacet_Schema = z.enum(technologyFacetKeys).describe(
-    'One of the six technology facets that can be reported or explicitly withheld.',
+}).describe(
+    'Optional or partial project technology information. Do not send private repository details or make up unknown values.',
 );
 
+export const McpSignalQuery_Schema = z
+    .object({
+        architectureStyles: z
+            .array(z.string().trim().min(1))
+            .min(1)
+            .optional()
+            .describe(
+                'Optional architecture applicability filter, independent of category and technology facets. Examples: monolith, modular-monolith, microservices, microfrontends, serverless, event-driven, other (for unlisted architecture styles). Multiple values select signals relevant to any selected style. Omit when the project architecture is unknown; do not infer universality from an unclassified empty signal field. New style names are allowed.',
+            ),
+        category: z
+            .enum(signalConstraints.categories.items.enum)
+            .optional()
+            .describe(
+                'Optional single category. Provide category, setId, or both. If both are present, use their intersection.',
+            ),
+        setId: z
+            .string()
+            .trim()
+            .min(1)
+            .max(128)
+            .optional()
+            .describe(
+                'Optional stable ID from get_sets. Selects signals across categories; no category is needed when setId is provided.',
+            ),
+        cursor: z
+            .string()
+            .trim()
+            .min(1)
+            .max(512)
+            .optional()
+            .describe(
+                'Opaque nextCursor from the previous get_signals result. Use it with the SAME category, setId, architectureStyles and projectContext; omit for the first page. Do not construct or change cursor values.',
+            ),
+        projectContext: McpProjectContext_Schema.optional().describe(
+            'Optional project stack for selecting relevant signals. Ask for confirmation or use "withheld" for uncertain facets; this is not the report.',
+        ),
+        size: z
+            .number()
+            .int()
+            .min(1)
+            .max(10)
+            .default(10)
+            .describe('Maximum number of signals to return, from 1 to 10; defaults to 10.'),
+    })
+    .strict()
+    .describe('Find signals relevant to the project without uploading source code.');
+
+export const McpSignalDelivery_Schema = z
+    .object({
+        requestId: ReviewSession_Select_Schema.shape.id.describe(
+            'Server-issued review-session UUID; keep it for later reporting of these exact signals.',
+        ),
+        hasReporterProfile: z
+            .boolean()
+            .describe('Presence of an authenticated reporter profile; never returns an account UUID.'),
+        isPremium: ReviewSession_Select_Schema.shape.isPremium.describe(
+            'Server-recorded subscription entitlement for this delivery; clients cannot choose it.',
+        ),
+        signals: z
+            .array(McpSignal_Schema)
+            .max(10)
+            .describe(
+                'Signals issued in this delivery. Investigate each before reporting a checked, skipped or withheld outcome.',
+            ),
+        pagination: z
+            .object({
+                totalMatches: z
+                    .number()
+                    .int()
+                    .nonnegative()
+                    .describe(
+                        'Exact count of published signals matching the set/category and technology filters, independent of cursor.',
+                    ),
+                hasMore: z.boolean().describe('Whether a next page currently exists for the same filters.'),
+                nextCursor: z
+                    .string()
+                    .nullable()
+                    .describe(
+                        'Opaque continuation token for the next page, or null when exhausted. Do not construct a token.',
+                    ),
+            })
+            .strict()
+            .describe('Pagination metadata. A next Free delivery still requires the previous delivery to be reported.'),
+    })
+    .strict()
+    .describe('Signal delivery from Iron Bro with an ID for follow-up reporting.');
+
+export const McpTechnologyFacet_Schema = z
+    .enum(technologyFacetKeys)
+    .describe('One of the six technology facets that can be reported or explicitly withheld.');
+
 // Compile-time checks of server-owned fields against DB, without leaking DB rows.
-export const McpSessionId_Schema: z.ZodType<ReviewSession_Select['id']> =
-    ReviewSession_Select_Schema.shape.id;
+export const McpSessionId_Schema: z.ZodType<ReviewSession_Select['id']> = ReviewSession_Select_Schema.shape.id;
 export const McpIsPremium_Schema: z.ZodType<ReviewSession_Select['isPremium']> =
     ReviewSession_Select_Schema.shape.isPremium;
 

@@ -1,45 +1,45 @@
 {
-  "name": "@iron-bro/contracts",
-  "version": "0.1.0",
-  "description": "Iron Bro MCP and HTTP API Zod contracts",
-  "type": "module",
-  "files": [
-    "dist"
-  ],
-  "scripts": {
-    "app:build": "rm -rf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json -f",
-    "code:check-types": "tsc --noEmit -p tsconfig.build.json",
-    "code:clean-artifacts": "rm -rf dist",
-    "code:lint": "eslint index.ts mcp api/index.ts api/mcp.ts api/reporterProfile.ts api/reporters.ts api/books.ts api/sets.ts api/signals --ext ts --report-unused-disable-directives",
-    "code:format": "prettier --write --log-level warn index.ts mcp api/index.ts api/mcp.ts api/reporterProfile.ts api/reporters.ts api/books.ts api/sets.ts api/signals package.json tsconfig.json tsconfig.build.json",
-    "code:format:check": "prettier --check --log-level warn index.ts mcp api/index.ts api/mcp.ts api/reporterProfile.ts api/reporters.ts api/books.ts api/sets.ts api/signals package.json tsconfig.json tsconfig.build.json",
-    "modules:install": "npm install",
-    "modules:reinstall": "rm -rf node_modules && npm install",
-    "modules:uninstall": "npm uninstall",
-    "modules:update": "npm update",
-    "test": "tsx --test mcp/*.test.ts api/reporters.test.ts api/books.test.ts"
-  },
-  "dependencies": {
-    "@iron-bro/db": "^0.1.0",
-    "zod": "^4.5.4"
-  },
-  "devDependencies": {
-    "@types/node": "^24.3.1",
-    "tsc-alias": "^1.8.10",
-    "tsx": "^4.20.5"
-  },
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+    "name": "@iron-bro/contracts",
+    "version": "0.1.0",
+    "description": "Iron Bro MCP and HTTP API Zod contracts",
+    "type": "module",
+    "files": [
+        "dist"
+    ],
+    "scripts": {
+        "app:build": "rm -rf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json -f",
+        "code:check-types": "tsc --noEmit -p tsconfig.build.json",
+        "code:clean-artifacts": "rm -rf dist",
+        "code:lint": "eslint index.ts mcp api/index.ts api/mcp.ts api/reporterProfile.ts api/reporters.ts api/books.ts api/sets.ts api/signals --ext ts --report-unused-disable-directives",
+        "code:format": "prettier --write --log-level warn index.ts mcp api/index.ts api/mcp.ts api/reporterProfile.ts api/reporters.ts api/books.ts api/sets.ts api/signals package.json tsconfig.json tsconfig.build.json",
+        "code:format:check": "prettier --check --log-level warn index.ts mcp api/index.ts api/mcp.ts api/reporterProfile.ts api/reporters.ts api/books.ts api/sets.ts api/signals package.json tsconfig.json tsconfig.build.json",
+        "modules:install": "npm install",
+        "modules:reinstall": "rm -rf node_modules && npm install",
+        "modules:uninstall": "npm uninstall",
+        "modules:update": "npm update",
+        "test": "tsx --test mcp/*.test.ts api/reporters.test.ts api/books.test.ts"
     },
-    "./mcp": {
-      "types": "./dist/mcp/index.d.ts",
-      "import": "./dist/mcp/index.js"
+    "dependencies": {
+        "@iron-bro/db": "^0.1.0",
+        "zod": "^4.5.4"
     },
-    "./api": {
-      "types": "./dist/api/index.d.ts",
-      "import": "./dist/api/index.js"
+    "devDependencies": {
+        "@types/node": "^24.3.1",
+        "tsc-alias": "^1.8.10",
+        "tsx": "^4.20.5"
+    },
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        },
+        "./mcp": {
+            "types": "./dist/mcp/index.d.ts",
+            "import": "./dist/mcp/index.js"
+        },
+        "./api": {
+            "types": "./dist/api/index.d.ts",
+            "import": "./dist/api/index.js"
+        }
     }
-  }
 }

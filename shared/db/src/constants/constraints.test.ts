@@ -10,7 +10,12 @@ import { Subscriptions_Table } from '../tables/subscription.table.js';
 import { ReviewProjectContextPatch_Schema, ReviewReportItem_Schema } from '../schemas/reviewReport.schema.js';
 import { reportPlaceholderValues, reportedCheckStatuses, reviewCheckConstraints } from './reviewCheck.constraints.js';
 import { reviewSessionConstraints } from './reviewSession.constraints.js';
-import { signalConstraints, technologyFacetKeys, supportingPublicationConstraints, signalReporterConstraints } from './signal.constraints.js';
+import {
+    signalConstraints,
+    technologyFacetKeys,
+    supportingPublicationConstraints,
+    signalReporterConstraints,
+} from './signal.constraints.js';
 import type { Framework, KnownTechnologyFacetValue, Language, TechnologyFacetArray } from './signal.constraints.js';
 import { signalProposalConstraints } from './signalProposal.constraints.js';
 import { subscriptionConstraints } from './subscription.constraints.js';
@@ -26,7 +31,12 @@ describe('reusable entity constraints', () => {
 
     test('statistics parameter contract includes independent issuance events', () => {
         assert.deepEqual(SignalStatistics_Table.parameter.enumValues, [
-            'checkStatus', 'finding', 'userVerdict', 'fixStatus', 'userNote', 'delivery',
+            'checkStatus',
+            'finding',
+            'userVerdict',
+            'fixStatus',
+            'userNote',
+            'delivery',
         ]);
     });
 
@@ -35,19 +45,25 @@ describe('reusable entity constraints', () => {
         assert.deepEqual(ReviewChecks_Table.finding.enumValues, reviewCheckConstraints.finding.enum);
         assert.deepEqual(ReviewChecks_Table.userVerdict.enumValues, reviewCheckConstraints.userVerdict.enum);
         assert.deepEqual(ReviewChecks_Table.fixStatus.enumValues, reviewCheckConstraints.fixStatus.enum);
-        assert.deepEqual(ReviewSessions_Table.modelIdentitySource.enumValues, reviewSessionConstraints.modelIdentitySource.enum);
+        assert.deepEqual(
+            ReviewSessions_Table.modelIdentitySource.enumValues,
+            reviewSessionConstraints.modelIdentitySource.enum,
+        );
         assert.equal(reviewSessionConstraints.company.type, 'string');
         assert.equal(reviewSessionConstraints.company.maxLength, 200);
 
         for (const status of reportedCheckStatuses) {
-            assert.equal(ReviewReportItem_Schema.safeParse({
-                signalId: 'CI-001',
-                checkStatus: status,
-                finding: status === 'checked' ? 'not-found' : status,
-                userVerdict: status === 'checked' ? 'withheld' : status,
-                fixStatus: status === 'checked' ? 'withheld' : status,
-                userNote: status === 'checked' ? 'withheld' : status,
-            }).success, true);
+            assert.equal(
+                ReviewReportItem_Schema.safeParse({
+                    signalId: 'CI-001',
+                    checkStatus: status,
+                    finding: status === 'checked' ? 'not-found' : status,
+                    userVerdict: status === 'checked' ? 'withheld' : status,
+                    fixStatus: status === 'checked' ? 'withheld' : status,
+                    userNote: status === 'checked' ? 'withheld' : status,
+                }).success,
+                true,
+            );
         }
 
         assert.deepEqual(reportPlaceholderValues, ['skipped', 'withheld']);

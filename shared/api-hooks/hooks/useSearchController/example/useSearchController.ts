@@ -10,7 +10,7 @@
  */
 // import { useEffect, useMemo, useState } from 'react';
 // import { z } from 'zod';
-// 
+//
 // import {
 //     paginator_ClientView_Schema,
 //     createSortingQueryParams_Schema,
@@ -18,9 +18,9 @@
 // } from '@iron-bro/contracts';
 // import type { FilteringFieldsConfig } from '@iron-bro/contracts';
 // import type { OrderBy_Clause, LiteralStringTuple } from '@iron-bro/db/safe/types';
-// 
+//
 // import type { SearchController_LocalStorageKey } from '@types';
-// 
+//
 // import {
 //     SearchDefaultFilterModel,
 //     SearchDefaultPaginationModel,
@@ -29,8 +29,8 @@
 //     toGridSortDirection,
 //     toSearchStorage,
 // } from './useSearchController.utils';
-// 
-// 
+//
+//
 // const SearchStorage_Items_Schema = z.array(
 //     z.object({
 //         fieldName: z.string(),
@@ -38,25 +38,25 @@
 //         value: z.string(),
 //     }),
 // );
-// 
+//
 // type Filter_Request = z.infer<typeof SearchStorage_Items_Schema>;
-// 
+//
 // type SearchFilterModel = {
 //     items: Filter_Request;
 // };
-// 
+//
 // type SearchPaginationModel = {
 //     page: number;
 //     pageSize: number;
 // };
-// 
+//
 // type SearchSortItem = {
 //     field: string;
 //     sort: 'asc' | 'desc';
 // };
-// 
+//
 // type SearchSortModel = ReadonlyArray<SearchSortItem>;
-// 
+//
 // const createSearchStorageSchema = <
 //     const TSortableFields extends LiteralStringTuple,
 //     const TFilterableFields extends FilteringFieldsConfig,
@@ -72,15 +72,15 @@
 //     pageNumber: number;
 //     pageSize: number;
 // } & OrderBy_Clause<TSortBy>;
-// 
+//
 // const toApiFilters = (input: { items: unknown[] }): Filter_Request => input.items as Filter_Request;
-// 
+//
 // type SearchControllerParams<TSortBy extends string = string> = {
 //     localStorageKey: SearchController_LocalStorageKey | undefined;
 //     sortableFields: readonly [TSortBy, ...TSortBy[]];
 //     filterableFields: FilteringFieldsConfig;
 // };
-// 
+//
 // export function useSearchController<
 //     TRequest extends Filter_Request = Filter_Request,
 //     TSortBy extends string = string,
@@ -94,37 +94,37 @@
 //         [filterableFields, sortableFields],
 //     );
 //     type SearchStorage = z.infer<typeof searchStorageSchema>;
-// 
+//
 //     const searchStorage = useMemo<SearchStorage | null>(() => {
 //         if (!localStorageKey || typeof window === 'undefined') {
 //             return null;
 //         }
-// 
+//
 //         const rawValue = window.localStorage.getItem(localStorageKey);
-// 
+//
 //         if (!rawValue) {
 //             return null;
 //         }
-// 
+//
 //         try {
 //             const parsedValue = JSON.parse(rawValue);
 //             const validatedValue = searchStorageSchema.safeParse(parsedValue);
-// 
+//
 //             if (!validatedValue.success) {
 //                 return null;
 //             }
-// 
+//
 //             return validatedValue.data;
 //         } catch {
 //             return null;
 //         }
 //     }, [localStorageKey, searchStorageSchema]);
-// 
+//
 //     const [filterModel, setFilterModel] = useState<SearchFilterModel>(() => {
 //         if (!searchStorage) {
 //             return SearchDefaultFilterModel;
 //         }
-// 
+//
 //         return {
 //             items: searchStorage.items,
 //         };
@@ -133,9 +133,9 @@
 //         if (!searchStorage) {
 //             return SearchDefaultPaginationModel;
 //         }
-// 
+//
 //         const pageNumber = searchStorage.page ?? 1;
-// 
+//
 //         return {
 //             page: pageNumber - 1,
 //             pageSize: searchStorage.pageSize ?? SearchDefaultPaginationModel.pageSize,
@@ -145,13 +145,13 @@
 //         if (!searchStorage) {
 //             return SearchDefaultSortModel;
 //         }
-// 
+//
 //         const gridSortDirection = toGridSortDirection(searchStorage.sortDirection);
-// 
+//
 //         if (!searchStorage.sortBy || !gridSortDirection) {
 //             return SearchDefaultSortModel;
 //         }
-// 
+//
 //         return [
 //             {
 //                 field: searchStorage.sortBy as string,
@@ -159,15 +159,15 @@
 //             },
 //         ] as SearchSortModel;
 //     });
-// 
+//
 //     useEffect(() => {
 //         if (!localStorageKey || typeof window === 'undefined') {
 //             return;
 //         }
-// 
+//
 //         window.localStorage.setItem(localStorageKey, JSON.stringify(toSearchStorage(filterModel, paginationModel, sortModel)));
 //     }, [filterModel, localStorageKey, paginationModel, sortModel]);
-// 
+//
 //     const params = useMemo<TypedPagination<TSortBy>>(() => {
 //         const primarySort = sortModel[0];
 //         const sortDirection = toApiSortDirection(primarySort?.sort);
@@ -176,7 +176,7 @@
 //             pageNumber: paginationModel.page + 1,
 //             pageSize: paginationModel.pageSize,
 //         };
-// 
+//
 //         if (!sortableFields) {
 //             return {
 //                 ...baseParams,
@@ -184,14 +184,14 @@
 //                 ...(sortBy ? { sortBy: sortBy as TSortBy } : {}),
 //             } as TypedPagination<TSortBy>;
 //         }
-// 
+//
 //         if (!sortBy) {
 //             return {
 //                 ...baseParams,
 //                 ...(sortDirection ? { sortDirection } : {}),
 //             };
 //         }
-// 
+//
 //         if (sortableFields.includes(sortBy as TSortBy)) {
 //             return {
 //                 ...baseParams,
@@ -199,12 +199,12 @@
 //                 sortBy: sortBy as TSortBy,
 //             };
 //         }
-// 
+//
 //         return {
 //             ...baseParams,
 //         };
 //     }, [paginationModel, sortModel, sortableFields]);
-// 
+//
 //     const request = useMemo<TRequest>(
 //         () =>
 //             toApiFilters({
@@ -212,7 +212,7 @@
 //             }) as TRequest,
 //         [filterModel.items],
 //     );
-// 
+//
 //     return {
 //         search: {
 //             filterModel,
@@ -226,9 +226,9 @@
 //         },
 //     };
 // }
-// 
+//
 // void useSearchController;
-// 
-// 
-// 
-// 
+//
+//
+//
+//

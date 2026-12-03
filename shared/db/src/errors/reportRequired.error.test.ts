@@ -20,7 +20,10 @@ describe('REPORT_REQUIRED MCP error', () => {
         assert.deepEqual(result.progress, { total: 5, reported: 3, remaining: 2 });
         assert.equal(result.nextAction.tool, 'report');
         assert.equal(result.nextAction.requestId, result.pendingRequestId);
-        assert.deepEqual(result.pendingChecks.map(check => check.signalId), ['CI-001', 'TEST-003']);
+        assert.deepEqual(
+            result.pendingChecks.map((check) => check.signalId),
+            ['CI-001', 'TEST-003'],
+        );
         assert.deepEqual(result.missingProjectContext, ['frameworks', 'agentEnvironments']);
         assert.equal(result.missingCompany, true);
         assert.equal(result.hasReporterProfile, false);

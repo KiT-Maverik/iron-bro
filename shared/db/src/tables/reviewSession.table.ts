@@ -2,7 +2,8 @@ import { inArray, sql } from 'drizzle-orm';
 import { boolean, check, index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 import { reporterProfileConstraints } from '../constants/reporterProfile.constraints.js';
-import { reviewSessionConstraints, reportDisclosureValue } from '../constants/reviewSession.constraints.js';
+import { reviewSessionConstraints } from '../constants/reviewSession.constraints.js';
+import type { reportDisclosureValue } from '../constants/reviewSession.constraints.js';
 
 import type { TechnologyFacetArray, TechnologyFacetKey } from '../constants/signal.constraints.js';
 
@@ -26,9 +27,11 @@ export const ReviewSessions_Table = pgTable(
     'review_sessions',
     {
         id: uuid('id').defaultRandom().primaryKey(),
-        userId: uuid('user_id').notNull().references(() => Users_Table.id, { onDelete: 'restrict' }),
+        userId: uuid('user_id')
+            .notNull()
+            .references(() => Users_Table.id, { onDelete: 'restrict' }),
         /** The set used to issue this review, when explicitly selected. */
-        signalSetId: text('signal_set_id').references(() => SignalSets_Table.id, {onDelete: 'set null'}),
+        signalSetId: text('signal_set_id').references(() => SignalSets_Table.id, { onDelete: 'set null' }),
         /** Snapshot of premium entitlement when this request was served. */
         isPremium: boolean('is_premium').notNull().default(false),
         /** True only after every served check and context field has been reported. */
@@ -49,15 +52,21 @@ export const ReviewSessions_Table = pgTable(
             enum: reviewSessionConstraints.modelIdentitySource.enum,
         }),
         /** Optional consented snapshot at reporting time; never infer from authentication or a public profile. */
-        professionalBackground: text('professional_background', { enum: reporterProfileConstraints.professionalBackground.enum }),
-        engineeringExperience: text('engineering_experience', { enum: reporterProfileConstraints.engineeringExperience.enum }),
+        professionalBackground: text('professional_background', {
+            enum: reporterProfileConstraints.professionalBackground.enum,
+        }),
+        engineeringExperience: text('engineering_experience', {
+            enum: reporterProfileConstraints.engineeringExperience.enum,
+        }),
         aiCodingExperience: text('ai_coding_experience', { enum: reporterProfileConstraints.aiCodingExperience.enum }),
         aiCodingAdoption: text('ai_coding_adoption', { enum: reporterProfileConstraints.aiCodingAdoption.enum }),
         /** Optional context about the reviewed repository, not the reporter's permanent identity. */
         repositoryType: text('repository_type', { enum: reviewSessionConstraints.repositoryType.enum }),
         repositoryMaturity: text('repository_maturity', { enum: reviewSessionConstraints.repositoryMaturity.enum }),
         codeOrigin: text('code_origin', { enum: reviewSessionConstraints.codeOrigin.enum }),
-        repositoryRelationship: text('repository_relationship', { enum: reviewSessionConstraints.repositoryRelationship.enum }),
+        repositoryRelationship: text('repository_relationship', {
+            enum: reviewSessionConstraints.repositoryRelationship.enum,
+        }),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
         /** Timestamp of completed reporting; partial reports leave it null. */
         reportedAt: timestamp('reported_at', { withTimezone: true }),
@@ -71,17 +80,47 @@ export const ReviewSessions_Table = pgTable(
             .on(table.userId)
             .where(sql`${table.isPremium} = false AND ${table.isReported} = false`),
         check('review_sessions_reported_at_consistent', sql`(${table.isReported} = (${table.reportedAt} IS NOT NULL))`),
-        check('review_sessions_company_valid', sql`${table.company} IS NULL OR (length(btrim(${table.company})) BETWEEN 1 AND 200)`),
+        check(
+            'review_sessions_company_valid',
+            sql`${table.company} IS NULL OR (length(btrim(${table.company})) BETWEEN 1 AND 200)`,
+        ),
         check('review_sessions_project_context_object', sql`jsonb_typeof(${table.projectContext}) = 'object'`),
-        check('review_sessions_professional_background_valid', sql`${table.professionalBackground} IS NULL OR ${inArray(table.professionalBackground, [...reporterProfileConstraints.professionalBackground.enum]).inlineParams()}`),
-        check('review_sessions_engineering_experience_valid', sql`${table.engineeringExperience} IS NULL OR ${inArray(table.engineeringExperience, [...reporterProfileConstraints.engineeringExperience.enum]).inlineParams()}`),
-        check('review_sessions_ai_coding_experience_valid', sql`${table.aiCodingExperience} IS NULL OR ${inArray(table.aiCodingExperience, [...reporterProfileConstraints.aiCodingExperience.enum]).inlineParams()}`),
-        check('review_sessions_ai_coding_adoption_valid', sql`${table.aiCodingAdoption} IS NULL OR ${inArray(table.aiCodingAdoption, [...reporterProfileConstraints.aiCodingAdoption.enum]).inlineParams()}`),
-        check('review_sessions_repository_type_valid', sql`${table.repositoryType} IS NULL OR ${inArray(table.repositoryType, [...reviewSessionConstraints.repositoryType.enum]).inlineParams()}`),
-        check('review_sessions_repository_maturity_valid', sql`${table.repositoryMaturity} IS NULL OR ${inArray(table.repositoryMaturity, [...reviewSessionConstraints.repositoryMaturity.enum]).inlineParams()}`),
-        check('review_sessions_code_origin_valid', sql`${table.codeOrigin} IS NULL OR ${inArray(table.codeOrigin, [...reviewSessionConstraints.codeOrigin.enum]).inlineParams()}`),
-        check('review_sessions_repository_relationship_valid', sql`${table.repositoryRelationship} IS NULL OR ${inArray(table.repositoryRelationship, [...reviewSessionConstraints.repositoryRelationship.enum]).inlineParams()}`),
-        check('review_sessions_identity_source_valid', sql`${table.modelIdentitySource} IS NULL OR ${inArray(table.modelIdentitySource, [...reviewSessionConstraints.modelIdentitySource.enum]).inlineParams()}`),
+        check(
+            'review_sessions_professional_background_valid',
+            sql`${table.professionalBackground} IS NULL OR ${inArray(table.professionalBackground, [...reporterProfileConstraints.professionalBackground.enum]).inlineParams()}`,
+        ),
+        check(
+            'review_sessions_engineering_experience_valid',
+            sql`${table.engineeringExperience} IS NULL OR ${inArray(table.engineeringExperience, [...reporterProfileConstraints.engineeringExperience.enum]).inlineParams()}`,
+        ),
+        check(
+            'review_sessions_ai_coding_experience_valid',
+            sql`${table.aiCodingExperience} IS NULL OR ${inArray(table.aiCodingExperience, [...reporterProfileConstraints.aiCodingExperience.enum]).inlineParams()}`,
+        ),
+        check(
+            'review_sessions_ai_coding_adoption_valid',
+            sql`${table.aiCodingAdoption} IS NULL OR ${inArray(table.aiCodingAdoption, [...reporterProfileConstraints.aiCodingAdoption.enum]).inlineParams()}`,
+        ),
+        check(
+            'review_sessions_repository_type_valid',
+            sql`${table.repositoryType} IS NULL OR ${inArray(table.repositoryType, [...reviewSessionConstraints.repositoryType.enum]).inlineParams()}`,
+        ),
+        check(
+            'review_sessions_repository_maturity_valid',
+            sql`${table.repositoryMaturity} IS NULL OR ${inArray(table.repositoryMaturity, [...reviewSessionConstraints.repositoryMaturity.enum]).inlineParams()}`,
+        ),
+        check(
+            'review_sessions_code_origin_valid',
+            sql`${table.codeOrigin} IS NULL OR ${inArray(table.codeOrigin, [...reviewSessionConstraints.codeOrigin.enum]).inlineParams()}`,
+        ),
+        check(
+            'review_sessions_repository_relationship_valid',
+            sql`${table.repositoryRelationship} IS NULL OR ${inArray(table.repositoryRelationship, [...reviewSessionConstraints.repositoryRelationship.enum]).inlineParams()}`,
+        ),
+        check(
+            'review_sessions_identity_source_valid',
+            sql`${table.modelIdentitySource} IS NULL OR ${inArray(table.modelIdentitySource, [...reviewSessionConstraints.modelIdentitySource.enum]).inlineParams()}`,
+        ),
     ],
 );
 

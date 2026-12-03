@@ -3,7 +3,7 @@
 ## Bibliography and source fidelity
 
 - **Author:** Martin Kleppmann.
-- **Work:** *Designing Data-Intensive Applications: The Big Ideas Behind Reliable, Scalable, and Maintainable Systems*.
+- **Work:** _Designing Data-Intensive Applications: The Big Ideas Behind Reliable, Scalable, and Maintainable Systems_.
 - **Supplied source:** O'Reilly Media **Sixth Early Release (July 11, 2016)**, 491 PDF pages (copyright 2016). This is **not** the final March 2017 first edition.
 - **Publisher's first-edition book page (reference URL, not a claim of identical source pagination):** https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/
 - **Printed page labels and section names below refer only to the supplied early-release PDF.** The missing final chapter is neither silently inferred nor reported as analyzed.
@@ -12,45 +12,49 @@
 
 ## Complete contents and progress (supplied PDF)
 
-| Batch | Chapter | Source's title | Printed pages | Status |
-| --- | ---: | --- | --- | --- |
-| 1 | 1 | Reliable, Scalable and Maintainable Applications | 1–20 | Analyzed; committed |
-| 1 | 2 | Data Models and Query Languages | 25–62 | Analyzed; committed |
-| 1 | 3 | Storage and Retrieval | 67–100 | Analyzed; committed |
-| 1 | 4 | Encoding and Evolution | 107–135 | Analyzed; committed |
-| 1 | 5 | Replication | 145–186 | Analyzed; committed |
-| 2 | 6 | Partitioning | 191–208 | Analyzed; committed |
-| 2 | 7 | Transactions | 213–257 | Analyzed; committed |
-| 2 | 8 | The Trouble with Distributed Systems | 265–302 | Analyzed; committed |
-| 2 | 9 | Consistency and Consensus | 311–363 | Analyzed; committed |
-| 2 | 10 | Batch Processing | 377–416 | Analyzed; committed |
-| 3 | 11 | Stream Processing | 425–464 | Analyzed; committed |
+| Batch | Chapter | Source's title                                   | Printed pages | Status              |
+| ----- | ------: | ------------------------------------------------ | ------------- | ------------------- |
+| 1     |       1 | Reliable, Scalable and Maintainable Applications | 1–20          | Analyzed; committed |
+| 1     |       2 | Data Models and Query Languages                  | 25–62         | Analyzed; committed |
+| 1     |       3 | Storage and Retrieval                            | 67–100        | Analyzed; committed |
+| 1     |       4 | Encoding and Evolution                           | 107–135       | Analyzed; committed |
+| 1     |       5 | Replication                                      | 145–186       | Analyzed; committed |
+| 2     |       6 | Partitioning                                     | 191–208       | Analyzed; committed |
+| 2     |       7 | Transactions                                     | 213–257       | Analyzed; committed |
+| 2     |       8 | The Trouble with Distributed Systems             | 265–302       | Analyzed; committed |
+| 2     |       9 | Consistency and Consensus                        | 311–363       | Analyzed; committed |
+| 2     |      10 | Batch Processing                                 | 377–416       | Analyzed; committed |
+| 3     |      11 | Stream Processing                                | 425–464       | Analyzed; committed |
 
 **Source limitation:** The early-release contents end with Chapter 11, not with Chapter 12 of the final first edition; a review of this PDF cannot certify final-edition coverage.
 
 ## Batch 1 — chapters 1–5 (completed 2026-12-02)
 
-**Result:** 5/5 chapters examined; **11 new signal files**, **3 substantively enriched canonical records**, **5 canonical records updated with Supporting Publications only**. Ten nonqualifying/overlapping *proposal clusters* were rejected or absorbed (counted by mechanism, not number of mentions in the book). These counts are distinct changed files. All source citations refer to the supplied 2016 Sixth Early Release, not unverified pages in the 2017 edition.
+**Result:** 5/5 chapters examined; **11 new signal files**, **3 substantively enriched canonical records**, **5 canonical records updated with Supporting Publications only**. Ten nonqualifying/overlapping _proposal clusters_ were rejected or absorbed (counted by mechanism, not number of mentions in the book). These counts are distinct changed files. All source citations refer to the supplied 2016 Sixth Early Release, not unverified pages in the 2017 edition.
 
 ### Chapter 1 — Reliable, Scalable and Maintainable Applications (pp. 1–20)
-- **New [DDIA-001](../../../signals/designing-data-intensive-applications/DDIA-001.md):** calculating an alleged *global* p95/p99 by averaging local quantiles; the book (pp. 12–14) explicitly warns against such aggregation. Detection examines the actual metrics transformation and its claim, not the presence of a percentile chart.
+
+- **New [DDIA-001](../../../signals/designing-data-intensive-applications/DDIA-001.md):** calculating an alleged _global_ p95/p99 by averaging local quantiles; the book (pp. 12–14) explicitly warns against such aggregation. Detection examines the actual metrics transformation and its claim, not the presence of a percentile chart.
 - **New [DDIA-002](../../../signals/designing-data-intensive-applications/DDIA-002.md):** coordinated omission from closed-loop generators presented as independent-arrival load tests (pp. 13–14). A purposefully fixed-concurrency test is a legitimate exception.
 - **[REL-013](../../../signals/reliability/REL-013.md): Supporting Publications only.** Figure 1-1 and pp. 2–3 show application-owned cache invalidation/update responsibility. The canonical record already has sufficient consistency and exception gates.
 - **Rejected/absorbed:** (R1) generic “all caches are bad” duplicates REL-013 and ignores valid freshness budgets; (R2) a universal demand for p99/SLOs ignores criticality and cost; (R3) mandatory distributed infrastructure for all services conflicts with the chapter's premature-scaling warnings.
 
 ### Chapter 2 — Data Models and Query Languages (pp. 25–62)
+
 - **New [DDIA-003](../../../signals/designing-data-intensive-applications/DDIA-003.md):** large mutable document aggregates whose actual narrow access/update patterns defeat locality (pp. 38–41). Detect demonstrable access/rewriting work; efficient native partial updates are exceptions.
 - **[AR-015](../../../signals/architecture/AR-015.md): Supporting Publications only.** The book's many-to-one relationship discussion (pp. 31–33) shows redundant human-meaningful data, stable identifiers and update anomalies; AR-015 already covers independent sources of truth.
 - **[DB-003](../../../signals/database/DB-003.md): substantive enrichment.** Add a field-projection check spanning document/locality and column-store access (§Data locality, pp. 40–41; Ch. 3 §Column-oriented storage, pp. 93–96).
 - **Rejected/absorbed:** (R4) “document stores are categorically inferior to relational stores” is not a code-reviewable defect; (R5) “every many-to-many relationship must use a graph database” is a tool-selection preference rather than a proven problem. Manual joins/N+1 already have canonical DB-001 when actual per-item queries can be demonstrated; do not create a generic document-specific duplicate.
 
 ### Chapter 3 — Storage and Retrieval (pp. 67–100)
+
 - **New [DDIA-004](../../../signals/designing-data-intensive-applications/DDIA-004.md):** unprotected contention between heavy analytic scans and latency-sensitive online transactions (pp. 87–91), with explicit same-database exceptions.
 - **[DB-005](../../../signals/database/DB-005.md): Supporting Publications only.** Index families, composite layout and workload dependence (pp. 68–86) substantiate plan verification rather than index-by-name rules.
 - **[DB-003](../../../signals/database/DB-003.md):** same enrichment counted once above; the book discusses columnar access to a small subset of fact-table columns (pp. 93–96).
 - **Rejected/absorbed:** (R6) “always use LSM or always use B-trees” ignores workload-specific read/write and compaction trade-offs; (R7) “all analytics must use a warehouse” is disproportional for small isolated queries; the new signal requires material contention.
 
 ### Chapter 4 — Encoding and Evolution (pp. 107–135)
+
 - **New [DDIA-011](../../../signals/designing-data-intensive-applications/DDIA-011.md):** integer precision loss when cross-language JSON readers cannot exactly represent the permitted numeric range (§JSON, XML and binary variants, pp. 110–112). Cross-language typed boundary and round-trip evidence required.
 - **[DB-008](../../../signals/database/DB-008.md): substantive enrichment.** Mixed-version persisted read/modify/re-encode can lose fields from newer writer versions; add the old-writer round-trip test (§Data flow through databases, pp. 125–127).
 - **[API-036](../../../signals/api/API-036.md): substantive enrichment.** The same underlying unknown-field round-trip mechanism informs the narrower full-replacement API case; distinguish the DB-008 evidence path to avoid duplicate findings.
@@ -58,6 +62,7 @@
 - **Rejected/absorbed:** (R8) mandates for a single serialization format or blanket rejection of schema-on-read ignore interoperability and lifecycle differences; (R9) adding a second general “schema evolution is risky” signal duplicates DB-008/BE-013/API-036 without an independent detection cause.
 
 ### Chapter 5 — Replication (pp. 145–186)
+
 - **New [DDIA-005](../../../signals/designing-data-intensive-applications/DDIA-005.md):** read-after-write on an asynchronously lagging follower when the user journey requires self-visibility (§Reading your own writes, pp. 155–158).
 - **New [DDIA-006](../../../signals/designing-data-intensive-applications/DDIA-006.md):** switching to a lagging follower regresses a user's previously observed state (§Monotonic reads, pp. 158–159). Different user guarantee from DDIA-005; Figure 5-4 shows the later query returning older state.
 - **New [DDIA-007](../../../signals/designing-data-intensive-applications/DDIA-007.md):** LWW silently discards significant concurrent updates (§Handling write conflicts, pp. 164–166; §Detecting concurrent writes, pp. 178–184). No unconditional ban on LWW for replaceable values.
@@ -69,18 +74,18 @@
 
 ### Batch completion counts
 
-| Outcome | Distinct records |
-| --- | ---: |
-| Chapters audited | **5/5** (overall **5/11**) |
-| New signals | **11** (`DDIA-001`–`DDIA-011`) |
-| Existing signals substantively enriched | **3** (`DB-003`, `DB-008`, `API-036`) |
+| Outcome                                             |                                          Distinct records |
+| --------------------------------------------------- | --------------------------------------------------------: |
+| Chapters audited                                    |                                **5/5** (overall **5/11**) |
+| New signals                                         |                            **11** (`DDIA-001`–`DDIA-011`) |
+| Existing signals substantively enriched             |                     **3** (`DB-003`, `DB-008`, `API-036`) |
 | Existing signals given Supporting Publications only | **5** (`REL-013`, `AR-015`, `DB-005`, `BE-013`, `BE-010`) |
-| Rejected proposal clusters | **10** (R1–R10 above) |
-| Signal files changed | **19** |
+| Rejected proposal clusters                          |                                     **10** (R1–R10 above) |
+| Signal files changed                                |                                                    **19** |
 
 ### Source fidelity and review risks
 
-- Chapter 1's Figure 1-1 demonstrates cache consistency as an *application-owned guarantee*, not proof all caches need strict consistency.
+- Chapter 1's Figure 1-1 demonstrates cache consistency as an _application-owned guarantee_, not proof all caches need strict consistency.
 - Chapter 2's document model comparison assumes limitations of database versions available in 2016; current indexed projections, partial mutations and joins can change the decision. Signals explicitly test the actual engine.
 - Chapter 3's discussion of LSM/B-tree performance is a set of context-dependent trade-offs, not universal performance rankings.
 - Chapter 4's serialization advice is version-dependent; no recommendation against a specific protocol was converted into a prohibition.
@@ -99,7 +104,6 @@
 - Existing `BE-010` covers out-of-order projection writes; causal-prefix reads are related but not identical.
 - Existing `DB-006` covers unprotected read-modify-write; concurrent multi-replica reconciliation needs independent evidence before a narrower finding is justified.
 - This audit cannot infer successful CI execution from GitHub connector content reads. Validation results must be stated separately.
-
 
 ## Batch 2 — chapters 6–10 (completed 2026-12-02)
 
@@ -133,7 +137,7 @@
 - **[BE-001](../../../signals/backend/BE-001.md): substantively enriched.** §Unreliable Networks (pp. 269–272) explains why an unanswered request has unknown effects. Chapter 10's batch replay philosophy motivates an added test for side-effecting retryable tasks (no duplicate batch-retry signal).
 - **[BE-005](../../../signals/backend/BE-005.md): Supporting Publications only.** §Detecting faults and Timeouts (pp. 272–275), on bounded remote waits.
 - **DDIA-007:** new secondary source reference for LWW under unsynchronized wall clocks (pp. 282–285); no new LWW duplicate.
-- **DDIA-009:** added the lease/process-pause and fencing-token mechanism (pp. 291–295). An expired process's *belief* that it owns a lock cannot substitute for fencing at the protected resource.
+- **DDIA-009:** added the lease/process-pause and fencing-token mechanism (pp. 291–295). An expired process's _belief_ that it owns a lock cannot substitute for fencing at the protected resource.
 - **DDIA-016:** Chapter 8's overly short failure timeouts reinforce the earlier Ch. 6 rebalancing-cascade mechanism; one signal file remains canonical.
 - **Rejected/absorbed:** **R18** unanswered RPC does not prove nonexecution; existing BE-001 already covers ambiguous side effects; **R19** a distributed lock's mere existence or an unexpired-looking local lease does not prove safe exclusive writes (DDIA-009); **R20** Byzantine adversarial protocols are not universally required when the book explicitly assumes faulty but honest nodes.
 
@@ -159,15 +163,15 @@
 
 ### Batch 2 totals and independent verification points
 
-| Outcome | Distinct files (batch 2) |
-| --- | ---: |
-| Chapters examined | **5/5** (overall **10/11** in supplied PDF) |
-| New signal files | **14** (`DDIA-012`–`DDIA-025`) |
-| Existing files substantively enriched | **2** (`BE-001`, `PERF-003`) |
-| Existing files updated with source references only | **9** (`REL-014`, `DB-006`, `DB-012`, `DB-014`, `SQLA-003`, `SQLA-005`, `BE-014`, `BE-005`, `REL-016`) |
-| Additional references/enrichment within earlier new DDIA signals | **4** (`DDIA-007`, `DDIA-008`, `DDIA-009`, `DDIA-017`), not counted as existing |
-| Rejected/absorbed proposal clusters | **15** (R11–R25) |
-| Distinct newly touched signal files in this batch | **25** |
+| Outcome                                                          |                                                                               Distinct files (batch 2) |
+| ---------------------------------------------------------------- | -----------------------------------------------------------------------------------------------------: |
+| Chapters examined                                                |                                                            **5/5** (overall **10/11** in supplied PDF) |
+| New signal files                                                 |                                                                         **14** (`DDIA-012`–`DDIA-025`) |
+| Existing files substantively enriched                            |                                                                           **2** (`BE-001`, `PERF-003`) |
+| Existing files updated with source references only               | **9** (`REL-014`, `DB-006`, `DB-012`, `DB-014`, `SQLA-003`, `SQLA-005`, `BE-014`, `BE-005`, `REL-016`) |
+| Additional references/enrichment within earlier new DDIA signals |                        **4** (`DDIA-007`, `DDIA-008`, `DDIA-009`, `DDIA-017`), not counted as existing |
+| Rejected/absorbed proposal clusters                              |                                                                                       **15** (R11–R25) |
+| Distinct newly touched signal files in this batch                |                                                                                                 **25** |
 
 **Source/technical caution:** The uploaded PDF was compiled in July 2016; product/version-specific implementation details (partitioning, read isolation, join planners, managed coordination and failover) must be verified against the reviewed repository's actual database/engine/runtime before reporting a finding. The signals preserve valid counterexamples and do not claim to describe observed incidents.
 
@@ -179,17 +183,17 @@ The user-supplied Sixth Early Release's final numbered chapter begins at PDF pag
 
 ### New signals (9)
 
-| Signal | Source mechanism and concrete review distinction |
-| --- | --- |
-| [DDIA-026](../../../signals/designing-data-intensive-applications/DDIA-026.md) — Uncoordinated Dual Writes Diverge Across Primary and Derived Stores | **Figure 11-4, p. 438:** two concurrent writers leave the primary database at B and the search index at A because each store sees a different write order. Also consider a partial commit. Distinct from independent ownership (AR-015), simple out-of-order consumer updates (BE-010), and atomic changes inside one DB (DB-014). |
-| [DDIA-027](../../../signals/designing-data-intensive-applications/DDIA-027.md) — Required Stream Replay Exceeds Available Broker Retention | **Consumer offsets and Disk space usage, pp. 435–436:** a consumer that falls behind deleted log segments cannot replay required changes. Check supported recovery horizon, durable snapshots and archived logs; best-effort telemetry may accept loss. |
-| [DDIA-028](../../../signals/designing-data-intensive-applications/DDIA-028.md) — Event-Sourced History Is Compacted as Replaceable State | **Event sourcing, pp. 442–444:** a domain event describes a fact/operation rather than necessarily replacing prior value; CDC latest-value compaction must not silently destroy required event histories. Full-state CDC compaction and deliberate snapshot/archival policy are legitimate exceptions. |
-| [DDIA-029](../../../signals/designing-data-intensive-applications/DDIA-029.md) — Processing-Time Windows Misstate Event-Time Activity | **Figure 11-7, pp. 453–454:** a consumer's restart creates fake traffic spikes under processing-time buckets, although source events arrived steadily. Appropriate processing-time metrics are not defects. |
-| [DDIA-030](../../../signals/designing-data-intensive-applications/DDIA-030.md) — Late Event Handling Silently Violates Finalized Window Accuracy | **Knowing when you're ready, pp. 454–456:** straggler events arrive after window finality and need an explicit allowed-lateness/retraction/drop policy. Unlike DDIA-029, the window may already use the correct event-time timestamp. |
-| [DDIA-031](../../../signals/designing-data-intensive-applications/DDIA-031.md) — Stream-Table Enrichment Uses Wrong Historical State Version | **Time-dependence of joins, pp. 458–460:** current reference values can retrospectively change required as-of-event-time enrichment; distinguish intentionally current-value lookup and generic batch nondeterminism (DDIA-023). |
-| [DDIA-032](../../../signals/designing-data-intensive-applications/DDIA-032.md) — Stream Checkpoint Advances Input Position Without Recoverable Operator State | **Fault tolerance and Rebuilding state after a failure, pp. 460–462:** advancing consumer offsets before durable window/join state creates unrecoverable gaps. Separate this from duplicate *external* side effects (BE-009) and source-log expiration (DDIA-027). |
-| [DDIA-033](../../../signals/designing-data-intensive-applications/DDIA-033.md) — Required Personal-Data Erasure Cannot Reach Immutable Event Copies | **Limits of immutability, pp. 447–448:** the book explicitly cautions that append-only logs and backups may retain data that must be deleted. Requires an *actual* retention/erasure obligation; distinct from preventing unnecessarily broad event payloads (SE-023). |
-| [DDIA-034](../../../signals/designing-data-intensive-applications/DDIA-034.md) — Independent Event Consumers Accidentally Share Work-Queue Delivery | **Figure 11-1, pp. 430–431:** load balancing delivers a message to one competing consumer, whereas fan-out reaches each logically independent subscriber. Shared processing workers for a single function are legitimate. |
+| Signal                                                                                                                                                        | Source mechanism and concrete review distinction                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [DDIA-026](../../../signals/designing-data-intensive-applications/DDIA-026.md) — Uncoordinated Dual Writes Diverge Across Primary and Derived Stores          | **Figure 11-4, p. 438:** two concurrent writers leave the primary database at B and the search index at A because each store sees a different write order. Also consider a partial commit. Distinct from independent ownership (AR-015), simple out-of-order consumer updates (BE-010), and atomic changes inside one DB (DB-014). |
+| [DDIA-027](../../../signals/designing-data-intensive-applications/DDIA-027.md) — Required Stream Replay Exceeds Available Broker Retention                    | **Consumer offsets and Disk space usage, pp. 435–436:** a consumer that falls behind deleted log segments cannot replay required changes. Check supported recovery horizon, durable snapshots and archived logs; best-effort telemetry may accept loss.                                                                            |
+| [DDIA-028](../../../signals/designing-data-intensive-applications/DDIA-028.md) — Event-Sourced History Is Compacted as Replaceable State                      | **Event sourcing, pp. 442–444:** a domain event describes a fact/operation rather than necessarily replacing prior value; CDC latest-value compaction must not silently destroy required event histories. Full-state CDC compaction and deliberate snapshot/archival policy are legitimate exceptions.                             |
+| [DDIA-029](../../../signals/designing-data-intensive-applications/DDIA-029.md) — Processing-Time Windows Misstate Event-Time Activity                         | **Figure 11-7, pp. 453–454:** a consumer's restart creates fake traffic spikes under processing-time buckets, although source events arrived steadily. Appropriate processing-time metrics are not defects.                                                                                                                        |
+| [DDIA-030](../../../signals/designing-data-intensive-applications/DDIA-030.md) — Late Event Handling Silently Violates Finalized Window Accuracy              | **Knowing when you're ready, pp. 454–456:** straggler events arrive after window finality and need an explicit allowed-lateness/retraction/drop policy. Unlike DDIA-029, the window may already use the correct event-time timestamp.                                                                                              |
+| [DDIA-031](../../../signals/designing-data-intensive-applications/DDIA-031.md) — Stream-Table Enrichment Uses Wrong Historical State Version                  | **Time-dependence of joins, pp. 458–460:** current reference values can retrospectively change required as-of-event-time enrichment; distinguish intentionally current-value lookup and generic batch nondeterminism (DDIA-023).                                                                                                   |
+| [DDIA-032](../../../signals/designing-data-intensive-applications/DDIA-032.md) — Stream Checkpoint Advances Input Position Without Recoverable Operator State | **Fault tolerance and Rebuilding state after a failure, pp. 460–462:** advancing consumer offsets before durable window/join state creates unrecoverable gaps. Separate this from duplicate _external_ side effects (BE-009) and source-log expiration (DDIA-027).                                                                 |
+| [DDIA-033](../../../signals/designing-data-intensive-applications/DDIA-033.md) — Required Personal-Data Erasure Cannot Reach Immutable Event Copies           | **Limits of immutability, pp. 447–448:** the book explicitly cautions that append-only logs and backups may retain data that must be deleted. Requires an _actual_ retention/erasure obligation; distinct from preventing unnecessarily broad event payloads (SE-023).                                                             |
+| [DDIA-034](../../../signals/designing-data-intensive-applications/DDIA-034.md) — Independent Event Consumers Accidentally Share Work-Queue Delivery           | **Figure 11-1, pp. 430–431:** load balancing delivers a message to one competing consumer, whereas fan-out reaches each logically independent subscriber. Shared processing workers for a single function are legitimate.                                                                                                          |
 
 ### Canonical existing signals substantively enriched (6)
 
@@ -215,7 +219,7 @@ The user-supplied Sixth Early Release's final numbered chapter begins at PDF pag
 - **R27:** “Always use append-only log brokers instead of work queues” ignores independent task scheduling and queue acknowledgements (pp. 430–435, 463).
 - **R28:** “Message ack/offset always constitutes processed business work” is already covered by AR-029, with a narrower operator-state problem in DDIA-032.
 - **R29:** “Stream framework exactly-once eliminates all duplicate external effects” collapses to BE-009's existing external idempotency mechanism; the book warns about this (pp. 460–462).
-- **R30:** “All events require one global order” contradicts independent-key parallelism; BE-012 already covers the case where *related* events need partition order.
+- **R30:** “All events require one global order” contradicts independent-key parallelism; BE-012 already covers the case where _related_ events need partition order.
 - **R31:** “A new derived database can safely begin CDC from the latest offset after a standalone dump” is already a specific backfill/CDC gap covered by DB-009.
 - **R32:** “Every stream join needs a new unbounded-state signal” would duplicate REL-006; valid windows and watermark rules are now present in that canonical record.
 - **R33:** “Every materialized view must update synchronously with the primary DB” ignores acceptable, bounded eventual consistency; REL-013 and DDIA-026 have conditional consistency and propagation gates.
@@ -225,29 +229,29 @@ The user-supplied Sixth Early Release's final numbered chapter begins at PDF pag
 
 ### Batch 3 totals
 
-| Outcome | Files |
-| --- | ---: |
-| Chapters completed | **1/1** (the supplied PDF now **11/11**) |
-| New DDIA signals | **9**, DDIA-026–DDIA-034 |
-| Canonical existing files substantively enriched | **6** |
-| Canonical existing files with publication attribution only in this batch | **4** |
-| Earlier new DDIA files with extra Chapter 11 sources | **2** |
-| Rejected/absorbed candidate clusters | **11** (R26–R36) |
+| Outcome                                                                  |                                    Files |
+| ------------------------------------------------------------------------ | ---------------------------------------: |
+| Chapters completed                                                       | **1/1** (the supplied PDF now **11/11**) |
+| New DDIA signals                                                         |                 **9**, DDIA-026–DDIA-034 |
+| Canonical existing files substantively enriched                          |                                    **6** |
+| Canonical existing files with publication attribution only in this batch |                                    **4** |
+| Earlier new DDIA files with extra Chapter 11 sources                     |                                    **2** |
+| Rejected/absorbed candidate clusters                                     |                         **11** (R26–R36) |
 
 ## Final cross-book PR audit (December 2, 2026)
 
 ### Coverage, distinct-file totals and deduplication
 
-| Measure | Total |
-| --- | ---: |
-| Supplied book chapters reviewed | **11/11** |
-| New distinct signal files | **34** (DDIA-001–DDIA-034, no gaps) |
-| Existing canonical signals substantively enriched at least once | **11** (DB-003, DB-008, API-036, BE-001, PERF-003, AR-029, DB-009, BE-009, REL-006, API-028, REL-013) |
+| Measure                                                                  |                                                                                                                                  Total |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------: |
+| Supplied book chapters reviewed                                          |                                                                                                                              **11/11** |
+| New distinct signal files                                                |                                                                                                    **34** (DDIA-001–DDIA-034, no gaps) |
+| Existing canonical signals substantively enriched at least once          |                                  **11** (DB-003, DB-008, API-036, BE-001, PERF-003, AR-029, DB-009, BE-009, REL-006, API-028, REL-013) |
 | Existing canonical signals with only publication additions across the PR | **15** (AR-015, BE-010, BE-012, BE-013, BE-014, BE-005, DB-005, DB-006, DB-012, DB-014, REL-014, REL-016, REL-019, SQLA-003, SQLA-005) |
-| Distinct changed signal files | **60** |
-| Audit documents | **1**, this file |
-| Total expected PR files | **61** |
-| Rejected or absorbed candidate clusters (book-wide) | **36** (R1–R36; groupings, not count of individual sentences) |
+| Distinct changed signal files                                            |                                                                                                                                 **60** |
+| Audit documents                                                          |                                                                                                                       **1**, this file |
+| Total expected PR files                                                  |                                                                                                                                 **61** |
+| Rejected or absorbed candidate clusters (book-wide)                      |                                                                          **36** (R1–R36; groupings, not count of individual sentences) |
 
 **Deduplication controls:** DDIA-026 (cross-store dual writes) versus AR-015/DB-014/BE-010; DDIA-027 (retention horizon) versus AR-029 (recovery delivery) and DDIA-032 (operator state); DDIA-028 (semantic event-history loss) versus CDC compaction and DDIA-027; DDIA-029 (incorrect time axis) versus DDIA-030 (late arrivals to valid event-time windows); DDIA-031 (incorrect as-of lookup) versus DDIA-023 (general replay nondeterminism); DDIA-033 (verified erasure lifecycle) versus SE-023 (unnecessary sensitive event payload). Domain-specific entries have different evidence and remediation gates; issue only one finding per underlying confirmed cause.
 
@@ -268,4 +272,4 @@ The user-supplied Sixth Early Release's final numbered chapter begins at PDF pag
 
 ### Completion decision
 
-The **supplied 11-chapter PDF has been fully processed in one draft PR**, with new records, canonical enrichment and source references. No next chapters remain *in this source*. The final 2017 book's Chapter 12 would require that distinct source to be provided or verified; it is not silently treated as reviewed. Leave the PR **Draft** pending actual executable checks and any integration/review decisions. Do not merge without the user's explicit authorization.
+The **supplied 11-chapter PDF has been fully processed in one draft PR**, with new records, canonical enrichment and source references. No next chapters remain _in this source_. The final 2017 book's Chapter 12 would require that distinct source to be provided or verified; it is not silently treated as reviewed. Leave the PR **Draft** pending actual executable checks and any integration/review decisions. Do not merge without the user's explicit authorization.

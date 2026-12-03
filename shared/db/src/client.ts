@@ -17,7 +17,10 @@ export interface DatabaseClient {
     close: () => Promise<void>;
 }
 
-export const createDatabaseClient = ({ connectionString, pool: poolOptions }: DatabaseClientOptions): DatabaseClient => {
+export const createDatabaseClient = ({
+    connectionString,
+    pool: poolOptions,
+}: DatabaseClientOptions): DatabaseClient => {
     const pool = new Pool({ connectionString, ...poolOptions });
     const db = drizzle(pool, { schema });
 

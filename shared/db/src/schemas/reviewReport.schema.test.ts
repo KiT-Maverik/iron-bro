@@ -32,22 +32,30 @@ const skipped = {
     userNote: 'skipped',
 };
 
-const report = (checks: unknown[], projectContext: Record<string, unknown> = {}) =>
-    ({ requestId, checks, projectContext });
+const report = (checks: unknown[], projectContext: Record<string, unknown> = {}) => ({
+    requestId,
+    checks,
+    projectContext,
+});
 
 describe('ReviewReport_Schema', () => {
     test('accepts partial reports, a full withheld report, and later context updates', () => {
         assert.equal(ReviewReport_Schema.safeParse(report([checked])).success, true);
         assert.equal(ReviewReport_Schema.safeParse(report([withheld, skipped])).success, true);
         assert.equal(ReviewReport_Schema.safeParse(report([], { frameworks: 'withheld' })).success, true);
-        assert.equal(ReviewReport_Schema.safeParse(report([withheld], {
-            languages: 'withheld',
-            frameworks: 'withheld',
-            runtimes: 'withheld',
-            ecosystems: 'withheld',
-            tools: 'withheld',
-            agentEnvironments: 'withheld',
-        })).success, true);
+        assert.equal(
+            ReviewReport_Schema.safeParse(
+                report([withheld], {
+                    languages: 'withheld',
+                    frameworks: 'withheld',
+                    runtimes: 'withheld',
+                    ecosystems: 'withheld',
+                    tools: 'withheld',
+                    agentEnvironments: 'withheld',
+                }),
+            ).success,
+            true,
+        );
     });
 
     test('accepts explicit company attribution or withheld, without forcing it in partial calls', () => {
@@ -84,7 +92,10 @@ describe('ReviewReport_Schema', () => {
             userNote: 'User-confirmed finding',
         };
         assert.equal(ReviewReport_Schema.safeParse(report([candidate])).success, true);
-        assert.equal(ReviewReport_Schema.safeParse(report([{ ...candidate, userVerdict: 'false-positive' }])).success, false);
+        assert.equal(
+            ReviewReport_Schema.safeParse(report([{ ...candidate, userVerdict: 'false-positive' }])).success,
+            false,
+        );
         assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, userVerdict: 'confirmed' }])).success, false);
     });
 

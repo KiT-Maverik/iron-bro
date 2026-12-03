@@ -9,7 +9,12 @@ import { reviewSessionConstraints } from './reviewSession.constraints.js';
 import { reviewCheckConstraints } from './reviewCheck.constraints.js';
 
 test('reporter classifications share a single enum definition with review snapshots', () => {
-    for (const key of ['professionalBackground', 'engineeringExperience', 'aiCodingExperience', 'aiCodingAdoption'] as const) {
+    for (const key of [
+        'professionalBackground',
+        'engineeringExperience',
+        'aiCodingExperience',
+        'aiCodingAdoption',
+    ] as const) {
         const values = reporterProfileConstraints[key].enum;
         assert.deepEqual(ReporterProfiles_Table[key].enumValues, values);
         assert.deepEqual(ReviewSessions_Table[key].enumValues, values);

@@ -13,9 +13,15 @@ export async function handleGetSets(ctx?: McpInvocationContext) {
 
 export function registerGetSets(server: McpServer): void {
     const tool = MCP_TOOL_DEFINITIONS.get_sets;
-    server.registerTool(tool.name, {
-        title: tool.title, description: tool.description,
-        inputSchema: tool.inputSchema, outputSchema: tool.outputSchema,
-        annotations: tool.annotations,
-    }, (_input, ctx) => handleGetSets(ctx));
+    server.registerTool(
+        tool.name,
+        {
+            title: tool.title,
+            description: tool.description,
+            inputSchema: tool.inputSchema,
+            outputSchema: tool.outputSchema,
+            annotations: tool.annotations,
+        },
+        (_input, ctx) => handleGetSets(ctx),
+    );
 }

@@ -8,11 +8,19 @@ test('public signal set directory uses canonical route, no credentials and only 
     const fake: typeof fetch = async (url, init) => {
         assert.equal(String(url), `https://api.example.com${apiModule.visitor}${visitorRoute.set.index}`);
         assert.equal(init?.credentials, 'omit');
-        return new Response(JSON.stringify({sets: [
-            {id:'clean-code', name:'Clean Code', description:'Practices from the book'},
-            {id:'refactoring', name:'Refactoring techniques', description:null},
-        ]}), {status: 200});
+        return new Response(
+            JSON.stringify({
+                sets: [
+                    { id: 'clean-code', name: 'Clean Code', description: 'Practices from the book' },
+                    { id: 'refactoring', name: 'Refactoring techniques', description: null },
+                ],
+            }),
+            { status: 200 },
+        );
     };
-    const result = await listSignalSets({baseUrl:'https://api.example.com', fetcher: fake});
-    assert.deepEqual(result.sets.map(set => set.id), ['clean-code', 'refactoring']);
+    const result = await listSignalSets({ baseUrl: 'https://api.example.com', fetcher: fake });
+    assert.deepEqual(
+        result.sets.map((set) => set.id),
+        ['clean-code', 'refactoring'],
+    );
 });

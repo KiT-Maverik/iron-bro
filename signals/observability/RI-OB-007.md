@@ -1,36 +1,42 @@
 ---
 id: RI-OB-007
-name: "Component Health Cannot Be Mapped to Business Capability Impact"
-summary: "Monitoring exposes host/service metrics but cannot identify which user-facing operations are impaired by a failing dependency."
+name: 'Component Health Cannot Be Mapped to Business Capability Impact'
+summary: 'Monitoring exposes host/service metrics but cannot identify which user-facing operations are impaired by a failing dependency.'
 source: ai
 basis: literature-derived
-categories: ["observability", "reliability"]
+categories: ['observability', 'reliability']
 supportingPublications:
-  - title: "Michael T. Nygard, Release It! (1st ed., 2007), Ch. 17, §§17.1–17.2 (Perspectives; Designing for Transparency); §17.5 (Monitoring Systems)"
-    link: "https://openlibrary.org/books/OL8592978M/Release_It%21"
+    - title: 'Michael T. Nygard, Release It! (1st ed., 2007), Ch. 17, §§17.1–17.2 (Perspectives; Designing for Transparency); §17.5 (Monitoring Systems)'
+      link: 'https://openlibrary.org/books/OL8592978M/Release_It%21'
 reporter: null
 ---
 
 # Component Health Cannot Be Mapped to Business Capability Impact
 
 ## Problem
+
 Operational status consists solely of host/process health or local service counters, with no reliable dependency mapping or end-to-end business metrics for critical capabilities. A component outage may be visible without showing which user journeys, orders or feeds are affected; alternatively, all components appear healthy while the business result fails.
 
 ## Consequences
+
 - Incident priority and impact remain ambiguous even when the broken component is known.
 - Local component optimization can leave the actual end-to-end constraint untouched, wasting engineering effort.
 
 ## Detection
+
 - Identify explicitly critical business capabilities and their dependent service paths; inspect what telemetry, traces and synthetic checks represent successful business outcomes and dependency relationships.
 - For an injected critical dependency fault, determine whether operators can identify affected functionality and user impact using available instrumentation, not just CPU and process state.
 - Do not insist on a particular enterprise 'single pane of glass' dashboard; adequate documented queries, traces and business probes may already provide the required view.
 
 ## Remediation
+
 - Connect key business transaction counters and outcome/latency probes with the responsible service/dependency signals; preserve stable service and feature identities.
 - Expose enough topology and request correlation to triage cross-tier problems without recreating vendor-specific application coupling.
 
 ## Exceptions
+
 - A small single-function service may already have a one-to-one mapping from process health to user impact; low-criticality features may need only coarse reporting.
 
 ## Supporting publications
+
 - [Michael T. Nygard, Release It! (1st ed., 2007), Ch. 17, §§17.1–17.2 (Perspectives; Designing for Transparency); §17.5 (Monitoring Systems)](https://openlibrary.org/books/OL8592978M/Release_It%21)

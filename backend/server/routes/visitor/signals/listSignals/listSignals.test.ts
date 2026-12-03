@@ -1,18 +1,24 @@
+import type { createApp as createAppType } from '../../../../app.js';
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
 import supertest from 'supertest';
 import { apiModule, visitorRoute } from '@iron-bro/api';
 
-let createApp: typeof import('../../../../app.js').createApp;
+let createApp: typeof createAppType;
 
 before(async () => {
-    ({createApp} = await import('../../../../app.js'));
+    ({ createApp } = await import('../../../../app.js'));
 });
 
 test('list route rejects missing/invalid filters before database access', async () => {
     const path = `${apiModule.visitor}${visitorRoute.signal.index}`;
-    for (const query of ['', '?category=unknown', '?category=ci&category=testing',
-        '?category=ci&limit=10000', '?category=ci&cursor=']) {
+    for (const query of [
+        '',
+        '?category=unknown',
+        '?category=ci&category=testing',
+        '?category=ci&limit=10000',
+        '?category=ci&cursor=',
+    ]) {
         const response = await supertest(createApp()).get(path + query);
         assert.equal(response.status, 400, query);
         assert.equal(response.body.code, 'INVALID_ARGUMENTS');

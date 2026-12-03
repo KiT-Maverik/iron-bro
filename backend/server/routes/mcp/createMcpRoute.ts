@@ -6,7 +6,8 @@ import type { McpAuthenticatedRequest } from './authenticateMcp.js';
 
 /** One fully typed HTTP endpoint per route module, with shared error semantics. */
 export function createMcpRoute<S extends z.ZodType>(
-    fullPath: string, schema: S,
+    fullPath: string,
+    schema: S,
     operation: (input: z.output<S>, userId: string) => Promise<unknown>,
 ) {
     if (!fullPath.startsWith(`${mcpApiBase}/`)) {
@@ -19,13 +20,13 @@ export function createMcpRoute<S extends z.ZodType>(
             res.json(await operation(payload, req.mcpUserId!));
         } catch (error) {
             if (error instanceof z.ZodError) {
-                res.status(400).json({code:'INVALID_ARGUMENTS',message:'Invalid MCP API payload'});
+                res.status(400).json({ code: 'INVALID_ARGUMENTS', message: 'Invalid MCP API payload' });
             } else if (error instanceof McpHttpError) {
-                res.status(error.status).json({code:error.code,message:error.message,details:error.details});
+                res.status(error.status).json({ code: error.code, message: error.message, details: error.details });
             } else {
                 // Never log raw database exceptions, SQL parameters or account identifiers.
                 console.error('MCP backend operation failed');
-                res.status(500).json({code:'INTERNAL_ERROR',message:'MCP backend operation failed'});
+                res.status(500).json({ code: 'INTERNAL_ERROR', message: 'MCP backend operation failed' });
             }
         }
     });

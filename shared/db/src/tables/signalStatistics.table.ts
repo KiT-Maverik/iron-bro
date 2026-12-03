@@ -2,7 +2,9 @@ import { sql, inArray } from 'drizzle-orm';
 import { bigint, check, pgTable, primaryKey, text } from 'drizzle-orm/pg-core';
 
 import {
-    reportPlaceholderValues, reportedCheckStatuses, reviewCheckConstraints,
+    reportPlaceholderValues,
+    reportedCheckStatuses,
+    reviewCheckConstraints,
     signalStatisticParameters,
 } from '../constants/reviewCheck.constraints.js';
 import { Signals_Table } from './signal.table';
@@ -11,7 +13,8 @@ import { Signals_Table } from './signal.table';
 export const SignalStatistics_Table = pgTable(
     'signal_statistics',
     {
-        signalId: text('signal_id').notNull()
+        signalId: text('signal_id')
+            .notNull()
             .references(() => Signals_Table.id, { onDelete: 'cascade' }),
         parameter: text('parameter', { enum: signalStatisticParameters }).notNull(),
         value: text('value').notNull(),
@@ -19,10 +22,15 @@ export const SignalStatistics_Table = pgTable(
     },
     (table) => [
         primaryKey({ name: 'signal_statistics_pk', columns: [table.signalId, table.parameter, table.value] }),
-        check('signal_statistics_parameter_valid', inArray(table.parameter, [...signalStatisticParameters]).inlineParams()),
+        check(
+            'signal_statistics_parameter_valid',
+            inArray(table.parameter, [...signalStatisticParameters]).inlineParams(),
+        ),
         check('signal_statistics_nonnegative_count', sql`${table.count} >= 0`),
         // Reject arbitrary text, especially potentially sensitive free-form notes.
-        check('signal_statistics_value_valid', sql`
+        check(
+            'signal_statistics_value_valid',
+            sql`
             (${table.parameter} = 'delivery' AND ${table.value} = 'served')
             OR (${table.parameter} = 'checkStatus' AND
                 ${inArray(table.value, [...reportedCheckStatuses]).inlineParams()})
@@ -34,7 +42,8 @@ export const SignalStatistics_Table = pgTable(
                 ${inArray(table.value, [...reviewCheckConstraints.fixStatus.enum]).inlineParams()})
             OR (${table.parameter} = 'userNote' AND
                 ${inArray(table.value, ['provided', ...reportPlaceholderValues]).inlineParams()})
-        `),
+        `,
+        ),
     ],
 );
 

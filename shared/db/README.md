@@ -4,19 +4,19 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 
 ## Data model
 
-| Table | Meaning |
-| --- | --- |
-| `signals` | Published and editorially approved signal definitions |
-| `signal_sets` | Curated cross-category groupings with stable `id`, `name`, optional `description`, and `signal_ids text[]` |
-| `books` | Bibliographic records with title, authors, cover, link and exactly one required `signal_set_id` |
-| `signal_books` | Many-to-many attribution of published signals to books, with `derived_from` / `supports` relationships |
-| `signal_set_statistics` | One lifetime `delivery_count` counter per set; every successful signals-page request counts once |
-| `signal_proposals` | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved |
-| `users` | Identity from OAuth issuer + subject, without passwords or access tokens |
-| `review_sessions` | **One `get_signals` or `get_signals_premium` delivery**, its owner, entitlement snapshot, report completion and project context |
-| `review_checks` | One atomic row **per signal served in a delivery**, with individual findings and report status |
-| `subscriptions` | Provider-backed paid entitlement snapshot |
-| `signal_statistics` | Lifetime issuance counts plus reported-result counts, grouped by signal, parameter and value |
+| Table                   | Meaning                                                                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `signals`               | Published and editorially approved signal definitions                                                                           |
+| `signal_sets`           | Curated cross-category groupings with stable `id`, `name`, optional `description`, and `signal_ids text[]`                      |
+| `books`                 | Bibliographic records with title, authors, cover, link and exactly one required `signal_set_id`                                 |
+| `signal_books`          | Many-to-many attribution of published signals to books, with `derived_from` / `supports` relationships                          |
+| `signal_set_statistics` | One lifetime `delivery_count` counter per set; every successful signals-page request counts once                                |
+| `signal_proposals`      | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved              |
+| `users`                 | Identity from OAuth issuer + subject, without passwords or access tokens                                                        |
+| `review_sessions`       | **One `get_signals` or `get_signals_premium` delivery**, its owner, entitlement snapshot, report completion and project context |
+| `review_checks`         | One atomic row **per signal served in a delivery**, with individual findings and report status                                  |
+| `subscriptions`         | Provider-backed paid entitlement snapshot                                                                                       |
+| `signal_statistics`     | Lifetime issuance counts plus reported-result counts, grouped by signal, parameter and value                                    |
 
 The earlier credit economy (`credit_transactions`, `accessType`, `rewardEligible`, `currentBatchNumber`, `batchNumber`, `finish_review`) is obsolete. There are **no credits and no batch orchestration**. A signal-delivery request is represented by a single `review_sessions` row and N `review_checks` rows.
 
@@ -91,11 +91,11 @@ Use `requestId` (the `review_sessions.id`) to correlate a delivery and its check
 
 `review_checks.checkStatus` indicates one signal's state:
 
-| Status | Meaning |
-| --- | --- |
-| `served` | Issued but **not** reported |
-| `checked` | Agent claims it inspected the signal; `finding` and `checkedAt` are required |
-| `skipped` | Agent reports it did **not** perform the check |
+| Status     | Meaning                                                                                 |
+| ---------- | --------------------------------------------------------------------------------------- |
+| `served`   | Issued but **not** reported                                                             |
+| `checked`  | Agent claims it inspected the signal; `finding` and `checkedAt` are required            |
+| `skipped`  | Agent reports it did **not** perform the check                                          |
 | `withheld` | User chose **not to disclose** the result; no conclusion about whether a check occurred |
 
 Each answered check has `reportedAt`. A `served` row has `reportedAt=null`. Other outcome columns are null unless the checked signal has a relevant finding. `userVerdict` (assessment of a suspected finding) and `fixStatus` (decision to remediate) remain independent. `fixStatus` is valid only for `confirmed` or `trivial` verdicts. `withheld` and `skipped` must not count as `not-found` when aggregating statistics.
@@ -245,7 +245,6 @@ The migrations folder currently has no Drizzle baseline. For an **existing Iron 
 
 Public statistics suppress all results for signals with fewer than 10 deliveries and individual buckets with fewer than 5 reports. Suppressed buckets are unknown rather than zero. These are basic privacy guardrails, not a guarantee of anonymity.
 
-
 ## Reporter profiles, account linkage and privacy
 
 `reporter_profiles` stores one opt-in, self-reported contributor profile per authenticated user (`user_id` PK/FK), with name, LinkedIn URL and `show_on_leaderboard` (false unless explicitly selected). A profile is separate from OAuth identity. New proposals carry `attributeToMyAccount` in the MCP request, never a caller-supplied user ID or name. The server sets `signal_proposals.reporter_user_id` only for affirmative, explicit per-submission consent and only when a profile exists; otherwise NULL. The old `signal_proposals.submitted_by_user_id` column is removed, with **no historical identity backfill**. `signals.reporter_user_id` is available for future moderation to copy a consented profile link. Both nullable FKs point to reporter profiles and become NULL if the profile is removed. Legacy `reporter` JSONB on published signals and proposals remains for historical attributed records; new MCP proposals leave that field NULL. Ranking should use approved published signals with `show_on_leaderboard=true`; a stored account link alone never implies permission to list a person publicly.
@@ -257,7 +256,6 @@ For an existing installation, apply the reviewed one-off SQL delta `scripts/migr
 ### Hall of Fame public projection
 
 `reporter_profiles.public_id` is an independent opaque UUID for shareable profile URLs, with a unique index. It is **not** the account's `users.id`. Public `GET /api/visitor/reporters` ranks consenting `show_on_leaderboard=true` profiles by the count of existing published `signals.reporter_user_id` links descending, with public ID as deterministic tie-breaker. `GET /api/visitor/reporters/:id` returns a public profile plus a bounded page of its published signals. Both routes hide non-consenting profiles entirely, include no raw user IDs, and never backfill a legacy `reporter` name into an account link. The approved-signal publication flow must explicitly copy the consented FK from the moderated proposal. Profiles are self-reported and should not display verification badges until an actual verification process exists.
-
 
 ## Curated signal sets
 

@@ -1,14 +1,15 @@
+import type { createApp as createAppType } from '../../../app.js';
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
 import supertest from 'supertest';
 import { mcpApiRoutes } from '@iron-bro/api/mcp';
 
 const key = 'a'.repeat(64);
-let createApp: typeof import('../../../app.js').createApp;
+let createApp: typeof createAppType;
 
 before(async () => {
     process.env.IRON_BRO_INTERNAL_API_KEY = key;
-    ({createApp} = await import('../../../app.js'));
+    ({ createApp } = await import('../../../app.js'));
 });
 
 test('addSignal refuses untrusted HTTP callers', async () => {
@@ -17,10 +18,11 @@ test('addSignal refuses untrusted HTTP callers', async () => {
 });
 
 test('addSignal rejects malformed arguments before database work', async () => {
-    const response = await supertest(createApp()).post(mcpApiRoutes.addSignal)
-        .set('x-ironbro-internal-key',key)
-        .set('x-ironbro-user-id','11111111-1111-4111-8111-111111111111')
+    const response = await supertest(createApp())
+        .post(mcpApiRoutes.addSignal)
+        .set('x-ironbro-internal-key', key)
+        .set('x-ironbro-user-id', '11111111-1111-4111-8111-111111111111')
         .send({});
-    assert.equal(response.status,400);
-    assert.equal(response.body.code,'INVALID_ARGUMENTS');
+    assert.equal(response.status, 400);
+    assert.equal(response.body.code, 'INVALID_ARGUMENTS');
 });

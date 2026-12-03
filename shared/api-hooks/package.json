@@ -1,55 +1,55 @@
 {
-  "name": "@iron-bro/api-hooks",
-  "version": "0.1.0",
-  "description": "Iron Bro typed TanStack Query hooks for public signal browsing",
-  "type": "module",
-  "files": [
-    "dist"
-  ],
-  "scripts": {
-    "app:build": "tsc -p tsconfig.build.json",
-    "code:check-types": "tsc --noEmit -p tsconfig.build.json",
-    "code:clean-artifacts": "rm -rf dist",
-    "code:format": "prettier --write --log-level warn index.ts query.client.ts types endpoints/visitor package.json tsconfig.json tsconfig.build.json",
-    "code:format:check": "prettier --check --log-level warn index.ts query.client.ts types endpoints/visitor package.json tsconfig.json tsconfig.build.json",
-    "code:lint": "eslint index.ts query.client.ts types endpoints/visitor --ext ts --report-unused-disable-directives",
-    "test": "tsx --test query.client.test.ts"
-  },
-  "dependencies": {
-    "@iron-bro/api": "^0.1.0",
-    "@iron-bro/contracts": "^0.1.0",
-    "@tanstack/react-query": "^5.102.8"
-  },
-  "peerDependencies": {
-    "react": ">=18.0.0"
-  },
-  "devDependencies": {
-    "@types/node": "^24.3.1",
-    "@types/react": "^19.2.2",
-    "eslint": "^10.10.0",
-    "tsx": "^4.20.5",
-    "typescript": "^5.6.3"
-  },
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+    "name": "@iron-bro/api-hooks",
+    "version": "0.1.0",
+    "description": "Iron Bro typed TanStack Query hooks for public signal browsing",
+    "type": "module",
+    "files": [
+        "dist"
+    ],
+    "scripts": {
+        "app:build": "tsc -p tsconfig.build.json",
+        "code:check-types": "tsc --noEmit -p tsconfig.build.json",
+        "code:clean-artifacts": "rm -rf dist",
+        "code:format": "prettier --write --log-level warn index.ts query.client.ts types endpoints/visitor package.json tsconfig.json tsconfig.build.json",
+        "code:format:check": "prettier --check --log-level warn index.ts query.client.ts types endpoints/visitor package.json tsconfig.json tsconfig.build.json",
+        "code:lint": "eslint index.ts query.client.ts types endpoints/visitor --ext ts --report-unused-disable-directives",
+        "test": "tsx --test query.client.test.ts"
     },
-    "./endpoints/visitor": {
-      "types": "./dist/endpoints/visitor/index.d.ts",
-      "import": "./dist/endpoints/visitor/index.js"
+    "dependencies": {
+        "@iron-bro/api": "^0.1.0",
+        "@iron-bro/contracts": "^0.1.0",
+        "@tanstack/react-query": "^5.102.8"
     },
-    "./endpoints/visitor/signals": {
-      "types": "./dist/endpoints/visitor/signals/index.d.ts",
-      "import": "./dist/endpoints/visitor/signals/index.js"
+    "peerDependencies": {
+        "react": ">=18.0.0"
     },
-    "./query-client": {
-      "types": "./dist/query.client.d.ts",
-      "import": "./dist/query.client.js"
+    "devDependencies": {
+        "@types/node": "^24.3.1",
+        "@types/react": "^19.2.2",
+        "eslint": "^10.10.0",
+        "tsx": "^4.20.5",
+        "typescript": "^5.6.3"
     },
-    "./endpoints/visitor/reporters": {
-      "types": "./dist/endpoints/visitor/reporters/index.d.ts",
-      "import": "./dist/endpoints/visitor/reporters/index.js"
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        },
+        "./endpoints/visitor": {
+            "types": "./dist/endpoints/visitor/index.d.ts",
+            "import": "./dist/endpoints/visitor/index.js"
+        },
+        "./endpoints/visitor/signals": {
+            "types": "./dist/endpoints/visitor/signals/index.d.ts",
+            "import": "./dist/endpoints/visitor/signals/index.js"
+        },
+        "./query-client": {
+            "types": "./dist/query.client.d.ts",
+            "import": "./dist/query.client.js"
+        },
+        "./endpoints/visitor/reporters": {
+            "types": "./dist/endpoints/visitor/reporters/index.d.ts",
+            "import": "./dist/endpoints/visitor/reporters/index.js"
+        }
     }
-  }
 }

@@ -4,6 +4,7 @@ import { createOwnReporterProfile } from '../../../services/reporterProfile/repo
 import { createMcpRoute } from '../createMcpRoute.js';
 
 export const createReporterProfileRouter = createMcpRoute(
-  mcpApiRoutes.createReporterProfile, CreateReporterProfileApi_Request_Schema,
-  (input, userId) => createOwnReporterProfile(input, userId),
+    mcpApiRoutes.createReporterProfile,
+    CreateReporterProfileApi_Request_Schema,
+    (input, userId) => createOwnReporterProfile(input, userId),
 );

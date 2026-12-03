@@ -2,24 +2,24 @@
 
 ## Source and methodology
 
-- **Publication:** Mark Richards, *Software Architecture Patterns: Understanding Common Architecture Patterns and When to Use Them*, O'Reilly Media, first edition, February 2015, ISBN **978-1-491-92424-2** in the supplied PDF. The first-edition PDF records a third release/revision dated June 22, 2017.
+- **Publication:** Mark Richards, _Software Architecture Patterns: Understanding Common Architecture Patterns and When to Use Them_, O'Reilly Media, first edition, February 2015, ISBN **978-1-491-92424-2** in the supplied PDF. The first-edition PDF records a third release/revision dated June 22, 2017.
 - **Publisher reference:** https://www.oreilly.com/library/view/software-architecture-patterns/9781491971437/ (O'Reilly's online listing of the same report uses another electronic ISBN).
 - **Source analyzed:** user-supplied 54-page PDF, including diagrams in Chapters 1–5 and the Appendix A comparison chart; printed page numbers below.
 - **Review target:** `master` catalog plus checks against active content PR branches and the subsequently merged backend signals from PR #42. Work remains isolated to `content/software-architecture-patterns`, draft PR #48.
-- **Approach:** five consecutive numbered chapters in one batch (the whole book). Identify repository-observable engineering weaknesses; test scope, contracts, exception cases and correct remediation before introducing signals. Architecture styles, numeric pattern ratings and author preferences are *not* categorical defects.
+- **Approach:** five consecutive numbered chapters in one batch (the whole book). Identify repository-observable engineering weaknesses; test scope, contracts, exception cases and correct remediation before introducing signals. Architecture styles, numeric pattern ratings and author preferences are _not_ categorical defects.
 - **Attribution:** all new and changed signals cite the book in the canonical `supportingPublications: [{title, link}]` YAML section with the relevant chapter/printed pages.
 
 ## Complete table of contents and coverage
 
-| Part | Source's sections | Printed pages | Status / result |
-| --- | --- | --- | --- |
-| Introduction | Introduction | v–vi | Analyzed: ambiguous architecture/Big Ball of Mud evidence; AR-006 |
-| 1. Layered Architecture | Pattern Description; Key Concepts; Pattern Example; Considerations; Pattern Analysis | 1–9 | Analyzed: AR-026, AR-027; AR-006 |
-| 2. Event-Driven Architecture | Mediator Topology; Broker Topology; Considerations; Pattern Analysis | 11–19 | Analyzed: AR-028, AR-029, AR-030; cross-PR overlap |
-| 3. Microkernel Architecture | Pattern Description; Pattern Examples; Considerations; Pattern Analysis | 21–26 | Analyzed: AR-031; AR-005 |
-| 4. Microservices Architecture Pattern | Pattern Description; Pattern Topologies; Avoid Dependencies and Orchestration; Considerations; Pattern Analysis | 27–35 | Analyzed: AR-030, AR-032; cross-PR overlap |
-| 5. Space-Based Architecture | Pattern Description; Pattern Dynamics; Considerations; Pattern Analysis | 37–44 | Analyzed: AR-033, AR-034 |
-| Appendix A. Pattern Analysis Summary | Cross-pattern comparison chart and selection considerations | 45–46 | Analyzed: no independent signal; context-specific ratings |
+| Part                                  | Source's sections                                                                                               | Printed pages | Status / result                                                   |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------- |
+| Introduction                          | Introduction                                                                                                    | v–vi          | Analyzed: ambiguous architecture/Big Ball of Mud evidence; AR-006 |
+| 1. Layered Architecture               | Pattern Description; Key Concepts; Pattern Example; Considerations; Pattern Analysis                            | 1–9           | Analyzed: AR-026, AR-027; AR-006                                  |
+| 2. Event-Driven Architecture          | Mediator Topology; Broker Topology; Considerations; Pattern Analysis                                            | 11–19         | Analyzed: AR-028, AR-029, AR-030; cross-PR overlap                |
+| 3. Microkernel Architecture           | Pattern Description; Pattern Examples; Considerations; Pattern Analysis                                         | 21–26         | Analyzed: AR-031; AR-005                                          |
+| 4. Microservices Architecture Pattern | Pattern Description; Pattern Topologies; Avoid Dependencies and Orchestration; Considerations; Pattern Analysis | 27–35         | Analyzed: AR-030, AR-032; cross-PR overlap                        |
+| 5. Space-Based Architecture           | Pattern Description; Pattern Dynamics; Considerations; Pattern Analysis                                         | 37–44         | Analyzed: AR-033, AR-034                                          |
+| Appendix A. Pattern Analysis Summary  | Cross-pattern comparison chart and selection considerations                                                     | 45–46         | Analyzed: no independent signal; context-specific ratings         |
 
 ## Findings by chapter
 
@@ -29,7 +29,7 @@ Richards describes the risk of an organically developed collection of modules wi
 
 ### Chapter 1 — Layered Architecture
 
-- **New [AR-026](../../../signals/architecture/AR-026.md), Architecture Sinkhole:** trace representative requests to locate redundant pass-through layers. The book's approximate 80/20 ratio is expressly *not* a required numerical threshold.
+- **New [AR-026](../../../signals/architecture/AR-026.md), Architecture Sinkhole:** trace representative requests to locate redundant pass-through layers. The book's approximate 80/20 ratio is expressly _not_ a required numerical threshold.
 - **New [AR-027](../../../signals/architecture/AR-027.md), Undocumented Layer Access Bypass:** assess actual layer responsibilities and policy before flagging a direct call. Deliberately open layers, CQRS projections and thin architectures remain valid exceptions.
 - **Existing AR-006 enriched** with practical boundary/role investigation and Supporting Publications.
 - **Rejected separate candidates:** merely having a monolith, not using a specific number of tiers, or a layer being intentionally open. The comparative scores in Pattern Analysis are context-dependent.
@@ -55,7 +55,7 @@ Richards describes the risk of an organically developed collection of modules wi
 - **New [AR-032](../../../signals/architecture/AR-032.md):** overfragmentation creates chatty synchronous cross-service dependencies or application-UI workflow ownership.
 - **AR-030** also applies where distributed services split an operation that requires atomic consistency.
 - **Deferred overlap:** forced replacement of unrelated deployable units is addressed in pending **AR-024** (Clean Architecture branch / pending #31 also uses AR-024 independently); runtime version compatibility is in pending PR #35 **AR-025**. The concurrent branches already have an **AR-024 ID collision**, so this PR deliberately starts at AR-026 and does not resolve their separate conflict.
-- **Rejected / corrected for modern context:** the book's suggestion to use a shared database to avoid interservice calls is *not* promoted to a universal remedy; it can create ownership and deployment coupling. Likewise, no blanket rule forbids service orchestration, shared infrastructure or synchronous calls.
+- **Rejected / corrected for modern context:** the book's suggestion to use a shared database to avoid interservice calls is _not_ promoted to a universal remedy; it can create ownership and deployment coupling. Likewise, no blanket rule forbids service orchestration, shared infrastructure or synchronous calls.
 
 ### Chapter 5 — Space-Based Architecture
 
@@ -72,17 +72,17 @@ Reviewed the book's scoring matrix comparing agility, deployment, testability, p
 
 ### Nine new signals
 
-| ID | Title | Primary book material |
-| --- | --- | --- |
-| [AR-026](../../../signals/architecture/AR-026.md) | Architecture Sinkhole from Pass-Through Layers | Ch. 1 |
-| [AR-027](../../../signals/architecture/AR-027.md) | Undocumented Layer Access Bypass | Ch. 1 |
-| [AR-028](../../../signals/architecture/AR-028.md) | Event Mediator Performs Processor Business Logic | Ch. 2 |
-| [AR-029](../../../signals/architecture/AR-029.md) | Missing Failure Strategy for Asynchronous Messaging | Ch. 2, Ch. 4 |
-| [AR-030](../../../signals/architecture/AR-030.md) | Atomic Business Operation Split Across Independent Event Processors | Ch. 2, Ch. 4 |
-| [AR-031](../../../signals/architecture/AR-031.md) | Plugin Extensions Leak into Core Responsibilities | Ch. 3 |
-| [AR-032](../../../signals/architecture/AR-032.md) | Microservice Granularity Forces Chatty Request Orchestration | Ch. 4 |
-| [AR-033](../../../signals/architecture/AR-033.md) | Tier Scale-Out Leaves a Shared Persistence Bottleneck | Ch. 5 |
-| [AR-034](../../../signals/architecture/AR-034.md) | Inactive Data Replicated Across Every In-Memory Processing Unit | Ch. 5 |
+| ID                                                | Title                                                               | Primary book material |
+| ------------------------------------------------- | ------------------------------------------------------------------- | --------------------- |
+| [AR-026](../../../signals/architecture/AR-026.md) | Architecture Sinkhole from Pass-Through Layers                      | Ch. 1                 |
+| [AR-027](../../../signals/architecture/AR-027.md) | Undocumented Layer Access Bypass                                    | Ch. 1                 |
+| [AR-028](../../../signals/architecture/AR-028.md) | Event Mediator Performs Processor Business Logic                    | Ch. 2                 |
+| [AR-029](../../../signals/architecture/AR-029.md) | Missing Failure Strategy for Asynchronous Messaging                 | Ch. 2, Ch. 4          |
+| [AR-030](../../../signals/architecture/AR-030.md) | Atomic Business Operation Split Across Independent Event Processors | Ch. 2, Ch. 4          |
+| [AR-031](../../../signals/architecture/AR-031.md) | Plugin Extensions Leak into Core Responsibilities                   | Ch. 3                 |
+| [AR-032](../../../signals/architecture/AR-032.md) | Microservice Granularity Forces Chatty Request Orchestration        | Ch. 4                 |
+| [AR-033](../../../signals/architecture/AR-033.md) | Tier Scale-Out Leaves a Shared Persistence Bottleneck               | Ch. 5                 |
+| [AR-034](../../../signals/architecture/AR-034.md) | Inactive Data Replicated Across Every In-Memory Processing Unit     | Ch. 5                 |
 
 ### Existing signals updated
 

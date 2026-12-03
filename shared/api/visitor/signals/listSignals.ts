@@ -12,6 +12,5 @@ export const listSignals = (input: ListSignals_Input, options?: PublicApiOptions
     if (params.setId) query.set('setId', params.setId);
     query.set('limit', String(params.limit));
     if (params.cursor) query.set('cursor', params.cursor);
-    return publicGet(`${apiModule.visitor}${visitorRoute.signal.index}?${query}`,
-        ListSignals_Output_Schema, options);
+    return publicGet(`${apiModule.visitor}${visitorRoute.signal.index}?${query}`, ListSignals_Output_Schema, options);
 };

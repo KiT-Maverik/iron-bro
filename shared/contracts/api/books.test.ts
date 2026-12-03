@@ -13,13 +13,23 @@ const book = {
 };
 
 test('book catalog contracts require a linked set and reject raw membership', () => {
-    assert.equal(ListBooks_Output_Schema.safeParse({books: [book]}).success, true);
-    assert.equal(BookSummary_Schema.safeParse({...book, signalSetId: null}).success, false);
-    assert.equal(BookSummary_Schema.safeParse({...book, signalIds: ['CI-001']}).success, false);
-    assert.equal(GetBook_Input_Schema.safeParse({slug: 'clean-code'}).success, true);
-    assert.equal(GetBook_Input_Schema.safeParse({slug: '../clean-code'}).success, false);
+    assert.equal(ListBooks_Output_Schema.safeParse({ books: [book] }).success, true);
+    assert.equal(BookSummary_Schema.safeParse({ ...book, signalSetId: null }).success, false);
+    assert.equal(BookSummary_Schema.safeParse({ ...book, signalIds: ['CI-001'] }).success, false);
+    assert.equal(GetBook_Input_Schema.safeParse({ slug: 'clean-code' }).success, true);
+    assert.equal(GetBook_Input_Schema.safeParse({ slug: '../clean-code' }).success, false);
 });
 
 test('detail contract supports descriptive bibliography', () => {
-    assert.equal(GetBook_Output_Schema.safeParse({...book, subtitle: null, description: 'Engineering principles.', authorDescription: null, url: null, isbn: null}).success, true);
+    assert.equal(
+        GetBook_Output_Schema.safeParse({
+            ...book,
+            subtitle: null,
+            description: 'Engineering principles.',
+            authorDescription: null,
+            url: null,
+            isbn: null,
+        }).success,
+        true,
+    );
 });

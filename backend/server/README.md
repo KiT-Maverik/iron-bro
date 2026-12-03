@@ -4,14 +4,14 @@ The active HTTP application exposes `/health`, public UI catalog reads, and an i
 `/api/mcp/*` group. It does **not** expose the legacy Art routes or any
 Next.js Route Handlers.
 
-| Method | Path | Operation |
-| --- | --- | --- |
-| GET | `/api/visitor/signals?category=ci&limit=20&cursor=...` | Public summary list; required single category, optional cursor |
-| GET | `/api/visitor/signals/:id` | Full public signal (404 if not found) |
-| POST | `/api/mcp/signals` | Free signal retrieval + pending-report gate |
-| POST | `/api/mcp/signals/premium` | Premium retrieval after subscription check |
-| POST | `/api/mcp/report` | Partial/complete reporting for issued signals |
-| POST | `/api/mcp/proposals` | Moderated proposals |
+| Method | Path                                                   | Operation                                                      |
+| ------ | ------------------------------------------------------ | -------------------------------------------------------------- |
+| GET    | `/api/visitor/signals?category=ci&limit=20&cursor=...` | Public summary list; required single category, optional cursor |
+| GET    | `/api/visitor/signals/:id`                             | Full public signal (404 if not found)                          |
+| POST   | `/api/mcp/signals`                                     | Free signal retrieval + pending-report gate                    |
+| POST   | `/api/mcp/signals/premium`                             | Premium retrieval after subscription check                     |
+| POST   | `/api/mcp/report`                                      | Partial/complete reporting for issued signals                  |
+| POST   | `/api/mcp/proposals`                                   | Moderated proposals                                            |
 
 Contracts come from `@iron-bro/contracts/api` (derived from MCP schemas);
 route constants and clients from `@iron-bro/api/mcp`. Persistence uses

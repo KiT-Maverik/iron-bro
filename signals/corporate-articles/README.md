@@ -7,6 +7,7 @@ These are context-sensitive engineering **review candidates**, not automatic vio
 Each article-backed record also includes structured YAML `supportingPublications` references and `reporter: null` when no discoverer has consented to attribution. Editorial author/employer notes in the body are **not** substitutes for the reporter's consent. Technical review categories use the canonical database enum rather than folder names such as `corporate-articles`.
 
 The source metadata at the end of each signal has four separate meanings:
+
 - **Supporting publication:** direct reference to the article or primary talk.
 - **Article author works at:** verified employer when available; historical affiliations are labeled, never silently treated as present employment.
 - **Incident context:** where the author says the example occurred; a personal project is not an employer incident.
@@ -15,6 +16,7 @@ The source metadata at the end of each signal has four separate meanings:
 Do not turn employer affiliation alone into a database finding attributed to that company. An independently published anecdote supports a candidate signal but does not constitute a report from, confirmation by, or endorsement of that company.
 
 Specific references:
+
 - [Stephen Toub, Microsoft dotnet/runtime](https://devblogs.microsoft.com/dotnet/ten-months-with-cca-in-dotnet-runtime/)
 - [Andrew Connell, personal-site incidents](https://www.andrewconnell.com/articles/ai-coding-agent-mistakes-lessons-learned/)
 - [Joshua Levy, spec-driven coding](https://github.com/jlevy/speculate/blob/main/about/lessons_in_spec_coding.md)

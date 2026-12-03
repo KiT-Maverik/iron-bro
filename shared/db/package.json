@@ -1,48 +1,48 @@
 {
-  "name": "@iron-bro/db",
-  "version": "0.1.0",
-  "description": "Iron Bro signal schema package for Drizzle ORM and PostgreSQL",
-  "type": "module",
-  "sideEffects": false,
-  "files": [
-    "dist"
-  ],
-  "scripts": {
-    "app:build": "npm run generate:safe-schemas && rm -rf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json -f",
-    "code:check-types": "npm run generate:safe-schemas && tsc --noEmit",
-    "code:clean-artifacts": "rm -rf dist src/schemas/generated",
-    "code:lint": "eslint . --ext ts --report-unused-disable-directives",
-    "code:format": "prettier --write --log-level warn .",
-    "code:format:check": "prettier --check --log-level warn .",
-    "db:check": "drizzle-kit check",
-    "db:generate": "drizzle-kit generate",
-    "db:push": "drizzle-kit push",
-    "db:studio": "drizzle-kit studio",
-    "generate:safe-schemas": "tsx scripts/generateSafeSchemas/generateSafeSchemas.utils.ts",
-    "test": "tsx --test"
-  },
-  "dependencies": {
-    "drizzle-orm": "^0.45.2",
-    "pg": "^8.11.3",
-    "zod": "^4.5.4"
-  },
-  "devDependencies": {
-    "@types/node": "^24.3.1",
-    "@types/pg": "^8.11.5",
-    "drizzle-kit": "^0.31.10",
-    "drizzle-zod": "^0.8.3",
-    "tsc-alias": "^1.8.10",
-    "tsx": "^4.7.0",
-    "typescript": "^5.4.5"
-  },
-  "exports": {
-    "./safe": {
-      "types": "./dist/index.safe.d.ts",
-      "import": "./dist/index.safe.js"
+    "name": "@iron-bro/db",
+    "version": "0.1.0",
+    "description": "Iron Bro signal schema package for Drizzle ORM and PostgreSQL",
+    "type": "module",
+    "sideEffects": false,
+    "files": [
+        "dist"
+    ],
+    "scripts": {
+        "app:build": "npm run generate:safe-schemas && rm -rf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json -f",
+        "code:check-types": "npm run generate:safe-schemas && tsc --noEmit",
+        "code:clean-artifacts": "rm -rf dist src/schemas/generated",
+        "code:lint": "eslint . --ext ts --report-unused-disable-directives",
+        "code:format": "prettier --write --log-level warn .",
+        "code:format:check": "prettier --check --log-level warn .",
+        "db:check": "drizzle-kit check",
+        "db:generate": "drizzle-kit generate",
+        "db:push": "drizzle-kit push",
+        "db:studio": "drizzle-kit studio",
+        "generate:safe-schemas": "tsx scripts/generateSafeSchemas/generateSafeSchemas.utils.ts",
+        "test": "tsx --test"
     },
-    "./restricted": {
-      "types": "./dist/index.restricted.d.ts",
-      "import": "./dist/index.restricted.js"
+    "dependencies": {
+        "drizzle-orm": "^0.45.2",
+        "pg": "^8.11.3",
+        "zod": "^4.5.4"
+    },
+    "devDependencies": {
+        "@types/node": "^24.3.1",
+        "@types/pg": "^8.11.5",
+        "drizzle-kit": "^0.31.10",
+        "drizzle-zod": "^0.8.3",
+        "tsc-alias": "^1.8.10",
+        "tsx": "^4.7.0",
+        "typescript": "^5.4.5"
+    },
+    "exports": {
+        "./safe": {
+            "types": "./dist/index.safe.d.ts",
+            "import": "./dist/index.safe.js"
+        },
+        "./restricted": {
+            "types": "./dist/index.restricted.d.ts",
+            "import": "./dist/index.restricted.js"
+        }
     }
-  }
 }

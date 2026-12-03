@@ -1,18 +1,18 @@
-import { createMcpHandler } from "mcp-handler";
+import { createMcpHandler } from 'mcp-handler';
 
 import {
-  registerGetSets,
-  registerAddSignal,
-  registerGetSignals,
-  registerGetSignalsPremium,
-  registerReport,
-  registerGetReporterProfile,
-  registerCreateReporterProfile,
-} from "../../../mcp";
-import { IRON_BRO_SERVER_INSTRUCTIONS } from "../../../mcp/serverInstructions";
+    registerGetSets,
+    registerAddSignal,
+    registerGetSignals,
+    registerGetSignalsPremium,
+    registerReport,
+    registerGetReporterProfile,
+    registerCreateReporterProfile,
+} from '../../../mcp';
+import { IRON_BRO_SERVER_INSTRUCTIONS } from '../../../mcp/serverInstructions';
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 /**
  * Single MCP Streamable HTTP endpoint. Actual tool registration and logic
@@ -20,19 +20,19 @@ export const dynamic = "force-dynamic";
  * Registration uses the barrel only; no DB access takes place in this route.
  */
 const handler = createMcpHandler(
-  (server) => {
-    registerGetSets(server);
-    registerGetSignals(server);
-    registerGetSignalsPremium(server);
-    registerReport(server);
-    registerAddSignal(server);
-    registerGetReporterProfile(server);
-    registerCreateReporterProfile(server);
-  },
-  {
-    serverInfo: { name: "iron-bro", version: "0.1.0" },
-    instructions: IRON_BRO_SERVER_INSTRUCTIONS,
-  },
+    (server) => {
+        registerGetSets(server);
+        registerGetSignals(server);
+        registerGetSignalsPremium(server);
+        registerReport(server);
+        registerAddSignal(server);
+        registerGetReporterProfile(server);
+        registerCreateReporterProfile(server);
+    },
+    {
+        serverInfo: { name: 'iron-bro', version: '0.1.0' },
+        instructions: IRON_BRO_SERVER_INSTRUCTIONS,
+    },
 );
 
 export { handler as GET, handler as POST };

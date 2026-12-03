@@ -12,13 +12,24 @@ import { reporterProfileRouter } from './routes/user/reporterProfile.js';
 
 /** Backend/server hosts public catalog reads and protected MCP business endpoints. */
 export const createApp = () => {
-  const app = express();
-  app.disable('x-powered-by');
-  app.use(express.json({limit: '32kb'}));
-  app.get('/health', (_req, res) => res.json({status: 'ok'}));
-  // Public UI catalog only: no cookies, API key or MCP report policy.
-  app.use(apiModule.visitor, listSignalsRouter, getSignalRouter, statisticsRouter, listReportersRouter, getReporterRouter, listSetsRouter, getSetRouter, setAnalyticsRouter, booksRouter);
-  app.use(mcpApiBase, mcpRouter);
-  app.use(apiModule.user, reporterProfileRouter);
-  return app;
+    const app = express();
+    app.disable('x-powered-by');
+    app.use(express.json({ limit: '32kb' }));
+    app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+    // Public UI catalog only: no cookies, API key or MCP report policy.
+    app.use(
+        apiModule.visitor,
+        listSignalsRouter,
+        getSignalRouter,
+        statisticsRouter,
+        listReportersRouter,
+        getReporterRouter,
+        listSetsRouter,
+        getSetRouter,
+        setAnalyticsRouter,
+        booksRouter,
+    );
+    app.use(mcpApiBase, mcpRouter);
+    app.use(apiModule.user, reporterProfileRouter);
+    return app;
 };

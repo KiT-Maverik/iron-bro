@@ -8,12 +8,12 @@ All DB imports come exclusively from **`@iron-bro/db/safe`**, including generate
 
 Do **not** copy or re-export all generated `*_Insert_Schema` / `*_Select_Schema` here. They are persistence contracts, not MCP API contracts; they may expose internal columns, defaultable fields, timestamps and ownership/moderation state. Instead, build the narrow input/output shapes from the safe DB schemas and describe each field for the agent.
 
-| Tool | Input | Successful structured output |
-| --- | --- | --- |
-| `get_signals` | `GetSignals_Input_Schema` | `GetSignals_Output_Schema` |
+| Tool                  | Input                            | Successful structured output      |
+| --------------------- | -------------------------------- | --------------------------------- |
+| `get_signals`         | `GetSignals_Input_Schema`        | `GetSignals_Output_Schema`        |
 | `get_signals_premium` | `GetSignalsPremium_Input_Schema` | `GetSignalsPremium_Output_Schema` |
-| `report` | `Report_Input_Schema` | `Report_Output_Schema` |
-| `add_signal` | `AddSignal_Input_Schema` | `AddSignal_Output_Schema` |
+| `report`              | `Report_Input_Schema`            | `Report_Output_Schema`            |
+| `add_signal`          | `AddSignal_Input_Schema`         | `AddSignal_Output_Schema`         |
 
 `ReportRequired_Error_Schema` documents the structured free-request error, separate from a successful `get_signals` output. Its content comes from the canonical `@iron-bro/db/safe` formatter and should be conveyed to the model in an MCP error result (`isError: true`) when a previous free delivery is unfinished.
 
