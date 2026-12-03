@@ -34,27 +34,25 @@ export default function HomePage() {
 
             <main id={content.hero.id}>
                 <section className={styles.hero} aria-labelledby={content.hero.titleId}>
+                    <div className={styles.heroHeadline}>
+                        <div className={styles.eyebrow}>
+                            <span className={styles.greenDot} />
+                            {content.hero.eyebrow}
+                        </div>
+                        <h1 id={content.hero.titleId}>
+                            {content.hero.title.primary} <span>{content.hero.title.accent}</span>
+                        </h1>
+                    </div>
                     <div className={styles.heroInner}>
                         <div className={styles.heroCopy}>
-                            <div className={styles.eyebrow}>
-                                <span className={styles.greenDot} />
-                                {content.hero.eyebrow}
-                            </div>
-                            <h1 id={content.hero.titleId}>
-                                {content.hero.title.primary}
-                                <br />
-                                <span>{content.hero.title.accent}</span>
-                            </h1>
                             <p className={styles.lead}>{content.hero.lead}</p>
                             <p className={styles.muted}>{content.hero.description}</p>
                             <div className={styles.actions}>
                                 <CopyAgentPromptButton
                                     action={content.hero.actions.primary}
+                                    previewAction={content.hero.actions.secondary}
                                     publicApiBaseUrl={content.agentNative.publicCatalogApi.connection.origin.configuredBaseUrl}
                                 />
-                                <a className={styles.secondary} href={content.hero.actions.secondary.href}>
-                                    {content.hero.actions.secondary.label} <span aria-hidden="true">→</span>
-                                </a>
                             </div>
                             <div className={styles.stats}>
                                 {content.hero.stats.map((stat) => (

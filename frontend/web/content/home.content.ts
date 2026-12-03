@@ -38,21 +38,29 @@ export const homePageContent = {
     hero: {
         id: 'top',
         titleId: 'hero-title',
-        eyebrow: 'AI CODE SLOP / AGENT-NATIVE REVIEW SIGNALS',
-        title: { primary: 'Iron Bro', accent: 'Signals.' },
-        lead: 'AI-generated code deserves better questions.',
+        eyebrow: 'AI ENGINEERING / FOR MEATBAGS WITH NLAW',
+        title: { primary: 'Turn your AI into', accent: 'Iron Bro.' },
+        lead: 'Less AI slop. More engineering judgment.',
         description:
-            'A community-powered catalog of engineering signals for reviewing AI-generated code. Not rigid rules. Not automatic verdicts. Context-aware questions informed by real-world feedback.',
+            'Give your coding agent a community-powered catalog of engineering signals, not commandments. Better questions, real evidence, and a meatbag who still gets the final say.',
         actions: {
             primary: {
                 kind: 'copy-agent-prompt',
-                label: 'Copy prompt for your AI agent',
+                label: 'Copy intro prompt',
                 copiedLabel: 'Copied!',
                 successMessage: 'Paste the prompt into your agent chat.',
                 failedLabel: 'Try copying again',
                 fallbackMessage: 'Clipboard access was blocked. Select and copy the prompt below.',
             },
-            secondary: { label: 'Browse signals', href: '/signals' },
+            secondary: {
+                label: 'Or check it first',
+                eyebrow: 'THE PROMPT / BEFORE YOU COPY',
+                title: "Smart meatbag. You don't paste mystery prompts into your AI.",
+                description:
+                    "Here's exactly what you'll copy. Read it first. Trust is earned, even by your future Iron Bro.",
+                copyLabel: 'Copy this prompt',
+                closeLabel: 'Close prompt preview',
+            },
         },
         stats: [
             { value: '22', label: 'engineering domains' },

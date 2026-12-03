@@ -113,7 +113,6 @@ test('navigation and calls to action resolve to existing human pages', () => {
     const links = [
         homePageContent.navbar.brand,
         ...homePageContent.navbar.links,
-        homePageContent.hero.actions.secondary,
         homePageContent.pricing.plans.free.action,
         homePageContent.privacy.action,
         homePageContent.footer.backToTop,
@@ -146,7 +145,10 @@ test('navigation and calls to action resolve to existing human pages', () => {
     assert.ok(homePageContent.hero.actions.primary.copiedLabel);
     assert.ok(homePageContent.hero.actions.primary.successMessage);
     assert.ok(homePageContent.hero.actions.primary.fallbackMessage);
-    assert.equal(homePageContent.hero.actions.secondary.href, '/signals');
+    assert.equal(homePageContent.hero.actions.secondary.label, 'Or check it first');
+    assert.match(homePageContent.hero.actions.secondary.title, /Smart meatbag/);
+    assert.ok(homePageContent.hero.actions.secondary.description);
+    assert.ok(homePageContent.hero.actions.secondary.copyLabel);
     assert.equal(homePageContent.pricing.plans.free.action.href, '/qa');
     assert.equal(homePageContent.privacy.action.href, '/qa');
 });
