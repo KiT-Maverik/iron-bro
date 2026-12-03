@@ -36,8 +36,9 @@ export default function HomePage() {
                 <section className={styles.hero} aria-labelledby={content.hero.titleId}>
                     <div className={styles.heroHeadline}>
                         <div className={styles.eyebrow}>
-                            <span className={styles.greenDot} />
+                            <span className={styles.greenDot} aria-hidden="true" />
                             {content.hero.eyebrow}
+                            <span className={styles.greenDot} aria-hidden="true" />
                         </div>
                         <h1 id={content.hero.titleId}>
                             {content.hero.title.primary} <span>{content.hero.title.accent}</span>
@@ -47,6 +48,17 @@ export default function HomePage() {
                         <div className={styles.heroCopy}>
                             <p className={styles.lead}>{content.hero.lead}</p>
                             <p className={styles.muted}>{content.hero.description}</p>
+                            <div className={styles.quickStart} aria-label="How to get started with Iron Bro">
+                                <div className={styles.quickStartSteps}>
+                                    {content.hero.quickStart.steps.map((step) => (
+                                        <span className={styles.quickStartStep} key={step.number}>
+                                            <span className={styles.quickStartNumber}>{step.number}</span>
+                                            {step.label}
+                                        </span>
+                                    ))}
+                                </div>
+                                <p className={styles.quickStartNote}>{content.hero.quickStart.note}</p>
+                            </div>
                             <div className={styles.actions}>
                                 <CopyAgentPromptButton
                                     action={content.hero.actions.primary}
@@ -103,14 +115,27 @@ export default function HomePage() {
                     </div>
                 </section>
 
-                <div className={styles.motto}>
-                    {content.motto.items.map((item, index) => (
-                        <span key={item} className={styles.mottoItem}>
-                            {index > 0 && <i aria-hidden="true">✳</i>}
-                            <span>{item}</span>
-                        </span>
-                    ))}
-                </div>
+                <section className={styles.tldr} id={content.tldr.id} aria-labelledby={content.tldr.titleId}>
+                    <div className={styles.tldrInner}>
+                        <div className={styles.tldrHeading}>
+                            <h2 id={content.tldr.titleId}>
+                                {content.tldr.title.primary}<span>{content.tldr.title.accent}</span>
+                            </h2>
+                            <p>{content.tldr.subtitle}</p>
+                        </div>
+                        <div className={styles.tldrCards}>
+                            {content.tldr.items.map((item) => (
+                                <article className={styles.tldrCard} key={item.number}>
+                                    <div className={styles.tldrCardHeading}>
+                                        <span className={styles.tldrNumber}>{item.number}</span>
+                                        <h3>{item.title}</h3>
+                                    </div>
+                                    <p>{item.description}</p>
+                                </article>
+                            ))}
+                        </div>
+                    </div>
+                </section>
 
                 <section
                     className={styles.section}
