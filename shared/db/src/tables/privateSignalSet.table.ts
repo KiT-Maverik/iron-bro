@@ -22,7 +22,7 @@ export const PrivateSignalSets_Table = pgTable('private_signal_sets', {
 
 export const PrivateSignalSetMembers_Table = pgTable('private_signal_set_members', {
     setId: uuid('set_id').notNull().references(() => PrivateSignalSets_Table.id, { onDelete: 'cascade' }),
-    signalId: text('signal_id').notNull().references(() => Signals_Table.id, { onDelete: 'restrict' }),
+    signalId: uuid('signal_id').notNull().references(() => Signals_Table.id, { onDelete: 'restrict' }),
 }, table => [
     primaryKey({ columns: [table.setId, table.signalId] }),
     index('private_set_members_signal_idx').on(table.signalId),

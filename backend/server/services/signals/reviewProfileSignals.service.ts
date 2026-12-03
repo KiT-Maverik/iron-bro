@@ -1,4 +1,4 @@
-import { and, asc, eq, gt } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { PrivateSignalSets_Table, ReviewProfiles_Table, SignalSets_Table, Signals_Table } from '@iron-bro/db/restricted';
 import { McpSignalQuery_Schema, type McpSignalQuery } from '@iron-bro/contracts/mcp';
@@ -51,8 +51,10 @@ export async function listReviewProfileSignals(raw: McpSignalQuery, userId: stri
     const after = readSignalCursor(filters);
     const predicates = buildSignalPredicates(effective, privateSetId);
     const rows = await db.select(signalSummaryProjection).from(Signals_Table)
-        .where(and(...predicates, ...(after ? [gt(Signals_Table.id, after)] : [])))
-        .orderBy(asc(Signals_Table.id)).limit((effective.size ?? 10) + 1);
+        .where(and(...predicates, ...(after ? [sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
+            > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`] : [])))
+        .orderBy(asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id))
+        .limit((effective.size ?? 10) + 1);
     const { signals, pagination } = createSignalPage(filters, rows, 0);
     const { cursor: _cursor, ...expanded } = effective;
     // No signal_deliveries, review_checks or delivery/statistics counter writes here.

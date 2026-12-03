@@ -39,10 +39,10 @@ before(async () => {
     ).returning({ id: Users_Table.id });
     if (users.length !== 3) throw new Error('Could not seed integration user identities');
     [freeUser, paidUser, stranger] = users.map(user => user.id);
-    signalId = `IT-${randomUUID()}`;
+    signalId = randomUUID();
     await db.insert(Signals_Table).values({
         id: signalId, name: 'DB integration signal', summary: 'Integration test catalog entry',
-        source: 'human', category: 'security', areas: ['backend'],
+        source: 'human', category: 'SEC', areas: ['backend'],
         problem: 'Test problem', consequences: 'Test consequence',
         detection: 'Test detection', remediation: 'Test remediation',
         exceptions: 'Test exceptions', supportingPublications: null, reporter: null,
@@ -62,7 +62,7 @@ after(async () => { await closeDatabaseConnection(); });
 
 test('fresh-schema Free deliveries: same-key concurrency is idempotent, report gate is enforced, owner isolation holds', async () => {
     const key = randomUUID();
-    const intent = { category: 'security' as const, idempotencyKey: key, size: 1 };
+    const intent = { category: 'SEC' as const, idempotencyKey: key, size: 1 };
     const [firstRaw, replayRaw] = await Promise.all([
         deliverSignals(intent, freeUser, false, 'new'),
         deliverSignals(intent, freeUser, false, 'new'),
@@ -82,7 +82,7 @@ test('fresh-schema Free deliveries: same-key concurrency is idempotent, report g
         .where(eq(SignalStatistics_Table.signalId, signalId));
     assert.equal(stats.find(row => row.parameter === 'delivery' && row.value === 'served')?.count, 1);
     await assert.rejects(deliverSignals({ ...intent, idempotencyKey: randomUUID() }, freeUser, false), unavailable('REPORT_REQUIRED'));
-    await assert.rejects(deliverSignals({ ...intent, category: 'correctness' }, freeUser, false, 'new'), unavailable('IDEMPOTENCY_KEY_REUSED'));
+    await assert.rejects(deliverSignals({ ...intent, category: 'CRS' }, freeUser, false, 'new'), unavailable('IDEMPOTENCY_KEY_REUSED'));
     await assert.rejects(completeReviewSession({ reviewSessionId: first.reviewSessionId! }, freeUser), unavailable('REPORT_REQUIRED'));
     await assert.rejects(getReviewSession({ reviewSessionId: first.reviewSessionId! }, stranger), unavailable('REVIEW_NOT_FOUND'));
     const sharePath = first.sharePath ?? replay.sharePath;
@@ -121,7 +121,7 @@ test('active Premium owner can select a private set through Free get_signals; Fr
 
 test('CI results require current subscription, including after token issuance', async () => {
     const issued = GetReviewSignals_Output_Schema.parse(await deliverSignals({
-        idempotencyKey: randomUUID(), category: 'security', size: 1,
+        idempotencyKey: randomUUID(), category: 'SEC', size: 1,
     }, paidUser, true, 'new'));
     const ci = await issueReviewCiToken({ reviewSessionId: issued.reviewSessionId! }, paidUser);
     const result = await getAuthenticatedCiResults(ci.token, issued.reviewSessionId!);
