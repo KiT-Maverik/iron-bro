@@ -59,7 +59,7 @@ export default async function SharedReviewPage({
                         <dt>Not applicable</dt><dd>{review.notApplicable}</dd>
                         <dt>Human-confirmed</dt><dd>{review.humanConfirmed}</dd>
                     </dl>
-                    <p>The reviewing agent's suspicion is not a confirmed human verdict.
+                    <p>The reviewing agent&apos;s suspicion is not a confirmed human verdict.
                         Withheld, skipped and pending checks are never counted as passing.</p>
                 </div>
             </main>
