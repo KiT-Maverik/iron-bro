@@ -30,6 +30,8 @@ import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.s
 
 const projection = {
     id: Signals_Table.id,
+    index: Signals_Table.index,
+    code: sql<string>`${Signals_Table.category} || '-' || lpad(${Signals_Table.index}::text, greatest(length(${Signals_Table.index}::text), 3), '0')`,
     name: Signals_Table.name,
     summary: Signals_Table.summary,
     source: Signals_Table.source,
@@ -182,12 +184,15 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
 
         // Keyset pagination: one extra row proves that a next page exists without OFFSET.
         const size = input.size ?? 10;
-        const pagePredicates = after ? [...predicates, gt(Signals_Table.id, after)] : predicates;
+        const pagePredicates = after
+            ? [...predicates, sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
+                  > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`]
+            : predicates;
         const rows = await tx
             .select(projection)
             .from(Signals_Table)
             .where(and(...pagePredicates))
-            .orderBy(asc(Signals_Table.id))
+            .orderBy(asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id))
             .limit(size + 1);
         const { signals, pagination } = createSignalPage(input, rows, totalMatches);
 

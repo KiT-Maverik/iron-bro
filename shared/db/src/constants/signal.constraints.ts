@@ -39,24 +39,7 @@ export const signalReporterConstraints = {
     linkedinId: { type: 'string', minLength: 3, maxLength: 100, regex: linkedinIdPattern, normalize: { trim: true } },
 } as const satisfies RefinementConfig;
 
-/** What is wrong: one primary category for every published signal/proposal. */
-export const signalCategoryValues = [
-    'ai-engineering',
-    'architecture',
-    'code-quality',
-    'maintainability',
-    'correctness',
-    'security',
-    'performance',
-    'reliability',
-    'test-quality',
-    'accessibility',
-    'user-experience',
-    'observability',
-    'engineering-efficiency',
-] as const;
-
-/** Immutable, three-letter public code PREFIXES; numbering is a later migration. */
+/** Immutable, three-letter category codes; public numbers are assigned by PostgreSQL. */
 export enum SignalCategoryCode {
     AIE = 'AIE',
     ARC = 'ARC',
@@ -73,22 +56,34 @@ export enum SignalCategoryCode {
     EFC = 'EFC',
 }
 
-export type SignalCategory = (typeof signalCategoryValues)[number];
-export const signalCategoryCodeByCategory = {
-    'ai-engineering': SignalCategoryCode.AIE,
-    'architecture': SignalCategoryCode.ARC,
-    'code-quality': SignalCategoryCode.CDQ,
-    'maintainability': SignalCategoryCode.MNT,
-    'correctness': SignalCategoryCode.CRS,
-    'security': SignalCategoryCode.SEC,
-    'performance': SignalCategoryCode.PRF,
-    'reliability': SignalCategoryCode.RLB,
-    'test-quality': SignalCategoryCode.TST,
-    'accessibility': SignalCategoryCode.ALY,
-    'user-experience': SignalCategoryCode.UXP,
-    'observability': SignalCategoryCode.OBS,
-    'engineering-efficiency': SignalCategoryCode.EFC,
-} as const satisfies Record<SignalCategory, SignalCategoryCode>;
+/** Canonical category code for storage, authoring, MCP, and HTTP. */
+export type SignalCategory = `${SignalCategoryCode}`;
+export const signalCategoryCodeValues = Object.values(SignalCategoryCode) as [
+    SignalCategory, ...SignalCategory[],
+];
+
+/** Labels are presentation metadata, never alternative category identifiers. */
+export const signalCategoryLabels: Readonly<Record<SignalCategory, string>> = {
+    AIE: 'AI engineering',
+    ARC: 'Architecture',
+    CDQ: 'Code Quality',
+    MNT: 'Maintainability',
+    CRS: 'Correctness',
+    SEC: 'Security',
+    PRF: 'Performance',
+    RLB: 'Reliability',
+    TST: 'Test Quality',
+    ALY: 'Accessibility',
+    UXP: 'User Experience',
+    OBS: 'Observability',
+    EFC: 'Engineering Efficiency',
+};
+
+/** Derived public address; never a stored column or relational key. */
+export function formatSignalCode(category: SignalCategory, index: number): string {
+    if (!Number.isSafeInteger(index) || index <= 0) throw new RangeError('Signal index must be a positive safe integer');
+    return `${category}-${String(index).padStart(3, '0')}`;
+}
 
 /** Where to look: one or more review surfaces, independent of the problem category. */
 export const signalAreaValues = [
@@ -124,7 +119,7 @@ export const signalConstraints = {
     name: { type: 'string' },
     summary: { type: 'string' },
     source: { type: 'string', enum: ['human', 'ai'] as const },
-    category: { type: 'string', enum: signalCategoryValues },
+    category: { type: 'string', enum: signalCategoryCodeValues },
     areas: { type: 'array', minItems: 1, items: { type: 'string', enum: signalAreaValues } },
     /**
      * Applicability of the signal to architectural styles (not a review category

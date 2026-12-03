@@ -15,7 +15,7 @@ export const SignalProposals_Table = pgTable(
     {
         id: uuid('id').defaultRandom().primaryKey(),
         status: text('status', { enum: signalProposalConstraints.status.enum }).notNull().default('pending'),
-        approvedSignalId: text('approved_signal_id').references(() => Signals_Table.id, { onDelete: 'restrict' }),
+        approvedSignalId: uuid('approved_signal_id').references(() => Signals_Table.id, { onDelete: 'restrict' }),
         name: text('name').notNull(),
         summary: text('summary').notNull(),
         source: text('source', { enum: signalProposalConstraints.source.enum }).notNull(),

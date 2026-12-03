@@ -6,6 +6,8 @@ import {
     GetSignal_Output_Schema,
     ListSignals_Input_Schema,
     ListSignals_Output_Schema,
+    makeListCursor,
+    parseListCursor,
     ListSignalSets_Output_Schema,
     GetSignalSet_Output_Schema,
     PublicSignalSummary_Schema,
@@ -43,6 +45,8 @@ const reportersEndpoint = new URL(`${apiModule.visitor}${visitorRoute.reporter.i
 const summary = (signal: (typeof mockSignals)[number]) =>
     PublicSignalSummary_Schema.parse({
         id: signal.id,
+        index: signal.index,
+        code: signal.code,
         name: signal.name,
         summary: signal.summary,
         source: signal.source,
@@ -140,21 +144,27 @@ export const signalHandlers = [
 
         const { category, area, setId, limit, cursor } = parsed.data;
         const set = mockSignalSets.find((item) => item.id === setId);
+        const categoryCodes = ListSignals_Input_Schema.shape.category.unwrap().options;
+        const compare = (a: { category: string; index: number; id: string }, b: { category: string; index: number; id: string }) =>
+            categoryCodes.indexOf(a.category as (typeof categoryCodes)[number]) -
+                categoryCodes.indexOf(b.category as (typeof categoryCodes)[number]) ||
+            a.index - b.index || a.id.localeCompare(b.id);
+        const after = cursor ? parseListCursor(cursor, parsed.data) : null;
         const matching = mockSignals
             .filter(
                 (signal) =>
                     (!category || signal.category === category) &&
                     (!area || signal.areas.includes(area)) &&
                     (!setId || (set ? set.signalIds.includes(signal.id) : false)) &&
-                    (!cursor || signal.id > cursor),
+                    (!after || compare(signal, after) > 0),
             )
-            .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+            .sort(compare);
 
         const page = matching.slice(0, limit);
         return HttpResponse.json(
             ListSignals_Output_Schema.parse({
                 signals: page.map(summary),
-                nextCursor: matching.length > limit ? (page[page.length - 1]?.id ?? null) : null,
+                nextCursor: matching.length > limit ? makeListCursor(page[page.length - 1]!, parsed.data) : null,
             }),
         );
     }),

@@ -1,0 +1,66 @@
+name: Signal Database Integration
+
+on:
+    pull_request:
+        branches: [develop, master]
+        types: [opened, synchronize, reopened, ready_for_review]
+        paths:
+            - 'shared/db/**'
+            - 'backend/server/lib/postgres.ts'
+            - '.github/workflows/signal-db-integration.yml'
+
+permissions:
+    contents: read
+
+jobs:
+    postgres:
+        name: Fresh PostgreSQL Schema and Production Checks
+        if: ${{ github.event.pull_request.draft == false }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 35
+        env:
+            CI: 'true'
+            NEXT_TELEMETRY_DISABLED: '1'
+        services:
+            postgres:
+                image: postgres:16-alpine
+                env:
+                    POSTGRES_USER: postgres
+                    POSTGRES_PASSWORD: postgres
+                    POSTGRES_DB: iron_bro_ci
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U postgres -d iron_bro_ci"
+                    --health-interval 10s
+                    --health-timeout 5s
+                    --health-retries 5
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+
+            - name: Install locked dependencies
+              run: npm ci --no-audit --no-fund
+
+            - name: Build shared dependencies
+              run: npm run app:build:dependencies
+
+            - name: Test generated Drizzle baseline and triggers against disposable PostgreSQL
+              env:
+                  IRON_BRO_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/iron_bro_ci
+              run: npm run -w @iron-bro/db test
+
+            - name: Run full workspace test suite
+              run: npm test
+
+            - name: Build production backend
+              run: npm run -w @iron-bro/server app:build
+
+            - name: Build production frontend
+              run: npm run -w @iron-bro/web app:build

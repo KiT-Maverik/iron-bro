@@ -57,7 +57,7 @@ describe('reusable entity constraints', () => {
         for (const status of reportedCheckStatuses) {
             assert.equal(
                 ReviewReportItem_Schema.safeParse({
-                    signalId: 'CI-001',
+                    signalId: '00000000-0000-4000-8000-000000000001',
                     checkStatus: status,
                     finding: status === 'checked' ? 'not-found' : status,
                     userVerdict: status === 'checked' ? 'withheld' : status,

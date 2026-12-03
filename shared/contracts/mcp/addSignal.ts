@@ -14,7 +14,7 @@ const authoring = SignalProposalAuthoring_Schema.omit({
     approvedSignalId: true,
     createdAt: true,
     reviewedAt: true,
-});
+}).strict();
 
 const attributionConsent = z
     .boolean()
@@ -83,6 +83,11 @@ export const AddSignal_Input_Schema = authoring
                 'Required decision: at least one {title, link} source, or explicit null if none are available. Never omit or invent references.',
             ),
     })
+    .refine(
+        (value) => value.areas.length > 0 && new Set(value.areas).size === value.areas.length &&
+            (!value.areas.includes('cross-cutting') || value.areas.length === 1),
+        { path: ['areas'], message: 'Areas must be non-empty and unique; cross-cutting must be used alone' },
+    )
     .describe(
         'Propose a NEW candidate engineering signal for editorial review. This does not publish a signal. Check for duplicates and taxonomy fit; if no category/area fits, propose an extension to the human instead of misclassifying. Support with evidence when possible and explicitly decide on supporting publications and whether to link this proposal to the authenticated reporter account.',
     );

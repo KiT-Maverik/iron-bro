@@ -1,8 +1,9 @@
 export {
     signalConstraints,
-    signalCategoryValues,
+    signalCategoryCodeValues,
+    signalCategoryLabels,
+    formatSignalCode,
     signalAreaValues,
-    signalCategoryCodeByCategory,
     SignalCategoryCode,
     technologyFacetKeys,
     supportingPublicationConstraints,

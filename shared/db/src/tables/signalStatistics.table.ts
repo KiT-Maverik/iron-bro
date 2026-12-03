@@ -1,5 +1,5 @@
 import { sql, inArray } from 'drizzle-orm';
-import { bigint, check, pgTable, primaryKey, text } from 'drizzle-orm/pg-core';
+import { bigint, check, pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-core';
 
 import {
     reportPlaceholderValues,
@@ -13,7 +13,7 @@ import { Signals_Table } from './signal.table';
 export const SignalStatistics_Table = pgTable(
     'signal_statistics',
     {
-        signalId: text('signal_id')
+        signalId: uuid('signal_id')
             .notNull()
             .references(() => Signals_Table.id, { onDelete: 'cascade' }),
         parameter: text('parameter', { enum: signalStatisticParameters }).notNull(),

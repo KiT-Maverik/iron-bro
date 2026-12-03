@@ -30,7 +30,7 @@ export default async function SignalsPage({ searchParams }: PageProps) {
     const params = await searchParams;
     const setId = typeof params.setId === 'string' && params.setId.trim() ? params.setId.trim() : undefined;
     const area = validArea(params.area) ?? undefined;
-    const category = validCategory(params.category) ?? (setId || area ? undefined : 'architecture');
+    const category = validCategory(params.category) ?? (setId || area ? undefined : 'ARC');
 
     let catalog = (
         <SignalCatalog

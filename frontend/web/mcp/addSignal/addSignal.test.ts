@@ -11,7 +11,7 @@ test('add_signal fails closed without publishing an unreviewed proposal', async 
             name: 'Noisy generated tests',
             summary: 'Too much unrelated testing logic',
             source: 'ai',
-            category: 'test-quality',
+            category: 'TST',
             areas: ['tests', 'frontend'],
             architectureStyles: ['microfrontends'],
             languages: ['typescript'],

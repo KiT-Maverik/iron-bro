@@ -8,11 +8,11 @@ test('statistics client validates and uses public credential-free GET', async ()
     const fake: typeof fetch = async (url, init) => {
         assert.equal(
             String(url),
-            `https://api.example.com${apiModule.visitor}${visitorRoute.signal.statistics('CI-001')}`,
+            `https://api.example.com${apiModule.visitor}${visitorRoute.signal.statistics('00000000-0000-4000-8000-000000000001')}`,
         );
         assert.equal(init?.credentials, 'omit');
-        return new Response(JSON.stringify({ signalId: 'CI-001', available: false, buckets: [] }), { status: 200 });
+        return new Response(JSON.stringify({ signalId: '00000000-0000-4000-8000-000000000001', available: false, buckets: [] }), { status: 200 });
     };
-    const result = await getSignalStatistics({ id: 'CI-001' }, { baseUrl: 'https://api.example.com', fetcher: fake });
-    assert.deepEqual(result, { signalId: 'CI-001', available: false, buckets: [] });
+    const result = await getSignalStatistics({ id: '00000000-0000-4000-8000-000000000001' }, { baseUrl: 'https://api.example.com', fetcher: fake });
+    assert.deepEqual(result, { signalId: '00000000-0000-4000-8000-000000000001', available: false, buckets: [] });
 });
