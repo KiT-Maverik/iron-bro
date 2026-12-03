@@ -1,16 +1,18 @@
-# Editorial signal-set data seeds
+# Editorial catalog seeds
 
-These are **data seeds**, not Drizzle schema migrations. Reviewed books, corporate publication groups, and standards-based sources each have one file in the flat `db-migrations/signal-sets/` directory. Each book also has one bibliographic TypeScript seed in `db-migrations/books/`. The export is an insert-compatible `SignalSet_Insert` object. Its `id` is a UUIDv4 **generated once and committed to source control**.
+The canonical [57-set registry](signal-sets/index.ts) provides stable `SignalSetSlug` values (21 book sets, 29 corporate sets, 6 standards sets and the Uncle Bob aggregate). Every Signal Set has a unique editorial slug and a **PostgreSQL-generated UUID**. There are no hardcoded UUIDs or membership arrays in authored seed modules.
 
-Current `signal_sets.id` is a PostgreSQL `text` primary key, so UUID strings are valid without a database schema change. `books.signal_set_id` also uses `text`. Do not change the database schema or decide the future format of **signal** IDs as part of these seeds.
+- `signal-sets/<slug>.ts`: typed `SignalSetSeed` with `slug`, `name` and optional description only; no `id`.
+- `books/<slug>.ts`: typed `BookSeed` with its own unique `slug`, metadata and a typed `signalSetSlug`; no `id` or `signalSetId`.
+- `importCatalog.ts`: internal transactional loader resolves or creates all sets by slug, reads `RETURNING id`, inserts/updates linked books, and materializes reviewed `SignalSetSlug[]` memberships through a relational join table. It is not an API endpoint or an automatic deployment task.
+- Published signal authoring uses a unique `slug`, category code, explicit provenance, zero or many evidence-backed set slugs and **no `id`, `index` or stored `code`**.
+- For the Uncle Bob aggregate, refresh the deduplicated union of matching Robert C. Martin book-set members after inserting reviewed signals. This is not a new book.
 
-Each `signalIds: []` is intentionally empty. Membership must be curated **later**, from reviewed signal documents *and* `supportingPublications`, including signals created for another source or located in another directory. Never infer a set's membership solely from the signal's directory, source-derived ID prefix, or coincidental keyword matches. A signal may belong to multiple book sets.
-
-Book records are `Book_Insert`-compatible default exports. Each imports `signalSetId` from the matching signal-set module rather than duplicating UUID literals. Database-generated `books.id` is intentionally omitted; `slug` is the unique stable key for future upserts. **Import order: signals → signal sets → books.** Validate book data with `BookAuthoring_Schema` and verify its referenced set before insert. Book membership is stored only in `signal_sets.signalIds`; bibliographic citations remain in `signals.supportingPublications`.
+The database is currently empty. Only a fresh Drizzle schema/bootstrap is supported; legacy migration scripts and backwards compatibility are unnecessary. No import runs merely because these modules exist. For field ownership and security boundaries see [the DB audit](../docs/audits/db-owned-fields-and-slugs.md).
 
 Source provenance: the *Effective TypeScript* review used its author-maintained companion repository, not complete book text; the *Designing Data-Intensive Applications* review used a July 2016 early release rather than the final March 2017 edition. *Clean Code* first and second editions are distinct records (second released in 2025, copyright 2026). Unsupported optional fields, including cover images, are deliberately omitted.
 
-The import script is **not implemented in this change**. When added, it should load the default exports, validate their shape and unique UUIDs, verify every populated signal ID exists in `signals`, and upsert the sets transactionally. No records are inserted by adding these files.
+The catalog import library exists in [importCatalog.ts](importCatalog.ts); run it only through an explicitly authorized deployment process using a trusted DB connection. It does not write data automatically.
 
 **Current inventory: 57 sets — 21 books, 29 companies, 6 standards-based sets (5 focused OWASP publications + WCAG 2.2), and 1 cross-book author aggregate.**
 
@@ -19,7 +21,7 @@ The import script is **not implemented in this change**. When added, it should l
 - [`unclebob-signals.ts`](signal-sets/unclebob-signals.ts) — an **aggregate signal set**, not a new bibliographic book record. It collects the distinct signals supported by **any book authored by Robert C. Martin (Uncle Bob)** in the curated book catalog. The currently represented source sets are [Clean Code (1st edition)](signal-sets/clean-code-1e.ts), [Clean Code (2nd edition)](signal-sets/clean-code-2e.ts), [Clean Architecture](signal-sets/clean-architecture.ts), and [The Clean Coder](signal-sets/the-clean-coder.ts). Extend this source list when additional Robert C. Martin book sets are curated.
 - **Membership rule:** after reviewed signal seeds have been inserted and their UUIDs returned, this aggregate receives the **deduplicated union** of the four underlying book-set memberships (plus any future qualifying Robert C. Martin book sets). A signal supported by two editions appears **once** in the aggregate. It may simultaneously belong to other author, company, or standard sets.
 - Membership is determined from actual reviewed `supportingPublications` and author/source attribution, not by directory name, generic similarity to Clean Code ideas, an individual's employment, or a guessed legacy signal ID. This set does **not** imply any endorsement by Robert C. Martin.
-- The typed seed intentionally starts with `signalIds: []`. Current PostgreSQL `signal_sets` does **not** support nested sets, and signal UUIDs are unavailable until signal insertion. The future importer must materialize the union into `signal_sets.signal_ids`; do **not** store set-to-set references or pre-issue signal UUIDs in this file.
+- Each constituent book set is linked through `signal_set_members` after the signal UUID has been allocated. The aggregate is materialized from the distinct union of the relevant book memberships, not a seed array or set-to-set reference.
 
 ## Book source mapping (21 books and 21 book records)
 

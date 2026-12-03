@@ -13,6 +13,8 @@ const book = {
 test('book authoring requires a set, title, slug, description and authors', () => {
     assert.equal(BookAuthoring_Schema.safeParse(book).success, true);
     assert.equal(BookAuthoring_Schema.safeParse({ ...book, signalSetId: undefined }).success, false);
+    assert.equal(BookAuthoring_Schema.safeParse({ ...book, id: '11111111-1111-4111-8111-111111111111' }).success, false);
+    assert.equal(BookAuthoring_Schema.safeParse({ ...book, createdAt: new Date() }).success, false);
     assert.equal(BookAuthoring_Schema.safeParse({ ...book, authors: [] }).success, false);
     assert.equal(BookAuthoring_Schema.safeParse({ ...book, authors: [' '] }).success, false);
     assert.equal(BookAuthoring_Schema.safeParse({ ...book, slug: '../unsafe' }).success, false);

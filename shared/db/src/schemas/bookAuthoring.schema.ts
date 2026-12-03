@@ -13,7 +13,7 @@ const optionalWebUrl = z
     .optional();
 
 /** Editorial validation for a book, before inserting into the catalog. */
-export const BookAuthoring_Schema = Book_Insert_Schema.safeExtend({
+export const BookAuthoring_Schema = Book_Insert_Schema.omit({ id: true, createdAt: true, updatedAt: true }).safeExtend({
     slug: z
         .string()
         .trim()
@@ -30,6 +30,6 @@ export const BookAuthoring_Schema = Book_Insert_Schema.safeExtend({
     isbn: z.string().trim().min(1).max(32).nullable().optional(),
     publicationYear: z.number().int().min(1).max(9999).nullable().optional(),
     signalSetId: z.uuid(),
-});
+}).strict();
 
 export type BookAuthoring = z.infer<typeof BookAuthoring_Schema>;

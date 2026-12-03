@@ -7,8 +7,9 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | Table                   | Meaning                                                                                                                         |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `signals`               | Published and editorially approved signal definitions                                                                           |
-| `signal_sets`           | Curated cross-category groupings with stable `id`, `name`, optional `description`, and `signal_ids uuid[]`                      |
-| `books`                 | Bibliographic records with title, authors, cover, link and exactly one required `signal_set_id`                                 |
+| `signal_sets`           | Curated groups with database-generated UUID `id` and unique editorial `slug`                                                         |
+| `signal_set_members`    | Many-to-many set ↔ signal membership (two UUID FKs and composite primary key)                                                    |
+| `books`                 | Bibliographic records with unique `slug` and one required UUID `signal_set_id`                                               |
 | `signal_set_statistics` | One lifetime `delivery_count` counter per set; every successful signals-page request counts once                                |
 | `signal_proposals`      | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved              |
 | `users`                 | Identity from OAuth issuer + subject, without passwords or access tokens                                                        |
@@ -27,23 +28,19 @@ may exist without a book, but a book cannot exist without its set. The set ID
 is stored on `books` (not on `signal_sets`).
 
 Book signal membership is represented by `books.signal_set_id` →
-`signal_sets.signal_ids`. Signals can appear in multiple sets without
-an additional join table. Bibliographic evidence remains in
+`signal_set_members(set_id, signal_id)`. A signal may belong to zero, one or many sets; duplicate memberships are blocked by the composite primary key. Bibliographic evidence remains in
 `signals.supporting_publications` for books, articles, and other sources.
 No separate book-to-signal relationship type is maintained.
 `BookAuthoring_Schema` validates book metadata before insertion.
 
-For existing installations, inspect and apply `scripts/migrateBooksLibrary.sql`
-after a backup. Fresh installations can use the canonical Drizzle schema.
-No live migration or book import is performed by this repository change.
+The current database is empty. Generate and apply the canonical Drizzle schema only to a new PostgreSQL database. Do not apply legacy migration/backfill scripts. No live import is performed by this repository change.
 
 ## Set-specific review analytics
 
 `review_sessions.signal_set_id` is a nullable foreign key to `signal_sets`,
 populated on future MCP deliveries explicitly requested with a setId. Historic
 sessions remain NULL; never infer historical set attribution from signal overlap.
-For existing installations, apply `scripts/migrateSetReviewAttribution.sql`
-before deploying backend writes.
+The set foreign key is now a UUID. Install it through the canonical fresh-schema bootstrap.
 
 The analytics route counts review checks for sessions launched with this set,
 rather than the global lifetime statistics of included signals. Set page requests
