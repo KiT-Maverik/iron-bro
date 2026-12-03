@@ -172,6 +172,13 @@ test(
             assert.equal((await client.query<{ count: string }>('SELECT count(*) FROM books')).rows[0]!.count, '21');
             const before = resolved['clean-code-1e'];
 
+            // A proposal can create the publication first; editorial import must
+            // adopt the slug without allocating a second UUID or clearing richer metadata.
+            const [proposedArticle] = (await client.query<{ id: string }>(
+                "INSERT INTO publications (slug,type,title,url,year) VALUES " +
+                "('submitted-proposal-article','article','Source article','https://example.org/source',2025) RETURNING id",
+            )).rows;
+            assert.ok(proposedArticle);
             const publications = [
                 { slug: 'integration-book-source', type: 'book' as const, title: 'Source book', year: 2024 },
                 {
@@ -207,6 +214,12 @@ test(
                 'both published sources have a single reusable row',
             );
             assert.equal(sources.rowCount, 3, 'one book reused by two signals and an article on one');
+            const [adopted] = (await client.query<{id:string;slug:string;year:number|null}>(
+                "SELECT id,slug,year FROM publications WHERE url='https://example.org/source'",
+            )).rows;
+            assert.equal(adopted!.id,proposedArticle!.id,'trusted import preserves an existing publication UUID');
+            assert.equal(adopted!.slug,'integration-article-source','editorial slug replaces submitted slug');
+            assert.equal(adopted!.year,2025,'omitted seed year must not erase validated proposal metadata');
             await client.query(verifySql); // normal restart after persisted signals is read-only
             assert.deepEqual(new Set(sources.rows.map((row) => row.type)), new Set(['book', 'article']));
             assert.equal(after['clean-code-1e'], before, 'slug upsert must preserve original DB-owned UUID');
