@@ -1,6 +1,6 @@
-# Book signal-set data seeds
+# Editorial signal-set data seeds
 
-These are **data seeds**, not Drizzle schema migrations. Each reviewed book has one file in the flat `db-migrations/signal-sets/` directory. The export is an insert-compatible `SignalSet_Insert` object. Its `id` is a UUIDv4 **generated once and committed to source control**.
+These are **data seeds**, not Drizzle schema migrations. Reviewed books and corporate publication groups each have one file in the flat `db-migrations/signal-sets/` directory. The export is an insert-compatible `SignalSet_Insert` object. Its `id` is a UUIDv4 **generated once and committed to source control**.
 
 Current `signal_sets.id` is a PostgreSQL `text` primary key, so UUID strings are valid without a database schema change. `books.signal_set_id` also uses `text`. Do not change the database schema or decide the future format of **signal** IDs as part of these seeds.
 
@@ -8,7 +8,7 @@ Each `signalIds: []` is intentionally empty. Membership must be curated **later*
 
 The import script is **not implemented in this change**. When added, it should load the default exports, validate their shape and unique UUIDs, verify every populated signal ID exists in `signals`, and upsert the sets transactionally. No records are inserted by adding these files.
 
-## Source mapping (21 books)
+## Book source mapping (21 books)
 
 - [`a-philosophy-of-software-design.ts`](signal-sets/a-philosophy-of-software-design.ts) — A Philosophy of Software Design (2018) — [Analysis](../docs/book-analysis/a-philosophy-of-software-design-2018.md)
 - [`antipatterns-1998.ts`](signal-sets/antipatterns-1998.ts) — AntiPatterns: Refactoring Software, Architectures, and Projects in Crisis (1998) — [Analysis](../docs/books/antipatterns-1998/ANALYSIS.md)
@@ -31,3 +31,7 @@ The import script is **not implemented in this change**. When added, it should l
 - [`working-effectively-with-legacy-code.ts`](signal-sets/working-effectively-with-legacy-code.ts) — Working Effectively with Legacy Code — [Analysis](../signals/legacy-code/README.md)
 - [`xunit-test-patterns.ts`](signal-sets/xunit-test-patterns.ts) — xUnit Test Patterns (2007) — [Analysis](../docs/books/xunit-test-patterns/ANALYSIS.md)
 - [`your-code-as-a-crime-scene.ts`](signal-sets/your-code-as-a-crime-scene.ts) — Your Code as a Crime Scene (2015) — [Analysis](../docs/books/your-code-as-a-crime-scene-2015/ANALYSIS.md)
+
+## Company-publication source mapping (21 groups)
+
+See [Corporate publication signal sets](COMPANY-SOURCES.md) for the 21 companies, primary publication links, relevant prior PRs, attribution caveats, and candidate signals for later manual verification. Corporate and book seeds share the same flat directory and the same `SignalSet_Insert` contract.
