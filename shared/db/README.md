@@ -139,6 +139,13 @@ The report content is intended primarily for **aggregate signal frequency and us
 
 ## Normalized publications and explicit attribution
 
+A publication with a canonical HTTP(S) URL is unique by **(type, URL)**. Subsequent submissions with the
+same identity enrich missing optional metadata without changing existing values; incompatible metadata or
+changed title returns an explicit conflict for editorial resolution, not a second publication. Distinct
+editions must have distinct edition URLs or be curated separately without shared URLs. Trusted imports
+reuse existing proposal sources, retain DB-issued UUIDs and adopt the editorial slug.
+
+
 `publications` stores reusable, typed bibliography with a DB-generated UUID, unique editorial
 `slug`, `publication_type` (book/article), `title`, optional URL/year/publisher/authors and
 `created_at`. `signal_publications` and `signal_proposal_publications` enforce M:N relations

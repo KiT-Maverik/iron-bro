@@ -629,7 +629,10 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
     });
 }
 
-/** A shared proposal-source identity uses its canonical URL, or metadata when URL is absent. */
+/** URL and publication type are a canonical external source identity, independent
+ * of optional disclosures (year, authors etc.). Distinct editions need distinct
+ * URLs or editorial resolution; they are never silently conflated.
+ */
 function proposalPublicationSlug(publication: {
     type: string;
     title: string;
@@ -638,15 +641,12 @@ function proposalPublicationSlug(publication: {
     publisher?: string | null;
     authors?: string[] | null;
 }) {
-    // A URL alone is not an identity: editions, titles, author/publisher and type matter.
-    const key = JSON.stringify([
-        publication.type,
-        publication.title,
-        publication.url ? new URL(publication.url).href : null,
-        publication.year ?? null,
-        publication.publisher ?? null,
-        publication.authors ?? null,
-    ]);
+    const key = publication.url
+        ? JSON.stringify([publication.type, new URL(publication.url).href])
+        : JSON.stringify([
+              publication.type, publication.title, publication.year ?? null,
+              publication.publisher ?? null, publication.authors ?? null,
+          ]);
     return 'submitted-' + createHash('sha256').update(key).digest('hex');
 }
 
@@ -679,41 +679,59 @@ export async function proposeSignal(raw: AddSignalApi_Request, userId: string) {
             const metadata = {
                 type: source.type,
                 title: source.title,
-                url: source.url ?? null,
+                url: source.url ? new URL(source.url).href : null,
                 year: source.year ?? null,
                 publisher: source.publisher ?? null,
                 authors: source.authors ?? null,
             };
-            // Share a matching trusted publication even if its editorial slug differs
-            // from the server-generated proposal slug. Never deduplicate by title alone.
+            // Serialize canonical URL identity across partial and concurrent submissions.
+            // Metadata enrichment is allowed only when the stored field is missing.
             await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${slug}, 0))`);
-            const sameUrlCandidates = metadata.url
-                ? await tx.select().from(Publications_Table).where(eq(Publications_Table.url, metadata.url))
-                : [];
-            const identical = (candidate: typeof Publications_Table.$inferSelect) =>
-                Object.entries(metadata).every(
-                    ([key, value]) =>
-                        JSON.stringify(candidate[key as keyof typeof candidate] ?? null) === JSON.stringify(value),
-                );
-            let stored = sameUrlCandidates.find(identical);
-            if (!stored) {
-                await tx
-                    .insert(Publications_Table)
-                    .values({ slug, ...metadata })
-                    .onConflictDoNothing();
-                const [resolved] = await tx
-                    .select()
-                    .from(Publications_Table)
-                    .where(eq(Publications_Table.slug, slug))
-                    .limit(1);
+            const [existing] = metadata.url
+                ? await tx.select().from(Publications_Table)
+                    .where(and(eq(Publications_Table.type, metadata.type),
+                        eq(Publications_Table.url, metadata.url))).for('update').limit(1)
+                : await tx.select().from(Publications_Table)
+                    .where(eq(Publications_Table.slug, slug)).for('update').limit(1);
+            let stored = existing;
+            if (stored) {
+                if (stored.title !== metadata.title || stored.type !== metadata.type) {
+                    throw new McpHttpError(409, 'PUBLICATION_CONFLICT',
+                        'This URL belongs to a different title or edition; provide edition-specific evidence');
+                }
+                const enrich: Partial<typeof metadata> = {};
+                for (const field of ['year', 'publisher', 'authors'] as const) {
+                    const provided = metadata[field];
+                    const saved = stored[field];
+                    if (provided == null) continue;
+                    if (saved != null && JSON.stringify(saved) !== JSON.stringify(provided)) {
+                        throw new McpHttpError(409, 'PUBLICATION_CONFLICT',
+                            'Publication metadata conflicts with an existing source; editorial resolution required');
+                    }
+                    if (saved == null) {
+                        // All fields are nullable in the DB; type-safe updates are explicit below.
+                        if (field === 'year') enrich.year = metadata.year;
+                        if (field === 'publisher') enrich.publisher = metadata.publisher;
+                        if (field === 'authors') enrich.authors = metadata.authors;
+                    }
+                }
+                if (Object.keys(enrich).length) {
+                    const [updated] = await tx.update(Publications_Table).set(enrich)
+                        .where(eq(Publications_Table.id, stored.id)).returning();
+                    if (!updated) throw new Error('Publication enrichment failed');
+                    stored = updated;
+                }
+            } else {
+                await tx.insert(Publications_Table).values({ slug, ...metadata }).onConflictDoNothing();
+                const [resolved] = await tx.select().from(Publications_Table)
+                    .where(eq(Publications_Table.slug, slug)).limit(1);
+                if (!resolved) throw new McpHttpError(409, 'PUBLICATION_CONFLICT',
+                    'Source identity collides with a different editorial publication');
+                if (resolved.title !== metadata.title || resolved.type !== metadata.type
+                    || resolved.url !== metadata.url) {
+                    throw new McpHttpError(409, 'PUBLICATION_CONFLICT', 'Conflicting source identity');
+                }
                 stored = resolved;
-            }
-            if (!stored || !identical(stored)) {
-                throw new McpHttpError(
-                    409,
-                    'PUBLICATION_CONFLICT',
-                    'Conflicting publication identity; editorial reconciliation is required',
-                );
             }
             await tx
                 .insert(SignalProposalPublications_Table)

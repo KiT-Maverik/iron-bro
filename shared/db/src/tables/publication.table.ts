@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, integer, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { check, integer, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 /** A reusable cited source, independent from curated books and Signal Sets. */
 export const PublicationType_Enum = pgEnum('publication_type', ['book', 'article']);
 export const Publications_Table = pgTable(
@@ -16,6 +16,8 @@ export const Publications_Table = pgTable(
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     },
     (table) => [
+        // One canonical URL per publication type. Distinct editions need distinct URLs or explicit editorial reconciliation.
+        uniqueIndex('publications_type_url_uq').on(table.type, table.url),
         check(
             'publications_slug_format',
             sql`${table.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$' AND length(${table.slug}) <= 160`,

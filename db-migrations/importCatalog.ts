@@ -156,28 +156,42 @@ export async function importReviewedCatalog(
             const metadata = {
                 type: source.type,
                 title: source.title,
-                url: source.url ?? null,
+                url: source.url ? new URL(source.url).href : null,
                 year: source.year ?? null,
                 publisher: source.publisher ?? null,
                 authors: source.authors ?? null,
             };
-            await tx
-                .insert(Publications_Table)
-                .values({ slug: source.slug, ...metadata })
-                .onConflictDoNothing();
-            const [stored] = await tx
-                .select()
-                .from(Publications_Table)
-                .where(eq(Publications_Table.slug, source.slug))
-                .limit(1);
-            if (
-                !stored ||
-                Object.entries(metadata).some(
-                    ([key, value]) =>
-                        JSON.stringify(stored[key as keyof typeof stored] ?? null) !== JSON.stringify(value),
-                )
-            ) {
+            // The external proposal may have introduced this source first. Reuse its
+            // database-owned UUID and promote its slug to the trusted editorial identity.
+            const urlKey = metadata.url
+                ? JSON.stringify([metadata.type, metadata.url])
+                : JSON.stringify([metadata.type, metadata.title, metadata.year,
+                    metadata.publisher, metadata.authors]);
+            await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${urlKey}, 0))`);
+            const [sameUrl] = metadata.url
+                ? await tx.select().from(Publications_Table)
+                    .where(sql`${Publications_Table.type} = ${metadata.type}
+                        AND ${Publications_Table.url} = ${metadata.url}`).for('update').limit(1)
+                : [];
+            const [sameSlug] = await tx.select().from(Publications_Table)
+                .where(eq(Publications_Table.slug, source.slug)).for('update').limit(1);
+            if (sameUrl && sameSlug && sameUrl.id !== sameSlug.id) {
                 throw new Error(`Conflicting publication identity for slug: ${source.slug}`);
+            }
+            const stored = sameSlug ?? sameUrl;
+            if (stored) {
+                const incompatible = Object.entries(metadata).some(([key, value]) => {
+                    const saved = stored[key as keyof typeof stored];
+                    return saved != null && value != null
+                        && JSON.stringify(saved) !== JSON.stringify(value);
+                });
+                if (incompatible || stored.type !== metadata.type || stored.title !== metadata.title) {
+                    throw new Error(`Conflicting publication identity for slug: ${source.slug}`);
+                }
+                await tx.update(Publications_Table).set({ ...metadata, slug: source.slug })
+                    .where(eq(Publications_Table.id, stored.id));
+            } else {
+                await tx.insert(Publications_Table).values({ slug: source.slug, ...metadata });
             }
         }
         for (const reviewed of uniqueReviewedSignals) {
