@@ -144,6 +144,10 @@ same identity enrich missing optional metadata without changing existing values;
 changed title returns an explicit conflict for editorial resolution, not a second publication. Distinct
 editions must have distinct edition URLs or be curated separately without shared URLs. Trusted imports
 reuse existing proposal sources, retain DB-issued UUIDs and adopt the editorial slug.
+For a trusted re-import, an omitted or null source URL means **no new URL
+information**, not a request to delete the existing canonical URL. The importer
+preserves the stored URL, UUID and existing associations; an explicit conflicting
+URL is rejected. There is no implicit URL-deletion operation in catalog import.
 
 `publications` stores reusable, typed bibliography with a DB-generated UUID, unique editorial
 `slug`, `publication_type` (book/article), `title`, optional URL/year/publisher/authors and
