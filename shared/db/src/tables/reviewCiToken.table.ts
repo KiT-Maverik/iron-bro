@@ -18,3 +18,5 @@ export const ReviewCiTokens_Table = pgTable('review_ci_tokens', {
     check('review_ci_tokens_hash_valid', sql`${table.tokenHash} ~ '^[a-f0-9]{64}$'`),
 ]);
 export type ReviewCiToken_Select = typeof ReviewCiTokens_Table.$inferSelect;
+
+export type ReviewCiToken_Insert = typeof ReviewCiTokens_Table.$inferInsert;

@@ -16,4 +16,4 @@ export type { ReporterProfile_Select, ReporterProfile_Insert } from './reporterP
 
 export type { PrivateSignalSet_Select, PrivateSignalSet_Insert } from './privateSignalSet.table';
 
-export type { ReviewCiToken_Select } from './reviewCiToken.table';
+export type { ReviewCiToken_Select, ReviewCiToken_Insert } from './reviewCiToken.table';
