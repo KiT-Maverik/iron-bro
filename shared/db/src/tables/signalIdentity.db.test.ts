@@ -55,7 +55,12 @@ async function withSchema(run: (db: Client, schema: string) => Promise<void>) {
     try {
         await db.query('CREATE SCHEMA "' + schema + '"');
         await db.query('SET search_path TO "' + schema + '", public');
-        for (const statement of generatedStatements()) await db.query(statement);
+        // Drizzle explicitly qualifies some enums as "public"; remap those only
+        // into the disposable schema so tests cannot create global objects.
+        for (const statement of generatedStatements()) {
+            const isolated = statement.replaceAll('"public".', '"' + schema + '".');
+            await db.query(isolated);
+        }
         await run(db, schema);
     } finally {
         await db.query('ROLLBACK').catch(() => undefined);

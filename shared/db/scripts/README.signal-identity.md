@@ -46,10 +46,14 @@ INSERT to `signals`.
      -f shared/db/scripts/installSignalIndexAllocation.sql
    ```
 
-3. Confirm that `signal_category_counters` exists and that
+3. The backend runs a **blocking startup preflight** in `backend/server/lib/postgres.ts`:
+   it verifies the counter relation and both enabled trigger registrations.
+   Without them, the backend refuses to start, rather than serving a broken
+   API or attempting application-side index allocation.
+4. Confirm that `signal_category_counters` exists and that
    `signals_allocate_index_before_insert` and
    `signals_immutable_address_before_update` are installed.
-4. Verify two `ARC` inserts receive indices 1 and 2, while the first
+5. Verify two `ARC` inserts receive indices 1 and 2, while the first
    `SEC` insert receives 1. Do this on a disposable database.
 
 The SQL bootstrap **refuses nonempty `signals` or counter tables** to
@@ -66,14 +70,20 @@ npm run code:check-types
 npm run code:lint
 ```
 
-The database integration tests are opt-in and create isolated temporary
-schemas. Run them only against a disposable PostgreSQL instance:
+The database integration tests are opt-in. They **generate the actual Drizzle
+baseline** using the same `db:generate` command, apply it to isolated temporary
+schemas (including remapping Drizzle's explicit `public` qualifications),
+install the allocator, and exercise real constraints, references, proposals,
+rollbacks and concurrent insertions. Run them only against a disposable PostgreSQL instance:
 
 ```sh
 IRON_BRO_TEST_DATABASE_URL=postgresql://... npm run -w @iron-bro/db test
 ```
 
-No production migration is performed by this PR. No historical records or
+**Deployment gate:** apply the reviewed Drizzle baseline and SQL bootstrap as a
+single planned initialization before starting HTTP/MCP services. The startup
+preflight will reject a partial initialization; it does not install triggers
+automatically. No production migration is performed by this PR. No historical records or
 old authoring files need conversion in PR #86. PR #85 should produce
 `SignalAuthoring_Schema`-compatible authoring records with a category code
 and **without** `id`, `index` or derived `code`.
