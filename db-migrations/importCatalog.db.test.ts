@@ -218,6 +218,11 @@ test(
                 '57',
             );
             assert.equal((await client.query<{ count: string }>('SELECT count(*) FROM books')).rows[0]!.count, '21');
+            assert.equal(
+                (await client.query<{ count: string }>('SELECT count(*) FROM publications')).rows[0]!.count,
+                String(publicationSeeds.length),
+                'trusted bootstrap materializes every canonical publication before any reviewed signal',
+            );
             const before = resolved['clean-code-1e'];
 
             // A proposal can create the publication first; editorial import must
