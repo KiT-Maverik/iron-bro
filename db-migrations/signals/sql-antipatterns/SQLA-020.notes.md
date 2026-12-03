@@ -1,5 +1,7 @@
 # Source context — SQLA-020
+
 Original source: `signals/sql-antipatterns/SQLA-020.md`; historical identifier: `SQLA-020`
+
 - basis: literature-derived
 - categories: ['database', 'reliability']
 

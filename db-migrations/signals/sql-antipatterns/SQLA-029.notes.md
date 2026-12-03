@@ -1,5 +1,7 @@
 # Source context — SQLA-029
+
 Original source: `signals/sql-antipatterns/SQLA-029.md`; historical identifier: `SQLA-029`
+
 - basis: literature-derived
 - categories: ['database', 'architecture', 'reliability']
 

@@ -1,5 +1,7 @@
 # Source context — SQLA-021
+
 Original source: `signals/sql-antipatterns/SQLA-021.md`; historical identifier: `SQLA-021`
+
 - basis: literature-derived
 - categories: ['security', 'database', 'backend']
 
