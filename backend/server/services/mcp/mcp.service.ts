@@ -41,6 +41,7 @@ import { collectDeliveryIncrements, collectStatisticIncrements, selectUnreported
 import { createSignalPage, readSignalCursor } from './signalCursor.js';
 import { resolveSignalFilters, type ReviewProfileFilters } from './resolveSignalFilters.js';
 import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.service.js';
+import { recordReviewIssuance, recordReviewReport } from './reviewSessionStatistics.service.js';
 
 const projection = {
     id: Signals_Table.id,
@@ -436,6 +437,8 @@ export async function deliverSignals(
                 signalId: s.id,
             })),
         );
+        // Logical review aggregates share this issuance transaction; standalone batches are excluded.
+        if (logicalReview) await recordReviewIssuance(tx, logicalReview.id, signals.map(s => s.id));
         // Includes Free and Premium, and signals never subsequently reported.
         // Same transaction: failed delivery persistence cannot inflate the count.
         await tx
@@ -570,6 +573,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
             newlyReported.push(check);
         }
 
+        if (session.reviewSessionId) await recordReviewReport(tx, session.reviewSessionId, newlyReported);
         const increments = collectStatisticIncrements(newlyReported);
         if (increments.length) {
             // Every counted check transitions served -> reported once. Updates are serialized
