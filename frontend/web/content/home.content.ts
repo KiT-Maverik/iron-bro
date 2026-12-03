@@ -49,7 +49,8 @@ export const homePageContent = {
             primary: {
                 kind: 'copy-agent-prompt',
                 label: 'Copy prompt for your AI agent',
-                copiedLabel: 'Copied — paste into your agent',
+                copiedLabel: 'Copied!',
+                successMessage: 'Paste the prompt into your agent chat.',
                 failedLabel: 'Try copying again',
                 fallbackMessage: 'Clipboard access was blocked. Select and copy the prompt below.',
             },
