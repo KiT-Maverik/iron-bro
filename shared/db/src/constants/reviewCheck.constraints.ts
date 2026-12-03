@@ -19,12 +19,18 @@ export const reviewCheckConstraints = {
     },
     fixStatus: { type: 'string', enum: ['deferred', 'wont-fix', 'fixed', ...reportPlaceholderValues] as const },
     userNote: { type: 'string' },
+    /** Agent assessment of the signal document itself, independent of the code-review finding. */
+    signalFeedback: {
+        type: 'string',
+        enum: ['ok', 'incorrect', 'incomplete', 'unclear', 'duplicate', 'ai-slop', 'not-evaluated', 'withheld'] as const,
+    },
+    signalFeedbackNote: { type: 'string' },
     /** Whether a person independently checked this particular finding; null until collected. */
     humanValidation: { type: 'string', enum: ['validated', 'not-validated', 'withheld'] as const },
 } as const satisfies RefinementConfig;
 
 /** Public per-signal aggregate dimensions; never aggregate free-form note text. */
-export const reviewStatisticParameters = ['checkStatus', 'finding', 'userVerdict', 'fixStatus', 'userNote'] as const;
+export const reviewStatisticParameters = ['checkStatus', 'finding', 'userVerdict', 'fixStatus', 'userNote', 'signalFeedback'] as const;
 
 /** Delivery counts are independent from eventually reported results. */
 export const signalStatisticParameters = [...reviewStatisticParameters, 'delivery'] as const;

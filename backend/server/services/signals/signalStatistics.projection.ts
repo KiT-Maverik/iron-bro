@@ -9,7 +9,7 @@ export function organizeSignalStatistics(
     source: Pick<GetSignalStatistics_Output, 'available' | 'buckets'>,
 ): SignalStatistics {
     const metrics: Record<
-        'delivery' | 'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus' | 'userNote',
+        'delivery' | 'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus' | 'userNote' | 'signalFeedback',
         Record<string, number>
     > = {
         delivery: {},
@@ -18,6 +18,7 @@ export function organizeSignalStatistics(
         userVerdict: {},
         fixStatus: {},
         userNote: {},
+        signalFeedback: {},
     };
 
     if (source.available) {

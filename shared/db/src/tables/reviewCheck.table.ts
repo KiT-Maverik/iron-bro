@@ -26,6 +26,10 @@ export const ReviewChecks_Table = pgTable(
         humanValidation: text('human_validation', { enum: reviewCheckConstraints.humanValidation.enum }),
         /** Free text is private and is never used as a statistic dimension. */
         userNote: text('user_note'),
+        /** Optional agent-authored evaluation of the delivered signal, not of the reviewed code. */
+        signalFeedback: text('signal_feedback', { enum: reviewCheckConstraints.signalFeedback.enum }),
+        /** Private explanation of the signal-quality evaluation; never aggregated as raw text. */
+        signalFeedbackNote: text('signal_feedback_note'),
         servedAt: timestamp('served_at', { withTimezone: true }).notNull().defaultNow(),
         checkedAt: timestamp('checked_at', { withTimezone: true }),
         reportedAt: timestamp('reported_at', { withTimezone: true }),
@@ -51,6 +55,14 @@ export const ReviewChecks_Table = pgTable(
             sql`${table.fixStatus} IS NULL OR ${inArray(table.fixStatus, [...reviewCheckConstraints.fixStatus.enum]).inlineParams()}`,
         ),
         check(
+            'review_checks_signal_feedback_valid',
+            sql`${table.signalFeedback} IS NULL OR ${inArray(table.signalFeedback, [...reviewCheckConstraints.signalFeedback.enum]).inlineParams()}`,
+        ),
+        check(
+            'review_checks_signal_feedback_note_valid',
+            sql`${table.signalFeedbackNote} IS NULL OR (${table.signalFeedback} IS NOT NULL AND length(btrim(${table.signalFeedbackNote})) > 0)`,
+        ),
+        check(
             'review_checks_human_validation_valid',
             sql`${table.humanValidation} IS NULL OR ${inArray(table.humanValidation, [...reviewCheckConstraints.humanValidation.enum]).inlineParams()}`,
         ),
@@ -67,6 +79,8 @@ export const ReviewChecks_Table = pgTable(
                 AND ${table.userVerdict} IS NULL
                 AND ${table.fixStatus} IS NULL
                 AND ${table.userNote} IS NULL
+                AND ${table.signalFeedback} IS NULL
+                AND ${table.signalFeedbackNote} IS NULL
             ) OR (
                 ${table.checkStatus} IN ('skipped', 'withheld')
                 AND ${table.finding} = ${table.checkStatus}

@@ -36,6 +36,7 @@ describe('reusable entity constraints', () => {
             'userVerdict',
             'fixStatus',
             'userNote',
+            'signalFeedback',
             'delivery',
         ]);
     });
@@ -45,6 +46,7 @@ describe('reusable entity constraints', () => {
         assert.deepEqual(ReviewChecks_Table.finding.enumValues, reviewCheckConstraints.finding.enum);
         assert.deepEqual(ReviewChecks_Table.userVerdict.enumValues, reviewCheckConstraints.userVerdict.enum);
         assert.deepEqual(ReviewChecks_Table.fixStatus.enumValues, reviewCheckConstraints.fixStatus.enum);
+        assert.deepEqual(ReviewChecks_Table.signalFeedback.enumValues, reviewCheckConstraints.signalFeedback.enum);
         assert.deepEqual(
             ReviewSessions_Table.modelIdentitySource.enumValues,
             reviewSessionConstraints.modelIdentitySource.enum,

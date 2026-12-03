@@ -14,6 +14,7 @@ const served: ReportedCheck = {
     userVerdict: null,
     fixStatus: null,
     userNote: null,
+    signalFeedback: null,
 };
 const withheld: ReportedCheck = {
     signalId: 'CI-001',
@@ -22,6 +23,7 @@ const withheld: ReportedCheck = {
     userVerdict: 'withheld',
     fixStatus: 'withheld',
     userNote: 'withheld',
+    signalFeedback: null,
 };
 const skipped: ReportedCheck = {
     signalId: 'CI-002',
@@ -30,6 +32,7 @@ const skipped: ReportedCheck = {
     userVerdict: 'skipped',
     fixStatus: 'skipped',
     userNote: 'skipped',
+    signalFeedback: null,
 };
 const checked: ReportedCheck = {
     signalId: 'CI-001',
@@ -38,15 +41,17 @@ const checked: ReportedCheck = {
     userVerdict: 'confirmed',
     fixStatus: 'fixed',
     userNote: 'private note must not leak',
+    signalFeedback: 'ok',
 };
 
 const count = (values: ReturnType<typeof collectStatisticIncrements>, parameter: string, value: string) =>
     values.find((item) => item.parameter === parameter && item.value === value)?.count;
 
-test('a newly submitted result increments five dimensions without leaking note text', () => {
+test('a newly submitted result increments six dimensions without leaking note text', () => {
     const increments = collectStatisticIncrements([checked]);
-    assert.equal(increments.length, 5);
+    assert.equal(increments.length, 6);
     assert.equal(count(increments, 'userNote', 'provided'), 1);
+    assert.equal(count(increments, 'signalFeedback', 'ok'), 1);
     assert.equal(
         increments.some((i) => i.value.includes('private note')),
         false,
@@ -65,6 +70,12 @@ test('withheld is not skipped and unreported checks are never counted', () => {
         increments.filter((i) => i.signalId === 'CI-002').every((i) => i.value === 'skipped'),
         true,
     );
+});
+
+test('signal quality feedback is independent of finding status', () => {
+    const increments = collectStatisticIncrements([{ ...skipped, signalFeedback: 'incomplete' }]);
+    assert.equal(count(increments, 'signalFeedback', 'incomplete'), 1);
+    assert.equal(count(increments, 'finding', 'skipped'), 1);
 });
 
 test('same buckets in a batch collapse into one UPSERT value', () => {
