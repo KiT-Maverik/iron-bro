@@ -22,7 +22,7 @@ import { subscriptionConstraints } from './subscription.constraints.js';
 
 describe('reusable entity constraints', () => {
     test('catalog enums drive PostgreSQL columns without duplicate hardcoded lists', () => {
-        assert.deepEqual(SignalCategory_Enum.enumValues, signalConstraints.categories.items.enum);
+        assert.deepEqual(SignalCategory_Enum.enumValues, signalConstraints.category.enum);
         assert.deepEqual(Signals_Table.source.enumValues, signalConstraints.source.enum);
         assert.deepEqual(SignalProposals_Table.source.enumValues, signalConstraints.source.enum);
         assert.deepEqual(SignalProposals_Table.status.enumValues, signalProposalConstraints.status.enum);
