@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { createReviewCiTokenRouter, revokeReviewCiTokenRouter } from './reviewCiTokens/reviewCiTokens.js';
 import { getPrivateSetsRouter,savePrivateSetRouter,deletePrivateSetRouter } from './privateSets/privateSets.js';
 import { getSampledSignalsRouter } from './sampleSignals/sampleSignals.js';
 import { getReviewSignalsRouter, getReviewSessionRouter, completeReviewSessionRouter } from './reviewSessions/reviewSessions.js';
@@ -16,6 +17,8 @@ import { createReporterProfileRouter } from './createReporterProfile/createRepor
 export const mcpRouter = Router();
 mcpRouter.use(authenticateMcp);
 mcpRouter.use(
+    createReviewCiTokenRouter,
+    revokeReviewCiTokenRouter,
     getPrivateSetsRouter,
     savePrivateSetRouter,
     deletePrivateSetRouter,

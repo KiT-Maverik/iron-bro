@@ -23,6 +23,8 @@ import {
     GetPrivateSets_Input_Schema, GetPrivateSets_Output_Schema,
     SavePrivateSet_Input_Schema, SavePrivateSet_Output_Schema,
     DeletePrivateSet_Input_Schema, DeletePrivateSet_Output_Schema,
+    CreateReviewCiToken_Input_Schema, CreateReviewCiToken_Output_Schema,
+    RevokeReviewCiToken_Input_Schema, RevokeReviewCiToken_Output_Schema,
 } from '../mcp';
 /** HTTP wire contracts reuse exactly the existing MCP tool schemas. */
 export const GetSetsApi_Request_Schema = GetSets_Input_Schema;
@@ -83,3 +85,10 @@ export const DeletePrivateSetApi_Response_Schema = DeletePrivateSet_Output_Schem
 export type GetPrivateSetsApi_Request = z.input<typeof GetPrivateSetsApi_Request_Schema>;
 export type SavePrivateSetApi_Request = z.input<typeof SavePrivateSetApi_Request_Schema>;
 export type DeletePrivateSetApi_Request = z.input<typeof DeletePrivateSetApi_Request_Schema>;
+
+export const CreateReviewCiTokenApi_Request_Schema = CreateReviewCiToken_Input_Schema;
+export const CreateReviewCiTokenApi_Response_Schema = CreateReviewCiToken_Output_Schema;
+export const RevokeReviewCiTokenApi_Request_Schema = RevokeReviewCiToken_Input_Schema;
+export const RevokeReviewCiTokenApi_Response_Schema = RevokeReviewCiToken_Output_Schema;
+export type CreateReviewCiTokenApi_Request = z.input<typeof CreateReviewCiTokenApi_Request_Schema>;
+export type RevokeReviewCiTokenApi_Request = z.input<typeof RevokeReviewCiTokenApi_Request_Schema>;

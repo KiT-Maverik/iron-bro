@@ -92,12 +92,19 @@ Use `get_review_session` to read owner-scoped status, reviewed-check coverage, s
 
 Use `get_private_sets` to see owner-private custom collections of already-published signal IDs. Use `save_private_set` with the full membership and expected revision on update; `delete_private_set` removes only an owned private collection. A private set ID may be used as `setId` with authorized Premium requests. Public `get_sets` and curated book sets are unchanged. Private sets remain private after Premium expires, and public reports never expose their names or membership.
 
+## CI RESULTS API
+
+To consume the summary of **one** owned logical review in CI, call `create_review_ci_token` for that review and store the returned `ibci_...` credential only in your CI secrets. It is read-only, restricted to one review, expires (default 30 days), and can be invalidated using `revoke_review_ci_token` with its `tokenId`. Never include tokens in source, commits, logs, public report links or prompts beyond the secured issuance conversation.
+
+Call `GET /api/reviews/{reviewSessionId}/results` with `Authorization: Bearer $IRON_BRO_CI_TOKEN`. The endpoint returns `state=incomplete`, `completed_no_score`, or `completed_scored` and the versioned observed-check metrics. The CI workflow owner defines and enforces any score/coverage thresholds, including policy for incomplete or null scores; Iron Bro never asserts universal CI success or repository certification.
+
 ## Tool overview
 
 - **get_sets** — list published sets by ID, name, and nullable description without creating a review session or report obligation.
 - **get_sampled_signals** — Premium sampled retrieval with explicit algorithm/fallback metadata.
 - **get_private_sets** — inspect owned private collections.
 - **save_private_set** / **delete_private_set** — manage Premium private sets.
+- **create_review_ci_token** / **revoke_review_ci_token** — issue/revoke a secret read-only token for one review's CI results.
 - **get_review_signals** — issue a batch inside an owned durable review (new or existing UUID).
 - **get_review_session** — read owner-scoped status and observed metrics.
 - **complete_review_session** — finalize and freeze a review summary without making a quality certification.

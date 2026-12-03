@@ -13,6 +13,10 @@ import {
     SavePrivateSet_Input_Schema, SavePrivateSet_Output_Schema,
     DeletePrivateSet_Input_Schema, DeletePrivateSet_Output_Schema,
 } from './privateSets';
+import {
+    CreateReviewCiToken_Input_Schema, CreateReviewCiToken_Output_Schema,
+    RevokeReviewCiToken_Input_Schema, RevokeReviewCiToken_Output_Schema,
+} from './reviewCiTokens';
 import { AddSignal_Input_Schema, AddSignal_Output_Schema } from './addSignal';
 import { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
 import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';
@@ -139,6 +143,22 @@ export const MCP_TOOL_DEFINITIONS = {
         inputSchema: DeletePrivateSet_Input_Schema,
         outputSchema: DeletePrivateSet_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    create_review_ci_token: {
+        name: 'create_review_ci_token',
+        title: 'Issue read-only token for one review CI result',
+        description: 'Create a time-limited credential scoped to one owned logical review. The secret token is returned once and must be stored in CI secrets, never logged or committed. The HTTP GET /api/reviews/{reviewSessionId}/results endpoint requires Authorization: Bearer token. Iron Bro returns metrics but never chooses CI pass/fail thresholds.',
+        inputSchema: CreateReviewCiToken_Input_Schema,
+        outputSchema: CreateReviewCiToken_Output_Schema,
+        annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    revoke_review_ci_token: {
+        name: 'revoke_review_ci_token',
+        title: 'Revoke one owned CI review token',
+        description: 'Immediately revoke a review-scoped CI bearer token by tokenId. This never changes review history or other tokens. A revoked token cannot read CI results.',
+        inputSchema: RevokeReviewCiToken_Input_Schema,
+        outputSchema: RevokeReviewCiToken_Output_Schema,
+        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
     },
     report: {
         name: 'report',

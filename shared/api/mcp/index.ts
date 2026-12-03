@@ -8,6 +8,8 @@ import {
     GetPrivateSetsApi_Request_Schema, GetPrivateSetsApi_Response_Schema,
     SavePrivateSetApi_Request_Schema, SavePrivateSetApi_Response_Schema,
     DeletePrivateSetApi_Request_Schema, DeletePrivateSetApi_Response_Schema,
+    CreateReviewCiTokenApi_Request_Schema, CreateReviewCiTokenApi_Response_Schema,
+    RevokeReviewCiTokenApi_Request_Schema, RevokeReviewCiTokenApi_Response_Schema,
     GetSetsApi_Request_Schema,
     GetSetsApi_Response_Schema,
     GetSignalsApi_Request_Schema,
@@ -28,6 +30,7 @@ import type {
     GetReviewSignalsApi_Request, GetReviewSessionApi_Request, CompleteReviewSessionApi_Request,
     GetSampledSignalsApi_Request,
     GetPrivateSetsApi_Request, SavePrivateSetApi_Request, DeletePrivateSetApi_Request,
+    CreateReviewCiTokenApi_Request, RevokeReviewCiTokenApi_Request,
     GetSignalsApi_Request,
     GetSignalsPremiumApi_Request,
     ReportApi_Request,
@@ -98,3 +101,8 @@ export const savePrivateSet = (input: SavePrivateSetApi_Request, context: McpApi
     postMcpApi(context,mcpApiRoutes.savePrivateSet,SavePrivateSetApi_Request_Schema.parse(input),SavePrivateSetApi_Response_Schema);
 export const deletePrivateSet = (input: DeletePrivateSetApi_Request, context: McpApiContext) =>
     postMcpApi(context,mcpApiRoutes.deletePrivateSet,DeletePrivateSetApi_Request_Schema.parse(input),DeletePrivateSetApi_Response_Schema);
+
+export const createReviewCiToken = (input: CreateReviewCiTokenApi_Request, context: McpApiContext) =>
+    postMcpApi(context,mcpApiRoutes.createReviewCiToken,CreateReviewCiTokenApi_Request_Schema.parse(input),CreateReviewCiTokenApi_Response_Schema);
+export const revokeReviewCiToken = (input: RevokeReviewCiTokenApi_Request, context: McpApiContext) =>
+    postMcpApi(context,mcpApiRoutes.revokeReviewCiToken,RevokeReviewCiTokenApi_Request_Schema.parse(input),RevokeReviewCiTokenApi_Response_Schema);

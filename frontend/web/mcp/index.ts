@@ -15,3 +15,5 @@ export { registerGetReviewSignals, registerGetReviewSession, registerCompleteRev
 export { registerGetSampledSignals } from './sampleSignals/sampleSignals';
 
 export { registerGetPrivateSets, registerSavePrivateSet, registerDeletePrivateSet } from './privateSets/privateSets';
+
+export { registerCreateReviewCiToken, registerRevokeReviewCiToken } from './reviewCiTokens/reviewCiTokens';

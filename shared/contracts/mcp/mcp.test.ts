@@ -48,6 +48,7 @@ describe('MCP contract tools', () => {
             'add_signal',
             'complete_review_session',
             'create_reporter_profile',
+            'create_review_ci_token',
             'delete_private_set',
             'get_private_sets',
             'get_reporter_profile',
@@ -59,6 +60,7 @@ describe('MCP contract tools', () => {
             'get_signals',
             'get_signals_premium',
             'report',
+            'revoke_review_ci_token',
             'save_private_set',
             'save_review_profile',
         ]);
