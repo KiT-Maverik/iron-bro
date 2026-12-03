@@ -22,13 +22,10 @@ export const homePageContent = {
             suffix: '/ SIGNALS',
         },
         links: [
-            { label: 'The idea', href: '/#why' },
-            { label: 'How it works', href: '/#how' },
             { label: 'Signals', href: '/signals' },
             { label: 'Sets', href: '/sets' },
             { label: 'Library', href: '/library' },
             { label: 'Hall of Fame', href: '/hall-of-fame' },
-            { label: 'Plans', href: '/#pricing' },
             { label: 'Q&A', href: '/qa' },
             { label: 'About', href: '/about' },
         ],
