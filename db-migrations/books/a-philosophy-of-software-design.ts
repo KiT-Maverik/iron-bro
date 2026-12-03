@@ -1,4 +1,4 @@
-import type { Book_Insert } from '../../shared/db/src/tables/book.table.js';
+import type { BookSeed } from '../types.js';
 import signalSet from '../signal-sets/a-philosophy-of-software-design.js';
 
 const book = {
@@ -9,7 +9,7 @@ const book = {
     publicationYear: 2018,
     isbn: '9781732102200',
     url: 'https://web.stanford.edu/~ouster/cgi-bin/book.php',
-    signalSetId: signalSet.id,
-} satisfies Book_Insert;
+    signalSetSlug: 'a-philosophy-of-software-design',
+} satisfies BookSeed;
 
 export default book;

@@ -1,4 +1,4 @@
-import type { Book_Insert } from '../../shared/db/src/tables/book.table.js';
+import type { BookSeed } from '../types.js';
 import signalSet from '../signal-sets/designing-data-intensive-applications.js';
 
 const book = {
@@ -10,7 +10,7 @@ const book = {
     publicationYear: 2017,
     isbn: '9781491903063',
     url: 'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/',
-    signalSetId: signalSet.id,
-} satisfies Book_Insert;
+    signalSetSlug: 'designing-data-intensive-applications',
+} satisfies BookSeed;
 
 export default book;

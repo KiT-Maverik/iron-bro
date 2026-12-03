@@ -1,4 +1,4 @@
-import type { Book_Insert } from '../../shared/db/src/tables/book.table.js';
+import type { BookSeed } from '../types.js';
 import signalSet from '../signal-sets/microservices-antipatterns-pitfalls.js';
 
 const book = {
@@ -9,7 +9,7 @@ const book = {
     publicationYear: 2016,
     isbn: '9781491963319',
     url: 'https://www.oreilly.com/library/view/microservices-antipatterns-and/9781492042716/',
-    signalSetId: signalSet.id,
-} satisfies Book_Insert;
+    signalSetSlug: 'microservices-antipatterns-pitfalls',
+} satisfies BookSeed;
 
 export default book;

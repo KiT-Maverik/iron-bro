@@ -1,4 +1,4 @@
-import type { Book_Insert } from '../../shared/db/src/tables/book.table.js';
+import type { BookSeed } from '../types.js';
 import signalSet from '../signal-sets/antipatterns-1998.js';
 
 const book = {
@@ -10,7 +10,7 @@ const book = {
     publicationYear: 1998,
     isbn: '9780471197133',
     url: 'https://www.wiley-vch.de/en/areas-interest/computing-computer-sciences/computer-science-17cs/object-technologies-17cs6/antipatterns-978-0-471-19713-3',
-    signalSetId: signalSet.id,
-} satisfies Book_Insert;
+    signalSetSlug: 'antipatterns-1998',
+} satisfies BookSeed;
 
 export default book;

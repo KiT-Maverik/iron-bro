@@ -1,4 +1,4 @@
-import type { Book_Insert } from '../../shared/db/src/tables/book.table.js';
+import type { BookSeed } from '../types.js';
 import signalSet from '../signal-sets/clean-code-1e.js';
 
 const book = {
@@ -10,7 +10,7 @@ const book = {
     publicationYear: 2008,
     isbn: '9780132350884',
     url: 'https://www.pearson.com/en-us/subject-catalog/p/redirected-product/P200000009044/9780132350884',
-    signalSetId: signalSet.id,
-} satisfies Book_Insert;
+    signalSetSlug: 'clean-code-1e',
+} satisfies BookSeed;
 
 export default book;
