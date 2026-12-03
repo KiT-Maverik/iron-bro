@@ -9,6 +9,7 @@ export const listSignals = (input: ListSignals_Input, options?: PublicApiOptions
     const params = ListSignals_Input_Schema.parse(input);
     const query = new URLSearchParams();
     if (params.category) query.set('category', params.category);
+    if (params.area) query.set('area', params.area);
     if (params.setId) query.set('setId', params.setId);
     query.set('limit', String(params.limit));
     if (params.cursor) query.set('cursor', params.cursor);

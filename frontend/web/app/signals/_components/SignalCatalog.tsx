@@ -80,7 +80,7 @@ export function SignalCatalog({ category, area, setId, categories }: Props) {
                 <div className={styles.resultsHeading}>
                     <div>
                         <span className={styles.eyebrow}>
-                            {selectionKind} / {(setId ?? category ?? '').toUpperCase()}
+                            {selectionKind} / {(setId ?? category ?? area ?? '').toUpperCase()}
                         </span>
                         <h2>
                             {copy.catalog.listTitle} <span>{selectionName}</span>

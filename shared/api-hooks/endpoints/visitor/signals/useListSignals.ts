@@ -26,6 +26,7 @@ export const useListSignals = (input: ListSignals_Input, options: ListSignals_Qu
             normalizedInput.limit,
             normalizedInput.cursor ?? null,
             normalizedInput.setId,
+            normalizedInput.area,
         ),
         queryFn: () => listSignals(normalizedInput),
     });

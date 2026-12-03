@@ -11,6 +11,13 @@ import { SignalAttribution_Schema } from './signalAttribution.schema.js';
  * apart from an explicitly submitted SQL NULL; this must be enforced by Zod
  * before writing to the database.
  */
-export const SignalAuthoring_Schema = Signal_Insert_Schema.safeExtend(SignalAttribution_Schema.shape);
+/** A cross-cutting area describes an area-independent signal, never an extra tag. */
+const validAreas = (value: { areas: string[] }) =>
+    value.areas.length > 0 && new Set(value.areas).size === value.areas.length &&
+    (!value.areas.includes('cross-cutting') || value.areas.length === 1);
 
-export const SignalProposalAuthoring_Schema = SignalProposal_Insert_Schema.safeExtend(SignalAttribution_Schema.shape);
+export const SignalAuthoring_Schema = Signal_Insert_Schema.safeExtend(SignalAttribution_Schema.shape)
+    .refine(validAreas, { path: ['areas'], message: 'Areas must be unique; cross-cutting must be used alone' });
+
+export const SignalProposalAuthoring_Schema = SignalProposal_Insert_Schema.safeExtend(SignalAttribution_Schema.shape)
+    .refine(validAreas, { path: ['areas'], message: 'Areas must be unique; cross-cutting must be used alone' });
