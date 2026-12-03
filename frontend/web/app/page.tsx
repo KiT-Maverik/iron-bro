@@ -183,9 +183,9 @@ export default function HomePage() {
                         <div className={styles.useCasesPreviewCards}>
                             {useCasesContent.items
                                 .filter((item) => content.useCases.featuredIds.some((id) => id === item.id))
-                                .map((item) => (
+                                .map((item, index) => (
                                     <article className={styles.useCasePreviewCard} key={item.id}>
-                                        <span className={styles.useCasePreviewIndex}>{item.index}</span>
+                                        <span className={styles.useCasePreviewIndex}>{String(index + 1).padStart(2, '0')}</span>
                                         <h3>{item.title}</h3>
                                         <p className={styles.useCasePreviewHook}>{item.hook}</p>
                                         <p>{item.value}</p>
