@@ -10,7 +10,7 @@ export const homePageContent = {
     seo: {
         title: 'Iron Bro Signals — Context-aware reviews of AI-generated code',
         description:
-            'An agent-native, community-powered catalog of AI code review signals across 22 engineering domains. Better questions, real-world feedback, and human-owned decisions.',
+            'An agent-native, community-powered catalog of AI code review signals across engineering categories. Better questions, real-world feedback, and human-owned decisions.',
         openGraph: {
             title: 'Iron Bro Signals',
             description: 'AI-generated code deserves better questions.',
@@ -31,6 +31,7 @@ export const homePageContent = {
             { label: 'Library', href: '/library' },
             { label: 'Hall of Fame', href: '/hall-of-fame' },
             { label: 'My Reviews', href: '/reviews' },
+            { label: 'Use Cases', href: '/use-cases' },
             { label: 'Q&A', href: '/qa' },
             { label: 'About', href: '/about' },
         ],
@@ -128,7 +129,7 @@ export const homePageContent = {
     philosophy: {
         id: 'why',
         titleId: 'why-title',
-        eyebrow: '02 / THE PHILOSOPHY',
+        eyebrow: '03 / THE PHILOSOPHY',
         title: { primary: 'Less dogma.', accent: 'More signal.' },
         intro: 'Not every suspicious pattern is a bug. Not every best practice is best for your repository.',
         principles: [
@@ -182,10 +183,21 @@ export const homePageContent = {
             },
         ],
     },
+    useCases: {
+        id: 'use-cases-preview',
+        titleId: 'use-cases-preview-title',
+        eyebrow: '02 / USE CASES',
+        title: { primary: 'Your human has problems.', accent: 'You have Iron Bro' },
+        intro:
+            'Not every human knows what to ask. Here are a few ways you can make a real engineering difference.',
+        featuredIds: ['no-review-brief', 'exploratory-review', 'repeatable-quality-reviews'],
+        action: { label: 'Explore all use cases', href: '/use-cases' },
+        agentEndpoint: '/api/agents/use-cases',
+    },
     agentNative: {
         id: 'agent-native',
         titleId: 'agent-title',
-        eyebrow: '03 / AGENT-NATIVE BY DESIGN',
+        eyebrow: '04 / AGENT-NATIVE BY DESIGN',
         title: { primary: 'Built for the', accent: 'way agents work.' },
         intro: 'The website explains the idea. The actual review workflow belongs inside your coding agent, through the Model Context Protocol.',
         description:
@@ -352,7 +364,7 @@ export const homePageContent = {
     pricing: {
         id: 'pricing',
         titleId: 'pricing-title',
-        eyebrow: '04 / THE COMMUNITY MODEL',
+        eyebrow: '05 / THE COMMUNITY MODEL',
         title: { primary: 'Free to start.', accent: 'Better together.' },
         intro: 'A catalog becomes more useful when real people share honest outcomes. Help it grow by contributing feedback—or support it financially if you choose.',
         plans: {
