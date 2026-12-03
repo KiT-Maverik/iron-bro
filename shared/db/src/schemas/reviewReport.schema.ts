@@ -26,7 +26,7 @@ export const ReviewProjectContextPatch_Schema = z
 
 export const ReviewReportItem_Schema = z
     .object({
-        signalId: z.string().min(reviewCheckConstraints.signalId.minLength),
+        signalId: z.uuid(),
         checkStatus: z.enum(reportedCheckStatuses),
         finding: z.enum(reviewCheckConstraints.finding.enum),
         userVerdict: z.enum(reviewCheckConstraints.userVerdict.enum),

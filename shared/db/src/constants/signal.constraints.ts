@@ -56,7 +56,7 @@ export const signalCategoryValues = [
     'engineering-efficiency',
 ] as const;
 
-/** Immutable, three-letter public code PREFIXES; numbering is a later migration. */
+/** Immutable, three-letter category codes; public numbers are assigned by PostgreSQL. */
 export enum SignalCategoryCode {
     AIE = 'AIE',
     ARC = 'ARC',
@@ -73,7 +73,10 @@ export enum SignalCategoryCode {
     EFC = 'EFC',
 }
 
+/** Canonical stored PostgreSQL enum values; slugs are presentation/migration aliases only. */
+export const signalCategoryCodeValues = Object.values(SignalCategoryCode) as [SignalCategoryCode, ...SignalCategoryCode[]];
 export type SignalCategory = (typeof signalCategoryValues)[number];
+export type SignalStoredCategory = SignalCategoryCode;
 export const signalCategoryCodeByCategory = {
     'ai-engineering': SignalCategoryCode.AIE,
     'architecture': SignalCategoryCode.ARC,
@@ -89,6 +92,17 @@ export const signalCategoryCodeByCategory = {
     'observability': SignalCategoryCode.OBS,
     'engineering-efficiency': SignalCategoryCode.EFC,
 } as const satisfies Record<SignalCategory, SignalCategoryCode>;
+
+/** Reverse lookup for labels and historical slug migration; never persist slugs. */
+export const signalCategoryByCode: Record<SignalCategoryCode, SignalCategory> = Object.fromEntries(
+    Object.entries(signalCategoryCodeByCategory).map(([slug, code]) => [code, slug]),
+) as Record<SignalCategoryCode, SignalCategory>;
+
+/** Pure display formatter. The composite code is NEVER a stored column. */
+export function formatSignalCode(category: SignalCategoryCode, index: number): string {
+    if (!Number.isSafeInteger(index) || index <= 0) throw new RangeError('Signal index must be a positive safe integer');
+    return `${category}-${String(index).padStart(3, '0')}`;
+}
 
 /** Where to look: one or more review surfaces, independent of the problem category. */
 export const signalAreaValues = [
@@ -124,7 +138,7 @@ export const signalConstraints = {
     name: { type: 'string' },
     summary: { type: 'string' },
     source: { type: 'string', enum: ['human', 'ai'] as const },
-    category: { type: 'string', enum: signalCategoryValues },
+    category: { type: 'string', enum: signalCategoryCodeValues },
     areas: { type: 'array', minItems: 1, items: { type: 'string', enum: signalAreaValues } },
     /**
      * Applicability of the signal to architectural styles (not a review category

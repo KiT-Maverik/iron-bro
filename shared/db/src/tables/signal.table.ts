@@ -2,20 +2,22 @@ import type { ArchitectureStyleArray, TechnologyFacetArray } from '../constants/
 import type { SignalReporter, SignalSupportingPublication } from '../schemas/signalAttribution.schema.js';
 
 import { inArray, sql } from 'drizzle-orm';
-import { check, index, pgEnum, pgTable, text, timestamp, jsonb, uuid } from 'drizzle-orm/pg-core';
+import { check, index, integer, uniqueIndex, pgEnum, pgTable, text, timestamp, jsonb, uuid } from 'drizzle-orm/pg-core';
 
-import { signalCategoryValues, signalAreaValues, signalConstraints } from '../constants/signal.constraints.js';
+import { signalCategoryCodeValues, signalAreaValues, signalConstraints } from '../constants/signal.constraints.js';
 import { ReporterProfiles_Table } from './reporterProfile.table.js';
 
 /** Primary problem category and independent review surface(s). */
-export const SignalCategory_Enum = pgEnum('signal_primary_category', signalCategoryValues);
+export const SignalCategory_Enum = pgEnum('signal_primary_category', signalCategoryCodeValues);
 export const SignalArea_Enum = pgEnum('signal_area', signalAreaValues);
 
 /** A review signal is an investigation hint, not an automatically confirmed defect. */
 export const Signals_Table = pgTable(
     'signals',
     {
-        id: text('id').primaryKey(),
+        id: uuid('id').defaultRandom().primaryKey(),
+        /** Trigger allocates a value on INSERT; NULL default keeps Drizzle inserts optional. */
+        index: integer('index').notNull().default(sql`NULL`),
         name: text('name').notNull(),
         summary: text('summary').notNull(),
         source: text('source', { enum: signalConstraints.source.enum }).notNull(),
@@ -79,6 +81,8 @@ export const Signals_Table = pgTable(
     (table) => [
         index('signals_reporter_user_idx').on(table.reporterUserId),
         index('signals_category_idx').on(table.category),
+        uniqueIndex('signals_category_index_uq').on(table.category, table.index),
+        check('signals_index_positive', sql`${table.index} > 0`),
         check('signals_areas_nonempty', sql`cardinality(${table.areas}) > 0`),
         check('signals_cross_cutting_exclusive', sql`NOT ('cross-cutting' = ANY(${table.areas})) OR cardinality(${table.areas}) = 1`),
         check(
