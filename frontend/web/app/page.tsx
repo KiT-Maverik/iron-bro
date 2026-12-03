@@ -138,6 +138,35 @@ export default function HomePage() {
                 </section>
 
                 <section
+                    className={[styles.section, styles.alternate].join(' ')}
+                    id={content.workflow.id}
+                    aria-labelledby={content.workflow.titleId}
+                >
+                    <div className={styles.container}>
+                        <div className={styles.headingRow}>
+                            <div>
+                                <div className={styles.kicker}>{content.workflow.eyebrow}</div>
+                                <h2 id={content.workflow.titleId}>
+                                    {content.workflow.title.primary}{' '}
+                                    <span className={styles.workflowBinary}>{content.workflow.title.accent}</span>
+                                </h2>
+                            </div>
+                            <p>{content.workflow.intro}</p>
+                        </div>
+                        <div className={styles.steps}>
+                            {content.workflow.steps.map((step) => (
+                                <article className={styles.step} key={step.index}>
+                                    <span>{step.index}</span>
+                                    <div className={styles.stepRule} />
+                                    <h3>{step.title}</h3>
+                                    <p>{step.description}</p>
+                                </article>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                <section
                     className={styles.section}
                     id={content.philosophy.id}
                     aria-labelledby={content.philosophy.titleId}
@@ -156,36 +185,6 @@ export default function HomePage() {
                                     <span className={styles.cardMark}>{principle.index}</span>
                                     <h3>{principle.title}</h3>
                                     <p>{principle.description}</p>
-                                </article>
-                            ))}
-                        </div>
-                    </div>
-                </section>
-
-                <section
-                    className={[styles.section, styles.alternate].join(' ')}
-                    id={content.workflow.id}
-                    aria-labelledby={content.workflow.titleId}
-                >
-                    <div className={styles.container}>
-                        <div className={styles.headingRow}>
-                            <div>
-                                <div className={styles.kicker}>{content.workflow.eyebrow}</div>
-                                <h2 id={content.workflow.titleId}>
-                                    {content.workflow.title.primary}
-                                    <br />
-                                    <span>{content.workflow.title.accent}</span>
-                                </h2>
-                            </div>
-                            <p>{content.workflow.intro}</p>
-                        </div>
-                        <div className={styles.steps}>
-                            {content.workflow.steps.map((step) => (
-                                <article className={styles.step} key={step.index}>
-                                    <span>{step.index}</span>
-                                    <div className={styles.stepRule} />
-                                    <h3>{step.title}</h3>
-                                    <p>{step.description}</p>
                                 </article>
                             ))}
                         </div>
