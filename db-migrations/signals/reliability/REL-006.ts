@@ -9,7 +9,7 @@ const signal = {
     summary: 'Operational data, logs or cache entries accumulate without an effective bounded retention or cleanup policy.',
     source: 'ai',
     category: SignalCategoryCode.RLB,
-    areas: ['backend', 'observability'],
+    areas: ['backend', 'infrastructure'],
     architectureStyles: [],
     languages: [],
     frameworks: [],
