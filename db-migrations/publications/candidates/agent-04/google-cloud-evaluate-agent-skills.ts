@@ -4,7 +4,7 @@ import type { PublicationSeed } from '../../../../shared/db/src/schemas/publicat
 const publication = {
     slug: 'google-cloud-evaluate-agent-skills',
     type: 'article',
-    title: 'Evaluate agent skills before they bloat your context window',
+    title: 'Five rules for evaluating agent skills before they bloat your context window',
     url: 'https://cloud.google.com/blog/topics/developers-practitioners/evaluate-agent-skills-before-they-bloat-your-context-window',
 } satisfies PublicationSeed;
 
