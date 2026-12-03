@@ -28,6 +28,8 @@ Each release is treated as a custom event with manually selected hosts, copied a
 - Check whether a controlled deployment pipeline with approvals already exists; approval gates for high-risk changes are not the defect.
 - Distinguish RI-TL-004 (admin operations are GUI-only): this signal concerns **release choreography and reproducible orchestration** across components, regardless of whether a CLI exists.
 
+**Repository-visible evidence gate:** Identify the actual release commands, manually repeated copy/selection steps, deployment runbook or PR workflow that requires independently coordinated deterministic actions. Specify one repeatable release variant and show where the same prerequisite is re-entered or manually checked, with a concrete failure/recovery risk. If release practice exists only in unshared conversations or external operations systems that the reviewer cannot inspect, classify the concern as **not assessable from repository evidence**; do not infer that automation is missing merely because no deployment YAML appears in one checkout. A human approval decision is distinct from repeatable release mechanics.
+
 ## Remediation
 
 - Codify deterministic artifact promotion, environment validation, deployment sequencing, health gates and automated verification into a repeatable pipeline with explicit approval where warranted.
