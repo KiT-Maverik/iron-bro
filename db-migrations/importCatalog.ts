@@ -43,13 +43,39 @@ function validateSetSeed(input: SignalSetSeed, slug: SignalSetSlug): void {
     }
 }
 
-export type ReviewedSignalSeed = { readonly signal: unknown; readonly setSlugs: readonly string[] };
+export type ReviewedSignalSeed = {
+    readonly signal: unknown;
+    readonly setSlugs: readonly string[];
+    /** Source filename or document identifier for actionable duplicate-slug errors. */
+    readonly sourcePath?: string;
+};
+
+/**
+ * Batch identity is unique by authored slug, independent of the idempotent
+ * upsert behavior across separate imports. Validate BEFORE the transaction:
+ * otherwise a second source document silently overwrites content and links.
+ */
+export function validateReviewedSignalBatch(reviewedSignals: readonly ReviewedSignalSeed[]) {
+    const seen = new Map<string, string>();
+    return reviewedSignals.map((reviewed, index) => {
+        const signal = SignalAuthoring_Schema.parse(reviewed.signal);
+        const source = reviewed.sourcePath?.trim() || `entry #${index + 1} (${signal.name})`;
+        const previous = seen.get(signal.slug);
+        if (previous) {
+            throw new Error(`Duplicate published signal slug "${signal.slug}" within import batch: ${previous} and ${source}`);
+        }
+        seen.set(signal.slug, source);
+        return { signal, setSlugs: validateSetMemberships(reviewed.setSlugs) };
+    });
+}
 
 /** One atomic import: set UUID resolution, books, published signals, memberships, aggregate. */
 export async function importReviewedCatalog(
     db: SignalDatabase,
     reviewedSignals: readonly ReviewedSignalSeed[] = [],
 ): Promise<ResolvedSignalSetIds> {
+    // Reject duplicate editorial identity before opening any SQL transaction.
+    const uniqueReviewedSignals = validateReviewedSignalBatch(reviewedSignals);
     // Read complete inventory before opening the transaction.
     const sets: SignalSetSeed[] = await Promise.all(
         signalSetSlugs.map(async (slug) => {
@@ -112,7 +138,7 @@ export async function importReviewedCatalog(
                     set: { ...metadata, signalSetId },
                 });
         }
-        for (const reviewed of reviewedSignals) {
+        for (const reviewed of uniqueReviewedSignals) {
             await importPublishedSignal(tx, ids, reviewed.signal, reviewed.setSlugs);
         }
         await refreshUncleBobAggregate(tx, ids);

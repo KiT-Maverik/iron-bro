@@ -5,6 +5,7 @@ The canonical [57-set registry](signal-sets/index.ts) provides stable `SignalSet
 - `signal-sets/<slug>.ts`: typed `SignalSetSeed` with `slug`, `name` and optional description only; no `id`.
 - `books/<slug>.ts`: typed `BookSeed` with its own unique `slug`, metadata and a typed `signalSetSlug`; no `id` or `signalSetId`.
 - `importCatalog.ts`: internal transactional loader resolves or creates all sets by slug, reads `RETURNING id`, inserts/updates linked books, and materializes reviewed `SignalSetSlug[]` memberships through a relational join table. It is not an API endpoint or an automatic deployment task.
+- **Identity safety:** each import batch must have unique published signal slugs. `importReviewedCatalog` rejects a duplicated slug **before starting the database transaction**, with the two `sourcePath` document identifiers (or item positions/names when omitted). Importing the same slug in a later separate call remains idempotent. Duplicate authored files must never silently overwrite content or Signal Set memberships.
 - Published signal authoring uses a unique `slug`, category code, explicit provenance, zero or many evidence-backed set slugs and **no `id`, `index` or stored `code`**.
 - For the Uncle Bob aggregate, refresh the deduplicated union of matching Robert C. Martin book-set members after inserting reviewed signals. This is not a new book.
 

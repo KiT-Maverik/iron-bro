@@ -136,6 +136,60 @@ test(
                 '2',
                 'failure must roll back the entire editorial import transaction',
             );
+            // Two different editorial files with the same slug must be rejected
+            // before SQL begins. Upsert is allowed only across separate imports.
+            const contentBefore = await client.query<{ name: string; summary: string }>(
+                "SELECT name, summary FROM signals WHERE slug='cross-source-sample'",
+            );
+            const linksBefore = links.rows;
+            const counterBefore = await client.query<{ last_index: string }>(
+                "SELECT last_index::text FROM signal_category_counters WHERE category='ARC'",
+            );
+            await assert.rejects(
+                importReviewedCatalog(db, [
+                    {
+                        sourcePath: 'signals/architecture/first-signal.md',
+                        signal: {
+                            ...newSignal('cross-source-sample'),
+                            name: 'Overwriting first record',
+                        },
+                        setSlugs: ['company-amazon-aws'],
+                    },
+                    {
+                        sourcePath: 'signals/architecture/second-signal.md',
+                        signal: {
+                            ...newSignal('cross-source-sample'),
+                            name: 'Conflicting second record',
+                        },
+                        setSlugs: ['source-wcag'],
+                    },
+                ]),
+                (error: unknown) =>
+                    error instanceof Error &&
+                    /Duplicate published signal slug "cross-source-sample"/.test(error.message) &&
+                    error.message.includes('signals/architecture/first-signal.md') &&
+                    error.message.includes('signals/architecture/second-signal.md'),
+            );
+            const contentAfter = await client.query<{ name: string; summary: string }>(
+                "SELECT name, summary FROM signals WHERE slug='cross-source-sample'",
+            );
+            assert.deepEqual(contentAfter.rows, contentBefore.rows, 'duplicate batch must not overwrite content');
+            const linksAfter = await client.query<{ slug: string; set_slug: string }>(
+                'SELECT s.slug, sets.slug AS set_slug FROM signal_set_members links ' +
+                    'JOIN signals s ON s.id=links.signal_id ' +
+                    'JOIN signal_sets sets ON sets.id=links.set_id ORDER BY s.slug, sets.slug',
+            );
+            assert.deepEqual(linksAfter.rows, linksBefore, 'duplicate batch must not replace memberships');
+            const counterAfter = await client.query<{ last_index: string }>(
+                "SELECT last_index::text FROM signal_category_counters WHERE category='ARC'",
+            );
+            assert.deepEqual(counterAfter.rows, counterBefore, 'no extra published index allocation');
+            assert.equal(
+                (await client.query<{ count: string }>('SELECT count(*) FROM signals')).rows[0]!.count,
+                '2',
+                'duplicate batch must not insert or remove a signal',
+            );
+
             const signalIndices = await client.query<{ slug: string; index: number }>(
                 'SELECT slug, "index" FROM signals ORDER BY "index"',
             );
