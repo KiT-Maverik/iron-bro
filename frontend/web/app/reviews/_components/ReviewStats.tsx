@@ -34,6 +34,6 @@ export function ReviewStats({review}: {review:ReviewSummary}) {
             actual inspected no-issue checks ({review.scoreNumerator}) divided by inspected no-issue
             plus suspected checks ({review.scoreDenominator}), excluding inapplicable checks.
             Pending, skipped and withheld checks never count as passing. Human confirmation
-            is distinct from an agent's suspicion. Scope and CI thresholds remain your responsibility.</p>
+            is distinct from an agent&apos;s suspicion. Scope and CI thresholds remain your responsibility.</p>
     </>;
 }

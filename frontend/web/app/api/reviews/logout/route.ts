@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 const COOKIE = 'ironbro_review_session';
 export async function POST(request: NextRequest) {
     const origin = request.headers.get('origin');
-    if (origin && origin !== request.nextUrl.origin)
+    if (origin !== request.nextUrl.origin)
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     const token = request.cookies.get(COOKIE)?.value;
     if (token && process.env.IRON_BRO_BACKEND_URL) {

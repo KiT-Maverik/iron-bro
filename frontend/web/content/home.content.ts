@@ -28,6 +28,7 @@ export const homePageContent = {
             { label: 'Sets', href: '/sets' },
             { label: 'Library', href: '/library' },
             { label: 'Hall of Fame', href: '/hall-of-fame' },
+            { label: 'My Reviews', href: '/reviews' },
             { label: 'Plans', href: '/#pricing' },
             { label: 'Q&A', href: '/qa' },
             { label: 'About', href: '/about' },

@@ -49,7 +49,7 @@ export default async function PrivateSetsPage({searchParams}:{
                 <label className={styles.field}>Name<input name="name" required maxLength={120} defaultValue={selected?.name??''}/></label>
                 <label className={styles.field}>Description<textarea name="description" maxLength={500} defaultValue={selected?.description??''}/></label>
                 <label className={styles.field}>Published signal IDs (one per line)
-                    <textarea name="signalIds" required defaultValue={selected?.signalIds?.join('\n')??''} rows={10}/>
+                    <textarea name="signalIds" defaultValue={selected?.signalIds?.join('\n')??''} rows={10}/>
                 </label>
                 <p className={styles.hint}>Saving replaces the complete set membership.
                     Only existing published signal IDs are accepted. The set ID is usable with Premium get_signals.</p>

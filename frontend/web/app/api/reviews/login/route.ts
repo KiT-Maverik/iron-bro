@@ -5,7 +5,7 @@ const CODE_PATTERN = /^iblogin_[a-f0-9]{64}$/;
 export async function POST(request: NextRequest) {
     // Same-origin form only. Codes never appear in URLs, cookies or logs.
     const origin = request.headers.get('origin');
-    if (origin && origin !== request.nextUrl.origin)
+    if (origin !== request.nextUrl.origin)
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
     const code = (await request.formData()).get('code');
