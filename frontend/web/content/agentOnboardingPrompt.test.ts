@@ -15,7 +15,7 @@ test('onboarding prompt exposes official site and separate backend URLs without 
     assert.match(prompt, /https:\/\/example\.com\/api\/mcp/);
     assert.match(prompt, /https:\/\/api\.example\.com\/api\/visitor\/signals/);
     assert.match(prompt, /https:\/\/api\.example\.com\/api\/visitor\/sets/);
-    assert.doesNotMatch(prompt, /example\.com\/api\/visitor\/signals/);
+    assert.doesNotMatch(prompt, /https:\/\/example\.com\/api\/visitor\/signals/);
     assert.match(prompt, /explicit consent/i);
     assert.match(prompt, /not.*assuming|instead of assuming/i);
 });
