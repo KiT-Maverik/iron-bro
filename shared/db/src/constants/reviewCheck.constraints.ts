@@ -44,3 +44,9 @@ export const reviewStatisticParameters = ['checkStatus', 'finding', 'userVerdict
 
 /** Delivery counts are independent from eventually reported results. */
 export const signalStatisticParameters = [...reviewStatisticParameters, 'delivery'] as const;
+
+/** Review metrics use bucket counts, with a single exact distinct-signal total. */
+export const reviewSessionStatisticParameters = [
+    'delivery', 'uniqueSignals', 'checkStatus', 'finding', 'userVerdict',
+    'fixStatus', 'humanValidation', 'signalFeedback', 'userNote',
+] as const;

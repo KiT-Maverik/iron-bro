@@ -25,7 +25,6 @@ export const ReviewSessions_Table = pgTable(
             .notNull()
             .default('private'),
         shareTokenHash: text('share_token_hash'),
-        resultsSnapshot: jsonb('results_snapshot').$type<Record<string, unknown>>(),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
         updatedAt: timestamp('updated_at', { withTimezone: true })
             .notNull()

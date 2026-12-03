@@ -20,6 +20,7 @@ import {
     Users_Table,
     ReporterProfiles_Table,
     Publications_Table,
+    ReviewSessionStatistics_Table,
 } from '@tables/restricted';
 
 import { fromTable } from './utils/fromTable';
@@ -56,6 +57,7 @@ export const Signal_Schemas = fromTable('Signal', Signals_Table, attributionOver
 export const SignalSet_Schemas = fromTable('SignalSet', SignalSets_Table);
 export const Book_Schemas = fromTable('Book', Books_Table);
 export const Publication_Schemas = fromTable('Publication', Publications_Table);
+export const ReviewSessionStatistic_Schemas = fromTable('ReviewSessionStatistic', ReviewSessionStatistics_Table);
 export const ReviewSession_Schemas = fromTable('ReviewSession', ReviewSessions_Table, {
     insert: {
         profileSnapshot: objectSnapshot.nullable().optional(),

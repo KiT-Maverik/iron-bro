@@ -93,6 +93,7 @@ export const SignalDeliveries_Table = pgTable(
             sql`${table.issuanceResponse} IS NULL OR jsonb_typeof(${table.issuanceResponse}) = 'object'`,
         ),
         index('signal_deliveries_user_id_idx').on(table.userId),
+        index('signal_deliveries_review_session_idx').on(table.reviewSessionId),
         index('signal_deliveries_signal_set_id_idx').on(table.signalSetId),
         /** A free account may hold only one pending delivery; premium deliveries do not block. */
         uniqueIndex('signal_deliveries_user_pending_free_uq')

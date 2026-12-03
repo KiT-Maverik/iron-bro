@@ -2,6 +2,7 @@ export * from './generated/signal.schema';
 export * from './generated/signalSet.schema';
 export * from './generated/book.schema';
 export * from './generated/publication.schema';
+export * from './generated/reviewSessionStatistic.schema';
 export { PublicationInput_Schema, PublicationSeed_Schema, PublicationSlug_Schema } from './publication.schema';
 export type { PublicationInput, PublicationSeed } from './publication.schema';
 export { BookAuthoring_Schema } from './bookAuthoring.schema';
