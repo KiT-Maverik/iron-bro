@@ -48,6 +48,7 @@ export default function UseCasesPage() {
                                     <article className={styles.algorithm} id={item.id} key={item.id}>
                                         <div className={styles.algorithmHeader}>
                                             <span className={styles.index}>{item.index}</span>
+                                            <span className={styles.tierFree}>FREE</span>
                                             <h2>{item.title}</h2>
                                         </div>
                                         <div className={styles.algorithmSteps}>
@@ -82,7 +83,15 @@ export default function UseCasesPage() {
                                         <div className={styles.cardHeader}>
                                             <span className={styles.index}>{item.index}</span>
                                             <div>
-                                                <h2>{item.title}</h2>
+                                                <div className={styles.cardTitleRow}>
+                                                    <h2>{item.title}</h2>
+                                                    <span className={item.requiresPremium ? styles.tierPremium : styles.tierFree}>
+                                                        {item.requiresPremium ? 'PREMIUM' : 'FREE'}
+                                                    </span>
+                                                    {'availability' in item && item.availability === 'planned' && (
+                                                        <span className={styles.tierPlanned}>PLANNED</span>
+                                                    )}
+                                                </div>
                                                 <p className={styles.hook}>{item.hook}</p>
                                             </div>
                                         </div>
