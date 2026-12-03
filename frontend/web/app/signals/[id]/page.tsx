@@ -4,13 +4,13 @@ import { SiteFooter, SiteHeader } from '../../_components/SiteChrome';
 import { signalsPageContent } from '../../../content/signals.content';
 import { getSiteOrigin } from '../../../seo/siteOrigin';
 import { SignalDetail } from '../_components/SignalDetail';
-import { validCategory } from '../_utils/categories';
+import { validCategory, validArea } from '../_utils/categories';
 import siteStyles from '../../page.module.css';
 import styles from '../signals.module.css';
 
 type PageProps = {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ category?: string | string[]; setId?: string | string[] }>;
+    searchParams: Promise<{ category?: string | string[]; area?: string | string[]; setId?: string | string[] }>;
 };
 
 export async function generateMetadata({ params }: Pick<PageProps, 'params'>): Promise<Metadata> {
@@ -40,6 +40,7 @@ export default async function SignalPage({ params, searchParams }: PageProps) {
                     <SignalDetail
                         signalId={id}
                         category={validCategory(query.category)}
+                        area={validArea(query.area)}
                         setId={typeof query.setId === 'string' ? query.setId : undefined}
                     />
                 </div>

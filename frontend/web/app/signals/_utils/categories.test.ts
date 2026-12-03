@@ -1,30 +1,36 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { signalCategories, signalAreas, validCategory, validArea } from './categories';
+import { categoryLabel, areaLabel } from './categoryLabel';
 
-import { signalCategories, validCategory } from './categories';
-import { categoryLabel } from './categoryLabel';
-
-test('category navigation follows the canonical list endpoint contract', () => {
-    assert.equal(signalCategories.length, 24);
-    assert.equal(new Set(signalCategories).size, signalCategories.length);
+test('catalog filters follow the canonical DB/API taxonomy', () => {
+    assert.equal(signalCategories.length, 13);
+    assert.equal(signalAreas.length, 23);
     for (const category of signalCategories) {
         assert.equal(validCategory(category), category);
         assert.ok(categoryLabel(category).trim());
     }
+    for (const area of signalAreas) {
+        assert.equal(validArea(area), area);
+        assert.ok(areaLabel(area).trim());
+    }
 });
 
-test('invalid or multi-valued category input cannot become a catalog filter', () => {
-    assert.equal(validCategory(''), null);
-    assert.equal(validCategory('not-a-category'), null);
-    assert.equal(validCategory(['testing', 'security']), null);
-    assert.equal(validCategory(null), null);
+test('invalid, retired and multi-valued filters are rejected', () => {
+    for (const invalid of ['', ['security', 'architecture'], 'not-a-category', 'frontend', null]) {
+        assert.equal(validCategory(invalid), null);
+    }
+    for (const invalid of ['', ['mcp', 'rag'], 'not-an-area', null]) {
+        assert.equal(validArea(invalid), null);
+    }
+    assert.equal(validArea('types'), 'types');
+    assert.equal(validArea('mcp'), 'mcp');
 });
 
-test('category presentation preserves known acronyms', () => {
-    assert.equal(categoryLabel('ux'), 'UX');
+test('presentation preserves meaningful acronyms', () => {
     assert.equal(categoryLabel('code-quality'), 'Code Quality');
-    assert.equal(categoryLabel('ci'), 'CI');
-    assert.equal(categoryLabel('api'), 'API');
     assert.equal(categoryLabel('ai-engineering'), 'AI engineering');
-    assert.equal(categoryLabel('data-engineering'), 'Data Engineering');
+    assert.equal(areaLabel('ci-cd'), 'CI/CD');
+    assert.equal(areaLabel('mcp'), 'MCP');
+    assert.equal(areaLabel('rag'), 'RAG');
 });

@@ -4,7 +4,7 @@ import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
 import { signalsPageContent } from '../../content/signals.content';
 import { getSiteOrigin } from '../../seo/siteOrigin';
 import { SignalCatalog } from './_components/SignalCatalog';
-import { signalCategories, validCategory } from './_utils/categories';
+import { signalCategories, validCategory, validArea } from './_utils/categories';
 import siteStyles from '../page.module.css';
 import styles from './signals.module.css';
 
@@ -22,13 +22,14 @@ export const metadata: Metadata = {
 };
 
 type PageProps = {
-    searchParams: Promise<{ category?: string | string[]; setId?: string | string[] }>;
+    searchParams: Promise<{ category?: string | string[]; area?: string | string[]; setId?: string | string[] }>;
 };
 
 export default async function SignalsPage({ searchParams }: PageProps) {
     const params = await searchParams;
     const setId = typeof params.setId === 'string' && params.setId.trim() ? params.setId.trim() : undefined;
-    const category = validCategory(params.category) ?? (setId ? undefined : 'architecture');
+    const area = validArea(params.area) ?? undefined;
+    const category = validCategory(params.category) ?? (setId || area ? undefined : 'architecture');
 
     return (
         <div className={siteStyles.site}>
@@ -44,8 +45,9 @@ export default async function SignalsPage({ searchParams }: PageProps) {
                         <p>{signalsPageContent.catalog.intro}</p>
                     </header>
                     <SignalCatalog
-                        key={`${category ?? ''}:${setId ?? ''}`}
+                        key={`${category ?? ''}:${area ?? ''}:${setId ?? ''}`}
                         category={category}
+                        area={area}
                         setId={setId}
                         categories={signalCategories}
                     />

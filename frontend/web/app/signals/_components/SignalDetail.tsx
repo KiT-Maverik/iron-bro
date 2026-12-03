@@ -3,8 +3,8 @@
 import Link from 'next/link';
 
 import { useGetSignal } from '@iron-bro/api-hooks/endpoints/visitor/signals';
-import type { SignalCategory } from '../_utils/categories';
-import { categoryLabel } from '../_utils/categoryLabel';
+import type { SignalCategory, SignalArea } from '../_utils/categories';
+import { categoryLabel, areaLabel } from '../_utils/categoryLabel';
 import { SignalStatistics } from './SignalStatistics';
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import styles from '../signals.module.css';
@@ -12,15 +12,18 @@ import styles from '../signals.module.css';
 type Props = {
     signalId: string;
     category: SignalCategory | null;
+    area: SignalArea | null;
     setId?: string;
 };
 
-export function SignalDetail({ signalId, category, setId }: Props) {
+export function SignalDetail({ signalId, category, area, setId }: Props) {
     const { signal, getSignal: query } = useGetSignal(signalId);
-    const fallbackCategory = category ?? signal?.categories[0] ?? 'architecture';
+    const fallbackCategory = category ?? signal?.category ?? 'architecture';
     const backLink = setId
         ? `/signals?setId=${encodeURIComponent(setId)}`
-        : `/signals?category=${encodeURIComponent(fallbackCategory)}`;
+        : area && !category
+            ? `/signals?area=${encodeURIComponent(area)}`
+            : `/signals?category=${encodeURIComponent(fallbackCategory)}`;
 
     if (query.isPending) {
         return (
@@ -92,9 +95,12 @@ export function SignalDetail({ signalId, category, setId }: Props) {
                 <h1>{signal.name}</h1>
                 <p className={styles.detailSummary}>{signal.summary}</p>
                 <div className={styles.tags}>
-                    {signal.categories.map((item) => (
-                        <Link href={`/signals?category=${encodeURIComponent(item)}`} key={item}>
-                            {categoryLabel(item)}
+                    <Link href={`/signals?category=${encodeURIComponent(signal.category)}`}>
+                        {categoryLabel(signal.category)}
+                    </Link>
+                    {signal.areas.map((item) => (
+                        <Link href={`/signals?area=${encodeURIComponent(item)}`} key={item}>
+                            {areaLabel(item)}
                         </Link>
                     ))}
                 </div>
