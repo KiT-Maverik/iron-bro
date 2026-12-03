@@ -8,6 +8,8 @@ A signal is NOT an absolute anti-pattern or an order to refactor. The same imple
 
 ## USING THE SIGNALS
 
+Every signal issuance request (get_signals, get_signals_premium, get_review_signals, get_sampled_signals) MUST contain a fresh UUID `idempotencyKey`. If a transport times out or its result is uncertain, retry the identical request with the same key. A deliberately new delivery needs a fresh key; changing filters, mode, seed, cursor or reviewSessionId with an old key returns `IDEMPOTENCY_KEY_REUSED`. A retry cannot issue extra checks or increase counters. Replayed Free review creation retains the original IDs and signals but does not re-send the one-time secret `sharePath`; the owner can create a new share link in the authenticated dashboard.
+
 Call get_sets to discover curated signal selections, or choose a problem category and review area. Then call get_signals with category, area, setId or any intersection; add project technologies if known; get_signals_premium is available when the server verifies Premium entitlement. Each tool response reports the exact number of matching signals independently of pagination; `hasMore` and an opaque `nextCursor` signal whether another page is available. These are informational, not an instruction to inspect every signal. Inspect only the signals that apply to the actual project. A signal's presence is not proof of a defect.
 
 ## REVIEW PROFILE FILTER RESOLUTION

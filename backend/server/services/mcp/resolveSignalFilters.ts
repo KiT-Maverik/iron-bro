@@ -1,13 +1,12 @@
 import { technologyFacetKeys } from '@iron-bro/db/safe';
-import { GetSignalsApi_Request_Schema } from '@iron-bro/contracts/api';
-import type { GetSignalsApi_Request } from '@iron-bro/contracts/api';
+import { McpSignalQuery_Schema, type McpSignalQuery } from '@iron-bro/contracts/mcp';
 import { McpHttpError } from './mcp.errors.js';
 
 /**
  * Sparse, already-authorized persisted Review Profile defaults. Neither this
  * function nor signal delivery may write back to this object.
  */
-export type ReviewProfileFilters = Omit<GetSignalsApi_Request, 'cursor' | 'reviewProfileId'>;
+export type ReviewProfileFilters = Omit<McpSignalQuery, 'cursor' | 'reviewProfileId'>;
 
 const uniqueSorted = (items: readonly string[]) => [...new Set(items)].sort();
 
@@ -28,7 +27,7 @@ function resolveFacet(
 }
 
 /** A request must never combine explicit agnostic applicability with specifics. */
-function rejectConflictingAgnostic(filters: GetSignalsApi_Request): void {
+function rejectConflictingAgnostic(filters: McpSignalQuery): void {
     const groups = [filters.architectureStyles, ...technologyFacetKeys.map((key) => filters.projectContext?.[key])];
     for (const group of groups) {
         if (Array.isArray(group) && group.includes('agnostic') && group.length > 1) {
@@ -39,7 +38,7 @@ function rejectConflictingAgnostic(filters: GetSignalsApi_Request): void {
 
 export type ResolvedSignalFilters = {
     /** Validated, effective query; only this object may reach SQL and cursors. */
-    effective: GetSignalsApi_Request;
+    effective: McpSignalQuery;
     /** Never include the expanded filters in the result otherwise. */
     includeEffectiveFilters: boolean;
 };
@@ -50,7 +49,7 @@ export type ResolvedSignalFilters = {
  * Array field absence inherits; an explicit [] does not toggle any values.
  */
 export function resolveSignalFilters(
-    raw: GetSignalsApi_Request,
+    raw: McpSignalQuery,
     profile?: Readonly<ReviewProfileFilters>,
 ): ResolvedSignalFilters {
     const context: Record<string, string[] | 'withheld'> = {};
@@ -72,7 +71,7 @@ export function resolveSignalFilters(
         size: raw.size ?? profile?.size ?? 10,
         ...(raw.cursor !== undefined ? { cursor: raw.cursor } : {}),
     };
-    const parsed = GetSignalsApi_Request_Schema.safeParse(candidate);
+    const parsed = McpSignalQuery_Schema.safeParse(candidate);
     if (!parsed.success) {
         throw new McpHttpError(400, 'INVALID_FILTERS', 'Resolved Review Profile filters are invalid');
     }

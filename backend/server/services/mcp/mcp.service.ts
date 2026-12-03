@@ -1,6 +1,7 @@
 import { and, asc, count, eq, gt, sql, type SQL } from 'drizzle-orm';
 import { createHash, randomBytes } from 'node:crypto';
 import { sampleSignals, type SamplingMode } from './sampleSignals.js';
+import { issuanceFingerprint, parseReplayResponse } from './issuanceIdempotency.js';
 import {
     createReportRequiredError,
     ReviewChecks_Table,
@@ -30,7 +31,7 @@ import {
     ReportApi_Response_Schema,
 } from '@iron-bro/contracts/api';
 import type { AddSignalApi_Request, GetSignalsApi_Request, ReportApi_Request } from '@iron-bro/contracts/api';
-import { AddSignal_Validation_Schema, Report_Validation_Schema } from '@iron-bro/contracts/mcp';
+import { AddSignal_Validation_Schema, Report_Validation_Schema, type McpSignalQuery } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { collectDeliveryIncrements, collectStatisticIncrements, selectUnreportedChecks } from './report-statistics.js';
@@ -62,7 +63,7 @@ const projection = {
 } as const;
 
 /** DB filters are parameterized. Category and set membership can be intersected. */
-const buildPredicates = (input: GetSignalsApi_Request, privateSetId: string | null = null): SQL[] => {
+const buildPredicates = (input: McpSignalQuery, privateSetId: string | null = null): SQL[] => {
     const result: SQL[] = [];
     if (input.category) result.push(eq(Signals_Table.category, input.category));
     if (input.area) result.push(sql`${input.area} = ANY(${Signals_Table.areas})`);
@@ -120,8 +121,26 @@ export async function deliverSignals(
     // Standalone legacy requests keep cursor validation before DB access.
     const standalone = input.reviewProfileId ? null : resolveSignalFilters(input);
     const standaloneAfter = standalone ? readSignalCursor(standalone.effective) : null;
-    // The check and delivery are one transaction; the partial unique index also guards racing free requests.
+    // Advisory lock serializes same-key races; the DB uniqueness index also enforces the invariant.
+    const { idempotencyKey, ...queryIntent } = input;
+    const fingerprint = issuanceFingerprint({ queryIntent, reviewSessionId: reviewSessionId ?? null,
+        isPremium, sampling: sampling ?? null });
     return db.transaction(async (tx) => {
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`${userId}:${idempotencyKey}`}, 0))`);
+        const [prior] = await tx.select({
+            issuanceFingerprint: SignalDeliveries_Table.issuanceFingerprint,
+            issuanceResponse: SignalDeliveries_Table.issuanceResponse,
+        }).from(SignalDeliveries_Table).where(and(
+            eq(SignalDeliveries_Table.userId, userId), eq(SignalDeliveries_Table.idempotencyKey, idempotencyKey),
+        )).limit(1);
+        if (prior) {
+            if (prior.issuanceFingerprint !== fingerprint)
+                throw new McpHttpError(409, 'IDEMPOTENCY_KEY_REUSED',
+                    'This idempotencyKey was used for a different delivery request; generate a new UUID');
+            if (!prior.issuanceResponse)
+                throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Original delivery receipt unavailable');
+            return parseReplayResponse(prior.issuanceResponse, isPremium, Boolean(reviewSessionId), Boolean(sampling));
+        }
         const [user] = await tx
             .select({ id: Users_Table.id })
             .from(Users_Table)
@@ -307,7 +326,8 @@ export async function deliverSignals(
         const [session] = await tx
             .insert(SignalDeliveries_Table)
             .values({
-                userId, isPremium, signalSetId: privateSetId ? null : effective.setId ?? null,
+                userId, isPremium, idempotencyKey, issuanceFingerprint: fingerprint,
+                signalSetId: privateSetId ? null : effective.setId ?? null,
                 reviewSessionId: logicalReview?.id ?? null,
                 reviewProfileId: savedProfile?.id ?? null,
                 selectionSnapshot: { filters: effective, profileRevision: savedProfile?.revision ?? null,
@@ -365,6 +385,11 @@ export async function deliverSignals(
                     set: { deliveryCount: sql`${SignalSetStatistics_Table.deliveryCount} + 1` },
                 });
         }
+        // Replayed response is non-secret; never store an unlisted sharePath in plaintext.
+        const receipt = { ...validated } as Record<string, unknown>;
+        delete receipt.sharePath;
+        await tx.update(SignalDeliveries_Table).set({ issuanceResponse: receipt })
+            .where(eq(SignalDeliveries_Table.id, session.id));
         return validated;
     });
 }

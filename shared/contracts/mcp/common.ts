@@ -184,6 +184,11 @@ export const McpProjectContext_Schema = ReviewProjectContextPatch_Schema.safeExt
     'Optional or partial project technology information. Do not send private repository details or make up unknown values.',
 );
 
+/** Client-supplied issuance identity reused unchanged for network retries. */
+export const McpIdempotencyKey_Schema = z.uuid().describe(
+    'REQUIRED unique UUID for a new intentional delivery. Reuse the SAME UUID with identical inputs on a network retry; a repeated key returns the previous delivery without increasing counters. Never reuse a key with different inputs.',
+);
+
 export const McpSignalQuery_Schema = z
     .object({
         architectureStyles: z

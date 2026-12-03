@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
 import { technologyFacetKeys } from '@iron-bro/db/safe';
-import type { GetSignalsApi_Request } from '@iron-bro/contracts/api';
+import type { McpSignalQuery } from '@iron-bro/contracts/mcp';
 import { McpHttpError } from './mcp.errors.js';
 
-type FilterFingerprintInput = GetSignalsApi_Request & { profileFingerprint?: string };
+type FilterFingerprintInput = McpSignalQuery & { profileFingerprint?: string };
 type SignalCursor = { v: 1; after: string; filterHash: string };
 
 const uniqueSorted = (items: readonly string[] | undefined) => [...new Set(items ?? [])].sort();

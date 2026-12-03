@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import { McpSignalDelivery_Schema, McpSignalQuery_Schema } from './common';
+import { McpSignalDelivery_Schema, McpSignalQuery_Schema, McpIdempotencyKey_Schema } from './common';
 
-export const GetSignalsPremium_Input_Schema = McpSignalQuery_Schema.describe(
+export const GetSignalsPremium_Input_Schema = McpSignalQuery_Schema.safeExtend({ idempotencyKey: McpIdempotencyKey_Schema }).describe(
     'Request Iron Bro review signals using a category, area or setId (or their intersection) as the primary signal filter, optional architectureStyles for architectural applicability, and projectContext for technologies, with a valid paid subscription. The server authenticates the user and checks entitlement; never pass subscription status or user ID from the agent.',
 );
 

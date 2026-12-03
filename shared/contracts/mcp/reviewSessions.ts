@@ -1,7 +1,8 @@
 import { z } from 'zod';
-import { McpSignalQuery_Schema, McpSignalDelivery_Schema } from './common';
+import { McpSignalQuery_Schema, McpSignalDelivery_Schema, McpIdempotencyKey_Schema } from './common';
 
 export const GetReviewSignals_Input_Schema = McpSignalQuery_Schema.safeExtend({
+    idempotencyKey: McpIdempotencyKey_Schema,
     reviewSessionId: z.union([z.literal('new'), z.uuid()]).describe('REQUIRED: "new" starts a logical review with its first nonempty delivery; an existing UUID resumes your owned OPEN review. Never silently create from a nonexistent UUID.'),
 }).describe('Get a delivery within a durable Free or Premium review, subject to the standard Free reporting rule.');
 

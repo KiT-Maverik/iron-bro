@@ -1,9 +1,10 @@
 import { z } from 'zod';
-import { McpSignalQuery_Schema } from './common';
+import { McpSignalQuery_Schema, McpIdempotencyKey_Schema } from './common';
 import { GetReviewSignals_Output_Schema } from './reviewSessions';
 import { SamplingMode_Schema } from './reviewProfiles';
 
 export const GetSampledSignals_Input_Schema = McpSignalQuery_Schema.omit({ cursor: true }).safeExtend({
+    idempotencyKey: McpIdempotencyKey_Schema,
     reviewSessionId: z.union([z.literal('new'), z.uuid()]).describe('Required logical review UUID or "new"; Premium-only.'),
     mode: SamplingMode_Schema.optional().describe('Explicit scalar selection mode overrides saved profile defaultMode, or defaults to random.'),
     seed: z.string().trim().min(1).max(128).optional().describe('Optional deterministic seed for a frozen candidate and history snapshot; not a network idempotency key.'),
