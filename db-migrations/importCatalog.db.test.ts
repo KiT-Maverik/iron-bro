@@ -10,10 +10,7 @@ import pg from 'pg';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from '../shared/db/src/tables/index.restricted.js';
 import { importReviewedCatalog } from './importCatalog.js';
-import {
-    requiredDrizzleTableNames,
-    verifyDatabaseTables,
-} from '../shared/db/scripts/verifyDatabaseTables.js';
+import { requiredDrizzleTableNames, verifyDatabaseTables } from '../shared/db/scripts/verifyDatabaseTables.js';
 
 const connectionString = process.env.IRON_BRO_TEST_DATABASE_URL;
 const dbPackageRoot = fileURLToPath(new URL('../shared/db/', import.meta.url));
@@ -181,7 +178,10 @@ test(
             await client.query(bootstrapSql);
             await verifyDatabaseTables(client);
             await client.query(verifySql); // freshly initialized schema is complete
-            await assert.rejects(client.query(preflightSql), /Fresh Drizzle bootstrap requires an empty database schema/);
+            await assert.rejects(
+                client.query(preflightSql),
+                /Fresh Drizzle bootstrap requires an empty database schema/,
+            );
             // A required table previously omitted from the small SQL allowlist
             // must fail readiness, without actually destroying a populated table.
             await client.query('CREATE SCHEMA "' + tempSchema + '_broken"');
@@ -202,7 +202,10 @@ test(
             await client.query('SET search_path TO "' + partialSchema + '"');
             await assert.rejects(verifyDatabaseTables(client), /Incomplete Iron Bro database/);
             await assert.rejects(client.query(verifySql), /Incomplete Iron Bro database/);
-            await assert.rejects(client.query(preflightSql), /Fresh Drizzle bootstrap requires an empty database schema/);
+            await assert.rejects(
+                client.query(preflightSql),
+                /Fresh Drizzle bootstrap requires an empty database schema/,
+            );
             await client.query('SET search_path TO "' + tempSchema + '", public');
             await client.query('DROP SCHEMA "' + partialSchema + '" CASCADE');
             const db = drizzle(client, { schema });
