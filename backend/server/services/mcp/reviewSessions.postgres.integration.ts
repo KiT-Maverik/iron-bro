@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { eq } from 'drizzle-orm';
+import { GetReviewSignals_Output_Schema } from '@iron-bro/contracts/mcp';
 import {
     Users_Table, Signals_Table, PrivateSignalSets_Table, PrivateSignalSetMembers_Table,
     Subscriptions_Table, SignalDeliveries_Table, ReviewChecks_Table, SignalStatistics_Table,
@@ -62,10 +63,12 @@ after(async () => { await closeDatabaseConnection(); });
 test('fresh-schema Free deliveries: same-key concurrency is idempotent, report gate is enforced, owner isolation holds', async () => {
     const key = randomUUID();
     const intent = { category: 'security' as const, idempotencyKey: key, size: 1 };
-    const [first, replay] = await Promise.all([
+    const [firstRaw, replayRaw] = await Promise.all([
         deliverSignals(intent, freeUser, false, 'new'),
         deliverSignals(intent, freeUser, false, 'new'),
     ]);
+    const first = GetReviewSignals_Output_Schema.parse(firstRaw);
+    const replay = GetReviewSignals_Output_Schema.parse(replayRaw);
     assert.equal(first.requestId, replay.requestId);
     assert.equal(first.reviewSessionId, replay.reviewSessionId);
     assert.equal(first.isPremium, false);
@@ -117,9 +120,9 @@ test('active Premium owner can select a private set through Free get_signals; Fr
 });
 
 test('CI results require current subscription, including after token issuance', async () => {
-    const issued = await deliverSignals({
+    const issued = GetReviewSignals_Output_Schema.parse(await deliverSignals({
         idempotencyKey: randomUUID(), category: 'security', size: 1,
-    }, paidUser, true, 'new');
+    }, paidUser, true, 'new'));
     const ci = await issueReviewCiToken({ reviewSessionId: issued.reviewSessionId! }, paidUser);
     const result = await getAuthenticatedCiResults(ci.token, issued.reviewSessionId!);
     assert.equal(result.state, 'incomplete');
