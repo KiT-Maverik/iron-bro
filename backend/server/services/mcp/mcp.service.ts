@@ -23,7 +23,7 @@ import {
     SignalSetStatistics_Table,
     syncReviewReportedState,
 } from '@iron-bro/db/restricted';
-import { technologyFacetKeys } from '@iron-bro/db/safe';
+import { PublicationInput_Schema, technologyFacetKeys } from '@iron-bro/db/safe';
 import { z } from 'zod';
 import {
     AddSignalApi_Response_Schema,
@@ -651,7 +651,10 @@ function proposalPublicationSlug(publication: {
 }
 
 export async function proposeSignal(raw: AddSignalApi_Request, userId: string) {
-    const { attributeToMyAccount, supportingPublications, ...input } = AddSignal_Validation_Schema.parse(raw);
+    const { attributeToMyAccount, supportingPublications: sources, ...input } = AddSignal_Validation_Schema.parse(raw);
+    // Tool JSON Schema is intentionally refinement-free; enforce security rules again
+    // at the persistence boundary (e.g. reject URL userinfo, control chars, bad author names).
+    const supportingPublications = sources?.map((source) => PublicationInput_Schema.parse(source)) ?? [];
     await checkIdentityExists(db, userId);
     if (attributeToMyAccount && !(await getReporterProfilePresence(userId))) {
         throw new McpHttpError(
