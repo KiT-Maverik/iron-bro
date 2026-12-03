@@ -118,7 +118,7 @@ async function run(): Promise<void> {
             assert.ok(hasNotes, `${path}: creator attribution requires an adjacent note`);
             assert.ok(notes.includes('**Contributor:** Микурлов.'), `${notesPath}: contributor marker lost`);
             for (const line of annotations['creator attribution']
-                .split('\\n')
+                .split('\n')
                 .map((value) => value.trim())
                 .filter((value) => value.startsWith('**'))) {
                 assert.ok(notes.includes(line), `${notesPath}: lost original creator provenance: ${line}`);
