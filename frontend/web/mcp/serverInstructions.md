@@ -10,6 +10,16 @@ A signal is NOT an absolute anti-pattern or an order to refactor. The same imple
 
 Call get_sets to discover curated signal selections, or choose a problem category and review area. Then call get_signals with category, area, setId or any intersection; add project technologies if known; get_signals_premium is available when the server verifies Premium entitlement. Each tool response reports the exact number of matching signals independently of pagination; `hasMore` and an opaque `nextCursor` signal whether another page is available. These are informational, not an instruction to inspect every signal. Inspect only the signals that apply to the actual project. A signal's presence is not proof of a defect.
 
+## REVIEW PROFILE FILTER RESOLUTION
+
+A Premium Review Profile is a reusable set of *partial defaults*, not a fixed policy. The server verifies owner and Premium entitlement. A request without a Review Profile retains normal selection behavior. For `get_signals` and `get_signals_premium`, the optional `reviewProfileId` selects saved defaults.
+
+**Scalar fields REPLACE defaults:** an explicitly provided `category`, `area`, `setId` or `size` takes precedence over the corresponding profile field. Omitted scalar fields inherit. This repository uses ONE primary category scalar and ONE area scalar; signals themselves have `areas[]`.
+
+**Arrays use symmetric difference (XOR):** for `architectureStyles` and every `projectContext` facet independently, each requested value already in the profile is REMOVED; each new value is ADDED. Example: profile languages `[typescript,javascript]` plus request `[javascript,python]` means effective `[typescript,python]`. To keep a profile value, omit it from the inline array. An explicitly supplied `[]` changes nothing; an omitted array inherits. The six `projectContext` facets are independent: changing `languages` does not discard saved `frameworks`. The scalar `withheld` is a disclosure sentinel, never an array member; explicitly supplied `withheld` overrides a saved array and an explicit array overrides saved `withheld`.
+
+Filters are validated **after** merging; defaults such as size=10 apply **after** explicit overrides. Saved profiles are never modified by a retrieval. If a profile is edited between cursor pages, restart pagination using the new effective filters rather than reusing a stale cursor. The expanded `effectiveFilters` result is included **only when both** `reviewProfileId` and the `projectContext` key are explicitly present (including `projectContext: {}`); in every other case the field is absent to conserve agent context.
+
 ## STANDARD OPERATING PROCEDURE — REVIEW WORKFLOW
 
 Follow these five steps when the coordinating human or orchestrator requests an Iron Bro-assisted code review. The review owner is the human or authorized orchestrator coordinating the work; the reviewing agent is not the owner. Adapt the scope to the owner's request; do not claim to have inspected code or submitted data unless you actually did.

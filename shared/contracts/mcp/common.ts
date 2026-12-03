@@ -188,22 +188,24 @@ export const McpSignalQuery_Schema = z
     .object({
         architectureStyles: z
             .array(z.string().trim().min(1).max(128))
-            .min(1)
             .max(16)
             .optional()
             .describe(
-                'Optional architecture applicability filter, independent of category and technology facets. Examples: monolith, modular-monolith, microservices, microfrontends, serverless, event-driven, other (for unlisted architecture styles). Multiple values select signals relevant to any selected style. Omit when the project architecture is unknown; do not infer universality from an unclassified empty signal field. New style names are allowed.',
+                'Optional architecture applicability XOR toggle against the saved Review Profile, when supplied. [] changes nothing; omit to inherit. Independent of category and technology facets. Examples: monolith, modular-monolith, microservices, microfrontends, serverless, event-driven, other (for unlisted architecture styles). Multiple values select signals relevant to any selected style. Omit when the project architecture is unknown; do not infer universality from an unclassified empty signal field. New style names are allowed.',
             ),
+        reviewProfileId: z.uuid().optional().describe(
+            'Premium Review Profile ID. Scalar request fields override saved defaults; array values XOR-toggle saved values. A saved profile is never modified by fetching signals.',
+        ),
         category: z
             .enum(signalConstraints.category.enum)
             .optional()
             .describe(
-                'Optional single problem category. Combine with area and/or setId to narrow results.',
+                'Optional single problem category. When explicitly provided, REPLACES any Review Profile category. Combine with area/setId.',
             ),
         area: z
             .enum(signalConstraints.areas.items.enum)
             .optional()
-            .describe('Optional review area (e.g. frontend, mcp, tests or types). Filters by area membership; can combine with category or setId.'),
+            .describe('Optional scalar review area. Explicit value REPLACES Review Profile area; combines with category and setId.'),
         setId: z
             .string()
             .trim()
@@ -211,7 +213,7 @@ export const McpSignalQuery_Schema = z
             .max(128)
             .optional()
             .describe(
-                'Optional stable ID from get_sets. Selects signals across categories and areas; neither category nor area is needed with setId.',
+                'Optional stable set ID, explicitly REPLACING the Review Profile setId. Get IDs from get_sets. Selects signals across categories and areas; neither category nor area is needed with setId.',
             ),
         cursor: z
             .string()
@@ -223,15 +225,15 @@ export const McpSignalQuery_Schema = z
                 'Opaque nextCursor from the previous get_signals result. Use it with the SAME category, area, setId, architectureStyles and projectContext; omit for the first page. Do not construct or change cursor values.',
             ),
         projectContext: McpProjectContext_Schema.optional().describe(
-            'Optional project stack for selecting relevant signals. Ask for confirmation or use "withheld" for uncertain facets; this is not the report.',
+            'Project stack facets XOR-toggle the matching saved Review Profile facet (values in both are removed); omitted facets inherit, [] is no-op, and withheld explicitly overrides. Supplying projectContext plus reviewProfileId is the ONLY case that returns effectiveFilters.',
         ),
         size: z
             .number()
             .int()
             .min(1)
             .max(10)
-            .default(10)
-            .describe('Maximum number of signals to return, from 1 to 10; defaults to 10.'),
+            .optional()
+            .describe('Explicit scalar size (1–10) overrides the Review Profile size; otherwise profile size or default 10 applies after merging.'),
     })
     .strict()
     .describe('Find signals relevant to the project without uploading source code.');
@@ -240,6 +242,9 @@ export const McpSignalDelivery_Schema = z
     .object({
         requestId: ReviewSession_Select_Schema.shape.id.describe(
             'Server-issued review-session UUID; keep it for later reporting of these exact signals.',
+        ),
+        effectiveFilters: McpSignalQuery_Schema.omit({ reviewProfileId: true, cursor: true }).optional().describe(
+            'Final effective filters, present ONLY when request explicitly includes both reviewProfileId and projectContext. Omitted otherwise.',
         ),
         hasReporterProfile: z
             .boolean()

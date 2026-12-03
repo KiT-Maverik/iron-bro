@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { GetSignals_Input_Schema } from '@iron-bro/contracts/mcp';
+import { McpHttpError } from './mcp.errors.js';
+import { resolveSignalFilters, xorFilterValues } from './resolveSignalFilters.js';
+
+const id = '11111111-1111-4111-8111-111111111111';
+const profile = {
+    category: 'security' as const,
+    architectureStyles: ['monolith', 'microservices'],
+    projectContext: { languages: ['typescript', 'javascript'], frameworks: ['react'] },
+    size: 4,
+};
+
+test('array XOR deduplicates, removes overlap, retains distinct values and sorts', () => {
+    assert.deepEqual(xorFilterValues(['a', 'b', 'b'], ['b', 'c', 'c']), ['a', 'c']);
+    assert.deepEqual(xorFilterValues(['react'], ['react']), []);
+    assert.deepEqual(xorFilterValues(['react'], []), ['react']);
+    assert.deepEqual(xorFilterValues([], ['react']), ['react']);
+});
+
+test('sparse profile resolves per-facet and scalar overrides without mutating defaults', () => {
+    const snapshot = JSON.stringify(profile);
+    const raw = GetSignals_Input_Schema.parse({
+        reviewProfileId: id,
+        area: 'frontend',
+        architectureStyles: ['microservices', 'serverless'],
+        projectContext: { languages: ['javascript', 'python'], tools: ['eslint'] },
+    });
+    const { effective, includeEffectiveFilters } = resolveSignalFilters(raw, profile);
+    assert.deepEqual(effective, {
+        category: 'security', area: 'frontend',
+        architectureStyles: ['monolith', 'serverless'],
+        projectContext: { languages: ['python', 'typescript'], frameworks: ['react'], tools: ['eslint'] },
+        size: 4,
+    });
+    assert.equal(includeEffectiveFilters, true);
+    assert.equal(JSON.stringify(profile), snapshot);
+});
+
+test('overlapping values toggle off, absent facets inherit, [] is no-op', () => {
+    const result = resolveSignalFilters(GetSignals_Input_Schema.parse({
+        reviewProfileId: id,
+        category: 'correctness',
+        projectContext: { frameworks: ['react'], languages: [] },
+    }), profile);
+    assert.deepEqual(result.effective, {
+        category: 'correctness',
+        architectureStyles: ['microservices', 'monolith'],
+        projectContext: { languages: ['javascript', 'typescript'] },
+        size: 4,
+    });
+});
+
+test('withheld is a disclosure sentinel; explicit array replaces withheld, explicit withheld overrides array', () => {
+    const base = { category: 'security' as const, projectContext: { languages: 'withheld' as const, tools: ['eslint'] } };
+    const request = GetSignals_Input_Schema.parse({
+        projectContext: { languages: ['typescript'], tools: 'withheld' },
+    });
+    assert.deepEqual(resolveSignalFilters(request, base).effective.projectContext, {
+        languages: ['typescript'], tools: 'withheld',
+    });
+});
+
+test('only a profile ID AND explicitly supplied projectContext warrant expanded output', () => {
+    for (const input of [{ reviewProfileId: id }, { projectContext: {} }, { reviewProfileId: id, category: 'security' }, {}]) {
+        assert.equal(resolveSignalFilters(GetSignals_Input_Schema.parse(input), profile).includeEffectiveFilters, false);
+    }
+    assert.equal(resolveSignalFilters(GetSignals_Input_Schema.parse({ reviewProfileId: id, projectContext: {} }), profile).includeEffectiveFilters, true);
+});
+
+test('request scalar size wins over profile, otherwise fallback applies after merge', () => {
+    assert.equal(resolveSignalFilters(GetSignals_Input_Schema.parse({ category: 'architecture' }), profile).effective.size, 4);
+    assert.equal(resolveSignalFilters(GetSignals_Input_Schema.parse({ size: 7 }), profile).effective.size, 7);
+    assert.equal(resolveSignalFilters(GetSignals_Input_Schema.parse({ setId: 'clean-code' })).effective.size, 10);
+});
+
+test('invalid agnostic conflicts fail after resolution, never silently discard values', () => {
+    assert.throws(
+        () => resolveSignalFilters(GetSignals_Input_Schema.parse({ architectureStyles: ['agnostic', 'monolith'] })),
+        (error: unknown) => error instanceof McpHttpError && error.code === 'INVALID_FILTERS',
+    );
+    assert.throws(
+        () => resolveSignalFilters(GetSignals_Input_Schema.parse({ projectContext: { languages: ['agnostic'] } }),
+            { projectContext: { languages: ['typescript'] } }),
+        (error: unknown) => error instanceof McpHttpError && error.code === 'INVALID_FILTERS',
+    );
+});
