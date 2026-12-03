@@ -7,5 +7,7 @@ const publication = {
     title: 'How Cloudflare enforces engineering standards using AI',
     url: 'https://blog.cloudflare.com/engineering-standards-enforcement/',
     publisher: 'Cloudflare',
+    year: 2026,
+    authors: ['Timo Reimann'],
 } satisfies PublicationSeed;
 export default publication;

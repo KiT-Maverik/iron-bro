@@ -7,6 +7,7 @@ const publication = {
     title: 'How Context Drift Impacts Your AI Agents',
     url: 'https://dev.to/googleai/how-context-drift-impacts-your-ai-agents-1iph',
     publisher: 'DEV Community (Google AI channel)',
+    year: 2026,
     authors: ['Patrick Kelly'],
 } satisfies PublicationSeed;
 export default publication;

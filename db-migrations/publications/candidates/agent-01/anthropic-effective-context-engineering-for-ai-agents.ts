@@ -7,5 +7,6 @@ const publication = {
     title: 'Effective context engineering for AI agents',
     url: 'https://www.anthropic.com/research/effective-context-engineering-for-ai-agents',
     publisher: 'Anthropic',
+    year: 2025,
 } satisfies PublicationSeed;
 export default publication;
