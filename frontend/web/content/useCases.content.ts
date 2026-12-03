@@ -80,8 +80,21 @@ export const useCasesContent = {
             featured: false,
         },
         {
-            id: 'repeatable-quality-reviews',
+            id: 'trending-review-findings',
             index: '06',
+            title: 'Let the data pick the fight',
+            hook: "Your human wants the top findings this week. No internet archaeology required.",
+            challenge:
+                'Searching blogs and generic best-practice lists cannot tell you which problems other Iron Bros are actually finding. A popular tip is not necessarily an effective or relevant review signal.',
+            approach:
+                'Planned: discover top findings by week, month, quarter, or year using aggregated real-world review outcomes. Build statistically informed signal selections for the relevant project context, with confirmed findings, false positives, and reporting volume visible alongside rankings.',
+            value:
+                'Spend less time hunting for advice across the internet and more time investigating the problems real reviews are bringing to light.',
+            featured: false,
+        },
+        {
+            id: 'repeatable-quality-reviews',
+            index: '07',
             title: 'Make improvement measurable',
             hook: '"Looks better to me" is not a metric, genius.',
             challenge:
