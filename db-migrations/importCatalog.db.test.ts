@@ -196,7 +196,9 @@ test(
             // A real proposal slug derives from the exact (type, normalized URL) identity.
             const proposalSlug =
                 'submitted-' +
-                createHash('sha256').update(JSON.stringify(['article', new URL(articleUrl).href])).digest('hex');
+                createHash('sha256')
+                    .update(JSON.stringify(['article', new URL(articleUrl).href]))
+                    .digest('hex');
             const [proposedArticle] = (
                 await client.query<{ id: string }>(
                     'INSERT INTO publications (slug,type,title,url,year) VALUES ($1,$2,$3,$4,$5) RETURNING id',
@@ -336,20 +338,23 @@ test(
                     "SELECT publisher FROM publications WHERE slug = 'integration-book-source'",
                 )
             ).rows;
-            assert.equal(bookAfterRollback!.publisher, null, 'transaction must roll back earlier source metadata updates');
             assert.equal(
-                (await client.query(
-                    "SELECT id FROM publications WHERE slug = 'integration-other-editorial-slug'",
-                )).rowCount,
+                bookAfterRollback!.publisher,
+                null,
+                'transaction must roll back earlier source metadata updates',
+            );
+            assert.equal(
+                (await client.query("SELECT id FROM publications WHERE slug = 'integration-other-editorial-slug'"))
+                    .rowCount,
                 0,
                 'conflicting editorial slug must never become an alias or independent row',
             );
             assert.equal(
                 (
                     await client.query(
-                        "SELECT sp.publication_id FROM signal_publications sp " +
+                        'SELECT sp.publication_id FROM signal_publications sp ' +
                             "JOIN signals s ON s.id = sp.signal_id WHERE s.slug = 'cross-source-sample' " +
-                            "AND sp.publication_id = $1",
+                            'AND sp.publication_id = $1',
                         [proposedArticle!.id],
                     )
                 ).rowCount,
@@ -358,19 +363,22 @@ test(
             );
             await importReviewedCatalog(db, reviewed, publications);
             assert.equal(
-                (await client.query(
-                    "SELECT id FROM publications WHERE slug = 'integration-article-source'",
-                )).rows[0]!.id,
+                (await client.query("SELECT id FROM publications WHERE slug = 'integration-article-source'")).rows[0]!
+                    .id,
                 proposedArticle!.id,
                 'subsequent import must still resolve old editorial slug',
             );
 
             // Catch ambiguous identities within a single batch before any writes.
             await assert.rejects(
-                importReviewedCatalog(db, [], [
-                    { ...publications[1]!, slug: 'collision-first' },
-                    { ...publications[1]!, slug: 'collision-second' },
-                ]),
+                importReviewedCatalog(
+                    db,
+                    [],
+                    [
+                        { ...publications[1]!, slug: 'collision-first' },
+                        { ...publications[1]!, slug: 'collision-second' },
+                    ],
+                ),
                 /Conflicting publication URL identity in batch: collision-first and collision-second/,
             );
             await client.query(verifySql); // normal restart after persisted signals is read-only
