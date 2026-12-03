@@ -1,12 +1,14 @@
 # Editorial signal-set data seeds
 
-These are **data seeds**, not Drizzle schema migrations. Reviewed books and corporate publication groups each have one file in the flat `db-migrations/signal-sets/` directory. The export is an insert-compatible `SignalSet_Insert` object. Its `id` is a UUIDv4 **generated once and committed to source control**.
+These are **data seeds**, not Drizzle schema migrations. Reviewed books, corporate publication groups, and the OWASP security-standards organization each have one file in the flat `db-migrations/signal-sets/` directory. The export is an insert-compatible `SignalSet_Insert` object. Its `id` is a UUIDv4 **generated once and committed to source control**.
 
 Current `signal_sets.id` is a PostgreSQL `text` primary key, so UUID strings are valid without a database schema change. `books.signal_set_id` also uses `text`. Do not change the database schema or decide the future format of **signal** IDs as part of these seeds.
 
 Each `signalIds: []` is intentionally empty. Membership must be curated **later**, from reviewed signal documents *and* `supportingPublications`, including signals created for another source or located in another directory. Never infer a set's membership solely from the signal's directory, source-derived ID prefix, or coincidental keyword matches. A signal may belong to multiple book sets.
 
 The import script is **not implemented in this change**. When added, it should load the default exports, validate their shape and unique UUIDs, verify every populated signal ID exists in `signals`, and upsert the sets transactionally. No records are inserted by adding these files.
+
+**Current inventory: 51 sets — 21 books, 29 companies, and 1 nonprofit security-standards publisher (OWASP).**
 
 ## Book source mapping (21 books)
 
@@ -32,6 +34,12 @@ The import script is **not implemented in this change**. When added, it should l
 - [`xunit-test-patterns.ts`](signal-sets/xunit-test-patterns.ts) — xUnit Test Patterns (2007) — [Analysis](../docs/books/xunit-test-patterns/ANALYSIS.md)
 - [`your-code-as-a-crime-scene.ts`](signal-sets/your-code-as-a-crime-scene.ts) — Your Code as a Crime Scene (2015) — [Analysis](../docs/books/your-code-as-a-crime-scene-2015/ANALYSIS.md)
 
-## Company-publication source mapping (21 groups)
+## Company-publication source mapping (29 groups)
 
-See [Corporate publication signal sets](COMPANY-SOURCES.md) for the 21 companies, primary publication links, relevant prior PRs, attribution caveats, and candidate signals for later manual verification. Corporate and book seeds share the same flat directory and the same `SignalSet_Insert` contract.
+See [Corporate publication signal sets](COMPANY-SOURCES.md) for the 29 companies, primary publication links, relevant prior PRs, attribution caveats, and candidate signals for later manual verification. Corporate and book seeds share the same flat directory and the same `SignalSet_Insert` contract.
+
+## Standards-publication source mapping (1 group)
+
+- [`source-owasp.ts`](signal-sets/source-owasp.ts) — **OWASP** — the nonprofit publisher of security standards and guidance, not an AI model provider or a company. Source-based memberships will be curated from [OWASP AI security audit](../signals/ai-engineering/OWASP-FOUR-SOURCE-AUDIT.md) (PR [#43](https://github.com/KiT-Maverik/iron-bro/pull/43)) and the [API security research bibliography](../docs/research/database-backend-api-publications.md) (PR [#42](https://github.com/KiT-Maverik/iron-bro/pull/42)). Example candidate signals: `AI-027`, `AI-028`, `AI-029`, `SE-005`, `SE-014`, `SE-019`, `SE-020`.
+
+This set includes only signals actually supported by a cited OWASP publication. A mapped risk heading is not by itself a new signal, and OWASP references never imply a defect at OWASP or an obligation to implement every standard everywhere.
