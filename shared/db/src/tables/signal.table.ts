@@ -82,7 +82,6 @@ export const Signals_Table = pgTable(
     (table) => [
         index('signals_reporter_user_idx').on(table.reporterUserId),
         check('signals_slug_format', sql`${table.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$' AND length(${table.slug}) <= 160`),
-        index('signals_category_idx').on(table.category),
         uniqueIndex('signals_category_index_uq').on(table.category, table.index),
         check('signals_index_positive', sql`${table.index} > 0`),
         check('signals_areas_nonempty', sql`cardinality(${table.areas}) > 0`),

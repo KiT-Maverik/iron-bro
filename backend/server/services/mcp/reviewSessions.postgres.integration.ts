@@ -12,6 +12,7 @@ import {
     SignalDeliveries_Table,
     ReviewChecks_Table,
     SignalStatistics_Table,
+    ReviewSessionStatistics_Table,
     ReviewCiTokens_Table,
     ReviewProfiles_Table,
 } from '@iron-bro/db/restricted';
@@ -139,6 +140,11 @@ test('fresh-schema Free deliveries: same-key concurrency is idempotent, report g
     assert.equal(checks.length, 1);
     const stats = await db.select().from(SignalStatistics_Table).where(eq(SignalStatistics_Table.signalId, signalId));
     assert.equal(stats.find((row) => row.parameter === 'delivery' && row.value === 'served')?.count, 1);
+    const reviewStats = await db.select().from(ReviewSessionStatistics_Table)
+        .where(eq(ReviewSessionStatistics_Table.reviewSessionId, first.reviewSessionId!));
+    assert.equal(reviewStats.find(row=>row.parameter==='delivery'&&row.value==='issued')?.count, 1);
+    assert.equal(reviewStats.find(row=>row.parameter==='checkStatus'&&row.value==='served')?.count, 1);
+    assert.equal(reviewStats.find(row=>row.parameter==='uniqueSignals'&&row.value==='issued')?.count, 1);
     await assert.rejects(
         deliverSignals({ ...intent, idempotencyKey: randomUUID() }, freeUser, false),
         unavailable('REPORT_REQUIRED'),
@@ -168,6 +174,10 @@ test('fresh-schema Free deliveries: same-key concurrency is idempotent, report g
         freeUser,
     );
     assert.equal(report.isReported, true);
+    const counted = await getReviewSession({reviewSessionId:first.reviewSessionId!}, freeUser);
+    assert.equal(counted.review.withheld, 1);
+    assert.equal(counted.review.pending, 0);
+    assert.equal(counted.review.score, null);
     const finalized = await completeReviewSession({ reviewSessionId: first.reviewSessionId! }, freeUser);
     assert.equal(finalized.review.status, 'completed');
     await assert.rejects(

@@ -93,15 +93,35 @@ test(
             assert.equal((await client.query<{ count: string }>('SELECT count(*) FROM books')).rows[0]!.count, '21');
             const before = resolved['clean-code-1e'];
 
+            const publications = [
+                { slug:'integration-book-source', type:'book' as const, title:'Source book', year:2024 },
+                { slug:'integration-article-source', type:'article' as const,
+                    title:'Source article', url:'https://example.org/source' },
+            ];
             const reviewed = [
                 {
-                    signal: newSignal('cross-source-sample'),
+                    signal: {
+                        ...newSignal('cross-source-sample'),
+                        supportingPublications:['integration-book-source','integration-article-source'],
+                    },
                     setSlugs: ['clean-code-1e', 'company-google', 'company-google'],
                 },
-                { signal: newSignal('unlinked-sample'), setSlugs: [] },
+                {
+                    signal: { ...newSignal('unlinked-sample'), supportingPublications:['integration-book-source'] },
+                    setSlugs: [],
+                },
             ];
-            await importReviewedCatalog(db, reviewed);
-            const after = await importReviewedCatalog(db, reviewed);
+            await importReviewedCatalog(db, reviewed, publications);
+            const after = await importReviewedCatalog(db, reviewed, publications);
+            const sources = await client.query<{ slug:string; signal_slug:string; type:string }>(
+                'SELECT p.slug, s.slug AS signal_slug, p.type FROM signal_publications sp ' +
+                'JOIN publications p ON p.id = sp.publication_id ' +
+                'JOIN signals s ON s.id = sp.signal_id ORDER BY s.slug, p.slug',
+            );
+            assert.equal((await client.query('SELECT * FROM publications')).rowCount, 2,
+                'both published sources have a single reusable row');
+            assert.equal(sources.rowCount, 3, 'one book reused by two signals and an article on one');
+            assert.deepEqual(new Set(sources.rows.map(row=>row.type)), new Set(['book','article']));
             assert.equal(after['clean-code-1e'], before, 'slug upsert must preserve original DB-owned UUID');
             assert.equal(
                 (await client.query<{ count: string }>('SELECT count(*) FROM signal_sets')).rows[0]!.count,
@@ -198,6 +218,24 @@ test(
                 [1, 2],
                 'idempotent replay must not allocate extra indices',
             );
+            await assert.rejects(
+                importReviewedCatalog(db, [
+                    { signal:{...newSignal('bad-source-reference'), supportingPublications:['missing-publication']}, setSlugs:[] },
+                ], publications), /Unknown publication slug/,
+            );
+            await assert.rejects(
+                importReviewedCatalog(db, reviewed, [{...publications[0], title:'Conflicting bibliographic identity'}]),
+                /Conflicting publication identity/,
+            );
+            await importReviewedCatalog(db, [{
+                signal: newSignal('unlinked-sample'), setSlugs: [],
+            }], publications);
+            const remainingLinks = await client.query<{slug:string}>(
+                'SELECT s.slug FROM signal_publications sp JOIN signals s ON sp.signal_id = s.id'
+            );
+            assert.equal(remainingLinks.rows.filter(row=>row.slug==='unlinked-sample').length, 0,
+                're-importing a signal without publications removes stale links');
+            assert.equal(remainingLinks.rows.filter(row=>row.slug==='cross-source-sample').length, 2);
         } finally {
             await client.query('ROLLBACK').catch(() => undefined);
             await client.query('SET search_path TO public').catch(() => undefined);
