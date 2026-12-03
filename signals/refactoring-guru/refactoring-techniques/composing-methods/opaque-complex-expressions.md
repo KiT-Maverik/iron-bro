@@ -32,6 +32,8 @@ Incorrect precedence, grouping or conversion can survive review because the inte
 ## Detection
 Inspect expressions that combine multiple predicates, nested ternaries, arithmetic conversions or transformations. Ask the reviewer to restate the intermediate concepts without relying on a comment; identify a specific ambiguous branch, unit, domain term or repeated subexpression. For example, `price * (1 - discount) * (1 + tax)` may benefit from named net-price and tax steps if their rounding rules differ; `a && b` rarely does. Check operator precedence, short-circuiting and whether proposed names reveal intent rather than merely mirroring syntax.
 
+**Actionable threshold:** Name the exact ambiguous business intermediate, unit, rounding boundary or alternative branch interpretation, and give an input/change that would expose the ambiguity or regression risk. If the expression is a recognizable formula and the supposed improvement is only a personal preference for more variables, **do not report**. Distinguish AR-020's truly redundant temporary bindings: extracting one meaningful domain concept can improve clarity, while inserting syntactic aliases can make the result worse. Do not recommend a refactor until equivalence, evaluation order and precision are testable.
+
 ## Remediation
 Extract meaningful, narrowly scoped intermediate values or pure predicates; for a complex conditional, **Decompose Conditional** into named condition and branch operations where that improves ownership. Preserve evaluation count, short-circuit behavior, rounding, null handling and mutation order. Test boundary inputs and side effects before moving expressions across branches.
 
