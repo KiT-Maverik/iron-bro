@@ -530,6 +530,28 @@ test('canonical proposal publications deduplicate partial, concurrent and truste
     );
     const after = await db.select().from(Publications_Table).where(eq(Publications_Table.url, url));
     assert.equal(after.length, 1);
+
+    // Real MCP proposal persistence must also reuse a pre-existing trusted article,
+    // not just the same source created by earlier proposals.
+    const trustedUrl = 'https://example.org/integration-trusted-article';
+    const trustedArticle = { ...article, url: trustedUrl };
+    const [trusted] = await db
+        .insert(Publications_Table)
+        .values({ slug: 'integration-trusted-canonical-source', ...trustedArticle })
+        .returning({ id: Publications_Table.id });
+    assert.ok(trusted);
+    const later = await proposeSignal(input(trustedArticle), freeUser);
+    const trustedLinks = await db
+        .select()
+        .from(SignalProposalPublications_Table)
+        .where(eq(SignalProposalPublications_Table.proposalId, later.proposalId));
+    assert.equal(trustedLinks.length, 1);
+    assert.equal(trustedLinks[0]!.publicationId, trusted.id, 'MCP proposal must reuse editorial source UUID');
+    assert.equal(
+        (await db.select().from(Publications_Table).where(eq(Publications_Table.url, trustedUrl))).length,
+        1,
+        'proposal must not duplicate trusted publication identity',
+    );
 });
 
 test('multi-delivery review aggregates match canonical checks, rebuild and shared/finalized metrics', async () => {
