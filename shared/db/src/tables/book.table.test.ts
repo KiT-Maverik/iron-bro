@@ -12,5 +12,5 @@ test('book references one unique, non-null curated set', () => {
     assert.ok(config.checks.some((check) => check.name === 'books_authors_nonempty'));
     assert.equal(Books_Table.id.hasDefault, true);
     assert.equal(Books_Table.slug.isUnique, true);
-    assert.equal(Books_Table.signalSetId.dataType, 'uuid');
+    assert.equal(Books_Table.signalSetId.getSQLType(), 'uuid');
 });

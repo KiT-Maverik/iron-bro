@@ -25,8 +25,8 @@ test('signal membership is a many-to-many FK relation with a composite primary k
     const config = getTableConfig(SignalSetMembers_Table);
     assert.equal(config.foreignKeys.length, 2);
     assert.equal(config.primaryKeys.length, 1);
-    assert.equal(SignalSetMembers_Table.setId.dataType, 'uuid');
-    assert.equal(SignalSetMembers_Table.signalId.dataType, 'uuid');
+    assert.equal(SignalSetMembers_Table.setId.getSQLType(), 'uuid');
+    assert.equal(SignalSetMembers_Table.signalId.getSQLType(), 'uuid');
     assert.equal(SignalSetMembers_Table.setId.notNull, true);
     assert.equal(SignalSetMembers_Table.signalId.notNull, true);
 });
