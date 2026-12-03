@@ -63,6 +63,7 @@ before(async () => {
     otherSignalId = randomUUID();
     await db.insert(Signals_Table).values({
         id: signalId,
+        slug: 'integration-security-signal-primary',
         name: 'DB integration signal',
         summary: 'Integration test catalog entry',
         source: 'human',
@@ -79,6 +80,7 @@ before(async () => {
     });
     await db.insert(Signals_Table).values({
         id: otherSignalId,
+        slug: 'integration-security-signal-secondary',
         name: 'Second DB integration signal',
         summary: 'Independent sampling candidate',
         source: 'human',
