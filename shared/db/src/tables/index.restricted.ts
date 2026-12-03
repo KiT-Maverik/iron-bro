@@ -19,3 +19,5 @@ export { PrivateSignalSets_Table, PrivateSignalSetMembers_Table } from './privat
 export { ReviewCiTokens_Table } from './reviewCiToken.table';
 
 export { ReviewWebLoginCodes_Table, ReviewWebSessions_Table } from './reviewWebAuth.table';
+export { Signals_Table, SignalCategory_Enum, SignalArea_Enum } from './signal.table';
+export { SignalCategoryCounters_Table } from './signalCategoryCounter.table';

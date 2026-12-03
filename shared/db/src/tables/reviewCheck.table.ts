@@ -13,7 +13,7 @@ export const ReviewChecks_Table = pgTable(
         signalDeliveryId: uuid('signal_delivery_id')
             .notNull()
             .references(() => SignalDeliveries_Table.id, { onDelete: 'cascade' }),
-        signalId: text('signal_id')
+        signalId: uuid('signal_id')
             .notNull()
             .references(() => Signals_Table.id, { onDelete: 'restrict' }),
         checkStatus: text('check_status', { enum: reviewCheckConstraints.checkStatus.enum })
