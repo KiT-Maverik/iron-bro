@@ -24,7 +24,7 @@ export const architectureAndCrossCategorySamples = [
         detection: 'Find unrequested options or feature branches serving hypothetical future behavior only.',
         remediation: 'Remove speculative flags, options and branches that have no real consumer.',
         exceptions: 'Explicitly scheduled functionality can be scaffolded when the milestone requires it.',
-        supportingPublications: null,
+        supportingPublications: [],
         reporter: null,
     },
     {
@@ -52,7 +52,7 @@ export const architectureAndCrossCategorySamples = [
             'Trace legacy aliases, fallbacks and adapters to current consumers. Confirm whether any supported external API, migration commitment or known client still requires them.',
         remediation: 'Remove obsolete layers and migrate controlled consumers when compatibility is not required.',
         exceptions: 'Published APIs, migration commitments, and external consumers justify compatibility.',
-        supportingPublications: null,
+        supportingPublications: [],
         reporter: null,
     },
     {
@@ -78,7 +78,7 @@ export const architectureAndCrossCategorySamples = [
             'Verify unused modules, types and exports after accounting for external or reflective consumers.\n\nDistinction: This concerns code with no confirmed execution or contractual consumer, not merely old but deliberately supported behavior.',
         remediation: 'Remove verified dead code and unused exports while accounting for external consumers.',
         exceptions: 'Framework discovery, reflection or external API usage may make apparent dead code active.',
-        supportingPublications: null,
+        supportingPublications: [],
         reporter: null,
     },
     {
@@ -109,7 +109,7 @@ export const architectureAndCrossCategorySamples = [
             'Right-size the architecture to the supported devices and product requirements. Start by removing unused shipped code or avoidable duplicate runtimes, reducing expensive initialization and reviewing packaging and bundling. Replace or simplify frameworks only where profiling and compatibility analysis indicate a worthwhile improvement. Benchmark candidate changes on representative constrained targets and evaluate feature coverage, maintainability, accessibility, security and developer effort alongside resource savings.',
         exceptions:
             'Multiple frameworks may be justified by distinct platform responsibilities, ecosystem integration, product complexity, team capabilities or an intentional reuse strategy. Hardware may be sufficient, or packaging and tree-shaking may eliminate most apparent dependency overhead. A large build-time toolchain that does not ship to the target is not this signal. Prefer a maintainable framework solution when the purported lightweight replacement yields negligible improvements or disproportionate complexity.\n\nDistinguish this signal from DE-001 (unjustified dependency introduction), DE-005 (overlapping libraries), and DE-011 (excessive transitive dependency footprint). AR-023 concerns **fitness of the actual deployed runtime architecture to explicit resource budgets**, irrespective of the number of declared dependencies. Avoid reporting several findings for one underlying root cause.',
-        supportingPublications: null,
+        supportingPublications: [],
         reporter: null,
     },
     {
@@ -140,7 +140,7 @@ export const architectureAndCrossCategorySamples = [
             'Prefer private network connectivity for application-to-database traffic. Restrict inbound access to the smallest necessary set of trusted source networks or identities; use private endpoints, network policies, allowlists or VPN/bastion access where appropriate. Maintain strong database authentication, least-privilege accounts, TLS where applicable, and monitoring as independent protections.\n\nVerify the deployed effective configuration after changes; avoid breaking legitimate clients merely because a listener appears public in a config file.',
         exceptions:
             'Some managed or remote databases deliberately accept connections over public networks. This can be an accepted architecture when access is restricted to justified clients, protected by effective network rules, authenticated and encrypted appropriately, and the residual risk is understood. Local development port mappings that are not exposed on deployed public interfaces are not production findings. An external DNS name or public IP alone is not sufficient evidence of an exploitable defect.',
-        supportingPublications: null,
+        supportingPublications: [],
         reporter: null,
     },
     {
@@ -167,7 +167,7 @@ export const architectureAndCrossCategorySamples = [
         remediation:
             'Remove obsolete tests; replace them only with assertions protecting an active compatibility or absence invariant.',
         exceptions: 'Absence tests matter when preventing reintroduction of a dangerous or unsupported feature.',
-        supportingPublications: null,
+        supportingPublications: [],
         reporter: null,
     },
     {
@@ -196,7 +196,7 @@ export const architectureAndCrossCategorySamples = [
         remediation:
             'Start with relevant focused checks, widen on completion, and benchmark alternative workflow strategies.',
         exceptions: 'Full-suite validation remains necessary at suitable final or integration gates.',
-        supportingPublications: null,
+        supportingPublications: [],
         reporter: null,
     },
     {
@@ -222,7 +222,7 @@ export const architectureAndCrossCategorySamples = [
         detection: 'Compare added dependencies against built-ins and already installed capabilities.',
         remediation: 'Prefer existing tools and built-ins after assessing functional needs and maintenance costs.',
         exceptions: 'A new dependency is justified when it supplies important capabilities or verified quality.',
-        supportingPublications: null,
+        supportingPublications: [],
         reporter: null,
     },
     {
@@ -252,7 +252,7 @@ export const architectureAndCrossCategorySamples = [
             'Explain the recurring operations, existing workflow and potential benefit of evaluating structured integrations such as MCP. Invite the user to assess whether the gap merits attention rather than prescribing a specific server or requiring MCP adoption. Consider existing CLI tools, scripts and other effective integrations.',
         exceptions:
             'Global integrations, native tools and efficient CLI workflows may already satisfy the need. A project with no relevant recurring operations need not configure MCP.',
-        supportingPublications: null,
+        supportingPublications: [],
         reporter: null,
     },
 ] satisfies PublicSignal[];
