@@ -1,8 +1,6 @@
 name: Signal Database Integration
 
 on:
-    push:
-        branches: [feat/signal-set-slug-index-20261203]
     pull_request:
         branches: [develop, master]
         types: [opened, synchronize, reopened, ready_for_review]
@@ -21,7 +19,7 @@ permissions:
 jobs:
     postgres:
         name: Fresh PostgreSQL Schema and Production Checks
-        if: ${{ github.event_name == 'push' || github.event.pull_request.draft == false }}
+        if: ${{ github.event.pull_request.draft == false }}
         runs-on: ubuntu-latest
         timeout-minutes: 35
         env:
