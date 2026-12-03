@@ -6,11 +6,14 @@ import { GetReviewSignals_Output_Schema } from '@iron-bro/contracts/mcp';
 import {
     Users_Table, Signals_Table, PrivateSignalSets_Table, PrivateSignalSetMembers_Table,
     Subscriptions_Table, SignalDeliveries_Table, ReviewChecks_Table, SignalStatistics_Table,
+    ReviewCiTokens_Table, ReviewProfiles_Table,
 } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
 import { deliverSignals, saveReport } from './mcp.service.js';
 import { completeReviewSession, getReviewSession, getPublicReviewSummary } from './reviewSession.service.js';
-import { issueReviewCiToken, getAuthenticatedCiResults } from './ciReviewToken.service.js';
+import { issueReviewCiToken, revokeReviewCiToken, getAuthenticatedCiResults } from './ciReviewToken.service.js';
+import { saveReviewProfile, getReviewProfiles } from './reviewProfile.service.js';
+import { getPrivateSets, savePrivateSet } from './privateSet.service.js';
 import { updateReviewSharing, getReviewDetails } from '../webReview.service.js';
 import { McpHttpError } from './mcp.errors.js';
 
@@ -21,6 +24,7 @@ let paidUser: string;
 let stranger: string;
 let racingUser: string;
 let signalId: string;
+let otherSignalId: string;
 let privateSetId: string;
 const unavailable = (code: string) => (error: unknown) =>
     error instanceof McpHttpError && error.code === code;
@@ -41,12 +45,20 @@ before(async () => {
     if (users.length !== 4) throw new Error('Could not seed integration user identities');
     [freeUser, paidUser, stranger, racingUser] = users.map(user => user.id);
     signalId = randomUUID();
+    otherSignalId = randomUUID();
     await db.insert(Signals_Table).values({
         id: signalId, name: 'DB integration signal', summary: 'Integration test catalog entry',
-        source: 'human', category: 'SEC', areas: ['backend'],
+        source: 'human', category: 'SEC', areas: ['backend'], languages: ['typescript'],
         problem: 'Test problem', consequences: 'Test consequence',
         detection: 'Test detection', remediation: 'Test remediation',
         exceptions: 'Test exceptions', supportingPublications: null, reporter: null,
+    });
+    await db.insert(Signals_Table).values({
+        id: otherSignalId, name: 'Second DB integration signal', summary: 'Independent sampling candidate',
+        source: 'human', category: 'SEC', areas: ['backend'], languages: ['typescript'],
+        problem: 'Second problem', consequences: 'Second consequence', detection: 'Second detection',
+        remediation: 'Second remediation', exceptions: 'Second exception',
+        supportingPublications: null, reporter: null,
     });
     const [set] = await db.insert(PrivateSignalSets_Table).values({
         userId: paidUser, name: 'Integration private set',
@@ -158,6 +170,69 @@ test('active Premium owner can select a private set through Free get_signals; Fr
     assert.equal(report.isReported, true);
 });
 
+test('profiles enforce owner isolation, revision CAS and XOR filters in real SQL; edited profile invalidates cursors', async () => {
+    const saved = await saveReviewProfile({
+        name: 'Integration Review Profile', description: null,
+        config: { category: 'SEC', projectContext: { languages: ['python', 'typescript'] }, defaultSize: 1 },
+    }, paidUser);
+    const profileId = saved.profile.id;
+    assert.equal(saved.profile.revision, 1);
+    assert.equal((await getReviewProfiles({ profileId }, paidUser)).profiles.length, 1);
+    await assert.rejects(getReviewProfiles({ profileId }, stranger), unavailable('REVIEW_PROFILE_NOT_FOUND'));
+    await assert.rejects(getPrivateSets({ setId: privateSetId }, stranger), unavailable('SIGNAL_SET_NOT_FOUND'));
+    await assert.rejects(savePrivateSet({
+        setId: privateSetId, expectedRevision: 1, name: 'Unauthorized update', signalIds: [signalId],
+    }, stranger), unavailable('PREMIUM_REQUIRED'));
+    const first = GetReviewSignals_Output_Schema.parse(await deliverSignals({
+        idempotencyKey: randomUUID(), reviewProfileId: profileId,
+        projectContext: { languages: ['python'] }, size: 1,
+    }, paidUser, true, 'new'));
+    assert.deepEqual(first.effectiveFilters?.projectContext?.languages, ['typescript']);
+    assert.ok(first.pagination.nextCursor, 'two matching signals must produce a continuation token');
+    const updated = await saveReviewProfile({
+        profileId, expectedRevision: saved.profile.revision,
+        name: 'Integration Review Profile', description: null,
+        config: { category: 'SEC', projectContext: { languages: ['python', 'typescript'] }, defaultSize: 1 },
+    }, paidUser);
+    assert.equal(updated.profile.revision, 2);
+    await assert.rejects(saveReviewProfile({
+        profileId, expectedRevision: 1, name: 'Stale update', description: null,
+        config: { category: 'SEC' },
+    }, paidUser), unavailable('STALE_PROFILE_REVISION'));
+    await assert.rejects(deliverSignals({
+        idempotencyKey: randomUUID(), reviewProfileId: profileId,
+        projectContext: { languages: ['python'] }, cursor: first.pagination.nextCursor!, size: 1,
+    }, paidUser, true, first.reviewSessionId!), unavailable('INVALID_CURSOR'));
+    const checked = await db.select({ revision: ReviewProfiles_Table.revision })
+        .from(ReviewProfiles_Table).where(eq(ReviewProfiles_Table.id, profileId));
+    assert.equal(checked[0]?.revision, 2);
+});
+
+test('sampled Premium deliveries persist without repetition and exhaust a logical review', async () => {
+    const review = await deliverSignals({
+        idempotencyKey: randomUUID(), category: 'SEC', size: 1,
+    }, paidUser, true, 'new', { mode: 'random', seed: 'integration-first' });
+    assert.equal(review.sampling?.candidateCount, 2);
+    assert.equal(review.signals.length, 1);
+    assert.ok(review.reviewSessionId);
+    const next = await deliverSignals({
+        idempotencyKey: randomUUID(), category: 'SEC', size: 1,
+    }, paidUser, true, review.reviewSessionId!, { mode: 'random', seed: 'integration-next' });
+    assert.equal(next.signals.length, 1);
+    assert.notEqual(review.signals[0]?.id, next.signals[0]?.id);
+    assert.equal(next.sampling?.excludedCount, 1);
+    await assert.rejects(deliverSignals({
+        idempotencyKey: randomUUID(), category: 'SEC', size: 1,
+    }, paidUser, true, review.reviewSessionId!, { mode: 'random', seed: 'integration-empty' }),
+    unavailable('SAMPLING_EXHAUSTED'));
+    const deliveries = await db.select().from(SignalDeliveries_Table)
+        .where(eq(SignalDeliveries_Table.reviewSessionId, review.reviewSessionId!));
+    assert.equal(deliveries.length, 2, 'exhausted requests must not persist a delivery');
+    const checks = await db.select().from(ReviewChecks_Table)
+        .where(eq(ReviewChecks_Table.signalDeliveryId, deliveries[0]!.id));
+    assert.equal(checks.length, 1);
+});
+
 test('CI results require current subscription, including after token issuance', async () => {
     const issued = GetReviewSignals_Output_Schema.parse(await deliverSignals({
         idempotencyKey: randomUUID(), category: 'SEC', size: 1,
@@ -165,6 +240,15 @@ test('CI results require current subscription, including after token issuance', 
     const ci = await issueReviewCiToken({ reviewSessionId: issued.reviewSessionId! }, paidUser);
     const result = await getAuthenticatedCiResults(ci.token, issued.reviewSessionId!);
     assert.equal(result.state, 'incomplete');
+    const revoked = await issueReviewCiToken({ reviewSessionId: issued.reviewSessionId! }, paidUser);
+    await revokeReviewCiToken({ tokenId: revoked.tokenId }, paidUser);
+    await assert.rejects(getAuthenticatedCiResults(revoked.token, issued.reviewSessionId!), unavailable('UNAUTHORIZED'));
+    const expired = await issueReviewCiToken({ reviewSessionId: issued.reviewSessionId! }, paidUser);
+    await db.update(ReviewCiTokens_Table).set({ expiresAt: new Date(Date.now() - 1000) })
+        .where(eq(ReviewCiTokens_Table.id, expired.tokenId));
+    await assert.rejects(getAuthenticatedCiResults(expired.token, issued.reviewSessionId!), unavailable('UNAUTHORIZED'));
+    await assert.rejects(getAuthenticatedCiResults(ci.token, randomUUID()), unavailable('UNAUTHORIZED'));
+    await assert.rejects(revokeReviewCiToken({ tokenId: ci.tokenId }, stranger), unavailable('TOKEN_NOT_FOUND'));
     await db.update(Subscriptions_Table).set({ currentPeriodEnd: new Date(Date.now() - 60_000) })
         .where(eq(Subscriptions_Table.userId, paidUser));
     await assert.rejects(getAuthenticatedCiResults(ci.token, issued.reviewSessionId!), unavailable('PREMIUM_REQUIRED'));
