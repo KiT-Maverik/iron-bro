@@ -28,6 +28,8 @@ Operational status consists solely of host/process health or local service count
 - For an injected critical dependency fault, determine whether operators can identify affected functionality and user impact using available instrumentation, not just CPU and process state.
 - Do not insist on a particular enterprise 'single pane of glass' dashboard; adequate documented queries, traces and business probes may already provide the required view.
 
+**Minimum evidence for an actionable finding:** Choose one established critical capability (for example, checkout completion), identify the handlers/dependencies it requires, and identify the current success/error/latency signals or synthetic checks that would reveal failure. Confirm a missing capability-to-signal mapping or a controlled fault that leaves a critical business failure invisible. If the critical journeys, service ownership or monitoring definitions are not available to a repository-only reviewer, report **cannot assess with available artifacts** and request the named contract; do not guess business criticality or demand a new dashboard.
+
 ## Remediation
 
 - Connect key business transaction counters and outcome/latency probes with the responsible service/dependency signals; preserve stable service and feature identities.

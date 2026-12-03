@@ -25,6 +25,8 @@ Intermediate results may multiply or filter rows unexpectedly; isolated business
 
 Identify the independently required outputs and reconstruct the expected row grain at each stage. Check whether a single statement is required for atomicity, snapshot consistency or measured latency. Confirm actual ambiguity, fragile maintenance, an incorrect result or disproportionate complexity rather than using query length or join count as a threshold. DB-004 is the narrower signal for join fan-out and inflated aggregates.
 
+**Proof requirement:** State the independent query responsibilities and the exact failed contract, using a minimal case that demonstrates wrong row grain, unintended row multiplication, brittle verification or material measured cost. Check the actual plan and transaction/snapshot requirements before proposing separation. Query length, join count and CTE count alone are not evidence. If the concrete defect is join fan-out corrupting aggregates, prefer DB-004 rather than filing this as an additional generic observation. A correct, maintainable and well-tested set-based statement is not a finding.
+
 ## Remediation
 
 Separate concerns using named CTEs, subqueries, views or staged set-based operations with clear intermediate contracts. When separate statements are appropriate, preserve required snapshot and transaction semantics and measure round-trip cost. Keep tests for intermediate cardinality and end results. Do not replace a correct set-based query with per-row calls.
