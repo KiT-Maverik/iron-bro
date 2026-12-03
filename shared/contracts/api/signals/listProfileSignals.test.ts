@@ -21,7 +21,7 @@ test('authenticated profile index accepts typed profile/XOR filters without deli
 test('profile index returns only public summaries and conditionally expanded filters', () => {
     assert.equal(SearchReviewProfileSignals_Output_Schema.safeParse({ signals: [], nextCursor: null }).success, true);
     assert.equal(SearchReviewProfileSignals_Output_Schema.safeParse({ signals: [], nextCursor: null,
-        effectiveFilters: { category: 'security', size: 10, projectContext: { languages: ['typescript'] } },
+        effectiveFilters: { category: 'SEC', size: 10, projectContext: { languages: ['typescript'] } },
     }).success, true);
     assert.equal(SearchReviewProfileSignals_Output_Schema.safeParse({ signals: [], nextCursor: null,
         reviewerAccountId: profile }).success, false);

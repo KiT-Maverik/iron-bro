@@ -144,5 +144,7 @@ jobs:
               run: npm run app:build:dependencies
             - name: Initialize the fresh Drizzle schema in ephemeral PostgreSQL
               run: npm run -w @iron-bro/db db:push -- --force
+            - name: Install fresh-database signal index allocation triggers
+              run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSignalIndexAllocation.sql
             - name: Verify real-DB review lifecycle, concurrency and entitlements
               run: npm run -w @iron-bro/server test:postgres

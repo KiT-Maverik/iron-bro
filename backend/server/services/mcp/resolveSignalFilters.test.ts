@@ -7,7 +7,7 @@ import { resolveSignalFilters, xorFilterValues } from './resolveSignalFilters.js
 
 const id = '11111111-1111-4111-8111-111111111111';
 const profile = {
-    category: 'security' as const,
+    category: 'SEC' as const,
     architectureStyles: ['monolith', 'microservices'],
     projectContext: { languages: ['typescript', 'javascript'], frameworks: ['react'] },
     size: 4,
@@ -30,7 +30,7 @@ test('sparse profile resolves per-facet and scalar overrides without mutating de
     });
     const { effective, includeEffectiveFilters } = resolveSignalFilters(raw, profile);
     assert.deepEqual(effective, {
-        category: 'security', area: 'frontend',
+        category: 'SEC', area: 'frontend',
         architectureStyles: ['monolith', 'serverless'],
         projectContext: { languages: ['python', 'typescript'], frameworks: ['react'], tools: ['eslint'] },
         size: 4,
@@ -42,11 +42,11 @@ test('sparse profile resolves per-facet and scalar overrides without mutating de
 test('overlapping values toggle off, absent facets inherit, [] is no-op', () => {
     const result = resolveSignalFilters(McpSignalQuery_Schema.parse({
         reviewProfileId: id,
-        category: 'correctness',
+        category: 'CRS',
         projectContext: { frameworks: ['react'], languages: [] },
     }), profile);
     assert.deepEqual(result.effective, {
-        category: 'correctness',
+        category: 'CRS',
         architectureStyles: ['microservices', 'monolith'],
         projectContext: { languages: ['javascript', 'typescript'] },
         size: 4,
@@ -54,7 +54,7 @@ test('overlapping values toggle off, absent facets inherit, [] is no-op', () => 
 });
 
 test('withheld is a disclosure sentinel; explicit array replaces withheld, explicit withheld overrides array', () => {
-    const base = { category: 'security' as const, projectContext: { languages: 'withheld' as const, tools: ['eslint'] } };
+    const base = { category: 'SEC' as const, projectContext: { languages: 'withheld' as const, tools: ['eslint'] } };
     const request = McpSignalQuery_Schema.parse({
         projectContext: { languages: ['typescript'], tools: 'withheld' },
     });
@@ -64,14 +64,14 @@ test('withheld is a disclosure sentinel; explicit array replaces withheld, expli
 });
 
 test('only a profile ID AND explicitly supplied projectContext warrant expanded output', () => {
-    for (const input of [{ reviewProfileId: id }, { projectContext: {} }, { reviewProfileId: id, category: 'security' }, {}]) {
+    for (const input of [{ reviewProfileId: id }, { projectContext: {} }, { reviewProfileId: id, category: 'SEC' }, {}]) {
         assert.equal(resolveSignalFilters(McpSignalQuery_Schema.parse(input), profile).includeEffectiveFilters, false);
     }
     assert.equal(resolveSignalFilters(McpSignalQuery_Schema.parse({ reviewProfileId: id, projectContext: {} }), profile).includeEffectiveFilters, true);
 });
 
 test('request scalar size wins over profile, otherwise fallback applies after merge', () => {
-    assert.equal(resolveSignalFilters(McpSignalQuery_Schema.parse({ category: 'architecture' }), profile).effective.size, 4);
+    assert.equal(resolveSignalFilters(McpSignalQuery_Schema.parse({ category: 'ARC' }), profile).effective.size, 4);
     assert.equal(resolveSignalFilters(McpSignalQuery_Schema.parse({ size: 7 }), profile).effective.size, 7);
     assert.equal(resolveSignalFilters(McpSignalQuery_Schema.parse({ setId: 'clean-code' })).effective.size, 10);
 });

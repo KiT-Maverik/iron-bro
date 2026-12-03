@@ -183,7 +183,7 @@ describe('MCP contract tools', () => {
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, index: 1 }).success, false);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, code: 'EFC-001' }).success, false);
         assert.equal(AddSignal_Validation_Schema.safeParse({ ...valid, index: 1 }).success, false);
-        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, category: 'EFC' }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, category: 'engineering-efficiency' }).success, false);
     });
 
     test('reporter profile tools use explicit consent and never accept caller-supplied IDs', () => {
