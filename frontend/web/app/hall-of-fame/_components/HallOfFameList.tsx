@@ -85,7 +85,7 @@ export function HallOfFameList() {
                                         </Link>
                                         <a
                                             className={styles.linkedIn}
-                                            href={reporter.linkedinUrl}
+                                            href={`https://www.linkedin.com/in/${encodeURIComponent(reporter.linkedinId)}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                         >
