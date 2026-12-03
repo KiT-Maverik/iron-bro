@@ -13,7 +13,7 @@ const reporter = {
     id,
     firstName: 'Ada',
     lastName: 'Lovelace',
-    linkedinUrl: 'https://linkedin.com/in/ada-lovelace',
+    linkedinId: 'ada-lovelace',
     publishedSignalCount: 12,
 };
 

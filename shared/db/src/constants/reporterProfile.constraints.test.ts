@@ -25,7 +25,9 @@ test('reporter classifications share a single enum definition with review snapsh
         assert.ok(values.includes('withheld'));
         assert.equal(new Set(values).size, values.length);
     }
-    assert.equal(ReporterProfiles_Table.githubUrl.notNull, false);
+    assert.equal(ReporterProfiles_Table.githubUsername.notNull, false);
+    assert.equal(ReporterProfiles_Table.linkedinId.notNull, true);
+    assert.equal(ReporterProfiles_Table.linkedinId.name, 'linkedin_id');
 });
 
 test('optional review metadata preserves explicit withholding without requiring new disclosures', () => {

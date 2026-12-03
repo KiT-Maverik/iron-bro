@@ -7,7 +7,7 @@ test('create_reporter_profile refuses unauthenticated profile creation', async (
     const input = CreateReporterProfile_Input_Schema.parse({
         firstName: 'Ada',
         lastName: 'Lovelace',
-        linkedinUrl: 'https://www.linkedin.com/in/ada-lovelace',
+        linkedinId: 'ada-lovelace',
         showOnLeaderboard: false,
     });
     const result = await handleCreateReporterProfile(input);

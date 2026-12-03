@@ -67,6 +67,7 @@ describe('ReviewReport_Schema', () => {
         assert.equal(ReviewReport_Schema.safeParse({ ...report([]), company: '   ' }).success, false);
         assert.equal(ReviewReport_Schema.safeParse({ ...report([]), company: 'x'.repeat(201) }).success, false);
         assert.equal(ReviewReport_Schema.safeParse({ ...report([]), company: 123 }).success, false);
+        assert.equal(ReviewReport_Schema.safeParse({ ...report([]), company: 'Company\\u202e' }).success, false);
     });
 
     test('accepts optional signal-quality feedback independently from the code finding', () => {
@@ -119,5 +120,9 @@ describe('ReviewReport_Schema', () => {
         assert.equal(ReviewReport_Schema.safeParse(report([checked, checked])).success, false);
         assert.equal(ReviewReport_Schema.safeParse(report([], { languages: ['typescript'] })).success, true);
         assert.equal(ReviewReport_Schema.safeParse(report([], { languages: 12 })).success, false);
+        assert.equal(ReviewReport_Schema.safeParse(report([], { languages: ['x'.repeat(129)] })).success, false);
+        assert.equal(ReviewReport_Schema.safeParse(report([], { languages: Array(33).fill('typescript') })).success, false);
+        assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, userNote: 'x'.repeat(2001) }])).success, false);
+        assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, userNote: '  ' }])).success, false);
     });
 });
