@@ -32,7 +32,7 @@ test('fresh schema: concurrent allocation, category isolation, immutable address
 }, async () => withSchema(async (db, schema) => {
     await db.query([
         "CREATE TYPE signal_primary_category AS ENUM ('ARC','SEC');",
-        'CREATE TABLE signals (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), category signal_primary_category NOT NULL,',
+        'CREATE TABLE signals (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), slug text UNIQUE NOT NULL DEFAULT md5(gen_random_uuid()::text), category signal_primary_category NOT NULL,',
         '"index" integer NOT NULL DEFAULT NULL, source text NOT NULL);',
         'CREATE UNIQUE INDEX signals_category_index_uq ON signals(category,"index");',
         'ALTER TABLE signals ADD CONSTRAINT signals_index_positive CHECK ("index">0);',
@@ -82,7 +82,7 @@ test('fresh contract: published UUIDs are referenced without converting legacy I
 }, async () => withSchema(async (db) => {
     await db.query([
         "CREATE TYPE signal_primary_category AS ENUM ('ARC','SEC');",
-        'CREATE TABLE signals (id uuid PRIMARY KEY DEFAULT gen_random_uuid(),',
+        'CREATE TABLE signals (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), slug text UNIQUE NOT NULL DEFAULT md5(gen_random_uuid()::text),',
         'category signal_primary_category NOT NULL, "index" integer NOT NULL DEFAULT NULL);',
         'CREATE UNIQUE INDEX signals_category_index_uq ON signals(category, "index");',
         'ALTER TABLE signals ADD CONSTRAINT signals_index_positive CHECK ("index" > 0);',
@@ -92,7 +92,9 @@ test('fresh contract: published UUIDs are referenced without converting legacy I
         'signal_id uuid NOT NULL REFERENCES signals(id));',
         'CREATE TABLE signal_statistics (signal_id uuid NOT NULL REFERENCES signals(id),',
         'parameter text NOT NULL, PRIMARY KEY (signal_id, parameter));',
-        'CREATE TABLE signal_sets (id text PRIMARY KEY, signal_ids uuid[] NOT NULL DEFAULT ARRAY[]::uuid[]);',
+        'CREATE TABLE signal_sets (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), slug text NOT NULL UNIQUE);',
+        'CREATE TABLE signal_set_members (set_id uuid NOT NULL REFERENCES signal_sets(id),',
+        'signal_id uuid NOT NULL REFERENCES signals(id), PRIMARY KEY (set_id, signal_id));',
     ].join('\n'));
     await db.query(bootstrapSql);
     const draft = await db.query<{ id: string }>(
@@ -108,15 +110,19 @@ test('fresh contract: published UUIDs are referenced without converting legacy I
     await db.query('INSERT INTO review_checks(signal_id) VALUES ($1)', [id]);
     await db.query('INSERT INTO signal_statistics(signal_id, parameter) VALUES ($1, $2)',
         [id, 'delivery']);
-    await db.query('INSERT INTO signal_sets(id, signal_ids) VALUES ($1, ARRAY[$2]::uuid[])',
-        ['sample-set', id]);
+    const set = await db.query<{ id: string }>(
+        'INSERT INTO signal_sets(slug) VALUES ($1) RETURNING id', ['sample-set']);
+    await db.query('INSERT INTO signal_set_members(set_id, signal_id) VALUES ($1,$2)',
+        [set.rows[0]!.id, id]);
+    await assert.rejects(db.query('INSERT INTO signal_set_members(set_id, signal_id) VALUES ($1,$2)',
+        [set.rows[0]!.id, id]), /duplicate key/);
     await db.query('UPDATE signal_proposals SET approved_signal_id=$1 WHERE id=$2',
         [id, draft.rows[0]!.id]);
     const result = await db.query(
         'SELECT (SELECT signal_id FROM review_checks) AS reviewed, ' +
         '(SELECT signal_id FROM signal_statistics) AS counted, ' +
         '(SELECT approved_signal_id FROM signal_proposals) AS approved, ' +
-        '(SELECT signal_ids[1] FROM signal_sets) AS member',
+        '(SELECT signal_id FROM signal_set_members) AS member',
     );
     assert.deepEqual(Object.values(result.rows[0]!), [id, id, id, id]);
     await assert.rejects(db.query('INSERT INTO review_checks(signal_id) VALUES ($1)',
