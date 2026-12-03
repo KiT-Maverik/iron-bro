@@ -26,7 +26,7 @@ const signal = {
         'software-engineering-at-google',
         'clean-code-1e',
         'clean-code-2e',
-        'unclebob-ub-mode-skill',
+        'ub-mode-guide-rev-3da62bf',
     ],
     reporter: null,
 } satisfies PublishedSignalSeed;

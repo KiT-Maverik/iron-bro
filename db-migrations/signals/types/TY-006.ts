@@ -24,7 +24,7 @@ const signal = {
     exceptions: 'Independent booleans can correctly coexist when the conditions are truly orthogonal (e.g. `isPinned` and `isExpanded`), and grouping them can reduce clarity. Small local interactions may not benefit from a formal state machine. In-progress drafts, intentionally partial patch schemas and external legacy wire formats can require a permissive representation; provide a separate draft/adapter contract rather than falsely claiming every intermediate value is invalid. Do not demand a discriminated union when validation elsewhere already makes the invariant authoritative.',
     supportingPublications: [
         'secure-by-design',
-        'react-choosing-state-structure',
+        'react-learn-choosing-the-state-structure',
         'effective-typescript-2e',
         'refactoring-guru-builder-pattern',
         'refactoring-guru-state-pattern',

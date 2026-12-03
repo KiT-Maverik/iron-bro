@@ -27,7 +27,7 @@ const signal = {
         'unit-testing-principles-practices-patterns',
         'xunit-test-patterns',
         'clean-code-2e',
-        'unclebob-ub-mode-skill',
+        'ub-mode-guide-rev-3da62bf',
         'clean-architecture',
         'microsoft-copilot-dotnet-runtime-ten-months',
         'your-code-as-a-crime-scene',

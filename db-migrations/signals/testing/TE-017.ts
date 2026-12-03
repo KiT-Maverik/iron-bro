@@ -29,7 +29,7 @@ const signal = {
         'sql-antipatterns',
         'xunit-test-patterns',
         'clean-code-2e',
-        'andrewconnell-ai-coding-agent-mistakes',
+        'source-andrewconnell-com-articles-ai-coding-agent-mistakes-lessons-learned',
         'antipatterns-1998',
         'code-complete-2e',
     ],

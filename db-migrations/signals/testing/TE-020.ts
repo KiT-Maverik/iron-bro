@@ -26,7 +26,7 @@ const signal = {
         'software-engineering-at-google',
         'unit-testing-principles-practices-patterns',
         'xunit-test-patterns',
-        'google-cloud-evaluate-agent-skills',
+        'google-cloud-evaluate-agent-skills-context-window',
         'sql-antipatterns',
         'working-effectively-with-legacy-code',
         'clean-code-1e',
