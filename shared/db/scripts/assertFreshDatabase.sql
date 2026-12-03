@@ -6,7 +6,7 @@ BEGIN
     IF EXISTS (
         SELECT 1 FROM pg_catalog.pg_class c
         WHERE c.relnamespace = current_schema()::regnamespace
-          AND c.relkind IN ('r', 'p', 'v', 'm', 'f', 'S')
+          AND c.relkind IN ('r', 'p', 'v', 'm', 'f', 'S', 'c')
     ) OR EXISTS (
         SELECT 1 FROM pg_catalog.pg_type t
         WHERE t.typnamespace = current_schema()::regnamespace

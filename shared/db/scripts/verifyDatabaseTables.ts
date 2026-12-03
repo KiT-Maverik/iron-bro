@@ -9,7 +9,8 @@ import * as schema from '../src/tables/index.restricted.js';
  * Unlike to_regclass(), this cannot resolve a missing table from public when
  * verifying a separate disposable test schema.
  */
-export const requiredDrizzleTableNames = Object.values(schema)
+const canonicalSchemaValues: unknown[] = Object.values(schema);
+export const requiredDrizzleTableNames = canonicalSchemaValues
     .filter((value): value is PgTable => is(value, PgTable))
     .map((table) => getTableName(table))
     .sort();
