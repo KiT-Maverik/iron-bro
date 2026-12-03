@@ -1,10 +1,11 @@
-import type { SignalSet_Insert } from '../../shared/db/src/tables/signalSet.table.js';
+import type { SignalSetSeed } from '../types.js';
 
 const signalSet = {
-    id: '36213d30-11b2-4924-a819-2c8fefcac23d',
+
+    slug: 'company-salesforce',
     name: 'Salesforce / MuleSoft',
     description: 'Signals supported by Salesforce Engineering and MuleSoft publications.',
-    signalIds: [],
-} satisfies SignalSet_Insert;
+
+} satisfies SignalSetSeed;
 
 export default signalSet;
