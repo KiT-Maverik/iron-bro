@@ -2,6 +2,9 @@
 export const mcpApiBase = '/api/mcp' as const;
 
 export const mcpApiRoutes = {
+    getPrivateSets: `${mcpApiBase}/private-sets`,
+    savePrivateSet: `${mcpApiBase}/private-sets/save`,
+    deletePrivateSet: `${mcpApiBase}/private-sets/delete`,
     getSampledSignals: `${mcpApiBase}/reviews/sampled`,
     getReviewSignals: `${mcpApiBase}/reviews/signals`,
     getReviewSession: `${mcpApiBase}/reviews/status`,

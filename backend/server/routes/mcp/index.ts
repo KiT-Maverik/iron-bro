@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { getPrivateSetsRouter,savePrivateSetRouter,deletePrivateSetRouter } from './privateSets/privateSets.js';
 import { getSampledSignalsRouter } from './sampleSignals/sampleSignals.js';
 import { getReviewSignalsRouter, getReviewSessionRouter, completeReviewSessionRouter } from './reviewSessions/reviewSessions.js';
 import { getReviewProfilesRouter, saveReviewProfileRouter } from './reviewProfiles/reviewProfiles.js';
@@ -15,6 +16,9 @@ import { createReporterProfileRouter } from './createReporterProfile/createRepor
 export const mcpRouter = Router();
 mcpRouter.use(authenticateMcp);
 mcpRouter.use(
+    getPrivateSetsRouter,
+    savePrivateSetRouter,
+    deletePrivateSetRouter,
     getSampledSignalsRouter,
     getReviewSignalsRouter,
     getReviewSessionRouter,

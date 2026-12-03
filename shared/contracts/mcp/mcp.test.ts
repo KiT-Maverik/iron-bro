@@ -48,6 +48,8 @@ describe('MCP contract tools', () => {
             'add_signal',
             'complete_review_session',
             'create_reporter_profile',
+            'delete_private_set',
+            'get_private_sets',
             'get_reporter_profile',
             'get_review_profiles',
             'get_review_session',
@@ -57,6 +59,7 @@ describe('MCP contract tools', () => {
             'get_signals',
             'get_signals_premium',
             'report',
+            'save_private_set',
             'save_review_profile',
         ]);
         for (const tool of Object.values(MCP_TOOL_DEFINITIONS)) {

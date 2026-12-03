@@ -88,10 +88,16 @@ Use `get_review_session` to read owner-scoped status, reviewed-check coverage, s
 
 `get_sampled_signals` is a distinct Premium-only tool that requires an owned logical review. All four modes select from the *same effective filtered candidate pool*: `random` uses an unbiased seeded ordering; `balanced` stratifies available categories (or areas when category is fixed); `unexplored` prefers signals with **no previous checked observations** (a served-only signal is not inspected); `regression` prioritizes the owner's previous suspected/explicitly human-confirmed findings. Profile-linked sampling uses history from that profile, otherwise account history. Random, balanced and unexplored exclude IDs issued earlier in the same review; regression may revisit them. The response discloses fallbacks and the seed, but seed replay is only stable with unchanged candidate/history snapshots and does not by itself prevent duplicate network delivery. Sampling is not proof that the chosen audit scope is representative.
 
+## PRIVATE PREMIUM SIGNAL SETS
+
+Use `get_private_sets` to see owner-private custom collections of already-published signal IDs. Use `save_private_set` with the full membership and expected revision on update; `delete_private_set` removes only an owned private collection. A private set ID may be used as `setId` with authorized Premium requests. Public `get_sets` and curated book sets are unchanged. Private sets remain private after Premium expires, and public reports never expose their names or membership.
+
 ## Tool overview
 
 - **get_sets** — list published sets by ID, name, and nullable description without creating a review session or report obligation.
 - **get_sampled_signals** — Premium sampled retrieval with explicit algorithm/fallback metadata.
+- **get_private_sets** — inspect owned private collections.
+- **save_private_set** / **delete_private_set** — manage Premium private sets.
 - **get_review_signals** — issue a batch inside an owned durable review (new or existing UUID).
 - **get_review_session** — read owner-scoped status and observed metrics.
 - **complete_review_session** — finalize and freeze a review summary without making a quality certification.

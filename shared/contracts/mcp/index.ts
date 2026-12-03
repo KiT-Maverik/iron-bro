@@ -60,3 +60,10 @@ export type { GetReviewSignals_Input, GetReviewSession_Input, CompleteReviewSess
 
 export { GetSampledSignals_Input_Schema, GetSampledSignals_Output_Schema } from './getSampledSignals';
 export type { GetSampledSignals_Input } from './getSampledSignals';
+
+export {
+    PrivateSet_Schema, GetPrivateSets_Input_Schema, GetPrivateSets_Output_Schema,
+    SavePrivateSet_Input_Schema, SavePrivateSet_Output_Schema,
+    DeletePrivateSet_Input_Schema, DeletePrivateSet_Output_Schema,
+} from './privateSets';
+export type { GetPrivateSets_Input, SavePrivateSet_Input, DeletePrivateSet_Input } from './privateSets';

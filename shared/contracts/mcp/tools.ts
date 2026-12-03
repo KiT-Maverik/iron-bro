@@ -8,6 +8,11 @@ import {
     CompleteReviewSession_Input_Schema, CompleteReviewSession_Output_Schema,
 } from './reviewSessions';
 import { GetSampledSignals_Input_Schema, GetSampledSignals_Output_Schema } from './getSampledSignals';
+import {
+    GetPrivateSets_Input_Schema, GetPrivateSets_Output_Schema,
+    SavePrivateSet_Input_Schema, SavePrivateSet_Output_Schema,
+    DeletePrivateSet_Input_Schema, DeletePrivateSet_Output_Schema,
+} from './privateSets';
 import { AddSignal_Input_Schema, AddSignal_Output_Schema } from './addSignal';
 import { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
 import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';
@@ -109,6 +114,30 @@ export const MCP_TOOL_DEFINITIONS = {
         description: 'Premium-only sampling in a required logical review ("new" or owned open UUID). Filter from the same candidate pool as get_signals. Modes: random unbiased seeded ordering; balanced across available categories/areas; unexplored prioritizes never-checked signals; regression prioritizes previously suspected/human-confirmed signals for this owner and profile scope. Report actual fallback and seed. Scalar overrides replace profile defaults; arrays XOR-toggle. This is a new recorded delivery, not a claim of repository coverage. A seed alone is NOT network retry idempotency.',
         inputSchema: GetSampledSignals_Input_Schema,
         outputSchema: GetSampledSignals_Output_Schema,
+        annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    get_private_sets: {
+        name: 'get_private_sets',
+        title: 'Read my private signal collections',
+        description: 'List your own private custom collections or retrieve exact members by setId. No other user can list or use them, and they never appear in curated public get_sets. Owner read-after-downgrade preserves privacy.',
+        inputSchema: GetPrivateSets_Input_Schema,
+        outputSchema: GetPrivateSets_Output_Schema,
+        annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    save_private_set: {
+        name: 'save_private_set',
+        title: 'Save my Premium private signal collection',
+        description: 'Create or replace an owner-private Premium-only set of already published signals. On update supply expectedRevision. Curated sets are unaffected and private membership remains private after downgrade. An authorized Premium caller may supply its ID as get_signals setId.',
+        inputSchema: SavePrivateSet_Input_Schema,
+        outputSchema: SavePrivateSet_Output_Schema,
+        annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    delete_private_set: {
+        name: 'delete_private_set',
+        title: 'Delete my Premium private collection',
+        description: 'Delete an owned Premium private set and member links. Requires verified Premium; cannot delete curated sets or another user’s collection.',
+        inputSchema: DeletePrivateSet_Input_Schema,
+        outputSchema: DeletePrivateSet_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
     },
     report: {

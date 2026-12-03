@@ -20,6 +20,9 @@ import {
     GetReviewSession_Input_Schema, GetReviewSession_Output_Schema,
     CompleteReviewSession_Input_Schema, CompleteReviewSession_Output_Schema,
     GetSampledSignals_Input_Schema, GetSampledSignals_Output_Schema,
+    GetPrivateSets_Input_Schema, GetPrivateSets_Output_Schema,
+    SavePrivateSet_Input_Schema, SavePrivateSet_Output_Schema,
+    DeletePrivateSet_Input_Schema, DeletePrivateSet_Output_Schema,
 } from '../mcp';
 /** HTTP wire contracts reuse exactly the existing MCP tool schemas. */
 export const GetSetsApi_Request_Schema = GetSets_Input_Schema;
@@ -70,3 +73,13 @@ export type CompleteReviewSessionApi_Request = z.input<typeof CompleteReviewSess
 export const GetSampledSignalsApi_Request_Schema = GetSampledSignals_Input_Schema;
 export const GetSampledSignalsApi_Response_Schema = GetSampledSignals_Output_Schema;
 export type GetSampledSignalsApi_Request = z.input<typeof GetSampledSignalsApi_Request_Schema>;
+
+export const GetPrivateSetsApi_Request_Schema = GetPrivateSets_Input_Schema;
+export const GetPrivateSetsApi_Response_Schema = GetPrivateSets_Output_Schema;
+export const SavePrivateSetApi_Request_Schema = SavePrivateSet_Input_Schema;
+export const SavePrivateSetApi_Response_Schema = SavePrivateSet_Output_Schema;
+export const DeletePrivateSetApi_Request_Schema = DeletePrivateSet_Input_Schema;
+export const DeletePrivateSetApi_Response_Schema = DeletePrivateSet_Output_Schema;
+export type GetPrivateSetsApi_Request = z.input<typeof GetPrivateSetsApi_Request_Schema>;
+export type SavePrivateSetApi_Request = z.input<typeof SavePrivateSetApi_Request_Schema>;
+export type DeletePrivateSetApi_Request = z.input<typeof DeletePrivateSetApi_Request_Schema>;

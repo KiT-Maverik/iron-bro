@@ -13,3 +13,5 @@ export { registerGetReviewProfiles, registerSaveReviewProfile } from './reviewPr
 export { registerGetReviewSignals, registerGetReviewSession, registerCompleteReviewSession } from './reviewSessions/reviewSessions';
 
 export { registerGetSampledSignals } from './sampleSignals/sampleSignals';
+
+export { registerGetPrivateSets, registerSavePrivateSet, registerDeletePrivateSet } from './privateSets/privateSets';
