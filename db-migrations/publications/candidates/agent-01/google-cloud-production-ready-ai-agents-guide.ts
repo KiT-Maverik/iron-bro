@@ -2,10 +2,10 @@ import type { PublicationSeed } from '../../../../shared/db/src/schemas/publicat
 
 /** Editorial publication candidate; integrate once after source verification. */
 const publication = {
-    "slug": "google-cloud-production-ready-ai-agents-guide",
-    "type": "article",
-    "title": "A developer's guide to production-ready AI agents",
-    "url": "https://cloud.google.com/blog/products/ai-machine-learning/a-devs-guide-to-production-ready-ai-agents",
-    "publisher": "Google Cloud"
+    slug: 'google-cloud-production-ready-ai-agents-guide',
+    type: 'article',
+    title: "A developer's guide to production-ready AI agents",
+    url: 'https://cloud.google.com/blog/products/ai-machine-learning/a-devs-guide-to-production-ready-ai-agents',
+    publisher: 'Google Cloud',
 } satisfies PublicationSeed;
 export default publication;
