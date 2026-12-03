@@ -1,4 +1,5 @@
 import type { SignalSet_Insert } from '../shared/db/src/tables/signalSet.table.js';
+import type { Signal_Insert } from '../shared/db/src/tables/signal.table.js';
 import type { Book_Insert } from '../shared/db/src/tables/book.table.js';
 import type { SignalSetSlug } from './signal-sets/index.js';
 
@@ -9,3 +10,9 @@ export type SignalSetSeed = Omit<SignalSet_Insert, 'id'> & { slug: SignalSetSlug
 export type BookSeed = Omit<Book_Insert, 'id' | 'signalSetId' | 'createdAt' | 'updatedAt'> & {
     signalSetSlug: SignalSetSlug;
 };
+
+/** Published editorial seed: no client/agent generated identity, index, code or timestamps. */
+export type PublishedSignalSeed =
+    Omit<Signal_Insert, 'id' | 'index' | 'reporterUserId' | 'createdAt' | 'updatedAt' |
+        'reporter' | 'supportingPublications'> &
+    Required<Pick<Signal_Insert, 'reporter' | 'supportingPublications'>>;
