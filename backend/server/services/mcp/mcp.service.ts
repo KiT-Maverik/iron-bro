@@ -340,7 +340,15 @@ export async function deliverSignals(
             ...(includeEffectiveFilters ? { effectiveFilters: expandedFilters } : {}),
             ...(logicalReview ? { reviewSessionId: logicalReview.id } : {}),
             ...(sharePath ? { sharePath } : {}),
-            ...(samplingMetadata ? { sampling: samplingMetadata } : {}),
+            ...(samplingMetadata ? { sampling: {
+                requestedMode: samplingMetadata.requestedMode,
+                effectiveMode: samplingMetadata.effectiveMode,
+                seed: samplingMetadata.seed,
+                candidateCount: samplingMetadata.candidateCount,
+                eligibleCount: samplingMetadata.eligibleCount,
+                excludedCount: samplingMetadata.excludedCount,
+                fallbackReason: samplingMetadata.fallbackReason,
+            } } : {}),
         };
         const validated = samplingMetadata
             ? GetSampledSignalsApi_Response_Schema.parse(result)
