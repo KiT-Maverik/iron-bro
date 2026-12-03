@@ -14,7 +14,7 @@ before(async () => {
 });
 
 test('MCP get_signals refuses an anonymous caller', async () => {
-    const result = await supertest(createApp()).post(mcpApiRoutes.getSignals).send({ category: 'ci' });
+    const result = await supertest(createApp()).post(mcpApiRoutes.getSignals).send({ category: 'engineering-efficiency' });
     assert.equal(result.status, 401);
 });
 
@@ -23,18 +23,18 @@ test('MCP get_signals refuses a self-asserted invalid identity', async () => {
         .post(mcpApiRoutes.getSignals)
         .set('x-ironbro-internal-key', key)
         .set('x-ironbro-user-id', 'not-a-uuid')
-        .send({ category: 'ci' });
+        .send({ category: 'engineering-efficiency' });
     assert.equal(result.status, 401);
 });
 
 test('MCP get_signals validates bounded category queries before DB access', async () => {
     for (const payload of [
         { category: 'nonexistent' },
-        { category: 'ci', size: 10000 },
-        { categories: ['ci'], size: 10 },
-        { category: 'ci', exclude: ['CI-001'] },
-        { category: 'ci', cursor: '' },
-        { category: 'ci', cursor: 'x'.repeat(513) },
+        { category: 'engineering-efficiency', size: 10000 },
+        { categories: ['engineering-efficiency'], size: 10 },
+        { category: 'engineering-efficiency', exclude: ['CI-001'] },
+        { category: 'engineering-efficiency', cursor: '' },
+        { category: 'engineering-efficiency', cursor: 'x'.repeat(513) },
     ]) {
         const response = await supertest(createApp())
             .post(mcpApiRoutes.getSignals)
@@ -51,12 +51,12 @@ test('get_signals returns INVALID_CURSOR for a syntactically valid but incompati
         .post(mcpApiRoutes.getSignals)
         .set('x-ironbro-internal-key', key)
         .set('x-ironbro-user-id', userId)
-        .send({ category: 'ci', cursor: 'not-a-real-cursor' });
+        .send({ category: 'engineering-efficiency', cursor: 'not-a-real-cursor' });
     assert.equal(response.status, 400);
     assert.equal(response.body.code, 'INVALID_CURSOR');
 });
 
-test('get_signals requires category or setId before any database query', async () => {
+test('get_signals requires category, area or setId before any database query', async () => {
     const response = await supertest(createApp())
         .post(mcpApiRoutes.getSignals)
         .set('x-ironbro-internal-key', key)

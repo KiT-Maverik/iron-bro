@@ -15,9 +15,9 @@ test('list route rejects missing/invalid filters before database access', async 
     for (const query of [
         '',
         '?category=unknown',
-        '?category=ci&category=testing',
-        '?category=ci&limit=10000',
-        '?category=ci&cursor=',
+        '?category=engineering-efficiency&category=architecture',
+        '?category=engineering-efficiency&limit=10000',
+        '?category=engineering-efficiency&cursor=',
     ]) {
         const response = await supertest(createApp()).get(path + query);
         assert.equal(response.status, 400, query);

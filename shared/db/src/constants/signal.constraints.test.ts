@@ -20,7 +20,7 @@ describe('canonical signal taxonomy', () => {
         assert.ok(signalAreaValues.includes('types'));
         assert.ok(signalAreaValues.includes('mcp'));
         assert.ok(signalAreaValues.includes('agent-skills'));
-        assert.ok(!signalCategoryValues.some((value) => signalAreaValues.some((area) => value === area)));
+        assert.ok(!signalCategoryValues.some((value) => new Set<string>(signalAreaValues).has(value)));
     });
 
     test('codes are a separate strict three-letter enum with one mapping per category', () => {

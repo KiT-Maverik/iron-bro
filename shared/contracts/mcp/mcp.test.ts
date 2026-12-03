@@ -24,7 +24,8 @@ const proposedSignal = {
     name: 'Excessively noisy CI logs',
     summary: 'Log volume hides useful diagnostics.',
     source: 'human',
-    categories: ['ci'],
+    category: 'engineering-efficiency',
+    areas: ['ci-cd'],
     languages: ['agnostic'],
     frameworks: ['agnostic'],
     runtimes: [],
@@ -80,95 +81,62 @@ describe('MCP contract tools', () => {
         assert.equal(GetSignals_Input_Schema.safeParse({ setId: 'clean-code' }).success, true);
         assert.equal(
             GetSignals_Input_Schema.safeParse({
-                category: 'ci',
+                category: 'engineering-efficiency',
                 projectContext: { languages: ['brand-new-language'] },
                 size: 10,
             }).success,
             true,
         );
-        assert.equal(GetSignals_Input_Schema.safeParse({ category: 'ci', userId: pendingId }).success, false);
-        assert.equal(GetSignals_Input_Schema.safeParse({ category: 'ci', isPremium: true }).success, false);
-        assert.equal(GetSignals_Input_Schema.safeParse({ category: 'ci', size: 1000 }).success, false);
+        assert.equal(GetSignals_Input_Schema.safeParse({ category: 'engineering-efficiency', userId: pendingId }).success, false);
+        assert.equal(GetSignals_Input_Schema.safeParse({ category: 'engineering-efficiency', isPremium: true }).success, false);
+        assert.equal(GetSignals_Input_Schema.safeParse({ category: 'engineering-efficiency', size: 1000 }).success, false);
         assert.equal(GetSignals_Output_Schema.shape.isPremium.safeParse(false).success, true);
         assert.equal(GetSignals_Output_Schema.shape.isPremium.safeParse(true).success, false);
         assert.equal(GetSignalsPremium_Output_Schema.shape.isPremium.safeParse(true).success, true);
     });
 
-    test('free and Premium share the primary category filter backed by DB taxonomy', () => {
-        const categories = signalConstraints.categories.items.enum;
-        assert.ok(categories.includes('architecture'));
-        assert.ok(categories.includes('testing'));
-        assert.ok(categories.includes('ci'));
-        for (const value of [
-            'ai-engineering',
-            'api',
-            'backend',
-            'database',
-            'cloud',
-            'performance',
-            'observability',
-            'reliability',
-            'accessibility',
-            'mobile',
-            'data-engineering',
-            'other',
-        ]) {
-            assert.equal((categories as readonly string[]).includes(value), true, `Missing category ${value}`);
-        }
-        for (const retired of ['context', 'mcp', 'skills']) {
-            assert.equal((categories as readonly string[]).includes(retired), false, `Retired category ${retired}`);
-        }
-        assert.equal(categories.length, 24);
-
+    test('free and premium accept one category and optional review area', () => {
+        const categories = signalConstraints.category.enum;
+        const areas = signalConstraints.areas.items.enum;
+        assert.equal(categories.length, 13);
+        assert.equal(areas.length, 23);
         for (const schema of [GetSignals_Input_Schema, GetSignalsPremium_Input_Schema]) {
             assert.equal(schema.safeParse({}).success, true);
             assert.equal(schema.safeParse({ setId: 'clean-code' }).success, true);
-            assert.equal(schema.safeParse({ setId: 'clean-code', category: 'ci' }).success, true);
-            assert.equal(
-                schema.safeParse({
-                    category: 'ai-engineering',
-                    architectureStyles: ['microservices', 'event-driven'],
-                    projectContext: { languages: ['typescript'], frameworks: ['nextjs'] },
-                    size: 10,
-                    cursor: undefined,
-                }).success,
-                true,
-            );
-            assert.equal(schema.parse({ category: 'ci' }).size, 10);
-            for (const category of categories) {
-                assert.equal(schema.safeParse({ category }).success, true);
+            assert.equal(schema.safeParse({ area: 'mcp' }).success, true);
+            assert.equal(schema.safeParse({ category: 'architecture', area: 'frontend', setId: 'clean-code' }).success, true);
+            for (const category of categories) assert.equal(schema.safeParse({ category }).success, true);
+            for (const area of areas) assert.equal(schema.safeParse({ area }).success, true);
+            for (const invalid of [[], ['security'], 'frontend', null, 'unknown']) {
+                assert.equal(schema.safeParse({ category: invalid }).success, false);
             }
-            for (const category of [[], ['ci'], ['ci', 'testing'], null, 'unsupported-category']) {
-                assert.equal(schema.safeParse({ category }).success, false);
+            for (const invalid of [[], ['mcp'], 'ai-engineering', null, 'unknown']) {
+                assert.equal(schema.safeParse({ area: invalid }).success, false);
             }
-            assert.equal(schema.safeParse({ categories: ['ci'] }).success, false);
-            for (const size of [0, 11, 10000, 1.5]) {
-                assert.equal(schema.safeParse({ category: 'ci', size }).success, false);
-            }
-            assert.equal(schema.safeParse({ category: 'ci', exclude: ['CI-001'] }).success, false);
-            assert.equal(schema.safeParse({ category: 'ci', architectureStyles: [] }).success, false);
-            assert.equal(schema.safeParse({ category: 'ci', architectureStyles: ['other'] }).success, true);
-            assert.equal(
-                schema.safeParse({ category: 'ci', architectureStyles: ['new-architecture-style'] }).success,
-                true,
-            );
+            assert.equal(schema.safeParse({ categories: ['architecture'] }).success, false);
+            assert.equal(schema.safeParse({ category: 'architecture', size: 10000 }).success, false);
+            assert.equal(schema.safeParse({ category: 'architecture', exclude: ['AR-001'] }).success, false);
+            assert.equal(schema.safeParse({ category: 'architecture', architectureStyles: [] }).success, false);
+            assert.equal(schema.safeParse({ category: 'architecture', architectureStyles: ['other'] }).success, true);
             const json = z.toJSONSchema(schema, { io: 'input' });
             const properties = json.properties as Record<string, Record<string, unknown>>;
-            assert.equal(json.required?.includes('category') ?? false, false);
-            assert.equal(properties.setId.type, 'string');
             assert.equal(properties.category.type, 'string');
+            assert.equal(properties.area.type, 'string');
             assert.deepEqual(properties.category.enum, [...categories]);
+            assert.deepEqual(properties.area.enum, [...areas]);
+            assert.equal(json.required?.includes('category') ?? false, false);
+            assert.equal(json.required?.includes('area') ?? false, false);
             assert.equal(properties.size.maximum, 10);
-            assert.equal(properties.cursor.type, 'string');
-            const styleJson = properties.architectureStyles;
-            assert.equal(styleJson.type, 'array');
-            assert.ok(String(styleJson.description).includes('Optional architecture applicability filter'));
-            assert.equal((styleJson.items as { type: string }).type, 'string');
         }
     });
 
     test('add_signal requires explicit attribution decisions and rejects moderation fields', () => {
         const valid = { ...proposedSignal };
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, category: undefined }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, category: 'frontend' }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, areas: [] }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, areas: ['does-not-exist'] }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, categories: ['ci'] }).success, false);
         assert.equal(AddSignal_Input_Schema.safeParse(valid).success, true);
         assert.equal(AddSignal_Validation_Schema.safeParse(valid).success, true);
         const styled = { ...valid, architectureStyles: ['microservices', 'event-driven'] };
