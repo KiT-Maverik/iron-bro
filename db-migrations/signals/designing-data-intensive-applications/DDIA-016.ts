@@ -8,7 +8,7 @@ const signal = {
     summary: 'Automatic failover or partition movement treats overloaded but live nodes as dead and initiates costly redistribution that worsens the overload.',
     source: 'ai',
     category: 'RLB',
-    areas: ['data-pipelines'],
+    areas: ['data-pipelines', 'infrastructure'],
     problem: 'A membership or shard manager interprets slow heartbeats under high load as certain node death and immediately transfers partitions or reassigns work. The resulting data copying and routing changes add load to already struggling neighbors, potentially causing successive false failure declarations.',
     consequences: '- Failure-recovery automation can trigger a cascading capacity collapse rather than restore service.\n- Repeated shard movement, unavailable ranges and thrashing can extend a transient overload into a long outage.',
     detection: '- Trace liveness thresholds, failure declarations and automatic rebalancing logic, including controls on concurrent moves and per-node bandwidth.\n- Stress a subset of nodes with legitimate slow requests; verify whether the scheduler differentiates suspected unresponsiveness from confirmed loss and limits movement under saturation.\n- Check cooldowns, hysteresis, admission rules and operational controls. Automatic rebalancing is not inherently unsafe.',
