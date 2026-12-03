@@ -31,7 +31,7 @@ import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.s
 const projection = {
     id: Signals_Table.id,
     index: Signals_Table.index,
-    code: sql<string>`${Signals_Table.category} || '-' || lpad(${Signals_Table.index}::text, 3, '0')`,
+    code: sql<string>`${Signals_Table.category} || '-' || lpad(${Signals_Table.index}::text, greatest(length(${Signals_Table.index}::text), 3), '0')`,
     name: Signals_Table.name,
     summary: Signals_Table.summary,
     source: Signals_Table.source,

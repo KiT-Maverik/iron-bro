@@ -17,6 +17,7 @@ const validAreas = (value: { areas: string[] }) =>
     (!value.areas.includes('cross-cutting') || value.areas.length === 1);
 
 export const SignalAuthoring_Schema = Signal_Insert_Schema.omit({ id: true, index: true }).safeExtend(SignalAttribution_Schema.shape)
+    .strict()
     .refine(validAreas, { path: ['areas'], message: 'Areas must be unique; cross-cutting must be used alone' });
 
 export const SignalProposalAuthoring_Schema = SignalProposal_Insert_Schema.safeExtend(SignalAttribution_Schema.shape);

@@ -1,4 +1,5 @@
-import { signalCategoryByCode, SignalCategoryCode } from '@iron-bro/db/safe';
+import type { SignalCategoryCode } from '@iron-bro/db/safe';
+import { signalCategoryByCode } from '@iron-bro/db/safe';
 
 const specialLabels: Readonly<Record<string, string>> = {
     'ai-engineering': 'AI engineering',

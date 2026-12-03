@@ -14,7 +14,7 @@ const authoring = SignalProposalAuthoring_Schema.omit({
     approvedSignalId: true,
     createdAt: true,
     reviewedAt: true,
-});
+}).strict();
 
 const attributionConsent = z
     .boolean()
