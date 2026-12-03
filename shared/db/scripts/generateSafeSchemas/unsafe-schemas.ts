@@ -8,6 +8,8 @@ import {
     SignalDeliveries_Table,
     ReviewProfiles_Table,
     ReviewCiTokens_Table,
+    ReviewWebLoginCodes_Table,
+    ReviewWebSessions_Table,
     PrivateSignalSets_Table,
     PrivateSignalSetMembers_Table,
     Signals_Table,
@@ -76,3 +78,6 @@ export const PrivateSignalSet_Schemas = fromTable('PrivateSignalSet', PrivateSig
 export const PrivateSignalSetMember_Schemas = fromTable('PrivateSignalSetMember', PrivateSignalSetMembers_Table);
 
 export const ReviewCiToken_Schemas = fromTable('ReviewCiToken', ReviewCiTokens_Table);
+
+export const ReviewWebLoginCode_Schemas = fromTable('ReviewWebLoginCode', ReviewWebLoginCodes_Table);
+export const ReviewWebSession_Schemas = fromTable('ReviewWebSession', ReviewWebSessions_Table);

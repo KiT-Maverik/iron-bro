@@ -83,6 +83,36 @@ CREATE TABLE review_ci_tokens (
 );
 CREATE UNIQUE INDEX review_ci_tokens_hash_uq ON review_ci_tokens(token_hash);
 CREATE INDEX review_ci_tokens_user_review_idx ON review_ci_tokens(user_id,review_session_id);
+CREATE TABLE review_web_login_codes (
+ id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+ user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ code_hash TEXT NOT NULL,
+ expires_at TIMESTAMPTZ NOT NULL,
+ consumed_at TIMESTAMPTZ,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ CONSTRAINT review_web_login_code_hash_valid CHECK (code_hash ~ '^[a-f0-9]{64} have review_session_id NULL by design.
+-- Free pending unique index remains attached to signal_deliveries.
+-- Rollback requires maintenance backup: new review_sessions and review_profiles
+-- cannot be safely merged back into per-delivery rows.
+)
+);
+CREATE UNIQUE INDEX review_web_login_code_hash_uq ON review_web_login_codes(code_hash);
+CREATE INDEX review_web_login_code_user_idx ON review_web_login_codes(user_id);
+CREATE TABLE review_web_sessions (
+ id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+ user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ token_hash TEXT NOT NULL,
+ expires_at TIMESTAMPTZ NOT NULL,
+ revoked_at TIMESTAMPTZ,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ CONSTRAINT review_web_session_token_hash_valid CHECK (token_hash ~ '^[a-f0-9]{64} have review_session_id NULL by design.
+-- Free pending unique index remains attached to signal_deliveries.
+-- Rollback requires maintenance backup: new review_sessions and review_profiles
+-- cannot be safely merged back into per-delivery rows.
+)
+);
+CREATE UNIQUE INDEX review_web_session_token_hash_uq ON review_web_sessions(token_hash);
+CREATE INDEX review_web_session_user_idx ON review_web_sessions(user_id);
 COMMIT;
 -- Existing legacy deliveries have review_session_id NULL by design.
 -- Free pending unique index remains attached to signal_deliveries.

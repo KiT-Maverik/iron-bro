@@ -25,3 +25,6 @@ export * from './generated/privateSignalSet.schema';
 export * from './generated/privateSignalSetMember.schema';
 
 export * from './generated/reviewCiToken.schema';
+
+export * from './generated/reviewWebLoginCode.schema';
+export * from './generated/reviewWebSession.schema';
