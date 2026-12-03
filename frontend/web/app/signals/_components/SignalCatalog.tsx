@@ -117,7 +117,7 @@ export function SignalCatalog({ category, area, setId, categories }: Props) {
                             {signals.map((signal) => (
                                 <article className={styles.signalCard} key={signal.id}>
                                     <div className={styles.signalMeta}>
-                                        <code>{signal.id}</code>
+                                        <code>{signal.code}</code>
                                         <span>
                                             {signal.source === 'human'
                                                 ? copy.detail.sourceLabels.human

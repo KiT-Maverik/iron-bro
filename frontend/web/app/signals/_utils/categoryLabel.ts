@@ -1,3 +1,5 @@
+import { signalCategoryByCode, SignalCategoryCode } from '@iron-bro/db/safe';
+
 const specialLabels: Readonly<Record<string, string>> = {
     'ai-engineering': 'AI engineering',
     'user-experience': 'User Experience',
@@ -6,7 +8,10 @@ const specialLabels: Readonly<Record<string, string>> = {
 };
 
 export function categoryLabel(category: string): string {
-    return specialLabels[category] ?? category.replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+    const slug = Object.hasOwn(signalCategoryByCode, category)
+        ? signalCategoryByCode[category as SignalCategoryCode]
+        : category;
+    return specialLabels[slug] ?? slug.replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 /** Areas are review surfaces, not problem categories. */
