@@ -22,8 +22,20 @@ export const safeDisplayNamePattern = /^[^\x00-\x1F\x7F-\x9F\u202A-\u202E\u2066-
 export const linkedinIdPattern = /^[A-Za-z0-9][A-Za-z0-9-]{1,98}[A-Za-z0-9]$/;
 
 export const signalReporterConstraints = {
-    firstName: { type: 'string', minLength: 1, maxLength: 100, regex: safeDisplayNamePattern, normalize: { trim: true } },
-    lastName: { type: 'string', minLength: 1, maxLength: 100, regex: safeDisplayNamePattern, normalize: { trim: true } },
+    firstName: {
+        type: 'string',
+        minLength: 1,
+        maxLength: 100,
+        regex: safeDisplayNamePattern,
+        normalize: { trim: true },
+    },
+    lastName: {
+        type: 'string',
+        minLength: 1,
+        maxLength: 100,
+        regex: safeDisplayNamePattern,
+        normalize: { trim: true },
+    },
     linkedinId: { type: 'string', minLength: 3, maxLength: 100, regex: linkedinIdPattern, normalize: { trim: true } },
 } as const satisfies RefinementConfig;
 

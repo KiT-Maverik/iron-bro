@@ -64,7 +64,11 @@ export function ReporterDetail({ reporterId }: { reporterId: string }) {
                             </div>
                             <div className={styles.profileTitle}>
                                 <h1>{name}</h1>
-                                <a href={`https://www.linkedin.com/in/${encodeURIComponent(reporter.linkedinId)}`} target="_blank" rel="noopener noreferrer">
+                                <a
+                                    href={`https://www.linkedin.com/in/${encodeURIComponent(reporter.linkedinId)}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
                                     LinkedIn profile <span aria-hidden="true">↗</span>
                                 </a>
                             </div>

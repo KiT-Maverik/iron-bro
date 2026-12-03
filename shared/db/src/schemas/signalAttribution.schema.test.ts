@@ -84,7 +84,10 @@ describe('signal attribution schemas', () => {
             assert.equal(SignalSupportingPublication_Schema.safeParse({ ...publication, link }).success, false);
         }
         assert.equal(
-            SignalSupportingPublication_Schema.safeParse({ ...publication, title: `Bad${String.fromCharCode(0x202e)}title` }).success,
+            SignalSupportingPublication_Schema.safeParse({
+                ...publication,
+                title: `Bad${String.fromCharCode(0x202e)}title`,
+            }).success,
             false,
         );
     });
@@ -106,11 +109,20 @@ describe('signal attribution schemas', () => {
         ]) {
             assert.equal(SignalReporter_Schema.safeParse({ ...reporter, linkedinId: badId }).success, false);
         }
-        assert.equal(SignalReporter_Schema.safeParse({ ...reporter, linkedinUrl: 'https://linkedin.com/in/person' }).success, false);
+        assert.equal(
+            SignalReporter_Schema.safeParse({ ...reporter, linkedinUrl: 'https://linkedin.com/in/person' }).success,
+            false,
+        );
         assert.equal(SignalReporter_Schema.safeParse({ ...reporter, firstName: '' }).success, false);
         assert.equal(SignalReporter_Schema.safeParse({ ...reporter, lastName: ' ' }).success, false);
-        assert.equal(SignalReporter_Schema.safeParse({ ...reporter, firstName: `Ada${String.fromCharCode(0x202e)}.exe` }).success, false);
-        assert.equal(SignalReporter_Schema.safeParse({ ...reporter, lastName: `Bob${String.fromCharCode(10)}Evil` }).success, false);
+        assert.equal(
+            SignalReporter_Schema.safeParse({ ...reporter, firstName: `Ada${String.fromCharCode(0x202e)}.exe` }).success,
+            false,
+        );
+        assert.equal(
+            SignalReporter_Schema.safeParse({ ...reporter, lastName: `Bob${String.fromCharCode(10)}Evil` }).success,
+            false,
+        );
         assert.equal(SignalReporter_Schema.safeParse({ ...reporter, unknown: true }).success, false);
     });
 
