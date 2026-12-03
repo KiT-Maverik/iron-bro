@@ -27,9 +27,16 @@ const signal = {
 - Verify with fault-injection or concurrent integration tests that a conflicting attempt leaves no partial commit and a successful retry preserves the intended invariant.`,
     exceptions: `- Database-specific statement retries or recovery to a savepoint can be safe if that database actually permits continuing the transaction and earlier decisions remain valid.
 - This signal does not require transaction-level retries for read-only operations without a retryable conflict or for naturally atomic single-statement operations.`,
-    supportingPublications: ['designing-data-intensive-applications', 'agent05-google-194-lieuu5', 'agent05-www-current-transaction-iso-html-1yjfqop'],
+    supportingPublications: [
+        'designing-data-intensive-applications',
+        'agent05-google-194-lieuu5',
+        'agent05-www-current-transaction-iso-html-1yjfqop',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['designing-data-intensive-applications', 'company-google'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'designing-data-intensive-applications',
+    'company-google',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

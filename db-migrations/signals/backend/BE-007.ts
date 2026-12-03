@@ -26,9 +26,17 @@ const signal = {
     remediation: `- Classify failures by retryability in context; stop repeating permanent errors and use bounded, delayed retries for transient states.
 - Preserve the original meaningful failure to callers instead of masking it with a generic retry-exhausted error.`,
     exceptions: `- Eventually consistent resources or asynchronous readiness can justify bounded retry even after certain client-status responses.`,
-    supportingPublications: ['agent05-aws-builders-library-timeouts-retries-and-backoff-with-jitter-j4md22', 'agent05-google-194-lieuu5', 'release-it-1e'],
+    supportingPublications: [
+        'agent05-aws-builders-library-timeouts-retries-and-backoff-with-jitter-j4md22',
+        'agent05-google-194-lieuu5',
+        'release-it-1e',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['company-amazon-aws', 'company-google', 'release-it-1e'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'company-amazon-aws',
+    'company-google',
+    'release-it-1e',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

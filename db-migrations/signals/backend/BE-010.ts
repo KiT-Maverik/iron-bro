@@ -25,9 +25,15 @@ const signal = {
     remediation: `- Attach stable entity identity and version/sequence metadata, enforce monotonic state transitions or buffer/reorder when necessary.
 - Use transactionally consistent revisions and handle duplicate/equal-version events explicitly.`,
     exceptions: `- Commutative aggregations and intentionally order-independent operations may safely apply events in any order.`,
-    supportingPublications: ['designing-data-intensive-applications', 'agent05-opensource-restful-api-guidelines-1tqn4co'],
+    supportingPublications: [
+        'designing-data-intensive-applications',
+        'agent05-opensource-restful-api-guidelines-1tqn4co',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['designing-data-intensive-applications', 'company-zalando'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'designing-data-intensive-applications',
+    'company-zalando',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

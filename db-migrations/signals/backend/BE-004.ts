@@ -26,9 +26,17 @@ const signal = {
     remediation: `- Consolidate retries at an appropriate boundary, apply total budgets/deadlines, backoff and per-client retry throttling.
 - Treat non-retryable errors separately and instrument retry counts by cause.`,
     exceptions: `- Some independent layers legitimately retry distinct transient operations when cumulative attempts remain bounded and observable.`,
-    supportingPublications: ['agent05-aws-builders-library-timeouts-retries-and-backoff-with-jitter-j4md22', 'agent05-google-194-lieuu5', 'release-it-1e'],
+    supportingPublications: [
+        'agent05-aws-builders-library-timeouts-retries-and-backoff-with-jitter-j4md22',
+        'agent05-google-194-lieuu5',
+        'release-it-1e',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['company-amazon-aws', 'company-google', 'release-it-1e'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'company-amazon-aws',
+    'company-google',
+    'release-it-1e',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

@@ -25,9 +25,17 @@ const signal = {
     remediation: `- Use compatible additive schema evolution or a managed new version/topic with coordinated consumer migration and retention/replay policies. Preserve semantic meaning for existing fields; if meaning must change, publish a separately identifiable contract and explicitly migrate readers and stored-event handling.
 - Run consumer contract tests and schema-registry compatibility checks before deploying producers.`,
     exceptions: `- Closed, synchronized systems with no older consumers or retained event replay requirements can coordinate incompatible schema replacement.`,
-    supportingPublications: ['designing-data-intensive-applications', 'microservices-antipatterns-pitfalls', 'agent05-opensource-restful-api-guidelines-1tqn4co'],
+    supportingPublications: [
+        'designing-data-intensive-applications',
+        'microservices-antipatterns-pitfalls',
+        'agent05-opensource-restful-api-guidelines-1tqn4co',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['designing-data-intensive-applications', 'microservices-antipatterns-pitfalls', 'company-zalando'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'designing-data-intensive-applications',
+    'microservices-antipatterns-pitfalls',
+    'company-zalando',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

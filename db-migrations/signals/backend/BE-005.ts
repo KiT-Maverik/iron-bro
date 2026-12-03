@@ -25,9 +25,19 @@ const signal = {
     remediation: `- Set and propagate realistic end-to-end deadlines and appropriate per-phase limits using well-tested client primitives.
 - Pair deadlines with bounded retries and cancellation; tune values from representative latency distributions.`,
     exceptions: `- Long polling or streaming requests can run for extended periods when heartbeat, cancellation and resource bounds are explicit.`,
-    supportingPublications: ['secure-by-design', 'designing-data-intensive-applications', 'agent05-aws-builders-library-timeouts-retries-and-backoff-with-jitter-j4md22', 'release-it-1e'],
+    supportingPublications: [
+        'secure-by-design',
+        'designing-data-intensive-applications',
+        'agent05-aws-builders-library-timeouts-retries-and-backoff-with-jitter-j4md22',
+        'release-it-1e',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['secure-by-design', 'designing-data-intensive-applications', 'company-amazon-aws', 'release-it-1e'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'secure-by-design',
+    'designing-data-intensive-applications',
+    'company-amazon-aws',
+    'release-it-1e',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

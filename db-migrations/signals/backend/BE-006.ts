@@ -25,7 +25,10 @@ const signal = {
     remediation: `- Add appropriate jitter to retries and independently scheduled work; combine with retry caps and overall budgets.
 - For reproducible periodic work, use stable per-worker spread rather than uncontrolled re-randomization every run.`,
     exceptions: `- Real-time coordinated operations can require synchronized execution when capacity is explicitly provisioned for it.`,
-    supportingPublications: ['agent05-aws-builders-library-timeouts-retries-and-backoff-with-jitter-j4md22', 'agent05-stripe-blog-idempotency-1mzcgsb'],
+    supportingPublications: [
+        'agent05-aws-builders-library-timeouts-retries-and-backoff-with-jitter-j4md22',
+        'agent05-stripe-blog-idempotency-1mzcgsb',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

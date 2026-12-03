@@ -26,7 +26,10 @@ const signal = {
     remediation: `- Use a caller-generated request ID scoped to principal/tenant and operation; store and validate the request's semantic fingerprint.
 - Reject conflicting reuse of the same identifier with different intent instead of silently returning an unrelated result.`,
     exceptions: `- Natural idempotency by a unique business key is valid when the domain itself forbids duplicate resources.`,
-    supportingPublications: ['agent05-aws-builders-library-making-retries-safe-with-idempotent-apis-3bbeul', 'agent05-google-155-1kqlkby'],
+    supportingPublications: [
+        'agent05-aws-builders-library-making-retries-safe-with-idempotent-apis-3bbeul',
+        'agent05-google-155-1kqlkby',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

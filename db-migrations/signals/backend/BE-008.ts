@@ -27,7 +27,10 @@ const signal = {
     remediation: `- Use bounded admission control, load shedding, concurrency limits and early clear overload responses; expire or cancel work that has exceeded its deadline.
 - Preserve fairness/priority for high-value work and coordinate retry budgets with clients.`,
     exceptions: `- A deliberately durable asynchronous job queue may accumulate backlog as part of its SLA if its storage, recovery and age limits are explicit.`,
-    supportingPublications: ['agent05-aws-builders-library-using-load-shedding-to-avoid-overload-hwi9br', 'release-it-1e'],
+    supportingPublications: [
+        'agent05-aws-builders-library-using-load-shedding-to-avoid-overload-hwi9br',
+        'release-it-1e',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
