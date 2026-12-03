@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, sql, type SQL } from 'drizzle-orm';
+import { and, asc, eq, sql, type SQL } from 'drizzle-orm';
 import {
     Signals_Table,
     SignalStatistics_Table,
@@ -10,6 +10,8 @@ import {
     GetSignal_Output_Schema,
     ListSignals_Input_Schema,
     ListSignals_Output_Schema,
+    makeListCursor,
+    parseListCursor,
     GetSignalStatistics_Output_Schema,
 } from '@iron-bro/contracts/api';
 import type { GetSignal_Input, ListSignals_Input } from '@iron-bro/contracts/api';
@@ -27,7 +29,11 @@ export async function listPublishedSignals(raw: ListSignals_Input) {
     SELECT unnest(${SignalSets_Table.signalIds}) FROM ${SignalSets_Table}
     WHERE ${SignalSets_Table.id} = ${input.setId}
   )`);
-    if (input.cursor) predicates.push(gt(Signals_Table.id, input.cursor));
+    if (input.cursor) {
+        const after = parseListCursor(input.cursor);
+        predicates.push(sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
+            > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`);
+    }
 
     // Keep the page read and optional per-set counter update atomic.
     return db.transaction(async (tx) => {
@@ -36,13 +42,13 @@ export async function listPublishedSignals(raw: ListSignals_Input) {
             .select(signalSummaryProjection)
             .from(Signals_Table)
             .where(and(...predicates))
-            .orderBy(asc(Signals_Table.id))
+            .orderBy(asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id))
             .limit(input.limit + 1);
         const more = rows.length > input.limit;
         const signals = rows.slice(0, input.limit);
         const result = ListSignals_Output_Schema.parse({
             signals,
-            nextCursor: more ? (signals[signals.length - 1]?.id ?? null) : null,
+            nextCursor: more && signals.length ? makeListCursor(signals[signals.length - 1]!) : null,
         });
         if (input.setId) {
             // Unknown public set IDs still return an empty list, not an FK error.
