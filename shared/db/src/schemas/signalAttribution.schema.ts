@@ -1,33 +1,9 @@
 import { z } from 'zod';
+import { signalReporterConstraints, signalConstraints } from '../constants/signal.constraints.js';
+import { PublicationInput_Schema } from './publication.schema.js';
 
-import {
-    supportingPublicationConstraints,
-    signalReporterConstraints,
-    signalConstraints,
-    safeDisplayNamePattern,
-} from '../constants/signal.constraints.js';
-
-/** Supporting references are citations, not proof that the source endorses the signal. */
-export const SignalSupportingPublication_Schema = z
-    .object({
-        title: z
-            .string()
-            .trim()
-            .min(supportingPublicationConstraints.title.minLength)
-            .max(supportingPublicationConstraints.title.maxLength)
-            .regex(safeDisplayNamePattern),
-        link: z
-            .string()
-            .trim()
-            .url()
-            .max(supportingPublicationConstraints.link.maxLength)
-            .refine((value) => {
-                if (!URL.canParse(value)) return false;
-                const parsed = new URL(value);
-                return ['http:', 'https:'].includes(parsed.protocol) && !parsed.username && !parsed.password;
-            }, 'Supporting publication must be HTTP(S), without embedded credentials'),
-    })
-    .strict();
+/** Proposal source metadata, distinct from editorial published-signal slug references. */
+export const SignalSupportingPublication_Schema = PublicationInput_Schema;
 
 /**
  * Reporter is an optional, self-reported discoverer of a catalog signal.

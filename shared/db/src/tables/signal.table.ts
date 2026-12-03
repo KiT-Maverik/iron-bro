@@ -1,5 +1,5 @@
 import type { ArchitectureStyleArray, TechnologyFacetArray } from '../constants/signal.constraints.js';
-import type { SignalReporter, SignalSupportingPublication } from '../schemas/signalAttribution.schema.js';
+import type { SignalReporter } from '../schemas/signalAttribution.schema.js';
 
 import { inArray, sql } from 'drizzle-orm';
 import { check, index, integer, uniqueIndex, pgEnum, pgTable, text, timestamp, jsonb, uuid } from 'drizzle-orm/pg-core';
@@ -67,8 +67,6 @@ export const Signals_Table = pgTable(
         detection: text('detection').notNull(),
         remediation: text('remediation').notNull(),
         exceptions: text('exceptions').notNull(),
-        /** Nullable SQL column; authoring must explicitly supply publications or null. */
-        supportingPublications: jsonb('supporting_publications').$type<SignalSupportingPublication[]>(),
         /** Nullable SQL column; authoring must explicitly supply a reporter or null. */
         reporter: jsonb('reporter').$type<SignalReporter>(),
         /** Private account link; present only after explicit attribution consent. */
@@ -91,10 +89,6 @@ export const Signals_Table = pgTable(
         check(
             'signals_cross_cutting_exclusive',
             sql`NOT ('cross-cutting' = ANY(${table.areas})) OR cardinality(${table.areas}) = 1`,
-        ),
-        check(
-            'signals_supporting_publications_array',
-            sql`${table.supportingPublications} IS NULL OR jsonb_typeof(${table.supportingPublications}) = 'array'`,
         ),
         check('signals_reporter_object', sql`${table.reporter} IS NULL OR jsonb_typeof(${table.reporter}) = 'object'`),
         check('signals_source_valid', inArray(table.source, [...signalConstraints.source.enum]).inlineParams()),
