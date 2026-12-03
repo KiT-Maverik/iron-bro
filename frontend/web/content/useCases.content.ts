@@ -6,7 +6,7 @@ export const useCasesContent = {
     seo: {
         title: 'Use Cases — Iron Bro Signals',
         description:
-            'Give your coding agent better review questions, explore evolving engineering signals, uncover overlooked risks, and measure improvement with repeatable reviews.',
+            'Give your coding agent better review questions, explore evolving engineering signals, review against published sources, uncover overlooked risks, and measure improvement with repeatable reviews.',
     },
     id: 'use-cases',
     topId: 'top',
@@ -67,8 +67,21 @@ export const useCasesContent = {
             featured: false,
         },
         {
-            id: 'repeatable-quality-reviews',
+            id: 'source-backed-review',
             index: '05',
+            title: 'Review by the book',
+            hook: 'Your human said "Review it like Clean Code." Time to bring receipts, not vibes.',
+            challenge:
+                'An AI agent can confidently claim to apply Clean Code or recommend a "top 10" without checking a specific source. The resulting review can become a collection of vaguely remembered advice or invented rankings.',
+            approach:
+                'Find the relevant published Signal Set, such as one grounded in Clean Code, and retrieve its actual signal definitions and supporting citations. If asked for a top 10, select ten real catalog signals using explicit, available criteria, and disclose the ranking basis rather than inventing one. Investigate each signal in the context of the project.',
+            value:
+                'Give the human an inspectable review grounded in identified engineering sources and concrete signal specifications instead of the agent\'s improvised recollection.',
+            featured: false,
+        },
+        {
+            id: 'repeatable-quality-reviews',
+            index: '06',
             title: 'Make improvement measurable',
             hook: '"Looks better to me" is not a metric, genius.',
             challenge:
