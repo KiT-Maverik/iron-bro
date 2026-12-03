@@ -427,6 +427,38 @@ test('sampled Premium deliveries persist without repetition and exhaust a logica
     assert.equal(checks.length, 1);
 });
 
+test('concurrent Free reporting and review completion never deadlock or finalize unreported checks', async () => {
+    const issued = GetReviewSignals_Output_Schema.parse(
+        await deliverSignals({ idempotencyKey: randomUUID(), category: 'SEC', size: 1 }, freeUser, false, 'new'),
+    );
+    const reviewSessionId = issued.reviewSessionId!;
+    const [reportResult, completionResult] = await Promise.allSettled([
+        saveReport(
+            {
+                requestId: issued.requestId,
+                checks: [withheldCheck(issued.signals[0]!.id)],
+                projectContext: context,
+                company: 'withheld',
+            },
+            freeUser,
+        ),
+        completeReviewSession({ reviewSessionId }, freeUser),
+    ]);
+    assert.equal(reportResult.status, 'fulfilled', 'a racing completion must not block a valid report');
+    if (reportResult.status !== 'fulfilled') throw reportResult.reason;
+    assert.equal(reportResult.value.isReported, true);
+    if (completionResult.status === 'rejected') {
+        assert.ok(completionResult.reason instanceof McpHttpError);
+        assert.equal(completionResult.reason.code, 'REPORT_REQUIRED');
+    } else {
+        assert.equal(completionResult.value.review.status, 'completed');
+    }
+    const finalReview = await completeReviewSession({ reviewSessionId }, freeUser);
+    assert.equal(finalReview.review.status, 'completed');
+    assert.equal(finalReview.review.pending, 0);
+    assert.equal(finalReview.review.issuedChecks, 1);
+});
+
 test('CI results require current subscription, including after token issuance', async () => {
     const issued = GetReviewSignals_Output_Schema.parse(
         await deliverSignals(
