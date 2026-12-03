@@ -4,8 +4,11 @@ import type { ReviewCheck_Select } from '@iron-bro/db/safe';
 
 export type ReportedCheck = Pick<
     ReviewCheck_Select,
-    'signalId' | 'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus' | 'userNote' | 'signalFeedback'
->;
+    'signalId' | 'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus' | 'userNote'
+> & {
+    /** Optional in MCP reports, nullable in persisted DB checks. */
+    signalFeedback?: ReviewCheck_Select['signalFeedback'];
+};
 
 export type StatisticIncrement = {
     signalId: string;
@@ -25,7 +28,7 @@ export const collectStatisticIncrements = (checks: ReadonlyArray<ReportedCheck>)
         if (check.checkStatus === 'served') continue;
         for (const parameter of reviewStatisticParameters) {
             const raw = check[parameter];
-            if (raw === null) continue; // Historical rows can be incomplete.
+            if (raw == null) continue; // Optional feedback and historical rows may be absent.
             const value = parameter === 'userNote' && raw !== 'skipped' && raw !== 'withheld' ? 'provided' : raw;
             const key = JSON.stringify([check.signalId, parameter, value]);
             const previous = buckets.get(key);
