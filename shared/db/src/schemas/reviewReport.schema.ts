@@ -28,9 +28,19 @@ export const ReviewReportItem_Schema = z
         userVerdict: z.enum(reviewCheckConstraints.userVerdict.enum),
         fixStatus: z.enum(reviewCheckConstraints.fixStatus.enum),
         userNote: z.string().min(1),
+        /** Optional assessment of signal quality; does not require finding a code issue. */
+        signalFeedback: z.enum(reviewCheckConstraints.signalFeedback.enum).optional(),
+        signalFeedbackNote: z.string().trim().min(1).max(2000).optional(),
     })
     .strict()
     .superRefine((item, context) => {
+        if (item.signalFeedbackNote !== undefined && item.signalFeedback === undefined) {
+            context.addIssue({
+                code: 'custom',
+                path: ['signalFeedbackNote'],
+                message: 'Signal feedback note requires a signal feedback classification',
+            });
+        }
         if (item.checkStatus === 'withheld') {
             if (
                 item.finding !== 'withheld' ||

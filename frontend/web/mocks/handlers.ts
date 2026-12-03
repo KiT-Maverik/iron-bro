@@ -179,6 +179,7 @@ export const signalHandlers = [
                     userVerdict: {},
                     fixStatus: {},
                     userNote: {},
+                    signalFeedback: {},
                 },
             }),
         );

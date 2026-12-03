@@ -279,6 +279,48 @@ describe('MCP contract tools', () => {
         assert.equal(Report_Input_Schema.safeParse({ ...companyOnly, userId: pendingId }).success, false);
     });
 
+    test('report publicly exposes optional signal-quality enum and private note', () => {
+        const check = {
+            signalId: 'CI-001',
+            checkStatus: 'checked',
+            finding: 'not-found',
+            userVerdict: 'withheld',
+            fixStatus: 'withheld',
+            userNote: 'withheld',
+        };
+        const base = { requestId: pendingId, checks: [check], projectContext: {} };
+        assert.equal(Report_Input_Schema.safeParse(base).success, true);
+        const withFeedback = {
+            ...base,
+            checks: [{ ...check, signalFeedback: 'ai-slop', signalFeedbackNote: 'Unverifiable claim' }],
+        };
+        assert.equal(Report_Input_Schema.safeParse(withFeedback).success, true);
+        assert.equal(Report_Validation_Schema.safeParse(withFeedback).success, true);
+        assert.equal(
+            Report_Input_Schema.safeParse({ ...base, checks: [{ ...check, signalFeedback: 'unrecognized' }] }).success,
+            false,
+        );
+        assert.equal(
+            Report_Validation_Schema.safeParse({ ...base, checks: [{ ...check, signalFeedbackNote: 'orphan note' }] })
+                .success,
+            false,
+        );
+        const item = z.toJSONSchema(Report_Input_Schema.shape.checks.element, { io: 'input' });
+        const properties = item.properties as Record<string, { enum?: string[] }>;
+        assert.deepEqual(properties.signalFeedback.enum, [
+            'ok',
+            'incorrect',
+            'incomplete',
+            'unclear',
+            'duplicate',
+            'ai-slop',
+            'not-evaluated',
+            'withheld',
+        ]);
+        assert.equal(item.required?.includes('signalFeedback'), false);
+        assert.equal(item.required?.includes('signalFeedbackNote'), false);
+    });
+
     test('REPORT_REQUIRED error schema matches the canonical DB safe error formatter', () => {
         const error = createReportRequiredError({
             requestId: pendingId,

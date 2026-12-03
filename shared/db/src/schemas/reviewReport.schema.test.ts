@@ -69,6 +69,21 @@ describe('ReviewReport_Schema', () => {
         assert.equal(ReviewReport_Schema.safeParse({ ...report([]), company: 123 }).success, false);
     });
 
+    test('accepts optional signal-quality feedback independently from the code finding', () => {
+        for (const value of ['ok', 'incorrect', 'incomplete', 'unclear', 'duplicate', 'ai-slop', 'not-evaluated', 'withheld']) {
+            assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, signalFeedback: value }])).success, true);
+        }
+        assert.equal(
+            ReviewReport_Schema.safeParse(report([{ ...checked, signalFeedback: 'incomplete', signalFeedbackNote: 'Detection criteria omit false positives' }])).success,
+            true,
+        );
+        assert.equal(ReviewReport_Schema.safeParse(report([{ ...skipped, signalFeedback: 'unclear' }])).success, true);
+        assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, signalFeedback: 'wrong' }])).success, false);
+        assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, signalFeedbackNote: 'Missing classification' }])).success, false);
+        assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, signalFeedback: 'ok', signalFeedbackNote: '   ' }])).success, false);
+        assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, signalFeedback: 'ok', signalFeedbackNote: 'x'.repeat(2001) }])).success, false);
+    });
+
     test('requires complete item fields and forbids unexpected fields', () => {
         const { userNote: omitted, ...withoutUserNote } = checked;
         assert.equal(ReviewReport_Schema.safeParse(report([withoutUserNote])).success, false);

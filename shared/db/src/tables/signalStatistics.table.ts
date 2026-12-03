@@ -42,6 +42,8 @@ export const SignalStatistics_Table = pgTable(
                 ${inArray(table.value, [...reviewCheckConstraints.fixStatus.enum]).inlineParams()})
             OR (${table.parameter} = 'userNote' AND
                 ${inArray(table.value, ['provided', ...reportPlaceholderValues]).inlineParams()})
+            OR (${table.parameter} = 'signalFeedback' AND
+                ${inArray(table.value, [...reviewCheckConstraints.signalFeedback.enum]).inlineParams()})
         `,
         ),
     ],

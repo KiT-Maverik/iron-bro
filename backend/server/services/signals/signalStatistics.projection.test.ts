@@ -12,6 +12,7 @@ test('groups aggregate buckets under their categorical parameter and value', () 
                 { parameter: 'checkStatus', value: 'withheld', count: 12 },
                 { parameter: 'finding', value: 'not-found', count: 14 },
                 { parameter: 'userNote', value: 'provided', count: 6 },
+                { parameter: 'signalFeedback', value: 'incomplete', count: 3 },
             ],
         }),
         {
@@ -22,6 +23,7 @@ test('groups aggregate buckets under their categorical parameter and value', () 
             userVerdict: {},
             fixStatus: {},
             userNote: { provided: 6 },
+            signalFeedback: { incomplete: 3 },
         },
     );
 });
@@ -33,6 +35,7 @@ test('suppressed statistics are empty and do not manufacture zeros', () => {
     });
     assert.deepEqual(view.delivery, {});
     assert.deepEqual(view.finding, {});
+    assert.deepEqual(view.signalFeedback, {});
     assert.equal(view.available, false);
     assert.equal(Object.hasOwn(view.delivery, 'served'), false);
 });
@@ -42,6 +45,12 @@ test('unknown categorization and raw note values are rejected', () => {
         organizeSignalStatistics({
             available: true,
             buckets: [{ parameter: 'userNote', value: 'private user note', count: 100 }],
+        }),
+    );
+    assert.throws(() =>
+        organizeSignalStatistics({
+            available: true,
+            buckets: [{ parameter: 'signalFeedback', value: 'untrusted', count: 1 }],
         }),
     );
 });

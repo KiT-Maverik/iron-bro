@@ -270,6 +270,8 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
                     userVerdict: check.userVerdict,
                     fixStatus: check.fixStatus,
                     userNote: check.userNote,
+                    signalFeedback: check.signalFeedback ?? null,
+                    signalFeedbackNote: check.signalFeedbackNote ?? null,
                     checkedAt: check.checkStatus === 'checked' ? new Date() : null,
                     reportedAt: new Date(),
                 })

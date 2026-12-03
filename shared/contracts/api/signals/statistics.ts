@@ -18,6 +18,7 @@ export const SignalStatistics_Schema = z
         userVerdict: z.partialRecord(z.enum(reviewCheckConstraints.userVerdict.enum), Count_Schema),
         fixStatus: z.partialRecord(z.enum(reviewCheckConstraints.fixStatus.enum), Count_Schema),
         userNote: z.partialRecord(z.enum(['provided', ...reportPlaceholderValues]), Count_Schema),
+        signalFeedback: z.partialRecord(z.enum(reviewCheckConstraints.signalFeedback.enum), Count_Schema),
     })
     .strict();
 export type SignalStatistics = z.infer<typeof SignalStatistics_Schema>;
