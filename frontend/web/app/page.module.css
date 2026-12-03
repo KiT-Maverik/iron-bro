@@ -12,7 +12,7 @@
 .container,
 .nav,
 .heroInner,
-.motto {
+.tldrInner {
     width: min(1180px, calc(100% - 80px));
     margin-inline: auto;
 }
@@ -174,12 +174,26 @@
     max-width: 520px;
     margin: 0;
 }
+.quickStart { margin-top: 29px; }
+.quickStartSteps { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; }
+.quickStartStep {
+    display: inline-flex; align-items: center; gap: 6px;
+    font: 700 10px/1.6 ui-monospace, Menlo, Consolas, monospace;
+    color: #d6e3d8;
+}
+.quickStartStep + .quickStartStep::before { content: '→'; margin-right: 3px; color: #789486; }
+.quickStartNumber { color: var(--accent); }
+.quickStartNote {
+    margin: 13px 0 0; text-align: center;
+    font: 700 10px/1.5 ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.08em; color: #9aa9a3;
+}
 .actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 25px;
-    margin: 32px 0 43px;
+    margin: 22px 0 43px;
 }
 .primary {
     display: inline-flex;
@@ -307,11 +321,7 @@ button.primary {
     justify-content: space-between;
     gap: 15px;
 }
-.promptDialogEyebrow {
-    color: var(--accent);
-    font: 700 11px ui-monospace, Menlo, Consolas, monospace;
-    letter-spacing: 0.12em;
-}
+
 .promptDialogClose {
     width: 34px;
     height: 34px;
@@ -327,17 +337,14 @@ button.primary {
     border-color: var(--accent);
 }
 .promptDialogTitle {
-    font-size: clamp(24px, 3.5vw, 37px);
-    letter-spacing: -0.05em;
-    line-height: 1.15;
-    margin: 22px 0 12px;
+    color: var(--accent); font-size: clamp(24px, 3.5vw, 37px);
+    letter-spacing: -0.05em; line-height: 1.15; margin: 0;
 }
-.promptDialogDescription {
-    margin: 0 0 22px;
-    color: #a8b9ac;
-    line-height: 1.7;
-    font-size: 14px;
-}
+.promptDialogIntro, .promptDialogDescription { color: #a8b9ac; line-height: 1.7; font-size: 14px; }
+.promptDialogIntro { margin: 22px 0 12px; }
+.promptDialogIntro strong { color: #edf3ec; }
+.promptDialogDescription { margin: 0 0 22px; }
+
 .promptDialogError {
     color: #f7bf9d;
     font-size: 12px;
@@ -357,6 +364,7 @@ button.primary {
 .promptDialogActions {
     display: flex;
     align-items: center;
+    justify-content: center;
     flex-wrap: wrap;
     gap: 18px;
     margin-top: 22px;
@@ -376,27 +384,16 @@ button.primary {
     color: var(--accent);
 }
 .stats {
-    display: grid;
-    grid-template-columns: 0.9fr 1.2fr 1.1fr;
-    padding-top: 25px;
-    gap: 16px;
-    border-top: 1px solid var(--border);
-    max-width: 530px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-top: 25px; gap: 16px; border-top: 1px solid var(--border); max-width: 530px;
 }
-.stats div {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
+.stats div { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; gap: 8px; }
 .stats strong {
-    font-size: 30px;
-    line-height: 1;
-    letter-spacing: -0.05em;
+    font-size: clamp(22px, 2.4vw, 30px); line-height: 1;
+    letter-spacing: -0.05em; white-space: nowrap;
 }
-.stats div span {
-    color: #869991;
-    font-size: 11px;
-}
+.stats div span { color: #869991; font-size: 11px; line-height: 1.4; }
+
 .terminal {
     justify-self: end;
     width: 100%;
@@ -511,33 +508,32 @@ button.primary {
     font-size: 11px;
     color: var(--accent);
 }
-.motto {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    min-height: 75px;
-    font:
-        700 11px/1.5 ui-monospace,
-        Menlo,
-        Consolas,
-        monospace;
-    letter-spacing: 0.12em;
-    color: #9aaa9e;
+.tldr {
+    background: #0b1216;
+    border-block: 1px solid #4a684b;
+    padding: 69px 0 76px;
 }
-.mottoItem {
-    display: inline-flex;
-    align-items: center;
-    gap: 20px;
+.tldrHeading { text-align: center; margin-bottom: 34px; }
+.tldrHeading h2 {
+    margin: 0; font-size: clamp(34px, 4vw, 46px);
+    line-height: 1.15; letter-spacing: -0.06em;
 }
-.motto i {
-    color: var(--accent);
-    font-size: 17px;
-    font-style: normal;
+.tldrHeading h2 span { color: var(--accent); }
+.tldrHeading p {
+    margin: 9px 0 0; color: #9aa9a3;
+    font: 700 10px/1.6 ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.08em;
 }
-.hero + .motto {
-    border-bottom: 1px solid var(--border);
+.tldrCards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; }
+.tldrCard { border: 1px solid #354b40; border-radius: 8px; background: #14211b; padding: 26px 23px; }
+.tldrCardHeading { display: flex; align-items: flex-start; gap: 12px; }
+.tldrNumber {
+    color: var(--accent); flex-shrink: 0;
+    font: 700 20px/1.2 ui-monospace, Menlo, Consolas, monospace;
 }
+.tldrCard h3 { margin: 0; font-size: 19px; line-height: 1.25; letter-spacing: -0.035em; }
+.tldrCard p { margin: 16px 0 0; color: #b7c8ba; font-size: 13px; line-height: 1.7; }
+
 .section {
     padding: 110px 0 120px;
     scroll-margin-top: 20px;
@@ -978,7 +974,7 @@ button.primary {
     .container,
     .nav,
     .heroInner,
-    .motto {
+    .tldrInner {
         width: min(640px, calc(100% - 42px));
     }
     .nav {
@@ -1027,14 +1023,8 @@ button.primary {
         max-width: none;
         transform: none;
     }
-    .motto {
-        flex-wrap: wrap;
-        justify-content: center;
-        min-height: 69px;
-        padding: 14px 0;
-        gap: 10px 18px;
-        font-size: 9px;
-    }
+    .tldr { padding: 57px 0 64px; }
+    .tldrCards { grid-template-columns: 1fr; }
     .section {
         padding: 80px 0 88px;
     }
@@ -1073,7 +1063,7 @@ button.primary {
     .container,
     .nav,
     .heroInner,
-    .motto {
+    .tldrInner {
         width: calc(100% - 32px);
     }
     .brand {
@@ -1105,7 +1095,7 @@ button.primary {
         gap: 9px;
     }
     .stats strong {
-        font-size: 25px;
+        font-size: clamp(17px, 5vw, 23px);
     }
     .stats div span {
         font-size: 10px;
@@ -1118,9 +1108,6 @@ button.primary {
     }
     .example {
         padding: 17px 13px;
-    }
-    .motto i {
-        display: none;
     }
     .section h2,
     .faqHeading,
