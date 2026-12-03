@@ -620,24 +620,55 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
     });
 }
 
+/** A shared proposal-source identity uses its canonical URL, or metadata when URL is absent. */
+function proposalPublicationSlug(publication: {
+    type: string; title: string; url?: string | null;
+    year?: number | null; publisher?: string | null; authors?: string[] | null;
+}) {
+    const key = publication.url
+        ? JSON.stringify([publication.type, new URL(publication.url).href])
+        : JSON.stringify([publication.type, publication.title, publication.year ?? null,
+            publication.publisher ?? null, publication.authors ?? null]);
+    return 'submitted-' + createHash('sha256').update(key).digest('hex');
+}
+
 export async function proposeSignal(raw: AddSignalApi_Request, userId: string) {
-    const { attributeToMyAccount, ...input } = AddSignal_Validation_Schema.parse(raw);
+    const { attributeToMyAccount, supportingPublications, ...input } = AddSignal_Validation_Schema.parse(raw);
     await checkIdentityExists(db, userId);
     if (attributeToMyAccount && !(await getReporterProfilePresence(userId))) {
         throw new McpHttpError(
-            409,
-            'REPORTER_PROFILE_REQUIRED',
+            409, 'REPORTER_PROFILE_REQUIRED',
             'Create a reporter profile before opting into account attribution',
         );
     }
-    const [created] = await db
-        .insert(SignalProposals_Table)
-        .values({ ...input, reporter: null, reporterUserId: attributeToMyAccount ? userId : null, status: 'pending' })
-        .returning({ id: SignalProposals_Table.id });
-    if (!created) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not queue proposal');
-    return AddSignalApi_Response_Schema.parse({
-        proposalId: created.id,
-        status: 'pending',
-        message: 'Signal proposal queued for editorial review',
+    return db.transaction(async (tx) => {
+        const [created] = await tx.insert(SignalProposals_Table)
+            .values({ ...input, reporter: null,
+                reporterUserId: attributeToMyAccount ? userId : null, status: 'pending' })
+            .returning({ id: SignalProposals_Table.id });
+        if (!created) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not queue proposal');
+        for (const source of supportingPublications ?? []) {
+            const slug = proposalPublicationSlug(source);
+            const metadata = {
+                type: source.type, title: source.title, url: source.url ?? null,
+                year: source.year ?? null, publisher: source.publisher ?? null,
+                authors: source.authors ?? null,
+            };
+            await tx.insert(Publications_Table).values({slug, ...metadata}).onConflictDoNothing();
+            const [stored] = await tx.select().from(Publications_Table)
+                .where(eq(Publications_Table.slug, slug)).limit(1);
+            if (!stored || Object.entries(metadata).some(([key, value]) =>
+                JSON.stringify(stored[key as keyof typeof stored] ?? null) !== JSON.stringify(value))) {
+                throw new McpHttpError(409, 'PUBLICATION_CONFLICT',
+                    'Source URL matches an existing publication with different metadata; editorial reconciliation is required');
+            }
+            await tx.insert(SignalProposalPublications_Table)
+                .values({ proposalId: created.id, publicationId: stored.id }).onConflictDoNothing();
+        }
+        return AddSignalApi_Response_Schema.parse({
+            proposalId: created.id,
+            status: 'pending',
+            message: 'Signal proposal queued for editorial review',
+        });
     });
 }
