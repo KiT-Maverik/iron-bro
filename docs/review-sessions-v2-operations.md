@@ -29,14 +29,14 @@
 
 ## Browser and sharing threat model
 
-- Public `get_sets` and catalog APIs expose no private set membership or owner profiles. Private sets contain only already-published signal IDs; Premium is required to select from them, and owner read remains private after downgrade.
+- Public `get_sets` and catalog APIs expose no private set membership or owner profiles. Private sets contain only already-published signal IDs; **active account Premium** is required to select from them, regardless of which signal-delivery tier is requested. Thus a Premium subscriber may filter ordinary `get_signals` using an owned private set while Free-delivery reporting still applies. Owner read remains private after downgrade.
 - Dashboard login starts with MCP `create_web_login_code`; enter the 256-bit one-time code in the HTTPS `/reviews/login` form. The Next.js server exchanges it for a 7-day HttpOnly, SameSite=Lax cookie; server credentials are never exposed to the browser.
 - Free reviews receive an unlisted share link; Premium reviews are private by default and require explicit sharing. Revoking a Free link removes the token but keeps the review `unlisted` (never Premium `private`). Revocation is allowed after subscription expiry for privacy. Issuing new CI Quality Gate tokens requires an active Premium subscription. Each results read also checks current Premium; a previously minted token cannot be used after downgrade unless Premium is renewed and the token remains unexpired and unrevoked. The public projection returns aggregate counters only, never reviewer identity, notes, company, project context, individual signal IDs or private set membership. Response headers disable caching and search indexing.
 - Never commit or log login codes, share URLs, CI tokens or raw report submissions.
 
 ## Metrics and CI integration
 
-`observed-v1` is **100 × inspected not-found / (inspected not-found + inspected suspected)**, or null with zero denominator. It reflects only checks actually made, not repository quality. The review's own `review_checks → signal_deliveries → review_sessions` associations are the source of its statistics. `issuedDeliveries` counts portions of signals supplied to the agent, not software patches. Granularity beyond review-wide aggregates can be added through the same linkage if it becomes useful.
+`observed-v1` is **100 × inspected not-found / (inspected not-found + inspected suspected)**, or null with zero denominator. It reflects only checks actually made, not repository quality. The review's own `review_checks → signal_deliveries → review_sessions` associations are the source of its statistics. `issuedDeliveries` counts portions of signals supplied to the agent, not software patches. Per-category/per-area public report granularity and a per-delivery timeline were explicitly deferred by the owner on 2026-12-03; these can be added through the same linkage without additional tables or migration.
 
 Generate a review-scoped CI token via `create_review_ci_token` and store it in CI secrets. It can read only `GET /api/reviews/{reviewSessionId}/results`. A caller may opt into `scripts/ci/check-review-results.mjs` and choose thresholds. This script does not automatically run in Iron Bro's own CI.
 

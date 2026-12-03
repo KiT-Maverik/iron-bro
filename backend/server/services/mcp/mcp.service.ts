@@ -181,15 +181,25 @@ export async function deliverSignals(
             }
         }
 
+        // Delivery tier controls reporting obligations; account entitlement controls
+        // access to owner-private selection. Even get_signals (Free delivery) may use
+        // premium filters when the authenticated account has an active subscription.
+        let premiumSelectionVerified = isPremium;
+        const requirePremiumSelection = async (message: string) => {
+            if (premiumSelectionVerified) return;
+            const [subscription] = await tx.select({ id: Subscriptions_Table.id }).from(Subscriptions_Table)
+                .where(and(eq(Subscriptions_Table.userId, userId), eq(Subscriptions_Table.status, 'active'),
+                    gt(Subscriptions_Table.currentPeriodEnd, new Date()))).limit(1);
+            if (!subscription) throw new McpHttpError(403, 'PREMIUM_REQUIRED', message);
+            premiumSelectionVerified = true;
+        };
+
         let savedProfile: typeof ReviewProfiles_Table.$inferSelect | undefined;
         if (input.reviewProfileId) {
             if (!isPremium) {
                 // A Premium subscriber may use the Free tool, but profile lookup
                 // is never granted based on the submitted UUID alone.
-                const [subscription] = await tx.select({ id: Subscriptions_Table.id }).from(Subscriptions_Table)
-                    .where(and(eq(Subscriptions_Table.userId, userId), eq(Subscriptions_Table.status, 'active'),
-                        gt(Subscriptions_Table.currentPeriodEnd, new Date()))).limit(1);
-                if (!subscription) throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'Verified Premium required to use a Review Profile');
+                await requirePremiumSelection('Verified Premium required to use a Review Profile');
             }
             [savedProfile] = await tx.select().from(ReviewProfiles_Table)
                 .where(and(eq(ReviewProfiles_Table.id, input.reviewProfileId), eq(ReviewProfiles_Table.userId, userId))).limit(1);
@@ -218,7 +228,7 @@ export async function deliverSignals(
                     .where(and(eq(PrivateSignalSets_Table.id, effective.setId),
                         eq(PrivateSignalSets_Table.userId, userId))).limit(1);
                 if (!owned) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
-                if (!isPremium) throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'Premium required for private sets');
+                await requirePremiumSelection('Verified Premium required for private sets');
                 privateSetId = owned.id;
             }
         }
