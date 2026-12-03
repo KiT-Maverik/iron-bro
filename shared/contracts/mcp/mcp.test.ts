@@ -219,7 +219,7 @@ describe('MCP contract tools', () => {
         );
         assert.equal(CreateReporterProfile_Input_Schema.safeParse({ ...profile, linkedinId: '../evil' }).success, false);
         assert.equal(CreateReporterProfile_Input_Schema.safeParse({ ...profile, linkedinUrl: 'https://linkedin.com/in/ada-lovelace' }).success, false);
-        assert.equal(CreateReporterProfile_Input_Schema.safeParse({ ...profile, firstName: 'Ada\\u202e' }).success, false);
+        assert.equal(CreateReporterProfile_Input_Schema.safeParse({ ...profile, firstName: `Ada${String.fromCharCode(0x202e)}` }).success, false);
         assert.equal(GetReporterProfile_Output_Schema.safeParse({ exists: false, profile: null }).success, true);
         assert.equal(GetReporterProfile_Output_Schema.safeParse({ exists: true, profile }).success, true);
         assert.equal(
