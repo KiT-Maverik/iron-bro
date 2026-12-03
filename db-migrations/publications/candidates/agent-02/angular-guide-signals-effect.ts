@@ -1,6 +1,6 @@
 import type { PublicationSeed } from '../../../../shared/db/src/schemas/publication.schema.js';
 
-/** Agent 2 candidate: verify official page title and metadata before curated integration. */
+/** Article/page title from assigned source; verify edition, attribution and URL at integration. */
 const publication = {
     "slug": "angular-guide-signals-effect",
     "type": "article",
