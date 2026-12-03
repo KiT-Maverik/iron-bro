@@ -124,7 +124,7 @@ export const useCasesContent = {
             id: 'ai-blind-spots',
             index: '08',
             requiresPremium: false,
-            title: 'Your AI has blind spots',
+            title: 'Find What Your AI Missed',
             hook: "Your agent is confident. That's adorable.",
             challenge:
                 'An agent may keep returning to familiar review topics while never asking about entire classes of engineering risks.',
