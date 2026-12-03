@@ -1,5 +1,4 @@
 import type { BookSeed } from '../types.js';
-import signalSet from '../signal-sets/unit-testing-principles-practices-patterns.js';
 
 const book = {
     slug: 'unit-testing-principles-practices-patterns',

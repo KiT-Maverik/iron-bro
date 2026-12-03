@@ -1,5 +1,4 @@
 import type { BookSeed } from '../types.js';
-import signalSet from '../signal-sets/xunit-test-patterns.js';
 
 const book = {
     slug: 'xunit-test-patterns',

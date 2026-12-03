@@ -1,5 +1,4 @@
 import type { BookSeed } from '../types.js';
-import signalSet from '../signal-sets/working-effectively-with-legacy-code.js';
 
 const book = {
     slug: 'working-effectively-with-legacy-code',

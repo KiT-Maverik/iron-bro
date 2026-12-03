@@ -1,5 +1,4 @@
 import type { BookSeed } from '../types.js';
-import signalSet from '../signal-sets/release-it-1e.js';
 
 const book = {
     slug: 'release-it-1e',

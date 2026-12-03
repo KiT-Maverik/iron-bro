@@ -1,5 +1,4 @@
 import type { BookSeed } from '../types.js';
-import signalSet from '../signal-sets/sql-antipatterns.js';
 
 const book = {
     slug: 'sql-antipatterns',

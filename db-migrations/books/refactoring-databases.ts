@@ -1,5 +1,4 @@
 import type { BookSeed } from '../types.js';
-import signalSet from '../signal-sets/refactoring-databases.js';
 
 const book = {
     slug: 'refactoring-databases',

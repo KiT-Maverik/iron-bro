@@ -1,5 +1,4 @@
 import type { BookSeed } from '../types.js';
-import signalSet from '../signal-sets/software-architecture-patterns.js';
 
 const book = {
     slug: 'software-architecture-patterns',
