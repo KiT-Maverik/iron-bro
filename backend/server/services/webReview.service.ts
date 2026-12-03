@@ -1,12 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { and, desc, eq, gt, sql } from 'drizzle-orm';
+import { and, desc, eq, gt } from 'drizzle-orm';
 import { ReviewSessions_Table, Subscriptions_Table } from '@iron-bro/db/restricted';
 import { db } from '../lib/postgres.js';
 import { McpHttpError } from './mcp/mcp.errors.js';
-import { getReviewSession, completeReviewSession } from './mcp/reviewSession.service.js';
+import { getReviewSession } from './mcp/reviewSession.service.js';
 import { requireActivePremium } from './mcp/reviewProfile.service.js';
-
-type Review = typeof ReviewSessions_Table.$inferSelect;
 
 export async function hasActivePremium(userId: string) {
     const [sub] = await db.select({ id: Subscriptions_Table.id }).from(Subscriptions_Table).where(and(
