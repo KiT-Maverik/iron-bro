@@ -96,7 +96,7 @@ test('fresh-schema Free deliveries: same-key concurrency is idempotent, report g
     const finalized = await completeReviewSession({ reviewSessionId: first.reviewSessionId! }, freeUser);
     assert.equal(finalized.review.status, 'completed');
     await assert.rejects(saveReport({
-        requestId: first.requestId, checks: [], projectContext: {},
+        requestId: first.requestId, checks: [withheldCheck(signalId)], projectContext: {},
     }, freeUser), unavailable('REVIEW_CLOSED'));
     await updateReviewSharing(first.reviewSessionId!, freeUser, 'disable');
     await assert.rejects(getPublicReviewSummary(sharePath.split('/').at(-1)!), unavailable('REVIEW_NOT_FOUND'));
