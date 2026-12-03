@@ -67,7 +67,7 @@ export const homePageContent = {
             note: 'ILLUSTRATION',
             invocation: {
                 tool: 'get_signals',
-                argument: 'category: "testing"',
+                argument: 'category: "TST"',
             },
             caption: '01 / CONTEXT-AWARE SIGNAL',
             example: {

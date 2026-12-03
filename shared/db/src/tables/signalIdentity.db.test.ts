@@ -3,12 +3,13 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import pg from 'pg';
+import type { Client } from 'pg';
 
 const connectionString = process.env.IRON_BRO_TEST_DATABASE_URL;
 const migrationSql = (name: string) => readFileSync(new URL('../../scripts/' + name, import.meta.url), 'utf8');
 
 /** Only an explicitly configured disposable database is touched. All objects are isolated. */
-async function withSchema(run: (db: pg.Client, schema: string) => Promise<void>) {
+async function withSchema(run: (db: Client, schema: string) => Promise<void>) {
     const db = new pg.Client({ connectionString });
     const schema = 'signal_identity_test_' + randomUUID().replaceAll('-', '');
     await db.connect();
