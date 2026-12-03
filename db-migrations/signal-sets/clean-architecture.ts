@@ -1,10 +1,9 @@
-import type { SignalSet_Insert } from '../../shared/db/src/tables/signalSet.table.js';
+import type { SignalSetSeed } from '../types.js';
 
 const signalSet = {
-    id: '8dfefded-dad8-4acd-a8fb-42fecbdb0ca8',
+    slug: 'clean-architecture',
     name: 'Clean Architecture — Robert C. Martin',
     description: 'Signals concerning architecture boundaries and design supported by Clean Architecture.',
-    signalIds: [],
-} satisfies SignalSet_Insert;
+} satisfies SignalSetSeed;
 
 export default signalSet;

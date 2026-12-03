@@ -1,4 +1,4 @@
-import type { SignalSet_Insert } from '../../shared/db/src/tables/signalSet.table.js';
+import type { SignalSetSeed } from '../types.js';
 
 /**
  * Aggregate of signals supported by books authored by Robert C. Martin (Uncle Bob).
@@ -6,11 +6,10 @@ import type { SignalSet_Insert } from '../../shared/db/src/tables/signalSet.tabl
  * have been allocated by PostgreSQL. Do not duplicate their IDs in this seed.
  */
 const signalSet = {
-    id: 'd36f4031-19ca-40d5-aa58-8ab2df6aa14a',
+    slug: 'unclebob-signals',
     name: 'Uncle Bob Signals',
     description:
         'Signals supported by Robert C. Martin (Uncle Bob) books, aggregated across editions and publications.',
-    signalIds: [],
-} satisfies SignalSet_Insert;
+} satisfies SignalSetSeed;
 
 export default signalSet;

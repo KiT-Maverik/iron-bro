@@ -17,7 +17,7 @@ export const Books_Table = pgTable(
         url: text('url'),
         isbn: text('isbn'),
         publicationYear: integer('publication_year'),
-        signalSetId: text('signal_set_id')
+        signalSetId: uuid('signal_set_id')
             .notNull()
             .unique()
             .references(() => SignalSets_Table.id, { onDelete: 'restrict' }),

@@ -11,12 +11,38 @@ test('get_sets requires verified MCP identity and cannot invent local data', asy
 
 test('get_sets returns stable identities and nullable descriptions', () => {
     assert.deepEqual(
-        GetSets_Output_Schema.parse({ sets: [{ id: 'clean-code', name: 'Clean Code', description: null }] }),
-        { sets: [{ id: 'clean-code', name: 'Clean Code', description: null }] },
+        GetSets_Output_Schema.parse({
+            sets: [
+                {
+                    id: '00000000-0000-4000-8000-000000000044',
+                    slug: 'clean-code',
+                    name: 'Clean Code',
+                    description: null,
+                },
+            ],
+        }),
+        {
+            sets: [
+                {
+                    id: '00000000-0000-4000-8000-000000000044',
+                    slug: 'clean-code',
+                    name: 'Clean Code',
+                    description: null,
+                },
+            ],
+        },
     );
     assert.equal(
         GetSets_Output_Schema.safeParse({
-            sets: [{ id: 'clean-code', name: 'Clean Code', description: null, signalIds: ['CI-001'] }],
+            sets: [
+                {
+                    id: '00000000-0000-4000-8000-000000000044',
+                    slug: 'clean-code',
+                    name: 'Clean Code',
+                    description: null,
+                    signalIds: ['CI-001'],
+                },
+            ],
         }).success,
         false,
     );

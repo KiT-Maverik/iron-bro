@@ -3,6 +3,7 @@ import {
     Signals_Table,
     SignalStatistics_Table,
     SignalSets_Table,
+    SignalSetMembers_Table,
     SignalSetStatistics_Table,
 } from '@iron-bro/db/restricted';
 import {
@@ -25,9 +26,10 @@ export async function listPublishedSignals(raw: ListSignals_Input) {
     if (input.category) predicates.push(eq(Signals_Table.category, input.category));
     if (input.area) predicates.push(sql`${input.area} = ANY(${Signals_Table.areas})`);
     if (input.setId)
-        predicates.push(sql`${Signals_Table.id} IN (
-    SELECT unnest(${SignalSets_Table.signalIds}) FROM ${SignalSets_Table}
-    WHERE ${SignalSets_Table.id} = ${input.setId}
+        predicates.push(sql`EXISTS (
+    SELECT 1 FROM ${SignalSetMembers_Table}
+    WHERE ${SignalSetMembers_Table.signalId} = ${Signals_Table.id}
+    AND ${SignalSetMembers_Table.setId} = ${input.setId}::uuid
   )`);
     if (input.cursor) {
         const after = parseListCursor(input.cursor, input);

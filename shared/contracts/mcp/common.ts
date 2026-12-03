@@ -88,7 +88,10 @@ export const McpReporter_Schema = z
 
 export const McpSignal_Schema = signalFields
     .safeExtend({
-        code: z.string().regex(/^[A-Z]{3}-[0-9]{3,}$/).describe('Derived category/index display code; never use instead of the UUID identity.'),
+        code: z
+            .string()
+            .regex(/^[A-Z]{3}-[0-9]{3,}$/)
+            .describe('Derived category/index display code; never use instead of the UUID identity.'),
         id: signalFields.shape.id.describe('Stable signal identifier to reference in a later report.'),
         name: signalFields.shape.name.describe(
             'Human-readable name of this context-dependent engineering review signal.',
@@ -200,18 +203,15 @@ export const McpSignalQuery_Schema = z
         category: z
             .enum(signalConstraints.category.enum)
             .optional()
-            .describe(
-                'Optional single problem category. Combine with area and/or setId to narrow results.',
-            ),
+            .describe('Optional single problem category. Combine with area and/or setId to narrow results.'),
         area: z
             .enum(signalConstraints.areas.items.enum)
             .optional()
-            .describe('Optional review area (e.g. frontend, mcp, tests or types). Filters by area membership; can combine with category or setId.'),
+            .describe(
+                'Optional review area (e.g. frontend, mcp, tests or types). Filters by area membership; can combine with category or setId.',
+            ),
         setId: z
-            .string()
-            .trim()
-            .min(1)
-            .max(128)
+            .uuid()
             .optional()
             .describe(
                 'Optional stable ID from get_sets. Selects signals across categories and areas; neither category nor area is needed with setId.',

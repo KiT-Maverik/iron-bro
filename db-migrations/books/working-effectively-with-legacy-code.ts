@@ -1,5 +1,4 @@
-import type { Book_Insert } from '../../shared/db/src/tables/book.table.js';
-import signalSet from '../signal-sets/working-effectively-with-legacy-code.js';
+import type { BookSeed } from '../types.js';
 
 const book = {
     slug: 'working-effectively-with-legacy-code',
@@ -9,7 +8,7 @@ const book = {
     publicationYear: 2004,
     isbn: '9780131177055',
     url: 'https://www.pearson.com/en-us/subject-catalog/p/Feathers-FEATHERS-WORK-EFFECT-LEG-CODE-p-1/P200000008984/9780131177055',
-    signalSetId: signalSet.id,
-} satisfies Book_Insert;
+    signalSetSlug: 'working-effectively-with-legacy-code',
+} satisfies BookSeed;
 
 export default book;

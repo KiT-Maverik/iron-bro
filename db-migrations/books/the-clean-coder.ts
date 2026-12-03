@@ -1,5 +1,4 @@
-import type { Book_Insert } from '../../shared/db/src/tables/book.table.js';
-import signalSet from '../signal-sets/the-clean-coder.js';
+import type { BookSeed } from '../types.js';
 
 const book = {
     slug: 'the-clean-coder',
@@ -10,7 +9,7 @@ const book = {
     publicationYear: 2011,
     isbn: '9780137081073',
     url: 'https://www.informit.com/store/clean-coder-a-code-of-conduct-for-professional-programmers-9780137081073',
-    signalSetId: signalSet.id,
-} satisfies Book_Insert;
+    signalSetSlug: 'the-clean-coder',
+} satisfies BookSeed;
 
 export default book;

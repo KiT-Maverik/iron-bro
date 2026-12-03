@@ -2,13 +2,18 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import {
-    signalConstraints, signalAreaValues,
-    SignalCategoryCode, signalCategoryCodeValues, signalCategoryLabels, formatSignalCode,
+    signalConstraints,
+    signalAreaValues,
+    SignalCategoryCode,
+    signalCategoryCodeValues,
+    signalCategoryLabels,
+    formatSignalCode,
 } from './signal.constraints.js';
 import { signalProposalConstraints } from './signalProposal.constraints.js';
 import { SignalArea_Enum, SignalCategory_Enum, Signals_Table } from '../tables/signal.table.js';
 import { SignalProposals_Table } from '../tables/signalProposal.table.js';
 import { SignalSets_Table } from '../tables/signalSet.table.js';
+import { SignalSetMembers_Table } from '../tables/signalSetMember.table.js';
 import { ReviewChecks_Table } from '../tables/reviewCheck.table.js';
 import { SignalStatistics_Table } from '../tables/signalStatistics.table.js';
 
@@ -72,14 +77,22 @@ describe('canonical signal taxonomy', () => {
         assert.equal(SignalProposals_Table.approvedSignalId.getSQLType(), 'uuid');
         assert.equal(ReviewChecks_Table.signalId.getSQLType(), 'uuid');
         assert.equal(SignalStatistics_Table.signalId.getSQLType(), 'uuid');
-        assert.equal(SignalSets_Table.signalIds.getSQLType(), 'uuid[]');
-        assert.equal(SignalSets_Table.id.getSQLType(), 'text');
+        assert.equal(SignalSets_Table.id.getSQLType(), 'uuid');
+        assert.equal(SignalSets_Table.slug.isUnique, true);
+        assert.equal(SignalSetMembers_Table.setId.getSQLType(), 'uuid');
+        assert.equal(SignalSetMembers_Table.signalId.getSQLType(), 'uuid');
     });
 
     test('architecture styles are still an independent optional facet', () => {
         assert.deepEqual(signalConstraints.architectureStyles.items.suggestedValues, [
-            'agnostic', 'monolith', 'modular-monolith', 'microservices',
-            'microfrontends', 'serverless', 'event-driven', 'other',
+            'agnostic',
+            'monolith',
+            'modular-monolith',
+            'microservices',
+            'microfrontends',
+            'serverless',
+            'event-driven',
+            'other',
         ]);
         assert.equal(signalProposalConstraints.architectureStyles, signalConstraints.architectureStyles);
     });

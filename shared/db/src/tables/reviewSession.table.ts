@@ -31,7 +31,7 @@ export const ReviewSessions_Table = pgTable(
             .notNull()
             .references(() => Users_Table.id, { onDelete: 'restrict' }),
         /** The set used to issue this review, when explicitly selected. */
-        signalSetId: text('signal_set_id').references(() => SignalSets_Table.id, { onDelete: 'set null' }),
+        signalSetId: uuid('signal_set_id').references(() => SignalSets_Table.id, { onDelete: 'set null' }),
         /** Snapshot of premium entitlement when this request was served. */
         isPremium: boolean('is_premium').notNull().default(false),
         /** True only after every served check and context field has been reported. */

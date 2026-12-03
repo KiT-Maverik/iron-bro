@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { Signal_Insert_Schema } from './generated/signal.schema.js';
 import { SignalProposal_Insert_Schema } from './generated/signalProposal.schema.js';
 import { SignalAttribution_Schema } from './signalAttribution.schema.js';
@@ -13,10 +14,25 @@ import { SignalAttribution_Schema } from './signalAttribution.schema.js';
  */
 /** A cross-cutting area describes an area-independent signal, never an extra tag. */
 const validAreas = (value: { areas: string[] }) =>
-    value.areas.length > 0 && new Set(value.areas).size === value.areas.length &&
+    value.areas.length > 0 &&
+    new Set(value.areas).size === value.areas.length &&
     (!value.areas.includes('cross-cutting') || value.areas.length === 1);
 
-export const SignalAuthoring_Schema = Signal_Insert_Schema.omit({ id: true, index: true }).safeExtend(SignalAttribution_Schema.shape)
+export const SignalAuthoring_Schema = Signal_Insert_Schema.omit({
+    id: true,
+    index: true,
+    createdAt: true,
+    updatedAt: true,
+    reporterUserId: true,
+})
+    .safeExtend({
+        ...SignalAttribution_Schema.shape,
+        slug: z
+            .string()
+            .min(1)
+            .max(160)
+            .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    })
     .strict()
     .refine(validAreas, { path: ['areas'], message: 'Areas must be unique; cross-cutting must be used alone' });
 
