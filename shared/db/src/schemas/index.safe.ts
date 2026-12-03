@@ -23,3 +23,5 @@ export * from './generated/reporterProfile.schema';
 
 export * from './generated/privateSignalSet.schema';
 export * from './generated/privateSignalSetMember.schema';
+
+export * from './generated/reviewCiToken.schema';

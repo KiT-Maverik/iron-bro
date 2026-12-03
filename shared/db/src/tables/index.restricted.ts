@@ -15,3 +15,5 @@ export { SignalStatistics_Table } from './signalStatistics.table';
 export { ReporterProfiles_Table } from './reporterProfile.table';
 
 export { PrivateSignalSets_Table, PrivateSignalSetMembers_Table } from './privateSignalSet.table';
+
+export { ReviewCiTokens_Table } from './reviewCiToken.table';

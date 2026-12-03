@@ -6,6 +6,7 @@ import {
     ReviewSessions_Table,
     SignalDeliveries_Table,
     ReviewProfiles_Table,
+    ReviewCiTokens_Table,
     PrivateSignalSets_Table,
     PrivateSignalSetMembers_Table,
     Signals_Table,
@@ -54,3 +55,5 @@ export const ReporterProfile_Schemas = fromTable('ReporterProfile', ReporterProf
 
 export const PrivateSignalSet_Schemas = fromTable('PrivateSignalSet', PrivateSignalSets_Table);
 export const PrivateSignalSetMember_Schemas = fromTable('PrivateSignalSetMember', PrivateSignalSetMembers_Table);
+
+export const ReviewCiToken_Schemas = fromTable('ReviewCiToken', ReviewCiTokens_Table);

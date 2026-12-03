@@ -15,3 +15,5 @@ export type { SignalStatistic_Select, SignalStatistic_Insert } from './signalSta
 export type { ReporterProfile_Select, ReporterProfile_Insert } from './reporterProfile.table';
 
 export type { PrivateSignalSet_Select, PrivateSignalSet_Insert } from './privateSignalSet.table';
+
+export type { ReviewCiToken_Select } from './reviewCiToken.table';

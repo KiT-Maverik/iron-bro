@@ -67,6 +67,22 @@ CREATE TABLE private_signal_set_members (
  PRIMARY KEY (set_id, signal_id)
 );
 CREATE INDEX private_set_members_signal_idx ON private_signal_set_members(signal_id);
+CREATE TABLE review_ci_tokens (
+ id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+ user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ review_session_id UUID NOT NULL REFERENCES review_sessions(id) ON DELETE CASCADE,
+ token_hash TEXT NOT NULL,
+ expires_at TIMESTAMPTZ NOT NULL,
+ revoked_at TIMESTAMPTZ,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ CONSTRAINT review_ci_tokens_hash_valid CHECK (token_hash ~ '^[a-f0-9]{64} have review_session_id NULL by design.
+-- Free pending unique index remains attached to signal_deliveries.
+-- Rollback requires maintenance backup: new review_sessions and review_profiles
+-- cannot be safely merged back into per-delivery rows.
+)
+);
+CREATE UNIQUE INDEX review_ci_tokens_hash_uq ON review_ci_tokens(token_hash);
+CREATE INDEX review_ci_tokens_user_review_idx ON review_ci_tokens(user_id,review_session_id);
 COMMIT;
 -- Existing legacy deliveries have review_session_id NULL by design.
 -- Free pending unique index remains attached to signal_deliveries.
