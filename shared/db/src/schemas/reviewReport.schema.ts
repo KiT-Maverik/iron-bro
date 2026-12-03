@@ -9,7 +9,11 @@ import { technologyFacetKeys } from '../constants/signal.constraints.js';
  * Every submitted check object has all required fields, including explicit
  * 'withheld' where the user does not disclose outcomes.
  */
-export const ReviewReportFacet_Schema = z.union([z.array(z.string().min(1)), z.literal(reportDisclosureValue)]);
+/** Bound free-text facets to prevent oversized report and signal-filter payloads. */
+export const ReviewReportFacet_Schema = z.union([
+    z.array(z.string().trim().min(1).max(128)).max(32),
+    z.literal(reportDisclosureValue),
+]);
 
 export const ReviewProjectContextPatch_Schema = z
     .object(
@@ -27,10 +31,19 @@ export const ReviewReportItem_Schema = z
         finding: z.enum(reviewCheckConstraints.finding.enum),
         userVerdict: z.enum(reviewCheckConstraints.userVerdict.enum),
         fixStatus: z.enum(reviewCheckConstraints.fixStatus.enum),
-        userNote: z.string().min(1),
+        userNote: z
+            .string()
+            .trim()
+            .min(reviewCheckConstraints.userNote.minLength)
+            .max(reviewCheckConstraints.userNote.maxLength),
         /** Optional assessment of signal quality; does not require finding a code issue. */
         signalFeedback: z.enum(reviewCheckConstraints.signalFeedback.enum).optional(),
-        signalFeedbackNote: z.string().trim().min(1).max(2000).optional(),
+        signalFeedbackNote: z
+            .string()
+            .trim()
+            .min(reviewCheckConstraints.signalFeedbackNote.minLength)
+            .max(reviewCheckConstraints.signalFeedbackNote.maxLength)
+            .optional(),
     })
     .strict()
     .superRefine((item, context) => {
@@ -116,6 +129,7 @@ export const ReviewReport_Schema = z
             .trim()
             .min(reviewSessionConstraints.company.minLength)
             .max(reviewSessionConstraints.company.maxLength)
+            .regex(/^[^\x00-\x1F\x7F-\x9F\u202A-\u202E\u2066-\u2069]+$/)
             .optional(),
         checks: z.array(ReviewReportItem_Schema),
         projectContext: ReviewProjectContextPatch_Schema,

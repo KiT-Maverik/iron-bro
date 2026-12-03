@@ -75,7 +75,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'create_reporter_profile',
         title: 'Create my reporter profile',
         description:
-            'Create a self-reported public contributor profile for the authenticated human only with explicit permission to store name, surname and personal LinkedIn URL and the showOnLeaderboard choice. Creating a profile never automatically attributes a signal.',
+            'Create a self-reported public contributor profile for the authenticated human only with explicit permission to store name, surname and personal LinkedIn identifier and the showOnLeaderboard choice. Creating a profile never automatically attributes a signal.',
         inputSchema: CreateReporterProfile_Input_Schema,
         outputSchema: CreateReporterProfile_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },

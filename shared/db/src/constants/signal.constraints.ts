@@ -13,13 +13,18 @@ export const technologyFacetKeys = [
 /** Structured attribution fields shared by published signals and proposed signals. */
 export const supportingPublicationConstraints = {
     title: { type: 'string', minLength: 1, maxLength: 300, normalize: { trim: true } },
-    link: { type: 'string', format: 'url', normalize: { trim: true } },
+    link: { type: 'string', format: 'url', maxLength: 2048, normalize: { trim: true } },
 } as const satisfies RefinementConfig;
 
+/** Avoid invisible control and bidi-override characters while permitting normal Unicode names. */
+export const safeDisplayNamePattern = /^[^\x00-\x1F\x7F-\x9F\u202A-\u202E\u2066-\u2069]+$/;
+/** The only permitted path segment in a generated LinkedIn profile link. */
+export const linkedinIdPattern = /^[A-Za-z0-9][A-Za-z0-9-]{1,98}[A-Za-z0-9]$/;
+
 export const signalReporterConstraints = {
-    firstName: { type: 'string', minLength: 1, maxLength: 100, normalize: { trim: true } },
-    lastName: { type: 'string', minLength: 1, maxLength: 100, normalize: { trim: true } },
-    linkedinUrl: { type: 'string', format: 'url', normalize: { trim: true } },
+    firstName: { type: 'string', minLength: 1, maxLength: 100, regex: safeDisplayNamePattern, normalize: { trim: true } },
+    lastName: { type: 'string', minLength: 1, maxLength: 100, regex: safeDisplayNamePattern, normalize: { trim: true } },
+    linkedinId: { type: 'string', minLength: 3, maxLength: 100, regex: linkedinIdPattern, normalize: { trim: true } },
 } as const satisfies RefinementConfig;
 
 /** Curated signal categories; facets remain open-ended values. */

@@ -48,11 +48,13 @@ export const McpPublication_Schema = z
             .string()
             .min(supportingPublicationConstraints.title.minLength)
             .max(supportingPublicationConstraints.title.maxLength)
+            .regex(signalReporterConstraints.firstName.regex)
             .describe('Title of a publicly accessible supporting publication.'),
         link: z
             .url()
+            .max(supportingPublicationConstraints.link.maxLength)
             .regex(/^https?:\/\//i)
-            .describe('HTTP(S) web link to the cited publication.'),
+            .describe('HTTP(S) publication link, at most 2048 characters; no embedded credentials.'),
     })
     .strict()
     .describe('Source citation; does not imply that the publisher endorses the finding.');
@@ -63,16 +65,21 @@ export const McpReporter_Schema = z
             .string()
             .min(signalReporterConstraints.firstName.minLength)
             .max(signalReporterConstraints.firstName.maxLength)
+            .regex(signalReporterConstraints.firstName.regex)
             .describe('First name of the consenting signal discoverer.'),
         lastName: z
             .string()
             .min(signalReporterConstraints.lastName.minLength)
             .max(signalReporterConstraints.lastName.maxLength)
+            .regex(signalReporterConstraints.lastName.regex)
             .describe('Last name of the consenting signal discoverer.'),
-        linkedinUrl: z
-            .url()
-            .regex(/^https:\/\/(?:www\.)?linkedin\.com\/(?:in|pub)\/[^/?#]+/i)
-            .describe('HTTPS URL of a personal LinkedIn profile; no company pages.'),
+        linkedinId: z
+            .string()
+            .trim()
+            .min(signalReporterConstraints.linkedinId.minLength)
+            .max(signalReporterConstraints.linkedinId.maxLength)
+            .regex(signalReporterConstraints.linkedinId.regex)
+            .describe('LinkedIn /in/ personal profile ID (3–100 characters), never a full URL or company page.'),
     })
     .strict()
     .describe('Self-reported signal discoverer; not proof of authorship or employment.');
@@ -175,8 +182,9 @@ export const McpProjectContext_Schema = ReviewProjectContextPatch_Schema.safeExt
 export const McpSignalQuery_Schema = z
     .object({
         architectureStyles: z
-            .array(z.string().trim().min(1))
+            .array(z.string().trim().min(1).max(128))
             .min(1)
+            .max(16)
             .optional()
             .describe(
                 'Optional architecture applicability filter, independent of category and technology facets. Examples: monolith, modular-monolith, microservices, microfrontends, serverless, event-driven, other (for unlisted architecture styles). Multiple values select signals relevant to any selected style. Omit when the project architecture is unknown; do not infer universality from an unclassified empty signal field. New style names are allowed.',
