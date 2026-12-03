@@ -19,6 +19,7 @@ import {
     GetReviewSignals_Input_Schema, GetReviewSignals_Output_Schema,
     GetReviewSession_Input_Schema, GetReviewSession_Output_Schema,
     CompleteReviewSession_Input_Schema, CompleteReviewSession_Output_Schema,
+    GetSampledSignals_Input_Schema, GetSampledSignals_Output_Schema,
 } from '../mcp';
 /** HTTP wire contracts reuse exactly the existing MCP tool schemas. */
 export const GetSetsApi_Request_Schema = GetSets_Input_Schema;
@@ -65,3 +66,7 @@ export const CompleteReviewSessionApi_Response_Schema = CompleteReviewSession_Ou
 export type GetReviewSignalsApi_Request = z.input<typeof GetReviewSignalsApi_Request_Schema>;
 export type GetReviewSessionApi_Request = z.input<typeof GetReviewSessionApi_Request_Schema>;
 export type CompleteReviewSessionApi_Request = z.input<typeof CompleteReviewSessionApi_Request_Schema>;
+
+export const GetSampledSignalsApi_Request_Schema = GetSampledSignals_Input_Schema;
+export const GetSampledSignalsApi_Response_Schema = GetSampledSignals_Output_Schema;
+export type GetSampledSignalsApi_Request = z.input<typeof GetSampledSignalsApi_Request_Schema>;

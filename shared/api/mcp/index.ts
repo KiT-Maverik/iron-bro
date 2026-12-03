@@ -4,6 +4,7 @@ import {
     GetReviewSignalsApi_Request_Schema, GetReviewSignalsApi_Response_Schema,
     GetReviewSessionApi_Request_Schema, GetReviewSessionApi_Response_Schema,
     CompleteReviewSessionApi_Request_Schema, CompleteReviewSessionApi_Response_Schema,
+    GetSampledSignalsApi_Request_Schema, GetSampledSignalsApi_Response_Schema,
     GetSetsApi_Request_Schema,
     GetSetsApi_Response_Schema,
     GetSignalsApi_Request_Schema,
@@ -22,6 +23,7 @@ import {
 import type {
     GetReviewProfilesApi_Request, SaveReviewProfileApi_Request,
     GetReviewSignalsApi_Request, GetReviewSessionApi_Request, CompleteReviewSessionApi_Request,
+    GetSampledSignalsApi_Request,
     GetSignalsApi_Request,
     GetSignalsPremiumApi_Request,
     ReportApi_Request,
@@ -82,3 +84,6 @@ export const getReviewSession = (input: GetReviewSessionApi_Request, context: Mc
     postMcpApi(context, mcpApiRoutes.getReviewSession, GetReviewSessionApi_Request_Schema.parse(input), GetReviewSessionApi_Response_Schema);
 export const completeReviewSession = (input: CompleteReviewSessionApi_Request, context: McpApiContext) =>
     postMcpApi(context, mcpApiRoutes.completeReviewSession, CompleteReviewSessionApi_Request_Schema.parse(input), CompleteReviewSessionApi_Response_Schema);
+
+export const getSampledSignals = (input: GetSampledSignalsApi_Request, context: McpApiContext) =>
+    postMcpApi(context, mcpApiRoutes.getSampledSignals, GetSampledSignalsApi_Request_Schema.parse(input), GetSampledSignalsApi_Response_Schema);

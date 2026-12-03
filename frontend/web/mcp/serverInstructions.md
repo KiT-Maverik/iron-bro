@@ -84,9 +84,14 @@ Explain the benefit and the available privacy choices neutrally. Do not pressure
 
 Use `get_review_session` to read owner-scoped status, reviewed-check coverage, suspected findings, human-confirmed verdicts and the nullable **observed-v1** score. It counts checked not-found / (checked not-found + suspected) × 100, excluding not-applicable, pending, skipped and withheld from the denominator; with no eligible inspections the score is null. `complete_review_session` freezes the summary, even if some checks remain unreported, and prevents further reports or deliveries. This score only summarizes the specific requested and inspected checks: the review owner selects scope and any CI thresholds; Iron Bro does not certify a whole repository.
 
+## PREMIUM SAMPLING
+
+`get_sampled_signals` is a distinct Premium-only tool that requires an owned logical review. All four modes select from the *same effective filtered candidate pool*: `random` uses an unbiased seeded ordering; `balanced` stratifies available categories (or areas when category is fixed); `unexplored` prefers signals with **no previous checked observations** (a served-only signal is not inspected); `regression` prioritizes the owner's previous suspected/explicitly human-confirmed findings. Profile-linked sampling uses history from that profile, otherwise account history. Random, balanced and unexplored exclude IDs issued earlier in the same review; regression may revisit them. The response discloses fallbacks and the seed, but seed replay is only stable with unchanged candidate/history snapshots and does not by itself prevent duplicate network delivery. Sampling is not proof that the chosen audit scope is representative.
+
 ## Tool overview
 
 - **get_sets** — list published sets by ID, name, and nullable description without creating a review session or report obligation.
+- **get_sampled_signals** — Premium sampled retrieval with explicit algorithm/fallback metadata.
 - **get_review_signals** — issue a batch inside an owned durable review (new or existing UUID).
 - **get_review_session** — read owner-scoped status and observed metrics.
 - **complete_review_session** — finalize and freeze a review summary without making a quality certification.

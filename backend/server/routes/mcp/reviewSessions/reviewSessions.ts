@@ -2,8 +2,6 @@ import { mcpApiRoutes } from '@iron-bro/api/mcp';
 import { GetReviewSignalsApi_Request_Schema, GetReviewSessionApi_Request_Schema, CompleteReviewSessionApi_Request_Schema } from '@iron-bro/contracts/api';
 import { deliverSignals } from '../../../services/mcp/mcp.service.js';
 import { getReviewSession, completeReviewSession } from '../../../services/mcp/reviewSession.service.js';
-import { requireActivePremium } from '../../../services/mcp/reviewProfile.service.js';
-import { McpHttpError } from '../../../services/mcp/mcp.errors.js';
 import { createMcpRoute } from '../createMcpRoute.js';
 import { db } from '../../../lib/postgres.js';
 import { and, eq, gt } from 'drizzle-orm';

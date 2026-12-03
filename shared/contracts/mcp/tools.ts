@@ -7,6 +7,7 @@ import {
     GetReviewSession_Input_Schema, GetReviewSession_Output_Schema,
     CompleteReviewSession_Input_Schema, CompleteReviewSession_Output_Schema,
 } from './reviewSessions';
+import { GetSampledSignals_Input_Schema, GetSampledSignals_Output_Schema } from './getSampledSignals';
 import { AddSignal_Input_Schema, AddSignal_Output_Schema } from './addSignal';
 import { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
 import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';
@@ -101,6 +102,14 @@ export const MCP_TOOL_DEFINITIONS = {
         inputSchema: CompleteReviewSession_Input_Schema,
         outputSchema: CompleteReviewSession_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    get_sampled_signals: {
+        name: 'get_sampled_signals',
+        title: 'Sample review signals with verified Premium',
+        description: 'Premium-only sampling in a required logical review ("new" or owned open UUID). Filter from the same candidate pool as get_signals. Modes: random unbiased seeded ordering; balanced across available categories/areas; unexplored prioritizes never-checked signals; regression prioritizes previously suspected/human-confirmed signals for this owner and profile scope. Report actual fallback and seed. Scalar overrides replace profile defaults; arrays XOR-toggle. This is a new recorded delivery, not a claim of repository coverage. A seed alone is NOT network retry idempotency.',
+        inputSchema: GetSampledSignals_Input_Schema,
+        outputSchema: GetSampledSignals_Output_Schema,
+        annotations: { readOnlyHint: false, openWorldHint: false },
     },
     report: {
         name: 'report',

@@ -1,5 +1,6 @@
 import { and, asc, count, eq, gt, sql, type SQL } from 'drizzle-orm';
 import { createHash, randomBytes } from 'node:crypto';
+import { sampleSignals, type SamplingMode } from './sampleSignals.js';
 import {
     createReportRequiredError,
     ReviewChecks_Table,
@@ -22,6 +23,7 @@ import {
     GetSignalsApi_Response_Schema,
     GetSignalsPremiumApi_Response_Schema,
     GetReviewSignalsApi_Response_Schema,
+    GetSampledSignalsApi_Response_Schema,
     ReportApi_Response_Schema,
 } from '@iron-bro/contracts/api';
 import type { AddSignalApi_Request, GetSignalsApi_Request, ReportApi_Request } from '@iron-bro/contracts/api';
@@ -99,6 +101,7 @@ export async function deliverSignals(
     userId: string,
     isPremium: boolean,
     reviewSessionId?: 'new' | string,
+    sampling?: { mode?: SamplingMode; seed?: string },
 ) {
     if (!input.category && !input.area && !input.setId && !input.reviewProfileId) {
         throw new McpHttpError(400, 'FILTER_REQUIRED', 'Provide category, area, setId, or an authorized Review Profile');
@@ -230,17 +233,45 @@ export async function deliverSignals(
         // Keyset pagination: one extra row proves that a next page exists without OFFSET.
         const size = effective.size ?? 10;
         const pagePredicates = after ? [...predicates, gt(Signals_Table.id, after)] : predicates;
-        const rows = await tx
-            .select(projection)
-            .from(Signals_Table)
-            .where(and(...pagePredicates))
-            .orderBy(asc(Signals_Table.id))
-            .limit(size + 1);
-        const { signals, pagination } = createSignalPage(cursorFilters, rows, totalMatches);
+        let signals: Array<typeof Signals_Table.$inferSelect extends never ? never : typeof projection extends never ? never : unknown>;
+        let pagination: { totalMatches: number; hasMore: boolean; nextCursor: string | null };
+        let samplingMetadata: ReturnType<typeof sampleSignals> | undefined;
+        if (sampling) {
+            if (!isPremium) throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'Sampling requires verified Premium');
+            if (totalMatches > 20000) throw new McpHttpError(413, 'SAMPLING_SCOPE_TOO_LARGE', 'Narrow the sampling candidate pool before requesting sampling');
+            const candidates = await tx.select(projection).from(Signals_Table).where(and(...predicates)).orderBy(asc(Signals_Table.id));
+            const history = await tx.select({
+                signalId: ReviewChecks_Table.signalId, checkStatus: ReviewChecks_Table.checkStatus,
+                finding: ReviewChecks_Table.finding, userVerdict: ReviewChecks_Table.userVerdict,
+                checkedAt: ReviewChecks_Table.checkedAt,
+            }).from(ReviewChecks_Table)
+                .innerJoin(SignalDeliveries_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
+                .where(and(eq(SignalDeliveries_Table.userId, userId),
+                    ...(savedProfile ? [eq(SignalDeliveries_Table.reviewProfileId, savedProfile.id)] : [])));
+            const issued = logicalReview
+                ? await tx.select({ signalId: ReviewChecks_Table.signalId }).from(ReviewChecks_Table)
+                    .innerJoin(SignalDeliveries_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
+                    .where(eq(SignalDeliveries_Table.reviewSessionId, logicalReview.id))
+                : [];
+            const requestedMode = sampling.mode ?? savedProfile?.config.defaultMode ?? 'random';
+            samplingMetadata = sampleSignals(candidates, history, requestedMode, size,
+                sampling.seed ?? randomBytes(16).toString('hex'), new Set(issued.map(c => c.signalId)), Boolean(effective.category));
+            const byId = new Map(candidates.map(s => [s.id, s]));
+            signals = samplingMetadata.ids.flatMap(id => {
+                const row = byId.get(id);
+                return row ? [row] : [];
+            });
+            pagination = { totalMatches, hasMore: false, nextCursor: null };
+        } else {
+            const rows = await tx.select(projection).from(Signals_Table).where(and(...pagePredicates))
+                .orderBy(asc(Signals_Table.id)).limit(size + 1);
+            ({ signals, pagination } = createSignalPage(cursorFilters, rows, totalMatches));
+        }
 
         // An empty page must not create an unreportable free review session.
         if (!signals.length)
-            throw new McpHttpError(404, 'NO_SIGNALS', 'No signals remain for the selected filters and cursor');
+            throw new McpHttpError(404, sampling ? 'SAMPLING_EXHAUSTED' : 'NO_SIGNALS',
+                sampling ? 'No eligible signals remain for the requested sampling mode and review' : 'No signals remain for the selected filters and cursor');
 
         let sharePath: string | undefined;
         if (reviewSessionId === 'new') {
@@ -261,7 +292,8 @@ export async function deliverSignals(
                 userId, isPremium, signalSetId: effective.setId ?? null,
                 reviewSessionId: logicalReview?.id ?? null,
                 reviewProfileId: savedProfile?.id ?? null,
-                selectionSnapshot: { filters: effective, profileRevision: savedProfile?.revision ?? null },
+                selectionSnapshot: { filters: effective, profileRevision: savedProfile?.revision ?? null,
+                    ...(samplingMetadata ? { sampling: samplingMetadata } : {}) },
             })
             .returning({ id: SignalDeliveries_Table.id });
         if (!session) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not create review session');
@@ -290,9 +322,11 @@ export async function deliverSignals(
             ...(includeEffectiveFilters ? { effectiveFilters: expandedFilters } : {}),
             ...(logicalReview ? { reviewSessionId: logicalReview.id } : {}),
             ...(sharePath ? { sharePath } : {}),
+            ...(samplingMetadata ? { sampling: samplingMetadata } : {}),
         };
-        const validated = logicalReview
-            ? GetReviewSignalsApi_Response_Schema.parse(result)
+        const validated = samplingMetadata
+            ? GetSampledSignalsApi_Response_Schema.parse(result)
+            : logicalReview ? GetReviewSignalsApi_Response_Schema.parse(result)
             : isPremium ? GetSignalsPremiumApi_Response_Schema.parse(result) : GetSignalsApi_Response_Schema.parse(result);
         if (effective.setId) {
             // Count each successfully issued page, without agent/session/cursor deduplication.

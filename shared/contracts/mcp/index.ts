@@ -57,3 +57,6 @@ export {
     ReviewSessionSummary_Schema,
 } from './reviewSessions';
 export type { GetReviewSignals_Input, GetReviewSession_Input, CompleteReviewSession_Input } from './reviewSessions';
+
+export { GetSampledSignals_Input_Schema, GetSampledSignals_Output_Schema } from './getSampledSignals';
+export type { GetSampledSignals_Input } from './getSampledSignals';

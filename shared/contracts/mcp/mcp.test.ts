@@ -52,6 +52,7 @@ describe('MCP contract tools', () => {
             'get_review_profiles',
             'get_review_session',
             'get_review_signals',
+            'get_sampled_signals',
             'get_sets',
             'get_signals',
             'get_signals_premium',
