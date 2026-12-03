@@ -32,7 +32,7 @@ export async function listPublishedSignals(raw: ListSignals_Input) {
     AND ${SignalSetMembers_Table.setId} = ${input.setId}::uuid
   )`);
     if (input.cursor) {
-        const after = parseListCursor(input.cursor);
+        const after = parseListCursor(input.cursor, input);
         predicates.push(sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
             > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`);
     }
@@ -50,7 +50,7 @@ export async function listPublishedSignals(raw: ListSignals_Input) {
         const signals = rows.slice(0, input.limit);
         const result = ListSignals_Output_Schema.parse({
             signals,
-            nextCursor: more && signals.length ? makeListCursor(signals[signals.length - 1]!) : null,
+            nextCursor: more && signals.length ? makeListCursor(signals[signals.length - 1]!, input) : null,
         });
         if (input.setId) {
             // Unknown public set IDs still return an empty list, not an FK error.

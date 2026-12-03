@@ -2,22 +2,67 @@ import { z } from 'zod';
 import { signalConstraints, signalCategoryCodeValues } from '@iron-bro/db/safe';
 import { PublicSignalSummary_Schema } from './common';
 
-/** Stable per-category numeric keyset; API cursors are not signal identities. */
-export const SignalListCursor_Schema = z.string().regex(
-    /^[A-Z]{3}:[1-9][0-9]*:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
-).refine((cursor) => {
-    const [category, index] = cursor.split(':');
-    return signalCategoryCodeValues.includes(category as (typeof signalCategoryCodeValues)[number]) &&
-        Number.isSafeInteger(Number(index)) && Number(index) <= 2147483647;
-}, { message: 'Invalid signal cursor' });
+type CursorFilters = {
+    category?: (typeof signalCategoryCodeValues)[number];
+    area?: (typeof signalConstraints.areas.items.enum)[number];
+    setId?: string;
+};
 
-export function makeListCursor(row: { category: string; index: number; id: string }): string {
-    return `${row.category}:${row.index}:${row.id}`;
+const CursorPosition_Schema = z.object({
+    category: z.enum(signalCategoryCodeValues),
+    index: z.number().int().min(1).max(2147483647),
+    id: z.uuid(),
+}).strict();
+
+const CursorPayload_Schema = z.object({
+    v: z.literal(1),
+    after: CursorPosition_Schema,
+    filters: z.object({
+        category: z.enum(signalCategoryCodeValues).nullable(),
+        area: z.enum(signalConstraints.areas.items.enum).nullable(),
+        setId: z.uuid().nullable(),
+    }).strict(),
+}).strict();
+
+function readCursorPayload(cursor: string) {
+    if (!cursor.startsWith('v1.')) throw new Error('Unsupported signal cursor version');
+    return CursorPayload_Schema.parse(JSON.parse(decodeURIComponent(cursor.slice(3))));
 }
 
-export function parseListCursor(cursor: string): { category: (typeof signalCategoryCodeValues)[number]; index: number; id: string } {
-    const value = SignalListCursor_Schema.parse(cursor).split(':');
-    return { category: value[0] as (typeof signalCategoryCodeValues)[number], index: Number(value[1]), id: value[2]! };
+/** A cursor binds the last position to the category, area and set selection. */
+export const SignalListCursor_Schema = z.string().min(4).max(4096).refine((cursor) => {
+    try {
+        readCursorPayload(cursor);
+        return true;
+    } catch {
+        return false;
+    }
+}, { message: 'Invalid signal cursor' });
+
+export function makeListCursor(row: { category: string; index: number; id: string }, filters: CursorFilters): string {
+    const payload = CursorPayload_Schema.parse({
+        v: 1,
+        // Project only the cursor position: callers may provide a full signal row.
+        after: { category: row.category, index: row.index, id: row.id },
+        filters: {
+            category: filters.category ?? null,
+            area: filters.area ?? null,
+            setId: filters.setId ?? null,
+        },
+    });
+    return 'v1.' + encodeURIComponent(JSON.stringify(payload));
+}
+
+export function parseListCursor(cursor: string, filters: CursorFilters) {
+    const { after, filters: original } = readCursorPayload(SignalListCursor_Schema.parse(cursor));
+    if (
+        original.category !== (filters.category ?? null) ||
+        original.area !== (filters.area ?? null) ||
+        original.setId !== (filters.setId ?? null)
+    ) {
+        throw new Error('Signal cursor filters do not match this request');
+    }
+    return after;
 }
 
 export const ListSignals_Input_Schema = z
@@ -29,8 +74,21 @@ export const ListSignals_Input_Schema = z
         cursor: SignalListCursor_Schema.optional(),
     })
     .strict()
-    .refine((value) => Boolean(value.category || value.area || value.setId), {
-        message: 'Provide category, area, setId, or a combination',
+    .superRefine((value, ctx) => {
+        if (!value.category && !value.area && !value.setId) {
+            ctx.addIssue({ code: 'custom', message: 'Provide category, area, setId, or a combination' });
+        }
+        if (value.cursor) {
+            try {
+                parseListCursor(value.cursor, value);
+            } catch {
+                ctx.addIssue({
+                    code: 'custom',
+                    message: 'Cursor belongs to different filters or is invalid',
+                    path: ['cursor'],
+                });
+            }
+        }
     });
 
 export const ListSignals_Output_Schema = z

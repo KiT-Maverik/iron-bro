@@ -40,7 +40,7 @@ test('catalog filters by category and paginates with the backend cursor contract
         first.signals.map((item) => item.id),
         ordered.slice(0, 8),
     );
-    assert.equal(first.nextCursor, makeListCursor(mockSignals.find((item) => item.id === ordered[7])!));
+    assert.equal(first.nextCursor, makeListCursor(mockSignals.find((item) => item.id === ordered[7])!, { category: 'ARC' }));
     assert.equal(Object.hasOwn(first.signals[0], 'detection'), false);
 
     const second = await listSignals({ category: 'ARC', limit: 8, cursor: first.nextCursor! }, options);
