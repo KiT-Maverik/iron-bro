@@ -50,18 +50,13 @@ describe('Scripts', () => {
                 assert.match(content, /\.strict\(\);/);
 
                 if (entityName === 'Signal' || entityName === 'SignalProposal') {
-                    for (const field of [
-                        'category',
-                        'areas',
-                        'architectureStyles',
-                        'reporter',
-                    ]) {
+                    for (const field of ['category', 'areas', 'architectureStyles', 'reporter']) {
                         assert.ok(content.includes(field), `Missing ${field} from generated ${entityName} schema`);
                     }
                 }
 
                 if (entityName === 'Signal' || entityName === 'SignalProposal') {
-                    assert.ok(!content.includes('supportingPublications'), 'Publication associations must be relational');
+                    assert.ok(!content.includes('supportingPublications'), 'Publications must be relational');
                 }
 
                 if (entityName === 'Signal') {
@@ -84,7 +79,7 @@ describe('Scripts', () => {
                     for (const field of ['userId', 'createdTier', 'status', 'visibility']) {
                         assert.ok(content.includes(field), `Missing ${field} from review-session schema`);
                     }
-                    assert.ok(!content.includes('resultsSnapshot'), 'Review metrics must live in relational statistics');
+                    assert.ok(!content.includes('resultsSnapshot'), 'No results snapshot');
                 }
 
                 if (entityName === 'Publication') {
