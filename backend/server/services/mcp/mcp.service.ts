@@ -688,13 +688,21 @@ export async function proposeSignal(raw: AddSignalApi_Request, userId: string) {
                 ? await tx.select().from(Publications_Table).where(eq(Publications_Table.url, metadata.url))
                 : [];
             const identical = (candidate: typeof Publications_Table.$inferSelect) =>
-                Object.entries(metadata).every(([key, value]) =>
-                    JSON.stringify(candidate[key as keyof typeof candidate] ?? null) === JSON.stringify(value));
+                Object.entries(metadata).every(
+                    ([key, value]) =>
+                        JSON.stringify(candidate[key as keyof typeof candidate] ?? null) === JSON.stringify(value),
+                );
             let stored = sameUrlCandidates.find(identical);
             if (!stored) {
-                await tx.insert(Publications_Table).values({ slug, ...metadata }).onConflictDoNothing();
-                const [resolved] = await tx.select().from(Publications_Table)
-                    .where(eq(Publications_Table.slug, slug)).limit(1);
+                await tx
+                    .insert(Publications_Table)
+                    .values({ slug, ...metadata })
+                    .onConflictDoNothing();
+                const [resolved] = await tx
+                    .select()
+                    .from(Publications_Table)
+                    .where(eq(Publications_Table.slug, slug))
+                    .limit(1);
                 stored = resolved;
             }
             if (!stored || !identical(stored)) {

@@ -11,7 +11,7 @@ export function deriveSignalSetCoverage<C extends string, A extends string>(
     return {
         areas: [...allAreas].sort(),
         categories: [...counts.entries()]
-            .map(([category, count]) => ({category, count}))
+            .map(([category, count]) => ({ category, count }))
             .sort((a, b) => b.count - a.count || a.category.localeCompare(b.category)),
     };
 }
