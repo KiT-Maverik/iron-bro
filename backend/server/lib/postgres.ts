@@ -27,6 +27,7 @@ export async function verifyDatabaseConnection() {
                 SELECT 1 FROM pg_trigger t
                 WHERE t.tgrelid = to_regclass('signals')
                   AND t.tgname = 'signals_allocate_index_before_insert'
+                  AND t.tgfoid = to_regprocedure('signals_allocate_index()')
                   AND t.tgenabled IN ('O', 'A')
                   AND NOT t.tgisinternal
             ) AS allocate,
@@ -34,6 +35,7 @@ export async function verifyDatabaseConnection() {
                 SELECT 1 FROM pg_trigger t
                 WHERE t.tgrelid = to_regclass('signals')
                   AND t.tgname = 'signals_immutable_address_before_update'
+                  AND t.tgfoid = to_regprocedure('signals_prevent_address_change()')
                   AND t.tgenabled IN ('O', 'A')
                   AND NOT t.tgisinternal
             ) AS immutable

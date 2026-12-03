@@ -125,6 +125,7 @@ test('real Drizzle baseline + trigger bootstrap: UUIDs, all categories, concurre
         ), /database-owned|must not be supplied/i);
         await assert.rejects(db.query(publishSql, ['INVALID']));
         await assert.rejects(db.query('UPDATE signals SET "index"=99 WHERE id=$1', [rows[0]!.id]));
+        await assert.rejects(db.query('UPDATE signals SET id=gen_random_uuid() WHERE id=$1', [rows[0]!.id]));
         await assert.rejects(db.query("UPDATE signals SET category='SEC' WHERE id=$1", [rows[0]!.id]));
 
         await db.query('DELETE FROM signals WHERE id=$1', [rows[0]!.id]);

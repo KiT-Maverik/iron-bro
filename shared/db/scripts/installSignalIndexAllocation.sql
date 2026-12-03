@@ -49,9 +49,10 @@ $$;
 CREATE OR REPLACE FUNCTION signals_prevent_address_change() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
-    IF NEW.category IS DISTINCT FROM OLD.category
+    IF NEW.id IS DISTINCT FROM OLD.id
+        OR NEW.category IS DISTINCT FROM OLD.category
         OR NEW."index" IS DISTINCT FROM OLD."index" THEN
-        RAISE EXCEPTION 'Published signal category and index are immutable'
+        RAISE EXCEPTION 'Published signal identity, category and index are immutable'
             USING ERRCODE = '23514';
     END IF;
     RETURN NEW;
