@@ -143,6 +143,7 @@ test('navigation and calls to action resolve to existing human pages', () => {
     assert.equal(homePageContent.hero.actions.primary.kind, 'copy-agent-prompt');
     assert.ok(homePageContent.hero.actions.primary.label);
     assert.ok(homePageContent.hero.actions.primary.copiedLabel);
+    assert.ok(homePageContent.hero.actions.primary.successMessage);
     assert.ok(homePageContent.hero.actions.primary.fallbackMessage);
     assert.equal(homePageContent.hero.actions.secondary.href, '/signals');
     assert.equal(homePageContent.pricing.plans.free.action.href, '/qa');
