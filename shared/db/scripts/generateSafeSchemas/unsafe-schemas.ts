@@ -44,7 +44,7 @@ const objectSnapshot = z.record(z.string(), z.unknown());
 const profileConfig = z.object({
     category: z.enum(signalConstraints.category.enum).optional(),
     area: z.enum(signalConstraints.areas.items.enum).optional(),
-    setId: z.string().optional(),
+    setId: z.uuid().optional(),
     architectureStyles: z.array(z.string()).optional(),
     projectContext: ReviewProjectContextPatch_Schema.optional(),
     defaultMode: z.enum(['random', 'balanced', 'unexplored', 'regression']).optional(),

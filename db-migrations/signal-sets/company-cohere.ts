@@ -1,10 +1,9 @@
-import type { SignalSet_Insert } from '../../shared/db/src/tables/signalSet.table.js';
+import type { SignalSetSeed } from '../types.js';
 
 const signalSet = {
-    id: '45d4f343-8c9d-40f1-a887-f9d1e971adf1',
+    slug: 'company-cohere',
     name: 'Cohere',
     description: 'Signals supported by Cohere documentation on reranking and model-specific retrieval scoring.',
-    signalIds: [],
-} satisfies SignalSet_Insert;
+} satisfies SignalSetSeed;
 
 export default signalSet;

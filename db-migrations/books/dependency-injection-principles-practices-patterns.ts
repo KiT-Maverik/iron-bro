@@ -1,5 +1,4 @@
-import type { Book_Insert } from '../../shared/db/src/tables/book.table.js';
-import signalSet from '../signal-sets/dependency-injection-principles-practices-patterns.js';
+import type { BookSeed } from '../types.js';
 
 const book = {
     slug: 'dependency-injection-principles-practices-patterns',
@@ -10,7 +9,7 @@ const book = {
     publicationYear: 2019,
     isbn: '9781617294730',
     url: 'https://www.manning.com/books/dependency-injection-principles-practices-patterns',
-    signalSetId: signalSet.id,
-} satisfies Book_Insert;
+    signalSetSlug: 'dependency-injection-principles-practices-patterns',
+} satisfies BookSeed;
 
 export default book;

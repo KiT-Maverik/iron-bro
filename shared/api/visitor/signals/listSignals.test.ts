@@ -25,15 +25,21 @@ test('listSignals supports set-only and category/set intersection without passin
         requests.push(String(url));
         return new Response(JSON.stringify({ signals: [], nextCursor: null }), { status: 200 });
     };
-    await listSignals({ setId: 'clean-code' }, { baseUrl: 'https://api.example.com', fetcher: fake });
     await listSignals(
-        { setId: 'clean-code', category: 'ARC' },
+        { setId: '00000000-0000-4000-8000-000000000044' },
         { baseUrl: 'https://api.example.com', fetcher: fake },
     );
-    assert.equal(requests[0], 'https://api.example.com/api/visitor/signals?setId=clean-code&limit=20');
+    await listSignals(
+        { setId: '00000000-0000-4000-8000-000000000044', category: 'ARC' },
+        { baseUrl: 'https://api.example.com', fetcher: fake },
+    );
+    assert.equal(
+        requests[0],
+        'https://api.example.com/api/visitor/signals?setId=00000000-0000-4000-8000-000000000044&limit=20',
+    );
     assert.equal(
         requests[1],
-        'https://api.example.com/api/visitor/signals?category=ARC&setId=clean-code&limit=20',
+        'https://api.example.com/api/visitor/signals?category=ARC&setId=00000000-0000-4000-8000-000000000044&limit=20',
     );
     await listSignals({ area: 'mcp' }, { baseUrl: 'https://api.example.com', fetcher: fake });
     assert.equal(requests[2], 'https://api.example.com/api/visitor/signals?area=mcp&limit=20');

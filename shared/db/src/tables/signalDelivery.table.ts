@@ -44,7 +44,7 @@ export const SignalDeliveries_Table = pgTable(
          * the DB CHECK below enforces object storage while replay parses the exact API response. */
         issuanceResponse: jsonb('issuance_response').$type<unknown>(),
         /** The set used to issue this review, when explicitly selected. */
-        signalSetId: text('signal_set_id').references(() => SignalSets_Table.id, { onDelete: 'set null' }),
+        signalSetId: uuid('signal_set_id').references(() => SignalSets_Table.id, { onDelete: 'set null' }),
         /** Snapshot of premium entitlement when this request was served. */
         isPremium: boolean('is_premium').notNull().default(false),
         /** True only after every served check and context field has been reported. */

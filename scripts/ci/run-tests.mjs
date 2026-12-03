@@ -44,6 +44,27 @@ for (const pattern of patterns) {
     }
 }
 
+// Editorial catalog seeds live outside npm workspaces; include their tests explicitly.
+const editorialDir = join(root, 'db-migrations');
+const editorialTests = discover(editorialDir);
+if (editorialTests.length) {
+    total += editorialTests.length;
+    console.log(`\nRunning ${editorialTests.length} editorial catalog tests`);
+    const result = spawnSync(
+        process.execPath,
+        ['--import', 'tsx', '--test', '--test-reporter=dot', ...editorialTests],
+        {
+            cwd: editorialDir,
+            env: { ...process.env, NODE_ENV: 'test' },
+            stdio: 'inherit',
+        },
+    );
+    if (result.error || result.status !== 0) {
+        console.error('Editorial catalog tests failed');
+        failed = true;
+    }
+}
+
 if (total === 0) {
     console.error('No test files discovered; refusing to treat the suite as passing');
     process.exitCode = 1;

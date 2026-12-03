@@ -1,5 +1,4 @@
-import type { Book_Insert } from '../../shared/db/src/tables/book.table.js';
-import signalSet from '../signal-sets/sql-antipatterns.js';
+import type { BookSeed } from '../types.js';
 
 const book = {
     slug: 'sql-antipatterns',
@@ -10,7 +9,7 @@ const book = {
     publicationYear: 2010,
     isbn: '9781934356555',
     url: 'https://www.pragprog.com/titles/bksqla/',
-    signalSetId: signalSet.id,
-} satisfies Book_Insert;
+    signalSetSlug: 'sql-antipatterns',
+} satisfies BookSeed;
 
 export default book;

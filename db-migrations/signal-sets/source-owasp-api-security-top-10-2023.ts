@@ -1,10 +1,9 @@
-import type { SignalSet_Insert } from '../../shared/db/src/tables/signalSet.table.js';
+import type { SignalSetSeed } from '../types.js';
 
 const signalSet = {
-    id: 'ed8f18da-6512-4f78-9ae2-2f3c8ced8658',
+    slug: 'source-owasp-api-security-top-10-2023',
     name: 'OWASP API Security Top 10 (2023)',
     description: 'Signals grounded in the OWASP API Security Top 10 (2023), for API-specific security reviews.',
-    signalIds: [],
-} satisfies SignalSet_Insert;
+} satisfies SignalSetSeed;
 
 export default signalSet;

@@ -3,7 +3,7 @@ import { z } from 'zod';
 /** A null count is privacy-suppressed, NOT zero. Outcomes are self-reported. */
 export const GetSignalSetAnalytics_Output_Schema = z
     .object({
-        setId: z.string().min(1),
+        setId: z.uuid(),
         available: z.boolean(),
         setPageRequests: z.number().int().nonnegative().nullable(),
         issuedChecks: z.number().int().nonnegative().nullable(),

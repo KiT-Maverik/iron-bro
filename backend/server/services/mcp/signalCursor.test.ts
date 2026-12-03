@@ -62,7 +62,7 @@ test('cursor rejects changed category, setId, tech filter, malformed token and u
     const invalid = [
         { ...filters, category: 'SEC' as const, cursor },
         { ...filters, area: 'mcp' as const, cursor },
-        { ...filters, setId: 'other-set', cursor },
+        { ...filters, setId: '00000000-0000-4000-8000-000000000045', cursor },
         { ...filters, projectContext: { frameworks: ['angular'] }, cursor },
         { ...filters, architectureStyles: ['monolith'], cursor },
         { ...filters, cursor: '!invalid!' },
@@ -120,11 +120,11 @@ test('both tool output contracts require metadata and reject inconsistent types'
 });
 
 test('set-only cursors can be paginated and cannot switch sets', () => {
-    const request = GetSignals_Input_Schema.parse({ setId: 'clean-code', size: 2, idempotencyKey: '11111111-1111-4111-8111-111111111111' });
+    const request = GetSignals_Input_Schema.parse({ setId: '00000000-0000-4000-8000-000000000044', size: 2, idempotencyKey: '11111111-1111-4111-8111-111111111111' });
     const cursor = makeSignalCursor(request, position(1));
     assert.deepEqual(readSignalCursor({ ...request, cursor }), position(1));
     assert.throws(
-        () => readSignalCursor({ ...request, setId: 'design-patterns', cursor }),
+        () => readSignalCursor({ ...request, setId: '00000000-0000-4000-8000-000000000045', cursor }),
         (error: unknown) => error instanceof McpHttpError && error.code === 'INVALID_CURSOR',
     );
 });

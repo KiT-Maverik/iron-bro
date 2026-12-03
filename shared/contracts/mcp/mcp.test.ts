@@ -95,7 +95,7 @@ describe('MCP contract tools', () => {
         assert.equal(GetSignals_Input_Schema.safeParse({}).success, false);
         assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey }).success, true);
         assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: 'not-a-uuid', category: 'SEC' }).success, false);
-        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, setId: 'clean-code' }).success, true);
+        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, setId: '00000000-0000-4000-8000-000000000044' }).success, true);
         assert.equal(
             GetSignals_Input_Schema.safeParse({
                 idempotencyKey: deliveryKey,
@@ -120,9 +120,9 @@ describe('MCP contract tools', () => {
         assert.equal(areas.length, 23);
         for (const schema of [GetSignals_Input_Schema, GetSignalsPremium_Input_Schema]) {
             assert.equal(schema.safeParse({ idempotencyKey: deliveryKey }).success, true);
-            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, setId: 'clean-code' }).success, true);
+            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, setId: '00000000-0000-4000-8000-000000000044' }).success, true);
             assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, area: 'mcp' }).success, true);
-            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category: 'ARC', area: 'frontend', setId: 'clean-code' }).success, true);
+            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category: 'ARC', area: 'frontend', setId: '00000000-0000-4000-8000-000000000044' }).success, true);
             for (const category of categories) assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category }).success, true);
             for (const area of areas) assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, area }).success, true);
             for (const invalid of [[], ['security'], 'frontend', null, 'unknown']) {
@@ -361,8 +361,8 @@ describe('MCP contract tools', () => {
 
 describe('curated signal sets', () => {
     test('both review tiers accept a cross-category set ID without a category', () => {
-        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, setId: 'clean-code' }).success, true);
-        assert.equal(GetSignalsPremium_Input_Schema.safeParse({ idempotencyKey: deliveryKey, setId: 'clean-code' }).success, true);
+        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, setId: '00000000-0000-4000-8000-000000000044' }).success, true);
+        assert.equal(GetSignalsPremium_Input_Schema.safeParse({ idempotencyKey: deliveryKey, setId: '00000000-0000-4000-8000-000000000044' }).success, true);
         assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, setId: '' }).success, false);
         assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, setId: 'x'.repeat(129) }).success, false);
     });

@@ -1,5 +1,4 @@
-import type { Book_Insert } from '../../shared/db/src/tables/book.table.js';
-import signalSet from '../signal-sets/refactoring-databases.js';
+import type { BookSeed } from '../types.js';
 
 const book = {
     slug: 'refactoring-databases',
@@ -10,7 +9,7 @@ const book = {
     publicationYear: 2006,
     isbn: '9780321293534',
     url: 'https://www.informit.com/store/refactoring-databases-evolutionary-database-design-9780321293534',
-    signalSetId: signalSet.id,
-} satisfies Book_Insert;
+    signalSetSlug: 'refactoring-databases',
+} satisfies BookSeed;
 
 export default book;

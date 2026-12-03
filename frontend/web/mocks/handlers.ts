@@ -33,7 +33,7 @@ const mockBook = {
     authors: ['Example author'],
     coverUrl: null,
     publicationYear: null,
-    signalSetId: 'development-cross-category',
+    signalSetId: '00000000-0000-4000-8000-000000000044',
     subtitle: null,
     description: 'Development-only catalog illustration.',
     authorDescription: null,
@@ -104,11 +104,11 @@ export const signalHandlers = [
             .filter((s) => set.signalIds.includes(s.id))
             .map((s) => PublicSignalSummary_Schema.parse(s));
         const counts = new Map<string, number>();
-        for (const signal of signals)
-            counts.set(signal.category, (counts.get(signal.category) ?? 0) + 1);
+        for (const signal of signals) counts.set(signal.category, (counts.get(signal.category) ?? 0) + 1);
         return HttpResponse.json(
             GetSignalSet_Output_Schema.parse({
                 id: set.id,
+                slug: set.slug,
                 name: set.name,
                 description: set.description,
                 signals,
@@ -120,7 +120,7 @@ export const signalHandlers = [
     http.get(setsEndpoint, () =>
         HttpResponse.json(
             ListSignalSets_Output_Schema.parse({
-                sets: mockSignalSets.map(({ id, name, description }) => ({ id, name, description })),
+                sets: mockSignalSets.map(({ id, slug, name, description }) => ({ id, slug, name, description })),
             }),
         ),
     ),
@@ -145,10 +145,14 @@ export const signalHandlers = [
         const { category, area, setId, limit, cursor } = parsed.data;
         const set = mockSignalSets.find((item) => item.id === setId);
         const categoryCodes = ListSignals_Input_Schema.shape.category.unwrap().options;
-        const compare = (a: { category: string; index: number; id: string }, b: { category: string; index: number; id: string }) =>
+        const compare = (
+            a: { category: string; index: number; id: string },
+            b: { category: string; index: number; id: string },
+        ) =>
             categoryCodes.indexOf(a.category as (typeof categoryCodes)[number]) -
                 categoryCodes.indexOf(b.category as (typeof categoryCodes)[number]) ||
-            a.index - b.index || a.id.localeCompare(b.id);
+            a.index - b.index ||
+            a.id.localeCompare(b.id);
         const after = cursor ? parseListCursor(cursor, parsed.data) : null;
         const matching = mockSignals
             .filter(

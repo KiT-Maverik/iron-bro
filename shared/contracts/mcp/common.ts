@@ -215,10 +215,7 @@ export const McpSignalQuery_Schema = z
             .optional()
             .describe('Optional scalar review area. Explicit value REPLACES Review Profile area; combines with category and setId.'),
         setId: z
-            .string()
-            .trim()
-            .min(1)
-            .max(128)
+            .uuid()
             .optional()
             .describe(
                 'Optional stable set ID, explicitly REPLACING the Review Profile setId. Get IDs from get_sets. Selects signals across categories and areas; neither category nor area is needed with setId.',

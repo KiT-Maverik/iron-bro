@@ -21,7 +21,7 @@ const CursorPayload_Schema = z.object({
     filters: z.object({
         category: z.enum(signalCategoryCodeValues).nullable(),
         area: z.enum(signalConstraints.areas.items.enum).nullable(),
-        setId: z.string().min(1).max(128).nullable(),
+        setId: z.uuid().nullable(),
     }).strict(),
 }).strict();
 
@@ -70,7 +70,7 @@ export const ListSignals_Input_Schema = z
     .object({
         category: z.enum(signalConstraints.category.enum).optional(),
         area: z.enum(signalConstraints.areas.items.enum).optional(),
-        setId: z.string().trim().min(1).max(128).optional(),
+        setId: z.uuid().optional(),
         limit: z.coerce.number<string | number>().int().min(1).max(50).default(20),
         cursor: SignalListCursor_Schema.optional(),
     })

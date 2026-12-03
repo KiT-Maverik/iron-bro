@@ -1,5 +1,4 @@
-import type { Book_Insert } from '../../shared/db/src/tables/book.table.js';
-import signalSet from '../signal-sets/release-it-1e.js';
+import type { BookSeed } from '../types.js';
 
 const book = {
     slug: 'release-it-1e',
@@ -10,7 +9,7 @@ const book = {
     publicationYear: 2007,
     isbn: '9780978739218',
     url: 'https://openlibrary.org/books/OL8592978M/Release_It%21',
-    signalSetId: signalSet.id,
-} satisfies Book_Insert;
+    signalSetSlug: 'release-it-1e',
+} satisfies BookSeed;
 
 export default book;

@@ -7,7 +7,7 @@ export const SamplingMode_Schema = z.enum(['random', 'balanced', 'unexplored', '
 export const ReviewProfileConfig_Schema = z.object({
     category: z.enum(signalConstraints.category.enum).optional().describe('Optional single problem category default.'),
     area: z.enum(signalConstraints.areas.items.enum).optional().describe('Optional single review area default.'),
-    setId: z.string().trim().min(1).max(128).optional().describe('Optional curated or authorized private set ID.'),
+    setId: z.uuid().optional().describe('Optional curated or authorized private set ID.'),
     architectureStyles: z.array(z.string().trim().min(1).max(128)).max(16).optional().describe('Default architecture styles; inline arrays XOR-toggle values.'),
     projectContext: McpProjectContext_Schema.optional().describe('Partial defaults for six independent technology facets. Inline facet arrays XOR-toggle stored values; withheld is a scalar override.'),
     defaultMode: SamplingMode_Schema.optional().describe('Default strategy for sampled deliveries, not ordinary sequential retrieval.'),

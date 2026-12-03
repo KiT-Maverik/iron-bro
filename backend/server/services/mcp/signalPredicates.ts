@@ -1,5 +1,5 @@
 import { eq, sql, type SQL } from 'drizzle-orm';
-import { Signals_Table, SignalSets_Table, PrivateSignalSetMembers_Table } from '@iron-bro/db/restricted';
+import { Signals_Table, SignalSetMembers_Table, PrivateSignalSetMembers_Table } from '@iron-bro/db/restricted';
 import { technologyFacetKeys } from '@iron-bro/db/safe';
 import type { McpSignalQuery } from '@iron-bro/contracts/mcp';
 
@@ -16,8 +16,8 @@ export const buildSignalPredicates = (input: McpSignalQuery, privateSetId: strin
             )`);
         } else {
             result.push(sql`${Signals_Table.id} IN (
-                SELECT unnest(${SignalSets_Table.signalIds}) FROM ${SignalSets_Table}
-                WHERE ${SignalSets_Table.id} = ${input.setId}
+                SELECT ${SignalSetMembers_Table.signalId} FROM ${SignalSetMembers_Table}
+                WHERE ${SignalSetMembers_Table.setId} = ${input.setId}::uuid
             )`);
         }
     }
