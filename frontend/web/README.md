@@ -246,36 +246,36 @@ frontend/web/
 
 The four registered tool names are `get_signals`, `get_signals_premium`, `report` and `add_signal`.
 
-### Requesting relevant signal categories
+### Filtering signals by category and area
 
-Both `get_signals` and `get_signals_premium` require one `category` from
-`signalConstraints.categories.items.enum` in `@iron-bro/db/safe`.
-`projectContext` and `architectureStyles` optionally refine the search.
-Requests return **1–10 records** (`size`, default 10). Cursor pagination
-replaces the former `exclude` list.
+The two MCP retrieval tools and the public catalog accept a single optional **category**
+(problem type), a single optional **area** (review surface), and/or a curated `setId`.
+At least one of these filters is required; intersections are supported. Every published
+signal has exactly one primary category and one or more areas.
+
+Canonical enumerations come from `signalConstraints.category.enum` (13 categories),
+`signalConstraints.areas.items.enum` (23 areas), and the independent
+`SignalCategoryCode` enum (three-letter category prefixes). Area choices include
+`mcp`, `agent-skills`, `agent-context`, `prompts`, `rag`, `types`, and `cross-cutting`.
+The latter can only appear on its own and indicates a genuinely area-independent signal.
 
 ```json
 {
-    "category": "architecture",
-    "architectureStyles": ["microfrontends"],
-    "projectContext": {
-        "languages": ["typescript"],
-        "frameworks": ["react"]
-    },
-    "size": 10
+  "category": "ai-engineering",
+  "area": "mcp",
+  "size": 10
 }
 ```
 
-The response includes `pagination.totalMatches` (exact count for the fixed
-filters), `pagination.hasMore`, and `pagination.nextCursor`. If another page
-is useful, pass that opaque cursor unchanged along with the same filters.
-You may change `size`, but a new category or technology filter requires a
-fresh request without a cursor. `hasMore` does not bypass the Free tier's
-one-delivery-then-report rule. Premium may continue without reporting.
+The response provides `pagination.totalMatches`, `pagination.hasMore` and the opaque
+`pagination.nextCursor`. Keep **category, area, setId**, architecture styles and
+project context identical when using a cursor; changing `size` is allowed.
+The Free tier still requires a report for each delivered page.
 
-The current controlled taxonomy has **22 categories**: `accessibility`, `ai-engineering`, `api`, `architecture`, `backend`, `ci`, `cloud`, `data-engineering`, `database`, `dependencies`, `documentation`, `frontend`, `github`, `mobile`, `observability`, `performance`, `reliability`, `security`, `testing`, `tooling`, `types`, and `other`. Use `other` only if no existing category is appropriate; it is not permission to submit arbitrary unknown category slugs.
-
-**Domain distinctions:** `ai-engineering` combines agent context, MCP and skills; `api` covers API interfaces, contracts, protocols and versioning; `backend` covers server-side business logic and service architecture; `database` covers schema design, queries and migrations; `cloud` covers cloud-provider configuration, deployments and cloud infrastructure. `ci` continues to cover build/test/release pipelines. Signals may have multiple categories when justified (for example `cloud` + `security`). These are topics, not technology facets.
+If a candidate does not fit an existing category or area, the agent must suggest a
+new taxonomy option to the human rather than forcing a misleading classification.
+This PR does not auto-classify the existing Markdown corpus or apply a destructive
+migration to a populated PostgreSQL database.
 
 **Architecture applicability:** `architectureStyles` is a separate optional array on published signals, proposed signals, and signal queries. Suggested values include `agnostic`, `monolith`, `modular-monolith`, `microservices`, `microfrontends`, `serverless`, `event-driven`, and `other` (known but unlisted architecture). New values remain valid (suggestions, **not** a closed enum). Several styles may apply to one signal; when authoring a signal, use `agnostic` alone if genuinely style-independent. An omitted or empty signal style list means **unclassified**, not universal. A query can omit `architectureStyles` when unknown and must not use an empty filter array. Style filtering is separate from both category filtering and the existing six mandatory free-report technology facets.
 

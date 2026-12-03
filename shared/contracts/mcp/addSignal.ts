@@ -101,7 +101,10 @@ export const AddSignalDatabaseProjection: z.ZodType<PublicProposalFields & { att
  * boundary. Reporter identity and account IDs are not accepted through MCP;
  * only the authenticated server can associate the submitted proposal.
  */
-export const AddSignal_Validation_Schema = authoring.safeExtend({ attributeToMyAccount: attributionConsent });
+export const AddSignal_Validation_Schema = authoring.safeExtend({ attributeToMyAccount: attributionConsent })
+    .refine((value) => value.areas.length > 0 && new Set(value.areas).size === value.areas.length &&
+        (!value.areas.includes('cross-cutting') || value.areas.length === 1),
+    { path: ['areas'], message: 'Areas must be unique; cross-cutting must be used alone' });
 
 export const AddSignal_Output_Schema = z
     .object({

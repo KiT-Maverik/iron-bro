@@ -5,7 +5,7 @@ const PAGE_LIMIT = 50;
 
 /**
  * Walk the existing public Express catalog (not Markdown drafts or MSW fixtures).
- * Signals may belong to multiple categories, so deduplicate stable IDs.
+ * Each signal has one category; retain stable-ID deduplication as a defensive measure.
  */
 export async function loadPublishedSignalIds(apiOrigin: string, fetcher: typeof fetch = fetch): Promise<string[]> {
     const ids = new Set<string>();

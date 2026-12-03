@@ -19,5 +19,4 @@ const validAreas = (value: { areas: string[] }) =>
 export const SignalAuthoring_Schema = Signal_Insert_Schema.safeExtend(SignalAttribution_Schema.shape)
     .refine(validAreas, { path: ['areas'], message: 'Areas must be unique; cross-cutting must be used alone' });
 
-export const SignalProposalAuthoring_Schema = SignalProposal_Insert_Schema.safeExtend(SignalAttribution_Schema.shape)
-    .refine(validAreas, { path: ['areas'], message: 'Areas must be unique; cross-cutting must be used alone' });
+export const SignalProposalAuthoring_Schema = SignalProposal_Insert_Schema.safeExtend(SignalAttribution_Schema.shape);
