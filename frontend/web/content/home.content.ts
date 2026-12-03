@@ -38,7 +38,7 @@ export const homePageContent = {
     hero: {
         id: 'top',
         titleId: 'hero-title',
-        eyebrow: 'AI ENGINEERING / FOR MEATBAGS & MACHINES',
+        eyebrow: 'AI ENGINEERING / FOR MEATBAGS WITH AN AI',
         title: { primary: 'Turn your AI into', accent: 'Iron Bro.' },
         lead: 'Less AI slop. More engineering judgment.',
         description:
