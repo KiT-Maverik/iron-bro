@@ -95,9 +95,9 @@ describe('MCP contract tools', () => {
         assert.equal(GetSignals_Input_Schema.safeParse({}).success, false);
         assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey }).success, true);
         assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: 'not-a-uuid', category: 'security' }).success, false);
-        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey,  setId: 'clean-code' }).success, true);
+        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, setId: 'clean-code' }).success, true);
         assert.equal(
-            GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, 
+            GetSignals_Input_Schema.safeParse({
                 idempotencyKey: deliveryKey,
                 category: 'engineering-efficiency',
                 projectContext: { languages: ['brand-new-language'] },
@@ -105,9 +105,9 @@ describe('MCP contract tools', () => {
             }).success,
             true,
         );
-        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey,  category: 'engineering-efficiency', userId: pendingId }).success, false);
-        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey,  category: 'engineering-efficiency', isPremium: true }).success, false);
-        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey,  category: 'engineering-efficiency', size: 1000 }).success, false);
+        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, category: 'engineering-efficiency', userId: pendingId }).success, false);
+        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, category: 'engineering-efficiency', isPremium: true }).success, false);
+        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, category: 'engineering-efficiency', size: 1000 }).success, false);
         assert.equal(GetSignals_Output_Schema.shape.isPremium.safeParse(false).success, true);
         assert.equal(GetSignals_Output_Schema.shape.isPremium.safeParse(true).success, false);
         assert.equal(GetSignalsPremium_Output_Schema.shape.isPremium.safeParse(true).success, true);
@@ -119,23 +119,23 @@ describe('MCP contract tools', () => {
         assert.equal(categories.length, 13);
         assert.equal(areas.length, 23);
         for (const schema of [GetSignals_Input_Schema, GetSignalsPremium_Input_Schema]) {
-            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, }).success, true);
-            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey,  setId: 'clean-code' }).success, true);
-            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey,  area: 'mcp' }).success, true);
-            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey,  category: 'architecture', area: 'frontend', setId: 'clean-code' }).success, true);
-            for (const category of categories) assert.equal(schema.safeParse({ idempotencyKey: deliveryKey,  category }).success, true);
-            for (const area of areas) assert.equal(schema.safeParse({ idempotencyKey: deliveryKey,  area }).success, true);
+            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey }).success, true);
+            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, setId: 'clean-code' }).success, true);
+            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, area: 'mcp' }).success, true);
+            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category: 'architecture', area: 'frontend', setId: 'clean-code' }).success, true);
+            for (const category of categories) assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category }).success, true);
+            for (const area of areas) assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, area }).success, true);
             for (const invalid of [[], ['security'], 'frontend', null, 'unknown']) {
-                assert.equal(schema.safeParse({ idempotencyKey: deliveryKey,  category: invalid }).success, false);
+                assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category: invalid }).success, false);
             }
             for (const invalid of [[], ['mcp'], 'ai-engineering', null, 'unknown']) {
-                assert.equal(schema.safeParse({ idempotencyKey: deliveryKey,  area: invalid }).success, false);
+                assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, area: invalid }).success, false);
             }
-            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey,  categories: ['architecture'] }).success, false);
-            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey,  category: 'architecture', size: 10000 }).success, false);
-            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey,  category: 'architecture', exclude: ['AR-001'] }).success, false);
-            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey,  category: 'architecture', architectureStyles: [] }).success, true);
-            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey,  category: 'architecture', architectureStyles: ['other'] }).success, true);
+            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, categories: ['architecture'] }).success, false);
+            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category: 'architecture', size: 10000 }).success, false);
+            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category: 'architecture', exclude: ['AR-001'] }).success, false);
+            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category: 'architecture', architectureStyles: [] }).success, true);
+            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category: 'architecture', architectureStyles: ['other'] }).success, true);
             const json = z.toJSONSchema(schema, { io: 'input' });
             const properties = json.properties as Record<string, Record<string, unknown>>;
             assert.equal(properties.category.type, 'string');

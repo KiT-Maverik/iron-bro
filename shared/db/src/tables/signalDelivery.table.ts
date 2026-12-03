@@ -83,55 +83,55 @@ export const SignalDeliveries_Table = pgTable(
         reportedAt: timestamp('reported_at', { withTimezone: true }),
     },
     (table) => [
-        index('review_sessions_created_at_idx').on(table.createdAt),
+        index('signal_deliveries_created_at_idx').on(table.createdAt),
         uniqueIndex('signal_deliveries_user_idempotency_uq').on(table.userId, table.idempotencyKey),
         check('signal_deliveries_fingerprint_format', sql`${table.issuanceFingerprint} ~ '^[a-f0-9]{64}
-        index('review_sessions_user_id_idx').on(table.userId),
-        index('review_sessions_signal_set_id_idx').on(table.signalSetId),
+        index('signal_deliveries_user_id_idx').on(table.userId),
+        index('signal_deliveries_signal_set_id_idx').on(table.signalSetId),
         /** A free account may hold only one pending delivery; premium deliveries do not block. */
-        uniqueIndex('review_sessions_user_pending_free_uq')
+        uniqueIndex('signal_deliveries_user_pending_free_uq')
             .on(table.userId)
             .where(sql`${table.isPremium} = false AND ${table.isReported} = false`),
-        check('review_sessions_reported_at_consistent', sql`(${table.isReported} = (${table.reportedAt} IS NOT NULL))`),
+        check('signal_deliveries_reported_at_consistent', sql`(${table.isReported} = (${table.reportedAt} IS NOT NULL))`),
         check(
-            'review_sessions_company_valid',
+            'signal_deliveries_company_valid',
             sql`${table.company} IS NULL OR (length(btrim(${table.company})) BETWEEN 1 AND 200)`,
         ),
-        check('review_sessions_project_context_object', sql`jsonb_typeof(${table.projectContext}) = 'object'`),
+        check('signal_deliveries_project_context_object', sql`jsonb_typeof(${table.projectContext}) = 'object'`),
         check(
-            'review_sessions_professional_background_valid',
+            'signal_deliveries_professional_background_valid',
             sql`${table.professionalBackground} IS NULL OR ${inArray(table.professionalBackground, [...reporterProfileConstraints.professionalBackground.enum]).inlineParams()}`,
         ),
         check(
-            'review_sessions_engineering_experience_valid',
+            'signal_deliveries_engineering_experience_valid',
             sql`${table.engineeringExperience} IS NULL OR ${inArray(table.engineeringExperience, [...reporterProfileConstraints.engineeringExperience.enum]).inlineParams()}`,
         ),
         check(
-            'review_sessions_ai_coding_experience_valid',
+            'signal_deliveries_ai_coding_experience_valid',
             sql`${table.aiCodingExperience} IS NULL OR ${inArray(table.aiCodingExperience, [...reporterProfileConstraints.aiCodingExperience.enum]).inlineParams()}`,
         ),
         check(
-            'review_sessions_ai_coding_adoption_valid',
+            'signal_deliveries_ai_coding_adoption_valid',
             sql`${table.aiCodingAdoption} IS NULL OR ${inArray(table.aiCodingAdoption, [...reporterProfileConstraints.aiCodingAdoption.enum]).inlineParams()}`,
         ),
         check(
-            'review_sessions_repository_type_valid',
+            'signal_deliveries_repository_type_valid',
             sql`${table.repositoryType} IS NULL OR ${inArray(table.repositoryType, [...reviewSessionConstraints.repositoryType.enum]).inlineParams()}`,
         ),
         check(
-            'review_sessions_repository_maturity_valid',
+            'signal_deliveries_repository_maturity_valid',
             sql`${table.repositoryMaturity} IS NULL OR ${inArray(table.repositoryMaturity, [...reviewSessionConstraints.repositoryMaturity.enum]).inlineParams()}`,
         ),
         check(
-            'review_sessions_code_origin_valid',
+            'signal_deliveries_code_origin_valid',
             sql`${table.codeOrigin} IS NULL OR ${inArray(table.codeOrigin, [...reviewSessionConstraints.codeOrigin.enum]).inlineParams()}`,
         ),
         check(
-            'review_sessions_repository_relationship_valid',
+            'signal_deliveries_repository_relationship_valid',
             sql`${table.repositoryRelationship} IS NULL OR ${inArray(table.repositoryRelationship, [...reviewSessionConstraints.repositoryRelationship.enum]).inlineParams()}`,
         ),
         check(
-            'review_sessions_identity_source_valid',
+            'signal_deliveries_identity_source_valid',
             sql`${table.modelIdentitySource} IS NULL OR ${inArray(table.modelIdentitySource, [...reviewSessionConstraints.modelIdentitySource.enum]).inlineParams()}`,
         ),
     ],
@@ -140,52 +140,52 @@ export const SignalDeliveries_Table = pgTable(
 export type SignalDelivery_Select = typeof SignalDeliveries_Table.$inferSelect;
 export type SignalDelivery_Insert = typeof SignalDeliveries_Table.$inferInsert;
 `),
-        index('review_sessions_user_id_idx').on(table.userId),
-        index('review_sessions_signal_set_id_idx').on(table.signalSetId),
+        index('signal_deliveries_user_id_idx').on(table.userId),
+        index('signal_deliveries_signal_set_id_idx').on(table.signalSetId),
         /** A free account may hold only one pending delivery; premium deliveries do not block. */
-        uniqueIndex('review_sessions_user_pending_free_uq')
+        uniqueIndex('signal_deliveries_user_pending_free_uq')
             .on(table.userId)
             .where(sql`${table.isPremium} = false AND ${table.isReported} = false`),
-        check('review_sessions_reported_at_consistent', sql`(${table.isReported} = (${table.reportedAt} IS NOT NULL))`),
+        check('signal_deliveries_reported_at_consistent', sql`(${table.isReported} = (${table.reportedAt} IS NOT NULL))`),
         check(
-            'review_sessions_company_valid',
+            'signal_deliveries_company_valid',
             sql`${table.company} IS NULL OR (length(btrim(${table.company})) BETWEEN 1 AND 200)`,
         ),
-        check('review_sessions_project_context_object', sql`jsonb_typeof(${table.projectContext}) = 'object'`),
+        check('signal_deliveries_project_context_object', sql`jsonb_typeof(${table.projectContext}) = 'object'`),
         check(
-            'review_sessions_professional_background_valid',
+            'signal_deliveries_professional_background_valid',
             sql`${table.professionalBackground} IS NULL OR ${inArray(table.professionalBackground, [...reporterProfileConstraints.professionalBackground.enum]).inlineParams()}`,
         ),
         check(
-            'review_sessions_engineering_experience_valid',
+            'signal_deliveries_engineering_experience_valid',
             sql`${table.engineeringExperience} IS NULL OR ${inArray(table.engineeringExperience, [...reporterProfileConstraints.engineeringExperience.enum]).inlineParams()}`,
         ),
         check(
-            'review_sessions_ai_coding_experience_valid',
+            'signal_deliveries_ai_coding_experience_valid',
             sql`${table.aiCodingExperience} IS NULL OR ${inArray(table.aiCodingExperience, [...reporterProfileConstraints.aiCodingExperience.enum]).inlineParams()}`,
         ),
         check(
-            'review_sessions_ai_coding_adoption_valid',
+            'signal_deliveries_ai_coding_adoption_valid',
             sql`${table.aiCodingAdoption} IS NULL OR ${inArray(table.aiCodingAdoption, [...reporterProfileConstraints.aiCodingAdoption.enum]).inlineParams()}`,
         ),
         check(
-            'review_sessions_repository_type_valid',
+            'signal_deliveries_repository_type_valid',
             sql`${table.repositoryType} IS NULL OR ${inArray(table.repositoryType, [...reviewSessionConstraints.repositoryType.enum]).inlineParams()}`,
         ),
         check(
-            'review_sessions_repository_maturity_valid',
+            'signal_deliveries_repository_maturity_valid',
             sql`${table.repositoryMaturity} IS NULL OR ${inArray(table.repositoryMaturity, [...reviewSessionConstraints.repositoryMaturity.enum]).inlineParams()}`,
         ),
         check(
-            'review_sessions_code_origin_valid',
+            'signal_deliveries_code_origin_valid',
             sql`${table.codeOrigin} IS NULL OR ${inArray(table.codeOrigin, [...reviewSessionConstraints.codeOrigin.enum]).inlineParams()}`,
         ),
         check(
-            'review_sessions_repository_relationship_valid',
+            'signal_deliveries_repository_relationship_valid',
             sql`${table.repositoryRelationship} IS NULL OR ${inArray(table.repositoryRelationship, [...reviewSessionConstraints.repositoryRelationship.enum]).inlineParams()}`,
         ),
         check(
-            'review_sessions_identity_source_valid',
+            'signal_deliveries_identity_source_valid',
             sql`${table.modelIdentitySource} IS NULL OR ${inArray(table.modelIdentitySource, [...reviewSessionConstraints.modelIdentitySource.enum]).inlineParams()}`,
         ),
     ],

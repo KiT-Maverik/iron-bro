@@ -35,9 +35,9 @@ export const ReviewChecks_Table = pgTable(
         reportedAt: timestamp('reported_at', { withTimezone: true }),
     },
     (table) => [
-        uniqueIndex('review_checks_session_signal_uq').on(table.signalDeliveryId, table.signalId),
+        uniqueIndex('review_checks_delivery_signal_uq').on(table.signalDeliveryId, table.signalId),
         index('review_checks_signal_id_idx').on(table.signalId),
-        index('review_checks_session_status_idx').on(table.signalDeliveryId, table.checkStatus),
+        index('review_checks_delivery_status_idx').on(table.signalDeliveryId, table.checkStatus),
         check(
             'review_checks_status_valid',
             inArray(table.checkStatus, [...reviewCheckConstraints.checkStatus.enum]).inlineParams(),
