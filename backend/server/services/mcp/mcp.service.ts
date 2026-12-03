@@ -295,6 +295,7 @@ export async function deliverSignals(
             const token = isPremium ? null : randomBytes(32).toString('hex');
             const [created] = await tx.insert(ReviewSessions_Table).values({
                 userId, reviewProfileId: savedProfile?.id ?? null,
+                createdTier: isPremium ? 'premium' : 'free',
                 profileSnapshot: savedProfile ? { ...savedProfile.config, revision: savedProfile.revision } : null,
                 visibility: isPremium ? 'private' : 'unlisted',
                 shareTokenHash: token ? createHash('sha256').update(token).digest('hex') : null,
