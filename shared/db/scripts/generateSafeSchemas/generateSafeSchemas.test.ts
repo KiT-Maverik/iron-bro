@@ -19,13 +19,15 @@ describe('Scripts', () => {
                 cwd: packageRoot,
             });
 
-            assert.match(stdout, /Generated 32 standalone Zod schemas\./);
-            assert.match(stdout, /Wrote 16 generated schema files to/);
+            assert.match(stdout, /Generated 36 standalone Zod schemas\./);
+            assert.match(stdout, /Wrote 18 generated schema files to/);
 
             for (const [fileName, entityName] of [
                 ['signal.schema.ts', 'Signal'],
                 ['signalSet.schema.ts', 'SignalSet'],
                 ['book.schema.ts', 'Book'],
+                ['publication.schema.ts', 'Publication'],
+                ['reviewSessionStatistic.schema.ts', 'ReviewSessionStatistic'],
                 ['reporterProfile.schema.ts', 'ReporterProfile'],
                 ['reviewSession.schema.ts', 'ReviewSession'],
                 ['signalDelivery.schema.ts', 'SignalDelivery'],
@@ -52,11 +54,14 @@ describe('Scripts', () => {
                         'category',
                         'areas',
                         'architectureStyles',
-                        'supportingPublications',
                         'reporter',
                     ]) {
                         assert.ok(content.includes(field), `Missing ${field} from generated ${entityName} schema`);
                     }
+                }
+
+                if (entityName === 'Signal' || entityName === 'SignalProposal') {
+                    assert.ok(!content.includes('supportingPublications'), 'Publication associations must be relational');
                 }
 
                 if (entityName === 'Signal') {
@@ -76,11 +81,22 @@ describe('Scripts', () => {
                         !content.includes('catalogVersion'),
                         'Obsolete catalogVersion field in review-session schema',
                     );
-                    for (const field of ['userId', 'createdTier', 'status', 'visibility', 'resultsSnapshot']) {
+                    for (const field of ['userId', 'createdTier', 'status', 'visibility']) {
                         assert.ok(content.includes(field), `Missing ${field} from review-session schema`);
                     }
+                    assert.ok(!content.includes('resultsSnapshot'), 'Review metrics must live in relational statistics');
                 }
 
+                if (entityName === 'Publication') {
+                    for (const field of ['slug', 'title', 'type', 'year', 'authors']) {
+                        assert.ok(content.includes(field), `Missing ${field} from publication schema`);
+                    }
+                }
+                if (entityName === 'ReviewSessionStatistic') {
+                    for (const field of ['reviewSessionId', 'parameter', 'value', 'count']) {
+                        assert.ok(content.includes(field), `Missing ${field} from review-session-statistics schema`);
+                    }
+                }
                 if (entityName === 'SignalDelivery') {
                     for (const field of [
                         'idempotencyKey',
