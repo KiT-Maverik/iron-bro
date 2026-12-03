@@ -1,5 +1,6 @@
 import { and, asc, count, eq, gt, sql } from 'drizzle-orm';
 import { createHash, randomBytes } from 'node:crypto';
+import { supportingPublicationsProjection } from '../signals/supportingPublications.projection.js';
 import { sampleSignals, type SamplingMode } from './sampleSignals.js';
 import { issuanceFingerprint, parseReplayResponse } from './issuanceIdempotency.js';
 import { buildSignalPredicates } from './signalPredicates.js';
@@ -11,6 +12,8 @@ import {
     ReviewSessions_Table,
     PrivateSignalSets_Table,
     SignalProposals_Table,
+    Publications_Table,
+    SignalProposalPublications_Table,
     Signals_Table,
     SignalStatistics_Table,
     Subscriptions_Table,
@@ -60,7 +63,7 @@ const projection = {
     detection: Signals_Table.detection,
     remediation: Signals_Table.remediation,
     exceptions: Signals_Table.exceptions,
-    supportingPublications: Signals_Table.supportingPublications,
+    supportingPublications: supportingPublicationsProjection,
     reporter: Signals_Table.reporter,
 } as const;
 

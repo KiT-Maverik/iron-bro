@@ -4,7 +4,6 @@ import {
     ReviewProjectContextPatch_Schema,
     SignalDelivery_Select_Schema,
     signalConstraints,
-    supportingPublicationConstraints,
     signalReporterConstraints,
     Signal_Select_Schema,
     technologyFacetKeys,
@@ -35,7 +34,6 @@ const signalFields = Signal_Select_Schema.pick({
     detection: true,
     remediation: true,
     exceptions: true,
-    supportingPublications: true,
     reporter: true,
 });
 
@@ -44,22 +42,22 @@ const signalFields = Signal_Select_Schema.pick({
  * authoring validator in @iron-bro/db/safe performs additional provenance checks.
  * Keep custom Zod refinements OUT of tool-advertised JSON schemas.
  */
-export const McpPublication_Schema = z
-    .object({
-        title: z
-            .string()
-            .min(supportingPublicationConstraints.title.minLength)
-            .max(supportingPublicationConstraints.title.maxLength)
-            .regex(signalReporterConstraints.firstName.regex)
-            .describe('Title of a publicly accessible supporting publication.'),
-        link: z
-            .url()
-            .max(supportingPublicationConstraints.link.maxLength)
-            .regex(/^https?:\/\//i)
-            .describe('HTTP(S) publication link, at most 2048 characters; no embedded credentials.'),
-    })
-    .strict()
-    .describe('Source citation; does not imply that the publisher endorses the finding.');
+/** Bibliographic source linked to a published signal, never an endorsement. */
+export const McpPublication_Schema = z.object({
+    id: z.uuid(),
+    type: z.enum(['book', 'article']),
+    title: z.string().trim().min(1).max(300),
+    url: z.url().regex(/^https?:\/\//i).nullable(),
+    year: z.number().int().min(1).max(9999).nullable(),
+    publisher: z.string().min(1).max(300).nullable(),
+    authors: z.array(z.string().min(1).max(200)).nullable(),
+}).strict();
+export const McpPublicationInput_Schema = McpPublication_Schema.omit({id:true}).safeExtend({
+    url: z.url().regex(/^https?:\/\//i).nullable().optional(),
+    year: z.number().int().min(1).max(9999).nullable().optional(),
+    publisher: z.string().min(1).max(300).nullable().optional(),
+    authors: z.array(z.string().min(1).max(200)).max(30).nullable().optional(),
+});
 
 export const McpReporter_Schema = z
     .object({
@@ -88,6 +86,7 @@ export const McpReporter_Schema = z
 
 export const McpSignal_Schema = signalFields
     .safeExtend({
+        supportingPublications: z.array(McpPublication_Schema).describe('Linked sources; empty if none were disclosed.'),
         code: z
             .string()
             .regex(/^[A-Z]{3}-[0-9]{3,}$/)
