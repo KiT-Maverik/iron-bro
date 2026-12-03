@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getSiteOrigin } from '../seo/siteOrigin';
 import { homeStructuredData, serializeStructuredData } from '../seo/structuredData';
 import { homePageContent as content } from '../content/home.content';
+import { useCasesContent } from '../content/useCases.content';
 import { CopyAgentPromptButton } from './_components/CopyAgentPromptButton';
 import { SiteFooter, SiteHeader } from './_components/SiteChrome';
 import styles from './page.module.css';
@@ -162,6 +163,42 @@ export default function HomePage() {
                                     <p>{step.description}</p>
                                 </article>
                             ))}
+                        </div>
+                    </div>
+                </section>
+
+                <section
+                    className={styles.useCasesPreview}
+                    id={content.useCases.id}
+                    aria-labelledby={content.useCases.titleId}
+                >
+                    <div className={styles.container}>
+                        <div className={styles.kicker}>{content.useCases.eyebrow}</div>
+                        <h2 id={content.useCases.titleId}>
+                            {content.useCases.title.primary}
+                            <br />
+                            <span>{content.useCases.title.accent}</span>
+                        </h2>
+                        <p className={styles.useCasesPreviewIntro}>{content.useCases.intro}</p>
+                        <div className={styles.useCasesPreviewCards}>
+                            {useCasesContent.items
+                                .filter((item) => content.useCases.featuredIds.some((id) => id === item.id))
+                                .map((item) => (
+                                    <article className={styles.useCasePreviewCard} key={item.id}>
+                                        <span className={styles.useCasePreviewIndex}>{item.index}</span>
+                                        <h3>{item.title}</h3>
+                                        <p className={styles.useCasePreviewHook}>{item.hook}</p>
+                                        <p>{item.value}</p>
+                                        <a href={`/use-cases#${item.id}`}>
+                                            Read this use case <span aria-hidden="true">↗</span>
+                                        </a>
+                                    </article>
+                                ))}
+                        </div>
+                        <div className={styles.useCasesPreviewAction}>
+                            <a href={content.useCases.action.href}>
+                                {content.useCases.action.label} <span aria-hidden="true">↗</span>
+                            </a>
                         </div>
                     </div>
                 </section>
