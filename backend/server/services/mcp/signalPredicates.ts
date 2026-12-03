@@ -39,4 +39,3 @@ export const buildSignalPredicates = (input: McpSignalQuery, privateSetId: strin
     }
     return result;
 };
-

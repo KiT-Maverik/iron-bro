@@ -50,6 +50,9 @@ export async function getAuthenticatedCiResults(token: string, reviewSessionId: 
         gt(ReviewCiTokens_Table.expiresAt, new Date()),
     )).limit(1);
     if (!record) throw new McpHttpError(401, 'UNAUTHORIZED', 'Invalid, expired or revoked review access token');
+    // A token is a read credential, not a perpetual subscription. Active Premium
+    // is required for every CI Quality Gate read, including already-issued tokens.
+    await requireActivePremium(record.userId);
     const response = await getReviewSession({ reviewSessionId: record.reviewSessionId }, record.userId);
     return {
         state: response.review.status !== 'completed' ? 'incomplete'

@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const CreateReviewCiToken_Input_Schema = z.object({
     reviewSessionId: z.uuid().describe('Your existing logical review UUID; the token will be scoped to exactly this review.'),
     expiresInDays: z.number().int().min(1).max(365).optional().describe('Expiration 1–365 days; defaults to 30 days.'),
-}).strict().describe('Issue a single-review read-only CI credential, returned ONCE. Store as a CI secret; never upload as source or report.');
+}).strict().describe('Issue a Premium-only single-review read-only CI credential, returned ONCE. Active Premium is required both when issuing and when using this token. Store as a CI secret; never upload as source or report.');
 export const CreateReviewCiToken_Output_Schema = z.object({
     tokenId: z.uuid().describe('Identifier used to revoke this token later; not an access credential.'),
     token: z.string().regex(/^ibci_[a-f0-9]{64}$/).describe('Secret bearer credential displayed exactly once; never share or log.'),
