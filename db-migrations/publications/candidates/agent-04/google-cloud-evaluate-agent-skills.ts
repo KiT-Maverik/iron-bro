@@ -6,7 +6,6 @@ const publication = {
     type: 'article',
     title: "Evaluate agent skills before they bloat your context window",
     url: "https://cloud.google.com/blog/topics/developers-practitioners/evaluate-agent-skills-before-they-bloat-your-context-window",
-    year: 2026,
 } satisfies PublicationSeed;
 
 export default publication;

@@ -6,7 +6,6 @@ const publication = {
     type: 'article',
     title: "Tests as data",
     url: "https://martinfowler.com/articles/tests-as-data.html",
-    year: 2026,
 } satisfies PublicationSeed;
 
 export default publication;

@@ -6,7 +6,6 @@ const publication = {
     type: 'article',
     title: "Ten Months with Copilot Coding Agent in dotnet/runtime",
     url: "https://devblogs.microsoft.com/dotnet/ten-months-with-cca-in-dotnet-runtime/",
-    year: 2026,
 } satisfies PublicationSeed;
 
 export default publication;

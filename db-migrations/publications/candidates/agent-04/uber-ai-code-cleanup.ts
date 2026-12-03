@@ -6,7 +6,6 @@ const publication = {
     type: 'article',
     title: "Using AI to Delete Code: Agentic Tech Debt Cleanup at Uber",
     url: "https://www.uber.com/us/en/blog/ai-code-cleanup/",
-    year: 2026,
 } satisfies PublicationSeed;
 
 export default publication;
