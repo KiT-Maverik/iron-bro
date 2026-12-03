@@ -1,6 +1,6 @@
 -- Run after creating the Drizzle schema on a NEW, EMPTY database.
--- Also invoked logically by the populated-database migration below (same definitions).
--- Run in a transaction. Safe to repeat; counter values never decrease.
+-- This is a fresh-schema bootstrap ONLY. No legacy data, counter backfill or ID conversion.
+-- Install before permitting the first published signal INSERT.
 BEGIN;
 
 CREATE TABLE IF NOT EXISTS signal_category_counters (
@@ -8,11 +8,18 @@ CREATE TABLE IF NOT EXISTS signal_category_counters (
     last_index bigint NOT NULL CHECK (last_index >= 0)
 );
 
--- Match the persisted maximum, never reinitialize a category at zero.
-INSERT INTO signal_category_counters (category, last_index)
-SELECT category, max("index")::bigint FROM signals GROUP BY category
-ON CONFLICT (category) DO UPDATE
-SET last_index = GREATEST(signal_category_counters.last_index, EXCLUDED.last_index);
+-- Fail rather than silently fabricating historical indices if someone runs
+-- the bootstrap on a populated database. Empty databases are the only target.
+DO $
+BEGIN
+    IF EXISTS (SELECT 1 FROM signals) THEN
+        RAISE EXCEPTION 'Signal index bootstrap requires an empty signals table';
+    END IF;
+    IF EXISTS (SELECT 1 FROM signal_category_counters) THEN
+        RAISE EXCEPTION 'Signal index bootstrap requires an empty counter table';
+    END IF;
+END;
+$;
 
 CREATE OR REPLACE FUNCTION signals_allocate_index() RETURNS trigger
 LANGUAGE plpgsql AS $$
