@@ -7,7 +7,6 @@ import {
     Signals_Table,
     SignalSets_Table,
     Books_Table,
-    SignalBooks_Table,
     SignalProposals_Table,
     Subscriptions_Table,
     Users_Table,
@@ -36,7 +35,6 @@ const attributionOverrides = {
 export const Signal_Schemas = fromTable('Signal', Signals_Table, attributionOverrides);
 export const SignalSet_Schemas = fromTable('SignalSet', SignalSets_Table);
 export const Book_Schemas = fromTable('Book', Books_Table);
-export const SignalBook_Schemas = fromTable('SignalBook', SignalBooks_Table);
 export const ReviewSession_Schemas = fromTable('ReviewSession', ReviewSessions_Table, {
     insert: { projectContext: ReviewProjectContextPatch_Schema.optional() },
     select: { projectContext: ReviewProjectContextPatch_Schema },
