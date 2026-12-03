@@ -11,6 +11,7 @@ export const createApiQueryClient = (): QueryClient =>
             queries: {
                 gcTime: 5 * 60 * 1000,
                 retry: 1,
+                refetchOnWindowFocus: false,
                 staleTime: 60 * 1000,
             },
         },

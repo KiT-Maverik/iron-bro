@@ -21,7 +21,8 @@
         "test:mocks": "tsx --test mocks/*.test.ts",
         "msw:init": "msw init public",
         "test:seo": "tsx --test seo/*.test.ts",
-        "deps:build": "npm run -w @iron-bro/db app:build && npm run -w @iron-bro/contracts app:build && npm run -w @iron-bro/api app:build && npm run -w @iron-bro/api-hooks app:build"
+        "deps:build": "npm run -w @iron-bro/db app:build && npm run -w @iron-bro/contracts app:build && npm run -w @iron-bro/api app:build && npm run -w @iron-bro/api-hooks app:build",
+        "test:seo:smoke": "node scripts/verify-indexable-html.mjs"
     },
     "dependencies": {
         "@iron-bro/api": "^0.1.0",
