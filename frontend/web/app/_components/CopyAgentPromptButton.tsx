@@ -34,6 +34,7 @@ export function CopyAgentPromptButton({
     const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
     const [manualPrompt, setManualPrompt] = useState<string | null>(null);
     const [previewPrompt, setPreviewPrompt] = useState('');
+    const [previewOpen, setPreviewOpen] = useState(false);
     const dialogRef = useRef<HTMLDialogElement>(null);
 
     function buildPrompt() {
@@ -49,7 +50,7 @@ export function CopyAgentPromptButton({
             setManualPrompt(null);
             setStatus('copied');
         } catch {
-            if (!dialogRef.current?.open) {
+            if (!previewOpen) {
                 setManualPrompt(prompt);
             }
             setStatus('failed');
@@ -59,6 +60,7 @@ export function CopyAgentPromptButton({
     function preview() {
         setPreviewPrompt(buildPrompt());
         setStatus('idle');
+        setPreviewOpen(true);
         dialogRef.current?.showModal();
     }
 
@@ -83,7 +85,7 @@ export function CopyAgentPromptButton({
                 {previewAction.label}
             </button>
 
-            {status === 'copied' && !dialogRef.current?.open && (
+            {status === 'copied' && !previewOpen && (
                 <span className={styles.copyStatus} role="status">
                     {action.successMessage}
                 </span>
@@ -105,6 +107,7 @@ export function CopyAgentPromptButton({
                 ref={dialogRef}
                 aria-labelledby="prompt-preview-title"
                 aria-describedby="prompt-preview-description"
+                onClose={() => setPreviewOpen(false)}
             >
                 <div className={styles.promptDialogHeader}>
                     <div className={styles.promptDialogEyebrow}>{previewAction.eyebrow}</div>
