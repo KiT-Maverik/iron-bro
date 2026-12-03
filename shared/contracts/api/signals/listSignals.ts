@@ -42,7 +42,8 @@ export const SignalListCursor_Schema = z.string().min(4).max(4096).refine((curso
 export function makeListCursor(row: { category: string; index: number; id: string }, filters: CursorFilters): string {
     const payload = CursorPayload_Schema.parse({
         v: 1,
-        after: row,
+        // Project only the cursor position: callers may provide a full signal row.
+        after: { category: row.category, index: row.index, id: row.id },
         filters: {
             category: filters.category ?? null,
             area: filters.area ?? null,

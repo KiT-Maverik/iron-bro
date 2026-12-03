@@ -133,7 +133,7 @@ test('sitemap discovers only opt-in public reporter IDs from the API', async () 
                 id,
                 firstName: 'Test',
                 lastName: 'Contributor',
-                linkedinUrl: 'https://www.linkedin.com/in/test-contributor',
+                linkedinId: 'test-contributor',
                 publishedSignalCount: 2,
             })),
             total: ids.length,
