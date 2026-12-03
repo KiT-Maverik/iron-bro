@@ -1,3 +1,4 @@
+export { signalCategoryLabels } from '@iron-bro/db/safe';
 import { z } from 'zod';
 import { Signal_Select_Schema } from '@iron-bro/db/safe';
 import { McpSignal_Schema } from '../../mcp/common';
