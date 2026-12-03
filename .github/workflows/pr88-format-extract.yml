@@ -1,0 +1,46 @@
+name: PR88 formatting export (temporary)
+
+on:
+    push:
+        branches: [feat/signal-set-slug-index-20261203]
+
+permissions:
+    contents: read
+
+jobs:
+    format:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+
+            - name: Install locked dependencies
+              run: npm ci --no-audit --no-fund
+
+            - name: Format PR changes in ephemeral runner workspace
+              env:
+                  FORMAT_BASE_BRANCH: develop
+              run: node scripts/ci/check-format.mjs --write
+
+            - name: Export modified file contents for controlled Git commit
+              run: |
+                  node --input-type=module <<'NODE'
+                  import { execFileSync } from 'node:child_process';
+                  import { readFileSync } from 'node:fs';
+                  const files = execFileSync('git', ['diff', '--name-only', '-z', 'HEAD'], { encoding: 'utf8' })
+                      .split('\0').filter(Boolean);
+                  for (const file of files) {
+                      if (file === '.github/workflows/pr88-format-extract.yml') continue;
+                      console.log('FORMAT_PAYLOAD:' + JSON.stringify({ path: file, content: readFileSync(file, 'utf8') }));
+                  }
+                  console.log('FORMATTED_FILE_COUNT:' + files.length);
+                  NODE
