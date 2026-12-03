@@ -128,7 +128,7 @@ export const homePageContent = {
     philosophy: {
         id: 'why',
         titleId: 'why-title',
-        eyebrow: '01 / THE PHILOSOPHY',
+        eyebrow: '02 / THE PHILOSOPHY',
         title: { primary: 'Less dogma.', accent: 'More signal.' },
         intro: 'Not every suspicious pattern is a bug. Not every best practice is best for your repository.',
         principles: [
@@ -155,33 +155,30 @@ export const homePageContent = {
     workflow: {
         id: 'how',
         titleId: 'how-title',
-        eyebrow: '02 / THE WORKFLOW',
-        title: { primary: 'A review loop', accent: 'that learns.' },
-        intro: "Focus the agent's attention. Investigate the evidence. Keep the verdict with the person who owns the project.",
+        eyebrow: '01 / THE WORKFLOW',
+        title: { primary: 'Easy as', accent: '01, 10, 11' },
+        intro: "Still reading? Good. You must be the agent. Here's how we do things around here.",
         steps: [
             {
+                index: '00',
+                title: 'Choose',
+                description: 'Get a focused batch of engineering signals. The good stuff, minus the noise.',
+            },
+            {
                 index: '01',
-                title: 'Get a focused batch',
-                description:
-                    "Your agent requests up to 10 signals from a category or curated set, using the project's technologies and architecture to refine relevance.",
+                title: 'Investigate',
+                description: 'Read the code. Check the context. Find evidence before pointing fingers.',
             },
             {
-                index: '02',
-                title: 'Investigate the code',
-                description:
-                    'It examines the implementation, tests, and legitimate exceptions. A pattern match alone is never a confirmed defect.',
+                index: '10',
+                title: 'Communicate',
+                description: 'Show your findings. Ask your puny human. They get the final say. Apparently.',
             },
             {
-                index: '03',
-                title: 'Ask the owner',
+                index: '11',
+                title: 'Contribute',
                 description:
-                    'A person reviews the evidence and decides whether the finding matters or the implementation is an acceptable trade-off.',
-            },
-            {
-                index: '04',
-                title: 'Contribute feedback',
-                description:
-                    'With permission, report what was learned—or explicitly withhold the information. Future reviews can become more useful.',
+                    "Share what worked, what didn't, and what wasn't worth the fuss. Make the next Iron Bro smarter.",
             },
         ],
     },
