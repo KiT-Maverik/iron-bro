@@ -48,6 +48,25 @@ ALTER TABLE signal_deliveries ADD COLUMN review_profile_id UUID REFERENCES revie
 ALTER TABLE signal_deliveries ADD COLUMN selection_snapshot JSONB;
 CREATE INDEX signal_deliveries_review_session_idx ON signal_deliveries(review_session_id);
 CREATE INDEX signal_deliveries_review_profile_idx ON signal_deliveries(review_profile_id);
+CREATE TABLE private_signal_sets (
+ id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+ user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ name TEXT NOT NULL, description TEXT,
+ revision INTEGER NOT NULL DEFAULT 1,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ CONSTRAINT private_sets_name_valid CHECK (length(btrim(name)) BETWEEN 1 AND 120),
+ CONSTRAINT private_sets_description_valid CHECK (description IS NULL OR length(btrim(description)) BETWEEN 1 AND 500),
+ CONSTRAINT private_sets_revision_positive CHECK (revision > 0)
+);
+CREATE UNIQUE INDEX private_sets_owner_name_uq ON private_signal_sets(user_id,name);
+CREATE INDEX private_sets_owner_updated_idx ON private_signal_sets(user_id,updated_at);
+CREATE TABLE private_signal_set_members (
+ set_id UUID NOT NULL REFERENCES private_signal_sets(id) ON DELETE CASCADE,
+ signal_id TEXT NOT NULL REFERENCES signals(id) ON DELETE RESTRICT,
+ PRIMARY KEY (set_id, signal_id)
+);
+CREATE INDEX private_set_members_signal_idx ON private_signal_set_members(signal_id);
 COMMIT;
 -- Existing legacy deliveries have review_session_id NULL by design.
 -- Free pending unique index remains attached to signal_deliveries.

@@ -13,3 +13,5 @@ export type { SignalSourceCount } from './signalSourceCounts.view';
 export type { SignalStatistic_Select, SignalStatistic_Insert } from './signalStatistics.table';
 
 export type { ReporterProfile_Select, ReporterProfile_Insert } from './reporterProfile.table';
+
+export type { PrivateSignalSet_Select, PrivateSignalSet_Insert } from './privateSignalSet.table';

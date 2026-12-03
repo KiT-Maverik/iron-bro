@@ -7,6 +7,8 @@ import {
     SignalDeliveries_Table,
     ReviewProfiles_Table,
     ReviewSessions_Table,
+    PrivateSignalSets_Table,
+    PrivateSignalSetMembers_Table,
     SignalProposals_Table,
     Signals_Table,
     SignalStatistics_Table,
@@ -18,6 +20,7 @@ import {
     syncReviewReportedState,
 } from '@iron-bro/db/restricted';
 import { technologyFacetKeys } from '@iron-bro/db/safe';
+import { z } from 'zod';
 import {
     AddSignalApi_Response_Schema,
     GetSignalsApi_Response_Schema,
@@ -59,15 +62,23 @@ const projection = {
 } as const;
 
 /** DB filters are parameterized. Category and set membership can be intersected. */
-const buildPredicates = (input: GetSignalsApi_Request): SQL[] => {
+const buildPredicates = (input: GetSignalsApi_Request, privateSetId: string | null = null): SQL[] => {
     const result: SQL[] = [];
     if (input.category) result.push(eq(Signals_Table.category, input.category));
     if (input.area) result.push(sql`${input.area} = ANY(${Signals_Table.areas})`);
-    if (input.setId)
-        result.push(sql`${Signals_Table.id} IN (
-    SELECT unnest(${SignalSets_Table.signalIds}) FROM ${SignalSets_Table}
-    WHERE ${SignalSets_Table.id} = ${input.setId}
-  )`);
+    if (input.setId) {
+        if (privateSetId) {
+            result.push(sql`${Signals_Table.id} IN (
+                SELECT ${PrivateSignalSetMembers_Table.signalId} FROM ${PrivateSignalSetMembers_Table}
+                WHERE ${PrivateSignalSetMembers_Table.setId} = ${privateSetId}::uuid
+            )`);
+        } else {
+            result.push(sql`${Signals_Table.id} IN (
+                SELECT unnest(${SignalSets_Table.signalIds}) FROM ${SignalSets_Table}
+                WHERE ${SignalSets_Table.id} = ${input.setId}
+            )`);
+        }
+    }
     if (input.architectureStyles?.length) {
         result.push(sql`(${Signals_Table.architectureStyles} && ${input.architectureStyles}::text[]
       OR 'agnostic' = ANY(${Signals_Table.architectureStyles}))`);
@@ -213,16 +224,22 @@ export async function deliverSignals(
         const cursorFilters = { ...effective, ...(savedProfile ? { profileFingerprint: `${savedProfile.id}:${savedProfile.revision}` } : {}) };
         const after = savedProfile ? readSignalCursor(cursorFilters) : standaloneAfter;
 
+        let privateSetId: string | null = null;
         if (effective.setId) {
-            const [set] = await tx
-                .select({ id: SignalSets_Table.id })
-                .from(SignalSets_Table)
-                .where(eq(SignalSets_Table.id, effective.setId))
-                .limit(1);
-            if (!set)
-                throw new McpHttpError(404, 'SET_NOT_FOUND', 'Signal set not found; call get_sets to discover IDs');
+            const [curated] = await tx.select({ id: SignalSets_Table.id }).from(SignalSets_Table)
+                .where(eq(SignalSets_Table.id, effective.setId)).limit(1);
+            if (!curated) {
+                if (!z.uuid().safeParse(effective.setId).success)
+                    throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
+                const [owned] = await tx.select({ id: PrivateSignalSets_Table.id }).from(PrivateSignalSets_Table)
+                    .where(and(eq(PrivateSignalSets_Table.id, effective.setId),
+                        eq(PrivateSignalSets_Table.userId, userId))).limit(1);
+                if (!owned) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
+                if (!isPremium) throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'Premium required for private sets');
+                privateSetId = owned.id;
+            }
         }
-        const predicates = buildPredicates(effective);
+        const predicates = buildPredicates(effective, privateSetId);
         // Exact matching count ignores the cursor. It is a live count, not a frozen catalog snapshot.
         const [totals] = await tx
             .select({ totalMatches: count() })
@@ -289,7 +306,7 @@ export async function deliverSignals(
         const [session] = await tx
             .insert(SignalDeliveries_Table)
             .values({
-                userId, isPremium, signalSetId: effective.setId ?? null,
+                userId, isPremium, signalSetId: privateSetId ? null : effective.setId ?? null,
                 reviewSessionId: logicalReview?.id ?? null,
                 reviewProfileId: savedProfile?.id ?? null,
                 selectionSnapshot: { filters: effective, profileRevision: savedProfile?.revision ?? null,
@@ -328,7 +345,7 @@ export async function deliverSignals(
             ? GetSampledSignalsApi_Response_Schema.parse(result)
             : logicalReview ? GetReviewSignalsApi_Response_Schema.parse(result)
             : isPremium ? GetSignalsPremiumApi_Response_Schema.parse(result) : GetSignalsApi_Response_Schema.parse(result);
-        if (effective.setId) {
+        if (effective.setId && !privateSetId) {
             // Count each successfully issued page, without agent/session/cursor deduplication.
             // The upsert shares the delivery transaction and increments atomically.
             await tx

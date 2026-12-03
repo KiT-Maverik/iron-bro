@@ -20,3 +20,6 @@ export type { SignalAttribution, SignalSupportingPublication, SignalReporter } f
 export { SignalAuthoring_Schema, SignalProposalAuthoring_Schema } from './signalAuthoring.schema';
 
 export * from './generated/reporterProfile.schema';
+
+export * from './generated/privateSignalSet.schema';
+export * from './generated/privateSignalSetMember.schema';
