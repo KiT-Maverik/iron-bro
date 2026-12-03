@@ -6,7 +6,7 @@ import { check, index, pgTable, text, timestamp, uuid, jsonb } from 'drizzle-orm
 
 import { signalProposalConstraints } from '../constants/signalProposal.constraints.js';
 
-import { SignalCategory_Enum, Signals_Table } from './signal.table';
+import { SignalArea_Enum, SignalCategory_Enum, Signals_Table } from './signal.table';
 import { ReporterProfiles_Table } from './reporterProfile.table';
 
 /** Editorial inbox; proposals never become published signals without approval. */
@@ -19,10 +19,8 @@ export const SignalProposals_Table = pgTable(
         name: text('name').notNull(),
         summary: text('summary').notNull(),
         source: text('source', { enum: signalProposalConstraints.source.enum }).notNull(),
-        categories: SignalCategory_Enum('categories')
-            .array()
-            .notNull()
-            .default(sql`ARRAY[]::signal_category[]`),
+        category: SignalCategory_Enum('category').notNull(),
+        areas: SignalArea_Enum('areas').array().notNull(),
         architectureStyles: text('architecture_styles')
             .array()
             .$type<ArchitectureStyleArray>()
@@ -78,6 +76,8 @@ export const SignalProposals_Table = pgTable(
     (table) => [
         index('signal_proposals_status_created_idx').on(table.status, table.createdAt),
         index('signal_proposals_reporter_user_idx').on(table.reporterUserId),
+        check('signal_proposals_areas_nonempty', sql`cardinality(${table.areas}) > 0`),
+        check('signal_proposals_cross_cutting_exclusive', sql`NOT ('cross-cutting' = ANY(${table.areas})) OR cardinality(${table.areas}) = 1`),
         check(
             'signal_proposals_status_valid',
             inArray(table.status, [...signalProposalConstraints.status.enum]).inlineParams(),

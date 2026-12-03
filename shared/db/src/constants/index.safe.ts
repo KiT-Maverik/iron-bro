@@ -1,5 +1,9 @@
 export {
     signalConstraints,
+    signalCategoryValues,
+    signalAreaValues,
+    signalCategoryCodeByCategory,
+    SignalCategoryCode,
     technologyFacetKeys,
     supportingPublicationConstraints,
     signalReporterConstraints,
@@ -7,6 +11,8 @@ export {
 export { signalBookRelationships } from './book.constraints.js';
 export type { SignalBookRelationship } from './book.constraints.js';
 export type {
+    SignalCategory,
+    SignalArea,
     TechnologyFacetKey,
     KnownTechnologyFacetValue,
     TechnologyFacetValue,

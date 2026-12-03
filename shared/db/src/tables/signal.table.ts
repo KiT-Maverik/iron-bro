@@ -4,11 +4,12 @@ import type { SignalReporter, SignalSupportingPublication } from '../schemas/sig
 import { inArray, sql } from 'drizzle-orm';
 import { check, index, pgEnum, pgTable, text, timestamp, jsonb, uuid } from 'drizzle-orm/pg-core';
 
-import { signalConstraints } from '../constants/signal.constraints.js';
+import { signalCategoryValues, signalAreaValues, signalConstraints } from '../constants/signal.constraints.js';
 import { ReporterProfiles_Table } from './reporterProfile.table.js';
 
-/** Stable, editorially controlled categories; technology facets remain open text arrays. */
-export const SignalCategory_Enum = pgEnum('signal_category', signalConstraints.categories.items.enum);
+/** Primary problem category and independent review surface(s). */
+export const SignalCategory_Enum = pgEnum('signal_primary_category', signalCategoryValues);
+export const SignalArea_Enum = pgEnum('signal_area', signalAreaValues);
 
 /** A review signal is an investigation hint, not an automatically confirmed defect. */
 export const Signals_Table = pgTable(
@@ -18,10 +19,8 @@ export const Signals_Table = pgTable(
         name: text('name').notNull(),
         summary: text('summary').notNull(),
         source: text('source', { enum: signalConstraints.source.enum }).notNull(),
-        categories: SignalCategory_Enum('categories')
-            .array()
-            .notNull()
-            .default(sql`ARRAY[]::signal_category[]`),
+        category: SignalCategory_Enum('category').notNull(),
+        areas: SignalArea_Enum('areas').array().notNull(),
         architectureStyles: text('architecture_styles')
             .array()
             .$type<ArchitectureStyleArray>()
@@ -79,6 +78,9 @@ export const Signals_Table = pgTable(
     },
     (table) => [
         index('signals_reporter_user_idx').on(table.reporterUserId),
+        index('signals_category_idx').on(table.category),
+        check('signals_areas_nonempty', sql`cardinality(${table.areas}) > 0`),
+        check('signals_cross_cutting_exclusive', sql`NOT ('cross-cutting' = ANY(${table.areas})) OR cardinality(${table.areas}) = 1`),
         check(
             'signals_supporting_publications_array',
             sql`${table.supportingPublications} IS NULL OR jsonb_typeof(${table.supportingPublications}) = 'array'`,
