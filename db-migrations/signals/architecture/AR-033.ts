@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'tier-scale-out-leaves-a-shared-persistence-bottleneck',
     name: 'Tier Scale-Out Leaves a Shared Persistence Bottleneck',
-    summary: 'Application-tier replication is used to address load while a measured shared datastore constraint still limits throughput.',
+    summary:
+        'Application-tier replication is used to address load while a measured shared datastore constraint still limits throughput.',
     source: 'ai',
     category: SignalCategoryCode.PRF,
     areas: ['backend', 'database'],

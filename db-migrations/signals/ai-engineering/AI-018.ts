@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'agent-tool-executor-has-no-explicit-dependency-contract',
     name: 'Agent Tool Executor Has No Explicit Dependency Contract',
-    summary: 'The tool-call scheduler relies on returned list order or concurrent execution despite known data/state dependencies between tool operations.',
+    summary:
+        'The tool-call scheduler relies on returned list order or concurrent execution despite known data/state dependencies between tool operations.',
     source: 'ai',
     category: SignalCategoryCode.CRS,
     areas: ['agent-workflows', 'api'],

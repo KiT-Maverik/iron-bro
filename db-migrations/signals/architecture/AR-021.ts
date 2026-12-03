@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'uncontrolled-wildcard-exports',
     name: 'Uncontrolled Wildcard Exports',
-    summary: 'Wildcard exports unintentionally widen a supported package API when exposed entrypoints re-export internal symbols.',
+    summary:
+        'Wildcard exports unintentionally widen a supported package API when exposed entrypoints re-export internal symbols.',
     source: 'human',
     category: SignalCategoryCode.ARC,
     areas: ['api', 'repository'],

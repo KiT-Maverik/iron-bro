@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'stable-components-constrained-by-volatile-dependencies',
     name: 'Stable Components Constrained by Volatile Dependencies',
-    summary: 'A heavily depended-on component points at change-prone implementation modules, spreading avoidable coordination and release pressure into otherwise stable consumers.',
+    summary:
+        'A heavily depended-on component points at change-prone implementation modules, spreading avoidable coordination and release pressure into otherwise stable consumers.',
     source: 'ai',
     category: SignalCategoryCode.ARC,
     areas: ['repository', 'dependencies'],

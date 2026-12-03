@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'unjustified-backward-compatibility',
     name: 'Unjustified Backward Compatibility',
-    summary: 'Obsolete interfaces and compatibility layers are preserved despite absent external compatibility requirements.',
+    summary:
+        'Obsolete interfaces and compatibility layers are preserved despite absent external compatibility requirements.',
     source: 'human',
     category: SignalCategoryCode.MNT,
     areas: ['repository', 'api'],

@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'runtime-components-updated-without-compatibility-contract',
     name: 'Runtime Components Updated Without Compatibility Contract',
-    summary: 'Coupled runtime components or persisted data are deployed and activated independently despite incompatible versions being able to coexist.',
+    summary:
+        'Coupled runtime components or persisted data are deployed and activated independently despite incompatible versions being able to coexist.',
     source: 'ai',
     category: SignalCategoryCode.RLB,
     areas: ['frontend'],

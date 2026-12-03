@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'agent-handoff-output-bypasses-routing-or-authorization-validation',
     name: 'Agent Handoff Output Bypasses Routing or Authorization Validation',
-    summary: 'A receiving agent or tool accepts peer-generated routing, identity or action data as trusted control input without application-side validation.',
+    summary:
+        'A receiving agent or tool accepts peer-generated routing, identity or action data as trusted control input without application-side validation.',
     source: 'ai',
     category: SignalCategoryCode.SEC,
     areas: ['agent-workflows', 'api'],

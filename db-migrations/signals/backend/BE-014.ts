@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'transactional-retry-replays-only-a-failed-step',
     name: 'Transactional Retry Replays Only a Failed Step',
-    summary: 'Retry logic repeats a single statement of a multi-step transaction without restarting the transaction-level unit of work after a conflict or abort.',
+    summary:
+        'Retry logic repeats a single statement of a multi-step transaction without restarting the transaction-level unit of work after a conflict or abort.',
     source: 'ai',
     category: SignalCategoryCode.CRS,
     areas: ['database', 'backend'],

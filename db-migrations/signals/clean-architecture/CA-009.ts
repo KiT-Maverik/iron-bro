@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'embedded-application-policy-coupled-to-device-or-rtos-details',
     name: 'Embedded Application Policy Coupled to Device or RTOS Details',
-    summary: 'Reusable embedded processing directly imports device registers, chip-specific compiler constructs or OS APIs, causing avoidable hardware-bound changes and preventing useful off-target tests.',
+    summary:
+        'Reusable embedded processing directly imports device registers, chip-specific compiler constructs or OS APIs, causing avoidable hardware-bound changes and preventing useful off-target tests.',
     source: 'ai',
     category: SignalCategoryCode.ARC,
     areas: ['infrastructure', 'backend'],

@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'multiple-sources-of-truth',
     name: 'Multiple Sources of Truth',
-    summary: 'A changeable fact or invariant is independently maintained in multiple places, allowing its definitions to drift.',
+    summary:
+        'A changeable fact or invariant is independently maintained in multiple places, allowing its definitions to drift.',
     source: 'ai',
     category: SignalCategoryCode.CRS,
     areas: ['repository', 'backend'],

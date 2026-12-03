@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'idempotency-identity-conflates-separate-intent',
     name: 'Idempotency Identity Conflates Separate Intent',
-    summary: 'Deduplication treats legitimately distinct operations as retries because it derives identity only from equal payloads.',
+    summary:
+        'Deduplication treats legitimately distinct operations as retries because it derives identity only from equal payloads.',
     source: 'ai',
     category: SignalCategoryCode.CRS,
     areas: ['backend', 'api'],

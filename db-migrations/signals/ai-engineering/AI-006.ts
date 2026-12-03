@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'agent-evaluation-verifies-answers-but-not-actions-or-outcomes',
     name: 'Agent Evaluation Verifies Answers but Not Actions or Outcomes',
-    summary: 'Tests judge only the final agent message while relevant tool trajectories, policy decisions and external state changes remain unchecked.',
+    summary:
+        'Tests judge only the final agent message while relevant tool trajectories, policy decisions and external state changes remain unchecked.',
     source: 'ai',
     category: SignalCategoryCode.TST,
     areas: ['tests', 'agent-workflows'],

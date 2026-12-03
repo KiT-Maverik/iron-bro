@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'autonomous-agent-loop-replaces-a-deterministic-workflow',
     name: 'Autonomous Agent Loop Replaces a Deterministic Workflow',
-    summary: 'A fixed, reliably expressible sequence is delegated to an autonomous model-driven loop without a demonstrated need for dynamic planning.',
+    summary:
+        'A fixed, reliably expressible sequence is delegated to an autonomous model-driven loop without a demonstrated need for dynamic planning.',
     source: 'ai',
     category: SignalCategoryCode.AIE,
     areas: ['agent-workflows'],

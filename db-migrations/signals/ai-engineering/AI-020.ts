@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'agent-memory-writes-lack-provenance-and-trust-classification',
     name: 'Agent Memory Writes Lack Provenance and Trust Classification',
-    summary: 'Long-term memory stores model inferences alongside verified facts without representing their source or verification status.',
+    summary:
+        'Long-term memory stores model inferences alongside verified facts without representing their source or verification status.',
     source: 'ai',
     category: SignalCategoryCode.SEC,
     areas: ['rag', 'agent-context'],

@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'missing-environment-boundaries',
     name: 'Missing Environment Boundaries',
-    summary: 'Server-only and client-safe capabilities or contracts are not separated by enforceable environment boundaries.',
+    summary:
+        'Server-only and client-safe capabilities or contracts are not separated by enforceable environment boundaries.',
     source: 'human',
     category: SignalCategoryCode.ARC,
     areas: ['repository', 'backend', 'frontend'],

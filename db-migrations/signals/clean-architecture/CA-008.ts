@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'declared-architectural-boundary-bypassed-by-backchannel-dependencies',
     name: 'Declared Architectural Boundary Bypassed by Backchannel Dependencies',
-    summary: 'Consumers use a declared boundary yet also reach directly into the implementation behind it, defeating a real change, ownership or isolation guarantee.',
+    summary:
+        'Consumers use a declared boundary yet also reach directly into the implementation behind it, defeating a real change, ownership or isolation guarantee.',
     source: 'ai',
     category: SignalCategoryCode.ARC,
     areas: ['repository'],

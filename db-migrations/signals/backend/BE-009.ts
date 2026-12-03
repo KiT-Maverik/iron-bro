@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'non-idempotent-event-consumer-side-effects',
     name: 'Non-Idempotent Event Consumer Side Effects',
-    summary: 'An at-least-once event delivery can repeat a non-repeatable business effect because the consumer has no effective deduplication or idempotency guard.',
+    summary:
+        'An at-least-once event delivery can repeat a non-repeatable business effect because the consumer has no effective deduplication or idempotency guard.',
     source: 'ai',
     category: SignalCategoryCode.CRS,
     areas: ['backend', 'data-pipelines'],

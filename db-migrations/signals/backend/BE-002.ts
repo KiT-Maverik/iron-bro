@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'non-atomic-idempotency-reservation',
     name: 'Non-Atomic Idempotency Reservation',
-    summary: 'Idempotency key state and business mutation can commit independently, creating false success or duplicate effects.',
+    summary:
+        'Idempotency key state and business mutation can commit independently, creating false success or duplicate effects.',
     source: 'ai',
     category: SignalCategoryCode.CRS,
     areas: ['backend', 'database'],

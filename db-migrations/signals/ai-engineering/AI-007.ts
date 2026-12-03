@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'agent-tool-contract-does-not-explain-or-distinguish-its-operations',
     name: 'Agent Tool Contract Does Not Explain or Distinguish Its Operations',
-    summary: 'Tool names, parameters, behavior or return semantics are too ambiguous for reliable model selection and correct invocation.',
+    summary:
+        'Tool names, parameters, behavior or return semantics are too ambiguous for reliable model selection and correct invocation.',
     source: 'ai',
     category: SignalCategoryCode.AIE,
     areas: ['agent-workflows', 'api'],

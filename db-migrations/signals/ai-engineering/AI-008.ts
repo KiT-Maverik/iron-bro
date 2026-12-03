@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'agent-conversation-has-competing-history-owners',
     name: 'Agent Conversation Has Competing History Owners',
-    summary: 'The request builder combines stateful provider sessions with manual history replay without a defined ownership and deduplication contract.',
+    summary:
+        'The request builder combines stateful provider sessions with manual history replay without a defined ownership and deduplication contract.',
     source: 'ai',
     category: SignalCategoryCode.AIE,
     areas: ['agent-context', 'agent-workflows'],

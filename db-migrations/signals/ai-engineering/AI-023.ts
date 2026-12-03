@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'retrieval-errors-are-collapsed-into-a-successful-fresh-data-contract',
     name: 'Retrieval Errors Are Collapsed Into a Successful Fresh-Data Contract',
-    summary: 'The retrieval adapter hides failure, absence and staleness behind one successful result shape, allowing the agent to claim current evidence it never obtained.',
+    summary:
+        'The retrieval adapter hides failure, absence and staleness behind one successful result shape, allowing the agent to claim current evidence it never obtained.',
     source: 'ai',
     category: SignalCategoryCode.RLB,
     areas: ['rag', 'model-integration'],

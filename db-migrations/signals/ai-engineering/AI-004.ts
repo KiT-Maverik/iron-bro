@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'high-impact-agent-actions-are-not-reviewed-against-exact-arguments',
     name: 'High-Impact Agent Actions Are Not Reviewed Against Exact Arguments',
-    summary: 'An agent can execute consequential side effects without risk-appropriate approval bound to the actual recipient, target and payload.',
+    summary:
+        'An agent can execute consequential side effects without risk-appropriate approval bound to the actual recipient, target and payload.',
     source: 'ai',
     category: SignalCategoryCode.SEC,
     areas: ['agent-workflows', 'api'],

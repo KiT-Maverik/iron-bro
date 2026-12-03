@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'application-use-cases-obscured-by-framework-centric-organization',
     name: 'Application Use Cases Obscured by Framework-Centric Organization',
-    summary: 'Core application capabilities cannot be located or reasoned about from domain concepts because their entry points and policies are buried in framework or delivery-layer structure.',
+    summary:
+        'Core application capabilities cannot be located or reasoned about from domain concepts because their entry points and policies are buried in framework or delivery-layer structure.',
     source: 'ai',
     category: SignalCategoryCode.MNT,
     areas: ['repository'],

@@ -4,8 +4,9 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 
 const signal = {
     slug: 'cross-system-integration-coupled-to-another-service-s-mutable-database',
-    name: 'Cross-System Integration Coupled to Another Service\'s Mutable Database',
-    summary: 'A system directly reads or changes another service\'s owned schema, creating release coupling or bypassing domain invariants.',
+    name: "Cross-System Integration Coupled to Another Service's Mutable Database",
+    summary:
+        "A system directly reads or changes another service's owned schema, creating release coupling or bypassing domain invariants.",
     source: 'ai',
     category: SignalCategoryCode.ARC,
     areas: ['backend', 'database'],

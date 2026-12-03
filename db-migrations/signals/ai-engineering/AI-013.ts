@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'agent-execution-paths-do-not-propagate-a-correlation-identity',
     name: 'Agent Execution Paths Do Not Propagate a Correlation Identity',
-    summary: 'Model calls, tool invocations and effects are logged without a common execution identifier, preventing reconstruction of consequential agent work.',
+    summary:
+        'Model calls, tool invocations and effects are logged without a common execution identifier, preventing reconstruction of consequential agent work.',
     source: 'ai',
     category: SignalCategoryCode.OBS,
     areas: ['agent-workflows', 'model-integration'],

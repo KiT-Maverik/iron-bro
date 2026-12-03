@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'unbounded-pending-work-accumulation-under-overload',
     name: 'Unbounded Pending Work Accumulation Under Overload',
-    summary: 'A service continues accepting expensive requests into an effectively unbounded queue after its processing capacity is exhausted.',
+    summary:
+        'A service continues accepting expensive requests into an effectively unbounded queue after its processing capacity is exhausted.',
     source: 'ai',
     category: SignalCategoryCode.RLB,
     areas: ['backend', 'infrastructure'],

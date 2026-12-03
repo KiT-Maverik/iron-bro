@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'independent-event-consumers-hard-wired-into-synchronous-service-fan-out',
     name: 'Independent Event Consumers Hard-Wired into Synchronous Service Fan-Out',
-    summary: 'A producer calls every known event subscriber synchronously and couples its completion, deployment and failure semantics to recipients that should be independently interested in the event.',
+    summary:
+        'A producer calls every known event subscriber synchronously and couples its completion, deployment and failure semantics to recipients that should be independently interested in the event.',
     source: 'ai',
     category: SignalCategoryCode.ARC,
     areas: ['backend', 'api'],

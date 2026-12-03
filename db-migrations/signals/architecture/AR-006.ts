@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'architectural-inconsistency',
     name: 'Architectural Inconsistency',
-    summary: 'Equivalent responsibilities follow unjustifiably different implementation patterns, naming and code organization, providing contradictory examples to coding agents.',
+    summary:
+        'Equivalent responsibilities follow unjustifiably different implementation patterns, naming and code organization, providing contradictory examples to coding agents.',
     source: 'human',
     category: SignalCategoryCode.ARC,
     areas: ['repository'],

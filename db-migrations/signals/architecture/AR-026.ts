@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'architecture-sinkhole-from-pass-through-layers',
     name: 'Architecture Sinkhole from Pass-Through Layers',
-    summary: 'A material share of request paths crosses mandated layers that provide no useful processing or isolation at those hops.',
+    summary:
+        'A material share of request paths crosses mandated layers that provide no useful processing or isolation at those hops.',
     source: 'ai',
     category: SignalCategoryCode.ARC,
     areas: ['backend'],

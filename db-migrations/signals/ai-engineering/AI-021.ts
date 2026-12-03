@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'rag-index-lifecycle-omits-source-revocation-propagation',
     name: 'RAG Index Lifecycle Omits Source Revocation Propagation',
-    summary: 'The ingestion and retrieval architecture has no reliable way to propagate source deletion or access changes to derived chunks, caches and citations.',
+    summary:
+        'The ingestion and retrieval architecture has no reliable way to propagate source deletion or access changes to derived chunks, caches and citations.',
     source: 'ai',
     category: SignalCategoryCode.SEC,
     areas: ['rag', 'data-pipelines'],

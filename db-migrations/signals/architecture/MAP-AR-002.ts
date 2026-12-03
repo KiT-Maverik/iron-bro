@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'reporting-bypasses-service-data-ownership',
     name: 'Reporting Bypasses Service Data Ownership',
-    summary: 'A reporting or analytics component reads private operational tables owned by other services and becomes coupled to their implementation schemas.',
+    summary:
+        'A reporting or analytics component reads private operational tables owned by other services and becomes coupled to their implementation schemas.',
     source: 'ai',
     category: SignalCategoryCode.ARC,
     areas: ['data-pipelines', 'database'],

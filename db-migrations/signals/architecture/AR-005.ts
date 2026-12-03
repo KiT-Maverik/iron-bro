@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'insufficient-functional-decomposition',
     name: 'Insufficient Functional Decomposition',
-    summary: 'Functions, utilities or modules combine independently meaningful responsibilities without suitable interfaces or boundaries.',
+    summary:
+        'Functions, utilities or modules combine independently meaningful responsibilities without suitable interfaces or boundaries.',
     source: 'human',
     category: SignalCategoryCode.MNT,
     areas: ['cross-cutting'],

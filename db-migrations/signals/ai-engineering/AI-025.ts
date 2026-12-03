@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'retrieval-relevance-threshold-has-no-valid-scoring-contract',
     name: 'Retrieval Relevance Threshold Has No Valid Scoring Contract',
-    summary: 'A RAG filter treats model relevance scores as a stable acceptance metric without checking calibration, domain behavior or model-version semantics.',
+    summary:
+        'A RAG filter treats model relevance scores as a stable acceptance metric without checking calibration, domain behavior or model-version semantics.',
     source: 'ai',
     category: SignalCategoryCode.CRS,
     areas: ['rag'],

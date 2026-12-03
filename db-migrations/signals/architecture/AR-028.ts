@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'event-mediator-performs-processor-business-logic',
     name: 'Event Mediator Performs Processor Business Logic',
-    summary: 'A central event mediator executes domain operations instead of limiting itself to coordinating the event-processing workflow.',
+    summary:
+        'A central event mediator executes domain operations instead of limiting itself to coordinating the event-processing workflow.',
     source: 'ai',
     category: SignalCategoryCode.ARC,
     areas: ['backend'],

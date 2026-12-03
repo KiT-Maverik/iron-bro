@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'missing-failure-strategy-for-asynchronous-messaging',
     name: 'Missing Failure Strategy for Asynchronous Messaging',
-    summary: 'Required event processing assumes brokers, connections and consumers remain available without recovery or failure semantics.',
+    summary:
+        'Required event processing assumes brokers, connections and consumers remain available without recovery or failure semantics.',
     source: 'ai',
     category: SignalCategoryCode.RLB,
     areas: ['backend'],

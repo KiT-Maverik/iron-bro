@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'circular-component-dependencies-defeat-independent-changes',
     name: 'Circular Component Dependencies Defeat Independent Changes',
-    summary: 'A dependency cycle among components intended to remain isolated forces coordinated builds, tests, releases or edits across the entire cycle.',
+    summary:
+        'A dependency cycle among components intended to remain isolated forces coordinated builds, tests, releases or edits across the entire cycle.',
     source: 'ai',
     category: SignalCategoryCode.ARC,
     areas: ['repository', 'dependencies'],

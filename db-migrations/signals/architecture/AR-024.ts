@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'critical-persistence-depends-on-unreliable-shutdown-events',
     name: 'Critical Persistence Depends on Unreliable Shutdown Events',
-    summary: 'The only durability path for important user changes depends on shutdown or termination callbacks that the runtime may never deliver.',
+    summary:
+        'The only durability path for important user changes depends on shutdown or termination callbacks that the runtime may never deliver.',
     source: 'ai',
     category: SignalCategoryCode.RLB,
     areas: ['frontend'],

@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'agent-behavior-configuration-bypasses-versioned-release-controls',
     name: 'Agent Behavior Configuration Bypasses Versioned Release Controls',
-    summary: 'The deployed model, prompt or tool-policy configuration can change without a reconstructible version, regression check or recovery route.',
+    summary:
+        'The deployed model, prompt or tool-policy configuration can change without a reconstructible version, regression check or recovery route.',
     source: 'ai',
     category: SignalCategoryCode.RLB,
     areas: ['agent-workflows', 'model-integration'],

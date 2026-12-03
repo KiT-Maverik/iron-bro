@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'reusable-component-lacks-a-consumable-release-contract',
     name: 'Reusable Component Lacks a Consumable Release Contract',
-    summary: 'A component consumed and updated independently has no trustworthy versioned release artifact or change information, preventing consumers from choosing compatible upgrades.',
+    summary:
+        'A component consumed and updated independently has no trustworthy versioned release artifact or change information, preventing consumers from choosing compatible upgrades.',
     source: 'ai',
     category: SignalCategoryCode.ARC,
     areas: ['repository', 'dependencies'],

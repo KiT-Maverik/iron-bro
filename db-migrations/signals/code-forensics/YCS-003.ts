@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'parallel-changes-integrated-without-combined-behavior-verification',
     name: 'Parallel Changes Integrated Without Combined Behavior Verification',
-    summary: 'Separately verified feature branches or components are combined for delivery without checking consequential interactions in the resulting integrated revision.',
+    summary:
+        'Separately verified feature branches or components are combined for delivery without checking consequential interactions in the resulting integrated revision.',
     source: 'ai',
     category: SignalCategoryCode.TST,
     areas: ['ci-cd', 'repository'],

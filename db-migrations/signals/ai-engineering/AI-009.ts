@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'parallel-coding-agent-orchestrator-lacks-write-ownership-and-integration-checks',
     name: 'Parallel Coding-Agent Orchestrator Lacks Write Ownership and Integration Checks',
-    summary: 'A coding-agent orchestrator assigns overlapping edits without enforced ownership, conflict detection or integrated verification.',
+    summary:
+        'A coding-agent orchestrator assigns overlapping edits without enforced ownership, conflict detection or integrated verification.',
     source: 'ai',
     category: SignalCategoryCode.EFC,
     areas: ['agent-workflows', 'repository'],

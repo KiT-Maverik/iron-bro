@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'premature-abstraction',
     name: 'Premature Abstraction',
-    summary: 'Generic abstractions introduce indirection without a demonstrated variation, integration boundary or contract that justifies their cost.',
+    summary:
+        'Generic abstractions introduce indirection without a demonstrated variation, integration boundary or contract that justifies their cost.',
     source: 'ai',
     category: SignalCategoryCode.MNT,
     areas: ['repository'],

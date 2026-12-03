@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'build-time-logic-leakage-into-runtime',
     name: 'Build-Time Logic Leakage into Runtime',
-    summary: 'Authoring-, test-, or build-only implementation enters production runtime without a corresponding runtime requirement.',
+    summary:
+        'Authoring-, test-, or build-only implementation enters production runtime without a corresponding runtime requirement.',
     source: 'human',
     category: SignalCategoryCode.ARC,
     areas: ['repository', 'backend'],

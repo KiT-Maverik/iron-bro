@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'agent-loop-has-no-effective-stop-or-recovery-boundary',
     name: 'Agent Loop Has No Effective Stop or Recovery Boundary',
-    summary: 'Repeated model or tool execution can continue, retry, or exhaust resources without bounded termination and a defined failure outcome.',
+    summary:
+        'Repeated model or tool execution can continue, retry, or exhaust resources without bounded termination and a defined failure outcome.',
     source: 'ai',
     category: SignalCategoryCode.AIE,
     areas: ['agent-workflows'],

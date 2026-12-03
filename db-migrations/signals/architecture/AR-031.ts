@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'plugin-extensions-leak-into-core-responsibilities',
     name: 'Plugin Extensions Leak into Core Responsibilities',
-    summary: 'Extension-specific behavior or direct dependencies between plugins erode the isolation promised by a plugin architecture.',
+    summary:
+        'Extension-specific behavior or direct dependencies between plugins erode the isolation promised by a plugin architecture.',
     source: 'ai',
     category: SignalCategoryCode.ARC,
     areas: ['backend'],

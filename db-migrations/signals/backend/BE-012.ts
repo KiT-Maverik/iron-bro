@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'entity-change-events-split-across-unordered-partitions',
     name: 'Entity Change Events Split Across Unordered Partitions',
-    summary: 'Change events for one ordered entity stream are routed to independent partitions without an alternative ordering mechanism.',
+    summary:
+        'Change events for one ordered entity stream are routed to independent partitions without an alternative ordering mechanism.',
     source: 'ai',
     category: SignalCategoryCode.CRS,
     areas: ['backend', 'data-pipelines'],

@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'inactive-data-replicated-across-every-in-memory-processing-unit',
     name: 'Inactive Data Replicated Across Every In-Memory Processing Unit',
-    summary: 'A replicated memory grid distributes substantial cold or unnecessary data to each node despite an explicit memory or replication budget.',
+    summary:
+        'A replicated memory grid distributes substantial cold or unnecessary data to each node despite an explicit memory or replication budget.',
     source: 'ai',
     category: SignalCategoryCode.PRF,
     areas: ['database', 'backend'],

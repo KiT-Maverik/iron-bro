@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'microservice-granularity-forces-chatty-request-orchestration',
     name: 'Microservice Granularity Forces Chatty Request Orchestration',
-    summary: 'A business operation needs excessive synchronous cross-service steps or UI-layer choreography because service boundaries are too fine or misplaced.',
+    summary:
+        'A business operation needs excessive synchronous cross-service steps or UI-layer choreography because service boundaries are too fine or misplaced.',
     source: 'ai',
     category: SignalCategoryCode.PRF,
     areas: ['backend', 'api'],

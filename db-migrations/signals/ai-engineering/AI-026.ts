@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'agent-evaluation-exposes-its-ground-truth-oracle-to-the-agent',
     name: 'Agent Evaluation Exposes Its Ground-Truth Oracle to the Agent',
-    summary: 'An evaluation runner makes hidden expected answers, scoring rules or privileged benchmark artifacts accessible to the agent being assessed.',
+    summary:
+        'An evaluation runner makes hidden expected answers, scoring rules or privileged benchmark artifacts accessible to the agent being assessed.',
     source: 'ai',
     category: SignalCategoryCode.TST,
     areas: ['tests', 'agent-workflows'],

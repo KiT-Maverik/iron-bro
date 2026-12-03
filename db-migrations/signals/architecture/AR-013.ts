@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'defensive-overengineering',
     name: 'Defensive Overengineering',
-    summary: 'Fallbacks and redundant checks compensate for poorly expressed invariants rather than preventing invalid states.',
+    summary:
+        'Fallbacks and redundant checks compensate for poorly expressed invariants rather than preventing invalid states.',
     source: 'ai',
     category: SignalCategoryCode.MNT,
     areas: ['repository', 'backend'],

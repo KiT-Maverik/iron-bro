@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'agent-memory-crosses-user-or-tenant-boundaries',
     name: 'Agent Memory Crosses User or Tenant Boundaries',
-    summary: 'Persistent memory or retrieval state can expose another principal\'s information because ownership is not enforced at access time.',
+    summary:
+        "Persistent memory or retrieval state can expose another principal's information because ownership is not enforced at access time.",
     source: 'ai',
     category: SignalCategoryCode.SEC,
     areas: ['rag', 'agent-context'],

@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'hidden-cross-boundary-change-dependency',
     name: 'Hidden Cross-Boundary Change Dependency',
-    summary: 'Modules meant to evolve independently repeatedly require coordinated edits because an implicit shared assumption or contract is not localized or made explicit.',
+    summary:
+        'Modules meant to evolve independently repeatedly require coordinated edits because an implicit shared assumption or contract is not localized or made explicit.',
     source: 'ai',
     category: SignalCategoryCode.ARC,
     areas: ['repository'],

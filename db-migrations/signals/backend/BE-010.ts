@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'out-of-order-event-overwrites-newer-state',
     name: 'Out-of-Order Event Overwrites Newer State',
-    summary: 'A replicated or projected entity applies older change events after newer ones without a version or ordering rule.',
+    summary:
+        'A replicated or projected entity applies older change events after newer ones without a version or ordering rule.',
     source: 'ai',
     category: SignalCategoryCode.CRS,
     areas: ['backend', 'data-pipelines'],

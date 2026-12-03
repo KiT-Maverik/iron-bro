@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'new-event-identity-generated-on-delivery-retry',
     name: 'New Event Identity Generated on Delivery Retry',
-    summary: 'A publisher assigns a fresh event identifier when retransmitting the same logical event, defeating consumer deduplication.',
+    summary:
+        'A publisher assigns a fresh event identifier when retransmitting the same logical event, defeating consumer deduplication.',
     source: 'ai',
     category: SignalCategoryCode.CRS,
     areas: ['backend', 'data-pipelines'],

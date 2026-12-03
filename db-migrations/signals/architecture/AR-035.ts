@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'localized-change-forces-replacement-of-unrelated-deployment-units',
     name: 'Localized Change Forces Replacement of Unrelated Deployment Units',
-    summary: 'A small change to one independently deployable unit forces rebuilding or replacing unrelated units because of avoidable global linkage or artifact coupling.',
+    summary:
+        'A small change to one independently deployable unit forces rebuilding or replacing unrelated units because of avoidable global linkage or artifact coupling.',
     source: 'ai',
     category: SignalCategoryCode.ARC,
     areas: ['repository', 'infrastructure'],

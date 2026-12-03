@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'conflated-domain-semantics-across-context-boundaries',
     name: 'Conflated Domain Semantics Across Context Boundaries',
-    summary: 'Shared domain models or direct event mappings treat distinct business meanings as equivalent, allowing locally valid messages or changes to violate another context’s invariants.',
+    summary:
+        'Shared domain models or direct event mappings treat distinct business meanings as equivalent, allowing locally valid messages or changes to violate another context’s invariants.',
     source: 'ai',
     category: SignalCategoryCode.CRS,
     areas: ['backend'],

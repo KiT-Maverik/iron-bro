@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'agent-generated-code-executes-without-an-appropriate-isolation-boundary',
     name: 'Agent-Generated Code Executes Without an Appropriate Isolation Boundary',
-    summary: 'Model-generated executable code can access host resources or credentials beyond its intended execution scope.',
+    summary:
+        'Model-generated executable code can access host resources or credentials beyond its intended execution scope.',
     source: 'ai',
     category: SignalCategoryCode.SEC,
     areas: ['agent-workflows', 'infrastructure'],

@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'rag-answer-pipeline-lacks-an-evidence-to-claim-contract',
     name: 'RAG Answer Pipeline Lacks an Evidence-to-Claim Contract',
-    summary: 'An application promises source-grounded answers but does not preserve citation provenance or handle insufficient evidence at generation time.',
+    summary:
+        'An application promises source-grounded answers but does not preserve citation provenance or handle insufficient evidence at generation time.',
     source: 'ai',
     category: SignalCategoryCode.CRS,
     areas: ['rag', 'model-integration'],

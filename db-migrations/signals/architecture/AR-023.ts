@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'framework-overhead-mismatched-to-target-resource-budgets',
     name: 'Framework Overhead Mismatched to Target Resource Budgets',
-    summary: 'A project\'s frameworks and runtime stack impose avoidable resource costs that conflict with the constraints of its intended deployment platforms.',
+    summary:
+        "A project's frameworks and runtime stack impose avoidable resource costs that conflict with the constraints of its intended deployment platforms.",
     source: 'human',
     category: SignalCategoryCode.PRF,
     areas: ['infrastructure'],

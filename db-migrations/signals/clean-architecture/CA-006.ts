@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'chatty-cross-process-boundary',
     name: 'Chatty Cross-Process Boundary',
-    summary: 'One logical operation performs avoidably many synchronous crossings of a justified process or network boundary, adding measurable latency, failure exposure or orchestration cost.',
+    summary:
+        'One logical operation performs avoidably many synchronous crossings of a justified process or network boundary, adding measurable latency, failure exposure or orchestration cost.',
     source: 'ai',
     category: SignalCategoryCode.PRF,
     areas: ['backend', 'api'],

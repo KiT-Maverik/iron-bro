@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'breaking-event-schema-change-without-consumer-compatibility',
     name: 'Breaking Event Schema Change Without Consumer Compatibility',
-    summary: 'A producer changes published event structure or meaning in a way existing asynchronous consumers cannot safely read.',
+    summary:
+        'A producer changes published event structure or meaning in a way existing asynchronous consumers cannot safely read.',
     source: 'ai',
     category: SignalCategoryCode.CRS,
     areas: ['backend', 'data-pipelines'],

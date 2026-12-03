@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'rag-ingestion-pipeline-promotes-unverified-sources-to-trusted-retrieval-data',
     name: 'RAG Ingestion Pipeline Promotes Unverified Sources to Trusted Retrieval Data',
-    summary: 'Documents from mutable or lower-trust sources enter an authoritative RAG corpus without a code-enforced source authenticity, provenance or ingestion trust policy.',
+    summary:
+        'Documents from mutable or lower-trust sources enter an authoritative RAG corpus without a code-enforced source authenticity, provenance or ingestion trust policy.',
     source: 'ai',
     category: SignalCategoryCode.SEC,
     areas: ['rag', 'data-pipelines'],

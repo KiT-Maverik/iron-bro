@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'mcp-resource-server-passes-inbound-access-tokens-to-downstream-apis',
     name: 'MCP Resource Server Passes Inbound Access Tokens to Downstream APIs',
-    summary: 'An MCP server reuses a client-issued bearer token as a downstream service credential instead of enforcing its own audience and delegation boundary.',
+    summary:
+        'An MCP server reuses a client-issued bearer token as a downstream service credential instead of enforcing its own audience and delegation boundary.',
     source: 'ai',
     category: SignalCategoryCode.SEC,
     areas: ['mcp', 'api'],

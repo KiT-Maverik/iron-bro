@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'distributed-service-boundaries-without-a-demonstrable-independence-benefit',
     name: 'Distributed Service Boundaries Without a Demonstrable Independence Benefit',
-    summary: 'Capabilities are split across separately operated services while their observed release, scaling and ownership behavior remains tightly coupled and distribution adds material overhead.',
+    summary:
+        'Capabilities are split across separately operated services while their observed release, scaling and ownership behavior remains tightly coupled and distribution adds material overhead.',
     source: 'ai',
     category: SignalCategoryCode.ARC,
     areas: ['infrastructure', 'backend'],

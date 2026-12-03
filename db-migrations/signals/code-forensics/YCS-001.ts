@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'persistent-high-churn-complexity-hotspot',
     name: 'Persistent High-Churn Complexity Hotspot',
-    summary: 'Consequential changes repeatedly concentrate in hard-to-modify code, with history and current structure together showing material maintenance friction.',
+    summary:
+        'Consequential changes repeatedly concentrate in hard-to-modify code, with history and current structure together showing material maintenance friction.',
     source: 'ai',
     category: SignalCategoryCode.MNT,
     areas: ['repository'],

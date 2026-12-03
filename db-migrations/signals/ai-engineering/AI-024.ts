@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'long-running-agent-work-relies-on-ephemeral-runtime-state',
     name: 'Long-Running Agent Work Relies on Ephemeral Runtime State',
-    summary: 'An agent promises resumption or durable acceptance but keeps required progress, pending work or wakeup information only in evictable process memory.',
+    summary:
+        'An agent promises resumption or durable acceptance but keeps required progress, pending work or wakeup information only in evictable process memory.',
     source: 'ai',
     category: SignalCategoryCode.RLB,
     areas: ['agent-workflows', 'infrastructure'],

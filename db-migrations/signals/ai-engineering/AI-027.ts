@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'mcp-tool-definitions-change-after-consent-without-trust-re-evaluation',
     name: 'MCP Tool Definitions Change After Consent Without Trust Re-Evaluation',
-    summary: 'A dynamic MCP client accepts materially changed tool schemas or effects under a previous authorization decision without detecting and evaluating the change.',
+    summary:
+        'A dynamic MCP client accepts materially changed tool schemas or effects under a previous authorization decision without detecting and evaluating the change.',
     source: 'ai',
     category: SignalCategoryCode.SEC,
     areas: ['mcp', 'agent-workflows'],

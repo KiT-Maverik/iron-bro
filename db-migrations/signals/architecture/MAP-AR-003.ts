@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'large-reports-require-synchronous-fan-out-to-operational-services',
     name: 'Large Reports Require Synchronous Fan-Out to Operational Services',
-    summary: 'Analytical requests synchronously fetch and aggregate substantial data from multiple operational service APIs without a justified latency, load or freshness model.',
+    summary:
+        'Analytical requests synchronously fetch and aggregate substantial data from multiple operational service APIs without a justified latency, load or freshness model.',
     source: 'ai',
     category: SignalCategoryCode.PRF,
     areas: ['data-pipelines', 'backend'],

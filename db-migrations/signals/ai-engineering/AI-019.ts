@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'agent-tool-orchestration-omits-reuse-for-stable-repeated-reads',
     name: 'Agent Tool Orchestration Omits Reuse for Stable Repeated Reads',
-    summary: 'The orchestration repeatedly calls expensive read tools for unchanged task state because it lacks usable result reuse or a freshness policy.',
+    summary:
+        'The orchestration repeatedly calls expensive read tools for unchanged task state because it lacks usable result reuse or a freshness policy.',
     source: 'ai',
     category: SignalCategoryCode.PRF,
     areas: ['agent-workflows'],

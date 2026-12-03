@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'consumers-coupled-to-unused-provider-capabilities',
     name: 'Consumers Coupled to Unused Provider Capabilities',
-    summary: 'A consumer is bound to provider operations or transitive capabilities it does not need, causing avoidable changes, rebuilds, deployments or failure exposure.',
+    summary:
+        'A consumer is bound to provider operations or transitive capabilities it does not need, causing avoidable changes, rebuilds, deployments or failure exposure.',
     source: 'ai',
     category: SignalCategoryCode.ARC,
     areas: ['api', 'repository'],

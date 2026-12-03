@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'premature-coupling-of-service-extraction-and-data-migration',
     name: 'Premature Coupling of Service Extraction and Data Migration',
-    summary: 'A monolith is decomposed into tentative services and their persistent data is relocated at the same time, making later boundary corrections require avoidable repeated migrations.',
+    summary:
+        'A monolith is decomposed into tentative services and their persistent data is relocated at the same time, making later boundary corrections require avoidable repeated migrations.',
     source: 'ai',
     category: SignalCategoryCode.ARC,
     areas: ['backend', 'database'],

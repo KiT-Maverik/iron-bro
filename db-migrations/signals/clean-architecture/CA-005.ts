@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'unnecessary-remote-service-boundary',
     name: 'Unnecessary Remote Service Boundary',
-    summary: 'Cohesive components are forced into separate network services without a justified deployment, isolation or scaling need, adding measurable operational and development complexity.',
+    summary:
+        'Cohesive components are forced into separate network services without a justified deployment, isolation or scaling need, adding measurable operational and development complexity.',
     source: 'ai',
     category: SignalCategoryCode.ARC,
     areas: ['backend', 'infrastructure'],

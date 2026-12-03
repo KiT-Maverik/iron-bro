@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'agent-mutation-retries-lack-stable-operation-identity',
     name: 'Agent Mutation Retries Lack Stable Operation Identity',
-    summary: 'A retried or resumed side-effectful tool call uses attempt-specific identity rather than a stable logical-operation key or a verified outcome.',
+    summary:
+        'A retried or resumed side-effectful tool call uses attempt-specific identity rather than a stable logical-operation key or a verified outcome.',
     source: 'ai',
     category: SignalCategoryCode.RLB,
     areas: ['agent-workflows', 'backend'],

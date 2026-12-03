@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'atomic-business-operation-split-across-independent-event-processors',
     name: 'Atomic Business Operation Split Across Independent Event Processors',
-    summary: 'An operation requiring all-or-nothing consistency is divided among independent asynchronous components without a suitable consistency design.',
+    summary:
+        'An operation requiring all-or-nothing consistency is divided among independent asynchronous components without a suitable consistency design.',
     source: 'ai',
     category: SignalCategoryCode.CRS,
     areas: ['backend'],

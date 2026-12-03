@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'streaming-response-bypasses-a-mandatory-pre-release-guardrail',
     name: 'Streaming Response Bypasses a Mandatory Pre-Release Guardrail',
-    summary: 'A response-streaming path sends chunks to consumers before an output check that the application\'s own policy requires before disclosure.',
+    summary:
+        "A response-streaming path sends chunks to consumers before an output check that the application's own policy requires before disclosure.",
     source: 'ai',
     category: SignalCategoryCode.SEC,
     areas: ['model-integration', 'api'],

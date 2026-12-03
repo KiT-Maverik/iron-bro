@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'agent-resource-limits-do-not-follow-tenant-work-downstream',
     name: 'Agent Resource Limits Do Not Follow Tenant Work Downstream',
-    summary: 'A tenant can monopolize shared model, memory or tool capacity because limits apply only to the ingress request.',
+    summary:
+        'A tenant can monopolize shared model, memory or tool capacity because limits apply only to the ingress request.',
     source: 'ai',
     category: SignalCategoryCode.RLB,
     areas: ['agent-workflows', 'backend'],

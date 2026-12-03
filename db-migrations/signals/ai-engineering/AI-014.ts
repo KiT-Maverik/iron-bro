@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'model-output-is-trusted-as-a-domain-contract-without-validation',
     name: 'Model Output Is Trusted as a Domain Contract Without Validation',
-    summary: 'An application executes or persists model-generated structured data without checking the required business invariants.',
+    summary:
+        'An application executes or persists model-generated structured data without checking the required business invariants.',
     source: 'ai',
     category: SignalCategoryCode.CRS,
     areas: ['model-integration', 'backend'],

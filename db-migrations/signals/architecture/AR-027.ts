@@ -5,7 +5,8 @@ import type { SignalSetSlug } from '../../signal-sets/index.js';
 const signal = {
     slug: 'undocumented-layer-access-bypass',
     name: 'Undocumented Layer Access Bypass',
-    summary: 'Components skip architecture layers or directly handle responsibilities assigned elsewhere without a deliberate, enforceable exception.',
+    summary:
+        'Components skip architecture layers or directly handle responsibilities assigned elsewhere without a deliberate, enforceable exception.',
     source: 'ai',
     category: SignalCategoryCode.ARC,
     areas: ['backend', 'database'],
