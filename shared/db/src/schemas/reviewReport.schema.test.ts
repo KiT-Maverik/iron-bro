@@ -6,7 +6,7 @@ import { ReviewReport_Schema } from './reviewReport.schema';
 const requestId = '11111111-1111-4111-8111-111111111111';
 
 const checked = {
-    signalId: 'CI-001',
+    signalId: '00000000-0000-4000-8000-000000000001',
     checkStatus: 'checked',
     finding: 'not-found',
     userVerdict: 'withheld',
@@ -15,7 +15,7 @@ const checked = {
 };
 
 const withheld = {
-    signalId: 'CI-002',
+    signalId: '00000000-0000-4000-8000-000000000002',
     checkStatus: 'withheld',
     finding: 'withheld',
     userVerdict: 'withheld',
@@ -24,7 +24,7 @@ const withheld = {
 };
 
 const skipped = {
-    signalId: 'CI-003',
+    signalId: '00000000-0000-4000-8000-000000000003',
     checkStatus: 'skipped',
     finding: 'skipped',
     userVerdict: 'skipped',

@@ -14,6 +14,30 @@ import {
     GetReporterProfile_Output_Schema,
     CreateReporterProfile_Input_Schema,
     CreateReporterProfile_Output_Schema,
+    GetReviewProfiles_Input_Schema,
+    GetReviewProfiles_Output_Schema,
+    SaveReviewProfile_Input_Schema,
+    SaveReviewProfile_Output_Schema,
+    GetReviewSignals_Input_Schema,
+    GetReviewSignals_Output_Schema,
+    GetReviewSession_Input_Schema,
+    GetReviewSession_Output_Schema,
+    CompleteReviewSession_Input_Schema,
+    CompleteReviewSession_Output_Schema,
+    GetSampledSignals_Input_Schema,
+    GetSampledSignals_Output_Schema,
+    GetPrivateSets_Input_Schema,
+    GetPrivateSets_Output_Schema,
+    SavePrivateSet_Input_Schema,
+    SavePrivateSet_Output_Schema,
+    DeletePrivateSet_Input_Schema,
+    DeletePrivateSet_Output_Schema,
+    CreateReviewCiToken_Input_Schema,
+    CreateReviewCiToken_Output_Schema,
+    RevokeReviewCiToken_Input_Schema,
+    RevokeReviewCiToken_Output_Schema,
+    CreateWebLoginCode_Input_Schema,
+    CreateWebLoginCode_Output_Schema,
 } from '../mcp';
 /** HTTP wire contracts reuse exactly the existing MCP tool schemas. */
 export const GetSetsApi_Request_Schema = GetSets_Input_Schema;
@@ -43,3 +67,45 @@ export const CreateReporterProfileApi_Request_Schema = CreateReporterProfile_Inp
 export const CreateReporterProfileApi_Response_Schema = CreateReporterProfile_Output_Schema;
 export type GetReporterProfileApi_Request = z.input<typeof GetReporterProfileApi_Request_Schema>;
 export type CreateReporterProfileApi_Request = z.input<typeof CreateReporterProfileApi_Request_Schema>;
+
+export const GetReviewProfilesApi_Request_Schema = GetReviewProfiles_Input_Schema;
+export const GetReviewProfilesApi_Response_Schema = GetReviewProfiles_Output_Schema;
+export const SaveReviewProfileApi_Request_Schema = SaveReviewProfile_Input_Schema;
+export const SaveReviewProfileApi_Response_Schema = SaveReviewProfile_Output_Schema;
+export type GetReviewProfilesApi_Request = z.input<typeof GetReviewProfilesApi_Request_Schema>;
+export type SaveReviewProfileApi_Request = z.input<typeof SaveReviewProfileApi_Request_Schema>;
+
+export const GetReviewSignalsApi_Request_Schema = GetReviewSignals_Input_Schema;
+export const GetReviewSignalsApi_Response_Schema = GetReviewSignals_Output_Schema;
+export const GetReviewSessionApi_Request_Schema = GetReviewSession_Input_Schema;
+export const GetReviewSessionApi_Response_Schema = GetReviewSession_Output_Schema;
+export const CompleteReviewSessionApi_Request_Schema = CompleteReviewSession_Input_Schema;
+export const CompleteReviewSessionApi_Response_Schema = CompleteReviewSession_Output_Schema;
+export type GetReviewSignalsApi_Request = z.input<typeof GetReviewSignalsApi_Request_Schema>;
+export type GetReviewSessionApi_Request = z.input<typeof GetReviewSessionApi_Request_Schema>;
+export type CompleteReviewSessionApi_Request = z.input<typeof CompleteReviewSessionApi_Request_Schema>;
+
+export const GetSampledSignalsApi_Request_Schema = GetSampledSignals_Input_Schema;
+export const GetSampledSignalsApi_Response_Schema = GetSampledSignals_Output_Schema;
+export type GetSampledSignalsApi_Request = z.input<typeof GetSampledSignalsApi_Request_Schema>;
+
+export const GetPrivateSetsApi_Request_Schema = GetPrivateSets_Input_Schema;
+export const GetPrivateSetsApi_Response_Schema = GetPrivateSets_Output_Schema;
+export const SavePrivateSetApi_Request_Schema = SavePrivateSet_Input_Schema;
+export const SavePrivateSetApi_Response_Schema = SavePrivateSet_Output_Schema;
+export const DeletePrivateSetApi_Request_Schema = DeletePrivateSet_Input_Schema;
+export const DeletePrivateSetApi_Response_Schema = DeletePrivateSet_Output_Schema;
+export type GetPrivateSetsApi_Request = z.input<typeof GetPrivateSetsApi_Request_Schema>;
+export type SavePrivateSetApi_Request = z.input<typeof SavePrivateSetApi_Request_Schema>;
+export type DeletePrivateSetApi_Request = z.input<typeof DeletePrivateSetApi_Request_Schema>;
+
+export const CreateReviewCiTokenApi_Request_Schema = CreateReviewCiToken_Input_Schema;
+export const CreateReviewCiTokenApi_Response_Schema = CreateReviewCiToken_Output_Schema;
+export const RevokeReviewCiTokenApi_Request_Schema = RevokeReviewCiToken_Input_Schema;
+export const RevokeReviewCiTokenApi_Response_Schema = RevokeReviewCiToken_Output_Schema;
+export type CreateReviewCiTokenApi_Request = z.input<typeof CreateReviewCiTokenApi_Request_Schema>;
+export type RevokeReviewCiTokenApi_Request = z.input<typeof RevokeReviewCiTokenApi_Request_Schema>;
+
+export const CreateWebLoginCodeApi_Request_Schema = CreateWebLoginCode_Input_Schema;
+export const CreateWebLoginCodeApi_Response_Schema = CreateWebLoginCode_Output_Schema;
+export type CreateWebLoginCodeApi_Request = z.input<typeof CreateWebLoginCodeApi_Request_Schema>;

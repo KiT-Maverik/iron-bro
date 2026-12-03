@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { ListSignals_Input_Schema, SignalListCursor_Schema, makeListCursor, parseListCursor } from './listSignals';
+
+const signal = {
+    category: 'ARC',
+    index: 17,
+    id: '00000000-0000-4000-8000-000000000017',
+};
+
+const filters = { category: 'ARC' as const, area: 'backend' as const, setId: '00000000-0000-4000-8000-000000000044' };
+
+test('HTTP cursor round-trip preserves UUID position and filter binding, not a signal identity', () => {
+    const cursor = makeListCursor(signal, filters);
+    assert.ok(cursor.startsWith('v1.'));
+    assert.ok(cursor.length < 4096);
+    assert.deepEqual(parseListCursor(cursor, filters), signal);
+    assert.equal(ListSignals_Input_Schema.safeParse({ ...filters, cursor }).success, true);
+    assert.equal(ListSignals_Input_Schema.safeParse({ ...filters, limit: 50, cursor }).success, true);
+});
+
+test('HTTP cursor refuses any changed filter combination or malformed position', () => {
+    const cursor = makeListCursor(signal, filters);
+    const invalid = [
+        { ...filters, category: 'SEC', cursor },
+        { ...filters, area: 'mcp', cursor },
+        { ...filters, setId: '00000000-0000-4000-8000-000000000045', cursor },
+        { category: 'ARC', area: 'backend', cursor },
+        { ...filters, cursor: 'ARC:17:' + signal.id },
+        { ...filters, cursor: 'v1.malformed' },
+    ];
+    for (const input of invalid) {
+        assert.equal(ListSignals_Input_Schema.safeParse(input).success, false);
+    }
+    assert.equal(SignalListCursor_Schema.safeParse('x'.repeat(4097)).success, false);
+    assert.throws(() => parseListCursor(cursor, { ...filters, setId: '00000000-0000-4000-8000-000000000045' }));
+});
+
+test('HTTP cursor allows set-only pagination, but binds that set exactly', () => {
+    const cursor = makeListCursor(signal, { setId: '00000000-0000-4000-8000-000000000044' });
+    assert.deepEqual(parseListCursor(cursor, { setId: '00000000-0000-4000-8000-000000000044' }), signal);
+    assert.equal(
+        ListSignals_Input_Schema.safeParse({ setId: '00000000-0000-4000-8000-000000000044', cursor }).success,
+        true,
+    );
+    assert.equal(
+        ListSignals_Input_Schema.safeParse({ setId: '00000000-0000-4000-8000-000000000099', cursor }).success,
+        false,
+    );
+});

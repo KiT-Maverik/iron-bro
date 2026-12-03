@@ -4,6 +4,7 @@ import { buildSitemap } from '../seo/metadataFiles';
 import { getSiteOrigin } from '../seo/siteOrigin';
 import { loadPublishedSignalIds } from '../seo/publishedSignals';
 import { loadPublicReporterIds } from '../seo/publishedReporters';
+import { loadPublishedBookSlugs, loadPublishedSetIds } from '../seo/publishedCollections';
 
 // Regenerate periodically so newly published database records become discoverable.
 export const revalidate = 3600;
@@ -19,9 +20,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const fetchWithTimeout: typeof fetch = (input, init) =>
         fetch(input, { ...init, signal: AbortSignal.timeout(5000) });
     // One unavailable public endpoint should not hide the other resource's URLs.
-    const [signals, reporters] = await Promise.allSettled([
+    const [signals, reporters, books, sets] = await Promise.allSettled([
         loadPublishedSignalIds(backend, fetchWithTimeout),
         loadPublicReporterIds(backend, fetchWithTimeout),
+        loadPublishedBookSlugs(backend, fetchWithTimeout),
+        loadPublishedSetIds(backend, fetchWithTimeout),
     ]);
     if (signals.status === 'rejected') {
         console.warn('Iron Bro sitemap: public signal API unavailable', signals.reason);
@@ -29,13 +32,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (reporters.status === 'rejected') {
         console.warn('Iron Bro sitemap: Hall of Fame API unavailable', reporters.reason);
     }
+    if (books.status === 'rejected') console.warn('Iron Bro sitemap: public books API unavailable', books.reason);
+    if (sets.status === 'rejected') console.warn('Iron Bro sitemap: public sets API unavailable', sets.reason);
     const ids = signals.status === 'fulfilled' ? signals.value : [];
     const publicReporterIds = reporters.status === 'fulfilled' ? reporters.value : [];
-    if (ids.length + publicReporterIds.length > 49995) {
+    const bookSlugs = books.status === 'fulfilled' ? books.value : [];
+    const setIds = sets.status === 'fulfilled' ? sets.value : [];
+    if (ids.length + publicReporterIds.length + bookSlugs.length + setIds.length > 49993) {
         console.warn(
             'Iron Bro sitemap exceeds 50,000 entries; split into multiple sitemaps before indexing all records',
         );
         return buildSitemap(origin);
     }
-    return buildSitemap(origin, ids, publicReporterIds);
+    return buildSitemap(origin, ids, publicReporterIds, bookSlugs, setIds);
 }

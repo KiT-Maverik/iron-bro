@@ -6,15 +6,27 @@ import { test } from 'node:test';
 import * as tools from './index';
 import { IRON_BRO_SERVER_INSTRUCTIONS } from './serverInstructions';
 
-test('barrel exposes exactly seven MCP tool registrations', () => {
+test('barrel exposes the available MCP tool registrations', () => {
     assert.deepEqual(Object.keys(tools).sort(), [
         'registerAddSignal',
+        'registerCompleteReviewSession',
         'registerCreateReporterProfile',
+        'registerCreateReviewCiToken',
+        'registerCreateWebLoginCode',
+        'registerDeletePrivateSet',
+        'registerGetPrivateSets',
         'registerGetReporterProfile',
+        'registerGetReviewProfiles',
+        'registerGetReviewSession',
+        'registerGetReviewSignals',
+        'registerGetSampledSignals',
         'registerGetSets',
         'registerGetSignals',
         'registerGetSignalsPremium',
         'registerReport',
+        'registerRevokeReviewCiToken',
+        'registerSavePrivateSet',
+        'registerSaveReviewProfile',
     ]);
 });
 
@@ -45,10 +57,19 @@ test('server instructions explain contextual signals, consent and contribution',
     assert.match(markdown, /coordinating human or authorized orchestrator owns the decision/);
     assert.match(markdown, /do not silently dismiss findings/i);
     for (const category of [
-        'ai-engineering', 'architecture', 'code-quality', 'maintainability',
-        'correctness', 'security', 'performance', 'reliability',
-        'test-quality', 'accessibility', 'user-experience',
-        'observability', 'engineering-efficiency',
+        'AIE',
+        'ARC',
+        'CDQ',
+        'MNT',
+        'CRS',
+        'SEC',
+        'PRF',
+        'RLB',
+        'TST',
+        'ALY',
+        'UXP',
+        'OBS',
+        'EFC',
     ]) {
         assert.ok(markdown.includes(`\`${category}\``), `Missing taxonomy guidance for ${category}`);
     }

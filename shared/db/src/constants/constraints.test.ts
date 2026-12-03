@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { ReviewChecks_Table } from '../tables/reviewCheck.table.js';
-import { ReviewSessions_Table } from '../tables/reviewSession.table.js';
+import { SignalDeliveries_Table } from '../tables/signalDelivery.table.js';
 import { SignalStatistics_Table } from '../tables/signalStatistics.table.js';
 import { SignalCategory_Enum, Signals_Table } from '../tables/signal.table.js';
 import { SignalProposals_Table } from '../tables/signalProposal.table.js';
@@ -48,7 +48,7 @@ describe('reusable entity constraints', () => {
         assert.deepEqual(ReviewChecks_Table.fixStatus.enumValues, reviewCheckConstraints.fixStatus.enum);
         assert.deepEqual(ReviewChecks_Table.signalFeedback.enumValues, reviewCheckConstraints.signalFeedback.enum);
         assert.deepEqual(
-            ReviewSessions_Table.modelIdentitySource.enumValues,
+            SignalDeliveries_Table.modelIdentitySource.enumValues,
             reviewSessionConstraints.modelIdentitySource.enum,
         );
         assert.equal(reviewSessionConstraints.company.type, 'string');
@@ -57,7 +57,7 @@ describe('reusable entity constraints', () => {
         for (const status of reportedCheckStatuses) {
             assert.equal(
                 ReviewReportItem_Schema.safeParse({
-                    signalId: 'CI-001',
+                    signalId: '00000000-0000-4000-8000-000000000001',
                     checkStatus: status,
                     finding: status === 'checked' ? 'not-found' : status,
                     userVerdict: status === 'checked' ? 'withheld' : status,

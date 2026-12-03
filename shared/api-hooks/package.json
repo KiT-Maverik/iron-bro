@@ -50,6 +50,10 @@
         "./endpoints/visitor/reporters": {
             "types": "./dist/endpoints/visitor/reporters/index.d.ts",
             "import": "./dist/endpoints/visitor/reporters/index.js"
+        },
+        "./query-options": {
+            "types": "./dist/queries/public.d.ts",
+            "import": "./dist/queries/public.js"
         }
     }
 }

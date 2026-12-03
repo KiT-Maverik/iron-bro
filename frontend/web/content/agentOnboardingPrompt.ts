@@ -28,7 +28,7 @@ export function buildAgentOnboardingPrompt({
     const mcpUrl = new URL('/api/mcp', siteOrigin).toString();
     const publicApiInfo = backendOrigin
         ? `- Public read-only catalog (separate Express backend; verify reachability):
-  GET ${backendOrigin}/api/visitor/signals?category=architecture&limit=10
+  GET ${backendOrigin}/api/visitor/signals?category=ARC&limit=10
   GET ${backendOrigin}/api/visitor/signals/{id}
   GET ${backendOrigin}/api/visitor/sets`
         : `- Public read-only catalog: served from a separate Express backend. Its public origin is not configured here. Inspect ${homeUrl} for current discovery metadata; do not assume the website hosts the visitor API.`;

@@ -22,13 +22,11 @@ export const homePageContent = {
             suffix: '/ SIGNALS',
         },
         links: [
-            { label: 'The idea', href: '/#why' },
-            { label: 'How it works', href: '/#how' },
             { label: 'Signals', href: '/signals' },
             { label: 'Sets', href: '/sets' },
             { label: 'Library', href: '/library' },
             { label: 'Hall of Fame', href: '/hall-of-fame' },
-            { label: 'Plans', href: '/#pricing' },
+            { label: 'My Reviews', href: '/reviews' },
             { label: 'Q&A', href: '/qa' },
             { label: 'About', href: '/about' },
         ],
@@ -40,21 +38,29 @@ export const homePageContent = {
     hero: {
         id: 'top',
         titleId: 'hero-title',
-        eyebrow: 'AI CODE SLOP / AGENT-NATIVE REVIEW SIGNALS',
-        title: { primary: 'Iron Bro', accent: 'Signals.' },
-        lead: 'AI-generated code deserves better questions.',
+        eyebrow: 'AI ENGINEERING / FOR MEATBAGS WITH NLAW',
+        title: { primary: 'Turn your AI into', accent: 'Iron Bro.' },
+        lead: 'Less AI slop. More engineering judgment.',
         description:
-            'A community-powered catalog of engineering signals for reviewing AI-generated code. Not rigid rules. Not automatic verdicts. Context-aware questions informed by real-world feedback.',
+            'Give your coding agent a community-powered catalog of engineering signals, not commandments. Better questions, real evidence, and a meatbag who still gets the final say.',
         actions: {
             primary: {
                 kind: 'copy-agent-prompt',
-                label: 'Copy prompt for your AI agent',
+                label: 'Copy intro prompt',
                 copiedLabel: 'Copied!',
                 successMessage: 'Paste the prompt into your agent chat.',
                 failedLabel: 'Try copying again',
                 fallbackMessage: 'Clipboard access was blocked. Select and copy the prompt below.',
             },
-            secondary: { label: 'Browse signals', href: '/signals' },
+            secondary: {
+                label: 'Or check it first',
+                eyebrow: 'THE PROMPT / BEFORE YOU COPY',
+                title: "Smart meatbag. You don't paste mystery prompts into your AI.",
+                description:
+                    "Here's exactly what you'll copy. Read it first. Trust is earned, even by your future Iron Bro.",
+                copyLabel: 'Copy this prompt',
+                closeLabel: 'Close prompt preview',
+            },
         },
         stats: [
             { value: '22', label: 'engineering domains' },
@@ -67,7 +73,7 @@ export const homePageContent = {
             note: 'ILLUSTRATION',
             invocation: {
                 tool: 'get_signals',
-                argument: 'category: "testing"',
+                argument: 'category: "TST"',
             },
             caption: '01 / CONTEXT-AWARE SIGNAL',
             example: {
@@ -205,7 +211,8 @@ export const homePageContent = {
                     query: {
                         category: {
                             required: false,
-                            description: 'One supported engineering category; provide this or setId.',
+                            description:
+                                'One supported three-letter category code (e.g. ARC or SEC); provide this, area or setId.',
                         },
                         setId: {
                             required: false,
@@ -222,10 +229,13 @@ export const homePageContent = {
                             type: 'array',
                             itemFields: [
                                 'id',
+                                'index',
+                                'code',
                                 'name',
                                 'summary',
                                 'source',
-                                'categories',
+                                'category',
+                                'areas',
                                 'architectureStyles',
                                 'languages',
                                 'frameworks',
@@ -259,16 +269,22 @@ export const homePageContent = {
                     method: 'GET',
                     pathTemplate: '/api/visitor/signals/{id}',
                     pathParameters: {
-                        id: { required: true, description: 'Stable signal ID from the list response.' },
+                        id: {
+                            required: true,
+                            description: 'Opaque signal UUID from the list response, not the computed category code.',
+                        },
                     },
                     response: {
                         type: 'object',
                         fields: [
                             'id',
+                            'index',
+                            'code',
                             'name',
                             'summary',
                             'source',
-                            'categories',
+                            'category',
+                            'areas',
                             'architectureStyles',
                             'languages',
                             'frameworks',

@@ -1,6 +1,18 @@
 import { createMcpHandler } from 'mcp-handler';
 
 import {
+    registerGetReviewProfiles,
+    registerSaveReviewProfile,
+    registerGetReviewSignals,
+    registerGetReviewSession,
+    registerCompleteReviewSession,
+    registerGetSampledSignals,
+    registerGetPrivateSets,
+    registerSavePrivateSet,
+    registerDeletePrivateSet,
+    registerCreateReviewCiToken,
+    registerRevokeReviewCiToken,
+    registerCreateWebLoginCode,
     registerGetSets,
     registerAddSignal,
     registerGetSignals,
@@ -21,6 +33,18 @@ export const dynamic = 'force-dynamic';
  */
 const handler = createMcpHandler(
     (server) => {
+        registerGetReviewProfiles(server);
+        registerSaveReviewProfile(server);
+        registerGetReviewSignals(server);
+        registerGetReviewSession(server);
+        registerCompleteReviewSession(server);
+        registerGetSampledSignals(server);
+        registerGetPrivateSets(server);
+        registerSavePrivateSet(server);
+        registerDeletePrivateSet(server);
+        registerCreateReviewCiToken(server);
+        registerRevokeReviewCiToken(server);
+        registerCreateWebLoginCode(server);
         registerGetSets(server);
         registerGetSignals(server);
         registerGetSignalsPremium(server);

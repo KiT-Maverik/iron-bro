@@ -8,12 +8,12 @@ test('listSignals uses the central visitor route and validated query', async () 
     const fake: typeof fetch = async (url, init) => {
         assert.equal(
             String(url),
-            `https://api.example.com${apiModule.visitor}${visitorRoute.signal.index}?category=engineering-efficiency&limit=20`,
+            `https://api.example.com${apiModule.visitor}${visitorRoute.signal.index}?category=EFC&limit=20`,
         );
         assert.equal(init?.credentials, 'omit');
         return new Response(JSON.stringify({ signals: [], nextCursor: null }), { status: 200 });
     };
-    assert.deepEqual(await listSignals({ category: 'engineering-efficiency' }, { baseUrl: 'https://api.example.com', fetcher: fake }), {
+    assert.deepEqual(await listSignals({ category: 'EFC' }, { baseUrl: 'https://api.example.com', fetcher: fake }), {
         signals: [],
         nextCursor: null,
     });
@@ -25,15 +25,21 @@ test('listSignals supports set-only and category/set intersection without passin
         requests.push(String(url));
         return new Response(JSON.stringify({ signals: [], nextCursor: null }), { status: 200 });
     };
-    await listSignals({ setId: 'clean-code' }, { baseUrl: 'https://api.example.com', fetcher: fake });
     await listSignals(
-        { setId: 'clean-code', category: 'architecture' },
+        { setId: '00000000-0000-4000-8000-000000000044' },
         { baseUrl: 'https://api.example.com', fetcher: fake },
     );
-    assert.equal(requests[0], 'https://api.example.com/api/visitor/signals?setId=clean-code&limit=20');
+    await listSignals(
+        { setId: '00000000-0000-4000-8000-000000000044', category: 'ARC' },
+        { baseUrl: 'https://api.example.com', fetcher: fake },
+    );
+    assert.equal(
+        requests[0],
+        'https://api.example.com/api/visitor/signals?setId=00000000-0000-4000-8000-000000000044&limit=20',
+    );
     assert.equal(
         requests[1],
-        'https://api.example.com/api/visitor/signals?category=architecture&setId=clean-code&limit=20',
+        'https://api.example.com/api/visitor/signals?category=ARC&setId=00000000-0000-4000-8000-000000000044&limit=20',
     );
     await listSignals({ area: 'mcp' }, { baseUrl: 'https://api.example.com', fetcher: fake });
     assert.equal(requests[2], 'https://api.example.com/api/visitor/signals?area=mcp&limit=20');

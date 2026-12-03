@@ -1,4 +1,28 @@
 import {
+    GetReviewProfilesApi_Request_Schema,
+    GetReviewProfilesApi_Response_Schema,
+    SaveReviewProfileApi_Request_Schema,
+    SaveReviewProfileApi_Response_Schema,
+    GetReviewSignalsApi_Request_Schema,
+    GetReviewSignalsApi_Response_Schema,
+    GetReviewSessionApi_Request_Schema,
+    GetReviewSessionApi_Response_Schema,
+    CompleteReviewSessionApi_Request_Schema,
+    CompleteReviewSessionApi_Response_Schema,
+    GetSampledSignalsApi_Request_Schema,
+    GetSampledSignalsApi_Response_Schema,
+    GetPrivateSetsApi_Request_Schema,
+    GetPrivateSetsApi_Response_Schema,
+    SavePrivateSetApi_Request_Schema,
+    SavePrivateSetApi_Response_Schema,
+    DeletePrivateSetApi_Request_Schema,
+    DeletePrivateSetApi_Response_Schema,
+    CreateReviewCiTokenApi_Request_Schema,
+    CreateReviewCiTokenApi_Response_Schema,
+    RevokeReviewCiTokenApi_Request_Schema,
+    RevokeReviewCiTokenApi_Response_Schema,
+    CreateWebLoginCodeApi_Request_Schema,
+    CreateWebLoginCodeApi_Response_Schema,
     GetSetsApi_Request_Schema,
     GetSetsApi_Response_Schema,
     GetSignalsApi_Request_Schema,
@@ -15,6 +39,18 @@ import {
     CreateReporterProfileApi_Response_Schema,
 } from '@iron-bro/contracts/api';
 import type {
+    GetReviewProfilesApi_Request,
+    SaveReviewProfileApi_Request,
+    GetReviewSignalsApi_Request,
+    GetReviewSessionApi_Request,
+    CompleteReviewSessionApi_Request,
+    GetSampledSignalsApi_Request,
+    GetPrivateSetsApi_Request,
+    SavePrivateSetApi_Request,
+    DeletePrivateSetApi_Request,
+    CreateReviewCiTokenApi_Request,
+    RevokeReviewCiTokenApi_Request,
+    CreateWebLoginCodeApi_Request,
     GetSignalsApi_Request,
     GetSignalsPremiumApi_Request,
     ReportApi_Request,
@@ -62,4 +98,94 @@ export const createReporterProfile = (input: CreateReporterProfileApi_Request, c
         mcpApiRoutes.createReporterProfile,
         CreateReporterProfileApi_Request_Schema.parse(input),
         CreateReporterProfileApi_Response_Schema,
+    );
+
+export const getReviewProfiles = (input: GetReviewProfilesApi_Request, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.getReviewProfiles,
+        GetReviewProfilesApi_Request_Schema.parse(input),
+        GetReviewProfilesApi_Response_Schema,
+    );
+export const saveReviewProfile = (input: SaveReviewProfileApi_Request, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.saveReviewProfile,
+        SaveReviewProfileApi_Request_Schema.parse(input),
+        SaveReviewProfileApi_Response_Schema,
+    );
+
+export const getReviewSignals = (input: GetReviewSignalsApi_Request, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.getReviewSignals,
+        GetReviewSignalsApi_Request_Schema.parse(input),
+        GetReviewSignalsApi_Response_Schema,
+    );
+export const getReviewSession = (input: GetReviewSessionApi_Request, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.getReviewSession,
+        GetReviewSessionApi_Request_Schema.parse(input),
+        GetReviewSessionApi_Response_Schema,
+    );
+export const completeReviewSession = (input: CompleteReviewSessionApi_Request, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.completeReviewSession,
+        CompleteReviewSessionApi_Request_Schema.parse(input),
+        CompleteReviewSessionApi_Response_Schema,
+    );
+
+export const getSampledSignals = (input: GetSampledSignalsApi_Request, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.getSampledSignals,
+        GetSampledSignalsApi_Request_Schema.parse(input),
+        GetSampledSignalsApi_Response_Schema,
+    );
+
+export const getPrivateSets = (input: GetPrivateSetsApi_Request, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.getPrivateSets,
+        GetPrivateSetsApi_Request_Schema.parse(input),
+        GetPrivateSetsApi_Response_Schema,
+    );
+export const savePrivateSet = (input: SavePrivateSetApi_Request, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.savePrivateSet,
+        SavePrivateSetApi_Request_Schema.parse(input),
+        SavePrivateSetApi_Response_Schema,
+    );
+export const deletePrivateSet = (input: DeletePrivateSetApi_Request, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.deletePrivateSet,
+        DeletePrivateSetApi_Request_Schema.parse(input),
+        DeletePrivateSetApi_Response_Schema,
+    );
+
+export const createReviewCiToken = (input: CreateReviewCiTokenApi_Request, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.createReviewCiToken,
+        CreateReviewCiTokenApi_Request_Schema.parse(input),
+        CreateReviewCiTokenApi_Response_Schema,
+    );
+export const revokeReviewCiToken = (input: RevokeReviewCiTokenApi_Request, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.revokeReviewCiToken,
+        RevokeReviewCiTokenApi_Request_Schema.parse(input),
+        RevokeReviewCiTokenApi_Response_Schema,
+    );
+
+export const createWebLoginCode = (input: CreateWebLoginCodeApi_Request, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.createWebLoginCode,
+        CreateWebLoginCodeApi_Request_Schema.parse(input),
+        CreateWebLoginCodeApi_Response_Schema,
     );

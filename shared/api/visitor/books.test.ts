@@ -9,7 +9,7 @@ const book = {
     authors: ['Example Author'],
     coverUrl: null,
     publicationYear: null,
-    signalSetId: 'sample-set',
+    signalSetId: '00000000-0000-4000-8000-000000000044',
 };
 test('public books use canonical unauthenticated routes and strict contracts', async () => {
     const fetcher: typeof fetch = async (input, init) => {

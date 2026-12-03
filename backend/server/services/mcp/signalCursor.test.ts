@@ -10,8 +10,15 @@ import {
 import { McpHttpError } from './mcp.errors.js';
 import { createSignalPage, makeSignalCursor, readSignalCursor, signalFilterHash } from './signalCursor.js';
 
+const position = (index: number) => ({
+    category: 'ARC' as const,
+    index,
+    id: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
+});
+
 const filters = GetSignals_Input_Schema.parse({
-    category: 'architecture',
+    idempotencyKey: '11111111-1111-4111-8111-111111111111',
+    category: 'ARC',
     area: 'backend',
     size: 2,
     architectureStyles: ['microservices', 'serverless'],
@@ -20,22 +27,25 @@ const filters = GetSignals_Input_Schema.parse({
 
 test('free and premium inputs share a bounded cursor, and exclude is not accepted', () => {
     assert.deepEqual(GetSignalsPremium_Input_Schema.parse({ ...filters }), filters);
-    assert.equal(GetSignals_Input_Schema.safeParse({ ...filters, exclude: ['AR-001'] }).success, false);
+    assert.equal(
+        GetSignals_Input_Schema.safeParse({ ...filters, exclude: ['00000000-0000-4000-8000-000000000001'] }).success,
+        false,
+    );
     assert.equal(GetSignalsPremium_Input_Schema.safeParse({ ...filters, cursor: '' }).success, false);
     assert.equal(GetSignals_Input_Schema.safeParse({ ...filters, cursor: 'x'.repeat(513) }).success, false);
     assert.equal(GetSignals_Input_Schema.safeParse({ ...filters, size: 11 }).success, false);
 });
 
 test('cursor round-trips, preserves stable ID ordering, and allows a different page size', () => {
-    const cursor = makeSignalCursor(filters, 'AR-002');
+    const cursor = makeSignalCursor(filters, position(2));
     assert.ok(cursor.length < 512);
-    assert.equal(readSignalCursor({ ...filters, cursor }), 'AR-002');
-    assert.equal(readSignalCursor({ ...filters, size: 10, cursor }), 'AR-002');
-    assert.equal(readSignalCursor(filters), null);
+    assert.deepEqual(readSignalCursor({ ...filters, cursor }), position(2));
+    assert.deepEqual(readSignalCursor({ ...filters, size: 10, cursor }), position(2));
+    assert.deepEqual(readSignalCursor(filters), null);
 });
 
 test('equivalent filter order and withheld/unknown facets do not invalidate cursor', () => {
-    const cursor = makeSignalCursor(filters, 'AR-002');
+    const cursor = makeSignalCursor(filters, position(2));
     const reordered = {
         ...filters,
         architectureStyles: ['serverless', 'microservices'],
@@ -47,22 +57,22 @@ test('equivalent filter order and withheld/unknown facets do not invalidate curs
         cursor,
     };
     assert.equal(signalFilterHash(reordered), signalFilterHash(filters));
-    assert.equal(readSignalCursor(reordered), 'AR-002');
+    assert.deepEqual(readSignalCursor(reordered), position(2));
 });
 
 test('cursor rejects changed category, setId, tech filter, malformed token and unknown version', () => {
-    const cursor = makeSignalCursor(filters, 'AR-002');
+    const cursor = makeSignalCursor(filters, position(2));
     const invalid = [
-        { ...filters, category: 'security' as const, cursor },
+        { ...filters, category: 'SEC' as const, cursor },
         { ...filters, area: 'mcp' as const, cursor },
-        { ...filters, setId: 'other-set', cursor },
+        { ...filters, setId: '00000000-0000-4000-8000-000000000045', cursor },
         { ...filters, projectContext: { frameworks: ['angular'] }, cursor },
         { ...filters, architectureStyles: ['monolith'], cursor },
         { ...filters, cursor: '!invalid!' },
         {
             ...filters,
             cursor: Buffer.from(
-                JSON.stringify({ v: 2, after: 'AR-002', filterHash: signalFilterHash(filters) }),
+                JSON.stringify({ v: 1, after: position(2), filterHash: signalFilterHash(filters) }),
             ).toString('base64url'),
         },
     ];
@@ -76,10 +86,10 @@ test('cursor rejects changed category, setId, tech filter, malformed token and u
 });
 
 test('paginates with size+1, returns exact matching count, and ends on final page', () => {
-    const first = createSignalPage(filters, [{ id: 'AR-001' }, { id: 'AR-002' }, { id: 'AR-003' }], 7);
+    const first = createSignalPage(filters, [position(1), position(2), position(3)], 7);
     assert.deepEqual(
         first.signals.map((s) => s.id),
-        ['AR-001', 'AR-002'],
+        [position(1).id, position(2).id],
     );
     assert.deepEqual(
         { ...first.pagination, nextCursor: Boolean(first.pagination.nextCursor) },
@@ -89,12 +99,12 @@ test('paginates with size+1, returns exact matching count, and ends on final pag
             nextCursor: true,
         },
     );
-    assert.equal(readSignalCursor({ ...filters, cursor: first.pagination.nextCursor! }), 'AR-002');
+    assert.deepEqual(readSignalCursor({ ...filters, cursor: first.pagination.nextCursor! }), position(2));
 
-    const final = createSignalPage({ ...filters, cursor: first.pagination.nextCursor! }, [{ id: 'AR-003' }], 7);
+    const final = createSignalPage({ ...filters, cursor: first.pagination.nextCursor! }, [position(3)], 7);
     assert.deepEqual(
         final.signals.map((s) => s.id),
-        ['AR-003'],
+        [position(3).id],
     );
     assert.deepEqual(final.pagination, { totalMatches: 7, hasMore: false, nextCursor: null });
 
@@ -113,11 +123,15 @@ test('both tool output contracts require metadata and reject inconsistent types'
 });
 
 test('set-only cursors can be paginated and cannot switch sets', () => {
-    const request = GetSignals_Input_Schema.parse({ setId: 'clean-code', size: 2 });
-    const cursor = makeSignalCursor(request, 'CI-001');
-    assert.equal(readSignalCursor({ ...request, cursor }), 'CI-001');
+    const request = GetSignals_Input_Schema.parse({
+        setId: '00000000-0000-4000-8000-000000000044',
+        size: 2,
+        idempotencyKey: '11111111-1111-4111-8111-111111111111',
+    });
+    const cursor = makeSignalCursor(request, position(1));
+    assert.deepEqual(readSignalCursor({ ...request, cursor }), position(1));
     assert.throws(
-        () => readSignalCursor({ ...request, setId: 'design-patterns', cursor }),
+        () => readSignalCursor({ ...request, setId: '00000000-0000-4000-8000-000000000045', cursor }),
         (error: unknown) => error instanceof McpHttpError && error.code === 'INVALID_CURSOR',
     );
 });

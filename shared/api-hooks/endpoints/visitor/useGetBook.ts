@@ -1,10 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { getBook } from '@iron-bro/api';
+import { publicQueryOptions } from '../../queries/public.js';
 
 export function useGetBook(slug: string) {
-    const query = useQuery({
-        queryKey: ['books', 'detail', slug] as const,
-        queryFn: () => getBook({ slug }),
-    });
+    const query = useQuery(publicQueryOptions.book(slug));
     return { book: query.data ?? null, getBook: query } as const;
 }

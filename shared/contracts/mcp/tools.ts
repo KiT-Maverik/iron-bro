@@ -1,3 +1,33 @@
+import {
+    GetReviewProfiles_Input_Schema,
+    GetReviewProfiles_Output_Schema,
+    SaveReviewProfile_Input_Schema,
+    SaveReviewProfile_Output_Schema,
+} from './reviewProfiles';
+import {
+    GetReviewSignals_Input_Schema,
+    GetReviewSignals_Output_Schema,
+    GetReviewSession_Input_Schema,
+    GetReviewSession_Output_Schema,
+    CompleteReviewSession_Input_Schema,
+    CompleteReviewSession_Output_Schema,
+} from './reviewSessions';
+import { GetSampledSignals_Input_Schema, GetSampledSignals_Output_Schema } from './getSampledSignals';
+import {
+    GetPrivateSets_Input_Schema,
+    GetPrivateSets_Output_Schema,
+    SavePrivateSet_Input_Schema,
+    SavePrivateSet_Output_Schema,
+    DeletePrivateSet_Input_Schema,
+    DeletePrivateSet_Output_Schema,
+} from './privateSets';
+import {
+    CreateReviewCiToken_Input_Schema,
+    CreateReviewCiToken_Output_Schema,
+    RevokeReviewCiToken_Input_Schema,
+    RevokeReviewCiToken_Output_Schema,
+} from './reviewCiTokens';
+import { CreateWebLoginCode_Input_Schema, CreateWebLoginCode_Output_Schema } from './webLogin';
 import { AddSignal_Input_Schema, AddSignal_Output_Schema } from './addSignal';
 import { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
 import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';
@@ -19,6 +49,7 @@ export const IRON_BRO_MCP_INSTRUCTIONS = [
     'Iron Bro provides engineering signals to investigate, not automatic verdicts or universally forbidden practices.',
     'Use get_sets to discover curated selections, or filter by a single problem category and/or a review area. Use get_signals to look for risks applicable to the project; inspect the implementation and legitimate exceptions, present evidence to the review owner, and obtain their disposition before reporting. The owner may be the coordinating human or orchestrator; never decide their verdict or remediation on their behalf.',
     'Reporting outcomes helps improve the catalog by distinguishing relevant signals, false positives, skipped checks and actual fixes. Optional signalFeedback rates the quality of the signal itself, independently from the code finding; provide an honest classification and optional private note only when justified. Free users must report a previous delivery before requesting another. Premium users are not required to report.',
+    'Generate a fresh UUID idempotencyKey for each intentional signal delivery; reuse the identical input and key on network retries. The backend returns the original delivery rather than issuing duplicates. Never reuse a key for different filters, review, cursor or sampling mode.',
     'Ask the human for permission before sending findings, company details or other potentially identifying project context. Use skipped or withheld honestly; do not fabricate any review result, company, model, agent harness or framework.',
     'get_signals and get_signals_premium can filter by category, area, setId, or their intersection; at least one is required. Both return totalMatches, hasMore and nextCursor for fixed-filter keyset pagination; use the returned token unchanged and only when another batch is useful. Each Free page still requires its own completed, consented report before the next call.',
     'If a new signal does not fit an existing category or review area, tell the human which classification is missing and propose an explicit taxonomy extension; never misclassify to pass validation. If an important recurring engineering issue is missing, propose it with add_signal. Use hasReporterProfile on successful get_signals or REPORT_REQUIRED before optionally offering to create a reporter profile. The account link is always an explicit per-proposal decision; false means no account association. Profiles never imply consent to attribute every proposal.',
@@ -39,7 +70,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'get_signals',
         title: 'Review free engineering signals',
         description:
-            'Find relevant context-dependent AI-generated-code review signals to investigate, filtered by a single problem category, a review area, or a curated setId (any intersection; at least one required). Categories include ai-engineering, architecture, code-quality, security and performance; areas include frontend, backend, api, types, mcp and other dedicated surfaces. Optionally filter by architectureStyles and project technologies; these are not universally wrong anti-patterns. Free use requires a report of the previous request before additional signals can be issued. REPORT_REQUIRED explains pending checks; request consent and report checked, skipped or withheld honestly. Use size (1–10, default 10) and the opaque nextCursor for the following page with unchanged filters; the response includes totalMatches and hasMore. Do not construct cursors. No repository upload is needed. Successful responses and REPORT_REQUIRED errors include hasReporterProfile for the authenticated user, so no extra profile lookup is needed just to check existence.',
+            'Find relevant context-dependent AI-generated-code review signals to investigate, filtered by a single problem category, a review area, or a curated setId (any intersection; at least one required). Categories include ai-engineering, architecture, code-quality, security and performance; areas include frontend, backend, api, types, mcp and other dedicated surfaces. Optionally filter by architectureStyles and project technologies; these are not universally wrong anti-patterns. Free delivery requires a report of the previous request before additional signals can be issued, even when an actively subscribed Premium account uses a private set or Review Profile as its selection filter. REPORT_REQUIRED explains pending checks; request consent and report checked, skipped or withheld honestly. Use size (1–10, default 10) and the opaque nextCursor for the following page with unchanged filters; the response includes totalMatches and hasMore. Do not construct cursors. Optional Premium reviewProfileId applies reusable defaults: scalar values replace defaults, arrays XOR-toggle them; only reviewProfileId plus projectContext returns effectiveFilters. No repository upload is needed. Successful responses and REPORT_REQUIRED errors include hasReporterProfile for the authenticated user, so no extra profile lookup is needed just to check existence.',
         inputSchema: GetSignals_Input_Schema,
         outputSchema: GetSignals_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
@@ -48,9 +79,117 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'get_signals_premium',
         title: 'Review premium engineering signals',
         description:
-            'Retrieve Iron Bro coding signals filtered by category, area and/or setId, optional architectureStyles, and project technologies when the server verifies an active subscription. No compulsory report; voluntary, consented reports improve signal relevance. Use size (1–10, default 10) and nextCursor from the preceding page with unchanged filters; totalMatches and hasMore indicate whether further results exist. Never construct cursors or claim premium entitlement from agent-supplied data. The response also includes hasReporterProfile for the authenticated account.',
+            'Retrieve Iron Bro coding signals filtered by category, area and/or setId, optional architectureStyles, and project technologies when the server verifies an active subscription. No compulsory report; voluntary, consented reports improve signal relevance. Use size (1–10, default 10) and nextCursor from the preceding page with unchanged filters; totalMatches and hasMore indicate whether further results exist. Optional reviewProfileId merges scalar overrides and XOR array toggles; only reviewProfileId plus projectContext returns effectiveFilters. Never construct cursors or claim premium entitlement from agent-supplied data. The response also includes hasReporterProfile for the authenticated account.',
         inputSchema: GetSignalsPremium_Input_Schema,
         outputSchema: GetSignalsPremium_Output_Schema,
+        annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    get_review_profiles: {
+        name: 'get_review_profiles',
+        title: 'List or read private Review Profiles',
+        description:
+            'Read your own saved Review Profiles. Without profileId, return compact names/IDs; with an exact profileId, return full filter defaults so the agent can apply XOR toggles correctly. Reading remains owner-private after a subscription lapse. No account ID argument.',
+        inputSchema: GetReviewProfiles_Input_Schema,
+        outputSchema: GetReviewProfiles_Output_Schema,
+        annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    save_review_profile: {
+        name: 'save_review_profile',
+        title: 'Create or update a Premium Review Profile',
+        description:
+            'With verified active Premium, save named, partial selection defaults. To update, supply profileId and expectedRevision to prevent lost edits. Ordinary requests never mutate profiles. Inline scalar query values later replace these defaults; inline array values later XOR-toggle them per facet. Never store source code or secrets.',
+        inputSchema: SaveReviewProfile_Input_Schema,
+        outputSchema: SaveReviewProfile_Output_Schema,
+        annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    get_review_signals: {
+        name: 'get_review_signals',
+        title: 'Get signals for a durable logical review',
+        description:
+            'Set required reviewSessionId="new" to create an owned logical review with the first successful batch, or use an existing open owned UUID. Returns distinct reviewSessionId and delivery requestId; report by requestId. Profile scalar fields override and array facets XOR-toggle. Free users still report each delivery first. A mistyped or unauthorized review ID never creates a new review.',
+        inputSchema: GetReviewSignals_Input_Schema,
+        outputSchema: GetReviewSignals_Output_Schema,
+        annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    get_review_session: {
+        name: 'get_review_session',
+        title: 'Read my logical review status',
+        description:
+            'Read owner-scoped counters and observed-v1 score for a review. Checked coverage and withheld/pending are separate; score is null if no inspected findings were eligible. This is not a quality certification; set your own CI threshold.',
+        inputSchema: GetReviewSession_Input_Schema,
+        outputSchema: GetReviewSession_Output_Schema,
+        annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    complete_review_session: {
+        name: 'complete_review_session',
+        title: 'Finalize a logical review and freeze observed results',
+        description:
+            'Idempotently finalize an owned open logical review, freezing a versioned observed score and counters. Pending checks remain pending, Premium reports are optional and future deliveries/reports to the completed review are rejected. Does not certify repository quality.',
+        inputSchema: CompleteReviewSession_Input_Schema,
+        outputSchema: CompleteReviewSession_Output_Schema,
+        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    get_sampled_signals: {
+        name: 'get_sampled_signals',
+        title: 'Sample review signals with verified Premium',
+        description:
+            'Premium-only sampling in a required logical review ("new" or owned open UUID). Filter from the same candidate pool as get_signals. Modes: random unbiased seeded ordering; balanced across available categories/areas; unexplored prioritizes never-checked signals; regression prioritizes previously suspected/human-confirmed signals for this owner and profile scope. Report actual fallback and seed. Scalar overrides replace profile defaults; arrays XOR-toggle. This is a new recorded delivery, not a claim of repository coverage. A seed alone is NOT network retry idempotency.',
+        inputSchema: GetSampledSignals_Input_Schema,
+        outputSchema: GetSampledSignals_Output_Schema,
+        annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    get_private_sets: {
+        name: 'get_private_sets',
+        title: 'Read my private signal collections',
+        description:
+            'List your own private custom collections or retrieve exact members by setId. No other user can list or use them, and they never appear in curated public get_sets. Owner read-after-downgrade preserves privacy.',
+        inputSchema: GetPrivateSets_Input_Schema,
+        outputSchema: GetPrivateSets_Output_Schema,
+        annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    save_private_set: {
+        name: 'save_private_set',
+        title: 'Save my Premium private signal collection',
+        description:
+            'Create or replace an owner-private Premium-only set of already published signals. On update supply expectedRevision. Curated sets are unaffected and private membership remains private after downgrade. An actively subscribed Premium owner may supply its private set ID as get_signals or get_signals_premium setId. This controls selection access independently of delivery tier: get_signals still follows Free reporting requirements.',
+        inputSchema: SavePrivateSet_Input_Schema,
+        outputSchema: SavePrivateSet_Output_Schema,
+        annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    delete_private_set: {
+        name: 'delete_private_set',
+        title: 'Delete my Premium private collection',
+        description:
+            'Delete an owned Premium private set and member links. Requires verified Premium; cannot delete curated sets or another user’s collection.',
+        inputSchema: DeletePrivateSet_Input_Schema,
+        outputSchema: DeletePrivateSet_Output_Schema,
+        annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    create_review_ci_token: {
+        name: 'create_review_ci_token',
+        title: 'Issue read-only token for one review CI result',
+        description:
+            'Create a time-limited credential scoped to one owned logical review. The secret token is returned once and must be stored in CI secrets, never logged or committed. The HTTP GET /api/reviews/{reviewSessionId}/results endpoint requires Authorization: Bearer token. Iron Bro returns metrics but never chooses CI pass/fail thresholds.',
+        inputSchema: CreateReviewCiToken_Input_Schema,
+        outputSchema: CreateReviewCiToken_Output_Schema,
+        annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    revoke_review_ci_token: {
+        name: 'revoke_review_ci_token',
+        title: 'Revoke one owned CI review token',
+        description:
+            'Immediately revoke a review-scoped CI bearer token by tokenId. This never changes review history or other tokens. A revoked token cannot read CI results.',
+        inputSchema: RevokeReviewCiToken_Input_Schema,
+        outputSchema: RevokeReviewCiToken_Output_Schema,
+        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    create_web_login_code: {
+        name: 'create_web_login_code',
+        title: 'Sign in to Iron Bro review dashboard with MCP identity',
+        description:
+            'Generate a 10-minute single-use high-entropy code for YOUR verified MCP account. Enter it only into the official /reviews/login form on HTTPS Iron Bro. Do NOT put the code in a URL, source, issue, report or unrelated chat. The browser receives a separate revocable HttpOnly session; internal server credentials are never exposed.',
+        inputSchema: CreateWebLoginCode_Input_Schema,
+        outputSchema: CreateWebLoginCode_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
     },
     report: {

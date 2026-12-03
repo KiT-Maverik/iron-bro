@@ -1,5 +1,4 @@
-import type { Book_Insert } from '../../shared/db/src/tables/book.table.js';
-import signalSet from '../signal-sets/your-code-as-a-crime-scene.js';
+import type { BookSeed } from '../types.js';
 
 const book = {
     slug: 'your-code-as-a-crime-scene',
@@ -10,7 +9,7 @@ const book = {
     publicationYear: 2015,
     isbn: '9781680500387',
     url: 'https://pragprog.com/titles/atcrime/your-code-as-a-crime-scene/',
-    signalSetId: signalSet.id,
-} satisfies Book_Insert;
+    signalSetSlug: 'your-code-as-a-crime-scene',
+} satisfies BookSeed;
 
 export default book;

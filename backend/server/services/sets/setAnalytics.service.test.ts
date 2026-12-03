@@ -4,7 +4,7 @@ import { GetSignalSetAnalytics_Output_Schema } from '@iron-bro/contracts/api';
 
 test('privacy-suppressed metrics are nullable, not fabricated zeros', () => {
     const suppressed = {
-        setId: 'sample',
+        setId: '00000000-0000-4000-8000-000000000044',
         available: false,
         setPageRequests: null,
         issuedChecks: null,

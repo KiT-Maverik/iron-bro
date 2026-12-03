@@ -4,7 +4,13 @@ import { after, afterEach, before, test } from 'node:test';
 import { setupServer } from 'msw/node';
 
 import { getSignal, listSignals, listSignalSets, listReporters, getReporter, PublicApiError } from '@iron-bro/api';
-import { GetSignal_Output_Schema, PublicSignal_Schema, ListSignals_Output_Schema } from '@iron-bro/contracts/api';
+import {
+    GetSignal_Output_Schema,
+    PublicSignal_Schema,
+    ListSignals_Output_Schema,
+    ListSignals_Input_Schema,
+    makeListCursor,
+} from '@iron-bro/contracts/api';
 
 import { mockSignals } from './fixtures';
 import { signalHandlers } from './handlers';
@@ -21,27 +27,35 @@ test('fixtures conform to the exact public detail contract', () => {
     assert.ok(mockSignals.length >= 13);
     assert.equal(new Set(mockSignals.map((signal) => signal.id)).size, mockSignals.length);
     for (const signal of mockSignals) assert.deepEqual(PublicSignal_Schema.parse(signal), signal);
-    assert.ok(mockSignals.some((item) => item.id === 'SE-018'));
-    assert.ok(mockSignals.some((item) => item.id === 'AR-023'));
+    assert.ok(mockSignals.some((item) => item.category === 'SEC'));
+    assert.ok(mockSignals.every((item) => item.code.startsWith(item.category + '-')));
+    assert.ok(mockSignals.some((item) => item.category === 'ARC'));
+    assert.equal(new Set(mockSignals.map((item) => item.code)).size, mockSignals.length);
 });
 
 test('catalog filters by category and paginates with the backend cursor contract', async () => {
     const ordered = mockSignals
-        .filter((item) => item.category === 'architecture')
-        .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+        .filter((item) => item.category === 'ARC')
+        .sort((a, b) => a.index - b.index)
         .map((signal) => signal.id);
     assert.ok(ordered.length > 8);
 
-    const first = await listSignals({ category: 'architecture', limit: 8 }, options);
+    const first = await listSignals({ category: 'ARC', limit: 8 }, options);
     ListSignals_Output_Schema.parse(first);
     assert.deepEqual(
         first.signals.map((item) => item.id),
         ordered.slice(0, 8),
     );
-    assert.equal(first.nextCursor, ordered[7]);
+    assert.equal(
+        first.nextCursor,
+        makeListCursor(
+            mockSignals.find((item) => item.id === ordered[7])!,
+            { category: 'ARC' },
+        ),
+    );
     assert.equal(Object.hasOwn(first.signals[0], 'detection'), false);
 
-    const second = await listSignals({ category: 'architecture', limit: 8, cursor: first.nextCursor! }, options);
+    const second = await listSignals({ category: 'ARC', limit: 8, cursor: first.nextCursor! }, options);
     assert.deepEqual(
         second.signals.map((item) => item.id),
         ordered.slice(8),
@@ -50,11 +64,12 @@ test('catalog filters by category and paginates with the backend cursor contract
 });
 
 test('full signal details work without starting Express or PostgreSQL', async () => {
-    const signal = await getSignal({ id: 'SE-018' }, options);
-    assert.equal(signal.id, 'SE-018');
+    const sample = mockSignals.find((item) => item.category === 'SEC')!;
+    const signal = await getSignal({ id: sample.id }, options);
+    assert.equal(signal.id, sample.id);
     assert.ok(signal.detection);
     assert.ok(signal.exceptions);
-    assert.equal(signal.category, 'security');
+    assert.equal(signal.category, 'SEC');
     GetSignal_Output_Schema.parse(signal);
     assert.equal(signal.statistics.available, false);
     assert.deepEqual(signal.statistics.delivery, {});
@@ -65,11 +80,11 @@ test('invalid categories and missing signals return the same API errors', async 
     assert.equal(invalid.status, 400);
     assert.equal((await invalid.json()).code, 'INVALID_ARGUMENTS');
 
-    const duplicate = await fetch(new URL('/api/visitor/signals?category=security&category=architecture', apiOrigin));
+    const duplicate = await fetch(new URL('/api/visitor/signals?category=SEC&category=ARC', apiOrigin));
     assert.equal(duplicate.status, 400);
 
     await assert.rejects(
-        getSignal({ id: 'DOES-NOT-EXIST' }, options),
+        getSignal({ id: '00000000-0000-4000-8000-000000000099' }, options),
         (error: unknown) =>
             error instanceof PublicApiError && error.status === 404 && error.code === 'SIGNAL_NOT_FOUND',
     );
@@ -87,23 +102,29 @@ test('dev Hall of Fame mocks do not fabricate names or attribution', async () =>
 
 test('curated sets list identities and descriptions, and set filtering spans categories', async () => {
     const response = await listSignalSets(options);
-    assert.equal(response.sets[0]?.id, 'development-cross-category');
-    assert.deepEqual(Object.keys(response.sets[0]).sort(), ['description', 'id', 'name']);
-    const page = await listSignals({ setId: 'development-cross-category' }, options);
+    assert.equal(response.sets[0]?.id, '00000000-0000-4000-8000-000000000044');
+    assert.deepEqual(Object.keys(response.sets[0]).sort(), ['description', 'id', 'name', 'slug']);
+    const page = await listSignals({ setId: '00000000-0000-4000-8000-000000000044' }, options);
     assert.equal(page.signals.length, 2);
     const category = page.signals[0].category;
-    const intersection = await listSignals({ setId: 'development-cross-category', category }, options);
+    const intersection = await listSignals({ setId: '00000000-0000-4000-8000-000000000044', category }, options);
     assert.ok(intersection.signals.every((item) => item.category === category));
     assert.ok(intersection.signals.every((item) => page.signals.some((signal) => signal.id === item.id)));
-    const missing = await listSignals({ setId: 'missing-set' }, options);
+    const missing = await listSignals({ setId: '00000000-0000-4000-8000-000000000099' }, options);
     assert.deepEqual(missing.signals, []);
 });
 
 test('catalog supports independent area filters and category/area intersections', async () => {
-    const expected = mockSignals.filter((item) => item.areas.includes('types'));
+    const categories = ListSignals_Input_Schema.shape.category.unwrap().options;
+    const expected = mockSignals
+        .filter((item) => item.areas.includes('types'))
+        .sort((a, b) => categories.indexOf(a.category) - categories.indexOf(b.category) || a.index - b.index);
     const area = await listSignals({ area: 'types' }, options);
-    assert.deepEqual(area.signals.map((item) => item.id), expected.map((item) => item.id));
-    const combined = await listSignals({ category: 'correctness', area: 'types' }, options);
-    assert.ok(combined.signals.every((item) => item.category === 'correctness' && item.areas.includes('types')));
+    assert.deepEqual(
+        area.signals.map((item) => item.id),
+        expected.map((item) => item.id),
+    );
+    const combined = await listSignals({ category: 'CRS', area: 'types' }, options);
+    assert.ok(combined.signals.every((item) => item.category === 'CRS' && item.areas.includes('types')));
     assert.ok(combined.signals.length > 0);
 });

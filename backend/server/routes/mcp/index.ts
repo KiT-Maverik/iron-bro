@@ -1,4 +1,14 @@
 import { Router } from 'express';
+import { createWebLoginCodeRouter } from './webLogin/webLogin.js';
+import { createReviewCiTokenRouter, revokeReviewCiTokenRouter } from './reviewCiTokens/reviewCiTokens.js';
+import { getPrivateSetsRouter, savePrivateSetRouter, deletePrivateSetRouter } from './privateSets/privateSets.js';
+import { getSampledSignalsRouter } from './sampleSignals/sampleSignals.js';
+import {
+    getReviewSignalsRouter,
+    getReviewSessionRouter,
+    completeReviewSessionRouter,
+} from './reviewSessions/reviewSessions.js';
+import { getReviewProfilesRouter, saveReviewProfileRouter } from './reviewProfiles/reviewProfiles.js';
 import { authenticateMcp } from './authenticateMcp.js';
 import { getSignalsRouter } from './getSignals/getSignals.js';
 import { getSetsRouter } from './getSets/getSets.js';
@@ -12,6 +22,18 @@ import { createReporterProfileRouter } from './createReporterProfile/createRepor
 export const mcpRouter = Router();
 mcpRouter.use(authenticateMcp);
 mcpRouter.use(
+    createReviewCiTokenRouter,
+    revokeReviewCiTokenRouter,
+    createWebLoginCodeRouter,
+    getPrivateSetsRouter,
+    savePrivateSetRouter,
+    deletePrivateSetRouter,
+    getSampledSignalsRouter,
+    getReviewSignalsRouter,
+    getReviewSessionRouter,
+    completeReviewSessionRouter,
+    getReviewProfilesRouter,
+    saveReviewProfileRouter,
     getSetsRouter,
     getSignalsRouter,
     getSignalsPremiumRouter,

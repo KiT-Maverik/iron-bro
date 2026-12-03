@@ -9,7 +9,8 @@ import {
 
 const publication = {
     title: 'A published software-engineering study',
-    link: 'https://example.org/publication',
+    type: 'article' as const,
+    url: 'https://example.org/publication',
 };
 const reporter = {
     firstName: 'Ada',
@@ -58,17 +59,11 @@ describe('signal attribution schemas', () => {
 
     test('requires publication titles and valid web links', () => {
         assert.equal(SignalSupportingPublication_Schema.safeParse(publication).success, true);
-        assert.equal(
-            SignalSupportingPublication_Schema.safeParse({ title: ' ', link: publication.link }).success,
-            false,
-        );
+        assert.equal(SignalSupportingPublication_Schema.safeParse({ title: ' ', url: publication.url }).success, false);
         assert.equal(SignalSupportingPublication_Schema.safeParse({ title: publication.title }).success, false);
+        assert.equal(SignalSupportingPublication_Schema.safeParse({ ...publication, url: 'not a url' }).success, false);
         assert.equal(
-            SignalSupportingPublication_Schema.safeParse({ ...publication, link: 'not a url' }).success,
-            false,
-        );
-        assert.equal(
-            SignalSupportingPublication_Schema.safeParse({ ...publication, link: 'javascript:alert(1)' }).success,
+            SignalSupportingPublication_Schema.safeParse({ ...publication, url: 'javascript:alert(1)' }).success,
             false,
         );
         assert.equal(
@@ -81,7 +76,7 @@ describe('signal attribution schemas', () => {
             'data:text/html,<script>alert(1)</script>',
             'https://example.org/' + 'x'.repeat(2100),
         ]) {
-            assert.equal(SignalSupportingPublication_Schema.safeParse({ ...publication, link }).success, false);
+            assert.equal(SignalSupportingPublication_Schema.safeParse({ ...publication, url: link }).success, false);
         }
         assert.equal(
             SignalSupportingPublication_Schema.safeParse({
@@ -116,7 +111,8 @@ describe('signal attribution schemas', () => {
         assert.equal(SignalReporter_Schema.safeParse({ ...reporter, firstName: '' }).success, false);
         assert.equal(SignalReporter_Schema.safeParse({ ...reporter, lastName: ' ' }).success, false);
         assert.equal(
-            SignalReporter_Schema.safeParse({ ...reporter, firstName: `Ada${String.fromCharCode(0x202e)}.exe` }).success,
+            SignalReporter_Schema.safeParse({ ...reporter, firstName: `Ada${String.fromCharCode(0x202e)}.exe` })
+                .success,
             false,
         );
         assert.equal(
@@ -128,11 +124,13 @@ describe('signal attribution schemas', () => {
 
     test('normalizes surrounding whitespace without changing metadata semantics', () => {
         const result = SignalAttribution_Schema.parse({
-            supportingPublications: [{ title: '  Research paper  ', link: '  https://example.org/paper  ' }],
+            supportingPublications: [
+                { type: 'article', title: '  Research paper  ', url: '  https://example.org/paper  ' },
+            ],
             reporter: { ...reporter, firstName: '  Ada  ' },
         });
         assert.equal(result.supportingPublications?.[0].title, 'Research paper');
-        assert.equal(result.supportingPublications?.[0].link, 'https://example.org/paper');
+        assert.equal(result.supportingPublications?.[0].url, 'https://example.org/paper');
         assert.equal(result.reporter?.firstName, 'Ada');
     });
 });

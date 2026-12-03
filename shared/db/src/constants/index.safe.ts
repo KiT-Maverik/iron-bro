@@ -1,8 +1,9 @@
 export {
     signalConstraints,
-    signalCategoryValues,
+    signalCategoryCodeValues,
+    signalCategoryLabels,
+    formatSignalCode,
     signalAreaValues,
-    signalCategoryCodeByCategory,
     SignalCategoryCode,
     technologyFacetKeys,
     supportingPublicationConstraints,
@@ -33,6 +34,7 @@ export {
     reportPlaceholderValues,
     reviewStatisticParameters,
     signalStatisticParameters,
+    reviewSessionStatisticParameters,
 } from './reviewCheck.constraints.js';
 export { subscriptionConstraints } from './subscription.constraints.js';
 export { reporterProfileConstraints } from './reporterProfile.constraints.js';

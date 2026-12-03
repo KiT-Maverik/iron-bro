@@ -32,18 +32,32 @@ until docker exec -i "$CONTAINER_NAME" pg_isready -U "$POSTGRES_USER" -d "$POSTG
   sleep 1
 done
 
-INIT_SQL="$ROOT_DIR/shared/db/drizzle/migrations/0000_tough_slipstream.sql"
-if [[ -f "$INIT_SQL" ]]; then
-  if ! docker exec -i "$CONTAINER_NAME" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'users';" | grep -q 1; then
-    echo "Applying current Drizzle schema to the local database..."
-    cat "$INIT_SQL" | grep -v '^-->' | docker exec -i "$CONTAINER_NAME" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1
-  else
-    echo "Database already initialized; skipping schema bootstrap."
-  fi
+# An existing database is NEVER modified by an ordinary restart. Any partial
+# initialization fails closed, including enums/functions without completed tables.
+SCHEMA_STATE="$(docker exec -i "$CONTAINER_NAME" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "
+SELECT CASE WHEN
+    EXISTS(SELECT 1 FROM pg_tables WHERE schemaname = 'public')
+    OR EXISTS(SELECT 1 FROM pg_type WHERE typnamespace = 'public'::regnamespace AND typtype = 'e')
+    OR EXISTS(SELECT 1 FROM pg_proc WHERE pronamespace = 'public'::regnamespace
+        AND proname IN ('signals_allocate_index','review_assert_child_owner'))
+THEN 'existing' ELSE 'empty' END;")"
+
+if [[ "$SCHEMA_STATE" == "empty" ]]; then
+  echo "Initializing an entirely fresh Iron Bro database..."
+  # Guard the *actual* Drizzle DATABASE_URL target before any schema write.
+  docker exec -i "$CONTAINER_NAME" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 \
+    < "$ROOT_DIR/shared/db/scripts/assertFreshDatabase.sql"
+  DATABASE_URL="$DATABASE_URL" npm run db:push --workspace=@iron-bro/db
+  docker exec -i "$CONTAINER_NAME" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 \
+    < "$ROOT_DIR/shared/db/scripts/installSignalIndexAllocation.sql"
+elif [[ "$SCHEMA_STATE" == "existing" ]]; then
+  echo "Found existing database; verifying without schema push or trigger reinstallation..."
 else
-  echo "Missing migration bootstrap file: $INIT_SQL" >&2
+  echo "Could not determine PostgreSQL schema state" >&2
   exit 1
 fi
+
+DATABASE_URL="$DATABASE_URL" npm run db:verify --workspace=@iron-bro/db
 
 echo "Local PostgreSQL is ready."
 echo "DATABASE_URL=$DATABASE_URL"

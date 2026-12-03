@@ -5,7 +5,11 @@ import { signalConstraints } from '@iron-bro/db/safe';
 /** Public identity only: membership arrays are not duplicated in list responses. */
 export const SignalSetSummary_Schema = z
     .object({
-        id: z.string().trim().min(1).max(128),
+        id: z.uuid(),
+        slug: z
+            .string()
+            .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+            .max(160),
         name: z.string().trim().min(1).max(300),
         description: z.string().trim().min(1).max(8000).nullable(),
     })
@@ -19,12 +23,13 @@ export const ListSignalSets_Output_Schema = z
 
 export const GetSignalSet_Input_Schema = z
     .object({
-        id: z.string().trim().min(1).max(128),
+        id: z.uuid(),
     })
     .strict();
 
 export const GetSignalSet_Output_Schema = SignalSetSummary_Schema.safeExtend({
     signalCount: z.number().int().nonnegative(),
+    areas: z.array(z.enum(signalConstraints.areas.items.enum)),
     categories: z.array(
         z
             .object({

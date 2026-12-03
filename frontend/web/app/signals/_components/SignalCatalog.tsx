@@ -11,7 +11,7 @@ import { categoryLabel, areaLabel } from '../_utils/categoryLabel';
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import styles from '../signals.module.css';
 
-const PAGE_SIZE = 12;
+import { CATALOG_PAGE_SIZE } from '../_utils/catalog';
 
 type Props = {
     category?: SignalCategory;
@@ -41,7 +41,7 @@ export function SignalCatalog({ category, area, setId, categories }: Props) {
         ...(category ? { category } : {}),
         ...(area ? { area } : {}),
         ...(setId ? { setId } : {}),
-        limit: PAGE_SIZE,
+        limit: CATALOG_PAGE_SIZE,
         ...(cursor ? { cursor } : {}),
     });
 
@@ -117,7 +117,7 @@ export function SignalCatalog({ category, area, setId, categories }: Props) {
                             {signals.map((signal) => (
                                 <article className={styles.signalCard} key={signal.id}>
                                     <div className={styles.signalMeta}>
-                                        <code>{signal.id}</code>
+                                        <code>{signal.code}</code>
                                         <span>
                                             {signal.source === 'human'
                                                 ? copy.detail.sourceLabels.human

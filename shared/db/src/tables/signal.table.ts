@@ -1,21 +1,26 @@
 import type { ArchitectureStyleArray, TechnologyFacetArray } from '../constants/signal.constraints.js';
-import type { SignalReporter, SignalSupportingPublication } from '../schemas/signalAttribution.schema.js';
+import type { SignalReporter } from '../schemas/signalAttribution.schema.js';
 
 import { inArray, sql } from 'drizzle-orm';
-import { check, index, pgEnum, pgTable, text, timestamp, jsonb, uuid } from 'drizzle-orm/pg-core';
+import { check, index, integer, uniqueIndex, pgEnum, pgTable, text, timestamp, jsonb, uuid } from 'drizzle-orm/pg-core';
 
-import { signalCategoryValues, signalAreaValues, signalConstraints } from '../constants/signal.constraints.js';
+import { signalCategoryCodeValues, signalAreaValues, signalConstraints } from '../constants/signal.constraints.js';
 import { ReporterProfiles_Table } from './reporterProfile.table.js';
 
 /** Primary problem category and independent review surface(s). */
-export const SignalCategory_Enum = pgEnum('signal_primary_category', signalCategoryValues);
+export const SignalCategory_Enum = pgEnum('signal_primary_category', signalCategoryCodeValues);
 export const SignalArea_Enum = pgEnum('signal_area', signalAreaValues);
 
 /** A review signal is an investigation hint, not an automatically confirmed defect. */
 export const Signals_Table = pgTable(
     'signals',
     {
-        id: text('id').primaryKey(),
+        id: uuid('id').defaultRandom().primaryKey(),
+        slug: text('slug').notNull().unique(),
+        /** Trigger allocates a value on INSERT; NULL default keeps Drizzle inserts optional. */
+        index: integer('index')
+            .notNull()
+            .default(sql`NULL`),
         name: text('name').notNull(),
         summary: text('summary').notNull(),
         source: text('source', { enum: signalConstraints.source.enum }).notNull(),
@@ -62,8 +67,6 @@ export const Signals_Table = pgTable(
         detection: text('detection').notNull(),
         remediation: text('remediation').notNull(),
         exceptions: text('exceptions').notNull(),
-        /** Nullable SQL column; authoring must explicitly supply publications or null. */
-        supportingPublications: jsonb('supporting_publications').$type<SignalSupportingPublication[]>(),
         /** Nullable SQL column; authoring must explicitly supply a reporter or null. */
         reporter: jsonb('reporter').$type<SignalReporter>(),
         /** Private account link; present only after explicit attribution consent. */
@@ -78,12 +81,13 @@ export const Signals_Table = pgTable(
     },
     (table) => [
         index('signals_reporter_user_idx').on(table.reporterUserId),
-        index('signals_category_idx').on(table.category),
+        check('signals_slug_format', sql`${table.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$' AND length(${table.slug}) <= 160`),
+        uniqueIndex('signals_category_index_uq').on(table.category, table.index),
+        check('signals_index_positive', sql`${table.index} > 0`),
         check('signals_areas_nonempty', sql`cardinality(${table.areas}) > 0`),
-        check('signals_cross_cutting_exclusive', sql`NOT ('cross-cutting' = ANY(${table.areas})) OR cardinality(${table.areas}) = 1`),
         check(
-            'signals_supporting_publications_array',
-            sql`${table.supportingPublications} IS NULL OR jsonb_typeof(${table.supportingPublications}) = 'array'`,
+            'signals_cross_cutting_exclusive',
+            sql`NOT ('cross-cutting' = ANY(${table.areas})) OR cardinality(${table.areas}) = 1`,
         ),
         check('signals_reporter_object', sql`${table.reporter} IS NULL OR jsonb_typeof(${table.reporter}) = 'object'`),
         check('signals_source_valid', inArray(table.source, [...signalConstraints.source.enum]).inlineParams()),
