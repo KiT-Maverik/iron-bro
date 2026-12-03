@@ -18,6 +18,9 @@ async function withSchema(run: (db: Client, schema: string) => Promise<void>) {
         await db.query('SET search_path TO "' + schema + '", public');
         await run(db, schema);
     } finally {
+        // A failed migration leaves the explicit BEGIN transaction aborted.
+        // Roll it back before removing the isolated schema.
+        await db.query('ROLLBACK').catch(() => undefined);
         await db.query('SET search_path TO public');
         await db.query('DROP SCHEMA IF EXISTS "' + schema + '" CASCADE');
         await db.end();
