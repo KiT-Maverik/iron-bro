@@ -27,5 +27,8 @@ const signal = {
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['company-amazon-aws', 'source-owasp-aisvs-1-0'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'company-amazon-aws',
+    'source-owasp-aisvs-1-0',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

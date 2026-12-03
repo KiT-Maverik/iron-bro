@@ -25,7 +25,10 @@ const signal = {
 - Align SDK streaming options, middleware ordering and client rendering with this release contract. Test delay, refusal and check failures without presuming all output streams must be buffered.`,
     exceptions: `- An explicitly **post-release** moderation or monitoring policy may intentionally use stream-first behavior and accept that content cannot be recalled.
 - Some applications do not impose a pre-release safety gate. Streaming is not a defect in itself, and an existing compliant upstream gate can satisfy the requirement.`,
-    supportingPublications: ['agent05-docs-streaming-output-rail-streaming-a9cln9', 'agent05-docs-resources-runtime-security-faq-jsu5tl'],
+    supportingPublications: [
+        'agent05-docs-streaming-output-rail-streaming-a9cln9',
+        'agent05-docs-resources-runtime-security-faq-jsu5tl',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

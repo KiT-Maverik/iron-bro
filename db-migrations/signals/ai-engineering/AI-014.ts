@@ -25,9 +25,19 @@ Distinguish valid JSON, schema adherence and domain validity. A provider JSON mo
 **OWASP-specific code check:** Distinguish a parsed JSON value from a trusted domain action: inspect strict argument schemas, bound field sizes and application-side identity/invariant checks. The provider emitting structured data does not enforce resource ownership or transaction semantics.`,
     remediation: `Use provider-supported structured output where useful, validate domain invariants against trusted state before effectful use, and handle refusals or incomplete output explicitly. Keep authorization independent of model assertions.`,
     exceptions: `Display-only prose or explicitly exploratory suggestions do not require mutation-grade validation. This is semantic validity at a model-to-domain boundary, not a blanket rule requiring structured output for every response.`,
-    supportingPublications: ['agent05-developers-guides-structured-outputs-7mwpwu', 'agent05-docs-resources-known-limitations-aa0bbz', 'source-owasp-aisvs-1-0', 'source-owasp-mcp-security-cheat-sheet'],
+    supportingPublications: [
+        'agent05-developers-guides-structured-outputs-7mwpwu',
+        'agent05-docs-resources-known-limitations-aa0bbz',
+        'source-owasp-aisvs-1-0',
+        'source-owasp-mcp-security-cheat-sheet',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['company-openai', 'company-mistral-ai', 'source-owasp-aisvs-1-0', 'source-owasp-mcp-security-cheat-sheet'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'company-openai',
+    'company-mistral-ai',
+    'source-owasp-aisvs-1-0',
+    'source-owasp-mcp-security-cheat-sheet',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

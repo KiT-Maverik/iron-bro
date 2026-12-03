@@ -30,9 +30,22 @@ const signal = {
 - Define how insufficient or contradictory evidence is represented, and implement task-appropriate groundedness tests or review. Select quality thresholds based on the application's claims and stakes rather than requiring a universal model-based verifier.`,
     exceptions: `- A discovery assistant may intentionally produce uncited brainstorming or unverified suggestions when clearly labeled and not falsely attributed to a source.
 - Provider-managed grounded responses or a separate evidence layer can satisfy the contract even without custom citation code. AI-006 concerns evaluation of actions and outcomes, not source-to-claim integrity.`,
-    supportingPublications: ['agent05-learn-concepts-retrieval-augmented-generation-3bni5f', 'agent05-learn-rag-rag-information-retrieval-1anoajo', 'agent05-docs-agentic-ai-lens-agentrel05-bp03-html-1nqj8k7', 'agent05-docs-docs-reranking-best-practices-q7rk05', 'source-owasp-rag-security-cheat-sheet', 'source-owasp-aisvs-1-0'],
+    supportingPublications: [
+        'agent05-learn-concepts-retrieval-augmented-generation-3bni5f',
+        'agent05-learn-rag-rag-information-retrieval-1anoajo',
+        'agent05-docs-agentic-ai-lens-agentrel05-bp03-html-1nqj8k7',
+        'agent05-docs-docs-reranking-best-practices-q7rk05',
+        'source-owasp-rag-security-cheat-sheet',
+        'source-owasp-aisvs-1-0',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['company-microsoft', 'company-amazon-aws', 'company-cohere', 'source-owasp-rag-security-cheat-sheet', 'source-owasp-aisvs-1-0'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'company-microsoft',
+    'company-amazon-aws',
+    'company-cohere',
+    'source-owasp-rag-security-cheat-sheet',
+    'source-owasp-aisvs-1-0',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

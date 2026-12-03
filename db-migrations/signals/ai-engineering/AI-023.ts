@@ -28,9 +28,17 @@ const signal = {
 - Use a documented task-specific fallback policy; let low-risk informational requests degrade transparently, and block or defer effects that actually require verified current state.`,
     exceptions: `- Optional web/retrieval augmentation is not necessarily required for timeless questions; a clean \`no match\` can be legitimate success.
 - Bounded and clearly marked stale-cache operation can be acceptable. CX-009 concerns outdated engineering evidence, while this signal concerns runtime retrieval-result semantics.`,
-    supportingPublications: ['agent05-docs-agentic-ai-lens-agentrel05-bp03-html-1nqj8k7', 'agent05-learn-concepts-retrieval-augmented-generation-3bni5f', 'source-owasp-rag-security-cheat-sheet'],
+    supportingPublications: [
+        'agent05-docs-agentic-ai-lens-agentrel05-bp03-html-1nqj8k7',
+        'agent05-learn-concepts-retrieval-augmented-generation-3bni5f',
+        'source-owasp-rag-security-cheat-sheet',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['company-amazon-aws', 'company-microsoft', 'source-owasp-rag-security-cheat-sheet'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'company-amazon-aws',
+    'company-microsoft',
+    'source-owasp-rag-security-cheat-sheet',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

@@ -25,7 +25,10 @@ const signal = {
 - When no explicit dependency encoding is available, require separate model turns for dependent operations or selectively disable parallel execution for that workflow. Do not impose global sequential execution on independent tools.`,
     exceptions: `- Parallel read-only calls and independent mutations are appropriate when their execution order does not affect required results.
 - A framework can already guarantee dependencies, and provider-returned order can remain useful for presentation; it must not be confused with an enforced execution order. AI-009 addresses concurrent code edits; AI-010 addresses retries of committed side effects.`,
-    supportingPublications: ['agent05-docs-resources-known-limitations-aa0bbz', 'agent05-docs-release-notes-2024-05-23-mandatory-tool-call-id-in-function-calling-osweco'],
+    supportingPublications: [
+        'agent05-docs-resources-known-limitations-aa0bbz',
+        'agent05-docs-release-notes-2024-05-23-mandatory-tool-call-id-in-function-calling-osweco',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

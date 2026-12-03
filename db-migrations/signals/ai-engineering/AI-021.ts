@@ -28,9 +28,19 @@ const signal = {
 - Keep invalidation and retention guarantees explicit; validate read paths and citations after permission changes.`,
     exceptions: `- Regulated retention, immutable archives and bounded eventual consistency can be legitimate if disclosure policies remain enforced.
 - SE-014 covers a direct missing object authorization check; this signal covers lifecycle inconsistency across _derived_ artifacts after the original permission or content changes.`,
-    supportingPublications: ['agent05-docs-security-reference-architecture-generative-ai-data-and-retrieval-html-1nydczx', 'agent05-learn-concepts-retrieval-augmented-generation-3bni5f', 'source-owasp-rag-security-cheat-sheet', 'source-owasp-aisvs-1-0'],
+    supportingPublications: [
+        'agent05-docs-security-reference-architecture-generative-ai-data-and-retrieval-html-1nydczx',
+        'agent05-learn-concepts-retrieval-augmented-generation-3bni5f',
+        'source-owasp-rag-security-cheat-sheet',
+        'source-owasp-aisvs-1-0',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['company-amazon-aws', 'company-microsoft', 'source-owasp-rag-security-cheat-sheet', 'source-owasp-aisvs-1-0'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'company-amazon-aws',
+    'company-microsoft',
+    'source-owasp-rag-security-cheat-sheet',
+    'source-owasp-aisvs-1-0',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

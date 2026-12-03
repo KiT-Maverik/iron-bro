@@ -25,7 +25,10 @@ const signal = {
 - Define freshness and invalidation rules; permit explicit refresh when the task demands current state. Do not cache effectful operations merely because arguments repeat.`,
     exceptions: `- Current-state checks, security-sensitive reads, retry after an error and genuine verification may demand fresh calls.
 - Minimal or cheap operations may not justify additional caching complexity. MC-003 concerns overlapping _capabilities_; AI-019 concerns reusing already obtained _results_.`,
-    supportingPublications: ['agent05-docs-agentic-ai-lens-agentcost04-bp01-html-9inyks', 'agent05-docs-agentic-ai-lens-agentperf06-bp01-html-177yqkw'],
+    supportingPublications: [
+        'agent05-docs-agentic-ai-lens-agentcost04-bp01-html-9inyks',
+        'agent05-docs-agentic-ai-lens-agentperf06-bp01-html-177yqkw',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

@@ -27,7 +27,11 @@ const signal = {
 - Keep transient caches, local buffers and execution-only state ephemeral; only the state needed to meet the actual continuation contract must survive.`,
     exceptions: `- Short-lived synchronous requests that legitimately fail when the worker terminates need not implement durable continuation.
 - A platform-managed workflow, durable actor or container volume may already meet the requirement; evaluate effective guarantees. AI-008 concerns competing conversation-history owners; AI-010 concerns idempotent replay of effects, not missing durable work state.`,
-    supportingPublications: ['agent05-developers-agentic-patterns-long-running-agents-gadgz4', 'agent05-developers-concepts-durable-object-lifecycle-s5wjo5', 'agent05-developers-concepts-harness-1v23t5n'],
+    supportingPublications: [
+        'agent05-developers-agentic-patterns-long-running-agents-gadgz4',
+        'agent05-developers-concepts-durable-object-lifecycle-s5wjo5',
+        'agent05-developers-concepts-harness-1v23t5n',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

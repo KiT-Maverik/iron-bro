@@ -27,7 +27,10 @@ const signal = {
 - Preserve a deployment-appropriate acceptance/coverage trade-off rather than mandating one universal numeric cutoff.`,
     exceptions: `- Some rerankers (including Cohere Rerank 5) explicitly advertise calibrated scores that can support consistent cross-query thresholds; using such a threshold is not intrinsically wrong.
 - A threshold established by offline evaluation or provider guarantees may already be appropriate. AI-022 concerns evidence-to-claim citation integrity, not relevance-score interpretation; AI-012 covers general behavior release controls.`,
-    supportingPublications: ['agent05-docs-docs-reranking-best-practices-q7rk05', 'agent05-docs-changelog-rerank-v5-1v5zr8i'],
+    supportingPublications: [
+        'agent05-docs-docs-reranking-best-practices-q7rk05',
+        'agent05-docs-changelog-rerank-v5-1v5zr8i',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

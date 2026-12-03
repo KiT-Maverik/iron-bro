@@ -28,9 +28,18 @@ const signal = {
 - Apply proportionate fact verification before promoting consequential claims; support correction, invalidation and quarantine where later actions depend on the record.`,
     exceptions: `- Subjective preferences and creative notes need not undergo factual verification if their status is unambiguous.
 - Some systems should never auto-promote inferred memory. AI-011 concerns tenant isolation; SE-005 covers instruction injection, not unsupported _facts_.`,
-    supportingPublications: ['agent05-docs-agentic-ai-lens-agentsec01-bp02-html-1lex1k0', 'agent05-docs-agentic-ai-lens-agentsec01-bp03-html-1xzng8d', 'source-owasp-aisvs-1-0', 'source-owasp-agentic-top-10-2026'],
+    supportingPublications: [
+        'agent05-docs-agentic-ai-lens-agentsec01-bp02-html-1lex1k0',
+        'agent05-docs-agentic-ai-lens-agentsec01-bp03-html-1xzng8d',
+        'source-owasp-aisvs-1-0',
+        'source-owasp-agentic-top-10-2026',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['company-amazon-aws', 'source-owasp-aisvs-1-0', 'source-owasp-agentic-top-10-2026'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'company-amazon-aws',
+    'source-owasp-aisvs-1-0',
+    'source-owasp-agentic-top-10-2026',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;
