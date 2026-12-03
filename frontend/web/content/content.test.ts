@@ -206,7 +206,7 @@ test('workflow uses binary zero-based numbering and addresses the coding agent',
 });
 
 test('use cases share a canonical source for public JSON, human cards and the homepage preview', async () => {
-    assert.equal(useCasesContent.items.length, 6);
+    assert.equal(useCasesContent.items.length, 7);
     assert.equal(new Set(useCasesContent.items.map(({ id }) => id)).size, useCasesContent.items.length);
     const allIds = new Set<string>(useCasesContent.items.map(({ id }) => id));
 
@@ -225,7 +225,12 @@ test('use cases share a canonical source for public JSON, human cards and the ho
     assert.match(sourceBacked.challenge, /Clean Code/);
     assert.match(sourceBacked.approach, /actual signal definitions and supporting citations/);
     assert.match(sourceBacked.approach, /disclose the ranking basis rather than inventing one/);
-    assert.deepEqual(useCasesContent.items.map(({ index }) => index), ['01', '02', '03', '04', '05', '06']);
+    const rankings = useCasesContent.items.find(({ id }) => id === 'trending-review-findings');
+    assert.ok(rankings);
+    assert.match(rankings.approach, /^Planned:/);
+    assert.match(rankings.approach, /week, month, quarter, or year/);
+    assert.ok(!homePageContent.useCases.featuredIds.includes('trending-review-findings'));
+    assert.deepEqual(useCasesContent.items.map(({ index }) => index), ['01', '02', '03', '04', '05', '06', '07']);
     assert.equal(useCasesContent.finale.isJoke, true);
     assert.match(useCasesContent.finale.title, /OVER 9,000/);
 
