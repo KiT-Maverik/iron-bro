@@ -1,3 +1,13 @@
+## Normalized publication sources
+
+Trusted published signal authoring uses `supportingPublications: string[] | null` with canonical publication slugs.
+Full publication metadata is validated with `PublicationSeed_Schema` and the trusted `publications/index.ts`
+registry (or the optional third argument to `importReviewedCatalog`). The importer creates/reuses UUIDs within
+the same transaction, rejects conflicting source slugs, rejects unknown references, and reconciles source links.
+External proposals instead supply typed metadata; the service generates identities and links a proposal via
+`signal_proposal_publications`. Curated `books` remain separate from publication source citations.
+No DB exists yet and this importer does not create historical migrations.
+
 # Editorial catalog seeds
 
 The canonical [57-set registry](signal-sets/index.ts) provides stable `SignalSetSlug` values (21 book sets, 29 corporate sets, 6 standards sets and the Uncle Bob aggregate). Every Signal Set has a unique editorial slug and a **PostgreSQL-generated UUID**. There are no hardcoded UUIDs or membership arrays in authored seed modules.
