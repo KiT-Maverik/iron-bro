@@ -40,7 +40,9 @@ export const SignalDeliveries_Table = pgTable(
         /** Canonical request intent hash to reject a conflicting reuse of this key. */
         issuanceFingerprint: text('issuance_fingerprint').notNull(),
         /** Original delivery response excluding its one-time bearer sharePath. */
-        issuanceResponse: jsonb('issuance_response').$type<Record<string, unknown>>(),
+        /** Opaque validated JSON receipt. Zod's generated JSON schema is wider than an object;
+         * the DB CHECK below enforces object storage while replay parses the exact API response. */
+        issuanceResponse: jsonb('issuance_response').$type<unknown>(),
         /** The set used to issue this review, when explicitly selected. */
         signalSetId: text('signal_set_id').references(() => SignalSets_Table.id, { onDelete: 'set null' }),
         /** Snapshot of premium entitlement when this request was served. */
@@ -86,6 +88,7 @@ export const SignalDeliveries_Table = pgTable(
         index('signal_deliveries_created_at_idx').on(table.createdAt),
         uniqueIndex('signal_deliveries_user_idempotency_uq').on(table.userId, table.idempotencyKey),
         check('signal_deliveries_fingerprint_format', sql`${table.issuanceFingerprint} ~ '^[a-f0-9]{64}$'`),
+        check('signal_deliveries_issuance_response_object', sql`${table.issuanceResponse} IS NULL OR jsonb_typeof(${table.issuanceResponse}) = 'object'`),
         index('signal_deliveries_user_id_idx').on(table.userId),
         index('signal_deliveries_signal_set_id_idx').on(table.signalSetId),
         /** A free account may hold only one pending delivery; premium deliveries do not block. */
