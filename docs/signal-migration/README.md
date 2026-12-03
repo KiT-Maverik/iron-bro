@@ -27,7 +27,7 @@ Source documents are read-only reference material during this migration. Existin
 
 ## Child PR contract
 
-Invocation: **`do PR <integration PR number> your agent N`**, where N is 1–8.
+Invocation: **`do PR 85 your agent N`**, where N is 1–8. For example, `do PR 85 your agent 1`.
 
 1. Read the parent integration PR description, this document, `manifest.json`, **only your** `agent-0N.json`, the repo's `signals/KNOWLEDGE-CONTRACT.md` and current DB types, taxonomy, seed conventions and applicable agent instructions. Review earlier comments and other agents' known blockers.
 2. Branch **from the integration PR head**, using `work/signal-migration-agent-0N` (or a unique equivalent). Create a **Draft child PR with `base=integration/signal-seed-migration-20261203`**, not `develop` or `main`. Reference the integration PR and your manifest. Do not write to the integration branch directly.
