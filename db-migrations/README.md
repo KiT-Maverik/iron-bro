@@ -8,7 +8,7 @@ Each `signalIds: []` is intentionally empty. Membership must be curated **later*
 
 The import script is **not implemented in this change**. When added, it should load the default exports, validate their shape and unique UUIDs, verify every populated signal ID exists in `signals`, and upsert the sets transactionally. No records are inserted by adding these files.
 
-**Current inventory: 52 sets — 21 books, 29 companies, and 2 standards-based sets (OWASP and WCAG).**
+**Current inventory: 56 sets — 21 books, 29 companies, and 6 standards-based sets (5 focused OWASP publications + WCAG 2.2).**
 
 ## Book source mapping (21 books)
 
@@ -38,9 +38,15 @@ The import script is **not implemented in this change**. When added, it should l
 
 See [Corporate publication signal sets](COMPANY-SOURCES.md) for the 29 companies, primary publication links, relevant prior PRs, attribution caveats, and candidate signals for later manual verification. Corporate and book seeds share the same flat directory and the same `SignalSet_Insert` contract.
 
-## Standards-publication source mapping (2 groups)
+## Standards-publication source mapping (6 groups)
 
 - [`source-wcag.ts`](signal-sets/source-wcag.ts) — **WCAG (Web Content Accessibility Guidelines)** — W3C Web Accessibility Initiative's accessibility recommendations. The initial set is intentionally empty, and membership will be curated from cited WCAG accessibility criteria when those signals are reviewed. [WCAG 2.2 Recommendation](https://www.w3.org/TR/WCAG22/) and [W3C WCAG overview](https://www.w3.org/WAI/standards-guidelines/wcag/) are reference starting points; naming this set does not assert complete WCAG compliance or that the catalog currently covers every success criterion.
-- [`source-owasp.ts`](signal-sets/source-owasp.ts) — **OWASP** — the nonprofit publisher of security standards and guidance, not an AI model provider or a company. Source-based memberships will be curated from [OWASP AI security audit](../signals/ai-engineering/OWASP-FOUR-SOURCE-AUDIT.md) (PR [#43](https://github.com/KiT-Maverik/iron-bro/pull/43)) and the [API security research bibliography](../docs/research/database-backend-api-publications.md) (PR [#42](https://github.com/KiT-Maverik/iron-bro/pull/42)). Example candidate signals: `AI-027`, `AI-028`, `AI-029`, `SE-005`, `SE-014`, `SE-019`, `SE-020`.
+- [`source-owasp-api-security-top-10-2023.ts`](signal-sets/source-owasp-api-security-top-10-2023.ts) — **OWASP API Security Top 10 (2023)** ([official publication](https://api-security.owasp.org/editions/2023/en/0x11-t10/); [API security research](../docs/research/database-backend-api-publications.md)). Candidate signals to verify against actual `supportingPublications`: `SE-014`, `SE-019`, `SE-020`, `SE-021`.
+- [`source-owasp-aisvs-1-0.ts`](signal-sets/source-owasp-aisvs-1-0.ts) — **OWASP AISVS 1.0** ([official publication](https://owasp.org/projects/artificial-intelligence-security-verification-standard-aisvs-docs); [AI security audit](../signals/ai-engineering/OWASP-FOUR-SOURCE-AUDIT.md)). Candidate signals to verify against actual `supportingPublications`: `AI-011`, `AI-014`, `AI-027`, `AI-029`.
+- [`source-owasp-agentic-top-10-2026.ts`](signal-sets/source-owasp-agentic-top-10-2026.ts) — **OWASP Top 10 for Agentic Applications (2026)** ([official publication](https://genai.owasp.org/top-10-for-agentic-applications-2026/); [AI security audit](../signals/ai-engineering/OWASP-FOUR-SOURCE-AUDIT.md)). Candidate signals to verify against actual `supportingPublications`: `AI-004`, `AI-005`, `SE-005`, `AI-028`.
+- [`source-owasp-mcp-security-cheat-sheet.ts`](signal-sets/source-owasp-mcp-security-cheat-sheet.ts) — **OWASP MCP Security Cheat Sheet** ([official publication](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html); [AI security audit](../signals/ai-engineering/OWASP-FOUR-SOURCE-AUDIT.md)). Candidate signals to verify against actual `supportingPublications`: `MC-004`, `AI-027`, `AI-028`.
+- [`source-owasp-rag-security-cheat-sheet.ts`](signal-sets/source-owasp-rag-security-cheat-sheet.ts) — **OWASP RAG Security Cheat Sheet** ([official publication](https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html); [AI security audit](../signals/ai-engineering/OWASP-FOUR-SOURCE-AUDIT.md)). Candidate signals to verify against actual `supportingPublications`: `AI-020`, `AI-021`, `AI-022`, `AI-029`.
 
-This set includes only signals actually supported by a cited OWASP publication. A mapped risk heading is not by itself a new signal, and OWASP references never imply a defect at OWASP or an obligation to implement every standard everywhere.
+The former aggregate `source-owasp.ts` was intentionally replaced with five **purpose-specific** OWASP sets; API security requests must not implicitly include MCP or RAG checks. Each set will include only signals actually supported by **that particular cited OWASP publication**, not everything from OWASP. A mapped risk heading is not by itself a new signal. Cross-published signals may belong to multiple focused sets. OWASP references never imply a defect at OWASP or an obligation to implement every control everywhere.
+
+WCAG 2.2 stays one standard set: its four principles (Perceivable, Operable, Understandable, Robust) and thirteen guidelines are coordinated parts of one accessibility standard, rather than unrelated publications. When curated, source-based signals should be checked against versioned WCAG 2.2 success criteria. Scope of a signal set does not constitute WCAG conformance assessment.
