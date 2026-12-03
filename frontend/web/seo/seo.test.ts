@@ -56,6 +56,7 @@ test('sitemap includes stable human routes and only deduplicated published IDs',
         urls.map((entry) => entry.url),
         [
             'https://ironbro.example/',
+            'https://ironbro.example/use-cases',
             'https://ironbro.example/qa',
             'https://ironbro.example/about',
             'https://ironbro.example/signals',
@@ -68,7 +69,7 @@ test('sitemap includes stable human routes and only deduplicated published IDs',
         ],
     );
     assert.ok(urls.every((entry) => !entry.url.includes('/api/')));
-    assert.equal(buildSitemap(new URL('https://ironbro.example')).length, 7);
+    assert.equal(buildSitemap(new URL('https://ironbro.example')).length, 8);
 });
 
 test('published UUIDs are fetched across numeric-category cursor pages', async () => {
@@ -110,7 +111,7 @@ test('published UUIDs are fetched across numeric-category cursor pages', async (
 test('llms.txt links only existing paths and explains the separate Express backend', () => {
     const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
     assert.match(llms, /^# Iron Bro Signals/m);
-    for (const path of ['/', '/qa', '/about', '/signals', '/api/agents/home', '/api/agents/qa', '/api/agents/about']) {
+    for (const path of ['/', '/use-cases', '/qa', '/about', '/signals', '/api/agents/home', '/api/agents/use-cases', '/api/agents/qa', '/api/agents/about']) {
         assert.ok(llms.includes(`](${path})`), `Missing link to ${path}`);
     }
     assert.match(llms, /separate Express backend/);
@@ -153,7 +154,7 @@ test('sitemap publishes individual books and signal sets with deduplicated encod
         ['set-2', 'set-1', 'set-1'],
     );
     assert.deepEqual(
-        pages.slice(7).map((page) => page.url),
+        pages.slice(8).map((page) => page.url),
         [
             'https://ironbro.example/library/book%20one',
             'https://ironbro.example/library/book-one',
