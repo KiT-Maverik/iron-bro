@@ -88,14 +88,20 @@ export const SignalDeliveries_Table = pgTable(
         index('signal_deliveries_created_at_idx').on(table.createdAt),
         uniqueIndex('signal_deliveries_user_idempotency_uq').on(table.userId, table.idempotencyKey),
         check('signal_deliveries_fingerprint_format', sql`${table.issuanceFingerprint} ~ '^[a-f0-9]{64}$'`),
-        check('signal_deliveries_issuance_response_object', sql`${table.issuanceResponse} IS NULL OR jsonb_typeof(${table.issuanceResponse}) = 'object'`),
+        check(
+            'signal_deliveries_issuance_response_object',
+            sql`${table.issuanceResponse} IS NULL OR jsonb_typeof(${table.issuanceResponse}) = 'object'`,
+        ),
         index('signal_deliveries_user_id_idx').on(table.userId),
         index('signal_deliveries_signal_set_id_idx').on(table.signalSetId),
         /** A free account may hold only one pending delivery; premium deliveries do not block. */
         uniqueIndex('signal_deliveries_user_pending_free_uq')
             .on(table.userId)
             .where(sql`${table.isPremium} = false AND ${table.isReported} = false`),
-        check('signal_deliveries_reported_at_consistent', sql`(${table.isReported} = (${table.reportedAt} IS NOT NULL))`),
+        check(
+            'signal_deliveries_reported_at_consistent',
+            sql`(${table.isReported} = (${table.reportedAt} IS NOT NULL))`,
+        ),
         check(
             'signal_deliveries_company_valid',
             sql`${table.company} IS NULL OR (length(btrim(${table.company})) BETWEEN 1 AND 200)`,

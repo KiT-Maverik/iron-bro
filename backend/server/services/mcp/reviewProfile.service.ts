@@ -2,7 +2,11 @@ import { and, eq, gt, sql } from 'drizzle-orm';
 import { ReviewProfiles_Table, Subscriptions_Table } from '@iron-bro/db/restricted';
 import type { ReviewProfile_Select } from '@iron-bro/db/safe';
 import type { GetReviewProfiles_Input, SaveReviewProfile_Input } from '@iron-bro/contracts/mcp';
-import { GetReviewProfiles_Output_Schema, SaveReviewProfile_Output_Schema, SaveReviewProfile_Input_Schema } from '@iron-bro/contracts/mcp';
+import {
+    GetReviewProfiles_Output_Schema,
+    SaveReviewProfile_Output_Schema,
+    SaveReviewProfile_Input_Schema,
+} from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 
@@ -17,50 +21,89 @@ const toProfile = (row: ReviewProfile_Select, includeConfig: boolean) => ({
 });
 
 export async function requireActivePremium(userId: string, executor: typeof db = db): Promise<void> {
-    const [sub] = await executor.select({ id: Subscriptions_Table.id }).from(Subscriptions_Table).where(and(
-        eq(Subscriptions_Table.userId, userId),
-        eq(Subscriptions_Table.status, 'active'),
-        gt(Subscriptions_Table.currentPeriodEnd, new Date()),
-    )).limit(1);
+    const [sub] = await executor
+        .select({ id: Subscriptions_Table.id })
+        .from(Subscriptions_Table)
+        .where(
+            and(
+                eq(Subscriptions_Table.userId, userId),
+                eq(Subscriptions_Table.status, 'active'),
+                gt(Subscriptions_Table.currentPeriodEnd, new Date()),
+            ),
+        )
+        .limit(1);
     if (!sub) throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'Verified Premium entitlement required');
 }
 
 export async function getReviewProfiles(input: GetReviewProfiles_Input, userId: string) {
     // Read-after-downgrade is allowed for the owner; no public profile lookup.
-    const rows = await db.select().from(ReviewProfiles_Table).where(and(
-        eq(ReviewProfiles_Table.userId, userId),
-        ...(input.profileId ? [eq(ReviewProfiles_Table.id, input.profileId)] : []),
-    )).orderBy(ReviewProfiles_Table.name);
-    if (input.profileId && !rows.length) throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
-    return GetReviewProfiles_Output_Schema.parse({ profiles: rows.map((row) => toProfile(row, Boolean(input.profileId))) });
+    const rows = await db
+        .select()
+        .from(ReviewProfiles_Table)
+        .where(
+            and(
+                eq(ReviewProfiles_Table.userId, userId),
+                ...(input.profileId ? [eq(ReviewProfiles_Table.id, input.profileId)] : []),
+            ),
+        )
+        .orderBy(ReviewProfiles_Table.name);
+    if (input.profileId && !rows.length)
+        throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
+    return GetReviewProfiles_Output_Schema.parse({
+        profiles: rows.map((row) => toProfile(row, Boolean(input.profileId))),
+    });
 }
 
 export async function saveReviewProfile(raw: SaveReviewProfile_Input, userId: string) {
     const input = SaveReviewProfile_Input_Schema.parse(raw);
     if (Boolean(input.profileId) !== Boolean(input.expectedRevision)) {
-        throw new McpHttpError(400, 'INVALID_PROFILE_CONFIGURATION', 'Updating a profile requires its expected revision; creating one forbids a revision');
+        throw new McpHttpError(
+            400,
+            'INVALID_PROFILE_CONFIGURATION',
+            'Updating a profile requires its expected revision; creating one forbids a revision',
+        );
     }
     await requireActivePremium(userId);
     if (!input.profileId) {
-        const [inserted] = await db.insert(ReviewProfiles_Table).values({
-            userId, name: input.name, description: input.description ?? null, config: input.config,
-        }).returning();
+        const [inserted] = await db
+            .insert(ReviewProfiles_Table)
+            .values({
+                userId,
+                name: input.name,
+                description: input.description ?? null,
+                config: input.config,
+            })
+            .returning();
         if (!inserted) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Review Profile was not saved');
         return SaveReviewProfile_Output_Schema.parse({ profile: toProfile(inserted, true) });
     }
     // The CAS revision check is atomic and prevents accidental overwrites.
-    const [updated] = await db.update(ReviewProfiles_Table).set({
-        name: input.name, description: input.description ?? null, config: input.config,
-        revision: sql`${ReviewProfiles_Table.revision} + 1`,
-    }).where(and(
-        eq(ReviewProfiles_Table.id, input.profileId),
-        eq(ReviewProfiles_Table.userId, userId),
-        eq(ReviewProfiles_Table.revision, input.expectedRevision!),
-    )).returning();
+    const [updated] = await db
+        .update(ReviewProfiles_Table)
+        .set({
+            name: input.name,
+            description: input.description ?? null,
+            config: input.config,
+            revision: sql`${ReviewProfiles_Table.revision} + 1`,
+        })
+        .where(
+            and(
+                eq(ReviewProfiles_Table.id, input.profileId),
+                eq(ReviewProfiles_Table.userId, userId),
+                eq(ReviewProfiles_Table.revision, input.expectedRevision!),
+            ),
+        )
+        .returning();
     if (updated) return SaveReviewProfile_Output_Schema.parse({ profile: toProfile(updated, true) });
-    const [existing] = await db.select({ id: ReviewProfiles_Table.id }).from(ReviewProfiles_Table).where(and(
-        eq(ReviewProfiles_Table.id, input.profileId), eq(ReviewProfiles_Table.userId, userId),
-    )).limit(1);
+    const [existing] = await db
+        .select({ id: ReviewProfiles_Table.id })
+        .from(ReviewProfiles_Table)
+        .where(and(eq(ReviewProfiles_Table.id, input.profileId), eq(ReviewProfiles_Table.userId, userId)))
+        .limit(1);
     if (!existing) throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
-    throw new McpHttpError(409, 'STALE_PROFILE_REVISION', 'Profile changed since it was loaded; reload and retry with the latest revision');
+    throw new McpHttpError(
+        409,
+        'STALE_PROFILE_REVISION',
+        'Profile changed since it was loaded; reload and retry with the latest revision',
+    );
 }

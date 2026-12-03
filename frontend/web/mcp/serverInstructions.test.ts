@@ -57,8 +57,19 @@ test('server instructions explain contextual signals, consent and contribution',
     assert.match(markdown, /coordinating human or authorized orchestrator owns the decision/);
     assert.match(markdown, /do not silently dismiss findings/i);
     for (const category of [
-        'AIE', 'ARC', 'CDQ', 'MNT', 'CRS', 'SEC', 'PRF',
-        'RLB', 'TST', 'ALY', 'UXP', 'OBS', 'EFC',
+        'AIE',
+        'ARC',
+        'CDQ',
+        'MNT',
+        'CRS',
+        'SEC',
+        'PRF',
+        'RLB',
+        'TST',
+        'ALY',
+        'UXP',
+        'OBS',
+        'EFC',
     ]) {
         assert.ok(markdown.includes(`\`${category}\``), `Missing taxonomy guidance for ${category}`);
     }

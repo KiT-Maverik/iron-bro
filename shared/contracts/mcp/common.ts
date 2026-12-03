@@ -88,7 +88,10 @@ export const McpReporter_Schema = z
 
 export const McpSignal_Schema = signalFields
     .safeExtend({
-        code: z.string().regex(/^[A-Z]{3}-[0-9]{3,}$/).describe('Derived category/index display code; never use instead of the UUID identity.'),
+        code: z
+            .string()
+            .regex(/^[A-Z]{3}-[0-9]{3,}$/)
+            .describe('Derived category/index display code; never use instead of the UUID identity.'),
         id: signalFields.shape.id.describe('Stable signal identifier to reference in a later report.'),
         name: signalFields.shape.name.describe(
             'Human-readable name of this context-dependent engineering review signal.',
@@ -188,9 +191,11 @@ export const McpProjectContext_Schema = ReviewProjectContextPatch_Schema.safeExt
 );
 
 /** Client-supplied issuance identity reused unchanged for network retries. */
-export const McpIdempotencyKey_Schema = z.uuid().describe(
-    'REQUIRED unique UUID for a new intentional delivery. Reuse the SAME UUID with identical inputs on a network retry; a repeated key returns the previous delivery without increasing counters. Never reuse a key with different inputs.',
-);
+export const McpIdempotencyKey_Schema = z
+    .uuid()
+    .describe(
+        'REQUIRED unique UUID for a new intentional delivery. Reuse the SAME UUID with identical inputs on a network retry; a repeated key returns the previous delivery without increasing counters. Never reuse a key with different inputs.',
+    );
 
 export const McpSignalQuery_Schema = z
     .object({
@@ -201,9 +206,12 @@ export const McpSignalQuery_Schema = z
             .describe(
                 'Optional architecture applicability XOR toggle against the saved Review Profile, when supplied. [] changes nothing; omit to inherit. Independent of category and technology facets. Examples: monolith, modular-monolith, microservices, microfrontends, serverless, event-driven, other (for unlisted architecture styles). Multiple values select signals relevant to any selected style. Omit when the project architecture is unknown; do not infer universality from an unclassified empty signal field. New style names are allowed.',
             ),
-        reviewProfileId: z.uuid().optional().describe(
-            'Premium Review Profile ID. Scalar request fields override saved defaults; array values XOR-toggle saved values. A saved profile is never modified by fetching signals.',
-        ),
+        reviewProfileId: z
+            .uuid()
+            .optional()
+            .describe(
+                'Premium Review Profile ID. Scalar request fields override saved defaults; array values XOR-toggle saved values. A saved profile is never modified by fetching signals.',
+            ),
         category: z
             .enum(signalConstraints.category.enum)
             .optional()
@@ -213,7 +221,9 @@ export const McpSignalQuery_Schema = z
         area: z
             .enum(signalConstraints.areas.items.enum)
             .optional()
-            .describe('Optional scalar review area. Explicit value REPLACES Review Profile area; combines with category and setId.'),
+            .describe(
+                'Optional scalar review area. Explicit value REPLACES Review Profile area; combines with category and setId.',
+            ),
         setId: z
             .uuid()
             .optional()
@@ -238,7 +248,9 @@ export const McpSignalQuery_Schema = z
             .min(1)
             .max(10)
             .optional()
-            .describe('Explicit scalar size (1–10) overrides the Review Profile size; otherwise profile size or default 10 applies after merging.'),
+            .describe(
+                'Explicit scalar size (1–10) overrides the Review Profile size; otherwise profile size or default 10 applies after merging.',
+            ),
     })
     .strict()
     .describe('Find signals relevant to the project without uploading source code.');
@@ -248,9 +260,11 @@ export const McpSignalDelivery_Schema = z
         requestId: SignalDelivery_Select_Schema.shape.id.describe(
             'Server-issued delivery requestId UUID (not logical reviewSessionId); keep it for later reporting of these exact signals.',
         ),
-        effectiveFilters: McpSignalQuery_Schema.omit({ reviewProfileId: true, cursor: true }).optional().describe(
-            'Final effective filters, present ONLY when request explicitly includes both reviewProfileId and projectContext. Omitted otherwise.',
-        ),
+        effectiveFilters: McpSignalQuery_Schema.omit({ reviewProfileId: true, cursor: true })
+            .optional()
+            .describe(
+                'Final effective filters, present ONLY when request explicitly includes both reviewProfileId and projectContext. Omitted otherwise.',
+            ),
         hasReporterProfile: z
             .boolean()
             .describe('Presence of an authenticated reporter profile; never returns an account UUID.'),

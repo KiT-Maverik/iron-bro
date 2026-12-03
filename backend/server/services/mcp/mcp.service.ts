@@ -81,7 +81,11 @@ export async function deliverSignals(
     sampling?: { mode?: SamplingMode; seed?: string },
 ) {
     if (!input.category && !input.area && !input.setId && !input.reviewProfileId) {
-        throw new McpHttpError(400, 'FILTER_REQUIRED', 'Provide category, area, setId, or an authorized Review Profile');
+        throw new McpHttpError(
+            400,
+            'FILTER_REQUIRED',
+            'Provide category, area, setId, or an authorized Review Profile',
+        );
     }
     // Standalone legacy requests keep cursor validation before DB access.
     const standalone = input.reviewProfileId ? null : resolveSignalFilters(input);
@@ -89,20 +93,34 @@ export async function deliverSignals(
     // Advisory lock serializes same-key races; the DB uniqueness index also enforces the invariant.
     const { idempotencyKey: suppliedKey, ...queryIntent } = input;
     const idempotencyKey = suppliedKey.toLowerCase();
-    const fingerprint = issuanceFingerprint({ queryIntent, reviewSessionId: reviewSessionId ?? null,
-        isPremium, sampling: sampling ?? null });
+    const fingerprint = issuanceFingerprint({
+        queryIntent,
+        reviewSessionId: reviewSessionId ?? null,
+        isPremium,
+        sampling: sampling ?? null,
+    });
     return db.transaction(async (tx) => {
         await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`${userId}:${idempotencyKey}`}, 0))`);
-        const [prior] = await tx.select({
-            issuanceFingerprint: SignalDeliveries_Table.issuanceFingerprint,
-            issuanceResponse: SignalDeliveries_Table.issuanceResponse,
-        }).from(SignalDeliveries_Table).where(and(
-            eq(SignalDeliveries_Table.userId, userId), eq(SignalDeliveries_Table.idempotencyKey, idempotencyKey),
-        )).limit(1);
+        const [prior] = await tx
+            .select({
+                issuanceFingerprint: SignalDeliveries_Table.issuanceFingerprint,
+                issuanceResponse: SignalDeliveries_Table.issuanceResponse,
+            })
+            .from(SignalDeliveries_Table)
+            .where(
+                and(
+                    eq(SignalDeliveries_Table.userId, userId),
+                    eq(SignalDeliveries_Table.idempotencyKey, idempotencyKey),
+                ),
+            )
+            .limit(1);
         if (prior) {
             if (prior.issuanceFingerprint !== fingerprint)
-                throw new McpHttpError(409, 'IDEMPOTENCY_KEY_REUSED',
-                    'This idempotencyKey was used for a different delivery request; generate a new UUID');
+                throw new McpHttpError(
+                    409,
+                    'IDEMPOTENCY_KEY_REUSED',
+                    'This idempotencyKey was used for a different delivery request; generate a new UUID',
+                );
             if (!prior.issuanceResponse)
                 throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Original delivery receipt unavailable');
             return parseReplayResponse(prior.issuanceResponse, isPremium, Boolean(reviewSessionId), Boolean(sampling));
@@ -122,9 +140,12 @@ export async function deliverSignals(
         if (!user) throw new McpHttpError(403, 'UNKNOWN_USER', 'MCP account is not provisioned');
         let logicalReview: typeof ReviewSessions_Table.$inferSelect | undefined;
         if (reviewSessionId && reviewSessionId !== 'new') {
-            [logicalReview] = await tx.select().from(ReviewSessions_Table).where(and(
-                eq(ReviewSessions_Table.id, reviewSessionId), eq(ReviewSessions_Table.userId, userId),
-            )).for('update').limit(1);
+            [logicalReview] = await tx
+                .select()
+                .from(ReviewSessions_Table)
+                .where(and(eq(ReviewSessions_Table.id, reviewSessionId), eq(ReviewSessions_Table.userId, userId)))
+                .for('update')
+                .limit(1);
             if (!logicalReview) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
             if (logicalReview.status !== 'open') throw new McpHttpError(409, 'REVIEW_CLOSED', 'Review is not open');
             if (logicalReview.visibility === 'private' && !isPremium)
@@ -196,9 +217,17 @@ export async function deliverSignals(
         let premiumSelectionVerified = isPremium;
         const requirePremiumSelection = async (message: string) => {
             if (premiumSelectionVerified) return;
-            const [subscription] = await tx.select({ id: Subscriptions_Table.id }).from(Subscriptions_Table)
-                .where(and(eq(Subscriptions_Table.userId, userId), eq(Subscriptions_Table.status, 'active'),
-                    gt(Subscriptions_Table.currentPeriodEnd, new Date()))).limit(1);
+            const [subscription] = await tx
+                .select({ id: Subscriptions_Table.id })
+                .from(Subscriptions_Table)
+                .where(
+                    and(
+                        eq(Subscriptions_Table.userId, userId),
+                        eq(Subscriptions_Table.status, 'active'),
+                        gt(Subscriptions_Table.currentPeriodEnd, new Date()),
+                    ),
+                )
+                .limit(1);
             if (!subscription) throw new McpHttpError(403, 'PREMIUM_REQUIRED', message);
             premiumSelectionVerified = true;
         };
@@ -210,32 +239,56 @@ export async function deliverSignals(
                 // is never granted based on the submitted UUID alone.
                 await requirePremiumSelection('Verified Premium required to use a Review Profile');
             }
-            [savedProfile] = await tx.select().from(ReviewProfiles_Table)
-                .where(and(eq(ReviewProfiles_Table.id, input.reviewProfileId), eq(ReviewProfiles_Table.userId, userId))).limit(1);
+            [savedProfile] = await tx
+                .select()
+                .from(ReviewProfiles_Table)
+                .where(and(eq(ReviewProfiles_Table.id, input.reviewProfileId), eq(ReviewProfiles_Table.userId, userId)))
+                .limit(1);
             if (!savedProfile) throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
         }
-        const defaults = savedProfile ? {
-            ...savedProfile.config, size: savedProfile.config.defaultSize,
-        } as ReviewProfileFilters : undefined;
+        const defaults = savedProfile
+            ? ({
+                  ...savedProfile.config,
+                  size: savedProfile.config.defaultSize,
+              } as ReviewProfileFilters)
+            : undefined;
         const { effective, includeEffectiveFilters } = resolveSignalFilters(input, defaults);
-        const hasStackFilter = effective.architectureStyles?.length ||
+        const hasStackFilter =
+            effective.architectureStyles?.length ||
             Object.values(effective.projectContext ?? {}).some((value) => Array.isArray(value) && value.length > 0);
         if (!effective.category && !effective.area && !effective.setId && !(savedProfile && hasStackFilter)) {
-            throw new McpHttpError(400, 'FILTER_REQUIRED', 'Choose category, area, setId or an authorized profile with stack filters');
+            throw new McpHttpError(
+                400,
+                'FILTER_REQUIRED',
+                'Choose category, area, setId or an authorized profile with stack filters',
+            );
         }
-        const cursorFilters = { ...effective, ...(savedProfile ? { profileFingerprint: `${savedProfile.id}:${savedProfile.revision}` } : {}) };
+        const cursorFilters = {
+            ...effective,
+            ...(savedProfile ? { profileFingerprint: `${savedProfile.id}:${savedProfile.revision}` } : {}),
+        };
         const after = savedProfile ? readSignalCursor(cursorFilters) : standaloneAfter;
 
         let privateSetId: string | null = null;
         if (effective.setId) {
-            const [curated] = await tx.select({ id: SignalSets_Table.id }).from(SignalSets_Table)
-                .where(eq(SignalSets_Table.id, effective.setId)).limit(1);
+            const [curated] = await tx
+                .select({ id: SignalSets_Table.id })
+                .from(SignalSets_Table)
+                .where(eq(SignalSets_Table.id, effective.setId))
+                .limit(1);
             if (!curated) {
                 if (!z.uuid().safeParse(effective.setId).success)
                     throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
-                const [owned] = await tx.select({ id: PrivateSignalSets_Table.id }).from(PrivateSignalSets_Table)
-                    .where(and(eq(PrivateSignalSets_Table.id, effective.setId),
-                        eq(PrivateSignalSets_Table.userId, userId))).limit(1);
+                const [owned] = await tx
+                    .select({ id: PrivateSignalSets_Table.id })
+                    .from(PrivateSignalSets_Table)
+                    .where(
+                        and(
+                            eq(PrivateSignalSets_Table.id, effective.setId),
+                            eq(PrivateSignalSets_Table.userId, userId),
+                        ),
+                    )
+                    .limit(1);
                 if (!owned) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
                 await requirePremiumSelection('Verified Premium required for private sets');
                 privateSetId = owned.id;
@@ -252,38 +305,73 @@ export async function deliverSignals(
         // Keyset pagination: one extra row proves that a next page exists without OFFSET.
         const size = effective.size ?? 10;
         const pagePredicates = after
-            ? [...predicates, sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
-                  > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`]
+            ? [
+                  ...predicates,
+                  sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
+                  > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`,
+              ]
             : predicates;
-        const selectPage = () => tx.select(projection).from(Signals_Table)
-            .where(and(...pagePredicates))
-            .orderBy(asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id))
-            .limit(size + 1);
+        const selectPage = () =>
+            tx
+                .select(projection)
+                .from(Signals_Table)
+                .where(and(...pagePredicates))
+                .orderBy(asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id))
+                .limit(size + 1);
         let signals: Awaited<ReturnType<typeof selectPage>>;
         let pagination: { totalMatches: number; hasMore: boolean; nextCursor: string | null };
         let samplingMetadata: ReturnType<typeof sampleSignals> | undefined;
         if (sampling) {
             if (!isPremium) throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'Sampling requires verified Premium');
-            if (totalMatches > 20000) throw new McpHttpError(413, 'SAMPLING_SCOPE_TOO_LARGE', 'Narrow the sampling candidate pool before requesting sampling');
-            const candidates = await tx.select(projection).from(Signals_Table).where(and(...predicates)).orderBy(asc(Signals_Table.id));
-            const history = await tx.select({
-                signalId: ReviewChecks_Table.signalId, checkStatus: ReviewChecks_Table.checkStatus,
-                finding: ReviewChecks_Table.finding, userVerdict: ReviewChecks_Table.userVerdict,
-                checkedAt: ReviewChecks_Table.checkedAt,
-            }).from(ReviewChecks_Table)
+            if (totalMatches > 20000)
+                throw new McpHttpError(
+                    413,
+                    'SAMPLING_SCOPE_TOO_LARGE',
+                    'Narrow the sampling candidate pool before requesting sampling',
+                );
+            const candidates = await tx
+                .select(projection)
+                .from(Signals_Table)
+                .where(and(...predicates))
+                .orderBy(asc(Signals_Table.id));
+            const history = await tx
+                .select({
+                    signalId: ReviewChecks_Table.signalId,
+                    checkStatus: ReviewChecks_Table.checkStatus,
+                    finding: ReviewChecks_Table.finding,
+                    userVerdict: ReviewChecks_Table.userVerdict,
+                    checkedAt: ReviewChecks_Table.checkedAt,
+                })
+                .from(ReviewChecks_Table)
                 .innerJoin(SignalDeliveries_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
-                .where(and(eq(SignalDeliveries_Table.userId, userId),
-                    ...(savedProfile ? [eq(SignalDeliveries_Table.reviewProfileId, savedProfile.id)] : [])));
+                .where(
+                    and(
+                        eq(SignalDeliveries_Table.userId, userId),
+                        ...(savedProfile ? [eq(SignalDeliveries_Table.reviewProfileId, savedProfile.id)] : []),
+                    ),
+                );
             const issued = logicalReview
-                ? await tx.select({ signalId: ReviewChecks_Table.signalId }).from(ReviewChecks_Table)
-                    .innerJoin(SignalDeliveries_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
-                    .where(eq(SignalDeliveries_Table.reviewSessionId, logicalReview.id))
+                ? await tx
+                      .select({ signalId: ReviewChecks_Table.signalId })
+                      .from(ReviewChecks_Table)
+                      .innerJoin(
+                          SignalDeliveries_Table,
+                          eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id),
+                      )
+                      .where(eq(SignalDeliveries_Table.reviewSessionId, logicalReview.id))
                 : [];
             const requestedMode = sampling.mode ?? savedProfile?.config.defaultMode ?? 'random';
-            samplingMetadata = sampleSignals(candidates, history, requestedMode, size,
-                sampling.seed ?? randomBytes(16).toString('hex'), new Set(issued.map(c => c.signalId)), Boolean(effective.category));
-            const byId = new Map(candidates.map(s => [s.id, s]));
-            signals = samplingMetadata.ids.flatMap(id => {
+            samplingMetadata = sampleSignals(
+                candidates,
+                history,
+                requestedMode,
+                size,
+                sampling.seed ?? randomBytes(16).toString('hex'),
+                new Set(issued.map((c) => c.signalId)),
+                Boolean(effective.category),
+            );
+            const byId = new Map(candidates.map((s) => [s.id, s]));
+            signals = samplingMetadata.ids.flatMap((id) => {
                 const row = byId.get(id);
                 return row ? [row] : [];
             });
@@ -295,19 +383,28 @@ export async function deliverSignals(
 
         // An empty page must not create an unreportable free review session.
         if (!signals.length)
-            throw new McpHttpError(404, sampling ? 'SAMPLING_EXHAUSTED' : 'NO_SIGNALS',
-                sampling ? 'No eligible signals remain for the requested sampling mode and review' : 'No signals remain for the selected filters and cursor');
+            throw new McpHttpError(
+                404,
+                sampling ? 'SAMPLING_EXHAUSTED' : 'NO_SIGNALS',
+                sampling
+                    ? 'No eligible signals remain for the requested sampling mode and review'
+                    : 'No signals remain for the selected filters and cursor',
+            );
 
         let sharePath: string | undefined;
         if (reviewSessionId === 'new') {
             const token = isPremium ? null : randomBytes(32).toString('hex');
-            const [created] = await tx.insert(ReviewSessions_Table).values({
-                userId, reviewProfileId: savedProfile?.id ?? null,
-                createdTier: isPremium ? 'premium' : 'free',
-                profileSnapshot: savedProfile ? { ...savedProfile.config, revision: savedProfile.revision } : null,
-                visibility: isPremium ? 'private' : 'unlisted',
-                shareTokenHash: token ? createHash('sha256').update(token).digest('hex') : null,
-            }).returning();
+            const [created] = await tx
+                .insert(ReviewSessions_Table)
+                .values({
+                    userId,
+                    reviewProfileId: savedProfile?.id ?? null,
+                    createdTier: isPremium ? 'premium' : 'free',
+                    profileSnapshot: savedProfile ? { ...savedProfile.config, revision: savedProfile.revision } : null,
+                    visibility: isPremium ? 'private' : 'unlisted',
+                    shareTokenHash: token ? createHash('sha256').update(token).digest('hex') : null,
+                })
+                .returning();
             if (!created) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not create logical review');
             logicalReview = created;
             if (token) sharePath = `/reviews/share/${token}`;
@@ -315,12 +412,18 @@ export async function deliverSignals(
         const [session] = await tx
             .insert(SignalDeliveries_Table)
             .values({
-                userId, isPremium, idempotencyKey, issuanceFingerprint: fingerprint,
-                signalSetId: privateSetId ? null : effective.setId ?? null,
+                userId,
+                isPremium,
+                idempotencyKey,
+                issuanceFingerprint: fingerprint,
+                signalSetId: privateSetId ? null : (effective.setId ?? null),
                 reviewSessionId: logicalReview?.id ?? null,
                 reviewProfileId: savedProfile?.id ?? null,
-                selectionSnapshot: { filters: effective, profileRevision: savedProfile?.revision ?? null,
-                    ...(samplingMetadata ? { sampling: samplingMetadata } : {}) },
+                selectionSnapshot: {
+                    filters: effective,
+                    profileRevision: savedProfile?.revision ?? null,
+                    ...(samplingMetadata ? { sampling: samplingMetadata } : {}),
+                },
             })
             .returning({ id: SignalDeliveries_Table.id });
         if (!session) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not create review session');
@@ -345,24 +448,35 @@ export async function deliverSignals(
             });
         const { cursor: _cursor, ...expandedFilters } = effective;
         const result = {
-            requestId: session.id, isPremium, signals, pagination, hasReporterProfile,
+            requestId: session.id,
+            isPremium,
+            signals,
+            pagination,
+            hasReporterProfile,
             ...(includeEffectiveFilters ? { effectiveFilters: expandedFilters } : {}),
             ...(logicalReview ? { reviewSessionId: logicalReview.id } : {}),
             ...(sharePath ? { sharePath } : {}),
-            ...(samplingMetadata ? { sampling: {
-                requestedMode: samplingMetadata.requestedMode,
-                effectiveMode: samplingMetadata.effectiveMode,
-                seed: samplingMetadata.seed,
-                candidateCount: samplingMetadata.candidateCount,
-                eligibleCount: samplingMetadata.eligibleCount,
-                excludedCount: samplingMetadata.excludedCount,
-                fallbackReason: samplingMetadata.fallbackReason,
-            } } : {}),
+            ...(samplingMetadata
+                ? {
+                      sampling: {
+                          requestedMode: samplingMetadata.requestedMode,
+                          effectiveMode: samplingMetadata.effectiveMode,
+                          seed: samplingMetadata.seed,
+                          candidateCount: samplingMetadata.candidateCount,
+                          eligibleCount: samplingMetadata.eligibleCount,
+                          excludedCount: samplingMetadata.excludedCount,
+                          fallbackReason: samplingMetadata.fallbackReason,
+                      },
+                  }
+                : {}),
         };
         const validated = samplingMetadata
             ? GetSampledSignalsApi_Response_Schema.parse(result)
-            : logicalReview ? GetReviewSignalsApi_Response_Schema.parse(result)
-            : isPremium ? GetSignalsPremiumApi_Response_Schema.parse(result) : GetSignalsApi_Response_Schema.parse(result);
+            : logicalReview
+              ? GetReviewSignalsApi_Response_Schema.parse(result)
+              : isPremium
+                ? GetSignalsPremiumApi_Response_Schema.parse(result)
+                : GetSignalsApi_Response_Schema.parse(result);
         if (effective.setId && !privateSetId) {
             // Count each successfully issued page, without agent/session/cursor deduplication.
             // The upsert shares the delivery transaction and increments atomically.
@@ -377,7 +491,9 @@ export async function deliverSignals(
         // Replayed response is non-secret; never store an unlisted sharePath in plaintext.
         const receipt = { ...validated } as Record<string, unknown>;
         delete receipt.sharePath;
-        await tx.update(SignalDeliveries_Table).set({ issuanceResponse: receipt })
+        await tx
+            .update(SignalDeliveries_Table)
+            .set({ issuanceResponse: receipt })
             .where(eq(SignalDeliveries_Table.id, session.id));
         return validated;
     });
@@ -389,20 +505,28 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
         // Match the lock order used by completeReviewSession/cancelReview:
         // logical review row first, then delivery. Otherwise simultaneous report
         // and finalize can deadlock (delivery -> review vs review -> delivery).
-        const [locator] = await tx.select({ reviewSessionId: SignalDeliveries_Table.reviewSessionId })
+        const [locator] = await tx
+            .select({ reviewSessionId: SignalDeliveries_Table.reviewSessionId })
             .from(SignalDeliveries_Table)
             .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(SignalDeliveries_Table.userId, userId)))
             .limit(1);
         if (!locator) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found for authenticated account');
         if (locator.reviewSessionId) {
-            const [logicalReview] = await tx.select({ status: ReviewSessions_Table.status })
-                .from(ReviewSessions_Table).where(eq(ReviewSessions_Table.id, locator.reviewSessionId))
-                .for('update').limit(1);
-            if (logicalReview?.status !== 'open') throw new McpHttpError(409, 'REVIEW_CLOSED', 'Finalized reviews cannot accept new reports');
+            const [logicalReview] = await tx
+                .select({ status: ReviewSessions_Table.status })
+                .from(ReviewSessions_Table)
+                .where(eq(ReviewSessions_Table.id, locator.reviewSessionId))
+                .for('update')
+                .limit(1);
+            if (logicalReview?.status !== 'open')
+                throw new McpHttpError(409, 'REVIEW_CLOSED', 'Finalized reviews cannot accept new reports');
         }
-        const [session] = await tx.select().from(SignalDeliveries_Table)
+        const [session] = await tx
+            .select()
+            .from(SignalDeliveries_Table)
             .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(SignalDeliveries_Table.userId, userId)))
-            .for('update').limit(1);
+            .for('update')
+            .limit(1);
         if (!session) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found for authenticated account');
 
         const checks = await tx

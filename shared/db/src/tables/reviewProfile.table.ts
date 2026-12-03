@@ -18,19 +18,30 @@ export const ReviewProfiles_Table = pgTable(
     'review_profiles',
     {
         id: uuid('id').defaultRandom().primaryKey(),
-        userId: uuid('user_id').notNull().references(() => Users_Table.id, { onDelete: 'cascade' }),
+        userId: uuid('user_id')
+            .notNull()
+            .references(() => Users_Table.id, { onDelete: 'cascade' }),
         name: text('name').notNull(),
         description: text('description'),
-        config: jsonb('config').$type<ReviewProfileConfig>().notNull().default(sql`'{}'::jsonb`),
+        config: jsonb('config')
+            .$type<ReviewProfileConfig>()
+            .notNull()
+            .default(sql`'{}'::jsonb`),
         revision: integer('revision').notNull().default(1),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-        updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+        updatedAt: timestamp('updated_at', { withTimezone: true })
+            .notNull()
+            .defaultNow()
+            .$onUpdate(() => new Date()),
     },
     (table) => [
         uniqueIndex('review_profiles_owner_name_uq').on(table.userId, table.name),
         index('review_profiles_owner_updated_idx').on(table.userId, table.updatedAt),
         check('review_profiles_name_valid', sql`length(btrim(${table.name})) BETWEEN 1 AND 120`),
-        check('review_profiles_description_valid', sql`${table.description} IS NULL OR length(btrim(${table.description})) BETWEEN 1 AND 500`),
+        check(
+            'review_profiles_description_valid',
+            sql`${table.description} IS NULL OR length(btrim(${table.description})) BETWEEN 1 AND 500`,
+        ),
         check('review_profiles_revision_positive', sql`${table.revision} > 0`),
         check('review_profiles_config_object', sql`jsonb_typeof(${table.config}) = 'object'`),
     ],

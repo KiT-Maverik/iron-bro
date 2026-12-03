@@ -10,7 +10,11 @@ export { registerCreateReporterProfile } from './createReporterProfile/createRep
 
 export { registerGetReviewProfiles, registerSaveReviewProfile } from './reviewProfiles/reviewProfiles';
 
-export { registerGetReviewSignals, registerGetReviewSession, registerCompleteReviewSession } from './reviewSessions/reviewSessions';
+export {
+    registerGetReviewSignals,
+    registerGetReviewSession,
+    registerCompleteReviewSession,
+} from './reviewSessions/reviewSessions';
 
 export { registerGetSampledSignals } from './sampleSignals/sampleSignals';
 

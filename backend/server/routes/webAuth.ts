@@ -6,31 +6,31 @@ import { exchangeWebLoginCode, revokeWebSession, authenticateWebSession } from '
 export const webAuthRouter = Router();
 const bodySchema = z.object({ code: z.string().regex(/^iblogin_[a-f0-9]{64}$/) }).strict();
 webAuthRouter.post('/api/web/auth/exchange', async (req: Request, res: Response) => {
-    res.set('Cache-Control','private, no-store');
-    res.set('X-Robots-Tag','noindex');
+    res.set('Cache-Control', 'private, no-store');
+    res.set('X-Robots-Tag', 'noindex');
     try {
-        const {code}=bodySchema.parse(req.body);
+        const { code } = bodySchema.parse(req.body);
         res.json(await exchangeWebLoginCode(code));
     } catch (error) {
         // All invalid, expired, reused or malformed codes are indistinguishable.
         if (error instanceof McpHttpError || error instanceof z.ZodError)
-            res.status(401).json({code:'UNAUTHORIZED',message:'Invalid or expired sign-in code'});
+            res.status(401).json({ code: 'UNAUTHORIZED', message: 'Invalid or expired sign-in code' });
         else {
             console.error('Browser sign-in exchange failed');
-            res.status(500).json({code:'INTERNAL_ERROR',message:'Sign-in unavailable'});
+            res.status(500).json({ code: 'INTERNAL_ERROR', message: 'Sign-in unavailable' });
         }
     }
 });
 webAuthRouter.post('/api/web/auth/logout', async (req: Request, res: Response) => {
-    res.set('Cache-Control','private, no-store');
-    const header=req.get('authorization')??'';
-    const token=header.startsWith('Bearer ')?header.slice(7):'';
+    res.set('Cache-Control', 'private, no-store');
+    const header = req.get('authorization') ?? '';
+    const token = header.startsWith('Bearer ') ? header.slice(7) : '';
     try {
         await authenticateWebSession(token);
         await revokeWebSession(token);
-        res.json({loggedOut:true});
+        res.json({ loggedOut: true });
     } catch {
         // Logout remains harmless even for an expired local session.
-        res.json({loggedOut:true});
+        res.json({ loggedOut: true });
     }
 });

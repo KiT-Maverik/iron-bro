@@ -30,7 +30,8 @@ test('sparse profile resolves per-facet and scalar overrides without mutating de
     });
     const { effective, includeEffectiveFilters } = resolveSignalFilters(raw, profile);
     assert.deepEqual(effective, {
-        category: 'SEC', area: 'frontend',
+        category: 'SEC',
+        area: 'frontend',
         architectureStyles: ['monolith', 'serverless'],
         projectContext: { languages: ['python', 'typescript'], frameworks: ['react'], tools: ['eslint'] },
         size: 4,
@@ -40,11 +41,14 @@ test('sparse profile resolves per-facet and scalar overrides without mutating de
 });
 
 test('overlapping values toggle off, absent facets inherit, [] is no-op', () => {
-    const result = resolveSignalFilters(McpSignalQuery_Schema.parse({
-        reviewProfileId: id,
-        category: 'CRS',
-        projectContext: { frameworks: ['react'], languages: [] },
-    }), profile);
+    const result = resolveSignalFilters(
+        McpSignalQuery_Schema.parse({
+            reviewProfileId: id,
+            category: 'CRS',
+            projectContext: { frameworks: ['react'], languages: [] },
+        }),
+        profile,
+    );
     assert.deepEqual(result.effective, {
         category: 'CRS',
         architectureStyles: ['microservices', 'monolith'],
@@ -59,15 +63,25 @@ test('withheld is a disclosure sentinel; explicit array replaces withheld, expli
         projectContext: { languages: ['typescript'], tools: 'withheld' },
     });
     assert.deepEqual(resolveSignalFilters(request, base).effective.projectContext, {
-        languages: ['typescript'], tools: 'withheld',
+        languages: ['typescript'],
+        tools: 'withheld',
     });
 });
 
 test('only a profile ID AND explicitly supplied projectContext warrant expanded output', () => {
-    for (const input of [{ reviewProfileId: id }, { projectContext: {} }, { reviewProfileId: id, category: 'SEC' }, {}]) {
+    for (const input of [
+        { reviewProfileId: id },
+        { projectContext: {} },
+        { reviewProfileId: id, category: 'SEC' },
+        {},
+    ]) {
         assert.equal(resolveSignalFilters(McpSignalQuery_Schema.parse(input), profile).includeEffectiveFilters, false);
     }
-    assert.equal(resolveSignalFilters(McpSignalQuery_Schema.parse({ reviewProfileId: id, projectContext: {} }), profile).includeEffectiveFilters, true);
+    assert.equal(
+        resolveSignalFilters(McpSignalQuery_Schema.parse({ reviewProfileId: id, projectContext: {} }), profile)
+            .includeEffectiveFilters,
+        true,
+    );
 });
 
 test('request scalar size wins over profile, otherwise fallback applies after merge', () => {
@@ -82,8 +96,10 @@ test('invalid agnostic conflicts fail after resolution, never silently discard v
         (error: unknown) => error instanceof McpHttpError && error.code === 'INVALID_FILTERS',
     );
     assert.throws(
-        () => resolveSignalFilters(McpSignalQuery_Schema.parse({ projectContext: { languages: ['agnostic'] } }),
-            { projectContext: { languages: ['typescript'] } }),
+        () =>
+            resolveSignalFilters(McpSignalQuery_Schema.parse({ projectContext: { languages: ['agnostic'] } }), {
+                projectContext: { languages: ['typescript'] },
+            }),
         (error: unknown) => error instanceof McpHttpError && error.code === 'INVALID_FILTERS',
     );
 });

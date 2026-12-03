@@ -4,7 +4,12 @@ export type { SignalSetMember_Select, SignalSetMember_Insert } from './signalSet
 export type { Book_Select, Book_Insert } from './book.table';
 export type { SignalSetStatistic_Select, SignalSetStatistic_Insert } from './signalSetStatistics.table';
 export type { SignalProposal_Select, SignalProposal_Insert } from './signalProposal.table';
-export type { ReviewProjectContext, ReviewProjectFacet, SignalDelivery_Select, SignalDelivery_Insert } from './signalDelivery.table';
+export type {
+    ReviewProjectContext,
+    ReviewProjectFacet,
+    SignalDelivery_Select,
+    SignalDelivery_Insert,
+} from './signalDelivery.table';
 export type { ReviewProfileConfig, ReviewProfile_Select, ReviewProfile_Insert } from './reviewProfile.table';
 export type { ReviewSession_Select, ReviewSession_Insert } from './reviewSession.table';
 export type { ReviewCheck_Select, ReviewCheck_Insert } from './reviewCheck.table';
@@ -19,4 +24,9 @@ export type { PrivateSignalSet_Select, PrivateSignalSet_Insert } from './private
 
 export type { ReviewCiToken_Select, ReviewCiToken_Insert } from './reviewCiToken.table';
 
-export type { ReviewWebLoginCode_Select, ReviewWebLoginCode_Insert, ReviewWebSession_Select, ReviewWebSession_Insert } from './reviewWebAuth.table';
+export type {
+    ReviewWebLoginCode_Select,
+    ReviewWebLoginCode_Insert,
+    ReviewWebSession_Select,
+    ReviewWebSession_Insert,
+} from './reviewWebAuth.table';

@@ -14,7 +14,7 @@ Call get_sets to discover curated signal selections, or choose a problem categor
 
 ## REVIEW PROFILE FILTER RESOLUTION
 
-A Premium Review Profile is a reusable set of *partial defaults*, not a fixed policy. The server verifies owner and Premium entitlement. A request without a Review Profile retains normal selection behavior. For `get_signals` and `get_signals_premium`, the optional `reviewProfileId` selects saved defaults.
+A Premium Review Profile is a reusable set of _partial defaults_, not a fixed policy. The server verifies owner and Premium entitlement. A request without a Review Profile retains normal selection behavior. For `get_signals` and `get_signals_premium`, the optional `reviewProfileId` selects saved defaults.
 
 **Scalar fields REPLACE defaults:** an explicitly provided `category`, `area`, `setId` or `size` takes precedence over the corresponding profile field. Omitted scalar fields inherit. This repository uses ONE primary category scalar and ONE area scalar; signals themselves have `areas[]`.
 
@@ -88,7 +88,7 @@ Use `get_review_session` to read owner-scoped status, reviewed-check coverage, s
 
 ## PREMIUM SAMPLING
 
-`get_sampled_signals` is a distinct Premium-only tool that requires an owned logical review. All four modes select from the *same effective filtered candidate pool*: `random` uses an unbiased seeded ordering; `balanced` stratifies available categories (or areas when category is fixed); `unexplored` prefers signals with **no previous checked observations** (a served-only signal is not inspected); `regression` prioritizes the owner's previous suspected/explicitly human-confirmed findings. Profile-linked sampling uses history from that profile, otherwise account history. Random, balanced and unexplored exclude IDs issued earlier in the same review; regression may revisit them. The response discloses fallbacks and the seed, but seed replay is only stable with unchanged candidate/history snapshots and does not by itself prevent duplicate network delivery. Sampling is not proof that the chosen audit scope is representative.
+`get_sampled_signals` is a distinct Premium-only tool that requires an owned logical review. All four modes select from the _same effective filtered candidate pool_: `random` uses an unbiased seeded ordering; `balanced` stratifies available categories (or areas when category is fixed); `unexplored` prefers signals with **no previous checked observations** (a served-only signal is not inspected); `regression` prioritizes the owner's previous suspected/explicitly human-confirmed findings. Profile-linked sampling uses history from that profile, otherwise account history. Random, balanced and unexplored exclude IDs issued earlier in the same review; regression may revisit them. The response discloses fallbacks and the seed, but seed replay is only stable with unchanged candidate/history snapshots and does not by itself prevent duplicate network delivery. Sampling is not proof that the chosen audit scope is representative.
 
 ## PRIVATE PREMIUM SIGNAL SETS
 

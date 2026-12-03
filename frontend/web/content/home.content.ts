@@ -203,7 +203,8 @@ export const homePageContent = {
                     query: {
                         category: {
                             required: false,
-                            description: 'One supported three-letter category code (e.g. ARC or SEC); provide this, area or setId.',
+                            description:
+                                'One supported three-letter category code (e.g. ARC or SEC); provide this, area or setId.',
                         },
                         setId: {
                             required: false,
@@ -260,7 +261,10 @@ export const homePageContent = {
                     method: 'GET',
                     pathTemplate: '/api/visitor/signals/{id}',
                     pathParameters: {
-                        id: { required: true, description: 'Opaque signal UUID from the list response, not the computed category code.' },
+                        id: {
+                            required: true,
+                            description: 'Opaque signal UUID from the list response, not the computed category code.',
+                        },
                     },
                     response: {
                         type: 'object',

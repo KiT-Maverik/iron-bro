@@ -50,7 +50,8 @@ export function readSignalCursor(input: FilterFingerprintInput): SignalCursorPos
             !token.after ||
             !signalCategoryCodeValues.includes(token.after.category) ||
             !Number.isSafeInteger(token.after.index) ||
-            token.after.index <= 0 || token.after.index > 2147483647 ||
+            token.after.index <= 0 ||
+            token.after.index > 2147483647 ||
             !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token.after.id) ||
             token.filterHash !== signalFilterHash(input) ||
             Buffer.from(text).toString('base64url') !== input.cursor
@@ -82,7 +83,14 @@ export function createSignalPage<T extends SignalCursorPosition>(
         pagination: {
             totalMatches,
             hasMore,
-            nextCursor: hasMore && lastSignal ? makeSignalCursor(input, { category: lastSignal.category, index: lastSignal.index, id: lastSignal.id }) : null,
+            nextCursor:
+                hasMore && lastSignal
+                    ? makeSignalCursor(input, {
+                          category: lastSignal.category,
+                          index: lastSignal.index,
+                          id: lastSignal.id,
+                      })
+                    : null,
         },
     };
 }

@@ -4,9 +4,16 @@ import { after, before, test } from 'node:test';
 import { and, eq } from 'drizzle-orm';
 import { GetReviewSignals_Output_Schema } from '@iron-bro/contracts/mcp';
 import {
-    Users_Table, Signals_Table, PrivateSignalSets_Table, PrivateSignalSetMembers_Table,
-    Subscriptions_Table, SignalDeliveries_Table, ReviewChecks_Table, SignalStatistics_Table,
-    ReviewCiTokens_Table, ReviewProfiles_Table,
+    Users_Table,
+    Signals_Table,
+    PrivateSignalSets_Table,
+    PrivateSignalSetMembers_Table,
+    Subscriptions_Table,
+    SignalDeliveries_Table,
+    ReviewChecks_Table,
+    SignalStatistics_Table,
+    ReviewCiTokens_Table,
+    ReviewProfiles_Table,
 } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
 import { deliverSignals, saveReport } from './mcp.service.js';
@@ -26,52 +33,87 @@ let racingUser: string;
 let signalId: string;
 let otherSignalId: string;
 let privateSetId: string;
-const unavailable = (code: string) => (error: unknown) =>
-    error instanceof McpHttpError && error.code === code;
+const unavailable = (code: string) => (error: unknown) => error instanceof McpHttpError && error.code === code;
 
 const context = {
-    languages: 'withheld', frameworks: 'withheld', runtimes: 'withheld',
-    ecosystems: 'withheld', tools: 'withheld', agentEnvironments: 'withheld',
+    languages: 'withheld',
+    frameworks: 'withheld',
+    runtimes: 'withheld',
+    ecosystems: 'withheld',
+    tools: 'withheld',
+    agentEnvironments: 'withheld',
 } as const;
 const withheldCheck = (id: string) => ({
-    signalId: id, checkStatus: 'withheld' as const, finding: 'withheld' as const,
-    userVerdict: 'withheld' as const, fixStatus: 'withheld' as const, userNote: 'withheld',
+    signalId: id,
+    checkStatus: 'withheld' as const,
+    finding: 'withheld' as const,
+    userVerdict: 'withheld' as const,
+    fixStatus: 'withheld' as const,
+    userNote: 'withheld',
 });
 
 before(async () => {
-    const users = await db.insert(Users_Table).values(
-        [0, 1, 2, 3].map(() => ({ authIssuer: 'iron-bro-db-integration', authSubject: randomUUID() })),
-    ).returning({ id: Users_Table.id });
+    const users = await db
+        .insert(Users_Table)
+        .values([0, 1, 2, 3].map(() => ({ authIssuer: 'iron-bro-db-integration', authSubject: randomUUID() })))
+        .returning({ id: Users_Table.id });
     if (users.length !== 4) throw new Error('Could not seed integration user identities');
-    [freeUser, paidUser, stranger, racingUser] = users.map(user => user.id);
+    [freeUser, paidUser, stranger, racingUser] = users.map((user) => user.id);
     signalId = randomUUID();
     otherSignalId = randomUUID();
     await db.insert(Signals_Table).values({
-        id: signalId, name: 'DB integration signal', summary: 'Integration test catalog entry',
-        source: 'human', category: 'SEC', areas: ['backend'], languages: ['typescript'],
-        problem: 'Test problem', consequences: 'Test consequence',
-        detection: 'Test detection', remediation: 'Test remediation',
-        exceptions: 'Test exceptions', supportingPublications: null, reporter: null,
+        id: signalId,
+        name: 'DB integration signal',
+        summary: 'Integration test catalog entry',
+        source: 'human',
+        category: 'SEC',
+        areas: ['backend'],
+        languages: ['typescript'],
+        problem: 'Test problem',
+        consequences: 'Test consequence',
+        detection: 'Test detection',
+        remediation: 'Test remediation',
+        exceptions: 'Test exceptions',
+        supportingPublications: null,
+        reporter: null,
     });
     await db.insert(Signals_Table).values({
-        id: otherSignalId, name: 'Second DB integration signal', summary: 'Independent sampling candidate',
-        source: 'human', category: 'SEC', areas: ['backend'], languages: ['typescript'],
-        problem: 'Second problem', consequences: 'Second consequence', detection: 'Second detection',
-        remediation: 'Second remediation', exceptions: 'Second exception',
-        supportingPublications: null, reporter: null,
+        id: otherSignalId,
+        name: 'Second DB integration signal',
+        summary: 'Independent sampling candidate',
+        source: 'human',
+        category: 'SEC',
+        areas: ['backend'],
+        languages: ['typescript'],
+        problem: 'Second problem',
+        consequences: 'Second consequence',
+        detection: 'Second detection',
+        remediation: 'Second remediation',
+        exceptions: 'Second exception',
+        supportingPublications: null,
+        reporter: null,
     });
-    const [set] = await db.insert(PrivateSignalSets_Table).values({
-        userId: paidUser, name: 'Integration private set',
-    }).returning({ id: PrivateSignalSets_Table.id });
+    const [set] = await db
+        .insert(PrivateSignalSets_Table)
+        .values({
+            userId: paidUser,
+            name: 'Integration private set',
+        })
+        .returning({ id: PrivateSignalSets_Table.id });
     privateSetId = set!.id;
     await db.insert(PrivateSignalSetMembers_Table).values({ setId: privateSetId, signalId });
     await db.insert(Subscriptions_Table).values({
-        userId: paidUser, provider: 'integration', providerSubscriptionId: randomUUID(),
-        status: 'active', currentPeriodEnd: new Date(Date.now() + 86_400_000),
+        userId: paidUser,
+        provider: 'integration',
+        providerSubscriptionId: randomUUID(),
+        status: 'active',
+        currentPeriodEnd: new Date(Date.now() + 86_400_000),
     });
 });
 
-after(async () => { await closeDatabaseConnection(); });
+after(async () => {
+    await closeDatabaseConnection();
+});
 
 test('fresh-schema Free deliveries: same-key concurrency is idempotent, report gate is enforced, owner isolation holds', async () => {
     const key = randomUUID();
@@ -85,32 +127,60 @@ test('fresh-schema Free deliveries: same-key concurrency is idempotent, report g
     assert.equal(first.requestId, replay.requestId);
     assert.equal(first.reviewSessionId, replay.reviewSessionId);
     assert.equal(first.isPremium, false);
-    const [deliveries] = await db.select({ id: SignalDeliveries_Table.id })
-        .from(SignalDeliveries_Table).where(eq(SignalDeliveries_Table.userId, freeUser));
+    const [deliveries] = await db
+        .select({ id: SignalDeliveries_Table.id })
+        .from(SignalDeliveries_Table)
+        .where(eq(SignalDeliveries_Table.userId, freeUser));
     assert.equal(deliveries?.id, first.requestId);
-    const checks = await db.select().from(ReviewChecks_Table)
+    const checks = await db
+        .select()
+        .from(ReviewChecks_Table)
         .where(eq(ReviewChecks_Table.signalDeliveryId, first.requestId));
     assert.equal(checks.length, 1);
-    const stats = await db.select().from(SignalStatistics_Table)
-        .where(eq(SignalStatistics_Table.signalId, signalId));
-    assert.equal(stats.find(row => row.parameter === 'delivery' && row.value === 'served')?.count, 1);
-    await assert.rejects(deliverSignals({ ...intent, idempotencyKey: randomUUID() }, freeUser, false), unavailable('REPORT_REQUIRED'));
-    await assert.rejects(deliverSignals({ ...intent, category: 'CRS' }, freeUser, false, 'new'), unavailable('IDEMPOTENCY_KEY_REUSED'));
-    await assert.rejects(completeReviewSession({ reviewSessionId: first.reviewSessionId! }, freeUser), unavailable('REPORT_REQUIRED'));
-    await assert.rejects(getReviewSession({ reviewSessionId: first.reviewSessionId! }, stranger), unavailable('REVIEW_NOT_FOUND'));
+    const stats = await db.select().from(SignalStatistics_Table).where(eq(SignalStatistics_Table.signalId, signalId));
+    assert.equal(stats.find((row) => row.parameter === 'delivery' && row.value === 'served')?.count, 1);
+    await assert.rejects(
+        deliverSignals({ ...intent, idempotencyKey: randomUUID() }, freeUser, false),
+        unavailable('REPORT_REQUIRED'),
+    );
+    await assert.rejects(
+        deliverSignals({ ...intent, category: 'CRS' }, freeUser, false, 'new'),
+        unavailable('IDEMPOTENCY_KEY_REUSED'),
+    );
+    await assert.rejects(
+        completeReviewSession({ reviewSessionId: first.reviewSessionId! }, freeUser),
+        unavailable('REPORT_REQUIRED'),
+    );
+    await assert.rejects(
+        getReviewSession({ reviewSessionId: first.reviewSessionId! }, stranger),
+        unavailable('REVIEW_NOT_FOUND'),
+    );
     const sharePath = first.sharePath ?? replay.sharePath;
     assert.ok(sharePath?.startsWith('/reviews/share/'));
     await getPublicReviewSummary(sharePath.split('/').at(-1)!);
-    const report = await saveReport({
-        requestId: first.requestId, checks: [withheldCheck(signalId)],
-        projectContext: context, company: 'withheld',
-    }, freeUser);
+    const report = await saveReport(
+        {
+            requestId: first.requestId,
+            checks: [withheldCheck(signalId)],
+            projectContext: context,
+            company: 'withheld',
+        },
+        freeUser,
+    );
     assert.equal(report.isReported, true);
     const finalized = await completeReviewSession({ reviewSessionId: first.reviewSessionId! }, freeUser);
     assert.equal(finalized.review.status, 'completed');
-    await assert.rejects(saveReport({
-        requestId: first.requestId, checks: [withheldCheck(signalId)], projectContext: {},
-    }, freeUser), unavailable('REVIEW_CLOSED'));
+    await assert.rejects(
+        saveReport(
+            {
+                requestId: first.requestId,
+                checks: [withheldCheck(signalId)],
+                projectContext: {},
+            },
+            freeUser,
+        ),
+        unavailable('REVIEW_CLOSED'),
+    );
     await updateReviewSharing(first.reviewSessionId!, freeUser, 'disable');
     await assert.rejects(getPublicReviewSummary(sharePath.split('/').at(-1)!), unavailable('REVIEW_NOT_FOUND'));
     assert.equal((await getReviewDetails(first.reviewSessionId!, freeUser)).review.visibility, 'unlisted');
@@ -120,10 +190,16 @@ test('two different concurrent Free keys yield one delivery, one REPORT_REQUIRED
     const firstKey = randomUUID();
     const secondKey = randomUUID();
     const intent = { category: 'SEC' as const, size: 1 };
-    const [beforeStat] = await db.select({ count: SignalStatistics_Table.count })
+    const [beforeStat] = await db
+        .select({ count: SignalStatistics_Table.count })
         .from(SignalStatistics_Table)
-        .where(and(eq(SignalStatistics_Table.signalId, signalId),
-            eq(SignalStatistics_Table.parameter, 'delivery'), eq(SignalStatistics_Table.value, 'served')));
+        .where(
+            and(
+                eq(SignalStatistics_Table.signalId, signalId),
+                eq(SignalStatistics_Table.parameter, 'delivery'),
+                eq(SignalStatistics_Table.value, 'served'),
+            ),
+        );
     const [a, b] = await Promise.allSettled([
         deliverSignals({ ...intent, idempotencyKey: firstKey }, racingUser, false),
         deliverSignals({ ...intent, idempotencyKey: secondKey }, racingUser, false),
@@ -143,118 +219,260 @@ test('two different concurrent Free keys yield one delivery, one REPORT_REQUIRED
     assert.equal(blocked.details?.pendingRequestId, winner.requestId);
     const replay = await deliverSignals({ ...intent, idempotencyKey: winnerKey }, racingUser, false);
     assert.equal(replay.requestId, winner.requestId, 'same-key replay must bypass the Free pending gate');
-    const delivered = await db.select({ id: SignalDeliveries_Table.id })
-        .from(SignalDeliveries_Table).where(eq(SignalDeliveries_Table.userId, racingUser));
-    assert.deepEqual(delivered.map((row) => row.id), [winner.requestId]);
-    const [afterStat] = await db.select({ count: SignalStatistics_Table.count })
+    const delivered = await db
+        .select({ id: SignalDeliveries_Table.id })
+        .from(SignalDeliveries_Table)
+        .where(eq(SignalDeliveries_Table.userId, racingUser));
+    assert.deepEqual(
+        delivered.map((row) => row.id),
+        [winner.requestId],
+    );
+    const [afterStat] = await db
+        .select({ count: SignalStatistics_Table.count })
         .from(SignalStatistics_Table)
-        .where(and(eq(SignalStatistics_Table.signalId, signalId),
-            eq(SignalStatistics_Table.parameter, 'delivery'), eq(SignalStatistics_Table.value, 'served')));
-    assert.equal((afterStat?.count ?? 0) - (beforeStat?.count ?? 0), 1,
-        'failed issuance and replay must not double-count served signals');
+        .where(
+            and(
+                eq(SignalStatistics_Table.signalId, signalId),
+                eq(SignalStatistics_Table.parameter, 'delivery'),
+                eq(SignalStatistics_Table.value, 'served'),
+            ),
+        );
+    assert.equal(
+        (afterStat?.count ?? 0) - (beforeStat?.count ?? 0),
+        1,
+        'failed issuance and replay must not double-count served signals',
+    );
 });
 
 test('active Premium owner can select a private set through Free get_signals; Free report obligation survives', async () => {
-    const first = await deliverSignals({
-        idempotencyKey: randomUUID(), setId: privateSetId, size: 1,
-    }, paidUser, false);
+    const first = await deliverSignals(
+        {
+            idempotencyKey: randomUUID(),
+            setId: privateSetId,
+            size: 1,
+        },
+        paidUser,
+        false,
+    );
     assert.equal(first.isPremium, false);
-    assert.deepEqual(first.signals.map(signal => signal.id), [signalId]);
-    await assert.rejects(deliverSignals({
-        idempotencyKey: randomUUID(), setId: privateSetId, size: 1,
-    }, paidUser, false), unavailable('REPORT_REQUIRED'));
-    const report = await saveReport({
-        requestId: first.requestId, checks: [withheldCheck(signalId)],
-        projectContext: context, company: 'withheld',
-    }, paidUser);
+    assert.deepEqual(
+        first.signals.map((signal) => signal.id),
+        [signalId],
+    );
+    await assert.rejects(
+        deliverSignals(
+            {
+                idempotencyKey: randomUUID(),
+                setId: privateSetId,
+                size: 1,
+            },
+            paidUser,
+            false,
+        ),
+        unavailable('REPORT_REQUIRED'),
+    );
+    const report = await saveReport(
+        {
+            requestId: first.requestId,
+            checks: [withheldCheck(signalId)],
+            projectContext: context,
+            company: 'withheld',
+        },
+        paidUser,
+    );
     assert.equal(report.isReported, true);
 });
 
 test('profiles enforce owner isolation, revision CAS and XOR filters in real SQL; edited profile invalidates cursors', async () => {
-    const saved = await saveReviewProfile({
-        name: 'Integration Review Profile', description: null,
-        config: { category: 'SEC', projectContext: { languages: ['python', 'typescript'] }, defaultSize: 1 },
-    }, paidUser);
+    const saved = await saveReviewProfile(
+        {
+            name: 'Integration Review Profile',
+            description: null,
+            config: { category: 'SEC', projectContext: { languages: ['python', 'typescript'] }, defaultSize: 1 },
+        },
+        paidUser,
+    );
     const profileId = saved.profile.id;
     assert.equal(saved.profile.revision, 1);
     assert.equal((await getReviewProfiles({ profileId }, paidUser)).profiles.length, 1);
     await assert.rejects(getReviewProfiles({ profileId }, stranger), unavailable('REVIEW_PROFILE_NOT_FOUND'));
     await assert.rejects(getPrivateSets({ setId: privateSetId }, stranger), unavailable('SIGNAL_SET_NOT_FOUND'));
-    await assert.rejects(savePrivateSet({
-        setId: privateSetId, expectedRevision: 1, name: 'Unauthorized update', signalIds: [signalId],
-    }, stranger), unavailable('PREMIUM_REQUIRED'));
-    const first = GetReviewSignals_Output_Schema.parse(await deliverSignals({
-        idempotencyKey: randomUUID(), reviewProfileId: profileId,
-        projectContext: { languages: ['python'] }, size: 1,
-    }, paidUser, true, 'new'));
+    await assert.rejects(
+        savePrivateSet(
+            {
+                setId: privateSetId,
+                expectedRevision: 1,
+                name: 'Unauthorized update',
+                signalIds: [signalId],
+            },
+            stranger,
+        ),
+        unavailable('PREMIUM_REQUIRED'),
+    );
+    const first = GetReviewSignals_Output_Schema.parse(
+        await deliverSignals(
+            {
+                idempotencyKey: randomUUID(),
+                reviewProfileId: profileId,
+                projectContext: { languages: ['python'] },
+                size: 1,
+            },
+            paidUser,
+            true,
+            'new',
+        ),
+    );
     assert.deepEqual(first.effectiveFilters?.projectContext?.languages, ['typescript']);
     assert.ok(first.pagination.nextCursor, 'two matching signals must produce a continuation token');
-    const updated = await saveReviewProfile({
-        profileId, expectedRevision: saved.profile.revision,
-        name: 'Integration Review Profile', description: null,
-        config: { category: 'SEC', projectContext: { languages: ['python', 'typescript'] }, defaultSize: 1 },
-    }, paidUser);
+    const updated = await saveReviewProfile(
+        {
+            profileId,
+            expectedRevision: saved.profile.revision,
+            name: 'Integration Review Profile',
+            description: null,
+            config: { category: 'SEC', projectContext: { languages: ['python', 'typescript'] }, defaultSize: 1 },
+        },
+        paidUser,
+    );
     assert.equal(updated.profile.revision, 2);
-    await assert.rejects(saveReviewProfile({
-        profileId, expectedRevision: 1, name: 'Stale update', description: null,
-        config: { category: 'SEC' },
-    }, paidUser), unavailable('STALE_PROFILE_REVISION'));
-    await assert.rejects(deliverSignals({
-        idempotencyKey: randomUUID(), reviewProfileId: profileId,
-        projectContext: { languages: ['python'] }, cursor: first.pagination.nextCursor!, size: 1,
-    }, paidUser, true, first.reviewSessionId!), unavailable('INVALID_CURSOR'));
-    const checked = await db.select({ revision: ReviewProfiles_Table.revision })
-        .from(ReviewProfiles_Table).where(eq(ReviewProfiles_Table.id, profileId));
+    await assert.rejects(
+        saveReviewProfile(
+            {
+                profileId,
+                expectedRevision: 1,
+                name: 'Stale update',
+                description: null,
+                config: { category: 'SEC' },
+            },
+            paidUser,
+        ),
+        unavailable('STALE_PROFILE_REVISION'),
+    );
+    await assert.rejects(
+        deliverSignals(
+            {
+                idempotencyKey: randomUUID(),
+                reviewProfileId: profileId,
+                projectContext: { languages: ['python'] },
+                cursor: first.pagination.nextCursor!,
+                size: 1,
+            },
+            paidUser,
+            true,
+            first.reviewSessionId!,
+        ),
+        unavailable('INVALID_CURSOR'),
+    );
+    const checked = await db
+        .select({ revision: ReviewProfiles_Table.revision })
+        .from(ReviewProfiles_Table)
+        .where(eq(ReviewProfiles_Table.id, profileId));
     assert.equal(checked[0]?.revision, 2);
 });
 
 test('sampled Premium deliveries persist without repetition and exhaust a logical review', async () => {
-    const review = await deliverSignals({
-        idempotencyKey: randomUUID(), category: 'SEC', size: 1,
-    }, paidUser, true, 'new', { mode: 'random', seed: 'integration-first' });
+    const review = await deliverSignals(
+        {
+            idempotencyKey: randomUUID(),
+            category: 'SEC',
+            size: 1,
+        },
+        paidUser,
+        true,
+        'new',
+        { mode: 'random', seed: 'integration-first' },
+    );
     assert.equal(review.sampling?.candidateCount, 2);
     assert.equal(review.signals.length, 1);
     assert.ok(review.reviewSessionId);
-    const next = await deliverSignals({
-        idempotencyKey: randomUUID(), category: 'SEC', size: 1,
-    }, paidUser, true, review.reviewSessionId!, { mode: 'random', seed: 'integration-next' });
+    const next = await deliverSignals(
+        {
+            idempotencyKey: randomUUID(),
+            category: 'SEC',
+            size: 1,
+        },
+        paidUser,
+        true,
+        review.reviewSessionId!,
+        { mode: 'random', seed: 'integration-next' },
+    );
     assert.equal(next.signals.length, 1);
     assert.notEqual(review.signals[0]?.id, next.signals[0]?.id);
     assert.equal(next.sampling?.excludedCount, 1);
-    await assert.rejects(deliverSignals({
-        idempotencyKey: randomUUID(), category: 'SEC', size: 1,
-    }, paidUser, true, review.reviewSessionId!, { mode: 'random', seed: 'integration-empty' }),
-    unavailable('SAMPLING_EXHAUSTED'));
-    const deliveries = await db.select().from(SignalDeliveries_Table)
+    await assert.rejects(
+        deliverSignals(
+            {
+                idempotencyKey: randomUUID(),
+                category: 'SEC',
+                size: 1,
+            },
+            paidUser,
+            true,
+            review.reviewSessionId!,
+            { mode: 'random', seed: 'integration-empty' },
+        ),
+        unavailable('SAMPLING_EXHAUSTED'),
+    );
+    const deliveries = await db
+        .select()
+        .from(SignalDeliveries_Table)
         .where(eq(SignalDeliveries_Table.reviewSessionId, review.reviewSessionId!));
     assert.equal(deliveries.length, 2, 'exhausted requests must not persist a delivery');
-    const checks = await db.select().from(ReviewChecks_Table)
+    const checks = await db
+        .select()
+        .from(ReviewChecks_Table)
         .where(eq(ReviewChecks_Table.signalDeliveryId, deliveries[0]!.id));
     assert.equal(checks.length, 1);
 });
 
 test('CI results require current subscription, including after token issuance', async () => {
-    const issued = GetReviewSignals_Output_Schema.parse(await deliverSignals({
-        idempotencyKey: randomUUID(), category: 'SEC', size: 1,
-    }, paidUser, true, 'new'));
+    const issued = GetReviewSignals_Output_Schema.parse(
+        await deliverSignals(
+            {
+                idempotencyKey: randomUUID(),
+                category: 'SEC',
+                size: 1,
+            },
+            paidUser,
+            true,
+            'new',
+        ),
+    );
     const ci = await issueReviewCiToken({ reviewSessionId: issued.reviewSessionId! }, paidUser);
     const result = await getAuthenticatedCiResults(ci.token, issued.reviewSessionId!);
     assert.equal(result.state, 'incomplete');
     const revoked = await issueReviewCiToken({ reviewSessionId: issued.reviewSessionId! }, paidUser);
     await revokeReviewCiToken({ tokenId: revoked.tokenId }, paidUser);
-    await assert.rejects(getAuthenticatedCiResults(revoked.token, issued.reviewSessionId!), unavailable('UNAUTHORIZED'));
+    await assert.rejects(
+        getAuthenticatedCiResults(revoked.token, issued.reviewSessionId!),
+        unavailable('UNAUTHORIZED'),
+    );
     const expired = await issueReviewCiToken({ reviewSessionId: issued.reviewSessionId! }, paidUser);
-    await db.update(ReviewCiTokens_Table).set({ expiresAt: new Date(Date.now() - 1000) })
+    await db
+        .update(ReviewCiTokens_Table)
+        .set({ expiresAt: new Date(Date.now() - 1000) })
         .where(eq(ReviewCiTokens_Table.id, expired.tokenId));
-    await assert.rejects(getAuthenticatedCiResults(expired.token, issued.reviewSessionId!), unavailable('UNAUTHORIZED'));
+    await assert.rejects(
+        getAuthenticatedCiResults(expired.token, issued.reviewSessionId!),
+        unavailable('UNAUTHORIZED'),
+    );
     await assert.rejects(getAuthenticatedCiResults(ci.token, randomUUID()), unavailable('UNAUTHORIZED'));
     await assert.rejects(revokeReviewCiToken({ tokenId: ci.tokenId }, stranger), unavailable('TOKEN_NOT_FOUND'));
-    await db.update(Subscriptions_Table).set({ currentPeriodEnd: new Date(Date.now() - 60_000) })
+    await db
+        .update(Subscriptions_Table)
+        .set({ currentPeriodEnd: new Date(Date.now() - 60_000) })
         .where(eq(Subscriptions_Table.userId, paidUser));
     await assert.rejects(getAuthenticatedCiResults(ci.token, issued.reviewSessionId!), unavailable('PREMIUM_REQUIRED'));
-    await assert.rejects(issueReviewCiToken({ reviewSessionId: issued.reviewSessionId! }, paidUser), unavailable('PREMIUM_REQUIRED'));
-    await assert.rejects(deliverSignals({ idempotencyKey: randomUUID(), setId: privateSetId }, paidUser, false),
-        unavailable('PREMIUM_REQUIRED'));
-    await assert.rejects(getReviewSession({ reviewSessionId: issued.reviewSessionId! }, stranger),
-        unavailable('REVIEW_NOT_FOUND'));
+    await assert.rejects(
+        issueReviewCiToken({ reviewSessionId: issued.reviewSessionId! }, paidUser),
+        unavailable('PREMIUM_REQUIRED'),
+    );
+    await assert.rejects(
+        deliverSignals({ idempotencyKey: randomUUID(), setId: privateSetId }, paidUser, false),
+        unavailable('PREMIUM_REQUIRED'),
+    );
+    await assert.rejects(
+        getReviewSession({ reviewSessionId: issued.reviewSessionId! }, stranger),
+        unavailable('REVIEW_NOT_FOUND'),
+    );
 });

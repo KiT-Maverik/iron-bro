@@ -27,16 +27,17 @@ Retain Iron Bro's key distinction: a signal is a context-dependent hypothesis to
 ### Explicit non-goals
 
 - No automatic source-code analysis, remediation, branch scanning, PR comments, or quality certification by Iron Bro itself.
-- No public publication of private custom signals; authoring private new signal *definitions* is a separate follow-up. In this task a private set is a collection of existing published signal IDs.
+- No public publication of private custom signals; authoring private new signal _definitions_ is a separate follow-up. In this task a private set is a collection of existing published signal IDs.
 - No new standalone MCP get_signals_index tool. The index/listing behavior belongs to **HTTP API**, and must share the same filter semantics if/when profile support is exposed there.
 - No credit economy. Existing Free one-delivery-one-completed-report rule remains.
 - Do not redesign signal taxonomy or accidentally revert current develop schema.
 
 ## 1. Historical starting point (before this PR's implementation)
 
-Before PR #84, code used review_sessions for **one** successful get_signals/get_signals_premium *delivery*, not a logical multi-batch review. Each such row owns N review_checks; the report MCP tool writes per-delivery results by requestId and maintains isReported/reporting timestamps; the pending-free partial unique index prevents a second unreported Free delivery. The service increments signal and set issuance statistics transactionally.
+Before PR #84, code used review_sessions for **one** successful get_signals/get_signals_premium _delivery_, not a logical multi-batch review. Each such row owns N review_checks; the report MCP tool writes per-delivery results by requestId and maintains isReported/reporting timestamps; the pending-free partial unique index prevents a second unreported Free delivery. The service increments signal and set issuance statistics transactionally.
 
 Primary files to inspect:
+
 - shared/db/src/tables/reviewSession.table.ts
 - shared/db/src/tables/reviewCheck.table.ts
 - shared/db/src/tables/signalSet.table.ts
@@ -60,14 +61,14 @@ Current get_signals and get_signals_premium perform category/area/setId intersec
 Use the following **semantic model** (rather than introducing both "Review Run" and "Review Session" as redundant product entities):
 
 - review_sessions (NEW logical product entity): one long-lived, multi-delivery review (e.g. a developer/CI run), owned by an authenticated user, optional reviewProfileId and a profile snapshot, name/description if supplied, status, visibility, timestamps, share capability, optional scoring-policy version/metadata.
-- signal_deliveries (delivery entity in the new schema): one successful batch of signals with its own **requestId**, owner, isPremium at delivery, isReported, context/report metadata, optional reviewSessionId pointing to the *logical* review, optional set attribution and source/selection snapshot.
+- signal_deliveries (delivery entity in the new schema): one successful batch of signals with its own **requestId**, owner, isPremium at delivery, isReported, context/report metadata, optional reviewSessionId pointing to the _logical_ review, optional set attribution and source/selection snapshot.
 - review_checks (atomic checks): one signal/check for one delivery, with all current checkStatus/finding/userVerdict/fixStatus/signalFeedback/privacy semantics preserved. Use signalDeliveryId as its FK; report(requestId) identifies a delivery, independently of a logical reviewSessionId.
 - review_profiles (NEW, Premium): owner, UUID id, name, optional description, partial filter config, optional default sample mode/size, schema/config revision or updatedAt; timestamps. PRIVATE by default. May be reused across different repositories.
 - private signal sets: extend existing signal_sets to support curated public vs owner-private collections or add a separate owner-managed table with resolved membership. Existing public set IDs and book relations MUST continue working.
 
 No database exists yet. Create these tables directly from the canonical Drizzle schema when the database is initialized. Do not add SQL upgrade scripts or legacy-data migrations.
 
-A logical review can have many deliveries and repeated *signal IDs across different deliveries*; retain both observations. Within one delivery a signal ID is unique. Aggregate statistics must define whether they count issued checks vs unique signals; show both when useful, never silently equate them.
+A logical review can have many deliveries and repeated _signal IDs across different deliveries_; retain both observations. Within one delivery a signal ID is unique. Aggregate statistics must define whether they count issued checks vs unique signals; show both when useful, never silently equate them.
 
 ## 3. Session lifecycle, rights and visibility
 
@@ -85,6 +86,7 @@ Do not confuse a logical reviewSessionId with a requestId/delivery UUID. Every r
 ## 4. Premium Review Profiles: data and operations
 
 Review Profiles are **partial, named, private defaults**, not mandatory rigid policies, and not reporter_profiles. Support many profiles per owner; no repository lock-in. Profile fields, all optional individually:
+
 - category (single, current controlled enum)
 - area (single, current controlled enum)
 - setId (published set, or owner's accessible private set)
@@ -103,53 +105,55 @@ Provide MCP tools for profile discovery/read and save/update (e.g. get_review_pr
 Implement ONE shared pure, unit-tested resolver used by sequential Free/Premium requests, review-scoped requests, sampled requests and any relevant HTTP signal-index/filter API. **Never hide semantics in backend only**: author concise canonical rules in frontend/web/mcp/serverInstructions.md; short tool-specific descriptions in shared/contracts/mcp/tools.ts AND field descriptions in shared/contracts/mcp/common.ts. Do not add an extra "rules" MCP tool.
 
 Resolution order:
+
 1. Authenticate user and authorize Premium profile (if reviewProfileId provided).
-2. Load profile **snapshot/revision** and separate raw request fields; detect field *presence* BEFORE injecting defaults, parsing output defaults, or cursor construction.
+2. Load profile **snapshot/revision** and separate raw request fields; detect field _presence_ BEFORE injecting defaults, parsing output defaults, or cursor construction.
 3. Start with profile defaults; merge inline filter values field-by-field:
-   - Scalar fields (category, area, setId, optional mode/size): explicitly supplied request value **REPLACES** profile field; omitted request field inherits. Equal explicit scalar is allowed, not a conflict.
-   - Array fields (architectureStyles and each projectContext array facet independently): use **symmetric difference / XOR** between unique normalized values in profile and request. Values appearing in both are removed; values in only one are retained. An omitted array field inherits the profile array unchanged. Request [] toggles nothing. Ensure stable/deterministic ordering in responses/hashes and remove duplicates.
-   - Nested projectContext merges **per facet**, not whole-object replacement. Unmentioned facets are inherited.
-   - Non-array "withheld" is a disclosure sentinel, not an array member. If both sides are arrays, XOR applies; if either side supplies an actual scalar sentinel, use explicitly supplied scalar as override where supported; absent request inherits. Validate resulting configuration, do not silently treat withheld as technology.
+    - Scalar fields (category, area, setId, optional mode/size): explicitly supplied request value **REPLACES** profile field; omitted request field inherits. Equal explicit scalar is allowed, not a conflict.
+    - Array fields (architectureStyles and each projectContext array facet independently): use **symmetric difference / XOR** between unique normalized values in profile and request. Values appearing in both are removed; values in only one are retained. An omitted array field inherits the profile array unchanged. Request [] toggles nothing. Ensure stable/deterministic ordering in responses/hashes and remove duplicates.
+    - Nested projectContext merges **per facet**, not whole-object replacement. Unmentioned facets are inherited.
+    - Non-array "withheld" is a disclosure sentinel, not an array member. If both sides are arrays, XOR applies; if either side supplies an actual scalar sentinel, use explicitly supplied scalar as override where supported; absent request inherits. Validate resulting configuration, do not silently treat withheld as technology.
 4. Revalidate effective constraints against canonical DB/Zod rules (e.g. incompatible agnostic+specific values, bounds, optional empty array semantics). Use documented errors for invalid input and inaccessible profile; do not flag duplicate overlapping array values as an error.
 5. Apply mode, size and other defaults **only after** profile+request resolution.
 6. Use **effective** selection to build SQL predicate, count, sample, cursor filter hash, persisted snapshot, and statistics; never hash or query unmerged raw input.
 
 Examples:
-~~~json
+
+```json
 {
-  "profile": {
-    "category": "security",
-    "architectureStyles": ["monolith", "microservices"],
-    "projectContext": {
-      "languages": ["typescript", "javascript"],
-      "frameworks": ["react"]
+    "profile": {
+        "category": "security",
+        "architectureStyles": ["monolith", "microservices"],
+        "projectContext": {
+            "languages": ["typescript", "javascript"],
+            "frameworks": ["react"]
+        }
+    },
+    "request": {
+        "reviewProfileId": "the-profile-id",
+        "area": "frontend",
+        "architectureStyles": ["microservices", "serverless"],
+        "projectContext": {
+            "languages": ["javascript", "python"],
+            "tools": ["eslint"]
+        }
+    },
+    "effective": {
+        "category": "security",
+        "area": "frontend",
+        "architectureStyles": ["monolith", "serverless"],
+        "projectContext": {
+            "languages": ["typescript", "python"],
+            "frameworks": ["react"],
+            "tools": ["eslint"]
+        }
     }
-  },
-  "request": {
-    "reviewProfileId": "the-profile-id",
-    "area": "frontend",
-    "architectureStyles": ["microservices", "serverless"],
-    "projectContext": {
-      "languages": ["javascript", "python"],
-      "tools": ["eslint"]
-    }
-  },
-  "effective": {
-    "category": "security",
-    "area": "frontend",
-    "architectureStyles": ["monolith", "serverless"],
-    "projectContext": {
-      "languages": ["typescript", "python"],
-      "frameworks": ["react"],
-      "tools": ["eslint"]
-    }
-  }
 }
-~~~
+```
 
 Passing ["react"] again for a profile containing ["react"] **removes** react. If the agent wants to keep react, it must OMIT react from the request array. XOR changes only this request; the stored profile is immutable unless explicitly updated. Explicit scalar category from the request replaces an existing profile category. Empty result arrays represent no filter for that facet if supported and must not accidentally become SQL match-nothing; validate against the field's canonical semantics.
 
-**Context budget rule (exact):** return the expanded effectiveFilters field in MCP tool output **ONLY** when the caller supplied BOTH reviewProfileId AND a projectContext key (even if projectContext={}). In all other cases OMIT the field entirely (do not include null or {}). The server still computes, persists and uses effective filters internally. Do not emit repeated profile/override explanatory blobs for every no-profile call. If included, effectiveFilters must reflect the *final* effective config, not raw filters. Include a compact optional human/agent-readable resolution note only where this adds actionable clarity, without duplicating the entire config.
+**Context budget rule (exact):** return the expanded effectiveFilters field in MCP tool output **ONLY** when the caller supplied BOTH reviewProfileId AND a projectContext key (even if projectContext={}). In all other cases OMIT the field entirely (do not include null or {}). The server still computes, persists and uses effective filters internally. Do not emit repeated profile/override explanatory blobs for every no-profile call. If included, effectiveFilters must reflect the _final_ effective config, not raw filters. Include a compact optional human/agent-readable resolution note only where this adds actionable clarity, without duplicating the entire config.
 
 HTTP get_signals_index/listing: do NOT register a new MCP tool. Inspect existing visitor signal-list/index HTTP API; if profile-backed index is offered, provide authenticated access with the same resolver and do not expose private profiles to unauthenticated public routes. Index results are read-only IDs/short summaries and do NOT create deliveries, checks, report obligations or issuance counts unless an existing endpoint explicitly counts page views.
 
@@ -158,6 +162,7 @@ HTTP get_signals_index/listing: do NOT register a new MCP tool. Inspect existing
 ## 6. MCP tools and shared service boundaries
 
 Current tools remain:
+
 - get_signals: Free delivery and one-report-per-delivery gate.
 - get_signals_premium: Premium delivery without compulsory report.
 - get_sets, report, reporter profile tools, add_signal unchanged in intent.
@@ -174,7 +179,7 @@ The underlying MCP service remains in backend/server; frontend/web/app/api/mcp/r
 
 ## 7. Sampling engine (Premium)
 
-One filtered candidate universe from the SAME resolved-filter query used by sequential delivery; select without replacement *inside one batch*. Modes:
+One filtered candidate universe from the SAME resolved-filter query used by sequential delivery; select without replacement _inside one batch_. Modes:
 
 - random: uniform random sample among eligible candidate signal IDs, not biased by ID ordering.
 - balanced: distribute selections approximately evenly across distinct primary categories in the candidate pool; when a single scalar category is fixed, use relevant areas (with deterministic bucket assignment for multi-area signals) or fall back to random where stratification provides no diversity. Never count a signal twice in one batch.
@@ -187,9 +192,10 @@ Sampling modes are **selection strategies**, not endorsement/ranking of signal i
 
 ## 8. Report lifecycle, score and CI API
 
-All delivery reports continue to use requestId; do not repurpose it as logical reviewSessionId. Owner permission and disclosure consent still required. Free delivery blocking across *all* Free issuance tools must be shared, not bypassed by get_review_signals or a parallel endpoint. Existing partial reports, first-write-wins, unknown-check rejection, withheld/skipped semantics and signalFeedback (including classification-quality feedback) remain intact.
+All delivery reports continue to use requestId; do not repurpose it as logical reviewSessionId. Owner permission and disclosure consent still required. Free delivery blocking across _all_ Free issuance tools must be shared, not bypassed by get_review_signals or a parallel endpoint. Existing partial reports, first-write-wins, unknown-check rejection, withheld/skipped semantics and signalFeedback (including classification-quality feedback) remain intact.
 
 A logical review summary should expose:
+
 - status, timestamps and stable ids
 - issued delivery count, issued check count, **unique** signal count, checked, skipped, withheld, pending
 - finding distribution (not-found, suspected, not-applicable), and separate human verdict/fix statistics; never conflate suspected with confirmed
@@ -216,6 +222,7 @@ Premium authenticated pages: list/filter own review history, view private review
 ## 11. Error and entitlement contract
 
 Use predictable stable errors:
+
 - REVIEW_PROFILE_NOT_FOUND or 404 for unknown/not-owned profile
 - PREMIUM_REQUIRED when caller lacks Premium for profile/private-set/sampling/private-new-review/history features
 - REVIEW_NOT_FOUND (404), REVIEW_CLOSED (409), INVALID_REVIEW_TRANSITION (409)
@@ -232,12 +239,14 @@ No raw SQL errors, account IDs or secret tokens in public errors. For authorizat
 The implementing agent MUST cover at least these checks:
 
 ### Fresh database
+
 - [ ] Drizzle schema creates the current tables directly without a legacy SQL migration.
 - [ ] New deliveries and report(requestId) work with a fresh empty database; public sets and aggregate statistics have correct foreign keys.
 - [ ] Free one-pending-unreported-delivery invariant still enforced under concurrency across tools.
 - [ ] No namespace confusion between new review_sessions IDs and signal_deliveries IDs.
 
 ### Profile resolution
+
 - [ ] Sparse profile + inline category/area/projectContext resolves correctly; no profile preserves current behavior.
 - [ ] Scalar request overrides profile, including category, area, setId, mode/size where relevant.
 - [ ] Array XOR: P=[a,b], R=[b,c] => [a,c]; repeated overlaps removed; omitted field inherits; [] no-op.
@@ -250,6 +259,7 @@ The implementing agent MUST cover at least these checks:
 - [ ] Canonical serverInstructions.md, tool definitions and per-field schema descriptions all explain XOR + scalar override + conditional result.
 
 ### Sessions/reporting
+
 - [ ] "new" starts one owned review with first successful delivery, returns reviewSessionId and requestId.
 - [ ] Unknown/cross-user/closed UUID rejects without creating orphan review.
 - [ ] Multiple deliveries aggregate correctly; duplicate signals in different batches counted with explicit unique-vs-total distinction.
@@ -259,6 +269,7 @@ The implementing agent MUST cover at least these checks:
 - [ ] Score v1 numeric/nullable/denominator, coverage, no-result cases and CI API payload tested.
 
 ### Sampling
+
 - [ ] All four modes select from SAME resolved candidate set as ordinary get_signals.
 - [ ] Random selection does not deterministically favor lowest IDs; seeded replay stable when inputs/snapshot stable.
 - [ ] Balanced grouping handles single category, multi-area and scarce categories without duplicates.
@@ -269,6 +280,7 @@ The implementing agent MUST cover at least these checks:
 - [ ] Authenticated HTTP `POST /api/web/signals/search` applies the same Review Profile resolver to read-only catalog listings; owner and Premium checks protect private profile/set filters and public visitor API cannot access them.
 
 ### Entitlements/security/UI
+
 - [ ] Private review and private set never become public after Premium expires.
 - [ ] Free report is link-only with non-enumerable token; Free history-list API unauthorized.
 - [ ] Public response is safe projection; withheld, notes, names, secret/identifying stack combinations not leaked.
@@ -281,7 +293,8 @@ Use existing test runner/tooling (node:test, Zod, Drizzle, backend route tests a
 
 ## 13. Delivery plan for the implementing agent
 
-Suggested logical work packages *inside this same Draft PR*:
+Suggested logical work packages _inside this same Draft PR_:
+
 1. Fresh database schema, types, tests.
 2. Pure Review Profile resolver + MCP contract documentation/tests.
 3. Profile persistence, auth, CRUD and profile-aware standard signal delivery.

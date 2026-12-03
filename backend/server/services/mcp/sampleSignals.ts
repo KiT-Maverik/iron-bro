@@ -22,7 +22,9 @@ export type SamplingResult = {
 
 /** SHA-256-backed pseudorandom ordering; no catalog ID ordering bias. */
 const seededKey = (seed: string, id: string): string =>
-    createHash('sha256').update(JSON.stringify([seed, id])).digest('hex');
+    createHash('sha256')
+        .update(JSON.stringify([seed, id]))
+        .digest('hex');
 
 export function sampleSignals(
     candidates: ReadonlyArray<SampleCandidate>,
@@ -34,14 +36,12 @@ export function sampleSignals(
     fixedCategory = false,
 ): SamplingResult {
     const candidateCount = candidates.length;
-    const eligible = (mode === 'regression'
-        ? candidates
-        : candidates.filter((c) => !alreadyIssued.has(c.id))).slice();
+    const eligible = (mode === 'regression' ? candidates : candidates.filter((c) => !alreadyIssued.has(c.id))).slice();
     const excludedCount = candidateCount - eligible.length;
     let effectiveMode: SamplingMode = mode;
     let fallbackReason: string | null = null;
     const randomized = (items: ReadonlyArray<SampleCandidate>, suffix = '') =>
-        [...items].sort((a,b) => seededKey(seed + suffix, a.id).localeCompare(seededKey(seed + suffix, b.id)));
+        [...items].sort((a, b) => seededKey(seed + suffix, a.id).localeCompare(seededKey(seed + suffix, b.id)));
     let ranked: SampleCandidate[];
 
     if (mode === 'random') {
@@ -59,7 +59,7 @@ export function sampleSignals(
             fallbackReason = 'Only one available category/area bucket; random selection used';
             ranked = randomized(eligible);
         } else {
-            const keys = [...buckets.keys()].sort((a,b) => seededKey(seed, a).localeCompare(seededKey(seed,b)));
+            const keys = [...buckets.keys()].sort((a, b) => seededKey(seed, a).localeCompare(seededKey(seed, b)));
             for (const key of keys) buckets.set(key, randomized(buckets.get(key)!, key));
             ranked = [];
             let depth = 0;
@@ -107,16 +107,23 @@ export function sampleSignals(
             fallbackReason = 'No prior suspected or confirmed findings in this history scope; random sample used';
             ranked = randomized(eligible);
         } else {
-            ranked = randomized(eligible).sort((a,b) => {
+            ranked = randomized(eligible).sort((a, b) => {
                 const left = risk.get(a.id) ?? { confirmed: 0, suspected: 0, recent: 0 };
                 const right = risk.get(b.id) ?? { confirmed: 0, suspected: 0, recent: 0 };
-                return right.confirmed - left.confirmed || right.suspected - left.suspected || right.recent - left.recent;
+                return (
+                    right.confirmed - left.confirmed || right.suspected - left.suspected || right.recent - left.recent
+                );
             });
         }
     }
     return {
         ids: ranked.slice(0, size).map((item) => item.id),
-        requestedMode: mode, effectiveMode, seed, candidateCount,
-        eligibleCount: eligible.length, excludedCount, fallbackReason,
+        requestedMode: mode,
+        effectiveMode,
+        seed,
+        candidateCount,
+        eligibleCount: eligible.length,
+        excludedCount,
+        fallbackReason,
     };
 }

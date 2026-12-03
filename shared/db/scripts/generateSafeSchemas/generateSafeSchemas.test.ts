@@ -48,7 +48,13 @@ describe('Scripts', () => {
                 assert.match(content, /\.strict\(\);/);
 
                 if (entityName === 'Signal' || entityName === 'SignalProposal') {
-                    for (const field of ['category', 'areas', 'architectureStyles', 'supportingPublications', 'reporter']) {
+                    for (const field of [
+                        'category',
+                        'areas',
+                        'architectureStyles',
+                        'supportingPublications',
+                        'reporter',
+                    ]) {
                         assert.ok(content.includes(field), `Missing ${field} from generated ${entityName} schema`);
                     }
                 }
@@ -76,7 +82,14 @@ describe('Scripts', () => {
                 }
 
                 if (entityName === 'SignalDelivery') {
-                    for (const field of ['idempotencyKey', 'issuanceFingerprint', 'isPremium', 'isReported', 'projectContext', 'reportedAt']) {
+                    for (const field of [
+                        'idempotencyKey',
+                        'issuanceFingerprint',
+                        'isPremium',
+                        'isReported',
+                        'projectContext',
+                        'reportedAt',
+                    ]) {
                         assert.ok(content.includes(field), `Missing ${field} from signal delivery schema`);
                     }
                 }

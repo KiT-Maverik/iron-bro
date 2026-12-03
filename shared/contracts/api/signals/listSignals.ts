@@ -9,21 +9,27 @@ type CursorFilters = {
     setId?: string;
 };
 
-const CursorPosition_Schema = z.object({
-    category: z.enum(signalCategoryCodeValues),
-    index: z.number().int().min(1).max(2147483647),
-    id: z.uuid(),
-}).strict();
+const CursorPosition_Schema = z
+    .object({
+        category: z.enum(signalCategoryCodeValues),
+        index: z.number().int().min(1).max(2147483647),
+        id: z.uuid(),
+    })
+    .strict();
 
-const CursorPayload_Schema = z.object({
-    v: z.literal(1),
-    after: CursorPosition_Schema,
-    filters: z.object({
-        category: z.enum(signalCategoryCodeValues).nullable(),
-        area: z.enum(signalConstraints.areas.items.enum).nullable(),
-        setId: z.uuid().nullable(),
-    }).strict(),
-}).strict();
+const CursorPayload_Schema = z
+    .object({
+        v: z.literal(1),
+        after: CursorPosition_Schema,
+        filters: z
+            .object({
+                category: z.enum(signalCategoryCodeValues).nullable(),
+                area: z.enum(signalConstraints.areas.items.enum).nullable(),
+                setId: z.uuid().nullable(),
+            })
+            .strict(),
+    })
+    .strict();
 
 function readCursorPayload(cursor: string) {
     if (!cursor.startsWith('v1.')) throw new Error('Unsupported signal cursor version');
@@ -31,14 +37,21 @@ function readCursorPayload(cursor: string) {
 }
 
 /** A cursor binds the last position to the category, area and set selection. */
-export const SignalListCursor_Schema = z.string().min(4).max(4096).refine((cursor) => {
-    try {
-        readCursorPayload(cursor);
-        return true;
-    } catch {
-        return false;
-    }
-}, { message: 'Invalid signal cursor' });
+export const SignalListCursor_Schema = z
+    .string()
+    .min(4)
+    .max(4096)
+    .refine(
+        (cursor) => {
+            try {
+                readCursorPayload(cursor);
+                return true;
+            } catch {
+                return false;
+            }
+        },
+        { message: 'Invalid signal cursor' },
+    );
 
 export function makeListCursor(row: { category: string; index: number; id: string }, filters: CursorFilters): string {
     const payload = CursorPayload_Schema.parse({

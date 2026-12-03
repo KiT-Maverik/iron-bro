@@ -14,7 +14,9 @@ const uniqueSorted = (items: readonly string[]) => [...new Set(items)].sort();
 export function xorFilterValues(profile: readonly string[], inline: readonly string[]): string[] {
     const defaults = new Set(profile);
     const overrides = new Set(inline);
-    return [...new Set([...defaults, ...overrides])].filter((value) => defaults.has(value) !== overrides.has(value)).sort();
+    return [...new Set([...defaults, ...overrides])]
+        .filter((value) => defaults.has(value) !== overrides.has(value))
+        .sort();
 }
 
 function resolveFacet(
@@ -31,7 +33,11 @@ function rejectConflictingAgnostic(filters: McpSignalQuery): void {
     const groups = [filters.architectureStyles, ...technologyFacetKeys.map((key) => filters.projectContext?.[key])];
     for (const group of groups) {
         if (Array.isArray(group) && group.includes('agnostic') && group.length > 1) {
-            throw new McpHttpError(400, 'INVALID_FILTERS', 'agnostic cannot be combined with specific technology values');
+            throw new McpHttpError(
+                400,
+                'INVALID_FILTERS',
+                'agnostic cannot be combined with specific technology values',
+            );
         }
     }
 }
@@ -57,13 +63,18 @@ export function resolveSignalFilters(
         const value = resolveFacet(profile?.projectContext?.[key], raw.projectContext?.[key]);
         if (value !== undefined && (value === 'withheld' || value.length > 0)) context[key] = value;
     }
-    const architectureStyles = raw.architectureStyles === undefined
-        ? profile?.architectureStyles === undefined ? undefined : uniqueSorted(profile.architectureStyles)
-        : xorFilterValues(profile?.architectureStyles ?? [], raw.architectureStyles);
+    const architectureStyles =
+        raw.architectureStyles === undefined
+            ? profile?.architectureStyles === undefined
+                ? undefined
+                : uniqueSorted(profile.architectureStyles)
+            : xorFilterValues(profile?.architectureStyles ?? [], raw.architectureStyles);
 
     // Do not let schema defaults in the raw request masquerade as explicit overrides.
     const candidate = {
-        ...(raw.category !== undefined || profile?.category !== undefined ? { category: raw.category ?? profile?.category } : {}),
+        ...(raw.category !== undefined || profile?.category !== undefined
+            ? { category: raw.category ?? profile?.category }
+            : {}),
         ...(raw.area !== undefined || profile?.area !== undefined ? { area: raw.area ?? profile?.area } : {}),
         ...(raw.setId !== undefined || profile?.setId !== undefined ? { setId: raw.setId ?? profile?.setId } : {}),
         ...(architectureStyles?.length ? { architectureStyles } : {}),

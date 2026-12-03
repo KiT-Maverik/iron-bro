@@ -27,7 +27,10 @@ const filters = GetSignals_Input_Schema.parse({
 
 test('free and premium inputs share a bounded cursor, and exclude is not accepted', () => {
     assert.deepEqual(GetSignalsPremium_Input_Schema.parse({ ...filters }), filters);
-    assert.equal(GetSignals_Input_Schema.safeParse({ ...filters, exclude: ['00000000-0000-4000-8000-000000000001'] }).success, false);
+    assert.equal(
+        GetSignals_Input_Schema.safeParse({ ...filters, exclude: ['00000000-0000-4000-8000-000000000001'] }).success,
+        false,
+    );
     assert.equal(GetSignalsPremium_Input_Schema.safeParse({ ...filters, cursor: '' }).success, false);
     assert.equal(GetSignals_Input_Schema.safeParse({ ...filters, cursor: 'x'.repeat(513) }).success, false);
     assert.equal(GetSignals_Input_Schema.safeParse({ ...filters, size: 11 }).success, false);
@@ -120,7 +123,11 @@ test('both tool output contracts require metadata and reject inconsistent types'
 });
 
 test('set-only cursors can be paginated and cannot switch sets', () => {
-    const request = GetSignals_Input_Schema.parse({ setId: '00000000-0000-4000-8000-000000000044', size: 2, idempotencyKey: '11111111-1111-4111-8111-111111111111' });
+    const request = GetSignals_Input_Schema.parse({
+        setId: '00000000-0000-4000-8000-000000000044',
+        size: 2,
+        idempotencyKey: '11111111-1111-4111-8111-111111111111',
+    });
     const cursor = makeSignalCursor(request, position(1));
     assert.deepEqual(readSignalCursor({ ...request, cursor }), position(1));
     assert.throws(
