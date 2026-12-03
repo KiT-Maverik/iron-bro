@@ -1,4 +1,4 @@
-import type { Book_Insert } from '../../shared/db/src/tables/book.table.js';
+import type { BookSeed } from '../types.js';
 import signalSet from '../signal-sets/unit-testing-principles-practices-patterns.js';
 
 const book = {
@@ -10,7 +10,7 @@ const book = {
     publicationYear: 2020,
     isbn: '9781617296277',
     url: 'https://www.manning.com/books/unit-testing',
-    signalSetId: signalSet.id,
-} satisfies Book_Insert;
+    signalSetSlug: 'unit-testing-principles-practices-patterns',
+} satisfies BookSeed;
 
 export default book;
