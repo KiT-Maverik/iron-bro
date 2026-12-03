@@ -149,7 +149,7 @@ export const signalHandlers = [
             categoryCodes.indexOf(a.category as (typeof categoryCodes)[number]) -
                 categoryCodes.indexOf(b.category as (typeof categoryCodes)[number]) ||
             a.index - b.index || a.id.localeCompare(b.id);
-        const after = cursor ? parseListCursor(cursor) : null;
+        const after = cursor ? parseListCursor(cursor, parsed.data) : null;
         const matching = mockSignals
             .filter(
                 (signal) =>
@@ -164,7 +164,7 @@ export const signalHandlers = [
         return HttpResponse.json(
             ListSignals_Output_Schema.parse({
                 signals: page.map(summary),
-                nextCursor: matching.length > limit ? makeListCursor(page[page.length - 1]!) : null,
+                nextCursor: matching.length > limit ? makeListCursor(page[page.length - 1]!, parsed.data) : null,
             }),
         );
     }),
