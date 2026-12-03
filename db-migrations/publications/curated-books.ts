@@ -12,7 +12,7 @@ export const curatedBookPublicationSeeds = [
         title: "A Philosophy of Software Design",
         url: "https://web.stanford.edu/~ouster/cgi-bin/book.php",
         year: 2018,
-        authors: ["John K. Ousterhout"],
+        authors: ["John K. Ousterhout"] as string[],
     },
     {
         slug: "antipatterns-1998",
@@ -20,7 +20,7 @@ export const curatedBookPublicationSeeds = [
         title: "AntiPatterns",
         url: "https://www.wiley-vch.de/en/areas-interest/computing-computer-sciences/computer-science-17cs/object-technologies-17cs6/antipatterns-978-0-471-19713-3",
         year: 1998,
-        authors: ["William J. Brown","Raphael C. Malveau","Hays W. McCormick III","Thomas J. Mowbray"],
+        authors: ["William J. Brown","Raphael C. Malveau","Hays W. McCormick III","Thomas J. Mowbray"] as string[],
     },
     {
         slug: "clean-architecture",
@@ -28,7 +28,7 @@ export const curatedBookPublicationSeeds = [
         title: "Clean Architecture",
         url: "https://www.pearson.com/en-us/subject-catalog/p/clean-architecture-a-craftsmans-guide-to-software-structure-and-design/P200000009528/9780134494166",
         year: 2017,
-        authors: ["Robert C. Martin"],
+        authors: ["Robert C. Martin"] as string[],
     },
     {
         slug: "clean-code-1e",
@@ -36,7 +36,7 @@ export const curatedBookPublicationSeeds = [
         title: "Clean Code (1st Edition)",
         url: "https://www.pearson.com/en-us/subject-catalog/p/redirected-product/P200000009044/9780132350884",
         year: 2008,
-        authors: ["Robert C. Martin"],
+        authors: ["Robert C. Martin"] as string[],
     },
     {
         slug: "clean-code-2e",
@@ -44,7 +44,7 @@ export const curatedBookPublicationSeeds = [
         title: "Clean Code (2nd Edition)",
         url: "https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579",
         year: 2025,
-        authors: ["Robert C. Martin"],
+        authors: ["Robert C. Martin"] as string[],
     },
     {
         slug: "code-complete-2e",
@@ -52,7 +52,7 @@ export const curatedBookPublicationSeeds = [
         title: "Code Complete (2nd Edition)",
         url: "https://www.microsoftpressstore.com/store/code-complete-9780735619678",
         year: 2004,
-        authors: ["Steve McConnell"],
+        authors: ["Steve McConnell"] as string[],
     },
     {
         slug: "dependency-injection-principles-practices-patterns",
@@ -60,7 +60,7 @@ export const curatedBookPublicationSeeds = [
         title: "Dependency Injection",
         url: "https://www.manning.com/books/dependency-injection-principles-practices-patterns",
         year: 2019,
-        authors: ["Steven van Deursen","Mark Seemann"],
+        authors: ["Steven van Deursen","Mark Seemann"] as string[],
     },
     {
         slug: "designing-data-intensive-applications",
@@ -68,7 +68,7 @@ export const curatedBookPublicationSeeds = [
         title: "Designing Data-Intensive Applications",
         url: "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/",
         year: 2017,
-        authors: ["Martin Kleppmann"],
+        authors: ["Martin Kleppmann"] as string[],
     },
     {
         slug: "effective-typescript-2e",
@@ -76,7 +76,7 @@ export const curatedBookPublicationSeeds = [
         title: "Effective TypeScript (2nd Edition)",
         url: "https://www.oreilly.com/library/view/effective-typescript-2nd/9781098155056/",
         year: 2024,
-        authors: ["Dan Vanderkam"],
+        authors: ["Dan Vanderkam"] as string[],
     },
     {
         slug: "microservices-antipatterns-pitfalls",
@@ -84,7 +84,7 @@ export const curatedBookPublicationSeeds = [
         title: "Microservices AntiPatterns and Pitfalls",
         url: "https://www.oreilly.com/library/view/microservices-antipatterns-and/9781492042716/",
         year: 2016,
-        authors: ["Mark Richards"],
+        authors: ["Mark Richards"] as string[],
     },
     {
         slug: "refactoring-databases",
@@ -92,7 +92,7 @@ export const curatedBookPublicationSeeds = [
         title: "Refactoring Databases",
         url: "https://www.informit.com/store/refactoring-databases-evolutionary-database-design-9780321293534",
         year: 2006,
-        authors: ["Scott W. Ambler","Pramod J. Sadalage"],
+        authors: ["Scott W. Ambler","Pramod J. Sadalage"] as string[],
     },
     {
         slug: "release-it-1e",
@@ -100,7 +100,7 @@ export const curatedBookPublicationSeeds = [
         title: "Release It! (1st Edition)",
         url: "https://openlibrary.org/books/OL8592978M/Release_It%21",
         year: 2007,
-        authors: ["Michael T. Nygard"],
+        authors: ["Michael T. Nygard"] as string[],
     },
     {
         slug: "secure-by-design",
@@ -108,7 +108,7 @@ export const curatedBookPublicationSeeds = [
         title: "Secure by Design",
         url: "https://www.manning.com/books/secure-by-design",
         year: 2019,
-        authors: ["Dan Bergh Johnsson","Daniel Deogun","Daniel Sawano"],
+        authors: ["Dan Bergh Johnsson","Daniel Deogun","Daniel Sawano"] as string[],
     },
     {
         slug: "software-architecture-patterns",
@@ -116,7 +116,7 @@ export const curatedBookPublicationSeeds = [
         title: "Software Architecture Patterns",
         url: "https://www.oreilly.com/library/view/software-architecture-patterns/9781491971437/",
         year: 2015,
-        authors: ["Mark Richards"],
+        authors: ["Mark Richards"] as string[],
     },
     {
         slug: "software-engineering-at-google",
@@ -124,7 +124,7 @@ export const curatedBookPublicationSeeds = [
         title: "Software Engineering at Google",
         url: "https://www.oreilly.com/library/view/software-engineering-at/9781492082781/",
         year: 2020,
-        authors: ["Titus Winters","Tom Manshreck","Hyrum Wright"],
+        authors: ["Titus Winters","Tom Manshreck","Hyrum Wright"] as string[],
     },
     {
         slug: "sql-antipatterns",
@@ -132,7 +132,7 @@ export const curatedBookPublicationSeeds = [
         title: "SQL Antipatterns",
         url: "https://www.pragprog.com/titles/bksqla/",
         year: 2010,
-        authors: ["Bill Karwin"],
+        authors: ["Bill Karwin"] as string[],
     },
     {
         slug: "the-clean-coder",
@@ -140,7 +140,7 @@ export const curatedBookPublicationSeeds = [
         title: "The Clean Coder",
         url: "https://www.informit.com/store/clean-coder-a-code-of-conduct-for-professional-programmers-9780137081073",
         year: 2011,
-        authors: ["Robert C. Martin"],
+        authors: ["Robert C. Martin"] as string[],
     },
     {
         slug: "unit-testing-principles-practices-patterns",
@@ -148,7 +148,7 @@ export const curatedBookPublicationSeeds = [
         title: "Unit Testing",
         url: "https://www.manning.com/books/unit-testing",
         year: 2020,
-        authors: ["Vladimir Khorikov"],
+        authors: ["Vladimir Khorikov"] as string[],
     },
     {
         slug: "working-effectively-with-legacy-code",
@@ -156,7 +156,7 @@ export const curatedBookPublicationSeeds = [
         title: "Working Effectively with Legacy Code",
         url: "https://www.pearson.com/en-us/subject-catalog/p/Feathers-FEATHERS-WORK-EFFECT-LEG-CODE-p-1/P200000008984/9780131177055",
         year: 2004,
-        authors: ["Michael C. Feathers"],
+        authors: ["Michael C. Feathers"] as string[],
     },
     {
         slug: "xunit-test-patterns",
@@ -164,7 +164,7 @@ export const curatedBookPublicationSeeds = [
         title: "xUnit Test Patterns",
         url: "https://www.informit.com/store/xunit-test-patterns-refactoring-test-code-9780131495050",
         year: 2007,
-        authors: ["Gerard Meszaros"],
+        authors: ["Gerard Meszaros"] as string[],
     },
     {
         slug: "your-code-as-a-crime-scene",
@@ -172,6 +172,6 @@ export const curatedBookPublicationSeeds = [
         title: "Your Code as a Crime Scene",
         url: "https://pragprog.com/titles/atcrime/your-code-as-a-crime-scene/",
         year: 2015,
-        authors: ["Adam Tornhill"],
+        authors: ["Adam Tornhill"] as string[],
     },
 ] as const satisfies readonly PublicationSeed[];
