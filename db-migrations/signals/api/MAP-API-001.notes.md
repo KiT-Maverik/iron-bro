@@ -1,5 +1,7 @@
 # Source notes — MAP-API-001
+
 Path: `signals/api/MAP-API-001.md`; source identifier: `MAP-API-001`
+
 - basis: literature-derived
 - categories: ['api', 'backend', 'reliability']
 

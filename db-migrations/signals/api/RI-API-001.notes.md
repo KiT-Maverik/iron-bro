@@ -1,5 +1,7 @@
 # Source notes — RI-API-001
+
 Path: `signals/api/RI-API-001.md`; source identifier: `RI-API-001`
+
 - basis: literature-derived
 - categories: ['api', 'backend', 'reliability']
 
