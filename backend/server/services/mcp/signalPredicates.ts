@@ -1,0 +1,42 @@
+import { eq, sql, type SQL } from 'drizzle-orm';
+import { Signals_Table, SignalSets_Table, PrivateSignalSetMembers_Table } from '@iron-bro/db/restricted';
+import { technologyFacetKeys } from '@iron-bro/db/safe';
+import type { McpSignalQuery } from '@iron-bro/contracts/mcp';
+
+/** DB filters are parameterized. Category and set membership can be intersected. */
+export const buildSignalPredicates = (input: McpSignalQuery, privateSetId: string | null = null): SQL[] => {
+    const result: SQL[] = [];
+    if (input.category) result.push(eq(Signals_Table.category, input.category));
+    if (input.area) result.push(sql`${input.area} = ANY(${Signals_Table.areas})`);
+    if (input.setId) {
+        if (privateSetId) {
+            result.push(sql`${Signals_Table.id} IN (
+                SELECT ${PrivateSignalSetMembers_Table.signalId} FROM ${PrivateSignalSetMembers_Table}
+                WHERE ${PrivateSignalSetMembers_Table.setId} = ${privateSetId}::uuid
+            )`);
+        } else {
+            result.push(sql`${Signals_Table.id} IN (
+                SELECT unnest(${SignalSets_Table.signalIds}) FROM ${SignalSets_Table}
+                WHERE ${SignalSets_Table.id} = ${input.setId}
+            )`);
+        }
+    }
+    if (input.architectureStyles?.length) {
+        result.push(sql`(${Signals_Table.architectureStyles} && ${input.architectureStyles}::text[]
+      OR 'agnostic' = ANY(${Signals_Table.architectureStyles}))`);
+    }
+    const facets = input.projectContext;
+    if (facets) {
+        for (const key of technologyFacetKeys) {
+            const values = facets[key];
+            if (values === undefined || values === 'withheld' || values.length === 0) continue;
+            const column = Signals_Table[key];
+            const match = sql`${column} && ${values}::text[]`;
+            result.push(
+                key === 'languages' || key === 'frameworks' ? sql`(${match} OR 'agnostic' = ANY(${column}))` : match,
+            );
+        }
+    }
+    return result;
+};
+

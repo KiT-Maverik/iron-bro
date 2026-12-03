@@ -266,6 +266,7 @@ The implementing agent MUST cover at least these checks:
 - [ ] Regression uses only authorized prior outcomes and does not treat suspicion as human confirmation.
 - [ ] Exhaustion, no eligible signals, repeat across sessions, seed/cursor/retry tested.
 - [ ] Same user/key retry returns identical requestId, signals, and pagination without new delivery, checks, logical session or statistics increments; different intent with the same key returns 409. A one-time bearer sharePath is not replayed.
+- [ ] Authenticated HTTP `POST /api/web/signals/search` applies the same Review Profile resolver to read-only catalog listings; owner and Premium checks protect private profile/set filters and public visitor API cannot access them.
 
 ### Entitlements/security/UI
 - [ ] Private review and private set never become public after Premium expires.

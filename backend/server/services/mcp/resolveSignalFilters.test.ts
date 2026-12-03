@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { GetSignals_Input_Schema } from '@iron-bro/contracts/mcp';
+import { McpSignalQuery_Schema } from '@iron-bro/contracts/mcp';
 import { McpHttpError } from './mcp.errors.js';
 import { resolveSignalFilters, xorFilterValues } from './resolveSignalFilters.js';
 
@@ -22,7 +22,7 @@ test('array XOR deduplicates, removes overlap, retains distinct values and sorts
 
 test('sparse profile resolves per-facet and scalar overrides without mutating defaults', () => {
     const snapshot = JSON.stringify(profile);
-    const raw = GetSignals_Input_Schema.parse({
+    const raw = McpSignalQuery_Schema.parse({
         reviewProfileId: id,
         area: 'frontend',
         architectureStyles: ['microservices', 'serverless'],
@@ -40,7 +40,7 @@ test('sparse profile resolves per-facet and scalar overrides without mutating de
 });
 
 test('overlapping values toggle off, absent facets inherit, [] is no-op', () => {
-    const result = resolveSignalFilters(GetSignals_Input_Schema.parse({
+    const result = resolveSignalFilters(McpSignalQuery_Schema.parse({
         reviewProfileId: id,
         category: 'correctness',
         projectContext: { frameworks: ['react'], languages: [] },
@@ -55,7 +55,7 @@ test('overlapping values toggle off, absent facets inherit, [] is no-op', () => 
 
 test('withheld is a disclosure sentinel; explicit array replaces withheld, explicit withheld overrides array', () => {
     const base = { category: 'security' as const, projectContext: { languages: 'withheld' as const, tools: ['eslint'] } };
-    const request = GetSignals_Input_Schema.parse({
+    const request = McpSignalQuery_Schema.parse({
         projectContext: { languages: ['typescript'], tools: 'withheld' },
     });
     assert.deepEqual(resolveSignalFilters(request, base).effective.projectContext, {
@@ -65,24 +65,24 @@ test('withheld is a disclosure sentinel; explicit array replaces withheld, expli
 
 test('only a profile ID AND explicitly supplied projectContext warrant expanded output', () => {
     for (const input of [{ reviewProfileId: id }, { projectContext: {} }, { reviewProfileId: id, category: 'security' }, {}]) {
-        assert.equal(resolveSignalFilters(GetSignals_Input_Schema.parse(input), profile).includeEffectiveFilters, false);
+        assert.equal(resolveSignalFilters(McpSignalQuery_Schema.parse(input), profile).includeEffectiveFilters, false);
     }
-    assert.equal(resolveSignalFilters(GetSignals_Input_Schema.parse({ reviewProfileId: id, projectContext: {} }), profile).includeEffectiveFilters, true);
+    assert.equal(resolveSignalFilters(McpSignalQuery_Schema.parse({ reviewProfileId: id, projectContext: {} }), profile).includeEffectiveFilters, true);
 });
 
 test('request scalar size wins over profile, otherwise fallback applies after merge', () => {
-    assert.equal(resolveSignalFilters(GetSignals_Input_Schema.parse({ category: 'architecture' }), profile).effective.size, 4);
-    assert.equal(resolveSignalFilters(GetSignals_Input_Schema.parse({ size: 7 }), profile).effective.size, 7);
-    assert.equal(resolveSignalFilters(GetSignals_Input_Schema.parse({ setId: 'clean-code' })).effective.size, 10);
+    assert.equal(resolveSignalFilters(McpSignalQuery_Schema.parse({ category: 'architecture' }), profile).effective.size, 4);
+    assert.equal(resolveSignalFilters(McpSignalQuery_Schema.parse({ size: 7 }), profile).effective.size, 7);
+    assert.equal(resolveSignalFilters(McpSignalQuery_Schema.parse({ setId: 'clean-code' })).effective.size, 10);
 });
 
 test('invalid agnostic conflicts fail after resolution, never silently discard values', () => {
     assert.throws(
-        () => resolveSignalFilters(GetSignals_Input_Schema.parse({ architectureStyles: ['agnostic', 'monolith'] })),
+        () => resolveSignalFilters(McpSignalQuery_Schema.parse({ architectureStyles: ['agnostic', 'monolith'] })),
         (error: unknown) => error instanceof McpHttpError && error.code === 'INVALID_FILTERS',
     );
     assert.throws(
-        () => resolveSignalFilters(GetSignals_Input_Schema.parse({ projectContext: { languages: ['agnostic'] } }),
+        () => resolveSignalFilters(McpSignalQuery_Schema.parse({ projectContext: { languages: ['agnostic'] } }),
             { projectContext: { languages: ['typescript'] } }),
         (error: unknown) => error instanceof McpHttpError && error.code === 'INVALID_FILTERS',
     );

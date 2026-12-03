@@ -11,6 +11,10 @@
 - A Free delivery must be completely reported before another Free delivery can be issued. A logical review with an unreported Free delivery cannot be completed or cancelled: closing it would otherwise make reporting impossible and leave the account blocked.
 - Premium reporting is voluntary; once a review is finalized, further reporting to its deliveries is rejected to preserve the final snapshot.
 
+## Authenticated Review Profile catalog index
+
+`POST /api/web/signals/search` is a read-only catalog filter request (POST is used for nested JSON `projectContext` arrays and XOR syntax). It requires an authenticated browser web session and accepts the same `McpSignalQuery` as signal delivery **without** an idempotency key, because it does not issue anything. `reviewProfileId` and private-set selection require active Premium. The backend uses `resolveSignalFilters` and the same SQL predicates and bound cursors as MCP issuance; the public `GET /api/visitor/signals` endpoint remains unauthenticated and cannot access private defaults. The response includes published signal summaries and `nextCursor`, with `effectiveFilters` only when both profile ID and explicit project context were supplied. The index is read-only: it does not create `signal_deliveries`, reports or any issuance statistics.
+
 ## Schema initialization
 
 - Create the database only from the current Drizzle table definitions; generate and apply the initial schema as part of the deployment workflow when a database actually exists.
