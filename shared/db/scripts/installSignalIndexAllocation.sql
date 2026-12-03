@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS signal_category_counters (
 
 -- Fail rather than silently fabricating historical indices if someone runs
 -- the bootstrap on a populated database. Empty databases are the only target.
-DO $
+DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM signals) THEN
         RAISE EXCEPTION 'Signal index bootstrap requires an empty signals table';
@@ -19,7 +19,7 @@ BEGIN
         RAISE EXCEPTION 'Signal index bootstrap requires an empty counter table';
     END IF;
 END;
-$;
+$$;
 
 CREATE OR REPLACE FUNCTION signals_allocate_index() RETURNS trigger
 LANGUAGE plpgsql AS $$
@@ -49,9 +49,10 @@ $$;
 CREATE OR REPLACE FUNCTION signals_prevent_address_change() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
-    IF NEW.category IS DISTINCT FROM OLD.category
+    IF NEW.id IS DISTINCT FROM OLD.id
+        OR NEW.category IS DISTINCT FROM OLD.category
         OR NEW."index" IS DISTINCT FROM OLD."index" THEN
-        RAISE EXCEPTION 'Published signal category and index are immutable'
+        RAISE EXCEPTION 'Published signal identity, category and index are immutable'
             USING ERRCODE = '23514';
     END IF;
     RETURN NEW;

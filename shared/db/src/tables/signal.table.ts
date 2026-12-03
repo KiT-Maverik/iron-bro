@@ -81,37 +81,7 @@ export const Signals_Table = pgTable(
     },
     (table) => [
         index('signals_reporter_user_idx').on(table.reporterUserId),
-        check('signals_slug_format', sql`${table.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*
-        index('signals_category_idx').on(table.category),
-        uniqueIndex('signals_category_index_uq').on(table.category, table.index),
-        check('signals_index_positive', sql`${table.index} > 0`),
-        check('signals_areas_nonempty', sql`cardinality(${table.areas}) > 0`),
-        check('signals_cross_cutting_exclusive', sql`NOT ('cross-cutting' = ANY(${table.areas})) OR cardinality(${table.areas}) = 1`),
-        check(
-            'signals_supporting_publications_array',
-            sql`${table.supportingPublications} IS NULL OR jsonb_typeof(${table.supportingPublications}) = 'array'`,
-        ),
-        check('signals_reporter_object', sql`${table.reporter} IS NULL OR jsonb_typeof(${table.reporter}) = 'object'`),
-        check('signals_source_valid', inArray(table.source, [...signalConstraints.source.enum]).inlineParams()),
-        check(
-            'signals_languages_agnostic_exclusive',
-            sql`NOT ('agnostic' = ANY(${table.languages})) OR ${table.languages} = ARRAY['agnostic']::text[]`,
-        ),
-        check(
-            'signals_frameworks_agnostic_exclusive',
-            sql`NOT ('agnostic' = ANY(${table.frameworks})) OR ${table.frameworks} = ARRAY['agnostic']::text[]`,
-        ),
-        check(
-            'signals_architecture_styles_agnostic_exclusive',
-            sql`NOT ('agnostic' = ANY(${table.architectureStyles})) OR ${table.architectureStyles} = ARRAY['agnostic']::text[]`,
-        ),
-    ],
-);
-
-export type Signal_Select = typeof Signals_Table.$inferSelect;
-export type Signal_Insert = typeof Signals_Table.$inferInsert;
- AND length(${table.slug}) <= 160`),
-        index('signals_category_idx').on(table.category),
+        check('signals_slug_format', sql`${table.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*        index('signals_category_idx').on(table.category),
         uniqueIndex('signals_category_index_uq').on(table.category, table.index),
         check('signals_index_positive', sql`${table.index} > 0`),
         check('signals_areas_nonempty', sql`cardinality(${table.areas}) > 0`),

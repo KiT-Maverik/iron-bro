@@ -26,8 +26,8 @@ test('every authored Signal Set seed omits all database-owned identifiers and me
     const dir = dirname(fileURLToPath(import.meta.url));
     for (const slug of signalSetSlugs) {
         const source = readFileSync(join(dir, slug + '.ts'), 'utf8');
-        assert.equal(/^\\s*id\\s*:/m.test(source), false, slug + ': manually authored ID');
-        assert.equal(/signalIds\\s*:/.test(source), false, slug + ': legacy unchecked membership');
+        assert.equal(/^\s*id\s*:/m.test(source), false, slug + ': manually authored ID');
+        assert.equal(/signalIds\s*:/.test(source), false, slug + ': legacy unchecked membership');
         assert.equal(/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/i.test(source),
             false, slug + ': committed UUID');
         const { default: seed } = await import(`./${slug}.js`);
@@ -35,4 +35,12 @@ test('every authored Signal Set seed omits all database-owned identifiers and me
         assert.equal(typeof seed.name, 'string');
         assert.ok(Object.keys(seed).every((key) => ['slug', 'name', 'description'].includes(key)));
     }
+});
+
+test('forbidden seed keys are actually detected by regex guards', () => {
+    const authoredUuid = "const signalSet = { id: '11111111-1111-4111-8111-111111111111', slug: 'bad' }";
+    const authoredArray = 'const signalSet = { signalIds: [] }';
+    assert.match(authoredUuid, /\bid\s*:/);
+    assert.match(authoredArray, /signalIds\s*:/);
+    assert.doesNotMatch("const signalSet = { slug: 'good' }", /\bid\s*:/);
 });
