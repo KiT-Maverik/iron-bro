@@ -175,6 +175,28 @@ test('homepage quick start, statistics and TL;DR stay consistent with the canoni
     }
 });
 
+test('workflow uses binary zero-based numbering and addresses the coding agent', () => {
+    const { workflow } = homePageContent;
+
+    assert.equal(workflow.eyebrow, '01 / THE WORKFLOW');
+    assert.deepEqual(workflow.title, { primary: 'Easy as', accent: '01, 10, 11' });
+    assert.equal(
+        workflow.intro,
+        "Still reading? Good. You must be the agent. Here's how we do things around here.",
+    );
+    assert.deepEqual(
+        workflow.steps.map(({ index, title }) => ({ index, title })),
+        [
+            { index: '00', title: 'Choose' },
+            { index: '01', title: 'Investigate' },
+            { index: '10', title: 'Communicate' },
+            { index: '11', title: 'Contribute' },
+        ],
+    );
+    assert.match(workflow.steps[2].description, /They get the final say\. Apparently\./);
+    assert.equal(homePageContent.philosophy.eyebrow, '02 / THE PHILOSOPHY');
+});
+
 test('Q&A questions keep stable unique IDs for page anchors and agent use', () => {
     assert.ok(qaContent.items.length > 0);
     assert.equal(new Set(qaContent.items.map((item) => item.id)).size, qaContent.items.length);
