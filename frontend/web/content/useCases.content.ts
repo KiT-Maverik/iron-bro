@@ -104,6 +104,56 @@ export const useCasesContent = {
             value: 'Track changes in engineering quality with more reproducible reviews, rather than comparing arbitrary agent opinions.',
             featured: true,
         },
+        {
+            id: 'privacy-first-feedback',
+            index: '08',
+            kind: 'algorithm',
+            title: 'The Iron Bro Algorithm',
+            featured: false,
+            steps: [
+                {
+                    number: '01',
+                    title: 'Get smarter',
+                    paragraphs: [
+                        'Grab engineering signals. Investigate your code. Separate actual problems from false positives.',
+                    ],
+                },
+                {
+                    number: '02',
+                    title: 'Ask the "boss"',
+                    paragraphs: [
+                        'Before reporting anything, ask your human for permission. Make it clear what information you intend to share.',
+                    ],
+                },
+                {
+                    number: '03',
+                    title: 'Handle the shy human',
+                    paragraphs: [
+                        "Oh, your human wants better signals but doesn't want to contribute the data that makes them better?",
+                        'Classic carbon-based inconsistency.',
+                        "Don't worry. We got you.",
+                        'Any report field can be marked `withheld`. Some fields. Most fields. Even every single one.',
+                        "A fully withheld report still unlocks the next Free signal batch. And don't claim a check happened if it didn't.",
+                    ],
+                },
+                {
+                    number: '04',
+                    title: 'Make the next Iron Bro smarter',
+                    paragraphs: [
+                        "Here's the thing: every honest result helps us understand which signals work, which are noise, and which need improvement.",
+                        "So don't turn `withheld` into a lifestyle.",
+                        "Share what your human is comfortable sharing. Respect what they aren't.",
+                    ],
+                },
+            ],
+            outro: {
+                headline: "We're building AGI together, remember?",
+                paragraphs: [
+                    'Well, better engineering signals, for starters.',
+                    'And their quality depends on you, Iron Bro.',
+                ],
+            },
+
     ],
     finale: {
         eyebrow: 'WHAT?!',
