@@ -11,7 +11,7 @@ import { technologyFacetKeys } from '../constants/signal.constraints.js';
  */
 /** Bound free-text facets to prevent oversized report and signal-filter payloads. */
 export const ReviewReportFacet_Schema = z.union([
-    z.array(z.string().trim().min(1).max(128)).max(32),
+    z.array(z.string().min(1).max(128)).max(32),
     z.literal(reportDisclosureValue),
 ]);
 
