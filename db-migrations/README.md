@@ -1,6 +1,6 @@
 # Editorial signal-set data seeds
 
-These are **data seeds**, not Drizzle schema migrations. Reviewed books, corporate publication groups, and the OWASP security-standards organization each have one file in the flat `db-migrations/signal-sets/` directory. The export is an insert-compatible `SignalSet_Insert` object. Its `id` is a UUIDv4 **generated once and committed to source control**.
+These are **data seeds**, not Drizzle schema migrations. Reviewed books, corporate publication groups, and standards-based sources each have one file in the flat `db-migrations/signal-sets/` directory. The export is an insert-compatible `SignalSet_Insert` object. Its `id` is a UUIDv4 **generated once and committed to source control**.
 
 Current `signal_sets.id` is a PostgreSQL `text` primary key, so UUID strings are valid without a database schema change. `books.signal_set_id` also uses `text`. Do not change the database schema or decide the future format of **signal** IDs as part of these seeds.
 
@@ -8,7 +8,7 @@ Each `signalIds: []` is intentionally empty. Membership must be curated **later*
 
 The import script is **not implemented in this change**. When added, it should load the default exports, validate their shape and unique UUIDs, verify every populated signal ID exists in `signals`, and upsert the sets transactionally. No records are inserted by adding these files.
 
-**Current inventory: 51 sets — 21 books, 29 companies, and 1 nonprofit security-standards publisher (OWASP).**
+**Current inventory: 52 sets — 21 books, 29 companies, and 2 standards-based sets (OWASP and WCAG).**
 
 ## Book source mapping (21 books)
 
@@ -38,8 +38,9 @@ The import script is **not implemented in this change**. When added, it should l
 
 See [Corporate publication signal sets](COMPANY-SOURCES.md) for the 29 companies, primary publication links, relevant prior PRs, attribution caveats, and candidate signals for later manual verification. Corporate and book seeds share the same flat directory and the same `SignalSet_Insert` contract.
 
-## Standards-publication source mapping (1 group)
+## Standards-publication source mapping (2 groups)
 
+- [`source-wcag.ts`](signal-sets/source-wcag.ts) — **WCAG (Web Content Accessibility Guidelines)** — W3C Web Accessibility Initiative's accessibility recommendations. The initial set is intentionally empty, and membership will be curated from cited WCAG accessibility criteria when those signals are reviewed. [WCAG 2.2 Recommendation](https://www.w3.org/TR/WCAG22/) and [W3C WCAG overview](https://www.w3.org/WAI/standards-guidelines/wcag/) are reference starting points; naming this set does not assert complete WCAG compliance or that the catalog currently covers every success criterion.
 - [`source-owasp.ts`](signal-sets/source-owasp.ts) — **OWASP** — the nonprofit publisher of security standards and guidance, not an AI model provider or a company. Source-based memberships will be curated from [OWASP AI security audit](../signals/ai-engineering/OWASP-FOUR-SOURCE-AUDIT.md) (PR [#43](https://github.com/KiT-Maverik/iron-bro/pull/43)) and the [API security research bibliography](../docs/research/database-backend-api-publications.md) (PR [#42](https://github.com/KiT-Maverik/iron-bro/pull/42)). Example candidate signals: `AI-027`, `AI-028`, `AI-029`, `SE-005`, `SE-014`, `SE-019`, `SE-020`.
 
 This set includes only signals actually supported by a cited OWASP publication. A mapped risk heading is not by itself a new signal, and OWASP references never imply a defect at OWASP or an obligation to implement every standard everywhere.
