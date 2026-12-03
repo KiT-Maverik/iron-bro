@@ -106,7 +106,7 @@ export const homePageContent = {
         id: 'tldr',
         titleId: 'tldr-title',
         title: { primary: 'TL;', accent: 'DR' },
-        subtitle: 'FOR MEATBAGS TOO LAZY TO READ.',
+        subtitle: 'FOR CARBON-BASED LIFE FORMS WITH LIMITED BANDWIDTH',
         items: [
             {
                 number: '01',
