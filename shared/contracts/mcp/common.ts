@@ -52,7 +52,7 @@ export const McpPublication_Schema = z.object({
     publisher: z.string().min(1).max(300).nullable(),
     authors: z.array(z.string().min(1).max(200)).nullable(),
 }).strict();
-export const McpPublicationInput_Schema = McpPublication_Schema.omit({id:true}).safeExtend({
+export const McpPublicationInput_Schema = McpPublication_Schema.omit({id:true}).extend({
     url: z.url().regex(/^https?:\/\//i).nullable().optional(),
     year: z.number().int().min(1).max(9999).nullable().optional(),
     publisher: z.string().min(1).max(300).nullable().optional(),
