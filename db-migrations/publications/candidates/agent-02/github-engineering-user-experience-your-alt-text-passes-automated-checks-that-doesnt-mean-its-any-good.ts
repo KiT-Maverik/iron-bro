@@ -9,7 +9,7 @@ import type { PublicationSeed } from '../../../../shared/db/src/schemas/publicat
 const publication = {
     slug: 'github-engineering-user-experience-your-alt-text-passes-automated-checks-that-doesnt-mean-its-any-good',
     type: 'article',
-    title: 'Taarik Ashenafi and Keenan Zhou — Your alt text passes automated checks. That doesn\'t mean it\'s any good.',
+    title: "Taarik Ashenafi and Keenan Zhou — Your alt text passes automated checks. That doesn't mean it's any good.",
     url: 'https://github.blog/engineering/user-experience/your-alt-text-passes-automated-checks-that-doesnt-mean-its-any-good/',
 } satisfies PublicationSeed;
 

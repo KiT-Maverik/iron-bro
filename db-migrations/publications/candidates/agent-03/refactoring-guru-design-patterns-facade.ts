@@ -2,9 +2,9 @@ import type { PublicationSeed } from '../../../../shared/db/src/schemas/publicat
 
 /** Source-backed publication candidate; integrator verifies citation and identity. */
 const publication = {
-    "slug": "refactoring-guru-design-patterns-facade",
-    "type": "article",
-    "title": "Refactoring.Guru — Facade",
-    "url": "https://refactoring.guru/design-patterns/facade"
+    slug: 'refactoring-guru-design-patterns-facade',
+    type: 'article',
+    title: 'Refactoring.Guru — Facade',
+    url: 'https://refactoring.guru/design-patterns/facade',
 } satisfies PublicationSeed;
 export default publication;

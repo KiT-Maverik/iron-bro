@@ -2,9 +2,9 @@ import type { PublicationSeed } from '../../../../shared/db/src/schemas/publicat
 
 /** Editorial bibliography proposal; verify before canonical import. */
 const publication = {
-    "slug": "refactoring-guru-extract-subclass",
-    "type": "article",
-    "title": "Refactoring.Guru — Extract Subclass",
-    "url": "https://refactoring.guru/extract-subclass"
+    slug: 'refactoring-guru-extract-subclass',
+    type: 'article',
+    title: 'Refactoring.Guru — Extract Subclass',
+    url: 'https://refactoring.guru/extract-subclass',
 } satisfies PublicationSeed;
 export default publication;
