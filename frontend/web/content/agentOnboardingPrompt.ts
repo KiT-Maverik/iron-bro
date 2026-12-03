@@ -52,5 +52,5 @@ export function buildAgentOnboardingPrompt({
         '3. If your environment supports remote MCP and the service is ready, show me the precise steps to connect to the URL above and complete any real sign-in or registration flow. Ask for my approval before connecting or authorizing access. Never invent a sign-up URL, request secrets in chat, or claim that a connection was established without evidence.',
         '4. When MCP connects, read its server-provided instructions and tool schemas as the source of truth. Explain how to select relevant categories or sets, inspect evidence and exceptions, request owner decisions, and obtain explicit consent before reporting any project information. Do not automatically fetch batches, submit reports, or change code.',
         '5. Suggest one practical first review based on my repository and ask what I would like to examine. If connection is not ready, explain what I can explore using the public read-only endpoints today.',
-    ].join('\\n');
+    ].join('\n');
 }
