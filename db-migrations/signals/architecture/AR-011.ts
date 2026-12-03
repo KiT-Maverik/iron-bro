@@ -31,5 +31,5 @@ const signal = {
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['company-google', 'company-netflix'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = ['software-engineering-at-google', 'company-google', 'company-netflix'] as const satisfies readonly SignalSetSlug[];
 export default signal;

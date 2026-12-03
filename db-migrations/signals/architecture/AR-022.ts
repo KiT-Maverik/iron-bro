@@ -16,15 +16,11 @@ const signal = {
     ecosystems: [],
     tools: [],
     agentEnvironments: [],
-    problem: `A package exposes numerous subpath entrypoints without distinct consumer needs.`,
-    consequences: `- Consumers become coupled to incidental layout and API support costs increase.`,
-    detection: `Inspect package exports; justify each public entry by separate responsibility or runtime boundary.
-
-List each package subpath export and its distinct justified consumer/runtime contract.
-
-Distinction: This is proliferation of public package subpaths without distinct consumer contracts; the number alone is not enough.`,
-    remediation: `Prefer a coherent primary entrypoint when consumer needs are shared. Retain additional entrypoints only when they serve distinct justified contracts, such as environment separation or intentionally independent modules.`,
-    exceptions: `Separate server/client or build/runtime entrypoints can be necessary, as can independently consumable modules with genuine loading or dependency-isolation requirements. A single entrypoint is not a universal requirement.`,
+    problem: `Package exports expose many independently named public subpaths that correspond only to incidental source-file organization, without distinct consumer, runtime or compatibility obligations. The API surface expands as implementation files multiply, increasing unsupported coupling.`,
+    consequences: `Consumers can depend on implementation paths that later need changing together, and maintainers inherit an unnecessarily wide compatibility/test/documentation surface. Public exports can also accidentally expose environment-incompatible modules or defeat intended packaging boundaries.`,
+    detection: `Inventory the actual public entrypoints from package.json exports, generated declarations, runtime/bundler resolution, package documentation and consumer imports. For each subpath, identify who needs it and whether it represents an independently versioned component, tree-shaking boundary, distinct runtime, optional dependency or isolated capability. Confirm that redundant subpaths create concrete client coupling or release burden, not merely a large count. Inspect whether merging entrypoints would instead pull server-only code into browsers or force needless dependencies. Compare AR-021 for unintended wildcard exposure; this signal concerns proliferation of *explicit* public entrypoints.`,
+    remediation: `Consolidate entrypoints that share a supported consumer contract behind a coherent public package API, preserving distinct environment and optional-dependency boundaries. Migrate actual consumers and published declarations with a tested, documented compatibility plan when necessary. Introduce an export-review rule if the pattern recurs; avoid replacing a useful narrow subpath API with an oversized barrel.`,
+    exceptions: `Separate server/browser, build/runtime, worker and independently loaded module entrypoints can be essential. Stable public subpath imports may legitimately improve bundle size, ownership or API clarity. A package intentionally serving many independent modules should not be forced into one entrypoint.`,
     supportingPublications: null,
     reporter: null,
 } satisfies PublishedSignalSeed;

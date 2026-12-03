@@ -26,7 +26,11 @@ const signal = {
 - Use properly scoped service credentials or an audience-specific on-behalf-of/token-exchange flow for downstream APIs, keeping issuer, target and allowed actions explicit. Avoid placing credentials in the model context or outputs.`,
     exceptions: `- A correctly scoped token obtained for a downstream resource using an authorized delegation protocol is not unmodified pass-through.
 - Some same-resource proxy architectures share a legitimate token audience; verify actual trust boundaries before reporting. MC-004 concerns broad privileges in general, while this signal concerns **reusing a credential across audience boundaries**.`,
-    supportingPublications: ['source-owasp-mcp-security-cheat-sheet', 'source-owasp-aisvs-1-0'],
+    supportingPublications: [
+        'agent05-model-context-protocol-authorization-2025-11-25',
+        'source-owasp-mcp-security-cheat-sheet',
+        'source-owasp-aisvs-1-0',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

@@ -43,5 +43,5 @@ Different domains, performance needs, runtime environments or other meaningful c
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['your-code-as-a-crime-scene', 'clean-code-1e', 'clean-code-2e', 'working-effectively-with-legacy-code', 'software-architecture-patterns', 'company-meta', 'a-philosophy-of-software-design', 'antipatterns-1998', 'code-complete-2e'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = ['software-engineering-at-google', 'your-code-as-a-crime-scene', 'clean-code-1e', 'clean-code-2e', 'working-effectively-with-legacy-code', 'software-architecture-patterns', 'company-meta', 'a-philosophy-of-software-design', 'antipatterns-1998', 'code-complete-2e'] as const satisfies readonly SignalSetSlug[];
 export default signal;
