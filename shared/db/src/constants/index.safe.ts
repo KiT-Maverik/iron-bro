@@ -1,10 +1,16 @@
 export {
     signalConstraints,
+    signalCategoryValues,
+    signalAreaValues,
+    signalCategoryCodeByCategory,
+    SignalCategoryCode,
     technologyFacetKeys,
     supportingPublicationConstraints,
     signalReporterConstraints,
 } from './signal.constraints.js';
 export type {
+    SignalCategory,
+    SignalArea,
     TechnologyFacetKey,
     KnownTechnologyFacetValue,
     TechnologyFacetValue,

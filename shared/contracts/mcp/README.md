@@ -17,7 +17,7 @@ Do **not** copy or re-export all generated `*_Insert_Schema` / `*_Select_Schema`
 
 `ReportRequired_Error_Schema` documents the structured free-request error, separate from a successful `get_signals` output. Its content comes from the canonical `@iron-bro/db/safe` formatter and should be conveyed to the model in an MCP error result (`isError: true`) when a previous free delivery is unfinished.
 
-Both retrieval tools require exactly one `category`, accept optional `exclude` (up to 100 signal IDs), and accept `size` from 1 to 10 (default 10). Future DB handlers must validate before querying, apply category and exclusion predicates and enforce SQL LIMIT. These bounds protect infrastructure, not catalog confidentiality.
+Retrieval tools accept a single `category`, `area`, and/or curated `setId` (at least one required), plus `size` from 1 to 10 (default 10). The server validates inputs and applies the intersection as parameterized predicates; pagination uses an opaque cursor bound to category, area, set and technology filters. There is no `exclude` filter. Category codes are a separate `SignalCategoryCode` enum, not a substitute for category slug values.
 
 ## Schema responsibilities
 

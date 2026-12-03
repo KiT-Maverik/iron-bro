@@ -41,7 +41,7 @@ export function SignalSetDetail({ setId }: { setId: string }) {
             </header>
             <section aria-label="Categories covered">
                 <h2>Coverage by category</h2>
-                <p className={styles.hint}>A signal may belong to several categories. Counts may overlap.</p>
+                <p className={styles.hint}>Each signal has one primary category. Category counts do not overlap.</p>
                 <p className={styles.total}>{set.signalCount} published signals</p>
                 {set.categories.length ? (
                     <div className={styles.categories}>
@@ -66,7 +66,7 @@ export function SignalSetDetail({ setId }: { setId: string }) {
                     {set.signals.map((signal) => (
                         <div key={signal.id} className={styles.signal}>
                             <p className={styles.eyebrow}>
-                                {signal.id} · {signal.categories.map(categoryLabel).join(' / ')}
+                                {signal.id} · {categoryLabel(signal.category)}
                             </p>
                             <h3>
                                 <Link

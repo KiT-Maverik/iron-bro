@@ -27,24 +27,24 @@ test('fixtures conform to the exact public detail contract', () => {
 
 test('catalog filters by category and paginates with the backend cursor contract', async () => {
     const ordered = mockSignals
-        .filter((item) => item.categories.includes('architecture'))
+        .filter((item) => item.category === 'architecture')
         .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
         .map((signal) => signal.id);
-    assert.ok(ordered.length > 12);
+    assert.ok(ordered.length > 8);
 
-    const first = await listSignals({ category: 'architecture', limit: 12 }, options);
+    const first = await listSignals({ category: 'architecture', limit: 8 }, options);
     ListSignals_Output_Schema.parse(first);
     assert.deepEqual(
         first.signals.map((item) => item.id),
-        ordered.slice(0, 12),
+        ordered.slice(0, 8),
     );
-    assert.equal(first.nextCursor, ordered[11]);
+    assert.equal(first.nextCursor, ordered[7]);
     assert.equal(Object.hasOwn(first.signals[0], 'detection'), false);
 
-    const second = await listSignals({ category: 'architecture', limit: 12, cursor: first.nextCursor! }, options);
+    const second = await listSignals({ category: 'architecture', limit: 8, cursor: first.nextCursor! }, options);
     assert.deepEqual(
         second.signals.map((item) => item.id),
-        ordered.slice(12),
+        ordered.slice(8),
     );
     assert.equal(second.nextCursor, null);
 });
@@ -54,7 +54,7 @@ test('full signal details work without starting Express or PostgreSQL', async ()
     assert.equal(signal.id, 'SE-018');
     assert.ok(signal.detection);
     assert.ok(signal.exceptions);
-    assert.ok(signal.categories.includes('security'));
+    assert.equal(signal.category, 'security');
     GetSignal_Output_Schema.parse(signal);
     assert.equal(signal.statistics.available, false);
     assert.deepEqual(signal.statistics.delivery, {});
@@ -65,7 +65,7 @@ test('invalid categories and missing signals return the same API errors', async 
     assert.equal(invalid.status, 400);
     assert.equal((await invalid.json()).code, 'INVALID_ARGUMENTS');
 
-    const duplicate = await fetch(new URL('/api/visitor/signals?category=ci&category=testing', apiOrigin));
+    const duplicate = await fetch(new URL('/api/visitor/signals?category=security&category=architecture', apiOrigin));
     assert.equal(duplicate.status, 400);
 
     await assert.rejects(
@@ -91,10 +91,19 @@ test('curated sets list identities and descriptions, and set filtering spans cat
     assert.deepEqual(Object.keys(response.sets[0]).sort(), ['description', 'id', 'name']);
     const page = await listSignals({ setId: 'development-cross-category' }, options);
     assert.equal(page.signals.length, 2);
-    const category = page.signals[0].categories[0];
+    const category = page.signals[0].category;
     const intersection = await listSignals({ setId: 'development-cross-category', category }, options);
-    assert.ok(intersection.signals.every((item) => item.categories.includes(category)));
+    assert.ok(intersection.signals.every((item) => item.category === category));
     assert.ok(intersection.signals.every((item) => page.signals.some((signal) => signal.id === item.id)));
     const missing = await listSignals({ setId: 'missing-set' }, options);
     assert.deepEqual(missing.signals, []);
+});
+
+test('catalog supports independent area filters and category/area intersections', async () => {
+    const expected = mockSignals.filter((item) => item.areas.includes('types'));
+    const area = await listSignals({ area: 'types' }, options);
+    assert.deepEqual(area.signals.map((item) => item.id), expected.map((item) => item.id));
+    const combined = await listSignals({ category: 'correctness', area: 'types' }, options);
+    assert.ok(combined.signals.every((item) => item.category === 'correctness' && item.areas.includes('types')));
+    assert.ok(combined.signals.length > 0);
 });

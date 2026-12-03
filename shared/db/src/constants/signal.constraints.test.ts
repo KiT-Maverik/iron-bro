@@ -1,76 +1,77 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-
-import { signalConstraints } from './signal.constraints.js';
+import { getTableConfig } from 'drizzle-orm/pg-core';
+import {
+    signalConstraints, signalCategoryValues, signalAreaValues,
+    SignalCategoryCode, signalCategoryCodeByCategory,
+} from './signal.constraints.js';
 import { signalProposalConstraints } from './signalProposal.constraints.js';
-import { SignalCategory_Enum } from '../tables/signal.table.js';
+import { SignalArea_Enum, SignalCategory_Enum, Signals_Table } from '../tables/signal.table.js';
+import { SignalProposals_Table } from '../tables/signalProposal.table.js';
 
 describe('canonical signal taxonomy', () => {
-    const categories = signalConstraints.categories.items.enum;
+    test('has 13 distinct problem categories and 23 independent review areas', () => {
+        assert.equal(signalCategoryValues.length, 13);
+        assert.equal(signalAreaValues.length, 23);
+        assert.equal(new Set(signalCategoryValues).size, 13);
+        assert.equal(new Set(signalAreaValues).size, 23);
+        assert.ok(signalCategoryValues.includes('ai-engineering'));
+        assert.ok(signalCategoryValues.includes('code-quality'));
+        assert.ok(signalAreaValues.includes('types'));
+        assert.ok(signalAreaValues.includes('mcp'));
+        assert.ok(signalAreaValues.includes('agent-skills'));
+        assert.ok(!signalCategoryValues.some((value) => new Set<string>(signalAreaValues).has(value)));
+    });
 
-    test('combines agent configuration topics and covers application infrastructure', () => {
-        assert.deepEqual(categories, [
-            'accessibility',
-            'ai-engineering',
-            'api',
-            'architecture',
-            'backend',
-            'ci',
-            'cloud',
-            'code-quality',
-            'data-engineering',
-            'database',
-            'dependencies',
-            'documentation',
-            'frontend',
-            'github',
-            'mobile',
-            'observability',
-            'performance',
-            'reliability',
-            'security',
-            'testing',
-            'tooling',
-            'types',
-            'ux',
-            'other',
+    test('codes are a separate strict three-letter enum with one mapping per category', () => {
+        assert.deepEqual(Object.values(SignalCategoryCode), [
+            'AIE',
+            'ARC',
+            'CDQ',
+            'MNT',
+            'CRS',
+            'SEC',
+            'PRF',
+            'RLB',
+            'TST',
+            'ALY',
+            'UXP',
+            'OBS',
+            'EFC',
         ]);
-        assert.equal(new Set(categories).size, categories.length);
+        assert.deepEqual(Object.keys(signalCategoryCodeByCategory).sort(), [...signalCategoryValues].sort());
+        assert.equal(new Set(Object.values(signalCategoryCodeByCategory)).size, 13);
+        for (const code of Object.values(SignalCategoryCode)) assert.match(code, /^[A-Z]{3}$/);
+        assert.equal(signalCategoryCodeByCategory['ai-engineering'], 'AIE');
+        assert.equal(signalCategoryCodeByCategory.performance, 'PRF');
+        assert.equal(signalCategoryCodeByCategory.accessibility, 'ALY');
+        assert.equal(signalCategoryCodeByCategory['user-experience'], 'UXP');
+        assert.equal(signalCategoryCodeByCategory.correctness, 'CRS');
+        assert.equal(signalCategoryCodeByCategory.reliability, 'RLB');
+        assert.equal(signalCategoryCodeByCategory['engineering-efficiency'], 'EFC');
+        assert.equal(signalCategoryCodeByCategory['code-quality'], 'CDQ');
+    });
 
-        const current = new Set<string>(categories);
-        for (const old of ['context', 'mcp', 'skills']) {
-            assert.equal(current.has(old), false, `Retired category ${old} should not be selectable`);
+    test('database category and area enums match the only taxonomy source', () => {
+        assert.deepEqual(SignalCategory_Enum.enumValues, signalCategoryValues);
+        assert.deepEqual(SignalArea_Enum.enumValues, signalAreaValues);
+        assert.equal(signalProposalConstraints.category, signalConstraints.category);
+        assert.equal(signalProposalConstraints.areas, signalConstraints.areas);
+        for (const table of [Signals_Table, SignalProposals_Table]) {
+            const config = getTableConfig(table);
+            assert.ok(config.columns.some((column) => column.name === 'category' && column.notNull));
+            assert.ok(config.columns.some((column) => column.name === 'areas' && column.notNull));
+            assert.ok(!config.columns.some((column) => column.name === 'categories'));
+            assert.ok(config.checks.some((entry) => entry.name.endsWith('_areas_nonempty')));
+            assert.ok(config.checks.some((entry) => entry.name.endsWith('_cross_cutting_exclusive')));
         }
     });
 
-    test('the Other fallback is available and architectural styles are not categories', () => {
-        const categoryValues: readonly string[] = categories;
-        assert.equal(categories.length, 24);
-        assert.equal(categories.at(-1), 'other');
-        for (const architecturalStyle of [
-            'microservices',
-            'monolith',
-            'microfrontends',
-            'serverless',
-            'modular-monolith',
-        ]) {
-            assert.equal(categoryValues.includes(architecturalStyle), false);
-        }
+    test('architecture styles are still an independent optional facet', () => {
         assert.deepEqual(signalConstraints.architectureStyles.items.suggestedValues, [
-            'agnostic',
-            'monolith',
-            'modular-monolith',
-            'microservices',
-            'microfrontends',
-            'serverless',
-            'event-driven',
-            'other',
+            'agnostic', 'monolith', 'modular-monolith', 'microservices',
+            'microfrontends', 'serverless', 'event-driven', 'other',
         ]);
         assert.equal(signalProposalConstraints.architectureStyles, signalConstraints.architectureStyles);
-    });
-
-    test('published and proposed signals use the same PostgreSQL category enum', () => {
-        assert.deepEqual(SignalCategory_Enum.enumValues, categories);
-        assert.equal(signalProposalConstraints.categories, signalConstraints.categories);
     });
 });

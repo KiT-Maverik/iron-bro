@@ -12,6 +12,7 @@ import { createSignalPage, makeSignalCursor, readSignalCursor, signalFilterHash 
 
 const filters = GetSignals_Input_Schema.parse({
     category: 'architecture',
+    area: 'backend',
     size: 2,
     architectureStyles: ['microservices', 'serverless'],
     projectContext: { languages: ['typescript', 'javascript'], frameworks: ['react'] },
@@ -53,6 +54,7 @@ test('cursor rejects changed category, setId, tech filter, malformed token and u
     const cursor = makeSignalCursor(filters, 'AR-002');
     const invalid = [
         { ...filters, category: 'security' as const, cursor },
+        { ...filters, area: 'mcp' as const, cursor },
         { ...filters, setId: 'other-set', cursor },
         { ...filters, projectContext: { frameworks: ['angular'] }, cursor },
         { ...filters, architectureStyles: ['monolith'], cursor },

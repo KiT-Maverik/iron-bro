@@ -20,7 +20,8 @@ import { organizeSignalStatistics } from './signalStatistics.projection.js';
 export async function listPublishedSignals(raw: ListSignals_Input) {
     const input = ListSignals_Input_Schema.parse(raw);
     const predicates: SQL[] = [];
-    if (input.category) predicates.push(sql`${input.category} = ANY(${Signals_Table.categories})`);
+    if (input.category) predicates.push(eq(Signals_Table.category, input.category));
+    if (input.area) predicates.push(sql`${input.area} = ANY(${Signals_Table.areas})`);
     if (input.setId)
         predicates.push(sql`${Signals_Table.id} IN (
     SELECT unnest(${SignalSets_Table.signalIds}) FROM ${SignalSets_Table}

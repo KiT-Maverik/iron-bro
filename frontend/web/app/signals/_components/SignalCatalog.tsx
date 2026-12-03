@@ -5,8 +5,9 @@ import Link from 'next/link';
 
 import { useListSignals } from '@iron-bro/api-hooks/endpoints/visitor/signals';
 import { useListSignalSets } from '@iron-bro/api-hooks/endpoints/visitor';
-import type { SignalCategory } from '../_utils/categories';
-import { categoryLabel } from '../_utils/categoryLabel';
+import type { SignalCategory, SignalArea } from '../_utils/categories';
+import { signalAreas } from '../_utils/categories';
+import { categoryLabel, areaLabel } from '../_utils/categoryLabel';
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import styles from '../signals.module.css';
 
@@ -14,23 +15,31 @@ const PAGE_SIZE = 12;
 
 type Props = {
     category?: SignalCategory;
+    area?: SignalArea;
     setId?: string;
     categories: readonly SignalCategory[];
 };
 
-export function SignalCatalog({ category, setId, categories }: Props) {
+export function SignalCatalog({ category, area, setId, categories }: Props) {
     const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
     const cursor = cursors[cursors.length - 1];
     const { sets } = useListSignalSets({ enabled: Boolean(setId) });
-    const selectionName = setId ? (sets.find((set) => set.id === setId)?.name ?? setId) : categoryLabel(category!);
-    const selectionKind = setId ? 'SET' : 'CATEGORY';
-    const detailQuery = setId ? `setId=${encodeURIComponent(setId)}` : `category=${encodeURIComponent(category!)}`;
+    const selectionName = setId
+        ? (sets.find((set) => set.id === setId)?.name ?? setId)
+        : category ? categoryLabel(category) : areaLabel(area!);
+    const selectionKind = setId ? 'SET' : area && !category ? 'AREA' : 'CATEGORY';
+    const detailQuery = new URLSearchParams({
+        ...(setId ? { setId } : {}),
+        ...(category ? { category } : {}),
+        ...(area ? { area } : {}),
+    }).toString();
     const {
         signals,
         nextCursor,
         listSignals: query,
     } = useListSignals({
         ...(category ? { category } : {}),
+        ...(area ? { area } : {}),
         ...(setId ? { setId } : {}),
         limit: PAGE_SIZE,
         ...(cursor ? { cursor } : {}),
@@ -58,6 +67,12 @@ export function SignalCatalog({ category, setId, categories }: Props) {
                             <span aria-hidden="true">↗</span>
                         </Link>
                     ))}
+                    <h3>Review areas</h3>
+                    {signalAreas.map((item) => (
+                        <Link href={`/signals?area=${encodeURIComponent(item)}`} key={item} className={area === item && !category ? styles.categoryActive : styles.category}>
+                            <span>{areaLabel(item)}</span>
+                        </Link>
+                    ))}
                 </nav>
             </aside>
 
@@ -65,7 +80,7 @@ export function SignalCatalog({ category, setId, categories }: Props) {
                 <div className={styles.resultsHeading}>
                     <div>
                         <span className={styles.eyebrow}>
-                            {selectionKind} / {(setId ?? category ?? '').toUpperCase()}
+                            {selectionKind} / {(setId ?? category ?? area ?? '').toUpperCase()}
                         </span>
                         <h2>
                             {copy.catalog.listTitle} <span>{selectionName}</span>
@@ -118,9 +133,8 @@ export function SignalCatalog({ category, setId, categories }: Props) {
                                     <p>{signal.summary}</p>
                                     <div className={styles.cardBottom}>
                                         <div className={styles.tags}>
-                                            {signal.categories.map((tag) => (
-                                                <span key={tag}>{categoryLabel(tag)}</span>
-                                            ))}
+                                            <span>{categoryLabel(signal.category)}</span>
+                                            {signal.areas.map((item) => <span key={item}>{areaLabel(item)}</span>)}
                                         </div>
                                         <Link href={`/signals/${encodeURIComponent(signal.id)}?${detailQuery}`}>
                                             {copy.catalog.openSignal} <span aria-hidden="true">↗</span>

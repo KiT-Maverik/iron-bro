@@ -35,7 +35,7 @@ test('server instructions explain contextual signals, consent and contribution',
     }
     assert.match(markdown, /do\s+\*\*not\*\*\s+claim they are completely anonymous/i);
     assert.match(markdown, /do not send one/i);
-    assert.match(markdown, /`category` as the \*\*primary topic filter\*\*/);
+    assert.match(markdown, /`category` as the \*\*primary problem filter\*\*/);
     assert.match(markdown, /at least one is required/);
     assert.match(markdown, /get_sets/);
     assert.match(
@@ -45,26 +45,22 @@ test('server instructions explain contextual signals, consent and contribution',
     assert.match(markdown, /coordinating human or authorized orchestrator owns the decision/);
     assert.match(markdown, /do not silently dismiss findings/i);
     for (const category of [
-        'ai-engineering',
-        'api',
-        'backend',
-        'database',
-        'cloud',
-        'accessibility',
-        'performance',
-        'observability',
-        'reliability',
-        'mobile',
-        'data-engineering',
-        'other',
+        'ai-engineering', 'architecture', 'code-quality', 'maintainability',
+        'correctness', 'security', 'performance', 'reliability',
+        'test-quality', 'accessibility', 'user-experience',
+        'observability', 'engineering-efficiency',
     ]) {
         assert.ok(markdown.includes(`\`${category}\``), `Missing taxonomy guidance for ${category}`);
     }
+    for (const area of ['frontend', 'backend', 'api', 'types', 'mcp', 'rag', 'agent-skills']) {
+        assert.ok(markdown.includes(`\`${area}\``), `Missing review area guidance for ${area}`);
+    }
+    assert.match(markdown, /propose a concrete new category or area/);
     assert.match(markdown, /architectureStyles/);
     assert.match(markdown, /microfrontends/);
     assert.match(markdown, /`other` for a known but unlisted architecture/);
     assert.match(markdown, /not classified, not universal/);
-    assert.match(markdown, /other.*fallback/);
+    assert.match(markdown, /never as a fallback/);
     assert.match(markdown, /projectContext[\s\S]*size[\s\S]*cursor/);
     assert.match(markdown, /all-`withheld` report/i);
     assert.match(markdown, /if the proposal is approved and displayed/i);

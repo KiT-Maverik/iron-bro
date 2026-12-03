@@ -3,7 +3,7 @@ import { mockSignals } from './fixtures';
 /** Development-only sample grouping; never treated as a real published set. */
 const first = mockSignals[0];
 const differentCategory =
-    mockSignals.find((signal) => !signal.categories.some((category) => first.categories.includes(category))) ??
+    mockSignals.find((signal) => signal.category !== first.category) ??
     mockSignals[mockSignals.length - 1];
 
 export const mockSignalSets = [

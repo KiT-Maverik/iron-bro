@@ -20,7 +20,8 @@ const signalFields = Signal_Select_Schema.pick({
     name: true,
     summary: true,
     source: true,
-    categories: true,
+    category: true,
+    areas: true,
     architectureStyles: true,
     languages: true,
     frameworks: true,
@@ -94,8 +95,11 @@ export const McpSignal_Schema = signalFields
         source: signalFields.shape.source.describe(
             'Whether the catalog signal originated from a human or AI proposal; not a verification badge.',
         ),
-        categories: signalFields.shape.categories.describe(
-            'Controlled topic categories used for organization and filtering.',
+        category: signalFields.shape.category.describe(
+            'Exactly one primary problem category. Pick the root problem rather than all affected systems.',
+        ),
+        areas: signalFields.shape.areas.describe(
+            'One or more places to inspect. cross-cutting alone is reserved for genuinely area-independent patterns.',
         ),
         architectureStyles: signalFields.shape.architectureStyles.describe(
             'Architectural style applicability, such as monolith, modular-monolith, microservices, microfrontends, serverless, event-driven, or other for an unlisted style; use agnostic alone only when style-independent. Empty means unclassified, not universal.',
@@ -138,7 +142,8 @@ type SignalMcpProjection = Pick<
     | 'name'
     | 'summary'
     | 'source'
-    | 'categories'
+    | 'category'
+    | 'areas'
     | 'architectureStyles'
     | 'languages'
     | 'frameworks'
@@ -190,11 +195,15 @@ export const McpSignalQuery_Schema = z
                 'Optional architecture applicability filter, independent of category and technology facets. Examples: monolith, modular-monolith, microservices, microfrontends, serverless, event-driven, other (for unlisted architecture styles). Multiple values select signals relevant to any selected style. Omit when the project architecture is unknown; do not infer universality from an unclassified empty signal field. New style names are allowed.',
             ),
         category: z
-            .enum(signalConstraints.categories.items.enum)
+            .enum(signalConstraints.category.enum)
             .optional()
             .describe(
-                'Optional single category. Provide category, setId, or both. If both are present, use their intersection.',
+                'Optional single problem category. Combine with area and/or setId to narrow results.',
             ),
+        area: z
+            .enum(signalConstraints.areas.items.enum)
+            .optional()
+            .describe('Optional review area (e.g. frontend, mcp, tests or types). Filters by area membership; can combine with category or setId.'),
         setId: z
             .string()
             .trim()
@@ -202,7 +211,7 @@ export const McpSignalQuery_Schema = z
             .max(128)
             .optional()
             .describe(
-                'Optional stable ID from get_sets. Selects signals across categories; no category is needed when setId is provided.',
+                'Optional stable ID from get_sets. Selects signals across categories and areas; neither category nor area is needed with setId.',
             ),
         cursor: z
             .string()
@@ -211,7 +220,7 @@ export const McpSignalQuery_Schema = z
             .max(512)
             .optional()
             .describe(
-                'Opaque nextCursor from the previous get_signals result. Use it with the SAME category, setId, architectureStyles and projectContext; omit for the first page. Do not construct or change cursor values.',
+                'Opaque nextCursor from the previous get_signals result. Use it with the SAME category, area, setId, architectureStyles and projectContext; omit for the first page. Do not construct or change cursor values.',
             ),
         projectContext: McpProjectContext_Schema.optional().describe(
             'Optional project stack for selecting relevant signals. Ask for confirmation or use "withheld" for uncertain facets; this is not the report.',

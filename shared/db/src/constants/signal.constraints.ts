@@ -39,44 +39,93 @@ export const signalReporterConstraints = {
     linkedinId: { type: 'string', minLength: 3, maxLength: 100, regex: linkedinIdPattern, normalize: { trim: true } },
 } as const satisfies RefinementConfig;
 
-/** Curated signal categories; facets remain open-ended values. */
+/** What is wrong: one primary category for every published signal/proposal. */
+export const signalCategoryValues = [
+    'ai-engineering',
+    'architecture',
+    'code-quality',
+    'maintainability',
+    'correctness',
+    'security',
+    'performance',
+    'reliability',
+    'test-quality',
+    'accessibility',
+    'user-experience',
+    'observability',
+    'engineering-efficiency',
+] as const;
+
+/** Immutable, three-letter public code PREFIXES; numbering is a later migration. */
+export enum SignalCategoryCode {
+    AIE = 'AIE',
+    ARC = 'ARC',
+    CDQ = 'CDQ',
+    MNT = 'MNT',
+    CRS = 'CRS',
+    SEC = 'SEC',
+    PRF = 'PRF',
+    RLB = 'RLB',
+    TST = 'TST',
+    ALY = 'ALY',
+    UXP = 'UXP',
+    OBS = 'OBS',
+    EFC = 'EFC',
+}
+
+export type SignalCategory = (typeof signalCategoryValues)[number];
+export const signalCategoryCodeByCategory = {
+    'ai-engineering': SignalCategoryCode.AIE,
+    'architecture': SignalCategoryCode.ARC,
+    'code-quality': SignalCategoryCode.CDQ,
+    'maintainability': SignalCategoryCode.MNT,
+    'correctness': SignalCategoryCode.CRS,
+    'security': SignalCategoryCode.SEC,
+    'performance': SignalCategoryCode.PRF,
+    'reliability': SignalCategoryCode.RLB,
+    'test-quality': SignalCategoryCode.TST,
+    'accessibility': SignalCategoryCode.ALY,
+    'user-experience': SignalCategoryCode.UXP,
+    'observability': SignalCategoryCode.OBS,
+    'engineering-efficiency': SignalCategoryCode.EFC,
+} as const satisfies Record<SignalCategory, SignalCategoryCode>;
+
+/** Where to look: one or more review surfaces, independent of the problem category. */
+export const signalAreaValues = [
+    'frontend',
+    'backend',
+    'api',
+    'database',
+    'data-pipelines',
+    'tests',
+    'ci-cd',
+    'infrastructure',
+    'mobile',
+    'tooling',
+    'repository',
+    'documentation',
+    'dependencies',
+    'agent-workflows',
+    'mcp',
+    'prompts',
+    'agent-context',
+    'agent-skills',
+    'rag',
+    'agent-personas',
+    'model-integration',
+    'cross-cutting',
+    'types',
+] as const;
+export type SignalArea = (typeof signalAreaValues)[number];
+
+/** Curated category and area taxonomy; technology facets remain open-ended. */
 export const signalConstraints = {
     id: { type: 'string' },
     name: { type: 'string' },
     summary: { type: 'string' },
     source: { type: 'string', enum: ['human', 'ai'] as const },
-    categories: {
-        type: 'array',
-        items: {
-            type: 'string',
-            enum: [
-                'accessibility',
-                'ai-engineering',
-                'api',
-                'architecture',
-                'backend',
-                'ci',
-                'cloud',
-                'code-quality',
-                'data-engineering',
-                'database',
-                'dependencies',
-                'documentation',
-                'frontend',
-                'github',
-                'mobile',
-                'observability',
-                'performance',
-                'reliability',
-                'security',
-                'testing',
-                'tooling',
-                'types',
-                'ux',
-                'other',
-            ] as const,
-        },
-    },
+    category: { type: 'string', enum: signalCategoryValues },
+    areas: { type: 'array', minItems: 1, items: { type: 'string', enum: signalAreaValues } },
     /**
      * Applicability of the signal to architectural styles (not a review category
      * and NOT one of the six required reporting facets). Empty = unclassified,

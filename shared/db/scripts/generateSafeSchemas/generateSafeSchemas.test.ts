@@ -41,13 +41,13 @@ describe('Scripts', () => {
                 assert.match(content, /\.strict\(\);/);
 
                 if (entityName === 'Signal' || entityName === 'SignalProposal') {
-                    for (const field of ['architectureStyles', 'supportingPublications', 'reporter']) {
+                    for (const field of ['category', 'areas', 'architectureStyles', 'supportingPublications', 'reporter']) {
                         assert.ok(content.includes(field), `Missing ${field} from generated ${entityName} schema`);
                     }
                 }
 
                 if (entityName === 'Signal') {
-                    for (const category of signalConstraints.categories.items.enum) {
+                    for (const category of signalConstraints.category.enum) {
                         assert.ok(
                             content.includes(category),
                             `Missing category ${category} from generated signal schema`,
@@ -102,7 +102,8 @@ describe('Scripts', () => {
                         'status',
                         'approvedSignalId',
                         'name',
-                        'categories',
+                        'category',
+                        'areas',
                         'problem',
                         'detection',
                     ]) {

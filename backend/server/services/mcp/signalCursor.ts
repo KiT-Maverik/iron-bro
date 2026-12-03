@@ -7,7 +7,7 @@ type SignalCursor = { v: 1; after: string; filterHash: string };
 
 const uniqueSorted = (items: readonly string[] | undefined) => [...new Set(items ?? [])].sort();
 
-/** Pagination may vary in size; category, set ID and actual matching filters may not change. */
+/** Pagination may vary in size; category, area, set ID and actual matching filters may not change. */
 export function signalFilterHash(input: GetSignalsApi_Request): string {
     const facets = technologyFacetKeys.map((key) => {
         const value = input.projectContext?.[key];
@@ -15,6 +15,7 @@ export function signalFilterHash(input: GetSignalsApi_Request): string {
     });
     const filters = {
         category: input.category ?? null,
+        area: input.area ?? null,
         setId: input.setId ?? null,
         architectureStyles: uniqueSorted(input.architectureStyles),
         projectContext: facets,

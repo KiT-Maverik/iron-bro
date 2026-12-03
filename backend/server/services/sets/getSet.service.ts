@@ -17,9 +17,7 @@ export async function getSignalSet(id: string) {
         : [];
     const counts = new Map<string, number>();
     for (const signal of signals) {
-        for (const category of new Set(signal.categories)) {
-            counts.set(category, (counts.get(category) ?? 0) + 1);
-        }
+        counts.set(signal.category, (counts.get(signal.category) ?? 0) + 1);
     }
     const categories = [...counts.entries()]
         .map(([category, count]) => ({ category, count }))

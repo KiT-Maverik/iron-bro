@@ -33,7 +33,8 @@ const projection = {
     name: Signals_Table.name,
     summary: Signals_Table.summary,
     source: Signals_Table.source,
-    categories: Signals_Table.categories,
+    category: Signals_Table.category,
+    areas: Signals_Table.areas,
     architectureStyles: Signals_Table.architectureStyles,
     languages: Signals_Table.languages,
     frameworks: Signals_Table.frameworks,
@@ -53,7 +54,8 @@ const projection = {
 /** DB filters are parameterized. Category and set membership can be intersected. */
 const buildPredicates = (input: GetSignalsApi_Request): SQL[] => {
     const result: SQL[] = [];
-    if (input.category) result.push(sql`${input.category} = ANY(${Signals_Table.categories})`);
+    if (input.category) result.push(eq(Signals_Table.category, input.category));
+    if (input.area) result.push(sql`${input.area} = ANY(${Signals_Table.areas})`);
     if (input.setId)
         result.push(sql`${Signals_Table.id} IN (
     SELECT unnest(${SignalSets_Table.signalIds}) FROM ${SignalSets_Table}
@@ -88,8 +90,8 @@ const checkIdentityExists = async (executor: typeof db, userId: string) => {
 };
 
 export async function deliverSignals(input: GetSignalsApi_Request, userId: string, isPremium: boolean) {
-    if (!input.category && !input.setId) {
-        throw new McpHttpError(400, 'FILTER_REQUIRED', 'Provide category, setId, or both');
+    if (!input.category && !input.area && !input.setId) {
+        throw new McpHttpError(400, 'FILTER_REQUIRED', 'Provide category, area, setId, or a combination');
     }
     // Validate the opaque cursor and its filter binding before touching the database.
     const after = readSignalCursor(input);

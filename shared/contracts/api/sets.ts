@@ -28,7 +28,7 @@ export const GetSignalSet_Output_Schema = SignalSetSummary_Schema.safeExtend({
     categories: z.array(
         z
             .object({
-                category: z.enum(signalConstraints.categories.items.enum),
+                category: z.enum(signalConstraints.category.enum),
                 count: z.number().int().positive(),
             })
             .strict(),

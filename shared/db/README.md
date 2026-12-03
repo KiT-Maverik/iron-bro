@@ -171,7 +171,7 @@ Because reporter details may become public alongside a published signal, the sub
 
 ## Signal taxonomy and provenance
 
-`signals.categories` and `signal_proposals.categories` use the same strict PostgreSQL `signal_category` enum: `architecture`, `ci`, `context`, `dependencies`, `documentation`, `frontend`, `github`, `mcp`, `security`, `skills`, `testing`, `tooling`, `types`. Technology facets on signals and proposals are open `text[]`; an exclusive `['agnostic']` marker is supported for languages and frameworks.
+Signals and proposals use **one** required `category` from PostgreSQL `signal_primary_category` (13 problem classes) and a nonempty `areas` array from PostgreSQL `signal_area` (23 review surfaces). `cross-cutting` must stand alone. The separate TypeScript enum `SignalCategoryCode` defines three-letter public prefixes and `signalCategoryCodeByCategory` maps canonical category slugs to codes; this PR deliberately does not generate numbered IDs. Technology facets remain open `text[]`; `['agnostic']` is exclusive for languages/frameworks.
 
 Legacy catalog metadata (`legacyId`, `basis`, `conversationContext`, `catalogVersion`) is omitted from the database. The separate historical Markdown catalog is not edited. Optional self-reported AI model metadata does not constitute verified model provenance.
 
@@ -186,7 +186,8 @@ Every object uses `as const satisfies RefinementConfig`, with `RefinementConfig`
 ```ts
 import { signalConstraints, subscriptionConstraints } from '@iron-bro/db/safe';
 
-const categories = signalConstraints.categories.items.enum;
+const categories = signalConstraints.category.enum;
+const areas = signalConstraints.areas.items.enum;
 const subscriptionStatuses = subscriptionConstraints.status.enum;
 // readonly tuples suitable for select/dropdown options
 ```
@@ -195,7 +196,7 @@ Enum values are **consumed by their Drizzle table definitions and the MCP Zod re
 
 ### Open technology values vs closed enum values
 
-`signalConstraints.categories.items.enum` and fields such as `signalConstraints.source.enum` are **closed enums**. By contrast, the six technology facets (`languages`, `frameworks`, `runtimes`, `ecosystems`, `tools`, `agentEnvironments`) expose `items.suggestedValues`: these are **autocomplete/dropdown suggestions, not a validation whitelist**. Values such as a newly introduced programming language or agent harness are always allowed.
+`signalConstraints.category.enum`, `signalConstraints.areas.items.enum` and fields such as `signalConstraints.source.enum` are **closed enums**. By contrast, the six technology facets (`languages`, `frameworks`, `runtimes`, `ecosystems`, `tools`, `agentEnvironments`) expose `items.suggestedValues`: these are **autocomplete/dropdown suggestions, not a validation whitelist**. Values such as a newly introduced programming language or agent harness are always allowed.
 
 ```ts
 import { signalConstraints, type Language, type Framework } from '@iron-bro/db/safe';
@@ -258,4 +259,8 @@ For an existing installation, apply the reviewed one-off SQL delta `scripts/migr
 
 Apply `scripts/migrateSignalSets.sql` to existing databases or use the canonical `db:push` workflow for fresh schemas; do not apply both. Set data is editorially managed, not editable by anonymous public or MCP clients.
 
-Public `GET /api/visitor/sets` and read-only MCP `get_sets` return IDs, names, and nullable descriptions. Public signal listing and Free/Premium MCP `get_signals` accept `category`, `setId`, or their intersection. The MCP backend rejects requests with neither, binds cursors to set selection, and retains its ordinary reporting and entitlement rules.
+Public `GET /api/visitor/sets` and read-only MCP `get_sets` return IDs, names, and nullable descriptions. Public signal listing and Free/Premium MCP `get_signals` accept `category`, `area`, `setId`, or their intersection. The MCP backend rejects requests with neither, binds cursors to set selection, and retains its ordinary reporting and entitlement rules.
+
+### Category/area schema migration (pending editorial backfill)
+
+The canonical Drizzle definitions now use one required category and one or more areas for both `signals` and `signal_proposals`. This is intentionally **not an in-place, automatically safe migration** of an existing populated database. The legacy `categories` array does not determine one uniquely correct category or the locations to inspect. Do not run `db:push` to drop or overwrite old columns. First create and review an editorial mapping for each existing record, backfill the new columns in a transactional migration, validate membership and only then remove legacy columns/enum types. No production SQL was executed in this PR. The Markdown catalog is unchanged; it requires its own reviewed classification before importing.

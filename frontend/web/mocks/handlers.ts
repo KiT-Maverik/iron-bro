@@ -46,7 +46,8 @@ const summary = (signal: (typeof mockSignals)[number]) =>
         name: signal.name,
         summary: signal.summary,
         source: signal.source,
-        categories: signal.categories,
+        category: signal.category,
+        areas: signal.areas,
         architectureStyles: signal.architectureStyles,
         languages: signal.languages,
         frameworks: signal.frameworks,
@@ -100,7 +101,7 @@ export const signalHandlers = [
             .map((s) => PublicSignalSummary_Schema.parse(s));
         const counts = new Map<string, number>();
         for (const signal of signals)
-            for (const category of new Set(signal.categories)) counts.set(category, (counts.get(category) ?? 0) + 1);
+            counts.set(signal.category, (counts.get(signal.category) ?? 0) + 1);
         return HttpResponse.json(
             GetSignalSet_Output_Schema.parse({
                 id: set.id,
@@ -137,12 +138,13 @@ export const signalHandlers = [
             );
         }
 
-        const { category, setId, limit, cursor } = parsed.data;
+        const { category, area, setId, limit, cursor } = parsed.data;
         const set = mockSignalSets.find((item) => item.id === setId);
         const matching = mockSignals
             .filter(
                 (signal) =>
-                    (!category || signal.categories.includes(category)) &&
+                    (!category || signal.category === category) &&
+                    (!area || signal.areas.includes(area)) &&
                     (!setId || (set ? set.signalIds.includes(signal.id) : false)) &&
                     (!cursor || signal.id > cursor),
             )

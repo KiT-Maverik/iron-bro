@@ -10,7 +10,7 @@ const requestId = '11111111-1111-4111-8111-111111111111';
 
 describe('getSignals', () => {
     test('fails closed until authenticated business logic is implemented', async () => {
-        const response = await handleGetSignals({ category: 'ci' });
+        const response = await handleGetSignals({ category: 'engineering-efficiency' });
         assert.equal('isError' in response && response.isError, true);
         assert.match(response.content[0].text, /MCP_AUTH_REQUIRED/);
     });

@@ -3,8 +3,13 @@ import type { GetSignal_Input, ListSignals_Input } from '@iron-bro/contracts/api
 
 /** Canonical, deterministic cache keys for all live public signal queries. */
 export const signalQueryKeys = {
-    list: (category: ListSignals_Input['category'], limit = 20, cursor: string | null = null, setId?: string) =>
-        ['listSignals', category ?? null, setId ?? null, limit, cursor] as const,
+    list: (
+        category: ListSignals_Input['category'],
+        limit = 20,
+        cursor: string | null = null,
+        setId?: string,
+        area?: ListSignals_Input['area'],
+    ) => ['listSignals', category ?? null, area ?? null, setId ?? null, limit, cursor] as const,
     detail: (id: GetSignal_Input['id'] | undefined) => ['getSignal', id] as const,
     statistics: (id: GetSignal_Input['id'] | undefined) => ['getSignalStatistics', id] as const,
 } as const;
