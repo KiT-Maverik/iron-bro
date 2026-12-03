@@ -1,6 +1,6 @@
 import type { PublicationSeed } from '../../../../shared/db/src/schemas/publication.schema.js';
 
-/** Editorial bibliography proposal; verify before canonical import. */
+/** Source-backed publication candidate; integrator verifies citation and identity. */
 const publication = {
     "slug": "refactoring-guru-replace-parameter-with-explicit-methods",
     "type": "article",
