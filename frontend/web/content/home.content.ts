@@ -373,7 +373,7 @@ export const homePageContent = {
                 id: 'free-plan',
                 eyebrow: 'FREE PLAN',
                 badge: 'COMMUNITY',
-                title: 'Anakin Slopwalker',
+                title: 'Ainakin Slopwalker',
                 price: '$0',
                 priceNote: '/ forever',
                 description: 'The journey begins.',
