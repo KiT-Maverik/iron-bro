@@ -170,4 +170,7 @@ async function run(): Promise<void> {
     if (editorialWarnings.length > 30)
         console.warn(`REVIEW: ${editorialWarnings.length - 30} further warnings (details require editorial review)`);
 }
-await run();
+run().catch((error: unknown) => {
+    console.error(error);
+    process.exitCode = 1;
+});
