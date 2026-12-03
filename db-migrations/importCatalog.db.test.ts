@@ -312,7 +312,7 @@ test(
             // must also roll back when the conflict is detected.
             await assert.rejects(
                 importReviewedCatalog(db, reviewed, [
-                    { ...publications[0]!, year: 2026 },
+                    { ...publications[0]!, publisher: 'Proposed editorial publisher' },
                     {
                         ...publications[1]!,
                         slug: 'integration-other-editorial-slug',
@@ -332,11 +332,11 @@ test(
                 'failed conflicting editorial import must retain the original slug, UUID and URL',
             );
             const [bookAfterRollback] = (
-                await client.query<{ year: number | null }>(
-                    "SELECT year FROM publications WHERE slug = 'integration-book-source'",
+                await client.query<{ publisher: string | null }>(
+                    "SELECT publisher FROM publications WHERE slug = 'integration-book-source'",
                 )
             ).rows;
-            assert.equal(bookAfterRollback!.year, 2024, 'transaction must roll back earlier source metadata updates');
+            assert.equal(bookAfterRollback!.publisher, null, 'transaction must roll back earlier source metadata updates');
             assert.equal(
                 (await client.query(
                     "SELECT id FROM publications WHERE slug = 'integration-other-editorial-slug'",
