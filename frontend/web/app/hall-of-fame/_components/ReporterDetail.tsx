@@ -109,12 +109,12 @@ export function ReporterDetail({ reporterId }: { reporterId: string }) {
                                         </h3>
                                         <p>{signal.summary}</p>
                                         <div className={styles.categoryList}>
-                                            {signal.categories.map((category) => (
-                                                <Link
-                                                    key={category}
-                                                    href={`/signals?category=${encodeURIComponent(category)}`}
-                                                >
-                                                    {category}
+                                            <Link href={`/signals?category=${encodeURIComponent(signal.category)}`}>
+                                                {signal.category}
+                                            </Link>
+                                            {signal.areas.map((area) => (
+                                                <Link key={area} href={`/signals?area=${encodeURIComponent(area)}`}>
+                                                    {area}
                                                 </Link>
                                             ))}
                                         </div>
