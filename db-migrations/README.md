@@ -4,19 +4,6 @@ These are **data seeds**, not Drizzle schema migrations. Reviewed books, corpora
 
 Current `signal_sets.id` is a PostgreSQL `text` primary key, so UUID strings are valid without a database schema change. `books.signal_set_id` also uses `text`. Do not change the database schema or decide the future format of **signal** IDs as part of these seeds.
 
-### Stable Signal Set slug index
-
-[`signal-sets/index.ts`](signal-sets/index.ts) is the canonical **slug → existing Signal Set UUID** registry. Every one of the 57 Signal Set seed files already commits its own stable UUIDv4; no temporary numeric IDs or import-time UUID replacement are needed for **sets**. The registry imports each seed's existing `id` rather than copying UUID literals. New sets must be added to the registry.
-
-During signal content review, agents provide source-supported **slugs**, typed by `SignalSetSlug` from this registry (e.g. `'clean-code-1e'`, `'company-google'`). They do **not** supply UUIDs for published signals: PostgreSQL generates those on insert. Future importer sequence: validate slugs against `signalSetIndex`, insert signal, read returned signal UUID, resolve each selected set slug to its committed set ID via the index, and link the UUID to the set(s). This is editorial membership metadata, **not** a field of the `Signal_Insert` record. When a signal has no supporting set, use an explicit empty slug list. The Uncle Bob aggregate is calculated from its supported constituent book memberships after import; avoid duplicating that aggregate in every source record.
-
-Example for a reviewed signal module:
-
-```ts
-import type { SignalSetSlug } from '../signal-sets/index.js'; // adjust path for file depth
-export const signalSetSlugs = ['clean-code-1e', 'company-google'] as const satisfies readonly SignalSetSlug[];
-```
-
 Each `signalIds: []` is intentionally empty. Membership must be curated **later**, from reviewed signal documents *and* `supportingPublications`, including signals created for another source or located in another directory. Never infer a set's membership solely from the signal's directory, source-derived ID prefix, or coincidental keyword matches. A signal may belong to multiple book sets.
 
 Book records are `Book_Insert`-compatible default exports. Each imports `signalSetId` from the matching signal-set module rather than duplicating UUID literals. Database-generated `books.id` is intentionally omitted; `slug` is the unique stable key for future upserts. **Import order: signals → signal sets → books.** Validate book data with `BookAuthoring_Schema` and verify its referenced set before insert. Book membership is stored only in `signal_sets.signalIds`; bibliographic citations remain in `signals.supportingPublications`.
