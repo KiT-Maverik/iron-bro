@@ -105,6 +105,13 @@ export async function deliverSignals(
                 throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Original delivery receipt unavailable');
             return parseReplayResponse(prior.issuanceResponse, isPremium, Boolean(reviewSessionId), Boolean(sampling));
         }
+        // Serialize *different* keys for Free deliveries by account as well.
+        // Without this lock both requests may observe no pending delivery, and
+        // the loser crashes with a database unique-constraint error instead of
+        // an actionable REPORT_REQUIRED response.
+        if (!isPremium) {
+            await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`free:${userId}`}, 0))`);
+        }
         const [user] = await tx
             .select({ id: Users_Table.id })
             .from(Users_Table)
@@ -371,19 +378,24 @@ export async function deliverSignals(
 export async function saveReport(raw: ReportApi_Request, userId: string) {
     const input = Report_Validation_Schema.parse(raw);
     return db.transaction(async (tx) => {
-        const [session] = await tx
-            .select()
+        // Match the lock order used by completeReviewSession/cancelReview:
+        // logical review row first, then delivery. Otherwise simultaneous report
+        // and finalize can deadlock (delivery -> review vs review -> delivery).
+        const [locator] = await tx.select({ reviewSessionId: SignalDeliveries_Table.reviewSessionId })
             .from(SignalDeliveries_Table)
             .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(SignalDeliveries_Table.userId, userId)))
-            .for('update')
             .limit(1);
-        if (!session) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found for authenticated account');
-        if (session.reviewSessionId) {
+        if (!locator) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found for authenticated account');
+        if (locator.reviewSessionId) {
             const [logicalReview] = await tx.select({ status: ReviewSessions_Table.status })
-                .from(ReviewSessions_Table).where(eq(ReviewSessions_Table.id, session.reviewSessionId))
+                .from(ReviewSessions_Table).where(eq(ReviewSessions_Table.id, locator.reviewSessionId))
                 .for('update').limit(1);
             if (logicalReview?.status !== 'open') throw new McpHttpError(409, 'REVIEW_CLOSED', 'Finalized reviews cannot accept new reports');
         }
+        const [session] = await tx.select().from(SignalDeliveries_Table)
+            .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(SignalDeliveries_Table.userId, userId)))
+            .for('update').limit(1);
+        if (!session) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found for authenticated account');
 
         const checks = await tx
             .select()
