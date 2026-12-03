@@ -2,10 +2,10 @@ import type { PublicationSeed } from '../../../../shared/db/src/schemas/publicat
 
 /** Source-specific bibliography candidate; integrator approves canonical identity. */
 const publication = {
-    slug: "andrewconnell-ai-coding-agent-mistakes",
+    slug: 'andrewconnell-ai-coding-agent-mistakes',
     type: 'article',
-    title: "AI coding agent mistakes: what broke and the lessons learned",
-    url: "https://www.andrewconnell.com/articles/ai-coding-agent-mistakes-lessons-learned/",
+    title: 'AI coding agent mistakes: what broke and the lessons learned',
+    url: 'https://www.andrewconnell.com/articles/ai-coding-agent-mistakes-lessons-learned/',
 } satisfies PublicationSeed;
 
 export default publication;

@@ -2,10 +2,10 @@ import type { PublicationSeed } from '../../../../shared/db/src/schemas/publicat
 
 /** Source-specific bibliography candidate; integrator approves canonical identity. */
 const publication = {
-    slug: "martin-fowler-tests-as-data",
+    slug: 'martin-fowler-tests-as-data',
     type: 'article',
-    title: "Tests as data",
-    url: "https://martinfowler.com/articles/tests-as-data.html",
+    title: 'Tests as data',
+    url: 'https://martinfowler.com/articles/tests-as-data.html',
 } satisfies PublicationSeed;
 
 export default publication;

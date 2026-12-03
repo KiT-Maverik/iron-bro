@@ -2,10 +2,10 @@ import type { PublicationSeed } from '../../../../shared/db/src/schemas/publicat
 
 /** Source-specific bibliography candidate; integrator approves canonical identity. */
 const publication = {
-    slug: "microsoft-copilot-dotnet-runtime-ten-months",
+    slug: 'microsoft-copilot-dotnet-runtime-ten-months',
     type: 'article',
-    title: "Ten Months with Copilot Coding Agent in dotnet/runtime",
-    url: "https://devblogs.microsoft.com/dotnet/ten-months-with-cca-in-dotnet-runtime/",
+    title: 'Ten Months with Copilot Coding Agent in dotnet/runtime',
+    url: 'https://devblogs.microsoft.com/dotnet/ten-months-with-cca-in-dotnet-runtime/',
 } satisfies PublicationSeed;
 
 export default publication;

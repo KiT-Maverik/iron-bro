@@ -2,10 +2,10 @@ import type { PublicationSeed } from '../../../../shared/db/src/schemas/publicat
 
 /** Source-specific bibliography candidate; integrator approves canonical identity. */
 const publication = {
-    slug: "refactoring-guru-state-pattern",
+    slug: 'refactoring-guru-state-pattern',
     type: 'article',
-    title: "State",
-    url: "https://refactoring.guru/design-patterns/state",
+    title: 'State',
+    url: 'https://refactoring.guru/design-patterns/state',
 } satisfies PublicationSeed;
 
 export default publication;
