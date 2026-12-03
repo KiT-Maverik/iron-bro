@@ -1,7 +1,5 @@
 import { z } from 'zod';
-import { signalBookRelationships } from '../constants/book.constraints.js';
 import { Book_Insert_Schema } from './generated/book.schema.js';
-import { SignalBook_Insert_Schema } from './generated/signalBook.schema.js';
 
 const optionalWebUrl = z
     .string()
@@ -34,11 +32,4 @@ export const BookAuthoring_Schema = Book_Insert_Schema.safeExtend({
     signalSetId: z.string().trim().min(1).max(128),
 });
 
-/** A book citation must explicitly distinguish derivation from supporting evidence. */
-export const SignalBookAuthoring_Schema = SignalBook_Insert_Schema.safeExtend({
-    relationship: z.enum(signalBookRelationships),
-    signalId: z.string().trim().min(1).max(128),
-});
-
 export type BookAuthoring = z.infer<typeof BookAuthoring_Schema>;
-export type SignalBookAuthoring = z.infer<typeof SignalBookAuthoring_Schema>;

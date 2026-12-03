@@ -9,7 +9,6 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | `signals`               | Published and editorially approved signal definitions                                                                           |
 | `signal_sets`           | Curated cross-category groupings with stable `id`, `name`, optional `description`, and `signal_ids text[]`                      |
 | `books`                 | Bibliographic records with title, authors, cover, link and exactly one required `signal_set_id`                                 |
-| `signal_books`          | Many-to-many attribution of published signals to books, with `derived_from` / `supports` relationships                          |
 | `signal_set_statistics` | One lifetime `delivery_count` counter per set; every successful signals-page request counts once                                |
 | `signal_proposals`      | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved              |
 | `users`                 | Identity from OAuth issuer + subject, without passwords or access tokens                                                        |
@@ -27,18 +26,12 @@ The earlier credit economy (`credit_transactions`, `accessType`, `rewardEligible
 may exist without a book, but a book cannot exist without its set. The set ID
 is stored on `books` (not on `signal_sets`).
 
-`signal_books` links published signals to any number of books without
-duplicating the signal. `derived_from` means the book inspired the catalog
-signal; `supports` means it also discusses an already existing signal.
-Each book/signal pair has one relationship. The curated set may have deliberately
-different membership from all sources related to its book; do not mutate set
-membership when book references are edited.
-
-Existing `signals.supporting_publications` JSONB citations remain valid for
-articles and other supporting sources. Do not auto-match free-form titles to
-books: each attribution needs an explicitly reviewed book ID and relationship.
-`BookAuthoring_Schema` and `SignalBookAuthoring_Schema` enforce constraints
-beyond the generated database schemas.
+Book signal membership is represented by `books.signal_set_id` →
+`signal_sets.signal_ids`. Signals can appear in multiple sets without
+an additional join table. Bibliographic evidence remains in
+`signals.supporting_publications` for books, articles, and other sources.
+No separate book-to-signal relationship type is maintained.
+`BookAuthoring_Schema` validates book metadata before insertion.
 
 For existing installations, inspect and apply `scripts/migrateBooksLibrary.sql`
 after a backup. Fresh installations can use the canonical Drizzle schema.

@@ -30,13 +30,4 @@ CREATE TABLE books (
     CONSTRAINT books_publication_year_valid CHECK (publication_year IS NULL OR publication_year BETWEEN 1 AND 9999)
 );
 
-CREATE TABLE signal_books (
-    book_id uuid NOT NULL REFERENCES books(id) ON DELETE CASCADE,
-    signal_id text NOT NULL REFERENCES signals(id) ON DELETE CASCADE,
-    relationship text NOT NULL,
-    CONSTRAINT signal_books_pk PRIMARY KEY (book_id, signal_id),
-    CONSTRAINT signal_books_relationship_valid CHECK (relationship IN ('derived_from', 'supports'))
-);
-CREATE INDEX signal_books_signal_id_idx ON signal_books(signal_id);
-
 COMMIT;
