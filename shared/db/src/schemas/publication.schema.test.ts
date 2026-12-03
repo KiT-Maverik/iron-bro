@@ -15,7 +15,10 @@ test('publication input accepts a book without URL and a normal article source',
 });
 
 test('publication input never accepts caller-owned IDs or invalid slugs', () => {
-    assert.equal(PublicationInput_Schema.safeParse({ ...article, id: '00000000-0000-4000-8000-000000000001' }).success, false);
+    assert.equal(
+        PublicationInput_Schema.safeParse({ ...article, id: '00000000-0000-4000-8000-000000000001' }).success,
+        false,
+    );
     assert.equal(PublicationSeed_Schema.safeParse({ ...article, slug: 'Bad Slug' }).success, false);
 });
 
