@@ -40,6 +40,7 @@ export function buildAgentOnboardingPrompt({
         'Official discovery entry points:',
         `- Website: ${siteOrigin}`,
         `- Agent-readable overview and connection metadata: ${homeUrl}`,
+        `- Use cases: ${new URL('/api/agents/use-cases', siteOrigin).toString()}`,
         `- Q&A: ${new URL('/api/agents/qa', siteOrigin).toString()}`,
         `- About: ${new URL('/api/agents/about', siteOrigin).toString()}`,
         `- LLM guidance: ${new URL('/llms.txt', siteOrigin).toString()}`,
