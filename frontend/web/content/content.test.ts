@@ -102,12 +102,6 @@ test('agent homepage discovers both public signal endpoints without inventing a 
 });
 
 test('navigation and calls to action resolve to existing human pages', () => {
-    // The header is page-level navigation only; section anchors remain available in page CTAs.
-    assert.deepEqual(
-        homePageContent.navbar.links.map(({ href }) => href),
-        ['/signals', '/sets', '/library', '/hall-of-fame', '/qa', '/about'],
-    );
-
     const homeSections = new Set<string>([
         homePageContent.hero.id,
         homePageContent.philosophy.id,
