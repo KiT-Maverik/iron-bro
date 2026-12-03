@@ -17,6 +17,7 @@ import {
     CreateReviewCiToken_Input_Schema, CreateReviewCiToken_Output_Schema,
     RevokeReviewCiToken_Input_Schema, RevokeReviewCiToken_Output_Schema,
 } from './reviewCiTokens';
+import { CreateWebLoginCode_Input_Schema, CreateWebLoginCode_Output_Schema } from './webLogin';
 import { AddSignal_Input_Schema, AddSignal_Output_Schema } from './addSignal';
 import { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
 import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';
@@ -159,6 +160,14 @@ export const MCP_TOOL_DEFINITIONS = {
         inputSchema: RevokeReviewCiToken_Input_Schema,
         outputSchema: RevokeReviewCiToken_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    create_web_login_code: {
+        name: 'create_web_login_code',
+        title: 'Sign in to Iron Bro review dashboard with MCP identity',
+        description: 'Generate a 10-minute single-use high-entropy code for YOUR verified MCP account. Enter it only into the official /reviews/login form on HTTPS Iron Bro. Do NOT put the code in a URL, source, issue, report or unrelated chat. The browser receives a separate revocable HttpOnly session; internal server credentials are never exposed.',
+        inputSchema: CreateWebLoginCode_Input_Schema,
+        outputSchema: CreateWebLoginCode_Output_Schema,
+        annotations: { readOnlyHint: false, openWorldHint: false },
     },
     report: {
         name: 'report',

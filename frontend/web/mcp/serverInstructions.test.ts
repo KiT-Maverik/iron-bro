@@ -12,6 +12,7 @@ test('barrel exposes the available MCP tool registrations', () => {
         'registerCompleteReviewSession',
         'registerCreateReporterProfile',
         'registerCreateReviewCiToken',
+        'registerCreateWebLoginCode',
         'registerDeletePrivateSet',
         'registerGetPrivateSets',
         'registerGetReporterProfile',

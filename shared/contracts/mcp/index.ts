@@ -73,3 +73,6 @@ export {
     RevokeReviewCiToken_Input_Schema, RevokeReviewCiToken_Output_Schema,
 } from './reviewCiTokens';
 export type { CreateReviewCiToken_Input, RevokeReviewCiToken_Input } from './reviewCiTokens';
+
+export { CreateWebLoginCode_Input_Schema, CreateWebLoginCode_Output_Schema } from './webLogin';
+export type { CreateWebLoginCode_Input } from './webLogin';

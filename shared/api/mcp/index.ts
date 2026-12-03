@@ -10,6 +10,7 @@ import {
     DeletePrivateSetApi_Request_Schema, DeletePrivateSetApi_Response_Schema,
     CreateReviewCiTokenApi_Request_Schema, CreateReviewCiTokenApi_Response_Schema,
     RevokeReviewCiTokenApi_Request_Schema, RevokeReviewCiTokenApi_Response_Schema,
+    CreateWebLoginCodeApi_Request_Schema, CreateWebLoginCodeApi_Response_Schema,
     GetSetsApi_Request_Schema,
     GetSetsApi_Response_Schema,
     GetSignalsApi_Request_Schema,
@@ -31,6 +32,7 @@ import type {
     GetSampledSignalsApi_Request,
     GetPrivateSetsApi_Request, SavePrivateSetApi_Request, DeletePrivateSetApi_Request,
     CreateReviewCiTokenApi_Request, RevokeReviewCiTokenApi_Request,
+    CreateWebLoginCodeApi_Request,
     GetSignalsApi_Request,
     GetSignalsPremiumApi_Request,
     ReportApi_Request,
@@ -106,3 +108,6 @@ export const createReviewCiToken = (input: CreateReviewCiTokenApi_Request, conte
     postMcpApi(context,mcpApiRoutes.createReviewCiToken,CreateReviewCiTokenApi_Request_Schema.parse(input),CreateReviewCiTokenApi_Response_Schema);
 export const revokeReviewCiToken = (input: RevokeReviewCiTokenApi_Request, context: McpApiContext) =>
     postMcpApi(context,mcpApiRoutes.revokeReviewCiToken,RevokeReviewCiTokenApi_Request_Schema.parse(input),RevokeReviewCiTokenApi_Response_Schema);
+
+export const createWebLoginCode = (input: CreateWebLoginCodeApi_Request, context: McpApiContext) =>
+    postMcpApi(context,mcpApiRoutes.createWebLoginCode,CreateWebLoginCodeApi_Request_Schema.parse(input),CreateWebLoginCodeApi_Response_Schema);

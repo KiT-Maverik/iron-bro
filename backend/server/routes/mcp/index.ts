@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { createWebLoginCodeRouter } from './webLogin/webLogin.js';
 import { createReviewCiTokenRouter, revokeReviewCiTokenRouter } from './reviewCiTokens/reviewCiTokens.js';
 import { getPrivateSetsRouter,savePrivateSetRouter,deletePrivateSetRouter } from './privateSets/privateSets.js';
 import { getSampledSignalsRouter } from './sampleSignals/sampleSignals.js';
@@ -19,6 +20,7 @@ mcpRouter.use(authenticateMcp);
 mcpRouter.use(
     createReviewCiTokenRouter,
     revokeReviewCiTokenRouter,
+    createWebLoginCodeRouter,
     getPrivateSetsRouter,
     savePrivateSetRouter,
     deletePrivateSetRouter,

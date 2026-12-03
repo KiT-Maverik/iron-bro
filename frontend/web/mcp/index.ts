@@ -17,3 +17,5 @@ export { registerGetSampledSignals } from './sampleSignals/sampleSignals';
 export { registerGetPrivateSets, registerSavePrivateSet, registerDeletePrivateSet } from './privateSets/privateSets';
 
 export { registerCreateReviewCiToken, registerRevokeReviewCiToken } from './reviewCiTokens/reviewCiTokens';
+
+export { registerCreateWebLoginCode } from './webLogin/webLogin';

@@ -98,6 +98,10 @@ To consume the summary of **one** owned logical review in CI, call `create_revie
 
 Call `GET /api/reviews/{reviewSessionId}/results` with `Authorization: Bearer $IRON_BRO_CI_TOKEN`. The endpoint returns `state=incomplete`, `completed_no_score`, or `completed_scored` and the versioned observed-check metrics. The CI workflow owner defines and enforces any score/coverage thresholds, including policy for incomplete or null scores; Iron Bro never asserts universal CI success or repository certification.
 
+## BROWSER REVIEW DASHBOARD SIGN-IN
+
+The public catalog does not share MCP auth with browser pages. To open protected review history, ask the owner to call `create_web_login_code` from their authenticated MCP connection, then enter the secret code **in the website form at /reviews/login** (not as a URL query). The code expires in 10 minutes and can only be redeemed once. The browser gets a separate revocable, 7-day HttpOnly SameSite session; it cannot impersonate a user with caller-supplied IDs or internal service credentials. Premium-only list/write actions always revalidate active entitlement, while an owner may still read retained private resources after downgrade.
+
 ## Tool overview
 
 - **get_sets** — list published sets by ID, name, and nullable description without creating a review session or report obligation.
@@ -105,6 +109,7 @@ Call `GET /api/reviews/{reviewSessionId}/results` with `Authorization: Bearer $I
 - **get_private_sets** — inspect owned private collections.
 - **save_private_set** / **delete_private_set** — manage Premium private sets.
 - **create_review_ci_token** / **revoke_review_ci_token** — issue/revoke a secret read-only token for one review's CI results.
+- **create_web_login_code** — short-lived one-time sign-in challenge for the owner browser dashboard.
 - **get_review_signals** — issue a batch inside an owned durable review (new or existing UUID).
 - **get_review_session** — read owner-scoped status and observed metrics.
 - **complete_review_session** — finalize and freeze a review summary without making a quality certification.
