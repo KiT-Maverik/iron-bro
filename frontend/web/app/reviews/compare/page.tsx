@@ -13,11 +13,12 @@ export default async function CompareReviewsPage({searchParams}: {
     searchParams:Promise<{left?:string;right?:string}>;
 }) {
     const {left='',right=''}=await searchParams;
-    let comparison: {
-        left:ReviewSummary;right:ReviewSummary;
-        scoreDelta:number|null;coverageDelta:number|null;
-        checkedDelta:number;suspectedDelta:number;caveat:string;
-    }|null=null;
+    type Comparison = {
+        left: ReviewSummary; right: ReviewSummary;
+        scoreDelta: number | null; coverageDelta: number | null;
+        checkedDelta: number; suspectedDelta: number; caveat: string;
+    };
+    let comparison: Comparison | null = null;
     let failure:string|null=null;
     if(left||right) {
         if(!z.uuid().safeParse(left).success||!z.uuid().safeParse(right).success)
@@ -25,7 +26,7 @@ export default async function CompareReviewsPage({searchParams}: {
         else {
             const response=await reviewWebFetch(`/api/web/reviews/compare?left=${encodeURIComponent(left)}&right=${encodeURIComponent(right)}`);
             if(response.status===401)redirect('/reviews/login');
-            if(response.ok)comparison=await response.json() as typeof comparison;
+            if(response.ok)comparison=await response.json() as Comparison;
             else failure=response.status===403?'Premium is required to compare review history.':'Both reviews must belong to your account.';
         }
     }
