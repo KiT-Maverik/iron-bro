@@ -1,4 +1,5 @@
 import { homePageContent as content } from '../content/home.content';
+import { CopyAgentPromptButton } from './_components/CopyAgentPromptButton';
 import { SiteFooter, SiteHeader } from './_components/SiteChrome';
 import styles from './page.module.css';
 
@@ -23,10 +24,10 @@ export default function HomePage() {
                             <p className={styles.lead}>{content.hero.lead}</p>
                             <p className={styles.muted}>{content.hero.description}</p>
                             <div className={styles.actions}>
-                                <a className={styles.primary} href={content.hero.actions.primary.href}>
-                                    {content.hero.actions.primary.label}
-                                    <span aria-hidden="true">↗</span>
-                                </a>
+                                <CopyAgentPromptButton
+                                    action={content.hero.actions.primary}
+                                    publicApiBaseUrl={content.agentNative.publicCatalogApi.connection.origin.configuredBaseUrl}
+                                />
                                 <a className={styles.secondary} href={content.hero.actions.secondary.href}>
                                     {content.hero.actions.secondary.label} <span aria-hidden="true">→</span>
                                 </a>
