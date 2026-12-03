@@ -12,8 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.2 p. 565 — duplicated behavior and parallel maintenance"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
+  - title: "Dan Bergh Johnsson et al., Secure by Design (2019), Ch. 12 §12.5, pp. 310–313 — duplicated knowledge versus coincidental textual similarity"
+    link: "https://www.manning.com/books/secure-by-design"
   - title: "Refactoring.Guru — Duplicate Code"
     link: https://refactoring.guru/smells/duplicate-code
   - title: "Refactoring.Guru — Replace Temp with Query"
@@ -46,6 +46,14 @@ supportingPublications:
     link: https://web.stanford.edu/~ouster/cgi-bin/book.php
   - title: "William J. Brown et al., AntiPatterns (1998), Ch. 5 — Cut-and-Paste Programming (source PDF pp. 74–77)"
     link: https://www.wiley-vch.de/en/areas-interest/computing-computer-sciences/computer-science-17cs/object-technologies-17cs6/antipatterns-978-0-471-19713-3
+  - title: "Refactoring.Guru — Template Method"
+    link: https://refactoring.guru/design-patterns/template-method
+  - title: "Refactoring.Guru — Decorator"
+    link: https://refactoring.guru/design-patterns/decorator
+  - title: "Refactoring.Guru — Chain of Responsibility"
+    link: https://refactoring.guru/design-patterns/chain-of-responsibility
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.2 p. 565 — duplicated behavior and parallel maintenance"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 
@@ -74,6 +82,8 @@ When copies differ only in legitimate data values, **Parameterize Method** inste
 For genuinely repeated hardware selection policy, centralize board/processor binding in a HAL, driver package or build configuration while preserving the target-specific branches where they belong. Verify builds for supported targets and off-target test configurations; avoid replacing clear local platform variants with opaque global behavior.
 
 For similar but independently owned policies, keep the separate behavior or extract only the small genuinely common invariant, rather than deduplicating a whole business rule on textual similarity. Use the change-owner test before introducing a shared helper or base class.
+
+**Pattern alternatives:** Where subclass algorithms have a truly identical sequence with variant steps, **Template Method** may consolidate their skeleton. Repeated cross-cutting logic may instead belong to a scoped **Decorator** or middleware step. Ordered, reusable checks with explicit forwarding semantics may fit a **Chain of Responsibility**. Verify shared change drivers and execution order; avoiding textual duplication alone does not justify a framework.
 
 ## Exceptions
 

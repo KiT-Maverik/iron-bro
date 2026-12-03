@@ -12,14 +12,20 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.2 pp. 569–570 — speculative future functionality without requirements"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Speculative Generality"
     link: https://refactoring.guru/smells/speculative-generality
   - title: "Refactoring.Guru — Collapse Hierarchy"
     link: https://refactoring.guru/collapse-hierarchy
   - title: "Clean Code (2nd ed.), Chapter 18 — Simple Design: YAGNI, pp. 332–333"
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
+  - title: "Refactoring.Guru — Abstract Factory"
+    link: https://refactoring.guru/design-patterns/abstract-factory
+  - title: "Refactoring.Guru — Command"
+    link: https://refactoring.guru/design-patterns/command
+  - title: "Refactoring.Guru — Visitor"
+    link: https://refactoring.guru/design-patterns/visitor
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.2 pp. 569–570 — speculative future functionality without requirements"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 
@@ -40,6 +46,8 @@ Trace each extension point to production consumers, supported external API clien
 Use **Collapse Hierarchy** for unused abstraction layers, **Inline Class** for unnecessary delegation, **Inline Method** for trivial speculative methods and **Remove Parameter** for unsupported options; delete unused fields after confirming consumers. Simplify incrementally while retaining behavior and API compatibility. If an explicit extension contract exists, constrain and document it rather than stripping genuine capabilities.
 
 **Collapse Hierarchy** is one option when no supported client needs the hypothetical subtype or extension layer. Verify registered plugins, versioned API guarantees and committed requirements before removal, and simplify inheritance rather than replacing it with another speculative abstraction.
+
+An **Abstract Factory** for nonexistent product families, a **Command** framework without lifecycle requirements, or a **Visitor** hierarchy without meaningful independent operations can become **Speculative Generality**. Confirm whether there are actual variants, undo/queue/audit needs, or stable element types with evolving operations before simplifying. A public extension contract can justify the structure even when this repository has only one consumer.
 
 ## Exceptions
 A library or framework may expose hooks that its own source never calls because consumers rely on them. Test helpers, public compatibility commitments and funded near-term features can justify some unused-looking surface.

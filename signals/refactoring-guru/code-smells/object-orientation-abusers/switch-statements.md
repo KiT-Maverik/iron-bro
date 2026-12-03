@@ -12,8 +12,6 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 15, §§15.1–15.2, pp. 358–363 — conditional chains, case dispatch and validity; Ch. 18 §§18.1–18.2 pp. 411–422 — data-driven dispatch instead of multiplying case policies; Ch. 24 §24.2 p. 566 — parallel type-dispatch changes"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Switch Statements"
     link: https://refactoring.guru/smells/switch-statements
   - title: "Refactoring.Guru — Replace Type Code with Subclasses"
@@ -32,6 +30,14 @@ supportingPublications:
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
   - title: "Clean Code (2nd ed.), Chapter 13 — Clean Classes: policy-specific LateStrategy extraction, pp. 277–285"
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
+  - title: "Refactoring.Guru — State"
+    link: https://refactoring.guru/design-patterns/state
+  - title: "Refactoring.Guru — Strategy"
+    link: https://refactoring.guru/design-patterns/strategy
+  - title: "Refactoring.Guru — Visitor"
+    link: https://refactoring.guru/design-patterns/visitor
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 15, §§15.1–15.2, pp. 358–363 — conditional chains, case dispatch and validity; Ch. 18 §§18.1–18.2 pp. 411–422 — data-driven dispatch instead of multiplying case policies; Ch. 24 §24.2 p. 566 — parallel type-dispatch changes"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 
@@ -52,6 +58,8 @@ Find the discriminator and list all its branches and callers. Evaluate cognitive
 First **Extract Method**, then **Move Method** if dispatch belongs nearer its data. For genuinely variant-dependent behavior use **Replace Type Code with Subclasses**, **Replace Type Code with State/Strategy** and **Replace Conditional with Polymorphism** as appropriate; a strategy table or exhaustive pattern match can be a lighter alternative. For a small conditional routing to one method with varied parameters, **Replace Parameter with Explicit Methods** may be simpler. Consider **Introduce Null Object** only when null represents coherent alternative behavior. Test every branch, default and state transition before and after.
 
 For a public method whose flag selects substantially distinct operations, **Replace Parameter with Explicit Methods** can remove dispatch and give callers intent-revealing names. Choose this over subclassing when only a small, stable set of operations is involved; verify both paths remain reachable and consumers can migrate without breaking compatibility.
+
+**Pattern alternatives:** Consider **State** when transitions and state-dependent behavior change together, **Strategy** when a caller chooses among interchangeable algorithms, and **Visitor** when many stable element types need separately evolving operations. Choose the lightest honest representation; a closed exhaustive union match or table-driven dispatch is often simpler. A missing named pattern is never itself evidence of the smell.
 
 ## Exceptions
 

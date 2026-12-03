@@ -12,8 +12,6 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.2 p. 567 — intermediary only forwards calls"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Middle Man"
     link: https://refactoring.guru/smells/middle-man
   - title: "Refactoring.Guru — Remove Middle Man"
@@ -24,6 +22,14 @@ supportingPublications:
     link: https://web.stanford.edu/~ouster/cgi-bin/book.php
   - title: "William J. Brown et al., AntiPatterns (1998), Ch. 5 — Poltergeists (source PDF pp. 57–60)"
     link: https://www.wiley-vch.de/en/areas-interest/computing-computer-sciences/computer-science-17cs/object-technologies-17cs6/antipatterns-978-0-471-19713-3
+  - title: "Refactoring.Guru — Decorator"
+    link: https://refactoring.guru/design-patterns/decorator
+  - title: "Refactoring.Guru — Facade"
+    link: https://refactoring.guru/design-patterns/facade
+  - title: "Refactoring.Guru — Proxy"
+    link: https://refactoring.guru/design-patterns/proxy
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.2 p. 567 — intermediary only forwards calls"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

@@ -12,10 +12,12 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.2 p. 566 — parallel subclass hierarchies"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Parallel Inheritance Hierarchies"
     link: https://refactoring.guru/smells/parallel-inheritance-hierarchies
+  - title: "Refactoring.Guru — Bridge"
+    link: https://refactoring.guru/design-patterns/bridge
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.2 p. 566 — parallel subclass hierarchies"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 
@@ -32,6 +34,8 @@ Compare subclasses and constructors across candidate hierarchies; trace two actu
 
 ## Remediation
 The source suggests first making an instance of one hierarchy refer to a corresponding instance in the other, then removing the redundant classification by **Move Method** and **Move Field**. Composition with a shared strategy or explicit registration can express genuine variation more directly. Verify polymorphic dispatch, initialization and mappings against existing variants; do not collapse distinct lifecycles or ownership domains by force.
+
+Where two independent dimensions (for example platform and rendering style) cause subclasses to multiply across combinations, **Bridge** can separate abstraction and implementation so variants compose independently. Confirm both dimensions genuinely evolve independently and that a small composition or lookup table would not suffice; do not replace one mirrored hierarchy with two speculative ones.
 
 ## Exceptions
 Parallel trees may serve genuinely different extension axes, generated protocol bindings or compatibility constraints. Refactoring.Guru explicitly recognizes that collapsing them can create a worse design; retain the relationship if proposed consolidation increases coupling or complexity.
