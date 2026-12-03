@@ -4,6 +4,8 @@ export * from './generated/book.schema';
 export { BookAuthoring_Schema } from './bookAuthoring.schema';
 export type { BookAuthoring } from './bookAuthoring.schema';
 export * from './generated/reviewSession.schema';
+export * from './generated/signalDelivery.schema';
+export * from './generated/reviewProfile.schema';
 export * from './generated/reviewCheck.schema';
 export * from './generated/user.schema';
 export * from './generated/signalProposal.schema';
@@ -18,3 +20,11 @@ export type { SignalAttribution, SignalSupportingPublication, SignalReporter } f
 export { SignalAuthoring_Schema, SignalProposalAuthoring_Schema } from './signalAuthoring.schema';
 
 export * from './generated/reporterProfile.schema';
+
+export * from './generated/privateSignalSet.schema';
+export * from './generated/privateSignalSetMember.schema';
+
+export * from './generated/reviewCiToken.schema';
+
+export * from './generated/reviewWebLoginCode.schema';
+export * from './generated/reviewWebSession.schema';

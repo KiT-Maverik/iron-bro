@@ -19,8 +19,8 @@ describe('Scripts', () => {
                 cwd: packageRoot,
             });
 
-            assert.match(stdout, /Generated 18 standalone Zod schemas\./);
-            assert.match(stdout, /Wrote 9 generated schema files to/);
+            assert.match(stdout, /Generated 32 standalone Zod schemas\./);
+            assert.match(stdout, /Wrote 16 generated schema files to/);
 
             for (const [fileName, entityName] of [
                 ['signal.schema.ts', 'Signal'],
@@ -28,7 +28,14 @@ describe('Scripts', () => {
                 ['book.schema.ts', 'Book'],
                 ['reporterProfile.schema.ts', 'ReporterProfile'],
                 ['reviewSession.schema.ts', 'ReviewSession'],
+                ['signalDelivery.schema.ts', 'SignalDelivery'],
+                ['reviewProfile.schema.ts', 'ReviewProfile'],
                 ['reviewCheck.schema.ts', 'ReviewCheck'],
+                ['privateSignalSet.schema.ts', 'PrivateSignalSet'],
+                ['privateSignalSetMember.schema.ts', 'PrivateSignalSetMember'],
+                ['reviewCiToken.schema.ts', 'ReviewCiToken'],
+                ['reviewWebLoginCode.schema.ts', 'ReviewWebLoginCode'],
+                ['reviewWebSession.schema.ts', 'ReviewWebSession'],
                 ['user.schema.ts', 'User'],
                 ['signalProposal.schema.ts', 'SignalProposal'],
                 ['subscription.schema.ts', 'Subscription'],
@@ -41,7 +48,13 @@ describe('Scripts', () => {
                 assert.match(content, /\.strict\(\);/);
 
                 if (entityName === 'Signal' || entityName === 'SignalProposal') {
-                    for (const field of ['category', 'areas', 'architectureStyles', 'supportingPublications', 'reporter']) {
+                    for (const field of [
+                        'category',
+                        'areas',
+                        'architectureStyles',
+                        'supportingPublications',
+                        'reporter',
+                    ]) {
                         assert.ok(content.includes(field), `Missing ${field} from generated ${entityName} schema`);
                     }
                 }
@@ -63,11 +76,28 @@ describe('Scripts', () => {
                         !content.includes('catalogVersion'),
                         'Obsolete catalogVersion field in review-session schema',
                     );
-                    for (const field of ['userId', 'isPremium', 'isReported', 'projectContext', 'reportedAt']) {
+                    for (const field of ['userId', 'createdTier', 'status', 'visibility', 'resultsSnapshot']) {
                         assert.ok(content.includes(field), `Missing ${field} from review-session schema`);
                     }
                 }
 
+                if (entityName === 'SignalDelivery') {
+                    for (const field of [
+                        'idempotencyKey',
+                        'issuanceFingerprint',
+                        'isPremium',
+                        'isReported',
+                        'projectContext',
+                        'reportedAt',
+                    ]) {
+                        assert.ok(content.includes(field), `Missing ${field} from signal delivery schema`);
+                    }
+                }
+                if (entityName === 'ReviewProfile') {
+                    for (const field of ['userId', 'revision', 'config']) {
+                        assert.ok(content.includes(field), `Missing ${field} from review profile schema`);
+                    }
+                }
                 if (entityName === 'ReviewCheck') {
                     for (const field of [
                         'reportedAt',

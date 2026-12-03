@@ -180,8 +180,14 @@ test(
                 'INSERT INTO review_sessions(user_id) VALUES ($1) RETURNING id',
                 [user.rows[0]!.id],
             );
-            await db.query('INSERT INTO review_checks(review_session_id,signal_id) VALUES($1,$2)', [
-                session.rows[0]!.id,
+            // Review checks belong to a delivery, and deliveries belong to the logical review.
+            const delivery = await db.query<{ id: string }>(
+                'INSERT INTO signal_deliveries(user_id,review_session_id,idempotency_key,issuance_fingerprint) ' +
+                    'VALUES($1,$2,$3,$4) RETURNING id',
+                [user.rows[0]!.id, session.rows[0]!.id, randomUUID(), 'a'.repeat(64)],
+            );
+            await db.query('INSERT INTO review_checks(signal_delivery_id,signal_id) VALUES($1,$2)', [
+                delivery.rows[0]!.id,
                 id,
             ]);
             await db.query(
@@ -211,8 +217,8 @@ test(
             );
             assert.deepEqual(Object.values(result.rows[0]!), [id, id, id, id]);
             await assert.rejects(
-                db.query('INSERT INTO review_checks(review_session_id,signal_id) VALUES($1,$2)', [
-                    session.rows[0]!.id,
+                db.query('INSERT INTO review_checks(signal_delivery_id,signal_id) VALUES($1,$2)', [
+                    delivery.rows[0]!.id,
                     '11111111-1111-4111-8111-111111111111',
                 ]),
                 /foreign key/i,

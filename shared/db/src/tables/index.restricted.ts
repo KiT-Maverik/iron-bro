@@ -1,11 +1,12 @@
 export { Signals_Table, SignalCategory_Enum, SignalArea_Enum } from './signal.table';
-export { SignalCategoryCounters_Table } from './signalCategoryCounter.table';
 export { SignalSets_Table } from './signalSet.table';
 export { SignalSetMembers_Table } from './signalSetMember.table';
 export { Books_Table } from './book.table';
 export { SignalSetStatistics_Table } from './signalSetStatistics.table';
 export { SignalProposals_Table } from './signalProposal.table';
 export { ReviewSessions_Table } from './reviewSession.table';
+export { SignalDeliveries_Table } from './signalDelivery.table';
+export { ReviewProfiles_Table } from './reviewProfile.table';
 export { ReviewChecks_Table } from './reviewCheck.table';
 export { Users_Table } from './user.table';
 export { Subscriptions_Table } from './subscription.table';
@@ -13,3 +14,11 @@ export { SignalSourceCounts_View } from './signalSourceCounts.view';
 export { SignalStatistics_Table } from './signalStatistics.table';
 
 export { ReporterProfiles_Table } from './reporterProfile.table';
+
+export { PrivateSignalSets_Table, PrivateSignalSetMembers_Table } from './privateSignalSet.table';
+
+export { ReviewCiTokens_Table } from './reviewCiToken.table';
+
+export { ReviewWebLoginCodes_Table, ReviewWebSessions_Table } from './reviewWebAuth.table';
+
+export { SignalCategoryCounters_Table } from './signalCategoryCounter.table';

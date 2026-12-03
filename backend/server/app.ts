@@ -1,4 +1,8 @@
 import express from 'express';
+import { webAuthRouter } from './routes/webAuth.js';
+import { webReviewsRouter } from './routes/webReviews.js';
+import { shareReviewRouter } from './routes/visitor/reviews/shareReview.js';
+import { reviewCiResultsRouter } from './routes/visitor/reviews/ciResults.js';
 import { apiModule } from '@iron-bro/api';
 import { mcpApiBase } from '@iron-bro/api/mcp';
 import { listSignalsRouter, getSignalRouter, statisticsRouter } from './routes/visitor/signals/index.js';
@@ -29,6 +33,10 @@ export const createApp = () => {
         setAnalyticsRouter,
         booksRouter,
     );
+    app.use(shareReviewRouter);
+    app.use(webAuthRouter);
+    app.use(webReviewsRouter);
+    app.use(reviewCiResultsRouter);
     app.use(mcpApiBase, mcpRouter);
     app.use(apiModule.user, reporterProfileRouter);
     return app;

@@ -1,9 +1,17 @@
 import { z } from 'zod';
+import { signalConstraints } from '../../src/constants/signal.constraints';
 import { ReviewProjectContextPatch_Schema } from '../../src/schemas/reviewReport.schema';
 
 import {
     ReviewChecks_Table,
     ReviewSessions_Table,
+    SignalDeliveries_Table,
+    ReviewProfiles_Table,
+    ReviewCiTokens_Table,
+    ReviewWebLoginCodes_Table,
+    ReviewWebSessions_Table,
+    PrivateSignalSets_Table,
+    PrivateSignalSetMembers_Table,
     Signals_Table,
     SignalSets_Table,
     Books_Table,
@@ -31,13 +39,41 @@ const attributionOverrides = {
     },
 };
 
+// Persisted JSONB payloads have stricter types than Drizzle's generic JSON union.
+const objectSnapshot = z.record(z.string(), z.unknown());
+const profileConfig = z
+    .object({
+        category: z.enum(signalConstraints.category.enum).optional(),
+        area: z.enum(signalConstraints.areas.items.enum).optional(),
+        setId: z.uuid().optional(),
+        architectureStyles: z.array(z.string()).optional(),
+        projectContext: ReviewProjectContextPatch_Schema.optional(),
+        defaultMode: z.enum(['random', 'balanced', 'unexplored', 'regression']).optional(),
+        defaultSize: z.number().int().min(1).max(10).optional(),
+    })
+    .strict();
+
 // All persisted entities are inputs to the Drizzle-to-Zod generator.
 export const Signal_Schemas = fromTable('Signal', Signals_Table, attributionOverrides);
 export const SignalSet_Schemas = fromTable('SignalSet', SignalSets_Table);
 export const Book_Schemas = fromTable('Book', Books_Table);
 export const ReviewSession_Schemas = fromTable('ReviewSession', ReviewSessions_Table, {
-    insert: { projectContext: ReviewProjectContextPatch_Schema.optional() },
-    select: { projectContext: ReviewProjectContextPatch_Schema },
+    insert: {
+        profileSnapshot: objectSnapshot.nullable().optional(),
+        resultsSnapshot: objectSnapshot.nullable().optional(),
+    },
+    select: { profileSnapshot: objectSnapshot.nullable(), resultsSnapshot: objectSnapshot.nullable() },
+});
+export const SignalDelivery_Schemas = fromTable('SignalDelivery', SignalDeliveries_Table, {
+    insert: {
+        projectContext: ReviewProjectContextPatch_Schema.optional(),
+        selectionSnapshot: objectSnapshot.nullable().optional(),
+    },
+    select: { projectContext: ReviewProjectContextPatch_Schema, selectionSnapshot: objectSnapshot.nullable() },
+});
+export const ReviewProfile_Schemas = fromTable('ReviewProfile', ReviewProfiles_Table, {
+    insert: { config: profileConfig.optional() },
+    select: { config: profileConfig },
 });
 export const ReviewCheck_Schemas = fromTable('ReviewCheck', ReviewChecks_Table);
 export const User_Schemas = fromTable('User', Users_Table);
@@ -45,3 +81,11 @@ export const SignalProposal_Schemas = fromTable('SignalProposal', SignalProposal
 export const Subscription_Schemas = fromTable('Subscription', Subscriptions_Table);
 
 export const ReporterProfile_Schemas = fromTable('ReporterProfile', ReporterProfiles_Table);
+
+export const PrivateSignalSet_Schemas = fromTable('PrivateSignalSet', PrivateSignalSets_Table);
+export const PrivateSignalSetMember_Schemas = fromTable('PrivateSignalSetMember', PrivateSignalSetMembers_Table);
+
+export const ReviewCiToken_Schemas = fromTable('ReviewCiToken', ReviewCiTokens_Table);
+
+export const ReviewWebLoginCode_Schemas = fromTable('ReviewWebLoginCode', ReviewWebLoginCodes_Table);
+export const ReviewWebSession_Schemas = fromTable('ReviewWebSession', ReviewWebSessions_Table);

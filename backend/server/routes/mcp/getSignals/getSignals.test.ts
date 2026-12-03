@@ -51,7 +51,7 @@ test('get_signals returns INVALID_CURSOR for a syntactically valid but incompati
         .post(mcpApiRoutes.getSignals)
         .set('x-ironbro-internal-key', key)
         .set('x-ironbro-user-id', userId)
-        .send({ category: 'EFC', cursor: 'not-a-real-cursor' });
+        .send({ category: 'EFC', idempotencyKey: '11111111-1111-4111-8111-111111111111', cursor: 'not-a-real-cursor' });
     assert.equal(response.status, 400);
     assert.equal(response.body.code, 'INVALID_CURSOR');
 });
@@ -61,7 +61,7 @@ test('get_signals requires category, area or setId before any database query', a
         .post(mcpApiRoutes.getSignals)
         .set('x-ironbro-internal-key', key)
         .set('x-ironbro-user-id', userId)
-        .send({});
+        .send({ idempotencyKey: '11111111-1111-4111-8111-111111111111' });
     assert.equal(response.status, 400);
     assert.equal(response.body.code, 'FILTER_REQUIRED');
 });

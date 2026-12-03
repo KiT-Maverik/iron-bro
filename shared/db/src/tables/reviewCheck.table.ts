@@ -2,7 +2,7 @@ import { inArray, sql } from 'drizzle-orm';
 import { check, index, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 import { reviewCheckConstraints } from '../constants/reviewCheck.constraints.js';
-import { ReviewSessions_Table } from './reviewSession.table';
+import { SignalDeliveries_Table } from './signalDelivery.table';
 import { Signals_Table } from './signal.table';
 
 /** One atomic record per signal delivered in a request. Preserve every explicit disclosure choice. */
@@ -10,9 +10,9 @@ export const ReviewChecks_Table = pgTable(
     'review_checks',
     {
         id: uuid('id').defaultRandom().primaryKey(),
-        reviewSessionId: uuid('review_session_id')
+        signalDeliveryId: uuid('signal_delivery_id')
             .notNull()
-            .references(() => ReviewSessions_Table.id, { onDelete: 'cascade' }),
+            .references(() => SignalDeliveries_Table.id, { onDelete: 'cascade' }),
         signalId: uuid('signal_id')
             .notNull()
             .references(() => Signals_Table.id, { onDelete: 'restrict' }),
@@ -35,9 +35,9 @@ export const ReviewChecks_Table = pgTable(
         reportedAt: timestamp('reported_at', { withTimezone: true }),
     },
     (table) => [
-        uniqueIndex('review_checks_session_signal_uq').on(table.reviewSessionId, table.signalId),
+        uniqueIndex('review_checks_delivery_signal_uq').on(table.signalDeliveryId, table.signalId),
         index('review_checks_signal_id_idx').on(table.signalId),
-        index('review_checks_session_status_idx').on(table.reviewSessionId, table.checkStatus),
+        index('review_checks_delivery_status_idx').on(table.signalDeliveryId, table.checkStatus),
         check(
             'review_checks_status_valid',
             inArray(table.checkStatus, [...reviewCheckConstraints.checkStatus.enum]).inlineParams(),

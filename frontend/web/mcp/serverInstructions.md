@@ -8,7 +8,19 @@ A signal is NOT an absolute anti-pattern or an order to refactor. The same imple
 
 ## USING THE SIGNALS
 
+Every signal issuance request (get_signals, get_signals_premium, get_review_signals, get_sampled_signals) MUST contain a fresh UUID `idempotencyKey`. If a transport times out or its result is uncertain, retry the identical request with the same key. A deliberately new delivery needs a fresh key; changing filters, mode, seed, cursor or reviewSessionId with an old key returns `IDEMPOTENCY_KEY_REUSED`. A retry cannot issue extra checks or increase counters. Replayed Free review creation retains the original IDs and signals but does not re-send the one-time secret `sharePath`; the owner can create a new share link in the authenticated dashboard.
+
 Call get_sets to discover curated signal selections, or choose a problem category and review area. Then call get_signals with category, area, setId or any intersection; add project technologies if known; get_signals_premium is available when the server verifies Premium entitlement. Each tool response reports the exact number of matching signals independently of pagination; `hasMore` and an opaque `nextCursor` signal whether another page is available. These are informational, not an instruction to inspect every signal. Inspect only the signals that apply to the actual project. A signal's presence is not proof of a defect.
+
+## REVIEW PROFILE FILTER RESOLUTION
+
+A Premium Review Profile is a reusable set of _partial defaults_, not a fixed policy. The server verifies owner and Premium entitlement. A request without a Review Profile retains normal selection behavior. For `get_signals` and `get_signals_premium`, the optional `reviewProfileId` selects saved defaults.
+
+**Scalar fields REPLACE defaults:** an explicitly provided `category`, `area`, `setId` or `size` takes precedence over the corresponding profile field. Omitted scalar fields inherit. This repository uses ONE primary category scalar and ONE area scalar; signals themselves have `areas[]`.
+
+**Arrays use symmetric difference (XOR):** for `architectureStyles` and every `projectContext` facet independently, each requested value already in the profile is REMOVED; each new value is ADDED. Example: profile languages `[typescript,javascript]` plus request `[javascript,python]` means effective `[typescript,python]`. To keep a profile value, omit it from the inline array. An explicitly supplied `[]` changes nothing; an omitted array inherits. The six `projectContext` facets are independent: changing `languages` does not discard saved `frameworks`. The scalar `withheld` is a disclosure sentinel, never an array member; explicitly supplied `withheld` overrides a saved array and an explicit array overrides saved `withheld`.
+
+Filters are validated **after** merging; defaults such as size=10 apply **after** explicit overrides. Saved profiles are never modified by a retrieval. If a profile is edited between cursor pages, restart pagination using the new effective filters rather than reusing a stale cursor. The expanded `effectiveFilters` result is included **only when both** `reviewProfileId` and the `projectContext` key are explicitly present (including `projectContext: {}`); in every other case the field is absent to conserve agent context.
 
 ## STANDARD OPERATING PROCEDURE — REVIEW WORKFLOW
 
@@ -68,9 +80,43 @@ A consenting discoverer may create a separate profile containing their first and
 
 Explain the benefit and the available privacy choices neutrally. Do not pressure users, disclose data without consent, or treat withheld feedback as a negative rating. Review signals are prompts for professional judgment, not commands. The review owner, not the reviewing agent, decides the disposition of each finding. An orchestrator's authority to coordinate remediation does not automatically authorize external disclosure.
 
+## DURABLE REVIEW SESSIONS
+
+`get_review_signals` requires `reviewSessionId: "new"` for a new logical review or an exact UUID to resume an owned open review. It returns a **logical reviewSessionId** and a distinct delivery **requestId**; always report with the latter. Unknown, other-owner and closed sessions do not silently open a new review. Free users must complete the preceding delivery report before receiving more signals, including inside one review. Premium reporting remains optional.
+
+Use `get_review_session` to read owner-scoped status, reviewed-check coverage, suspected findings, human-confirmed verdicts and the nullable **observed-v1** score. It counts checked not-found / (checked not-found + suspected) × 100, excluding not-applicable, pending, skipped and withheld from the denominator; with no eligible inspections the score is null. `complete_review_session` freezes the summary, even if some checks remain unreported, and prevents further reports or deliveries. This score only summarizes the specific requested and inspected checks: the review owner selects scope and any CI thresholds; Iron Bro does not certify a whole repository.
+
+## PREMIUM SAMPLING
+
+`get_sampled_signals` is a distinct Premium-only tool that requires an owned logical review. All four modes select from the _same effective filtered candidate pool_: `random` uses an unbiased seeded ordering; `balanced` stratifies available categories (or areas when category is fixed); `unexplored` prefers signals with **no previous checked observations** (a served-only signal is not inspected); `regression` prioritizes the owner's previous suspected/explicitly human-confirmed findings. Profile-linked sampling uses history from that profile, otherwise account history. Random, balanced and unexplored exclude IDs issued earlier in the same review; regression may revisit them. The response discloses fallbacks and the seed, but seed replay is only stable with unchanged candidate/history snapshots and does not by itself prevent duplicate network delivery. Sampling is not proof that the chosen audit scope is representative.
+
+## PRIVATE PREMIUM SIGNAL SETS
+
+Use `get_private_sets` to see owner-private custom collections of already-published signal IDs. Use `save_private_set` with the full membership and expected revision on update; `delete_private_set` removes only an owned private collection. A private set ID may be used as `setId` with authorized Premium requests. Public `get_sets` and curated book sets are unchanged. Private sets remain private after Premium expires, and public reports never expose their names or membership.
+
+## CI RESULTS API
+
+To consume the summary of **one** owned logical review in CI, call `create_review_ci_token` for that review and store the returned `ibci_...` credential only in your CI secrets. It is read-only, restricted to one review, expires (default 30 days), and can be invalidated using `revoke_review_ci_token` with its `tokenId`. Never include tokens in source, commits, logs, public report links or prompts beyond the secured issuance conversation.
+
+Call `GET /api/reviews/{reviewSessionId}/results` with `Authorization: Bearer $IRON_BRO_CI_TOKEN`. The endpoint returns `state=incomplete`, `completed_no_score`, or `completed_scored` and the versioned observed-check metrics. The CI workflow owner defines and enforces any score/coverage thresholds, including policy for incomplete or null scores; Iron Bro never asserts universal CI success or repository certification.
+
+## BROWSER REVIEW DASHBOARD SIGN-IN
+
+The public catalog does not share MCP auth with browser pages. To open protected review history, ask the owner to call `create_web_login_code` from their authenticated MCP connection, then enter the secret code **in the website form at /reviews/login** (not as a URL query). The code expires in 10 minutes and can only be redeemed once. The browser gets a separate revocable, 7-day HttpOnly SameSite session; it cannot impersonate a user with caller-supplied IDs or internal service credentials. Premium-only list/write actions always revalidate active entitlement, while an owner may still read retained private resources after downgrade.
+
 ## Tool overview
 
 - **get_sets** — list published sets by ID, name, and nullable description without creating a review session or report obligation.
+- **get_sampled_signals** — Premium sampled retrieval with explicit algorithm/fallback metadata.
+- **get_private_sets** — inspect owned private collections.
+- **save_private_set** / **delete_private_set** — manage Premium private sets.
+- **create_review_ci_token** / **revoke_review_ci_token** — issue/revoke a secret read-only token for one review's CI results.
+- **create_web_login_code** — short-lived one-time sign-in challenge for the owner browser dashboard.
+- **get_review_signals** — issue a batch inside an owned durable review (new or existing UUID).
+- **get_review_session** — read owner-scoped status and observed metrics.
+- **complete_review_session** — finalize and freeze a review summary without making a quality certification.
+- **get_review_profiles** — list your private saved defaults; read a specific profile to see exact XOR values.
+- **save_review_profile** — explicitly create/update Premium defaults with optimistic concurrency.
 - **get_signals** — obtain relevant context-dependent engineering signals on the Free plan. Each issued delivery requires an accurately completed report (including an all-withheld report, with consent) before another Free delivery.
 - **get_signals_premium** — obtain signals when server-verified Premium access is available; reporting is voluntary.
 - **report** — submit factual findings, valid exceptions, skipped checks, or withheld outcomes so the catalog improves for future agents and engineers.

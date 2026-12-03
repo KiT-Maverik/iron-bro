@@ -2,6 +2,18 @@
 export const mcpApiBase = '/api/mcp' as const;
 
 export const mcpApiRoutes = {
+    createReviewCiToken: `${mcpApiBase}/reviews/ci-token`,
+    revokeReviewCiToken: `${mcpApiBase}/reviews/ci-token/revoke`,
+    getPrivateSets: `${mcpApiBase}/private-sets`,
+    savePrivateSet: `${mcpApiBase}/private-sets/save`,
+    deletePrivateSet: `${mcpApiBase}/private-sets/delete`,
+    createWebLoginCode: `${mcpApiBase}/web-login-code`,
+    getSampledSignals: `${mcpApiBase}/reviews/sampled`,
+    getReviewSignals: `${mcpApiBase}/reviews/signals`,
+    getReviewSession: `${mcpApiBase}/reviews/status`,
+    completeReviewSession: `${mcpApiBase}/reviews/complete`,
+    getReviewProfiles: `${mcpApiBase}/review-profiles`,
+    saveReviewProfile: `${mcpApiBase}/review-profiles/save`,
     getSets: `${mcpApiBase}/sets`,
     getSignals: `${mcpApiBase}/signals`,
     getSignalsPremium: `${mcpApiBase}/signals/premium`,

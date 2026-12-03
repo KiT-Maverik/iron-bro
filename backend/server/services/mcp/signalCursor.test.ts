@@ -17,6 +17,7 @@ const position = (index: number) => ({
 });
 
 const filters = GetSignals_Input_Schema.parse({
+    idempotencyKey: '11111111-1111-4111-8111-111111111111',
     category: 'ARC',
     area: 'backend',
     size: 2,
@@ -122,7 +123,11 @@ test('both tool output contracts require metadata and reject inconsistent types'
 });
 
 test('set-only cursors can be paginated and cannot switch sets', () => {
-    const request = GetSignals_Input_Schema.parse({ setId: '00000000-0000-4000-8000-000000000044', size: 2 });
+    const request = GetSignals_Input_Schema.parse({
+        setId: '00000000-0000-4000-8000-000000000044',
+        size: 2,
+        idempotencyKey: '11111111-1111-4111-8111-111111111111',
+    });
     const cursor = makeSignalCursor(request, position(1));
     assert.deepEqual(readSignalCursor({ ...request, cursor }), position(1));
     assert.throws(

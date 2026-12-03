@@ -1,7 +1,7 @@
 import { count, eq, sql } from 'drizzle-orm';
 import {
     ReviewChecks_Table,
-    ReviewSessions_Table,
+    SignalDeliveries_Table,
     SignalSetStatistics_Table,
     SignalSets_Table,
 } from '@iron-bro/db/restricted';
@@ -12,7 +12,7 @@ const MIN_PUBLIC_CHECKS = 10;
 const MIN_PUBLIC_BUCKET = 5;
 const MIN_DECIDED_FOR_RATE = 20;
 
-/** Review outcomes are attributed only to sessions explicitly created with this setId. */
+/** Review outcomes are attributed only to deliveries explicitly issued with this setId. */
 export async function getSignalSetAnalytics(setId: string) {
     const [set] = await db
         .select({ id: SignalSets_Table.id })
@@ -41,9 +41,9 @@ export async function getSignalSetAnalytics(setId: string) {
             decided: sql<number>`count(*) filter (where ${ReviewChecks_Table.userVerdict}
             in ('confirmed','false-positive','irrelevant','trivial','spam'))`.mapWith(Number),
         })
-        .from(ReviewSessions_Table)
-        .innerJoin(ReviewChecks_Table, eq(ReviewChecks_Table.reviewSessionId, ReviewSessions_Table.id))
-        .where(eq(ReviewSessions_Table.signalSetId, setId));
+        .from(SignalDeliveries_Table)
+        .innerJoin(ReviewChecks_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
+        .where(eq(SignalDeliveries_Table.signalSetId, setId));
     const total = aggregate ?? {
         issuedChecks: 0,
         checked: 0,

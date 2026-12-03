@@ -7,3 +7,19 @@ export { registerAddSignal } from './addSignal/addSignal';
 
 export { registerGetReporterProfile } from './getReporterProfile/getReporterProfile';
 export { registerCreateReporterProfile } from './createReporterProfile/createReporterProfile';
+
+export { registerGetReviewProfiles, registerSaveReviewProfile } from './reviewProfiles/reviewProfiles';
+
+export {
+    registerGetReviewSignals,
+    registerGetReviewSession,
+    registerCompleteReviewSession,
+} from './reviewSessions/reviewSessions';
+
+export { registerGetSampledSignals } from './sampleSignals/sampleSignals';
+
+export { registerGetPrivateSets, registerSavePrivateSet, registerDeletePrivateSet } from './privateSets/privateSets';
+
+export { registerCreateReviewCiToken, registerRevokeReviewCiToken } from './reviewCiTokens/reviewCiTokens';
+
+export { registerCreateWebLoginCode } from './webLogin/webLogin';

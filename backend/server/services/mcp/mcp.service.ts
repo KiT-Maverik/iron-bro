@@ -1,8 +1,15 @@
-import { and, asc, count, eq, gt, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, eq, gt, sql } from 'drizzle-orm';
+import { createHash, randomBytes } from 'node:crypto';
+import { sampleSignals, type SamplingMode } from './sampleSignals.js';
+import { issuanceFingerprint, parseReplayResponse } from './issuanceIdempotency.js';
+import { buildSignalPredicates } from './signalPredicates.js';
 import {
     createReportRequiredError,
     ReviewChecks_Table,
+    SignalDeliveries_Table,
+    ReviewProfiles_Table,
     ReviewSessions_Table,
+    PrivateSignalSets_Table,
     SignalProposals_Table,
     Signals_Table,
     SignalStatistics_Table,
@@ -10,23 +17,26 @@ import {
     Users_Table,
     ReporterProfiles_Table,
     SignalSets_Table,
-    SignalSetMembers_Table,
     SignalSetStatistics_Table,
     syncReviewReportedState,
 } from '@iron-bro/db/restricted';
 import { technologyFacetKeys } from '@iron-bro/db/safe';
+import { z } from 'zod';
 import {
     AddSignalApi_Response_Schema,
     GetSignalsApi_Response_Schema,
     GetSignalsPremiumApi_Response_Schema,
+    GetReviewSignalsApi_Response_Schema,
+    GetSampledSignalsApi_Response_Schema,
     ReportApi_Response_Schema,
 } from '@iron-bro/contracts/api';
 import type { AddSignalApi_Request, GetSignalsApi_Request, ReportApi_Request } from '@iron-bro/contracts/api';
-import { AddSignal_Validation_Schema, Report_Validation_Schema } from '@iron-bro/contracts/mcp';
+import { AddSignal_Validation_Schema, Report_Validation_Schema, type McpSignalQuery } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { collectDeliveryIncrements, collectStatisticIncrements, selectUnreportedChecks } from './report-statistics.js';
 import { createSignalPage, readSignalCursor } from './signalCursor.js';
+import { resolveSignalFilters, type ReviewProfileFilters } from './resolveSignalFilters.js';
 import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.service.js';
 
 const projection = {
@@ -54,36 +64,6 @@ const projection = {
     reporter: Signals_Table.reporter,
 } as const;
 
-/** DB filters are parameterized. Category and set membership can be intersected. */
-const buildPredicates = (input: GetSignalsApi_Request): SQL[] => {
-    const result: SQL[] = [];
-    if (input.category) result.push(eq(Signals_Table.category, input.category));
-    if (input.area) result.push(sql`${input.area} = ANY(${Signals_Table.areas})`);
-    if (input.setId)
-        result.push(sql`EXISTS (
-    SELECT 1 FROM ${SignalSetMembers_Table}
-    WHERE ${SignalSetMembers_Table.signalId} = ${Signals_Table.id}
-    AND ${SignalSetMembers_Table.setId} = ${input.setId}::uuid
-  )`);
-    if (input.architectureStyles?.length) {
-        result.push(sql`(${Signals_Table.architectureStyles} && ${input.architectureStyles}::text[]
-      OR 'agnostic' = ANY(${Signals_Table.architectureStyles}))`);
-    }
-    const facets = input.projectContext;
-    if (facets) {
-        for (const key of technologyFacetKeys) {
-            const values = facets[key];
-            if (values === undefined || values === 'withheld' || values.length === 0) continue;
-            const column = Signals_Table[key];
-            const match = sql`${column} && ${values}::text[]`;
-            result.push(
-                key === 'languages' || key === 'frameworks' ? sql`(${match} OR 'agnostic' = ANY(${column}))` : match,
-            );
-        }
-    }
-    return result;
-};
-
 const checkIdentityExists = async (executor: typeof db, userId: string) => {
     const [user] = await executor
         .select({ id: Users_Table.id })
@@ -93,20 +73,84 @@ const checkIdentityExists = async (executor: typeof db, userId: string) => {
     if (!user) throw new McpHttpError(403, 'UNKNOWN_USER', 'MCP account is not provisioned');
 };
 
-export async function deliverSignals(input: GetSignalsApi_Request, userId: string, isPremium: boolean) {
-    if (!input.category && !input.area && !input.setId) {
-        throw new McpHttpError(400, 'FILTER_REQUIRED', 'Provide category, area, setId, or a combination');
+export async function deliverSignals(
+    input: GetSignalsApi_Request,
+    userId: string,
+    isPremium: boolean,
+    reviewSessionId?: 'new' | string,
+    sampling?: { mode?: SamplingMode; seed?: string },
+) {
+    if (!input.category && !input.area && !input.setId && !input.reviewProfileId) {
+        throw new McpHttpError(
+            400,
+            'FILTER_REQUIRED',
+            'Provide category, area, setId, or an authorized Review Profile',
+        );
     }
-    // Validate the opaque cursor and its filter binding before touching the database.
-    const after = readSignalCursor(input);
-    // The check and delivery are one transaction; the partial unique index also guards racing free requests.
+    // Standalone legacy requests keep cursor validation before DB access.
+    const standalone = input.reviewProfileId ? null : resolveSignalFilters(input);
+    const standaloneAfter = standalone ? readSignalCursor(standalone.effective) : null;
+    // Advisory lock serializes same-key races; the DB uniqueness index also enforces the invariant.
+    const { idempotencyKey: suppliedKey, ...queryIntent } = input;
+    const idempotencyKey = suppliedKey.toLowerCase();
+    const fingerprint = issuanceFingerprint({
+        queryIntent,
+        reviewSessionId: reviewSessionId ?? null,
+        isPremium,
+        sampling: sampling ?? null,
+    });
     return db.transaction(async (tx) => {
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`${userId}:${idempotencyKey}`}, 0))`);
+        const [prior] = await tx
+            .select({
+                issuanceFingerprint: SignalDeliveries_Table.issuanceFingerprint,
+                issuanceResponse: SignalDeliveries_Table.issuanceResponse,
+            })
+            .from(SignalDeliveries_Table)
+            .where(
+                and(
+                    eq(SignalDeliveries_Table.userId, userId),
+                    eq(SignalDeliveries_Table.idempotencyKey, idempotencyKey),
+                ),
+            )
+            .limit(1);
+        if (prior) {
+            if (prior.issuanceFingerprint !== fingerprint)
+                throw new McpHttpError(
+                    409,
+                    'IDEMPOTENCY_KEY_REUSED',
+                    'This idempotencyKey was used for a different delivery request; generate a new UUID',
+                );
+            if (!prior.issuanceResponse)
+                throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Original delivery receipt unavailable');
+            return parseReplayResponse(prior.issuanceResponse, isPremium, Boolean(reviewSessionId), Boolean(sampling));
+        }
+        // Serialize *different* keys for Free deliveries by account as well.
+        // Without this lock both requests may observe no pending delivery, and
+        // the loser crashes with a database unique-constraint error instead of
+        // an actionable REPORT_REQUIRED response.
+        if (!isPremium) {
+            await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`free:${userId}`}, 0))`);
+        }
         const [user] = await tx
             .select({ id: Users_Table.id })
             .from(Users_Table)
             .where(eq(Users_Table.id, userId))
             .limit(1);
         if (!user) throw new McpHttpError(403, 'UNKNOWN_USER', 'MCP account is not provisioned');
+        let logicalReview: typeof ReviewSessions_Table.$inferSelect | undefined;
+        if (reviewSessionId && reviewSessionId !== 'new') {
+            [logicalReview] = await tx
+                .select()
+                .from(ReviewSessions_Table)
+                .where(and(eq(ReviewSessions_Table.id, reviewSessionId), eq(ReviewSessions_Table.userId, userId)))
+                .for('update')
+                .limit(1);
+            if (!logicalReview) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
+            if (logicalReview.status !== 'open') throw new McpHttpError(409, 'REVIEW_CLOSED', 'Review is not open');
+            if (logicalReview.visibility === 'private' && !isPremium)
+                throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'A private review requires verified Premium');
+        }
         const [profile] = await tx
             .select({ userId: ReporterProfiles_Table.userId })
             .from(ReporterProfiles_Table)
@@ -130,12 +174,12 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
         } else {
             const [pending] = await tx
                 .select()
-                .from(ReviewSessions_Table)
+                .from(SignalDeliveries_Table)
                 .where(
                     and(
-                        eq(ReviewSessions_Table.userId, userId),
-                        eq(ReviewSessions_Table.isPremium, false),
-                        eq(ReviewSessions_Table.isReported, false),
+                        eq(SignalDeliveries_Table.userId, userId),
+                        eq(SignalDeliveries_Table.isPremium, false),
+                        eq(SignalDeliveries_Table.isReported, false),
                     ),
                 )
                 .limit(1);
@@ -149,7 +193,7 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
                     })
                     .from(ReviewChecks_Table)
                     .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
-                    .where(eq(ReviewChecks_Table.reviewSessionId, pending.id));
+                    .where(eq(ReviewChecks_Table.signalDeliveryId, pending.id));
                 const pendingChecks = checks.filter((c) => c.checkStatus === 'served');
                 const details = createReportRequiredError({
                     requestId: pending.id,
@@ -167,16 +211,90 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
             }
         }
 
-        if (input.setId) {
-            const [set] = await tx
+        // Delivery tier controls reporting obligations; account entitlement controls
+        // access to owner-private selection. Even get_signals (Free delivery) may use
+        // premium filters when the authenticated account has an active subscription.
+        let premiumSelectionVerified = isPremium;
+        const requirePremiumSelection = async (message: string) => {
+            if (premiumSelectionVerified) return;
+            const [subscription] = await tx
+                .select({ id: Subscriptions_Table.id })
+                .from(Subscriptions_Table)
+                .where(
+                    and(
+                        eq(Subscriptions_Table.userId, userId),
+                        eq(Subscriptions_Table.status, 'active'),
+                        gt(Subscriptions_Table.currentPeriodEnd, new Date()),
+                    ),
+                )
+                .limit(1);
+            if (!subscription) throw new McpHttpError(403, 'PREMIUM_REQUIRED', message);
+            premiumSelectionVerified = true;
+        };
+
+        let savedProfile: typeof ReviewProfiles_Table.$inferSelect | undefined;
+        if (input.reviewProfileId) {
+            if (!isPremium) {
+                // A Premium subscriber may use the Free tool, but profile lookup
+                // is never granted based on the submitted UUID alone.
+                await requirePremiumSelection('Verified Premium required to use a Review Profile');
+            }
+            [savedProfile] = await tx
+                .select()
+                .from(ReviewProfiles_Table)
+                .where(and(eq(ReviewProfiles_Table.id, input.reviewProfileId), eq(ReviewProfiles_Table.userId, userId)))
+                .limit(1);
+            if (!savedProfile) throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
+        }
+        const defaults = savedProfile
+            ? ({
+                  ...savedProfile.config,
+                  size: savedProfile.config.defaultSize,
+              } as ReviewProfileFilters)
+            : undefined;
+        const { effective, includeEffectiveFilters } = resolveSignalFilters(input, defaults);
+        const hasStackFilter =
+            effective.architectureStyles?.length ||
+            Object.values(effective.projectContext ?? {}).some((value) => Array.isArray(value) && value.length > 0);
+        if (!effective.category && !effective.area && !effective.setId && !(savedProfile && hasStackFilter)) {
+            throw new McpHttpError(
+                400,
+                'FILTER_REQUIRED',
+                'Choose category, area, setId or an authorized profile with stack filters',
+            );
+        }
+        const cursorFilters = {
+            ...effective,
+            ...(savedProfile ? { profileFingerprint: `${savedProfile.id}:${savedProfile.revision}` } : {}),
+        };
+        const after = savedProfile ? readSignalCursor(cursorFilters) : standaloneAfter;
+
+        let privateSetId: string | null = null;
+        if (effective.setId) {
+            const [curated] = await tx
                 .select({ id: SignalSets_Table.id })
                 .from(SignalSets_Table)
-                .where(eq(SignalSets_Table.id, input.setId))
+                .where(eq(SignalSets_Table.id, effective.setId))
                 .limit(1);
-            if (!set)
-                throw new McpHttpError(404, 'SET_NOT_FOUND', 'Signal set not found; call get_sets to discover IDs');
+            if (!curated) {
+                if (!z.uuid().safeParse(effective.setId).success)
+                    throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
+                const [owned] = await tx
+                    .select({ id: PrivateSignalSets_Table.id })
+                    .from(PrivateSignalSets_Table)
+                    .where(
+                        and(
+                            eq(PrivateSignalSets_Table.id, effective.setId),
+                            eq(PrivateSignalSets_Table.userId, userId),
+                        ),
+                    )
+                    .limit(1);
+                if (!owned) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
+                await requirePremiumSelection('Verified Premium required for private sets');
+                privateSetId = owned.id;
+            }
         }
-        const predicates = buildPredicates(input);
+        const predicates = buildSignalPredicates(effective, privateSetId);
         // Exact matching count ignores the cursor. It is a live count, not a frozen catalog snapshot.
         const [totals] = await tx
             .select({ totalMatches: count() })
@@ -185,7 +303,7 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
         const totalMatches = totals?.totalMatches ?? 0;
 
         // Keyset pagination: one extra row proves that a next page exists without OFFSET.
-        const size = input.size ?? 10;
+        const size = effective.size ?? 10;
         const pagePredicates = after
             ? [
                   ...predicates,
@@ -193,26 +311,125 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
                   > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`,
               ]
             : predicates;
-        const rows = await tx
-            .select(projection)
-            .from(Signals_Table)
-            .where(and(...pagePredicates))
-            .orderBy(asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id))
-            .limit(size + 1);
-        const { signals, pagination } = createSignalPage(input, rows, totalMatches);
+        const selectPage = () =>
+            tx
+                .select(projection)
+                .from(Signals_Table)
+                .where(and(...pagePredicates))
+                .orderBy(asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id))
+                .limit(size + 1);
+        let signals: Awaited<ReturnType<typeof selectPage>>;
+        let pagination: { totalMatches: number; hasMore: boolean; nextCursor: string | null };
+        let samplingMetadata: ReturnType<typeof sampleSignals> | undefined;
+        if (sampling) {
+            if (!isPremium) throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'Sampling requires verified Premium');
+            if (totalMatches > 20000)
+                throw new McpHttpError(
+                    413,
+                    'SAMPLING_SCOPE_TOO_LARGE',
+                    'Narrow the sampling candidate pool before requesting sampling',
+                );
+            const candidates = await tx
+                .select(projection)
+                .from(Signals_Table)
+                .where(and(...predicates))
+                .orderBy(asc(Signals_Table.id));
+            const history = await tx
+                .select({
+                    signalId: ReviewChecks_Table.signalId,
+                    checkStatus: ReviewChecks_Table.checkStatus,
+                    finding: ReviewChecks_Table.finding,
+                    userVerdict: ReviewChecks_Table.userVerdict,
+                    checkedAt: ReviewChecks_Table.checkedAt,
+                })
+                .from(ReviewChecks_Table)
+                .innerJoin(SignalDeliveries_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
+                .where(
+                    and(
+                        eq(SignalDeliveries_Table.userId, userId),
+                        ...(savedProfile ? [eq(SignalDeliveries_Table.reviewProfileId, savedProfile.id)] : []),
+                    ),
+                );
+            const issued = logicalReview
+                ? await tx
+                      .select({ signalId: ReviewChecks_Table.signalId })
+                      .from(ReviewChecks_Table)
+                      .innerJoin(
+                          SignalDeliveries_Table,
+                          eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id),
+                      )
+                      .where(eq(SignalDeliveries_Table.reviewSessionId, logicalReview.id))
+                : [];
+            const requestedMode = sampling.mode ?? savedProfile?.config.defaultMode ?? 'random';
+            samplingMetadata = sampleSignals(
+                candidates,
+                history,
+                requestedMode,
+                size,
+                sampling.seed ?? randomBytes(16).toString('hex'),
+                new Set(issued.map((c) => c.signalId)),
+                Boolean(effective.category),
+            );
+            const byId = new Map(candidates.map((s) => [s.id, s]));
+            signals = samplingMetadata.ids.flatMap((id) => {
+                const row = byId.get(id);
+                return row ? [row] : [];
+            });
+            pagination = { totalMatches, hasMore: false, nextCursor: null };
+        } else {
+            const rows = await selectPage();
+            ({ signals, pagination } = createSignalPage(cursorFilters, rows, totalMatches));
+        }
 
         // An empty page must not create an unreportable free review session.
         if (!signals.length)
-            throw new McpHttpError(404, 'NO_SIGNALS', 'No signals remain for the selected filters and cursor');
+            throw new McpHttpError(
+                404,
+                sampling ? 'SAMPLING_EXHAUSTED' : 'NO_SIGNALS',
+                sampling
+                    ? 'No eligible signals remain for the requested sampling mode and review'
+                    : 'No signals remain for the selected filters and cursor',
+            );
 
+        let sharePath: string | undefined;
+        if (reviewSessionId === 'new') {
+            const token = isPremium ? null : randomBytes(32).toString('hex');
+            const [created] = await tx
+                .insert(ReviewSessions_Table)
+                .values({
+                    userId,
+                    reviewProfileId: savedProfile?.id ?? null,
+                    createdTier: isPremium ? 'premium' : 'free',
+                    profileSnapshot: savedProfile ? { ...savedProfile.config, revision: savedProfile.revision } : null,
+                    visibility: isPremium ? 'private' : 'unlisted',
+                    shareTokenHash: token ? createHash('sha256').update(token).digest('hex') : null,
+                })
+                .returning();
+            if (!created) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not create logical review');
+            logicalReview = created;
+            if (token) sharePath = `/reviews/share/${token}`;
+        }
         const [session] = await tx
-            .insert(ReviewSessions_Table)
-            .values({ userId, isPremium, signalSetId: input.setId ?? null })
-            .returning({ id: ReviewSessions_Table.id });
+            .insert(SignalDeliveries_Table)
+            .values({
+                userId,
+                isPremium,
+                idempotencyKey,
+                issuanceFingerprint: fingerprint,
+                signalSetId: privateSetId ? null : (effective.setId ?? null),
+                reviewSessionId: logicalReview?.id ?? null,
+                reviewProfileId: savedProfile?.id ?? null,
+                selectionSnapshot: {
+                    filters: effective,
+                    profileRevision: savedProfile?.revision ?? null,
+                    ...(samplingMetadata ? { sampling: samplingMetadata } : {}),
+                },
+            })
+            .returning({ id: SignalDeliveries_Table.id });
         if (!session) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not create review session');
         await tx.insert(ReviewChecks_Table).values(
             signals.map((s) => ({
-                reviewSessionId: session.id,
+                signalDeliveryId: session.id,
                 signalId: s.id,
             })),
         );
@@ -229,21 +446,55 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
                 ],
                 set: { count: sql`${SignalStatistics_Table.count} + excluded.count` },
             });
-        const result = { requestId: session.id, isPremium, signals, pagination, hasReporterProfile };
-        const validated = isPremium
-            ? GetSignalsPremiumApi_Response_Schema.parse(result)
-            : GetSignalsApi_Response_Schema.parse(result);
-        if (input.setId) {
+        const { cursor: _cursor, ...expandedFilters } = effective;
+        const result = {
+            requestId: session.id,
+            isPremium,
+            signals,
+            pagination,
+            hasReporterProfile,
+            ...(includeEffectiveFilters ? { effectiveFilters: expandedFilters } : {}),
+            ...(logicalReview ? { reviewSessionId: logicalReview.id } : {}),
+            ...(sharePath ? { sharePath } : {}),
+            ...(samplingMetadata
+                ? {
+                      sampling: {
+                          requestedMode: samplingMetadata.requestedMode,
+                          effectiveMode: samplingMetadata.effectiveMode,
+                          seed: samplingMetadata.seed,
+                          candidateCount: samplingMetadata.candidateCount,
+                          eligibleCount: samplingMetadata.eligibleCount,
+                          excludedCount: samplingMetadata.excludedCount,
+                          fallbackReason: samplingMetadata.fallbackReason,
+                      },
+                  }
+                : {}),
+        };
+        const validated = samplingMetadata
+            ? GetSampledSignalsApi_Response_Schema.parse(result)
+            : logicalReview
+              ? GetReviewSignalsApi_Response_Schema.parse(result)
+              : isPremium
+                ? GetSignalsPremiumApi_Response_Schema.parse(result)
+                : GetSignalsApi_Response_Schema.parse(result);
+        if (effective.setId && !privateSetId) {
             // Count each successfully issued page, without agent/session/cursor deduplication.
             // The upsert shares the delivery transaction and increments atomically.
             await tx
                 .insert(SignalSetStatistics_Table)
-                .values({ setId: input.setId, deliveryCount: 1 })
+                .values({ setId: effective.setId!, deliveryCount: 1 })
                 .onConflictDoUpdate({
                     target: SignalSetStatistics_Table.setId,
                     set: { deliveryCount: sql`${SignalSetStatistics_Table.deliveryCount} + 1` },
                 });
         }
+        // Replayed response is non-secret; never store an unlisted sharePath in plaintext.
+        const receipt = { ...validated } as Record<string, unknown>;
+        delete receipt.sharePath;
+        await tx
+            .update(SignalDeliveries_Table)
+            .set({ issuanceResponse: receipt })
+            .where(eq(SignalDeliveries_Table.id, session.id));
         return validated;
     });
 }
@@ -251,10 +502,29 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
 export async function saveReport(raw: ReportApi_Request, userId: string) {
     const input = Report_Validation_Schema.parse(raw);
     return db.transaction(async (tx) => {
+        // Match the lock order used by completeReviewSession/cancelReview:
+        // logical review row first, then delivery. Otherwise simultaneous report
+        // and finalize can deadlock (delivery -> review vs review -> delivery).
+        const [locator] = await tx
+            .select({ reviewSessionId: SignalDeliveries_Table.reviewSessionId })
+            .from(SignalDeliveries_Table)
+            .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(SignalDeliveries_Table.userId, userId)))
+            .limit(1);
+        if (!locator) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found for authenticated account');
+        if (locator.reviewSessionId) {
+            const [logicalReview] = await tx
+                .select({ status: ReviewSessions_Table.status })
+                .from(ReviewSessions_Table)
+                .where(eq(ReviewSessions_Table.id, locator.reviewSessionId))
+                .for('update')
+                .limit(1);
+            if (logicalReview?.status !== 'open')
+                throw new McpHttpError(409, 'REVIEW_CLOSED', 'Finalized reviews cannot accept new reports');
+        }
         const [session] = await tx
             .select()
-            .from(ReviewSessions_Table)
-            .where(and(eq(ReviewSessions_Table.id, input.requestId), eq(ReviewSessions_Table.userId, userId)))
+            .from(SignalDeliveries_Table)
+            .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(SignalDeliveries_Table.userId, userId)))
             .for('update')
             .limit(1);
         if (!session) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found for authenticated account');
@@ -262,7 +532,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
         const checks = await tx
             .select()
             .from(ReviewChecks_Table)
-            .where(eq(ReviewChecks_Table.reviewSessionId, session.id));
+            .where(eq(ReviewChecks_Table.signalDeliveryId, session.id));
         const issued = new Map(checks.map((c) => [c.signalId, c]));
         if (input.checks.some((c) => !issued.has(c.signalId))) {
             throw new McpHttpError(400, 'UNKNOWN_CHECK', 'Report references a signal not issued in this review');
@@ -289,7 +559,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
                 })
                 .where(
                     and(
-                        eq(ReviewChecks_Table.reviewSessionId, session.id),
+                        eq(ReviewChecks_Table.signalDeliveryId, session.id),
                         eq(ReviewChecks_Table.signalId, check.signalId),
                         eq(ReviewChecks_Table.checkStatus, 'served'),
                     ),
@@ -317,22 +587,22 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
         // First disclosure wins for every facet and company too. Later partial calls may
         // fill missing values but must never replace information the user already sent.
         await tx
-            .update(ReviewSessions_Table)
+            .update(SignalDeliveries_Table)
             .set({
                 projectContext: { ...input.projectContext, ...session.projectContext },
                 company: session.company ?? input.company ?? null,
             })
-            .where(eq(ReviewSessions_Table.id, session.id));
+            .where(eq(SignalDeliveries_Table.id, session.id));
         await syncReviewReportedState(tx, session.id);
         const [updated] = await tx
             .select()
-            .from(ReviewSessions_Table)
-            .where(eq(ReviewSessions_Table.id, session.id))
+            .from(SignalDeliveries_Table)
+            .where(eq(SignalDeliveries_Table.id, session.id))
             .limit(1);
         const statuses = await tx
             .select({ status: ReviewChecks_Table.checkStatus })
             .from(ReviewChecks_Table)
-            .where(eq(ReviewChecks_Table.reviewSessionId, session.id));
+            .where(eq(ReviewChecks_Table.signalDeliveryId, session.id));
         if (!updated) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Report state missing');
 
         const reportedChecks = statuses.filter((c) => c.status !== 'served').length;
