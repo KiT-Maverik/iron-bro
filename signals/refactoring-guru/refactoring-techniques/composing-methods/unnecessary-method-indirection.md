@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.3 p. 573 — inline trivial forwarding routines"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Inline Method"
     link: https://refactoring.guru/inline-method
   - title: "Clean Code (2nd ed.), Chapter 10 — One Thing: meaningful extraction, entanglement and strategic inlining, pp. 212–217, 239–240"

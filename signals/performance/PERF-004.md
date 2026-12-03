@@ -6,6 +6,8 @@ source: ai
 basis: literature-derived
 categories: ["performance","backend","architecture"]
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 26 §26.3 pp. 628–629 — caching adds overhead and only benefits sufficiently repeated work"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Michael T. Nygard, Release It! (1st ed., 2007), Ch. 10, §10.2 (Use Caching Carefully)"
     link: "https://openlibrary.org/books/OL8592978M/Release_It%21"
 reporter: null

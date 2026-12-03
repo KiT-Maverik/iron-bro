@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 8, §8.2, pp. 189–193 — assert meaningful internal invariants; Ch. 12, §12.6, pp. 304–306; Ch. 15, §15.2, pp. 361–364 — unexpected enum/switch variants"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Introduce Assertion"
     link: https://refactoring.guru/introduce-assertion
 reporter: null

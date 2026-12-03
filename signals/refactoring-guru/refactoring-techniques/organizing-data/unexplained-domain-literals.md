@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 7, introductory routine case, p. 163; Ch. 10, §10.6, pp. 252–254; Ch. 12, §§12.1 and 12.7 (pp. 292–293, 307–310); Ch. 24 §24.3 pp. 571–572 — replacing meaningful magic numbers"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Replace Magic Number with Symbolic Constant"
     link: https://refactoring.guru/replace-magic-number-with-symbolic-constant
 reporter: null

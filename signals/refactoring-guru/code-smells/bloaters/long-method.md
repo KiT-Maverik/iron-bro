@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 7, §§7.1–7.4, pp. 161–175 — routine complexity, cohesion, and length trade-offs; Ch. 24 §24.2 p. 565 — long routines with unrelated responsibilities"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Long Method"
     link: https://refactoring.guru/smells/long-method
   - title: "Refactoring.Guru — Extract Method"

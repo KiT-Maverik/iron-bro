@@ -13,6 +13,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 32 §32.4 pp. 785–786; §32.5 p. 806 — incorrect and outdated comments"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Chapter 16, Sections 16.2–16.6"
     link: https://web.stanford.edu/~ouster/cgi-bin/book.php
 reporter: null

@@ -16,6 +16,8 @@ supportingPublications:
     link: https://refactoring.guru/smells/parallel-inheritance-hierarchies
   - title: "Refactoring.Guru — Bridge"
     link: https://refactoring.guru/design-patterns/bridge
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.2 p. 566 — parallel subclass hierarchies"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

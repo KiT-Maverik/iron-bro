@@ -20,6 +20,8 @@ supportingPublications:
     link: https://refactoring.guru/replace-data-value-with-object
   - title: "Refactoring.Guru — Replace Type Code with Class"
     link: https://refactoring.guru/replace-type-code-with-class
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.2 p. 567 — primitive domain values lacking distinct type"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

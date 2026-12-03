@@ -34,6 +34,8 @@ supportingPublications:
     link: https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/same-type-params.md
   - title: "Refactoring.Guru — Builder"
     link: https://refactoring.guru/design-patterns/builder
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 7, §7.5, pp. 174–180 — parameter abstraction and coordination; Ch. 13, §13.1, pp. 322–323 — meaningful structured parameter groups; Ch. 24 §24.2 pp. 566, 568–569 — long signatures and manual call preparation"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

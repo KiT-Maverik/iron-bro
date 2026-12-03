@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.2 p. 566 — coordinated changes across classes"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Shotgun Surgery"
     link: https://refactoring.guru/smells/shotgun-surgery
   - title: "Clean Architecture (Robert C. Martin), Chapter 27 — The Kitty Problem; Component-Based Services (supplied PDF pp. 187–191, Figures 27.1–27.4)"

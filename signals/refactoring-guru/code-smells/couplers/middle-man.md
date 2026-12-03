@@ -28,6 +28,8 @@ supportingPublications:
     link: https://refactoring.guru/design-patterns/facade
   - title: "Refactoring.Guru — Proxy"
     link: https://refactoring.guru/design-patterns/proxy
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.2 p. 567 — intermediary only forwards calls"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

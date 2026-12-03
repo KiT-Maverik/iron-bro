@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.2 p. 566 — separate change drivers inside one class"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Divergent Change"
     link: https://refactoring.guru/smells/divergent-change
   - title: "Clean Architecture (Robert C. Martin), Chapter 7 — SRP; Employee Class and Actor-Specific Changes (supplied PDF pp. 64–69, Figures 7.1–7.5)"

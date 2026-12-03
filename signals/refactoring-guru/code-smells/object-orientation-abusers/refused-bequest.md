@@ -24,6 +24,8 @@ supportingPublications:
     link: https://www.pearson.com/en-us/subject-catalog/p/clean-architecture-a-craftsmans-guide-to-software-structure-and-design/P200000009528/9780134494166
   - title: "Refactoring.Guru — Template Method"
     link: https://refactoring.guru/design-patterns/template-method
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 6, §6.3, pp. 144–147 — Liskov substitutability and inheritance contract; Ch. 24 §24.2 pp. 567–568 — subclass inherits mostly unused capabilities"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

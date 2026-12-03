@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.3 p. 574 — separate queries from state-changing commands"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Separate Query from Modifier"
     link: https://refactoring.guru/separate-query-from-modifier
   - title: "Clean Code (2nd ed.), Chapter 8 — Function Heuristics: Command Query Separation and acknowledged exceptions, pp. 164–165"

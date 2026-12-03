@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24 §24.3 p. 577 — align navigation direction with actual usage"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Change Unidirectional Association to Bidirectional"
     link: https://refactoring.guru/change-unidirectional-association-to-bidirectional
   - title: "Refactoring.Guru — Change Bidirectional Association to Unidirectional"

@@ -16,6 +16,8 @@ supportingPublications:
     link: https://refactoring.guru/split-temporary-variable
   - title: "Dan Vanderkam, Effective TypeScript (2nd ed., 2024), Item 19 — Use Different Variables for Different Types"
     link: https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/one-var-one-type.md
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 10, §10.8, pp. 255–257 — one variable per semantic role; Ch. 24 §24.3 p. 571 — split variables by semantic use"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

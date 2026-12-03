@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 13, §13.1, pp. 319–323 — semantically related data traveling together; Ch. 24 §24.2 p. 566 — repeated related data items"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Data Clumps"
     link: https://refactoring.guru/smells/data-clumps
   - title: "Refactoring.Guru — Introduce Parameter Object"

@@ -36,6 +36,8 @@ supportingPublications:
     link: https://refactoring.guru/design-patterns/strategy
   - title: "Refactoring.Guru — Visitor"
     link: https://refactoring.guru/design-patterns/visitor
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 15, §§15.1–15.2, pp. 358–363 — conditional chains, case dispatch and validity; Ch. 18 §§18.1–18.2 pp. 411–422 — data-driven dispatch instead of multiplying case policies; Ch. 24 §24.2 p. 566 — parallel type-dispatch changes"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

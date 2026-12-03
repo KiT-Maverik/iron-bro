@@ -17,6 +17,8 @@ supportingPublications:
     link: "https://www.manning.com/books/secure-by-design"
   - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Ch. 5, Sections 5.1-5.2 and 5.6"
     link: https://web.stanford.edu/~ouster/cgi-bin/book.php
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 6, §§6.1–6.2, pp. 127–129, 139–140 — exposed mutable representation"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

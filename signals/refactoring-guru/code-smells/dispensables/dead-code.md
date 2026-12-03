@@ -12,6 +12,8 @@ ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
+  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 10, §10.8, p. 257 — unused variables; Ch. 24 §24.3 p. 573 — eliminate unused parameters"
+    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
   - title: "Refactoring.Guru — Dead Code"
     link: https://refactoring.guru/smells/dead-code
   - title: "Refactoring.Guru — Remove Parameter"
