@@ -8,3 +8,10 @@ const publication = {
     url: 'https://www.andrewconnell.com/articles/ai-coding-agent-mistakes-lessons-learned/',
 } satisfies PublicationSeed;
 export default publication;
+/** Additional Agent 8 citation source(s) for the same publication:
+ * signals/corporate-articles/CA-002.md
+ * signals/corporate-articles/CA-003.md
+ * signals/corporate-articles/CA-004.md
+ * signals/corporate-articles/CA-005.md
+ * signals/corporate-articles/CA-006.md
+ */

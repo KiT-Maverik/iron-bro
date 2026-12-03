@@ -17,3 +17,6 @@ const publication = {
 } satisfies PublicationSeed;
 
 export default publication;
+/** Additional Agent 8 citation source(s) for the same publication:
+ * signals/corporate-articles/CA-029.md
+ */
