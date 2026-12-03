@@ -9,7 +9,7 @@ const signal = {
     summary: "Untrusted values enter an operational logging format without effective structural encoding or limits, letting input alter record meaning or downstream log processing.",
     source: "ai",
     category: SignalCategoryCode.SEC,
-    areas: ["observability","backend"],
+    areas: ["backend","tooling"],
     architectureStyles: [],
     languages: [],
     frameworks: [],
