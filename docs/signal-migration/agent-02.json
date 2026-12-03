@@ -107,7 +107,7 @@
     "signals/philosophy-software-design/APSD-012.md",
     "signals/philosophy-software-design/APSD-013.md"
   ],
-  "outputRule": "Mirror pinned signals/<relative-path>.md to db-migrations/signals/<relative-path>.ts; import Signal_Insert and SignalCategoryCode; omit DB-owned id, index and any stored code; require named export signalSetIds typed with SignalSet_Insert['id'][], referencing valid existing set-seed imports or [] when unsupported; preserve extra historical annotations in <stem>.notes.md.",
-  "prerequisites": "Only begin after PR #86 and PR #87 merged into develop and integration branch synchronized; always follow post-#86 contracts and PR #85's README.",
-  "membershipRule": "Review supportingPublications and provenance for every source, match any of 21 books/29 company/6 standards sets, and add underlying Robert C. Martin book memberships. Do not manually duplicate Uncle Bob umbrella; importer derives union. Never edit shared set files."
+  "outputRule": "Mirror assigned signals/<relative-path>.md to db-migrations/signals/<relative-path>.ts. Typed default export Signal_Insert without DB-generated id/index/code. Also export named signalSetSlugs as readonly SignalSetSlug[] from #88 registry; may be [] or multiple justified set slugs. NEVER type/author set UUIDs or edit shared set seeds. Preserve out-of-schema notes in <stem>.notes.md.",
+  "prerequisites": "Do not start until PR #86 and PR #88 are implemented, merged into develop and integrated here; PR #87 is already merged. Use the actual post-merge Signal_Insert and canonical SignalSetSlug registry.",
+  "membershipRule": "For every source inspect supportingPublications and provenance; choose all evidenced book/company/standards set slugs from single canonical registry. One signal can belong to many Signal Sets; no duplicate slugs. Set IDs and signal IDs are PostgreSQL-generated; importer resolves relationships. The Uncle Bob aggregate is derived from applicable Robert C. Martin book sets; do not tag umbrella manually."
 }

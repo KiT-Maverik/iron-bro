@@ -184,10 +184,11 @@
     }
   ],
   "prerequisites": {
-    "publishedSignalIdentity": "PR #86 must be implemented, merged and synchronized before worker branches",
-    "uncleBobAggregate": "PR #87 must be merged and synchronized before worker branches"
+    "publishedSignalIdentity": "PR #86 must be implemented, merged and this integration branch synchronized before worker branches",
+    "signalSetRegistryAndDatabaseAudit": "PR #88 must implement DB-generated Set UUIDs, canonical SignalSetSlug map and full DB-table/API generated-field audit; merge and synchronize before agent branches",
+    "uncleBobAggregate": "PR #87 already merged; registry must contain unclebob-signals"
   },
-  "seedContract": "Use Signal_Insert after PR #86: OMIT id, index, code. category = SignalCategoryCode enum (AIE/ARC/...). areas nonempty. Export typed signalSetIds based on verified supporting publications.",
-  "membershipContract": "Each seed has named export signalSetIds typed as SignalSet_Insert['id'][]; use ids from existing signal-set seed imports, [] if no verified matching set. Do not edit shared set files; importer resolves inserted UUIDs; Uncle Bob aggregate = union of relevant book sets.",
+  "seedContract": "Use post-#86 Signal_Insert: OMIT PostgreSQL-generated id, index and persisted code; choose SignalCategoryCode (AIE/ARC...), areas and full content. Named export signalSetSlugs typed with post-#88 readonly SignalSetSlug[], separate from Signal_Insert.",
+  "membershipContract": "Every source has zero, one or multiple evidence-backed Signal Set slugs; use canonical PR #88 registry keys, [] when no supported set. Never reference/manual-generate UUIDs or edit shared set files. Importer resolves DB-returned set and signal UUIDs, writes deduplicated many-to-many links; Uncle Bob aggregate is union of underlying author books.",
   "legacyIdentityNote": "Legacy source IDs and CA-001..009 collisions are provenance only, not inserted IDs."
 }
