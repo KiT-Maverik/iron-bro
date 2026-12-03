@@ -30,7 +30,7 @@ function readCursorPayload(cursor: string) {
 }
 
 /** A cursor binds the last position to the category, area and set selection. */
-export const SignalListCursor_Schema = z.string().min(4).max(1024).refine((cursor) => {
+export const SignalListCursor_Schema = z.string().min(4).max(4096).refine((cursor) => {
     try {
         readCursorPayload(cursor);
         return true;

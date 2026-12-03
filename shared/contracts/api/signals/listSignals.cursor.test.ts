@@ -15,7 +15,7 @@ const filters = { category: 'ARC' as const, area: 'backend' as const, setId: 'cl
 test('HTTP cursor round-trip preserves UUID position and filter binding, not a signal identity', () => {
     const cursor = makeListCursor(signal, filters);
     assert.ok(cursor.startsWith('v1.'));
-    assert.ok(cursor.length < 1024);
+    assert.ok(cursor.length < 4096);
     assert.deepEqual(parseListCursor(cursor, filters), signal);
     assert.equal(ListSignals_Input_Schema.safeParse({ ...filters, cursor }).success, true);
     assert.equal(ListSignals_Input_Schema.safeParse({ ...filters, limit: 50, cursor }).success, true);
@@ -34,7 +34,7 @@ test('HTTP cursor refuses any changed filter combination or malformed position',
     for (const input of invalid) {
         assert.equal(ListSignals_Input_Schema.safeParse(input).success, false);
     }
-    assert.equal(SignalListCursor_Schema.safeParse('x'.repeat(1025)).success, false);
+    assert.equal(SignalListCursor_Schema.safeParse('x'.repeat(4097)).success, false);
     assert.throws(() => parseListCursor(cursor, { ...filters, setId: 'different-set' }));
 });
 

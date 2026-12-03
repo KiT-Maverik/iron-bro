@@ -17,7 +17,7 @@
         "modules:reinstall": "rm -rf node_modules && npm install",
         "modules:uninstall": "npm uninstall",
         "modules:update": "npm update",
-        "test": "tsx --test mcp/*.test.ts api/reporters.test.ts api/books.test.ts"
+        "test": "tsx --test mcp/*.test.ts api/reporters.test.ts api/books.test.ts api/signals/*.test.ts"
     },
     "dependencies": {
         "@iron-bro/db": "^0.1.0",
