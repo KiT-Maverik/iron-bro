@@ -34,8 +34,11 @@ export const AddSignal_Input_Schema = authoring
         source: authoring.shape.source.describe(
             'Use human only when genuinely raised or confirmed by a human; otherwise use ai. Do not fabricate provenance.',
         ),
-        categories: authoring.shape.categories.describe(
-            'Controlled domain categories. Select applicable values from the catalog taxonomy.',
+        category: authoring.shape.category.describe(
+            'One primary problem category. If no category fits, explain the taxonomy gap and propose a new one to the human before submitting; never force a poor match.',
+        ),
+        areas: authoring.shape.areas.describe(
+            'Required non-empty set of review surfaces. Use cross-cutting alone only when not limited to a specific area. If no area fits, recommend a new area to the human before submitting.',
         ),
         architectureStyles: authoring.shape.architectureStyles.describe(
             'Optional architectural applicability. Suggested values: monolith, modular-monolith, microservices, microfrontends, serverless, event-driven, other (for known but unlisted styles), and agnostic. Empty or omitted means not classified, NOT universal. Use agnostic alone when the signal truly applies across architectural styles.',
@@ -81,7 +84,7 @@ export const AddSignal_Input_Schema = authoring
             ),
     })
     .describe(
-        'Propose a NEW candidate engineering signal for editorial review. This does not publish a signal. Check for duplicates, support it with evidence when possible, and explicitly decide on supporting publications and whether to link this proposal to the authenticated reporter account.',
+        'Propose a NEW candidate engineering signal for editorial review. This does not publish a signal. Check for duplicates and taxonomy fit; if no category/area fits, propose an extension to the human instead of misclassifying. Support with evidence when possible and explicitly decide on supporting publications and whether to link this proposal to the authenticated reporter account.',
     );
 
 // Enforce compatibility with the table-inferred insert data; server-only keys excluded.
