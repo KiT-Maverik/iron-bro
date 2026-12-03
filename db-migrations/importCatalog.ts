@@ -201,6 +201,9 @@ export async function importReviewedCatalog(
                     .update(Publications_Table)
                     .set({
                         ...metadata,
+                        // An omitted editorial URL is not a deletion request. Retain the
+                        // canonical (type, URL) identity and all existing source links.
+                        url: metadata.url ?? stored.url,
                         year: metadata.year ?? stored.year,
                         publisher: metadata.publisher ?? stored.publisher,
                         authors: metadata.authors ?? stored.authors,
