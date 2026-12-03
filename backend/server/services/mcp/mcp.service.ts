@@ -233,7 +233,7 @@ export async function deliverSignals(
         // Keyset pagination: one extra row proves that a next page exists without OFFSET.
         const size = effective.size ?? 10;
         const pagePredicates = after ? [...predicates, gt(Signals_Table.id, after)] : predicates;
-        let signals: Array<typeof Signals_Table.$inferSelect extends never ? never : typeof projection extends never ? never : unknown>;
+        let signals: Array<{ id: string }> = [];
         let pagination: { totalMatches: number; hasMore: boolean; nextCursor: string | null };
         let samplingMetadata: ReturnType<typeof sampleSignals> | undefined;
         if (sampling) {

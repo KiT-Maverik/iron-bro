@@ -13,7 +13,7 @@ const checked = (signalId: string, finding: string, userVerdict: string | null =
     ({ signalId, finding, userVerdict, checkStatus: 'checked', checkedAt: new Date('2026-01-01') });
 
 test('seeded random deterministic within a frozen candidate pool, unique and not ordered by ID', () => {
-    const a = sampleSignals(candidates,'random' as never, 'random',3,'seed');
+    const a = sampleSignals(candidates, [], 'random', 3, 'seed');
     const b = sampleSignals(candidates,[],'random',3,'seed');
     assert.deepEqual(a.ids,b.ids);
     assert.equal(new Set(a.ids).size,3);

@@ -1,4 +1,5 @@
 import { and, eq } from 'drizzle-orm';
+import { createHash } from 'node:crypto';
 import { ReviewChecks_Table, ReviewSessions_Table, SignalDeliveries_Table } from '@iron-bro/db/restricted';
 import { GetReviewSession_Output_Schema } from '@iron-bro/contracts/mcp';
 import type { GetReviewSession_Input, CompleteReviewSession_Input } from '@iron-bro/contracts/mcp';
@@ -87,4 +88,27 @@ export async function completeReviewSession(input: CompleteReviewSession_Input, 
         if (!finished) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Review could not be completed');
         return GetReviewSession_Output_Schema.parse({ review: summary(finished, metrics) });
     });
+}
+
+/**
+ * Capability-only public report projection: no identity, private set, profile,
+ * repository metadata or raw notes; unpublished/private sessions always 404.
+ */
+export async function getPublicReviewSummary(token: string) {
+    if (!/^[a-f0-9]{64}$/.test(token)) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Report not found');
+    const digest = createHash('sha256').update(token).digest('hex');
+    const [row] = await db.select().from(ReviewSessions_Table).where(and(
+        eq(ReviewSessions_Table.shareTokenHash, digest),
+        eq(ReviewSessions_Table.visibility, 'unlisted'),
+    )).limit(1);
+    if (!row) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Report not found');
+    const metrics: Metrics = row.status === 'completed' && row.resultsSnapshot
+        ? row.resultsSnapshot as Metrics
+        : await db.transaction(async (tx) => loadMetrics(tx, row.id));
+    return {
+        status: row.status,
+        createdAt: row.createdAt.toISOString(),
+        completedAt: row.completedAt?.toISOString() ?? null,
+        ...metrics,
+    };
 }

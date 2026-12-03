@@ -1,4 +1,5 @@
 import express from 'express';
+import { shareReviewRouter } from './routes/visitor/reviews/shareReview.js';
 import { apiModule } from '@iron-bro/api';
 import { mcpApiBase } from '@iron-bro/api/mcp';
 import { listSignalsRouter, getSignalRouter, statisticsRouter } from './routes/visitor/signals/index.js';
@@ -29,6 +30,7 @@ export const createApp = () => {
         setAnalyticsRouter,
         booksRouter,
     );
+    app.use(shareReviewRouter);
     app.use(mcpApiBase, mcpRouter);
     app.use(apiModule.user, reporterProfileRouter);
     return app;
