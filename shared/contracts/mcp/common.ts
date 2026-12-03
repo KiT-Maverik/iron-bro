@@ -129,11 +129,6 @@ export const McpSignal_Schema = signalFields
             'Potential remedy if the signal is relevant and verified.',
         ),
         exceptions: signalFields.shape.exceptions.describe('Conditions where the flagged practice may be reasonable.'),
-        supportingPublications: z
-            .array(McpPublication_Schema)
-            .min(signalConstraints.supportingPublications.minItems)
-            .nullable()
-            .describe('Supporting publication citations, or null if none were disclosed. Not proof of endorsement.'),
         reporter: McpReporter_Schema.nullable().describe(
             'Consented, self-reported signal discoverer and LinkedIn profile, or null. Never treat as verified identity.',
         ),
@@ -161,9 +156,8 @@ type SignalMcpProjection = Pick<
     | 'detection'
     | 'remediation'
     | 'exceptions'
-    | 'supportingPublications'
     | 'reporter'
-> & { code: string };
+> & { code: string; supportingPublications: z.infer<typeof McpPublication_Schema>[] };
 
 // Compile-time compatibility with the actual database record.
 export const McpSignalDatabaseProjection: z.ZodType<SignalMcpProjection> = McpSignal_Schema;

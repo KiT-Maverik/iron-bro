@@ -7,7 +7,7 @@ import type { ReviewSessionStatistic_Insert } from '@iron-bro/db/safe';
 import { db } from '../../lib/postgres.js';
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
-type Bucket = Omit<ReviewSessionStatistic_Insert, 'reviewSessionId'>;
+type Bucket = { parameter: ReviewSessionStatistic_Insert['parameter']; value: string; count: number };
 type Reported = {
     checkStatus: string;
     finding: string | null;

@@ -82,7 +82,7 @@ describe('signal attribution schemas', () => {
             'data:text/html,<script>alert(1)</script>',
             'https://example.org/' + 'x'.repeat(2100),
         ]) {
-            assert.equal(SignalSupportingPublication_Schema.safeParse({ ...publication, link }).success, false);
+            assert.equal(SignalSupportingPublication_Schema.safeParse({ ...publication, url: link }).success, false);
         }
         assert.equal(
             SignalSupportingPublication_Schema.safeParse({
@@ -129,7 +129,7 @@ describe('signal attribution schemas', () => {
 
     test('normalizes surrounding whitespace without changing metadata semantics', () => {
         const result = SignalAttribution_Schema.parse({
-            supportingPublications: [{ title: '  Research paper  ', url: '  https://example.org/paper  ' }],
+            supportingPublications: [{ type: 'article', title: '  Research paper  ', url: '  https://example.org/paper  ' }],
             reporter: { ...reporter, firstName: '  Ada  ' },
         });
         assert.equal(result.supportingPublications?.[0].title, 'Research paper');

@@ -59,10 +59,7 @@ before(async () => {
         .returning({ id: Users_Table.id });
     if (users.length !== 4) throw new Error('Could not seed integration user identities');
     [freeUser, paidUser, stranger, racingUser] = users.map((user) => user.id);
-    signalId = randomUUID();
-    otherSignalId = randomUUID();
-    await db.insert(Signals_Table).values({
-        id: signalId,
+    const [firstSignal] = await db.insert(Signals_Table).values({
         slug: 'integration-security-signal-primary',
         name: 'DB integration signal',
         summary: 'Integration test catalog entry',
@@ -75,11 +72,11 @@ before(async () => {
         detection: 'Test detection',
         remediation: 'Test remediation',
         exceptions: 'Test exceptions',
-        supportingPublications: null,
         reporter: null,
-    });
-    await db.insert(Signals_Table).values({
-        id: otherSignalId,
+    }).returning({ id: Signals_Table.id });
+    if (!firstSignal) throw new Error('Could not create first signal');
+    signalId = firstSignal.id;
+    const [secondSignal] = await db.insert(Signals_Table).values({
         slug: 'integration-security-signal-secondary',
         name: 'Second DB integration signal',
         summary: 'Independent sampling candidate',
@@ -92,9 +89,10 @@ before(async () => {
         detection: 'Second detection',
         remediation: 'Second remediation',
         exceptions: 'Second exception',
-        supportingPublications: null,
         reporter: null,
-    });
+    }).returning({ id: Signals_Table.id });
+    if (!secondSignal) throw new Error('Could not create second signal');
+    otherSignalId = secondSignal.id;
     const [set] = await db
         .insert(PrivateSignalSets_Table)
         .values({
