@@ -2,9 +2,9 @@ import type { PublicationSeed } from '../../../../shared/db/src/schemas/publicat
 
 /** Candidate from source bibliography; requires independent verification. */
 const publication = {
-    "slug": "source-andrewconnell-com-articles-ai-coding-agent-mistakes-lessons-learned",
-    "type": "article",
-    "title": "Andrew Connell — What broke: AI coding agent mistakes and the lessons I learned",
-    "url": "https://www.andrewconnell.com/articles/ai-coding-agent-mistakes-lessons-learned/"
+    slug: 'source-andrewconnell-com-articles-ai-coding-agent-mistakes-lessons-learned',
+    type: 'article',
+    title: 'Andrew Connell — What broke: AI coding agent mistakes and the lessons I learned',
+    url: 'https://www.andrewconnell.com/articles/ai-coding-agent-mistakes-lessons-learned/',
 } satisfies PublicationSeed;
 export default publication;
