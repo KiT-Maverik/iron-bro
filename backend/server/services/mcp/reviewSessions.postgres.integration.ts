@@ -140,7 +140,7 @@ test('two different concurrent Free keys yield one delivery, one REPORT_REQUIRED
     assert.equal(blocked.code, 'REPORT_REQUIRED');
     const winner = fulfilled[0].value;
     const winnerKey = a.status === 'fulfilled' ? firstKey : secondKey;
-    assert.equal(blocked.details?.requestId, winner.requestId);
+    assert.equal(blocked.details?.pendingRequestId, winner.requestId);
     const replay = await deliverSignals({ ...intent, idempotencyKey: winnerKey }, racingUser, false);
     assert.equal(replay.requestId, winner.requestId, 'same-key replay must bypass the Free pending gate');
     const delivered = await db.select({ id: SignalDeliveries_Table.id })
