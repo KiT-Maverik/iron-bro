@@ -1,0 +1,133 @@
+import { eq, inArray, sql } from 'drizzle-orm';
+import type { SignalDatabase } from '../shared/db/src/client.js';
+import { Books_Table } from '../shared/db/src/tables/book.table.js';
+import { Signals_Table } from '../shared/db/src/tables/signal.table.js';
+import { SignalSets_Table } from '../shared/db/src/tables/signalSet.table.js';
+import { SignalSetMembers_Table } from '../shared/db/src/tables/signalSetMember.table.js';
+import { SignalAuthoring_Schema } from '../shared/db/src/schemas/signalAuthoring.schema.js';
+import type { BookSeed, SignalSetSeed } from './types.js';
+import { isSignalSetSlug, signalSetSlugs, type SignalSetSlug } from './signal-sets/index.js';
+
+/**
+ * Trusted, server-only catalog import library. Nothing here runs without an
+ * explicit invocation on a database client; no HTTP/MCP route accepts seeds.
+ */
+export type CatalogTransaction = Parameters<Parameters<SignalDatabase['transaction']>[0]>[0];
+export type ResolvedSignalSetIds = Readonly<Record<SignalSetSlug, string>>;
+
+export function requireSetId(ids: ResolvedSignalSetIds, slug: SignalSetSlug): string {
+    if (!isSignalSetSlug(slug) || !ids[slug]) throw new Error(`Unresolved or unknown Signal Set: ${slug}`);
+    return ids[slug];
+}
+
+export function validateSetMemberships(input: readonly string[]): SignalSetSlug[] {
+    const slugs = [...new Set(input)];
+    for (const slug of slugs) {
+        if (!isSignalSetSlug(slug)) throw new Error(`Unknown Signal Set slug: ${slug}`);
+    }
+    return slugs as SignalSetSlug[];
+}
+
+/** No manually assigned identity or membership arrays may enter the importer. */
+function validateSetSeed(input: SignalSetSeed, slug: SignalSetSlug): void {
+    if (input.slug !== slug) throw new Error(`Signal Set slug mismatch: ${slug}`);
+    if (Object.keys(input).some((key) => !['slug', 'name', 'description'].includes(key))) {
+        throw new Error(`Unexpected generated/relationship field in Signal Set seed: ${slug}`);
+    }
+}
+
+export async function importSignalSetsAndBooks(db: SignalDatabase): Promise<ResolvedSignalSetIds> {
+    // Read complete inventory before opening the transaction.
+    const sets: SignalSetSeed[] = await Promise.all(signalSetSlugs.map(async (slug) => {
+        const entry: { default: SignalSetSeed } = await import(`./signal-sets/${slug}.js`);
+        validateSetSeed(entry.default, slug);
+        return entry.default;
+    }));
+    const bookSlugs = signalSetSlugs.filter((slug) => !slug.startsWith('company-') &&
+        !slug.startsWith('source-') && slug !== 'unclebob-signals');
+    const books: BookSeed[] = await Promise.all(bookSlugs.map(async (slug) => {
+        const entry: { default: BookSeed } = await import(`./books/${slug}.js`);
+        if (entry.default.slug !== slug || entry.default.signalSetSlug !== slug) {
+            throw new Error(`Book seed and set slug mismatch: ${slug}`);
+        }
+        return entry.default;
+    }));
+    return db.transaction(async (tx) => {
+        const ids = Object.create(null) as Record<SignalSetSlug, string>;
+        for (const set of sets) {
+            const [stored] = await tx.insert(SignalSets_Table).values(set).onConflictDoUpdate({
+                target: SignalSets_Table.slug,
+                set: { name: set.name, description: set.description ?? null },
+            }).returning({ id: SignalSets_Table.id });
+            if (!stored) throw new Error(`Could not resolve Signal Set: ${set.slug}`);
+            ids[set.slug] = stored.id;
+        }
+        if (Object.keys(ids).length !== signalSetSlugs.length) throw new Error('Unresolved Signal Set registry');
+        for (const book of books) {
+            const { signalSetSlug, ...metadata } = book;
+            const signalSetId = requireSetId(ids, signalSetSlug);
+            await tx.insert(Books_Table).values({ ...metadata, signalSetId }).onConflictDoUpdate({
+                target: Books_Table.slug,
+                set: { ...metadata, signalSetId },
+            });
+        }
+        return ids;
+    });
+}
+
+/** The caller must create the published signal and resolve its UUID in the same transaction. */
+export async function importPublishedSignal(
+    tx: CatalogTransaction,
+    resolved: ResolvedSignalSetIds,
+    raw: unknown,
+    memberships: readonly string[],
+): Promise<string> {
+    const seed = SignalAuthoring_Schema.parse(raw);
+    const slugs = validateSetMemberships(memberships);
+    const [previous] = await tx.select({ id: Signals_Table.id, category: Signals_Table.category })
+        .from(Signals_Table).where(eq(Signals_Table.slug, seed.slug)).limit(1);
+    if (previous && previous.category !== seed.category) {
+        throw new Error(`Published signal category is immutable: ${seed.slug}`);
+    }
+    const [stored] = previous
+        ? await tx.update(Signals_Table).set(seed).where(eq(Signals_Table.id, previous.id))
+            .returning({ id: Signals_Table.id })
+        : await tx.insert(Signals_Table).values(seed).returning({ id: Signals_Table.id });
+    if (!stored) throw new Error(`Signal not persisted: ${seed.slug}`);
+    // Membership is an exact, evidence-backed snapshot; zero or many sets are supported.
+    await tx.delete(SignalSetMembers_Table).where(eq(SignalSetMembers_Table.signalId, stored.id));
+    if (slugs.length) {
+        await tx.insert(SignalSetMembers_Table).values(slugs.map((slug) => ({
+            signalId: stored.id,
+            setId: requireSetId(resolved, slug),
+        }))).onConflictDoNothing();
+    }
+    return stored.id;
+}
+
+/** Materialize the deduplicated union of all Robert C. Martin book memberships. */
+export async function refreshUncleBobAggregate(tx: CatalogTransaction, ids: ResolvedSignalSetIds): Promise<void> {
+    const aggregate = requireSetId(ids, 'unclebob-signals');
+    const sources = await tx.select({ setId: Books_Table.signalSetId })
+        .from(Books_Table).where(sql`'Robert C. Martin' = ANY(${Books_Table.authors})`);
+    const sourceIds = sources.map((row) => row.setId).filter((id) => id !== aggregate);
+    const matches = sourceIds.length
+        ? await tx.select({ signalId: SignalSetMembers_Table.signalId }).from(SignalSetMembers_Table)
+            .where(inArray(SignalSetMembers_Table.setId, sourceIds))
+        : [];
+    const members = [...new Set(matches.map((row) => row.signalId))];
+    await tx.delete(SignalSetMembers_Table).where(eq(SignalSetMembers_Table.setId, aggregate));
+    if (members.length) await tx.insert(SignalSetMembers_Table).values(
+        members.map((signalId) => ({ setId: aggregate, signalId })),
+    ).onConflictDoNothing();
+}
+
+/**
+ * Usage:
+ * 1. const resolved = await importSignalSetsAndBooks(db);
+ * 2. await db.transaction(async tx => { for each reviewed seed:
+ *      await importPublishedSignal(tx, resolved, signal, signalSetSlugs);
+ *      await refreshUncleBobAggregate(tx, resolved);
+ *    });
+ * UUIDs and category-specific signal indexes always come from PostgreSQL.
+ */
