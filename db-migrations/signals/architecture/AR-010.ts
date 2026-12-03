@@ -32,5 +32,8 @@ The book cautions that introducing an association table solely for hypothetical 
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['refactoring-databases', 'antipatterns-1998'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'refactoring-databases',
+    'antipatterns-1998',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

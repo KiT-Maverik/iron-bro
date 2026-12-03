@@ -31,9 +31,19 @@ Database API calls may return an error/status object instead of throwing. Trace 
     exceptions: `- Best-effort telemetry, opportunistic cache reads and optional enrichment may intentionally suppress a specific expected failure when the resulting degraded behavior is part of the published contract and remains observable to operators.
 - A fallback to stale or alternate data is acceptable where its freshness, correctness and availability limits are explicitly validated; it should not impersonate an authoritative successful result when callers must know that the primary operation failed.
 - Error handling at a higher centralized boundary is valid if errors are actually propagated to that boundary rather than silently lost.`,
-    supportingPublications: ['code-complete-2e', 'agent05-aws-builders-library-avoiding-fallback-in-distributed-systems-g6epgz', 'sql-antipatterns', 'a-philosophy-of-software-design'],
+    supportingPublications: [
+        'code-complete-2e',
+        'agent05-aws-builders-library-avoiding-fallback-in-distributed-systems-g6epgz',
+        'sql-antipatterns',
+        'a-philosophy-of-software-design',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['code-complete-2e', 'company-amazon-aws', 'sql-antipatterns', 'a-philosophy-of-software-design'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'code-complete-2e',
+    'company-amazon-aws',
+    'sql-antipatterns',
+    'a-philosophy-of-software-design',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

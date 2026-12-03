@@ -35,9 +35,22 @@ const signal = {
 - Run regression checks of canonical behavior, cross-version boundaries, feature-flag outcomes and deployment paths after cleanup.`,
     exceptions: `- Parallel paths are often required during controlled rollouts, rollback windows or compatibility periods with supported older clients.
 - Treat planned temporary dual implementations as valid when ownership, validation and explicit removal criteria exist.`,
-    supportingPublications: ['software-engineering-at-google', 'refactoring-databases', 'release-it-1e', 'clean-code-2e', 'agent05-www-blog-ai-code-cleanup-t2gozy', 'antipatterns-1998'],
+    supportingPublications: [
+        'software-engineering-at-google',
+        'refactoring-databases',
+        'release-it-1e',
+        'clean-code-2e',
+        'agent05-www-blog-ai-code-cleanup-t2gozy',
+        'antipatterns-1998',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['software-engineering-at-google', 'refactoring-databases', 'release-it-1e', 'clean-code-2e', 'antipatterns-1998'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'software-engineering-at-google',
+    'refactoring-databases',
+    'release-it-1e',
+    'clean-code-2e',
+    'antipatterns-1998',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

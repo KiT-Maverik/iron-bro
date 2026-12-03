@@ -27,9 +27,18 @@ const signal = {
 - Verify affected call sites and compatibility fixtures, and communicate any intentional breaking change through the project's release policy.`,
     exceptions: `- Published APIs, persisted formats, long-lived deployed clients and external migration promises can require compatibility that is invisible to local repository search.
 - Documented, time-bounded transitions with clear remaining consumers are not unjustified compatibility.`,
-    supportingPublications: ['software-engineering-at-google', 'agent05-github-about-lessons-in-spec-coding-md-19suyzc', 'agent05-dev-googleai-how-context-drift-impacts-your-ai-agents-1iph-1tt0wu0', 'agent05-netflixtechblog-beyond-api-compatibility-building-a-tool-to-measure-the-blast-radius-of-library-changes-9-iuicpg'],
+    supportingPublications: [
+        'software-engineering-at-google',
+        'agent05-github-about-lessons-in-spec-coding-md-19suyzc',
+        'agent05-dev-googleai-how-context-drift-impacts-your-ai-agents-1iph-1tt0wu0',
+        'agent05-netflixtechblog-beyond-api-compatibility-building-a-tool-to-measure-the-blast-radius-of-library-changes-9-iuicpg',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['software-engineering-at-google', 'company-google', 'company-netflix'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'software-engineering-at-google',
+    'company-google',
+    'company-netflix',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

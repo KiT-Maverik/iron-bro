@@ -30,5 +30,8 @@ Distinction: RG-CS-016 in the open Refactoring.Guru PR #30 covers individual unu
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['working-effectively-with-legacy-code', 'antipatterns-1998'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'working-effectively-with-legacy-code',
+    'antipatterns-1998',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

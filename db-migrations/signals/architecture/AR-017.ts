@@ -60,9 +60,24 @@ When a helper is truly internal, **Hide Method** or an equivalent narrower visib
 
 - A broad public API is legitimate when explicitly designed and maintained as such.
 - Friend-assembly/test access is not identical to public package exports; assess the actual visibility and impact before treating it as this signal.`,
-    supportingPublications: ['code-complete-2e', 'unit-testing-principles-practices-patterns', 'clean-architecture', 'working-effectively-with-legacy-code', 'agent05-devblogs-dotnet-ten-months-with-cca-in-dotnet-runtime-14okcyx', 'agent05-refactoring-hide-method-15kehf2', 'a-philosophy-of-software-design'],
+    supportingPublications: [
+        'code-complete-2e',
+        'unit-testing-principles-practices-patterns',
+        'clean-architecture',
+        'working-effectively-with-legacy-code',
+        'agent05-devblogs-dotnet-ten-months-with-cca-in-dotnet-runtime-14okcyx',
+        'agent05-refactoring-hide-method-15kehf2',
+        'a-philosophy-of-software-design',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['code-complete-2e', 'unit-testing-principles-practices-patterns', 'clean-architecture', 'working-effectively-with-legacy-code', 'company-microsoft', 'a-philosophy-of-software-design'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'code-complete-2e',
+    'unit-testing-principles-practices-patterns',
+    'clean-architecture',
+    'working-effectively-with-legacy-code',
+    'company-microsoft',
+    'a-philosophy-of-software-design',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;
