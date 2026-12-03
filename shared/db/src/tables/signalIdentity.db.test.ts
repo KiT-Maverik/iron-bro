@@ -46,6 +46,8 @@ test('fresh schema: concurrent allocation, category isolation, immutable address
         ]);
         const rows = [first.rows[0]!, next.rows[0]!];
         assert.deepEqual(rows.map((row) => row.index).sort(), [1, 2]);
+        assert.notEqual(rows[0]!.id, rows[1]!.id);
+        assert.ok(rows.every((row) => /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(row.id)));
         assert.equal((await db.query<{ index: number }>(insert, ['SEC','ai'])).rows[0]!.index, 1);
         for (const forcedIndex of [-1, 0, 2, 9]) {
             await assert.rejects(db.query(
@@ -120,6 +122,25 @@ test('legacy schema: atomic migration preserves IDs, references, memberships and
         "INSERT INTO signals(category,source,created_at) VALUES ('ARC','ai',now()) RETURNING \"index\"",
     );
     assert.equal(newSignal.rows[0]!.index, 3);
+    const proposalDraft = await db.query<{ id: string }>(
+        "INSERT INTO signal_proposals(category,status) VALUES ('SEC','pending') RETURNING id",
+    );
+    const beforeApproval = await db.query<{ last_index: string }>(
+        "SELECT last_index FROM signal_category_counters WHERE category='SEC'",
+    );
+    assert.equal(Number(beforeApproval.rows[0]!.last_index), 1,
+        'creating a proposal must not allocate a published signal index');
+    const published = await db.query<{ id: string; index: number }>(
+        "INSERT INTO signals(category,source,created_at) VALUES ('SEC','ai',now()) RETURNING id,"index"",
+    );
+    assert.equal(published.rows[0]!.index, 2);
+    await db.query(
+        "UPDATE signal_proposals SET status='approved',reviewed_at=now(),approved_signal_id=$1 WHERE id=$2",
+        [published.rows[0]!.id, proposalDraft.rows[0]!.id],
+    );
+    const approved = await db.query('SELECT approved_signal_id FROM signal_proposals WHERE id=$1',
+        [proposalDraft.rows[0]!.id]);
+    assert.equal(approved.rows[0]!.approved_signal_id, published.rows[0]!.id);
     await assert.rejects(db.query(migrationSql('migrateSignalIdentityLegacy.sql')));
 }));
 
