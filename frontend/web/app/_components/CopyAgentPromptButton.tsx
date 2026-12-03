@@ -8,6 +8,7 @@ import styles from '../page.module.css';
 type CopyAction = {
     label: string;
     copiedLabel: string;
+    successMessage: string;
     failedLabel: string;
     fallbackMessage: string;
 };
@@ -46,7 +47,7 @@ export function CopyAgentPromptButton({
             </button>
             {status === 'copied' && (
                 <span className={styles.copyStatus} role="status">
-                    Paste the prompt into your agent chat.
+                    {action.successMessage}
                 </span>
             )}
             {manualPrompt && (
