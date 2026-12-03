@@ -230,7 +230,7 @@ button.primary {
     border-radius: 5px;
     font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace;
 }
-.primary span {
+.primary > span:last-child {
     font-size: 18px;
 }
 .secondary {
