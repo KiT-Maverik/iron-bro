@@ -9,7 +9,7 @@ const signal = {
     summary: 'Failure or slowness of an auxiliary logging/metrics store delays or rejects user-facing transactions even though recording telemetry is not part of their contract.',
     source: 'ai',
     category: SignalCategoryCode.RLB,
-    areas: ['backend', 'observability'],
+    areas: ['backend', 'infrastructure'],
     architectureStyles: [],
     languages: [],
     frameworks: [],
