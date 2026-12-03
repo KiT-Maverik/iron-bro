@@ -24,7 +24,7 @@ export const PublicSignalSummary_Schema = PublicSignal_Schema.pick({
     frameworks: true,
 });
 
-/** Canonical signal ID boundary, reused by detail and legacy statistics routes. */
+/** Canonical signal ID boundary, reused by detail and statistics routes. */
 export const SignalId_Input_Schema = z
     .object({
         id: z.uuid(),

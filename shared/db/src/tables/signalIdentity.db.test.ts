@@ -27,6 +27,13 @@ async function withSchema(run: (db: Client, schema: string) => Promise<void>) {
     }
 }
 
+test('bootstrap SQL has a complete PL/pgSQL block and no legacy backfill', () => {
+    assert.match(bootstrapSql, /DO \\$\\$[\\s\\S]*?END;\\s*\\$\\$;/);
+    assert.match(bootstrapSql, /CREATE TRIGGER signals_allocate_index_before_insert/);
+    assert.match(bootstrapSql, /INSERT INTO signal_category_counters/);
+    assert.doesNotMatch(bootstrapSql, /signal_identity_migration_map|old_id|new_id/);
+});
+
 test('fresh schema: concurrent allocation, category isolation, immutable addresses', {
     skip: !connectionString,
 }, async () => withSchema(async (db, schema) => {
