@@ -1,5 +1,7 @@
 # Source provenance — SQLA-016
+
 Original document: `signals/sql-antipatterns/SQLA-016.md`, historical ID: `SQLA-016`
+
 - basis: literature-derived
 - categories: ['database', 'performance']
 

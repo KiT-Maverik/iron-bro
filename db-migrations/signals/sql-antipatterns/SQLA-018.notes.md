@@ -1,5 +1,7 @@
 # Source provenance — SQLA-018
+
 Original document: `signals/sql-antipatterns/SQLA-018.md`, historical ID: `SQLA-018`
+
 - basis: literature-derived
 - categories: ['database', 'performance', 'architecture']
 

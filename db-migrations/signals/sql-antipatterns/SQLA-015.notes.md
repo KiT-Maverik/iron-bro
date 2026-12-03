@@ -1,5 +1,7 @@
 # Source provenance — SQLA-015
+
 Original document: `signals/sql-antipatterns/SQLA-015.md`, historical ID: `SQLA-015`
+
 - basis: literature-derived
 - categories: ['database', 'reliability']
 

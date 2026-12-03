@@ -1,5 +1,7 @@
 # Source provenance — SQLA-014
+
 Original document: `signals/sql-antipatterns/SQLA-014.md`, historical ID: `SQLA-014`
+
 - basis: literature-derived
 - categories: ['database', 'architecture', 'reliability']
 

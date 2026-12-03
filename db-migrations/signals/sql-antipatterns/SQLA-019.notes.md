@@ -1,5 +1,7 @@
 # Source provenance — SQLA-019
+
 Original document: `signals/sql-antipatterns/SQLA-019.md`, historical ID: `SQLA-019`
+
 - basis: literature-derived
 - categories: ['database', 'code-quality']
 

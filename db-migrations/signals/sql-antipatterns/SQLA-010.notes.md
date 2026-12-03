@@ -1,5 +1,7 @@
 # Source provenance — SQLA-010
+
 Original document: `signals/sql-antipatterns/SQLA-010.md`, historical ID: `SQLA-010`
+
 - basis: literature-derived
 - categories: ['database', 'architecture']
 

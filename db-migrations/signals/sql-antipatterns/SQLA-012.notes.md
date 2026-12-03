@@ -1,5 +1,7 @@
 # Source provenance — SQLA-012
+
 Original document: `signals/sql-antipatterns/SQLA-012.md`, historical ID: `SQLA-012`
+
 - basis: literature-derived
 - categories: ['database', 'performance']
 
