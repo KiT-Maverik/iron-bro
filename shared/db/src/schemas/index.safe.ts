@@ -4,6 +4,8 @@ export * from './generated/book.schema';
 export { BookAuthoring_Schema } from './bookAuthoring.schema';
 export type { BookAuthoring } from './bookAuthoring.schema';
 export * from './generated/reviewSession.schema';
+export * from './generated/signalDelivery.schema';
+export * from './generated/reviewProfile.schema';
 export * from './generated/reviewCheck.schema';
 export * from './generated/user.schema';
 export * from './generated/signalProposal.schema';

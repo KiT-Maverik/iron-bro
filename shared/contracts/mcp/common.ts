@@ -2,14 +2,14 @@ import { z } from 'zod';
 
 import {
     ReviewProjectContextPatch_Schema,
-    ReviewSession_Select_Schema,
+    SignalDelivery_Select_Schema,
     signalConstraints,
     supportingPublicationConstraints,
     signalReporterConstraints,
     Signal_Select_Schema,
     technologyFacetKeys,
 } from '@iron-bro/db/safe';
-import type { ReviewSession_Select, Signal_Select } from '@iron-bro/db/safe';
+import type { SignalDelivery_Select, Signal_Select } from '@iron-bro/db/safe';
 
 /**
  * Public MCP wire schemas reuse generated DB shapes, but expose only the
@@ -240,8 +240,8 @@ export const McpSignalQuery_Schema = z
 
 export const McpSignalDelivery_Schema = z
     .object({
-        requestId: ReviewSession_Select_Schema.shape.id.describe(
-            'Server-issued review-session UUID; keep it for later reporting of these exact signals.',
+        requestId: SignalDelivery_Select_Schema.shape.id.describe(
+            'Server-issued delivery requestId UUID (not logical reviewSessionId); keep it for later reporting of these exact signals.',
         ),
         effectiveFilters: McpSignalQuery_Schema.omit({ reviewProfileId: true, cursor: true }).optional().describe(
             'Final effective filters, present ONLY when request explicitly includes both reviewProfileId and projectContext. Omitted otherwise.',
@@ -249,7 +249,7 @@ export const McpSignalDelivery_Schema = z
         hasReporterProfile: z
             .boolean()
             .describe('Presence of an authenticated reporter profile; never returns an account UUID.'),
-        isPremium: ReviewSession_Select_Schema.shape.isPremium.describe(
+        isPremium: SignalDelivery_Select_Schema.shape.isPremium.describe(
             'Server-recorded subscription entitlement for this delivery; clients cannot choose it.',
         ),
         signals: z
@@ -286,9 +286,9 @@ export const McpTechnologyFacet_Schema = z
     .describe('One of the six technology facets that can be reported or explicitly withheld.');
 
 // Compile-time checks of server-owned fields against DB, without leaking DB rows.
-export const McpSessionId_Schema: z.ZodType<ReviewSession_Select['id']> = ReviewSession_Select_Schema.shape.id;
-export const McpIsPremium_Schema: z.ZodType<ReviewSession_Select['isPremium']> =
-    ReviewSession_Select_Schema.shape.isPremium;
+export const McpSessionId_Schema: z.ZodType<SignalDelivery_Select['id']> = SignalDelivery_Select_Schema.shape.id;
+export const McpIsPremium_Schema: z.ZodType<SignalDelivery_Select['isPremium']> =
+    SignalDelivery_Select_Schema.shape.isPremium;
 
 export type McpSignal = z.infer<typeof McpSignal_Schema>;
 export type McpProjectContext = z.infer<typeof McpProjectContext_Schema>;

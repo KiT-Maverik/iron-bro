@@ -2,7 +2,7 @@ import { and, asc, count, eq, gt, sql, type SQL } from 'drizzle-orm';
 import {
     createReportRequiredError,
     ReviewChecks_Table,
-    ReviewSessions_Table,
+    SignalDeliveries_Table,
     SignalProposals_Table,
     Signals_Table,
     SignalStatistics_Table,
@@ -126,12 +126,12 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
         } else {
             const [pending] = await tx
                 .select()
-                .from(ReviewSessions_Table)
+                .from(SignalDeliveries_Table)
                 .where(
                     and(
-                        eq(ReviewSessions_Table.userId, userId),
-                        eq(ReviewSessions_Table.isPremium, false),
-                        eq(ReviewSessions_Table.isReported, false),
+                        eq(SignalDeliveries_Table.userId, userId),
+                        eq(SignalDeliveries_Table.isPremium, false),
+                        eq(SignalDeliveries_Table.isReported, false),
                     ),
                 )
                 .limit(1);
@@ -145,7 +145,7 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
                     })
                     .from(ReviewChecks_Table)
                     .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
-                    .where(eq(ReviewChecks_Table.reviewSessionId, pending.id));
+                    .where(eq(ReviewChecks_Table.signalDeliveryId, pending.id));
                 const pendingChecks = checks.filter((c) => c.checkStatus === 'served');
                 const details = createReportRequiredError({
                     requestId: pending.id,
@@ -196,13 +196,13 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
             throw new McpHttpError(404, 'NO_SIGNALS', 'No signals remain for the selected filters and cursor');
 
         const [session] = await tx
-            .insert(ReviewSessions_Table)
+            .insert(SignalDeliveries_Table)
             .values({ userId, isPremium, signalSetId: input.setId ?? null })
-            .returning({ id: ReviewSessions_Table.id });
+            .returning({ id: SignalDeliveries_Table.id });
         if (!session) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not create review session');
         await tx.insert(ReviewChecks_Table).values(
             signals.map((s) => ({
-                reviewSessionId: session.id,
+                signalDeliveryId: session.id,
                 signalId: s.id,
             })),
         );
@@ -243,8 +243,8 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
     return db.transaction(async (tx) => {
         const [session] = await tx
             .select()
-            .from(ReviewSessions_Table)
-            .where(and(eq(ReviewSessions_Table.id, input.requestId), eq(ReviewSessions_Table.userId, userId)))
+            .from(SignalDeliveries_Table)
+            .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(SignalDeliveries_Table.userId, userId)))
             .for('update')
             .limit(1);
         if (!session) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found for authenticated account');
@@ -252,7 +252,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
         const checks = await tx
             .select()
             .from(ReviewChecks_Table)
-            .where(eq(ReviewChecks_Table.reviewSessionId, session.id));
+            .where(eq(ReviewChecks_Table.signalDeliveryId, session.id));
         const issued = new Map(checks.map((c) => [c.signalId, c]));
         if (input.checks.some((c) => !issued.has(c.signalId))) {
             throw new McpHttpError(400, 'UNKNOWN_CHECK', 'Report references a signal not issued in this review');
@@ -279,7 +279,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
                 })
                 .where(
                     and(
-                        eq(ReviewChecks_Table.reviewSessionId, session.id),
+                        eq(ReviewChecks_Table.signalDeliveryId, session.id),
                         eq(ReviewChecks_Table.signalId, check.signalId),
                         eq(ReviewChecks_Table.checkStatus, 'served'),
                     ),
@@ -307,22 +307,22 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
         // First disclosure wins for every facet and company too. Later partial calls may
         // fill missing values but must never replace information the user already sent.
         await tx
-            .update(ReviewSessions_Table)
+            .update(SignalDeliveries_Table)
             .set({
                 projectContext: { ...input.projectContext, ...session.projectContext },
                 company: session.company ?? input.company ?? null,
             })
-            .where(eq(ReviewSessions_Table.id, session.id));
+            .where(eq(SignalDeliveries_Table.id, session.id));
         await syncReviewReportedState(tx, session.id);
         const [updated] = await tx
             .select()
-            .from(ReviewSessions_Table)
-            .where(eq(ReviewSessions_Table.id, session.id))
+            .from(SignalDeliveries_Table)
+            .where(eq(SignalDeliveries_Table.id, session.id))
             .limit(1);
         const statuses = await tx
             .select({ status: ReviewChecks_Table.checkStatus })
             .from(ReviewChecks_Table)
-            .where(eq(ReviewChecks_Table.reviewSessionId, session.id));
+            .where(eq(ReviewChecks_Table.signalDeliveryId, session.id));
         if (!updated) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Report state missing');
 
         const reportedChecks = statuses.filter((c) => c.status !== 'served').length;
