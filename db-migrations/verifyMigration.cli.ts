@@ -126,8 +126,10 @@ async function run(): Promise<void> {
             assert.ok(published && published.length >= 24, `${path}: insufficient ${key}`);
             if (original && original.length > 100) {
                 preservedFields++;
-                if (published.length < original.length * 0.30)
-                    editorialWarnings.push(`${path}: ${key} shrank from ${original.length} to ${published.length} characters`);
+                if (published.length < original.length * 0.3)
+                    editorialWarnings.push(
+                        `${path}: ${key} shrank from ${original.length} to ${published.length} characters`,
+                    );
             }
         }
         if (signal.supportingPublications) {
