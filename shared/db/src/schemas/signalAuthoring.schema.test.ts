@@ -31,7 +31,8 @@ describe('signal and proposal creation contracts', () => {
 
     test('signal authoring requires both explicit decisions at full-object validation', () => {
         const base = {
-            id: 'CI-001',
+            category: 'ARC',
+            areas: ['ci-cd'],
             name: 'Noisy CI logs',
             summary: 'Excessive CI output',
             source: 'human',
@@ -50,5 +51,15 @@ describe('signal and proposal creation contracts', () => {
             }).success,
             true,
         );
+        for (const forbidden of [
+            { id: '00000000-0000-4000-8000-000000000001' },
+            { index: 1 },
+            { code: 'ARC-001' },
+            { category: 'architecture' },
+        ]) {
+            assert.equal(SignalAuthoring_Schema.safeParse({
+                ...base, supportingPublications: null, reporter: null, ...forbidden,
+            }).success, false, JSON.stringify(forbidden));
+        }
     });
 });

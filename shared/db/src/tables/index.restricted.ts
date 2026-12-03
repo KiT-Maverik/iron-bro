@@ -1,4 +1,5 @@
 export { Signals_Table } from './signal.table';
+export { SignalCategoryCounters_Table } from './signalCategoryCounter.table';
 export { SignalSets_Table } from './signalSet.table';
 export { Books_Table } from './book.table';
 export { SignalSetStatistics_Table } from './signalSetStatistics.table';

@@ -24,7 +24,7 @@ const proposedSignal = {
     name: 'Excessively noisy CI logs',
     summary: 'Log volume hides useful diagnostics.',
     source: 'human',
-    category: 'engineering-efficiency',
+    category: 'EFC',
     areas: ['ci-cd'],
     languages: ['agnostic'],
     frameworks: ['agnostic'],
@@ -81,15 +81,15 @@ describe('MCP contract tools', () => {
         assert.equal(GetSignals_Input_Schema.safeParse({ setId: 'clean-code' }).success, true);
         assert.equal(
             GetSignals_Input_Schema.safeParse({
-                category: 'engineering-efficiency',
+                category: 'EFC',
                 projectContext: { languages: ['brand-new-language'] },
                 size: 10,
             }).success,
             true,
         );
-        assert.equal(GetSignals_Input_Schema.safeParse({ category: 'engineering-efficiency', userId: pendingId }).success, false);
-        assert.equal(GetSignals_Input_Schema.safeParse({ category: 'engineering-efficiency', isPremium: true }).success, false);
-        assert.equal(GetSignals_Input_Schema.safeParse({ category: 'engineering-efficiency', size: 1000 }).success, false);
+        assert.equal(GetSignals_Input_Schema.safeParse({ category: 'EFC', userId: pendingId }).success, false);
+        assert.equal(GetSignals_Input_Schema.safeParse({ category: 'EFC', isPremium: true }).success, false);
+        assert.equal(GetSignals_Input_Schema.safeParse({ category: 'EFC', size: 1000 }).success, false);
         assert.equal(GetSignals_Output_Schema.shape.isPremium.safeParse(false).success, true);
         assert.equal(GetSignals_Output_Schema.shape.isPremium.safeParse(true).success, false);
         assert.equal(GetSignalsPremium_Output_Schema.shape.isPremium.safeParse(true).success, true);
@@ -104,7 +104,7 @@ describe('MCP contract tools', () => {
             assert.equal(schema.safeParse({}).success, true);
             assert.equal(schema.safeParse({ setId: 'clean-code' }).success, true);
             assert.equal(schema.safeParse({ area: 'mcp' }).success, true);
-            assert.equal(schema.safeParse({ category: 'architecture', area: 'frontend', setId: 'clean-code' }).success, true);
+            assert.equal(schema.safeParse({ category: 'ARC', area: 'frontend', setId: 'clean-code' }).success, true);
             for (const category of categories) assert.equal(schema.safeParse({ category }).success, true);
             for (const area of areas) assert.equal(schema.safeParse({ area }).success, true);
             for (const invalid of [[], ['security'], 'frontend', null, 'unknown']) {
@@ -114,10 +114,10 @@ describe('MCP contract tools', () => {
                 assert.equal(schema.safeParse({ area: invalid }).success, false);
             }
             assert.equal(schema.safeParse({ categories: ['architecture'] }).success, false);
-            assert.equal(schema.safeParse({ category: 'architecture', size: 10000 }).success, false);
-            assert.equal(schema.safeParse({ category: 'architecture', exclude: ['AR-001'] }).success, false);
-            assert.equal(schema.safeParse({ category: 'architecture', architectureStyles: [] }).success, false);
-            assert.equal(schema.safeParse({ category: 'architecture', architectureStyles: ['other'] }).success, true);
+            assert.equal(schema.safeParse({ category: 'ARC', size: 10000 }).success, false);
+            assert.equal(schema.safeParse({ category: 'ARC', exclude: ['AR-001'] }).success, false);
+            assert.equal(schema.safeParse({ category: 'ARC', architectureStyles: [] }).success, false);
+            assert.equal(schema.safeParse({ category: 'ARC', architectureStyles: ['other'] }).success, true);
             const json = z.toJSONSchema(schema, { io: 'input' });
             const properties = json.properties as Record<string, Record<string, unknown>>;
             assert.equal(properties.category.type, 'string');
@@ -159,7 +159,12 @@ describe('MCP contract tools', () => {
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, supportingPublications: [] }).success, false);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, submittedByUserId: pendingId }).success, false);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, status: 'approved' }).success, false);
-        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, approvedSignalId: 'CI-001' }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, approvedSignalId: '00000000-0000-4000-8000-000000000001' }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, id: pendingId }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, index: 1 }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, code: 'EFC-001' }).success, false);
+        assert.equal(AddSignal_Validation_Schema.safeParse({ ...valid, index: 1 }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, category: 'engineering-efficiency' }).success, false);
     });
 
     test('reporter profile tools use explicit consent and never accept caller-supplied IDs', () => {
@@ -254,7 +259,7 @@ describe('MCP contract tools', () => {
             ...companyOnly,
             checks: [
                 {
-                    signalId: 'CI-001',
+                    signalId: '00000000-0000-4000-8000-000000000001',
                     checkStatus: 'skipped',
                     finding: 'suspected',
                     userVerdict: 'confirmed',
@@ -270,7 +275,7 @@ describe('MCP contract tools', () => {
 
     test('report publicly exposes optional signal-quality enum and private note', () => {
         const check = {
-            signalId: 'CI-001',
+            signalId: '00000000-0000-4000-8000-000000000001',
             checkStatus: 'checked',
             finding: 'not-found',
             userVerdict: 'withheld',
@@ -322,7 +327,7 @@ describe('MCP contract tools', () => {
         const error = createReportRequiredError({
             requestId: pendingId,
             totalChecks: 1,
-            pendingChecks: [{ signalId: 'CI-001', name: 'Noisy CI', summary: 'Check oversized logs' }],
+            pendingChecks: [{ signalId: '00000000-0000-4000-8000-000000000001', name: 'Noisy CI', summary: 'Check oversized logs' }],
             missingProjectContext: ['languages', 'agentEnvironments'],
             missingCompany: true,
             hasReporterProfile: false,

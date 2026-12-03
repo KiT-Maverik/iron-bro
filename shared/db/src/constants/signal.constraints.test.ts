@@ -3,7 +3,7 @@ import { describe, test } from 'node:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import {
     signalConstraints, signalCategoryValues, signalAreaValues,
-    SignalCategoryCode, signalCategoryCodeByCategory,
+    SignalCategoryCode, signalCategoryCodeByCategory, signalCategoryCodeValues, formatSignalCode,
 } from './signal.constraints.js';
 import { signalProposalConstraints } from './signalProposal.constraints.js';
 import { SignalArea_Enum, SignalCategory_Enum, Signals_Table } from '../tables/signal.table.js';
@@ -53,7 +53,10 @@ describe('canonical signal taxonomy', () => {
     });
 
     test('database category and area enums match the only taxonomy source', () => {
-        assert.deepEqual(SignalCategory_Enum.enumValues, signalCategoryValues);
+        assert.deepEqual(SignalCategory_Enum.enumValues, signalCategoryCodeValues);
+        assert.equal(formatSignalCode(SignalCategoryCode.ARC, 1), 'ARC-001');
+        assert.equal(formatSignalCode(SignalCategoryCode.ARC, 1000), 'ARC-1000');
+        assert.throws(() => formatSignalCode(SignalCategoryCode.SEC, 0), RangeError);
         assert.deepEqual(SignalArea_Enum.enumValues, signalAreaValues);
         assert.equal(signalProposalConstraints.category, signalConstraints.category);
         assert.equal(signalProposalConstraints.areas, signalConstraints.areas);

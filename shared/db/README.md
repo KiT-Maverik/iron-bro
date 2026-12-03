@@ -7,7 +7,7 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | Table                   | Meaning                                                                                                                         |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `signals`               | Published and editorially approved signal definitions                                                                           |
-| `signal_sets`           | Curated cross-category groupings with stable `id`, `name`, optional `description`, and `signal_ids text[]`                      |
+| `signal_sets`           | Curated cross-category groupings with stable `id`, `name`, optional `description`, and `signal_ids uuid[]`                      |
 | `books`                 | Bibliographic records with title, authors, cover, link and exactly one required `signal_set_id`                                 |
 | `signal_set_statistics` | One lifetime `delivery_count` counter per set; every successful signals-page request counts once                                |
 | `signal_proposals`      | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved              |
@@ -171,7 +171,7 @@ Because reporter details may become public alongside a published signal, the sub
 
 ## Signal taxonomy and provenance
 
-Signals and proposals use **one** required `category` from PostgreSQL `signal_primary_category` (13 problem classes) and a nonempty `areas` array from PostgreSQL `signal_area` (23 review surfaces). `cross-cutting` must stand alone. The separate TypeScript enum `SignalCategoryCode` defines three-letter public prefixes and `signalCategoryCodeByCategory` maps canonical category slugs to codes; this PR deliberately does not generate numbered IDs. Technology facets remain open `text[]`; `['agnostic']` is exclusive for languages/frameworks.
+Signals and proposals use **one** required `category` from PostgreSQL `signal_primary_category` (13 problem classes) and a nonempty `areas` array from PostgreSQL `signal_area` (23 review surfaces). `cross-cutting` must stand alone. The stored category enum uses the three-letter `SignalCategoryCode` values (e.g. `ARC`, `SEC`); `signalCategoryCodeByCategory` maps historical slugs for migration and presentation. PostgreSQL generates a UUID and a per-category numeric index for each published INSERT. Public codes such as `ARC-001` are derived, never stored. Technology facets remain open `text[]`; `['agnostic']` is exclusive for languages/frameworks.
 
 Legacy catalog metadata (`legacyId`, `basis`, `conversationContext`, `catalogVersion`) is omitted from the database. The separate historical Markdown catalog is not edited. Optional self-reported AI model metadata does not constitute verified model provenance.
 
@@ -253,11 +253,11 @@ For an existing installation, apply the reviewed one-off SQL delta `scripts/migr
 
 ## Curated signal sets
 
-`signal_sets` stores a lightweight named collection of references to published `signals.id` values, regardless of category. Its only fields are `id`, `name`, and `signal_ids` (a PostgreSQL text array). A set may have zero signals; the same signal can belong to multiple sets. Duplicated IDs do not duplicate rows in retrieval.
+`signal_sets` stores a lightweight named collection of references to published `signals.id` values, regardless of category. Its only fields are `id`, `name`, and `signal_ids` (a PostgreSQL UUID array). A set may have zero signals; the same signal can belong to multiple sets. Duplicated IDs do not duplicate rows in retrieval.
 
 **Integrity trade-off:** PostgreSQL arrays cannot enforce a foreign key on each element. Curators must check that every ID exists in `signals` before writing a set; read paths resolve membership through `signals`, so missing IDs are never returned as signal records. Deleting a signal does not clean existing arrays automatically. Reconcile set membership on catalog changes.
 
-Apply `scripts/migrateSignalSets.sql` to existing databases or use the canonical `db:push` workflow for fresh schemas; do not apply both. Set data is editorially managed, not editable by anonymous public or MCP clients.
+The pre-UUID `scripts/migrateSignalSets.sql` is legacy historical material; do not apply it after the UUID migration. For an existing populated database follow [the signal identity migration runbook](scripts/README.signal-identity.md), not `db:push`. Generate a reviewed baseline on a fresh schema, then install the index allocator. Set data is editorially managed, not editable by anonymous public or MCP clients.
 
 Public `GET /api/visitor/sets` and read-only MCP `get_sets` return IDs, names, and nullable descriptions. Public signal listing and Free/Premium MCP `get_signals` accept `category`, `area`, `setId`, or their intersection. The MCP backend rejects requests with neither, binds cursors to set selection, and retains its ordinary reporting and entitlement rules.
 

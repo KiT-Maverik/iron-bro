@@ -67,7 +67,7 @@ export const homePageContent = {
             note: 'ILLUSTRATION',
             invocation: {
                 tool: 'get_signals',
-                argument: 'category: "testing"',
+                argument: 'category: "TST"',
             },
             caption: '01 / CONTEXT-AWARE SIGNAL',
             example: {
@@ -205,7 +205,7 @@ export const homePageContent = {
                     query: {
                         category: {
                             required: false,
-                            description: 'One supported engineering category; provide this or setId.',
+                            description: 'One supported three-letter category code (e.g. ARC or SEC); provide this, area or setId.',
                         },
                         setId: {
                             required: false,
@@ -222,10 +222,13 @@ export const homePageContent = {
                             type: 'array',
                             itemFields: [
                                 'id',
+                                'index',
+                                'code',
                                 'name',
                                 'summary',
                                 'source',
-                                'categories',
+                                'category',
+                                'areas',
                                 'architectureStyles',
                                 'languages',
                                 'frameworks',
@@ -259,16 +262,19 @@ export const homePageContent = {
                     method: 'GET',
                     pathTemplate: '/api/visitor/signals/{id}',
                     pathParameters: {
-                        id: { required: true, description: 'Stable signal ID from the list response.' },
+                        id: { required: true, description: 'Opaque signal UUID from the list response, not the computed category code.' },
                     },
                     response: {
                         type: 'object',
                         fields: [
                             'id',
+                            'index',
+                            'code',
                             'name',
                             'summary',
                             'source',
-                            'categories',
+                            'category',
+                            'areas',
                             'architectureStyles',
                             'languages',
                             'frameworks',

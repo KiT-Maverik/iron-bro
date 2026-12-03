@@ -4,6 +4,8 @@ import test from 'node:test';
 
 import { buildRobots, buildSitemap } from './metadataFiles';
 import { loadPublishedSignalIds } from './publishedSignals';
+import { makeListCursor, parseListCursor } from '@iron-bro/contracts/api';
+const signalUuid = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
 import { loadPublicReporterIds } from './publishedReporters';
 import { getSiteOrigin } from './siteOrigin';
 
@@ -46,7 +48,7 @@ test('robots advertises only configured canonical sitemap and does not block pub
 test('sitemap includes stable human routes and only deduplicated published IDs', () => {
     const urls = buildSitemap(
         new URL('https://ironbro.example'),
-        ['AR-001', 'SE-018', 'AR-001'],
+        [signalUuid(1), signalUuid(52), signalUuid(1)],
         ['11111111-1111-4111-8111-111111111111'],
     );
     assert.deepEqual(
@@ -60,22 +62,18 @@ test('sitemap includes stable human routes and only deduplicated published IDs',
             'https://ironbro.example/library',
             'https://ironbro.example/hall-of-fame',
             'https://ironbro.example/hall-of-fame/11111111-1111-4111-8111-111111111111',
-            'https://ironbro.example/signals/AR-001',
-            'https://ironbro.example/signals/SE-018',
+            `https://ironbro.example/signals/${signalUuid(1)}`,
+            `https://ironbro.example/signals/${signalUuid(52)}`,
         ],
     );
     assert.ok(urls.every((entry) => !entry.url.includes('/api/')));
     assert.equal(buildSitemap(new URL('https://ironbro.example')).length, 7);
 });
 
-test('published IDs are fetched across all categories and cursor pages, not from draft Markdown', async () => {
+test('published UUIDs are fetched across numeric-category cursor pages', async () => {
     const calls: string[] = [];
-    const architecture = Array.from({ length: 51 }, (_, i) => `AR-${String(i + 1).padStart(3, '0')}`);
-    const publicSignals = {
-        architecture,
-        security: ['AR-001', 'SE-018'],
-    } as const;
-
+    const architecture = Array.from({ length: 51 }, (_, i) => signalUuid(i + 1));
+    const security = [signalUuid(1), signalUuid(52)];
     const mockFetch: typeof fetch = async (input) => {
         const url = new URL(input instanceof Request ? input.url : input.toString());
         assert.equal(url.origin, 'https://api.ironbro.example');
@@ -85,36 +83,25 @@ test('published IDs are fetched across all categories and cursor pages, not from
         const limit = Number(url.searchParams.get('limit'));
         assert.equal(limit, 50);
         calls.push(category);
-        const all: readonly string[] =
-            category === 'architecture'
-                ? publicSignals.architecture
-                : category === 'security'
-                  ? publicSignals.security
-                  : [];
-        const matching = all.filter((id) => !cursor || id > cursor);
-        const page = matching.slice(0, limit);
-        const signals = page.map((id) => ({
-            id,
-            name: `Sample ${id}`,
-            summary: 'Test-only published response',
-            source: 'human',
-            categories: category === 'security' ? ['security'] : ['architecture'],
-            architectureStyles: [],
-            languages: [],
-            frameworks: [],
-        }));
+        const all = category === 'ARC' ? architecture : category === 'SEC' ? security : [];
+        const after = cursor ? parseListCursor(cursor) : null;
+        const rows = all.map((id, i) => ({
+            id, index: i + 1, code: `${category}-${String(i + 1).padStart(3, '0')}`,
+            name: `Sample ${id}`, summary: 'Test-only published response', source: 'human',
+            category, areas: ['cross-cutting'], architectureStyles: [], languages: [], frameworks: [],
+        })).filter((row) => !after || row.index > after.index);
+        const page = rows.slice(0, limit);
         return Response.json({
-            signals,
-            nextCursor: matching.length > limit ? page[page.length - 1] : null,
+            signals: page,
+            nextCursor: rows.length > limit ? makeListCursor(page[page.length - 1]!) : null,
         });
     };
-
     const ids = await loadPublishedSignalIds('https://api.ironbro.example', mockFetch);
     assert.equal(ids.length, 52);
-    assert.deepEqual(ids.slice(0, 3), ['AR-001', 'AR-002', 'AR-003']);
-    assert.ok(ids.includes('SE-018'));
-    assert.equal(calls.filter((category) => category === 'architecture').length, 2);
-    assert.equal(calls.filter((category) => category === 'security').length, 1);
+    assert.deepEqual(ids.slice(0, 3), [signalUuid(1), signalUuid(2), signalUuid(3)]);
+    assert.ok(ids.includes(signalUuid(52)));
+    assert.equal(calls.filter((category) => category === 'ARC').length, 2);
+    assert.equal(calls.filter((category) => category === 'SEC').length, 1);
 });
 
 test('llms.txt links only existing paths and explains the separate Express backend', () => {

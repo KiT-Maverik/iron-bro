@@ -87,7 +87,7 @@ export function SignalDetail({ signalId, category, area, setId }: Props) {
             <header className={styles.detailHeader}>
                 <span className={styles.eyebrow}>{copy.detail.eyebrow}</span>
                 <div className={styles.detailMeta}>
-                    <code>{signal.id}</code>
+                    <code>{signal.code}</code>
                     <span>
                         {copy.detail.origin}: {copy.detail.sourceLabels[signal.source]}
                     </span>

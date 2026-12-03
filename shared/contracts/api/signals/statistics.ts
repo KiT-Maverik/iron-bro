@@ -27,7 +27,7 @@ export type SignalStatistics = z.infer<typeof SignalStatistics_Schema>;
 export const GetSignalStatistics_Input_Schema = SignalId_Input_Schema;
 export const GetSignalStatistics_Output_Schema = z
     .object({
-        signalId: z.string(),
+        signalId: z.uuid(),
         available: z.boolean(),
         buckets: z.array(
             z
