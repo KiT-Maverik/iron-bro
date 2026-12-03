@@ -88,8 +88,8 @@ test('request scalar size wins over profile, otherwise fallback applies after me
     assert.equal(resolveSignalFilters(McpSignalQuery_Schema.parse({ category: 'ARC' }), profile).effective.size, 4);
     assert.equal(resolveSignalFilters(McpSignalQuery_Schema.parse({ size: 7 }), profile).effective.size, 7);
     assert.equal(
-        resolveSignalFilters(McpSignalQuery_Schema.parse({ setId: '00000000-0000-4000-8000-000000000044' }))
-            .effective.size,
+        resolveSignalFilters(McpSignalQuery_Schema.parse({ setId: '00000000-0000-4000-8000-000000000044' })).effective
+            .size,
         10,
     );
 });

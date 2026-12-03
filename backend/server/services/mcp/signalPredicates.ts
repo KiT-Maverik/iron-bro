@@ -9,7 +9,10 @@ export const buildSignalPredicates = (input: McpSignalQuery, privateSetId: strin
     // Parameterize each element as SQL text[], rather than passing a JS array
     // as one scalar parameter (which PostgreSQL rejects as malformed array literal).
     const textArray = (items: readonly string[]) =>
-        sql`ARRAY[${sql.join(items.map((value) => sql`${value}`), sql`, `)}]::text[]`;
+        sql`ARRAY[${sql.join(
+            items.map((value) => sql`${value}`),
+            sql`, `,
+        )}]::text[]`;
     if (input.category) result.push(eq(Signals_Table.category, input.category));
     if (input.area) result.push(sql`${input.area} = ANY(${Signals_Table.areas})`);
     if (input.setId) {
