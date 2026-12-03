@@ -8,10 +8,10 @@ const signal = {
     summary: 'Repeated model or tool execution can continue, retry, or exhaust resources without bounded termination and a defined failure outcome.',
     source: 'ai',
     category: SignalCategoryCode.AIE,
-    areas: ["agent-workflows"],
-    architectureStyles: ["agnostic"],
-    languages: ["agnostic"],
-    frameworks: ["agnostic"],
+    areas: ['agent-workflows'],
+    architectureStyles: ['agnostic'],
+    languages: ['agnostic'],
+    frameworks: ['agnostic'],
     runtimes: [],
     ecosystems: [],
     tools: [],
@@ -31,9 +31,22 @@ Monitor actual run-level resource consumption and abnormal invocation growth whe
 - Make limit exhaustion and unresolved approval visible to callers rather than returning a fabricated completed answer.`,
     exceptions: `- Exploratory or intentionally long-running agents may require generous or dynamically allocated budgets if they still have enforceable controls and monitoring.
 - A managed runner may already enforce the necessary limits; duplicated safeguards are not inherently better.`,
-    supportingPublications: ["agent05-developers-agents-running-agents-ud1ich","agent05-www-research-building-effective-agents-11ko12u","agent05-docs-agentic-ai-lens-agentops04-bp03-html-27fdd3","agent05-docs-agentic-ai-lens-agentcost07-html-4kcxez","source-owasp-aisvs-1-0","source-owasp-agentic-top-10-2026"],
+    supportingPublications: [
+        'agent05-developers-agents-running-agents-ud1ich',
+        'agent05-www-research-building-effective-agents-11ko12u',
+        'agent05-docs-agentic-ai-lens-agentops04-bp03-html-27fdd3',
+        'agent05-docs-agentic-ai-lens-agentcost07-html-4kcxez',
+        'source-owasp-aisvs-1-0',
+        'source-owasp-agentic-top-10-2026',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ["company-openai","company-anthropic","company-amazon-aws","source-owasp-aisvs-1-0","source-owasp-agentic-top-10-2026"] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'company-openai',
+    'company-anthropic',
+    'company-amazon-aws',
+    'source-owasp-aisvs-1-0',
+    'source-owasp-agentic-top-10-2026',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

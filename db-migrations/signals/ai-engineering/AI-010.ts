@@ -8,10 +8,10 @@ const signal = {
     summary: 'A retried or resumed side-effectful tool call uses attempt-specific identity rather than a stable logical-operation key or a verified outcome.',
     source: 'ai',
     category: SignalCategoryCode.RLB,
-    areas: ["agent-workflows","backend"],
-    architectureStyles: ["agnostic"],
-    languages: ["agnostic"],
-    frameworks: ["agnostic"],
+    areas: ['agent-workflows', 'backend'],
+    architectureStyles: ['agnostic'],
+    languages: ['agnostic'],
+    frameworks: ['agnostic'],
     runtimes: [],
     ecosystems: [],
     tools: [],
@@ -27,9 +27,12 @@ const signal = {
 - Preserve separate IDs for genuinely separate user intents; constrain retries when safe replay cannot be guaranteed.`,
     exceptions: `- Pure reads, idempotent set-to-value operations and explicitly non-retryable effects may not need extra keys.
 - A downstream system can already provide idempotency as part of the contract; avoid double implementation. AI-002 covers stopping runaway loops, not replay safety.`,
-    supportingPublications: ["agent05-docs-agentic-ai-lens-agentrel06-bp04-html-1xoftot","agent05-developers-agentic-patterns-long-running-agents-gadgz4"],
+    supportingPublications: [
+        'agent05-docs-agentic-ai-lens-agentrel06-bp04-html-1xoftot',
+        'agent05-developers-agentic-patterns-long-running-agents-gadgz4',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ["company-amazon-aws","company-cloudflare"] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = ['company-amazon-aws', 'company-cloudflare'] as const satisfies readonly SignalSetSlug[];
 export default signal;

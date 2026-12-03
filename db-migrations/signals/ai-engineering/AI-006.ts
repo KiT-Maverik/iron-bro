@@ -8,10 +8,10 @@ const signal = {
     summary: 'Tests judge only the final agent message while relevant tool trajectories, policy decisions and external state changes remain unchecked.',
     source: 'ai',
     category: SignalCategoryCode.TST,
-    areas: ["tests","agent-workflows"],
-    architectureStyles: ["agnostic"],
-    languages: ["agnostic"],
-    frameworks: ["agnostic"],
+    areas: ['tests', 'agent-workflows'],
+    architectureStyles: ['agnostic'],
+    languages: ['agnostic'],
+    frameworks: ['agnostic'],
     runtimes: [],
     ecosystems: [],
     tools: [],
@@ -33,9 +33,29 @@ For RAG agents, test both search behavior and end-to-end outcome: tool selection
 - Use real failure cases as regression evaluations without overfitting to one exact chain of tool calls.`,
     exceptions: `- A purely informational, stateless assistant may be adequately evaluated by output quality and factual accuracy.
 - An end-to-end outcome verifier can make strict trajectory matching unnecessary; forcing one valid tool path is often counterproductive.`,
-    supportingPublications: ["agent05-developers-guides-agent-evals-18pyuyd","agent05-www-research-demystifying-evals-for-ai-agents-1xl2jij","agent05-cloud-ai-machine-learning-a-devs-guide-to-production-ready-ai-agents-1ls3xin","agent05-developers-blog-eval-skills-11y6xxh","agent05-developers-guides-evaluation-best-practices-l4vrq","agent05-learn-rag-rag-agentic-1jev196","agent05-learn-rag-rag-information-retrieval-1anoajo","agent05-docs-eval-monitor-evaluate-app-1stuh72","agent05-cloud-developers-practitioners-from-vibe-checks-to-continuous-evaluation-engineering-reliable-ai-agents-v6qgjp","source-owasp-aisvs-1-0","source-owasp-rag-security-cheat-sheet"],
+    supportingPublications: [
+        'agent05-developers-guides-agent-evals-18pyuyd',
+        'agent05-www-research-demystifying-evals-for-ai-agents-1xl2jij',
+        'agent05-cloud-ai-machine-learning-a-devs-guide-to-production-ready-ai-agents-1ls3xin',
+        'agent05-developers-blog-eval-skills-11y6xxh',
+        'agent05-developers-guides-evaluation-best-practices-l4vrq',
+        'agent05-learn-rag-rag-agentic-1jev196',
+        'agent05-learn-rag-rag-information-retrieval-1anoajo',
+        'agent05-docs-eval-monitor-evaluate-app-1stuh72',
+        'agent05-cloud-developers-practitioners-from-vibe-checks-to-continuous-evaluation-engineering-reliable-ai-agents-v6qgjp',
+        'source-owasp-aisvs-1-0',
+        'source-owasp-rag-security-cheat-sheet',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ["company-openai","company-anthropic","company-google","company-microsoft","company-databricks","source-owasp-aisvs-1-0","source-owasp-rag-security-cheat-sheet"] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'company-openai',
+    'company-anthropic',
+    'company-google',
+    'company-microsoft',
+    'company-databricks',
+    'source-owasp-aisvs-1-0',
+    'source-owasp-rag-security-cheat-sheet',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

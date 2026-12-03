@@ -8,10 +8,10 @@ const signal = {
     summary: 'A receiving agent or tool accepts peer-generated routing, identity or action data as trusted control input without application-side validation.',
     source: 'ai',
     category: SignalCategoryCode.SEC,
-    areas: ["agent-workflows","api"],
-    architectureStyles: ["agnostic"],
-    languages: ["agnostic"],
-    frameworks: ["agnostic"],
+    areas: ['agent-workflows', 'api'],
+    architectureStyles: ['agnostic'],
+    languages: ['agnostic'],
+    frameworks: ['agnostic'],
     runtimes: [],
     ecosystems: [],
     tools: [],
@@ -29,9 +29,20 @@ const signal = {
 - Keep natural-language synthesis separate from the trusted routing policy.`,
     exceptions: `- Free-form peer messages can be appropriate for advisory-only analysis with no access escalation or effectful routing.
 - A trusted in-process SDK may already enforce a suitable schema and authorization; inspect the real boundary before adding wrappers.`,
-    supportingPublications: ["agent05-developers-agents-guardrails-approvals-1i38fu6","agent05-learn-agents-transparency-note-118tpyb","agent05-learn-guide-ai-agent-design-patterns-jdyu0e","source-owasp-agentic-top-10-2026","source-owasp-aisvs-1-0"],
+    supportingPublications: [
+        'agent05-developers-agents-guardrails-approvals-1i38fu6',
+        'agent05-learn-agents-transparency-note-118tpyb',
+        'agent05-learn-guide-ai-agent-design-patterns-jdyu0e',
+        'source-owasp-agentic-top-10-2026',
+        'source-owasp-aisvs-1-0',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ["company-openai","company-microsoft","source-owasp-agentic-top-10-2026","source-owasp-aisvs-1-0"] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'company-openai',
+    'company-microsoft',
+    'source-owasp-agentic-top-10-2026',
+    'source-owasp-aisvs-1-0',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

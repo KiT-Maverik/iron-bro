@@ -29,9 +29,25 @@ const signal = {
 - Redact sensitive data and control retention. Prefer minimum necessary metadata rather than recording full prompts or retrieved documents.`,
     exceptions: `- Simple local read-only assistants may need only basic correlated logs or no persistent tracing at all.
 - Existing platform traces can satisfy the requirement without custom span instrumentation. Distinguish this from SE-004, which concerns unnecessary sensitive diagnostic data.`,
-    supportingPublications: ['agent05-docs-agentic-ai-lens-agentsec05-html-2azwzl', 'agent05-docs-agentic-ai-lens-design-principles-html-1syg6bw', 'agent05-learn-guide-ai-agent-design-patterns-jdyu0e', 'agent05-learn-sfi-observability-ai-systems-1ochr9y', 'agent05-www-insights-observability-in-the-agentic-era-aj1s26', 'agent05-cloud-developers-practitioners-from-vibe-checks-to-continuous-evaluation-engineering-reliable-ai-agents-v6qgjp', 'source-owasp-aisvs-1-0', 'source-owasp-rag-security-cheat-sheet'],
+    supportingPublications: [
+        'agent05-docs-agentic-ai-lens-agentsec05-html-2azwzl',
+        'agent05-docs-agentic-ai-lens-design-principles-html-1syg6bw',
+        'agent05-learn-guide-ai-agent-design-patterns-jdyu0e',
+        'agent05-learn-sfi-observability-ai-systems-1ochr9y',
+        'agent05-www-insights-observability-in-the-agentic-era-aj1s26',
+        'agent05-cloud-developers-practitioners-from-vibe-checks-to-continuous-evaluation-engineering-reliable-ai-agents-v6qgjp',
+        'source-owasp-aisvs-1-0',
+        'source-owasp-rag-security-cheat-sheet',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['company-amazon-aws', 'company-microsoft', 'company-ibm', 'company-google', 'source-owasp-aisvs-1-0', 'source-owasp-rag-security-cheat-sheet'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'company-amazon-aws',
+    'company-microsoft',
+    'company-ibm',
+    'company-google',
+    'source-owasp-aisvs-1-0',
+    'source-owasp-rag-security-cheat-sheet',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

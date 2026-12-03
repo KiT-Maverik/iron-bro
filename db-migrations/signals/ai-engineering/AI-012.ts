@@ -29,9 +29,21 @@ const signal = {
 - Maintain an operational rollback or safe-fallback procedure, with compatibility checks for model/tool-schema changes.`,
     exceptions: `- Low-impact prototypes and intentionally adaptive experiments can tolerate mutable settings with explicit monitoring and recovery.
 - Managed upgrades can be suitable when contractual compatibility, evaluation and incident recovery exist. AI-006 concerns _what_ evals verify, not the release boundary.`,
-    supportingPublications: ['agent05-docs-agentic-ai-lens-agentops02-bp03-html-b1kkb9', 'agent05-docs-agentic-ai-lens-agentops02-html-2noh3p', 'agent05-docs-models-migrate-pjob9j', 'agent05-cloud-developers-practitioners-from-vibe-checks-to-continuous-evaluation-engineering-reliable-ai-agents-v6qgjp', 'agent05-docs-changelog-rerank-v5-1v5zr8i', 'source-owasp-aisvs-1-0'],
+    supportingPublications: [
+        'agent05-docs-agentic-ai-lens-agentops02-bp03-html-b1kkb9',
+        'agent05-docs-agentic-ai-lens-agentops02-html-2noh3p',
+        'agent05-docs-models-migrate-pjob9j',
+        'agent05-cloud-developers-practitioners-from-vibe-checks-to-continuous-evaluation-engineering-reliable-ai-agents-v6qgjp',
+        'agent05-docs-changelog-rerank-v5-1v5zr8i',
+        'source-owasp-aisvs-1-0',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['company-amazon-aws', 'company-google', 'company-cohere', 'source-owasp-aisvs-1-0'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'company-amazon-aws',
+    'company-google',
+    'company-cohere',
+    'source-owasp-aisvs-1-0',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

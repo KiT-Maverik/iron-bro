@@ -8,10 +8,10 @@ const signal = {
     summary: 'Tool names, parameters, behavior or return semantics are too ambiguous for reliable model selection and correct invocation.',
     source: 'ai',
     category: SignalCategoryCode.AIE,
-    areas: ["agent-workflows","api"],
-    architectureStyles: ["agnostic"],
-    languages: ["agnostic"],
-    frameworks: ["agnostic"],
+    areas: ['agent-workflows', 'api'],
+    architectureStyles: ['agnostic'],
+    languages: ['agnostic'],
+    frameworks: ['agnostic'],
     runtimes: [],
     ecosystems: [],
     tools: [],
@@ -31,9 +31,17 @@ For agentic retrieval tools, compare whether descriptions lead the model to pick
 - Evaluate competing descriptions and response formats on representative agent tasks instead of imposing one universal schema style.`,
     exceptions: `- Conventional APIs with self-explanatory schemas may need little prose, especially when the agent has reliable examples.
 - Rich responses or low-level IDs can be necessary for chaining, debugging and specialized tasks.`,
-    supportingPublications: ["agent05-www-research-writing-tools-for-agents-1v0gq58","agent05-docs-resources-known-limitations-aa0bbz","agent05-learn-rag-rag-agentic-1jev196"],
+    supportingPublications: [
+        'agent05-www-research-writing-tools-for-agents-1v0gq58',
+        'agent05-docs-resources-known-limitations-aa0bbz',
+        'agent05-learn-rag-rag-agentic-1jev196',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ["company-anthropic","company-mistral-ai","company-microsoft"] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'company-anthropic',
+    'company-mistral-ai',
+    'company-microsoft',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

@@ -8,10 +8,10 @@ const signal = {
     summary: 'An agent can execute consequential side effects without risk-appropriate approval bound to the actual recipient, target and payload.',
     source: 'ai',
     category: SignalCategoryCode.SEC,
-    areas: ["agent-workflows","api"],
-    architectureStyles: ["agnostic"],
-    languages: ["agnostic"],
-    frameworks: ["agnostic"],
+    areas: ['agent-workflows', 'api'],
+    architectureStyles: ['agnostic'],
+    languages: ['agnostic'],
+    frameworks: ['agnostic'],
     runtimes: [],
     ecosystems: [],
     tools: [],
@@ -29,9 +29,23 @@ const signal = {
 - Keep low-risk read or reversible actions autonomous when proportional to the application's requirements.`,
     exceptions: `- Pre-authorized, tightly scoped, low-risk or reversible operations may not require interactive human review.
 - Approval is only one possible safeguard; deterministic policy gates and sandboxed execution can provide suitable alternatives.`,
-    supportingPublications: ["agent05-developers-agents-guardrails-approvals-1i38fu6","agent05-learn-agents-transparency-note-118tpyb","agent05-docs-agentic-ai-lens-agentsec02-html-dbrasa","source-owasp-aisvs-1-0","source-owasp-agentic-top-10-2026","source-owasp-mcp-security-cheat-sheet"],
+    supportingPublications: [
+        'agent05-developers-agents-guardrails-approvals-1i38fu6',
+        'agent05-learn-agents-transparency-note-118tpyb',
+        'agent05-docs-agentic-ai-lens-agentsec02-html-dbrasa',
+        'source-owasp-aisvs-1-0',
+        'source-owasp-agentic-top-10-2026',
+        'source-owasp-mcp-security-cheat-sheet',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ["company-openai","company-microsoft","company-amazon-aws","source-owasp-aisvs-1-0","source-owasp-agentic-top-10-2026","source-owasp-mcp-security-cheat-sheet"] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'company-openai',
+    'company-microsoft',
+    'company-amazon-aws',
+    'source-owasp-aisvs-1-0',
+    'source-owasp-agentic-top-10-2026',
+    'source-owasp-mcp-security-cheat-sheet',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

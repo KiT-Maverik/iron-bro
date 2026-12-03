@@ -25,9 +25,19 @@ Memory namespace checks must use verified actor/session identity, not raw identi
 **OWASP-specific code check:** Validate user/tenant identity and classification on retrieval, embeddings, cross-user cache keys and derived response storage. OWASP AISVS C8 distinguishes namespace uniqueness, query-time scope and trusted memory writes; only missing isolation/authorization is this signal, whereas memory fact trust belongs to AI-020.`,
     remediation: `Enforce namespace ownership and access policy at the storage and retrieval boundaries; scope cache keys and delegated identities; test isolation and deletion behavior. Do not rely on the model to discard unauthorized records.`,
     exceptions: `Shared public or explicitly authorized team knowledge can use common storage with appropriate policy. Shared physical infrastructure alone is not a defect; report the missing access boundary.`,
-    supportingPublications: ['agent05-docs-agentic-ai-lens-agentsec01-bp01-html-1qm6vsn', 'agent05-docs-agentic-ai-lens-security-design-principles-html-1rac6mz', 'agent05-docs-security-reference-architecture-generative-ai-data-and-retrieval-html-1nydczx', 'source-owasp-aisvs-1-0', 'source-owasp-rag-security-cheat-sheet'],
+    supportingPublications: [
+        'agent05-docs-agentic-ai-lens-agentsec01-bp01-html-1qm6vsn',
+        'agent05-docs-agentic-ai-lens-security-design-principles-html-1rac6mz',
+        'agent05-docs-security-reference-architecture-generative-ai-data-and-retrieval-html-1nydczx',
+        'source-owasp-aisvs-1-0',
+        'source-owasp-rag-security-cheat-sheet',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['company-amazon-aws', 'source-owasp-aisvs-1-0', 'source-owasp-rag-security-cheat-sheet'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'company-amazon-aws',
+    'source-owasp-aisvs-1-0',
+    'source-owasp-rag-security-cheat-sheet',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

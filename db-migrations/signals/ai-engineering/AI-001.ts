@@ -8,10 +8,10 @@ const signal = {
     summary: 'A fixed, reliably expressible sequence is delegated to an autonomous model-driven loop without a demonstrated need for dynamic planning.',
     source: 'ai',
     category: SignalCategoryCode.AIE,
-    areas: ["agent-workflows"],
-    architectureStyles: ["agnostic"],
-    languages: ["agnostic"],
-    frameworks: ["agnostic"],
+    areas: ['agent-workflows'],
+    architectureStyles: ['agnostic'],
+    languages: ['agnostic'],
+    frameworks: ['agnostic'],
     runtimes: [],
     ecosystems: [],
     tools: [],
@@ -28,9 +28,20 @@ For a simple one-index knowledge lookup, evaluate whether a fixed retrieval pipe
 - Where some reasoning is useful, constrain the model to a well-defined subtask and evaluate a simpler workflow against the autonomous baseline.`,
     exceptions: `- Open-ended tasks with unknown steps, evolving evidence or complicated tool exploration may justify autonomous loops.
 - A small bounded prototype may accept extra orchestration when its constraints and trade-offs are explicit.`,
-    supportingPublications: ["agent05-www-research-building-effective-agents-11ko12u","agent05-learn-guide-ai-agent-design-patterns-jdyu0e","agent05-docs-architecture-choose-design-pattern-agentic-ai-system-d5p0p9","agent05-developers-guides-evaluation-best-practices-l4vrq","agent05-learn-rag-rag-agentic-1jev196"],
+    supportingPublications: [
+        'agent05-www-research-building-effective-agents-11ko12u',
+        'agent05-learn-guide-ai-agent-design-patterns-jdyu0e',
+        'agent05-docs-architecture-choose-design-pattern-agentic-ai-system-d5p0p9',
+        'agent05-developers-guides-evaluation-best-practices-l4vrq',
+        'agent05-learn-rag-rag-agentic-1jev196',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ["company-anthropic","company-microsoft","company-google","company-openai"] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'company-anthropic',
+    'company-microsoft',
+    'company-google',
+    'company-openai',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

@@ -8,10 +8,10 @@ const signal = {
     summary: 'The request builder combines stateful provider sessions with manual history replay without a defined ownership and deduplication contract.',
     source: 'ai',
     category: SignalCategoryCode.AIE,
-    areas: ["agent-context","agent-workflows"],
-    architectureStyles: ["agnostic"],
-    languages: ["agnostic"],
-    frameworks: ["agnostic"],
+    areas: ['agent-context', 'agent-workflows'],
+    architectureStyles: ['agnostic'],
+    languages: ['agnostic'],
+    frameworks: ['agnostic'],
     runtimes: [],
     ecosystems: [],
     tools: [],
@@ -28,9 +28,12 @@ const signal = {
 - Preserve and resume pending tool/approval state using the selected runner's supported continuation mechanism, with tests for retries, replay and migration.`,
     exceptions: `- Stateless full-history replay is valid, as are stateful sessions and provider chaining when each is consistently owned.
 - Combining histories may be needed for migration or failover if explicitly deduplicated. This is not the general context-size issue in CX-002.`,
-    supportingPublications: ["agent05-developers-agents-running-agents-ud1ich","agent05-developers-concepts-harness-1v23t5n"],
+    supportingPublications: [
+        'agent05-developers-agents-running-agents-ud1ich',
+        'agent05-developers-concepts-harness-1v23t5n',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ["company-openai","company-cloudflare"] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = ['company-openai', 'company-cloudflare'] as const satisfies readonly SignalSetSlug[];
 export default signal;
