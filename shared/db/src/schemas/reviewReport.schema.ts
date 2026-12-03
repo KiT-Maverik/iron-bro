@@ -9,104 +9,133 @@ import { technologyFacetKeys } from '../constants/signal.constraints.js';
  * Every submitted check object has all required fields, including explicit
  * 'withheld' where the user does not disclose outcomes.
  */
-export const ReviewReportFacet_Schema = z.union([
-    z.array(z.string().min(1)),
-    z.literal(reportDisclosureValue),
-]);
+export const ReviewReportFacet_Schema = z.union([z.array(z.string().min(1)), z.literal(reportDisclosureValue)]);
 
-export const ReviewProjectContextPatch_Schema = z.object(
-    Object.fromEntries(technologyFacetKeys.map(key => [key, ReviewReportFacet_Schema.optional()])) as
-        Record<(typeof technologyFacetKeys)[number], z.ZodOptional<typeof ReviewReportFacet_Schema>>,
-).strict();
+export const ReviewProjectContextPatch_Schema = z
+    .object(
+        Object.fromEntries(technologyFacetKeys.map((key) => [key, ReviewReportFacet_Schema.optional()])) as Record<
+            (typeof technologyFacetKeys)[number],
+            z.ZodOptional<typeof ReviewReportFacet_Schema>
+        >,
+    )
+    .strict();
 
-export const ReviewReportItem_Schema = z.object({
-    signalId: z.string().min(reviewCheckConstraints.signalId.minLength),
-    checkStatus: z.enum(reportedCheckStatuses),
-    finding: z.enum(reviewCheckConstraints.finding.enum),
-    userVerdict: z.enum(reviewCheckConstraints.userVerdict.enum),
-    fixStatus: z.enum(reviewCheckConstraints.fixStatus.enum),
-    userNote: z.string().min(1),
-}).strict().superRefine((item, context) => {
-    if (item.checkStatus === 'withheld') {
-        if (item.finding !== 'withheld' || item.userVerdict !== 'withheld' ||
-            item.fixStatus !== 'withheld' || item.userNote !== 'withheld') {
+export const ReviewReportItem_Schema = z
+    .object({
+        signalId: z.string().min(reviewCheckConstraints.signalId.minLength),
+        checkStatus: z.enum(reportedCheckStatuses),
+        finding: z.enum(reviewCheckConstraints.finding.enum),
+        userVerdict: z.enum(reviewCheckConstraints.userVerdict.enum),
+        fixStatus: z.enum(reviewCheckConstraints.fixStatus.enum),
+        userNote: z.string().min(1),
+    })
+    .strict()
+    .superRefine((item, context) => {
+        if (item.checkStatus === 'withheld') {
+            if (
+                item.finding !== 'withheld' ||
+                item.userVerdict !== 'withheld' ||
+                item.fixStatus !== 'withheld' ||
+                item.userNote !== 'withheld'
+            ) {
+                context.addIssue({
+                    code: 'custom',
+                    path: ['finding'],
+                    message: 'Withheld outcome must withhold every result field',
+                });
+            }
+            return;
+        }
+
+        if (item.checkStatus === 'skipped') {
+            if (
+                item.finding !== 'skipped' ||
+                item.userVerdict !== 'skipped' ||
+                item.fixStatus !== 'skipped' ||
+                item.userNote !== 'skipped'
+            ) {
+                context.addIssue({
+                    code: 'custom',
+                    path: ['finding'],
+                    message: 'Skipped check must skip every result field',
+                });
+            }
+            return;
+        }
+
+        if (item.finding === 'skipped' || item.finding === 'withheld') {
             context.addIssue({
                 code: 'custom',
                 path: ['finding'],
-                message: 'Withheld outcome must withhold every result field',
+                message: 'Checked signal requires a real finding',
             });
         }
-        return;
-    }
 
-    if (item.checkStatus === 'skipped') {
-        if (item.finding !== 'skipped' || item.userVerdict !== 'skipped' ||
-            item.fixStatus !== 'skipped' || item.userNote !== 'skipped') {
+        if (
+            item.finding !== 'suspected' &&
+            (!['skipped', 'withheld'].includes(item.userVerdict) ||
+                !['skipped', 'withheld'].includes(item.fixStatus) ||
+                !['skipped', 'withheld'].includes(item.userNote))
+        ) {
             context.addIssue({
                 code: 'custom',
-                path: ['finding'],
-                message: 'Skipped check must skip every result field',
+                path: ['userVerdict'],
+                message: 'User assessments and notes require a suspected finding',
             });
         }
-        return;
-    }
 
-    if (item.finding === 'skipped' || item.finding === 'withheld') {
-        context.addIssue({
-            code: 'custom',
-            path: ['finding'],
-            message: 'Checked signal requires a real finding',
-        });
-    }
-
-    if (item.finding !== 'suspected' &&
-        (!['skipped', 'withheld'].includes(item.userVerdict) ||
-         !['skipped', 'withheld'].includes(item.fixStatus) ||
-         !['skipped', 'withheld'].includes(item.userNote))) {
-        context.addIssue({
-            code: 'custom',
-            path: ['userVerdict'],
-            message: 'User assessments and notes require a suspected finding',
-        });
-    }
-
-    if (!['skipped', 'withheld'].includes(item.fixStatus) &&
-        item.userVerdict !== 'confirmed' && item.userVerdict !== 'trivial') {
-        context.addIssue({
-            code: 'custom',
-            path: ['fixStatus'],
-            message: 'Fix status requires confirmed or trivial user verdict',
-        });
-    }
-});
-
-export const ReviewReport_Schema = z.object({
-    requestId: z.uuid(),
-    /** Optional per call; required (or withheld) before the complete free report. */
-    company: z.string().trim().min(reviewSessionConstraints.company.minLength).max(reviewSessionConstraints.company.maxLength).optional(),
-    checks: z.array(ReviewReportItem_Schema),
-    projectContext: ReviewProjectContextPatch_Schema,
-}).strict().superRefine((report, context) => {
-    const seen = new Set<string>();
-    for (const [index, check] of report.checks.entries()) {
-        if (seen.has(check.signalId)) {
+        if (
+            !['skipped', 'withheld'].includes(item.fixStatus) &&
+            item.userVerdict !== 'confirmed' &&
+            item.userVerdict !== 'trivial'
+        ) {
             context.addIssue({
                 code: 'custom',
-                path: ['checks', index, 'signalId'],
-                message: 'Signal may appear only once per report',
+                path: ['fixStatus'],
+                message: 'Fix status requires confirmed or trivial user verdict',
             });
         }
-        seen.add(check.signalId);
-    }
+    });
 
-    if (report.checks.length === 0 && Object.keys(report.projectContext).length === 0 && report.company === undefined) {
-        context.addIssue({
-            code: 'custom',
-            path: ['checks'],
-            message: 'Report must contain at least one result, project-context field, or company',
-        });
-    }
-});
+export const ReviewReport_Schema = z
+    .object({
+        requestId: z.uuid(),
+        /** Optional per call; required (or withheld) before the complete free report. */
+        company: z
+            .string()
+            .trim()
+            .min(reviewSessionConstraints.company.minLength)
+            .max(reviewSessionConstraints.company.maxLength)
+            .optional(),
+        checks: z.array(ReviewReportItem_Schema),
+        projectContext: ReviewProjectContextPatch_Schema,
+    })
+    .strict()
+    .superRefine((report, context) => {
+        const seen = new Set<string>();
+        for (const [index, check] of report.checks.entries()) {
+            if (seen.has(check.signalId)) {
+                context.addIssue({
+                    code: 'custom',
+                    path: ['checks', index, 'signalId'],
+                    message: 'Signal may appear only once per report',
+                });
+            }
+            seen.add(check.signalId);
+        }
+
+        if (
+            report.checks.length === 0 &&
+            Object.keys(report.projectContext).length === 0 &&
+            report.company === undefined
+        ) {
+            context.addIssue({
+                code: 'custom',
+                path: ['checks'],
+                message: 'Report must contain at least one result, project-context field, or company',
+            });
+        }
+    });
 
 export type ReviewReport = z.infer<typeof ReviewReport_Schema>;
 export type ReviewReportItem = z.infer<typeof ReviewReportItem_Schema>;

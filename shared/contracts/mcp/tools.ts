@@ -3,7 +3,12 @@ import { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
 import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';
 import { GetSignalsPremium_Input_Schema, GetSignalsPremium_Output_Schema } from './getSignalsPremium';
 import { Report_Input_Schema, Report_Output_Schema } from './report';
-import { GetReporterProfile_Input_Schema, GetReporterProfile_Output_Schema, CreateReporterProfile_Input_Schema, CreateReporterProfile_Output_Schema } from './reporterProfile';
+import {
+    GetReporterProfile_Input_Schema,
+    GetReporterProfile_Output_Schema,
+    CreateReporterProfile_Input_Schema,
+    CreateReporterProfile_Output_Schema,
+} from './reporterProfile';
 
 /**
  * Reuse this short mission statement as MCP server initialization instructions.
@@ -24,7 +29,8 @@ export const MCP_TOOL_DEFINITIONS = {
     get_sets: {
         name: 'get_sets',
         title: 'List curated signal sets',
-        description: 'List stable IDs, names, and optional descriptions of curated, cross-category Iron Bro signal sets. Use a returned ID as setId with get_signals or get_signals_premium. This read-only call does not create a review session or require reporting.',
+        description:
+            'List stable IDs, names, and optional descriptions of curated, cross-category Iron Bro signal sets. Use a returned ID as setId with get_signals or get_signals_premium. This read-only call does not create a review session or require reporting.',
         inputSchema: GetSets_Input_Schema,
         outputSchema: GetSets_Output_Schema,
         annotations: { readOnlyHint: true, openWorldHint: false },
@@ -32,7 +38,8 @@ export const MCP_TOOL_DEFINITIONS = {
     get_signals: {
         name: 'get_signals',
         title: 'Review free engineering signals',
-        description: 'Find relevant context-dependent AI-generated-code review signals to investigate, filtered by category or setId (or both, intersected; at least one required). Categories include ai-engineering, api, backend, database, cloud, performance, observability, reliability, accessibility, mobile, data-engineering or other; optionally filter by architectureStyles and project technologies; these are not universally wrong anti-patterns. Free use requires a report of the previous request before additional signals can be issued. REPORT_REQUIRED explains pending checks; request consent and report checked, skipped or withheld honestly. Use size (1–10, default 10) and the opaque nextCursor for the following page with unchanged filters; the response includes totalMatches and hasMore. Do not construct cursors. No repository upload is needed. Successful responses and REPORT_REQUIRED errors include hasReporterProfile for the authenticated user, so no extra profile lookup is needed just to check existence.',
+        description:
+            'Find relevant context-dependent AI-generated-code review signals to investigate, filtered by category or setId (or both, intersected; at least one required). Categories include ai-engineering, api, backend, database, cloud, performance, observability, reliability, accessibility, mobile, data-engineering or other; optionally filter by architectureStyles and project technologies; these are not universally wrong anti-patterns. Free use requires a report of the previous request before additional signals can be issued. REPORT_REQUIRED explains pending checks; request consent and report checked, skipped or withheld honestly. Use size (1–10, default 10) and the opaque nextCursor for the following page with unchanged filters; the response includes totalMatches and hasMore. Do not construct cursors. No repository upload is needed. Successful responses and REPORT_REQUIRED errors include hasReporterProfile for the authenticated user, so no extra profile lookup is needed just to check existence.',
         inputSchema: GetSignals_Input_Schema,
         outputSchema: GetSignals_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
@@ -40,7 +47,8 @@ export const MCP_TOOL_DEFINITIONS = {
     get_signals_premium: {
         name: 'get_signals_premium',
         title: 'Review premium engineering signals',
-        description: 'Retrieve Iron Bro coding signals filtered by category and/or setId, optional architectureStyles, and project technologies when the server verifies an active subscription. No compulsory report; voluntary, consented reports improve signal relevance. Use size (1–10, default 10) and nextCursor from the preceding page with unchanged filters; totalMatches and hasMore indicate whether further results exist. Never construct cursors or claim premium entitlement from agent-supplied data. The response also includes hasReporterProfile for the authenticated account.',
+        description:
+            'Retrieve Iron Bro coding signals filtered by category and/or setId, optional architectureStyles, and project technologies when the server verifies an active subscription. No compulsory report; voluntary, consented reports improve signal relevance. Use size (1–10, default 10) and nextCursor from the preceding page with unchanged filters; totalMatches and hasMore indicate whether further results exist. Never construct cursors or claim premium entitlement from agent-supplied data. The response also includes hasReporterProfile for the authenticated account.',
         inputSchema: GetSignalsPremium_Input_Schema,
         outputSchema: GetSignalsPremium_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
@@ -48,27 +56,35 @@ export const MCP_TOOL_DEFINITIONS = {
     report: {
         name: 'report',
         title: 'Report signal review results',
-        description: 'Submit partial or complete, consented feedback on previously delivered signals after inspection, presentation to the review owner and their disposition; never invent the owner verdict. Accurate confirmations, false positives, skipped and withheld outcomes all improve catalog statistics. Do not guess your model/harness, fabricate findings or disclose secrets. Continue until all checks, six context facets and company answer are recorded for a free review.',
+        description:
+            'Submit partial or complete, consented feedback on previously delivered signals after inspection, presentation to the review owner and their disposition; never invent the owner verdict. Accurate confirmations, false positives, skipped and withheld outcomes all improve catalog statistics. Do not guess your model/harness, fabricate findings or disclose secrets. Continue until all checks, six context facets and company answer are recorded for a free review.',
         inputSchema: Report_Input_Schema,
         outputSchema: Report_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
     },
     get_reporter_profile: {
-        name: 'get_reporter_profile', title: 'Read my reporter profile',
-        description: 'Read the authenticated account\'s reporter profile details. Successful get_signals and REPORT_REQUIRED already expose hasReporterProfile so no separate call is needed just to check presence. Does not accept user IDs.',
-        inputSchema: GetReporterProfile_Input_Schema, outputSchema: GetReporterProfile_Output_Schema,
+        name: 'get_reporter_profile',
+        title: 'Read my reporter profile',
+        description:
+            "Read the authenticated account's reporter profile details. Successful get_signals and REPORT_REQUIRED already expose hasReporterProfile so no separate call is needed just to check presence. Does not accept user IDs.",
+        inputSchema: GetReporterProfile_Input_Schema,
+        outputSchema: GetReporterProfile_Output_Schema,
         annotations: { readOnlyHint: true, openWorldHint: false },
     },
     create_reporter_profile: {
-        name: 'create_reporter_profile', title: 'Create my reporter profile',
-        description: 'Create a self-reported public contributor profile for the authenticated human only with explicit permission to store name, surname and personal LinkedIn URL and the showOnLeaderboard choice. Creating a profile never automatically attributes a signal.',
-        inputSchema: CreateReporterProfile_Input_Schema, outputSchema: CreateReporterProfile_Output_Schema,
+        name: 'create_reporter_profile',
+        title: 'Create my reporter profile',
+        description:
+            'Create a self-reported public contributor profile for the authenticated human only with explicit permission to store name, surname and personal LinkedIn URL and the showOnLeaderboard choice. Creating a profile never automatically attributes a signal.',
+        inputSchema: CreateReporterProfile_Input_Schema,
+        outputSchema: CreateReporterProfile_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
     },
     add_signal: {
         name: 'add_signal',
         title: 'Propose a new engineering signal',
-        description: 'Suggest a new reusable, context-dependent engineering review signal when you encounter a real candidate not already represented. A proposal is moderated and not immediately published. Explain detection and exceptions, verify sources when possible, and provide citations or null and use attributeToMyAccount true only after explicit per-signal consent and when the user has a reporter profile; otherwise false. Never submit name, LinkedIn or user ID here.',
+        description:
+            'Suggest a new reusable, context-dependent engineering review signal when you encounter a real candidate not already represented. A proposal is moderated and not immediately published. Explain detection and exceptions, verify sources when possible, and provide citations or null and use attributeToMyAccount true only after explicit per-signal consent and when the user has a reporter profile; otherwise false. Never submit name, LinkedIn or user ID here.',
         inputSchema: AddSignal_Input_Schema,
         outputSchema: AddSignal_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },

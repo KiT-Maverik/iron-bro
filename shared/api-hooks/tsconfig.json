@@ -1,35 +1,25 @@
 {
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "jsx": "react-jsx",
-    "strict": true,
-    "skipLibCheck": true,
-    "resolveJsonModule": true,
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
-    "types": [
-      "node",
-      "react"
-    ]
-  },
-  "include": [
-    "index.ts",
-    "query.client.ts",
-    "endpoints/visitor/index.ts",
-    "endpoints/visitor/useListSignalSets.ts",
-    "endpoints/visitor/signals/*.ts",
-    "endpoints/visitor/reporters/*.ts",
-    "types/index.ts",
-    "types/query.types.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "**/*.test.ts",
-    "**/*.spec.ts",
-    "**/*.spec.tsx",
-    "**/example/**"
-  ]
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "jsx": "react-jsx",
+        "strict": true,
+        "skipLibCheck": true,
+        "resolveJsonModule": true,
+        "esModuleInterop": true,
+        "allowSyntheticDefaultImports": true,
+        "types": ["node", "react"]
+    },
+    "include": [
+        "index.ts",
+        "query.client.ts",
+        "endpoints/visitor/index.ts",
+        "endpoints/visitor/useListSignalSets.ts",
+        "endpoints/visitor/signals/*.ts",
+        "endpoints/visitor/reporters/*.ts",
+        "types/index.ts",
+        "types/query.types.ts"
+    ],
+    "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.spec.ts", "**/*.spec.tsx", "**/example/**"]
 }

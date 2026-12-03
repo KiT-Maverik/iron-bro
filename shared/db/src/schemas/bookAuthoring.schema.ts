@@ -3,14 +3,25 @@ import { signalBookRelationships } from '../constants/book.constraints.js';
 import { Book_Insert_Schema } from './generated/book.schema.js';
 import { SignalBook_Insert_Schema } from './generated/signalBook.schema.js';
 
-const optionalWebUrl = z.string().trim().url().refine(url => {
-    const protocol = new URL(url).protocol;
-    return protocol === 'https:' || protocol === 'http:';
-}, 'Use an HTTP(S) URL').nullable().optional();
+const optionalWebUrl = z
+    .string()
+    .trim()
+    .url()
+    .refine((url) => {
+        const protocol = new URL(url).protocol;
+        return protocol === 'https:' || protocol === 'http:';
+    }, 'Use an HTTP(S) URL')
+    .nullable()
+    .optional();
 
 /** Editorial validation for a book, before inserting into the catalog. */
 export const BookAuthoring_Schema = Book_Insert_Schema.safeExtend({
-    slug: z.string().trim().min(1).max(160).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    slug: z
+        .string()
+        .trim()
+        .min(1)
+        .max(160)
+        .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     title: z.string().trim().min(1).max(300),
     subtitle: z.string().trim().min(1).max(300).nullable().optional(),
     description: z.string().trim().min(1).max(8000),

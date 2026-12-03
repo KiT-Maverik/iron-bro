@@ -1,7 +1,5 @@
 /** Browser-safe, declarative field constraints. No validation is executed by this type. */
-type LowerUpper =
-    | { lowercase?: true; uppercase?: never }
-    | { lowercase?: never; uppercase?: true };
+type LowerUpper = { lowercase?: true; uppercase?: never } | { lowercase?: never; uppercase?: true };
 
 export type StringTransformOptions = { trim?: boolean } & LowerUpper;
 

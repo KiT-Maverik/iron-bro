@@ -22,42 +22,82 @@ describe('signal attribution schemas', () => {
         assert.equal(SignalAttribution_Schema.safeParse({}).success, false);
         assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: null }).success, false);
         assert.equal(SignalAttribution_Schema.safeParse({ reporter: null }).success, false);
-        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: undefined, reporter: null }).success, false);
-        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: null, reporter: undefined }).success, false);
+        assert.equal(
+            SignalAttribution_Schema.safeParse({ supportingPublications: undefined, reporter: null }).success,
+            false,
+        );
+        assert.equal(
+            SignalAttribution_Schema.safeParse({ supportingPublications: null, reporter: undefined }).success,
+            false,
+        );
 
         assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: [], reporter: null }).success, false);
-        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: null, reporter: null }).success, true);
-        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: [publication], reporter: null }).success, true);
+        assert.equal(
+            SignalAttribution_Schema.safeParse({ supportingPublications: null, reporter: null }).success,
+            true,
+        );
+        assert.equal(
+            SignalAttribution_Schema.safeParse({ supportingPublications: [publication], reporter: null }).success,
+            true,
+        );
         assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: null, reporter }).success, true);
-        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: [publication], reporter }).success, true);
+        assert.equal(
+            SignalAttribution_Schema.safeParse({ supportingPublications: [publication], reporter }).success,
+            true,
+        );
 
         const missing = SignalAttribution_Schema.safeParse({});
         assert.equal(missing.success, false);
         if (!missing.success) {
-            assert.deepEqual(
-                missing.error.issues.map(issue => issue.path.join('.')).sort(),
-                ['reporter', 'supportingPublications'],
-            );
+            assert.deepEqual(missing.error.issues.map((issue) => issue.path.join('.')).sort(), [
+                'reporter',
+                'supportingPublications',
+            ]);
         }
     });
 
     test('requires publication titles and valid web links', () => {
         assert.equal(SignalSupportingPublication_Schema.safeParse(publication).success, true);
-        assert.equal(SignalSupportingPublication_Schema.safeParse({ title: ' ', link: publication.link }).success, false);
+        assert.equal(
+            SignalSupportingPublication_Schema.safeParse({ title: ' ', link: publication.link }).success,
+            false,
+        );
         assert.equal(SignalSupportingPublication_Schema.safeParse({ title: publication.title }).success, false);
-        assert.equal(SignalSupportingPublication_Schema.safeParse({ ...publication, link: 'not a url' }).success, false);
-        assert.equal(SignalSupportingPublication_Schema.safeParse({ ...publication, link: 'javascript:alert(1)' }).success, false);
-        assert.equal(SignalSupportingPublication_Schema.safeParse({ ...publication, unexpected: 'value' }).success, false);
+        assert.equal(
+            SignalSupportingPublication_Schema.safeParse({ ...publication, link: 'not a url' }).success,
+            false,
+        );
+        assert.equal(
+            SignalSupportingPublication_Schema.safeParse({ ...publication, link: 'javascript:alert(1)' }).success,
+            false,
+        );
+        assert.equal(
+            SignalSupportingPublication_Schema.safeParse({ ...publication, unexpected: 'value' }).success,
+            false,
+        );
     });
 
     test('requires a personal LinkedIn URL for a named reporter', () => {
         assert.equal(SignalReporter_Schema.safeParse(reporter).success, true);
         assert.equal(SignalReporter_Schema.safeParse({ ...reporter, firstName: '' }).success, false);
         assert.equal(SignalReporter_Schema.safeParse({ ...reporter, lastName: ' ' }).success, false);
-        assert.equal(SignalReporter_Schema.safeParse({ ...reporter, linkedinUrl: 'https://linkedin.com/in/person' }).success, true);
-        assert.equal(SignalReporter_Schema.safeParse({ ...reporter, linkedinUrl: 'https://linkedin.com/company/a' }).success, false);
-        assert.equal(SignalReporter_Schema.safeParse({ ...reporter, linkedinUrl: 'https://linkedin.com.evil.example/in/person' }).success, false);
-        assert.equal(SignalReporter_Schema.safeParse({ ...reporter, linkedinUrl: 'http://linkedin.com/in/person' }).success, false);
+        assert.equal(
+            SignalReporter_Schema.safeParse({ ...reporter, linkedinUrl: 'https://linkedin.com/in/person' }).success,
+            true,
+        );
+        assert.equal(
+            SignalReporter_Schema.safeParse({ ...reporter, linkedinUrl: 'https://linkedin.com/company/a' }).success,
+            false,
+        );
+        assert.equal(
+            SignalReporter_Schema.safeParse({ ...reporter, linkedinUrl: 'https://linkedin.com.evil.example/in/person' })
+                .success,
+            false,
+        );
+        assert.equal(
+            SignalReporter_Schema.safeParse({ ...reporter, linkedinUrl: 'http://linkedin.com/in/person' }).success,
+            false,
+        );
         assert.equal(SignalReporter_Schema.safeParse({ ...reporter, unknown: true }).success, false);
     });
 

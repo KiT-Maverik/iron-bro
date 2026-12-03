@@ -42,7 +42,10 @@ describe('Scripts', () => {
                 });
 
                 test('throws when definition cannot be read', () => {
-                    assert.throws(() => getSchemaDefinition({ _def: 'not an object' }), /Unable to read Zod schema definition/);
+                    assert.throws(
+                        () => getSchemaDefinition({ _def: 'not an object' }),
+                        /Unable to read Zod schema definition/,
+                    );
                 });
 
                 test('reads definition from def property when _def is missing', () => {

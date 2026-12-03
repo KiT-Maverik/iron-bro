@@ -1,31 +1,24 @@
 {
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "baseUrl": ".",
-    "strict": true,
-    "types": [
-      "node"
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "baseUrl": ".",
+        "strict": true,
+        "types": ["node"],
+        "skipLibCheck": true,
+        "resolveJsonModule": true,
+        "esModuleInterop": true,
+        "allowSyntheticDefaultImports": true
+    },
+    "include": [
+        "index.ts",
+        "mcp/**/*.ts",
+        "visitor/**/*.ts",
+        "user/**/*.ts",
+        "routes/visitor.routes.ts",
+        "routes/user.routes.ts",
+        "constants/modules.ts"
     ],
-    "skipLibCheck": true,
-    "resolveJsonModule": true,
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true
-  },
-  "include": [
-    "index.ts",
-    "mcp/**/*.ts",
-    "visitor/**/*.ts",
-    "user/**/*.ts",
-    "routes/visitor.routes.ts",
-    "routes/user.routes.ts",
-    "constants/modules.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "**/*.spec.ts",
-    "**/*.test.ts"
-  ]
+    "exclude": ["node_modules", "dist", "**/*.spec.ts", "**/*.test.ts"]
 }

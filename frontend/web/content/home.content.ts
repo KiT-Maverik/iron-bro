@@ -3,326 +3,359 @@
  * The independent Q&A page uses qa.content.ts instead.
  */
 export const homePageContent = {
-  seo: {
-    title: "Iron Bro Signals — Context-aware reviews of AI-generated code",
-    description:
-      "An agent-native, community-powered catalog of AI code review signals across 22 engineering domains. Better questions, real-world feedback, and human-owned decisions.",
-    openGraph: {
-      title: "Iron Bro Signals",
-      description: "AI-generated code deserves better questions.",
-    },
-  },
-  navbar: {
-    ariaLabel: "Main navigation",
-    brand: {
-      ariaLabel: "Iron Bro Signals home",
-      href: "/",
-      mark: "ib_",
-      name: "IRON BRO",
-      suffix: "/ SIGNALS",
-    },
-    links: [
-      { label: "The idea", href: "/#why" },
-      { label: "How it works", href: "/#how" },
-      { label: "Signals", href: "/signals" },
-      { label: "Sets", href: "/sets" },
-      { label: "Library", href: "/library" },
-      { label: "Hall of Fame", href: "/hall-of-fame" },
-      { label: "Plans", href: "/#pricing" },
-      { label: "Q&A", href: "/qa" },
-      { label: "About", href: "/about" },
-    ],
-    github: {
-      label: "GitHub",
-      href: "https://github.com/KiT-Maverik/iron-bro",
-    },
-  },
-  hero: {
-    id: "top",
-    titleId: "hero-title",
-    eyebrow: "AI CODE SLOP / AGENT-NATIVE REVIEW SIGNALS",
-    title: { primary: "Iron Bro", accent: "Signals." },
-    lead: "AI-generated code deserves better questions.",
-    description:
-      "A community-powered catalog of engineering signals for reviewing AI-generated code. Not rigid rules. Not automatic verdicts. Context-aware questions informed by real-world feedback.",
-    actions: {
-      primary: { label: "Explore the workflow", href: "#how" },
-      secondary: { label: "Browse signals", href: "/signals" },
-    },
-    stats: [
-      { value: "22", label: "engineering domains" },
-      { value: "10", label: "signals max. per batch" },
-      { value: "MCP", label: "built for coding agents" },
-    ],
-    preview: {
-      ariaLabel: "Illustrative agent review example",
-      windowLabel: "agent / review-session",
-      note: "ILLUSTRATION",
-      invocation: {
-        tool: "get_signals",
-        argument: 'category: "testing"',
-      },
-      caption: "01 / CONTEXT-AWARE SIGNAL",
-      example: {
-        tags: ["REVIEW HINT", "TESTING"],
-        title: "Are your tests protecting behavior—or just implementation?",
+    seo: {
+        title: 'Iron Bro Signals — Context-aware reviews of AI-generated code',
         description:
-          "Investigate brittle assertions and incidental details. Confirm what your project actually needs to guarantee.",
-      },
-      steps: [
-        { symbol: "✓", label: "Inspect code and exceptions" },
-        { symbol: "✓", label: "Present evidence to owner" },
-        { symbol: "○", label: "Report outcome (or withhold)" },
-      ],
-      footer: "A signal is a question, not a verdict.",
-    },
-  },
-  motto: {
-    items: ["CONTEXT OVER DOGMA", "EVIDENCE OVER OPINION", "HUMANS OWN THE DECISION"],
-  },
-  philosophy: {
-    id: "why",
-    titleId: "why-title",
-    eyebrow: "01 / THE PHILOSOPHY",
-    title: { primary: "Less dogma.", accent: "More signal." },
-    intro:
-      "Not every suspicious pattern is a bug. Not every best practice is best for your repository.",
-    principles: [
-      {
-        index: "01 / ?",
-        title: "A signal, not a sentence.",
-        description:
-          "An anti-pattern sounds categorical. A signal asks the agent to examine the risk, the evidence, and legitimate project-specific exceptions before recommending a change.",
-      },
-      {
-        index: "02 / ≠",
-        title: "A catalog, not a creed.",
-        description:
-          "Static instructions reflect an author's judgment. Iron Bro is designed to learn from what real agents investigate and what repository owners actually decide.",
-      },
-      {
-        index: "03 / ↗",
-        title: "Evidence that compounds.",
-        description:
-          "Actual checks, false positives, confirmed findings, and accepted exceptions can help us assess a signal's usefulness rather than treating opinion as proof.",
-      },
-    ],
-  },
-  workflow: {
-    id: "how",
-    titleId: "how-title",
-    eyebrow: "02 / THE WORKFLOW",
-    title: { primary: "A review loop", accent: "that learns." },
-    intro:
-      "Focus the agent's attention. Investigate the evidence. Keep the verdict with the person who owns the project.",
-    steps: [
-      {
-        index: "01",
-        title: "Get a focused batch",
-        description:
-          "Your agent requests up to 10 signals from a category or curated set, using the project's technologies and architecture to refine relevance.",
-      },
-      {
-        index: "02",
-        title: "Investigate the code",
-        description:
-          "It examines the implementation, tests, and legitimate exceptions. A pattern match alone is never a confirmed defect.",
-      },
-      {
-        index: "03",
-        title: "Ask the owner",
-        description:
-          "A person reviews the evidence and decides whether the finding matters or the implementation is an acceptable trade-off.",
-      },
-      {
-        index: "04",
-        title: "Contribute feedback",
-        description:
-          "With permission, report what was learned—or explicitly withhold the information. Future reviews can become more useful.",
-      },
-    ],
-  },
-  agentNative: {
-    id: "agent-native",
-    titleId: "agent-title",
-    eyebrow: "03 / AGENT-NATIVE BY DESIGN",
-    title: { primary: "Built for the", accent: "way agents work." },
-    intro:
-      "The website explains the idea. The actual review workflow belongs inside your coding agent, through the Model Context Protocol.",
-    description:
-      "Compact structured tools and context-specific batches help agents spend less attention on the catalog and more on the code itself.",
-    integration: {
-      id: "iron-bro-mcp",
-      title: "Iron Bro MCP",
-      description:
-        "An optional integration for coding agents to retrieve current engineering review signals and report outcomes directly from their workflow.",
-      connection: {
-        protocol: "MCP",
-        transport: "Streamable HTTP",
-        endpointPath: "/api/mcp",
-      },
-      availability: {
-        status: "under-development",
-        message:
-          "MCP integration is under development. Authenticated production access is not yet available.",
-      },
-      optional: true,
-      requiresUserApproval: true,
-    },
-    publicCatalogApi: {
-      id: "iron-bro-public-signal-catalog",
-      title: "Public signal catalog HTTP API",
-      description:
-        "Read published signal summaries by category or curated set and full signal details by ID. This is a public, read-only HTTP API, separate from the authenticated MCP review workflow.",
-      connection: {
-        protocol: "HTTP",
-        mediaType: "application/json",
-        origin: {
-          kind: "separate-express-backend",
-          configuredBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || null,
-          configurationVariable: "NEXT_PUBLIC_API_BASE_URL",
-          note:
-            "Endpoint paths are relative to the Express backend origin, NOT the Next.js website origin. A configured URL is not proof that the backend is publicly reachable.",
+            'An agent-native, community-powered catalog of AI code review signals across 22 engineering domains. Better questions, real-world feedback, and human-owned decisions.',
+        openGraph: {
+            title: 'Iron Bro Signals',
+            description: 'AI-generated code deserves better questions.',
         },
-      },
-      access: {
-        authenticationRequired: false,
-        reportingRequired: false,
-        readOnly: true,
-        createsReviewSession: false,
-      },
-      availability: {
-        status: "backend-dependent",
-        message:
-          "Endpoints exist on the Express backend. Real responses require a reachable backend and published PostgreSQL records; the website alone does not serve these routes.",
-      },
-      endpoints: {
-        list: {
-          method: "GET",
-          path: "/api/visitor/signals",
-          query: {
-            category: { required: false, description: "One supported engineering category; provide this or setId." },
-            setId: { required: false, description: "Curated signal set ID. At least category or setId is required." },
-            limit: { required: false, default: 20, min: 1, max: 50 },
-            cursor: {
-              required: false,
-              description: "For the next page, pass the previous response's nextCursor unchanged.",
-            },
-          },
-          response: {
-            signals: {
-              type: "array",
-              itemFields: [
-                "id", "name", "summary", "source", "categories",
-                "architectureStyles", "languages", "frameworks",
-              ],
-            },
-            nextCursor: {
-              type: "string|null",
-              description: "Pass a non-null value as cursor to fetch the next page.",
-            },
-          },
+    },
+    navbar: {
+        ariaLabel: 'Main navigation',
+        brand: {
+            ariaLabel: 'Iron Bro Signals home',
+            href: '/',
+            mark: 'ib_',
+            name: 'IRON BRO',
+            suffix: '/ SIGNALS',
         },
-        sets: {method: 'GET', path: '/api/visitor/sets', description: 'Curated cross-category signal sets; returns id and name.'},
-        reporters: {
-          list: {method: "GET", path: "/api/visitor/reporters", description: "Opt-in contributors ranked by published attributed signals."},
-          detail: {method: "GET", pathTemplate: "/api/visitor/reporters/{id}", description: "A public contributor profile and its published signals; the id is NOT the account UUID."},
+        links: [
+            { label: 'The idea', href: '/#why' },
+            { label: 'How it works', href: '/#how' },
+            { label: 'Signals', href: '/signals' },
+            { label: 'Sets', href: '/sets' },
+            { label: 'Library', href: '/library' },
+            { label: 'Hall of Fame', href: '/hall-of-fame' },
+            { label: 'Plans', href: '/#pricing' },
+            { label: 'Q&A', href: '/qa' },
+            { label: 'About', href: '/about' },
+        ],
+        github: {
+            label: 'GitHub',
+            href: 'https://github.com/KiT-Maverik/iron-bro',
         },
-        detail: {
-          method: "GET",
-          pathTemplate: "/api/visitor/signals/{id}",
-          pathParameters: {
-            id: { required: true, description: "Stable signal ID from the list response." },
-          },
-          response: {
-            type: "object",
-            fields: [
-              "id", "name", "summary", "source", "categories",
-              "architectureStyles", "languages", "frameworks", "runtimes",
-              "ecosystems", "tools", "agentEnvironments", "problem",
-              "consequences", "detection", "remediation", "exceptions",
-              "supportingPublications", "reporter", "description", "statistics",
+    },
+    hero: {
+        id: 'top',
+        titleId: 'hero-title',
+        eyebrow: 'AI CODE SLOP / AGENT-NATIVE REVIEW SIGNALS',
+        title: { primary: 'Iron Bro', accent: 'Signals.' },
+        lead: 'AI-generated code deserves better questions.',
+        description:
+            'A community-powered catalog of engineering signals for reviewing AI-generated code. Not rigid rules. Not automatic verdicts. Context-aware questions informed by real-world feedback.',
+        actions: {
+            primary: { label: 'Explore the workflow', href: '#how' },
+            secondary: { label: 'Browse signals', href: '/signals' },
+        },
+        stats: [
+            { value: '22', label: 'engineering domains' },
+            { value: '10', label: 'signals max. per batch' },
+            { value: 'MCP', label: 'built for coding agents' },
+        ],
+        preview: {
+            ariaLabel: 'Illustrative agent review example',
+            windowLabel: 'agent / review-session',
+            note: 'ILLUSTRATION',
+            invocation: {
+                tool: 'get_signals',
+                argument: 'category: "testing"',
+            },
+            caption: '01 / CONTEXT-AWARE SIGNAL',
+            example: {
+                tags: ['REVIEW HINT', 'TESTING'],
+                title: 'Are your tests protecting behavior—or just implementation?',
+                description:
+                    'Investigate brittle assertions and incidental details. Confirm what your project actually needs to guarantee.',
+            },
+            steps: [
+                { symbol: '✓', label: 'Inspect code and exceptions' },
+                { symbol: '✓', label: 'Present evidence to owner' },
+                { symbol: '○', label: 'Report outcome (or withhold)' },
             ],
-          },
-          notFoundStatus: 404,
+            footer: 'A signal is a question, not a verdict.',
         },
-      },
     },
-    interface: {
-      heading: "TOOL INTERFACE",
-      protocol: "MCP",
-      tools: [
-        { name: "get_sets", description: "Discover curated signal sets" },
-        { name: "get_signals", description: "Retrieve focused Free batches" },
-        { name: "get_signals_premium", description: "Retrieve without the report gate" },
-        { name: "report", description: "Share outcomes—or withhold them" },
-        { name: "add_signal", description: "Suggest a new signal for moderation" },
-      ],
-      footer: "Human-owned decisions · No automatic refactors",
+    motto: {
+        items: ['CONTEXT OVER DOGMA', 'EVIDENCE OVER OPINION', 'HUMANS OWN THE DECISION'],
     },
-  },
-  pricing: {
-    id: "pricing",
-    titleId: "pricing-title",
-    eyebrow: "04 / THE COMMUNITY MODEL",
-    title: { primary: "Free to start.", accent: "Better together." },
-    intro:
-      "A catalog becomes more useful when real people share honest outcomes. Help it grow by contributing feedback—or support it financially if you choose.",
-    plans: {
-      free: {
-        eyebrow: "THE DEFAULT",
-        badge: "COMMUNITY",
-        title: "Free",
-        price: "$0",
-        priceNote: "/ core access",
-        description:
-          "The core signal workflow with a small give-back to the community.",
-        benefits: [
-          "Context-relevant signal batches",
-          "Agent-native MCP workflow",
-          "One completed report before another Free batch",
-          "Explicitly withhold any or every report field",
+    philosophy: {
+        id: 'why',
+        titleId: 'why-title',
+        eyebrow: '01 / THE PHILOSOPHY',
+        title: { primary: 'Less dogma.', accent: 'More signal.' },
+        intro: 'Not every suspicious pattern is a bug. Not every best practice is best for your repository.',
+        principles: [
+            {
+                index: '01 / ?',
+                title: 'A signal, not a sentence.',
+                description:
+                    'An anti-pattern sounds categorical. A signal asks the agent to examine the risk, the evidence, and legitimate project-specific exceptions before recommending a change.',
+            },
+            {
+                index: '02 / ≠',
+                title: 'A catalog, not a creed.',
+                description:
+                    "Static instructions reflect an author's judgment. Iron Bro is designed to learn from what real agents investigate and what repository owners actually decide.",
+            },
+            {
+                index: '03 / ↗',
+                title: 'Evidence that compounds.',
+                description:
+                    "Actual checks, false positives, confirmed findings, and accepted exceptions can help us assess a signal's usefulness rather than treating opinion as proof.",
+            },
         ],
-        action: { label: "Understand reporting", href: "/qa" },
-      },
-      premium: {
-        eyebrow: "OPTIONAL SUPPORT",
-        badge: "PLANNED",
-        title: "Premium",
-        price: "Support",
-        priceNote: "/ pricing to come",
-        description:
-          "For people who want to say thanks, support the work, or skip the reporting requirement.",
-        benefits: [
-          "Everything in Free",
-          "No reporting gate between batches",
-          "Reports always optional",
-          "Support ongoing development",
+    },
+    workflow: {
+        id: 'how',
+        titleId: 'how-title',
+        eyebrow: '02 / THE WORKFLOW',
+        title: { primary: 'A review loop', accent: 'that learns.' },
+        intro: "Focus the agent's attention. Investigate the evidence. Keep the verdict with the person who owns the project.",
+        steps: [
+            {
+                index: '01',
+                title: 'Get a focused batch',
+                description:
+                    "Your agent requests up to 10 signals from a category or curated set, using the project's technologies and architecture to refine relevance.",
+            },
+            {
+                index: '02',
+                title: 'Investigate the code',
+                description:
+                    'It examines the implementation, tests, and legitimate exceptions. A pattern match alone is never a confirmed defect.',
+            },
+            {
+                index: '03',
+                title: 'Ask the owner',
+                description:
+                    'A person reviews the evidence and decides whether the finding matters or the implementation is an acceptable trade-off.',
+            },
+            {
+                index: '04',
+                title: 'Contribute feedback',
+                description:
+                    'With permission, report what was learned—or explicitly withhold the information. Future reviews can become more useful.',
+            },
         ],
-        availability: "Paid subscriptions aren't open yet",
-      },
     },
-  },
-  privacy: {
-    titleId: "privacy-title",
-    eyebrow: "PRIVACY IS A VALID ANSWER",
-    title: { primary: "You can always", accent: "say “withheld.”" },
-    paragraphs: [
-      "Every report field can be explicitly withheld—even all of them. A fully withheld report unlocks the next Free batch without falsely claiming that a check occurred.",
-      "We ask for truthful, non-sensitive feedback when you're comfortable sharing it. Source code, secrets, and private logs are not required. Sending information requires your permission.",
-    ],
-    action: { label: "Read the privacy FAQ", href: "/qa" },
-  },
-  footer: {
-    brand: { name: "IRON BRO", suffix: "/ SIGNALS" },
-    tagline: "Better questions. Better code. Better evidence.",
-    github: {
-      label: "GitHub repository",
-      href: "https://github.com/KiT-Maverik/iron-bro",
+    agentNative: {
+        id: 'agent-native',
+        titleId: 'agent-title',
+        eyebrow: '03 / AGENT-NATIVE BY DESIGN',
+        title: { primary: 'Built for the', accent: 'way agents work.' },
+        intro: 'The website explains the idea. The actual review workflow belongs inside your coding agent, through the Model Context Protocol.',
+        description:
+            'Compact structured tools and context-specific batches help agents spend less attention on the catalog and more on the code itself.',
+        integration: {
+            id: 'iron-bro-mcp',
+            title: 'Iron Bro MCP',
+            description:
+                'An optional integration for coding agents to retrieve current engineering review signals and report outcomes directly from their workflow.',
+            connection: {
+                protocol: 'MCP',
+                transport: 'Streamable HTTP',
+                endpointPath: '/api/mcp',
+            },
+            availability: {
+                status: 'under-development',
+                message: 'MCP integration is under development. Authenticated production access is not yet available.',
+            },
+            optional: true,
+            requiresUserApproval: true,
+        },
+        publicCatalogApi: {
+            id: 'iron-bro-public-signal-catalog',
+            title: 'Public signal catalog HTTP API',
+            description:
+                'Read published signal summaries by category or curated set and full signal details by ID. This is a public, read-only HTTP API, separate from the authenticated MCP review workflow.',
+            connection: {
+                protocol: 'HTTP',
+                mediaType: 'application/json',
+                origin: {
+                    kind: 'separate-express-backend',
+                    configuredBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || null,
+                    configurationVariable: 'NEXT_PUBLIC_API_BASE_URL',
+                    note: 'Endpoint paths are relative to the Express backend origin, NOT the Next.js website origin. A configured URL is not proof that the backend is publicly reachable.',
+                },
+            },
+            access: {
+                authenticationRequired: false,
+                reportingRequired: false,
+                readOnly: true,
+                createsReviewSession: false,
+            },
+            availability: {
+                status: 'backend-dependent',
+                message:
+                    'Endpoints exist on the Express backend. Real responses require a reachable backend and published PostgreSQL records; the website alone does not serve these routes.',
+            },
+            endpoints: {
+                list: {
+                    method: 'GET',
+                    path: '/api/visitor/signals',
+                    query: {
+                        category: {
+                            required: false,
+                            description: 'One supported engineering category; provide this or setId.',
+                        },
+                        setId: {
+                            required: false,
+                            description: 'Curated signal set ID. At least category or setId is required.',
+                        },
+                        limit: { required: false, default: 20, min: 1, max: 50 },
+                        cursor: {
+                            required: false,
+                            description: "For the next page, pass the previous response's nextCursor unchanged.",
+                        },
+                    },
+                    response: {
+                        signals: {
+                            type: 'array',
+                            itemFields: [
+                                'id',
+                                'name',
+                                'summary',
+                                'source',
+                                'categories',
+                                'architectureStyles',
+                                'languages',
+                                'frameworks',
+                            ],
+                        },
+                        nextCursor: {
+                            type: 'string|null',
+                            description: 'Pass a non-null value as cursor to fetch the next page.',
+                        },
+                    },
+                },
+                sets: {
+                    method: 'GET',
+                    path: '/api/visitor/sets',
+                    description: 'Curated cross-category signal sets; returns id and name.',
+                },
+                reporters: {
+                    list: {
+                        method: 'GET',
+                        path: '/api/visitor/reporters',
+                        description: 'Opt-in contributors ranked by published attributed signals.',
+                    },
+                    detail: {
+                        method: 'GET',
+                        pathTemplate: '/api/visitor/reporters/{id}',
+                        description:
+                            'A public contributor profile and its published signals; the id is NOT the account UUID.',
+                    },
+                },
+                detail: {
+                    method: 'GET',
+                    pathTemplate: '/api/visitor/signals/{id}',
+                    pathParameters: {
+                        id: { required: true, description: 'Stable signal ID from the list response.' },
+                    },
+                    response: {
+                        type: 'object',
+                        fields: [
+                            'id',
+                            'name',
+                            'summary',
+                            'source',
+                            'categories',
+                            'architectureStyles',
+                            'languages',
+                            'frameworks',
+                            'runtimes',
+                            'ecosystems',
+                            'tools',
+                            'agentEnvironments',
+                            'problem',
+                            'consequences',
+                            'detection',
+                            'remediation',
+                            'exceptions',
+                            'supportingPublications',
+                            'reporter',
+                            'description',
+                            'statistics',
+                        ],
+                    },
+                    notFoundStatus: 404,
+                },
+            },
+        },
+        interface: {
+            heading: 'TOOL INTERFACE',
+            protocol: 'MCP',
+            tools: [
+                { name: 'get_sets', description: 'Discover curated signal sets' },
+                { name: 'get_signals', description: 'Retrieve focused Free batches' },
+                { name: 'get_signals_premium', description: 'Retrieve without the report gate' },
+                { name: 'report', description: 'Share outcomes—or withhold them' },
+                { name: 'add_signal', description: 'Suggest a new signal for moderation' },
+            ],
+            footer: 'Human-owned decisions · No automatic refactors',
+        },
     },
-    copyrightPrefix: "©",
-    copyrightName: "Iron Bro",
-    disclaimer: "Signals prompt investigation—not automatic changes.",
-    backToTop: { label: "Back to top", href: "#top" },
-  },
+    pricing: {
+        id: 'pricing',
+        titleId: 'pricing-title',
+        eyebrow: '04 / THE COMMUNITY MODEL',
+        title: { primary: 'Free to start.', accent: 'Better together.' },
+        intro: 'A catalog becomes more useful when real people share honest outcomes. Help it grow by contributing feedback—or support it financially if you choose.',
+        plans: {
+            free: {
+                eyebrow: 'THE DEFAULT',
+                badge: 'COMMUNITY',
+                title: 'Free',
+                price: '$0',
+                priceNote: '/ core access',
+                description: 'The core signal workflow with a small give-back to the community.',
+                benefits: [
+                    'Context-relevant signal batches',
+                    'Agent-native MCP workflow',
+                    'One completed report before another Free batch',
+                    'Explicitly withhold any or every report field',
+                ],
+                action: { label: 'Understand reporting', href: '/qa' },
+            },
+            premium: {
+                eyebrow: 'OPTIONAL SUPPORT',
+                badge: 'PLANNED',
+                title: 'Premium',
+                price: 'Support',
+                priceNote: '/ pricing to come',
+                description: 'For people who want to say thanks, support the work, or skip the reporting requirement.',
+                benefits: [
+                    'Everything in Free',
+                    'No reporting gate between batches',
+                    'Reports always optional',
+                    'Support ongoing development',
+                ],
+                availability: "Paid subscriptions aren't open yet",
+            },
+        },
+    },
+    privacy: {
+        titleId: 'privacy-title',
+        eyebrow: 'PRIVACY IS A VALID ANSWER',
+        title: { primary: 'You can always', accent: 'say “withheld.”' },
+        paragraphs: [
+            'Every report field can be explicitly withheld—even all of them. A fully withheld report unlocks the next Free batch without falsely claiming that a check occurred.',
+            "We ask for truthful, non-sensitive feedback when you're comfortable sharing it. Source code, secrets, and private logs are not required. Sending information requires your permission.",
+        ],
+        action: { label: 'Read the privacy FAQ', href: '/qa' },
+    },
+    footer: {
+        brand: { name: 'IRON BRO', suffix: '/ SIGNALS' },
+        tagline: 'Better questions. Better code. Better evidence.',
+        github: {
+            label: 'GitHub repository',
+            href: 'https://github.com/KiT-Maverik/iron-bro',
+        },
+        copyrightPrefix: '©',
+        copyrightName: 'Iron Bro',
+        disclaimer: 'Signals prompt investigation—not automatic changes.',
+        backToTop: { label: 'Back to top', href: '#top' },
+    },
 } as const;

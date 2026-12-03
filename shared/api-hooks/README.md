@@ -27,15 +27,15 @@ shared/api-hooks/
 
 The prior Art hooks contained distinct patterns that are not required by the current read-only catalog but could matter when new Iron Bro UI operations appear. These have been reduced to **one commented file per pattern, under a non-exported `example/` folder beside its original location**:
 
-| Example | Why preserved |
-| --- | --- |
-| `endpoints/user/offers/example/useCreateOffer.ts` | Typed create mutation |
-| `endpoints/user/offers/example/useUpdateOffer.ts` | Typed update mutation (ID + payload) |
-| `endpoints/user/offers/example/useDeleteOffer.ts` | Typed delete mutation |
-| `endpoints/user/likes/example/useLikeProduct.ts` | Optimistic cache update, rollback and invalidation |
-| `endpoints/auth/example/personalizedQueryCache.ts` | Per-identity cache invalidation/removal |
+| Example                                                    | Why preserved                                       |
+| ---------------------------------------------------------- | --------------------------------------------------- |
+| `endpoints/user/offers/example/useCreateOffer.ts`          | Typed create mutation                               |
+| `endpoints/user/offers/example/useUpdateOffer.ts`          | Typed update mutation (ID + payload)                |
+| `endpoints/user/offers/example/useDeleteOffer.ts`          | Typed delete mutation                               |
+| `endpoints/user/likes/example/useLikeProduct.ts`           | Optimistic cache update, rollback and invalidation  |
+| `endpoints/auth/example/personalizedQueryCache.ts`         | Per-identity cache invalidation/removal             |
 | `hooks/useSearchController/example/useSearchController.ts` | Validated local-storage persistence of search state |
-| `hooks/useAuthAccessToken/example/useAuthAccessToken.ts` | External-store subscription via React |
+| `hooks/useAuthAccessToken/example/useAuthAccessToken.ts`   | External-store subscription via React               |
 
 **These are historic examples, not working implementations or security patterns.** Their source is commented because its imports and types belonged to the retired Art platform. None is compiled, imported or exported. All other legacy hooks, duplicate wrappers, sorting/search utilities and obsolete tests can be recovered from Git history if needed.
 

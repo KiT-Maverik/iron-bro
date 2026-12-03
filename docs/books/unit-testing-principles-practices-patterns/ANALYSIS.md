@@ -2,7 +2,7 @@
 
 ## Source and scope
 
-- **Publication:** Vladimir Khorikov, *Unit Testing: Principles, Practices, and Patterns* (Manning, 2020), ISBN 9781617296277.
+- **Publication:** Vladimir Khorikov, _Unit Testing: Principles, Practices, and Patterns_ (Manning, 2020), ISBN 9781617296277.
 - **Source:** user-provided 305-page publisher PDF, with 11 chapters in four parts. Printed page references below refer to the book's numbered pages, not PDF file positions.
 - **Publisher reference:** https://www.manning.com/books/unit-testing
 - **Repository baseline:** `master`, not the older default `main`. The original baseline included `TE-001`–`TE-021`; after master synchronization, `TE-022`–`TE-024` are also present. Separate draft [PR #47](https://github.com/KiT-Maverik/iron-bro/pull/47) contains `TE-025`–`TE-044` and was cross-checked; its files have not been copied or merged here.
@@ -11,19 +11,19 @@
 
 ## Complete chapter inventory
 
-| Chapter | Printed pages | Status | Primary disposition |
-| --- | --- | --- | --- |
-| 1. The goal of unit testing | 3–19 | Analyzed, batch 1 | Test-suite value, coverage metrics, critical behavior selection |
-| 2. What is a unit test? | 20–40 | Analyzed, batch 1 | Test isolation, behavior versus class granularity, mocking trade-offs |
-| 3. The anatomy of a unit test | 41–63 | Analyzed, batch 1 | Cohesive scenarios, setup independence, naming, parameterization |
-| 4. The four pillars of a good unit test | 67–91 | Analyzed, batch 1 | Regression protection, refactoring resistance, speed, maintainability |
-| 5. Mocks and test fragility | 92–118 | Analyzed, batch 1 | Stubs/mocks, externally observable contracts, interaction verification |
-| 6. Styles of unit testing | 119–150 | Analyzed, batch 2 | Output/state/communication assertions; functional-core trade-offs |
-| 7. Refactoring toward valuable unit tests | 151–178 | Analyzed, batch 2 | Humble Object; high-value decisions; business invariants |
-| 8. Why integration testing? | 185–213 | Analyzed, batch 2 | Real managed dependencies; interfaces, testing scope and layers |
-| 9. Mocking best practices | 216–227 | Analyzed, batch 2 | System-edge mocks/spies; owned adapters; noncontractual logging |
-| 10. Testing the database | 229–254 | Analyzed, batch 2 | Versioned schema, atomic writes, ORM-context assertions and data isolation |
-| 11. Unit testing anti-patterns | 259–274 | Analyzed, batch 3 | Private-member tests; independent test oracles; test-only production switches; concrete mocks; ambient time |
+| Chapter                                   | Printed pages | Status            | Primary disposition                                                                                         |
+| ----------------------------------------- | ------------- | ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| 1. The goal of unit testing               | 3–19          | Analyzed, batch 1 | Test-suite value, coverage metrics, critical behavior selection                                             |
+| 2. What is a unit test?                   | 20–40         | Analyzed, batch 1 | Test isolation, behavior versus class granularity, mocking trade-offs                                       |
+| 3. The anatomy of a unit test             | 41–63         | Analyzed, batch 1 | Cohesive scenarios, setup independence, naming, parameterization                                            |
+| 4. The four pillars of a good unit test   | 67–91         | Analyzed, batch 1 | Regression protection, refactoring resistance, speed, maintainability                                       |
+| 5. Mocks and test fragility               | 92–118        | Analyzed, batch 1 | Stubs/mocks, externally observable contracts, interaction verification                                      |
+| 6. Styles of unit testing                 | 119–150       | Analyzed, batch 2 | Output/state/communication assertions; functional-core trade-offs                                           |
+| 7. Refactoring toward valuable unit tests | 151–178       | Analyzed, batch 2 | Humble Object; high-value decisions; business invariants                                                    |
+| 8. Why integration testing?               | 185–213       | Analyzed, batch 2 | Real managed dependencies; interfaces, testing scope and layers                                             |
+| 9. Mocking best practices                 | 216–227       | Analyzed, batch 2 | System-edge mocks/spies; owned adapters; noncontractual logging                                             |
+| 10. Testing the database                  | 229–254       | Analyzed, batch 2 | Versioned schema, atomic writes, ORM-context assertions and data isolation                                  |
+| 11. Unit testing anti-patterns            | 259–274       | Analyzed, batch 3 | Private-member tests; independent test oracles; test-only production switches; concrete mocks; ambient time |
 
 ## Batch 1 — Chapters 1–5
 
@@ -64,14 +64,13 @@
 - **Existing TE-011:** sections 5.1–5.3 (pp. 93–114) distinguish verifying externally consequential commands from asserting queries to stubs, intermediate internal orchestration, or noncontractual call counts.
 - **Existing TE-012:** sections 5.3–5.4 (pp. 106–116) warn against wholesale replacement of collaborators where behavioral/managed-infrastructure integration is essential. A mock is not automatically wrong just because it is applied to an out-of-process collaborator.
 - **Existing TE-006:** sections 5.2 and 5.3 (pp. 99–110) show externally visible APIs that leak implementation details, making legitimate behavior difficult to test.
-- **Rejected:** “never mock out-of-process dependencies” and “mock every dependency.” Whether a communication is observable to *another independently deployed system* and the test objective determine its treatment. A private application database may merit a real integration test but not per-call mock assertions.
-
+- **Rejected:** “never mock out-of-process dependencies” and “mock every dependency.” Whether a communication is observable to _another independently deployed system_ and the test objective determine its treatment. A private application database may merit a real integration test but not per-call mock assertions.
 
 ## Batch 2 — Chapters 6–10
 
 ### Chapter 6 — Styles of unit testing (pp. 119–150)
 
-- **Existing TE-011, TE-012:** output-based, state-based and communication-based tests have different maintenance and refactoring trade-offs. Check *what* is asserted, not an unconditional preference for one style or the number of mocks (sections 6.1–6.2, pp. 120–127).
+- **Existing TE-011, TE-012:** output-based, state-based and communication-based tests have different maintenance and refactoring trade-offs. Check _what_ is asserted, not an unconditional preference for one style or the number of mocks (sections 6.1–6.2, pp. 120–127).
 - **Existing TE-006, AR-005:** functional-core/mutable-shell separation can move decision logic away from I/O and improve focused testability (sections 6.3–6.4, pp. 128–146). Source-specific caution: eager input gathering, extra data transport and new layers can worsen performance/size, and not every application merits this refactoring (section 6.5, pp. 146–150).
 - **Rejected:** pure functions as an architectural requirement; marking state-based tests wrong; banning communication-based tests. The author argues for output-based testing, but the source also discusses important exceptions.
 
@@ -99,10 +98,10 @@
 ### Chapter 10 — Testing the database (pp. 229–254)
 
 - **Existing SQLA-024:** chapter 10.1 (pp. 230–234) independently corroborates that authoritative schema, procedures and fixed application reference data need reviewed, reproducible release artifacts. Schema-as-code and migration-based approaches have different trade-offs; no migration framework is mandatory.
-- **New DB-014:** chapter 10.2.1 (pp. 235–242) demonstrates independent commits of related user/company updates breaking an all-or-nothing invariant under partial failure. This is a single-caller *atomicity gap*, distinct from DB-006 concurrency races and AR-030 distributed event consistency.
+- **New DB-014:** chapter 10.2.1 (pp. 235–242) demonstrates independent commits of related user/company updates breaking an all-or-nothing invariant under partial failure. This is a single-caller _atomicity gap_, distinct from DB-006 concurrency races and AR-030 distributed event consistency.
 - **New TE-046:** chapter 10.2.2 (pp. 242–243) explains why sharing one ORM session/identity map across arrange/act/assert can create passing assertions of tracked state instead of durable results; independently scoped verification makes the claimed integration contract meaningful. Distinct from TE-020 cross-test contamination and pending TE-044 rollback ownership.
 - **Existing TE-020, TE-021:** chapter 10.3 (pp. 243–246) supports isolation of database fixtures and preservation of canonical reference rows. Cleanup guidance must never authorize uncontrolled destructive resets against shared/non-test databases; per-test databases and scoped rollback are valid alternatives if they preserve the tested transaction semantics.
-- **Existing SQLA-025:** section 10.3.3 (p. 246) demonstrates that a different in-memory DBMS can diverge from production constraints/queries. This is an existing *compatible-engine contract gap*, not an independent “in-memory database is always bad” signal.
+- **Existing SQLA-025:** section 10.3.3 (p. 246) demonstrates that a different in-memory DBMS can diverge from production constraints/queries. This is an existing _compatible-engine contract gap_, not an independent “in-memory database is always bad” signal.
 - **Existing TE-045:** section 10.5 (pp. 252–254) illustrates test-value trade-offs between writes, reads and repositories. Correct for present-day context: complex or privacy/security-critical reads may merit tests, and repository contract tests are justified when they protect distinct database behavior.
 - **Rejected:** creating duplicate schema-versioning or DB-compatibility signals; mandating a specific DBMS product, cleanup algorithm, three SQL transactions for every test, universal repository-test deletion, or treating read paths as intrinsically unimportant.
 
@@ -114,7 +113,6 @@
 - **9 rejected / deduplicated candidate families:** duplicate schema history (SQLA-024); incompatible in-memory database tests (SQLA-025); over-prescribed functional architecture; strict test pyramids; one-mock/zero-mock rules; needless extra interfaces; absolute no-logging-tests rule; ban on multi-step integrations; automatic prohibition on repository/read tests.
 - **Cross-PR guards:** pending xUnit branch includes TE-032 (slow focused tests), TE-033/034 (cleanup safety), TE-039 (missing indirect effects) and TE-044 (rollback scope). Do not copy those records here; if merged, add this book's relevant citations to their canonical locations. This batch changes neither sibling branch nor stable legacy IDs.
 - **Validation limitation:** source-based editorial mapping and GitHub content-structure checks do not constitute successful workspace npm/CI execution. No CI pass is claimed.
-
 
 ## Batch 3 — Chapter 11: Unit testing anti-patterns (printed pp. 259–274; PDF pp. 281–296)
 
@@ -161,16 +159,15 @@ This final chapter was checked against the supplied PDF itself, including table 
 
 ## Cross-catalog semantic guards
 
-- **CC-023** already covers a specific high-risk behavior without effective regression protection. **TE-045** is justified only when that gap coexists with an independently demonstrated, avoidable **maintenance or feedback burden from disproportionate low-value tests**; otherwise report CC-023 alone. **TE-015** concerns *misleading quality inference from weak tests/coverage*. Do not report multiple catalog entries for the same assurance gap.
-- **TE-002** concerns unnecessarily broad *test scope*; **TE-006** concerns production design preventing narrower meaningful testing; **TE-011** concerns *unstable assertion targets*. Diagnose the primary cause.
-- **TE-020** concerns shared mutable dependencies affecting *execution isolation* across tests. A shared setup helper that merely causes maintenance coupling when changed is not test-order interference and does not establish TE-020; an immutable shared fixture is not a bug.
+- **CC-023** already covers a specific high-risk behavior without effective regression protection. **TE-045** is justified only when that gap coexists with an independently demonstrated, avoidable **maintenance or feedback burden from disproportionate low-value tests**; otherwise report CC-023 alone. **TE-015** concerns _misleading quality inference from weak tests/coverage_. Do not report multiple catalog entries for the same assurance gap.
+- **TE-002** concerns unnecessarily broad _test scope_; **TE-006** concerns production design preventing narrower meaningful testing; **TE-011** concerns _unstable assertion targets_. Diagnose the primary cause.
+- **TE-020** concerns shared mutable dependencies affecting _execution isolation_ across tests. A shared setup helper that merely causes maintenance coupling when changed is not test-order interference and does not establish TE-020; an immutable shared fixture is not a bug.
 - Pending xUnit branch: **TE-026** (Obscured Test Intent), **TE-027** (Conditional Assertions That Can Be Bypassed), **TE-032** (Disproportionately Slow Focused Tests), **TE-039** (Required Indirect Effects Are Unverified); any later merge must reconcile source attribution rather than adding overlapping files.
-
 
 ## Final source and integration audit (2026-12-02)
 
 - **Source coverage:** All 11 numbered chapters inspected; chapter 11 independently reopened in the supplied 305-page PDF. All §§11.1–11.7 and summary, the observable-behavior table (11.1), code listings 11.1–11.17 and specific exceptions were checked. Earlier batches document their source decisions and printed page locators.
-- **Master synchronization:** The PR originally branched from `master` SHA `ace74cb744e0f16e24ac0f16bbc96e7489ca7764` and was subsequently reconciled with `master` SHA `d227656b8490e673370b8c837bf4ef56d3a36b90`. Existing signal documents retain the *newer master bodies*, supplemented by the book's source citations and diagnostic paragraphs. Thus later changes from other publications are not silently reverted. The final PR merge commit keeps both histories as parents; it does **not** merge the PR into `master`.
+- **Master synchronization:** The PR originally branched from `master` SHA `ace74cb744e0f16e24ac0f16bbc96e7489ca7764` and was subsequently reconciled with `master` SHA `d227656b8490e673370b8c837bf4ef56d3a36b90`. Existing signal documents retain the _newer master bodies_, supplemented by the book's source citations and diagnostic paragraphs. Thus later changes from other publications are not silently reverted. The final PR merge commit keeps both histories as parents; it does **not** merge the PR into `master`.
 - **Cumulative unique changes:** Three new signals (`DB-014`, `TE-045`, `TE-046`); 14 pre-existing signals substantively enriched (`AR-005`, `AR-017`, `AR-026`, `SQLA-024`, `SQLA-025`, `TE-002`, `TE-004`, `TE-006`, `TE-007`, `TE-011`, `TE-012`, `TE-015`, `TE-020`, `TE-021`); two pre-existing citation-only (`TE-017`, `CC-059`).
 - **Cross-PR constraints:** [PR #47](https://github.com/KiT-Maverik/iron-bro/pull/47) owns `TE-028`, `TE-029`, `TE-037` and related xUnit material. This PR must not import competing versions. Upon PR #47 review, add relevant Khorikov support to `TE-029` (§11.4) and `TE-028` (§11.6), while **reconciling `TE-037` against existing `CC-059`** before publication; duplicating their shared oracle defect as two findings would violate the knowledge contract. `CC-059` here carries the original book reference for §11.3.
 - **Verified gates:** All 19 changed signal records passed read-back checks for stable path/ID, declared catalog categories, required sections, nonempty paired publication metadata, and the Khorikov publisher reference. The three new records include `source: ai`, `basis: literature-derived`, and `reporter: null`. All original nonblank lines of 16 changed pre-existing master records were verified to remain in order after synchronization, preserving concurrent publications. PR #57's GitHub REST metadata reported `mergeable: true` and `mergeable_state: clean` at HEAD `6067b87032a1640682c8f05ba6c8d2568d5e0e38`.

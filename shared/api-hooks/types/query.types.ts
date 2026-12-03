@@ -5,10 +5,8 @@ import type { GetSignal_Input, ListSignals_Input } from '@iron-bro/contracts/api
 export const signalQueryKeys = {
     list: (category: ListSignals_Input['category'], limit = 20, cursor: string | null = null, setId?: string) =>
         ['listSignals', category ?? null, setId ?? null, limit, cursor] as const,
-    detail: (id: GetSignal_Input['id'] | undefined) =>
-        ['getSignal', id] as const,
-    statistics: (id: GetSignal_Input['id'] | undefined) =>
-        ['getSignalStatistics', id] as const,
+    detail: (id: GetSignal_Input['id'] | undefined) => ['getSignal', id] as const,
+    statistics: (id: GetSignal_Input['id'] | undefined) => ['getSignalStatistics', id] as const,
 } as const;
 
 export type SignalQueryKey =

@@ -9,9 +9,7 @@ export const Users_Table = pgTable(
         authSubject: text('auth_subject').notNull(),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     },
-    (table) => [
-        uniqueIndex('users_issuer_subject_uq').on(table.authIssuer, table.authSubject),
-    ],
+    (table) => [uniqueIndex('users_issuer_subject_uq').on(table.authIssuer, table.authSubject)],
 );
 
 export type User_Select = typeof Users_Table.$inferSelect;

@@ -21,6 +21,8 @@ export const PublicSignalSummary_Schema = PublicSignal_Schema.pick({
 });
 
 /** Canonical signal ID boundary, reused by detail and legacy statistics routes. */
-export const SignalId_Input_Schema = z.object({
-    id: z.string().trim().min(1).max(128),
-}).strict();
+export const SignalId_Input_Schema = z
+    .object({
+        id: z.string().trim().min(1).max(128),
+    })
+    .strict();

@@ -1,9 +1,10 @@
 import { z } from 'zod';
 import { ListSignalSets_Output_Schema } from '../api/sets';
 
-export const GetSets_Input_Schema = z.object({}).strict().describe(
-    'List curated cross-category Iron Bro signal sets; no category or project context required.',
-);
+export const GetSets_Input_Schema = z
+    .object({})
+    .strict()
+    .describe('List curated cross-category Iron Bro signal sets; no category or project context required.');
 export const GetSets_Output_Schema = ListSignalSets_Output_Schema.safeExtend({
     sets: ListSignalSets_Output_Schema.shape.sets.describe(
         'Stable IDs, names and nullable descriptions of published sets, without membership arrays.',

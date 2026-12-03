@@ -7,9 +7,11 @@ export const GetSignals_Input_Schema = McpSignalQuery_Schema.describe(
 );
 
 export const GetSignals_Output_Schema = McpSignalDelivery_Schema.safeExtend({
-    isPremium: z.literal(false).describe(
-        'Always false for this free signal delivery. The user must report the delivered checks (or explicitly withhold them) before another free request.',
-    ),
+    isPremium: z
+        .literal(false)
+        .describe(
+            'Always false for this free signal delivery. The user must report the delivered checks (or explicitly withhold them) before another free request.',
+        ),
 }).describe(
     'Successful free signal delivery with exact totalMatches, hasMore and nextCursor. Continue with the same filters and nextCursor only after reporting this delivery; REPORT_REQUIRED errors describe unfinished checks.',
 );

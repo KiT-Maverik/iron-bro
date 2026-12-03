@@ -7,6 +7,9 @@ import type { PublicApiOptions } from '../client';
 
 export const getSignal = (input: GetSignal_Input, options?: PublicApiOptions) => {
     const { id } = GetSignal_Input_Schema.parse(input);
-    return publicGet(`${apiModule.visitor}${visitorRoute.signal.getById(encodeURIComponent(id))}`,
-        GetSignal_Output_Schema, options);
+    return publicGet(
+        `${apiModule.visitor}${visitorRoute.signal.getById(encodeURIComponent(id))}`,
+        GetSignal_Output_Schema,
+        options,
+    );
 };

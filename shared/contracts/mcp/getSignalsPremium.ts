@@ -7,9 +7,11 @@ export const GetSignalsPremium_Input_Schema = McpSignalQuery_Schema.describe(
 );
 
 export const GetSignalsPremium_Output_Schema = McpSignalDelivery_Schema.safeExtend({
-    isPremium: z.literal(true).describe(
-        'Always true when the server has verified the paid entitlement for this delivery. Reports remain voluntary.',
-    ),
+    isPremium: z
+        .literal(true)
+        .describe(
+            'Always true when the server has verified the paid entitlement for this delivery. Reports remain voluntary.',
+        ),
 }).describe(
     'Successful premium delivery with exact totalMatches, hasMore and nextCursor for the same query filters. Premium can request the next page without reporting; voluntary reporting remains welcome.',
 );

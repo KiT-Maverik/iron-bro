@@ -1,13 +1,13 @@
 ---
 id: SBD-SE-002
-name: "Sensitive Domain Values Persisted by Unintended Generic Serialization"
-summary: "Secret-bearing domain objects enter generic session, cache, or persistence serialization paths that retain confidential values outside their intended security boundary."
+name: 'Sensitive Domain Values Persisted by Unintended Generic Serialization'
+summary: 'Secret-bearing domain objects enter generic session, cache, or persistence serialization paths that retain confidential values outside their intended security boundary.'
 source: ai
 basis: literature-derived
-categories: ["security", "backend"]
+categories: ['security', 'backend']
 supportingPublications:
-  - title: "Dan Bergh Johnsson, Daniel Deogun, Daniel Sawano, Secure by Design (2019), Ch. 5 §5.2"
-    link: "https://www.manning.com/books/secure-by-design"
+    - title: 'Dan Bergh Johnsson, Daniel Deogun, Daniel Sawano, Secure by Design (2019), Ch. 5 §5.2'
+      link: 'https://www.manning.com/books/secure-by-design'
 reporter: null
 ---
 

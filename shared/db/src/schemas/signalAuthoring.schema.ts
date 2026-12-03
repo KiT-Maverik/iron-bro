@@ -11,10 +11,6 @@ import { SignalAttribution_Schema } from './signalAttribution.schema.js';
  * apart from an explicitly submitted SQL NULL; this must be enforced by Zod
  * before writing to the database.
  */
-export const SignalAuthoring_Schema = Signal_Insert_Schema.safeExtend(
-    SignalAttribution_Schema.shape,
-);
+export const SignalAuthoring_Schema = Signal_Insert_Schema.safeExtend(SignalAttribution_Schema.shape);
 
-export const SignalProposalAuthoring_Schema = SignalProposal_Insert_Schema.safeExtend(
-    SignalAttribution_Schema.shape,
-);
+export const SignalProposalAuthoring_Schema = SignalProposal_Insert_Schema.safeExtend(SignalAttribution_Schema.shape);
