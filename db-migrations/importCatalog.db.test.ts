@@ -17,6 +17,7 @@ const bootstrapSql = readFileSync(
     new URL('../shared/db/scripts/installSignalIndexAllocation.sql', import.meta.url),
     'utf8',
 );
+const verifySql = readFileSync(new URL('../shared/db/scripts/verifyDatabaseReady.sql', import.meta.url), 'utf8');
 
 function generateActualSchema(): string[] {
     const output = mkdtempSync(join(tmpdir(), 'iron-bro-catalog-drizzle-'));
@@ -40,6 +41,75 @@ function generateActualSchema(): string[] {
     } finally {
         rmSync(output, { recursive: true, force: true });
     }
+}
+
+/** Direct SQL—not application authorization—must enforce same-account ownership. */
+async function exerciseOwnerConstraints(client: pg.Client) {
+    const identity = async () => {
+        const { rows } = await client.query<{ id: string }>(
+            "INSERT INTO users (auth_issuer, auth_subject) VALUES ('owner-integrity', $1) RETURNING id",
+            [randomUUID()],
+        );
+        return rows[0]!.id;
+    };
+    const alice = await identity();
+    const bob = await identity();
+    const [profile] = (await client.query<{ id: string }>(
+        "INSERT INTO review_profiles (user_id, name) VALUES ($1, 'My profile') RETURNING id",
+        [alice],
+    )).rows;
+    const profileId = profile!.id;
+    const [session] = (await client.query<{ id: string }>(
+        'INSERT INTO review_sessions (user_id, review_profile_id) VALUES ($1, $2) RETURNING id',
+        [alice, profileId],
+    )).rows;
+    const sessionId = session!.id;
+    const wrongOwner = (query: string, params: readonly string[]) =>
+        assert.rejects(client.query(query, [...params]), (error: unknown) =>
+            error instanceof Error && /different owner|owner is immutable/.test(error.message));
+    await wrongOwner('INSERT INTO review_sessions (user_id, review_profile_id) VALUES ($1,$2)', [bob,profileId]);
+    await wrongOwner(
+        "INSERT INTO signal_deliveries (user_id, review_session_id, idempotency_key, issuance_fingerprint) VALUES ($1,$2,$3,$4)",
+        [bob,sessionId,randomUUID(),'f'.repeat(64)],
+    );
+    await wrongOwner(
+        "INSERT INTO signal_deliveries (user_id, review_profile_id, idempotency_key, issuance_fingerprint) VALUES ($1,$2,$3,$4)",
+        [bob,profileId,randomUUID(),'e'.repeat(64)],
+    );
+    await wrongOwner(
+        "INSERT INTO review_ci_tokens (user_id, review_session_id, token_hash, expires_at) VALUES ($1,$2,$3,now()+interval '1 hour')",
+        [bob,sessionId,'b'.repeat(64)],
+    );
+    const [delivery] = (await client.query<{ id: string }>(
+        'INSERT INTO signal_deliveries (user_id, review_session_id, review_profile_id, idempotency_key, issuance_fingerprint) VALUES ($1,$2,$3,$4,$5) RETURNING id',
+        [alice,sessionId,profileId,randomUUID(),'c'.repeat(64)],
+    )).rows;
+    const [standalone] = (await client.query<{ id: string }>(
+        'INSERT INTO signal_deliveries (user_id,idempotency_key,issuance_fingerprint) VALUES ($1,$2,$3) RETURNING id',
+        [bob,randomUUID(),'d'.repeat(64)],
+    )).rows;
+    assert.ok(standalone!.id, 'nullable standalone deliveries remain valid');
+    const [token] = (await client.query<{ id: string }>(
+        "INSERT INTO review_ci_tokens (user_id,review_session_id,token_hash,expires_at) VALUES ($1,$2,$3,now()+interval '1 hour') RETURNING id",
+        [alice,sessionId,'a'.repeat(64)],
+    )).rows;
+    await wrongOwner('UPDATE signal_deliveries SET user_id=$1 WHERE id=$2', [bob,delivery!.id]);
+    await wrongOwner('UPDATE review_ci_tokens SET user_id=$1 WHERE id=$2', [bob,token!.id]);
+    await wrongOwner('UPDATE review_sessions SET user_id=$1 WHERE id=$2', [bob,sessionId]);
+    await wrongOwner('UPDATE review_profiles SET user_id=$1 WHERE id=$2', [bob,profileId]);
+    await client.query('DELETE FROM review_profiles WHERE id=$1',[profileId]);
+    const [remaining] = (await client.query<{ review_profile_id: string|null; review_session_id: string|null }>(
+        'SELECT review_profile_id,review_session_id FROM signal_deliveries WHERE id=$1',[delivery!.id]
+    )).rows;
+    assert.equal(remaining!.review_profile_id,null,'profile deletion nulls only the profile FK');
+    assert.equal(remaining!.review_session_id,sessionId);
+    await client.query('DELETE FROM review_sessions WHERE id=$1',[sessionId]);
+    const [detached] = (await client.query<{review_session_id: string|null}>(
+        'SELECT review_session_id FROM signal_deliveries WHERE id=$1',[delivery!.id]
+    )).rows;
+    assert.equal(detached!.review_session_id,null,'review deletion nulls only the review FK');
+    const count = await client.query('SELECT id FROM review_ci_tokens WHERE id=$1',[token!.id]);
+    assert.equal(count.rowCount,0,'review deletion cascades its CI tokens');
 }
 
 const newSignal = (slug: string) => ({
@@ -82,6 +152,15 @@ test(
                 await client.query(statement.replaceAll('"public".', '"' + tempSchema + '".'));
             }
             await client.query(bootstrapSql);
+            await client.query(verifySql); // freshly initialized schema is complete
+            await exerciseOwnerConstraints(client);
+            const partialSchema = 'partial_schema_' + randomUUID().replaceAll('-', '');
+            await client.query('CREATE SCHEMA "' + partialSchema + '"');
+            await client.query('CREATE TABLE "' + partialSchema + '".users (id uuid PRIMARY KEY)');
+            await client.query('SET search_path TO "' + partialSchema + '"');
+            await assert.rejects(client.query(verifySql), /Incomplete Iron Bro database/);
+            await client.query('SET search_path TO "' + tempSchema + '", public');
+            await client.query('DROP SCHEMA "' + partialSchema + '" CASCADE');
             const db = drizzle(client, { schema });
             const resolved = await importReviewedCatalog(db);
             assert.equal(Object.keys(resolved).length, 57);
@@ -128,6 +207,7 @@ test(
                 'both published sources have a single reusable row',
             );
             assert.equal(sources.rowCount, 3, 'one book reused by two signals and an article on one');
+            await client.query(verifySql); // normal restart after persisted signals is read-only
             assert.deepEqual(new Set(sources.rows.map((row) => row.type)), new Set(['book', 'article']));
             assert.equal(after['clean-code-1e'], before, 'slug upsert must preserve original DB-owned UUID');
             assert.equal(
