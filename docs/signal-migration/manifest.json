@@ -1,194 +1,132 @@
 {
-  "schemaVersion": 1,
-  "source": {
-    "repository": "KiT-Maverik/iron-bro",
-    "ref": "develop",
-    "commit": "8d89542d808ed19501e1392f04f0e4ddb5581e41"
-  },
-  "integrationBranch": "integration/signal-seed-migration-20261203",
-  "sourceRoot": "signals/",
-  "targetRoot": "db-migrations/signals/",
-  "signalCount": 759,
-  "excludedDocumentCount": 13,
-  "excludedDocuments": [
-    "signals/KNOWLEDGE-CONTRACT.md",
-    "signals/README.md",
-    "signals/ai-engineering/OWASP-FOUR-SOURCE-AUDIT.md",
-    "signals/ai-engineering/README.md",
-    "signals/clean-architecture/README.md",
-    "signals/clean-code/README.md",
-    "signals/corporate-articles/PUBLICATIONS.md",
-    "signals/corporate-articles/README.md",
-    "signals/frontend/README.md",
-    "signals/legacy-code/ANALYSIS.md",
-    "signals/legacy-code/README.md",
-    "signals/sql-antipatterns/README.md",
-    "signals/ub-mode/README.md"
-  ],
-  "rules": "Only listed source files are assigned. Do not expand scope when new files appear. Child PRs must target the integrationBranch.",
-  "agentCount": 8,
-  "assignments": [
-    {
-      "agent": 1,
-      "fileCount": 94,
-      "sourceGroups": [
-        "clean-code",
-        "context",
-        "reliability"
-      ],
-      "manifest": "docs/signal-migration/agent-01.json"
+    "schemaVersion": 1,
+    "source": {
+        "repository": "KiT-Maverik/iron-bro",
+        "ref": "develop",
+        "commit": "8d89542d808ed19501e1392f04f0e4ddb5581e41"
     },
-    {
-      "agent": 2,
-      "fileCount": 95,
-      "sourceGroups": [
-        "code-complete",
-        "documentation",
-        "frontend",
-        "philosophy-software-design"
-      ],
-      "manifest": "docs/signal-migration/agent-02.json"
+    "integrationBranch": "integration/signal-seed-migration-20261203",
+    "sourceRoot": "signals/",
+    "targetRoot": "db-migrations/signals/",
+    "signalCount": 759,
+    "excludedDocumentCount": 13,
+    "excludedDocuments": [
+        "signals/KNOWLEDGE-CONTRACT.md",
+        "signals/README.md",
+        "signals/ai-engineering/OWASP-FOUR-SOURCE-AUDIT.md",
+        "signals/ai-engineering/README.md",
+        "signals/clean-architecture/README.md",
+        "signals/clean-code/README.md",
+        "signals/corporate-articles/PUBLICATIONS.md",
+        "signals/corporate-articles/README.md",
+        "signals/frontend/README.md",
+        "signals/legacy-code/ANALYSIS.md",
+        "signals/legacy-code/README.md",
+        "signals/sql-antipatterns/README.md",
+        "signals/ub-mode/README.md"
+    ],
+    "rules": "Only listed source files are assigned. Do not expand scope when new files appear. Child PRs must target the integrationBranch.",
+    "agentCount": 8,
+    "assignments": [
+        {
+            "agent": 1,
+            "fileCount": 94,
+            "sourceGroups": ["clean-code", "context", "reliability"],
+            "manifest": "docs/signal-migration/agent-01.json"
+        },
+        {
+            "agent": 2,
+            "fileCount": 95,
+            "sourceGroups": ["code-complete", "documentation", "frontend", "philosophy-software-design"],
+            "manifest": "docs/signal-migration/agent-02.json"
+        },
+        {
+            "agent": 3,
+            "fileCount": 95,
+            "sourceGroups": ["database", "mcp", "observability", "refactoring-guru"],
+            "manifest": "docs/signal-migration/agent-03.json"
+        },
+        {
+            "agent": 4,
+            "fileCount": 97,
+            "sourceGroups": ["performance", "software-engineering-google", "testing", "types"],
+            "manifest": "docs/signal-migration/agent-04.json"
+        },
+        {
+            "agent": 5,
+            "fileCount": 96,
+            "sourceGroups": ["ai-engineering", "architecture", "backend", "clean-architecture", "code-forensics"],
+            "manifest": "docs/signal-migration/agent-05.json"
+        },
+        {
+            "agent": 6,
+            "fileCount": 94,
+            "sourceGroups": ["antipatterns-1998", "api", "ci", "sql-antipatterns"],
+            "manifest": "docs/signal-migration/agent-06.json"
+        },
+        {
+            "agent": 7,
+            "fileCount": 94,
+            "sourceGroups": ["dependencies", "legacy-code", "security", "skills"],
+            "manifest": "docs/signal-migration/agent-07.json"
+        },
+        {
+            "agent": 8,
+            "fileCount": 94,
+            "sourceGroups": [
+                "corporate-articles",
+                "designing-data-intensive-applications",
+                "github",
+                "tooling",
+                "ub-mode"
+            ],
+            "manifest": "docs/signal-migration/agent-08.json"
+        }
+    ],
+    "preExistingLegacyIdCollisions": [
+        {
+            "id": "CA-001",
+            "paths": ["signals/clean-architecture/CA-001.md", "signals/corporate-articles/CA-001.md"]
+        },
+        {
+            "id": "CA-002",
+            "paths": ["signals/clean-architecture/CA-002.md", "signals/corporate-articles/CA-002.md"]
+        },
+        {
+            "id": "CA-003",
+            "paths": ["signals/clean-architecture/CA-003.md", "signals/corporate-articles/CA-003.md"]
+        },
+        {
+            "id": "CA-004",
+            "paths": ["signals/clean-architecture/CA-004.md", "signals/corporate-articles/CA-004.md"]
+        },
+        {
+            "id": "CA-005",
+            "paths": ["signals/clean-architecture/CA-005.md", "signals/corporate-articles/CA-005.md"]
+        },
+        {
+            "id": "CA-006",
+            "paths": ["signals/clean-architecture/CA-006.md", "signals/corporate-articles/CA-006.md"]
+        },
+        {
+            "id": "CA-007",
+            "paths": ["signals/clean-architecture/CA-007.md", "signals/corporate-articles/CA-007.md"]
+        },
+        {
+            "id": "CA-008",
+            "paths": ["signals/clean-architecture/CA-008.md", "signals/corporate-articles/CA-008.md"]
+        },
+        {
+            "id": "CA-009",
+            "paths": ["signals/clean-architecture/CA-009.md", "signals/corporate-articles/CA-009.md"]
+        }
+    ],
+    "prerequisites": {
+        "publishedSignalIdentity": "PR #86 must be implemented, merged and this integration branch synchronized before worker branches",
+        "signalSetRegistryAndDatabaseAudit": "PR #88 must implement DB-generated Set UUIDs, canonical SignalSetSlug map and full DB-table/API generated-field audit; merge and synchronize before agent branches",
+        "uncleBobAggregate": "PR #87 already merged; registry must contain unclebob-signals"
     },
-    {
-      "agent": 3,
-      "fileCount": 95,
-      "sourceGroups": [
-        "database",
-        "mcp",
-        "observability",
-        "refactoring-guru"
-      ],
-      "manifest": "docs/signal-migration/agent-03.json"
-    },
-    {
-      "agent": 4,
-      "fileCount": 97,
-      "sourceGroups": [
-        "performance",
-        "software-engineering-google",
-        "testing",
-        "types"
-      ],
-      "manifest": "docs/signal-migration/agent-04.json"
-    },
-    {
-      "agent": 5,
-      "fileCount": 96,
-      "sourceGroups": [
-        "ai-engineering",
-        "architecture",
-        "backend",
-        "clean-architecture",
-        "code-forensics"
-      ],
-      "manifest": "docs/signal-migration/agent-05.json"
-    },
-    {
-      "agent": 6,
-      "fileCount": 94,
-      "sourceGroups": [
-        "antipatterns-1998",
-        "api",
-        "ci",
-        "sql-antipatterns"
-      ],
-      "manifest": "docs/signal-migration/agent-06.json"
-    },
-    {
-      "agent": 7,
-      "fileCount": 94,
-      "sourceGroups": [
-        "dependencies",
-        "legacy-code",
-        "security",
-        "skills"
-      ],
-      "manifest": "docs/signal-migration/agent-07.json"
-    },
-    {
-      "agent": 8,
-      "fileCount": 94,
-      "sourceGroups": [
-        "corporate-articles",
-        "designing-data-intensive-applications",
-        "github",
-        "tooling",
-        "ub-mode"
-      ],
-      "manifest": "docs/signal-migration/agent-08.json"
-    }
-  ],
-  "preExistingLegacyIdCollisions": [
-    {
-      "id": "CA-001",
-      "paths": [
-        "signals/clean-architecture/CA-001.md",
-        "signals/corporate-articles/CA-001.md"
-      ]
-    },
-    {
-      "id": "CA-002",
-      "paths": [
-        "signals/clean-architecture/CA-002.md",
-        "signals/corporate-articles/CA-002.md"
-      ]
-    },
-    {
-      "id": "CA-003",
-      "paths": [
-        "signals/clean-architecture/CA-003.md",
-        "signals/corporate-articles/CA-003.md"
-      ]
-    },
-    {
-      "id": "CA-004",
-      "paths": [
-        "signals/clean-architecture/CA-004.md",
-        "signals/corporate-articles/CA-004.md"
-      ]
-    },
-    {
-      "id": "CA-005",
-      "paths": [
-        "signals/clean-architecture/CA-005.md",
-        "signals/corporate-articles/CA-005.md"
-      ]
-    },
-    {
-      "id": "CA-006",
-      "paths": [
-        "signals/clean-architecture/CA-006.md",
-        "signals/corporate-articles/CA-006.md"
-      ]
-    },
-    {
-      "id": "CA-007",
-      "paths": [
-        "signals/clean-architecture/CA-007.md",
-        "signals/corporate-articles/CA-007.md"
-      ]
-    },
-    {
-      "id": "CA-008",
-      "paths": [
-        "signals/clean-architecture/CA-008.md",
-        "signals/corporate-articles/CA-008.md"
-      ]
-    },
-    {
-      "id": "CA-009",
-      "paths": [
-        "signals/clean-architecture/CA-009.md",
-        "signals/corporate-articles/CA-009.md"
-      ]
-    }
-  ],
-  "prerequisites": {
-    "publishedSignalIdentity": "PR #86 must be implemented, merged and this integration branch synchronized before worker branches",
-    "signalSetRegistryAndDatabaseAudit": "PR #88 must implement DB-generated Set UUIDs, canonical SignalSetSlug map and full DB-table/API generated-field audit; merge and synchronize before agent branches",
-    "uncleBobAggregate": "PR #87 already merged; registry must contain unclebob-signals"
-  },
-  "seedContract": "Use post-#86 Signal_Insert: OMIT PostgreSQL-generated id, index and persisted code; choose SignalCategoryCode (AIE/ARC...), areas and full content. Named export signalSetSlugs typed with post-#88 readonly SignalSetSlug[], separate from Signal_Insert.",
-  "membershipContract": "Every source has zero, one or multiple evidence-backed Signal Set slugs; use canonical PR #88 registry keys, [] when no supported set. Never reference/manual-generate UUIDs or edit shared set files. Importer resolves DB-returned set and signal UUIDs, writes deduplicated many-to-many links; Uncle Bob aggregate is union of underlying author books.",
-  "legacyIdentityNote": "Legacy source IDs and CA-001..009 collisions are provenance only, not inserted IDs."
+    "seedContract": "Use post-#86 Signal_Insert: OMIT PostgreSQL-generated id, index and persisted code; choose SignalCategoryCode (AIE/ARC...), areas and full content. Named export signalSetSlugs typed with post-#88 readonly SignalSetSlug[], separate from Signal_Insert.",
+    "membershipContract": "Every source has zero, one or multiple evidence-backed Signal Set slugs; use canonical PR #88 registry keys, [] when no supported set. Never reference/manual-generate UUIDs or edit shared set files. Importer resolves DB-returned set and signal UUIDs, writes deduplicated many-to-many links; Uncle Bob aggregate is union of underlying author books.",
+    "legacyIdentityNote": "Legacy source IDs and CA-001..009 collisions are provenance only, not inserted IDs."
 }
