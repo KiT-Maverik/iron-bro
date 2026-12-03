@@ -1,0 +1,31 @@
+import type { ReactNode } from 'react';
+import Link from 'next/link';
+import { SiteFooter, SiteHeader } from '../../_components/SiteChrome';
+import siteStyles from '../../page.module.css';
+import styles from '../reviews.module.css';
+
+export function ReviewShell({children, title, subtitle}: {
+    children: ReactNode; title: string; subtitle?: string;
+}) {
+    return <div className={siteStyles.site}>
+        <SiteHeader />
+        <main className={styles.main}><div className={siteStyles.container}>
+            <header className={styles.head}>
+                <div><span className={siteStyles.kicker}>IRON BRO / CODE REVIEW</span>
+                    <h1>{title}</h1>{subtitle && <p>{subtitle}</p>}
+                </div>
+                <form method="POST" action="/api/reviews/logout">
+                    <button type="submit" className={`${styles.button} ${styles.secondary}`}>Sign out</button>
+                </form>
+            </header>
+            <nav aria-label="Review dashboard" className={styles.nav}>
+                <Link href="/reviews">History</Link>
+                <Link href="/reviews/profiles">Review Profiles</Link>
+                <Link href="/reviews/sets">Private Sets</Link>
+                <Link href="/reviews/compare">Compare reviews</Link>
+            </nav>
+            {children}
+        </div></main>
+        <SiteFooter />
+    </div>;
+}
