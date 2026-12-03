@@ -32,23 +32,30 @@ until docker exec -i "$CONTAINER_NAME" pg_isready -U "$POSTGRES_USER" -d "$POSTG
   sleep 1
 done
 
-# Drizzle declarations are the only schema authority. This is an EMPTY-DB bootstrap:
-# never decide that the database is initialized solely from the users table.
-echo "Creating the current Drizzle schema..."
-DATABASE_URL="$DATABASE_URL" npm run db:push --workspace=@iron-bro/db
+# An existing database is NEVER modified by an ordinary restart. Any partial
+# initialization fails closed, including enums/functions without completed tables.
+SCHEMA_STATE="$(docker exec -i "$CONTAINER_NAME" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "
+SELECT CASE WHEN
+    EXISTS(SELECT 1 FROM pg_tables WHERE schemaname = 'public')
+    OR EXISTS(SELECT 1 FROM pg_type WHERE typnamespace = 'public'::regnamespace AND typtype = 'e')
+    OR EXISTS(SELECT 1 FROM pg_proc WHERE pronamespace = 'public'::regnamespace
+        AND proname IN ('signals_allocate_index','review_assert_child_owner'))
+THEN 'existing' ELSE 'empty' END;")"
 
-echo "Installing the PostgreSQL signal index allocator and immutable identity triggers..."
+if [[ "$SCHEMA_STATE" == "empty" ]]; then
+  echo "Initializing an entirely fresh Iron Bro database..."
+  DATABASE_URL="$DATABASE_URL" npm run db:push --workspace=@iron-bro/db
+  docker exec -i "$CONTAINER_NAME" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 \
+    < "$ROOT_DIR/shared/db/scripts/installSignalIndexAllocation.sql"
+elif [[ "$SCHEMA_STATE" == "existing" ]]; then
+  echo "Found existing database; verifying without schema push or trigger reinstallation..."
+else
+  echo "Could not determine PostgreSQL schema state" >&2
+  exit 1
+fi
+
 docker exec -i "$CONTAINER_NAME" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 \
-  < "$ROOT_DIR/shared/db/scripts/installSignalIndexAllocation.sql"
-
-echo "Verifying required index allocation triggers..."
-for TRIGGER_NAME in signals_allocate_index_before_insert signals_immutable_address_before_update; do
-  if ! docker exec -i "$CONTAINER_NAME" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc \
-    "SELECT 1 FROM pg_trigger WHERE tgname = '$TRIGGER_NAME' AND NOT tgisinternal;" | grep -q 1; then
-    echo "Required trigger missing: $TRIGGER_NAME" >&2
-    exit 1
-  fi
-done
+  < "$ROOT_DIR/shared/db/scripts/verifyDatabaseReady.sql"
 
 echo "Local PostgreSQL is ready."
 echo "DATABASE_URL=$DATABASE_URL"
