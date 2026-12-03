@@ -607,6 +607,10 @@ button.primary {
 .headingRow h2 {
     margin: 0;
 }
+.workflowBinary {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
 .headingRow > p {
     color: #a8b6ab;
     line-height: 1.85;
