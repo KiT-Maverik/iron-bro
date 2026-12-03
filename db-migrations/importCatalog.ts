@@ -36,7 +36,13 @@ function validateSetSeed(input: SignalSetSeed, slug: SignalSetSlug): void {
     }
 }
 
-export async function importSignalSetsAndBooks(db: SignalDatabase): Promise<ResolvedSignalSetIds> {
+export type ReviewedSignalSeed = { readonly signal: unknown; readonly setSlugs: readonly string[] };
+
+/** One atomic import: set UUID resolution, books, published signals, memberships, aggregate. */
+export async function importReviewedCatalog(
+    db: SignalDatabase,
+    reviewedSignals: readonly ReviewedSignalSeed[] = [],
+): Promise<ResolvedSignalSetIds> {
     // Read complete inventory before opening the transaction.
     const sets: SignalSetSeed[] = await Promise.all(signalSetSlugs.map(async (slug) => {
         const entry: { default: SignalSetSeed } = await import(`./signal-sets/${slug}.js`);
@@ -49,6 +55,11 @@ export async function importSignalSetsAndBooks(db: SignalDatabase): Promise<Reso
         const entry: { default: BookSeed } = await import(`./books/${slug}.js`);
         if (entry.default.slug !== slug || entry.default.signalSetSlug !== slug) {
             throw new Error(`Book seed and set slug mismatch: ${slug}`);
+        }
+        const allowed = ['slug','signalSetSlug','title','subtitle','description','authors','authorDescription',
+            'coverUrl','url','isbn','publicationYear'];
+        if (Object.keys(entry.default).some((key) => !allowed.includes(key))) {
+            throw new Error(`Book seed contains generated or unrecognized field: ${slug}`);
         }
         return entry.default;
     }));
@@ -71,9 +82,17 @@ export async function importSignalSetsAndBooks(db: SignalDatabase): Promise<Reso
                 set: { ...metadata, signalSetId },
             });
         }
+        for (const reviewed of reviewedSignals) {
+            await importPublishedSignal(tx, ids, reviewed.signal, reviewed.setSlugs);
+        }
+        await refreshUncleBobAggregate(tx, ids);
         return ids;
     });
 }
+
+/** Books/sets-only bootstrap is a catalog import with zero reviewed signals. */
+export const importSignalSetsAndBooks = (db: SignalDatabase): Promise<ResolvedSignalSetIds> =>
+    importReviewedCatalog(db);
 
 /** The caller must create the published signal and resolve its UUID in the same transaction. */
 export async function importPublishedSignal(
@@ -124,10 +143,9 @@ export async function refreshUncleBobAggregate(tx: CatalogTransaction, ids: Reso
 
 /**
  * Usage:
- * 1. const resolved = await importSignalSetsAndBooks(db);
- * 2. await db.transaction(async tx => { for each reviewed seed:
- *      await importPublishedSignal(tx, resolved, signal, signalSetSlugs);
- *      await refreshUncleBobAggregate(tx, resolved);
- *    });
+ * await importReviewedCatalog(db, [
+ *     { signal: validatedEditorialSignal, setSlugs: ['clean-code-1e', 'company-google'] },
+ * ]);
+ * All writes and resolved IDs remain scoped to one transaction.
  * UUIDs and category-specific signal indexes always come from PostgreSQL.
  */
