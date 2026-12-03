@@ -1,6 +1,6 @@
 import type { PublicationSeed } from '../../../../shared/db/src/schemas/publication.schema.js';
 
-/** Agent 2 candidate: verify official page title and metadata before curated integration. */
+/** Agent-local candidate: article title/URL from source, final verification required. */
 const publication = {
     "slug": "vercel-blog-common-mistakes-with-the-next-js-app-router-and-how-to-fix-them",
     "type": "article",
