@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { signalConstraints } from '@iron-bro/db/safe';
 import { PublicSignalSummary_Schema } from './common';
+import { McpSignalQuery_Schema } from '../../mcp';
 
 export const ListSignals_Input_Schema = z
     .object({
@@ -24,3 +25,13 @@ export const ListSignals_Output_Schema = z
 
 export type ListSignals_Input = z.input<typeof ListSignals_Input_Schema>;
 export type ListSignals_Output = z.output<typeof ListSignals_Output_Schema>;
+
+/** Protected HTTP JSON-body catalog search; not an issuance API or public visitor listing. */
+export const SearchReviewProfileSignals_Input_Schema = McpSignalQuery_Schema.describe(
+    'Authenticated owner-only profile-aware signal catalog query. The backend verifies Premium entitlement before using saved profiles or private sets.',
+);
+export const SearchReviewProfileSignals_Output_Schema = ListSignals_Output_Schema.safeExtend({
+    effectiveFilters: McpSignalQuery_Schema.omit({ reviewProfileId: true, cursor: true }).optional(),
+}).describe('Read-only catalog selection; no delivery, report obligation or issuance statistics.');
+export type SearchReviewProfileSignals_Input = z.input<typeof SearchReviewProfileSignals_Input_Schema>;
+export type SearchReviewProfileSignals_Output = z.output<typeof SearchReviewProfileSignals_Output_Schema>;

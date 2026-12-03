@@ -5,6 +5,7 @@ import { db } from '../lib/postgres.js';
 import { McpHttpError } from './mcp/mcp.errors.js';
 import { getReviewSession, requireNoPendingFreeDelivery } from './mcp/reviewSession.service.js';
 import { requireActivePremium } from './mcp/reviewProfile.service.js';
+import { visibilityAfterShareRevocation } from './reviewVisibility.js';
 
 export async function hasActivePremium(userId: string) {
     const [sub] = await db.select({ id: Subscriptions_Table.id }).from(Subscriptions_Table).where(and(
@@ -71,7 +72,7 @@ export async function updateReviewSharing(reviewSessionId:string,userId:string,a
         if (action==='disable') {
             // Link revocation is available to every owner, but Free-created reviews
             // never transition into Premium-only private visibility.
-            await tx.update(ReviewSessions_Table).set({ visibility:row.createdTier==='free'?'unlisted':'private',shareTokenHash:null })
+            await tx.update(ReviewSessions_Table).set({ visibility:visibilityAfterShareRevocation(row.createdTier),shareTokenHash:null })
                 .where(eq(ReviewSessions_Table.id,row.id));
             return { sharing:false, sharePath:null };
         }

@@ -11,7 +11,7 @@ import {
 } from '../services/webReview.service.js';
 import { completeReviewSession } from '../services/mcp/reviewSession.service.js';
 import { listReviewProfileSignals } from '../services/signals/reviewProfileSignals.service.js';
-import { McpSignalQuery_Schema } from '@iron-bro/contracts/mcp';
+import { SearchReviewProfileSignals_Input_Schema } from '@iron-bro/contracts/api';
 import { getReviewProfiles, saveReviewProfile } from '../services/mcp/reviewProfile.service.js';
 import { getPrivateSets, savePrivateSet, deletePrivateSet } from '../services/mcp/privateSet.service.js';
 import { requireWebSession, type WebAuthenticatedRequest } from './requireWebAuth.js';
@@ -51,7 +51,7 @@ const auth=(req:WebAuthenticatedRequest)=>req.webUserId!;
 
 /** Authenticated HTTP signal-index variant. POST carries nested array/XOR facets as JSON. */
 webReviewsRouter.post('/api/web/signals/search',endpoint(async req=>
-    listReviewProfileSignals(McpSignalQuery_Schema.parse(req.body),auth(req))
+    listReviewProfileSignals(SearchReviewProfileSignals_Input_Schema.parse(req.body),auth(req))
 ));
 webReviewsRouter.get('/api/web/me',endpoint(async req=>({
     premium:await hasActivePremium(auth(req)),

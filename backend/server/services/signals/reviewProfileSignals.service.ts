@@ -2,6 +2,7 @@ import { and, asc, eq, gt } from 'drizzle-orm';
 import { z } from 'zod';
 import { PrivateSignalSets_Table, ReviewProfiles_Table, SignalSets_Table, Signals_Table } from '@iron-bro/db/restricted';
 import { McpSignalQuery_Schema, type McpSignalQuery } from '@iron-bro/contracts/mcp';
+import { SearchReviewProfileSignals_Output_Schema } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 import { requireActivePremium } from '../mcp/reviewProfile.service.js';
@@ -55,6 +56,6 @@ export async function listReviewProfileSignals(raw: McpSignalQuery, userId: stri
     const { signals, pagination } = createSignalPage(filters, rows, 0);
     const { cursor: _cursor, ...expanded } = effective;
     // No signal_deliveries, review_checks or delivery/statistics counter writes here.
-    return { signals, nextCursor: pagination.nextCursor,
-        ...(includeEffectiveFilters ? { effectiveFilters: expanded } : {}) };
+    return SearchReviewProfileSignals_Output_Schema.parse({ signals, nextCursor: pagination.nextCursor,
+        ...(includeEffectiveFilters ? { effectiveFilters: expanded } : {}) });
 }

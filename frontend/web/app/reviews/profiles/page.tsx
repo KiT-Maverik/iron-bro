@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { signalConstraints } from '@iron-bro/db/safe';
+import type { SearchReviewProfileSignals_Output } from '@iron-bro/contracts/api';
 import { ReviewShell } from '../_components/ReviewShell';
 import { reviewWebFetch } from '../_lib/api';
 import type { ReviewProfile } from '../_lib/types';
@@ -29,6 +30,12 @@ export default async function ProfilesPage({searchParams}:{
     const {premium}=me.ok ? await me.json() as {premium:boolean} : {premium:false};
     const selected=profileId ? profiles[0] : undefined;
     const config=selected?.config;
+    // Read-only HTTP index: a profile preview never issues a delivery or consumes a Free slot.
+    const previewResponse=selected&&premium ? await reviewWebFetch('/api/web/signals/search',{
+        method:'POST',headers:{'content-type':'application/json'},
+        body:JSON.stringify({reviewProfileId:selected.id}),
+    }):null;
+    const preview=previewResponse?.ok ? await previewResponse.json() as SearchReviewProfileSignals_Output : null;
     const arrayText=(v:string[]|'withheld'|undefined)=>typeof v==='string'?v:(v??[]).join(', ');
     return <ReviewShell title="Review Profiles" subtitle="Reusable private defaults for signal selection.">
         {error&&<p role="alert" className={styles.error}>Could not save profile. Check field values, uniqueness and Premium entitlement.</p>}
@@ -42,6 +49,14 @@ export default async function ProfilesPage({searchParams}:{
             </Link>)}</div>
             {profileId&&<p><Link href="/reviews/profiles">Show all profiles / create new</Link></p>}
         </section>
+        {selected&&premium&&<section className={styles.panel}>
+            <h2>Profile signal index preview</h2>
+            <p className={styles.hint}>Read-only preview of the first matching signals. It does not create a review, issue checks, or increase delivery counts.</p>
+            {preview?<><p>{preview.signals.length} signals shown on this page.</p>
+                <ul>{preview.signals.map(signal=><li key={signal.id}><strong>{signal.name}</strong> — {signal.summary}</li>)}</ul>
+                {preview.nextCursor&&<p className={styles.hint}>More matches exist; use the authenticated HTTP index for next-page queries.</p>}</>
+                :<p className={styles.hint}>No preview available. The saved profile may need a category, area, set or technology filter.</p>}
+        </section>}
         <section className={styles.panel}>
             <h2>{selected?'Edit Review Profile':'Create a Review Profile'}</h2>
             <p className={styles.hint}>Each field is optional except the profile name.
