@@ -5,8 +5,8 @@ summary: "Important business meaning is hidden inside difficult-to-read expressi
 source: ai
 categories: ["code-quality"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -22,16 +22,16 @@ reporter: null
 # Opaque Complex Expressions
 
 ## Problem
-Nested arithmetic, boolean or transformation expressions bury intermediate concepts in one line.
+An expression combines multiple transformations, units or decisions in a form that hides intermediate domain meaning. A reviewer must mentally reconstruct which intermediate values are being compared or rounded, and the code gives no useful names for those steps. This is about *obscured intent*, not a fixed operator count.
 
 ## Consequences
-Mistakes become harder to review and repeated subexpressions are difficult to explain.
+Incorrect precedence, grouping or conversion can survive review because the intended intermediate result is unclear. Reusing the same calculation elsewhere may duplicate an unrecognized business rule.
 
 ## Detection
-Check whether the expression requires mentally reconstructing intermediate steps; verify the proposed intermediate names clarify concepts rather than restate syntax.
+Inspect expressions that combine multiple predicates, nested ternaries, arithmetic conversions or transformations. Ask the reviewer to restate the intermediate concepts without relying on a comment; identify a specific ambiguous branch, unit, domain term or repeated subexpression. For example, `price * (1 - discount) * (1 + tax)` may benefit from named net-price and tax steps if their rounding rules differ; `a && b` rarely does. Check operator precedence, short-circuiting and whether proposed names reveal intent rather than merely mirroring syntax.
 
 ## Remediation
-For a long or intricate condition, extract named pure predicates for the decision and separate the work performed on each branch. For other dense expressions, name meaningful subexpressions locally or in focused helpers while preserving evaluation order, short-circuiting and side effects.
+Extract meaningful, narrowly scoped intermediate values or pure predicates; for a complex conditional, **Decompose Conditional** into named condition and branch operations where that improves ownership. Preserve evaluation count, short-circuit behavior, rounding, null handling and mutation order. Test boundary inputs and side effects before moving expressions across branches.
 
 ## Exceptions
-Short familiar expressions and expressions where temporary variables obscure rather than clarify the flow should stay inline.
+Compact mathematical formulas, recognizable idioms and expressions with a clear domain meaning can be easier to audit intact. Do not add single-use bindings that only rename syntax, or extract effectful expressions in a way that changes when they execute.

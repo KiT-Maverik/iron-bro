@@ -3,10 +3,10 @@ id: RG-RT-009
 name: "Association Direction Misaligned with Usage"
 summary: "Object relationships use an unnecessary or missing navigation direction relative to real consumers."
 source: ai
-categories: ["architecture"]
+categories: ["architecture","code-quality"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -22,16 +22,16 @@ reporter: null
 # Association Direction Misaligned with Usage
 
 ## Problem
-A frequent reverse lookup is repeatedly reconstructed at material cost, or a bidirectional association is maintained despite callers using only one direction.
+Object relationships expose or maintain navigation inconsistent with real use. A frequently required reverse lookup may be reconstructed through costly scans, while an unused reverse reference may add synchronization obligations. **Neither usage frequency nor two-way navigation alone requires a persistent bidirectional link.**
 
 ## Consequences
 Missing navigation causes duplicate scans; redundant reverse links add synchronization and ownership complexity.
 
 ## Detection
-Trace actual lookup paths and update operations; measure repeated reverse lookups and verify whether both directions need persistent consistency.
+Identify concrete read paths, association updates and owner boundaries. Measure whether reverse lookups are expensive at expected scale and whether an index, query or derived projection already solves them. For bidirectional references, inspect all creation, replacement and deletion paths for inconsistency or reference cycles; verify that callers truly need both directions.
 
 ## Remediation
-Where both directions are truly required, add a coordinated reverse relationship with a single update mechanism; otherwise remove the unused reverse reference and derive lookups only when needed.
+If bidirectional state is justified, establish one coordinated update mechanism and tests for add/remove/reparent operations. Otherwise, use a query/index, derived lookup, ID reference or unidirectional relationship to avoid duplicated mutable state. Evaluate ORM fetching, database constraints, serialization and lifecycle semantics before changing association direction.
 
 ## Exceptions
-ORMs, graph models, caches or read models may manage relationships differently; avoid persistent cycles without a demonstrated need.
+Graph models, ORM navigations, indexed stores and read models often intentionally support multiple traversal directions without keeping two independently mutable fields. Do not introduce redundant mutable reverse pointers merely to avoid an inexpensive lookup.

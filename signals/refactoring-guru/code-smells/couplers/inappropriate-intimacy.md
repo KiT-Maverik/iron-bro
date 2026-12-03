@@ -20,6 +20,8 @@ supportingPublications:
     link: https://refactoring.guru/replace-inheritance-with-delegation
   - title: "Refactoring.Guru — Replace Delegation with Inheritance"
     link: https://refactoring.guru/replace-delegation-with-inheritance
+  - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Chapter 19, Section 19.1 — implementation inheritance and internal coupling"
+    link: https://web.stanford.edu/~ouster/cgi-bin/book.php
   - title: "Refactoring.Guru — Mediator"
     link: https://refactoring.guru/design-patterns/mediator
   - title: "Refactoring.Guru — Facade"

@@ -7,14 +7,15 @@ type SignalCursor = { v: 1; after: string; filterHash: string };
 
 const uniqueSorted = (items: readonly string[] | undefined) => [...new Set(items ?? [])].sort();
 
-/** Pagination may vary in size; category and actual matching filters may not change. */
+/** Pagination may vary in size; category, set ID and actual matching filters may not change. */
 export function signalFilterHash(input: GetSignalsApi_Request): string {
   const facets = technologyFacetKeys.map((key) => {
     const value = input.projectContext?.[key];
     return [key, Array.isArray(value) ? uniqueSorted(value) : []] as const;
   });
   const filters = {
-    category: input.category,
+    category: input.category ?? null,
+    setId: input.setId ?? null,
     architectureStyles: uniqueSorted(input.architectureStyles),
     projectContext: facets,
   };

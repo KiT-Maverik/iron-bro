@@ -5,8 +5,8 @@ summary: "A mutable boolean only mirrors the fact that control flow should termi
 source: ai
 categories: ["code-quality"]
 architectureStyles: ["agnostic"]
-languages: []
-frameworks: []
+languages: ["agnostic"]
+frameworks: ["agnostic"]
 runtimes: []
 ecosystems: []
 tools: []
@@ -20,16 +20,16 @@ reporter: null
 # Redundant Control Flags
 
 ## Problem
-An artificial flag is set in branches and then checked to break, continue or return instead of expressing that intent directly.
+A local mutable boolean records that the current loop or routine should stop, then is checked only to perform the corresponding `break`, `continue` or `return`. For example, a `shouldStop` flag is set inside a search loop and immediately tested to exit it. The extra flag mirrors control flow rather than representing domain state.
 
 ## Consequences
-Additional state complicates branch reasoning and can permit unintended paths.
+The extra state makes early-exit behavior harder to trace and can leave branches with an incorrect flag value. Cleanup or later consumers may accidentally depend on a variable that never represented real business state.
 
 ## Detection
-Trace writes and reads of a flag and determine whether it carries meaningful state beyond loop or function control.
+Trace every write and read of the flag and establish whether its only role is postponing a control transfer. Check whether later statements use the flag to report a result, perform cleanup, select another phase or record actual state. Identify a precise point where direct control flow would preserve required behavior; avoid relying only on variable names.
 
 ## Remediation
-Use a direct return, break, continue or a clear guard at the decisive point, and remove the flag when there is no further semantic use.
+Apply **Remove Control Flag** by using a direct `break`, `continue`, `return` or a clear guard at the decision point. Preserve cleanup, `finally`/defer behavior, nested-loop scope and any work that formerly ran between setting and testing the flag. Test early-exit and no-match paths.
 
 ## Exceptions
-Flags recording real state across iterations, async steps or public APIs are not merely control-flow artifacts.
+Flags carrying meaningful state across iterations, callbacks, asynchronous phases or API boundaries are not redundant. Direct returns can reduce readability or skip required steps when cleanup is not properly structured.

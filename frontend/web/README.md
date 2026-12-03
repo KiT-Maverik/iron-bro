@@ -67,7 +67,7 @@ NEXT_PUBLIC_API_BASE_URL=http://localhost:4000
 NEXT_PUBLIC_ENABLE_MSW=true
 ```
 
-Then run the web dev server normally. You do **not** need to start the backend.
+Install workspace links once from the repository root with `npm ci`, then start the web app with `npm run -w @iron-bro/web dev`. That command builds the internal DB, contracts, API and API-hooks packages in dependency order before starting Next.js. You do **not** need to start the backend. Avoid running `next dev` directly on a clean checkout because it bypasses the workspace build.
 The example API URL is required because the existing public API client builds
 absolute URLs before calling `fetch`; MSW intercepts the outgoing requests.
 When `NEXT_PUBLIC_ENABLE_MSW` is absent or not `true`, requests go to the real
@@ -123,32 +123,34 @@ PostgreSQL-backed public API. Markdown drafts in the `signals/` directory are
 **not automatically imported into the database**; an empty category is an
 honest empty state, not a fabricated preview from Markdown.
 
-Build the workspaces in dependency order (DB, contracts, API, API hooks) before
-starting the web app. Run `npm run -w @iron-bro/web test:catalog` for category
-validation and `npm run -w @iron-bro/web test:content` for navigation and
-static-content integrity. Also run the relevant TypeScript, lint and Next.js
-build checks.
+The `dev` and `build` scripts automatically compile workspace dependencies
+(DB, contracts, API, API hooks) in that order. Run `npm run -w @iron-bro/web build`
+for a standalone Next.js production build, and `npm run -w @iron-bro/web test:catalog`
+for category validation or `npm run -w @iron-bro/web test:content` for navigation
+and static-content integrity. Also run the relevant TypeScript and lint checks.
 
 ## Human pages and agent data routes (single source of truth)
 
-Two human-facing pages render the same structured content that the corresponding
+Three informational human-facing pages render the same structured content that the corresponding
 read-only JSON endpoints serve to agents:
 
 | Human HTML | Agent JSON | Canonical source |
 | --- | --- | --- |
 | `/` | `GET /api/agents/home` | `content/home.content.ts` → `homePageContent` |
 | `/qa` | `GET /api/agents/qa` | `content/qa.content.ts` → `qaContent` |
+| `/about` | `GET /api/agents/about` | `content/about.content.ts` → `aboutContent` |
 
 - `homePageContent` is one nested object grouped by page sections (`navbar`,
   `hero`, `philosophy`, `workflow`, `agentNative`, `pricing`, `privacy`,
   `footer`) plus `seo`. All homepage UI copy and navigation links live here.
+- `aboutContent` independently owns the author introduction, project motivation, experience, and LinkedIn contact CTA. Both the HTML and public static JSON present the same facts.
 - `qaContent` independently owns the Q&A page's heading, intro, SEO metadata,
   and an array of questions and answers with stable IDs suitable for deep links
   (`/qa#<question-id>`). Q&A content is **not duplicated** in the homepage.
 - `app/_components/SiteChrome.tsx` renders the shared header/footer from the
-  homepage chrome data; both pages reuse it.
-- `app/page.tsx` and `app/qa/page.tsx` only render the canonical objects;
-  the two `app/api/agents/*/route.ts` handlers return those objects as JSON,
+  homepage chrome data; all informational pages reuse it.
+- `app/page.tsx`, `app/qa/page.tsx`, and `app/about/page.tsx` only render canonical objects;
+  the corresponding `app/api/agents/*/route.ts` handlers return those objects as JSON,
   without HTML, JSX, or duplicate text. Routes are static GET endpoints; no
   request parameters, user account access, database or agent-specific MCP logic.
 - This is a **public, informational navigation API**, not the MCP tool/business
@@ -317,3 +319,8 @@ For production, configure `/api/mcp` authentication and the OAuth protected-reso
 ### Build and lockfile note
 
 This scaffold is committed without an npm lockfile refresh because the connected repository editing environment cannot run `npm install`. **Before merging this PR**, run `npm install` from the repository root and commit the updated root `package-lock.json`; then run DB → contracts → web builds and a real MCP Inspector smoke test.
+
+
+## Hall of Fame — public opt-in contributors
+
+The Next.js pages `/hall-of-fame` and `/hall-of-fame/[id]` display a leaderboard ordered by **published, profile-attributed signals** and the individual public signal contributions. They reuse the shared site chrome, public API client, React Query hooks and opt-in-only catalog endpoints on the separate Express backend. They do not start MCP sessions or expose internal `users.id` values. The URL uses a separate random `reporter_profiles.public_id`; only profiles with `show_on_leaderboard=true` and at least one published signal are eligible. Hiding a profile also hides its direct public detail endpoint. Content from legacy reporter JSONB and pending proposals is never inferred or counted. No fake reporter attribution is supplied by development mocks, so local mock mode shows the honest empty state until real data is available. The sitemap includes only live, opted-in public reporter IDs. Existing database installations need the reporter-profile schema migration before these endpoints become functional.

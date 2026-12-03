@@ -3,8 +3,8 @@ import type { GetSignal_Input, ListSignals_Input } from '@iron-bro/contracts/api
 
 /** Canonical, deterministic cache keys for all live public signal queries. */
 export const signalQueryKeys = {
-    list: (category: ListSignals_Input['category'], limit = 20, cursor: string | null = null) =>
-        ['listSignals', category, limit, cursor] as const,
+    list: (category: ListSignals_Input['category'], limit = 20, cursor: string | null = null, setId?: string) =>
+        ['listSignals', category ?? null, setId ?? null, limit, cursor] as const,
     detail: (id: GetSignal_Input['id'] | undefined) =>
         ['getSignal', id] as const,
     statistics: (id: GetSignal_Input['id'] | undefined) =>
@@ -24,3 +24,9 @@ export type UnifiedQueryOptions<
 > = Omit<UseQueryOptions<ResponsePayload, ErrorResponse, ProcessedData, TQueryKey>, 'queryFn' | 'queryKey'>;
 
 export type UnifiedQueryResult<ResponsePayload, TError = Error> = UseQueryResult<ResponsePayload, TError>;
+
+/** Ranked reporter and profile queries are separate from signal category caches. */
+export const reporterQueryKeys = {
+    list: (limit: number, offset: number) => ['listReporters', limit, offset] as const,
+    detail: (id: string, limit: number, offset: number) => ['getReporter', id, limit, offset] as const,
+};

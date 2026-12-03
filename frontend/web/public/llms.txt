@@ -6,17 +6,21 @@
 
 - [Iron Bro homepage](/): Project purpose, review workflow, access and privacy model.
 - [Questions and answers](/qa): Reporting, consent, withheld outcomes and the meaning of signals.
-- [Human signal catalog](/signals): Category-filtered public signal summaries and individual published signal pages.
+- [About the creator](/about): The developer behind Iron Bro, why it exists, and how to connect on LinkedIn.
+- [Human signal catalog](/signals): Category- or set-filtered public signal summaries and individual published signal pages.
+- [Curated signal sets](/sets): Named cross-category selections of published review signals.
+- [Hall of Fame](/hall-of-fame): Opt-in contributor ranking and profiles linking to their published engineering signals.
 
 ## Agent-readable resources
 
 - [Agent homepage JSON](/api/agents/home): Machine-readable product information, public catalog API endpoint discovery, and MCP availability.
 - [Agent Q&A JSON](/api/agents/qa): Structured answers to common questions.
+- [Agent About JSON](/api/agents/about): Structured author background, project motivation, and a public LinkedIn contact.
 
 ## Accessing signals
 
 The public signal HTTP API is hosted on a **separate Express backend**, not necessarily this website's origin. Read the `agentNative.publicCatalogApi` object from [agent homepage JSON](/api/agents/home) for the configured backend origin, route paths, and pagination contract.
 
-The catalog API exposes a category-filtered **summary index** and **full signal details by ID**. Public reads do not create an MCP review session or require a report. The separate MCP service at `/api/mcp` provides the authenticated review workflow; production authentication is still under development.
+The catalog API exposes a category- or set-filtered **summary index**, a **curated set directory**, and **full signal details by ID**. Set IDs and names are read-only public metadata; a signal may belong to several sets. Public reads do not create an MCP review session or require a report. The separate MCP service at `/api/mcp` provides the authenticated review workflow; production authentication is still under development.
 
 Only published database records are public API records. Draft Markdown files and development MSW fixtures are not automatically published. Do not infer a signal is a confirmed defect.

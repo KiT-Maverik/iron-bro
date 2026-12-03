@@ -16,7 +16,7 @@
     "modules:reinstall": "rm -rf node_modules && npm install",
     "modules:uninstall": "npm uninstall",
     "modules:update": "npm update",
-    "test": "tsx --test routes/mcp/*/*.test.ts routes/visitor/signals/*/*.test.ts services/mcp/*.test.ts services/signals/*.test.ts",
+    "test": "tsx --test routes/mcp/*/*.test.ts routes/user/*.test.ts routes/visitor/signals/*/*.test.ts routes/visitor/reporters/*.test.ts services/mcp/*.test.ts services/signals/*.test.ts",
     "test:smoke": "tsx scripts/smoke.ts",
     "test:signal-routes": "tsx --test routes/visitor/signals/*/*.test.ts"
   },

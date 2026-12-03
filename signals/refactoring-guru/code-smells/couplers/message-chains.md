@@ -16,6 +16,8 @@ supportingPublications:
     link: https://refactoring.guru/smells/message-chains
   - title: "Refactoring.Guru — Hide Delegate"
     link: https://refactoring.guru/hide-delegate
+  - title: "Clean Code (2nd ed.), Chapter 12 — Objects and Data Structures: Law of Demeter, Trainwrecks and Hiding Structure, pp. 255–258"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
 reporter: null
 ---
 
@@ -28,6 +30,8 @@ A client reaches its intended operation by traversing intermediary objects, such
 Changing the relationship between customer, account and billing address requires touching unrelated clients. Callers may duplicate null-handling, authorization or fallback logic along the traversal; tests must recreate internal graph structure even if they only need one domain answer.
 
 ## Detection
+
+Chapter 12 carefully distinguishes traversing **behavior-bearing objects** (a caller knowing context → options → scratch directory implementation) from reading **purpose-built data structures**. For a genuine opaque object boundary, the higher-level owner might expose an operation such as creating a scratch-file stream rather than exporting nested collaborators; but chain syntax alone, including DTO property paths, does not prove a Law-of-Demeter violation. Confirm that hiding the unstable relationship reduces real coupling without creating an explosion of forwarding APIs.
 1. Follow each step in a candidate chain and identify who owns it. Check whether consumers need a *business operation* (such as `order.billingAddressForInvoice()`) or intentionally request a nested data projection.
 2. Find call sites that repeat the same navigation and inspect representative evolution: does a relationship change force edits outside its owner? Check nullability, lazy loading and side effects before assuming a pure navigation path.
 3. Distinguish ordinary fluent interfaces, query builders, immutable document traversal and public structured-data APIs whose chaining *is* the contract. One syntactically long expression with no unstable dependency is not evidence of this smell.

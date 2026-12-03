@@ -1,0 +1,42 @@
+---
+id: SBD-AR-001
+name: "Conflated Domain Semantics Across Context Boundaries"
+summary: "Shared domain models or direct event mappings treat distinct business meanings as equivalent, allowing locally valid messages or changes to violate another context’s invariants."
+source: ai
+basis: literature-derived
+categories: ["architecture", "reliability", "code-quality"]
+supportingPublications:
+  - title: "Dan Bergh Johnsson et al., Secure by Design (2019), Ch. 3 §§3.3–3.4; Ch. 11 §§11.3–11.7, pp. 281–292; Ch. 13 §13.2, pp. 325–329"
+    link: "https://www.manning.com/books/secure-by-design"
+reporter: null
+---
+
+# Conflated Domain Semantics Across Context Boundaries
+
+## Problem
+
+Two independently evolving business contexts share one domain representation **or directly map same-named events across their boundary**, despite different meanings, lifecycle stages or invariants. A change that is valid for one context then becomes a hidden behavioral change in another. In *Secure by Design*, Shipping and Finance use different meanings of `Order` and its prices (Chapter 3). The bank giro case (Chapter 11) demonstrates a related semantic mismatch: a bank’s `Payment` event means a transfer is *registered*, but internal Finance/Policy contexts treat it as completed payment and issue coverage before `Confirm`. The individual protocols can be syntactically valid while their business mapping is wrong.
+
+This is a **semantic ownership or translation mismatch**, not an objection to code reuse or shared types as such. It differs from multiple independently maintained sources of truth (AR-015): here a *single* shared representation incorrectly pretends that two distinct concepts are one.
+
+## Consequences
+
+- A context-local feature change silently alters financial totals, authorization rules, state transitions or other business integrity checks elsewhere.
+- Unused or conflicting fields accumulate in a lowest-common-denominator model, obscuring who owns each rule.
+- A single validation or serialization contract appears type-correct but cannot preserve both contexts' different semantics.
+
+## Detection
+
+1. Identify producer and consumer contexts, the precise meanings and lifecycle stages of transferred fields or events, and each consequential downstream business precondition; service/team names alone do not establish different semantics.
+2. Trace shared DTOs, domain entities, schemas, *event-to-domain mappings*, constructors and shared library versioning across those contexts. Look for context-specific conditional branches, fields meaningful only to one consumer, or updates made for one workflow that affect another.
+3. Trace one concrete field, event or operation end to end (for example, displayed price versus charged amount, or bank `Payment` registration versus confirmed funds transfer). Compare the semantics and invariants that each context requires, including transformations at the boundary.
+4. Confirm a plausible or reproduced cross-context mismatch and that the shared representation or unchecked semantic mapping is its causal mechanism. A shared stable wire envelope or genuinely common value object does not qualify.
+5. Before reporting, distinguish deliberate anti-corruption translation or versioned integration contracts from accidental sharing of one domain model. Do not flag duplication of a field name without divergent meaning.
+
+## Remediation
+
+Let each context own its domain terminology, constraints and operations. Translate both models and event lifecycles at an explicit integration boundary; test delayed, failed and terminal messages before downstream side effects. In the book’s insurance case, a `PolicyPayment` should be emitted only after a cash receipt or bank confirmation, not mere bank registration. Reuse common transport structures or immutable value objects only where their meaning and evolution contract are genuinely shared. Avoid an unnecessary microservice split merely to obtain separate domain models.
+
+## Exceptions
+
+A cohesive domain with consistent semantics can legitimately use one shared model, including across modules or services managed together. Public standardized identifiers, immutable primitives and consciously versioned contracts can be shared without conflating business rules. Deliberate synchronization among contexts is not itself a finding.

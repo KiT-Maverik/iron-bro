@@ -20,6 +20,10 @@ supportingPublications:
     link: https://refactoring.guru/replace-subclass-with-fields
   - title: "Refactoring.Guru — Collapse Hierarchy"
     link: https://refactoring.guru/collapse-hierarchy
+  - title: "John K. Ousterhout, A Philosophy of Software Design (1st ed., 2018), Chapter 4, Sections 4.5–4.6 — shallow modules and classitis"
+    link: https://web.stanford.edu/~ouster/cgi-bin/book.php
+  - title: "William J. Brown et al., AntiPatterns (1998), Ch. 5 — Poltergeists (source PDF pp. 57–60)"
+    link: https://www.wiley-vch.de/en/areas-interest/computing-computer-sciences/computer-science-17cs/object-technologies-17cs6/antipatterns-978-0-471-19713-3
 reporter: null
 ---
 

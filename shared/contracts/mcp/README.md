@@ -64,3 +64,7 @@ npm run -w @iron-bro/contracts app:build
 ```
 
 No server tool handlers or external API actions are implemented by this PR.
+
+## Opt-in reporter profile
+
+`get_reporter_profile` reads the current authenticated contributor profile; `create_reporter_profile` creates a self-reported name/LinkedIn/leaderboard preference with explicit permission. No MCP tool accepts account UUIDs. The two `get_signals` tools and a blocked `REPORT_REQUIRED` response include `hasReporterProfile` so agents avoid redundant lookups. `add_signal` accepts `attributeToMyAccount: boolean` instead of reporter identity fields. It must be explicitly true only with permission to link that specific signal and an existing profile; false creates no persistent account link for the proposal. `report` still pertains only to review feedback, not signal authorship.

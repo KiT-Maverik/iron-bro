@@ -1,4 +1,8 @@
 export { Signals_Table } from './signal.table';
+export { SignalSets_Table } from './signalSet.table';
+export { Books_Table } from './book.table';
+export { SignalBooks_Table } from './signalBook.table';
+export { SignalSetStatistics_Table } from './signalSetStatistics.table';
 export { SignalProposals_Table } from './signalProposal.table';
 export { ReviewSessions_Table } from './reviewSession.table';
 export { ReviewChecks_Table } from './reviewCheck.table';
@@ -6,3 +10,5 @@ export { Users_Table } from './user.table';
 export { Subscriptions_Table } from './subscription.table';
 export { SignalSourceCounts_View } from './signalSourceCounts.view';
 export { SignalStatistics_Table } from './signalStatistics.table';
+
+export { ReporterProfiles_Table } from './reporterProfile.table';

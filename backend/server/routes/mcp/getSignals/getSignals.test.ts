@@ -43,3 +43,12 @@ test('get_signals returns INVALID_CURSOR for a syntactically valid but incompati
     assert.equal(response.status,400);
     assert.equal(response.body.code,'INVALID_CURSOR');
 });
+
+
+test('get_signals requires category or setId before any database query', async () => {
+    const response = await supertest(createApp()).post(mcpApiRoutes.getSignals)
+        .set('x-ironbro-internal-key', key).set('x-ironbro-user-id', userId)
+        .send({});
+    assert.equal(response.status, 400);
+    assert.equal(response.body.code, 'FILTER_REQUIRED');
+});

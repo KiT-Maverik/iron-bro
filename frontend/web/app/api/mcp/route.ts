@@ -1,10 +1,13 @@
 import { createMcpHandler } from "mcp-handler";
 
 import {
+  registerGetSets,
   registerAddSignal,
   registerGetSignals,
   registerGetSignalsPremium,
   registerReport,
+  registerGetReporterProfile,
+  registerCreateReporterProfile,
 } from "../../../mcp";
 import { IRON_BRO_SERVER_INSTRUCTIONS } from "../../../mcp/serverInstructions";
 
@@ -18,10 +21,13 @@ export const dynamic = "force-dynamic";
  */
 const handler = createMcpHandler(
   (server) => {
+    registerGetSets(server);
     registerGetSignals(server);
     registerGetSignalsPremium(server);
     registerReport(server);
     registerAddSignal(server);
+    registerGetReporterProfile(server);
+    registerCreateReporterProfile(server);
   },
   {
     serverInfo: { name: "iron-bro", version: "0.1.0" },

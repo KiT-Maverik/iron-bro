@@ -14,13 +14,15 @@ agentEnvironments: []
 supportingPublications:
   - title: "Refactoring.Guru — Comments"
     link: https://refactoring.guru/smells/comments
+  - title: "Clean Code (2nd ed.), Chapter 5 — Compensating for Failure, Explain Your Intent in Code, Redundant and Misleading Comments, pp. 89–92, 97–100, 106"
+    link: https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship-2nd-edition/P200000013239/9780135398579
 reporter: null
 ---
 
 # Comments
 
 ## Problem
-Comment-heavy code can signal that names, expressions and method boundaries do not communicate the implementation's intent. An author may annotate each branch or calculation because the structure is difficult to follow, then the prose becomes a second representation of the executable logic. The smell is explanatory comments **masking unclear code**, not comments in general.
+Comment-heavy code can signal that names, expressions and method boundaries do not communicate the implementation's intent. An author may annotate each branch or calculation because the structure is difficult to follow, then the prose becomes a second representation of the executable logic. The smell is explanatory comments **masking unclear code**, not comments in general. Chapter 5 of the second edition revisits misplaced, redundant and misleading prose: some commentary can be removed by expressive naming or a focused function, while an important rationale, API contract, non-obvious constraint or warning may still warrant a comment. Verify the code and prose actually agree before using the comment as a review source.
 
 ## Consequences
 When code changes without synchronized prose, a reader can follow an outdated explanation. Repeated mechanical commentary distracts from important constraints and makes reviewing logic harder.
