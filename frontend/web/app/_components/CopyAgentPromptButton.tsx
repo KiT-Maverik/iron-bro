@@ -42,7 +42,13 @@ export function CopyAgentPromptButton({
     return (
         <div className={styles.copyAction}>
             <button type="button" className={styles.primary} onClick={copyPrompt}>
-                <span>{status === 'copied' ? action.copiedLabel : status === 'failed' ? action.failedLabel : action.label}</span>
+                <span>
+                    {status === 'copied'
+                        ? action.copiedLabel
+                        : status === 'failed'
+                          ? action.failedLabel
+                          : action.label}
+                </span>
                 <span aria-hidden="true">{status === 'copied' ? '✓' : '⧉'}</span>
             </button>
             {status === 'copied' && (
