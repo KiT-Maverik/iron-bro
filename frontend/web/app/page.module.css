@@ -271,6 +271,36 @@ button.primary {
     background: rgba(3, 9, 12, 0.85);
     backdrop-filter: blur(5px);
 }
+.promptDialog[open] {
+    animation: promptDialogEnter 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.promptDialog[open]::backdrop {
+    animation: promptBackdropEnter 220ms ease-out both;
+}
+@keyframes promptDialogEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+@keyframes promptBackdropEnter {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .promptDialog[open],
+    .promptDialog[open]::backdrop {
+        animation: none;
+    }
+}
 .promptDialogHeader {
     display: flex;
     align-items: center;
