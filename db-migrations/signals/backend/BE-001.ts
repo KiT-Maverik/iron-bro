@@ -31,9 +31,28 @@ const signal = {
     remediation: `- Provide a stable caller-scoped request identity or business uniqueness invariant. Atomically claim and persist the deduplication key with the corresponding state change where a common transaction is available; otherwise use a durable coordination/recovery design. Store sufficient request intent and outcome to reject conflicting token reuse and provide a semantically equivalent retry response.
 - Specify retention based on plausible late retries, failure semantics and conflict behavior. Cover concurrent requests and crashes between key recording and side effects; ensure external effects are handled by downstream deduplication, transactional outbox or a reconciled workflow as appropriate. Verify with concurrent and post-commit-failure tests.`,
     exceptions: `- Some operations intentionally represent independent, repeated actions; callers may explicitly opt out of retry or provide unique intent per invocation. A genuinely enforced no-retry protocol or an operation with naturally idempotent effects may not need a separate token store; do not add one without a real duplicate-execution path.`,
-    supportingPublications: ['software-engineering-at-google', 'designing-data-intensive-applications', 'microservices-antipatterns-pitfalls', 'agent05-aws-builders-library-making-retries-safe-with-idempotent-apis-3bbeul', 'agent05-stripe-blog-idempotency-1mzcgsb', 'agent05-aws-builders-library-timeouts-retries-and-backoff-with-jitter-j4md22', 'agent05-opensource-restful-api-guidelines-1tqn4co', 'agent05-google-155-1kqlkby', 'release-it-1e'],
+    supportingPublications: [
+        'software-engineering-at-google',
+        'designing-data-intensive-applications',
+        'microservices-antipatterns-pitfalls',
+        'agent05-aws-builders-library-making-retries-safe-with-idempotent-apis-3bbeul',
+        'agent05-stripe-blog-idempotency-1mzcgsb',
+        'agent05-aws-builders-library-timeouts-retries-and-backoff-with-jitter-j4md22',
+        'agent05-opensource-restful-api-guidelines-1tqn4co',
+        'agent05-google-155-1kqlkby',
+        'release-it-1e',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['software-engineering-at-google', 'designing-data-intensive-applications', 'microservices-antipatterns-pitfalls', 'company-amazon-aws', 'company-stripe', 'company-zalando', 'company-google', 'release-it-1e'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'software-engineering-at-google',
+    'designing-data-intensive-applications',
+    'microservices-antipatterns-pitfalls',
+    'company-amazon-aws',
+    'company-stripe',
+    'company-zalando',
+    'company-google',
+    'release-it-1e',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

@@ -31,5 +31,9 @@ When shared code legitimately crosses service boundaries, use intentionally scop
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['secure-by-design', 'microservices-antipatterns-pitfalls', 'the-clean-coder'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'secure-by-design',
+    'microservices-antipatterns-pitfalls',
+    'the-clean-coder',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

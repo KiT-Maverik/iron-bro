@@ -30,5 +30,8 @@ const signal = {
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['secure-by-design', 'microservices-antipatterns-pitfalls'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'secure-by-design',
+    'microservices-antipatterns-pitfalls',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;
