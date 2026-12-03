@@ -688,6 +688,16 @@ button.primary {
     padding: 28px 25px;
     background: #14211b;
 }
+.useCaseTier {
+    align-self: flex-end;
+    margin-top: -18px;
+    border: 1px solid #527552;
+    border-radius: 3px;
+    padding: 4px 7px;
+    color: var(--accent);
+    font: 700 10px/1.3 ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.1em;
+}
 .useCasePreviewIndex {
     color: var(--accent);
     font: 700 17px/1.3 ui-monospace, Menlo, Consolas, monospace;
@@ -788,6 +798,118 @@ button.primary {
         Consolas,
         monospace;
 }
+.pricingSection > .container > .kicker,
+.pricingSection > .container > h2 { text-align: center; }
+.pricingSection > .container > h2 { margin-inline: auto; max-width: 930px; }
+.pricingIntro {
+    max-width: 700px;
+    margin: 0 auto 20px;
+    font-size: 17px;
+    text-align: center;
+    line-height: 1.8;
+    color: #a8b6ab;
+}
+.chooseDestiny {
+    margin: 0 0 35px;
+    font: 800 clamp(16px, 2vw, 22px)/1.4 ui-monospace, Menlo, Consolas, monospace;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-align: center;
+}
+.paidPlan { border-color: #638a62; }
+.plans .planRequirement {
+    margin: 0 0 18px;
+    min-height: 0;
+    font-size: 12px;
+    color: #93aa9c;
+}
+.plans article > a {
+    width: fit-content;
+    border: 1px solid #527552;
+    border-radius: 5px;
+    padding: 12px 18px;
+}
+.premiumLegend {
+    padding: 95px 0 105px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(194, 250, 137, 0.05), transparent 55%), #0b1216;
+    border-block: 1px solid var(--border);
+    scroll-margin-top: 20px;
+}
+.legendIntroduction {
+    max-width: 800px;
+    margin: 0 auto 36px;
+    text-align: center;
+}
+.legendIntroduction h2 {
+    margin: 0 0 23px;
+    font-size: clamp(29px, 4vw, 47px);
+    line-height: 1.2;
+    letter-spacing: -0.05em;
+}
+.legendIntroduction > p {
+    max-width: 700px;
+    margin: 13px auto;
+    font-size: 15px;
+    line-height: 1.75;
+    color: #b7c8ba;
+}
+.legendIntroduction .legendStage { color: #82988c; font-size: 13px; font-style: italic; }
+.legendIntroduction .legendReply { margin-top: 25px; font-size: 19px; font-weight: 700; color: #ecf3e9; }
+.legendIntroduction h3 { margin: 30px 0 0; color: var(--accent); font-size: 22px; }
+.legendCards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+.legendCard {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    border: 1px solid #354b40;
+    border-radius: 8px;
+    padding: 26px;
+    background: #15221e;
+}
+.legendBadge {
+    color: var(--accent);
+    font: 700 10px/1.4 ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.1em;
+}
+.legendCard h3 { margin: 16px 0 10px; font-size: 23px; line-height: 1.2; letter-spacing: -0.045em; }
+.legendCard p { color: #b7c8ba; font-size: 13px; line-height: 1.8; margin: 0 0 18px; }
+.legendCard a { margin-top: auto; color: var(--accent); font-size: 12px; font-weight: 700; text-decoration: none; }
+.legendCard a:hover { color: #fff; }
+.legendEnding {
+    text-align: center;
+    margin: 46px auto 0;
+    padding-top: 34px;
+    border-top: 1px solid #527552;
+    max-width: 800px;
+}
+.legendQuestion { font-size: 17px; font-style: italic; color: #a8b6ab; margin: 0 0 18px; }
+.legendAnswer { font-size: 20px; color: #f0f5ef; font-weight: 700; margin: 0 0 8px; }
+.legendPunchline {
+    color: var(--accent);
+    font-size: clamp(26px, 4vw, 43px);
+    font-weight: 760;
+    letter-spacing: -0.05em;
+    margin: 0 0 27px;
+}
+.legendButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    border-radius: 6px;
+    padding: 15px 25px;
+    background: var(--accent);
+    color: #10210e;
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+}
+.legendButton:hover { background: #d5ffad; }
+.legendAvailability { color: #94a99a; font-size: 12px; margin: 14px 0 0; }
 .plans {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -1132,6 +1254,8 @@ button.primary {
     }
     .useCasesPreview { padding: 72px 0 80px; }
     .useCasesPreviewCards { grid-template-columns: 1fr; }
+    .legendCards { grid-template-columns: 1fr; }
+    .premiumLegend { padding: 72px 0 82px; }
     .privacy {
         padding: 68px 0;
     }
