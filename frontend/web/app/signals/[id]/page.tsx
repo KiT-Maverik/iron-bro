@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
-
+import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
+import { createApiQueryClient } from '@iron-bro/api-hooks/query-client';
+import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
 import { SiteFooter, SiteHeader } from '../../_components/SiteChrome';
 import { signalsPageContent } from '../../../content/signals.content';
+import { browserMocksEnabled, loadSignal } from '../../../seo/serverCatalog';
 import { getSiteOrigin } from '../../../seo/siteOrigin';
 import { SignalDetail } from '../_components/SignalDetail';
 import { validCategory, validArea } from '../_utils/categories';
@@ -15,35 +18,43 @@ type PageProps = {
 
 export async function generateMetadata({ params }: Pick<PageProps, 'params'>): Promise<Metadata> {
     const { id } = await params;
-    const title = `Signal ${id} — Iron Bro`;
+    const signal = browserMocksEnabled ? null : await loadSignal(id);
+    const title = signal ? `${signal.name} — Iron Bro Signals` : `Signal ${id} — Iron Bro`;
+    const description = (signal?.summary ?? signalsPageContent.detail.seo.description).slice(0, 160);
     const path = `/signals/${encodeURIComponent(id)}`;
     return {
         title,
-        description: signalsPageContent.detail.seo.description,
+        description,
         ...(getSiteOrigin()
-            ? {
-                  alternates: { canonical: path },
-                  openGraph: { title, description: signalsPageContent.detail.seo.description, url: path },
-              }
+            ? { alternates: { canonical: path }, openGraph: { title, description, url: path } }
             : {}),
     };
 }
 
 export default async function SignalPage({ params, searchParams }: PageProps) {
     const [{ id }, query] = await Promise.all([params, searchParams]);
-
+    let detail = (
+        <SignalDetail
+            signalId={id}
+            category={validCategory(query.category)}
+            area={validArea(query.area)}
+            setId={typeof query.setId === 'string' ? query.setId : undefined}
+        />
+    );
+    if (!browserMocksEnabled) {
+        const queryClient = createApiQueryClient();
+        await queryClient.fetchQuery({
+            ...publicQueryOptions.signal(id),
+            queryFn: () => loadSignal(id),
+            retry: false,
+        });
+        detail = <HydrationBoundary state={dehydrate(queryClient)}>{detail}</HydrationBoundary>;
+    }
     return (
         <div className={siteStyles.site}>
             <SiteHeader />
             <main className={styles.main}>
-                <div className={siteStyles.container}>
-                    <SignalDetail
-                        signalId={id}
-                        category={validCategory(query.category)}
-                        area={validArea(query.area)}
-                        setId={typeof query.setId === 'string' ? query.setId : undefined}
-                    />
-                </div>
+                <div className={siteStyles.container}>{detail}</div>
             </main>
             <SiteFooter />
         </div>
