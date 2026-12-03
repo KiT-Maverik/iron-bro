@@ -19,15 +19,14 @@ The monorepo's npm root is `iron-bro`. Current workspace packages use the
 `@iron-bro/` scope, consistently in manifests, TypeScript imports, package
 exports and scripts:
 
-| Workspace path | npm package |
-| --- | --- |
-| `shared/db` | `@iron-bro/db` |
+| Workspace path     | npm package           |
+| ------------------ | --------------------- |
+| `shared/db`        | `@iron-bro/db`        |
 | `shared/contracts` | `@iron-bro/contracts` |
-| `shared/api` | `@iron-bro/api` |
+| `shared/api`       | `@iron-bro/api`       |
 | `shared/api-hooks` | `@iron-bro/api-hooks` |
-| `backend/server` | `@iron-bro/server` |
-| `frontend/web` | `@iron-bro/web` |
-| `frontend/gallery` | `@iron-bro/gallery` (legacy Art application, not yet migrated) |
+| `backend/server`   | `@iron-bro/server`    |
+| `frontend/web`     | `@iron-bro/web`       |
 
 Re-run `npm ci` from the repository root after checking out the rename so
 npm regenerates workspace symlinks. Only the root `package-lock.json` is
@@ -37,6 +36,10 @@ authoritative; the stale nested gallery lockfile and accidentally tracked
 The rename changes npm identities, not business entities or persisted data.
 Legacy Art models remain historical, and local PostgreSQL settings such as
 `POSTGRES_DB=art` are intentionally not changed here; migrating existing
-databases is a separate, data-sensitive operation. The legacy gallery still
-contains old Art application code and may not build against retired contracts
-until that application is explicitly removed or migrated.
+databases is a separate, data-sensitive operation. The retired Art Gallery application was removed; `frontend/web` is the supported frontend.
+
+## Continuous integration
+
+The repository uses `develop` as its integration branch and `master` for production.
+Draft pull requests receive structural checks; ready pull requests and pushes to `develop` run FastGate; ready pull requests into `master` and pushes to `master` run Production Quality.
+See [docs/ci.md](docs/ci.md) for local commands, CI scope, and branch protection guidance.

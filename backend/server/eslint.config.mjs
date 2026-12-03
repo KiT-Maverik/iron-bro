@@ -19,7 +19,7 @@ export default tseslint.config(
             'import/no-relative-packages': 'error',
             '@typescript-eslint/consistent-type-imports': [
                 'error',
-                {prefer: 'type-imports', fixStyle: 'separate-type-imports'},
+                { prefer: 'type-imports', fixStyle: 'separate-type-imports' },
             ],
             'no-restricted-imports': [
                 'error',

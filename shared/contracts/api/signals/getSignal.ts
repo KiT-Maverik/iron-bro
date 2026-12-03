@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import type { z } from 'zod';
 import { PublicSignal_Schema, SignalId_Input_Schema } from './common';
 import { SignalStatistics_Schema } from './statistics';
 

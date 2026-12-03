@@ -11,4 +11,12 @@ import { createReporterProfileRouter } from './createReporterProfile/createRepor
 /** Business routes are private to the trusted MCP service. */
 export const mcpRouter = Router();
 mcpRouter.use(authenticateMcp);
-mcpRouter.use(getSetsRouter, getSignalsRouter, getSignalsPremiumRouter, reportRouter, addSignalRouter, getReporterProfileRouter, createReporterProfileRouter);
+mcpRouter.use(
+    getSetsRouter,
+    getSignalsRouter,
+    getSignalsPremiumRouter,
+    reportRouter,
+    addSignalRouter,
+    getReporterProfileRouter,
+    createReporterProfileRouter,
+);

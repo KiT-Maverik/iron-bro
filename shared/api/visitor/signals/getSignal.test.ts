@@ -6,10 +6,12 @@ import { visitorRoute } from '../../routes/visitor.routes';
 
 test('getSignal encodes the ID through the shared route generator', async () => {
     const fake: typeof fetch = async (url, init) => {
-        assert.equal(String(url),
-            `https://api.example.com${apiModule.visitor}${visitorRoute.signal.getById('CI-123')}`);
+        assert.equal(
+            String(url),
+            `https://api.example.com${apiModule.visitor}${visitorRoute.signal.getById('CI-123')}`,
+        );
         assert.equal(init?.credentials, 'omit');
-        return new Response(JSON.stringify({}), {status:404});
+        return new Response(JSON.stringify({}), { status: 404 });
     };
-    await assert.rejects(getSignal({id:'CI-123'}, {baseUrl:'https://api.example.com',fetcher:fake}));
+    await assert.rejects(getSignal({ id: 'CI-123' }, { baseUrl: 'https://api.example.com', fetcher: fake }));
 });

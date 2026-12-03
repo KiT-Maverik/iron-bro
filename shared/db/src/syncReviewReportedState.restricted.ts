@@ -19,7 +19,10 @@ type SqlExecutor = {
  * are present (including values of 'withheld'), and company is disclosed
  * or explicitly 'withheld'.
  */
-const projectContextKeysSql = sql.join(technologyFacetKeys.map(key => sql`${key}`), sql`, `);
+const projectContextKeysSql = sql.join(
+    technologyFacetKeys.map((key) => sql`${key}`),
+    sql`, `,
+);
 
 export const syncReviewReportedState = (executor: SqlExecutor, requestId: string) =>
     executor.execute(sql`

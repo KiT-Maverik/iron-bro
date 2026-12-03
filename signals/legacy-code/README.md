@@ -1,6 +1,6 @@
 # Working Effectively with Legacy Code — source-derived signals
 
-**Source:** Michael C. Feathers, *Working Effectively with Legacy Code*, first edition, Prentice Hall PTR / Pearson, first printed September 2004 (© 2005), ISBN-13 9780131177055.
+**Source:** Michael C. Feathers, _Working Effectively with Legacy Code_, first edition, Prentice Hall PTR / Pearson, first printed September 2004 (© 2005), ISBN-13 9780131177055.
 
 Publisher: https://www.pearson.com/en-us/subject-catalog/p/Feathers-FEATHERS-WORK-EFFECT-LEG-CODE-p-1/P200000008984/9780131177055
 
@@ -8,8 +8,8 @@ This folder contains **diagnostic signals, not prescriptive refactoring recipes*
 
 ## Signals from chapters 1–25
 
-- LC-001: observable effects cannot be inspected without unrelated live infrastructure (*sensing*).
-- LC-002: unrelated infrastructure blocks focused execution (*separation*).
+- LC-001: observable effects cannot be inspected without unrelated live infrastructure (_sensing_).
+- LC-002: unrelated infrastructure blocks focused execution (_separation_).
 - LC-003: link/classpath/preprocessor substitution is opaque or unverified.
 - LC-004: compile-time variants proliferate without appropriate verification.
 - LC-005: implementation-level dependency fan-out forces unnecessary consumer recompilation.

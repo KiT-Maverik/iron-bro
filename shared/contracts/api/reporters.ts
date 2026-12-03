@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { McpReporter_Schema } from '../../mcp/common';
-import { PublicSignalSummary_Schema } from '../signals/common';
+import { McpReporter_Schema } from '../mcp/common';
+import { PublicSignalSummary_Schema } from './signals/common';
 
 /**
  * Public URL identity is unrelated to users.id. No userId, email or
@@ -17,22 +17,28 @@ const PageFields = {
 };
 
 export const ListReporters_Input_Schema = z.object(PageFields).strict();
-export const ListReporters_Output_Schema = z.object({
-    reporters: z.array(PublicReporter_Schema).max(50),
-    total: z.number().int().nonnegative(),
-    hasMore: z.boolean(),
-}).strict();
+export const ListReporters_Output_Schema = z
+    .object({
+        reporters: z.array(PublicReporter_Schema).max(50),
+        total: z.number().int().nonnegative(),
+        hasMore: z.boolean(),
+    })
+    .strict();
 
-export const GetReporter_Input_Schema = z.object({
-    id: z.uuid(),
-    ...PageFields,
-}).strict();
+export const GetReporter_Input_Schema = z
+    .object({
+        id: z.uuid(),
+        ...PageFields,
+    })
+    .strict();
 
-export const GetReporter_Output_Schema = z.object({
-    reporter: PublicReporter_Schema,
-    signals: z.array(PublicSignalSummary_Schema).max(50),
-    hasMore: z.boolean(),
-}).strict();
+export const GetReporter_Output_Schema = z
+    .object({
+        reporter: PublicReporter_Schema,
+        signals: z.array(PublicSignalSummary_Schema).max(50),
+        hasMore: z.boolean(),
+    })
+    .strict();
 
 export type PublicReporter = z.output<typeof PublicReporter_Schema>;
 export type ListReporters_Input = z.input<typeof ListReporters_Input_Schema>;

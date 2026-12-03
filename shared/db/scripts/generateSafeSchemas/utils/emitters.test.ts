@@ -225,7 +225,7 @@ describe('Scripts', () => {
                         undefined,
                     );
 
-                    assert.equal(result, 'z.string()');
+                    assert.equal(result, 'z.email()');
                 });
 
                 test('emits string with regex and overwrite checks', () => {

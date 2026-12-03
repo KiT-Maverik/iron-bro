@@ -5,7 +5,10 @@ import { visitorRoute } from '../routes/visitor.routes';
 import { publicGet, type PublicApiOptions } from './client';
 
 export const getSignalSet = (input: GetSignalSet_Input, options?: PublicApiOptions) => {
-    const {id} = GetSignalSet_Input_Schema.parse(input);
-    return publicGet(`${apiModule.visitor}${visitorRoute.set.getById(encodeURIComponent(id))}`,
-        GetSignalSet_Output_Schema, options);
+    const { id } = GetSignalSet_Input_Schema.parse(input);
+    return publicGet(
+        `${apiModule.visitor}${visitorRoute.set.getById(encodeURIComponent(id))}`,
+        GetSignalSet_Output_Schema,
+        options,
+    );
 };

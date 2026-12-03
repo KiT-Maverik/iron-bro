@@ -1,40 +1,34 @@
 {
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "baseUrl": ".",
-    "outDir": "dist",
-    "noEmit": true,
-    "strict": true,
-    "skipLibCheck": true,
-    "resolveJsonModule": true,
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
-    "types": [
-      "node"
-    ]
-  },
-  "include": [
-    "index.ts",
-    "app.ts",
-    "config.ts",
-    "lib/postgres.ts",
-    "routes/mcp/**/*.ts",
-    "routes/visitor/signals/**/*.ts",
-    "routes/visitor/sets/**/*.ts",
-    "routes/visitor/reporters/**/*.ts",
-    "routes/user/**/*.ts",
-    "services/mcp/**/*.ts",
-    "services/signals/**/*.ts",
-    "services/sets/**/*.ts",
-    "services/reporters/**/*.ts",
-    "services/reporterProfile/**/*.ts",
-    "scripts/smoke.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "**/*.test.ts"
-  ]
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "baseUrl": ".",
+        "outDir": "dist",
+        "noEmit": true,
+        "strict": true,
+        "skipLibCheck": true,
+        "resolveJsonModule": true,
+        "esModuleInterop": true,
+        "allowSyntheticDefaultImports": true,
+        "types": ["node"]
+    },
+    "include": [
+        "index.ts",
+        "app.ts",
+        "config.ts",
+        "lib/postgres.ts",
+        "routes/mcp/**/*.ts",
+        "routes/visitor/signals/**/*.ts",
+        "routes/visitor/sets/**/*.ts",
+        "routes/visitor/reporters/**/*.ts",
+        "routes/user/**/*.ts",
+        "services/mcp/**/*.ts",
+        "services/signals/**/*.ts",
+        "services/sets/**/*.ts",
+        "services/reporters/**/*.ts",
+        "services/reporterProfile/**/*.ts",
+        "scripts/smoke.ts"
+    ],
+    "exclude": ["node_modules", "dist", "**/*.test.ts"]
 }

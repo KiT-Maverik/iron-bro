@@ -9,7 +9,7 @@
  * Lines below are commented verbatim for reference.
  */
 // import type { QueryClient } from '@tanstack/react-query';
-// 
+//
 // export const invalidatePersonalizedQueryCaches = async (queryClient: QueryClient): Promise<void> => {
 //     await Promise.all([
 //         queryClient.invalidateQueries({ queryKey: ['getCurrentUserArtLikes'] }),
@@ -22,7 +22,7 @@
 //         queryClient.invalidateQueries({ queryKey: ['getProduct'] }),
 //     ]);
 // };
-// 
+//
 // export const clearPersonalizedQueryCaches = (queryClient: QueryClient): void => {
 //     queryClient.removeQueries({ queryKey: ['getCurrentUserArtLikes'] });
 //     queryClient.removeQueries({ queryKey: ['getCurrentUserProductLikes'] });
@@ -33,4 +33,4 @@
 //     queryClient.removeQueries({ queryKey: ['getArtProduct'] });
 //     queryClient.removeQueries({ queryKey: ['getProduct'] });
 // };
-// 
+//

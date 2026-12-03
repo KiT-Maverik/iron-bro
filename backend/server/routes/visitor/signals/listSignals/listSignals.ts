@@ -9,18 +9,18 @@ export const listSignalsRouter = Router();
 /** One route per file. UI catalog reads never create MCP review sessions. */
 listSignalsRouter.get(
     `/${visitorRoute.signal.index}`,
-    cors({origin:'*',methods:['GET']}),
+    cors({ origin: '*', methods: ['GET'] }),
     async (request: Request, response: Response) => {
         const input = ListSignals_Input_Schema.safeParse(request.query);
         if (!input.success) {
-            response.status(400).json({code:'INVALID_ARGUMENTS',message:'Invalid category, set ID or pagination'});
+            response.status(400).json({ code: 'INVALID_ARGUMENTS', message: 'Invalid category, set ID or pagination' });
             return;
         }
         try {
             response.json(await listPublishedSignals(input.data));
         } catch (error) {
             console.error('Catalog list failed', error);
-            response.status(500).json({code:'INTERNAL_ERROR',message:'Could not read signals'});
+            response.status(500).json({ code: 'INTERNAL_ERROR', message: 'Could not read signals' });
         }
     },
 );

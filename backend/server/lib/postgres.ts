@@ -4,7 +4,7 @@ import { config } from '../config.js';
 
 export const postgres = createDatabaseClient({
     connectionString: config.databaseUrl,
-    pool: {max: 10, statement_timeout: 5000, connectionTimeoutMillis: 5000},
+    pool: { max: 10, statement_timeout: 5000, connectionTimeoutMillis: 5000 },
 });
 
 export const db = postgres.db;

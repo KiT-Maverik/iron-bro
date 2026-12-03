@@ -4,6 +4,7 @@ import { getOwnReporterProfile } from '../../../services/reporterProfile/reporte
 import { createMcpRoute } from '../createMcpRoute.js';
 
 export const getReporterProfileRouter = createMcpRoute(
-  mcpApiRoutes.getReporterProfile, GetReporterProfileApi_Request_Schema,
-  (_input, userId) => getOwnReporterProfile(userId),
+    mcpApiRoutes.getReporterProfile,
+    GetReporterProfileApi_Request_Schema,
+    (_input, userId) => getOwnReporterProfile(userId),
 );

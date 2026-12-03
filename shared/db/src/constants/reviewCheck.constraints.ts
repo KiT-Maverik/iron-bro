@@ -9,7 +9,10 @@ export const reportPlaceholderValues = ['skipped', 'withheld'] as const;
 export const reviewCheckConstraints = {
     signalId: { type: 'string', minLength: 1 },
     checkStatus: { type: 'string', enum: ['served', ...reportedCheckStatuses] as const },
-    finding: { type: 'string', enum: ['not-found', 'suspected', 'not-applicable', ...reportPlaceholderValues] as const },
+    finding: {
+        type: 'string',
+        enum: ['not-found', 'suspected', 'not-applicable', ...reportPlaceholderValues] as const,
+    },
     userVerdict: {
         type: 'string',
         enum: ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam', ...reportPlaceholderValues] as const,

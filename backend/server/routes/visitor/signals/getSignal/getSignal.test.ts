@@ -1,12 +1,13 @@
+import type { createApp as createAppType } from '../../../../app.js';
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
 import supertest from 'supertest';
 import { apiModule, visitorRoute } from '@iron-bro/api';
 
-let createApp: typeof import('../../../../app.js').createApp;
+let createApp: typeof createAppType;
 
 before(async () => {
-    ({createApp} = await import('../../../../app.js'));
+    ({ createApp } = await import('../../../../app.js'));
 });
 
 test('get route rejects invalid signal ID before database access', async () => {

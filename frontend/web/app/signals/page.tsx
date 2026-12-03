@@ -1,50 +1,57 @@
-import type { Metadata } from "next";
+import type { Metadata } from 'next';
 
-import { SiteFooter, SiteHeader } from "../_components/SiteChrome";
-import { signalsPageContent } from "../../content/signals.content";
-import { getSiteOrigin } from "../../seo/siteOrigin";
-import { SignalCatalog } from "./_components/SignalCatalog";
-import { signalCategories, validCategory } from "./_utils/categories";
-import siteStyles from "../page.module.css";
-import styles from "./signals.module.css";
+import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
+import { signalsPageContent } from '../../content/signals.content';
+import { getSiteOrigin } from '../../seo/siteOrigin';
+import { SignalCatalog } from './_components/SignalCatalog';
+import { signalCategories, validCategory } from './_utils/categories';
+import siteStyles from '../page.module.css';
+import styles from './signals.module.css';
 
 export const metadata: Metadata = {
-  ...signalsPageContent.catalog.seo,
-  ...(getSiteOrigin() ? {
-    alternates: { canonical: "/signals" },
-    openGraph: {
-      ...signalsPageContent.catalog.seo,
-      url: "/signals",
-    },
-  } : {}),
+    ...signalsPageContent.catalog.seo,
+    ...(getSiteOrigin()
+        ? {
+              alternates: { canonical: '/signals' },
+              openGraph: {
+                  ...signalsPageContent.catalog.seo,
+                  url: '/signals',
+              },
+          }
+        : {}),
 };
 
 type PageProps = {
-  searchParams: Promise<{ category?: string | string[]; setId?: string | string[] }>;
+    searchParams: Promise<{ category?: string | string[]; setId?: string | string[] }>;
 };
 
 export default async function SignalsPage({ searchParams }: PageProps) {
-  const params = await searchParams;
-  const setId = typeof params.setId === 'string' && params.setId.trim() ? params.setId.trim() : undefined;
-  const category = validCategory(params.category) ?? (setId ? undefined : 'architecture');
+    const params = await searchParams;
+    const setId = typeof params.setId === 'string' && params.setId.trim() ? params.setId.trim() : undefined;
+    const category = validCategory(params.category) ?? (setId ? undefined : 'architecture');
 
-  return (
-    <div className={siteStyles.site}>
-      <SiteHeader />
-      <main className={styles.main}>
-        <div className={siteStyles.container}>
-          <header className={styles.intro}>
-            <span className={styles.eyebrow}>{signalsPageContent.catalog.eyebrow}</span>
-            <h1>
-              {signalsPageContent.catalog.title.primary}{" "}
-              <span>{signalsPageContent.catalog.title.accent}</span>
-            </h1>
-            <p>{signalsPageContent.catalog.intro}</p>
-          </header>
-          <SignalCatalog key={`${category ?? ''}:${setId ?? ''}`} category={category} setId={setId} categories={signalCategories} />
+    return (
+        <div className={siteStyles.site}>
+            <SiteHeader />
+            <main className={styles.main}>
+                <div className={siteStyles.container}>
+                    <header className={styles.intro}>
+                        <span className={styles.eyebrow}>{signalsPageContent.catalog.eyebrow}</span>
+                        <h1>
+                            {signalsPageContent.catalog.title.primary}{' '}
+                            <span>{signalsPageContent.catalog.title.accent}</span>
+                        </h1>
+                        <p>{signalsPageContent.catalog.intro}</p>
+                    </header>
+                    <SignalCatalog
+                        key={`${category ?? ''}:${setId ?? ''}`}
+                        category={category}
+                        setId={setId}
+                        categories={signalCategories}
+                    />
+                </div>
+            </main>
+            <SiteFooter />
         </div>
-      </main>
-      <SiteFooter />
-    </div>
-  );
+    );
 }

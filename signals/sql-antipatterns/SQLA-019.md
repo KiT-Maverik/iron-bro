@@ -1,32 +1,38 @@
 ---
 id: SQLA-019
-name: "Independent Query Responsibilities Forced into One SQL Statement"
-summary: "A single SQL statement combines independently understandable operations in a way that prevents reliable validation or maintenance."
+name: 'Independent Query Responsibilities Forced into One SQL Statement'
+summary: 'A single SQL statement combines independently understandable operations in a way that prevents reliable validation or maintenance.'
 source: ai
 basis: literature-derived
-categories: ["database","code-quality"]
+categories: ['database', 'code-quality']
 supportingPublications:
-  - title: "Bill Karwin, SQL Antipatterns (2010), Ch. 18 — Spaghetti Query, pp. 204–213"
-    link: "https://www.pragprog.com/titles/bksqla/"
+    - title: 'Bill Karwin, SQL Antipatterns (2010), Ch. 18 — Spaghetti Query, pp. 204–213'
+      link: 'https://www.pragprog.com/titles/bksqla/'
 reporter: null
 ---
 
 # Independent Query Responsibilities Forced into One SQL Statement
 
 ## Problem
+
 Developers optimize for the number of SQL statements rather than correctness or maintainability, forcing unrelated result sets, aggregation stages or presentation transformations into one entangled statement. The combined query obscures the meaning of intermediate data and makes changes risky.
 
 ## Consequences
+
 Intermediate results may multiply or filter rows unexpectedly; isolated business rules become difficult to test and changes can affect unrelated results. A complex plan may cost more than a simpler alternative despite fewer network round trips.
 
 ## Detection
+
 Identify the independently required outputs and reconstruct the expected row grain at each stage. Check whether a single statement is required for atomicity, snapshot consistency or measured latency. Confirm actual ambiguity, fragile maintenance, an incorrect result or disproportionate complexity rather than using query length or join count as a threshold. DB-004 is the narrower signal for join fan-out and inflated aggregates.
 
 ## Remediation
+
 Separate concerns using named CTEs, subqueries, views or staged set-based operations with clear intermediate contracts. When separate statements are appropriate, preserve required snapshot and transaction semantics and measure round-trip cost. Keep tests for intermediate cardinality and end results. Do not replace a correct set-based query with per-row calls.
 
 ## Exceptions
+
 Complex analytical queries, recursive calculations and transactional operations can naturally need many clauses. A readable, tested, efficient single statement is valid. No universal preference for more queries; report an independently actionable maintainability or correctness problem.
 
 ## Supporting publications
+
 - [Bill Karwin, SQL Antipatterns (2010), Ch. 18 — Spaghetti Query, pp. 204–213](https://www.pragprog.com/titles/bksqla/) — Pragmatic Bookshelf, first printing, ISBN 978-1-934356-55-5.

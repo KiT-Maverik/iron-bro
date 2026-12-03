@@ -1,13 +1,13 @@
 ---
 id: SBD-AR-001
-name: "Conflated Domain Semantics Across Context Boundaries"
-summary: "Shared domain models or direct event mappings treat distinct business meanings as equivalent, allowing locally valid messages or changes to violate another context’s invariants."
+name: 'Conflated Domain Semantics Across Context Boundaries'
+summary: 'Shared domain models or direct event mappings treat distinct business meanings as equivalent, allowing locally valid messages or changes to violate another context’s invariants.'
 source: ai
 basis: literature-derived
-categories: ["architecture", "reliability", "code-quality"]
+categories: ['architecture', 'reliability', 'code-quality']
 supportingPublications:
-  - title: "Dan Bergh Johnsson et al., Secure by Design (2019), Ch. 3 §§3.3–3.4; Ch. 11 §§11.3–11.7, pp. 281–292; Ch. 13 §13.2, pp. 325–329"
-    link: "https://www.manning.com/books/secure-by-design"
+    - title: 'Dan Bergh Johnsson et al., Secure by Design (2019), Ch. 3 §§3.3–3.4; Ch. 11 §§11.3–11.7, pp. 281–292; Ch. 13 §13.2, pp. 325–329'
+      link: 'https://www.manning.com/books/secure-by-design'
 reporter: null
 ---
 
@@ -15,9 +15,9 @@ reporter: null
 
 ## Problem
 
-Two independently evolving business contexts share one domain representation **or directly map same-named events across their boundary**, despite different meanings, lifecycle stages or invariants. A change that is valid for one context then becomes a hidden behavioral change in another. In *Secure by Design*, Shipping and Finance use different meanings of `Order` and its prices (Chapter 3). The bank giro case (Chapter 11) demonstrates a related semantic mismatch: a bank’s `Payment` event means a transfer is *registered*, but internal Finance/Policy contexts treat it as completed payment and issue coverage before `Confirm`. The individual protocols can be syntactically valid while their business mapping is wrong.
+Two independently evolving business contexts share one domain representation **or directly map same-named events across their boundary**, despite different meanings, lifecycle stages or invariants. A change that is valid for one context then becomes a hidden behavioral change in another. In _Secure by Design_, Shipping and Finance use different meanings of `Order` and its prices (Chapter 3). The bank giro case (Chapter 11) demonstrates a related semantic mismatch: a bank’s `Payment` event means a transfer is _registered_, but internal Finance/Policy contexts treat it as completed payment and issue coverage before `Confirm`. The individual protocols can be syntactically valid while their business mapping is wrong.
 
-This is a **semantic ownership or translation mismatch**, not an objection to code reuse or shared types as such. It differs from multiple independently maintained sources of truth (AR-015): here a *single* shared representation incorrectly pretends that two distinct concepts are one.
+This is a **semantic ownership or translation mismatch**, not an objection to code reuse or shared types as such. It differs from multiple independently maintained sources of truth (AR-015): here a _single_ shared representation incorrectly pretends that two distinct concepts are one.
 
 ## Consequences
 
@@ -28,7 +28,7 @@ This is a **semantic ownership or translation mismatch**, not an objection to co
 ## Detection
 
 1. Identify producer and consumer contexts, the precise meanings and lifecycle stages of transferred fields or events, and each consequential downstream business precondition; service/team names alone do not establish different semantics.
-2. Trace shared DTOs, domain entities, schemas, *event-to-domain mappings*, constructors and shared library versioning across those contexts. Look for context-specific conditional branches, fields meaningful only to one consumer, or updates made for one workflow that affect another.
+2. Trace shared DTOs, domain entities, schemas, _event-to-domain mappings_, constructors and shared library versioning across those contexts. Look for context-specific conditional branches, fields meaningful only to one consumer, or updates made for one workflow that affect another.
 3. Trace one concrete field, event or operation end to end (for example, displayed price versus charged amount, or bank `Payment` registration versus confirmed funds transfer). Compare the semantics and invariants that each context requires, including transformations at the boundary.
 4. Confirm a plausible or reproduced cross-context mismatch and that the shared representation or unchecked semantic mapping is its causal mechanism. A shared stable wire envelope or genuinely common value object does not qualify.
 5. Before reporting, distinguish deliberate anti-corruption translation or versioned integration contracts from accidental sharing of one domain model. Do not flag duplication of a field name without divergent meaning.

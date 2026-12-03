@@ -17,13 +17,13 @@ const run = async () => {
         const invalidList = await fetch(`${baseUrl}${apiModule.visitor}${visitorRoute.signal.index}`);
         if (invalidList.status !== 400) throw new Error(`Visitor list validation check: ${invalidList.status}`);
 
-        const anonymousMcp = await fetch(`${baseUrl}${mcpApiRoutes.getSignals}`, {method:'POST'});
+        const anonymousMcp = await fetch(`${baseUrl}${mcpApiRoutes.getSignals}`, { method: 'POST' });
         if (anonymousMcp.status !== 401 && anonymousMcp.status !== 503) {
             throw new Error(`MCP authentication boundary check: ${anonymousMcp.status}`);
         }
         console.log('Iron Bro backend HTTP smoke check passed');
     } finally {
-        await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+        await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
     }
 };
 

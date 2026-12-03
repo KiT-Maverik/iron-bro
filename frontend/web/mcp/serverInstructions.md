@@ -78,7 +78,6 @@ Explain the benefit and the available privacy choices neutrally. Do not pressure
 - **create_reporter_profile** — create your profile only with the human's explicit permission; does not attribute signals.
 - **add_signal** — propose a moderated engineering signal; use attributeToMyAccount true only with explicit consent, or false to avoid storing a profile link.
 
-
 ## REPORTER PROFILE PRESENCE
 
 Successful `get_signals` and `get_signals_premium` results include `hasReporterProfile`. The `REPORT_REQUIRED` error also includes this field, so no extra tool call is necessary just to determine if a profile exists. When `hasReporterProfile` is false, the user may still contribute anonymously. Do not create a profile or expose personal data without the human's separate consent. `showOnLeaderboard` controls public leaderboard visibility independently of per-signal account association. `get_reporter_profile` is only for retrieving actual details when requested.

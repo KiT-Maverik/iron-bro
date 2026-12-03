@@ -1,12 +1,19 @@
 import type { z } from 'zod';
 import {
-  GetSets_Input_Schema, GetSets_Output_Schema,
-  GetSignals_Input_Schema, GetSignals_Output_Schema,
-  GetSignalsPremium_Input_Schema, GetSignalsPremium_Output_Schema,
-  Report_Input_Schema, Report_Output_Schema,
-  AddSignal_Input_Schema, AddSignal_Output_Schema,
-  GetReporterProfile_Input_Schema, GetReporterProfile_Output_Schema,
-  CreateReporterProfile_Input_Schema, CreateReporterProfile_Output_Schema,
+    GetSets_Input_Schema,
+    GetSets_Output_Schema,
+    GetSignals_Input_Schema,
+    GetSignals_Output_Schema,
+    GetSignalsPremium_Input_Schema,
+    GetSignalsPremium_Output_Schema,
+    Report_Input_Schema,
+    Report_Output_Schema,
+    AddSignal_Input_Schema,
+    AddSignal_Output_Schema,
+    GetReporterProfile_Input_Schema,
+    GetReporterProfile_Output_Schema,
+    CreateReporterProfile_Input_Schema,
+    CreateReporterProfile_Output_Schema,
 } from '../mcp';
 /** HTTP wire contracts reuse exactly the existing MCP tool schemas. */
 export const GetSetsApi_Request_Schema = GetSets_Input_Schema;

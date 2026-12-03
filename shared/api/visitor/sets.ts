@@ -5,5 +5,4 @@ import { publicGet, type PublicApiOptions } from './client';
 
 /** Public, read-only catalog of curated signal set names and IDs. */
 export const listSignalSets = (options?: PublicApiOptions) =>
-    publicGet(`${apiModule.visitor}${visitorRoute.set.index}`,
-        ListSignalSets_Output_Schema, options);
+    publicGet(`${apiModule.visitor}${visitorRoute.set.index}`, ListSignalSets_Output_Schema, options);

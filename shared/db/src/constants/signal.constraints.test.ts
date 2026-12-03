@@ -47,12 +47,24 @@ describe('canonical signal taxonomy', () => {
         const categoryValues: readonly string[] = categories;
         assert.equal(categories.length, 24);
         assert.equal(categories.at(-1), 'other');
-        for (const architecturalStyle of ['microservices', 'monolith', 'microfrontends', 'serverless', 'modular-monolith']) {
+        for (const architecturalStyle of [
+            'microservices',
+            'monolith',
+            'microfrontends',
+            'serverless',
+            'modular-monolith',
+        ]) {
             assert.equal(categoryValues.includes(architecturalStyle), false);
         }
         assert.deepEqual(signalConstraints.architectureStyles.items.suggestedValues, [
-            'agnostic', 'monolith', 'modular-monolith', 'microservices',
-            'microfrontends', 'serverless', 'event-driven', 'other',
+            'agnostic',
+            'monolith',
+            'modular-monolith',
+            'microservices',
+            'microfrontends',
+            'serverless',
+            'event-driven',
+            'other',
         ]);
         assert.equal(signalProposalConstraints.architectureStyles, signalConstraints.architectureStyles);
     });

@@ -1,9 +1,16 @@
 import { and, asc, eq, gt, sql, type SQL } from 'drizzle-orm';
-import { Signals_Table, SignalStatistics_Table, SignalSets_Table, SignalSetStatistics_Table } from '@iron-bro/db/restricted';
 import {
-  GetSignal_Input_Schema, GetSignal_Output_Schema,
-  ListSignals_Input_Schema, ListSignals_Output_Schema,
-  GetSignalStatistics_Output_Schema,
+    Signals_Table,
+    SignalStatistics_Table,
+    SignalSets_Table,
+    SignalSetStatistics_Table,
+} from '@iron-bro/db/restricted';
+import {
+    GetSignal_Input_Schema,
+    GetSignal_Output_Schema,
+    ListSignals_Input_Schema,
+    ListSignals_Output_Schema,
+    GetSignalStatistics_Output_Schema,
 } from '@iron-bro/contracts/api';
 import type { GetSignal_Input, ListSignals_Input } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
@@ -11,52 +18,63 @@ import { signalPublicProjection, signalSummaryProjection } from './signal.projec
 import { organizeSignalStatistics } from './signalStatistics.projection.js';
 
 export async function listPublishedSignals(raw: ListSignals_Input) {
-  const input = ListSignals_Input_Schema.parse(raw);
-  const predicates: SQL[] = [];
-  if (input.category) predicates.push(sql`${input.category} = ANY(${Signals_Table.categories})`);
-  if (input.setId) predicates.push(sql`${Signals_Table.id} IN (
+    const input = ListSignals_Input_Schema.parse(raw);
+    const predicates: SQL[] = [];
+    if (input.category) predicates.push(sql`${input.category} = ANY(${Signals_Table.categories})`);
+    if (input.setId)
+        predicates.push(sql`${Signals_Table.id} IN (
     SELECT unnest(${SignalSets_Table.signalIds}) FROM ${SignalSets_Table}
     WHERE ${SignalSets_Table.id} = ${input.setId}
   )`);
-  if (input.cursor) predicates.push(gt(Signals_Table.id, input.cursor));
+    if (input.cursor) predicates.push(gt(Signals_Table.id, input.cursor));
 
-  // Keep the page read and optional per-set counter update atomic.
-  return db.transaction(async (tx) => {
-    // Fetch one extra row for a stable, deterministic cursor without COUNT(*).
-    const rows = await tx.select(signalSummaryProjection).from(Signals_Table)
-      .where(and(...predicates))
-      .orderBy(asc(Signals_Table.id))
-      .limit(input.limit + 1);
-    const more = rows.length > input.limit;
-    const signals = rows.slice(0, input.limit);
-    const result = ListSignals_Output_Schema.parse({
-      signals,
-      nextCursor: more ? signals[signals.length - 1]?.id ?? null : null,
+    // Keep the page read and optional per-set counter update atomic.
+    return db.transaction(async (tx) => {
+        // Fetch one extra row for a stable, deterministic cursor without COUNT(*).
+        const rows = await tx
+            .select(signalSummaryProjection)
+            .from(Signals_Table)
+            .where(and(...predicates))
+            .orderBy(asc(Signals_Table.id))
+            .limit(input.limit + 1);
+        const more = rows.length > input.limit;
+        const signals = rows.slice(0, input.limit);
+        const result = ListSignals_Output_Schema.parse({
+            signals,
+            nextCursor: more ? (signals[signals.length - 1]?.id ?? null) : null,
+        });
+        if (input.setId) {
+            // Unknown public set IDs still return an empty list, not an FK error.
+            const [set] = await tx
+                .select({ id: SignalSets_Table.id })
+                .from(SignalSets_Table)
+                .where(eq(SignalSets_Table.id, input.setId))
+                .limit(1);
+            if (set) {
+                // Every page request counts independently, even an empty final page.
+                await tx
+                    .insert(SignalSetStatistics_Table)
+                    .values({ setId: input.setId, deliveryCount: 1 })
+                    .onConflictDoUpdate({
+                        target: SignalSetStatistics_Table.setId,
+                        set: { deliveryCount: sql`${SignalSetStatistics_Table.deliveryCount} + 1` },
+                    });
+            }
+        }
+        return result;
     });
-    if (input.setId) {
-      // Unknown public set IDs still return an empty list, not an FK error.
-      const [set] = await tx.select({id: SignalSets_Table.id}).from(SignalSets_Table)
-        .where(eq(SignalSets_Table.id, input.setId)).limit(1);
-      if (set) {
-        // Every page request counts independently, even an empty final page.
-        await tx.insert(SignalSetStatistics_Table).values({setId: input.setId, deliveryCount: 1})
-          .onConflictDoUpdate({
-            target: SignalSetStatistics_Table.setId,
-            set: {deliveryCount: sql`${SignalSetStatistics_Table.deliveryCount} + 1`},
-          });
-      }
-    }
-    return result;
-  });
 }
 
 export async function getPublishedSignal(raw: GetSignal_Input) {
-  const {id} = GetSignal_Input_Schema.parse(raw);
-  const [signal] = await db.select(signalPublicProjection).from(Signals_Table)
-    .where(eq(Signals_Table.id, id)).limit(1);
-  if (!signal) return null;
-  const statistics = organizeSignalStatistics(await loadPublicSignalStatisticBuckets(id));
-  return GetSignal_Output_Schema.parse({...signal, statistics});
+    const { id } = GetSignal_Input_Schema.parse(raw);
+    const [signal] = await db
+        .select(signalPublicProjection)
+        .from(Signals_Table)
+        .where(eq(Signals_Table.id, id))
+        .limit(1);
+    if (!signal) return null;
+    const statistics = organizeSignalStatistics(await loadPublicSignalStatisticBuckets(id));
+    return GetSignal_Output_Schema.parse({ ...signal, statistics });
 }
 
 // Minimum global reporting volume and bucket frequency for public read access.
@@ -65,27 +83,31 @@ const MIN_PUBLIC_DELIVERIES = 10;
 const MIN_PUBLIC_BUCKET_COUNT = 5;
 
 async function loadPublicSignalStatisticBuckets(id: string) {
-  const rows = await db.select({
-    parameter: SignalStatistics_Table.parameter,
-    value: SignalStatistics_Table.value,
-    count: SignalStatistics_Table.count,
-  }).from(SignalStatistics_Table).where(eq(SignalStatistics_Table.signalId, id));
+    const rows = await db
+        .select({
+            parameter: SignalStatistics_Table.parameter,
+            value: SignalStatistics_Table.value,
+            count: SignalStatistics_Table.count,
+        })
+        .from(SignalStatistics_Table)
+        .where(eq(SignalStatistics_Table.signalId, id));
 
-  const total = rows
-    .filter(row => row.parameter === 'delivery' && row.value === 'served')
-    .reduce((count, row) => count + row.count, 0);
-  return GetSignalStatistics_Output_Schema.parse({
-    signalId: id,
-    available: total >= MIN_PUBLIC_DELIVERIES,
-    buckets: total >= MIN_PUBLIC_DELIVERIES
-      ? rows.filter(row => row.count >= MIN_PUBLIC_BUCKET_COUNT)
-      : [],
-  });
+    const total = rows
+        .filter((row) => row.parameter === 'delivery' && row.value === 'served')
+        .reduce((count, row) => count + row.count, 0);
+    return GetSignalStatistics_Output_Schema.parse({
+        signalId: id,
+        available: total >= MIN_PUBLIC_DELIVERIES,
+        buckets: total >= MIN_PUBLIC_DELIVERIES ? rows.filter((row) => row.count >= MIN_PUBLIC_BUCKET_COUNT) : [],
+    });
 }
 
-export async function getPublishedSignalStatistics(raw: {id: string}) {
-  const {id} = GetSignal_Input_Schema.parse(raw);
-  const [signal] = await db.select({id: Signals_Table.id}).from(Signals_Table)
-    .where(eq(Signals_Table.id, id)).limit(1);
-  return signal ? loadPublicSignalStatisticBuckets(id) : null;
+export async function getPublishedSignalStatistics(raw: { id: string }) {
+    const { id } = GetSignal_Input_Schema.parse(raw);
+    const [signal] = await db
+        .select({ id: Signals_Table.id })
+        .from(Signals_Table)
+        .where(eq(Signals_Table.id, id))
+        .limit(1);
+    return signal ? loadPublicSignalStatisticBuckets(id) : null;
 }

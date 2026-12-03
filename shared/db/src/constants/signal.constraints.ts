@@ -66,40 +66,158 @@ export const signalConstraints = {
      * not universal. Use 'agnostic' explicitly only when style-independent.
      * These are suggested values; use 'other' for a known but unlisted style. New architectural approaches stay valid.
      */
-    architectureStyles: { type: 'array', items: { type: 'string', suggestedValues: [
-        'agnostic', 'monolith', 'modular-monolith', 'microservices',
-        'microfrontends', 'serverless', 'event-driven', 'other',
-    ] as const } },
-    languages: { type: 'array', items: { type: 'string', suggestedValues: [
-        'agnostic', 'typescript', 'javascript', 'python', 'rust',
-        'go', 'java', 'kotlin', 'swift', 'c',
-        'cpp', 'csharp', 'php', 'ruby', 'dart',
-        'scala', 'elixir', 'sql', 'bash',
-    ] as const } },
-    frameworks: { type: 'array', items: { type: 'string', suggestedValues: [
-        'agnostic', 'react', 'nextjs', 'angular', 'vue',
-        'nuxt', 'svelte', 'sveltekit', 'express', 'nestjs',
-        'fastify', 'django', 'fastapi', 'flask', 'spring',
-        'rails', 'laravel', 'flutter', 'react-native', 'aspnet',
-    ] as const } },
-    runtimes: { type: 'array', items: { type: 'string', suggestedValues: [
-        'nodejs', 'bun', 'deno', 'browser', 'cloudflare-workers',
-        'jvm', 'dotnet', 'python', 'php', 'wasi',
-    ] as const } },
-    ecosystems: { type: 'array', items: { type: 'string', suggestedValues: [
-        'npm', 'pnpm', 'yarn', 'pip', 'poetry',
-        'uv', 'cargo', 'maven', 'gradle', 'nuget',
-        'composer', 'rubygems', 'pub', 'go-modules',
-    ] as const } },
-    tools: { type: 'array', items: { type: 'string', suggestedValues: [
-        'typescript', 'eslint', 'prettier', 'vitest', 'jest',
-        'playwright', 'cypress', 'webpack', 'vite', 'turborepo',
-        'nx', 'drizzle', 'prisma', 'docker', 'github-actions',
-    ] as const } },
-    agentEnvironments: { type: 'array', items: { type: 'string', suggestedValues: [
-        'chatgpt', 'codex', 'claude-code', 'cursor', 'github-copilot',
-        'gemini-cli', 'aider', 'cline', 'continue', 'windsurf',
-    ] as const } },
+    architectureStyles: {
+        type: 'array',
+        items: {
+            type: 'string',
+            suggestedValues: [
+                'agnostic',
+                'monolith',
+                'modular-monolith',
+                'microservices',
+                'microfrontends',
+                'serverless',
+                'event-driven',
+                'other',
+            ] as const,
+        },
+    },
+    languages: {
+        type: 'array',
+        items: {
+            type: 'string',
+            suggestedValues: [
+                'agnostic',
+                'typescript',
+                'javascript',
+                'python',
+                'rust',
+                'go',
+                'java',
+                'kotlin',
+                'swift',
+                'c',
+                'cpp',
+                'csharp',
+                'php',
+                'ruby',
+                'dart',
+                'scala',
+                'elixir',
+                'sql',
+                'bash',
+            ] as const,
+        },
+    },
+    frameworks: {
+        type: 'array',
+        items: {
+            type: 'string',
+            suggestedValues: [
+                'agnostic',
+                'react',
+                'nextjs',
+                'angular',
+                'vue',
+                'nuxt',
+                'svelte',
+                'sveltekit',
+                'express',
+                'nestjs',
+                'fastify',
+                'django',
+                'fastapi',
+                'flask',
+                'spring',
+                'rails',
+                'laravel',
+                'flutter',
+                'react-native',
+                'aspnet',
+            ] as const,
+        },
+    },
+    runtimes: {
+        type: 'array',
+        items: {
+            type: 'string',
+            suggestedValues: [
+                'nodejs',
+                'bun',
+                'deno',
+                'browser',
+                'cloudflare-workers',
+                'jvm',
+                'dotnet',
+                'python',
+                'php',
+                'wasi',
+            ] as const,
+        },
+    },
+    ecosystems: {
+        type: 'array',
+        items: {
+            type: 'string',
+            suggestedValues: [
+                'npm',
+                'pnpm',
+                'yarn',
+                'pip',
+                'poetry',
+                'uv',
+                'cargo',
+                'maven',
+                'gradle',
+                'nuget',
+                'composer',
+                'rubygems',
+                'pub',
+                'go-modules',
+            ] as const,
+        },
+    },
+    tools: {
+        type: 'array',
+        items: {
+            type: 'string',
+            suggestedValues: [
+                'typescript',
+                'eslint',
+                'prettier',
+                'vitest',
+                'jest',
+                'playwright',
+                'cypress',
+                'webpack',
+                'vite',
+                'turborepo',
+                'nx',
+                'drizzle',
+                'prisma',
+                'docker',
+                'github-actions',
+            ] as const,
+        },
+    },
+    agentEnvironments: {
+        type: 'array',
+        items: {
+            type: 'string',
+            suggestedValues: [
+                'chatgpt',
+                'codex',
+                'claude-code',
+                'cursor',
+                'github-copilot',
+                'gemini-cli',
+                'aider',
+                'cline',
+                'continue',
+                'windsurf',
+            ] as const,
+        },
+    },
     description: { type: 'string' },
     problem: { type: 'string' },
     consequences: { type: 'string' },
@@ -114,8 +232,7 @@ export const signalConstraints = {
 export type TechnologyFacetKey = (typeof technologyFacetKeys)[number];
 export type KnownTechnologyFacetValue<K extends TechnologyFacetKey> =
     (typeof signalConstraints)[K]['items']['suggestedValues'][number];
-export type TechnologyFacetValue<K extends TechnologyFacetKey> =
-    OpenStringChoice<KnownTechnologyFacetValue<K>>;
+export type TechnologyFacetValue<K extends TechnologyFacetKey> = OpenStringChoice<KnownTechnologyFacetValue<K>>;
 export type TechnologyFacetArray<K extends TechnologyFacetKey> = TechnologyFacetValue<K>[];
 
 export type Language = TechnologyFacetValue<'languages'>;
@@ -129,4 +246,3 @@ export type ArchitectureStyle = OpenStringChoice<
     (typeof signalConstraints.architectureStyles)['items']['suggestedValues'][number]
 >;
 export type ArchitectureStyleArray = ArchitectureStyle[];
-

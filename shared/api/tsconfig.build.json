@@ -1,26 +1,21 @@
 {
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "outDir": "./dist",
-    "rootDir": ".",
-    "declaration": true,
-    "declarationMap": true,
-    "sourceMap": true,
-    "noEmit": false
-  },
-  "include": [
-    "index.ts",
-    "mcp/**/*.ts",
-    "visitor/**/*.ts",
-    "user/**/*.ts",
-    "routes/visitor.routes.ts",
-    "routes/user.routes.ts",
-    "constants/modules.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "**/*.spec.ts",
-    "**/*.test.ts"
-  ]
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "outDir": "./dist",
+        "rootDir": ".",
+        "declaration": true,
+        "declarationMap": true,
+        "sourceMap": true,
+        "noEmit": false
+    },
+    "include": [
+        "index.ts",
+        "mcp/**/*.ts",
+        "visitor/**/*.ts",
+        "user/**/*.ts",
+        "routes/visitor.routes.ts",
+        "routes/user.routes.ts",
+        "constants/modules.ts"
+    ],
+    "exclude": ["node_modules", "dist", "**/*.spec.ts", "**/*.test.ts"]
 }
