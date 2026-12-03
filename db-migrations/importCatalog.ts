@@ -62,7 +62,9 @@ export function validateReviewedSignalBatch(reviewedSignals: readonly ReviewedSi
         const source = reviewed.sourcePath?.trim() || `entry #${index + 1} (${signal.name})`;
         const previous = seen.get(signal.slug);
         if (previous) {
-            throw new Error(`Duplicate published signal slug "${signal.slug}" within import batch: ${previous} and ${source}`);
+            throw new Error(
+                `Duplicate published signal slug "${signal.slug}" within import batch: ${previous} and ${source}`,
+            );
         }
         seen.set(signal.slug, source);
         return { signal, setSlugs: validateSetMemberships(reviewed.setSlugs) };
