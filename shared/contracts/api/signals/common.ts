@@ -1,3 +1,4 @@
+export { signalCategoryLabels } from '@iron-bro/db/safe';
 import { z } from 'zod';
 import { Signal_Select_Schema } from '@iron-bro/db/safe';
 import { McpSignal_Schema } from '../../mcp/common';
@@ -23,7 +24,7 @@ export const PublicSignalSummary_Schema = PublicSignal_Schema.pick({
     frameworks: true,
 });
 
-/** Canonical signal ID boundary, reused by detail and legacy statistics routes. */
+/** Canonical signal ID boundary, reused by detail and statistics routes. */
 export const SignalId_Input_Schema = z
     .object({
         id: z.uuid(),
