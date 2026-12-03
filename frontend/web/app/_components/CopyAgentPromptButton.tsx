@@ -15,8 +15,9 @@ type CopyAction = {
 
 type PreviewAction = {
     label: string;
-    eyebrow: string;
     title: string;
+    introLead: string;
+    intro: string;
     description: string;
     copyLabel: string;
     closeLabel: string;
@@ -106,11 +107,13 @@ export function CopyAgentPromptButton({
                 className={styles.promptDialog}
                 ref={dialogRef}
                 aria-labelledby="prompt-preview-title"
-                aria-describedby="prompt-preview-description"
+                aria-describedby="prompt-preview-intro prompt-preview-description"
                 onClose={() => setPreviewOpen(false)}
             >
                 <div className={styles.promptDialogHeader}>
-                    <div className={styles.promptDialogEyebrow}>{previewAction.eyebrow}</div>
+                    <h2 id="prompt-preview-title" className={styles.promptDialogTitle}>
+                        {previewAction.title}
+                    </h2>
                     <button
                         type="button"
                         className={styles.promptDialogClose}
@@ -120,9 +123,9 @@ export function CopyAgentPromptButton({
                         ×
                     </button>
                 </div>
-                <h2 id="prompt-preview-title" className={styles.promptDialogTitle}>
-                    {previewAction.title}
-                </h2>
+                <p id="prompt-preview-intro" className={styles.promptDialogIntro}>
+                    <strong>{previewAction.introLead}</strong> {previewAction.intro}
+                </p>
                 <p id="prompt-preview-description" className={styles.promptDialogDescription}>
                     {previewAction.description}
                 </p>
