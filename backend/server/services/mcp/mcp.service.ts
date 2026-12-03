@@ -41,6 +41,8 @@ import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.s
 
 const projection = {
     id: Signals_Table.id,
+    index: Signals_Table.index,
+    code: sql<string>`${Signals_Table.category} || '-' || lpad(${Signals_Table.index}::text, greatest(length(${Signals_Table.index}::text), 3), '0')`,
     name: Signals_Table.name,
     summary: Signals_Table.summary,
     source: Signals_Table.source,
@@ -249,8 +251,15 @@ export async function deliverSignals(
 
         // Keyset pagination: one extra row proves that a next page exists without OFFSET.
         const size = effective.size ?? 10;
-        const pagePredicates = after ? [...predicates, gt(Signals_Table.id, after)] : predicates;
-        let signals: Array<{ id: string }> = [];
+        const pagePredicates = after
+            ? [...predicates, sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
+                  > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`]
+            : predicates;
+        const selectPage = () => tx.select(projection).from(Signals_Table)
+            .where(and(...pagePredicates))
+            .orderBy(asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id))
+            .limit(size + 1);
+        let signals: Awaited<ReturnType<typeof selectPage>>;
         let pagination: { totalMatches: number; hasMore: boolean; nextCursor: string | null };
         let samplingMetadata: ReturnType<typeof sampleSignals> | undefined;
         if (sampling) {
@@ -280,8 +289,7 @@ export async function deliverSignals(
             });
             pagination = { totalMatches, hasMore: false, nextCursor: null };
         } else {
-            const rows = await tx.select(projection).from(Signals_Table).where(and(...pagePredicates))
-                .orderBy(asc(Signals_Table.id)).limit(size + 1);
+            const rows = await selectPage();
             ({ signals, pagination } = createSignalPage(cursorFilters, rows, totalMatches));
         }
 
