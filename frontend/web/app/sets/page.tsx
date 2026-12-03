@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { createApiQueryClient } from '@iron-bro/api-hooks/query-client';
 import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
@@ -16,6 +17,8 @@ export const metadata: Metadata = {
 };
 
 export default async function SetsPage() {
+    // Exclude API-backed catalog from build-time prerendering; public GETs still have a 5-minute data cache.
+    await connection();
     let listing = <SignalSetsList />;
     if (!browserMocksEnabled) {
         const queryClient = createApiQueryClient();

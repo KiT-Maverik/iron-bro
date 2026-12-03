@@ -175,9 +175,9 @@ test('sitemap publishes individual books and signal sets with deduplicated encod
 });
 
 
-test('homepage structured data is safe to embed and uses configured site origin', () => {
+test('homepage structured data escapes script-closing markup', () => {
     assert.equal(typeof homeStructuredData, 'function');
     const serialized = serializeStructuredData({ name: '</script><script>alert(1)</script>' });
-    assert.doesNotMatch(serialized, /<\\/script>/);
-    assert.match(serialized, /\\\\u003c/);
+    assert.ok(!serialized.includes('</script>'));
+    assert.ok(serialized.includes('\\u003c'));
 });
