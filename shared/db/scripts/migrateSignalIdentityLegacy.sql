@@ -104,6 +104,13 @@ UPDATE signal_sets st SET signal_ids_new = COALESCE(
     ARRAY[]::uuid[]
 );
 
+DO $
+BEGIN
+    IF EXISTS (SELECT 1 FROM signal_sets WHERE cardinality(signal_ids) <> cardinality(signal_ids_new)) THEN
+        RAISE EXCEPTION 'Signal set membership length changed during UUID mapping; rollback';
+    END IF;
+END $;
+
 -- The table checks/indexes on renamed columns are rebuilt explicitly.
 ALTER TABLE signal_proposals DROP CONSTRAINT IF EXISTS signal_proposals_review_consistent;
 ALTER TABLE signal_statistics DROP CONSTRAINT IF EXISTS signal_statistics_pk;
@@ -230,8 +237,8 @@ BEGIN
         OR EXISTS (SELECT 1 FROM signal_statistics st LEFT JOIN signals s ON s.id=st.signal_id WHERE s.id IS NULL)
         OR EXISTS (SELECT 1 FROM signal_proposals p LEFT JOIN signals s ON s.id=p.approved_signal_id
                    WHERE p.approved_signal_id IS NOT NULL AND s.id IS NULL)
-        OR EXISTS (SELECT 1 FROM signal_sets st CROSS JOIN LATERAL unnest(st.signal_ids) sid
-                   LEFT JOIN signals s ON s.id=sid WHERE s.id IS NULL) THEN
+        OR EXISTS (SELECT 1 FROM signal_sets st CROSS JOIN LATERAL unnest(st.signal_ids) AS membership(signal_id)
+                   LEFT JOIN signals s ON s.id=membership.signal_id WHERE s.id IS NULL) THEN
         RAISE EXCEPTION 'Post-migration invariant failed; transaction rolled back';
     END IF;
 END $$;
