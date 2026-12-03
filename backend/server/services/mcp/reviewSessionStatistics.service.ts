@@ -4,7 +4,7 @@ import {
     SignalDeliveries_Table,
 } from '@iron-bro/db/restricted';
 import type { ReviewSessionStatistic_Insert } from '@iron-bro/db/safe';
-import { db } from '../../lib/postgres.js';
+import type { db } from '../../lib/postgres.js';
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Bucket = { parameter: ReviewSessionStatistic_Insert['parameter']; value: string; count: number };
