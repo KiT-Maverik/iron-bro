@@ -84,7 +84,7 @@ describe('ReviewReport_Schema', () => {
         assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, signalFeedback: 'ok', signalFeedbackNote: 'x'.repeat(2001) }])).success, false);
     });
 
-    test('requires complete item fields and forbids unexpected fields',
+    test('requires complete item fields and forbids unexpected fields', () => {
         const { userNote: omitted, ...withoutUserNote } = checked;
         assert.equal(ReviewReport_Schema.safeParse(report([withoutUserNote])).success, false);
         assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, extra: true }])).success, false);
