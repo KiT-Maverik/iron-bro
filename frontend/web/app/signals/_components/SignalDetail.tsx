@@ -22,8 +22,8 @@ export function SignalDetail({ signalId, category, area, setId }: Props) {
     const backLink = setId
         ? `/signals?setId=${encodeURIComponent(setId)}`
         : area && !category
-            ? `/signals?area=${encodeURIComponent(area)}`
-            : `/signals?category=${encodeURIComponent(fallbackCategory)}`;
+          ? `/signals?area=${encodeURIComponent(area)}`
+          : `/signals?category=${encodeURIComponent(fallbackCategory)}`;
 
     if (query.isPending) {
         return (
@@ -131,7 +131,8 @@ export function SignalDetail({ signalId, category, area, setId }: Props) {
                                         ) : (
                                             <span>{title}</span>
                                         )}
-                                        {' · '}{type}
+                                        {' · '}
+                                        {type}
                                         {year ? ` · ${year}` : ''}
                                         {publisher ? ` · ${publisher}` : ''}
                                     </li>

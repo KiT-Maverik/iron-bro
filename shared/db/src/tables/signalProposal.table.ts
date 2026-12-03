@@ -75,7 +75,10 @@ export const SignalProposals_Table = pgTable(
         index('signal_proposals_status_created_idx').on(table.status, table.createdAt),
         index('signal_proposals_reporter_user_idx').on(table.reporterUserId),
         check('signal_proposals_areas_nonempty', sql`cardinality(${table.areas}) > 0`),
-        check('signal_proposals_cross_cutting_exclusive', sql`NOT ('cross-cutting' = ANY(${table.areas})) OR cardinality(${table.areas}) = 1`),
+        check(
+            'signal_proposals_cross_cutting_exclusive',
+            sql`NOT ('cross-cutting' = ANY(${table.areas})) OR cardinality(${table.areas}) = 1`,
+        ),
         check(
             'signal_proposals_status_valid',
             inArray(table.status, [...signalProposalConstraints.status.enum]).inlineParams(),

@@ -40,13 +40,27 @@ export const reviewCheckConstraints = {
 } as const satisfies RefinementConfig;
 
 /** Public per-signal aggregate dimensions; never aggregate free-form note text. */
-export const reviewStatisticParameters = ['checkStatus', 'finding', 'userVerdict', 'fixStatus', 'userNote', 'signalFeedback'] as const;
+export const reviewStatisticParameters = [
+    'checkStatus',
+    'finding',
+    'userVerdict',
+    'fixStatus',
+    'userNote',
+    'signalFeedback',
+] as const;
 
 /** Delivery counts are independent from eventually reported results. */
 export const signalStatisticParameters = [...reviewStatisticParameters, 'delivery'] as const;
 
 /** Review metrics use bucket counts, with a single exact distinct-signal total. */
 export const reviewSessionStatisticParameters = [
-    'delivery', 'uniqueSignals', 'checkStatus', 'finding', 'userVerdict',
-    'fixStatus', 'humanValidation', 'signalFeedback', 'userNote',
+    'delivery',
+    'uniqueSignals',
+    'checkStatus',
+    'finding',
+    'userVerdict',
+    'fixStatus',
+    'humanValidation',
+    'signalFeedback',
+    'userNote',
 ] as const;

@@ -30,17 +30,17 @@
 
 Proposed initial relational fields:
 
-| Column | Storage | Requirements |
-| --- | --- | --- |
-| id | uuid PK | NOT NULL; PostgreSQL DEFAULT gen_random_uuid(); never authored in seeds or accepted from external create input |
-| slug | text unique | Stable editorial identity for trusted import resolution, REQUIRED; lowercase hyphenated, format/length CHECK. Prefer catalog-consistent 160 char limit |
-| type | publication_type enum | NOT NULL; book or article |
-| title | text | NOT NULL; trimmed nonempty, bounded length and safe Unicode display text |
-| url | text | NULL allowed (e.g. print book); if supplied: HTTP(S), length bounded, no userinfo credentials |
-| year | integer | NULL allowed; **name is year, not publication_year**; CHECK 1..9999 when present |
-| publisher | text | NULL allowed; human-readable publisher/organization label; do not infer employee relationship from a domain |
-| authors | text[] | NULL allowed; when present, valid bounded author names; avoid free-form unbounded payloads |
-| created_at | timestamptz | NOT NULL DEFAULT now() |
+| Column     | Storage               | Requirements                                                                                                                                           |
+| ---------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| id         | uuid PK               | NOT NULL; PostgreSQL DEFAULT gen_random_uuid(); never authored in seeds or accepted from external create input                                         |
+| slug       | text unique           | Stable editorial identity for trusted import resolution, REQUIRED; lowercase hyphenated, format/length CHECK. Prefer catalog-consistent 160 char limit |
+| type       | publication_type enum | NOT NULL; book or article                                                                                                                              |
+| title      | text                  | NOT NULL; trimmed nonempty, bounded length and safe Unicode display text                                                                               |
+| url        | text                  | NULL allowed (e.g. print book); if supplied: HTTP(S), length bounded, no userinfo credentials                                                          |
+| year       | integer               | NULL allowed; **name is year, not publication_year**; CHECK 1..9999 when present                                                                       |
+| publisher  | text                  | NULL allowed; human-readable publisher/organization label; do not infer employee relationship from a domain                                            |
+| authors    | text[]                | NULL allowed; when present, valid bounded author names; avoid free-form unbounded payloads                                                             |
+| created_at | timestamptz           | NOT NULL DEFAULT now()                                                                                                                                 |
 
 Add updated_at only if an actual editing workflow needs it, and manage consistently with the project convention. TypeScript/Zod and PostgreSQL constraints must agree; do not assume Drizzle's TS type alone validates persisted JSON/arrays.
 
@@ -66,7 +66,7 @@ Dedup/identity policy: canonical unique **slug** is authoritative for the truste
 
 ### 1.5 Publisher vs author affiliation
 
-- publisher is the organization that *published* the material. It is not evidence that any named author works for the publisher.
+- publisher is the organization that _published_ the material. It is not evidence that any named author works for the publisher.
 - Do **not** infer affiliation from publisher name, company Signal Set membership, URL host, Github account or an employer field.
 - No mandatory organization/company FK and no speculative author-affiliation table in this task. A later explicit source-verified affiliation model is possible; avoid silently making unverified claims.
 - Keep the separate concept of creator/reporter attribution on signals distinct from bibliographic authors and sources.
@@ -87,12 +87,12 @@ Use the established signal_statistics pattern, not a wide column-per-metric tabl
 
 **review_session_statistics**:
 
-| Column | Storage | Requirements |
-| --- | --- | --- |
-| review_session_id | uuid FK | NOT NULL; references review_sessions.id ON DELETE CASCADE |
-| parameter | text constrained enum/values | NOT NULL; bounded finite set of supported statistical dimensions |
-| value | text constrained per parameter | NOT NULL; bounded finite set of allowed values |
-| count | bigint | NOT NULL DEFAULT 0; CHECK count >= 0 |
+| Column            | Storage                        | Requirements                                                     |
+| ----------------- | ------------------------------ | ---------------------------------------------------------------- |
+| review_session_id | uuid FK                        | NOT NULL; references review_sessions.id ON DELETE CASCADE        |
+| parameter         | text constrained enum/values   | NOT NULL; bounded finite set of supported statistical dimensions |
+| value             | text constrained per parameter | NOT NULL; bounded finite set of allowed values                   |
+| count             | bigint                         | NOT NULL DEFAULT 0; CHECK count >= 0                             |
 
 Composite PK **(review_session_id, parameter, value)**. Do not duplicate review owner, arbitrary notes, or raw user/company strings inside the aggregate. Constrain valid (parameter, value) combinations with SQL CHECKs, following signal_statistics. Share the finite parameter/value definitions, aggregation functions and test fixtures with signal_statistics where sensible; **do not combine both into a generic polymorphic statistics table** or sacrifice actual foreign keys.
 
@@ -155,16 +155,19 @@ At minimum: one review with multiple deliveries; repeated signal IDs; 0 checks v
 Do **not** remove all JSONB on principle. Each existing field has a different purpose.
 
 MUST KEEP:
+
 - review_sessions.profile_snapshot: captures Review Profile config and revision when a new logical review is created, insulated from later profile edits.
 - signal_deliveries.selection_snapshot: captures effective per-delivery filters, profile revision and sampling seed/metadata; distinct from logical review profile defaults.
 - signal_deliveries.issuance_response: cached validated original Get Signals response receipt, used for exact idempotent replay when userId + idempotencyKey repeat with the same fingerprint. Preserve original output shape; **never persist one-time bearer sharePath**. A changed request reusing the key must fail, not receive a different batch.
 - review_profiles.config and signal_deliveries.project_context: retain their current compact JSONB model unless there is a concrete correctness/performance requirement and a deliberately scoped alternative; this task does not demand a blanket conversion to columns.
 
 MUST REMOVE/REPLACE:
+
 - signals.supporting_publications and signal_proposals.supporting_publications: replace with publications and link tables (Section 1).
 - review_sessions.results_snapshot: replace with review_session_statistics (Section 2).
 
 OUT OF SCOPE absent a proven problem:
+
 - signals.reporter and signal_proposals.reporter historical attribution snapshots; preserve existing consent/provenance semantics. Do not mix reporter identity with publication authors.
 - Rewriting unrelated JSONB fields, open-ended configuration architecture, or report privacy contracts.
 
@@ -177,6 +180,7 @@ Review and document each JSONB field in the final schema README so the team unde
 Known baseline issue: scripts/db/start-local-postgres.sh expects a hardcoded old migration file (0000_tough_slipstream.sql) that is absent on develop, while shared/db/scripts/installSignalIndexAllocation.sql defines mandatory category index triggers that Drizzle table creation alone will not install.
 
 Required outcome:
+
 - One documented reproducible **fresh database initialization** command/workflow for a completely empty PostgreSQL instance (local/test and future deployment). Create current Drizzle schema, enums, keys, indexes, constraints and views that are truly required; install signal index allocator and immutability triggers before allowing published signals to be inserted.
 - Remove/stop referencing old migration filenames or obsolete one-off backfill/legacy SQL. Fresh DDL/SQL scripts and installable DB triggers are allowed and required where Drizzle cannot express the feature. Do not preserve nonexistent historical compatibility.
 - Ensure Drizzle package schema/config and script point to same authoritative definitions. Explain whether initialization uses drizzle-kit push or generated fresh DDL; do not combine incompatible paths or silently skip missing steps.
@@ -188,6 +192,7 @@ Required outcome:
 ## 7. Cross-cutting API, scripts, tests and documentation
 
 Implementation agent must update all affected layers atomically:
+
 1. Drizzle table declarations, exports, constraints, safe/restricted types and generated schemas under shared/db.
 2. Typed authoring contracts (SignalAuthoring, SignalProposalAuthoring, SignalAttribution and publication validation); avoid offering raw generated-id fields to callers.
 3. Trusted db-migrations publication registry/seeds, transactional importCatalog lookup/dedup and linked signal memberships. Coordinate with but do not implement PR #85 source conversion.
@@ -196,6 +201,7 @@ Implementation agent must update all affected layers atomically:
 6. Documentation shared/db/README and db-migrations/README, removal of stale SQL/bootstrap descriptions that claim the older one-batch-only review architecture.
 
 Explicitly preserve:
+
 - DB-generated IDs, editorial slugs, category-local signal indexes, derived public code.
 - One signal may belong to multiple Signal Sets; one publication to many signals.
 - Review session versus delivery distinction; per-delivery idempotency, no duplicate statistics on retries.
@@ -207,6 +213,7 @@ Explicitly preserve:
 ## 8. Independent acceptance checklist
 
 ### Schema
+
 - [ ] publications table exists with DB-generated UUID, unique editorial slug, publication_type enum exactly book/article, title, url, **year**, publisher, authors, created_at and validated constraints.
 - [ ] signal_publications and signal_proposal_publications are real FK many-to-many bridges with composite PKs and useful reverse indexes.
 - [ ] existing books table remains independent; no forced 1:1 publication inheritance and no synthetic linkage.
@@ -218,6 +225,7 @@ Explicitly preserve:
 - [ ] No historical migrations, conversion logic or fabricated DB IDs.
 
 ### Semantics
+
 - [ ] Book and article can both support the same signal; a source can support multiple signals without duplication.
 - [ ] A source title does not cause accidental dedup of distinct works; repeated trusted imports are deterministic and safe.
 - [ ] Related publisher is not automatically an author affiliation, reporter consent or publisher endorsement.
@@ -227,6 +235,7 @@ Explicitly preserve:
 - [ ] Underlying Free/Premium, privacy, consent, ownership and idempotency invariants remain intact.
 
 ### Verification
+
 - [ ] Fresh empty PostgreSQL bootstrap succeeds; mandatory triggers exist and are tested.
 - [ ] Table/enum/FK/unique/CHECK correctness is demonstrated with real PostgreSQL, not only TS mocks.
 - [ ] Full repository type checks, lint, test suites, production-quality workflow and formatter pass on the final implementation head.

@@ -60,38 +60,44 @@ before(async () => {
         .returning({ id: Users_Table.id });
     if (users.length !== 4) throw new Error('Could not seed integration user identities');
     [freeUser, paidUser, stranger, racingUser] = users.map((user) => user.id);
-    const [firstSignal] = await db.insert(Signals_Table).values({
-        slug: 'integration-security-signal-primary',
-        name: 'DB integration signal',
-        summary: 'Integration test catalog entry',
-        source: 'human',
-        category: 'SEC',
-        areas: ['backend'],
-        languages: ['typescript'],
-        problem: 'Test problem',
-        consequences: 'Test consequence',
-        detection: 'Test detection',
-        remediation: 'Test remediation',
-        exceptions: 'Test exceptions',
-        reporter: null,
-    }).returning({ id: Signals_Table.id });
+    const [firstSignal] = await db
+        .insert(Signals_Table)
+        .values({
+            slug: 'integration-security-signal-primary',
+            name: 'DB integration signal',
+            summary: 'Integration test catalog entry',
+            source: 'human',
+            category: 'SEC',
+            areas: ['backend'],
+            languages: ['typescript'],
+            problem: 'Test problem',
+            consequences: 'Test consequence',
+            detection: 'Test detection',
+            remediation: 'Test remediation',
+            exceptions: 'Test exceptions',
+            reporter: null,
+        })
+        .returning({ id: Signals_Table.id });
     if (!firstSignal) throw new Error('Could not create first signal');
     signalId = firstSignal.id;
-    const [secondSignal] = await db.insert(Signals_Table).values({
-        slug: 'integration-security-signal-secondary',
-        name: 'Second DB integration signal',
-        summary: 'Independent sampling candidate',
-        source: 'human',
-        category: 'SEC',
-        areas: ['backend'],
-        languages: ['typescript'],
-        problem: 'Second problem',
-        consequences: 'Second consequence',
-        detection: 'Second detection',
-        remediation: 'Second remediation',
-        exceptions: 'Second exception',
-        reporter: null,
-    }).returning({ id: Signals_Table.id });
+    const [secondSignal] = await db
+        .insert(Signals_Table)
+        .values({
+            slug: 'integration-security-signal-secondary',
+            name: 'Second DB integration signal',
+            summary: 'Independent sampling candidate',
+            source: 'human',
+            category: 'SEC',
+            areas: ['backend'],
+            languages: ['typescript'],
+            problem: 'Second problem',
+            consequences: 'Second consequence',
+            detection: 'Second detection',
+            remediation: 'Second remediation',
+            exceptions: 'Second exception',
+            reporter: null,
+        })
+        .returning({ id: Signals_Table.id });
     if (!secondSignal) throw new Error('Could not create second signal');
     otherSignalId = secondSignal.id;
     const [set] = await db
@@ -140,11 +146,13 @@ test('fresh-schema Free deliveries: same-key concurrency is idempotent, report g
     assert.equal(checks.length, 1);
     const stats = await db.select().from(SignalStatistics_Table).where(eq(SignalStatistics_Table.signalId, signalId));
     assert.equal(stats.find((row) => row.parameter === 'delivery' && row.value === 'served')?.count, 1);
-    const reviewStats = await db.select().from(ReviewSessionStatistics_Table)
+    const reviewStats = await db
+        .select()
+        .from(ReviewSessionStatistics_Table)
         .where(eq(ReviewSessionStatistics_Table.reviewSessionId, first.reviewSessionId!));
-    assert.equal(reviewStats.find(row=>row.parameter==='delivery'&&row.value==='issued')?.count, 1);
-    assert.equal(reviewStats.find(row=>row.parameter==='checkStatus'&&row.value==='served')?.count, 1);
-    assert.equal(reviewStats.find(row=>row.parameter==='uniqueSignals'&&row.value==='issued')?.count, 1);
+    assert.equal(reviewStats.find((row) => row.parameter === 'delivery' && row.value === 'issued')?.count, 1);
+    assert.equal(reviewStats.find((row) => row.parameter === 'checkStatus' && row.value === 'served')?.count, 1);
+    assert.equal(reviewStats.find((row) => row.parameter === 'uniqueSignals' && row.value === 'issued')?.count, 1);
     await assert.rejects(
         deliverSignals({ ...intent, idempotencyKey: randomUUID() }, freeUser, false),
         unavailable('REPORT_REQUIRED'),
@@ -174,7 +182,7 @@ test('fresh-schema Free deliveries: same-key concurrency is idempotent, report g
         freeUser,
     );
     assert.equal(report.isReported, true);
-    const counted = await getReviewSession({reviewSessionId:first.reviewSessionId!}, freeUser);
+    const counted = await getReviewSession({ reviewSessionId: first.reviewSessionId! }, freeUser);
     assert.equal(counted.review.withheld, 1);
     assert.equal(counted.review.pending, 0);
     assert.equal(counted.review.score, null);

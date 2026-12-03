@@ -12,11 +12,14 @@ describe('signal and proposal creation contracts', () => {
                 assert.equal(field.safeParse(null).success, true, `${name} must allow deliberate null`);
             }
             assert.equal(schema.shape.supportingPublications.safeParse([]).success, false);
-            assert.equal(schema.shape.supportingPublications.safeParse(
-                schema === SignalAuthoring_Schema
-                    ? ['engineering-research']
-                    : [{ type: 'article', title: 'Research article', url: 'https://example.org/article' }],
-            ).success, true);
+            assert.equal(
+                schema.shape.supportingPublications.safeParse(
+                    schema === SignalAuthoring_Schema
+                        ? ['engineering-research']
+                        : [{ type: 'article', title: 'Research article', url: 'https://example.org/article' }],
+                ).success,
+                true,
+            );
             assert.equal(
                 schema.shape.reporter.safeParse({
                     firstName: 'Ada',

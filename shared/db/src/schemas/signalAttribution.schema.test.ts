@@ -59,15 +59,9 @@ describe('signal attribution schemas', () => {
 
     test('requires publication titles and valid web links', () => {
         assert.equal(SignalSupportingPublication_Schema.safeParse(publication).success, true);
-        assert.equal(
-            SignalSupportingPublication_Schema.safeParse({ title: ' ', url: publication.url }).success,
-            false,
-        );
+        assert.equal(SignalSupportingPublication_Schema.safeParse({ title: ' ', url: publication.url }).success, false);
         assert.equal(SignalSupportingPublication_Schema.safeParse({ title: publication.title }).success, false);
-        assert.equal(
-            SignalSupportingPublication_Schema.safeParse({ ...publication, url: 'not a url' }).success,
-            false,
-        );
+        assert.equal(SignalSupportingPublication_Schema.safeParse({ ...publication, url: 'not a url' }).success, false);
         assert.equal(
             SignalSupportingPublication_Schema.safeParse({ ...publication, url: 'javascript:alert(1)' }).success,
             false,
@@ -117,7 +111,8 @@ describe('signal attribution schemas', () => {
         assert.equal(SignalReporter_Schema.safeParse({ ...reporter, firstName: '' }).success, false);
         assert.equal(SignalReporter_Schema.safeParse({ ...reporter, lastName: ' ' }).success, false);
         assert.equal(
-            SignalReporter_Schema.safeParse({ ...reporter, firstName: `Ada${String.fromCharCode(0x202e)}.exe` }).success,
+            SignalReporter_Schema.safeParse({ ...reporter, firstName: `Ada${String.fromCharCode(0x202e)}.exe` })
+                .success,
             false,
         );
         assert.equal(
@@ -129,7 +124,9 @@ describe('signal attribution schemas', () => {
 
     test('normalizes surrounding whitespace without changing metadata semantics', () => {
         const result = SignalAttribution_Schema.parse({
-            supportingPublications: [{ type: 'article', title: '  Research paper  ', url: '  https://example.org/paper  ' }],
+            supportingPublications: [
+                { type: 'article', title: '  Research paper  ', url: '  https://example.org/paper  ' },
+            ],
             reporter: { ...reporter, firstName: '  Ada  ' },
         });
         assert.equal(result.supportingPublications?.[0].title, 'Research paper');

@@ -83,7 +83,7 @@ export async function importReviewedCatalog(
 ): Promise<ResolvedSignalSetIds> {
     // Reject duplicate editorial identity before opening any SQL transaction.
     const uniqueReviewedSignals = validateReviewedSignalBatch(reviewedSignals);
-    const sources = [...publicationSeeds, ...additionalPublications].map(raw => PublicationSeed_Schema.parse(raw));
+    const sources = [...publicationSeeds, ...additionalPublications].map((raw) => PublicationSeed_Schema.parse(raw));
     const publicationSlugs = new Set<string>();
     for (const source of sources) {
         if (publicationSlugs.has(source.slug)) throw new Error(`Duplicate publication slug in batch: ${source.slug}`);
@@ -154,15 +154,29 @@ export async function importReviewedCatalog(
         // Resolve publication editorial slugs to database-owned UUIDs before linking signals.
         for (const source of sources) {
             const metadata = {
-                type: source.type, title: source.title, url: source.url ?? null,
-                year: source.year ?? null, publisher: source.publisher ?? null,
+                type: source.type,
+                title: source.title,
+                url: source.url ?? null,
+                year: source.year ?? null,
+                publisher: source.publisher ?? null,
                 authors: source.authors ?? null,
             };
-            await tx.insert(Publications_Table).values({ slug: source.slug, ...metadata }).onConflictDoNothing();
-            const [stored] = await tx.select().from(Publications_Table)
-                .where(eq(Publications_Table.slug, source.slug)).limit(1);
-            if (!stored || Object.entries(metadata).some(([key, value]) =>
-                JSON.stringify(stored[key as keyof typeof stored] ?? null) !== JSON.stringify(value))) {
+            await tx
+                .insert(Publications_Table)
+                .values({ slug: source.slug, ...metadata })
+                .onConflictDoNothing();
+            const [stored] = await tx
+                .select()
+                .from(Publications_Table)
+                .where(eq(Publications_Table.slug, source.slug))
+                .limit(1);
+            if (
+                !stored ||
+                Object.entries(metadata).some(
+                    ([key, value]) =>
+                        JSON.stringify(stored[key as keyof typeof stored] ?? null) !== JSON.stringify(value),
+                )
+            ) {
                 throw new Error(`Conflicting publication identity for slug: ${source.slug}`);
             }
         }
@@ -209,17 +223,23 @@ export async function importPublishedSignal(
     // A published signal's linked sources are an exact, atomically replaced snapshot.
     const sourceSlugs = [...new Set(supportingPublications ?? [])];
     const sourceRows = sourceSlugs.length
-        ? await tx.select({ id: Publications_Table.id, slug: Publications_Table.slug })
-            .from(Publications_Table).where(inArray(Publications_Table.slug, sourceSlugs))
+        ? await tx
+              .select({ id: Publications_Table.id, slug: Publications_Table.slug })
+              .from(Publications_Table)
+              .where(inArray(Publications_Table.slug, sourceSlugs))
         : [];
     if (sourceRows.length !== sourceSlugs.length) {
-        const available = new Set(sourceRows.map(row => row.slug));
-        throw new Error(`Unknown publication slug(s): ${sourceSlugs.filter(slug => !available.has(slug)).join(', ')}`);
+        const available = new Set(sourceRows.map((row) => row.slug));
+        throw new Error(
+            `Unknown publication slug(s): ${sourceSlugs.filter((slug) => !available.has(slug)).join(', ')}`,
+        );
     }
     await tx.delete(SignalPublications_Table).where(eq(SignalPublications_Table.signalId, stored.id));
-    if (sourceRows.length) await tx.insert(SignalPublications_Table).values(
-        sourceRows.map(row => ({ signalId: stored.id, publicationId: row.id })),
-    ).onConflictDoNothing();
+    if (sourceRows.length)
+        await tx
+            .insert(SignalPublications_Table)
+            .values(sourceRows.map((row) => ({ signalId: stored.id, publicationId: row.id })))
+            .onConflictDoNothing();
     // Membership is an exact, evidence-backed snapshot; zero or many sets are supported.
     await tx.delete(SignalSetMembers_Table).where(eq(SignalSetMembers_Table.signalId, stored.id));
     if (slugs.length) {

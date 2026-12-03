@@ -20,7 +20,10 @@ export type { SignalStatistic_Select, SignalStatistic_Insert } from './signalSta
 export type { ReviewSessionStatistic_Select, ReviewSessionStatistic_Insert } from './reviewSessionStatistics.table';
 export type { Publication_Select, Publication_Insert } from './publication.table';
 export type { SignalPublication_Select, SignalPublication_Insert } from './signalPublication.table';
-export type { SignalProposalPublication_Select, SignalProposalPublication_Insert } from './signalProposalPublication.table';
+export type {
+    SignalProposalPublication_Select,
+    SignalProposalPublication_Insert,
+} from './signalProposalPublication.table';
 
 export type { ReporterProfile_Select, ReporterProfile_Insert } from './reporterProfile.table';
 

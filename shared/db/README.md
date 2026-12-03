@@ -4,24 +4,24 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 
 ## Data model
 
-| Table                   | Meaning                                                                                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `signals`               | Published and editorially approved signal definitions                                                                           |
-| `signal_sets`           | Curated groups with database-generated UUID `id` and unique editorial `slug`                                                    |
-| `signal_set_members`    | Many-to-many set ↔ signal membership (two UUID FKs and composite primary key)                                                   |
-| `books`                 | Bibliographic records with unique `slug` and one required UUID `signal_set_id`                                                  |
-| `signal_set_statistics` | One lifetime `delivery_count` counter per set; every successful signals-page request counts once                                |
-| `signal_proposals`      | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved              |
-| `users`                 | Identity from OAuth issuer + subject, without passwords or access tokens                                                        |
-| `review_sessions`       | Durable multi-delivery logical review with owner, profile snapshot, visibility and lifecycle |
-| `signal_deliveries`     | Individual issued batch, idempotency receipt, Free/Premium state and project context |
-| `review_session_statistics` | Bounded, rebuildable count buckets for one logical review |
-| `publications`          | Reusable typed source bibliography, independent of curated books |
-| `signal_publications`   | Published signal ↔ publication M:N associations |
-| `signal_proposal_publications` | Moderation proposal ↔ publication M:N associations |
-| `review_checks`         | One atomic row **per signal served in a delivery**, with individual findings and report status                                  |
-| `subscriptions`         | Provider-backed paid entitlement snapshot                                                                                       |
-| `signal_statistics`     | Lifetime issuance counts plus reported-result counts, grouped by signal, parameter and value                                    |
+| Table                          | Meaning                                                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `signals`                      | Published and editorially approved signal definitions                                                              |
+| `signal_sets`                  | Curated groups with database-generated UUID `id` and unique editorial `slug`                                       |
+| `signal_set_members`           | Many-to-many set ↔ signal membership (two UUID FKs and composite primary key)                                      |
+| `books`                        | Bibliographic records with unique `slug` and one required UUID `signal_set_id`                                     |
+| `signal_set_statistics`        | One lifetime `delivery_count` counter per set; every successful signals-page request counts once                   |
+| `signal_proposals`             | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved |
+| `users`                        | Identity from OAuth issuer + subject, without passwords or access tokens                                           |
+| `review_sessions`              | Durable multi-delivery logical review with owner, profile snapshot, visibility and lifecycle                       |
+| `signal_deliveries`            | Individual issued batch, idempotency receipt, Free/Premium state and project context                               |
+| `review_session_statistics`    | Bounded, rebuildable count buckets for one logical review                                                          |
+| `publications`                 | Reusable typed source bibliography, independent of curated books                                                   |
+| `signal_publications`          | Published signal ↔ publication M:N associations                                                                    |
+| `signal_proposal_publications` | Moderation proposal ↔ publication M:N associations                                                                 |
+| `review_checks`                | One atomic row **per signal served in a delivery**, with individual findings and report status                     |
+| `subscriptions`                | Provider-backed paid entitlement snapshot                                                                          |
+| `signal_statistics`            | Lifetime issuance counts plus reported-result counts, grouped by signal, parameter and value                       |
 
 The earlier credit economy (`credit_transactions`, `accessType`, `rewardEligible`, `currentBatchNumber`, `batchNumber`, `finish_review`) is obsolete. There are **no credits**. A review session may own multiple `signal_deliveries`; standalone batches have `review_session_id=NULL`. Each issued delivery owns N review checks.
 
