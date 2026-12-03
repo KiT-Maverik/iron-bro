@@ -85,7 +85,7 @@ export const SignalDeliveries_Table = pgTable(
     (table) => [
         index('signal_deliveries_created_at_idx').on(table.createdAt),
         uniqueIndex('signal_deliveries_user_idempotency_uq').on(table.userId, table.idempotencyKey),
-        check('signal_deliveries_fingerprint_format', sql`${table.issuanceFingerprint} ~ '^[a-f0-9]{64}
+        check('signal_deliveries_fingerprint_format', sql`${table.issuanceFingerprint} ~ '^[a-f0-9]{64}$'`),
         index('signal_deliveries_user_id_idx').on(table.userId),
         index('signal_deliveries_signal_set_id_idx').on(table.signalSetId),
         /** A free account may hold only one pending delivery; premium deliveries do not block. */
