@@ -1,16 +1,22 @@
 # Editorial signal-set data seeds
 
-These are **data seeds**, not Drizzle schema migrations. Reviewed books, corporate publication groups, and standards-based sources each have one file in the flat `db-migrations/signal-sets/` directory. The export is an insert-compatible `SignalSet_Insert` object. Its `id` is a UUIDv4 **generated once and committed to source control**.
+These are **data seeds**, not Drizzle schema migrations. Reviewed books, corporate publication groups, and standards-based sources each have one file in the flat `db-migrations/signal-sets/` directory. Each book also has one bibliographic TypeScript seed in `db-migrations/books/`. The export is an insert-compatible `SignalSet_Insert` object. Its `id` is a UUIDv4 **generated once and committed to source control**.
 
 Current `signal_sets.id` is a PostgreSQL `text` primary key, so UUID strings are valid without a database schema change. `books.signal_set_id` also uses `text`. Do not change the database schema or decide the future format of **signal** IDs as part of these seeds.
 
 Each `signalIds: []` is intentionally empty. Membership must be curated **later**, from reviewed signal documents *and* `supportingPublications`, including signals created for another source or located in another directory. Never infer a set's membership solely from the signal's directory, source-derived ID prefix, or coincidental keyword matches. A signal may belong to multiple book sets.
 
+Book records are `Book_Insert`-compatible default exports. Each imports `signalSetId` from the matching signal-set module rather than duplicating UUID literals. Database-generated `books.id` is intentionally omitted; `slug` is the unique stable key for future upserts. **Import order: signal sets → books → signal-book relationships.** Validate book data with `BookAuthoring_Schema` and verify its referenced set before insert. Keep `signal_books` attribution distinct from editorial signal-set membership.
+
+Source provenance: the *Effective TypeScript* review used its author-maintained companion repository, not complete book text; the *Designing Data-Intensive Applications* review used a July 2016 early release rather than the final March 2017 edition. *Clean Code* first and second editions are distinct records (second released in 2025, copyright 2026). Unsupported optional fields, including cover images, are deliberately omitted.
+
 The import script is **not implemented in this change**. When added, it should load the default exports, validate their shape and unique UUIDs, verify every populated signal ID exists in `signals`, and upsert the sets transactionally. No records are inserted by adding these files.
 
 **Current inventory: 56 sets — 21 books, 29 companies, and 6 standards-based sets (5 focused OWASP publications + WCAG 2.2).**
 
-## Book source mapping (21 books)
+## Book source mapping (21 books and 21 book records)
+
+For each book listed below, the matching typed bibliographic record is at `books/<set-slug>.ts` and imports the corresponding `signal-sets/<set-slug>.ts` module.
 
 - [`a-philosophy-of-software-design.ts`](signal-sets/a-philosophy-of-software-design.ts) — A Philosophy of Software Design (2018) — [Analysis](../docs/book-analysis/a-philosophy-of-software-design-2018.md)
 - [`antipatterns-1998.ts`](signal-sets/antipatterns-1998.ts) — AntiPatterns: Refactoring Software, Architectures, and Projects in Crisis (1998) — [Analysis](../docs/books/antipatterns-1998/ANALYSIS.md)
