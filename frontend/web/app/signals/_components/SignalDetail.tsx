@@ -143,7 +143,11 @@ export function SignalDetail({ signalId, category, setId }: Props) {
                     {signal.reporter && (
                         <section className={styles.facet}>
                             <h3>{copy.detail.reporter}</h3>
-                            <a href={signal.reporter.linkedinUrl} target="_blank" rel="noopener noreferrer">
+                            <a
+                                href={`https://www.linkedin.com/in/${encodeURIComponent(signal.reporter.linkedinId)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
                                 {signal.reporter.firstName} {signal.reporter.lastName} ↗
                             </a>
                         </section>

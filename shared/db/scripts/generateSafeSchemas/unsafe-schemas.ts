@@ -20,7 +20,7 @@ import { fromTable } from './utils/fromTable';
 // with structural schemas so the generated contracts match the persisted domain types.
 // Stronger authoring-time attribution validation remains in SignalAttribution_Schema.
 const publicationStructure = z.object({ title: z.string(), link: z.url() }).strict();
-const reporterStructure = z.object({ firstName: z.string(), lastName: z.string(), linkedinUrl: z.url() }).strict();
+const reporterStructure = z.object({ firstName: z.string(), lastName: z.string(), linkedinId: z.string() }).strict();
 const attributionOverrides = {
     insert: {
         supportingPublications: z.array(publicationStructure).nullable().optional(),

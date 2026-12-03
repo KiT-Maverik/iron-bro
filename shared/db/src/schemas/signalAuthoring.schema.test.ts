@@ -22,7 +22,7 @@ describe('signal and proposal creation contracts', () => {
                 schema.shape.reporter.safeParse({
                     firstName: 'Ada',
                     lastName: 'Lovelace',
-                    linkedinUrl: 'https://www.linkedin.com/in/ada-lovelace',
+                    linkedinId: 'ada-lovelace',
                 }).success,
                 true,
             );

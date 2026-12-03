@@ -78,6 +78,12 @@ test('signal quality feedback is independent of finding status', () => {
     assert.equal(count(increments, 'finding', 'skipped'), 1);
 });
 
+test('wrong signal categorization is reported as a separate feedback statistic', () => {
+    const increments = collectStatisticIncrements([{ ...checked, signalFeedback: 'incorrect-classification' }]);
+    assert.equal(count(increments, 'signalFeedback', 'incorrect-classification'), 1);
+    assert.equal(count(increments, 'finding', 'suspected'), 1);
+});
+
 test('same buckets in a batch collapse into one UPSERT value', () => {
     const increments = collectStatisticIncrements([withheld, withheld]);
     assert.equal(increments.length, 5);

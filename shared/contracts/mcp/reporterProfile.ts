@@ -6,7 +6,7 @@ export const ReporterProfile_Public_Schema = McpReporter_Schema.safeExtend({
     showOnLeaderboard: z
         .boolean()
         .describe('Explicit choice whether this profile can appear on public Top Reporters listings.'),
-}).describe('Self-reported contributor profile; a LinkedIn URL is not proof of verified identity.');
+}).describe('Self-reported contributor profile; a LinkedIn identifier is not proof of verified identity.');
 
 export const GetReporterProfile_Input_Schema = z
     .object({})

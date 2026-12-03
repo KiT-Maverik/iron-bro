@@ -70,6 +70,7 @@ export function HallOfFameList() {
                     {reporters.map((reporter, index) => {
                         const position = offset + index + 1;
                         const initials = `${reporter.firstName[0] ?? ''}${reporter.lastName[0] ?? ''}`;
+                        const linkedinHref = `https://www.linkedin.com/in/${encodeURIComponent(reporter.linkedinId)}`;
                         return (
                             <li key={reporter.id} className={styles.reporterRow}>
                                 <span className={position <= 3 ? styles.topRank : styles.rank}>
@@ -85,7 +86,7 @@ export function HallOfFameList() {
                                         </Link>
                                         <a
                                             className={styles.linkedIn}
-                                            href={reporter.linkedinUrl}
+                                            href={linkedinHref}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                         >

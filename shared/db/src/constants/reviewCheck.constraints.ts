@@ -18,13 +18,23 @@ export const reviewCheckConstraints = {
         enum: ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam', ...reportPlaceholderValues] as const,
     },
     fixStatus: { type: 'string', enum: ['deferred', 'wont-fix', 'fixed', ...reportPlaceholderValues] as const },
-    userNote: { type: 'string' },
+    userNote: { type: 'string', minLength: 1, maxLength: 2000 },
     /** Agent assessment of the signal document itself, independent of the code-review finding. */
     signalFeedback: {
         type: 'string',
-        enum: ['ok', 'incorrect', 'incomplete', 'unclear', 'duplicate', 'ai-slop', 'not-evaluated', 'withheld'] as const,
+        enum: [
+            'ok',
+            'incorrect',
+            'incorrect-classification',
+            'incomplete',
+            'unclear',
+            'duplicate',
+            'ai-slop',
+            'not-evaluated',
+            'withheld',
+        ] as const,
     },
-    signalFeedbackNote: { type: 'string' },
+    signalFeedbackNote: { type: 'string', minLength: 1, maxLength: 2000 },
     /** Whether a person independently checked this particular finding; null until collected. */
     humanValidation: { type: 'string', enum: ['validated', 'not-validated', 'withheld'] as const },
 } as const satisfies RefinementConfig;

@@ -78,7 +78,9 @@ describe('reusable entity constraints', () => {
         assert.equal(signalProposalConstraints.supportingPublications, signalConstraints.supportingPublications);
         assert.equal(signalProposalConstraints.architectureStyles, signalConstraints.architectureStyles);
         assert.equal(supportingPublicationConstraints.link.format, 'url');
-        assert.equal(signalReporterConstraints.linkedinUrl.format, 'url');
+        assert.equal(signalReporterConstraints.linkedinId.minLength, 3);
+        assert.equal(signalReporterConstraints.linkedinId.maxLength, 100);
+        assert.equal(signalReporterConstraints.linkedinId.regex.test('john-smith-123'), true);
     });
 
     test('architecture styles are separate from the six required reporting facets', () => {

@@ -195,7 +195,7 @@ describe('MCP contract tools', () => {
         const profile = {
             firstName: 'Ada',
             lastName: 'Lovelace',
-            linkedinUrl: 'https://www.linkedin.com/in/ada-lovelace',
+            linkedinId: 'ada-lovelace',
             showOnLeaderboard: false,
         };
         assert.equal(GetReporterProfile_Input_Schema.safeParse({}).success, true);
@@ -213,7 +213,25 @@ describe('MCP contract tools', () => {
         assert.equal(
             CreateReporterProfile_Input_Schema.safeParse({
                 ...profile,
-                linkedinUrl: 'https://linkedin.com/company/iron-bro',
+                linkedinId: 'https://linkedin.com/company/iron-bro',
+            }).success,
+            false,
+        );
+        assert.equal(
+            CreateReporterProfile_Input_Schema.safeParse({ ...profile, linkedinId: '../evil' }).success,
+            false,
+        );
+        assert.equal(
+            CreateReporterProfile_Input_Schema.safeParse({
+                ...profile,
+                linkedinUrl: 'https://linkedin.com/in/ada-lovelace',
+            }).success,
+            false,
+        );
+        assert.equal(
+            CreateReporterProfile_Input_Schema.safeParse({
+                ...profile,
+                firstName: `Ada${String.fromCharCode(0x202e)}`,
             }).success,
             false,
         );
@@ -297,6 +315,13 @@ describe('MCP contract tools', () => {
         assert.equal(Report_Input_Schema.safeParse(withFeedback).success, true);
         assert.equal(Report_Validation_Schema.safeParse(withFeedback).success, true);
         assert.equal(
+            Report_Validation_Schema.safeParse({
+                ...base,
+                checks: [{ ...check, signalFeedback: 'incorrect-classification' }],
+            }).success,
+            true,
+        );
+        assert.equal(
             Report_Input_Schema.safeParse({ ...base, checks: [{ ...check, signalFeedback: 'unrecognized' }] }).success,
             false,
         );
@@ -310,6 +335,7 @@ describe('MCP contract tools', () => {
         assert.deepEqual(properties.signalFeedback.enum, [
             'ok',
             'incorrect',
+            'incorrect-classification',
             'incomplete',
             'unclear',
             'duplicate',

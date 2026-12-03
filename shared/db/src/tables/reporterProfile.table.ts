@@ -14,9 +14,10 @@ export const ReporterProfiles_Table = pgTable(
         publicId: uuid('public_id').notNull().defaultRandom().unique(),
         firstName: text('first_name').notNull(),
         lastName: text('last_name').notNull(),
-        linkedinUrl: text('linkedin_url').notNull(),
-        /** Optional professional link; not identity verification. */
-        githubUrl: text('github_url'),
+        /** Only an identifier is stored; the application constructs the official LinkedIn URL. */
+        linkedinId: text('linkedin_id').notNull(),
+        /** Reserved for a future GitHub profile field; arbitrary user-provided URLs are not stored. */
+        githubUsername: text('github_username'),
         professionalBackground: text('professional_background', {
             enum: reporterProfileConstraints.professionalBackground.enum,
         }),
@@ -34,8 +35,14 @@ export const ReporterProfiles_Table = pgTable(
     },
     (table) => [
         check(
-            'reporter_profiles_github_url_valid',
-            sql`${table.githubUrl} IS NULL OR length(btrim(${table.githubUrl})) BETWEEN 1 AND 2048`,
+            'reporter_profiles_linkedin_id_valid',
+            sql`${table.linkedinId} ~ '^[A-Za-z0-9][A-Za-z0-9-]{1,98}[A-Za-z0-9]$'`,
+        ),
+        check(
+            'reporter_profiles_github_username_valid',
+            sql`${table.githubUsername} IS NULL OR
+                (${table.githubUsername} ~ '^[A-Za-z0-9]([A-Za-z0-9-]{0,37}[A-Za-z0-9])?$'
+                 AND ${table.githubUsername} NOT LIKE '%--%')`,
         ),
         check(
             'reporter_profiles_professional_background_valid',
