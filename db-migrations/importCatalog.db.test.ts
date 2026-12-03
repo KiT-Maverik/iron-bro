@@ -242,6 +242,61 @@ test(
             assert.equal(adopted!.id, proposedArticle!.id, 'trusted import preserves an existing publication UUID');
             assert.equal(adopted!.slug, 'integration-article-source', 'editorial slug replaces submitted slug');
             assert.equal(adopted!.year, 2025, 'omitted seed year must not erase validated proposal metadata');
+
+            // Regression: a later editorial seed can omit the URL without revoking
+            // the canonical citation identity or its existing published signal links.
+            const omittedUrlPublications = publications.map((source) =>
+                source.slug === 'integration-article-source'
+                    ? { slug: source.slug, type: source.type, title: source.title }
+                    : source,
+            );
+            await importReviewedCatalog(db, reviewed, omittedUrlPublications);
+            const [afterOmission] = (
+                await client.query<{ id: string; slug: string; url: string | null; year: number | null }>(
+                    "SELECT id,slug,url,year FROM publications WHERE slug='integration-article-source'",
+                )
+            ).rows;
+            assert.equal(afterOmission!.id, proposedArticle!.id, 'reimport must preserve canonical UUID');
+            assert.equal(afterOmission!.url, 'https://example.org/source', 'omitted URL must not remove canonical identity');
+            assert.equal(afterOmission!.year, 2025, 'reimport must retain previously supplied optional metadata');
+            const publicationLinksAfterOmission = await client.query<{ publication_id: string }>(
+                "SELECT sp.publication_id FROM signal_publications sp JOIN signals s ON s.id=sp.signal_id " +
+                    "WHERE s.slug='cross-source-sample' AND sp.publication_id=$1",
+                [proposedArticle!.id],
+            );
+            assert.equal(publicationLinksAfterOmission.rowCount, 1, 'reimport must retain the published citation link');
+
+            // A subsequent proposal can resolve the exact (type, URL) source, rather
+            // than creating a second publication after a silent NULL overwrite.
+            const [laterProposal] = (
+                await client.query<{ id: string }>(
+                    "INSERT INTO signal_proposals (name,summary,source,category,areas,problem," +
+                        "consequences,detection,remediation,exceptions) VALUES (" +
+                        "'Later citing proposal','Source reuse','human','ARC','{backend}'," +
+                        "'Problem','Consequence','Detection','Remediation','Exception') RETURNING id",
+                )
+            ).rows;
+            const [reusedPublication] = (
+                await client.query<{ id: string }>(
+                    "SELECT id FROM publications WHERE type='article' AND url='https://example.org/source'",
+                )
+            ).rows;
+            assert.equal(reusedPublication!.id, proposedArticle!.id, 'proposal URL lookup must reuse the same UUID');
+            await client.query(
+                'INSERT INTO signal_proposal_publications (proposal_id,publication_id) VALUES ($1,$2)',
+                [laterProposal!.id, reusedPublication!.id],
+            );
+            const reuseLinks = await client.query<{ publication_id: string }>(
+                'SELECT publication_id FROM signal_proposal_publications WHERE proposal_id=$1',
+                [laterProposal!.id],
+            );
+            assert.equal(reuseLinks.rowCount, 1);
+            assert.equal(reuseLinks.rows[0]!.publication_id, proposedArticle!.id);
+            assert.equal(
+                (await client.query("SELECT id FROM publications WHERE url='https://example.org/source'")).rowCount,
+                1,
+                'the publication URL remains unique after editorial reimport and subsequent citation',
+            );
             await client.query(verifySql); // normal restart after persisted signals is read-only
             assert.deepEqual(new Set(sources.rows.map((row) => row.type)), new Set(['book', 'article']));
             assert.equal(after['clean-code-1e'], before, 'slug upsert must preserve original DB-owned UUID');
