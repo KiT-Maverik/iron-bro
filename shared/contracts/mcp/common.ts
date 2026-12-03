@@ -17,6 +17,7 @@ import type { SignalDelivery_Select, Signal_Select } from '@iron-bro/db/safe';
  */
 const signalFields = Signal_Select_Schema.pick({
     id: true,
+    index: true,
     name: true,
     summary: true,
     source: true,
@@ -87,6 +88,7 @@ export const McpReporter_Schema = z
 
 export const McpSignal_Schema = signalFields
     .safeExtend({
+        code: z.string().regex(/^[A-Z]{3}-[0-9]{3,}$/).describe('Derived category/index display code; never use instead of the UUID identity.'),
         id: signalFields.shape.id.describe('Stable signal identifier to reference in a later report.'),
         name: signalFields.shape.name.describe(
             'Human-readable name of this context-dependent engineering review signal.',
@@ -139,6 +141,7 @@ export const McpSignal_Schema = signalFields
 type SignalMcpProjection = Pick<
     Signal_Select,
     | 'id'
+    | 'index'
     | 'name'
     | 'summary'
     | 'source'
@@ -158,7 +161,7 @@ type SignalMcpProjection = Pick<
     | 'exceptions'
     | 'supportingPublications'
     | 'reporter'
->;
+> & { code: string };
 
 // Compile-time compatibility with the actual database record.
 export const McpSignalDatabaseProjection: z.ZodType<SignalMcpProjection> = McpSignal_Schema;

@@ -27,7 +27,7 @@ const proposedSignal = {
     name: 'Excessively noisy CI logs',
     summary: 'Log volume hides useful diagnostics.',
     source: 'human',
-    category: 'engineering-efficiency',
+    category: 'EFC',
     areas: ['ci-cd'],
     languages: ['agnostic'],
     frameworks: ['agnostic'],
@@ -94,20 +94,20 @@ describe('MCP contract tools', () => {
         // JSON-Schema tool inputs leave both filters optional; the backend rejects neither supplied.
         assert.equal(GetSignals_Input_Schema.safeParse({}).success, false);
         assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey }).success, true);
-        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: 'not-a-uuid', category: 'security' }).success, false);
+        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: 'not-a-uuid', category: 'SEC' }).success, false);
         assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, setId: 'clean-code' }).success, true);
         assert.equal(
             GetSignals_Input_Schema.safeParse({
                 idempotencyKey: deliveryKey,
-                category: 'engineering-efficiency',
+                category: 'EFC',
                 projectContext: { languages: ['brand-new-language'] },
                 size: 10,
             }).success,
             true,
         );
-        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, category: 'engineering-efficiency', userId: pendingId }).success, false);
-        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, category: 'engineering-efficiency', isPremium: true }).success, false);
-        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, category: 'engineering-efficiency', size: 1000 }).success, false);
+        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, category: 'EFC', userId: pendingId }).success, false);
+        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, category: 'EFC', isPremium: true }).success, false);
+        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, category: 'EFC', size: 1000 }).success, false);
         assert.equal(GetSignals_Output_Schema.shape.isPremium.safeParse(false).success, true);
         assert.equal(GetSignals_Output_Schema.shape.isPremium.safeParse(true).success, false);
         assert.equal(GetSignalsPremium_Output_Schema.shape.isPremium.safeParse(true).success, true);
@@ -122,7 +122,7 @@ describe('MCP contract tools', () => {
             assert.equal(schema.safeParse({ idempotencyKey: deliveryKey }).success, true);
             assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, setId: 'clean-code' }).success, true);
             assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, area: 'mcp' }).success, true);
-            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category: 'architecture', area: 'frontend', setId: 'clean-code' }).success, true);
+            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category: 'ARC', area: 'frontend', setId: 'clean-code' }).success, true);
             for (const category of categories) assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category }).success, true);
             for (const area of areas) assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, area }).success, true);
             for (const invalid of [[], ['security'], 'frontend', null, 'unknown']) {
@@ -132,10 +132,10 @@ describe('MCP contract tools', () => {
                 assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, area: invalid }).success, false);
             }
             assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, categories: ['architecture'] }).success, false);
-            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category: 'architecture', size: 10000 }).success, false);
-            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category: 'architecture', exclude: ['AR-001'] }).success, false);
-            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category: 'architecture', architectureStyles: [] }).success, true);
-            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category: 'architecture', architectureStyles: ['other'] }).success, true);
+            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category: 'ARC', size: 10000 }).success, false);
+            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category: 'ARC', exclude: ['AR-001'] }).success, false);
+            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category: 'ARC', architectureStyles: [] }).success, true);
+            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category: 'ARC', architectureStyles: ['other'] }).success, true);
             const json = z.toJSONSchema(schema, { io: 'input' });
             const properties = json.properties as Record<string, Record<string, unknown>>;
             assert.equal(properties.category.type, 'string');
@@ -178,7 +178,12 @@ describe('MCP contract tools', () => {
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, supportingPublications: [] }).success, false);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, submittedByUserId: pendingId }).success, false);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, status: 'approved' }).success, false);
-        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, approvedSignalId: 'CI-001' }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, approvedSignalId: '00000000-0000-4000-8000-000000000001' }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, id: pendingId }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, index: 1 }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, code: 'EFC-001' }).success, false);
+        assert.equal(AddSignal_Validation_Schema.safeParse({ ...valid, index: 1 }).success, false);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, category: 'EFC' }).success, false);
     });
 
     test('reporter profile tools use explicit consent and never accept caller-supplied IDs', () => {
@@ -273,7 +278,7 @@ describe('MCP contract tools', () => {
             ...companyOnly,
             checks: [
                 {
-                    signalId: 'CI-001',
+                    signalId: '00000000-0000-4000-8000-000000000001',
                     checkStatus: 'skipped',
                     finding: 'suspected',
                     userVerdict: 'confirmed',
@@ -289,7 +294,7 @@ describe('MCP contract tools', () => {
 
     test('report publicly exposes optional signal-quality enum and private note', () => {
         const check = {
-            signalId: 'CI-001',
+            signalId: '00000000-0000-4000-8000-000000000001',
             checkStatus: 'checked',
             finding: 'not-found',
             userVerdict: 'withheld',
@@ -341,7 +346,7 @@ describe('MCP contract tools', () => {
         const error = createReportRequiredError({
             requestId: pendingId,
             totalChecks: 1,
-            pendingChecks: [{ signalId: 'CI-001', name: 'Noisy CI', summary: 'Check oversized logs' }],
+            pendingChecks: [{ signalId: '00000000-0000-4000-8000-000000000001', name: 'Noisy CI', summary: 'Check oversized logs' }],
             missingProjectContext: ['languages', 'agentEnvironments'],
             missingCompany: true,
             hasReporterProfile: false,
@@ -368,7 +373,7 @@ describe('retry-safe issuance contracts', () => {
         for (const schema of [GetSignals_Input_Schema, GetSignalsPremium_Input_Schema,
             GetReviewSignals_Input_Schema, GetSampledSignals_Input_Schema]) {
             const reviewScoped = schema === GetReviewSignals_Input_Schema || schema === GetSampledSignals_Input_Schema;
-            const base = { category: 'security', ...(reviewScoped ? { reviewSessionId: 'new' } : {}) };
+            const base = { category: 'SEC', ...(reviewScoped ? { reviewSessionId: 'new' } : {}) };
             assert.equal(schema.safeParse(base).success, false);
             assert.equal(schema.safeParse({ ...base, idempotencyKey: deliveryKey }).success, true);
             assert.equal(schema.safeParse({ ...base, idempotencyKey: 'invalid' }).success, false);
