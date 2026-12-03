@@ -1,8 +1,11 @@
+import { sql } from 'drizzle-orm';
 import { Signals_Table } from '@iron-bro/db/restricted';
 
 /** Explicit public columns: never expose raw persistence rows or review sessions. */
 export const signalPublicProjection = {
     id: Signals_Table.id,
+    index: Signals_Table.index,
+    code: sql<string>`${Signals_Table.category} || '-' || lpad(${Signals_Table.index}::text, greatest(length(${Signals_Table.index}::text), 3), '0')`,
     name: Signals_Table.name,
     summary: Signals_Table.summary,
     source: Signals_Table.source,
@@ -27,6 +30,8 @@ export const signalPublicProjection = {
 
 export const signalSummaryProjection = {
     id: signalPublicProjection.id,
+    index: signalPublicProjection.index,
+    code: signalPublicProjection.code,
     name: signalPublicProjection.name,
     summary: signalPublicProjection.summary,
     source: signalPublicProjection.source,

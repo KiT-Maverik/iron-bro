@@ -32,7 +32,7 @@ test('privacy-preserving complete report is valid without invented findings', ()
         },
         checks: [
             {
-                signalId: 'CI-001',
+                signalId: '00000000-0000-4000-8000-000000000001',
                 checkStatus: 'withheld',
                 finding: 'withheld',
                 userVerdict: 'withheld',

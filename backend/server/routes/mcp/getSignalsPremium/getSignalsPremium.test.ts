@@ -32,7 +32,7 @@ test('premium tool also validates cursor before database access', async () => {
         .post(mcpApiRoutes.getSignalsPremium)
         .set('x-ironbro-internal-key', key)
         .set('x-ironbro-user-id', '11111111-1111-4111-8111-111111111111')
-        .send({ category: 'engineering-efficiency', cursor: 'not-a-real-cursor' });
+        .send({ category: 'EFC', cursor: 'not-a-real-cursor' });
     assert.equal(response.status, 400);
     assert.equal(response.body.code, 'INVALID_CURSOR');
 });

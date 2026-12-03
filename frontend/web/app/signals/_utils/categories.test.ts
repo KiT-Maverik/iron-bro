@@ -28,8 +28,8 @@ test('invalid, retired and multi-valued filters are rejected', () => {
 });
 
 test('presentation preserves meaningful acronyms', () => {
-    assert.equal(categoryLabel('code-quality'), 'Code Quality');
-    assert.equal(categoryLabel('ai-engineering'), 'AI engineering');
+    assert.equal(categoryLabel('CDQ'), 'Code Quality');
+    assert.equal(categoryLabel('AIE'), 'AI engineering');
     assert.equal(areaLabel('ci-cd'), 'CI/CD');
     assert.equal(areaLabel('mcp'), 'MCP');
     assert.equal(areaLabel('rag'), 'RAG');

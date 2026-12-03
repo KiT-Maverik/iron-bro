@@ -1,12 +1,9 @@
-const specialLabels: Readonly<Record<string, string>> = {
-    'ai-engineering': 'AI engineering',
-    'user-experience': 'User Experience',
-    'test-quality': 'Test Quality',
-    'engineering-efficiency': 'Engineering Efficiency',
-};
+import { signalCategoryLabels } from '@iron-bro/contracts/api';
 
+/** Display labels derive from the canonical three-letter category taxonomy. */
 export function categoryLabel(category: string): string {
-    return specialLabels[category] ?? category.replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+    const match = Object.entries(signalCategoryLabels).find(([code]) => code === category);
+    return match?.[1] ?? category.replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 /** Areas are review surfaces, not problem categories. */

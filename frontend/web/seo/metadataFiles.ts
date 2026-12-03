@@ -19,6 +19,8 @@ export function buildSitemap(
     origin: URL,
     ids: readonly string[] = [],
     publicReporterIds: readonly string[] = [],
+    bookSlugs: readonly string[] = [],
+    signalSetIds: readonly string[] = [],
 ): MetadataRoute.Sitemap {
     const pages: MetadataRoute.Sitemap = [
         { url: new URL('/', origin).toString(), changeFrequency: 'monthly', priority: 1 },
@@ -36,6 +38,16 @@ export function buildSitemap(
             url: new URL(`/hall-of-fame/${encodeURIComponent(id)}`, origin).toString(),
             changeFrequency: 'weekly' as const,
             priority: 0.6,
+        })),
+        ...[...new Set(bookSlugs)].sort().map((slug) => ({
+            url: new URL(`/library/${encodeURIComponent(slug)}`, origin).toString(),
+            changeFrequency: 'monthly' as const,
+            priority: 0.6,
+        })),
+        ...[...new Set(signalSetIds)].sort().map((id) => ({
+            url: new URL(`/sets/${encodeURIComponent(id)}`, origin).toString(),
+            changeFrequency: 'weekly' as const,
+            priority: 0.7,
         })),
         ...[...new Set(ids)].sort().map((id) => ({
             url: new URL(`/signals/${encodeURIComponent(id)}`, origin).toString(),

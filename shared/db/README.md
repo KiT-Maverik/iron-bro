@@ -7,7 +7,7 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | Table                   | Meaning                                                                                                                         |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `signals`               | Published and editorially approved signal definitions                                                                           |
-| `signal_sets`           | Curated cross-category groupings with stable `id`, `name`, optional `description`, and `signal_ids text[]`                      |
+| `signal_sets`           | Curated cross-category groupings with stable `id`, `name`, optional `description`, and `signal_ids uuid[]`                      |
 | `books`                 | Bibliographic records with title, authors, cover, link and exactly one required `signal_set_id`                                 |
 | `signal_set_statistics` | One lifetime `delivery_count` counter per set; every successful signals-page request counts once                                |
 | `signal_proposals`      | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved              |
@@ -171,7 +171,7 @@ Because reporter details may become public alongside a published signal, the sub
 
 ## Signal taxonomy and provenance
 
-Signals and proposals use **one** required `category` from PostgreSQL `signal_primary_category` (13 problem classes) and a nonempty `areas` array from PostgreSQL `signal_area` (23 review surfaces). `cross-cutting` must stand alone. The separate TypeScript enum `SignalCategoryCode` defines three-letter public prefixes and `signalCategoryCodeByCategory` maps canonical category slugs to codes; this PR deliberately does not generate numbered IDs. Technology facets remain open `text[]`; `['agnostic']` is exclusive for languages/frameworks.
+Signals and proposals persist **one** required three-letter `category` from `SignalCategoryCode` (13 problem classes) and a nonempty `areas` array from PostgreSQL `signal_area` (23 review surfaces). `cross-cutting` must stand alone. PostgreSQL generates each published signal's UUID and per-category numeric index. Human-readable `code` is computed and never persisted. Technology facets remain open `text[]`; `['agnostic']` is exclusive for languages/frameworks.
 
 Legacy catalog metadata (`legacyId`, `basis`, `conversationContext`, `catalogVersion`) is omitted from the database. The separate historical Markdown catalog is not edited. Optional self-reported AI model metadata does not constitute verified model provenance.
 
@@ -227,7 +227,7 @@ npm run app:build
 npm run db:generate
 ```
 
-The old Art migrations have been removed. **Never run `db:push` against an existing Art database**. Generate a reviewed initial migration for a new, empty Iron Bro PostgreSQL database. The schema changes and helper do not implement OAuth, MCP endpoints or billing webhooks, and no live database has been modified.
+Generate a reviewed Drizzle baseline for the new empty Iron Bro PostgreSQL database; do not use an older schema as a compatibility target. The schema changes and helper do not implement OAuth, MCP endpoints or billing webhooks, and no live database has been modified.
 
 ## Per-signal statistics
 
@@ -235,32 +235,32 @@ The old Art migrations have been removed. **Never run `db:push` against an exist
 
 ### Existing databases
 
-The migrations folder currently has no Drizzle baseline. For an **existing Iron Bro database with the prior six-table schema**, apply `scripts/migrateSignalStatistics.sql` once, followed by the included aggregate backfill. The script refuses to silently guess the original meanings of ambiguous legacy `NULL` values on checked rows. Resolve such rows explicitly before migration. For a **fresh database**, generate the full initial Drizzle migration from the current schema (`npm run db:generate`); do not apply the existing-database delta on an empty database. Do not mix the one-off SQL delta with a newly generated initial baseline on the same database.
+**Fresh schema only:** generate a complete Drizzle baseline from the current tables (`npm run -w @iron-bro/db db:generate`), review and apply it to the empty PostgreSQL instance, then install the trigger allocator described in [the bootstrap runbook](scripts/README.signal-identity.md). Historical one-off SQL deltas are not part of the new schema initialization.
 
 Public statistics suppress all results for signals with fewer than 10 deliveries and individual buckets with fewer than 5 reports. Suppressed buckets are unknown rather than zero. These are basic privacy guardrails, not a guarantee of anonymity.
 
 ## Reporter profiles, account linkage and privacy
 
-`reporter_profiles` stores one opt-in, self-reported contributor profile per authenticated user (`user_id` PK/FK), with name, LinkedIn URL and `show_on_leaderboard` (false unless explicitly selected). A profile is separate from OAuth identity. New proposals carry `attributeToMyAccount` in the MCP request, never a caller-supplied user ID or name. The server sets `signal_proposals.reporter_user_id` only for affirmative, explicit per-submission consent and only when a profile exists; otherwise NULL. The old `signal_proposals.submitted_by_user_id` column is removed, with **no historical identity backfill**. `signals.reporter_user_id` is available for future moderation to copy a consented profile link. Both nullable FKs point to reporter profiles and become NULL if the profile is removed. Legacy `reporter` JSONB on published signals and proposals remains for historical attributed records; new MCP proposals leave that field NULL. Ranking should use approved published signals with `show_on_leaderboard=true`; a stored account link alone never implies permission to list a person publicly.
+`reporter_profiles` stores one opt-in, self-reported contributor profile per authenticated user (`user_id` PK/FK), with name, LinkedIn URL and `show_on_leaderboard` (false unless explicitly selected). A profile is separate from OAuth identity. New proposals carry `attributeToMyAccount` in the MCP request, never a caller-supplied user ID or name. The server sets `signal_proposals.reporter_user_id` only for affirmative, explicit per-submission consent and only when a profile exists; otherwise NULL. `signals.reporter_user_id` is available for future moderation to copy a consented profile link. Both nullable FKs point to reporter profiles and become NULL if the profile is removed. The optional `reporter` JSONB field supports explicit editorial attribution; new MCP proposals leave it NULL. Ranking should use approved published signals with `show_on_leaderboard=true`; a stored account link alone never implies permission to list a person publicly.
 
 `get_signals` and `get_signals_premium` return `hasReporterProfile`, and blocked Free responses include it under the canonical `REPORT_REQUIRED` details. The profile MCP tools do not accept a user ID. The separate internal `GET/POST/PATCH /api/user/reporter-profile` account API is **server-to-server only**, protected by the trusted internal service key and authenticated account ID; it must not be called by browser code or exposed to unauthenticated clients. A direct browser-facing route needs verified end-user sessions before it can be enabled. Keep user IDs, request payloads and raw DB exceptions out of application logs. HTTP metadata, access logs, infrastructure telemetry, historical rows and backups may still correlate submissions; do not promise absolute anonymity. Reconcile data retention separately.
 
-For an existing installation, apply the reviewed one-off SQL delta `scripts/migrateReporterProfiles.sql` exactly once, after ensuring the account tables exist; it creates the profile table, adds both nullable FKs and removes the old submitter ID column inside one transaction. For a fresh database, generate the complete initial Drizzle schema instead and do not apply the one-off delta. Existing databases require a reviewed schema migration (`db:generate` / reviewed migration deployment); do **not** migrate old submitter IDs into reporterUserId because historical consent is not established. Do not rely on `db:push` against a production database without reviewing the destructive drop of the old column.
+On the new empty database, `reporter_profiles` and its foreign keys are created by the initial Drizzle schema baseline. Do not run historical one-off migration scripts as part of fresh initialization.
 
 ### Hall of Fame public projection
 
-`reporter_profiles.public_id` is an independent opaque UUID for shareable profile URLs, with a unique index. It is **not** the account's `users.id`. Public `GET /api/visitor/reporters` ranks consenting `show_on_leaderboard=true` profiles by the count of existing published `signals.reporter_user_id` links descending, with public ID as deterministic tie-breaker. `GET /api/visitor/reporters/:id` returns a public profile plus a bounded page of its published signals. Both routes hide non-consenting profiles entirely, include no raw user IDs, and never backfill a legacy `reporter` name into an account link. The approved-signal publication flow must explicitly copy the consented FK from the moderated proposal. Profiles are self-reported and should not display verification badges until an actual verification process exists.
+`reporter_profiles.public_id` is an independent opaque UUID for shareable profile URLs, with a unique index. It is **not** the account's `users.id`. Public `GET /api/visitor/reporters` ranks consenting `show_on_leaderboard=true` profiles by the count of existing published `signals.reporter_user_id` links descending, with public ID as deterministic tie-breaker. `GET /api/visitor/reporters/:id` returns a public profile plus a bounded page of its published signals. Both routes hide non-consenting profiles entirely, include no raw user IDs, The approved-signal publication flow must explicitly copy the consented FK from the moderated proposal. Profiles are self-reported and should not display verification badges until an actual verification process exists.
 
 ## Curated signal sets
 
-`signal_sets` stores a lightweight named collection of references to published `signals.id` values, regardless of category. Its only fields are `id`, `name`, and `signal_ids` (a PostgreSQL text array). A set may have zero signals; the same signal can belong to multiple sets. Duplicated IDs do not duplicate rows in retrieval.
+`signal_sets` stores a lightweight named collection of references to published `signals.id` values, regardless of category. Its only fields are `id`, `name`, and `signal_ids` (a PostgreSQL UUID array). A set may have zero signals; the same signal can belong to multiple sets. Duplicated IDs do not duplicate rows in retrieval.
 
 **Integrity trade-off:** PostgreSQL arrays cannot enforce a foreign key on each element. Curators must check that every ID exists in `signals` before writing a set; read paths resolve membership through `signals`, so missing IDs are never returned as signal records. Deleting a signal does not clean existing arrays automatically. Reconcile set membership on catalog changes.
 
-Apply `scripts/migrateSignalSets.sql` to existing databases or use the canonical `db:push` workflow for fresh schemas; do not apply both. Set data is editorially managed, not editable by anonymous public or MCP clients.
+For the empty database, the reviewed Drizzle baseline creates `signal_sets.signal_ids` as `uuid[]`; no legacy set migration is performed. Apply the [fresh identity bootstrap](scripts/README.signal-identity.md) after creating the tables. Set data is editorially managed, not editable by anonymous public or MCP clients.
 
 Public `GET /api/visitor/sets` and read-only MCP `get_sets` return IDs, names, and nullable descriptions. Public signal listing and Free/Premium MCP `get_signals` accept `category`, `area`, `setId`, or their intersection. The MCP backend rejects requests with neither, binds cursors to set selection, and retains its ordinary reporting and entitlement rules.
 
-### Category/area schema migration (pending editorial backfill)
+### Category codes and new signal authoring
 
-The canonical Drizzle definitions now use one required category and one or more areas for both `signals` and `signal_proposals`. This is intentionally **not an in-place, automatically safe migration** of an existing populated database. The legacy `categories` array does not determine one uniquely correct category or the locations to inspect. Do not run `db:push` to drop or overwrite old columns. First create and review an editorial mapping for each existing record, backfill the new columns in a transactional migration, validate membership and only then remove legacy columns/enum types. No production SQL was executed in this PR. The Markdown catalog is unchanged; it requires its own reviewed classification before importing.
+New signal documents are not restricted by the format of the historical Markdown corpus. The model accepts one of the 13 three-letter category codes and a nonempty independent array of review areas. A published INSERT receives a PostgreSQL-generated UUID and category-local positive index; the human-readable code is computed rather than stored. PR #85 will adapt the catalog's authoring objects to this contract.

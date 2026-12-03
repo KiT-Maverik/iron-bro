@@ -1,9 +1,9 @@
 import { sql } from 'drizzle-orm';
-import { check, pgTable, text } from 'drizzle-orm/pg-core';
+import { check, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 
 /**
  * A curated cross-category set of existing signal IDs.
- * Membership is intentionally a PostgreSQL text array; its elements cannot
+ * Membership is intentionally a PostgreSQL UUID array; its elements cannot
  * individually carry foreign keys. Readers always resolve through signals.
  */
 export const SignalSets_Table = pgTable(
@@ -13,10 +13,10 @@ export const SignalSets_Table = pgTable(
         name: text('name').notNull(),
         /** Legacy sets may not yet have an editorial description. */
         description: text('description'),
-        signalIds: text('signal_ids')
+        signalIds: uuid('signal_ids')
             .array()
             .notNull()
-            .default(sql`ARRAY[]::text[]`),
+            .default(sql`ARRAY[]::uuid[]`),
     },
     (table) => [
         check('signal_sets_id_nonempty', sql`length(btrim(${table.id})) > 0`),

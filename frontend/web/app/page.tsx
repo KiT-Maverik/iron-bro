@@ -1,11 +1,35 @@
+import type { Metadata } from 'next';
+import { getSiteOrigin } from '../seo/siteOrigin';
+import { homeStructuredData, serializeStructuredData } from '../seo/structuredData';
 import { homePageContent as content } from '../content/home.content';
 import { CopyAgentPromptButton } from './_components/CopyAgentPromptButton';
 import { SiteFooter, SiteHeader } from './_components/SiteChrome';
 import styles from './page.module.css';
 
+export const metadata: Metadata = {
+    title: content.seo.title,
+    description: content.seo.description,
+    ...(getSiteOrigin() ? { alternates: { canonical: '/' } } : {}),
+    openGraph: {
+        title: content.seo.openGraph.title,
+        description: content.seo.openGraph.description,
+        type: 'website',
+        ...(getSiteOrigin() ? { url: '/' } : {}),
+    },
+    twitter: {
+        card: 'summary',
+        title: content.seo.openGraph.title,
+        description: content.seo.openGraph.description,
+    },
+};
+
 export default function HomePage() {
+    const structuredData = homeStructuredData();
     return (
         <div className={styles.site}>
+            {structuredData && (
+                <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(structuredData) }} />
+            )}
             <SiteHeader />
 
             <main id={content.hero.id}>

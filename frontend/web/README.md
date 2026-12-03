@@ -10,7 +10,7 @@ App Router metadata conventions:
 | URL            | Implementation    | Purpose                                                                    |
 | -------------- | ----------------- | -------------------------------------------------------------------------- |
 | `/robots.txt`  | `app/robots.ts`   | Permit public crawling; exclude the authenticated MCP transport `/api/mcp` |
-| `/sitemap.xml` | `app/sitemap.ts`  | Canonical public pages and real published signal detail URLs               |
+| `/sitemap.xml` | `app/sitemap.ts`  | Canonical public pages and published signal, book, and set detail URLs               |
 | `/llms.txt`    | `public/llms.txt` | Compact Markdown guide to the human pages and agent JSON discovery         |
 | `/icon.svg`    | `app/icon.svg`    | Site icon (Next.js metadata file convention)                               |
 
@@ -38,20 +38,15 @@ The sitemap always includes `/`, `/qa`, `/signals` when the web origin is
 valid. When `NEXT_PUBLIC_API_BASE_URL` points to a reachable public Express
 backend, the sitemap walks the **canonical public `listSignals` API** across
 the 22 categories with its 50-record cursor pages, deduplicates cross-category
-IDs, and adds `/signals/{id}` for **only published DB records**. It refreshes
+IDs, and adds `/signals/{id}` for **only published DB records**. Public book and signal-set APIs also supply `/library/{slug}` and `/sets/{id}` URLs; the opt-in reporter API supplies public Hall of Fame profiles. It refreshes
 hourly. An unavailable backend or unconfigured API origin leaves just the
 stable static pages; it never substitutes Markdown draft records or MSW
 fixtures. The current sitemap supports up to 50,000 URLs; growth beyond that
 needs a sitemap split.
 
-Root/homepage, Q&A, catalog and individual signal pages have canonical and
-social metadata. Signal detail titles currently use stable IDs because the
-page loads the body via client-side TanStack Query; server-rendering actual
-published titles/summaries is a separate SEO improvement, not a claim of this PR.
+The homepage is already a statically rendered Server Component. It has a page-specific canonical URL and safe WebSite/Organization JSON-LD. Record pages use the published book/set/signal title and description in server-generated metadata and return a real 404 for unknown records. The root layout intentionally has no canonical URL of its own, so children cannot accidentally inherit `/`. Production with a configured site origin is indexable; previews remain `noindex`.
 
-Run the focused checks with `npm run -w @iron-bro/web test:seo`, followed by
-TypeScript check, lint and Next.js build. Verify the four URLs and the
-generated HTML metadata on the actual target deployment.
+Run `npm run -w @iron-bro/web test:seo`, followed by typecheck, lint and the Next.js build. Against a deployed **production** site with a reachable public Express backend, run `SEO_SMOKE_BASE_URL=https://your-site npm run -w @iron-bro/web test:seo:smoke`. To check detail HTML too, set `SEO_SMOKE_SIGNAL_PATH`, `SEO_SMOKE_BOOK_PATH`, and `SEO_SMOKE_SET_PATH` to real published URLs. This makes HTTP requests and inspects raw HTML without executing JavaScript.
 
 ## Development API mocking (MSW)
 
@@ -74,8 +69,7 @@ need to start the backend. Avoid invoking `next dev` directly after a clean
 checkout: that bypasses the required workspace build.
 The example API URL is required because the existing public API client builds
 absolute URLs before calling `fetch`; MSW intercepts the outgoing requests.
-When `NEXT_PUBLIC_ENABLE_MSW` is absent or not `true`, requests go to the real
-Express backend. Production builds ignore this flag entirely.
+When `NEXT_PUBLIC_ENABLE_MSW` is absent or not `true`, requests go to the real Express backend. Production builds ignore this flag entirely. During local browser-MSW development, server-side catalog prefetch is intentionally skipped because the worker cannot intercept Node.js HTTP requests; the normal client hooks load the mock fixtures.
 
 - `mocks/handlers.ts` implements category/limit/cursor filtering, full signal
   details and the same 400/404 JSON errors as the public API.
@@ -106,10 +100,9 @@ The human-facing catalog has two routes:
 - `/signals?category=architecture` — category-filtered public signal summaries and cursor pagination
 - `/signals/{id}` — public signal details, with problem, detection, consequences, possible remediation, exceptions, applicability, attribution and supporting publications when available
 
-These pages use `useListSignals` and `useGetSignal` from
-`@iron-bro/api-hooks/endpoints/visitor/signals` inside a shared client-side
-TanStack Query provider. They call the existing `@iron-bro/api` public clients,
-which validate responses against `@iron-bro/contracts/api`. The category list is
+All public catalog pages (`/signals`, `/library`, `/sets` and their detail routes) prefetch published data inside Next.js Server Components using the **same canonical query keys and fetch functions** as the browser hooks. A request-scoped `QueryClient` transfers those results via `dehydrate` and `HydrationBoundary`, allowing the first HTML response to contain headings, records, and links without client-side API calls. TanStack Query retains subsequent pagination, filter navigation, cache updates, and retries. Server public HTTP fetches are revalidated every 300 seconds; the browser has its own independent stale-time policy. Pages call the separate Express backend via `@iron-bro/api` only; no DB access or credentials are exposed through Next.js.
+
+The shared public API clients validate responses against `@iron-bro/contracts/api`. The category list is
 derived from the same Zod enum that validates the public list endpoint; no
 independent category registry is maintained by the frontend.
 
