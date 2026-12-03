@@ -38,6 +38,16 @@ Book signal membership is represented by `books.signal_set_id` →
 
 The current database is empty. Generate and apply the canonical Drizzle schema only to a new PostgreSQL database. Do not apply legacy migration/backfill scripts. No live import is performed by this repository change.
 
+**Safe database startup:** `db:init:fresh` checks the target database schema is empty **before**
+running Drizzle `db:push`; it refuses any pre-existing tables, views, sequences,
+enums or routines without modifying them. `db:start` initializes only an
+empty local database; subsequent starts verify the existing schema without
+running `db:push`. `db:verify` performs read-only checks against every
+table exported by the **canonical Drizzle schema** (automatically including
+new tables) and checks the required custom SQL triggers. A partially
+initialized database fails closed and requires explicit recovery, never
+automatic destructive schema modification.
+
 ## Set-specific review analytics
 
 `signal_deliveries.signal_set_id` is a nullable foreign key to `signal_sets`,

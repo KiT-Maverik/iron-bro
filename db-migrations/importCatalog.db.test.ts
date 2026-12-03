@@ -10,6 +10,10 @@ import pg from 'pg';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from '../shared/db/src/tables/index.restricted.js';
 import { importReviewedCatalog } from './importCatalog.js';
+import {
+    requiredDrizzleTableNames,
+    verifyDatabaseTables,
+} from '../shared/db/scripts/verifyDatabaseTables.js';
 
 const connectionString = process.env.IRON_BRO_TEST_DATABASE_URL;
 const dbPackageRoot = fileURLToPath(new URL('../shared/db/', import.meta.url));
@@ -18,6 +22,7 @@ const bootstrapSql = readFileSync(
     'utf8',
 );
 const verifySql = readFileSync(new URL('../shared/db/scripts/verifyDatabaseReady.sql', import.meta.url), 'utf8');
+const preflightSql = readFileSync(new URL('../shared/db/scripts/assertFreshDatabase.sql', import.meta.url), 'utf8');
 
 function generateActualSchema(): string[] {
     const output = mkdtempSync(join(tmpdir(), 'iron-bro-catalog-drizzle-'));
@@ -166,17 +171,38 @@ test(
         try {
             await client.query('CREATE SCHEMA "' + tempSchema + '"');
             await client.query('SET search_path TO "' + tempSchema + '", public');
+            // Empty schema is eligible for a fresh bootstrap (no writes).
+            await client.query(preflightSql);
+            assert.ok(requiredDrizzleTableNames.includes('books'));
+            assert.ok(requiredDrizzleTableNames.includes('review_web_sessions'));
             for (const statement of generateActualSchema()) {
                 await client.query(statement.replaceAll('"public".', '"' + tempSchema + '".'));
             }
             await client.query(bootstrapSql);
+            await verifyDatabaseTables(client);
             await client.query(verifySql); // freshly initialized schema is complete
+            await assert.rejects(client.query(preflightSql), /Fresh Drizzle bootstrap requires an empty database schema/);
+            // A required table previously omitted from the small SQL allowlist
+            // must fail readiness, without actually destroying a populated table.
+            await client.query('CREATE SCHEMA "' + tempSchema + '_broken"');
+            await client.query('SET search_path TO "' + tempSchema + '_broken", public');
+            for (const statement of generateActualSchema()) {
+                await client.query(statement.replaceAll('"public".', '"' + tempSchema + '_broken".'));
+            }
+            await client.query(bootstrapSql);
+            await verifyDatabaseTables(client);
+            await client.query('DROP TABLE books CASCADE');
+            await assert.rejects(verifyDatabaseTables(client), /missing Drizzle tables: books/);
+            await client.query('SET search_path TO "' + tempSchema + '", public');
+            await client.query('DROP SCHEMA "' + tempSchema + '_broken" CASCADE');
             await exerciseOwnerConstraints(client);
             const partialSchema = 'partial_schema_' + randomUUID().replaceAll('-', '');
             await client.query('CREATE SCHEMA "' + partialSchema + '"');
             await client.query('CREATE TABLE "' + partialSchema + '".users (id uuid PRIMARY KEY)');
             await client.query('SET search_path TO "' + partialSchema + '"');
+            await assert.rejects(verifyDatabaseTables(client), /Incomplete Iron Bro database/);
             await assert.rejects(client.query(verifySql), /Incomplete Iron Bro database/);
+            await assert.rejects(client.query(preflightSql), /Fresh Drizzle bootstrap requires an empty database schema/);
             await client.query('SET search_path TO "' + tempSchema + '", public');
             await client.query('DROP SCHEMA "' + partialSchema + '" CASCADE');
             const db = drizzle(client, { schema });
@@ -381,6 +407,7 @@ test(
                 ),
                 /Conflicting publication URL identity in batch: collision-first and collision-second/,
             );
+            await verifyDatabaseTables(client);
             await client.query(verifySql); // normal restart after persisted signals is read-only
             assert.deepEqual(new Set(sources.rows.map((row) => row.type)), new Set(['book', 'article']));
             assert.equal(after['clean-code-1e'], before, 'slug upsert must preserve original DB-owned UUID');

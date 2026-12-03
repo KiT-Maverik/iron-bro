@@ -72,6 +72,11 @@ jobs:
                   IRON_BRO_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/iron_bro_ci
               run: npm run -w @iron-bro/db test && npm exec -- tsx --test db-migrations/importCatalog.db.test.ts
 
+            - name: Verify complete Drizzle schema and custom triggers
+              env:
+                  DATABASE_URL: postgresql://postgres:postgres@localhost:5432/iron_bro_ci
+              run: npm run -w @iron-bro/db db:verify
+
             - name: Run full workspace test suite
               run: npm test
 

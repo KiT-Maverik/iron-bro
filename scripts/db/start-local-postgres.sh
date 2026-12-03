@@ -44,6 +44,8 @@ THEN 'existing' ELSE 'empty' END;")"
 
 if [[ "$SCHEMA_STATE" == "empty" ]]; then
   echo "Initializing an entirely fresh Iron Bro database..."
+  # Guard the *actual* Drizzle DATABASE_URL target before any schema write.
+  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT_DIR/shared/db/scripts/assertFreshDatabase.sql"
   DATABASE_URL="$DATABASE_URL" npm run db:push --workspace=@iron-bro/db
   docker exec -i "$CONTAINER_NAME" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 \
     < "$ROOT_DIR/shared/db/scripts/installSignalIndexAllocation.sql"
@@ -54,8 +56,7 @@ else
   exit 1
 fi
 
-docker exec -i "$CONTAINER_NAME" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 \
-  < "$ROOT_DIR/shared/db/scripts/verifyDatabaseReady.sql"
+DATABASE_URL="$DATABASE_URL" npm run db:verify --workspace=@iron-bro/db
 
 echo "Local PostgreSQL is ready."
 echo "DATABASE_URL=$DATABASE_URL"
