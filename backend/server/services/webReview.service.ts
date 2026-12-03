@@ -3,7 +3,7 @@ import { and, desc, eq, gt } from 'drizzle-orm';
 import { ReviewSessions_Table, Subscriptions_Table } from '@iron-bro/db/restricted';
 import { db } from '../lib/postgres.js';
 import { McpHttpError } from './mcp/mcp.errors.js';
-import { getReviewSession } from './mcp/reviewSession.service.js';
+import { getReviewSession, requireNoPendingFreeDelivery } from './mcp/reviewSession.service.js';
 import { requireActivePremium } from './mcp/reviewProfile.service.js';
 
 export async function hasActivePremium(userId: string) {
@@ -97,6 +97,7 @@ export async function cancelReview(reviewSessionId:string,userId:string) {
         )).for('update').limit(1);
         if(!row) throw new McpHttpError(404,'REVIEW_NOT_FOUND','Review not found');
         if(row.status==='completed') throw new McpHttpError(409,'REVIEW_CLOSED','A completed review cannot be cancelled');
+        if(row.status==='open') await requireNoPendingFreeDelivery(tx, row.id);
         if(row.status==='open') await tx.update(ReviewSessions_Table).set({status:'cancelled'})
             .where(eq(ReviewSessions_Table.id,row.id));
     });

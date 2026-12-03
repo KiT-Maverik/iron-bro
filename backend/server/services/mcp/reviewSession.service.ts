@@ -71,6 +71,19 @@ export async function getReviewSession(input: GetReviewSession_Input, userId: st
         : await db.transaction(async (tx) => loadMetrics(tx, row.id));
     return GetReviewSession_Output_Schema.parse({ review: summary(row, metrics) });
 }
+/** A Free delivery must remain reportable until the owner explicitly finishes its disclosure. */
+export async function requireNoPendingFreeDelivery(
+    executor: Parameters<Parameters<typeof db.transaction>[0]>[0],
+    reviewSessionId: string,
+) {
+    const [pending] = await executor.select({ id: SignalDeliveries_Table.id }).from(SignalDeliveries_Table)
+        .where(and(eq(SignalDeliveries_Table.reviewSessionId, reviewSessionId),
+            eq(SignalDeliveries_Table.isPremium, false), eq(SignalDeliveries_Table.isReported, false)))
+        .limit(1);
+    if (pending) throw new McpHttpError(409, 'REPORT_REQUIRED',
+        'Report the pending Free signal delivery before completing or cancelling this review');
+}
+
 export async function completeReviewSession(input: CompleteReviewSession_Input, userId: string) {
     return db.transaction(async (tx) => {
         const [row] = await tx.select().from(ReviewSessions_Table).where(and(
@@ -81,6 +94,7 @@ export async function completeReviewSession(input: CompleteReviewSession_Input, 
         if (row.status === 'completed') {
             return GetReviewSession_Output_Schema.parse({ review: summary(row, row.resultsSnapshot as Metrics) });
         }
+        await requireNoPendingFreeDelivery(tx, row.id);
         const metrics = await loadMetrics(tx, row.id);
         const [finished] = await tx.update(ReviewSessions_Table).set({
             status: 'completed', completedAt: new Date(), resultsSnapshot: metrics,

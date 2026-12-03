@@ -55,19 +55,17 @@ Primary files to inspect:
 
 Current get_signals and get_signals_premium perform category/area/setId intersection, optional architecture/stack filtering, keyset cursor pagination, and expose requestId, signals, pagination, hasReporterProfile, isPremium. Premium entitlement is checked server-side. The main MCP server instructions are Markdown loaded by serverInstructions.ts. Do not duplicate multi-paragraph policy in every tool description.
 
-## 2. Canonical data model and migration
+## 2. Canonical data model (fresh database)
 
 Use the following **semantic model** (rather than introducing both "Review Run" and "Review Session" as redundant product entities):
 
 - review_sessions (NEW logical product entity): one long-lived, multi-delivery review (e.g. a developer/CI run), owned by an authenticated user, optional reviewProfileId and a profile snapshot, name/description if supplied, status, visibility, timestamps, share capability, optional scoring-policy version/metadata.
-- signal_deliveries (RENAMED existing review_sessions): one successful batch of signals with its own **requestId**, owner, isPremium at delivery, isReported, context/report metadata, optional reviewSessionId pointing to the *logical* review, optional set attribution and source/selection snapshot.
-- review_checks (EXISTING atomic checks): one signal/check for one delivery, with all current checkStatus/finding/userVerdict/fixStatus/signalFeedback/privacy semantics preserved. Rename FK/references to signalDeliveryId but retain a backward-compatible report requestId wire field.
+- signal_deliveries (delivery entity in the new schema): one successful batch of signals with its own **requestId**, owner, isPremium at delivery, isReported, context/report metadata, optional reviewSessionId pointing to the *logical* review, optional set attribution and source/selection snapshot.
+- review_checks (atomic checks): one signal/check for one delivery, with all current checkStatus/finding/userVerdict/fixStatus/signalFeedback/privacy semantics preserved. Rename FK/references to signalDeliveryId but retain a backward-compatible report requestId wire field.
 - review_profiles (NEW, Premium): owner, UUID id, name, optional description, partial filter config, optional default sample mode/size, schema/config revision or updatedAt; timestamps. PRIVATE by default. May be reused across different repositories.
 - private signal sets: extend existing signal_sets to support curated public vs owner-private collections or add a separate owner-managed table with resolved membership. Existing public set IDs and book relations MUST continue working.
 
-Migration **must preserve** existing review delivery UUIDs (now signal_deliveries.id), existing report/check rows, issued counts and user ownership. Legacy deliveries MUST NOT be automatically claimed to belong to a new logical review; allow nullable signal_deliveries.reviewSessionId for legacy/standalone reads. Migrate review_checks FK safely; preserve unique delivery/signal identity and partial Free blocking constraint, now scoped to signal_deliveries. Maintain old requestId wire semantics to avoid breaking current agents. Update report-statistics, set attribution, all DB foreign keys and joins, types, scripts and tests.
-
-Plan a forward-only migration with preflight/backup notes and a deploy-safe strategy (avoid renaming away tables before compatible code is deployed if environments require rollout). Do not silently drop history, orphan checks, convert unknown results to not-found, or re-count historic issuance statistics. Existing review-check first-write-wins and report reconciliation remain transactional. SQL constraints/indexes: owner access, session/delivery FK, unique pending Free delivery per user, unique check per delivery/signal, efficient owner/session/timestamp queries, private-set membership integrity. Prefer robust member relations/FKs for new mutable sets rather than fragile orphanable ID arrays. Document migration/rollback and tests.
+No database exists yet. Create these tables directly from the canonical Drizzle schema when the database is initialized. Do not add SQL upgrade scripts or legacy-data migrations.
 
 A logical review can have many deliveries and repeated *signal IDs across different deliveries*; retain both observations. Within one delivery a signal ID is unique. Aggregate statistics must define whether they count issued checks vs unique signals; show both when useful, never silently equate them.
 
@@ -233,9 +231,9 @@ No raw SQL errors, account IDs or secret tokens in public errors. For authorizat
 
 The implementing agent MUST cover at least these checks:
 
-### Data/migration
-- [ ] Existing delivery UUID and report(requestId) remain valid after migration; historic check records and counts preserved.
-- [ ] Existing public set/books and aggregate stats remain valid; legacy ungrouped deliveries do not gain fake sessions.
+### Fresh database
+- [ ] Drizzle schema creates the current tables directly without a legacy SQL migration.
+- [ ] New deliveries and report(requestId) work with a fresh empty database; public sets and aggregate statistics have correct foreign keys.
 - [ ] Free one-pending-unreported-delivery invariant still enforced under concurrency across tools.
 - [ ] No namespace confusion between new review_sessions IDs and signal_deliveries IDs.
 
@@ -283,7 +281,7 @@ Use existing test runner/tooling (node:test, Zod, Drizzle, backend route tests a
 ## 13. Delivery plan for the implementing agent
 
 Suggested logical work packages *inside this same Draft PR*:
-1. Database semantic migration, types, tests.
+1. Fresh database schema, types, tests.
 2. Pure Review Profile resolver + MCP contract documentation/tests.
 3. Profile persistence, auth, CRUD and profile-aware standard signal delivery.
 4. Logical review tools, endpoints, lifecycle, reporting aggregation and link-only access.
@@ -295,7 +293,7 @@ Review branch conflicts and current develop HEAD first; do not blindly copy old 
 
 ## 14. Explicit design decisions / guardrails
 
-1. **One logical Review Session; rename old per-delivery review_sessions to signal_deliveries.** Do not create simultaneous Review Run and Review Session entities with overlapping meaning.
+1. **One logical Review Session; model per-delivery records as signal_deliveries.** Do not create simultaneous Review Run and Review Session entities with overlapping meaning.
 2. **Selection responsibility remains with the caller.** Iron Bro reports only what was requested/checked.
 3. **Review Profiles = Premium partial defaults, never hard constraints.** Scalar inline fields replace, array inline values XOR-toggle, and profile persistence never changes from read calls.
 4. **Conditional effectiveFilters response:** only reviewProfileId + explicitly present projectContext.
@@ -303,5 +301,5 @@ Review branch conflicts and current develop HEAD first; do not blindly copy old 
 6. **Free** may create and share a single unlisted review but may not list account-wide history. **Premium** may use private reviews, history, profiles, sampling and private sets.
 7. **Premium privacy persists on lapse**, without conversion to public access.
 8. **No new MCP signal-index tool.** Reuse HTTP index/list API where appropriate.
-9. **Preserve consent, Free reporting, historical data, exact source taxonomy and privacy boundaries.**
+9. **Preserve consent, Free reporting, exact source taxonomy and privacy boundaries.**
 10. **This RFC itself must not be mistaken for working functionality.** Implement and verify before merging.

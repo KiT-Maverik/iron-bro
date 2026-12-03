@@ -1,78 +1,46 @@
-# Review Sessions v2 — integration, migration, privacy, CI
+# Review Sessions v2 — fresh-database operations, privacy and CI
 
-> Scope: PR #84. Do not deploy this migration or expose the owner dashboard until the full CI suite and migration rehearsal have passed.
+> Scope: PR #84. The Iron Bro database has **never been created**. No data migration or backfill is required or permitted for this change. The tables are defined by the current Drizzle schema and will be initialized for the first time when the application is deployed.
 
-## Domain and report identity
+## Domain and reporting identity
 
-- Existing `review_sessions` were **deliveries**, not durable reviews. The forward migration **renames** that table to `signal_deliveries`; it does not copy, truncate, or regenerate identifiers. `review_checks.review_session_id` becomes `signal_delivery_id` with the existing foreign key preserved. **MCP `requestId` remains the old UUID**. Previously sent reports are not invalidated.
-- New `review_sessions` represents one authenticated owner's lifecycle across many deliveries. Its `reviewSessionId` is **not** a `requestId`. An unknown, unauthorized, cancelled or completed UUID cannot create another review.
-- New `review_profiles`, `private_signal_sets`, `private_signal_set_members`, `review_ci_tokens`, `review_web_login_codes`, and `review_web_sessions` are owner-scoped. Public curated `signal_sets` and their delivery counts remain separate.
-- Review Profiles hold partial defaults. Scalars (`category`, `area`, `setId`, `size`) replace saved values. Each inline array is a **symmetric-difference toggle (XOR)** of its saved array; omit a facet to inherit; `[]` toggles nothing; `withheld` is a scalar disclosure sentinel, not an array member. The expanded `effectiveFilters` is included **only** when `reviewProfileId` and an explicit `projectContext` object are both supplied. Effective query and profile revision bind pagination cursors.
-- Free flow: every issued batch still needs a complete report before another Free batch; a fully withheld report satisfies disclosure but does not count as a passed check. Premium may omit reporting.
+- `signal_deliveries` stores one issuance of a signal batch. `requestId` identifies the delivery and is the key submitted to `report`.
+- `review_checks.signal_delivery_id` links each issued signal and its reported outcome to its delivery. `signal_deliveries.review_session_id` links that delivery to the owning logical `review_sessions` row. Consequently review results and safe aggregate statistics can be computed directly from the existing relationship; there is no separate batch-history entity or duplicate reporting ledger.
+- `review_sessions` is the logical review spanning zero or more additional deliveries after its first successful issuance. A `reviewSessionId` is never a `requestId`.
+- `review_profiles`, `private_signal_sets`, `private_signal_set_members`, `review_ci_tokens`, `review_web_login_codes` and `review_web_sessions` are owner-scoped. Public curated `signal_sets` and their issue counters remain separate.
+- A Free delivery must be completely reported before another Free delivery can be issued. A logical review with an unreported Free delivery cannot be completed or cancelled: closing it would otherwise make reporting impossible and leave the account blocked.
+- Premium reporting is voluntary; once a review is finalized, further reporting to its deliveries is rejected to preserve the final snapshot.
 
-## Manual forward migration: maintenance window required
+## Schema initialization
 
-File: `shared/db/drizzle/migrations/0000_review_sessions_forward.sql`. This is a **manual SQL migration**, not an automatically registered Drizzle journal entry. Do **not** assume `drizzle-kit push` executes this file. Do not run auto-migration against production before inspecting the explicit rename.
+- Create the database only from the current Drizzle table definitions; generate and apply the initial schema as part of the deployment workflow when a database actually exists.
+- **There is no SQL upgrade file and no compatibility plan for legacy rows.** Do not reinstate `0000_review_sessions_forward.sql`, table-renaming operations, or maintenance/rollback instructions for a nonexistent database.
+- Before first deployment validate that all declared foreign keys, the unique Free pending-delivery invariant, and issuance idempotency uniqueness constraints exist in the generated schema.
 
-1. Quiesce all issuance/reporting writes. Back up the production database and test restoring the backup; keep a rollback point. Do not run this procedure while incompatible servers continue accepting requests.
-2. Record pre-migration invariants (store results in a private operations log, without user-specific notes):
-   ```sql
-   SELECT COUNT(*) AS delivered FROM review_sessions;
-   SELECT COUNT(*) AS checks FROM review_checks;
-   SELECT COUNT(*) AS completed_deliveries FROM review_sessions WHERE is_reported;
-   SELECT COALESCE(SUM(delivery_count),0) FROM signal_set_statistics;
-   ```
-3. Run exactly once, in maintenance mode: `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/drizzle/migrations/0000_review_sessions_forward.sql`. The script wraps its own transaction and locks the old tables.
-4. Confirm equivalent counts and preserved completion/foreign-key integrity:
-   ```sql
-   SELECT COUNT(*) AS delivered FROM signal_deliveries;
-   SELECT COUNT(*) AS checks FROM review_checks;
-   SELECT COUNT(*) AS completed_deliveries FROM signal_deliveries WHERE is_reported;
-   SELECT COUNT(*) AS missing_fk FROM review_checks c
-     LEFT JOIN signal_deliveries d ON d.id = c.signal_delivery_id
-     WHERE d.id IS NULL;
-   SELECT COUNT(*) AS migrated_legacy_links FROM signal_deliveries
-     WHERE review_session_id IS NOT NULL;
-   SELECT COALESCE(SUM(delivery_count),0) FROM signal_set_statistics;
-   ```
-   `missing_fk` and `migrated_legacy_links` must be zero; other counts match step 2. All old deliveries intentionally have `review_session_id IS NULL`.
-5. Roll out matching API, MCP, and web builds, smoke-test historical `report(requestId)`, public catalog/set analytics, Free report gate, Premium retrieval and owner auth. Resume writes only once all instances run the compatible version.
+## Retry-safe signal delivery
 
-Rollback **cannot simply rename the new `review_sessions` table** if logical reviews have already been created. First quiesce writes; prefer restoring the verified pre-migration backup. Any destructive rollback of newly created reviews/profiles must be an explicit data-loss decision. Do not silently discard modern sessions.
+- Every issuance call has a caller-generated UUID `idempotencyKey`; **generate a new key for a new intentional delivery, reuse it unchanged on transport retries**. The key is scoped to the authenticated account across all four issuance tools.
+- The backend serializes calls with the same account/key, compares a fingerprint of the original request and returns the saved issued response on a replay. Reuse with different filters, mode, or logical session is rejected, never silently repurposed.
+- Issued checks and delivery/set counters are incremented once, inside the same transaction. A replay cannot consume a second Free slot or mint another logical session. The only intentionally one-time field is a newly created Free review's unlisted `sharePath`: it is not stored in the replay cache because it is a bearer secret. The owner can generate a new share link from the authenticated dashboard if the first response containing it was lost.
 
 ## Browser and sharing threat model
 
-- Public `get_sets` and public catalogs expose **no private set membership or owner profiles**. Private sets contain only already-published signal IDs; use is Premium-only, read after downgrade remains owner-private.
-- The protected dashboard starts with an authenticated MCP `create_web_login_code` call. Enter its 256-bit single-use, 10-minute code in the HTTPS `/reviews/login` form. Never place codes in URL parameters or logs. The Next.js same-origin endpoint exchanges it for an isolated 7-day `HttpOnly`, `SameSite=Lax`, secure-in-production cookie. The browser never receives the server's `IRON_BRO_INTERNAL_API_KEY` or a caller-selected user ID; browser API requests are server-proxied.
-- Free reviews are created with unlisted share capability paths; Premium reviews start private. A review created under Premium never becomes public through downgrade. Explicit share enable/rotate/disable uses a fresh random capability, stores only SHA-256 and invalidates old links. The public response contains aggregated numbers only, with no account identity, notes, project stack, profile, set membership, company or repo material, and carries `Cache-Control: no-store` and `noindex`.
-- Keep MCP login codes, one-time share links, and CI tokens out of committed source, console logs and prompt/report text.
+- Public `get_sets` and catalog APIs expose no private set membership or owner profiles. Private sets contain only already-published signal IDs; Premium is required to select from them, and owner read remains private after downgrade.
+- Dashboard login starts with MCP `create_web_login_code`; enter the 256-bit one-time code in the HTTPS `/reviews/login` form. The Next.js server exchanges it for a 7-day HttpOnly, SameSite=Lax cookie; server credentials are never exposed to the browser.
+- Free reviews receive an unlisted share link; Premium reviews are private by default and require explicit sharing. The public projection returns aggregate counters only, never reviewer identity, notes, company, project context, individual signal IDs or private set membership. Response headers disable caching and search indexing.
+- Never commit or log login codes, share URLs, CI tokens or raw report submissions.
 
-## Metric semantics and CI integration
+## Metrics and CI integration
 
-`observed-v1` score = 100 × inspected `not-found` checks / (inspected `not-found` + `suspected` checks). Zero denominator yields **null**, never 100. It is an **observed check pass rate**, not an assertion about entire repositories or uninspected files. Distinguish coverage, completion, withheld, skipped, pending, not-applicable and human-confirmed outcomes.
+`observed-v1` is **100 × inspected not-found / (inspected not-found + inspected suspected)**, or null with zero denominator. It reflects only checks actually made, not repository quality. The review's own `review_checks → signal_deliveries → review_sessions` associations are the source of its statistics. `issuedDeliveries` counts portions of signals supplied to the agent, not software patches. Granularity beyond review-wide aggregates can be added through the same linkage if it becomes useful.
 
-From an authenticated MCP account call `create_review_ci_token({reviewSessionId, expiresInDays})`, store the one-time `ibci_...` in **CI secret storage**. It authorizes only `GET /api/reviews/{reviewSessionId}/results`. It can be revoked by `revoke_review_ci_token({tokenId})`, expires by default after 30 days, and never gives write or other review access.
+Generate a review-scoped CI token via `create_review_ci_token` and store it in CI secrets. It can read only `GET /api/reviews/{reviewSessionId}/results`. A caller may opt into `scripts/ci/check-review-results.mjs` and choose thresholds. This script does not automatically run in Iron Bro's own CI.
 
-Opt-in GitHub Actions example (caller chooses thresholds):
-```yaml
-- name: Evaluate Iron Bro observed review
-  env:
-    IRON_BRO_REVIEW_API_URL: ${{ vars.IRON_BRO_REVIEW_API_URL }}
-    IRON_BRO_REVIEW_ID: ${{ vars.IRON_BRO_REVIEW_ID }}
-    IRON_BRO_CI_TOKEN: ${{ secrets.IRON_BRO_CI_TOKEN }}
-    IRON_BRO_MIN_OBSERVED_SCORE: '85'
-    IRON_BRO_MIN_CHECKED_COVERAGE: '0.7'
-    IRON_BRO_REQUIRE_NO_PENDING: 'true'
-  run: node scripts/ci/check-review-results.mjs
-```
-This opt-in script fails on incomplete/unscored reviews by default (set `IRON_BRO_ALLOW_UNSCORED=true` if deliberately allowed), unsupported metric versions or unavailable endpoints, and never logs bearer values. The script does **not** run automatically in CI of this repository and does **not** establish universal pass/fail policy.
+## Manual acceptance scenarios
 
-## Manual acceptance tests
-
-- Reuse a pre-migration `requestId`, submit a partial report, finish all six context facets + company + checks, verify Free unlocks next batch. No historical ID change.
-- Start Free `get_review_signals(reviewSessionId:"new")`; fetch and report batch; resume existing UUID; finalize; ensure subsequent delivery and report reject.
-- Create Premium Review Profile; request scalar override, XOR toggles including removing existing saved values, omitted facets, `[]`, `withheld`; verify GET did not change its revision. Verify owner vs other-owner and downgrade behavior.
-- Sample all four modes; verify candidate eligibility, no duplicates in non-regression, distinct fallback metadata and no issuance on exhausted sample.
-- Create, edit and delete a private set; try unauthorized UUID; verify public `get_sets` unchanged.
-- Complete with all outcomes withheld; score null; compare against a mixed inspected/suspected session; confirm CI policy can handle incomplete/no-score and accepts only a review-scoped nonexpired token.
-- Rotate/revoke unlisted link, verify old link fails; verify public response excludes user/company/notes/source/repository metadata. Verify one-time browser login code, logout and expired session.
+- Create the schema in a fresh Postgres database; verify delivery IDs and check/session relationships and unique constraints.
+- Issue Free and Premium signal deliveries, retry the same request with the same `idempotencyKey`, verify unchanged `requestId` and no extra delivery or counter increment.
+- Retry `reviewSessionId: 'new'` after a response is lost and confirm no additional logical review; use a fresh key to deliberately create a separate review.
+- Reuse an issuance key with different filters, mode or reviewSessionId; confirm 409 conflict without new writes.
+- Attempt to complete or cancel a Free review while its delivery is pending; verify 409 and that `report(requestId)` still works. After full reporting, closing it is allowed. Premium pending checks are still identifiable, not silently counted as passing.
+- Test sharing rotation, owner-only access, expired tokens, sampled modes, partial profile/XOR filters, and after-downgrade visibility.
