@@ -16,7 +16,11 @@ export type CatalogTransaction = Parameters<Parameters<SignalDatabase['transacti
 export type ResolvedSignalSetIds = Readonly<Record<SignalSetSlug, string>>;
 
 export function requireSetId(ids: ResolvedSignalSetIds, slug: SignalSetSlug): string {
-    if (!isSignalSetSlug(slug) || !ids[slug]) throw new Error(`Unresolved or unknown Signal Set: ${slug}`);
+    const id = ids[slug];
+    if (!isSignalSetSlug(slug) || !id ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+        throw new Error(`Unresolved or invalid Signal Set UUID: ${slug}`);
+    }
     return ids[slug];
 }
 
