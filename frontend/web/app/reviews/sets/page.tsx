@@ -1,0 +1,64 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { ReviewShell } from '../_components/ReviewShell';
+import { reviewWebFetch } from '../_lib/api';
+import type { PrivateSet } from '../_lib/types';
+import { savePrivateSet,deletePrivateSet } from '../actions';
+import styles from '../reviews.module.css';
+
+export const dynamic='force-dynamic';
+export const metadata:Metadata={title:'Private signal sets — Iron Bro',robots:{index:false,follow:false}};
+export default async function PrivateSetsPage({searchParams}:{
+    searchParams:Promise<{setId?:string;error?:string}>;
+}) {
+    const {setId,error}=await searchParams;
+    const [response,me]=await Promise.all([
+        reviewWebFetch(`/api/web/private-sets${setId?`?setId=${encodeURIComponent(setId)}`:''}`),
+        reviewWebFetch('/api/web/me'),
+    ]);
+    if(response.status===401)redirect('/reviews/login');
+    if(!response.ok)return <ReviewShell title="Private sets">
+        <p role="alert" className={styles.error}>Could not load this private collection.</p>
+    </ReviewShell>;
+    const {sets}=await response.json() as {sets:PrivateSet[]};
+    const {premium}=me.ok?await me.json() as {premium:boolean}:{premium:false};
+    const selected=setId?sets[0]:undefined;
+    return <ReviewShell title="Private signal sets"
+        subtitle="Your own curated subsets of the published Iron Bro signal catalog.">
+        {error&&<p role="alert" className={styles.error}>Operation failed. Check signal IDs, duplicates, revision and Premium entitlement.</p>}
+        <section className={styles.panel}>
+            <h2>Your sets</h2>
+            <p className={styles.hint}>Private sets are never part of the public get_sets directory.
+                They remain private when Premium ends.</p>
+            {sets.length===0&&<p>No private sets saved.</p>}
+            <div className={styles.grid}>{sets.map(set=>
+                <Link className={styles.item} key={set.id} href={`/reviews/sets?setId=${set.id}`}>
+                    <strong>{set.name}</strong><span>{set.description??'No description'}</span>
+                    <small>Revision {set.revision}{set.signalIds?` · ${set.signalIds.length} signals`:''}</small>
+                </Link>)}</div>
+            {setId&&<p><Link href="/reviews/sets">All private sets / create new</Link></p>}
+        </section>
+        <section className={styles.panel}>
+            <h2>{selected?'Edit private set':'Create private set'}</h2>
+            {!premium?<p className={styles.warning}>Premium is required to create or modify private sets.
+                Your existing sets remain available for owner-only reading.</p>
+            :<form action={savePrivateSet} className={styles.form}>
+                {selected&&<><input type="hidden" name="setId" value={selected.id}/>
+                    <input type="hidden" name="revision" value={selected.revision}/></>}
+                <label className={styles.field}>Name<input name="name" required maxLength={120} defaultValue={selected?.name??''}/></label>
+                <label className={styles.field}>Description<textarea name="description" maxLength={500} defaultValue={selected?.description??''}/></label>
+                <label className={styles.field}>Published signal IDs (one per line)
+                    <textarea name="signalIds" required defaultValue={selected?.signalIds?.join('\n')??''} rows={10}/>
+                </label>
+                <p className={styles.hint}>Saving replaces the complete set membership.
+                    Only existing published signal IDs are accepted. The set ID is usable with Premium get_signals.</p>
+                <button type="submit" className={styles.button}>{selected?'Save revision':'Create set'}</button>
+            </form>}
+            {selected&&premium&&<form action={deletePrivateSet}>
+                <input type="hidden" name="setId" value={selected.id}/>
+                <button type="submit" className={`${styles.button} ${styles.secondary}`}>Delete this private set</button>
+            </form>}
+        </section>
+    </ReviewShell>;
+}
