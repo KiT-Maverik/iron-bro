@@ -14,7 +14,10 @@ const signal = {
     detection: '- Compare changed acceptance assertions, fixtures, snapshots and removed scenarios with the base revision and the independently approved behavior or stakeholder acceptance conditions.\n- For every modified expected result, require a traceable specification/requirement decision or a demonstrated correction of a previous test error; examine whether an unintended implementation change was used as its own justification.\n- Exercise before/after behavior on representative edge cases and check whether the revised test would detect the old prohibited regression. A simultaneous test-and-code edit is a lead, not evidence of contract drift.\n- Distinguish this from CA-001 (tests initially encode an existing bug) and TE-018 (checks weakened to silence failures). Report one finding for a single underlying unauthorized contract change.',
     remediation: '- Retain stable, independently reviewed acceptance scenarios across implementation refactors.\n- When behavior intentionally changes, capture the approved new contract and update focused assertions with explicit rationale; consider protected test-data fixtures for critical behavior.',
     exceptions: '- Legitimate requirement changes warrant test changes after review.\n- Refactoring tests without changing their behavioral meaning is not an issue.',
-    supportingPublications: ['article-martinfowler-articles-tests-as-data-html', 'article-airbnb-infrastructure-accelerating-large-scale-test-migration-with-llms'],
+    supportingPublications: [
+        'article-martinfowler-articles-tests-as-data-html',
+        'article-airbnb-infrastructure-accelerating-large-scale-test-migration-with-llms',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

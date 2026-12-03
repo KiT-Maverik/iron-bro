@@ -18,5 +18,8 @@ const signal = {
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['software-engineering-at-google', 'code-complete-2e'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'software-engineering-at-google',
+    'code-complete-2e',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

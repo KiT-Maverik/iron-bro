@@ -14,7 +14,9 @@ const signal = {
     detection: '- Trace the concrete field from its producing stage through each alias, rename, transformation and generated artifact to the stage that consumes it. Record mode- and version-specific schema expectations.\n- Resolve the changed reference against the actual intermediate representation of that stage; run a representative pipeline fixture and check downstream values, not only source type-check or successful code generation.\n- Confirm that an alias is invalid for its stage before raising a finding; legitimate explicit renames across boundaries are expected. For a single root cause with CA-004, report once and use this signal for the field-identity-specific diagnosis.',
     remediation: '- Use stage-specific schemas or mapping tables, validate generated outputs and test producer-to-consumer boundaries.\n- Expose non-obvious renaming rules close to configurations and ensure agents read the correct mode-specific contract.',
     exceptions: '- Distinct names across stages are legitimate when renames are intentional and consumers reference their own stage\'s contract.\n- This is narrower than a generic multiple-sources-of-truth or producer-consumer-format issue: the focus is exact field identity along the pipeline.',
-    supportingPublications: ['article-fb-developer-tools-how-meta-used-ai-to-map-tribal-knowledge-in-large-scale-data-pipelines'],
+    supportingPublications: [
+        'article-fb-developer-tools-how-meta-used-ai-to-map-tribal-knowledge-in-large-scale-data-pipelines',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

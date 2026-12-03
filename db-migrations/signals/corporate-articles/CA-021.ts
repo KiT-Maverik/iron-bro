@@ -14,7 +14,9 @@ const signal = {
     detection: '- Verify the removed/changed symbol was part of a supported public contract, including semver, published artifact versions and any declared compatibility window.\n- Compare its before/after signatures and search known downstream consumers across repositories, deployed versions, plugins and reflective/configuration usage. Record search/index coverage and age; zero matches in one repository is not proof of zero consumers.\n- Estimate breaking impact and the project\'s approved release/migration strategy. Report a risk only when the change bypasses required compatibility assessment or actually violates a supported contract; an intentional major-version break can be valid.',
     remediation: '- Gather impacted consumer versions and references, document the compatibility/migration decision, and run targeted downstream builds where feasible.\n- Stage deprecation or coordinate migrations when evidence indicates real consumers; record known limits of the analysis.',
     exceptions: '- Breaking changes are legitimate in internal or explicitly versioned APIs when all affected consumers and policy requirements are handled.\n- A deliberately unsupported private symbol need not be retained solely for speculative compatibility.',
-    supportingPublications: ['article-netflixtechblog-beyond-api-compatibility-building-a-tool-to-measure-the-blast-radius-of-library-changes-9474f2fd4f90'],
+    supportingPublications: [
+        'article-netflixtechblog-beyond-api-compatibility-building-a-tool-to-measure-the-blast-radius-of-library-changes-9474f2fd4f90',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

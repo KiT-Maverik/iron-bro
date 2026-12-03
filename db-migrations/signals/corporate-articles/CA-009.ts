@@ -14,7 +14,10 @@ const signal = {
     detection: '- Follow the default unit-test invocation through fixtures, service constructors, API client creation and environment-variable fallbacks. Locate any path that can contact a live external service without a deliberate integration-test opt-in.\n- Execute the unit suite with outbound network access denied or with request instrumentation; verify whether calls reach production hosts, billable providers or stateful endpoints. Check that test data and real credentials are not transmitted.\n- Establish actual risk and scope before reporting. An explicitly named and isolated integration suite using dedicated sandbox accounts is not an unsafe unit-test dependency.',
     remediation: '- Inject in-memory fakes or deterministic recorded clients for ordinary unit tests; make unexpected external access fail explicitly instead of silently using ambient credentials.\n- Isolate opt-in live integration tests using test-mode endpoints, least-privilege credentials, controlled fixtures, quotas and cleanup. Verify the default unit command passes with networking disabled.\n- Prefer asserting behavior at the service boundary over mocking every implementation call; retain separate integration coverage for the real provider contract.',
     exceptions: '- Controlled live tests are valid with explicit opt-in, safe environments, ownership and cost limits.',
-    supportingPublications: ['article-youtube-watch-6tjfjhpjvh0', 'article-aietalks-talks-i-let-agents-refactor-my-codebase-for-3-weeks-then-i-read-the-code'],
+    supportingPublications: [
+        'article-youtube-watch-6tjfjhpjvh0',
+        'article-aietalks-talks-i-let-agents-refactor-my-codebase-for-3-weeks-then-i-read-the-code',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
