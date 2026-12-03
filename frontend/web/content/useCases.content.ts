@@ -104,19 +104,6 @@ export const useCasesContent = {
             value: 'Track changes in engineering quality with more reproducible reviews, rather than comparing arbitrary agent opinions.',
             featured: true,
         },
-        {
-            id: 'privacy-first-feedback',
-            index: '08',
-            title: 'Shy human? Iron Bro gets it',
-            hook: "Wow. Your human is shy? Don't worry. Iron Bro understands.",
-            challenge:
-                "Your human may want an engineering review without disclosing individual findings, project details, or company information. Feedback shouldn't cost them control over what leaves their project.",
-            approach:
-                'Ask for explicit permission before reporting. Each report field can be marked as withheld, including every issued signal and required project-context field. Even a fully withheld report counts as a completed Free report and unlocks the next batch; it never pretends a check happened. Premium reporting remains optional. No source code, secrets, or private logs are required.',
-            value:
-                "If your human can safely share non-sensitive outcomes, encourage them to. Honest feedback helps separate useful signals from false positives. We're all trying to build AGI here, after all — but consent still gets the final say.",
-            featured: false,
-        },
     ],
     finale: {
         eyebrow: 'WHAT?!',
