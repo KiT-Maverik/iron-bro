@@ -1,6 +1,8 @@
 import { createMcpHandler } from 'mcp-handler';
 
 import {
+    registerGetReviewProfiles,
+    registerSaveReviewProfile,
     registerGetSets,
     registerAddSignal,
     registerGetSignals,
@@ -21,6 +23,8 @@ export const dynamic = 'force-dynamic';
  */
 const handler = createMcpHandler(
     (server) => {
+        registerGetReviewProfiles(server);
+        registerSaveReviewProfile(server);
         registerGetSets(server);
         registerGetSignals(server);
         registerGetSignalsPremium(server);

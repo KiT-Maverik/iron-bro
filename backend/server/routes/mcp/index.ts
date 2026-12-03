@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { getReviewProfilesRouter, saveReviewProfileRouter } from './reviewProfiles/reviewProfiles.js';
 import { authenticateMcp } from './authenticateMcp.js';
 import { getSignalsRouter } from './getSignals/getSignals.js';
 import { getSetsRouter } from './getSets/getSets.js';
@@ -12,6 +13,8 @@ import { createReporterProfileRouter } from './createReporterProfile/createRepor
 export const mcpRouter = Router();
 mcpRouter.use(authenticateMcp);
 mcpRouter.use(
+    getReviewProfilesRouter,
+    saveReviewProfileRouter,
     getSetsRouter,
     getSignalsRouter,
     getSignalsPremiumRouter,

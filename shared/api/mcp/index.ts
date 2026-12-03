@@ -1,4 +1,6 @@
 import {
+    GetReviewProfilesApi_Request_Schema, GetReviewProfilesApi_Response_Schema,
+    SaveReviewProfileApi_Request_Schema, SaveReviewProfileApi_Response_Schema,
     GetSetsApi_Request_Schema,
     GetSetsApi_Response_Schema,
     GetSignalsApi_Request_Schema,
@@ -15,6 +17,7 @@ import {
     CreateReporterProfileApi_Response_Schema,
 } from '@iron-bro/contracts/api';
 import type {
+    GetReviewProfilesApi_Request, SaveReviewProfileApi_Request,
     GetSignalsApi_Request,
     GetSignalsPremiumApi_Request,
     ReportApi_Request,
@@ -63,3 +66,8 @@ export const createReporterProfile = (input: CreateReporterProfileApi_Request, c
         CreateReporterProfileApi_Request_Schema.parse(input),
         CreateReporterProfileApi_Response_Schema,
     );
+
+export const getReviewProfiles = (input: GetReviewProfilesApi_Request, context: McpApiContext) =>
+    postMcpApi(context, mcpApiRoutes.getReviewProfiles, GetReviewProfilesApi_Request_Schema.parse(input), GetReviewProfilesApi_Response_Schema);
+export const saveReviewProfile = (input: SaveReviewProfileApi_Request, context: McpApiContext) =>
+    postMcpApi(context, mcpApiRoutes.saveReviewProfile, SaveReviewProfileApi_Request_Schema.parse(input), SaveReviewProfileApi_Response_Schema);

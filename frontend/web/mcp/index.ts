@@ -7,3 +7,5 @@ export { registerAddSignal } from './addSignal/addSignal';
 
 export { registerGetReporterProfile } from './getReporterProfile/getReporterProfile';
 export { registerCreateReporterProfile } from './createReporterProfile/createReporterProfile';
+
+export { registerGetReviewProfiles, registerSaveReviewProfile } from './reviewProfiles/reviewProfiles';

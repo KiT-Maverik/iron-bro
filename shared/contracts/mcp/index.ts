@@ -38,3 +38,14 @@ export {
 } from './reporterProfile';
 
 export type { CreateReporterProfile_Input, GetReporterProfile_Output } from './reporterProfile';
+
+export {
+    ReviewProfileConfig_Schema,
+    ReviewProfile_Schema,
+    GetReviewProfiles_Input_Schema,
+    GetReviewProfiles_Output_Schema,
+    SaveReviewProfile_Input_Schema,
+    SaveReviewProfile_Output_Schema,
+    SamplingMode_Schema,
+} from './reviewProfiles';
+export type { GetReviewProfiles_Input, SaveReviewProfile_Input } from './reviewProfiles';

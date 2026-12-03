@@ -43,15 +43,17 @@ const proposedSignal = {
 } as const;
 
 describe('MCP contract tools', () => {
-    test('exports exactly seven tools with documented input and output fields', () => {
+    test('exports the available MCP tools with documented input and output fields', () => {
         assert.deepEqual(Object.keys(MCP_TOOL_DEFINITIONS).sort(), [
             'add_signal',
             'create_reporter_profile',
             'get_reporter_profile',
+            'get_review_profiles',
             'get_sets',
             'get_signals',
             'get_signals_premium',
             'report',
+            'save_review_profile',
         ]);
         for (const tool of Object.values(MCP_TOOL_DEFINITIONS)) {
             assert.ok(tool.title.length > 5);

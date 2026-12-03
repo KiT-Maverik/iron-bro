@@ -1,3 +1,7 @@
+import {
+    GetReviewProfiles_Input_Schema, GetReviewProfiles_Output_Schema,
+    SaveReviewProfile_Input_Schema, SaveReviewProfile_Output_Schema,
+} from './reviewProfiles';
 import { AddSignal_Input_Schema, AddSignal_Output_Schema } from './addSignal';
 import { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
 import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';
@@ -51,6 +55,22 @@ export const MCP_TOOL_DEFINITIONS = {
             'Retrieve Iron Bro coding signals filtered by category, area and/or setId, optional architectureStyles, and project technologies when the server verifies an active subscription. No compulsory report; voluntary, consented reports improve signal relevance. Use size (1–10, default 10) and nextCursor from the preceding page with unchanged filters; totalMatches and hasMore indicate whether further results exist. Optional reviewProfileId merges scalar overrides and XOR array toggles; only reviewProfileId plus projectContext returns effectiveFilters. Never construct cursors or claim premium entitlement from agent-supplied data. The response also includes hasReporterProfile for the authenticated account.',
         inputSchema: GetSignalsPremium_Input_Schema,
         outputSchema: GetSignalsPremium_Output_Schema,
+        annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    get_review_profiles: {
+        name: 'get_review_profiles',
+        title: 'List or read private Review Profiles',
+        description: 'Read your own saved Review Profiles. Without profileId, return compact names/IDs; with an exact profileId, return full filter defaults so the agent can apply XOR toggles correctly. Reading remains owner-private after a subscription lapse. No account ID argument.',
+        inputSchema: GetReviewProfiles_Input_Schema,
+        outputSchema: GetReviewProfiles_Output_Schema,
+        annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    save_review_profile: {
+        name: 'save_review_profile',
+        title: 'Create or update a Premium Review Profile',
+        description: 'With verified active Premium, save named, partial selection defaults. To update, supply profileId and expectedRevision to prevent lost edits. Ordinary requests never mutate profiles. Inline scalar query values later replace these defaults; inline array values later XOR-toggle them per facet. Never store source code or secrets.',
+        inputSchema: SaveReviewProfile_Input_Schema,
+        outputSchema: SaveReviewProfile_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
     },
     report: {

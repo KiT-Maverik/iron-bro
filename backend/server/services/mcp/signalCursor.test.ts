@@ -121,3 +121,12 @@ test('set-only cursors can be paginated and cannot switch sets', () => {
         (error: unknown) => error instanceof McpHttpError && error.code === 'INVALID_CURSOR',
     );
 });
+
+test('profile revision binds a cursor even when resolved filters do not change', () => {
+    const one = { ...filters, profileFingerprint: 'profile-id:1' };
+    const two = { ...filters, profileFingerprint: 'profile-id:2' };
+    const cursor = makeSignalCursor(one, 'AR-002');
+    assert.equal(readSignalCursor({ ...one, cursor }), 'AR-002');
+    assert.throws(() => readSignalCursor({ ...two, cursor }),
+        (error: unknown) => error instanceof McpHttpError && error.code === 'INVALID_CURSOR');
+});

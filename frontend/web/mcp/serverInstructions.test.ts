@@ -6,15 +6,17 @@ import { test } from 'node:test';
 import * as tools from './index';
 import { IRON_BRO_SERVER_INSTRUCTIONS } from './serverInstructions';
 
-test('barrel exposes exactly seven MCP tool registrations', () => {
+test('barrel exposes the available MCP tool registrations', () => {
     assert.deepEqual(Object.keys(tools).sort(), [
         'registerAddSignal',
         'registerCreateReporterProfile',
         'registerGetReporterProfile',
+        'registerGetReviewProfiles',
         'registerGetSets',
         'registerGetSignals',
         'registerGetSignalsPremium',
         'registerReport',
+        'registerSaveReviewProfile',
     ]);
 });
 

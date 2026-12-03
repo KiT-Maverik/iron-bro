@@ -3,6 +3,7 @@ import {
     createReportRequiredError,
     ReviewChecks_Table,
     SignalDeliveries_Table,
+    ReviewProfiles_Table,
     SignalProposals_Table,
     Signals_Table,
     SignalStatistics_Table,
@@ -26,6 +27,7 @@ import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { collectDeliveryIncrements, collectStatisticIncrements, selectUnreportedChecks } from './report-statistics.js';
 import { createSignalPage, readSignalCursor } from './signalCursor.js';
+import { resolveSignalFilters, type ReviewProfileFilters } from './resolveSignalFilters.js';
 import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.service.js';
 
 const projection = {
@@ -90,11 +92,12 @@ const checkIdentityExists = async (executor: typeof db, userId: string) => {
 };
 
 export async function deliverSignals(input: GetSignalsApi_Request, userId: string, isPremium: boolean) {
-    if (!input.category && !input.area && !input.setId) {
-        throw new McpHttpError(400, 'FILTER_REQUIRED', 'Provide category, area, setId, or a combination');
+    if (!input.category && !input.area && !input.setId && !input.reviewProfileId) {
+        throw new McpHttpError(400, 'FILTER_REQUIRED', 'Provide category, area, setId, or an authorized Review Profile');
     }
-    // Validate the opaque cursor and its filter binding before touching the database.
-    const after = readSignalCursor(input);
+    // Standalone legacy requests keep cursor validation before DB access.
+    const standalone = input.reviewProfileId ? null : resolveSignalFilters(input);
+    const standaloneAfter = standalone ? readSignalCursor(standalone.effective) : null;
     // The check and delivery are one transaction; the partial unique index also guards racing free requests.
     return db.transaction(async (tx) => {
         const [user] = await tx
@@ -163,16 +166,42 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
             }
         }
 
-        if (input.setId) {
+        let savedProfile: typeof ReviewProfiles_Table.$inferSelect | undefined;
+        if (input.reviewProfileId) {
+            if (!isPremium) {
+                // A Premium subscriber may use the Free tool, but profile lookup
+                // is never granted based on the submitted UUID alone.
+                const [subscription] = await tx.select({ id: Subscriptions_Table.id }).from(Subscriptions_Table)
+                    .where(and(eq(Subscriptions_Table.userId, userId), eq(Subscriptions_Table.status, 'active'),
+                        gt(Subscriptions_Table.currentPeriodEnd, new Date()))).limit(1);
+                if (!subscription) throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'Verified Premium required to use a Review Profile');
+            }
+            [savedProfile] = await tx.select().from(ReviewProfiles_Table)
+                .where(and(eq(ReviewProfiles_Table.id, input.reviewProfileId), eq(ReviewProfiles_Table.userId, userId))).limit(1);
+            if (!savedProfile) throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
+        }
+        const defaults = savedProfile ? {
+            ...savedProfile.config, size: savedProfile.config.defaultSize,
+        } as ReviewProfileFilters : undefined;
+        const { effective, includeEffectiveFilters } = resolveSignalFilters(input, defaults);
+        const hasStackFilter = effective.architectureStyles?.length ||
+            Object.values(effective.projectContext ?? {}).some((value) => Array.isArray(value) && value.length > 0);
+        if (!effective.category && !effective.area && !effective.setId && !(savedProfile && hasStackFilter)) {
+            throw new McpHttpError(400, 'FILTER_REQUIRED', 'Choose category, area, setId or an authorized profile with stack filters');
+        }
+        const cursorFilters = { ...effective, ...(savedProfile ? { profileFingerprint: `${savedProfile.id}:${savedProfile.revision}` } : {}) };
+        const after = savedProfile ? readSignalCursor(cursorFilters) : standaloneAfter;
+
+        if (effective.setId) {
             const [set] = await tx
                 .select({ id: SignalSets_Table.id })
                 .from(SignalSets_Table)
-                .where(eq(SignalSets_Table.id, input.setId))
+                .where(eq(SignalSets_Table.id, effective.setId))
                 .limit(1);
             if (!set)
                 throw new McpHttpError(404, 'SET_NOT_FOUND', 'Signal set not found; call get_sets to discover IDs');
         }
-        const predicates = buildPredicates(input);
+        const predicates = buildPredicates(effective);
         // Exact matching count ignores the cursor. It is a live count, not a frozen catalog snapshot.
         const [totals] = await tx
             .select({ totalMatches: count() })
@@ -181,7 +210,7 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
         const totalMatches = totals?.totalMatches ?? 0;
 
         // Keyset pagination: one extra row proves that a next page exists without OFFSET.
-        const size = input.size ?? 10;
+        const size = effective.size ?? 10;
         const pagePredicates = after ? [...predicates, gt(Signals_Table.id, after)] : predicates;
         const rows = await tx
             .select(projection)
@@ -189,7 +218,7 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
             .where(and(...pagePredicates))
             .orderBy(asc(Signals_Table.id))
             .limit(size + 1);
-        const { signals, pagination } = createSignalPage(input, rows, totalMatches);
+        const { signals, pagination } = createSignalPage(cursorFilters, rows, totalMatches);
 
         // An empty page must not create an unreportable free review session.
         if (!signals.length)
@@ -197,7 +226,11 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
 
         const [session] = await tx
             .insert(SignalDeliveries_Table)
-            .values({ userId, isPremium, signalSetId: input.setId ?? null })
+            .values({
+                userId, isPremium, signalSetId: effective.setId ?? null,
+                reviewProfileId: savedProfile?.id ?? null,
+                selectionSnapshot: { filters: effective, profileRevision: savedProfile?.revision ?? null },
+            })
             .returning({ id: SignalDeliveries_Table.id });
         if (!session) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not create review session');
         await tx.insert(ReviewChecks_Table).values(
@@ -219,16 +252,20 @@ export async function deliverSignals(input: GetSignalsApi_Request, userId: strin
                 ],
                 set: { count: sql`${SignalStatistics_Table.count} + excluded.count` },
             });
-        const result = { requestId: session.id, isPremium, signals, pagination, hasReporterProfile };
+        const { cursor: _cursor, ...expandedFilters } = effective;
+        const result = {
+            requestId: session.id, isPremium, signals, pagination, hasReporterProfile,
+            ...(includeEffectiveFilters ? { effectiveFilters: expandedFilters } : {}),
+        };
         const validated = isPremium
             ? GetSignalsPremiumApi_Response_Schema.parse(result)
             : GetSignalsApi_Response_Schema.parse(result);
-        if (input.setId) {
+        if (effective.setId) {
             // Count each successfully issued page, without agent/session/cursor deduplication.
             // The upsert shares the delivery transaction and increments atomically.
             await tx
                 .insert(SignalSetStatistics_Table)
-                .values({ setId: input.setId, deliveryCount: 1 })
+                .values({ setId: effective.setId!, deliveryCount: 1 })
                 .onConflictDoUpdate({
                     target: SignalSetStatistics_Table.setId,
                     set: { deliveryCount: sql`${SignalSetStatistics_Table.deliveryCount} + 1` },

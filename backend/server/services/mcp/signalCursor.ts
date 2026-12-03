@@ -3,12 +3,13 @@ import { technologyFacetKeys } from '@iron-bro/db/safe';
 import type { GetSignalsApi_Request } from '@iron-bro/contracts/api';
 import { McpHttpError } from './mcp.errors.js';
 
+type FilterFingerprintInput = GetSignalsApi_Request & { profileFingerprint?: string };
 type SignalCursor = { v: 1; after: string; filterHash: string };
 
 const uniqueSorted = (items: readonly string[] | undefined) => [...new Set(items ?? [])].sort();
 
 /** Pagination may vary in size; category, area, set ID and actual matching filters may not change. */
-export function signalFilterHash(input: GetSignalsApi_Request): string {
+export function signalFilterHash(input: FilterFingerprintInput): string {
     const facets = technologyFacetKeys.map((key) => {
         const value = input.projectContext?.[key];
         return [key, Array.isArray(value) ? uniqueSorted(value) : []] as const;
@@ -18,12 +19,13 @@ export function signalFilterHash(input: GetSignalsApi_Request): string {
         area: input.area ?? null,
         setId: input.setId ?? null,
         architectureStyles: uniqueSorted(input.architectureStyles),
+        ...(input.profileFingerprint ? { profileFingerprint: input.profileFingerprint } : {}),
         projectContext: facets,
     };
     return createHash('sha256').update(JSON.stringify(filters)).digest('hex');
 }
 
-export function makeSignalCursor(input: GetSignalsApi_Request, after: string): string {
+export function makeSignalCursor(input: FilterFingerprintInput, after: string): string {
     const value: SignalCursor = { v: 1, after, filterHash: signalFilterHash(input) };
     return Buffer.from(JSON.stringify(value)).toString('base64url');
 }
@@ -32,7 +34,7 @@ export function makeSignalCursor(input: GetSignalsApi_Request, after: string): s
  * Cursor is an opaque, versioned keyset token bound to its query filters.
  * A bad token is a client error, never a server crash or an arbitrary SQL offset.
  */
-export function readSignalCursor(input: GetSignalsApi_Request): string | null {
+export function readSignalCursor(input: FilterFingerprintInput): string | null {
     if (!input.cursor) return null;
     try {
         if (!/^[A-Za-z0-9_-]+$/.test(input.cursor)) throw new Error('Malformed base64url');
@@ -64,7 +66,7 @@ export function readSignalCursor(input: GetSignalsApi_Request): string | null {
 
 /** Trim the size+1 fetch to the issued page, preserving continuation metadata. */
 export function createSignalPage<T extends { id: string }>(
-    input: GetSignalsApi_Request,
+    input: FilterFingerprintInput,
     rows: T[],
     totalMatches: number,
 ) {
