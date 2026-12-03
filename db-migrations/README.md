@@ -12,7 +12,14 @@ Source provenance: the *Effective TypeScript* review used its author-maintained 
 
 The import script is **not implemented in this change**. When added, it should load the default exports, validate their shape and unique UUIDs, verify every populated signal ID exists in `signals`, and upsert the sets transactionally. No records are inserted by adding these files.
 
-**Current inventory: 56 sets — 21 books, 29 companies, and 6 standards-based sets (5 focused OWASP publications + WCAG 2.2).**
+**Current inventory: 57 sets — 21 books, 29 companies, 6 standards-based sets (5 focused OWASP publications + WCAG 2.2), and 1 cross-book author aggregate.**
+
+## Author aggregate: Uncle Bob Signals
+
+- [`unclebob-signals.ts`](signal-sets/unclebob-signals.ts) — an **aggregate signal set**, not a new bibliographic book record. It collects the distinct signals supported by **any book authored by Robert C. Martin (Uncle Bob)** in the curated book catalog. The currently represented source sets are [Clean Code (1st edition)](signal-sets/clean-code-1e.ts), [Clean Code (2nd edition)](signal-sets/clean-code-2e.ts), [Clean Architecture](signal-sets/clean-architecture.ts), and [The Clean Coder](signal-sets/the-clean-coder.ts). Extend this source list when additional Robert C. Martin book sets are curated.
+- **Membership rule:** after reviewed signal seeds have been inserted and their UUIDs returned, this aggregate receives the **deduplicated union** of the four underlying book-set memberships (plus any future qualifying Robert C. Martin book sets). A signal supported by two editions appears **once** in the aggregate. It may simultaneously belong to other author, company, or standard sets.
+- Membership is determined from actual reviewed `supportingPublications` and author/source attribution, not by directory name, generic similarity to Clean Code ideas, an individual's employment, or a guessed legacy signal ID. This set does **not** imply any endorsement by Robert C. Martin.
+- The typed seed intentionally starts with `signalIds: []`. Current PostgreSQL `signal_sets` does **not** support nested sets, and signal UUIDs are unavailable until signal insertion. The future importer must materialize the union into `signal_sets.signal_ids`; do **not** store set-to-set references or pre-issue signal UUIDs in this file.
 
 ## Book source mapping (21 books and 21 book records)
 
