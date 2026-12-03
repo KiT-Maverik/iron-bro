@@ -54,62 +54,80 @@ async function exerciseOwnerConstraints(client: pg.Client) {
     };
     const alice = await identity();
     const bob = await identity();
-    const [profile] = (await client.query<{ id: string }>(
-        "INSERT INTO review_profiles (user_id, name) VALUES ($1, 'My profile') RETURNING id",
-        [alice],
-    )).rows;
+    const [profile] = (
+        await client.query<{ id: string }>(
+            "INSERT INTO review_profiles (user_id, name) VALUES ($1, 'My profile') RETURNING id",
+            [alice],
+        )
+    ).rows;
     const profileId = profile!.id;
-    const [session] = (await client.query<{ id: string }>(
-        'INSERT INTO review_sessions (user_id, review_profile_id) VALUES ($1, $2) RETURNING id',
-        [alice, profileId],
-    )).rows;
+    const [session] = (
+        await client.query<{ id: string }>(
+            'INSERT INTO review_sessions (user_id, review_profile_id) VALUES ($1, $2) RETURNING id',
+            [alice, profileId],
+        )
+    ).rows;
     const sessionId = session!.id;
     const wrongOwner = (query: string, params: readonly string[]) =>
-        assert.rejects(client.query(query, [...params]), (error: unknown) =>
-            error instanceof Error && /different owner|owner is immutable/.test(error.message));
-    await wrongOwner('INSERT INTO review_sessions (user_id, review_profile_id) VALUES ($1,$2)', [bob,profileId]);
+        assert.rejects(
+            client.query(query, [...params]),
+            (error: unknown) => error instanceof Error && /different owner|owner is immutable/.test(error.message),
+        );
+    await wrongOwner('INSERT INTO review_sessions (user_id, review_profile_id) VALUES ($1,$2)', [bob, profileId]);
     await wrongOwner(
-        "INSERT INTO signal_deliveries (user_id, review_session_id, idempotency_key, issuance_fingerprint) VALUES ($1,$2,$3,$4)",
-        [bob,sessionId,randomUUID(),'f'.repeat(64)],
+        'INSERT INTO signal_deliveries (user_id, review_session_id, idempotency_key, issuance_fingerprint) VALUES ($1,$2,$3,$4)',
+        [bob, sessionId, randomUUID(), 'f'.repeat(64)],
     );
     await wrongOwner(
-        "INSERT INTO signal_deliveries (user_id, review_profile_id, idempotency_key, issuance_fingerprint) VALUES ($1,$2,$3,$4)",
-        [bob,profileId,randomUUID(),'e'.repeat(64)],
+        'INSERT INTO signal_deliveries (user_id, review_profile_id, idempotency_key, issuance_fingerprint) VALUES ($1,$2,$3,$4)',
+        [bob, profileId, randomUUID(), 'e'.repeat(64)],
     );
     await wrongOwner(
         "INSERT INTO review_ci_tokens (user_id, review_session_id, token_hash, expires_at) VALUES ($1,$2,$3,now()+interval '1 hour')",
-        [bob,sessionId,'b'.repeat(64)],
+        [bob, sessionId, 'b'.repeat(64)],
     );
-    const [delivery] = (await client.query<{ id: string }>(
-        'INSERT INTO signal_deliveries (user_id, review_session_id, review_profile_id, idempotency_key, issuance_fingerprint) VALUES ($1,$2,$3,$4,$5) RETURNING id',
-        [alice,sessionId,profileId,randomUUID(),'c'.repeat(64)],
-    )).rows;
-    const [standalone] = (await client.query<{ id: string }>(
-        'INSERT INTO signal_deliveries (user_id,idempotency_key,issuance_fingerprint) VALUES ($1,$2,$3) RETURNING id',
-        [bob,randomUUID(),'d'.repeat(64)],
-    )).rows;
+    const [delivery] = (
+        await client.query<{ id: string }>(
+            'INSERT INTO signal_deliveries (user_id, review_session_id, review_profile_id, idempotency_key, issuance_fingerprint) VALUES ($1,$2,$3,$4,$5) RETURNING id',
+            [alice, sessionId, profileId, randomUUID(), 'c'.repeat(64)],
+        )
+    ).rows;
+    const [standalone] = (
+        await client.query<{ id: string }>(
+            'INSERT INTO signal_deliveries (user_id,idempotency_key,issuance_fingerprint) VALUES ($1,$2,$3) RETURNING id',
+            [bob, randomUUID(), 'd'.repeat(64)],
+        )
+    ).rows;
     assert.ok(standalone!.id, 'nullable standalone deliveries remain valid');
-    const [token] = (await client.query<{ id: string }>(
-        "INSERT INTO review_ci_tokens (user_id,review_session_id,token_hash,expires_at) VALUES ($1,$2,$3,now()+interval '1 hour') RETURNING id",
-        [alice,sessionId,'a'.repeat(64)],
-    )).rows;
-    await wrongOwner('UPDATE signal_deliveries SET user_id=$1 WHERE id=$2', [bob,delivery!.id]);
-    await wrongOwner('UPDATE review_ci_tokens SET user_id=$1 WHERE id=$2', [bob,token!.id]);
-    await wrongOwner('UPDATE review_sessions SET user_id=$1 WHERE id=$2', [bob,sessionId]);
-    await wrongOwner('UPDATE review_profiles SET user_id=$1 WHERE id=$2', [bob,profileId]);
-    await client.query('DELETE FROM review_profiles WHERE id=$1',[profileId]);
-    const [remaining] = (await client.query<{ review_profile_id: string|null; review_session_id: string|null }>(
-        'SELECT review_profile_id,review_session_id FROM signal_deliveries WHERE id=$1',[delivery!.id]
-    )).rows;
-    assert.equal(remaining!.review_profile_id,null,'profile deletion nulls only the profile FK');
-    assert.equal(remaining!.review_session_id,sessionId);
-    await client.query('DELETE FROM review_sessions WHERE id=$1',[sessionId]);
-    const [detached] = (await client.query<{review_session_id: string|null}>(
-        'SELECT review_session_id FROM signal_deliveries WHERE id=$1',[delivery!.id]
-    )).rows;
-    assert.equal(detached!.review_session_id,null,'review deletion nulls only the review FK');
-    const count = await client.query('SELECT id FROM review_ci_tokens WHERE id=$1',[token!.id]);
-    assert.equal(count.rowCount,0,'review deletion cascades its CI tokens');
+    const [token] = (
+        await client.query<{ id: string }>(
+            "INSERT INTO review_ci_tokens (user_id,review_session_id,token_hash,expires_at) VALUES ($1,$2,$3,now()+interval '1 hour') RETURNING id",
+            [alice, sessionId, 'a'.repeat(64)],
+        )
+    ).rows;
+    await wrongOwner('UPDATE signal_deliveries SET user_id=$1 WHERE id=$2', [bob, delivery!.id]);
+    await wrongOwner('UPDATE review_ci_tokens SET user_id=$1 WHERE id=$2', [bob, token!.id]);
+    await wrongOwner('UPDATE review_sessions SET user_id=$1 WHERE id=$2', [bob, sessionId]);
+    await wrongOwner('UPDATE review_profiles SET user_id=$1 WHERE id=$2', [bob, profileId]);
+    await client.query('DELETE FROM review_profiles WHERE id=$1', [profileId]);
+    const [remaining] = (
+        await client.query<{ review_profile_id: string | null; review_session_id: string | null }>(
+            'SELECT review_profile_id,review_session_id FROM signal_deliveries WHERE id=$1',
+            [delivery!.id],
+        )
+    ).rows;
+    assert.equal(remaining!.review_profile_id, null, 'profile deletion nulls only the profile FK');
+    assert.equal(remaining!.review_session_id, sessionId);
+    await client.query('DELETE FROM review_sessions WHERE id=$1', [sessionId]);
+    const [detached] = (
+        await client.query<{ review_session_id: string | null }>(
+            'SELECT review_session_id FROM signal_deliveries WHERE id=$1',
+            [delivery!.id],
+        )
+    ).rows;
+    assert.equal(detached!.review_session_id, null, 'review deletion nulls only the review FK');
+    const count = await client.query('SELECT id FROM review_ci_tokens WHERE id=$1', [token!.id]);
+    assert.equal(count.rowCount, 0, 'review deletion cascades its CI tokens');
 }
 
 const newSignal = (slug: string) => ({
@@ -174,10 +192,12 @@ test(
 
             // A proposal can create the publication first; editorial import must
             // adopt the slug without allocating a second UUID or clearing richer metadata.
-            const [proposedArticle] = (await client.query<{ id: string }>(
-                "INSERT INTO publications (slug,type,title,url,year) VALUES " +
-                "('submitted-proposal-article','article','Source article','https://example.org/source',2025) RETURNING id",
-            )).rows;
+            const [proposedArticle] = (
+                await client.query<{ id: string }>(
+                    'INSERT INTO publications (slug,type,title,url,year) VALUES ' +
+                        "('submitted-proposal-article','article','Source article','https://example.org/source',2025) RETURNING id",
+                )
+            ).rows;
             assert.ok(proposedArticle);
             const publications = [
                 { slug: 'integration-book-source', type: 'book' as const, title: 'Source book', year: 2024 },
@@ -214,12 +234,14 @@ test(
                 'both published sources have a single reusable row',
             );
             assert.equal(sources.rowCount, 3, 'one book reused by two signals and an article on one');
-            const [adopted] = (await client.query<{id:string;slug:string;year:number|null}>(
-                "SELECT id,slug,year FROM publications WHERE url='https://example.org/source'",
-            )).rows;
-            assert.equal(adopted!.id,proposedArticle!.id,'trusted import preserves an existing publication UUID');
-            assert.equal(adopted!.slug,'integration-article-source','editorial slug replaces submitted slug');
-            assert.equal(adopted!.year,2025,'omitted seed year must not erase validated proposal metadata');
+            const [adopted] = (
+                await client.query<{ id: string; slug: string; year: number | null }>(
+                    "SELECT id,slug,year FROM publications WHERE url='https://example.org/source'",
+                )
+            ).rows;
+            assert.equal(adopted!.id, proposedArticle!.id, 'trusted import preserves an existing publication UUID');
+            assert.equal(adopted!.slug, 'integration-article-source', 'editorial slug replaces submitted slug');
+            assert.equal(adopted!.year, 2025, 'omitted seed year must not erase validated proposal metadata');
             await client.query(verifySql); // normal restart after persisted signals is read-only
             assert.deepEqual(new Set(sources.rows.map((row) => row.type)), new Set(['book', 'article']));
             assert.equal(after['clean-code-1e'], before, 'slug upsert must preserve original DB-owned UUID');

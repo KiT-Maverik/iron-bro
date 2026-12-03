@@ -21,7 +21,12 @@ import {
 } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
 import { deliverSignals, proposeSignal, saveReport } from './mcp.service.js';
-import { calculateReviewMetrics, completeReviewSession, getReviewSession, getPublicReviewSummary } from './reviewSession.service.js';
+import {
+    calculateReviewMetrics,
+    completeReviewSession,
+    getReviewSession,
+    getPublicReviewSummary,
+} from './reviewSession.service.js';
 import { rebuildReviewSessionStatistics } from './reviewSessionStatistics.service.js';
 import { issueReviewCiToken, revokeReviewCiToken, getAuthenticatedCiResults } from './ciReviewToken.service.js';
 import { saveReviewProfile, getReviewProfiles } from './reviewProfile.service.js';
@@ -514,7 +519,9 @@ test('canonical proposal publications deduplicate partial, concurrent and truste
     const stored = await db.select().from(Publications_Table).where(eq(Publications_Table.url, url));
     assert.equal(stored.length, 1, 'partial metadata and repeated requests must not duplicate a canonical source');
     assert.equal(stored[0]!.year, 2025, 'later verified metadata fills missing fields');
-    const links = await db.select().from(SignalProposalPublications_Table)
+    const links = await db
+        .select()
+        .from(SignalProposalPublications_Table)
         .where(eq(SignalProposalPublications_Table.publicationId, stored[0]!.id));
     assert.equal(links.length, 3, 'multiple proposals must reuse the same publication UUID');
     await assert.rejects(
@@ -527,21 +534,30 @@ test('canonical proposal publications deduplicate partial, concurrent and truste
 
 test('multi-delivery review aggregates match canonical checks, rebuild and shared/finalized metrics', async () => {
     const first = await deliverSignals(
-        { idempotencyKey: randomUUID(), category: 'SEC', size: 1 }, paidUser, true, 'new',
+        { idempotencyKey: randomUUID(), category: 'SEC', size: 1 },
+        paidUser,
+        true,
+        'new',
     );
     const reviewSessionId = first.reviewSessionId!;
     assert.ok(first.pagination.nextCursor, 'need both distinct issued signal IDs');
     const next = await deliverSignals(
         { idempotencyKey: randomUUID(), category: 'SEC', size: 1, cursor: first.pagination.nextCursor! },
-        paidUser, true, reviewSessionId,
+        paidUser,
+        true,
+        reviewSessionId,
     );
     assert.notEqual(first.signals[0]!.id, next.signals[0]!.id);
     const repeats = [];
     for (let n = 0; n < 3; n++) {
-        repeats.push(await deliverSignals(
-            { idempotencyKey: randomUUID(), category: 'SEC', size: 1 },
-            paidUser, true, reviewSessionId,
-        ));
+        repeats.push(
+            await deliverSignals(
+                { idempotencyKey: randomUUID(), category: 'SEC', size: 1 },
+                paidUser,
+                true,
+                reviewSessionId,
+            ),
+        );
     }
     const deliveries = [first, next, ...repeats];
     const pending = await getReviewSession({ reviewSessionId }, paidUser);
@@ -553,81 +569,137 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
         signalId: id,
         checkStatus: 'checked' as const,
         finding,
-        userVerdict: finding === 'suspected' ? 'confirmed' as const : 'withheld' as const,
-        fixStatus: finding === 'suspected' ? 'fixed' as const : 'withheld' as const,
+        userVerdict: finding === 'suspected' ? ('confirmed' as const) : ('withheld' as const),
+        fixStatus: finding === 'suspected' ? ('fixed' as const) : ('withheld' as const),
         userNote: finding === 'suspected' ? 'Human verified' : 'withheld',
     });
     const cases = [
         checked(first.signals[0]!.id, 'not-found'),
         checked(next.signals[0]!.id, 'suspected'),
-        { ...withheldCheck(repeats[0]!.signals[0]!.id), checkStatus: 'skipped' as const,
-            finding: 'skipped' as const, userVerdict: 'skipped' as const, fixStatus: 'skipped' as const, userNote: 'skipped' },
+        {
+            ...withheldCheck(repeats[0]!.signals[0]!.id),
+            checkStatus: 'skipped' as const,
+            finding: 'skipped' as const,
+            userVerdict: 'skipped' as const,
+            fixStatus: 'skipped' as const,
+            userNote: 'skipped',
+        },
         withheldCheck(repeats[1]!.signals[0]!.id),
         checked(repeats[2]!.signals[0]!.id, 'not-applicable'),
     ];
     // First write wins even for conflicting retries; later context disclosure is still allowed.
-    await saveReport({requestId:first.requestId,checks:[cases[0]!],projectContext:{}},paidUser);
-    const firstRetry = await saveReport({
-        requestId:first.requestId,checks:[withheldCheck(first.signals[0]!.id)],
-        projectContext:context,company:'withheld',
-    },paidUser);
-    assert.equal(firstRetry.isReported,true);
-    const [a,b] = await Promise.all([
-        saveReport({requestId:next.requestId,checks:[cases[1]!],projectContext:context,company:'withheld'},paidUser),
-        saveReport({requestId:next.requestId,checks:[cases[1]!],projectContext:context,company:'withheld'},paidUser),
+    await saveReport({ requestId: first.requestId, checks: [cases[0]!], projectContext: {} }, paidUser);
+    const firstRetry = await saveReport(
+        {
+            requestId: first.requestId,
+            checks: [withheldCheck(first.signals[0]!.id)],
+            projectContext: context,
+            company: 'withheld',
+        },
+        paidUser,
+    );
+    assert.equal(firstRetry.isReported, true);
+    const [a, b] = await Promise.all([
+        saveReport(
+            { requestId: next.requestId, checks: [cases[1]!], projectContext: context, company: 'withheld' },
+            paidUser,
+        ),
+        saveReport(
+            { requestId: next.requestId, checks: [cases[1]!], projectContext: context, company: 'withheld' },
+            paidUser,
+        ),
     ]);
-    assert.equal(a.isReported,true);
-    assert.equal(b.isReported,true);
-    for (let n=0;n<repeats.length;n++) {
-        await saveReport({
-            requestId:repeats[n]!.requestId,checks:[cases[n+2]!],
-            projectContext:context,company:'withheld',
-        },paidUser);
+    assert.equal(a.isReported, true);
+    assert.equal(b.isReported, true);
+    for (let n = 0; n < repeats.length; n++) {
+        await saveReport(
+            {
+                requestId: repeats[n]!.requestId,
+                checks: [cases[n + 2]!],
+                projectContext: context,
+                company: 'withheld',
+            },
+            paidUser,
+        );
     }
-    const raw = await db.select({
-        signalId:ReviewChecks_Table.signalId, checkStatus:ReviewChecks_Table.checkStatus,
-        finding:ReviewChecks_Table.finding, userVerdict:ReviewChecks_Table.userVerdict,
-    }).from(ReviewChecks_Table)
-        .innerJoin(SignalDeliveries_Table, eq(ReviewChecks_Table.signalDeliveryId,SignalDeliveries_Table.id))
-        .where(eq(SignalDeliveries_Table.reviewSessionId,reviewSessionId));
-    const expected = calculateReviewMetrics(raw,deliveries.length);
-    assert.deepEqual({
-        checked:expected.checked,skipped:expected.skipped,withheld:expected.withheld,
-        notFound:expected.notFound,suspected:expected.suspected,
-        notApplicable:expected.notApplicable,score:expected.score,
-        coverage:expected.coverage,disclosureCompletion:expected.disclosureCompletion,
-        uniqueSignals:expected.uniqueSignals,issuedDeliveries:expected.issuedDeliveries,
-    },{
-        checked:3,skipped:1,withheld:1,notFound:1,suspected:1,notApplicable:1,
-        score:50,coverage:3/5,disclosureCompletion:1,uniqueSignals:2,issuedDeliveries:5,
-    });
-    const owner = (await getReviewSession({reviewSessionId},paidUser)).review;
+    const raw = await db
+        .select({
+            signalId: ReviewChecks_Table.signalId,
+            checkStatus: ReviewChecks_Table.checkStatus,
+            finding: ReviewChecks_Table.finding,
+            userVerdict: ReviewChecks_Table.userVerdict,
+        })
+        .from(ReviewChecks_Table)
+        .innerJoin(SignalDeliveries_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
+        .where(eq(SignalDeliveries_Table.reviewSessionId, reviewSessionId));
+    const expected = calculateReviewMetrics(raw, deliveries.length);
+    assert.deepEqual(
+        {
+            checked: expected.checked,
+            skipped: expected.skipped,
+            withheld: expected.withheld,
+            notFound: expected.notFound,
+            suspected: expected.suspected,
+            notApplicable: expected.notApplicable,
+            score: expected.score,
+            coverage: expected.coverage,
+            disclosureCompletion: expected.disclosureCompletion,
+            uniqueSignals: expected.uniqueSignals,
+            issuedDeliveries: expected.issuedDeliveries,
+        },
+        {
+            checked: 3,
+            skipped: 1,
+            withheld: 1,
+            notFound: 1,
+            suspected: 1,
+            notApplicable: 1,
+            score: 50,
+            coverage: 3 / 5,
+            disclosureCompletion: 1,
+            uniqueSignals: 2,
+            issuedDeliveries: 5,
+        },
+    );
+    const owner = (await getReviewSession({ reviewSessionId }, paidUser)).review;
     for (const key of Object.keys(expected) as (keyof typeof expected)[]) {
         assert.equal(owner[key], expected[key], `aggregate mismatch for ${key}`);
     }
-    const rawBuckets = async () => (await db.select().from(ReviewSessionStatistics_Table)
-        .where(eq(ReviewSessionStatistics_Table.reviewSessionId,reviewSessionId)))
-        .filter(row=>row.count>0)
-        .map(({parameter,value,count})=>({parameter,value,count}))
-        .sort((x,y)=>(x.parameter+x.value).localeCompare(y.parameter+y.value));
+    const rawBuckets = async () =>
+        (
+            await db
+                .select()
+                .from(ReviewSessionStatistics_Table)
+                .where(eq(ReviewSessionStatistics_Table.reviewSessionId, reviewSessionId))
+        )
+            .filter((row) => row.count > 0)
+            .map(({ parameter, value, count }) => ({ parameter, value, count }))
+            .sort((x, y) => (x.parameter + x.value).localeCompare(y.parameter + y.value));
     const before = await rawBuckets();
-    await db.transaction(async tx => {
-        await tx.select().from(ReviewSessions_Table).where(eq(ReviewSessions_Table.id,reviewSessionId))
-            .for('update');
-        await rebuildReviewSessionStatistics(tx,reviewSessionId);
+    await db.transaction(async (tx) => {
+        await tx.select().from(ReviewSessions_Table).where(eq(ReviewSessions_Table.id, reviewSessionId)).for('update');
+        await rebuildReviewSessionStatistics(tx, reviewSessionId);
     });
-    assert.deepEqual(await rawBuckets(),before,'canonical rebuild must exactly match incremental counts');
-    const shared = await updateReviewSharing(reviewSessionId,paidUser,'enable');
+    assert.deepEqual(await rawBuckets(), before, 'canonical rebuild must exactly match incremental counts');
+    const shared = await updateReviewSharing(reviewSessionId, paidUser, 'enable');
     assert.ok(shared.sharePath);
-    const token=shared.sharePath.split('/').at(-1)!;
-    assert.equal((await getPublicReviewSummary(token)).score,expected.score);
-    const finalized=await completeReviewSession({reviewSessionId},paidUser);
-    assert.equal(finalized.review.status,'completed');
-    assert.equal(finalized.review.score,expected.score);
-    assert.equal((await getPublicReviewSummary(token)).issuedChecks,expected.issuedChecks);
-    await assert.rejects(saveReport({
-        requestId:next.requestId,checks:[cases[1]!],projectContext:context,
-    },paidUser),unavailable('REVIEW_CLOSED'));
+    const token = shared.sharePath.split('/').at(-1)!;
+    assert.equal((await getPublicReviewSummary(token)).score, expected.score);
+    const finalized = await completeReviewSession({ reviewSessionId }, paidUser);
+    assert.equal(finalized.review.status, 'completed');
+    assert.equal(finalized.review.score, expected.score);
+    assert.equal((await getPublicReviewSummary(token)).issuedChecks, expected.issuedChecks);
+    await assert.rejects(
+        saveReport(
+            {
+                requestId: next.requestId,
+                checks: [cases[1]!],
+                projectContext: context,
+            },
+            paidUser,
+        ),
+        unavailable('REVIEW_CLOSED'),
+    );
 });
 
 test('CI results require current subscription, including after token issuance', async () => {

@@ -644,8 +644,11 @@ function proposalPublicationSlug(publication: {
     const key = publication.url
         ? JSON.stringify([publication.type, new URL(publication.url).href])
         : JSON.stringify([
-              publication.type, publication.title, publication.year ?? null,
-              publication.publisher ?? null, publication.authors ?? null,
+              publication.type,
+              publication.title,
+              publication.year ?? null,
+              publication.publisher ?? null,
+              publication.authors ?? null,
           ]);
     return 'submitted-' + createHash('sha256').update(key).digest('hex');
 }
@@ -688,16 +691,26 @@ export async function proposeSignal(raw: AddSignalApi_Request, userId: string) {
             // Metadata enrichment is allowed only when the stored field is missing.
             await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${slug}, 0))`);
             const [existing] = metadata.url
-                ? await tx.select().from(Publications_Table)
-                    .where(and(eq(Publications_Table.type, metadata.type),
-                        eq(Publications_Table.url, metadata.url))).for('update').limit(1)
-                : await tx.select().from(Publications_Table)
-                    .where(eq(Publications_Table.slug, slug)).for('update').limit(1);
+                ? await tx
+                      .select()
+                      .from(Publications_Table)
+                      .where(and(eq(Publications_Table.type, metadata.type), eq(Publications_Table.url, metadata.url)))
+                      .for('update')
+                      .limit(1)
+                : await tx
+                      .select()
+                      .from(Publications_Table)
+                      .where(eq(Publications_Table.slug, slug))
+                      .for('update')
+                      .limit(1);
             let stored = existing;
             if (stored) {
                 if (stored.title !== metadata.title || stored.type !== metadata.type) {
-                    throw new McpHttpError(409, 'PUBLICATION_CONFLICT',
-                        'This URL belongs to a different title or edition; provide edition-specific evidence');
+                    throw new McpHttpError(
+                        409,
+                        'PUBLICATION_CONFLICT',
+                        'This URL belongs to a different title or edition; provide edition-specific evidence',
+                    );
                 }
                 const enrich: Partial<typeof metadata> = {};
                 for (const field of ['year', 'publisher', 'authors'] as const) {
@@ -705,8 +718,11 @@ export async function proposeSignal(raw: AddSignalApi_Request, userId: string) {
                     const saved = stored[field];
                     if (provided == null) continue;
                     if (saved != null && JSON.stringify(saved) !== JSON.stringify(provided)) {
-                        throw new McpHttpError(409, 'PUBLICATION_CONFLICT',
-                            'Publication metadata conflicts with an existing source; editorial resolution required');
+                        throw new McpHttpError(
+                            409,
+                            'PUBLICATION_CONFLICT',
+                            'Publication metadata conflicts with an existing source; editorial resolution required',
+                        );
                     }
                     if (saved == null) {
                         // All fields are nullable in the DB; type-safe updates are explicit below.
@@ -716,19 +732,35 @@ export async function proposeSignal(raw: AddSignalApi_Request, userId: string) {
                     }
                 }
                 if (Object.keys(enrich).length) {
-                    const [updated] = await tx.update(Publications_Table).set(enrich)
-                        .where(eq(Publications_Table.id, stored.id)).returning();
+                    const [updated] = await tx
+                        .update(Publications_Table)
+                        .set(enrich)
+                        .where(eq(Publications_Table.id, stored.id))
+                        .returning();
                     if (!updated) throw new Error('Publication enrichment failed');
                     stored = updated;
                 }
             } else {
-                await tx.insert(Publications_Table).values({ slug, ...metadata }).onConflictDoNothing();
-                const [resolved] = await tx.select().from(Publications_Table)
-                    .where(eq(Publications_Table.slug, slug)).limit(1);
-                if (!resolved) throw new McpHttpError(409, 'PUBLICATION_CONFLICT',
-                    'Source identity collides with a different editorial publication');
-                if (resolved.title !== metadata.title || resolved.type !== metadata.type
-                    || resolved.url !== metadata.url) {
+                await tx
+                    .insert(Publications_Table)
+                    .values({ slug, ...metadata })
+                    .onConflictDoNothing();
+                const [resolved] = await tx
+                    .select()
+                    .from(Publications_Table)
+                    .where(eq(Publications_Table.slug, slug))
+                    .limit(1);
+                if (!resolved)
+                    throw new McpHttpError(
+                        409,
+                        'PUBLICATION_CONFLICT',
+                        'Source identity collides with a different editorial publication',
+                    );
+                if (
+                    resolved.title !== metadata.title ||
+                    resolved.type !== metadata.type ||
+                    resolved.url !== metadata.url
+                ) {
                     throw new McpHttpError(409, 'PUBLICATION_CONFLICT', 'Conflicting source identity');
                 }
                 stored = resolved;

@@ -145,7 +145,6 @@ changed title returns an explicit conflict for editorial resolution, not a secon
 editions must have distinct edition URLs or be curated separately without shared URLs. Trusted imports
 reuse existing proposal sources, retain DB-issued UUIDs and adopt the editorial slug.
 
-
 `publications` stores reusable, typed bibliography with a DB-generated UUID, unique editorial
 `slug`, `publication_type` (book/article), `title`, optional URL/year/publisher/authors and
 `created_at`. `signal_publications` and `signal_proposal_publications` enforce M:N relations
