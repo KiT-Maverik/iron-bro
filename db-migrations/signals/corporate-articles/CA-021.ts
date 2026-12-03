@@ -15,7 +15,7 @@ const signal = {
     remediation: '- Gather impacted consumer versions and references, document the compatibility/migration decision, and run targeted downstream builds where feasible.\n- Stage deprecation or coordinate migrations when evidence indicates real consumers; record known limits of the analysis.',
     exceptions: '- Breaking changes are legitimate in internal or explicitly versioned APIs when all affected consumers and policy requirements are handled.\n- A deliberately unsupported private symbol need not be retained solely for speculative compatibility.',
     supportingPublications: [
-        'article-netflixtechblog-beyond-api-compatibility-building-a-tool-to-measure-the-blast-radius-of-library-changes-9474f2fd4f90',
+        'agent05-netflixtechblog-beyond-api-compatibility-building-a-tool-to-measure-the-blast-radius-of-library-changes-9-iuicpg',
     ],
     reporter: null,
 } satisfies PublishedSignalSeed;

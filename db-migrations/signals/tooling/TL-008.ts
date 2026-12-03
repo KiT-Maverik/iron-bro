@@ -18,7 +18,7 @@ const signal = {
     supportingPublications: [
         'software-engineering-at-google',
         'clean-code-1e',
-        'article-jetbrains-ai-building-ai-agents-in-kotlin-part-1',
+        'agent05-blog-11-building-ai-agents-in-kotlin-part-1-a-minimal-coding-agent-1g0x0lz',
     ],
     reporter: null,
 } satisfies PublishedSignalSeed;
