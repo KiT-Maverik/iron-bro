@@ -67,7 +67,7 @@ NEXT_PUBLIC_API_BASE_URL=http://localhost:4000
 NEXT_PUBLIC_ENABLE_MSW=true
 ```
 
-Then run the web dev server normally. You do **not** need to start the backend.
+Install workspace links once from the repository root with `npm ci`, then start the web app with `npm run -w @iron-bro/web dev`. That command builds the internal DB, contracts, API and API-hooks packages in dependency order before starting Next.js. You do **not** need to start the backend. Avoid running `next dev` directly on a clean checkout because it bypasses the workspace build.
 The example API URL is required because the existing public API client builds
 absolute URLs before calling `fetch`; MSW intercepts the outgoing requests.
 When `NEXT_PUBLIC_ENABLE_MSW` is absent or not `true`, requests go to the real
@@ -123,11 +123,11 @@ PostgreSQL-backed public API. Markdown drafts in the `signals/` directory are
 **not automatically imported into the database**; an empty category is an
 honest empty state, not a fabricated preview from Markdown.
 
-Build the workspaces in dependency order (DB, contracts, API, API hooks) before
-starting the web app. Run `npm run -w @iron-bro/web test:catalog` for category
-validation and `npm run -w @iron-bro/web test:content` for navigation and
-static-content integrity. Also run the relevant TypeScript, lint and Next.js
-build checks.
+The `dev` and `build` scripts automatically compile workspace dependencies
+(DB, contracts, API, API hooks) in that order. Run `npm run -w @iron-bro/web build`
+for a standalone Next.js production build, and `npm run -w @iron-bro/web test:catalog`
+for category validation or `npm run -w @iron-bro/web test:content` for navigation
+and static-content integrity. Also run the relevant TypeScript and lint checks.
 
 ## Human pages and agent data routes (single source of truth)
 
