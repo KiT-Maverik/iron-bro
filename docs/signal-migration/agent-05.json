@@ -109,5 +109,7 @@
     "signals/code-forensics/YCS-002.md",
     "signals/code-forensics/YCS-003.md"
   ],
-  "outputRule": "Mirror signals/<relative-path>.md to db-migrations/signals/<relative-path>.ts; if needed place <stem>.notes.md alongside the TS seed."
+  "outputRule": "Mirror pinned signals/<relative-path>.md to db-migrations/signals/<relative-path>.ts; import Signal_Insert and SignalCategoryCode; omit DB-owned id, index and any stored code; require named export signalSetIds typed with SignalSet_Insert['id'][], referencing valid existing set-seed imports or [] when unsupported; preserve extra historical annotations in <stem>.notes.md.",
+  "prerequisites": "Only begin after PR #86 and PR #87 merged into develop and integration branch synchronized; always follow post-#86 contracts and PR #85's README.",
+  "membershipRule": "Review supportingPublications and provenance for every source, match any of 21 books/29 company/6 standards sets, and add underlying Robert C. Martin book memberships. Do not manually duplicate Uncle Bob umbrella; importer derives union. Never edit shared set files."
 }

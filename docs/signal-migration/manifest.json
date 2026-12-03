@@ -182,5 +182,12 @@
         "signals/corporate-articles/CA-009.md"
       ]
     }
-  ]
+  ],
+  "prerequisites": {
+    "publishedSignalIdentity": "PR #86 must be implemented, merged and synchronized before worker branches",
+    "uncleBobAggregate": "PR #87 must be merged and synchronized before worker branches"
+  },
+  "seedContract": "Use Signal_Insert after PR #86: OMIT id, index, code. category = SignalCategoryCode enum (AIE/ARC/...). areas nonempty. Export typed signalSetIds based on verified supporting publications.",
+  "membershipContract": "Each seed has named export signalSetIds typed as SignalSet_Insert['id'][]; use ids from existing signal-set seed imports, [] if no verified matching set. Do not edit shared set files; importer resolves inserted UUIDs; Uncle Bob aggregate = union of relevant book sets.",
+  "legacyIdentityNote": "Legacy source IDs and CA-001..009 collisions are provenance only, not inserted IDs."
 }
