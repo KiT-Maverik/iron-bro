@@ -90,15 +90,15 @@ test('dev Hall of Fame mocks do not fabricate names or attribution', async () =>
 
 test('curated sets list identities and descriptions, and set filtering spans categories', async () => {
     const response = await listSignalSets(options);
-    assert.equal(response.sets[0]?.id, 'development-cross-category');
-    assert.deepEqual(Object.keys(response.sets[0]).sort(), ['description', 'id', 'name']);
-    const page = await listSignals({ setId: 'development-cross-category' }, options);
+    assert.equal(response.sets[0]?.id, '00000000-0000-4000-8000-000000000044');
+    assert.deepEqual(Object.keys(response.sets[0]).sort(), ['description', 'id', 'name', 'slug']);
+    const page = await listSignals({ setId: '00000000-0000-4000-8000-000000000044' }, options);
     assert.equal(page.signals.length, 2);
     const category = page.signals[0].category;
-    const intersection = await listSignals({ setId: 'development-cross-category', category }, options);
+    const intersection = await listSignals({ setId: '00000000-0000-4000-8000-000000000044', category }, options);
     assert.ok(intersection.signals.every((item) => item.category === category));
     assert.ok(intersection.signals.every((item) => page.signals.some((signal) => signal.id === item.id)));
-    const missing = await listSignals({ setId: 'missing-set' }, options);
+    const missing = await listSignals({ setId: '00000000-0000-4000-8000-000000000099' }, options);
     assert.deepEqual(missing.signals, []);
 });
 

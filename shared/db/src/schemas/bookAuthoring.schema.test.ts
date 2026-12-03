@@ -7,7 +7,7 @@ const book = {
     title: 'A Philosophy of Software Design',
     description: 'Principles for managing software complexity.',
     authors: ['John Ousterhout'],
-    signalSetId: 'software-design',
+    signalSetId: '00000000-0000-4000-8000-000000000044',
 };
 
 test('book authoring requires a set, title, slug, description and authors', () => {

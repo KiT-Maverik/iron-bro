@@ -78,7 +78,7 @@ describe('MCP contract tools', () => {
     test('get_signals cannot be used to assert user identity or premium entitlement', () => {
         // JSON-Schema tool inputs leave both filters optional; the backend rejects neither supplied.
         assert.equal(GetSignals_Input_Schema.safeParse({}).success, true);
-        assert.equal(GetSignals_Input_Schema.safeParse({ setId: 'clean-code' }).success, true);
+        assert.equal(GetSignals_Input_Schema.safeParse({ setId: '00000000-0000-4000-8000-000000000044' }).success, true);
         assert.equal(
             GetSignals_Input_Schema.safeParse({
                 category: 'EFC',
@@ -102,9 +102,9 @@ describe('MCP contract tools', () => {
         assert.equal(areas.length, 23);
         for (const schema of [GetSignals_Input_Schema, GetSignalsPremium_Input_Schema]) {
             assert.equal(schema.safeParse({}).success, true);
-            assert.equal(schema.safeParse({ setId: 'clean-code' }).success, true);
+            assert.equal(schema.safeParse({ setId: '00000000-0000-4000-8000-000000000044' }).success, true);
             assert.equal(schema.safeParse({ area: 'mcp' }).success, true);
-            assert.equal(schema.safeParse({ category: 'ARC', area: 'frontend', setId: 'clean-code' }).success, true);
+            assert.equal(schema.safeParse({ category: 'ARC', area: 'frontend', setId: '00000000-0000-4000-8000-000000000044' }).success, true);
             for (const category of categories) assert.equal(schema.safeParse({ category }).success, true);
             for (const area of areas) assert.equal(schema.safeParse({ area }).success, true);
             for (const invalid of [[], ['security'], 'frontend', null, 'unknown']) {
@@ -342,8 +342,8 @@ describe('MCP contract tools', () => {
 
 describe('curated signal sets', () => {
     test('both review tiers accept a cross-category set ID without a category', () => {
-        assert.equal(GetSignals_Input_Schema.safeParse({ setId: 'clean-code' }).success, true);
-        assert.equal(GetSignalsPremium_Input_Schema.safeParse({ setId: 'clean-code' }).success, true);
+        assert.equal(GetSignals_Input_Schema.safeParse({ setId: '00000000-0000-4000-8000-000000000044' }).success, true);
+        assert.equal(GetSignalsPremium_Input_Schema.safeParse({ setId: '00000000-0000-4000-8000-000000000044' }).success, true);
         assert.equal(GetSignals_Input_Schema.safeParse({ setId: '' }).success, false);
         assert.equal(GetSignals_Input_Schema.safeParse({ setId: 'x'.repeat(129) }).success, false);
     });

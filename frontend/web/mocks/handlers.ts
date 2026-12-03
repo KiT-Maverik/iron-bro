@@ -33,7 +33,7 @@ const mockBook = {
     authors: ['Example author'],
     coverUrl: null,
     publicationYear: null,
-    signalSetId: 'development-cross-category',
+    signalSetId: '00000000-0000-4000-8000-000000000044',
     subtitle: null,
     description: 'Development-only catalog illustration.',
     authorDescription: null,
@@ -109,6 +109,7 @@ export const signalHandlers = [
         return HttpResponse.json(
             GetSignalSet_Output_Schema.parse({
                 id: set.id,
+                slug: set.slug,
                 name: set.name,
                 description: set.description,
                 signals,
@@ -120,7 +121,7 @@ export const signalHandlers = [
     http.get(setsEndpoint, () =>
         HttpResponse.json(
             ListSignalSets_Output_Schema.parse({
-                sets: mockSignalSets.map(({ id, name, description }) => ({ id, name, description })),
+                sets: mockSignalSets.map(({ id, slug, name, description }) => ({ id, slug, name, description })),
             }),
         ),
     ),

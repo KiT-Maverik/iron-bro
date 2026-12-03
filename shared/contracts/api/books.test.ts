@@ -9,7 +9,7 @@ const book = {
     authors: ['Robert C. Martin'],
     coverUrl: null,
     publicationYear: 2008,
-    signalSetId: 'clean-code',
+    signalSetId: '00000000-0000-4000-8000-000000000044',
 };
 
 test('book catalog contracts require a linked set and reject raw membership', () => {

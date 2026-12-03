@@ -8,7 +8,8 @@ const differentCategory =
 
 export const mockSignalSets = [
     {
-        id: 'development-cross-category',
+        id: '00000000-0000-4000-8000-000000000044',
+        slug: 'development-cross-category',
         name: 'Cross-category (development sample)',
         description: 'Development-only example of a curated signal set.',
         signalIds: [first.id, differentCategory.id],
