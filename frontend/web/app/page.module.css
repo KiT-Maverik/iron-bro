@@ -61,7 +61,7 @@
 }
 .navLinks {
     display: flex;
-    gap: 38px;
+    gap: clamp(9px, 1.3vw, 18px);
 }
 .navLinks a,
 .github {
@@ -652,6 +652,80 @@ button.primary {
     letter-spacing: -0.04em;
     margin: 0 0 13px;
 }
+.useCasesPreview {
+    padding: 100px 0 106px;
+    background: #0b1216;
+    border-block: 1px solid var(--border);
+    scroll-margin-top: 20px;
+}
+.useCasesPreview h2 {
+    max-width: 880px;
+    margin: 19px 0 22px;
+    font-size: clamp(42px, 5vw, 67px);
+    line-height: 1.06;
+    letter-spacing: -0.065em;
+}
+.useCasesPreview h2 span { color: var(--accent); }
+.useCasesPreviewIntro {
+    margin: 0 0 36px;
+    color: #a8b6ab;
+    max-width: 620px;
+    font-size: 15px;
+    line-height: 1.85;
+}
+.useCasesPreviewCards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+.useCasePreviewCard {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    border: 1px solid #354b40;
+    border-radius: 8px;
+    padding: 28px 25px;
+    background: #14211b;
+}
+.useCasePreviewIndex {
+    color: var(--accent);
+    font: 700 17px/1.3 ui-monospace, Menlo, Consolas, monospace;
+}
+.useCasePreviewCard h3 {
+    margin: 20px 0 0;
+    font-size: 21px;
+    line-height: 1.25;
+    letter-spacing: -0.045em;
+}
+.useCasePreviewCard p {
+    color: #b7c8ba;
+    font-size: 13px;
+    line-height: 1.75;
+    margin: 12px 0 0;
+}
+.useCasePreviewCard .useCasePreviewHook { color: var(--accent); }
+.useCasePreviewCard a {
+    margin-top: auto;
+    padding-top: 24px;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.useCasePreviewCard a:hover { color: #fff; }
+.useCasesPreviewAction { text-align: center; margin-top: 33px; }
+.useCasesPreviewAction a {
+    display: inline-block;
+    color: #10210e;
+    background: var(--accent);
+    border-radius: 5px;
+    padding: 15px 23px;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+}
+.useCasesPreviewAction a:hover { background: #d5ffad; }
 .split {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -958,7 +1032,7 @@ button.primary {
 }
 @media (max-width: 1050px) {
     .navLinks {
-        gap: 22px;
+        gap: 12px;
     }
     .heroInner {
         gap: 30px;
@@ -1056,6 +1130,8 @@ button.primary {
         grid-template-columns: repeat(2, 1fr);
         gap: 38px 24px;
     }
+    .useCasesPreview { padding: 72px 0 80px; }
+    .useCasesPreviewCards { grid-template-columns: 1fr; }
     .privacy {
         padding: 68px 0;
     }
