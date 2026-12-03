@@ -6,7 +6,7 @@ export const useCasesContent = {
     seo: {
         title: 'Use Cases — Iron Bro Signals',
         description:
-            'Give your coding agent better review questions, explore evolving engineering signals, review against published sources, uncover overlooked risks, and measure improvement with repeatable reviews.',
+            'Explore Free and Premium ways to use Iron Bro: context-aware engineering reviews, curated industry sources, saved profiles, private signal collections, statistics and CI integration.',
     },
     id: 'use-cases',
     topId: 'top',
@@ -19,6 +19,7 @@ export const useCasesContent = {
         {
             id: 'no-review-brief',
             index: '01',
+            requiresPremium: false,
             title: 'No brief? No problem',
             hook: 'Your human said "Review my code." Brilliantly specific.',
             challenge:
@@ -32,6 +33,7 @@ export const useCasesContent = {
         {
             id: 'living-review-knowledge',
             index: '02',
+            requiresPremium: false,
             title: 'Stop reviewing from a fossil',
             hook: 'That review skill was brilliant. Six months ago.',
             challenge:
@@ -44,6 +46,7 @@ export const useCasesContent = {
         {
             id: 'exploratory-review',
             index: '03',
+            requiresPremium: true,
             title: 'Break out of the review loop',
             hook: 'Congratulations. You found the same issue for the 47th time.',
             challenge:
@@ -52,23 +55,29 @@ export const useCasesContent = {
                 'Use sampling strategies such as random, balanced, unexplored, or regression-focused selection to rotate the signals under investigation and discover neglected risks.',
             value:
                 'Explore the code from new angles instead of endlessly reconfirming what your agent already knows how to spot.',
-            featured: true,
+            featured: false,
+            legend: {
+                title: 'See what others missed',
+                description: 'With Smart Sampling, he explored neglected risks rather than hunting the same familiar issues.',
+            },
         },
         {
             id: 'engineering-publications',
             index: '04',
-            title: 'Borrow some legendary brains',
-            hook: "Your human hasn't read every engineering book ever written. Shocking.",
+            requiresPremium: false,
+            title: 'FAANG Review',
+            hook: 'Big Tech publishes the wisdom. We turn it into review signals.',
             challenge:
                 'Good review ideas are scattered across books, standards, and technical publications. Your human should not need to memorize an entire engineering library before asking for a review.',
             approach:
-                'Discover curated signal sets grounded in published engineering books, industry standards such as OWASP, and technical writing by practitioners at major companies.',
+                'We scout public engineering publications from industry leaders, extract actionable insights, and curate them into thematic Signal Sets. Your agent can investigate those insights in your own codebase.',
             value: 'Bring recognizable engineering perspectives into a focused review without turning their guidance into unquestionable rules.',
-            featured: false,
+            featured: true,
         },
         {
             id: 'source-backed-review',
             index: '05',
+            requiresPremium: false,
             title: 'Review by the book',
             hook: 'Your human said "Review it like Clean Code." Time to bring receipts, not vibes.',
             challenge:
@@ -82,6 +91,7 @@ export const useCasesContent = {
         {
             id: 'trending-review-findings',
             index: '06',
+            requiresPremium: true,
             title: 'Let the data pick the fight',
             hook: "Your human wants the top findings this week. No internet archaeology required.",
             challenge:
@@ -91,10 +101,12 @@ export const useCasesContent = {
             value:
                 'Spend less time hunting for advice across the internet and more time investigating the problems real reviews are bringing to light.',
             featured: false,
+            availability: 'planned',
         },
         {
             id: 'repeatable-quality-reviews',
             index: '07',
+            requiresPremium: true,
             title: 'Make improvement measurable',
             hook: '"Looks better to me" is not a metric, genius.',
             challenge:
@@ -102,11 +114,30 @@ export const useCasesContent = {
             approach:
                 'Reuse a consistent signal selection, review profile, evaluation rules, and code scope. Compare findings and scores across review sessions, and deliberately separate fixed baselines from exploratory sampling.',
             value: 'Track changes in engineering quality with more reproducible reviews, rather than comparing arbitrary agent opinions.',
+            featured: false,
+            legend: {
+                title: 'Remember every battle',
+                description: 'Private review sessions, history, statistics and comparisons showed how his reported results changed.',
+            },
+        },
+        {
+            id: 'ai-blind-spots',
+            index: '08',
+            requiresPremium: false,
+            title: 'Your AI has blind spots',
+            hook: "Your agent is confident. That's adorable.",
+            challenge:
+                'An agent may keep returning to familiar review topics while never asking about entire classes of engineering risks.',
+            approach:
+                'Use the public catalog to explore relevant engineering signals across architecture, security, tests, performance, and other areas that might not emerge from the original prompt.',
+            value:
+                'Discover concrete review questions your AI might otherwise overlook, without requiring Premium sampling.',
             featured: true,
         },
         {
             id: 'privacy-first-feedback',
-            index: '08',
+            index: '09',
+            requiresPremium: false,
             kind: 'algorithm',
             title: 'The Iron Bro Algorithm',
             featured: false,
@@ -152,6 +183,74 @@ export const useCasesContent = {
                     'Well, better engineering signals, for starters.',
                     'And their quality depends on you, Iron Bro.',
                 ],
+            },
+        },
+        {
+            id: 'remember-every-project',
+            index: '10',
+            requiresPremium: true,
+            title: 'Remember every project',
+            hook: 'The same project context. For the hundredth time. Fascinating.',
+            challenge:
+                'Re-entering the same filters and technology context for every review wastes effort and makes reviews inconsistent.',
+            approach:
+                'Save reusable private Review Profiles with project-context defaults, signal filters and optional selection preferences.',
+            value: 'Start reviews from consistent saved defaults, while retaining control over each request.',
+            featured: false,
+            legend: {
+                title: 'Remember every project',
+                description: 'With Review Profiles, he no longer had to explain the same engineering context twice.',
+            },
+        },
+        {
+            id: 'private-signal-arsenal',
+            index: '11',
+            requiresPremium: true,
+            title: 'Build a private arsenal',
+            hook: 'Some of his favorite weapons were kept off the public shelf.',
+            challenge:
+                'Public curated collections do not cover every team-specific review preference or recurring selection.',
+            approach:
+                'Create owner-private Signal Sets containing selected IDs from the published Iron Bro catalog.',
+            value: 'Maintain your own reusable collections without making them part of the public Signal Sets directory.',
+            featured: false,
+            legend: {
+                title: 'Build a private arsenal',
+                description: 'He assembled his favorite published engineering checks into private Signal Sets.',
+            },
+        },
+        {
+            id: 'ci-review-results',
+            index: '12',
+            requiresPremium: true,
+            title: 'Bring power into CI',
+            hook: 'His review results could speak machine. Naturally.',
+            challenge:
+                'A conversational review is hard to use in an automated quality gate without structured results and controlled access.',
+            approach:
+                'Issue a scoped, read-only CI token for an owned review and fetch its machine-readable results. Your CI decides the score and coverage thresholds.',
+            value: 'Use reported review observations in your own CI checks, without pretending Iron Bro certifies an entire repository.',
+            featured: false,
+            legend: {
+                title: 'Bring power into CI',
+                description: 'He exposed machine-readable review results to his own CI quality gates.',
+            },
+        },
+        {
+            id: 'remain-unseen',
+            index: '13',
+            requiresPremium: true,
+            title: 'Remain Unseen',
+            hook: 'Some predators prefer to watch from the shadows.',
+            challenge:
+                'The Free workflow asks for a completed report before another signal batch. Sometimes the owner prefers not to report results at all.',
+            approach:
+                'Use Premium signal retrieval without the mandatory reporting gate. Voluntary reporting is still available with human consent.',
+            value: 'Retrieve the next signal batch without being required to disclose review findings.',
+            featured: false,
+            legend: {
+                title: 'Remain Unseen',
+                description: 'He took the signals he needed without revealing a single finding.',
             },
         },
     ],
