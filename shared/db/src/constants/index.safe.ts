@@ -4,8 +4,6 @@ export {
     supportingPublicationConstraints,
     signalReporterConstraints,
 } from './signal.constraints.js';
-export { signalBookRelationships } from './book.constraints.js';
-export type { SignalBookRelationship } from './book.constraints.js';
 export type {
     TechnologyFacetKey,
     KnownTechnologyFacetValue,
