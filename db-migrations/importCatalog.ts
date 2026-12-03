@@ -107,6 +107,9 @@ export async function importPublishedSignal(
 ): Promise<string> {
     const seed = SignalAuthoring_Schema.parse(raw);
     const slugs = validateSetMemberships(memberships);
+    // Serialize concurrent imports of the same slug. A failed speculative INSERT
+    // would run the DB index trigger before conflict handling and waste a category number.
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${seed.slug}, 0))`);
     const [previous] = await tx.select({ id: Signals_Table.id, category: Signals_Table.category })
         .from(Signals_Table).where(eq(Signals_Table.slug, seed.slug)).limit(1);
     if (previous && previous.category !== seed.category) {
