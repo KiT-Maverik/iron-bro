@@ -1,3 +1,7 @@
+import { ListSignals_Input_Schema } from '@iron-bro/contracts/api';
+
+const engineeringCategoryCount = ListSignals_Input_Schema.shape.category.unwrap().options.length;
+
 /**
  * Canonical, JSON-serializable data for the human homepage and its agent API.
  * The independent Q&A page uses qa.content.ts instead.
@@ -38,15 +42,15 @@ export const homePageContent = {
     hero: {
         id: 'top',
         titleId: 'hero-title',
-        eyebrow: 'AI ENGINEERING / FOR MEATBAGS WITH NLAW',
+        eyebrow: 'FOR MEATBAGS WITH NLAW',
         title: { primary: 'Turn your AI into', accent: 'Iron Bro.' },
-        lead: 'Less AI slop. More engineering judgment.',
+        lead: 'Your AI writes code. Iron Bro asks the uncomfortable questions.',
         description:
-            'Give your coding agent a community-powered catalog of engineering signals, not commandments. Better questions, real evidence, and a meatbag who still gets the final say.',
+            'Give your coding agent context-aware engineering signals. It investigates suspicious code, brings evidence, and leaves the final call to the meatbag in charge.',
         actions: {
             primary: {
                 kind: 'copy-agent-prompt',
-                label: 'Copy intro prompt',
+                label: 'Copy prompt',
                 copiedLabel: 'Copied!',
                 successMessage: 'Paste the prompt into your agent chat.',
                 failedLabel: 'Try copying again',
@@ -54,18 +58,26 @@ export const homePageContent = {
             },
             secondary: {
                 label: 'Or check it first',
-                eyebrow: 'THE PROMPT / BEFORE YOU COPY',
-                title: "Smart meatbag. You don't paste mystery prompts into your AI.",
-                description:
-                    "Here's exactly what you'll copy. Read it first. Trust is earned, even by your future Iron Bro.",
-                copyLabel: 'Copy this prompt',
+                title: 'SMART MEATBAG!',
+                introLead: 'Respect.',
+                intro: "You don't paste mystery prompts into your AI. Look at you, putting that squishy brain to work.",
+                description: "Here's exactly what you'll copy. Read it first. Trust is earned — even by Iron Bro.",
+                copyLabel: 'Copy this EXACT prompt 😉',
                 closeLabel: 'Close prompt preview',
             },
         },
+        quickStart: {
+            steps: [
+                { number: '01', label: 'Copy the prompt' },
+                { number: '02', label: 'Feed it to your agent' },
+                { number: '03', label: 'Hear why Iron Bro kicks ass' },
+            ],
+            note: 'WITH EVIDENCE, OBVIOUSLY.',
+        },
         stats: [
-            { value: '22', label: 'engineering domains' },
-            { value: '10', label: 'signals max. per batch' },
-            { value: 'MCP', label: 'built for coding agents' },
+            { value: '1000+', label: 'AI Slop Signals' },
+            { value: String(engineeringCategoryCount), label: 'Engineering Categories' },
+            { value: 'AI Native', label: 'API & MCP for Iron Bros' },
         ],
         preview: {
             ariaLabel: 'Illustrative agent review example',
@@ -90,8 +102,28 @@ export const homePageContent = {
             footer: 'A signal is a question, not a verdict.',
         },
     },
-    motto: {
-        items: ['CONTEXT OVER DOGMA', 'EVIDENCE OVER OPINION', 'HUMANS OWN THE DECISION'],
+    tldr: {
+        id: 'tldr',
+        titleId: 'tldr-title',
+        title: { primary: 'TL;', accent: 'DR' },
+        subtitle: 'FOR MEATBAGS TOO LAZY TO READ.',
+        items: [
+            {
+                number: '01',
+                title: 'Review code like legends do',
+                description: 'Uncle Bob. Google. OWASP. Engineering wisdom from legendary books, industry leaders, and standards.',
+            },
+            {
+                number: '02',
+                title: 'Turn your AI into a Megamind',
+                description: '1000+ engineering signals delivered straight to your coding agent through API & MCP.',
+            },
+            {
+                number: '03',
+                title: 'Only the best signals make the cut',
+                description: 'Real findings from other Iron Bros push effective signals up. False positives push noise down.',
+            },
+        ],
     },
     philosophy: {
         id: 'why',
