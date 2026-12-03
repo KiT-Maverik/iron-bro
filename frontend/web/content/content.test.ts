@@ -1,5 +1,5 @@
 import { apiModule, visitorRoute } from '@iron-bro/api';
-import { GetSignal_Output_Schema, PublicSignalSummary_Schema } from '@iron-bro/contracts/api';
+import { GetSignal_Output_Schema, ListSignals_Input_Schema, PublicSignalSummary_Schema } from '@iron-bro/contracts/api';
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -146,11 +146,33 @@ test('navigation and calls to action resolve to existing human pages', () => {
     assert.ok(homePageContent.hero.actions.primary.successMessage);
     assert.ok(homePageContent.hero.actions.primary.fallbackMessage);
     assert.equal(homePageContent.hero.actions.secondary.label, 'Or check it first');
-    assert.match(homePageContent.hero.actions.secondary.title, /Smart meatbag/);
+    assert.equal(homePageContent.hero.actions.secondary.title, 'SMART MEATBAG!');
+    assert.match(homePageContent.hero.actions.secondary.description, /even by Iron Bro/);
+    assert.equal(homePageContent.hero.actions.secondary.copyLabel, 'Copy this EXACT prompt 😉');
     assert.ok(homePageContent.hero.actions.secondary.description);
     assert.ok(homePageContent.hero.actions.secondary.copyLabel);
     assert.equal(homePageContent.pricing.plans.free.action.href, '/qa');
     assert.equal(homePageContent.privacy.action.href, '/qa');
+});
+
+test('homepage quick start, statistics and TL;DR stay consistent with the canonical taxonomy', () => {
+    assert.equal(homePageContent.hero.actions.primary.label, 'Copy prompt');
+    assert.equal(homePageContent.hero.quickStart.steps.length, 3);
+    assert.equal(homePageContent.hero.quickStart.note, 'WITH EVIDENCE, OBVIOUSLY.');
+    assert.equal(homePageContent.hero.stats[0].value, '1000+');
+    assert.equal(homePageContent.hero.stats[0].label, 'AI Slop Signals');
+    assert.equal(
+        Number(homePageContent.hero.stats[1].value),
+        ListSignals_Input_Schema.shape.category.unwrap().options.length,
+    );
+    assert.equal(homePageContent.hero.stats[1].label, 'Engineering Categories');
+    assert.equal(homePageContent.hero.stats[2].value, 'AI Native');
+    assert.equal(homePageContent.hero.stats[2].label, 'API & MCP for Iron Bros');
+    assert.equal(homePageContent.tldr.items.length, 3);
+    for (const item of homePageContent.tldr.items) {
+        assert.ok(item.title.length > 0);
+        assert.ok(!item.title.endsWith('.'));
+    }
 });
 
 test('Q&A questions keep stable unique IDs for page anchors and agent use', () => {
