@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { GetReviewSignals_Output_Schema } from '@iron-bro/contracts/mcp';
 import {
     Users_Table, Signals_Table, PrivateSignalSets_Table, PrivateSignalSetMembers_Table,
@@ -19,6 +19,7 @@ if (!process.env.DATABASE_URL) throw new Error('Postgres integration tests requi
 let freeUser: string;
 let paidUser: string;
 let stranger: string;
+let racingUser: string;
 let signalId: string;
 let privateSetId: string;
 const unavailable = (code: string) => (error: unknown) =>
@@ -35,10 +36,10 @@ const withheldCheck = (id: string) => ({
 
 before(async () => {
     const users = await db.insert(Users_Table).values(
-        [0, 1, 2].map(() => ({ authIssuer: 'iron-bro-db-integration', authSubject: randomUUID() })),
+        [0, 1, 2, 3].map(() => ({ authIssuer: 'iron-bro-db-integration', authSubject: randomUUID() })),
     ).returning({ id: Users_Table.id });
-    if (users.length !== 3) throw new Error('Could not seed integration user identities');
-    [freeUser, paidUser, stranger] = users.map(user => user.id);
+    if (users.length !== 4) throw new Error('Could not seed integration user identities');
+    [freeUser, paidUser, stranger, racingUser] = users.map(user => user.id);
     signalId = randomUUID();
     await db.insert(Signals_Table).values({
         id: signalId, name: 'DB integration signal', summary: 'Integration test catalog entry',
@@ -101,6 +102,44 @@ test('fresh-schema Free deliveries: same-key concurrency is idempotent, report g
     await updateReviewSharing(first.reviewSessionId!, freeUser, 'disable');
     await assert.rejects(getPublicReviewSummary(sharePath.split('/').at(-1)!), unavailable('REVIEW_NOT_FOUND'));
     assert.equal((await getReviewDetails(first.reviewSessionId!, freeUser)).review.visibility, 'unlisted');
+});
+
+test('two different concurrent Free keys yield one delivery, one REPORT_REQUIRED and stable replay', async () => {
+    const firstKey = randomUUID();
+    const secondKey = randomUUID();
+    const intent = { category: 'SEC' as const, size: 1 };
+    const [beforeStat] = await db.select({ count: SignalStatistics_Table.count })
+        .from(SignalStatistics_Table)
+        .where(and(eq(SignalStatistics_Table.signalId, signalId),
+            eq(SignalStatistics_Table.parameter, 'delivery'), eq(SignalStatistics_Table.value, 'served')));
+    const [a, b] = await Promise.allSettled([
+        deliverSignals({ ...intent, idempotencyKey: firstKey }, racingUser, false),
+        deliverSignals({ ...intent, idempotencyKey: secondKey }, racingUser, false),
+    ]);
+    const fulfilled = [a, b].filter((entry) => entry.status === 'fulfilled');
+    const rejected = [a, b].filter((entry) => entry.status === 'rejected');
+    assert.equal(fulfilled.length, 1, 'only one Free delivery can be issued');
+    assert.equal(rejected.length, 1, 'the second Free delivery must be blocked');
+    if (rejected[0].status !== 'rejected' || fulfilled[0].status !== 'fulfilled')
+        throw new Error('Unexpected settled outcomes');
+    const blocked = rejected[0].reason;
+    assert.ok(blocked instanceof McpHttpError, 'must expose domain error rather than PostgreSQL 23505');
+    assert.equal(blocked.status, 409);
+    assert.equal(blocked.code, 'REPORT_REQUIRED');
+    const winner = fulfilled[0].value;
+    const winnerKey = a.status === 'fulfilled' ? firstKey : secondKey;
+    assert.equal(blocked.details?.requestId, winner.requestId);
+    const replay = await deliverSignals({ ...intent, idempotencyKey: winnerKey }, racingUser, false);
+    assert.equal(replay.requestId, winner.requestId, 'same-key replay must bypass the Free pending gate');
+    const delivered = await db.select({ id: SignalDeliveries_Table.id })
+        .from(SignalDeliveries_Table).where(eq(SignalDeliveries_Table.userId, racingUser));
+    assert.deepEqual(delivered.map((row) => row.id), [winner.requestId]);
+    const [afterStat] = await db.select({ count: SignalStatistics_Table.count })
+        .from(SignalStatistics_Table)
+        .where(and(eq(SignalStatistics_Table.signalId, signalId),
+            eq(SignalStatistics_Table.parameter, 'delivery'), eq(SignalStatistics_Table.value, 'served')));
+    assert.equal((afterStat?.count ?? 0) - (beforeStat?.count ?? 0), 1,
+        'failed issuance and replay must not double-count served signals');
 });
 
 test('active Premium owner can select a private set through Free get_signals; Free report obligation survives', async () => {
