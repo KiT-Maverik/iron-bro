@@ -122,7 +122,8 @@ export async function deliverSignals(
     const standalone = input.reviewProfileId ? null : resolveSignalFilters(input);
     const standaloneAfter = standalone ? readSignalCursor(standalone.effective) : null;
     // Advisory lock serializes same-key races; the DB uniqueness index also enforces the invariant.
-    const { idempotencyKey, ...queryIntent } = input;
+    const { idempotencyKey: suppliedKey, ...queryIntent } = input;
+    const idempotencyKey = suppliedKey.toLowerCase();
     const fingerprint = issuanceFingerprint({ queryIntent, reviewSessionId: reviewSessionId ?? null,
         isPremium, sampling: sampling ?? null });
     return db.transaction(async (tx) => {

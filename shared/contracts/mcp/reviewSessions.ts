@@ -45,7 +45,7 @@ export const GetReviewSession_Output_Schema = z.object({
 
 export const CompleteReviewSession_Input_Schema = z.object({
     reviewSessionId: z.uuid().describe('Review UUID to finalize; repeated completion is idempotent.'),
-}).strict().describe('Finalize your logical review. Pending and withheld results remain distinct; further reports are blocked to freeze the score.');
+}).strict().describe('Finalize your logical review. Outstanding Free deliveries MUST be fully reported first; Premium pending results remain distinct and never count as passing. Finalization blocks subsequent reports to freeze the score.');
 export const CompleteReviewSession_Output_Schema = GetReviewSession_Output_Schema.describe('Finalized, immutable observed review summary; score may be null.');
 
 export type GetReviewSignals_Input = z.input<typeof GetReviewSignals_Input_Schema>;

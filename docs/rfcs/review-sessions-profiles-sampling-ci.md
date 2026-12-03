@@ -22,7 +22,7 @@ Retain Iron Bro's key distinction: a signal is a context-dependent hypothesis to
 5. A distinct Premium get_sampled_signals MCP tool with random, balanced, unexplored, regression modes, including Review Profile and inline filters.
 6. Review-scoped signal retrieval, status/completion, server-side review statistics and CI-consumable results.
 7. Premium private custom signal sets (collections of existing public signals).
-8. Public visitor report view; authenticated Premium history/profile management; authorization, migrations, tests and docs.
+8. Public visitor report view; authenticated Premium history/profile management; authorization, fresh database schema, tests and docs.
 
 ### Explicit non-goals
 
@@ -32,9 +32,9 @@ Retain Iron Bro's key distinction: a signal is a context-dependent hypothesis to
 - No credit economy. Existing Free one-delivery-one-completed-report rule remains.
 - Do not redesign signal taxonomy or accidentally revert current develop schema.
 
-## 1. Current implementation (verify in develop before editing)
+## 1. Historical starting point (before this PR's implementation)
 
-Existing code uses review_sessions for **one** successful get_signals/get_signals_premium *delivery*, not a logical multi-batch review. Each such row owns N review_checks; the report MCP tool writes per-delivery results by requestId and maintains isReported/reporting timestamps; the pending-free partial unique index prevents a second unreported Free delivery. The service increments signal and set issuance statistics transactionally.
+Before PR #84, code used review_sessions for **one** successful get_signals/get_signals_premium *delivery*, not a logical multi-batch review. Each such row owns N review_checks; the report MCP tool writes per-delivery results by requestId and maintains isReported/reporting timestamps; the pending-free partial unique index prevents a second unreported Free delivery. The service increments signal and set issuance statistics transactionally.
 
 Primary files to inspect:
 - shared/db/src/tables/reviewSession.table.ts
@@ -61,7 +61,7 @@ Use the following **semantic model** (rather than introducing both "Review Run" 
 
 - review_sessions (NEW logical product entity): one long-lived, multi-delivery review (e.g. a developer/CI run), owned by an authenticated user, optional reviewProfileId and a profile snapshot, name/description if supplied, status, visibility, timestamps, share capability, optional scoring-policy version/metadata.
 - signal_deliveries (delivery entity in the new schema): one successful batch of signals with its own **requestId**, owner, isPremium at delivery, isReported, context/report metadata, optional reviewSessionId pointing to the *logical* review, optional set attribution and source/selection snapshot.
-- review_checks (atomic checks): one signal/check for one delivery, with all current checkStatus/finding/userVerdict/fixStatus/signalFeedback/privacy semantics preserved. Rename FK/references to signalDeliveryId but retain a backward-compatible report requestId wire field.
+- review_checks (atomic checks): one signal/check for one delivery, with all current checkStatus/finding/userVerdict/fixStatus/signalFeedback/privacy semantics preserved. Use signalDeliveryId as its FK; report(requestId) identifies a delivery, independently of a logical reviewSessionId.
 - review_profiles (NEW, Premium): owner, UUID id, name, optional description, partial filter config, optional default sample mode/size, schema/config revision or updatedAt; timestamps. PRIVATE by default. May be reused across different repositories.
 - private signal sets: extend existing signal_sets to support curated public vs owner-private collections or add a separate owner-managed table with resolved membership. Existing public set IDs and book relations MUST continue working.
 
@@ -71,9 +71,9 @@ A logical review can have many deliveries and repeated *signal IDs across differ
 
 ## 3. Session lifecycle, rights and visibility
 
-A review session has explicit states: open, completed, cancelled (or equivalent well-documented state machine). Only owner may append deliveries, finalize or cancel. Completed/cancelled reviews reject new deliveries; report amendments obey existing reporting immutability and must not mutate finalized scores unexpectedly. Decide an explicit finalization rule for pending reports and enforce it consistently; include incomplete counts if finalization with partial results is permitted.
+A review session has explicit states: open, completed, cancelled (or equivalent well-documented state machine). Only owner may append deliveries, finalize or cancel. Completed/cancelled reviews reject new deliveries; report amendments obey existing reporting immutability and must not mutate finalized scores unexpectedly. Free reviews with a pending Free delivery MUST NOT be completed or cancelled until that delivery is fully reported. Premium may finalize with unreported checks, but those checks remain pending and never count as passing.
 
-A review-scoped call accepts reviewSessionId **REQUIRED** as either exact UUID (continue owned open review) or literal "new" (create once, atomically with the first successful delivery). Invalid/nonexistent UUID => 404, another user's UUID => 404 (avoid enumeration), closed review => 409, never silently create a new review from a mistyped UUID. If no matching signals, do not create an empty review/delivery. Idempotent retry support is desirable: a client-generated request key can prevent duplicate "new" reviews and duplicated issuance statistics after network retries.
+A review-scoped call accepts reviewSessionId **REQUIRED** as either exact UUID (continue owned open review) or literal "new" (create once, atomically with the first successful delivery). Invalid/nonexistent UUID => 404, another user's UUID => 404 (avoid enumeration), closed review => 409, never silently create a new review from a mistyped UUID. If no matching signals, do not create an empty review/delivery. All four issuance tools REQUIRE a caller-generated UUID idempotencyKey. The client MUST reuse the same UUID and identical input on retries. Account-scoped transactional deduplication returns the original delivery and does not mint new sessions or increment counts. Reusing the same key for different intent returns a conflict.
 
 Do not confuse a logical reviewSessionId with a requestId/delivery UUID. Every review tool response includes both where applicable. The existing standalone get_signals/get_signals_premium behavior remains valid without a logical review; reviewSessionId may be absent there. A logical review may span multiple MCP conversations, agents or CI jobs: MCP transport session IDs are irrelevant.
 
@@ -265,7 +265,7 @@ The implementing agent MUST cover at least these checks:
 - [ ] Unexplored counts truly checked history, not just served history, and defines fallback.
 - [ ] Regression uses only authorized prior outcomes and does not treat suspicion as human confirmation.
 - [ ] Exhaustion, no eligible signals, repeat across sessions, seed/cursor/retry tested.
-- [ ] No double increment of issuance counters on network retry/idempotent replay.
+- [ ] Same user/key retry returns identical requestId, signals, and pagination without new delivery, checks, logical session or statistics increments; different intent with the same key returns 409. A one-time bearer sharePath is not replayed.
 
 ### Entitlements/security/UI
 - [ ] Private review and private set never become public after Premium expires.
@@ -289,7 +289,7 @@ Suggested logical work packages *inside this same Draft PR*:
 6. Private custom signal sets + Premium UI/history/profile editor.
 7. CI result endpoint, score, dashboard, integrated security/contract tests and docs.
 
-Review branch conflicts and current develop HEAD first; do not blindly copy old examples if taxonomy/contracts evolved. Rebase/merge develop as required within repository policy, but keep commits focused. The task PR begins **documentation-only**. Its implementation will be performed by a separate agent after explicit "do <PR number>" instruction, and reviewed by the original assistant afterward.
+Review branch conflicts and current develop HEAD first; do not blindly copy old examples if taxonomy/contracts evolved. Rebase/merge develop as required within repository policy, but keep commits focused. The task PR began as documentation-only, and implementation is now in progress in this branch; keep it Draft until validation is complete.
 
 ## 14. Explicit design decisions / guardrails
 
@@ -302,4 +302,4 @@ Review branch conflicts and current develop HEAD first; do not blindly copy old 
 7. **Premium privacy persists on lapse**, without conversion to public access.
 8. **No new MCP signal-index tool.** Reuse HTTP index/list API where appropriate.
 9. **Preserve consent, Free reporting, exact source taxonomy and privacy boundaries.**
-10. **This RFC itself must not be mistaken for working functionality.** Implement and verify before merging.
+10. **Treat this RFC as the product specification, not proof of readiness.** Implementation and verification must be completed before merging.
