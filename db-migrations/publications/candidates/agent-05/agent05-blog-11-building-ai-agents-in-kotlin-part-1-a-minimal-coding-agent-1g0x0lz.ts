@@ -8,3 +8,5 @@ const publication = {
 } satisfies PublicationSeed;
 
 export default publication;
+
+/** Also referenced by Agent 8: signals/tooling/TL-008.md. */
