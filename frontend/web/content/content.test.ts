@@ -6,11 +6,13 @@ import test from 'node:test';
 
 import { GET as getHomeJson, dynamic as homeMode } from '../app/api/agents/home/route';
 import { GET as getQaJson, dynamic as qaMode } from '../app/api/agents/qa/route';
+import { GET as getUseCasesJson, dynamic as useCasesMode } from '../app/api/agents/use-cases/route';
 import { GET as getAboutJson, dynamic as aboutMode } from '../app/api/agents/about/route';
 import { aboutContent } from './about.content';
 import { homePageContent } from './home.content';
 import { hallOfFameContent } from './hallOfFame.content';
 import { qaContent } from './qa.content';
+import { useCasesContent } from './useCases.content';
 
 test('each human page has an independent, JSON-serializable canonical data source', () => {
     assert.ok(!Object.hasOwn(homePageContent, 'faq'), 'Q&A must not be embedded in home');
@@ -20,7 +22,7 @@ test('each human page has an independent, JSON-serializable canonical data sourc
 
     assert.ok(aboutContent.seo.title);
 
-    for (const content of [homePageContent, qaContent, aboutContent, hallOfFameContent]) {
+    for (const content of [homePageContent, qaContent, useCasesContent, aboutContent, hallOfFameContent]) {
         assert.deepEqual(JSON.parse(JSON.stringify(content)), content);
     }
 });
@@ -28,11 +30,13 @@ test('each human page has an independent, JSON-serializable canonical data sourc
 test('agent routes return the exact source objects as public JSON', async () => {
     assert.equal(homeMode, 'force-static');
     assert.equal(qaMode, 'force-static');
+    assert.equal(useCasesMode, 'force-static');
     assert.equal(aboutMode, 'force-static');
 
     for (const [getJson, expected] of [
         [getHomeJson, homePageContent],
         [getQaJson, qaContent],
+        [getUseCasesJson, useCasesContent],
         [getAboutJson, aboutContent],
     ] as const) {
         const response = getJson();
@@ -104,6 +108,7 @@ test('agent homepage discovers both public signal endpoints without inventing a 
 test('navigation and calls to action resolve to existing human pages', () => {
     const homeSections = new Set<string>([
         homePageContent.hero.id,
+        homePageContent.useCases.id,
         homePageContent.philosophy.id,
         homePageContent.workflow.id,
         homePageContent.agentNative.id,
@@ -114,6 +119,7 @@ test('navigation and calls to action resolve to existing human pages', () => {
         homePageContent.navbar.brand,
         ...homePageContent.navbar.links,
         homePageContent.pricing.plans.free.action,
+        homePageContent.useCases.action,
         homePageContent.privacy.action,
         homePageContent.footer.backToTop,
     ];
@@ -122,6 +128,7 @@ test('navigation and calls to action resolve to existing human pages', () => {
         if (
             href === '/' ||
             href === '/qa' ||
+            href === '/use-cases' ||
             href === '/about' ||
             href === '/signals' ||
             href === '/sets' ||
@@ -136,6 +143,7 @@ test('navigation and calls to action resolve to existing human pages', () => {
     }
 
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Q&A')?.href, '/qa');
+    assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Use Cases')?.href, '/use-cases');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'About')?.href, '/about');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Signals')?.href, '/signals');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Sets')?.href, '/sets');
@@ -195,6 +203,29 @@ test('workflow uses binary zero-based numbering and addresses the coding agent',
     );
     assert.match(workflow.steps[2].description, /They get the final say\. Apparently\./);
     assert.equal(homePageContent.philosophy.eyebrow, '02 / THE PHILOSOPHY');
+});
+
+test('use cases share a canonical source for public JSON, human cards and the homepage preview', async () => {
+    assert.equal(useCasesContent.items.length, 5);
+    assert.equal(new Set(useCasesContent.items.map(({ id }) => id)).size, useCasesContent.items.length);
+    const allIds = new Set<string>(useCasesContent.items.map(({ id }) => id));
+
+    for (const item of useCasesContent.items) {
+        assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+        assert.ok(item.title && item.hook && item.challenge && item.approach && item.value);
+    }
+
+    assert.equal(homePageContent.useCases.agentEndpoint, '/api/agents/use-cases');
+    assert.equal(homePageContent.useCases.action.href, '/use-cases');
+    assert.equal(homePageContent.useCases.featuredIds.length, 3);
+    assert.ok(homePageContent.useCases.featuredIds.every((id) => allIds.has(id)));
+    assert.ok(homePageContent.useCases.featuredIds.every((id) => useCasesContent.items.find((item) => item.id === id)?.featured));
+    assert.equal(useCasesContent.finale.isJoke, true);
+    assert.match(useCasesContent.finale.title, /OVER 9,000/);
+
+    const response = getUseCasesJson();
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), useCasesContent);
 });
 
 test('Q&A questions keep stable unique IDs for page anchors and agent use', () => {
