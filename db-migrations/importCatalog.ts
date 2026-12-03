@@ -85,9 +85,23 @@ export async function importReviewedCatalog(
     const uniqueReviewedSignals = validateReviewedSignalBatch(reviewedSignals);
     const sources = [...publicationSeeds, ...additionalPublications].map((raw) => PublicationSeed_Schema.parse(raw));
     const publicationSlugs = new Set<string>();
+    const publicationUrlIdentities = new Map<string, string>();
     for (const source of sources) {
         if (publicationSlugs.has(source.slug)) throw new Error(`Duplicate publication slug in batch: ${source.slug}`);
+        // submitted-<SHA256> is reserved for provisional user proposals; editorial
+        // source slugs are durable references and must never claim this namespace.
+        if (/^submitted-[a-f0-9]{64}$/.test(source.slug)) {
+            throw new Error(`Reserved proposal publication slug cannot be imported: ${source.slug}`);
+        }
         publicationSlugs.add(source.slug);
+        if (source.url) {
+            const identity = JSON.stringify([source.type, new URL(source.url).href]);
+            const previous = publicationUrlIdentities.get(identity);
+            if (previous && previous !== source.slug) {
+                throw new Error(`Conflicting publication URL identity in batch: ${previous} and ${source.slug}`);
+            }
+            publicationUrlIdentities.set(identity, source.slug);
+        }
     }
     // Read complete inventory before opening the transaction.
     const sets: SignalSetSeed[] = await Promise.all(
@@ -188,6 +202,14 @@ export async function importReviewedCatalog(
                 throw new Error(`Conflicting publication identity for slug: ${source.slug}`);
             }
             const stored = sameSlug ?? sameUrl;
+            if (stored && stored.slug !== source.slug && !/^submitted-[a-f0-9]{64}$/.test(stored.slug)) {
+                // A URL may resolve to an existing *editorial* source. That slug
+                // is a stable authored lookup key, not an alias to be overwritten.
+                // Only generated proposal slugs may be promoted automatically.
+                throw new Error(
+                    `Conflicting editorial publication slug for canonical URL: existing "${stored.slug}", incoming "${source.slug}"`,
+                );
+            }
             if (stored) {
                 const incompatible = Object.entries(metadata).some(([key, value]) => {
                     const saved = stored[key as keyof typeof stored];
