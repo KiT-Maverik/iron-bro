@@ -35,9 +35,9 @@ test('free and premium inputs share a bounded cursor, and exclude is not accepte
 test('cursor round-trips, preserves stable ID ordering, and allows a different page size', () => {
     const cursor = makeSignalCursor(filters, position(2));
     assert.ok(cursor.length < 512);
-    assert.equal(readSignalCursor({ ...filters, cursor }), position(2));
-    assert.equal(readSignalCursor({ ...filters, size: 10, cursor }), position(2));
-    assert.equal(readSignalCursor(filters), null);
+    assert.deepEqual(readSignalCursor({ ...filters, cursor }), position(2));
+    assert.deepEqual(readSignalCursor({ ...filters, size: 10, cursor }), position(2));
+    assert.deepEqual(readSignalCursor(filters), null);
 });
 
 test('equivalent filter order and withheld/unknown facets do not invalidate cursor', () => {
@@ -53,7 +53,7 @@ test('equivalent filter order and withheld/unknown facets do not invalidate curs
         cursor,
     };
     assert.equal(signalFilterHash(reordered), signalFilterHash(filters));
-    assert.equal(readSignalCursor(reordered), position(2));
+    assert.deepEqual(readSignalCursor(reordered), position(2));
 });
 
 test('cursor rejects changed category, setId, tech filter, malformed token and unknown version', () => {
@@ -95,7 +95,7 @@ test('paginates with size+1, returns exact matching count, and ends on final pag
             nextCursor: true,
         },
     );
-    assert.equal(readSignalCursor({ ...filters, cursor: first.pagination.nextCursor! }), position(2));
+    assert.deepEqual(readSignalCursor({ ...filters, cursor: first.pagination.nextCursor! }), position(2));
 
     const final = createSignalPage({ ...filters, cursor: first.pagination.nextCursor! }, [position(3)], 7);
     assert.deepEqual(
@@ -121,7 +121,7 @@ test('both tool output contracts require metadata and reject inconsistent types'
 test('set-only cursors can be paginated and cannot switch sets', () => {
     const request = GetSignals_Input_Schema.parse({ setId: 'clean-code', size: 2 });
     const cursor = makeSignalCursor(request, position(1));
-    assert.equal(readSignalCursor({ ...request, cursor }), position(1));
+    assert.deepEqual(readSignalCursor({ ...request, cursor }), position(1));
     assert.throws(
         () => readSignalCursor({ ...request, setId: 'design-patterns', cursor }),
         (error: unknown) => error instanceof McpHttpError && error.code === 'INVALID_CURSOR',

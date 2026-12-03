@@ -19,7 +19,6 @@ import {
     ListReporters_Output_Schema,
 } from '@iron-bro/contracts/api';
 
-import { signalCategoryCodeValues } from '@iron-bro/db/safe';
 import { mockSignals } from './fixtures';
 import { mockSignalSets } from './sets';
 
@@ -145,9 +144,10 @@ export const signalHandlers = [
 
         const { category, area, setId, limit, cursor } = parsed.data;
         const set = mockSignalSets.find((item) => item.id === setId);
+        const categoryCodes = ListSignals_Input_Schema.shape.category.unwrap().options;
         const compare = (a: { category: string; index: number; id: string }, b: { category: string; index: number; id: string }) =>
-            signalCategoryCodeValues.indexOf(a.category as (typeof signalCategoryCodeValues)[number]) -
-                signalCategoryCodeValues.indexOf(b.category as (typeof signalCategoryCodeValues)[number]) ||
+            categoryCodes.indexOf(a.category as (typeof categoryCodes)[number]) -
+                categoryCodes.indexOf(b.category as (typeof categoryCodes)[number]) ||
             a.index - b.index || a.id.localeCompare(b.id);
         const after = cursor ? parseListCursor(cursor) : null;
         const matching = mockSignals
