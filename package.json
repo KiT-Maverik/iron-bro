@@ -8,7 +8,7 @@
     ],
     "scripts": {
         "app:build": "npm run app:build:dependencies && npm run -w @iron-bro/server app:build && npm run -w @iron-bro/web app:build",
-        "code:check-types": "npm run code:check-types --workspaces --if-present",
+        "code:check-types": "npm run code:check-types --workspaces --if-present && npm run catalog:check-types",
         "code:clean-artifacts": "npm run code:clean-artifacts --workspaces --if-present",
         "code:format": "prettier --write --log-level warn .",
         "code:format:check": "prettier --check --log-level warn .",
@@ -32,7 +32,8 @@
         "app:build:dependencies": "npm run -w @iron-bro/db app:build && npm run -w @iron-bro/contracts app:build && npm run -w @iron-bro/api app:build && npm run -w @iron-bro/api-hooks app:build",
         "test": "node scripts/ci/run-tests.mjs",
         "ci:validate": "node scripts/ci/validate-workspaces.mjs",
-        "ci:format:check": "node scripts/ci/check-format.mjs"
+        "ci:format:check": "node scripts/ci/check-format.mjs",
+        "catalog:check-types": "tsc --noEmit -p db-migrations/tsconfig.json"
     },
     "devDependencies": {
         "eslint-plugin-import": "^2.32.0",
