@@ -17,6 +17,7 @@
         "db:check": "drizzle-kit check",
         "db:generate": "drizzle-kit generate",
         "db:push": "drizzle-kit push",
+        "db:init:fresh": "npm run db:push && psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f scripts/installSignalIndexAllocation.sql",
         "db:studio": "drizzle-kit studio",
         "generate:safe-schemas": "tsx scripts/generateSafeSchemas/generateSafeSchemas.utils.ts",
         "test": "tsx --test"

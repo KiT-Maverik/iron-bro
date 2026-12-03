@@ -29,6 +29,7 @@ export const GetSignalSet_Input_Schema = z
 
 export const GetSignalSet_Output_Schema = SignalSetSummary_Schema.safeExtend({
     signalCount: z.number().int().nonnegative(),
+    areas: z.array(z.enum(signalConstraints.areas.items.enum)),
     categories: z.array(
         z
             .object({

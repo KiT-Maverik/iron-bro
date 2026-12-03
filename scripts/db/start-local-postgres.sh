@@ -32,18 +32,23 @@ until docker exec -i "$CONTAINER_NAME" pg_isready -U "$POSTGRES_USER" -d "$POSTG
   sleep 1
 done
 
-INIT_SQL="$ROOT_DIR/shared/db/drizzle/migrations/0000_tough_slipstream.sql"
-if [[ -f "$INIT_SQL" ]]; then
-  if ! docker exec -i "$CONTAINER_NAME" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'users';" | grep -q 1; then
-    echo "Applying current Drizzle schema to the local database..."
-    cat "$INIT_SQL" | grep -v '^-->' | docker exec -i "$CONTAINER_NAME" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1
-  else
-    echo "Database already initialized; skipping schema bootstrap."
+# Drizzle declarations are the only schema authority. This is an EMPTY-DB bootstrap:
+# never decide that the database is initialized solely from the users table.
+echo "Creating the current Drizzle schema..."
+DATABASE_URL="$DATABASE_URL" npm run db:push --workspace=@iron-bro/db
+
+echo "Installing the PostgreSQL signal index allocator and immutable identity triggers..."
+docker exec -i "$CONTAINER_NAME" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 \
+  < "$ROOT_DIR/shared/db/scripts/installSignalIndexAllocation.sql"
+
+echo "Verifying required index allocation triggers..."
+for TRIGGER_NAME in signals_allocate_index_before_insert signals_immutable_address_before_update; do
+  if ! docker exec -i "$CONTAINER_NAME" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc \
+    "SELECT 1 FROM pg_trigger WHERE tgname = '$TRIGGER_NAME' AND NOT tgisinternal;" | grep -q 1; then
+    echo "Required trigger missing: $TRIGGER_NAME" >&2
+    exit 1
   fi
-else
-  echo "Missing migration bootstrap file: $INIT_SQL" >&2
-  exit 1
-fi
+done
 
 echo "Local PostgreSQL is ready."
 echo "DATABASE_URL=$DATABASE_URL"

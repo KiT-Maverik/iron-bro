@@ -18,6 +18,7 @@ export async function getSignalSet(id: string) {
     for (const signal of signals) {
         counts.set(signal.category, (counts.get(signal.category) ?? 0) + 1);
     }
+    const areas = [...new Set(signals.flatMap((signal) => signal.areas))].sort();
     const categories = [...counts.entries()]
         .map(([category, count]) => ({ category, count }))
         .sort((a, b) => b.count - a.count || a.category.localeCompare(b.category));
@@ -28,6 +29,7 @@ export async function getSignalSet(id: string) {
         description: set.description,
         signalCount: signals.length,
         categories,
+        areas,
         signals,
     });
 }
