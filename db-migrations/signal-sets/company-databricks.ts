@@ -1,10 +1,11 @@
-import type { SignalSet_Insert } from '../../shared/db/src/tables/signalSet.table.js';
+import type { SignalSetSeed } from '../types.js';
 
 const signalSet = {
-    id: 'ef23efd2-58c7-4237-a141-227c9a0f1217',
+
+    slug: 'company-databricks',
     name: 'Databricks',
     description: 'Signals supported by Databricks documentation on agent evaluation and trace-based quality checks.',
-    signalIds: [],
-} satisfies SignalSet_Insert;
+
+} satisfies SignalSetSeed;
 
 export default signalSet;
