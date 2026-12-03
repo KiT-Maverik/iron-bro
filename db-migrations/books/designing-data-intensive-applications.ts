@@ -1,5 +1,4 @@
 import type { BookSeed } from '../types.js';
-import signalSet from '../signal-sets/designing-data-intensive-applications.js';
 
 const book = {
     slug: 'designing-data-intensive-applications',

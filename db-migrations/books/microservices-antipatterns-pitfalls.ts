@@ -1,5 +1,4 @@
 import type { BookSeed } from '../types.js';
-import signalSet from '../signal-sets/microservices-antipatterns-pitfalls.js';
 
 const book = {
     slug: 'microservices-antipatterns-pitfalls',

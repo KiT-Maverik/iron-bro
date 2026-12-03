@@ -1,5 +1,4 @@
 import type { BookSeed } from '../types.js';
-import signalSet from '../signal-sets/effective-typescript-2e.js';
 
 const book = {
     slug: 'effective-typescript-2e',

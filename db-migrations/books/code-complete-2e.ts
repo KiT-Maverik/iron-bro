@@ -1,5 +1,4 @@
 import type { BookSeed } from '../types.js';
-import signalSet from '../signal-sets/code-complete-2e.js';
 
 const book = {
     slug: 'code-complete-2e',

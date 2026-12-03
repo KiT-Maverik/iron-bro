@@ -1,5 +1,4 @@
 import type { BookSeed } from '../types.js';
-import signalSet from '../signal-sets/dependency-injection-principles-practices-patterns.js';
 
 const book = {
     slug: 'dependency-injection-principles-practices-patterns',
