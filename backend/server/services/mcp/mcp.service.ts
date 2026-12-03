@@ -10,6 +10,7 @@ import {
     Users_Table,
     ReporterProfiles_Table,
     SignalSets_Table,
+    SignalSetMembers_Table,
     SignalSetStatistics_Table,
     syncReviewReportedState,
 } from '@iron-bro/db/restricted';
@@ -59,9 +60,10 @@ const buildPredicates = (input: GetSignalsApi_Request): SQL[] => {
     if (input.category) result.push(eq(Signals_Table.category, input.category));
     if (input.area) result.push(sql`${input.area} = ANY(${Signals_Table.areas})`);
     if (input.setId)
-        result.push(sql`${Signals_Table.id} IN (
-    SELECT unnest(${SignalSets_Table.signalIds}) FROM ${SignalSets_Table}
-    WHERE ${SignalSets_Table.id} = ${input.setId}
+        result.push(sql`EXISTS (
+    SELECT 1 FROM ${SignalSetMembers_Table}
+    WHERE ${SignalSetMembers_Table.signalId} = ${Signals_Table.id}
+    AND ${SignalSetMembers_Table.setId} = ${input.setId}::uuid
   )`);
     if (input.architectureStyles?.length) {
         result.push(sql`(${Signals_Table.architectureStyles} && ${input.architectureStyles}::text[]
