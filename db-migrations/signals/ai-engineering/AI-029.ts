@@ -26,9 +26,17 @@ const signal = {
 - Restrict index writes to the ingestion boundary and make unexpected source revisions reviewable or quarantinable. Preserve the relationship between approved source revision and derived chunks for incident response.`,
     exceptions: `- Open-web search systems may intentionally ingest untrusted pages if the answer layer treats them as attributed, lower-trust evidence and no claim of authenticity is made.
 - A trusted managed feed with authenticated source history can satisfy the gate without separate manual approval or cryptographic signatures. SE-005 concerns executing injected instructions; AI-020 covers persisted model inferences; AI-021 covers **subsequent** revocation propagation; AI-022 covers answer citations.`,
-    supportingPublications: ['source-owasp-rag-security-cheat-sheet', 'source-owasp-aisvs-1-0', 'source-owasp-agentic-top-10-2026'],
+    supportingPublications: [
+        'source-owasp-rag-security-cheat-sheet',
+        'source-owasp-aisvs-1-0',
+        'source-owasp-agentic-top-10-2026',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['source-owasp-rag-security-cheat-sheet', 'source-owasp-aisvs-1-0', 'source-owasp-agentic-top-10-2026'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'source-owasp-rag-security-cheat-sheet',
+    'source-owasp-aisvs-1-0',
+    'source-owasp-agentic-top-10-2026',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

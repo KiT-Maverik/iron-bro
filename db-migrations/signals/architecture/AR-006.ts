@@ -39,9 +39,33 @@ Unify conventions and implementation patterns for equivalent responsibilities wh
     exceptions: `A deliberate exception to a layered or pipes-and-filters design is not inherently wrong: assess actual client needs, bounded contexts, performance and evolution before demanding identical patterns. The book treats architecture patterns as guides that require judgment, not universally applicable rules (Chapter 10, pp. 115–116).
 
 Different domains, performance needs, runtime environments or other meaningful constraints can justify different patterns. Transitional inconsistencies during a documented migration may be acceptable when canonical and legacy approaches are clearly distinguished. Uniformity is not an end in itself.`,
-    supportingPublications: ['software-engineering-at-google', 'your-code-as-a-crime-scene', 'clean-code-1e', 'clean-code-2e', 'agent05-github-3da62bf3fcfd2034de41f30d920d2739e566171f-skill-md-1i802mu', 'working-effectively-with-legacy-code', 'software-architecture-patterns', 'agent05-github-about-lessons-in-spec-coding-md-19suyzc', 'agent05-engineering-ml-applications-thin-orchestrator-ai-agent-architecture-izofsg', 'a-philosophy-of-software-design', 'antipatterns-1998', 'code-complete-2e'],
+    supportingPublications: [
+        'software-engineering-at-google',
+        'your-code-as-a-crime-scene',
+        'clean-code-1e',
+        'clean-code-2e',
+        'agent05-github-3da62bf3fcfd2034de41f30d920d2739e566171f-skill-md-1i802mu',
+        'working-effectively-with-legacy-code',
+        'software-architecture-patterns',
+        'agent05-github-about-lessons-in-spec-coding-md-19suyzc',
+        'agent05-engineering-ml-applications-thin-orchestrator-ai-agent-architecture-izofsg',
+        'a-philosophy-of-software-design',
+        'antipatterns-1998',
+        'code-complete-2e',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['software-engineering-at-google', 'your-code-as-a-crime-scene', 'clean-code-1e', 'clean-code-2e', 'working-effectively-with-legacy-code', 'software-architecture-patterns', 'company-meta', 'a-philosophy-of-software-design', 'antipatterns-1998', 'code-complete-2e'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'software-engineering-at-google',
+    'your-code-as-a-crime-scene',
+    'clean-code-1e',
+    'clean-code-2e',
+    'working-effectively-with-legacy-code',
+    'software-architecture-patterns',
+    'company-meta',
+    'a-philosophy-of-software-design',
+    'antipatterns-1998',
+    'code-complete-2e',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

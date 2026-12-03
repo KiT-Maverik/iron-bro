@@ -26,9 +26,17 @@ const signal = {
 - On material changes, suspend or restrict the affected capability pending authorization re-evaluation; preserve explicit user approval when the product requires it. Enforce least privilege and argument validation at call time regardless of metadata hints.`,
     exceptions: `- An entirely trusted deployment can authorize well-scoped compatible schema evolution using deterministic policy without asking a human about every cosmetic edit.
 - Immutable, pinned tool sets with enforceable guarantees may already have sufficient change control. AI-012 addresses broad model/prompt/config release changes; this signal concerns **live MCP client trust decisions** tied to discovered tool definitions.`,
-    supportingPublications: ['source-owasp-mcp-security-cheat-sheet', 'source-owasp-aisvs-1-0', 'source-owasp-agentic-top-10-2026'],
+    supportingPublications: [
+        'source-owasp-mcp-security-cheat-sheet',
+        'source-owasp-aisvs-1-0',
+        'source-owasp-agentic-top-10-2026',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['source-owasp-mcp-security-cheat-sheet', 'source-owasp-aisvs-1-0', 'source-owasp-agentic-top-10-2026'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'source-owasp-mcp-security-cheat-sheet',
+    'source-owasp-aisvs-1-0',
+    'source-owasp-agentic-top-10-2026',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;

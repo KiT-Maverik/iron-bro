@@ -31,7 +31,11 @@ const signal = {
 - Validate representative existing and new consumers before consolidation, especially when changes alter lifecycle, public API or style behavior.`,
     exceptions: `- Independent implementations may be justified for isolation, distinct trust or runtime boundaries, compatibility constraints, performance, or intentionally different semantics.
 - Shared code is not automatically preferable if the abstraction would couple unrelated domains or complicate independent evolution.`,
-    supportingPublications: ['agent05-martinfowler-exploring-gen-ai-13-role-of-developer-skills-html-recntb', 'agent05-blog-11-building-ai-agents-in-kotlin-part-1-a-minimal-coding-agent-1g0x0lz', 'antipatterns-1998'],
+    supportingPublications: [
+        'agent05-martinfowler-exploring-gen-ai-13-role-of-developer-skills-html-recntb',
+        'agent05-blog-11-building-ai-agents-in-kotlin-part-1-a-minimal-coding-agent-1g0x0lz',
+        'antipatterns-1998',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

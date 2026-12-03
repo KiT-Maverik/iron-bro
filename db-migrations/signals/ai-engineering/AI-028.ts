@@ -34,5 +34,8 @@ const signal = {
     reporter: null,
 } satisfies PublishedSignalSeed;
 
-export const signalSetSlugs = ['source-owasp-mcp-security-cheat-sheet', 'source-owasp-aisvs-1-0'] as const satisfies readonly SignalSetSlug[];
+export const signalSetSlugs = [
+    'source-owasp-mcp-security-cheat-sheet',
+    'source-owasp-aisvs-1-0',
+] as const satisfies readonly SignalSetSlug[];
 export default signal;
