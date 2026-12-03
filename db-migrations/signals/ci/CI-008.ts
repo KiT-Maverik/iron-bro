@@ -18,7 +18,7 @@ const signal = {
     tools: [],
     agentEnvironments: [],
     problem: 'The repository maintains custom dependency graphs, task selection, scheduling, caching or comparable orchestration mechanisms despite suitable maintained alternatives.',
-    consequences: '- Custom infrastructure becomes a separate subsystem to debug and maintain.',
+    consequences: 'Homegrown scheduling, caching or dependency-discovery logic becomes a separate subsystem with its own correctness and maintenance obligations. If its assumptions differ from the actual workspace graph, it can omit required work or repeatedly execute unaffected targets. Custom infrastructure can be justified, but only when its benefits exceed ongoing validation and operating costs.',
     detection: 'Inspect custom scripts and infrastructure for dependency discovery, affected-task selection, scheduling and caching. Compare their actual requirements and behavior with maintained alternatives and native workspace capabilities. Distinguish unnecessary reinvention from missing orchestration (CI-007).',
     remediation: 'Configure suitable maintained dependency-aware orchestration, such as Turborepo or Nx when appropriate, and remove redundant custom mechanisms after establishing equivalent required behavior.',
     exceptions: 'Custom infrastructure can be appropriate when established tools do not satisfy demonstrated requirements or when a small script is simpler than introducing a new orchestration system.',
