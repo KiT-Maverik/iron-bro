@@ -1,5 +1,7 @@
 # Source context — SQLA-007
+
 Original: `signals/sql-antipatterns/SQLA-007.md` (historical ID `SQLA-007`)
+
 - basis: literature-derived
 - categories: ['database', 'architecture', 'reliability']
 

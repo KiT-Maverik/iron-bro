@@ -1,5 +1,7 @@
 # Source context — SQLA-001
+
 Original: `signals/sql-antipatterns/SQLA-001.md` (historical ID `SQLA-001`)
+
 - basis: literature-derived
 - categories: ['database', 'architecture']
 
