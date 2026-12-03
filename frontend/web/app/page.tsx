@@ -207,7 +207,7 @@ export default function HomePage() {
                 </section>
 
                 <section
-                    className={[styles.section, styles.alternate].join(' ')}
+                    className={[styles.section, styles.alternate, styles.pricingSection].join(' ')}
                     id={content.pricing.id}
                     aria-labelledby={content.pricing.titleId}
                 >
