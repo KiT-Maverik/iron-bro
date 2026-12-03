@@ -143,7 +143,7 @@ A publication with a canonical HTTP(S) URL is unique by **(type, URL)**. Subsequ
 same identity enrich missing optional metadata without changing existing values; incompatible metadata or
 changed title returns an explicit conflict for editorial resolution, not a second publication. Distinct
 editions must have distinct edition URLs or be curated separately without shared URLs. Trusted imports
-reuse existing proposal sources, retain DB-issued UUIDs and adopt the editorial slug.
+reuse existing proposal sources, retain DB-issued UUIDs and adopt the editorial slug **only when the existing slug is a temporary `submitted-<SHA256>` proposal identity**. Once an editorial slug has been assigned, it is a stable lookup key and cannot be silently renamed by importing another seed with the same (type, URL); conflicting editorial identities fail transactionally. The temporary namespace is reserved and cannot be used for authored publication seeds.
 For a trusted re-import, an omitted or null source URL means **no new URL
 information**, not a request to delete the existing canonical URL. The importer
 preserves the stored URL, UUID and existing associations; an explicit conflicting
