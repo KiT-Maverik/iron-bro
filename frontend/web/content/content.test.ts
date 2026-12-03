@@ -113,7 +113,7 @@ test('navigation and calls to action resolve to existing human pages', () => {
     const links = [
         homePageContent.navbar.brand,
         ...homePageContent.navbar.links,
-        ...Object.values(homePageContent.hero.actions),
+        homePageContent.hero.actions.secondary,
         homePageContent.pricing.plans.free.action,
         homePageContent.privacy.action,
         homePageContent.footer.backToTop,
@@ -140,6 +140,11 @@ test('navigation and calls to action resolve to existing human pages', () => {
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Signals')?.href, '/signals');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Sets')?.href, '/sets');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Hall of Fame')?.href, '/hall-of-fame');
+    assert.equal(homePageContent.hero.actions.primary.kind, 'copy-agent-prompt');
+    assert.ok(homePageContent.hero.actions.primary.label);
+    assert.ok(homePageContent.hero.actions.primary.copiedLabel);
+    assert.ok(homePageContent.hero.actions.primary.successMessage);
+    assert.ok(homePageContent.hero.actions.primary.fallbackMessage);
     assert.equal(homePageContent.hero.actions.secondary.href, '/signals');
     assert.equal(homePageContent.pricing.plans.free.action.href, '/qa');
     assert.equal(homePageContent.privacy.action.href, '/qa');

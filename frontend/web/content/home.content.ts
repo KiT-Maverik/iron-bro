@@ -46,7 +46,14 @@ export const homePageContent = {
         description:
             'A community-powered catalog of engineering signals for reviewing AI-generated code. Not rigid rules. Not automatic verdicts. Context-aware questions informed by real-world feedback.',
         actions: {
-            primary: { label: 'Explore the workflow', href: '#how' },
+            primary: {
+                kind: 'copy-agent-prompt',
+                label: 'Copy prompt for your AI agent',
+                copiedLabel: 'Copied!',
+                successMessage: 'Paste the prompt into your agent chat.',
+                failedLabel: 'Try copying again',
+                fallbackMessage: 'Clipboard access was blocked. Select and copy the prompt below.',
+            },
             secondary: { label: 'Browse signals', href: '/signals' },
         },
         stats: [

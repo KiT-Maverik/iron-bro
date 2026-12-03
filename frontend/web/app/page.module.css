@@ -190,7 +190,47 @@
     background: #d5ffb2;
     transform: translateY(-2px);
 }
-.primary span {
+button.primary {
+    border: 0;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.primary:focus-visible {
+    outline: 3px solid #edf3ec;
+    outline-offset: 4px;
+}
+.copyAction {
+    display: grid;
+    gap: 9px;
+    min-width: 0;
+}
+.copyStatus {
+    color: var(--muted);
+    font-size: 12px;
+}
+.copyFallback {
+    display: grid;
+    gap: 8px;
+    max-width: 480px;
+}
+.copyFallback p {
+    margin: 0;
+    color: #f7bf9d;
+    font-size: 12px;
+}
+.copyFallback textarea {
+    width: 100%;
+    min-height: 130px;
+    padding: 12px;
+    resize: vertical;
+    color: #edf3ec;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace;
+}
+.primary > span:last-child {
     font-size: 18px;
 }
 .secondary {
