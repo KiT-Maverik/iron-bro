@@ -13,7 +13,7 @@ import { McpHttpError } from '../mcp/mcp.errors.js';
 const profileColumns = {
     firstName: ReporterProfiles_Table.firstName,
     lastName: ReporterProfiles_Table.lastName,
-    linkedinUrl: ReporterProfiles_Table.linkedinUrl,
+    linkedinId: ReporterProfiles_Table.linkedinId,
     showOnLeaderboard: ReporterProfiles_Table.showOnLeaderboard,
 } as const;
 

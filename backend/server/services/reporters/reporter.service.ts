@@ -16,7 +16,7 @@ const publicReporterColumns = {
     id: ReporterProfiles_Table.publicId,
     firstName: ReporterProfiles_Table.firstName,
     lastName: ReporterProfiles_Table.lastName,
-    linkedinUrl: ReporterProfiles_Table.linkedinUrl,
+    linkedinId: ReporterProfiles_Table.linkedinId,
     publishedSignalCount,
 } as const;
 
@@ -32,7 +32,7 @@ const publicReporters = () =>
             ReporterProfiles_Table.publicId,
             ReporterProfiles_Table.firstName,
             ReporterProfiles_Table.lastName,
-            ReporterProfiles_Table.linkedinUrl,
+            ReporterProfiles_Table.linkedinId,
         );
 
 export async function listPublicReporters(raw: ListReporters_Input) {
@@ -73,7 +73,7 @@ export async function getPublicReporter(raw: GetReporter_Input) {
             ReporterProfiles_Table.publicId,
             ReporterProfiles_Table.firstName,
             ReporterProfiles_Table.lastName,
-            ReporterProfiles_Table.linkedinUrl,
+            ReporterProfiles_Table.linkedinId,
         )
         .limit(1);
 
@@ -93,7 +93,7 @@ export async function getPublicReporter(raw: GetReporter_Input) {
             id: profile.id,
             firstName: profile.firstName,
             lastName: profile.lastName,
-            linkedinUrl: profile.linkedinUrl,
+            linkedinId: profile.linkedinId,
             publishedSignalCount: profile.publishedSignalCount,
         },
         signals: rows.slice(0, input.limit),
