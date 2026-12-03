@@ -32,7 +32,6 @@ jobs:
               id: tier
               env:
                   EVENT_NAME: ${{ github.event_name }}
-                  HEAD_BRANCH: ${{ github.head_ref }}
                   IS_DRAFT: ${{ github.event.pull_request.draft }}
                   BASE_BRANCH: ${{ github.base_ref }}
                   REF_NAME: ${{ github.ref_name }}
@@ -41,9 +40,6 @@ jobs:
                   if [[ "$EVENT_NAME" == "pull_request" && "$IS_DRAFT" == "true" ]]; then
                     echo "value=draft" >> "$GITHUB_OUTPUT"
                     echo "Draft FastGate"
-                  elif [[ "$EVENT_NAME" == "pull_request" && "$HEAD_BRANCH" == "docs/review-sessions-profiles-sampling-rfc-20261203" ]]; then
-                    echo "value=production" >> "$GITHUB_OUTPUT"
-                    echo "Temporary PR #84 full verification"
                   elif [[ "$BASE_BRANCH" == "master" || "$REF_NAME" == "master" ]]; then
                     echo "value=production" >> "$GITHUB_OUTPUT"
                     echo "Production Quality"
