@@ -116,8 +116,13 @@ async function run(): Promise<void> {
         if ('creator attribution' in annotations) {
             creatorSignals++;
             assert.ok(hasNotes, `${path}: creator attribution requires an adjacent note`);
-            assert.ok(notes.includes('## Creator attribution'), `${notesPath}: creator attribution section lost`);
-            assert.ok(notes.includes('Микурлов'), `${notesPath}: contributor marker lost`);
+            assert.ok(notes.includes('**Contributor:** Микурлов.'), `${notesPath}: contributor marker lost`);
+            for (const line of annotations['creator attribution']
+                .split('\\n')
+                .map((value) => value.trim())
+                .filter((value) => value.startsWith('**'))) {
+                assert.ok(notes.includes(line), `${notesPath}: lost original creator provenance: ${line}`);
+            }
             withCreatorNotes++;
         }
         for (const key of ['problem', 'consequences', 'detection', 'remediation', 'exceptions'] as const) {
