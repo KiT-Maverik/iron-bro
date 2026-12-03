@@ -257,10 +257,14 @@ test(
                 )
             ).rows;
             assert.equal(afterOmission!.id, proposedArticle!.id, 'reimport must preserve canonical UUID');
-            assert.equal(afterOmission!.url, 'https://example.org/source', 'omitted URL must not remove canonical identity');
+            assert.equal(
+                afterOmission!.url,
+                'https://example.org/source',
+                'omitted URL must not remove canonical identity',
+            );
             assert.equal(afterOmission!.year, 2025, 'reimport must retain previously supplied optional metadata');
             const publicationLinksAfterOmission = await client.query<{ publication_id: string }>(
-                "SELECT sp.publication_id FROM signal_publications sp JOIN signals s ON s.id=sp.signal_id " +
+                'SELECT sp.publication_id FROM signal_publications sp JOIN signals s ON s.id=sp.signal_id ' +
                     "WHERE s.slug='cross-source-sample' AND sp.publication_id=$1",
                 [proposedArticle!.id],
             );
@@ -270,8 +274,8 @@ test(
             // than creating a second publication after a silent NULL overwrite.
             const [laterProposal] = (
                 await client.query<{ id: string }>(
-                    "INSERT INTO signal_proposals (name,summary,source,category,areas,problem," +
-                        "consequences,detection,remediation,exceptions) VALUES (" +
+                    'INSERT INTO signal_proposals (name,summary,source,category,areas,problem,' +
+                        'consequences,detection,remediation,exceptions) VALUES (' +
                         "'Later citing proposal','Source reuse','human','ARC','{backend}'," +
                         "'Problem','Consequence','Detection','Remediation','Exception') RETURNING id",
                 )
@@ -282,10 +286,10 @@ test(
                 )
             ).rows;
             assert.equal(reusedPublication!.id, proposedArticle!.id, 'proposal URL lookup must reuse the same UUID');
-            await client.query(
-                'INSERT INTO signal_proposal_publications (proposal_id,publication_id) VALUES ($1,$2)',
-                [laterProposal!.id, reusedPublication!.id],
-            );
+            await client.query('INSERT INTO signal_proposal_publications (proposal_id,publication_id) VALUES ($1,$2)', [
+                laterProposal!.id,
+                reusedPublication!.id,
+            ]);
             const reuseLinks = await client.query<{ publication_id: string }>(
                 'SELECT publication_id FROM signal_proposal_publications WHERE proposal_id=$1',
                 [laterProposal!.id],
