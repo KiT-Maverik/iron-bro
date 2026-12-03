@@ -43,28 +43,63 @@ export default function UseCasesPage() {
                 <section className={styles.collection} aria-label="Ways to use Iron Bro">
                     <div className={shared.container}>
                         <div className={styles.cards}>
-                            {content.items.map((item) => (
-                                <article className={styles.card} id={item.id} key={item.id}>
-                                    <div className={styles.cardHeader}>
-                                        <span className={styles.index}>{item.index}</span>
-                                        <div>
+                            {content.items.map((item) =>
+                                'steps' in item ? (
+                                    <article className={styles.algorithm} id={item.id} key={item.id}>
+                                        <div className={styles.algorithmHeader}>
+                                            <span className={styles.index}>{item.index}</span>
                                             <h2>{item.title}</h2>
-                                            <p className={styles.hook}>{item.hook}</p>
                                         </div>
-                                    </div>
-                                    <div className={styles.details}>
-                                        <div>
-                                            <h3>The problem</h3>
-                                            <p>{item.challenge}</p>
+                                        <div className={styles.algorithmSteps}>
+                                            {item.steps.map((step) => (
+                                                <section className={styles.algorithmStep} key={step.number}>
+                                                    <span className={styles.algorithmNumber}>{step.number}</span>
+                                                    <h3>{step.title}</h3>
+                                                    {step.paragraphs.map((paragraph, index) => (
+                                                        <p key={index}>
+                                                            {paragraph.split('`withheld`').map((part, partIndex) => (
+                                                                <span key={partIndex}>
+                                                                    {partIndex > 0 && (
+                                                                        <code className={styles.algorithmCode}>withheld</code>
+                                                                    )}
+                                                                    {part}
+                                                                </span>
+                                                            ))}
+                                                        </p>
+                                                    ))}
+                                                </section>
+                                            ))}
                                         </div>
-                                        <div>
-                                            <h3>The Iron Bro move</h3>
-                                            <p>{item.approach}</p>
+                                        <div className={styles.algorithmOutro}>
+                                            <h3>{item.outro.headline}</h3>
+                                            {item.outro.paragraphs.map((paragraph, index) => (
+                                                <p key={index}>{paragraph}</p>
+                                            ))}
                                         </div>
-                                    </div>
-                                    <p className={styles.payoff}>{item.value}</p>
-                                </article>
-                            ))}
+                                    </article>
+                                ) : (
+                                    <article className={styles.card} id={item.id} key={item.id}>
+                                        <div className={styles.cardHeader}>
+                                            <span className={styles.index}>{item.index}</span>
+                                            <div>
+                                                <h2>{item.title}</h2>
+                                                <p className={styles.hook}>{item.hook}</p>
+                                            </div>
+                                        </div>
+                                        <div className={styles.details}>
+                                            <div>
+                                                <h3>The problem</h3>
+                                                <p>{item.challenge}</p>
+                                            </div>
+                                            <div>
+                                                <h3>The Iron Bro move</h3>
+                                                <p>{item.approach}</p>
+                                            </div>
+                                        </div>
+                                        <p className={styles.payoff}>{item.value}</p>
+                                    </article>
+                                ),
+                            )}
                         </div>
 
                         <aside className={styles.finale} aria-label="More ways to use Iron Bro">
