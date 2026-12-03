@@ -115,7 +115,7 @@ describe('MCP contract tools', () => {
             }
             assert.equal(schema.safeParse({ categories: ['architecture'] }).success, false);
             assert.equal(schema.safeParse({ category: 'ARC', size: 10000 }).success, false);
-            assert.equal(schema.safeParse({ category: 'ARC', exclude: ['AR-001'] }).success, false);
+            assert.equal(schema.safeParse({ category: 'ARC', exclude: ['00000000-0000-4000-8000-000000000001'] }).success, false);
             assert.equal(schema.safeParse({ category: 'ARC', architectureStyles: [] }).success, false);
             assert.equal(schema.safeParse({ category: 'ARC', architectureStyles: ['other'] }).success, true);
             const json = z.toJSONSchema(schema, { io: 'input' });

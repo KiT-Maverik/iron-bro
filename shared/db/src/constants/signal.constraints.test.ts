@@ -8,6 +8,9 @@ import {
 import { signalProposalConstraints } from './signalProposal.constraints.js';
 import { SignalArea_Enum, SignalCategory_Enum, Signals_Table } from '../tables/signal.table.js';
 import { SignalProposals_Table } from '../tables/signalProposal.table.js';
+import { SignalSets_Table } from '../tables/signalSet.table.js';
+import { ReviewChecks_Table } from '../tables/reviewCheck.table.js';
+import { SignalStatistics_Table } from '../tables/signalStatistics.table.js';
 
 describe('canonical signal taxonomy', () => {
     test('has 13 canonical category codes and 23 independent review areas', () => {
@@ -60,6 +63,17 @@ describe('canonical signal taxonomy', () => {
             assert.ok(config.checks.some((entry) => entry.name.endsWith('_areas_nonempty')));
             assert.ok(config.checks.some((entry) => entry.name.endsWith('_cross_cutting_exclusive')));
         }
+    });
+
+    test('signal identity and references are UUIDs, with a separate category-local integer index', () => {
+        assert.equal(Signals_Table.id.getSQLType(), 'uuid');
+        assert.equal(Signals_Table.index.getSQLType(), 'integer');
+        assert.equal(Signals_Table.category.getSQLType(), 'signal_primary_category');
+        assert.equal(SignalProposals_Table.approvedSignalId.getSQLType(), 'uuid');
+        assert.equal(ReviewChecks_Table.signalId.getSQLType(), 'uuid');
+        assert.equal(SignalStatistics_Table.signalId.getSQLType(), 'uuid');
+        assert.equal(SignalSets_Table.signalIds.getSQLType(), 'uuid[]');
+        assert.equal(SignalSets_Table.id.getSQLType(), 'text');
     });
 
     test('architecture styles are still an independent optional facet', () => {

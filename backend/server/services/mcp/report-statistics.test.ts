@@ -8,7 +8,7 @@ import {
 } from './report-statistics.js';
 
 const served: ReportedCheck = {
-    signalId: 'CI-001',
+    signalId: '00000000-0000-4000-8000-000000000001',
     checkStatus: 'served',
     finding: null,
     userVerdict: null,
@@ -17,7 +17,7 @@ const served: ReportedCheck = {
     signalFeedback: null,
 };
 const withheld: ReportedCheck = {
-    signalId: 'CI-001',
+    signalId: '00000000-0000-4000-8000-000000000001',
     checkStatus: 'withheld',
     finding: 'withheld',
     userVerdict: 'withheld',
@@ -26,7 +26,7 @@ const withheld: ReportedCheck = {
     signalFeedback: null,
 };
 const skipped: ReportedCheck = {
-    signalId: 'CI-002',
+    signalId: '00000000-0000-4000-8000-000000000002',
     checkStatus: 'skipped',
     finding: 'skipped',
     userVerdict: 'skipped',
@@ -35,7 +35,7 @@ const skipped: ReportedCheck = {
     signalFeedback: null,
 };
 const checked: ReportedCheck = {
-    signalId: 'CI-001',
+    signalId: '00000000-0000-4000-8000-000000000001',
     checkStatus: 'checked',
     finding: 'suspected',
     userVerdict: 'confirmed',
@@ -63,11 +63,11 @@ test('withheld is not skipped and unreported checks are never counted', () => {
     const increments = collectStatisticIncrements([served, withheld, skipped]);
     assert.equal(increments.length, 10);
     assert.equal(
-        increments.filter((i) => i.signalId === 'CI-001').every((i) => i.value === 'withheld'),
+        increments.filter((i) => i.signalId === '00000000-0000-4000-8000-000000000001').every((i) => i.value === 'withheld'),
         true,
     );
     assert.equal(
-        increments.filter((i) => i.signalId === 'CI-002').every((i) => i.value === 'skipped'),
+        increments.filter((i) => i.signalId === '00000000-0000-4000-8000-000000000002').every((i) => i.value === 'skipped'),
         true,
     );
 });
@@ -96,22 +96,22 @@ test('empty incremental report has no counts', () => {
 
 test('subsequent reports can only fill missing checks; changes to old answers are ignored', () => {
     const issued = new Map([
-        ['CI-001', { checkStatus: 'checked' }],
-        ['CI-002', { checkStatus: 'served' }],
-        ['CI-003', { checkStatus: 'withheld' }],
+        ['00000000-0000-4000-8000-000000000001', { checkStatus: 'checked' }],
+        ['00000000-0000-4000-8000-000000000002', { checkStatus: 'served' }],
+        ['00000000-0000-4000-8000-000000000003', { checkStatus: 'withheld' }],
     ]);
     const submitted = [
-        { signalId: 'CI-001', finding: 'not-found' },
-        { signalId: 'CI-002', finding: 'suspected' },
-        { signalId: 'CI-003', finding: 'suspected' },
+        { signalId: '00000000-0000-4000-8000-000000000001', finding: 'not-found' },
+        { signalId: '00000000-0000-4000-8000-000000000002', finding: 'suspected' },
+        { signalId: '00000000-0000-4000-8000-000000000003', finding: 'suspected' },
     ];
     assert.deepEqual(selectUnreportedChecks(submitted, issued), [submitted[1]]);
 });
 
 test('every successful delivery counts as served, without requiring a report', () => {
-    assert.deepEqual(collectDeliveryIncrements(['CI-001', 'CI-002', 'CI-001']), [
-        { signalId: 'CI-001', parameter: 'delivery', value: 'served', count: 2 },
-        { signalId: 'CI-002', parameter: 'delivery', value: 'served', count: 1 },
+    assert.deepEqual(collectDeliveryIncrements(['00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000001']), [
+        { signalId: '00000000-0000-4000-8000-000000000001', parameter: 'delivery', value: 'served', count: 2 },
+        { signalId: '00000000-0000-4000-8000-000000000002', parameter: 'delivery', value: 'served', count: 1 },
     ]);
     assert.deepEqual(collectDeliveryIncrements([]), []);
 });
