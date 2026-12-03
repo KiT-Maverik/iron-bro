@@ -71,14 +71,14 @@ BEFORE UPDATE ON signals FOR EACH ROW EXECUTE FUNCTION signals_prevent_address_c
 -- Enforce same-owner integrity even for direct SQL and future trusted jobs.
 -- Parent ownership is immutable so a valid child cannot become cross-account later.
 CREATE OR REPLACE FUNCTION review_prevent_owner_reassignment() RETURNS trigger
-LANGUAGE plpgsql AS $
+LANGUAGE plpgsql AS $owner$
 BEGIN
     IF NEW.user_id IS DISTINCT FROM OLD.user_id THEN
         RAISE EXCEPTION 'Review/profile owner is immutable' USING ERRCODE = '23514';
     END IF;
     RETURN NEW;
 END;
-$;
+$owner$;
 
 CREATE TRIGGER review_sessions_immutable_owner_before_update
 BEFORE UPDATE OF user_id ON review_sessions
@@ -92,7 +92,7 @@ FOR EACH ROW EXECUTE FUNCTION review_prevent_owner_reassignment();
 -- cannot express ON DELETE SET NULL (only review_session_id or profile_id)
 -- with a composite FK through the current Drizzle schema.
 CREATE OR REPLACE FUNCTION review_assert_child_owner() RETURNS trigger
-LANGUAGE plpgsql AS $
+LANGUAGE plpgsql AS $owner$
 DECLARE actual_owner uuid;
 BEGIN
     IF TG_TABLE_NAME = 'signal_deliveries' OR TG_TABLE_NAME = 'review_sessions' THEN
@@ -115,7 +115,7 @@ BEGIN
     END IF;
     RETURN NEW;
 END;
-$;
+$owner$;
 
 CREATE TRIGGER review_sessions_profile_owner_before_write
 BEFORE INSERT OR UPDATE OF user_id, review_profile_id ON review_sessions

@@ -1,6 +1,6 @@
 -- Read-only readiness check: normal startup must NEVER re-run fresh bootstrap.
 -- Fully initialized DB required; any partial or missing schema/trigger fails closed.
-DO $$
+DO $owner$$
 DECLARE required text;
 BEGIN
     FOREACH required IN ARRAY ARRAY[
