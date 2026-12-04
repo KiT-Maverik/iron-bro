@@ -44,7 +44,9 @@ function Distribution({
                                 <span>{label(value)}</span>
                                 <strong title={`${count} of ${total} signals`}>
                                     {count.toLocaleString('en-US')}{' '}
-                                    <span className={styles.distributionDenominator}>/ {total.toLocaleString('en-US')}</span>
+                                    <span className={styles.distributionDenominator}>
+                                        / {total.toLocaleString('en-US')}
+                                    </span>
                                 </strong>
                             </div>
                             <div className={styles.track} aria-hidden="true">
