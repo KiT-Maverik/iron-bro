@@ -10,7 +10,9 @@ type Count = { value: string; count: number };
 function countValues(values: readonly string[]): Count[] {
     const counts = new Map<string, number>();
     for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
-    return [...counts].map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
+    return [...counts]
+        .map(([value, count]) => ({ value, count }))
+        .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
 }
 
 function labelValue(value: string): string {
@@ -107,9 +109,21 @@ export function SignalSetStats({
                     total={total}
                     label={(value) => value}
                 />
-                <Distribution title="Languages" entries={countValues(signals.flatMap((signal) => signal.languages))} total={total} />
-                <Distribution title="Frameworks" entries={countValues(signals.flatMap((signal) => signal.frameworks))} total={total} />
-                <Distribution title="Architecture styles" entries={countValues(signals.flatMap((signal) => signal.architectureStyles))} total={total} />
+                <Distribution
+                    title="Languages"
+                    entries={countValues(signals.flatMap((signal) => signal.languages))}
+                    total={total}
+                />
+                <Distribution
+                    title="Frameworks"
+                    entries={countValues(signals.flatMap((signal) => signal.frameworks))}
+                    total={total}
+                />
+                <Distribution
+                    title="Architecture styles"
+                    entries={countValues(signals.flatMap((signal) => signal.architectureStyles))}
+                    total={total}
+                />
             </div>
             {sourceBook && (
                 <section className={styles.sourceBook}>
