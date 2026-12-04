@@ -16,6 +16,12 @@ const cachedFetch: typeof fetch = (input, init) =>
 
 export const serverCatalogOptions: PublicApiOptions = { fetcher: cachedFetch };
 
+// List pages contain live totals. Avoid Next.js stale-while-revalidate serving
+// a cached, older API response without totalCount on the first page load.
+const uncachedCatalogFetch: typeof fetch = (input, init) => fetch(input, { ...init, cache: 'no-store' });
+
+export const serverCatalogListOptions: PublicApiOptions = { fetcher: uncachedCatalogFetch };
+
 async function required<T>(operation: () => Promise<T>): Promise<T> {
     try {
         return await operation();
