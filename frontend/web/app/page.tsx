@@ -62,7 +62,6 @@ export default function HomePage() {
                                 <CopyAgentPromptButton
                                     action={content.hero.actions.primary}
                                     previewAction={content.hero.actions.secondary}
-                                    publicApiBaseUrl={content.agentNative.publicCatalogApi.connection.origin.configuredBaseUrl}
                                 />
                             </div>
                             <div className={styles.stats}>
