@@ -76,3 +76,18 @@ See [Corporate publication signal sets](COMPANY-SOURCES.md) for the 29 companies
 The former aggregate `source-owasp.ts` was intentionally replaced with five **purpose-specific** OWASP sets; API security requests must not implicitly include MCP or RAG checks. Each set will include only signals actually supported by **that particular cited OWASP publication**, not everything from OWASP. A mapped risk heading is not by itself a new signal. Cross-published signals may belong to multiple focused sets. OWASP references never imply a defect at OWASP or an obligation to implement every control everywhere.
 
 WCAG 2.2 stays one standard set: its four principles (Perceivable, Operable, Understandable, Robust) and thirteen guidelines are coordinated parts of one accessibility standard, rather than unrelated publications. When curated, source-based signals should be checked against versioned WCAG 2.2 success criteria. Scope of a signal set does not constitute WCAG conformance assessment.
+
+## Explicit catalog import and creator ID export
+
+After initializing a local database with `npm run db:start`, explicitly export the matching
+`DATABASE_URL` and run `npm run db:seed` from the repository root. The command checks
+the strict migration inventory and database readiness before importing. It never creates,
+resets or migrates the database.
+
+The importer collects persisted signal UUIDs inside its existing transaction. After commit,
+the CLI atomically writes `db-migrations/output/mikurlov-signal-ids.json` as a flat
+`slug -> UUID` object containing exactly the 88 PR #91 creator-attributed signals.
+The report is instance-specific, gitignored, and regenerated on successful reimport.
+A failed import does not produce a new report; an existing report may therefore be stale.
+A filesystem error after database commit fails the command; re-run to regenerate the report.
+No reporter account/profile is created or associated by this command.

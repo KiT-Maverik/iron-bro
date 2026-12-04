@@ -1,22 +1,21 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import pg from 'pg';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from '../shared/db/src/tables/index.restricted.js';
-import { importReviewedCatalog } from './importCatalog.js';
+import { importReviewedCatalogWithIds } from './importCatalog.js';
+import { loadReviewedCatalog } from './loadReviewedCatalog.js';
+import { writeCreatorSignalIds } from './writeCreatorSignalIds.js';
 import { publicationSeeds } from './publications/index.js';
-import { SignalAuthoring_Schema } from '../shared/db/src/schemas/signalAuthoring.schema.js';
 
 const connection = process.env.IRON_BRO_TEST_DATABASE_URL;
 const dbRoot = fileURLToPath(new URL('../shared/db/', import.meta.url));
-const root = fileURLToPath(new URL('../', import.meta.url));
 const sqlBootstrap = readFileSync(
     new URL('../shared/db/scripts/installSignalIndexAllocation.sql', import.meta.url),
     'utf8',
@@ -44,24 +43,6 @@ function generateSql() {
         rmSync(output, { recursive: true, force: true });
     }
 }
-async function loadBatch() {
-    const result = [];
-    for (let agent = 1; agent <= 8; agent++) {
-        const id = String(agent).padStart(2, '0');
-        const assignment = JSON.parse(
-            await readFile(join(root, 'docs/signal-migration/agent-' + id + '.json'), 'utf8'),
-        );
-        for (const sourcePath of assignment.sources) {
-            const relativeTarget = sourcePath.replace(/^signals\//, 'db-migrations/signals/').replace(/\.md$/, '.ts');
-            const target = join(root, relativeTarget);
-            const module = await import(pathToFileURL(target).href);
-            const signal = SignalAuthoring_Schema.parse(module.default);
-            result.push({ signal, setSlugs: module.signalSetSlugs, sourcePath });
-        }
-    }
-    assert.equal(result.length, 759);
-    return result;
-}
 test(
     'all 759 individually authored signals: real disposable PostgreSQL import and stable reimport',
     {
@@ -79,12 +60,12 @@ test(
                 await client.query(statement.replaceAll('"public".', '"' + temp + '".'));
             await client.query(sqlBootstrap);
             const db = drizzle(client, { schema });
-            const entries = await loadBatch();
+            const { entries, creatorSlugs } = await loadReviewedCatalog();
             const citationCount = entries.reduce((sum, e) => sum + (e.signal.supportingPublications?.length ?? 0), 0);
             const directSetCount = entries.reduce((sum, e) => sum + e.setSlugs.length, 0);
             const before = new Map(entries.map((e) => [e.signal.slug, e.sourcePath]));
             assert.equal(before.size, 759, 'all editorial signal slugs must be unique');
-            const resolved = await importReviewedCatalog(db, entries);
+            const { setIds: resolved, signalIds } = await importReviewedCatalogWithIds(db, entries);
             assert.equal(Object.keys(resolved).length, 57);
             const first = (await client.query('SELECT id,slug,category,"index" FROM signals')).rows;
             assert.equal(first.length, 759, 'exact canonical published signal count');
@@ -110,7 +91,26 @@ test(
                 assert.match(row.id, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
                 assert.ok(before.has(row.slug), 'published slug must come from exactly one manifest source');
             }
-            await importReviewedCatalog(db, entries);
+            const output = mkdtempSync(join(tmpdir(), 'iron-bro-creator-ids-'));
+            try {
+                const reportPath = join(output, 'mikurlov-signal-ids.json');
+                await writeCreatorSignalIds(reportPath, creatorSlugs, signalIds);
+                const report = JSON.parse(readFileSync(reportPath, 'utf8'));
+                const expected = Object.fromEntries(
+                    first.filter((row) => creatorSlugs.has(row.slug)).map((row) => [row.slug, row.id]),
+                );
+                assert.equal(Object.keys(report).length, 88);
+                assert.deepEqual(report, expected);
+                const repeated = await importReviewedCatalogWithIds(db, entries);
+                await writeCreatorSignalIds(reportPath, creatorSlugs, repeated.signalIds);
+                assert.deepEqual(JSON.parse(readFileSync(reportPath, 'utf8')), report);
+                const incomplete = new Map(signalIds);
+                incomplete.delete([...creatorSlugs][0]);
+                await assert.rejects(writeCreatorSignalIds(reportPath, creatorSlugs, incomplete));
+                assert.deepEqual(JSON.parse(readFileSync(reportPath, 'utf8')), report);
+            } finally {
+                rmSync(output, { recursive: true, force: true });
+            }
             const second = (await client.query('SELECT id,slug,category,"index" FROM signals')).rows;
             assert.equal(second.length, 759, 'repeat import does not duplicate source rows');
             const ids = new Map(first.map((row) => [row.slug, row.id + '|' + row.category + '|' + row.index]));

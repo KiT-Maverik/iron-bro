@@ -17,6 +17,7 @@
         "db:reset": "docker compose down --volumes --remove-orphans",
         "db:schema:generate": "npm run -w @iron-bro/db db:generate",
         "db:schema:push": "npm run -w @iron-bro/db db:push",
+        "db:seed": "npm exec -- tsx db-migrations/verifyMigration.cli.ts --strict && npm exec -- tsx db-migrations/seedCatalog.cli.ts",
         "db:start": "./scripts/db/start-local-postgres.sh",
         "db:stop": "./scripts/db/stop-local-postgres.sh",
         "modules:install": "npm run modules:install --workspaces --if-present",
