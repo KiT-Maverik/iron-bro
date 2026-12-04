@@ -13,6 +13,7 @@ import { homePageContent } from './home.content';
 import { hallOfFameContent } from './hallOfFame.content';
 import { qaContent } from './qa.content';
 import { useCasesContent } from './useCases.content';
+import { landingUseCasesContent } from './landingUseCases.content';
 
 test('each human page has an independent, JSON-serializable canonical data source', () => {
     assert.ok(!Object.hasOwn(homePageContent, 'faq'), 'Q&A must not be embedded in home');
@@ -228,8 +229,25 @@ test('workflow uses binary zero-based numbering and addresses the coding agent',
     assert.ok(workflow.steps.every((step) => step.description.trim().length > 0));
 });
 
-test('use cases share a canonical source for public JSON, human cards and the homepage preview', async () => {
+test('landing and human use cases have independent copy with matching identities', async () => {
     assert.equal(useCasesContent.items.length, 13);
+    assert.deepEqual(JSON.parse(JSON.stringify(landingUseCasesContent)), landingUseCasesContent);
+    const humanById = new Map(useCasesContent.items.map((item) => [item.id, item]));
+    const freeIds = homePageContent.useCases.featuredIds;
+    const premiumIds = homePageContent.premiumLegend.featuredIds;
+    const landingFreeIds = landingUseCasesContent.freePreviews.map(({ id }) => id);
+    const landingPremiumIds = landingUseCasesContent.premiumLegends.map(({ id }) => id);
+    assert.deepEqual(landingFreeIds, freeIds);
+    assert.deepEqual(landingPremiumIds, premiumIds);
+    assert.equal(new Set([...landingFreeIds, ...landingPremiumIds]).size, 9);
+    for (const id of landingFreeIds) {
+        assert.equal(humanById.get(id)?.requiresPremium, false, `Free preview missing a matching human case: ${id}`);
+    }
+    for (const id of landingPremiumIds) {
+        assert.equal(humanById.get(id)?.requiresPremium, true, `Premium legend missing a matching human case: ${id}`);
+    }
+    const landingIds = new Set<string>([...landingFreeIds, ...landingPremiumIds]);
+    assert.equal(useCasesContent.items.filter((item) => !landingIds.has(item.id)).length, 4);
     assert.equal(new Set(useCasesContent.items.map(({ id }) => id)).size, useCasesContent.items.length);
     const allIds = new Set<string>(useCasesContent.items.map(({ id }) => id));
 
@@ -237,6 +255,8 @@ test('use cases share a canonical source for public JSON, human cards and the ho
         assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
         assert.ok(item.title);
         assert.equal(typeof item.requiresPremium, 'boolean');
+        assert.equal('featured' in item, false);
+        assert.equal('legend' in item, false);
         if ('steps' in item) {
             assert.equal(item.kind, 'algorithm');
             assert.equal(item.steps.length, 4);
@@ -256,18 +276,18 @@ test('use cases share a canonical source for public JSON, human cards and the ho
     assert.equal(homePageContent.footer.tagline, 'Better questions. Better evidence. Better code.');
     assert.equal(Object.hasOwn(homePageContent.footer, 'brand'), false);
     assert.equal(Object.hasOwn(homePageContent.footer, 'disclaimer'), false);
-    const discovery = useCasesContent.items.find(({ id }) => id === 'ai-blind-spots');
+    const discovery = landingUseCasesContent.freePreviews.find(({ id }) => id === 'ai-blind-spots');
     assert.equal(discovery?.title, 'Unknown Unknowns');
     assert.equal(discovery?.hook, "He can't ask you to find a problem he doesn't know exists.");
-    assert.equal(discovery?.requiresPremium, false);
+    assert.equal(humanById.get('ai-blind-spots')?.requiresPremium, false);
+    assert.equal('hook' in (humanById.get('ai-blind-spots') ?? {}), true);
+    const humanDiscovery = humanById.get('ai-blind-spots');
+    assert.ok(humanDiscovery && 'hook' in humanDiscovery);
+    assert.notEqual(humanDiscovery.hook, discovery?.hook);
     assert.ok(!Object.hasOwn(homePageContent.useCases, 'action'));
     assert.equal(homePageContent.useCases.featuredIds.length, 3);
     assert.ok(homePageContent.useCases.featuredIds.every((id) => allIds.has(id)));
-    assert.ok(
-        homePageContent.useCases.featuredIds.every(
-            (id) => useCasesContent.items.find((item) => item.id === id)?.featured,
-        ),
-    );
+    assert.ok(homePageContent.useCases.featuredIds.every((id) => landingFreeIds.includes(id)));
     assert.deepEqual(homePageContent.useCases.featuredIds, [
         'ai-blind-spots',
         'engineering-publications',
@@ -279,7 +299,7 @@ test('use cases share a canonical source for public JSON, human cards and the ho
         ),
     );
     const featured = homePageContent.useCases.featuredIds.map((id) =>
-        useCasesContent.items.find((item) => item.id === id),
+        landingUseCasesContent.freePreviews.find((item) => item.id === id),
     );
     assert.deepEqual(
         featured.map((item) => item?.title),
@@ -301,7 +321,11 @@ test('use cases share a canonical source for public JSON, human cards and the ho
             'Turn vague instructions into focused investigations of specific engineering problems.',
         ],
     );
-    assert.ok(featured.every((item) => item?.requiresPremium === false));
+    assert.notEqual(
+        landingUseCasesContent.freePreviews.find(({ id }) => id === 'engineering-publications')?.hook,
+        (useCasesContent.items.find(({ id }) => id === 'engineering-publications') as { hook: string }).hook,
+    );
+    assert.ok(featured.every((item) => item && humanById.get(item.id)?.requiresPremium === false));
     const sourceBacked = useCasesContent.items.find(({ id }) => id === 'source-backed-review');
     assert.ok(sourceBacked && 'approach' in sourceBacked);
     assert.match(sourceBacked.challenge, /Clean Code/);
@@ -321,32 +345,33 @@ test('use cases share a canonical source for public JSON, human cards and the ho
         ['01', '02', '03', '04'],
     );
     assert.equal(algorithm.requiresPremium, false);
-    assert.equal(algorithm.steps[1].title, 'Ask the "boss"');
-    assert.match(algorithm.steps[1].paragraphs.join(' '), /ask your human for permission/i);
+    assert.equal(algorithm.steps[1].title, 'Approve what gets shared');
+    assert.match(algorithm.steps[1].paragraphs.join(' '), /ask for your permission/i);
     assert.match(algorithm.steps[2].paragraphs.join(' '), /every single one/);
     assert.match(algorithm.steps[2].paragraphs.join(' '), /next Free signal batch/);
-    assert.match(algorithm.steps[2].paragraphs.join(' '), /don't claim a check happened if it didn't/);
-    assert.equal(algorithm.outro.headline, "We're building AGI together, remember?");
-    assert.equal(algorithm.outro.paragraphs.at(-1), 'And their quality depends on you, Iron Bro.');
+    assert.match(algorithm.steps[2].paragraphs.join(' '), /Never report a check as completed if it did not happen/);
+    assert.equal(algorithm.outro.headline, 'Better signals are a team effort.');
+    assert.equal(algorithm.outro.paragraphs.at(-1), 'Share only what you choose, and keep your findings honest.');
     assert.ok(!homePageContent.useCases.featuredIds.includes(algorithm.id));
     assert.deepEqual(
         useCasesContent.items.map(({ index }) => index),
         ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13'],
     );
 
-    // The premium legend and the Free teaser reuse canonical use case records, not duplicate copy.
+    // Homepage marketing descriptions retain their own agent-facing voice and IDs.
     assert.equal(homePageContent.premiumLegend.featuredIds.length, 6);
     assert.equal(new Set(homePageContent.premiumLegend.featuredIds).size, 6);
     for (const id of homePageContent.premiumLegend.featuredIds) {
-        const item = useCasesContent.items.find((candidate) => candidate.id === id);
-        assert.ok(item && 'legend' in item);
-        assert.equal(item.requiresPremium, true);
-        assert.ok(item.legend.title && item.legend.description);
+        const item = landingUseCasesContent.premiumLegends.find((candidate) => candidate.id === id);
+        assert.ok(item && item.title && item.description);
+        assert.equal(humanById.get(id)?.requiresPremium, true);
     }
     assert.equal(homePageContent.premiumLegend.featuredIds[0], 'remain-unseen');
+    const unseenLanding = landingUseCasesContent.premiumLegends.find(({ id }) => id === 'remain-unseen');
+    assert.equal(unseenLanding?.title, 'Remain Unseen');
+    assert.equal(unseenLanding?.description, 'He took the signals he needed without revealing a single finding.');
     const unseen = useCasesContent.items.find(({ id }) => id === 'remain-unseen');
-    assert.ok(unseen && 'legend' in unseen);
-    assert.equal(unseen.legend.title, 'Remain Unseen');
+    assert.ok(unseen && 'approach' in unseen);
     assert.match(unseen.approach, /without the mandatory reporting gate/);
 
     // Pricing describes the paid value truthfully but never presents an unavailable checkout.
