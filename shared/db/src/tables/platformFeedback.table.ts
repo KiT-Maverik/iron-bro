@@ -34,7 +34,7 @@ export const PlatformFeedback_Table = pgTable(
         check('platform_feedback_status_valid', inArray(table.status, [...platformFeedbackConstraints.status.enum]).inlineParams()),
         check(
             'platform_feedback_message_length_valid',
-            sql`char_length(btrim(${table.message})) BETWEEN ${platformFeedbackConstraints.message.minLength} AND ${platformFeedbackConstraints.message.maxLength}`,
+            sql`char_length(btrim(${table.message})) BETWEEN 20 AND 5000`,
         ),
         check('platform_feedback_hash_valid', sql`${table.messageHash} ~ '^[a-f0-9]{64}$'`),
         check(
