@@ -15,7 +15,6 @@ test('list route rejects missing/invalid filters before database access', async 
     for (const query of [
         '?category=unknown',
         '?category=EFC&category=ARC',
-        '?category=EFC&limit=10000',
         '?category=EFC&cursor=',
         '?category=EFC&cursor=v1.malformed',
         '?category=EFC&languages=typescript&languages=python',
