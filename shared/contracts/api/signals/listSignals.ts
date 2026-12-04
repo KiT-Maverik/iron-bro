@@ -129,9 +129,6 @@ export const ListSignals_Input_Schema = z
     })
     .strict()
     .superRefine((value, ctx) => {
-        if (!value.category && !value.area && !value.setId && catalogFacetKeys.every((key) => !value[key])) {
-            ctx.addIssue({ code: 'custom', message: 'Provide category, area, setId, or a combination' });
-        }
         if (value.cursor) {
             try {
                 parseListCursor(value.cursor, value);
