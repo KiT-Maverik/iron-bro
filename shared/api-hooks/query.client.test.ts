@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { dehydrate, hydrate } from '@tanstack/react-query';
 import { createApiQueryClient } from './query.client';
 import { signalQueryKeys } from './types/query.types';
+import { publicQueryOptions } from './queries/public';
+import type { ListSignals_Output } from '@iron-bro/contracts/api';
 
 test('independent QueryClients must not share cached signal data across trees', () => {
     const first = createApiQueryClient();
@@ -31,4 +34,24 @@ test('list cache includes cursor and page size; detail cache includes signal ID'
         signalQueryKeys.list('architecture', 20, null, undefined, 'backend'),
     );
     assert.notDeepEqual(signalQueryKeys.detail('CI-001'), signalQueryKeys.detail('CI-002'));
+});
+
+test('SSR dehydration and browser hydration preserve totalCount for the same catalog query', () => {
+    const server = createApiQueryClient();
+    const browser = createApiQueryClient();
+    const request = { category: 'AIE' as const, limit: 12 };
+    const serverKey = publicQueryOptions.signals(request).queryKey;
+    const browserKey = publicQueryOptions.signals(request).queryKey;
+    server.setQueryData<ListSignals_Output>(serverKey, {
+        signals: [],
+        nextCursor: null,
+        totalCount: 31,
+    });
+    const dehydrated = JSON.parse(JSON.stringify(dehydrate(server))) as ReturnType<typeof dehydrate>;
+    hydrate(browser, dehydrated);
+
+    assert.deepEqual(browserKey, serverKey);
+    assert.equal(browser.getQueryData<ListSignals_Output>(browserKey)?.totalCount, 31);
+    server.clear();
+    browser.clear();
 });

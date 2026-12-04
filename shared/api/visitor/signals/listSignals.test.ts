@@ -11,11 +11,12 @@ test('listSignals uses the central visitor route and validated query', async () 
             `https://api.example.com${apiModule.visitor}${visitorRoute.signal.index}?category=EFC&limit=20`,
         );
         assert.equal(init?.credentials, 'omit');
-        return new Response(JSON.stringify({ signals: [], nextCursor: null }), { status: 200 });
+        return new Response(JSON.stringify({ signals: [], nextCursor: null, totalCount: 0 }), { status: 200 });
     };
     assert.deepEqual(await listSignals({ category: 'EFC' }, { baseUrl: 'https://api.example.com', fetcher: fake }), {
         signals: [],
         nextCursor: null,
+        totalCount: 0,
     });
 });
 
@@ -23,7 +24,7 @@ test('listSignals supports set-only and category/set intersection without passin
     const requests: string[] = [];
     const fake: typeof fetch = async (url) => {
         requests.push(String(url));
-        return new Response(JSON.stringify({ signals: [], nextCursor: null }), { status: 200 });
+        return new Response(JSON.stringify({ signals: [], nextCursor: null, totalCount: 0 }), { status: 200 });
     };
     await listSignals(
         { setId: '00000000-0000-4000-8000-000000000044' },
@@ -51,11 +52,41 @@ test('listSignals serializes selected technology facets without inventing All fi
     const requests: string[] = [];
     const fake: typeof fetch = async (url) => {
         requests.push(String(url));
-        return new Response(JSON.stringify({ signals: [], nextCursor: null }), { status: 200 });
+        return new Response(JSON.stringify({ signals: [], nextCursor: null, totalCount: 0 }), { status: 200 });
     };
     const options = { baseUrl: 'https://api.example.com', fetcher: fake };
     await listSignals({ category: 'AIE', languages: 'typescript', frameworks: 'react', tools: 'eslint' }, options);
     await listSignals({ category: 'AIE' }, options);
     assert.ok(requests[0].includes('languages=typescript&frameworks=react&tools=eslint'));
     assert.equal(requests[1], 'https://api.example.com/api/visitor/signals?category=AIE&limit=20');
+});
+
+test('legacy deployed catalog responses without totalCount remain readable during rollout', async () => {
+    const legacyFetcher: typeof fetch = async () =>
+        new Response(JSON.stringify({ signals: [], nextCursor: null }), { status: 200 });
+
+    const result = await listSignals(
+        { category: 'AIE' },
+        {
+            baseUrl: 'https://api.example.com',
+            fetcher: legacyFetcher,
+        },
+    );
+    assert.deepEqual(result, { signals: [], nextCursor: null });
+    assert.equal(result.totalCount, undefined);
+});
+
+test('catalog still validates totalCount when backend supplies it', async () => {
+    const badFetcher: typeof fetch = async () =>
+        new Response(JSON.stringify({ signals: [], nextCursor: null, totalCount: '12' }), { status: 200 });
+    await assert.rejects(
+        listSignals(
+            { category: 'AIE' },
+            {
+                baseUrl: 'https://api.example.com',
+                fetcher: badFetcher,
+            },
+        ),
+        /expected number/i,
+    );
 });

@@ -110,6 +110,7 @@ test('published slugs are fetched across category cursor pages', async () => {
         const page = rows.slice(0, limit);
         return Response.json({
             signals: page,
+            totalCount: all.length,
             nextCursor: rows.length > limit ? makeListCursor(page[page.length - 1]!, { category }) : null,
         });
     };

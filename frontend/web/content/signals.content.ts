@@ -6,8 +6,7 @@ export const signalsPageContent = {
             description:
                 'Explore context-aware engineering review signals by topic. Evidence to investigate, never automatic verdicts.',
         },
-        eyebrow: 'ENGINEERING INTELLIGENCE / PUBLIC CATALOG',
-        title: { primary: 'Code Quality /', accent: 'AI Slop Signals' },
+        title: { primary: 'Code Quality / AI Slop', accent: 'Signals' },
         intro: 'Find questions worth asking about your code.',
         categoriesTitle: 'Explore catalog',
         listLoading: 'Loading signals…',
@@ -18,8 +17,6 @@ export const signalsPageContent = {
         previous: 'Previous page',
         next: 'Next page',
         page: 'Page',
-        moreInfo:
-            'The public catalog is read-only. Viewing signals does not start an agent review or require a report.',
     },
     detail: {
         seo: {

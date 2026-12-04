@@ -6,7 +6,7 @@ import {
     GetSignal_Output_Schema,
     ListSignals_Input_Schema,
     catalogFacetKeys,
-    ListSignals_Output_Schema,
+    PublicCatalogListSignals_Output_Schema,
     makeListCursor,
     parseListCursor,
     ListSignalSets_Output_Schema,
@@ -171,16 +171,18 @@ export const signalHandlers = [
                                 (key === 'architectureStyles' || key === 'languages' || key === 'frameworks') &&
                                 signal[key].includes('agnostic'))
                         );
-                    }) &&
-                    (!after || compare(signal, after) > 0),
+                    }),
             )
             .sort(compare);
 
-        const page = matching.slice(0, limit);
+        const totalCount = matching.length;
+        const remaining = after ? matching.filter((signal) => compare(signal, after) > 0) : matching;
+        const page = remaining.slice(0, limit);
         return HttpResponse.json(
-            ListSignals_Output_Schema.parse({
+            PublicCatalogListSignals_Output_Schema.parse({
                 signals: page.map(summary),
-                nextCursor: matching.length > limit ? makeListCursor(page[page.length - 1]!, parsed.data) : null,
+                totalCount,
+                nextCursor: remaining.length > limit ? makeListCursor(page[page.length - 1]!, parsed.data) : null,
             }),
         );
     }),

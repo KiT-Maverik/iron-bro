@@ -1,4 +1,4 @@
-import { and, asc, eq, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, eq, sql, type SQL } from 'drizzle-orm';
 import { catalogFacetKeys } from '@iron-bro/contracts/api';
 import {
     Signals_Table,
@@ -12,7 +12,7 @@ import {
     GetSignal_Output_Schema,
     SignalId_Input_Schema,
     ListSignals_Input_Schema,
-    ListSignals_Output_Schema,
+    PublicCatalogListSignals_Output_Schema,
     makeListCursor,
     parseListCursor,
     GetSignalStatistics_Output_Schema,
@@ -46,25 +46,32 @@ export async function listPublishedSignals(raw: ListSignals_Input) {
     WHERE ${SignalSetMembers_Table.signalId} = ${Signals_Table.id}
     AND ${SignalSetMembers_Table.setId} = ${input.setId}::uuid
   )`);
+    const cursorPredicates: SQL[] = [];
     if (input.cursor) {
         const after = parseListCursor(input.cursor, input);
-        predicates.push(sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
+        cursorPredicates.push(sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
             > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`);
     }
 
-    // Keep the page read and optional per-set counter update atomic.
+    // Count the full filtered set (not only records after the current cursor).
+    // Keep count, page retrieval and optional per-set statistics update atomic.
     return db.transaction(async (tx) => {
-        // Fetch one extra row for a stable, deterministic cursor without COUNT(*).
+        const [countRow] = await tx
+            .select({ totalCount: count() })
+            .from(Signals_Table)
+            .where(and(...predicates));
+        // Fetch one extra row for a stable, deterministic cursor.
         const rows = await tx
             .select(signalSummaryProjection)
             .from(Signals_Table)
-            .where(and(...predicates))
+            .where(and(...predicates, ...cursorPredicates))
             .orderBy(asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id))
             .limit(input.limit + 1);
         const more = rows.length > input.limit;
         const signals = rows.slice(0, input.limit);
-        const result = ListSignals_Output_Schema.parse({
+        const result = PublicCatalogListSignals_Output_Schema.parse({
             signals,
+            totalCount: countRow?.totalCount ?? 0,
             nextCursor: more && signals.length ? makeListCursor(signals[signals.length - 1]!, input) : null,
         });
         if (input.setId) {

@@ -4,6 +4,12 @@ import { validCategory, validArea } from './categories';
 
 /** Keep the initial server prefetch in lockstep with the client catalog pagination. */
 export const CATALOG_PAGE_SIZE = 12;
+export const CATALOG_PAGE_SIZES = [4, 8, 12, 24] as const;
+export type CatalogPageSize = (typeof CATALOG_PAGE_SIZES)[number];
+
+export function catalogPageCount(totalCount: number, pageSize: CatalogPageSize): number {
+    return Math.ceil(totalCount / pageSize);
+}
 export type CatalogFilters = Omit<ListSignals_Input, 'cursor' | 'limit'>;
 export type CatalogSearchParams = Record<string, string | string[] | undefined>;
 
@@ -42,4 +48,45 @@ export function catalogSearchQuery(filters: CatalogFilters, allCategories = fals
         if (filters[key]) query.set(key, filters[key]);
     }
     return query.toString();
+}
+
+/** A default AIE category is an actual constraint: Clear removes it as well. */
+export function hasActiveCatalogFilters(filters: CatalogFilters): boolean {
+    return Boolean(filters.category || filters.area || filters.setId || catalogFacetKeys.some((key) => filters[key]));
+}
+
+/** Any selected category (including the initial AIE category) is an active, clearable filter. */
+export function hasClearableCatalogFilters(draft: CatalogFilters, applied: CatalogFilters): boolean {
+    return hasActiveCatalogFilters(draft) || hasActiveCatalogFilters(applied);
+}
+
+/** Editing a filter is local form state. Navigation happens only when applying. */
+export function updateCatalogDraftFilter(
+    draft: CatalogFilters,
+    key: 'category' | 'area' | CatalogFacetKey,
+    value: string,
+): CatalogFilters {
+    const next = { ...draft };
+    if (value === 'all') {
+        delete next[key];
+    } else if (key === 'category') {
+        const category = validCategory(value);
+        if (category) next.category = category;
+    } else if (key === 'area') {
+        const area = validArea(value);
+        if (area) next.area = area;
+    } else if (ListSignals_Input_Schema.shape[key].safeParse(value).success) {
+        next[key] = value;
+    }
+    return next;
+}
+
+/** Canonical comparison ignores implicit/explicit all-category URL spelling. */
+export function areCatalogFiltersEqual(left: CatalogFilters, right: CatalogFilters): boolean {
+    return catalogSearchQuery(left, true) === catalogSearchQuery(right, true);
+}
+
+/** Applying a cleared draft must not silently restore the server's AIE default. */
+export function appliedCatalogUrl(filters: CatalogFilters): string {
+    return '/signals?' + catalogSearchQuery(filters, true);
 }

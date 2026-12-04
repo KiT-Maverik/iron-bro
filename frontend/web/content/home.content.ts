@@ -408,7 +408,7 @@ export const homePageContent = {
         action: { label: 'The Highground', href: '/reviews/login' },
     },
     footer: {
-        tagline: 'Better questions. Better code. Better evidence.',
+        tagline: 'Better questions. Better evidence. Better code.',
         copyrightPrefix: '©',
         copyrightName: 'Iron Bro',
         backToTop: { label: 'Back to top', href: '#top' },
