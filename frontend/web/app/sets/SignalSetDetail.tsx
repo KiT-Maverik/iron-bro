@@ -47,19 +47,19 @@ export function SignalSetDetail({
 
     const sourceBook = books.find((item) => item.signalSetId === set.id);
     const promptText = buildSignalSetReviewPrompt({ id: set.id, name: set.name });
+    const description = set.description ?? 'A curated collection of engineering signals for contextual code review.';
+    const breadcrumbs = [
+        { text: 'Iron Bro', href: '/' },
+        { text: 'Signal Sets', href: '/sets' },
+    ];
 
     return (
         <article className={styles.page}>
             <PageHeader
                 className={styles.header}
-                breadcrumbs={[
-                    { text: 'Iron Bro', href: '/' },
-                    { text: 'Signal Sets', href: '/sets' },
-                ]}
+                breadcrumbs={breadcrumbs}
                 title={set.name}
-                description={
-                    set.description ?? 'A curated collection of engineering signals for contextual code review.'
-                }
+                description={description}
                 showPrompt
                 promptText={promptText}
                 promptLabels={{
