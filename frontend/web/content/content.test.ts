@@ -344,7 +344,8 @@ test('use cases share a canonical source for public JSON, human cards and the ho
     assert.equal(homePageContent.premiumLegend.action.href, '/reviews/login');
     assert.equal(homePageContent.pricing.plans.premium.id, 'premium-plan');
     assert.match(homePageContent.pricing.title.primary + ' ' + homePageContent.pricing.title.accent, /Everything above is available for free/);
-    assert.equal(homePageContent.premiumLegend.punchline, "It's ten bucks a month.");
+    assert.equal(homePageContent.premiumLegend.answer, 'Of course');
+    assert.equal(homePageContent.premiumLegend.punchline, "It's ten bucks a month");
     assert.equal(homePageContent.premiumLegend.questionAtEnd, 'Is it possible to learn this power?');
     assert.ok(!('availability' in homePageContent.pricing.plans.premium));
     assert.ok(!('github' in homePageContent.navbar));
