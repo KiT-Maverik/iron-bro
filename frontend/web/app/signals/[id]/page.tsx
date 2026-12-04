@@ -8,7 +8,7 @@ import { browserMocksEnabled, loadSignal } from '../../../seo/serverCatalog';
 import { getSiteOrigin } from '../../../seo/siteOrigin';
 import { SignalDetail } from '../_components/SignalDetail';
 import { validCategory, validArea } from '../_utils/categories';
-import { resolveCatalogFilters, catalogSearchQuery } from '../_utils/catalog';
+import { resolveCatalogFilters, resolveCatalogPagination, catalogSearchQuery } from '../_utils/catalog';
 import siteStyles from '../../page.module.css';
 import styles from '../signals.module.css';
 
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Pick<PageProps, 'params'>): P
 export default async function SignalPage({ params, searchParams }: PageProps) {
     const [{ id }, query] = await Promise.all([params, searchParams]);
     const backQuery = Object.keys(query).length
-        ? catalogSearchQuery(resolveCatalogFilters(query), query.category === 'all')
+        ? catalogSearchQuery(resolveCatalogFilters(query), query.category === 'all', resolveCatalogPagination(query))
         : undefined;
     let detail = (
         <SignalDetail
