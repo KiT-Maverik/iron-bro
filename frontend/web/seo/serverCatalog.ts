@@ -18,8 +18,7 @@ export const serverCatalogOptions: PublicApiOptions = { fetcher: cachedFetch };
 
 // List pages contain live totals. Avoid Next.js stale-while-revalidate serving
 // a cached, older API response without totalCount on the first page load.
-const uncachedCatalogFetch: typeof fetch = (input, init) =>
-    fetch(input, { ...init, cache: 'no-store' });
+const uncachedCatalogFetch: typeof fetch = (input, init) => fetch(input, { ...init, cache: 'no-store' });
 
 export const serverCatalogListOptions: PublicApiOptions = { fetcher: uncachedCatalogFetch };
 
@@ -33,12 +32,6 @@ async function required<T>(operation: () => Promise<T>): Promise<T> {
 }
 
 /** React request memoization shares the loaded entity between metadata and page rendering. */
-export const loadBook = cache((slug: string) =>
-    required(() => getBook({ slug }, serverCatalogOptions)),
-);
-export const loadSet = cache((id: string) =>
-    required(() => getSignalSet({ id }, serverCatalogOptions)),
-);
-export const loadSignal = cache((id: string) =>
-    required(() => getSignal({ id }, serverCatalogOptions)),
-);
+export const loadBook = cache((slug: string) => required(() => getBook({ slug }, serverCatalogOptions)));
+export const loadSet = cache((id: string) => required(() => getSignalSet({ id }, serverCatalogOptions)));
+export const loadSignal = cache((id: string) => required(() => getSignal({ id }, serverCatalogOptions)));
