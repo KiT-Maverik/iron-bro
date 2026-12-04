@@ -64,7 +64,7 @@ function summary(row: ReviewRecord, metrics: Metrics) {
         createdAt: row.createdAt.toISOString(),
         completedAt: row.completedAt?.toISOString() ?? null,
         ...metrics,
-    } satisfies PublicReviewSummary_Output;
+    };
 }
 /** Summary reads bounded counters only; history scans are confined to trusted rebuilds. */
 async function loadMetrics(
@@ -193,5 +193,5 @@ export async function getPublicReviewSummary(token: string): Promise<PublicRevie
         createdAt: row.createdAt.toISOString(),
         completedAt: row.completedAt?.toISOString() ?? null,
         ...metrics,
-    };
+    } satisfies PublicReviewSummary_Output;
 }
