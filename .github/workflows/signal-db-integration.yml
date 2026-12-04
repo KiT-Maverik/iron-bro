@@ -70,7 +70,7 @@ jobs:
             - name: Test generated Drizzle baseline and triggers against disposable PostgreSQL
               env:
                   IRON_BRO_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/iron_bro_ci
-              run: npm run -w @iron-bro/db test && npm exec -- tsx --test db-migrations/publications/registry.test.ts db-migrations/importCatalog.db.test.ts && npm exec -- tsx db-migrations/verifyMigration.cli.ts
+              run: npm run -w @iron-bro/db test && npm exec -- tsx --test db-migrations/publications/registry.test.ts db-migrations/importCatalog.db.test.ts db-migrations/importAllReviewed.db.test.mjs && npm exec -- tsx db-migrations/verifyMigration.cli.ts --strict
 
             - name: Run full workspace test suite
               run: npm test
