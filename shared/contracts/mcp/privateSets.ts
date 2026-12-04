@@ -73,3 +73,7 @@ export const DeletePrivateSet_Output_Schema = z
 export type GetPrivateSets_Input = z.input<typeof GetPrivateSets_Input_Schema>;
 export type SavePrivateSet_Input = z.input<typeof SavePrivateSet_Input_Schema>;
 export type DeletePrivateSet_Input = z.input<typeof DeletePrivateSet_Input_Schema>;
+
+export type GetPrivateSets_Output = z.output<typeof GetPrivateSets_Output_Schema>;
+export type SavePrivateSet_Output = z.output<typeof SavePrivateSet_Output_Schema>;
+export type DeletePrivateSet_Output = z.output<typeof DeletePrivateSet_Output_Schema>;

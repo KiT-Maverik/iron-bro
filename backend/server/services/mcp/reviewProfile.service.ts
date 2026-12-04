@@ -1,12 +1,13 @@
 import { and, eq, gt, sql } from 'drizzle-orm';
 import { ReviewProfiles_Table, Subscriptions_Table } from '@iron-bro/db/restricted';
 import type { ReviewProfile_Select } from '@iron-bro/db/safe';
-import type { GetReviewProfiles_Input, SaveReviewProfile_Input } from '@iron-bro/contracts/mcp';
-import {
-    GetReviewProfiles_Output_Schema,
-    SaveReviewProfile_Output_Schema,
-    SaveReviewProfile_Input_Schema,
+import type {
+    GetReviewProfiles_Input,
+    SaveReviewProfile_Input,
+    GetReviewProfiles_Output,
+    SaveReviewProfile_Output,
 } from '@iron-bro/contracts/mcp';
+import { SaveReviewProfile_Input_Schema, ReviewProfileConfig_Schema } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 
@@ -15,7 +16,7 @@ const toProfile = (row: ReviewProfile_Select, includeConfig: boolean) => ({
     name: row.name,
     description: row.description,
     revision: row.revision,
-    ...(includeConfig ? { config: row.config } : {}),
+    ...(includeConfig ? { config: ReviewProfileConfig_Schema.parse(row.config) } : {}),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
 });
@@ -35,7 +36,10 @@ export async function requireActivePremium(userId: string, executor: typeof db =
     if (!sub) throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'Verified Premium entitlement required');
 }
 
-export async function getReviewProfiles(input: GetReviewProfiles_Input, userId: string) {
+export async function getReviewProfiles(
+    input: GetReviewProfiles_Input,
+    userId: string,
+): Promise<GetReviewProfiles_Output> {
     // Read-after-downgrade is allowed for the owner; no public profile lookup.
     const rows = await db
         .select()
@@ -49,12 +53,15 @@ export async function getReviewProfiles(input: GetReviewProfiles_Input, userId: 
         .orderBy(ReviewProfiles_Table.name);
     if (input.profileId && !rows.length)
         throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
-    return GetReviewProfiles_Output_Schema.parse({
+    return {
         profiles: rows.map((row) => toProfile(row, Boolean(input.profileId))),
-    });
+    } satisfies GetReviewProfiles_Output;
 }
 
-export async function saveReviewProfile(raw: SaveReviewProfile_Input, userId: string) {
+export async function saveReviewProfile(
+    raw: SaveReviewProfile_Input,
+    userId: string,
+): Promise<SaveReviewProfile_Output> {
     const input = SaveReviewProfile_Input_Schema.parse(raw);
     if (Boolean(input.profileId) !== Boolean(input.expectedRevision)) {
         throw new McpHttpError(
@@ -75,7 +82,9 @@ export async function saveReviewProfile(raw: SaveReviewProfile_Input, userId: st
             })
             .returning();
         if (!inserted) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Review Profile was not saved');
-        return SaveReviewProfile_Output_Schema.parse({ profile: toProfile(inserted, true) });
+        return {
+            profile: { ...toProfile(inserted, false), config: ReviewProfileConfig_Schema.parse(inserted.config) },
+        } satisfies SaveReviewProfile_Output;
     }
     // The CAS revision check is atomic and prevents accidental overwrites.
     const [updated] = await db
@@ -94,7 +103,10 @@ export async function saveReviewProfile(raw: SaveReviewProfile_Input, userId: st
             ),
         )
         .returning();
-    if (updated) return SaveReviewProfile_Output_Schema.parse({ profile: toProfile(updated, true) });
+    if (updated)
+        return {
+            profile: { ...toProfile(updated, false), config: ReviewProfileConfig_Schema.parse(updated.config) },
+        } satisfies SaveReviewProfile_Output;
     const [existing] = await db
         .select({ id: ReviewProfiles_Table.id })
         .from(ReviewProfiles_Table)

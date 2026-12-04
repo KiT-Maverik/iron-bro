@@ -111,3 +111,6 @@ export const SaveReviewProfile_Output_Schema = z
 
 export type GetReviewProfiles_Input = z.input<typeof GetReviewProfiles_Input_Schema>;
 export type SaveReviewProfile_Input = z.input<typeof SaveReviewProfile_Input_Schema>;
+
+export type GetReviewProfiles_Output = z.output<typeof GetReviewProfiles_Output_Schema>;
+export type SaveReviewProfile_Output = z.output<typeof SaveReviewProfile_Output_Schema>;

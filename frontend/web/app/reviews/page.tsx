@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ReviewShell } from './_components/ReviewShell';
-import { reviewWebFetch } from './_lib/api';
-import type { ReviewDetail } from './_lib/types';
+import { WebMe_Output_Schema, WebReviewHistory_Output_Schema } from '@iron-bro/contracts/api';
+import { reviewWebFetch, parseReviewWebResponse } from './_lib/api';
 import { ratio } from './_lib/types';
 import styles from './reviews.module.css';
 
@@ -21,7 +21,7 @@ export default async function ReviewHistoryPage() {
                 </p>
             </ReviewShell>
         );
-    const { premium } = (await me.json()) as { premium: boolean };
+    const { premium } = await parseReviewWebResponse(me, WebMe_Output_Schema);
     if (!premium)
         return (
             <ReviewShell title="Review dashboard">
@@ -44,7 +44,7 @@ export default async function ReviewHistoryPage() {
                 </p>
             </ReviewShell>
         );
-    const { reviews } = (await response.json()) as { reviews: ReviewDetail[] };
+    const { reviews } = await parseReviewWebResponse(response, WebReviewHistory_Output_Schema);
     return (
         <ReviewShell title="Your reviews" subtitle="Your private history and observed code-review outcomes.">
             <section className={styles.panel}>

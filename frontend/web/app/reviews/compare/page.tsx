@@ -3,8 +3,8 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { ReviewShell } from '../_components/ReviewShell';
 import { ReviewStats } from '../_components/ReviewStats';
-import { reviewWebFetch } from '../_lib/api';
-import type { ReviewSummary } from '../_lib/types';
+import { WebReviewComparison_Output_Schema, type WebReviewComparison_Output } from '@iron-bro/contracts/api';
+import { reviewWebFetch, parseReviewWebResponse } from '../_lib/api';
 import styles from '../reviews.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -15,16 +15,7 @@ export default async function CompareReviewsPage({
     searchParams: Promise<{ left?: string; right?: string }>;
 }) {
     const { left = '', right = '' } = await searchParams;
-    type Comparison = {
-        left: ReviewSummary;
-        right: ReviewSummary;
-        scoreDelta: number | null;
-        coverageDelta: number | null;
-        checkedDelta: number;
-        suspectedDelta: number;
-        caveat: string;
-    };
-    let comparison: Comparison | null = null;
+    let comparison: WebReviewComparison_Output | null = null;
     let failure: string | null = null;
     if (left || right) {
         if (!z.uuid().safeParse(left).success || !z.uuid().safeParse(right).success)
@@ -34,7 +25,7 @@ export default async function CompareReviewsPage({
                 `/api/web/reviews/compare?left=${encodeURIComponent(left)}&right=${encodeURIComponent(right)}`,
             );
             if (response.status === 401) redirect('/reviews/login');
-            if (response.ok) comparison = (await response.json()) as Comparison;
+            if (response.ok) comparison = await parseReviewWebResponse(response, WebReviewComparison_Output_Schema);
             else
                 failure =
                     response.status === 403

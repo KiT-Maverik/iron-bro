@@ -1,11 +1,14 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { PrivateSignalSets_Table, PrivateSignalSetMembers_Table, Signals_Table } from '@iron-bro/db/restricted';
-import {
-    GetPrivateSets_Output_Schema,
-    SavePrivateSet_Output_Schema,
-    SavePrivateSet_Input_Schema,
+import { SavePrivateSet_Input_Schema } from '@iron-bro/contracts/mcp';
+import type {
+    GetPrivateSets_Input,
+    SavePrivateSet_Input,
+    DeletePrivateSet_Input,
+    GetPrivateSets_Output,
+    SavePrivateSet_Output,
+    DeletePrivateSet_Output,
 } from '@iron-bro/contracts/mcp';
-import type { GetPrivateSets_Input, SavePrivateSet_Input, DeletePrivateSet_Input } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { requireActivePremium } from './reviewProfile.service.js';
@@ -20,7 +23,7 @@ const projection = (set: PrivateSet, signalIds?: string[]) => ({
     createdAt: set.createdAt.toISOString(),
     updatedAt: set.updatedAt.toISOString(),
 });
-export async function getPrivateSets(input: GetPrivateSets_Input, userId: string) {
+export async function getPrivateSets(input: GetPrivateSets_Input, userId: string): Promise<GetPrivateSets_Output> {
     // Read-after-downgrade remains owner-only. Public directory remains unchanged.
     const rows = await db
         .select()
@@ -33,22 +36,22 @@ export async function getPrivateSets(input: GetPrivateSets_Input, userId: string
         )
         .orderBy(PrivateSignalSets_Table.name);
     if (input.setId && !rows.length) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Private set not found');
-    if (!input.setId) return GetPrivateSets_Output_Schema.parse({ sets: rows.map((row) => projection(row)) });
+    if (!input.setId) return { sets: rows.map((row) => projection(row)) } satisfies GetPrivateSets_Output;
     const members = await db
         .select({ signalId: PrivateSignalSetMembers_Table.signalId })
         .from(PrivateSignalSetMembers_Table)
         .where(eq(PrivateSignalSetMembers_Table.setId, input.setId))
         .orderBy(PrivateSignalSetMembers_Table.signalId);
-    return GetPrivateSets_Output_Schema.parse({
+    return {
         sets: [
             projection(
                 rows[0]!,
                 members.map((item) => item.signalId),
             ),
         ],
-    });
+    } satisfies GetPrivateSets_Output;
 }
-export async function savePrivateSet(raw: SavePrivateSet_Input, userId: string) {
+export async function savePrivateSet(raw: SavePrivateSet_Input, userId: string): Promise<SavePrivateSet_Output> {
     const input = SavePrivateSet_Input_Schema.parse(raw);
     if (Boolean(input.setId) !== Boolean(input.expectedRevision))
         throw new McpHttpError(400, 'INVALID_ARGUMENTS', 'Updates require both setId and expectedRevision');
@@ -101,10 +104,13 @@ export async function savePrivateSet(raw: SavePrivateSet_Input, userId: string) 
             await tx
                 .insert(PrivateSignalSetMembers_Table)
                 .values(unique.map((signalId) => ({ setId: saved.id, signalId })));
-        return SavePrivateSet_Output_Schema.parse({ set: projection(saved, [...unique].sort()) });
+        return { set: { ...projection(saved), signalIds: [...unique].sort() } } satisfies SavePrivateSet_Output;
     });
 }
-export async function deletePrivateSet(input: DeletePrivateSet_Input, userId: string) {
+export async function deletePrivateSet(
+    input: DeletePrivateSet_Input,
+    userId: string,
+): Promise<DeletePrivateSet_Output> {
     await requireActivePremium(userId);
     const [deleted] = await db
         .delete(PrivateSignalSets_Table)

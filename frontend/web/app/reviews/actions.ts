@@ -3,7 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { reviewWebFetch } from './_lib/api';
+import { WebReviewSharing_Output_Schema } from '@iron-bro/contracts/api';
+import { reviewWebFetch, parseReviewWebResponse } from './_lib/api';
 
 const idSchema = z.uuid();
 const text = (data: FormData, name: string): string => String(data.get(name) ?? '').trim();
@@ -61,7 +62,7 @@ export async function changeSharing(_state: SharingState, form: FormData): Promi
     try {
         const response = await callMutation(`/api/web/reviews/${id}/share`, 'POST', { action });
         if (!response.ok) return { sharePath: null, error: 'Sharing change was not authorized' };
-        const result = (await response.json()) as { sharePath: string | null };
+        const result = await parseReviewWebResponse(response, WebReviewSharing_Output_Schema);
         revalidatePath(`/reviews/${id}`);
         return { sharePath: result.sharePath, error: null };
     } catch {

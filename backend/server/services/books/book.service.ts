@@ -1,6 +1,6 @@
 import { asc, eq } from 'drizzle-orm';
 import { Books_Table } from '@iron-bro/db/restricted';
-import { GetBook_Output_Schema, ListBooks_Output_Schema } from '@iron-bro/contracts/api';
+import type { GetBook_Output, ListBooks_Output } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 
 const summary = {
@@ -14,12 +14,12 @@ const summary = {
 };
 
 /** Public, read-only bibliographic listing; no review-session side effects. */
-export async function listBooks() {
+export async function listBooks(): Promise<ListBooks_Output> {
     const books = await db.select(summary).from(Books_Table).orderBy(asc(Books_Table.title), asc(Books_Table.id));
-    return ListBooks_Output_Schema.parse({ books });
+    return { books } satisfies ListBooks_Output;
 }
 
-export async function getBook(slug: string) {
+export async function getBook(slug: string): Promise<GetBook_Output | null> {
     const [book] = await db
         .select({
             ...summary,
@@ -32,5 +32,5 @@ export async function getBook(slug: string) {
         .from(Books_Table)
         .where(eq(Books_Table.slug, slug))
         .limit(1);
-    return book ? GetBook_Output_Schema.parse(book) : null;
+    return book ? (book satisfies GetBook_Output) : null;
 }

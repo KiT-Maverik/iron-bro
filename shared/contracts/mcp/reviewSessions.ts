@@ -115,3 +115,7 @@ export const CompleteReviewSession_Output_Schema = GetReviewSession_Output_Schem
 export type GetReviewSignals_Input = z.input<typeof GetReviewSignals_Input_Schema>;
 export type GetReviewSession_Input = z.input<typeof GetReviewSession_Input_Schema>;
 export type CompleteReviewSession_Input = z.input<typeof CompleteReviewSession_Input_Schema>;
+
+export type GetReviewSignals_Output = z.output<typeof GetReviewSignals_Output_Schema>;
+export type GetReviewSession_Output = z.output<typeof GetReviewSession_Output_Schema>;
+export type CompleteReviewSession_Output = z.output<typeof CompleteReviewSession_Output_Schema>;

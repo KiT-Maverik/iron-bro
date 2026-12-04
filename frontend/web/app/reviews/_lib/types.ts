@@ -1,60 +1,12 @@
-export type ReviewSummary = {
-    reviewSessionId: string;
-    status: 'open' | 'completed' | 'cancelled';
-    visibility: 'private' | 'unlisted';
-    createdAt: string;
-    completedAt: string | null;
-    issuedDeliveries: number;
-    issuedChecks: number;
-    uniqueSignals: number;
-    checked: number;
-    skipped: number;
-    withheld: number;
-    pending: number;
-    notFound: number;
-    suspected: number;
-    notApplicable: number;
-    humanConfirmed: number;
-    coverage: number | null;
-    disclosureCompletion: number | null;
-    score: number | null;
-    scoreVersion: 'observed-v1';
-    scoreNumerator: number;
-    scoreDenominator: number;
-};
-export type ReviewDetail = ReviewSummary & {
-    name: string | null;
-    description: string | null;
-    createdTier: 'free' | 'premium';
-    reviewProfileId: string | null;
-    hasShareLink: boolean;
-};
-export type ReviewProfile = {
-    id: string;
-    name: string;
-    description: string | null;
-    revision: number;
-    createdAt: string;
-    updatedAt: string;
-    config?: {
-        category?: string;
-        area?: string;
-        setId?: string;
-        architectureStyles?: string[];
-        projectContext?: Record<string, string[] | 'withheld'>;
-        defaultMode?: 'random' | 'balanced' | 'unexplored' | 'regression';
-        defaultSize?: number;
-    };
-};
-export type PrivateSet = {
-    id: string;
-    name: string;
-    description: string | null;
-    revision: number;
-    createdAt: string;
-    updatedAt: string;
-    signalIds?: string[];
-};
+import type { WebReview } from '@iron-bro/contracts/api';
+import type { GetReviewSession_Output, GetReviewProfiles_Output, GetPrivateSets_Output } from '@iron-bro/contracts/mcp';
+
+// UI aliases preserve existing component imports without duplicating wire DTOs.
+export type ReviewSummary = GetReviewSession_Output['review'];
+export type ReviewDetail = WebReview;
+export type ReviewProfile = GetReviewProfiles_Output['profiles'][number];
+export type PrivateSet = GetPrivateSets_Output['sets'][number];
+
 export function ratio(value: number | null): string {
     return value === null ? 'Unavailable' : `${(value * 100).toFixed(1)}%`;
 }

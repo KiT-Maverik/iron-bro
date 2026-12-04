@@ -9,20 +9,23 @@ import {
 } from '@iron-bro/db/restricted';
 import {
     GetSignal_Input_Schema,
-    GetSignal_Output_Schema,
     SignalId_Input_Schema,
     ListSignals_Input_Schema,
-    PublicCatalogListSignals_Output_Schema,
     makeListCursor,
     parseListCursor,
-    GetSignalStatistics_Output_Schema,
 } from '@iron-bro/contracts/api';
-import type { GetSignal_Input, ListSignals_Input } from '@iron-bro/contracts/api';
+import type {
+    GetSignal_Input,
+    GetSignal_Output,
+    GetSignalStatistics_Output,
+    ListSignals_Input,
+    PublicCatalogListSignals_Output,
+} from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
-import { signalPublicProjection, signalSummaryProjection } from './signal.projection.js';
+import { signalPublicProjection, signalSummaryProjection, projectSignalNested } from './signal.projection.js';
 import { organizeSignalStatistics } from './signalStatistics.projection.js';
 
-export async function listPublishedSignals(raw: ListSignals_Input) {
+export async function listPublishedSignals(raw: ListSignals_Input): Promise<PublicCatalogListSignals_Output> {
     const input = ListSignals_Input_Schema.parse(raw);
     const predicates: SQL[] = [];
     if (input.category) predicates.push(eq(Signals_Table.category, input.category));
@@ -70,11 +73,11 @@ export async function listPublishedSignals(raw: ListSignals_Input) {
             .offset(input.page ? (input.page - 1) * input.limit : 0);
         const more = rows.length > input.limit;
         const signals = rows.slice(0, input.limit);
-        const result = PublicCatalogListSignals_Output_Schema.parse({
+        const result = {
             signals,
             totalCount: countRow?.totalCount ?? 0,
             nextCursor: more && signals.length ? makeListCursor(signals[signals.length - 1]!, input) : null,
-        });
+        } satisfies PublicCatalogListSignals_Output;
         if (input.setId) {
             // Unknown public set IDs still return an empty list, not an FK error.
             const [set] = await tx
@@ -97,14 +100,14 @@ export async function listPublishedSignals(raw: ListSignals_Input) {
     });
 }
 
-export async function getPublishedSignal(raw: GetSignal_Input) {
+export async function getPublishedSignal(raw: GetSignal_Input): Promise<GetSignal_Output | null> {
     const { id } = GetSignal_Input_Schema.parse(raw);
     const identifier = SignalId_Input_Schema.safeParse({ id });
     const condition = identifier.success ? eq(Signals_Table.id, identifier.data.id) : eq(Signals_Table.slug, id);
     const [signal] = await db.select(signalPublicProjection).from(Signals_Table).where(condition).limit(1);
     if (!signal) return null;
     const statistics = organizeSignalStatistics(await loadPublicSignalStatisticBuckets(signal.id));
-    return GetSignal_Output_Schema.parse({ ...signal, statistics });
+    return { ...projectSignalNested(signal), statistics } satisfies GetSignal_Output;
 }
 
 // Minimum global reporting volume and bucket frequency for public read access.
@@ -112,7 +115,7 @@ export async function getPublishedSignal(raw: GetSignal_Input) {
 const MIN_PUBLIC_DELIVERIES = 10;
 const MIN_PUBLIC_BUCKET_COUNT = 5;
 
-async function loadPublicSignalStatisticBuckets(id: string) {
+async function loadPublicSignalStatisticBuckets(id: string): Promise<GetSignalStatistics_Output> {
     const rows = await db
         .select({
             parameter: SignalStatistics_Table.parameter,
@@ -125,11 +128,11 @@ async function loadPublicSignalStatisticBuckets(id: string) {
     const total = rows
         .filter((row) => row.parameter === 'delivery' && row.value === 'served')
         .reduce((count, row) => count + row.count, 0);
-    return GetSignalStatistics_Output_Schema.parse({
+    return {
         signalId: id,
         available: total >= MIN_PUBLIC_DELIVERIES,
         buckets: total >= MIN_PUBLIC_DELIVERIES ? rows.filter((row) => row.count >= MIN_PUBLIC_BUCKET_COUNT) : [],
-    });
+    } satisfies GetSignalStatistics_Output;
 }
 
 export async function getPublishedSignalStatistics(raw: { id: string }) {
