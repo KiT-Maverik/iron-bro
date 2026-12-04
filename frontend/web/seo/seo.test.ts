@@ -4,7 +4,8 @@ import test from 'node:test';
 
 import { buildRobots, buildSitemap } from './metadataFiles';
 import { loadPublishedSignalSlugs } from './publishedSignals';
-import { ListSignals_Input_Schema, makeListCursor, parseListCursor } from '@iron-bro/contracts/api';
+import { ListSignals_Input_Schema, PAGINATION_PAGE_SIZES, makeListCursor, parseListCursor } from '@iron-bro/contracts/api';
+const PAGE_LIMIT = Math.max(...PAGINATION_PAGE_SIZES);
 const signalUuid = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
 import { homeStructuredData, serializeStructuredData } from './structuredData';
 import { loadPublicReporterIds } from './publishedReporters';
@@ -87,7 +88,7 @@ test('published slugs are fetched across category cursor pages', async () => {
         const category = categoryResult.data;
         const cursor = url.searchParams.get('cursor');
         const limit = Number(url.searchParams.get('limit'));
-        assert.equal(limit, 50);
+        assert.equal(limit, PAGE_LIMIT);
         calls.push(category);
         const all = category === 'ARC' ? architecture : category === 'SEC' ? security : [];
         const after = cursor ? parseListCursor(cursor, { category }) : null;
@@ -118,7 +119,7 @@ test('published slugs are fetched across category cursor pages', async () => {
     assert.equal(slugs.length, 52);
     assert.deepEqual(slugs.slice(0, 3), ['signal-000000000001', 'signal-000000000002', 'signal-000000000003']);
     assert.ok(slugs.includes('signal-000000000052'));
-    assert.equal(calls.filter((category) => category === 'ARC').length, 2);
+    assert.equal(calls.filter((category) => category === 'ARC').length, Math.ceil(architecture.length / PAGE_LIMIT));
     assert.equal(calls.filter((category) => category === 'SEC').length, 1);
 });
 
@@ -151,9 +152,9 @@ test('sitemap discovers only opt-in public reporter IDs from the API', async () 
     const fetcher: typeof fetch = async (input) => {
         const url = new URL(String(input));
         assert.equal(url.pathname, '/api/visitor/reporters');
-        assert.equal(url.searchParams.get('limit'), '50');
+        assert.equal(url.searchParams.get('limit'), String(PAGE_LIMIT));
         const offset = Number(url.searchParams.get('offset') ?? '0');
-        const page = ids.slice(offset, offset + 50);
+        const page = ids.slice(offset, offset + PAGE_LIMIT);
         return Response.json({
             reporters: page.map((id) => ({
                 id,
@@ -163,7 +164,7 @@ test('sitemap discovers only opt-in public reporter IDs from the API', async () 
                 publishedSignalCount: 2,
             })),
             total: ids.length,
-            hasMore: offset + 50 < ids.length,
+            hasMore: offset + PAGE_LIMIT < ids.length,
         });
     };
     assert.deepEqual(await loadPublicReporterIds('https://api.ironbro.example', fetcher), ids);
