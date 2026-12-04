@@ -12,6 +12,8 @@ type SignalPaginationProps = {
     isFetching: boolean;
     onPageChange: (page: number) => void;
     onPageSizeChange: (pageSize: CatalogPageSize) => void;
+    ariaLabel?: string;
+    pageSizeLabel?: string;
 };
 
 /** Presentation-only navigation with five numbered neighbors on each side. */
@@ -23,6 +25,8 @@ export function SignalPagination({
     isFetching,
     onPageChange,
     onPageSizeChange,
+    ariaLabel = 'Signal pages',
+    pageSizeLabel = 'Signals per page',
 }: SignalPaginationProps) {
     const firstVisible = Math.max(1, currentPage - 5);
     const lastVisible = totalPages === null ? currentPage : Math.min(totalPages, currentPage + 5);
@@ -49,7 +53,7 @@ export function SignalPagination({
     }
 
     return (
-        <nav className={styles.pagination} aria-label="Signal pages" aria-busy={isFetching}>
+        <nav className={styles.pagination} aria-label={ariaLabel} aria-busy={isFetching}>
             <div ref={navigationRef} className={styles.paginationNavigation}>
                 <button
                     type="button"
@@ -126,7 +130,7 @@ export function SignalPagination({
             </div>
             <label className={styles.paginationLimit}>
                 <select
-                    aria-label="Signals per page"
+                    aria-label={pageSizeLabel}
                     value={pageSize}
                     onChange={(event) => onPageSizeChange(Number(event.target.value) as CatalogPageSize)}
                 >

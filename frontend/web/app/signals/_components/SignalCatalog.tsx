@@ -1,11 +1,11 @@
 'use client';
 
 import { useCallback, useEffect } from 'react';
-import { keepPreviousData } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
 import { useListSignals } from '@iron-bro/api-hooks/endpoints/visitor/signals';
-import { useListSignalSets } from '@iron-bro/api-hooks/endpoints/visitor';
+import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
 import type { SignalCategory } from '../_utils/categories';
 import { categoryLabel, areaLabel } from '../_utils/categoryLabel';
 import type { CatalogFilters, CatalogPagination, CatalogPageSize } from '../_utils/catalog';
@@ -28,9 +28,10 @@ export function SignalCatalog({ filters, pagination, allCategories, backQuery, c
     const router = useRouter();
     const { page, pageSize } = pagination;
     const { category, area, setId } = filters;
-    const { sets } = useListSignalSets({ enabled: Boolean(setId) });
+    // Selected sets can be on any directory page; resolve by ID instead of the first page.
+    const { data: selectedSet } = useQuery({ ...publicQueryOptions.set(setId ?? ''), enabled: Boolean(setId) });
     const selectionName = setId
-        ? (sets.find((set) => set.id === setId)?.name ?? 'Selected set')
+        ? (selectedSet?.name ?? 'Selected set')
         : category
           ? categoryLabel(category)
           : area

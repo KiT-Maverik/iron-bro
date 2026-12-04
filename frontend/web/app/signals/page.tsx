@@ -58,7 +58,7 @@ export default async function SignalsPage({ searchParams }: PageProps) {
             ...publicQueryOptions.signals(listInput, serverCatalogListOptions),
             retry: false,
         });
-        if (filters.setId) await queryClient.prefetchQuery(publicQueryOptions.sets(serverCatalogOptions));
+        if (filters.setId) await queryClient.prefetchQuery(publicQueryOptions.set(filters.setId, serverCatalogOptions));
         catalog = <HydrationBoundary state={dehydrate(queryClient)}>{catalog}</HydrationBoundary>;
     }
 
