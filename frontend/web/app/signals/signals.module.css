@@ -16,7 +16,6 @@
     max-width: 100%;
 }
 .intro h1 {
-    font-size: clamp(36px, 5.5vw, 74px);
     text-wrap: balance;
     overflow-wrap: break-word;
 }
@@ -692,9 +691,6 @@
     .catalogLayout,
     .detailLayout {
         grid-template-columns: 1fr;
-    }
-    .intro {
-        margin-bottom: 38px;
     }
     .applicability {
         order: -1;
