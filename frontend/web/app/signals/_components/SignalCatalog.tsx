@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { useListSignals } from '@iron-bro/api-hooks/endpoints/visitor/signals';
@@ -44,18 +44,18 @@ export function SignalCatalog({ filters, pagination, allCategories, backQuery, c
 
     const totalPages = totalCount === null ? null : catalogPageCount(totalCount, pageSize);
 
-    function pageUrl(nextPage: number, nextPageSize: CatalogPageSize = pageSize) {
-        return '/signals?' + catalogSearchQuery(filters, allCategories, { page: nextPage, pageSize: nextPageSize });
-    }
+    const pageUrl = useCallback(
+        (nextPage: number, nextPageSize: CatalogPageSize = pageSize) =>
+            '/signals?' + catalogSearchQuery(filters, allCategories, { page: nextPage, pageSize: nextPageSize }),
+        [filters, allCategories, pageSize],
+    );
 
     // A formerly valid deep link may exceed the last page after signals are removed.
     useEffect(() => {
         if (totalPages !== null && page > Math.max(1, totalPages)) {
             router.replace(pageUrl(Math.max(1, totalPages)));
         }
-        // Only changes in pagination/filter state should trigger this normalization.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [page, pageSize, totalPages, router, allCategories, filters]);
+    }, [page, totalPages, router, pageUrl]);
 
     function changePage(nextPage: number) {
         if (
