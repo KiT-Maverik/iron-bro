@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { signalConstraints, signalCategoryCodeValues } from '@iron-bro/db/safe';
 import { PublicSignalSummary_Schema } from './common';
 import { McpSignalQuery_Schema } from '../../mcp';
+import { PagePaginationQuery_Schema } from '../pagination';
 
 /** Public catalog facets use one selection per dropdown, independently of category/area. */
 export const catalogFacetKeys = [
@@ -124,10 +125,8 @@ export const ListSignals_Input_Schema = z
         ecosystems: z.string().trim().min(1).max(128).optional(),
         tools: z.string().trim().min(1).max(128).optional(),
         agentEnvironments: z.string().trim().min(1).max(128).optional(),
-        limit: z.coerce.number<string | number>().int().min(1).max(50).default(20),
+        ...PagePaginationQuery_Schema.shape,
         cursor: SignalListCursor_Schema.optional(),
-        /** One-based random-access pagination for shareable web catalog URLs. */
-        page: z.coerce.number<string | number>().int().min(1).max(10000).optional(),
     })
     .strict()
     .superRefine((value, ctx) => {
