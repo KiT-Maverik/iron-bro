@@ -146,8 +146,17 @@ export const ListSignals_Output_Schema = z
     .object({
         signals: z.array(PublicSignalSummary_Schema).max(50),
         nextCursor: z.string().nullable(),
+        // Optional here for compatibility with authenticated review-profile searches.
+        totalCount: z.number().int().min(0).optional(),
     })
     .strict();
+
+/** The public visitor catalog always supplies an exact count of the current filtered set. */
+export const PublicCatalogListSignals_Output_Schema = ListSignals_Output_Schema.safeExtend({
+    totalCount: z.number().int().min(0),
+});
+
+export type PublicCatalogListSignals_Output = z.output<typeof PublicCatalogListSignals_Output_Schema>;
 
 export type ListSignals_Input = z.input<typeof ListSignals_Input_Schema>;
 export type ListSignals_Output = z.output<typeof ListSignals_Output_Schema>;
