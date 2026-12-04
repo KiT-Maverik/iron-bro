@@ -48,6 +48,14 @@ export default function HomePage() {
                     <div className={styles.heroInner}>
                         <div className={styles.heroCopy}>
                             <p className={styles.muted}>{content.hero.description}</p>
+                            <div className={styles.stats}>
+                                {content.hero.stats.map((stat) => (
+                                    <div key={stat.label}>
+                                        <strong>{stat.value}</strong>
+                                        <span>{stat.label}</span>
+                                    </div>
+                                ))}
+                            </div>
                             <div className={styles.onboardingPanel} aria-label="Get started with Iron Bro">
                                 <ol className={styles.onboardingSteps}>
                                     {content.hero.quickStart.steps.map((step) => (
@@ -64,14 +72,6 @@ export default function HomePage() {
                                     />
                                 </div>
                                 <p className={styles.onboardingDescription}>{content.hero.quickStart.description}</p>
-                            </div>
-                            <div className={styles.stats}>
-                                {content.hero.stats.map((stat) => (
-                                    <div key={stat.label}>
-                                        <strong>{stat.value}</strong>
-                                        <span>{stat.label}</span>
-                                    </div>
-                                ))}
                             </div>
                         </div>
 
