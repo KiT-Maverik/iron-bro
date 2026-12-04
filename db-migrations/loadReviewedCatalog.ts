@@ -5,12 +5,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { SignalAuthoring_Schema } from '../shared/db/src/schemas/signalAuthoring.schema.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const contributor = /^\*\*Contributor:\*\* Микурлов\.[ \t]*$/m;
+const contributor = /\*\*Contributor:\*\*\s*Микурлов\./;
 
 function hasCreatorAttribution(markdown: string): boolean {
-    // PR #85 provenance notes use multiple headings (for example,
-    // "Exact #91 creator attribution footer"). The literal contributor
-    // marker is authoritative regardless of the surrounding heading.
+    // PR #85 notes preserve the exact contributor marker in different formats:
+    // standalone footers, renamed sections, and inline source annotations.
+    // Match the marker itself, not a line or a heading.
     return contributor.test(markdown);
 }
 
