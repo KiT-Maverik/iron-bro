@@ -44,7 +44,6 @@ export default async function SignalsPage({ searchParams }: PageProps) {
 
     let catalog = (
         <SignalCatalog
-            key={backQuery}
             filters={filters}
             pagination={pagination}
             allCategories={allCategories}
