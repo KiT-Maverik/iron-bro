@@ -8,8 +8,10 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const contributor = /^\*\*Contributor:\*\* Микурлов\.[ \t]*$/m;
 
 function hasCreatorAttribution(markdown: string): boolean {
-    const section = markdown.split(/^## /m).find((part) => /^Creator attribution\r?\n/i.test(part));
-    return section !== undefined && contributor.test(section);
+    // PR #85 provenance notes use multiple headings (for example,
+    // "Exact #91 creator attribution footer"). The literal contributor
+    // marker is authoritative regardless of the surrounding heading.
+    return contributor.test(markdown);
 }
 
 /** Load the frozen PR #85 inventory and resolve creator attribution by source path, never legacy ID. */
