@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { signalConstraints, signalCategoryCodeValues } from '@iron-bro/db/safe';
 import { PublicSignalSummary_Schema } from './common';
 import { McpSignalQuery_Schema } from '../../mcp';
-import { PagePaginationQuery_Schema } from '../pagination';
+import { PagePaginationQuery_Schema, PAGINATION_PAGE_SIZES } from '../pagination';
 
 /** Public catalog facets use one selection per dropdown, independently of category/area. */
 export const catalogFacetKeys = [
@@ -148,7 +148,7 @@ export const ListSignals_Input_Schema = z
 
 export const ListSignals_Output_Schema = z
     .object({
-        signals: z.array(PublicSignalSummary_Schema).max(50),
+        signals: z.array(PublicSignalSummary_Schema).max(Math.max(...PAGINATION_PAGE_SIZES)),
         nextCursor: z.string().nullable(),
         // Optional here for compatibility with authenticated review-profile searches.
         totalCount: z.number().int().min(0).optional(),
