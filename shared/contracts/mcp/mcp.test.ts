@@ -67,6 +67,7 @@ describe('MCP contract tools', () => {
             'revoke_review_ci_token',
             'save_private_set',
             'save_review_profile',
+            'submit_feedback',
         ]);
         for (const tool of Object.values(MCP_TOOL_DEFINITIONS)) {
             assert.ok(tool.title.length > 5);

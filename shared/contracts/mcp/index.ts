@@ -85,3 +85,6 @@ export type { CreateReviewCiToken_Input, RevokeReviewCiToken_Input } from './rev
 
 export { CreateWebLoginCode_Input_Schema, CreateWebLoginCode_Output_Schema } from './webLogin';
 export type { CreateWebLoginCode_Input } from './webLogin';
+
+export { SubmitFeedback_Input_Schema, SubmitFeedback_Output_Schema } from './submitFeedback';
+export type { SubmitFeedback_Input, SubmitFeedback_Output } from './submitFeedback';

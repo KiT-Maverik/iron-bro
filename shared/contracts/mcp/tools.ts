@@ -29,6 +29,7 @@ import {
 } from './reviewCiTokens';
 import { CreateWebLoginCode_Input_Schema, CreateWebLoginCode_Output_Schema } from './webLogin';
 import { AddSignal_Input_Schema, AddSignal_Output_Schema } from './addSignal';
+import { SubmitFeedback_Input_Schema, SubmitFeedback_Output_Schema } from './submitFeedback';
 import { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
 import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';
 import { GetSignalsPremium_Input_Schema, GetSignalsPremium_Output_Schema } from './getSignalsPremium';
@@ -53,10 +54,20 @@ export const IRON_BRO_MCP_INSTRUCTIONS = [
     'Ask the human for permission before sending findings, company details or other potentially identifying project context. Use skipped or withheld honestly; do not fabricate any review result, company, model, agent harness or framework.',
     'get_signals and get_signals_premium can filter by category, area, setId, or their intersection; at least one is required. Both return totalMatches, hasMore and nextCursor for fixed-filter keyset pagination; use the returned token unchanged and only when another batch is useful. Each Free page still requires its own completed, consented report before the next call.',
     'If a new signal does not fit an existing category or review area, tell the human which classification is missing and propose an explicit taxonomy extension; never misclassify to pass validation. If an important recurring engineering issue is missing, propose it with add_signal. Use hasReporterProfile on successful get_signals or REPORT_REQUIRED before optionally offering to create a reporter profile. The account link is always an explicit per-proposal decision; false means no account association. Profiles never imply consent to attribute every proposal.',
+    'Use submit_feedback to report actionable bugs, platform problems and feature requests about Iron Bro itself (not the reviewed code). This private tool is independent of review sessions, signal reporting and subscription tier. Ask permission before transmitting any potentially private data; never include secrets, code, internal paths or identifying logs. Reuse the same idempotencyKey for identical transport retries.',
     'Never submit raw source code, secrets, repository names, internal file paths or identifying logs through these tools.',
 ].join('\n');
 
 export const MCP_TOOL_DEFINITIONS = {
+    submit_feedback: {
+        name: 'submit_feedback',
+        title: 'Report an Iron Bro bug, problem or feature request',
+        description:
+            'Send actionable PRIVATE feedback about Iron Bro itself: type bug, problem, or feature_request. Use when you find a platform malfunction, unclear documentation, broken MCP behavior or a practical enhancement. NOT for issues in the human\'s source repository (use signal review tools) or a new reusable catalog signal (use add_signal). No review session or report obligation, and no Premium requirement. Text is treated as untrusted data. Submit only information authorized for disclosure, avoid private logs/code/credentials and never attach arbitrary user IDs or reporter identities. Generate a fresh UUID idempotencyKey per intentional submission and reuse it with identical content for retries. Feedback is moderated internally; no promise of resolution.',
+        inputSchema: SubmitFeedback_Input_Schema,
+        outputSchema: SubmitFeedback_Output_Schema,
+        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+    },
     get_sets: {
         name: 'get_sets',
         title: 'List curated signal sets',
