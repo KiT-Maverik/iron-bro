@@ -1,14 +1,18 @@
-/** Frontend-only taxonomy preview. Type assignment will live in the database later. */
-export const SIGNAL_SET_TYPES = [
-    { value: 'ai-providers', label: 'AI Providers' },
-    { value: 'big-tech', label: 'Big Tech' },
-    { value: 'book', label: 'Books' },
-    { value: 'community', label: 'Community' },
-    { value: 'dynamic', label: 'Dynamic' },
-    { value: 'faang', label: 'FAANG' },
-    { value: 'legend', label: 'Legends' },
-    { value: 'other', label: 'Other' },
-    { value: 'standard', label: 'Standards' },
-] as const;
+import { signalSetTypeValues } from '@iron-bro/contracts/api';
+import type { ListSignalSets_Input, SignalSetType } from '@iron-bro/contracts/api';
 
-export type SignalSetType = (typeof SIGNAL_SET_TYPES)[number]['value'];
+/** Display labels are UI-only; values come from the shared DB contract. */
+const labels: Record<SignalSetType, string> = {
+    'ai-providers': 'AI Providers',
+    'big-tech': 'Big Tech',
+    book: 'Books',
+    community: 'Community',
+    dynamic: 'Dynamic',
+    faang: 'FAANG',
+    legend: 'Legends',
+    other: 'Other',
+    standard: 'Standards',
+};
+export const SIGNAL_SET_TYPES = signalSetTypeValues.map((value) => ({ value, label: labels[value] }));
+export type { SignalSetType };
+export type SignalSetDirectoryFilters = Pick<ListSignalSets_Input, 'type' | 'category' | 'area' | 'languages' | 'frameworks'>;
