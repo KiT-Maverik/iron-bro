@@ -12,7 +12,8 @@ import {
 } from '@iron-bro/contracts/api';
 import { mcpApiRoutes } from '@iron-bro/api/mcp';
 import type { DeliveryResult } from '../../services/mcp/deliveryResult.js';
-import { deliverFreeSignals, deliverPremiumSignals, deliverReviewSignals } from '../../services/mcp/mcp.service.js';
+import type { deliverFreeSignals } from '../../services/mcp/mcp.service.js';
+import { deliverPremiumSignals, deliverReviewSignals } from '../../services/mcp/mcp.service.js';
 import { createMcpRoute } from './createMcpRoute.js';
 
 declare const premiumResponse: GetSignalsPremiumApi_Response;
