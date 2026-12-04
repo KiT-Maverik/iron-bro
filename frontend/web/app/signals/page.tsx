@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { createApiQueryClient } from '@iron-bro/api-hooks/query-client';
 import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
+import { Breadcrumbs } from '../_components/Breadcrumbs';
 import { signalsPageContent } from '../../content/signals.content';
 import { browserMocksEnabled, serverCatalogOptions } from '../../seo/serverCatalog';
 import { getSiteOrigin } from '../../seo/siteOrigin';
@@ -57,11 +57,12 @@ export default async function SignalsPage({ searchParams }: PageProps) {
             <main className={styles.main}>
                 <div className={siteStyles.container}>
                     <header className={styles.intro}>
-                        <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-                            <Link href="/signals?category=all">Iron Bro Skills Catalog</Link>
-                            <span aria-hidden="true">/</span>
-                            <span aria-current="page">{breadcrumbLocation}</span>
-                        </nav>
+                        <Breadcrumbs
+                            items={[
+                                { text: 'Iron Bro Skills Catalog', href: '/signals?category=all' },
+                                { text: breadcrumbLocation },
+                            ]}
+                        />
                         <h1>
                             {signalsPageContent.catalog.title.primary}{' '}
                             <span>{signalsPageContent.catalog.title.accent}</span>
