@@ -6,22 +6,43 @@ import { listSignalSets } from './sets';
 
 test('public signal set directory uses canonical route, no credentials and only summary fields', async () => {
     const fake: typeof fetch = async (url, init) => {
-        assert.equal(String(url), `https://api.example.com${apiModule.visitor}${visitorRoute.set.index}`);
+        assert.equal(String(url), `https://api.example.com${apiModule.visitor}${visitorRoute.set.index}?limit=8&page=1`);
         assert.equal(init?.credentials, 'omit');
         return new Response(
             JSON.stringify({
+                totalCount: 2,
                 sets: [
                     {
                         id: '00000000-0000-4000-8000-000000000044',
                         slug: 'clean-code',
                         name: 'Clean Code',
                         description: 'Practices from the book',
+                        signalCount: 2,
+                        categories: ['ARC'],
+                        areas: ['backend'],
+                        architectureStyles: [],
+                        languages: ['typescript'],
+                        frameworks: [],
+                        runtimes: [],
+                        ecosystems: [],
+                        tools: [],
+                        agentEnvironments: [],
                     },
                     {
                         id: '00000000-0000-4000-8000-000000000099',
                         slug: 'refactoring',
                         name: 'Refactoring techniques',
                         description: null,
+                        signalCount: 0,
+                        categories: [],
+                        areas: [],
+                        architectureStyles: [],
+                        languages: [],
+                        frameworks: [],
+                        runtimes: [],
+                        ecosystems: [],
+                        tools: [],
+                        agentEnvironments: [],
                     },
                 ],
             }),
@@ -33,4 +54,18 @@ test('public signal set directory uses canonical route, no credentials and only 
         result.sets.map((set) => set.id),
         ['00000000-0000-4000-8000-000000000044', '00000000-0000-4000-8000-000000000099'],
     );
+});
+
+test('signal set pagination validates and serializes page and limit', async () => {
+    const fake: typeof fetch = async (url) => {
+        assert.equal(
+            String(url),
+            'https://api.example.com' + apiModule.visitor + visitorRoute.set.index + '?limit=4&page=3',
+        );
+        return new Response(JSON.stringify({ sets: [], totalCount: 12 }), { status: 200 });
+    };
+    const result = await listSignalSets({ baseUrl: 'https://api.example.com', fetcher: fake }, { limit: 4, page: 3 });
+    assert.equal(result.totalCount, 12);
+    assert.deepEqual(result.sets, []);
+    await assert.rejects(() => listSignalSets(undefined, { limit: 4, page: -1 }));
 });
