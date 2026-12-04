@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { signalConstraints, signalCategoryCodeValues } from '@iron-bro/db/safe';
 import { PublicSignalSummary_Schema } from './common';
 import { McpSignalQuery_Schema } from '../../mcp';
+import { PagePaginationQuery_Schema, PAGINATION_PAGE_SIZES } from '../pagination';
 
 /** Public catalog facets use one selection per dropdown, independently of category/area. */
 export const catalogFacetKeys = [
@@ -133,11 +134,14 @@ export const ListSignals_Input_Schema = z
         ecosystems: z.string().trim().min(1).max(128).optional(),
         tools: z.string().trim().min(1).max(128).optional(),
         agentEnvironments: z.string().trim().min(1).max(128).optional(),
-        limit: z.coerce.number<string | number>().int().min(1).max(50).default(20),
+        ...PagePaginationQuery_Schema.shape,
         cursor: SignalListCursor_Schema.optional(),
     })
     .strict()
     .superRefine((value, ctx) => {
+        if (value.cursor && value.page !== undefined) {
+            ctx.addIssue({ code: 'custom', message: 'Page and cursor cannot be combined', path: ['page'] });
+        }
         if (value.cursor) {
             try {
                 parseListCursor(value.cursor, value);
@@ -153,7 +157,7 @@ export const ListSignals_Input_Schema = z
 
 export const ListSignals_Output_Schema = z
     .object({
-        signals: z.array(PublicSignalSummary_Schema).max(50),
+        signals: z.array(PublicSignalSummary_Schema).max(Math.max(...PAGINATION_PAGE_SIZES)),
         nextCursor: z.string().nullable(),
         // Optional here for compatibility with authenticated review-profile searches.
         totalCount: z.number().int().min(0).optional(),

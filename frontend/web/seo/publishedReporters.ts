@@ -1,6 +1,7 @@
 import { listReporters } from '@iron-bro/api/visitor';
+import { PAGINATION_PAGE_SIZES } from '@iron-bro/contracts/api';
 
-const PAGE_LIMIT = 50;
+const PAGE_LIMIT = Math.max(...PAGINATION_PAGE_SIZES);
 
 /** For sitemap only: read live public opt-in profiles, never account identities. */
 export async function loadPublicReporterIds(apiOrigin: string, fetcher: typeof fetch = fetch): Promise<string[]> {
