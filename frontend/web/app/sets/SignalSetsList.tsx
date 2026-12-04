@@ -94,21 +94,16 @@ export function SignalSetsList({ page, pageSize }: Props) {
                         href={'/sets/' + encodeURIComponent(set.id)}
                         aria-label={'Explore signal set: ' + set.name}
                     >
-                        <h3>{set.name}</h3>
+                        <div className={setStyles.cardHeader}>
+                            <h3>{set.name}</h3>
+                            <span className={setStyles.count}>
+                                {set.signalCount} {set.signalCount === 1 ? 'signal' : 'signals'}
+                            </span>
+                        </div>
                         <p>{set.description ?? 'A curated selection of engineering review signals.'}</p>
-                        <span className={setStyles.count}>
-                            {set.signalCount} {set.signalCount === 1 ? 'signal' : 'signals'}
-                        </span>
                         <dl className={setStyles.coverage}>
-                            <CoverageFacet label="Review areas" values={set.areas.map(areaLabel)} />
                             <CoverageFacet label="Categories" values={set.categories.map(categoryLabel)} />
-                            <CoverageFacet label="Languages" values={set.languages} />
-                            <CoverageFacet label="Frameworks" values={set.frameworks} />
-                            <CoverageFacet label="Architecture" values={set.architectureStyles} />
-                            <CoverageFacet label="Runtimes" values={set.runtimes} />
-                            <CoverageFacet label="Ecosystems" values={set.ecosystems} />
-                            <CoverageFacet label="Tools" values={set.tools} />
-                            <CoverageFacet label="Agent environments" values={set.agentEnvironments} />
+                            <CoverageFacet label="Review areas" values={set.areas.map(areaLabel)} />
                         </dl>
                     </Link>
                 ))}

@@ -12,6 +12,7 @@ import { SignalSetsList } from './SignalSetsList';
 import { SignalSetsDirectory } from './SignalSetsDirectory';
 import siteStyles from '../page.module.css';
 import styles from '../signals/signals.module.css';
+import setStyles from './sets.module.css';
 
 export const metadata: Metadata = {
     title: 'Signal sets — Iron Bro',
@@ -53,7 +54,12 @@ export default async function SetsPage({ searchParams }: Props) {
                                 <span>Curated</span> Signal Sets
                             </>
                         }
-                        description="Engineering’s best ideas. At your agent’s disposal. Iron Bro keeps them up to date."
+                        description={
+                            <>
+                                Engineering’s best ideas. At your agent’s disposal.
+                                <span className={setStyles.heroUpdate}>Iron Bro keeps them up to date.</span>
+                            </>
+                        }
                     />
                     <SignalSetsDirectory>{listing}</SignalSetsDirectory>
                 </div>
