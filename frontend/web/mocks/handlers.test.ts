@@ -128,3 +128,19 @@ test('catalog supports independent area filters and category/area intersections'
     assert.ok(combined.signals.every((item) => item.category === 'CRS' && item.areas.includes('types')));
     assert.ok(combined.signals.length > 0);
 });
+
+test('public catalog filters technology without treating missing applicability as agnostic', async () => {
+    const all = await listSignals({ category: 'ARC', limit: 50 }, options);
+    const typescript = await listSignals({ category: 'ARC', languages: 'typescript', limit: 50 }, options);
+    assert.deepEqual(
+        typescript.signals.map((signal) => signal.id),
+        all.signals.filter((signal) => signal.languages.includes('typescript') || signal.languages.includes('agnostic')).map((signal) => signal.id),
+    );
+    const agnostic = await listSignals({ category: 'ARC', languages: 'agnostic', limit: 50 }, options);
+    assert.ok(agnostic.signals.every((signal) => signal.languages.includes('agnostic')));
+    const react = await listSignals({ category: 'ARC', frameworks: 'react', limit: 50 }, options);
+    assert.ok(react.signals.every((signal) => signal.frameworks.includes('react') || signal.frameworks.includes('agnostic')));
+    assert.ok(all.signals.length >= typescript.signals.length);
+    const allCategories = await listSignals({ limit: 50 }, options);
+    assert.ok(allCategories.signals.length >= all.signals.length);
+});
