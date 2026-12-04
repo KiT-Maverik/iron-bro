@@ -10,8 +10,6 @@ import { browserMocksEnabled, serverCatalogListOptions } from '../../seo/serverC
 import { getSiteOrigin } from '../../seo/siteOrigin';
 import { SignalSetsList } from './SignalSetsList';
 import { SignalSetsDirectory } from './SignalSetsDirectory';
-import { parseSignalSetKind } from './setKinds';
-import { hasSetFacetFilters, parseSetFacetFilters } from './setFilters';
 import siteStyles from '../page.module.css';
 import styles from '../signals/signals.module.css';
 
@@ -27,21 +25,19 @@ export default async function SetsPage({ searchParams }: Props) {
     await connection();
     const params = await searchParams;
     const pageSize = PaginationPageSize_Schema.parse(params.pageSize);
-    const kind = parseSignalSetKind(params.kind);
-    const filters = parseSetFacetFilters(params);
     const parsedPage =
         typeof params.page === 'string' && /^[1-9]\d*$/.test(params.page)
             ? PaginationPage_Schema.safeParse(params.page)
             : null;
     const page = parsedPage?.success ? parsedPage.data : 1;
 
-    let listing = <SignalSetsList page={page} pageSize={pageSize} kind={kind} filters={filters} />;
+    let listing = <SignalSetsList page={page} pageSize={pageSize} />;
     if (!browserMocksEnabled) {
         const queryClient = createApiQueryClient();
         await queryClient.fetchQuery({
             ...publicQueryOptions.sets(serverCatalogListOptions, {
-                limit: kind === 'all' && !hasSetFacetFilters(filters) ? pageSize : 24,
-                page: kind === 'all' && !hasSetFacetFilters(filters) ? page : 1,
+                limit: pageSize,
+                page,
             }),
             retry: false,
         });
@@ -62,12 +58,7 @@ export default async function SetsPage({ searchParams }: Props) {
                         }
                         description="Engineering’s best ideas. At your agent’s disposal. Iron Bro keeps them up to date."
                     />
-                    <SignalSetsDirectory
-                        key={[filters.category, filters.area, filters.languages, filters.frameworks].join('|')}
-                        kind={kind}
-                        filters={filters}
-                        pageSize={pageSize}
-                    >
+                    <SignalSetsDirectory>
                         {listing}
                     </SignalSetsDirectory>
                 </div>

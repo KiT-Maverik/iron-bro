@@ -1,30 +1,18 @@
 'use client';
 
-import { useState, useTransition, type ReactNode } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, type ReactNode } from 'react';
 import { catalogFacetOptions } from '@iron-bro/contracts/api';
-import type { PaginationPageSize } from '@iron-bro/contracts/api';
 import { signalAreas, signalCategories } from '../signals/_utils/categories';
 import { categoryLabel, areaLabel } from '../signals/_utils/categoryLabel';
 import { FilterSelect, type FilterOption } from '../signals/_components/FilterSelect';
-import { SidebarCard, SidebarCardDivider, SidebarCardHeading, SidebarCardLink } from '../_components/SidebarCard';
-import { SIGNAL_SET_KINDS, type SignalSetKind } from './setKinds';
-import type { SetFacetFilters } from './setFilters';
-import { hasSetFacetFilters, setDirectoryUrl } from './setFilters';
+import { SidebarCard, SidebarCardDivider, SidebarCardHeading } from '../_components/SidebarCard';
+import { SIGNAL_SET_TYPES, type SignalSetType } from './setTypes';
 import styles from '../signals/signals.module.css';
 import setStyles from './sets.module.css';
 
-type DynamicPeriod = 'week' | 'month' | 'quarter' | 'year' | 'all-time';
-type DynamicTop = 5 | 10 | 25;
+type FilterKey = 'category' | 'area' | 'languages' | 'frameworks';
+type FacetDraft = Partial<Record<FilterKey, string>>;
 
-const periods: readonly { id: DynamicPeriod; label: string }[] = [
-    { id: 'week', label: 'This week' },
-    { id: 'month', label: 'This month' },
-    { id: 'quarter', label: 'This quarter' },
-    { id: 'year', label: 'This year' },
-    { id: 'all-time', label: 'All time' },
-];
-const topSizes: readonly DynamicTop[] = [5, 10, 25];
 const technologyLabels: Readonly<Record<string, string>> = {
     agnostic: 'Agnostic only',
     typescript: 'TypeScript',
@@ -42,57 +30,26 @@ function technologyLabel(value: string): string {
     return technologyLabels[value] ?? value.replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-function technologyOptions(kind: 'languages' | 'frameworks', current: string | undefined): FilterOption[] {
-    const options: FilterOption[] = [
-        { value: 'all', label: kind === 'languages' ? 'All languages' : 'All frameworks' },
-        ...catalogFacetOptions[kind].map((value) => ({ value, label: technologyLabel(value) })),
+function technologyOptions(key: 'languages' | 'frameworks'): FilterOption[] {
+    return [
+        { value: 'all', label: key === 'languages' ? 'All languages' : 'All frameworks' },
+        ...catalogFacetOptions[key].map((value) => ({ value, label: technologyLabel(value) })),
     ];
-    if (current && !options.some((option) => option.value === current)) {
-        options.push({ value: current, label: technologyLabel(current) });
-    }
-    return options;
 }
 
-/** Sidebar cards share the navigation and select patterns of the Signals catalog. */
-export function SignalSetsDirectory({
-    kind,
-    filters,
-    pageSize,
-    children,
-}: {
-    kind: SignalSetKind;
-    filters: SetFacetFilters;
-    pageSize: PaginationPageSize;
-    children: ReactNode;
-}) {
-    const router = useRouter();
-    const [draft, setDraft] = useState<SetFacetFilters>(filters);
-    const [isApplying, startTransition] = useTransition();
-    const [period, setPeriod] = useState<DynamicPeriod>('month');
-    const [topSize, setTopSize] = useState<DynamicTop>(10);
+/**
+ * Frontend-only control prototype. Changing the selections does not filter the
+ * database-backed directory; type and facet querying will be wired up together
+ * once the signal_sets.type migration and API filters are implemented.
+ */
+export function SignalSetsDirectory({ children }: { children: ReactNode }) {
+    const [selectedType, setSelectedType] = useState<SignalSetType | null>(null);
+    const [draft, setDraft] = useState<FacetDraft>({});
 
-    const changed =
-        draft.category !== filters.category ||
-        draft.area !== filters.area ||
-        draft.languages !== filters.languages ||
-        draft.frameworks !== filters.frameworks;
-    const canClear = hasSetFacetFilters(draft) || hasSetFacetFilters(filters);
+    const hasDraft = Object.values(draft).some(Boolean);
 
-    function updateFacet(key: keyof SetFacetFilters, value: string) {
+    function selectFacet(key: FilterKey, value: string) {
         setDraft((current) => ({ ...current, [key]: value === 'all' ? undefined : value }));
-    }
-
-    function apply() {
-        if (!changed || isApplying) return;
-        startTransition(() => router.push(setDirectoryUrl(kind, draft, 1, pageSize)));
-    }
-
-    function clear() {
-        if (!canClear || isApplying) return;
-        setDraft({});
-        if (hasSetFacetFilters(filters)) {
-            startTransition(() => router.push(setDirectoryUrl(kind, {}, 1, pageSize)));
-        }
     }
 
     return (
@@ -101,47 +58,34 @@ export function SignalSetsDirectory({
                 <SidebarCard>
                     <SidebarCardHeading>Prebaked</SidebarCardHeading>
                     <SidebarCardDivider />
-                    <nav className={setStyles.verticalOptions} aria-label="Signal set types">
-                        {SIGNAL_SET_KINDS.map((option) => (
-                            <SidebarCardLink
-                                key={option.value}
-                                href={setDirectoryUrl(option.value, filters, 1, pageSize)}
-                                active={kind === option.value}
-                            >
-                                {option.label}
-                            </SidebarCardLink>
-                        ))}
-                    </nav>
-                </SidebarCard>
-                <SidebarCard>
-                    <SidebarCardHeading>Dynamic</SidebarCardHeading>
-                    <SidebarCardDivider />
-                    <div className={setStyles.verticalOptions} role="group" aria-label="Dynamic time window">
-                        {periods.map((option) => (
-                            <button
-                                key={option.id}
-                                type="button"
-                                className={setStyles.dynamicOption}
-                                aria-pressed={period === option.id}
-                                onClick={() => setPeriod(option.id)}
-                            >
-                                {option.label}
-                            </button>
-                        ))}
-                    </div>
-                    <SidebarCardDivider />
-                    <div className={setStyles.verticalOptions} role="group" aria-label="Dynamic top percentage">
-                        {topSizes.map((size) => (
-                            <button
-                                key={size}
-                                type="button"
-                                className={setStyles.dynamicOption}
-                                aria-pressed={topSize === size}
-                                onClick={() => setTopSize(size)}
-                            >
-                                Top {size}%
-                            </button>
-                        ))}
+                    <div className={setStyles.verticalOptions} role="group" aria-label="Signal set types">
+                        {SIGNAL_SET_TYPES.map((option) => {
+                            const selected = selectedType === option.value;
+                            return (
+                                <button
+                                    key={option.value}
+                                    type="button"
+                                    className={setStyles.typeOption}
+                                    aria-pressed={selected}
+                                    onClick={() => setSelectedType(selected ? null : option.value)}
+                                >
+                                    <span>{option.label}</span>
+                                    {selected && (
+                                        <span className={setStyles.deselectIcon} aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" focusable="false">
+                                                <path
+                                                    d="M18 6 6 18M6 6l12 12"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeLinecap="round"
+                                                    strokeWidth="2"
+                                                />
+                                            </svg>
+                                        </span>
+                                    )}
+                                </button>
+                            );
+                        })}
                     </div>
                 </SidebarCard>
                 <SidebarCard>
@@ -154,7 +98,7 @@ export function SignalSetsDirectory({
                             { value: 'all', label: 'All categories' },
                             ...signalCategories.map((value) => ({ value, label: categoryLabel(value) })),
                         ]}
-                        onChange={(value) => updateFacet('category', value)}
+                        onChange={(value) => selectFacet('category', value)}
                     />
                     <FilterSelect
                         label="Review area"
@@ -163,34 +107,34 @@ export function SignalSetsDirectory({
                             { value: 'all', label: 'All areas' },
                             ...signalAreas.map((value) => ({ value, label: areaLabel(value) })),
                         ]}
-                        onChange={(value) => updateFacet('area', value)}
+                        onChange={(value) => selectFacet('area', value)}
                     />
                     <FilterSelect
                         label="Language"
                         value={draft.languages ?? 'all'}
-                        options={technologyOptions('languages', draft.languages)}
-                        onChange={(value) => updateFacet('languages', value)}
+                        options={technologyOptions('languages')}
+                        onChange={(value) => selectFacet('languages', value)}
                     />
                     <FilterSelect
                         label="Framework"
                         value={draft.frameworks ?? 'all'}
-                        options={technologyOptions('frameworks', draft.frameworks)}
-                        onChange={(value) => updateFacet('frameworks', value)}
+                        options={technologyOptions('frameworks')}
+                        onChange={(value) => selectFacet('frameworks', value)}
                     />
                     <div className={setStyles.filterActions}>
                         <button
                             type="button"
                             className={styles.applyFilters}
-                            disabled={!changed || isApplying}
-                            onClick={apply}
+                            disabled
+                            title="Filtering will be enabled with the database and API implementation"
                         >
-                            {isApplying ? 'Applying…' : 'Apply filters'}
+                            Apply filters
                         </button>
                         <button
                             type="button"
                             className={styles.clearFilters}
-                            disabled={!canClear || isApplying}
-                            onClick={clear}
+                            disabled={!hasDraft}
+                            onClick={() => setDraft({})}
                         >
                             Clear filters
                         </button>

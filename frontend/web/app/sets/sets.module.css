@@ -84,16 +84,18 @@
     color: #c2fa89;
 }
 
-/* The vertical type and dynamic menus match the shared SidebarCard links. */
+/* Sidebar type controls share the selected-state visual language of SidebarCard links. */
 .verticalOptions {
     display: grid;
     gap: 5px;
     min-width: 0;
 }
 
-.dynamicOption {
+.typeOption {
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     width: 100%;
     min-height: 40px;
     padding: 10px 12px;
@@ -111,20 +113,41 @@
         color 160ms ease;
 }
 
-.dynamicOption:hover {
+.typeOption:hover {
     color: #c2fa89;
     background: rgba(194, 250, 137, 0.07);
 }
 
-.dynamicOption[aria-pressed='true'] {
+.typeOption[aria-pressed='true'] {
     color: #c2fa89;
     background: #20332a;
     border-color: #527552;
 }
 
-.dynamicOption:focus-visible {
+.typeOption:focus-visible {
     outline: 2px solid #c2fa89;
     outline-offset: 2px;
+}
+
+.deselectIcon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    opacity: 0;
+    transition: opacity 160ms ease;
+}
+
+.deselectIcon svg {
+    display: block;
+    width: 15px;
+    height: 15px;
+}
+
+.typeOption[aria-pressed='true']:hover .deselectIcon,
+.typeOption[aria-pressed='true']:focus-visible .deselectIcon {
+    opacity: 1;
 }
 
 .filterActions {
@@ -133,7 +156,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .dynamicOption {
+    .typeOption,
+    .deselectIcon {
         transition: none;
     }
 }
