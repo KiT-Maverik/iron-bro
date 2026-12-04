@@ -18,6 +18,7 @@ test('get_sets returns stable identities and nullable descriptions', () => {
                     slug: 'clean-code',
                     name: 'Clean Code',
                     description: null,
+                    type: 'book',
                 },
             ],
         }),

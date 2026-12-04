@@ -20,6 +20,7 @@ test('public signal set directory uses canonical route, no credentials and only 
                         slug: 'clean-code',
                         name: 'Clean Code',
                         description: 'Practices from the book',
+                        type: 'book',
                         signalCount: 2,
                         categories: ['ARC'],
                         areas: ['backend'],
@@ -36,6 +37,7 @@ test('public signal set directory uses canonical route, no credentials and only 
                         slug: 'refactoring',
                         name: 'Refactoring techniques',
                         description: null,
+                        type: 'other',
                         signalCount: 0,
                         categories: [],
                         areas: [],
@@ -71,4 +73,22 @@ test('signal set pagination validates and serializes page and limit', async () =
     assert.equal(result.totalCount, 12);
     assert.deepEqual(result.sets, []);
     assert.throws(() => listSignalSets(undefined, { limit: 4, page: -1 }));
+});
+
+test('signal set directory serializes independent type, category, area and technology filters', async () => {
+    const fake: typeof fetch = async (url) => {
+        const parsed = new URL(String(url));
+        assert.equal(parsed.pathname, apiModule.visitor + visitorRoute.set.index);
+        assert.deepEqual(Object.fromEntries(parsed.searchParams), {
+            limit: '4', page: '2', type: 'book', category: 'ARC', area: 'backend',
+            languages: 'typescript', frameworks: 'react',
+        });
+        return new Response(JSON.stringify({ sets: [], totalCount: 0 }), { status: 200 });
+    };
+    const result = await listSignalSets({ baseUrl: 'https://api.example.com', fetcher: fake }, {
+        limit: 4, page: 2, type: 'book', category: 'ARC', area: 'backend',
+        languages: 'typescript', frameworks: 'react',
+    });
+    assert.equal(result.totalCount, 0);
+    assert.throws(() => listSignalSets(undefined, { type: 'invalid' as 'book' }));
 });

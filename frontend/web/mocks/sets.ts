@@ -11,6 +11,7 @@ export const mockSignalSets = [
         slug: 'development-cross-category',
         name: 'Cross-category (development sample)',
         description: 'Development-only example of a curated signal set.',
+        type: 'book' as const,
         signalIds: [first.id, differentCategory.id],
     },
 ];
