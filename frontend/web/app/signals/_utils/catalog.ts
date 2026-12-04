@@ -43,3 +43,13 @@ export function catalogSearchQuery(filters: CatalogFilters, allCategories = fals
     }
     return query.toString();
 }
+
+/** A default AIE category is an actual constraint: Clear removes it as well. */
+export function hasActiveCatalogFilters(filters: CatalogFilters): boolean {
+    return Boolean(
+        filters.category ||
+            filters.area ||
+            filters.setId ||
+            catalogFacetKeys.some((key) => filters[key]),
+    );
+}
