@@ -46,7 +46,10 @@ export default async function SignalsPage({ searchParams }: PageProps) {
     if (!browserMocksEnabled) {
         const queryClient = createApiQueryClient();
         const listInput = { ...filters, limit: CATALOG_PAGE_SIZE };
-        await queryClient.fetchQuery({ ...publicQueryOptions.signals(listInput, serverCatalogListOptions), retry: false });
+        await queryClient.fetchQuery({
+            ...publicQueryOptions.signals(listInput, serverCatalogListOptions),
+            retry: false,
+        });
         if (filters.setId) await queryClient.prefetchQuery(publicQueryOptions.sets(serverCatalogOptions));
         catalog = <HydrationBoundary state={dehydrate(queryClient)}>{catalog}</HydrationBoundary>;
     }
