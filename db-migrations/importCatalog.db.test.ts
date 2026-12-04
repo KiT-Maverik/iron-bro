@@ -12,7 +12,7 @@ import * as schema from '../shared/db/src/tables/index.restricted.js';
 import { importReviewedCatalog } from './importCatalog.js';
 import { publicationSeeds } from './publications/index.js';
 import { signalSetTypeBySlug } from './setTypeAssignments.js';
-import { listSignalSets, listAllSignalSets } from '../backend/server/services/sets/set.service.js';
+
 import { requiredDrizzleTableNames, verifyDatabaseTables } from '../shared/db/scripts/verifyDatabaseTables.js';
 
 const connectionString = process.env.IRON_BRO_TEST_DATABASE_URL;
@@ -626,6 +626,11 @@ test(
 
             // Exercise the actual REST and MCP SQL service functions against real
             // PostgreSQL memberships, not mocked query responses.
+            // Dynamic import preserves the backend package's ESM-only dependencies
+            // when this catalog test is run from the root CommonJS package.
+            const { listSignalSets, listAllSignalSets } = await import(
+                '../backend/server/services/sets/set.service.js'
+            );
             const suffix = randomUUID().replaceAll('-', '');
             const fixtureSignal = async (
                 label: string,
