@@ -115,6 +115,7 @@ export const signalHandlers = [
                 description: set.description,
                 signals,
                 signalCount: signals.length,
+                areas: [...new Set(signals.flatMap((signal) => signal.areas))].sort(),
                 categories: [...counts].map(([category, count]) => ({ category, count })),
             }),
         );
