@@ -1,0 +1,165 @@
+{
+  "rows": [
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tanstack-query-latest-docs-framework-react-guides-optimistic-updates.ts",
+      "slug": "tanstack-query-latest-docs-framework-react-guides-optimistic-updates",
+      "type": "article",
+      "title": "TanStack Query — Optimistic Updates",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tanstack-query-latest-docs-framework-react-guides-placeholder-query-data.ts",
+      "slug": "tanstack-query-latest-docs-framework-react-guides-placeholder-query-data",
+      "type": "article",
+      "title": "TanStack Query — Placeholder Query Data",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/placeholder-query-data",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tanstack-query-latest-docs-framework-react-guides-query-keys.ts",
+      "slug": "tanstack-query-latest-docs-framework-react-guides-query-keys",
+      "type": "article",
+      "title": "TanStack Query — Query Keys",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/query-keys",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tkdodo-blog-concurrent-optimistic-updates-in-react-query.ts",
+      "slug": "tkdodo-blog-concurrent-optimistic-updates-in-react-query",
+      "type": "article",
+      "title": "TkDodo — Concurrent Optimistic Updates in React Query",
+      "url": "https://tkdodo.eu/blog/concurrent-optimistic-updates-in-react-query",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tkdodo-blog-hooks-dependencies-and-stale-closures.ts",
+      "slug": "tkdodo-blog-hooks-dependencies-and-stale-closures",
+      "type": "article",
+      "title": "TkDodo — Hooks, Dependencies and Stale Closures",
+      "url": "https://tkdodo.eu/blog/hooks-dependencies-and-stale-closures",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tkdodo-blog-placeholder-and-initial-data-in-react-query.ts",
+      "slug": "tkdodo-blog-placeholder-and-initial-data-in-react-query",
+      "type": "article",
+      "title": "TkDodo — Placeholder and Initial Data in React Query",
+      "url": "https://tkdodo.eu/blog/placeholder-and-initial-data-in-react-query",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tkdodo-status-checks-in-react-query.ts",
+      "slug": "tkdodo-status-checks-in-react-query",
+      "type": "article",
+      "title": "TkDodo — Status Checks in React Query",
+      "url": "https://tkdodo.eu/status-checks-in-react-query",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tkdodo-blog-react-query-fa-qs.ts",
+      "slug": "tkdodo-blog-react-query-fa-qs",
+      "type": "article",
+      "title": "TkDodo — React Query FAQs",
+      "url": "https://tkdodo.eu/blog/react-query-fa-qs",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tkdodo-blog-react-query-error-handling.ts",
+      "slug": "tkdodo-blog-react-query-error-handling",
+      "type": "article",
+      "title": "TkDodo — React Query Error Handling",
+      "url": "https://tkdodo.eu/blog/react-query-error-handling",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-01/ub-mode-guide-rev-3da62bf.ts",
+      "slug": "ub-mode-guide-rev-3da62bf",
+      "type": "article",
+      "title": "ub-mode — SKILL.md (revision 3da62bf)",
+      "url": "https://github.com/unclebob/ub-mode/blob/3da62bf3fcfd2034de41f30d920d2739e566171f/SKILL.md",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-04/uber-ai-code-cleanup.ts",
+      "slug": "uber-ai-code-cleanup",
+      "type": "article",
+      "title": "Using AI to Delete Code: Agentic Tech Debt Cleanup at Uber",
+      "url": "https://www.uber.com/us/en/blog/ai-code-cleanup/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/vercel-blog-common-mistakes-with-the-next-js-app-router-and-how-to-fix-them.ts",
+      "slug": "vercel-blog-common-mistakes-with-the-next-js-app-router-and-how-to-fix-them",
+      "type": "article",
+      "title": "Lee Robinson — Common mistakes with the Next.js App Router and how to fix them",
+      "url": "https://vercel.com/blog/common-mistakes-with-the-next-js-app-router-and-how-to-fix-them",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/vuejs-guide-best-practices-performance.ts",
+      "slug": "vuejs-guide-best-practices-performance",
+      "type": "article",
+      "title": "Vue — Performance Best Practices",
+      "url": "https://vuejs.org/guide/best-practices/performance",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/vuejs-guide-components-props.ts",
+      "slug": "vuejs-guide-components-props",
+      "type": "article",
+      "title": "Vue — Props: One-Way Data Flow",
+      "url": "https://vuejs.org/guide/components/props",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/vuejs-guide-best-practices-security.ts",
+      "slug": "vuejs-guide-best-practices-security",
+      "type": "article",
+      "title": "Vue — Security: Rule No.1: Never Use Non-trusted Templates",
+      "url": "https://vuejs.org/guide/best-practices/security",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/vuejs-guide-essentials-computed.ts",
+      "slug": "vuejs-guide-essentials-computed",
+      "type": "article",
+      "title": "Vue — Computed Properties",
+      "url": "https://vuejs.org/guide/essentials/computed",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    }
+  ],
+  "errs": []
+}
