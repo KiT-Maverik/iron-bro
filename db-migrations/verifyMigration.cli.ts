@@ -54,6 +54,7 @@ async function run(): Promise<void> {
 
     const allSignalPaths = await walk(join(root, 'db-migrations/signals'));
     const found = allSignalPaths.filter((path) => path.endsWith('.ts'));
+    const provenanceFiles = allSignalPaths.filter((path) => path.endsWith('.notes.md'));
     const extras = found.filter((path) => !expected.has(path));
     assert.deepEqual(extras, [], 'Unassigned signal seed files must not be imported');
 
@@ -125,6 +126,11 @@ async function run(): Promise<void> {
         const hasNotes = allSignalPaths.includes(notesPath);
         const notes = hasNotes ? await readFile(join(root, notesPath), 'utf8') : '';
         if (hasNotes) assert.ok(notes.includes(sourcePath), `${notesPath}: original source path lost`);
+        const historicalId = raw.match(/^id:\s*([^\r\n]+)/m)?.[1]?.trim().replace(/^['"]|['"]$/g, '');
+        if (strict) {
+            assert.ok(hasNotes, `${path}: missing source provenance note`);
+            assert.ok(historicalId && notes.includes(historicalId), `${notesPath}: historical source ID lost`);
+        }
         if ('creator attribution' in annotations) {
             creatorSignals++;
             assert.ok(hasNotes, `${path}: creator attribution requires an adjacent note`);
@@ -164,6 +170,7 @@ async function run(): Promise<void> {
     }
     if (strict) {
         assert.equal(found.length, sourceCount, 'All 759 source signals must be merged');
+        assert.equal(provenanceFiles.length, sourceCount, 'All 759 source records require provenance notes');
         assert.equal(unresolved.size, 0, 'Publication candidates must be consolidated into canonical registry');
         assert.equal(creatorSignals, 88, 'All 88 creator-attributed sources must be preserved');
         assert.equal(candidateFiles.length, consolidation.candidateCount, 'Staged bibliography candidates changed');
@@ -184,6 +191,7 @@ async function run(): Promise<void> {
     const report = {
         expected: sourceCount,
         importedSeedFiles: found.length,
+        provenanceFiles: provenanceFiles.length,
         pendingSignalFiles: sourceCount - found.length,
         creatorSignals,
         withCreatorNotes,
