@@ -86,8 +86,10 @@ resets or migrates the database.
 
 The importer collects persisted signal UUIDs inside its existing transaction. After commit,
 the CLI atomically writes `db-migrations/output/mikurlov-signal-ids.json` as a flat
-`slug -> UUID` object containing exactly the 88 PR #91 creator-attributed signals.
+`slug -> UUID` object containing the 88 frozen PR #91 creator-attributed signals plus native seeds explicitly attributed to mikurlov (currently 89 total).
 The report is instance-specific, gitignored, and regenerated on successful reimport.
 A failed import does not produce a new report; an existing report may therefore be stale.
 A filesystem error after database commit fails the command; re-run to regenerate the report.
 No reporter account/profile is created or associated by this command.
+
+Native post-migration TypeScript signals live in `new-signals/` and are registered in its index. The historical 759-source inventory remains frozen. Register new supporting publications in `publications/new-publications.ts`; the same explicit seed command imports both inventories and exports creator UUIDs.

@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { SignalAuthoring_Schema } from '../shared/db/src/schemas/signalAuthoring.schema.js';
 
+import { newSignalSeeds } from './new-signals/index.js';
+
 const root = fileURLToPath(new URL('../', import.meta.url));
 const contributor = /\*\*Contributor:\*\*\s*Микурлов\./;
 
@@ -48,5 +50,12 @@ export async function loadReviewedCatalog() {
     }
     assert.equal(entries.length, 759, 'Expected the complete frozen signal inventory');
     assert.equal(creatorSlugs.size, 88, 'Expected all 88 creator-attributed signals');
+    for (const entry of newSignalSeeds) {
+        const signal = SignalAuthoring_Schema.parse(entry.signal);
+        assert.ok(!signalSlugs.has(signal.slug), `Duplicate signal slug: ${signal.slug}`);
+        signalSlugs.add(signal.slug);
+        if (entry.contributor === 'mikurlov') creatorSlugs.add(signal.slug);
+        entries.push({ signal, setSlugs: [...entry.setSlugs], sourcePath: entry.sourcePath });
+    }
     return { entries, creatorSlugs };
 }

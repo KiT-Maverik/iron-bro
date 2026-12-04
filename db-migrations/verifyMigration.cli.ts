@@ -8,6 +8,10 @@ import { PublicationSeed_Schema } from '../shared/db/src/schemas/publication.sch
 import { isSignalSetSlug } from './signal-sets/index.js';
 import { publicationSeeds } from './publications/index.js';
 
+import { loadReviewedCatalog } from './loadReviewedCatalog.js';
+import { newPublicationSeeds } from './publications/new-publications.js';
+import { newSignalSeeds } from './new-signals/index.js';
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const strict = process.argv.includes('--strict');
 const sourceCount = 759;
@@ -177,7 +181,19 @@ async function run(): Promise<void> {
         assert.equal(unresolved.size, 0, 'Publication candidates must be consolidated into canonical registry');
         assert.equal(creatorSignals, 88, 'All 88 creator-attributed sources must be preserved');
         assert.equal(candidateFiles.length, consolidation.candidateCount, 'Staged bibliography candidates changed');
-        assert.equal(knownPublications.size, consolidation.canonicalCount, 'Canonical bibliography count changed');
+        assert.equal(knownPublications.size, consolidation.canonicalCount + newPublicationSeeds.length, 'Canonical bibliography count changed');
+        const catalog = await loadReviewedCatalog();
+        const nativePaths = (await walk(join(root, 'db-migrations/new-signals'))).filter(
+            (path) => path.endsWith('.ts') && path !== 'db-migrations/new-signals/index.ts',
+        );
+        assert.deepEqual(nativePaths.sort(), newSignalSeeds.map((entry) => entry.sourcePath).sort());
+        for (const entry of newSignalSeeds) {
+            for (const slug of entry.setSlugs) assert.ok(isSignalSetSlug(slug));
+            for (const slug of entry.signal.supportingPublications ?? []) assert.ok(knownPublications.has(slug));
+        }
+        for (const seed of newPublicationSeeds) PublicationSeed_Schema.parse(seed);
+        assert.equal(catalog.entries.length, sourceCount + newSignalSeeds.length);
+        assert.ok(catalog.creatorSlugs.has('frontend-react-missing-error-boundaries'));
         assert.equal(
             duplicateCandidateIdentities.size,
             consolidation.duplicateUrlGroups,
