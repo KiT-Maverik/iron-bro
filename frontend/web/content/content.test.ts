@@ -241,7 +241,10 @@ test('landing cases have complete, independent copy and explicit links to their 
 
     assert.equal(freePreviews.length, 3);
     assert.equal(premiumLegends.length, 6);
-    assert.deepEqual(homePageContent.useCases.featuredIds, freePreviews.map((item) => item.useCaseId));
+    assert.deepEqual(
+        homePageContent.useCases.featuredIds,
+        freePreviews.map((item) => item.useCaseId),
+    );
     // Existing home/agent JSON IDs continue to refer to detailed use cases, not marketing cards.
     assert.deepEqual(homePageContent.premiumLegend.featuredIds, [
         'remain-unseen',
@@ -268,7 +271,10 @@ test('landing cases have complete, independent copy and explicit links to their 
         assert.equal('legend' in item, false);
     }
     assert.equal(humanById.size, useCasesContent.items.length);
-    assert.ok(!new Set<string>(humanById.keys()).has('privacy-first-feedback'), 'The Iron Bro Algorithm is not a use case');
+    assert.ok(
+        !new Set<string>(humanById.keys()).has('privacy-first-feedback'),
+        'The Iron Bro Algorithm is not a use case',
+    );
 
     for (const landingItem of landing) {
         assert.match(landingItem.id, /^landing-(free|premium)-[a-z0-9-]+$/);

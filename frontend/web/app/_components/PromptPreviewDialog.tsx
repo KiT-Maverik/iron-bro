@@ -52,7 +52,9 @@ export function PromptPreviewDialog({
             onClose={onClose}
         >
             <div className={styles.header}>
-                <h2 id={titleId} className={styles.title}>{title}</h2>
+                <h2 id={titleId} className={styles.title}>
+                    {title}
+                </h2>
                 <button
                     type="button"
                     className={styles.close}
@@ -62,9 +64,19 @@ export function PromptPreviewDialog({
                     ×
                 </button>
             </div>
-            {intro && <p id={introId} className={styles.intro}>{intro}</p>}
-            <p id={descriptionId} className={styles.description}>{description}</p>
-            {status === 'failed' && <p role="alert" className={styles.error}>{failedMessage}</p>}
+            {intro && (
+                <p id={introId} className={styles.intro}>
+                    {intro}
+                </p>
+            )}
+            <p id={descriptionId} className={styles.description}>
+                {description}
+            </p>
+            {status === 'failed' && (
+                <p role="alert" className={styles.error}>
+                    {failedMessage}
+                </p>
+            )}
             <textarea
                 className={styles.promptText}
                 aria-label={promptTextLabel}

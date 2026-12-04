@@ -104,7 +104,11 @@
     background: #091114;
     border: 1px solid #375144;
     border-radius: 6px;
-    font: 12px/1.65 ui-monospace, Menlo, Consolas, monospace;
+    font:
+        12px/1.65 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
     resize: vertical;
 }
 .actions {

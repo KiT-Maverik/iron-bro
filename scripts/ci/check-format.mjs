@@ -54,22 +54,3 @@ for (let index = 0; index < changed.length; index += 100) {
     }
 }
 if (failures) process.exitCode = 1;
-
-if (process.env.CI && failures) {
-    // Temporary format-repair diagnostics: emit the exact Prettier output from CI.
-    const { readFileSync } = await import('node:fs');
-    const beforeFormatting = new Map(changed.map((path) => [path, readFileSync(join(root, path), 'utf8')]));
-    const fixed = spawnSync(prettier, ['--write', '--log-level', 'silent', '--ignore-unknown', ...changed], {
-        cwd: root,
-        encoding: 'utf8',
-    });
-    if (fixed.status !== 0 || fixed.error) {
-        console.error('Temporary format-repair failed:', fixed.stderr || fixed.error);
-    } else {
-        for (const path of changed) {
-            const content = readFileSync(join(root, path), 'utf8');
-            if (content === beforeFormatting.get(path)) continue;
-            console.log('IRON_BRO_FMT:' + Buffer.from(JSON.stringify({ path, content })).toString('base64'));
-        }
-    }
-}

@@ -58,7 +58,9 @@ export function TabPanel<Value extends string>({
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
         if (!(event.target instanceof HTMLButtonElement) || event.target.getAttribute('role') !== 'tab') return;
 
-        const enabled = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)'));
+        const enabled = Array.from(
+            event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)'),
+        );
         const focused = enabled.indexOf(event.target);
         if (focused === -1 || enabled.length === 0) return;
 

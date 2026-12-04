@@ -47,7 +47,8 @@ export default function UseCasesPage() {
                             promptText={buildUseCasesAgentPrompt()}
                             promptLabels={{
                                 previewTitle: 'Everything your agent will see',
-                                previewDescription: 'The complete Iron Bro introduction and all current Use Cases, ready to copy.',
+                                previewDescription:
+                                    'The complete Iron Bro introduction and all current Use Cases, ready to copy.',
                                 noteLine1: "Don't want to read?",
                                 noteLine2: 'Talk with your agent.',
                             }}

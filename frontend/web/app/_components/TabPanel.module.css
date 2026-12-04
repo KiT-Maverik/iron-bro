@@ -19,9 +19,15 @@
     background: transparent;
     color: #a8b6ab;
     cursor: pointer;
-    font: 700 14px/1.4 ui-monospace, Menlo, Consolas, monospace;
+    font:
+        700 14px/1.4 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
     letter-spacing: 0.04em;
-    transition: background-color 180ms ease, color 180ms ease;
+    transition:
+        background-color 180ms ease,
+        color 180ms ease;
 }
 .tab:last-of-type {
     border-right: 0;

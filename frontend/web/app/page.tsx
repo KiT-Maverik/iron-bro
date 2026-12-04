@@ -187,7 +187,9 @@ export default function HomePage() {
                         <p className={styles.useCasesPreviewIntro}>{content.useCases.intro}</p>
                         <div className={styles.useCasesPreviewCards}>
                             {content.useCases.featuredIds.map((id) => {
-                                const item = landingUseCasesContent.freePreviews.find((candidate) => candidate.useCaseId === id);
+                                const item = landingUseCasesContent.freePreviews.find(
+                                    (candidate) => candidate.useCaseId === id,
+                                );
                                 if (!item) return null;
                                 return (
                                     <article className={styles.useCasePreviewCard} key={item.id}>
@@ -274,7 +276,9 @@ export default function HomePage() {
 
                         <div className={styles.legendCards}>
                             {content.premiumLegend.featuredIds.map((id) => {
-                                const item = landingUseCasesContent.premiumLegends.find((candidate) => candidate.useCaseId === id);
+                                const item = landingUseCasesContent.premiumLegends.find(
+                                    (candidate) => candidate.useCaseId === id,
+                                );
                                 if (!item) return null;
                                 return (
                                     <article className={styles.legendCard} key={item.id}>

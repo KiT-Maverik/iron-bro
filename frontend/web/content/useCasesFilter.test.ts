@@ -12,7 +12,10 @@ test('use-case tabs show the correct recipes in source order without mutating th
     const free = filterUseCasesByAccess(items, 'free');
     const premium = filterUseCasesByAccess(items, 'premium');
 
-    assert.deepEqual(all.map((item) => item.id), initialOrder);
+    assert.deepEqual(
+        all.map((item) => item.id),
+        initialOrder,
+    );
     assert.equal(free.length, 5);
     assert.equal(premium.length, 8);
     assert.ok(free.every((item) => item.requiresPremium === false));
@@ -21,6 +24,9 @@ test('use-case tabs show the correct recipes in source order without mutating th
         [...free.map((item) => item.id), ...premium.map((item) => item.id)].sort(),
         [...initialOrder].sort(),
     );
-    assert.deepEqual(items.map((item) => item.id), initialOrder);
+    assert.deepEqual(
+        items.map((item) => item.id),
+        initialOrder,
+    );
     assert.notStrictEqual(all, items);
 });

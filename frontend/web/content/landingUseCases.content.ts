@@ -114,7 +114,8 @@ export const landingUseCasesContent = {
             approach:
                 'Keep owned review sessions, their history, statistics, and comparisons private by default, and share them only when the owner explicitly chooses to do so.',
             value: 'Protect sensitive review history and comparisons while retaining control over what gets shared.',
-            description: 'He kept review sessions, history, statistics and comparisons private, unless he chose to share.',
+            description:
+                'He kept review sessions, history, statistics and comparisons private, unless he chose to share.',
         },
         {
             id: 'landing-premium-ci-review-results',
