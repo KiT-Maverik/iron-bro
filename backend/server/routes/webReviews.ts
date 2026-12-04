@@ -6,6 +6,12 @@ import {
     SavePrivateSet_Input_Schema,
     GetReviewProfiles_Input_Schema,
     GetPrivateSets_Input_Schema,
+    GetReviewProfiles_Output_Schema,
+    SaveReviewProfile_Output_Schema,
+    GetPrivateSets_Output_Schema,
+    SavePrivateSet_Output_Schema,
+    DeletePrivateSet_Output_Schema,
+    GetReviewSession_Output_Schema,
 } from '@iron-bro/contracts/mcp';
 import {
     listReviewHistory,
@@ -18,7 +24,16 @@ import {
 } from '../services/webReview.service.js';
 import { completeReviewSession } from '../services/mcp/reviewSession.service.js';
 import { listReviewProfileSignals } from '../services/signals/reviewProfileSignals.service.js';
-import { SearchReviewProfileSignals_Input_Schema, type WebMe_Output } from '@iron-bro/contracts/api';
+import {
+    SearchReviewProfileSignals_Input_Schema,
+    SearchReviewProfileSignals_Output_Schema,
+    WebMe_Output_Schema,
+    WebReviewHistory_Output_Schema,
+    WebReviewDetail_Output_Schema,
+    WebReviewComparison_Output_Schema,
+    WebReviewSharing_Output_Schema,
+    type WebMe_Output,
+} from '@iron-bro/contracts/api';
 import { getReviewProfiles, saveReviewProfile } from '../services/mcp/reviewProfile.service.js';
 import { getPrivateSets, savePrivateSet, deletePrivateSet } from '../services/mcp/privateSet.service.js';
 import { requireWebSession, type WebAuthenticatedRequest } from './requireWebAuth.js';
@@ -49,8 +64,11 @@ const metadataSchema = z
     .strict();
 const sharingSchema = z.object({ action: z.enum(['enable', 'rotate', 'disable']) }).strict();
 
+/** Bind successful output to the route's canonical schema at compile time.
+ * The schema is never executed on a freshly constructed backend response.
+ */
 const endpoint =
-    <Output>(operation: (req: WebAuthenticatedRequest) => Promise<Output>) =>
+    <S extends z.ZodType>(_outputSchema: S, operation: (req: WebAuthenticatedRequest) => Promise<z.output<S>>) =>
     async (req: WebAuthenticatedRequest, res: Response) => {
         res.set('Cache-Control', 'private, no-store');
         res.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
@@ -72,13 +90,13 @@ const auth = (req: WebAuthenticatedRequest) => req.webUserId!;
 /** Authenticated HTTP signal-index variant. POST carries nested array/XOR facets as JSON. */
 webReviewsRouter.post(
     '/api/web/signals/search',
-    endpoint(async (req) =>
+    endpoint(SearchReviewProfileSignals_Output_Schema, async (req) =>
         listReviewProfileSignals(SearchReviewProfileSignals_Input_Schema.parse(req.body), auth(req)),
     ),
 );
 webReviewsRouter.get(
     '/api/web/me',
-    endpoint(
+    endpoint(WebMe_Output_Schema, 
         async (req) =>
             ({
                 premium: await hasActivePremium(auth(req)),
@@ -87,55 +105,55 @@ webReviewsRouter.get(
 );
 webReviewsRouter.get(
     '/api/web/reviews',
-    endpoint(async (req) => listReviewHistory(auth(req), historyQuery.parse(req.query))),
+    endpoint(WebReviewHistory_Output_Schema, async (req) => listReviewHistory(auth(req), historyQuery.parse(req.query))),
 );
 webReviewsRouter.get(
     '/api/web/reviews/compare',
-    endpoint(async (req) => {
+    endpoint(WebReviewComparison_Output_Schema, async (req) => {
         const query = z.object({ left: uuid, right: uuid }).strict().parse(req.query);
         return compareReviews(auth(req), query.left, query.right);
     }),
 );
 webReviewsRouter.get(
     '/api/web/reviews/:id',
-    endpoint(async (req) => getReviewDetails(uuid.parse(req.params.id), auth(req))),
+    endpoint(WebReviewDetail_Output_Schema, async (req) => getReviewDetails(uuid.parse(req.params.id), auth(req))),
 );
 webReviewsRouter.patch(
     '/api/web/reviews/:id',
-    endpoint(async (req) => updateReviewDetails(uuid.parse(req.params.id), auth(req), metadataSchema.parse(req.body))),
+    endpoint(WebReviewDetail_Output_Schema, async (req) => updateReviewDetails(uuid.parse(req.params.id), auth(req), metadataSchema.parse(req.body))),
 );
 webReviewsRouter.post(
     '/api/web/reviews/:id/complete',
-    endpoint(async (req) => completeReviewSession({ reviewSessionId: uuid.parse(req.params.id) }, auth(req))),
+    endpoint(GetReviewSession_Output_Schema, async (req) => completeReviewSession({ reviewSessionId: uuid.parse(req.params.id) }, auth(req))),
 );
 webReviewsRouter.post(
     '/api/web/reviews/:id/cancel',
-    endpoint(async (req) => cancelReview(uuid.parse(req.params.id), auth(req))),
+    endpoint(WebReviewDetail_Output_Schema, async (req) => cancelReview(uuid.parse(req.params.id), auth(req))),
 );
 webReviewsRouter.post(
     '/api/web/reviews/:id/share',
-    endpoint(async (req) =>
+    endpoint(WebReviewSharing_Output_Schema, async (req) =>
         updateReviewSharing(uuid.parse(req.params.id), auth(req), sharingSchema.parse(req.body).action),
     ),
 );
 
 webReviewsRouter.get(
     '/api/web/profiles',
-    endpoint(async (req) => getReviewProfiles(GetReviewProfiles_Input_Schema.parse(req.query), auth(req))),
+    endpoint(GetReviewProfiles_Output_Schema, async (req) => getReviewProfiles(GetReviewProfiles_Input_Schema.parse(req.query), auth(req))),
 );
 webReviewsRouter.post(
     '/api/web/profiles',
-    endpoint(async (req) => saveReviewProfile(SaveReviewProfile_Input_Schema.parse(req.body), auth(req))),
+    endpoint(SaveReviewProfile_Output_Schema, async (req) => saveReviewProfile(SaveReviewProfile_Input_Schema.parse(req.body), auth(req))),
 );
 webReviewsRouter.get(
     '/api/web/private-sets',
-    endpoint(async (req) => getPrivateSets(GetPrivateSets_Input_Schema.parse(req.query), auth(req))),
+    endpoint(GetPrivateSets_Output_Schema, async (req) => getPrivateSets(GetPrivateSets_Input_Schema.parse(req.query), auth(req))),
 );
 webReviewsRouter.post(
     '/api/web/private-sets',
-    endpoint(async (req) => savePrivateSet(SavePrivateSet_Input_Schema.parse(req.body), auth(req))),
+    endpoint(SavePrivateSet_Output_Schema, async (req) => savePrivateSet(SavePrivateSet_Input_Schema.parse(req.body), auth(req))),
 );
 webReviewsRouter.delete(
     '/api/web/private-sets/:id',
-    endpoint(async (req) => deletePrivateSet({ setId: uuid.parse(req.params.id) }, auth(req))),
+    endpoint(DeletePrivateSet_Output_Schema, async (req) => deletePrivateSet({ setId: uuid.parse(req.params.id) }, auth(req))),
 );
