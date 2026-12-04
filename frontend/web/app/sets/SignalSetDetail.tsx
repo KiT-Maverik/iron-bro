@@ -61,8 +61,8 @@ export function SignalSetDetail({
                 promptLabels={{
                     copyButton: 'Copy prompt',
                     copiedButton: 'Copied!',
-                    noteLine1: 'Want to review your code?',
-                    noteLine2: 'Give this set to your agent.',
+                    noteLine1: 'Want to use this set?',
+                    noteLine2: 'Give this prompt to your agent.',
                     previewTitle: 'Review this Signal Set with your agent',
                     previewDescription:
                         'The prompt identifies this set and tells your agent how to fetch it securely through Iron Bro MCP.',
