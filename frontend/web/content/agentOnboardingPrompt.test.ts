@@ -1,35 +1,31 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 
-import { buildAgentOnboardingPrompt } from './agentOnboardingPrompt';
+import { AGENT_ONBOARDING_PROMPT, buildAgentOnboardingPrompt } from './agentOnboardingPrompt';
 
-test('onboarding prompt exposes official site and separate backend URLs without guessing', () => {
-    const prompt = buildAgentOnboardingPrompt({
-        websiteOrigin: 'https://example.com',
-        publicApiBaseUrl: 'https://api.example.com',
-    });
+test('copy flow uses the exact supplied onboarding prompt without dynamic additions', () => {
+    const prompt = buildAgentOnboardingPrompt();
 
-    assert.match(prompt, /https:\/\/example\.com\/api\/agents\/home/);
-    assert.match(prompt, /https:\/\/example\.com\/api\/agents\/use-cases/);
-    assert.match(prompt, /https:\/\/example\.com\/api\/agents\/qa/);
-    assert.match(prompt, /https:\/\/example\.com\/llms\.txt/);
-    assert.match(prompt, /https:\/\/example\.com\/api\/mcp/);
-    assert.match(prompt, /https:\/\/api\.example\.com\/api\/visitor\/signals/);
-    assert.match(prompt, /https:\/\/api\.example\.com\/api\/visitor\/sets/);
-    assert.doesNotMatch(prompt, /https:\/\/example\.com\/api\/visitor\/signals/);
-    assert.match(prompt, /explicit consent/i);
-    assert.match(prompt, /not.*assuming|instead of assuming/i);
+    assert.equal(prompt, AGENT_ONBOARDING_PROMPT);
+    assert.equal(Buffer.byteLength(prompt, 'utf8'), 27156);
+    assert.equal(
+        createHash('sha256').update(prompt, 'utf8').digest('hex'),
+        '6e7852b8183b775b271cb376220f908d15bf0a57eab72a3d58e8b2688e4c36c3',
+    );
+    assert.ok(prompt.startsWith('# Hello there, future Iron Bro!'));
+    assert.ok(prompt.endsWith('**Iron Bro, out.**'));
+    assert.ok(!prompt.endsWith('\n'));
 });
 
-test('onboarding prompt keeps backend origin undisclosed when not configured or invalid', () => {
-    for (const publicApiBaseUrl of [null, 'not-an-origin', 'javascript:alert(1)']) {
-        const prompt = buildAgentOnboardingPrompt({
-            websiteOrigin: 'https://iron-bro.example',
-            publicApiBaseUrl,
-        });
-        assert.match(prompt, /public origin is not configured/i);
-        assert.match(prompt, /do not assume the website hosts the visitor API/i);
-        assert.doesNotMatch(prompt, /localhost/);
-        assert.match(prompt, /OAuth, user registration/);
-    }
+test('the supplied prompt includes the official agent resources and privacy boundaries', () => {
+    const prompt = buildAgentOnboardingPrompt();
+
+    assert.match(prompt, /https:\/\/ironbro\.dev\/api\/agents\/home/);
+    assert.match(prompt, /https:\/\/ironbro\.dev\/api\/agents\/qa/);
+    assert.match(prompt, /https:\/\/ironbro\.dev\/api\/agents\/use-cases/);
+    assert.match(prompt, /https:\/\/ironbro\.dev\/api\/agents\/about/);
+    assert.match(prompt, /https:\/\/ironbro\.dev\/api\/mcp/);
+    assert.match(prompt, /Before sending any report, ask your human for permission/);
+    assert.match(prompt, /Check which Premium capabilities and integrations are currently available/);
 });
