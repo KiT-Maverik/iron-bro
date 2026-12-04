@@ -6,6 +6,7 @@ export const architectureAndCrossCategorySamples = [
         id: '00000000-0000-4000-8000-41520000000a',
         index: 9,
         code: 'ARC-009',
+        slug: 'mock-arc-009',
         name: 'Speculative Functionality',
         summary: 'Code includes hypothetical modes, options, and extensibility that no current requirement needs.',
         source: 'ai',
@@ -31,6 +32,7 @@ export const architectureAndCrossCategorySamples = [
         id: '00000000-0000-4000-8000-41520000000b',
         index: 10,
         code: 'ARC-010',
+        slug: 'mock-arc-010',
         name: 'Unjustified Backward Compatibility',
         summary:
             'Obsolete interfaces and compatibility layers are preserved despite absent external compatibility requirements.',
@@ -59,6 +61,7 @@ export const architectureAndCrossCategorySamples = [
         id: '00000000-0000-4000-8000-41520000000c',
         index: 11,
         code: 'ARC-011',
+        slug: 'mock-arc-011',
         name: 'Dead Code Accumulation',
         summary: 'Unused code, types, exports, and configuration remain after architectural changes.',
         source: 'ai',
@@ -85,6 +88,7 @@ export const architectureAndCrossCategorySamples = [
         id: '00000000-0000-4000-8000-415200000017',
         index: 1,
         code: 'PRF-001',
+        slug: 'mock-prf-001',
         name: 'Framework Overhead Mismatched to Target Resource Budgets',
         summary:
             "A project's frameworks and runtime stack impose avoidable resource costs that conflict with the constraints of its intended deployment platforms.",
@@ -116,6 +120,7 @@ export const architectureAndCrossCategorySamples = [
         id: '00000000-0000-4000-8000-534500000012',
         index: 2,
         code: 'SEC-002',
+        slug: 'mock-sec-002',
         name: 'Unnecessary Public Database Network Exposure',
         summary:
             'A production database listener may be reachable from untrusted networks without a justified network access boundary.',
@@ -147,6 +152,7 @@ export const architectureAndCrossCategorySamples = [
         id: '00000000-0000-4000-8000-544500000001',
         index: 1,
         code: 'TST-001',
+        slug: 'mock-tst-001',
         name: 'Testing Removed Functionality',
         summary:
             'Tests merely assert that obsolete features are absent without protecting an active behavior or invariant.',
@@ -174,6 +180,7 @@ export const architectureAndCrossCategorySamples = [
         id: '00000000-0000-4000-8000-434900000001',
         index: 1,
         code: 'EFC-001',
+        slug: 'mock-efc-001',
         name: 'Slow Feedback Loops',
         summary: 'Validation takes longer than necessary because task scope, orchestration, or tooling is inefficient.',
         source: 'human',
@@ -203,6 +210,7 @@ export const architectureAndCrossCategorySamples = [
         id: '00000000-0000-4000-8000-444500000001',
         index: 1,
         code: 'MNT-001',
+        slug: 'mock-mnt-001',
         name: 'Unjustified Dependency Introduction',
         summary: 'New libraries are installed without checking standard library and existing project capabilities.',
         source: 'ai',
@@ -229,6 +237,7 @@ export const architectureAndCrossCategorySamples = [
         id: '00000000-0000-4000-8000-4d4300000001',
         index: 1,
         code: 'AIE-001',
+        slug: 'mock-aie-001',
         name: 'Missing Agent Tooling Integration',
         summary:
             'Recurring agent operations lack suitable structured tooling or rely on unnecessarily inefficient workarounds.',

@@ -5,10 +5,10 @@ const PAGE_LIMIT = 50;
 
 /**
  * Walk the existing public Express catalog (not Markdown drafts or MSW fixtures).
- * Each signal has one category; retain stable-ID deduplication as a defensive measure.
+ * Each signal has one category; deduplicate by its canonical public slug.
  */
-export async function loadPublishedSignalIds(apiOrigin: string, fetcher: typeof fetch = fetch): Promise<string[]> {
-    const ids = new Set<string>();
+export async function loadPublishedSignalSlugs(apiOrigin: string, fetcher: typeof fetch = fetch): Promise<string[]> {
+    const slugs = new Set<string>();
     const categories = ListSignals_Input_Schema.shape.category.unwrap().options;
 
     await Promise.all(
@@ -22,7 +22,7 @@ export async function loadPublishedSignalIds(apiOrigin: string, fetcher: typeof 
                     { category, limit: PAGE_LIMIT, ...(cursor ? { cursor } : {}) },
                     { baseUrl: apiOrigin, fetcher },
                 );
-                for (const signal of response.signals) ids.add(signal.id);
+                for (const signal of response.signals) slugs.add(signal.slug);
 
                 if (!response.nextCursor) return;
                 if (seenCursors.has(response.nextCursor) || response.signals.length === 0) {
@@ -35,5 +35,5 @@ export async function loadPublishedSignalIds(apiOrigin: string, fetcher: typeof 
         }),
     );
 
-    return [...ids].sort();
+    return [...slugs].sort();
 }

@@ -12,7 +12,7 @@ getSignalRouter.get(
     async (request: Request, response: Response) => {
         const input = GetSignal_Input_Schema.safeParse(request.params);
         if (!input.success) {
-            response.status(400).json({ code: 'INVALID_ARGUMENTS', message: 'Invalid signal ID' });
+            response.status(400).json({ code: 'INVALID_ARGUMENTS', message: 'Invalid signal identifier' });
             return;
         }
         try {
