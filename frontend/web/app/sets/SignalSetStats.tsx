@@ -95,8 +95,18 @@ export function SignalSetStats({
                 </div>
             </div>
             <div className={styles.statsGrid}>
-                <Distribution title="Categories" entries={countValues(signals.map((signal) => signal.category))} total={total} label={categoryLabel} />
-                <Distribution title="Review areas" entries={countValues(signals.flatMap((signal) => signal.areas))} total={total} label={areaLabel} />
+                <Distribution
+                    title="Categories"
+                    entries={set.categories.map(({ category, count }) => ({ value: categoryLabel(category), count }))}
+                    total={total}
+                    label={(value) => value}
+                />
+                <Distribution
+                    title="Review areas"
+                    entries={countValues(signals.flatMap((signal) => signal.areas.map(areaLabel)))}
+                    total={total}
+                    label={(value) => value}
+                />
                 <Distribution title="Languages" entries={countValues(signals.flatMap((signal) => signal.languages))} total={total} />
                 <Distribution title="Frameworks" entries={countValues(signals.flatMap((signal) => signal.frameworks))} total={total} />
                 <Distribution title="Architecture styles" entries={countValues(signals.flatMap((signal) => signal.architectureStyles))} total={total} />
