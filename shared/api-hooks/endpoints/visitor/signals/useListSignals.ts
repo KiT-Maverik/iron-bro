@@ -6,11 +6,11 @@ import type { UnifiedQueryOptions, UnifiedQueryResult } from '../../../types/que
 type ListSignals_QueryKey = ReturnType<typeof publicQueryOptions.signals>['queryKey'];
 type ListSignals_QueryOptions = UnifiedQueryOptions<
     ListSignals_Output,
-    PublicCatalogListSignals_Output,
+    ListSignals_Output,
     ListSignals_QueryKey,
     Error
 >;
-type ListSignals_QueryResult = UnifiedQueryResult<PublicCatalogListSignals_Output, Error>;
+type ListSignals_QueryResult = UnifiedQueryResult<ListSignals_Output, Error>;
 
 /** Fetch the compact public signal catalog, with a separate cache entry per filter/page. */
 export const useListSignals = (input: ListSignals_Input, options: ListSignals_QueryOptions = {}) => {
