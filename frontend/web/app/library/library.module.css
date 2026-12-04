@@ -1,6 +1,6 @@
 .main {
     min-height: 75vh;
-    padding: var(--page-content-top-gap) 0 110px;
+    padding: var(--page-content-top-gap) 0 0;
     background: radial-gradient(ellipse at 100% 0%, rgba(90, 150, 95, 0.14), transparent 48%), #090e12;
     color: #e9f3ec;
 }
@@ -173,6 +173,6 @@
         min-height: 290px;
     }
     .main {
-        padding: var(--page-content-top-gap) 0 80px;
+        padding: var(--page-content-top-gap) 0 0;
     }
 }
