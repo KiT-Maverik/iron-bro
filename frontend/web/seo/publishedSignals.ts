@@ -1,7 +1,7 @@
 import { listSignals } from '@iron-bro/api/visitor';
-import { ListSignals_Input_Schema } from '@iron-bro/contracts/api';
+import { ListSignals_Input_Schema, PAGINATION_PAGE_SIZES } from '@iron-bro/contracts/api';
 
-const PAGE_LIMIT = 50;
+const PAGE_LIMIT = Math.max(...PAGINATION_PAGE_SIZES);
 
 /**
  * Walk the existing public Express catalog (not Markdown drafts or MSW fixtures).
