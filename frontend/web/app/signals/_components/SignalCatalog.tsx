@@ -309,7 +309,7 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
                                             ))}
                                         </div>
                                         <span className={styles.readSignal}>
-                                            {copy.catalog.openSignal} <span aria-hidden="true">↗</span>
+                                            {copy.catalog.openSignal}
                                         </span>
                                     </div>
                                 </Link>
