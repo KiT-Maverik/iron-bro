@@ -11,11 +11,12 @@ test('listSignals uses the central visitor route and validated query', async () 
             `https://api.example.com${apiModule.visitor}${visitorRoute.signal.index}?category=EFC&limit=20`,
         );
         assert.equal(init?.credentials, 'omit');
-        return new Response(JSON.stringify({ signals: [], nextCursor: null }), { status: 200 });
+        return new Response(JSON.stringify({ signals: [], nextCursor: null, totalCount: 0 }), { status: 200 });
     };
     assert.deepEqual(await listSignals({ category: 'EFC' }, { baseUrl: 'https://api.example.com', fetcher: fake }), {
         signals: [],
         nextCursor: null,
+        totalCount: 0,
     });
 });
 
@@ -23,7 +24,7 @@ test('listSignals supports set-only and category/set intersection without passin
     const requests: string[] = [];
     const fake: typeof fetch = async (url) => {
         requests.push(String(url));
-        return new Response(JSON.stringify({ signals: [], nextCursor: null }), { status: 200 });
+        return new Response(JSON.stringify({ signals: [], nextCursor: null, totalCount: 0 }), { status: 200 });
     };
     await listSignals(
         { setId: '00000000-0000-4000-8000-000000000044' },
@@ -51,7 +52,7 @@ test('listSignals serializes selected technology facets without inventing All fi
     const requests: string[] = [];
     const fake: typeof fetch = async (url) => {
         requests.push(String(url));
-        return new Response(JSON.stringify({ signals: [], nextCursor: null }), { status: 200 });
+        return new Response(JSON.stringify({ signals: [], nextCursor: null, totalCount: 0 }), { status: 200 });
     };
     const options = { baseUrl: 'https://api.example.com', fetcher: fake };
     await listSignals({ category: 'AIE', languages: 'typescript', frameworks: 'react', tools: 'eslint' }, options);
