@@ -10,7 +10,6 @@ import type { SignalCategory } from '../_utils/categories';
 import { categoryLabel, areaLabel } from '../_utils/categoryLabel';
 import type { CatalogFilters, CatalogPageSize } from '../_utils/catalog';
 import {
-    hasActiveCatalogFilters,
     hasClearableCatalogFilters,
     areCatalogFiltersEqual,
     updateCatalogDraftFilter,
@@ -18,13 +17,17 @@ import {
 } from '../_utils/catalog';
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import { FilterSelect, type FilterOption } from './FilterSelect';
-import { SidebarCard, SidebarCardDivider, SidebarCardHeading } from '../../_components/SidebarCard';
+import { SidebarCard, SidebarCardDivider, SidebarCardHeading, SidebarCardLink } from '../../_components/SidebarCard';
 import styles from '../signals.module.css';
 
 type SignalFiltersProps = {
     filters: CatalogFilters;
     categories: readonly SignalCategory[];
     pageSize: CatalogPageSize;
+    /** Keep the same filter sidebar within a signal-set detail route. */
+    basePath?: string;
+    fixedSetId?: string;
+    sourceBook?: { slug: string; title: string };
 };
 
 const additionalFacets = [
@@ -57,13 +60,24 @@ const facetLabel = (value: string) =>
     facetLabels[value] ?? value.replace(/-/g, ' ').replace(/\b\w/g, (character) => character.toUpperCase());
 
 /** Owns unapplied selections and filter actions; only Apply/Clear navigate. */
-export function SignalFilters({ filters, categories, pageSize }: SignalFiltersProps) {
+export function SignalFilters({
+    filters,
+    categories,
+    pageSize,
+    basePath = '/signals',
+    fixedSetId,
+    sourceBook,
+}: SignalFiltersProps) {
     const router = useRouter();
     const [draftFilters, setDraftFilters] = useState<CatalogFilters>(filters);
     const [isApplying, startApplyTransition] = useTransition();
     const [showMore, setShowMore] = useState(additionalFacets.some(([key]) => Boolean(filters[key])));
     const hasDraftChanges = !areCatalogFiltersEqual(draftFilters, filters);
-    const canClearFilters = hasClearableCatalogFilters(draftFilters, filters);
+    // A set's identity is not a clearable filter: Clear restores just that set.
+    const baseFilters: CatalogFilters = fixedSetId ? { setId: fixedSetId } : {};
+    const canClearFilters = fixedSetId
+        ? !areCatalogFiltersEqual(draftFilters, baseFilters) || !areCatalogFiltersEqual(filters, baseFilters)
+        : hasClearableCatalogFilters(draftFilters, filters);
 
     function selectFilter(key: 'category' | 'area' | CatalogFacetKey, value: string) {
         setDraftFilters((previous) => updateCatalogDraftFilter(previous, key, value));
@@ -72,17 +86,18 @@ export function SignalFilters({ filters, categories, pageSize }: SignalFiltersPr
     function applyFilters() {
         if (!hasDraftChanges || isApplying) return;
         startApplyTransition(() => {
-            router.push(appliedCatalogUrl(draftFilters, pageSize));
+            const nextFilters = fixedSetId ? { ...draftFilters, setId: fixedSetId } : draftFilters;
+            router.push(appliedCatalogUrl(nextFilters, pageSize, basePath));
         });
     }
 
     function clearFilters() {
         if (!canClearFilters || isApplying) return;
-        setDraftFilters({});
-        // Clearing an already-unfiltered catalog need not fetch its results again.
-        if (!hasActiveCatalogFilters(filters)) return;
+        setDraftFilters(baseFilters);
+        // Clearing scoped filters must not drop the fixed signal-set membership.
+        if (areCatalogFiltersEqual(filters, baseFilters)) return;
         startApplyTransition(() => {
-            router.push(appliedCatalogUrl({}, pageSize));
+            router.push(appliedCatalogUrl(baseFilters, pageSize, basePath));
         });
     }
 
@@ -124,7 +139,21 @@ export function SignalFilters({ filters, categories, pageSize }: SignalFiltersPr
     }
 
     return (
-        <aside className={styles.sidebar} aria-label={copy.catalog.categoriesTitle}>
+        <aside
+            className={styles.sidebar}
+            aria-label={sourceBook ? 'Signal set source and catalog filters' : copy.catalog.categoriesTitle}
+        >
+            {sourceBook && (
+                <SidebarCard>
+                    <SidebarCardHeading>Sourcebook</SidebarCardHeading>
+                    <SidebarCardDivider />
+                    <nav aria-label="Source book">
+                        <SidebarCardLink href={`/library/${encodeURIComponent(sourceBook.slug)}`}>
+                            {sourceBook.title}
+                        </SidebarCardLink>
+                    </nav>
+                </SidebarCard>
+            )}
             <SidebarCard>
                 <SidebarCardHeading>{copy.catalog.categoriesTitle}</SidebarCardHeading>
                 <SidebarCardDivider />

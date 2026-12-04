@@ -38,9 +38,17 @@ export const ListSignalSets_Output_Schema = z
     })
     .strict();
 
+/** Accept canonical public slugs and legacy UUID deep links. */
 export const GetSignalSet_Input_Schema = z
     .object({
-        id: z.uuid(),
+        id: z.union([
+            z.uuid(),
+            z
+                .string()
+                .min(1)
+                .max(160)
+                .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+        ]),
     })
     .strict();
 

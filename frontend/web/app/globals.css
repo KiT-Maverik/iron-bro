@@ -1,7 +1,9 @@
 :root {
     /* Consistent page rhythm, including pages without PageHeader. */
     --page-content-top-gap: 40px;
-    --page-header-content-gap: 40px;
+    --page-content-gap: 40px;
+    --page-header-content-gap: var(--page-content-gap);
+    --page-footer-content-gap: var(--page-content-gap);
     --page-title-top-gap: 8px;
     --page-title-subtitle-gap: 8px;
     color-scheme: dark;

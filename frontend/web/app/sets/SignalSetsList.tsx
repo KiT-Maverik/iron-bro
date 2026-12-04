@@ -83,7 +83,7 @@ export function SignalSetsList({ page, pageSize }: Props) {
                     <Link
                         className={[styles.signalCard, setStyles.card].join(' ')}
                         key={set.id}
-                        href={'/sets/' + encodeURIComponent(set.id)}
+                        href={'/sets/' + encodeURIComponent(set.slug)}
                         aria-label={'Explore signal set: ' + set.name}
                     >
                         <div className={setStyles.cardHeader}>

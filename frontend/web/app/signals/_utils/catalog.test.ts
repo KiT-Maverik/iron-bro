@@ -167,3 +167,20 @@ test('malformed pagination query values fall back to safe defaults', () => {
     assert.deepEqual(resolveCatalogPagination({}), { page: 1, pageSize: 8 });
     assert.deepEqual(resolveCatalogPagination({ page: '7', pageSize: '24' }), { page: 7, pageSize: 24 });
 });
+
+test('catalog filtering can remain scoped to a signal-set detail page', () => {
+    const setId = '00000000-0000-4000-8000-000000000044';
+    const basePath = '/sets/' + setId;
+    const filters = { setId, category: 'ARC' as const, languages: 'typescript' };
+
+    assert.equal(
+        appliedCatalogUrl(filters, 8, basePath),
+        basePath + '?category=ARC&setId=' + setId + '&languages=typescript&page=1&pageSize=8',
+    );
+    assert.equal(
+        appliedCatalogUrl({ setId }, 8, basePath),
+        basePath + '?category=all&setId=' + setId + '&page=1&pageSize=8',
+    );
+    assert.equal(areCatalogFiltersEqual({ setId }, filters), false);
+    assert.equal(areCatalogFiltersEqual({ setId }, { setId }), true);
+});

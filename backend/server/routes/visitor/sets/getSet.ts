@@ -11,7 +11,7 @@ getSetRouter.get(
     async (req: Request, res: Response) => {
         const parsed = GetSignalSet_Input_Schema.safeParse({ id: req.params.id });
         if (!parsed.success) {
-            res.status(400).json({ code: 'INVALID_ARGUMENTS', message: 'Invalid set ID' });
+            res.status(400).json({ code: 'INVALID_ARGUMENTS', message: 'Invalid set identifier' });
             return;
         }
         try {

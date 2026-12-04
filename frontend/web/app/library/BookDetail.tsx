@@ -27,6 +27,11 @@ function BookCategories({ setId }: { setId: string }) {
     );
 }
 
+function ExploreSignalSetLink({ setId }: { setId: string }) {
+    const { set } = useGetSignalSet(setId);
+    return <Link href={`/sets/${encodeURIComponent(set?.slug ?? setId)}`}>Explore the signal set ↗</Link>;
+}
+
 export function BookDetail({ slug }: { slug: string }) {
     const { book, getBook: query } = useGetBook(slug);
     if (query.isPending) return <p role="status">Loading book…</p>;
@@ -69,7 +74,7 @@ export function BookDetail({ slug }: { slug: string }) {
                     <BookCategories setId={book.signalSetId} />
                     <SignalSetAnalytics setId={book.signalSetId} />
                     <div className={styles.links}>
-                        <Link href={`/sets/${encodeURIComponent(book.signalSetId)}`}>Explore the signal set ↗</Link>
+                        <ExploreSignalSetLink setId={book.signalSetId} />
                         {book.url && (
                             <a href={book.url} target="_blank" rel="noopener noreferrer">
                                 Publisher / book website ↗

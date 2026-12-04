@@ -84,7 +84,7 @@ export const signalHandlers = [
             : HttpResponse.json({ code: 'BOOK_NOT_FOUND', message: 'Book not found' }, { status: 404 }),
     ),
     http.get(`${setsEndpoint}/:id/analytics`, ({ params }) => {
-        const set = mockSignalSets.find((item) => item.id === params.id);
+        const set = mockSignalSets.find((item) => item.id === params.id || item.slug === params.id);
         if (!set) return HttpResponse.json({ code: 'SET_NOT_FOUND', message: 'Signal set not found' }, { status: 404 });
         return HttpResponse.json(
             GetSignalSetAnalytics_Output_Schema.parse({

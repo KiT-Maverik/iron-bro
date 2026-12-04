@@ -1,6 +1,6 @@
 .main {
     min-height: 70vh;
-    padding: var(--page-content-top-gap) 0 118px;
+    padding: var(--page-content-top-gap) 0 0;
     background: radial-gradient(ellipse at 90% 0%, rgba(70, 113, 73, 0.13), transparent 44%), #090e12;
 }
 .eyebrow {
@@ -825,7 +825,7 @@
 }
 @media (max-width: 760px) {
     .main {
-        padding: var(--page-content-top-gap) 0 80px;
+        padding: var(--page-content-top-gap) 0 0;
     }
     .catalogLayout,
     .detailLayout {

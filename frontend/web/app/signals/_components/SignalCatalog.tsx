@@ -21,22 +21,38 @@ type Props = {
     allCategories: boolean;
     backQuery: string;
     categories: readonly SignalCategory[];
+    /** Optional embedded catalog route, preserving navigation inside a set. */
+    basePath?: string;
+    selectionName?: string;
+    sourceBook?: { slug: string; title: string };
 };
 
 /** The URL owns catalog pagination; API page numbers allow direct links without cursor history. */
-export function SignalCatalog({ filters, pagination, allCategories, backQuery, categories }: Props) {
+export function SignalCatalog({
+    filters,
+    pagination,
+    allCategories,
+    backQuery,
+    categories,
+    basePath = '/signals',
+    selectionName: explicitSelectionName,
+    sourceBook,
+}: Props) {
     const router = useRouter();
     const { page, pageSize } = pagination;
     const { category, area, setId } = filters;
-    // Selected sets can be on any directory page; resolve by ID instead of the first page.
-    const { data: selectedSet } = useQuery({ ...publicQueryOptions.set(setId ?? ''), enabled: Boolean(setId) });
-    const selectionName = setId
+    const { data: selectedSet } = useQuery({
+        ...publicQueryOptions.set(setId ?? ''),
+        enabled: Boolean(setId) && !explicitSelectionName,
+    });
+    const fallbackSelectionName = setId
         ? (selectedSet?.name ?? 'Selected set')
         : category
           ? categoryLabel(category)
           : area
             ? areaLabel(area)
             : 'All';
+    const selectionName = explicitSelectionName ?? fallbackSelectionName;
 
     const {
         signals,
@@ -49,8 +65,8 @@ export function SignalCatalog({ filters, pagination, allCategories, backQuery, c
 
     const pageUrl = useCallback(
         (nextPage: number, nextPageSize: CatalogPageSize = pageSize) =>
-            '/signals?' + catalogSearchQuery(filters, allCategories, { page: nextPage, pageSize: nextPageSize }),
-        [filters, allCategories, pageSize],
+            basePath + '?' + catalogSearchQuery(filters, allCategories, { page: nextPage, pageSize: nextPageSize }),
+        [basePath, filters, allCategories, pageSize],
     );
 
     // A formerly valid deep link may exceed the last page after signals are removed.
@@ -71,7 +87,15 @@ export function SignalCatalog({ filters, pagination, allCategories, backQuery, c
 
     return (
         <div className={styles.catalogLayout}>
-            <SignalFilters key={filterKey} filters={filters} categories={categories} pageSize={pageSize} />
+            <SignalFilters
+                key={filterKey}
+                filters={filters}
+                categories={categories}
+                pageSize={pageSize}
+                basePath={basePath}
+                fixedSetId={basePath === '/signals' ? undefined : setId}
+                sourceBook={sourceBook}
+            />
             <SignalList
                 selectionName={selectionName}
                 signals={signals}
