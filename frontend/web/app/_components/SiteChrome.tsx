@@ -20,9 +20,6 @@ export function SiteHeader() {
                         </a>
                     ))}
                 </div>
-                <a className={styles.github} href={navbar.github.href} target="_blank" rel="noopener noreferrer">
-                    {navbar.github.label} <span aria-hidden="true">↗</span>
-                </a>
             </nav>
         </header>
     );
@@ -41,9 +38,6 @@ export function SiteFooter() {
                         </strong>
                         <p>{footer.tagline}</p>
                     </div>
-                    <a href={footer.github.href} target="_blank" rel="noopener noreferrer">
-                        {footer.github.label} <span aria-hidden="true">↗</span>
-                    </a>
                 </div>
                 <div className={styles.footerEnd}>
                     <span>
