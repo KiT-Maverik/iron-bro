@@ -31,19 +31,11 @@ export function SiteFooter() {
     return (
         <footer className={styles.footer}>
             <div className={styles.container}>
-                <div className={styles.footerMain}>
-                    <div>
-                        <strong>
-                            {footer.brand.name} <span>{footer.brand.suffix}</span>
-                        </strong>
-                        <p>{footer.tagline}</p>
-                    </div>
-                </div>
                 <div className={styles.footerEnd}>
                     <span>
                         {footer.copyrightPrefix} {new Date().getFullYear()} {footer.copyrightName}
                     </span>
-                    <span>{footer.disclaimer}</span>
+                    <span className={styles.footerTagline}>{footer.tagline}</span>
                     <a href={footer.backToTop.href}>
                         {footer.backToTop.label} <span aria-hidden="true">↑</span>
                     </a>
