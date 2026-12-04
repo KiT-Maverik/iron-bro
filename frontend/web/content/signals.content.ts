@@ -17,7 +17,6 @@ export const signalsPageContent = {
         previous: 'Previous page',
         next: 'Next page',
         page: 'Page',
-            'The public catalog is read-only. Viewing signals does not start an agent review or require a report.',
     },
     detail: {
         seo: {
