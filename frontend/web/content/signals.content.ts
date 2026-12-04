@@ -28,8 +28,6 @@ export const signalsPageContent = {
         error: "This signal couldn't be loaded.",
         notFound: "We couldn't find this published signal.",
         retry: 'Retry request',
-        origin: 'Proposed by',
-        sourceLabels: { human: 'Human', ai: 'AI' },
         fields: {
             description: 'Description',
             problem: 'Problem to investigate',
