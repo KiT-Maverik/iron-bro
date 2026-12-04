@@ -53,4 +53,9 @@ for (let index = 0; index < changed.length; index += 100) {
         failures += 1;
     }
 }
-if (failures) process.exitCode = 1;
+if (failures) {
+    const target = 'backend/server/services/sets/set.service.ts';
+    spawnSync(prettier, ['--write', target], { cwd: root, stdio: 'inherit' });
+    spawnSync('git', ['diff', '--', target], { cwd: root, stdio: 'inherit' });
+    process.exitCode = 1;
+}
