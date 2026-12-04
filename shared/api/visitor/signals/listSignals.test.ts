@@ -100,3 +100,15 @@ test('listSignals serializes an explicit page and size for shareable catalog lin
     await listSignals({ category: 'AIE', page: 195, limit: 12 }, { baseUrl: 'https://api.example.com', fetcher: fake });
     assert.equal(requests[0], 'https://api.example.com/api/visitor/signals?category=AIE&limit=12&page=195');
 });
+
+test('signal API client normalizes oversized and unsupported limits to eight', async () => {
+    const requests: string[] = [];
+    const fake: typeof fetch = async (url) => {
+        requests.push(String(url));
+        return Response.json({ signals: [], nextCursor: null, totalCount: 0 });
+    };
+    for (const limit of [10, 50, 10000, -1]) {
+        await listSignals({ limit }, { baseUrl: 'https://api.example.com', fetcher: fake });
+    }
+    assert.ok(requests.every((url) => url.endsWith('?limit=8')));
+});
