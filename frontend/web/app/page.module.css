@@ -712,18 +712,6 @@ button.primary {
     margin: 12px 0 0;
 }
 .useCasePreviewCard .useCasePreviewHook { color: var(--accent); }
-.useCasesPreviewAction { text-align: center; margin-top: 33px; }
-.useCasesPreviewAction a {
-    display: inline-block;
-    color: #10210e;
-    background: var(--accent);
-    border-radius: 5px;
-    padding: 15px 23px;
-    font-size: 13px;
-    font-weight: 800;
-    text-decoration: none;
-}
-.useCasesPreviewAction a:hover { background: #d5ffad; }
 .split {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1116,30 +1104,6 @@ button.primary {
 .footer {
     background: #111a1d;
     border-top: 1px solid var(--border);
-}
-.footerMain {
-    padding: 55px 0;
-    display: flex;
-    justify-content: space-between;
-    gap: 30px;
-    align-items: center;
-}
-.footerMain strong {
-    font-size: 18px;
-    letter-spacing: 0.1em;
-}
-.footerMain strong span {
-    color: var(--accent);
-}
-.footerMain p {
-    color: #8da094;
-    font-size: 12px;
-    margin: 13px 0 0;
-}
-.footerMain a {
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 700;
 }
 .footerEnd {
     min-height: 84px;
