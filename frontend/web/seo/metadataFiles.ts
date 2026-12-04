@@ -14,10 +14,10 @@ export function buildRobots(env: SiteEnvironment = process.env): MetadataRoute.R
     };
 }
 
-/** Sitemap includes real public pages and only IDs from live opt-in public APIs. */
+/** Sitemap includes real public pages and only public slugs from live opt-in public APIs. */
 export function buildSitemap(
     origin: URL,
-    ids: readonly string[] = [],
+    slugs: readonly string[] = [],
     publicReporterIds: readonly string[] = [],
     bookSlugs: readonly string[] = [],
     signalSetIds: readonly string[] = [],
@@ -50,8 +50,8 @@ export function buildSitemap(
             changeFrequency: 'weekly' as const,
             priority: 0.7,
         })),
-        ...[...new Set(ids)].sort().map((id) => ({
-            url: new URL(`/signals/${encodeURIComponent(id)}`, origin).toString(),
+        ...[...new Set(slugs)].sort().map((slug) => ({
+            url: new URL(`/signals/${encodeURIComponent(slug)}`, origin).toString(),
             changeFrequency: 'weekly' as const,
             priority: 0.7,
         })),

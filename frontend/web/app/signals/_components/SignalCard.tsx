@@ -9,13 +9,12 @@ export type CatalogSignal = PublicCatalogListSignals_Output['signals'][number];
 
 type SignalCardProps = {
     signal: CatalogSignal;
-    backQuery: string;
 };
 
 /** One clickable public signal summary; details stay on the signal page. */
-export function SignalCard({ signal, backQuery }: SignalCardProps) {
+export function SignalCard({ signal }: SignalCardProps) {
     return (
-        <Link className={styles.signalCard} href={'/signals/' + encodeURIComponent(signal.id) + '?' + backQuery}>
+        <Link className={styles.signalCard} href={'/signals/' + encodeURIComponent(signal.slug)}>
             <div className={styles.signalMeta}>
                 <code>{signal.code}</code>
                 <span>

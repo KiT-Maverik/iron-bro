@@ -6,6 +6,7 @@ export const architectureSamplesOne = [
         id: '00000000-0000-4000-8000-415200000001',
         index: 1,
         code: 'ARC-001',
+        slug: 'mock-arc-001',
         name: 'Unnecessary Relative Import Complexity',
         summary:
             'Missing or inconsistently configured import aliases and package entrypoints lead to unnecessarily deep relative imports.',
@@ -37,6 +38,7 @@ export const architectureSamplesOne = [
         id: '00000000-0000-4000-8000-415200000002',
         index: 1,
         code: 'SEC-001',
+        slug: 'mock-sec-001',
         name: 'Missing Environment Boundaries',
         summary:
             'Server-only and client-safe capabilities or contracts are not separated by enforceable environment boundaries.',
@@ -68,6 +70,7 @@ export const architectureSamplesOne = [
         id: '00000000-0000-4000-8000-415200000003',
         index: 2,
         code: 'ARC-002',
+        slug: 'mock-arc-002',
         name: 'Build-Time Logic Leakage into Runtime',
         summary:
             'Authoring-time, generation or build-only validation logic enters production runtime without a runtime requirement.',
@@ -99,6 +102,7 @@ export const architectureSamplesOne = [
         id: '00000000-0000-4000-8000-415200000004',
         index: 3,
         code: 'ARC-003',
+        slug: 'mock-arc-003',
         name: 'Non-Idiomatic Project Structure',
         summary:
             'Project layout disregards meaningful stack conventions without a useful reason, reducing predictability.',
@@ -130,6 +134,7 @@ export const architectureSamplesOne = [
         id: '00000000-0000-4000-8000-415200000005',
         index: 4,
         code: 'ARC-004',
+        slug: 'mock-arc-004',
         name: 'Insufficient Functional Decomposition',
         summary:
             'Functions, utilities or modules combine independently meaningful responsibilities without suitable interfaces or boundaries.',
@@ -161,6 +166,7 @@ export const architectureSamplesOne = [
         id: '00000000-0000-4000-8000-415200000006',
         index: 5,
         code: 'ARC-005',
+        slug: 'mock-arc-005',
         name: 'Architectural Inconsistency',
         summary:
             'Equivalent responsibilities follow unjustifiably different implementation patterns, naming and code organization, providing contradictory examples to coding agents.',
@@ -192,6 +198,7 @@ export const architectureSamplesOne = [
         id: '00000000-0000-4000-8000-415200000007',
         index: 6,
         code: 'ARC-006',
+        slug: 'mock-arc-006',
         name: 'Missing Canonical Implementation Examples',
         summary: 'Agents cannot identify which existing implementation is an authoritative pattern to follow.',
         source: 'human',
@@ -219,6 +226,7 @@ export const architectureSamplesOne = [
         id: '00000000-0000-4000-8000-415200000008',
         index: 7,
         code: 'ARC-007',
+        slug: 'mock-arc-007',
         name: 'Parallel Implementations',
         summary: 'New implementations duplicate functionality already available in the repository.',
         source: 'ai',
@@ -244,6 +252,7 @@ export const architectureSamplesOne = [
         id: '00000000-0000-4000-8000-415200000009',
         index: 8,
         code: 'ARC-008',
+        slug: 'mock-arc-008',
         name: 'Premature Abstraction',
         summary: 'Generic abstractions are introduced before multiple valid use cases justify them.',
         source: 'ai',

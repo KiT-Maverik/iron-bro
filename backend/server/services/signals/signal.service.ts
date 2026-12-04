@@ -10,6 +10,7 @@ import {
 import {
     GetSignal_Input_Schema,
     GetSignal_Output_Schema,
+    SignalId_Input_Schema,
     ListSignals_Input_Schema,
     PublicCatalogListSignals_Output_Schema,
     makeListCursor,
@@ -97,13 +98,11 @@ export async function listPublishedSignals(raw: ListSignals_Input) {
 
 export async function getPublishedSignal(raw: GetSignal_Input) {
     const { id } = GetSignal_Input_Schema.parse(raw);
-    const [signal] = await db
-        .select(signalPublicProjection)
-        .from(Signals_Table)
-        .where(eq(Signals_Table.id, id))
-        .limit(1);
+    const identifier = SignalId_Input_Schema.safeParse({ id });
+    const condition = identifier.success ? eq(Signals_Table.id, identifier.data.id) : eq(Signals_Table.slug, id);
+    const [signal] = await db.select(signalPublicProjection).from(Signals_Table).where(condition).limit(1);
     if (!signal) return null;
-    const statistics = organizeSignalStatistics(await loadPublicSignalStatisticBuckets(id));
+    const statistics = organizeSignalStatistics(await loadPublicSignalStatisticBuckets(signal.id));
     return GetSignal_Output_Schema.parse({ ...signal, statistics });
 }
 

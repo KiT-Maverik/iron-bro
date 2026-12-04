@@ -69,6 +69,8 @@ test('full signal details work without starting Express or PostgreSQL', async ()
     const sample = mockSignals.find((item) => item.category === 'SEC')!;
     const signal = await getSignal({ id: sample.id }, options);
     assert.equal(signal.id, sample.id);
+    assert.equal(signal.slug, sample.slug);
+    assert.equal((await getSignal({ id: sample.slug }, options)).id, sample.id);
     assert.ok(signal.detection);
     assert.ok(signal.exceptions);
     assert.equal(signal.category, 'SEC');

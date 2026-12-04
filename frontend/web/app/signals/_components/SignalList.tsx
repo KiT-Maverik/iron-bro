@@ -7,7 +7,6 @@ import styles from '../signals.module.css';
 type SignalListProps = {
     selectionName: string;
     signals: readonly CatalogSignal[];
-    backQuery: string;
     isPending: boolean;
     isError: boolean;
     isSuccess: boolean;
@@ -20,7 +19,6 @@ type SignalListProps = {
 export function SignalList({
     selectionName,
     signals,
-    backQuery,
     isPending,
     isError,
     isSuccess,
@@ -53,7 +51,7 @@ export function SignalList({
                 <>
                     <div className={styles.signalList}>
                         {signals.map((signal) => (
-                            <SignalCard key={signal.id} signal={signal} backQuery={backQuery} />
+                            <SignalCard key={signal.id} signal={signal} />
                         ))}
                     </div>
                     {pagination}

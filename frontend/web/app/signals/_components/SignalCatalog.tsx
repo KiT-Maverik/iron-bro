@@ -15,12 +15,11 @@ import styles from '../signals.module.css';
 
 type Props = {
     filters: CatalogFilters;
-    backQuery: string;
     categories: readonly SignalCategory[];
 };
 
 /** Coordinates the applied query and cursor history; presentation lives in child components. */
-export function SignalCatalog({ filters, backQuery, categories }: Props) {
+export function SignalCatalog({ filters, categories }: Props) {
     const [pageSize, setPageSize] = useState<CatalogPageSize>(CATALOG_PAGE_SIZE);
     const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
     const cursor = cursors[cursors.length - 1];
@@ -60,7 +59,6 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
             <SignalList
                 selectionName={selectionName}
                 signals={signals}
-                backQuery={backQuery}
                 isPending={query.isPending}
                 isError={query.isError}
                 isSuccess={query.isSuccess}

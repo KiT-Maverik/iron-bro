@@ -5,7 +5,7 @@ import type { SignalSetSlug } from '../../../../signal-sets/index.js';
 /** Reviewed source: signals/refactoring-guru/code-smells/dispensables/comments.md; historical RG-CS-013 remains provenance only. */
 const signal = {
     slug: 'refactoring-guru-comments',
-    name: 'Comments',
+    name: 'Comments Compensating for Unclear Code',
     summary: 'Comments repeatedly compensate for opaque code instead of explaining genuine rationale or contracts.',
     source: 'ai',
     category: SignalCategoryCode.MNT,

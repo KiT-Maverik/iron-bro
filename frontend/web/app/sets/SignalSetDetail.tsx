@@ -66,14 +66,10 @@ export function SignalSetDetail({ setId }: { setId: string }) {
                     {set.signals.map((signal) => (
                         <div key={signal.id} className={styles.signal}>
                             <p className={styles.eyebrow}>
-                                {signal.id} · {categoryLabel(signal.category)}
+                                {signal.code} · {categoryLabel(signal.category)}
                             </p>
                             <h3>
-                                <Link
-                                    href={`/signals/${encodeURIComponent(signal.id)}?setId=${encodeURIComponent(set.id)}`}
-                                >
-                                    {signal.name}
-                                </Link>
+                                <Link href={'/signals/' + encodeURIComponent(signal.slug)}>{signal.name}</Link>
                             </h3>
                             <p>{signal.summary}</p>
                         </div>

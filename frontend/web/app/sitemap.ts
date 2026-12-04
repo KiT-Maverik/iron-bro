@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 
 import { buildSitemap } from '../seo/metadataFiles';
 import { getSiteOrigin } from '../seo/siteOrigin';
-import { loadPublishedSignalIds } from '../seo/publishedSignals';
+import { loadPublishedSignalSlugs } from '../seo/publishedSignals';
 import { loadPublicReporterIds } from '../seo/publishedReporters';
 import { loadPublishedBookSlugs, loadPublishedSetIds } from '../seo/publishedCollections';
 
@@ -21,7 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         fetch(input, { ...init, signal: AbortSignal.timeout(5000) });
     // One unavailable public endpoint should not hide the other resource's URLs.
     const [signals, reporters, books, sets] = await Promise.allSettled([
-        loadPublishedSignalIds(backend, fetchWithTimeout),
+        loadPublishedSignalSlugs(backend, fetchWithTimeout),
         loadPublicReporterIds(backend, fetchWithTimeout),
         loadPublishedBookSlugs(backend, fetchWithTimeout),
         loadPublishedSetIds(backend, fetchWithTimeout),
@@ -34,15 +34,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
     if (books.status === 'rejected') console.warn('Iron Bro sitemap: public books API unavailable', books.reason);
     if (sets.status === 'rejected') console.warn('Iron Bro sitemap: public sets API unavailable', sets.reason);
-    const ids = signals.status === 'fulfilled' ? signals.value : [];
+    const slugs = signals.status === 'fulfilled' ? signals.value : [];
     const publicReporterIds = reporters.status === 'fulfilled' ? reporters.value : [];
     const bookSlugs = books.status === 'fulfilled' ? books.value : [];
     const setIds = sets.status === 'fulfilled' ? sets.value : [];
-    if (ids.length + publicReporterIds.length + bookSlugs.length + setIds.length > 49993) {
+    if (slugs.length + publicReporterIds.length + bookSlugs.length + setIds.length > 49993) {
         console.warn(
             'Iron Bro sitemap exceeds 50,000 entries; split into multiple sitemaps before indexing all records',
         );
         return buildSitemap(origin);
     }
-    return buildSitemap(origin, ids, publicReporterIds, bookSlugs, setIds);
+    return buildSitemap(origin, slugs, publicReporterIds, bookSlugs, setIds);
 }
