@@ -23,7 +23,10 @@ const bootstrapSql = readFileSync(
 );
 const verifySql = readFileSync(new URL('../shared/db/scripts/verifyDatabaseReady.sql', import.meta.url), 'utf8');
 const preflightSql = readFileSync(new URL('../shared/db/scripts/assertFreshDatabase.sql', import.meta.url), 'utf8');
-const migrateSetTypeSql = readFileSync(new URL('../shared/db/scripts/migrateSignalSetType.sql', import.meta.url), 'utf8');
+const migrateSetTypeSql = readFileSync(
+    new URL('../shared/db/scripts/migrateSignalSetType.sql', import.meta.url),
+    'utf8',
+);
 
 function generateActualSchema(): string[] {
     const output = mkdtempSync(join(tmpdir(), 'iron-bro-catalog-drizzle-'));
@@ -256,9 +259,7 @@ test(
                 LEFT JOIN pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum
                 WHERE a.attrelid = 'signal_sets'::regclass AND a.attname = 'type'
             `);
-            assert.deepEqual(migrationCheck.rows, [
-                { not_null: true, has_default: true, check_validated: true },
-            ]);
+            assert.deepEqual(migrationCheck.rows, [{ not_null: true, has_default: true, check_validated: true }]);
             await assert.rejects(
                 client.query("UPDATE signal_sets SET type = 'invalid' WHERE slug = 'legacy-unclassified-set'"),
                 /signal_sets_type_valid/,
@@ -286,7 +287,10 @@ test(
                 const saved = await client.query<{ slug: string; type: string }>(
                     'SELECT slug,type FROM signal_sets ORDER BY slug',
                 );
-                assert.deepEqual(Object.fromEntries(saved.rows.map((row) => [row.slug, row.type])), signalSetTypeBySlug);
+                assert.deepEqual(
+                    Object.fromEntries(saved.rows.map((row) => [row.slug, row.type])),
+                    signalSetTypeBySlug,
+                );
             };
             await editorialTypes();
             const before = resolved['clean-code-1e'];
@@ -628,9 +632,8 @@ test(
             // PostgreSQL memberships, not mocked query responses.
             // Dynamic import preserves the backend package's ESM-only dependencies
             // when this catalog test is run from the root CommonJS package.
-            const { listSignalSets, listAllSignalSets } = await import(
-                '../backend/server/services/sets/set.service.js'
-            );
+            const { listSignalSets, listAllSignalSets } =
+                await import('../backend/server/services/sets/set.service.js');
             const suffix = randomUUID().replaceAll('-', '');
             const fixtureSignal = async (
                 label: string,
@@ -662,13 +665,7 @@ test(
                 return saved.id;
             };
             const backendVue = await fixtureSignal('backend-vue', 'ARC', ['backend'], ['typescript'], ['vue']);
-            const frontendReact = await fixtureSignal(
-                'frontend-react',
-                'SEC',
-                ['frontend'],
-                ['javascript'],
-                ['react'],
-            );
+            const frontendReact = await fixtureSignal('frontend-react', 'SEC', ['frontend'], ['javascript'], ['react']);
             const matching = await fixtureSignal('matching', 'ARC', ['backend'], ['typescript'], ['react']);
             const universal = await fixtureSignal('universal', 'ARC', ['backend'], ['agnostic'], ['agnostic']);
             const names = [
@@ -695,15 +692,17 @@ test(
                 setId: fixtures[setIndex]!.id,
                 signalId,
             });
-            await db.insert(schema.SignalSetMembers_Table).values([
-                membership(0, backendVue),
-                membership(0, frontendReact),
-                membership(1, matching),
-                membership(2, universal),
-                membership(3, matching),
-                membership(4, matching),
-                membership(5, matching),
-            ]);
+            await db
+                .insert(schema.SignalSetMembers_Table)
+                .values([
+                    membership(0, backendVue),
+                    membership(0, frontendReact),
+                    membership(1, matching),
+                    membership(2, universal),
+                    membership(3, matching),
+                    membership(4, matching),
+                    membership(5, matching),
+                ]);
             const requested = {
                 type: 'dynamic' as const,
                 category: 'ARC' as const,
@@ -720,20 +719,32 @@ test(
             );
             const secondPage = await listSignalSets({ ...requested, limit: 4, page: 2 }, db);
             assert.equal(secondPage.totalCount, 5);
-            assert.deepEqual(secondPage.sets.map((set) => set.name), [names[5]]);
+            assert.deepEqual(
+                secondPage.sets.map((set) => set.name),
+                [names[5]],
+            );
             assert.equal(firstPage.sets[0]!.signalCount, 1, 'metadata uses actual membership');
             const allMatches = await listAllSignalSets(requested, db);
-            assert.deepEqual(allMatches.sets.map((set) => set.name), names.slice(1, 6));
+            assert.deepEqual(
+                allMatches.sets.map((set) => set.name),
+                names.slice(1, 6),
+            );
             const agnosticOnly = await listSignalSets(
                 { type: 'dynamic', languages: 'agnostic', frameworks: 'agnostic', limit: 4 },
                 db,
             );
-            assert.deepEqual(agnosticOnly.sets.map((set) => set.name), [names[2]]);
+            assert.deepEqual(
+                agnosticOnly.sets.map((set) => set.name),
+                [names[2]],
+            );
             const agnosticMcp = await listAllSignalSets(
                 { type: 'dynamic', languages: 'agnostic', frameworks: 'agnostic' },
                 db,
             );
-            assert.deepEqual(agnosticMcp.sets.map((set) => set.name), [names[2]]);
+            assert.deepEqual(
+                agnosticMcp.sets.map((set) => set.name),
+                [names[2]],
+            );
             const typeOnly = await listSignalSets({ type: 'dynamic', limit: 4 }, db);
             assert.equal(typeOnly.totalCount, 7, 'set type filtering includes empty and mismatching sets');
             assert.equal((await listAllSignalSets({ type: 'dynamic' }, db)).sets.length, 7);

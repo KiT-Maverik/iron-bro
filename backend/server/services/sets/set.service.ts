@@ -63,7 +63,10 @@ export async function listSignalSets(
             .orderBy(asc(SignalSets_Table.name), asc(SignalSets_Table.id))
             .limit(limit)
             .offset((page - 1) * limit),
-        database.select({ value: count() }).from(SignalSets_Table).where(and(...predicates)),
+        database
+            .select({ value: count() })
+            .from(SignalSets_Table)
+            .where(and(...predicates)),
     ]);
     if (!sets.length) return { sets: [], totalCount: total[0]?.value ?? 0 };
 
@@ -82,7 +85,12 @@ export async function listSignalSets(
         })
         .from(SignalSetMembers_Table)
         .innerJoin(Signals_Table, eq(SignalSetMembers_Table.signalId, Signals_Table.id))
-        .where(inArray(SignalSetMembers_Table.setId, sets.map((set) => set.id)));
+        .where(
+            inArray(
+                SignalSetMembers_Table.setId,
+                sets.map((set) => set.id),
+            ),
+        );
 
     const grouped = new Map<string, typeof members>();
     for (const member of members) {

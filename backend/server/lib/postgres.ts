@@ -58,8 +58,8 @@ export async function verifyDatabaseConnection() {
     if (!state?.counters || !state.allocate || !state.immutable) {
         throw new Error(
             'Incomplete signal schema: the category counter and both signal index triggers must be installed. ' +
-            'Apply the fresh Drizzle baseline followed by shared/db/scripts/installSignalIndexAllocation.sql ' +
-            'before starting the backend.',
+                'Apply the fresh Drizzle baseline followed by shared/db/scripts/installSignalIndexAllocation.sql ' +
+                'before starting the backend.',
         );
     }
     if (!state.setTypeColumn || !state.setTypeCheck) {
