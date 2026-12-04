@@ -34,7 +34,12 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
             ? areaLabel(area)
             : 'All';
 
-    const { signals, nextCursor, totalCount, listSignals: query } = useListSignals({
+    const {
+        signals,
+        nextCursor,
+        totalCount,
+        listSignals: query,
+    } = useListSignals({
         ...filters,
         limit: pageSize,
         ...(cursor ? { cursor } : {}),

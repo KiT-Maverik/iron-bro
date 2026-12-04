@@ -28,11 +28,7 @@ export function SignalPagination({
     return (
         <nav className={styles.pagination} aria-label="Signal pages">
             <div className={styles.paginationSide}>
-                <button
-                    type="button"
-                    disabled={currentPage === 1 || isFetching}
-                    onClick={onPreviousPage}
-                >
+                <button type="button" disabled={currentPage === 1 || isFetching} onClick={onPreviousPage}>
                     <span aria-hidden="true">←</span> {copy.catalog.previous}
                 </button>
                 <span className={styles.paginationPlaceholder} aria-hidden="true" />
@@ -51,9 +47,7 @@ export function SignalPagination({
                     <select
                         aria-label="Signals per page"
                         value={pageSize}
-                        onChange={(event) =>
-                            onPageSizeChange(Number(event.target.value) as CatalogPageSize)
-                        }
+                        onChange={(event) => onPageSizeChange(Number(event.target.value) as CatalogPageSize)}
                     >
                         {CATALOG_PAGE_SIZES.map((value) => (
                             <option value={value} key={value}>
@@ -72,11 +66,7 @@ export function SignalPagination({
                         />
                     </svg>
                 </label>
-                <button
-                    type="button"
-                    disabled={!hasNextPage || isFetching}
-                    onClick={onNextPage}
-                >
+                <button type="button" disabled={!hasNextPage || isFetching} onClick={onNextPage}>
                     {copy.catalog.next} <span aria-hidden="true">→</span>
                 </button>
             </div>
