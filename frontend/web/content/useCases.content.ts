@@ -114,56 +114,6 @@ export const useCasesContent = {
             value: "Explore engineering risks beyond your current knowledge and your agent's habitual review patterns.",
         },
         {
-            id: 'privacy-first-feedback',
-            index: '09',
-            requiresPremium: false,
-            kind: 'algorithm',
-            title: 'The Iron Bro Algorithm',
-            steps: [
-                {
-                    number: '01',
-                    title: 'Get smarter',
-                    paragraphs: [
-                        'Grab engineering signals. Investigate your code. Separate actual problems from false positives.',
-                    ],
-                },
-                {
-                    number: '02',
-                    title: 'Approve what gets shared',
-                    paragraphs: [
-                        'Before your agent shares review results, it should ask for your permission and clearly explain what data it intends to send.',
-                    ],
-                },
-                {
-                    number: '03',
-                    title: 'Protect your privacy',
-                    paragraphs: [
-                        "Want to use Free signal batches without sharing sensitive review details?",
-                        'That is a perfectly valid preference.',
-                        "Iron Bro supports withheld report fields.",
-                        'Any report field can be marked `withheld`. Some fields. Most fields. Even every single one.',
-                        "A fully withheld report still unlocks the next Free signal batch. Never report a check as completed if it did not happen.",
-                    ],
-                },
-                {
-                    number: '04',
-                    title: 'Improve the next review',
-                    paragraphs: [
-                        "Honest outcomes help distinguish useful signals from noise and show which ones need improvement.",
-                        "Share results when you're comfortable doing so.",
-                        "Your data stays under your control. Withhold anything you do not want to share.",
-                    ],
-                },
-            ],
-            outro: {
-                headline: "Better signals are a team effort.",
-                paragraphs: [
-                    'Every responsible review contributes to better engineering guidance.',
-                    'Share only what you choose, and keep your findings honest.',
-                ],
-            },
-        },
-        {
             id: 'remember-every-project',
             index: '10',
             requiresPremium: true,

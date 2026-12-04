@@ -230,7 +230,7 @@ test('workflow uses binary zero-based numbering and addresses the coding agent',
 });
 
 test('landing and human use cases have independent copy with matching identities', async () => {
-    assert.equal(useCasesContent.items.length, 13);
+    assert.equal(useCasesContent.items.length, 12);
     assert.deepEqual(JSON.parse(JSON.stringify(landingUseCasesContent)), landingUseCasesContent);
     const humanById = new Map(useCasesContent.items.map((item) => [item.id, item]));
     const freeIds = homePageContent.useCases.featuredIds;
@@ -247,9 +247,10 @@ test('landing and human use cases have independent copy with matching identities
         assert.equal(humanById.get(id)?.requiresPremium, true, `Premium legend missing a matching human case: ${id}`);
     }
     const landingIds = new Set<string>([...landingFreeIds, ...landingPremiumIds]);
-    assert.equal(useCasesContent.items.filter((item) => !landingIds.has(item.id)).length, 4);
+    assert.equal(useCasesContent.items.filter((item) => !landingIds.has(item.id)).length, 3);
     assert.equal(new Set(useCasesContent.items.map(({ id }) => id)).size, useCasesContent.items.length);
     const allIds = new Set<string>(useCasesContent.items.map(({ id }) => id));
+    assert.ok(!allIds.has('privacy-first-feedback'), 'The Iron Bro Algorithm is not a use case');
 
     for (const item of useCasesContent.items) {
         assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -257,13 +258,7 @@ test('landing and human use cases have independent copy with matching identities
         assert.equal(typeof item.requiresPremium, 'boolean');
         assert.equal('featured' in item, false);
         assert.equal('legend' in item, false);
-        if ('steps' in item) {
-            assert.equal(item.kind, 'algorithm');
-            assert.equal(item.steps.length, 4);
-            assert.ok(item.outro.headline);
-        } else {
-            assert.ok(item.hook && item.challenge && item.approach && item.value);
-        }
+        assert.ok(item.hook && item.challenge && item.approach && item.value);
     }
 
     assert.equal(homePageContent.useCases.agentEndpoint, '/api/agents/use-cases');
@@ -337,25 +332,9 @@ test('landing and human use cases have independent copy with matching identities
     assert.match(rankings.approach, /week, month, quarter, or year/);
     assert.equal(rankings.availability, 'planned');
     assert.ok(!homePageContent.useCases.featuredIds.includes('trending-review-findings'));
-    const algorithm = useCasesContent.items.find(({ id }) => id === 'privacy-first-feedback');
-    assert.ok(algorithm && 'steps' in algorithm);
-    assert.equal(algorithm.title, 'The Iron Bro Algorithm');
-    assert.deepEqual(
-        algorithm.steps.map(({ number }) => number),
-        ['01', '02', '03', '04'],
-    );
-    assert.equal(algorithm.requiresPremium, false);
-    assert.equal(algorithm.steps[1].title, 'Approve what gets shared');
-    assert.match(algorithm.steps[1].paragraphs.join(' '), /ask for your permission/i);
-    assert.match(algorithm.steps[2].paragraphs.join(' '), /every single one/);
-    assert.match(algorithm.steps[2].paragraphs.join(' '), /next Free signal batch/);
-    assert.match(algorithm.steps[2].paragraphs.join(' '), /Never report a check as completed if it did not happen/);
-    assert.equal(algorithm.outro.headline, 'Better signals are a team effort.');
-    assert.equal(algorithm.outro.paragraphs.at(-1), 'Share only what you choose, and keep your findings honest.');
-    assert.ok(!homePageContent.useCases.featuredIds.includes(algorithm.id));
     assert.deepEqual(
         useCasesContent.items.map(({ index }) => index),
-        ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13'],
+        ['01', '02', '03', '04', '05', '06', '07', '08', '10', '11', '12', '13'],
     );
 
     // Homepage marketing descriptions retain their own agent-facing voice and IDs.

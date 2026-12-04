@@ -18,42 +18,6 @@ export function UseCaseItem({ item, index, showTierBadge = true }: UseCaseItemPr
         </span>
     );
 
-    if ('steps' in item) {
-        return (
-            <article className={styles.algorithm} id={item.id}>
-                <div className={styles.algorithmHeader}>
-                    {index && <span className={styles.index}>{index}</span>}
-                    <h2>{item.title}</h2>
-                    {tierBadge}
-                </div>
-                <div className={styles.algorithmSteps}>
-                    {item.steps.map((step) => (
-                        <section className={styles.algorithmStep} key={step.number}>
-                            <span className={styles.algorithmNumber}>{step.number}</span>
-                            <h3>{step.title}</h3>
-                            {step.paragraphs.map((paragraph, paragraphIndex) => (
-                                <p key={paragraphIndex}>
-                                    {paragraph.split('`withheld`').map((part, partIndex) => (
-                                        <span key={partIndex}>
-                                            {partIndex > 0 && <code className={styles.algorithmCode}>withheld</code>}
-                                            {part}
-                                        </span>
-                                    ))}
-                                </p>
-                            ))}
-                        </section>
-                    ))}
-                </div>
-                <div className={styles.algorithmOutro}>
-                    <h3>{item.outro.headline}</h3>
-                    {item.outro.paragraphs.map((paragraph, paragraphIndex) => (
-                        <p key={paragraphIndex}>{paragraph}</p>
-                    ))}
-                </div>
-            </article>
-        );
-    }
-
     return (
         <article className={styles.card} id={item.id}>
             <div className={styles.cardHeader}>

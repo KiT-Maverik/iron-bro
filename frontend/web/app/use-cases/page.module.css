@@ -157,102 +157,6 @@
     font-weight: 650;
     line-height: 1.7;
 }
-.algorithm {
-    grid-column: 1 / -1;
-    border: 1px solid #527552;
-    border-radius: 9px;
-    padding: clamp(24px, 4vw, 44px);
-    background: radial-gradient(ellipse at 50% 100%, rgba(194, 250, 137, 0.045), transparent 65%), #121e1d;
-    scroll-margin-top: 20px;
-}
-.algorithmHeader {
-    display: flex;
-    align-items: flex-start;
-    gap: 21px;
-    margin-bottom: 35px;
-}
-.algorithmHeader h2 {
-    flex: 1;
-    min-width: 0;
-    margin: 0;
-    font-size: clamp(26px, 3.4vw, 40px);
-    line-height: 1.16;
-    letter-spacing: -0.045em;
-}
-.algorithmHeader > .tierFree,
-.algorithmHeader > .tierPremium {
-    margin-left: auto;
-}
-.algorithmSteps {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 30px 38px;
-}
-.algorithmStep {
-    min-width: 0;
-    border-top: 1px solid #47634e;
-    padding-top: 20px;
-}
-.algorithmNumber {
-    display: block;
-    color: #c2fa89;
-    font:
-        700 17px/1.4 ui-monospace,
-        Menlo,
-        Consolas,
-        monospace;
-    margin-bottom: 15px;
-}
-.algorithmStep h3 {
-    margin: 0 0 18px;
-    font-size: 21px;
-    line-height: 1.25;
-    letter-spacing: -0.035em;
-}
-.algorithmStep p {
-    margin: 0 0 13px;
-    color: #b7c8ba;
-    font-size: 14px;
-    line-height: 1.8;
-}
-.algorithmStep p:last-child {
-    margin-bottom: 0;
-}
-.algorithmCode {
-    border: 1px solid rgba(194, 250, 137, 0.22);
-    background: rgba(194, 250, 137, 0.08);
-    border-radius: 4px;
-    color: #c2fa89;
-    padding: 1px 5px;
-    font:
-        600 0.92em ui-monospace,
-        Menlo,
-        Consolas,
-        monospace;
-}
-.algorithmOutro {
-    margin-top: 43px;
-    padding: 37px 20px 0;
-    border-top: 1px solid #527552;
-    text-align: center;
-}
-.algorithmOutro h3 {
-    margin: 0 0 18px;
-    color: #c2fa89;
-    font-size: clamp(21px, 2.4vw, 29px);
-    letter-spacing: -0.04em;
-}
-.algorithmOutro p {
-    margin: 7px auto;
-    max-width: 690px;
-    color: #b7c8ba;
-    font-size: 14px;
-    line-height: 1.7;
-}
-.algorithmOutro p:last-child {
-    color: #edf3ec;
-    font-weight: 700;
-}
 .finale {
     margin-top: 22px;
     padding: 45px 24px;
@@ -315,21 +219,5 @@
     }
     .card {
         padding: 26px 22px;
-    }
-    .algorithm {
-        grid-column: auto;
-        padding: 26px 22px;
-    }
-    .algorithmHeader {
-        gap: 14px;
-        margin-bottom: 27px;
-    }
-    .algorithmSteps {
-        grid-template-columns: 1fr;
-        gap: 27px;
-    }
-    .algorithmOutro {
-        margin-top: 34px;
-        padding: 30px 2px 0;
     }
 }
