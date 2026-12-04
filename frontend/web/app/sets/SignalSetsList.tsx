@@ -9,6 +9,8 @@ import { useListSignalSets } from '@iron-bro/api-hooks/endpoints/visitor';
 import { PAGINATION_PAGE_SIZES } from '@iron-bro/contracts/api';
 import type { PaginationPageSize } from '@iron-bro/contracts/api';
 import { signalSetKind, type SignalSetKind } from './setKinds';
+import type { SetFacetFilters } from './setFilters';
+import { hasSetFacetFilters, matchesSetFacets, setDirectoryUrl } from './setFilters';
 import { SignalPagination } from '../signals/_components/SignalPagination';
 import { categoryLabel, areaLabel } from '../signals/_utils/categoryLabel';
 import styles from '../signals/signals.module.css';
@@ -18,6 +20,7 @@ type Props = {
     page: number;
     pageSize: PaginationPageSize;
     kind: SignalSetKind;
+    filters: SetFacetFilters;
 };
 
 function CoverageFacet({ label, values }: { label: string; values: readonly string[] }) {
@@ -43,48 +46,46 @@ function CoverageFacet({ label, values }: { label: string; values: readonly stri
     );
 }
 
-/** The unfiltered catalog remains server-paginated. Type selection temporarily reads
- * all bounded API pages on the client, then filters BEFORE slicing page numbers.
- * This workaround can be removed when the backend has a canonical set type. */
-export function SignalSetsList({ page, pageSize, kind }: Props) {
+/** Filtered views temporarily load all bounded API pages and apply coverage predicates
+ * before pagination. Unfiltered views still use the existing server pagination. */
+export function SignalSetsList({ page, pageSize, kind, filters }: Props) {
     const router = useRouter();
-    const byType = kind !== 'all';
+    const byFilter = kind !== 'all' || hasSetFacetFilters(filters);
     const listing = useListSignalSets(
-        { placeholderData: keepPreviousData, enabled: !byType },
+        { placeholderData: keepPreviousData, enabled: !byFilter },
         { limit: pageSize, page },
     );
     const fullPageSize = PAGINATION_PAGE_SIZES[PAGINATION_PAGE_SIZES.length - 1];
     const firstFullPage = useQuery({
         ...publicQueryOptions.sets(undefined, { limit: fullPageSize, page: 1 }),
-        enabled: byType,
+        enabled: byFilter,
     });
     const fullPageCount = firstFullPage.data ? Math.ceil(firstFullPage.data.totalCount / fullPageSize) : 0;
     const otherPages = useQueries({
         queries: Array.from({ length: Math.max(0, fullPageCount - 1) }, (_, index) => ({
             ...publicQueryOptions.sets(undefined, { limit: fullPageSize, page: index + 2 }),
-            enabled: byType,
+            enabled: byFilter,
         })),
     });
     const fullyLoaded = firstFullPage.isSuccess && otherPages.every((result) => result.isSuccess);
     const allSets = [...(firstFullPage.data?.sets ?? []), ...otherPages.flatMap((result) => result.data?.sets ?? [])];
-    const matching = fullyLoaded ? allSets.filter((set) => signalSetKind(set.slug) === kind) : [];
-    const sets = byType ? matching.slice((page - 1) * pageSize, page * pageSize) : listing.sets;
-    const totalCount = byType ? (fullyLoaded ? matching.length : null) : listing.totalCount;
-    const error = byType
+    const matching = fullyLoaded
+        ? allSets.filter((set) => (kind === 'all' || signalSetKind(set.slug) === kind) && matchesSetFacets(set, filters))
+        : [];
+    const sets = byFilter ? matching.slice((page - 1) * pageSize, page * pageSize) : listing.sets;
+    const totalCount = byFilter ? (fullyLoaded ? matching.length : null) : listing.totalCount;
+    const error = byFilter
         ? (firstFullPage.error ?? otherPages.find((result) => result.isError)?.error)
         : listing.listSignalSets.error;
-    const isPending = byType ? !fullyLoaded && !error : listing.listSignalSets.isPending;
-    const isFetching = byType
+    const isPending = byFilter ? !fullyLoaded && !error : listing.listSignalSets.isPending;
+    const isFetching = byFilter
         ? firstFullPage.isFetching || otherPages.some((result) => result.isFetching)
         : listing.listSignalSets.isFetching;
     const totalPages = totalCount === null ? null : Math.ceil(totalCount / pageSize);
     const pageUrl = useCallback(
-        (nextPage: number, nextPageSize: PaginationPageSize = pageSize) => {
-            const params = new URLSearchParams({ page: String(nextPage), pageSize: String(nextPageSize) });
-            if (kind !== 'all') params.set('kind', kind);
-            return '/sets?' + params;
-        },
-        [pageSize, kind],
+        (nextPage: number, nextPageSize: PaginationPageSize = pageSize) =>
+            setDirectoryUrl(kind, filters, nextPage, nextPageSize),
+        [pageSize, kind, filters],
     );
 
     useEffect(() => {
@@ -94,7 +95,7 @@ export function SignalSetsList({ page, pageSize, kind }: Props) {
     }, [page, totalPages, pageUrl, router]);
 
     function retry() {
-        if (!byType) {
+        if (!byFilter) {
             void listing.listSignalSets.refetch();
             return;
         }
@@ -124,8 +125,8 @@ export function SignalSetsList({ page, pageSize, kind }: Props) {
             <p className={styles.state} role="status">
                 {totalCount
                     ? 'No signal sets on this page.'
-                    : byType
-                      ? 'No signal sets match this type yet.'
+                    : byFilter
+                      ? 'No signal sets match these filters yet.'
                       : 'No curated sets have been published yet.'}
             </p>
         );

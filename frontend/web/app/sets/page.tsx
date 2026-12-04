@@ -11,6 +11,7 @@ import { getSiteOrigin } from '../../seo/siteOrigin';
 import { SignalSetsList } from './SignalSetsList';
 import { SignalSetsDirectory } from './SignalSetsDirectory';
 import { parseSignalSetKind } from './setKinds';
+import { hasSetFacetFilters, parseSetFacetFilters } from './setFilters';
 import siteStyles from '../page.module.css';
 import styles from '../signals/signals.module.css';
 
@@ -27,19 +28,20 @@ export default async function SetsPage({ searchParams }: Props) {
     const params = await searchParams;
     const pageSize = PaginationPageSize_Schema.parse(params.pageSize);
     const kind = parseSignalSetKind(params.kind);
+    const filters = parseSetFacetFilters(params);
     const parsedPage =
         typeof params.page === 'string' && /^[1-9]\d*$/.test(params.page)
             ? PaginationPage_Schema.safeParse(params.page)
             : null;
     const page = parsedPage?.success ? parsedPage.data : 1;
 
-    let listing = <SignalSetsList page={page} pageSize={pageSize} kind={kind} />;
+    let listing = <SignalSetsList page={page} pageSize={pageSize} kind={kind} filters={filters} />;
     if (!browserMocksEnabled) {
         const queryClient = createApiQueryClient();
         await queryClient.fetchQuery({
             ...publicQueryOptions.sets(serverCatalogListOptions, {
-                limit: kind === 'all' ? pageSize : 24,
-                page: kind === 'all' ? page : 1,
+                limit: kind === 'all' && !hasSetFacetFilters(filters) ? pageSize : 24,
+                page: kind === 'all' && !hasSetFacetFilters(filters) ? page : 1,
             }),
             retry: false,
         });
@@ -58,9 +60,14 @@ export default async function SetsPage({ searchParams }: Props) {
                                 <span>Curated</span> Signal Sets
                             </>
                         }
-                        description="The best engineering knowledge. In your agent's hands. Iron Bro curates signals from essential books, industry legends, leading tech publications and standards—so your agent knows what to question."
+                        description="The best engineering knowledge. At your agent's disposal. Iron Bro turns insights from essential books, industry legends, and leading tech publications into actionable signal sets — and keeps them up to date as new knowledge emerges."
                     />
-                    <SignalSetsDirectory kind={kind} pageSize={pageSize}>
+                    <SignalSetsDirectory
+                        key={[filters.category, filters.area, filters.languages, filters.frameworks].join('|')}
+                        kind={kind}
+                        filters={filters}
+                        pageSize={pageSize}
+                    >
                         {listing}
                     </SignalSetsDirectory>
                 </div>

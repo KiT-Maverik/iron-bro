@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useTransition, type ReactNode } from 'react';
+import { useState, useTransition, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { catalogFacetOptions } from '@iron-bro/contracts/api';
 import type { PaginationPageSize } from '@iron-bro/contracts/api';
@@ -70,10 +70,6 @@ export function SignalSetsDirectory({
     const [isApplying, startTransition] = useTransition();
     const [period, setPeriod] = useState<DynamicPeriod>('month');
     const [topSize, setTopSize] = useState<DynamicTop>(10);
-
-    useEffect(() => {
-        setDraft(filters);
-    }, [filters.category, filters.area, filters.languages, filters.frameworks]);
 
     const changed =
         draft.category !== filters.category ||
