@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import type { GetSignalSet_Output } from '@iron-bro/contracts/api';
 
 import { areaLabel, categoryLabel } from '../signals/_utils/categoryLabel';
@@ -64,24 +63,11 @@ function Distribution({
 }
 
 /** Composition counts come from actual published set members, not static set metadata. */
-export function SignalSetStats({
-    set,
-    sourceBook,
-}: {
-    set: GetSignalSet_Output;
-    sourceBook?: { slug: string; title: string };
-}) {
+export function SignalSetStats({ set }: { set: GetSignalSet_Output }) {
     const signals: readonly Signal[] = set.signals;
     const total = set.signalCount;
     return (
         <div className={styles.stats}>
-            <div className={styles.sectionHeading}>
-                <h2>Set composition</h2>
-                <p className={styles.hint}>
-                    Coverage across published signals in this set. Category is exclusive; other facets can overlap
-                    because a signal may target multiple areas, languages or technologies.
-                </p>
-            </div>
             <div className={styles.summaryMetrics}>
                 <div className={styles.summaryMetric}>
                     <span>Published signals</span>
@@ -125,12 +111,6 @@ export function SignalSetStats({
                     total={total}
                 />
             </div>
-            {sourceBook && (
-                <section className={styles.sourceBook}>
-                    <h3>Source book</h3>
-                    <Link href={`/library/${encodeURIComponent(sourceBook.slug)}`}>{sourceBook.title}</Link>
-                </section>
-            )}
         </div>
     );
 }
