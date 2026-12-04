@@ -437,6 +437,18 @@
     border-color: #c2fa89;
     background: #233528;
 }
+/* Keep the pager's layout footprint even when there are no further pages.
+ * Reserving its height avoids content/footer jumps as data or filters change. */
+.paginationSlot {
+    min-height: 69px;
+    width: 100%;
+}
+
+.paginationSlot[aria-hidden='true'] {
+    visibility: hidden;
+    pointer-events: none;
+}
+
 .pagination {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -586,6 +598,9 @@
     opacity: 0.42;
 }
 @media (max-width: 760px) {
+    .paginationSlot {
+        min-height: 121px;
+    }
     .pagination {
         grid-template-columns: minmax(0, 1fr);
         justify-items: center;
