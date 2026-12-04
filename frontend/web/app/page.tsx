@@ -100,7 +100,7 @@ export default function HomePage() {
                                 </div>
                                 <div className={styles.trail}>
                                     {content.hero.preview.steps.map((step) => (
-                                        <span key={step.label}>
+                                        <span className={step.symbol === '!' ? styles.trailFinding : undefined} key={step.label}>
                                             <span aria-hidden="true">{step.symbol}</span> {step.label}
                                         </span>
                                     ))}
