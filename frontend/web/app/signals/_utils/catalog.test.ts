@@ -4,6 +4,7 @@ import {
     catalogSearchQuery,
     catalogPageCount,
     CATALOG_PAGE_SIZES,
+    resolveCatalogPagination,
     resolveCatalogFilters,
     hasActiveCatalogFilters,
     hasClearableCatalogFilters,
@@ -142,4 +143,30 @@ test('numeric pagination supports four page sizes and exact page counts', () => 
     assert.equal(catalogPageCount(13, 4), 4);
     assert.equal(catalogPageCount(13, 8), 2);
     assert.equal(catalogPageCount(25, 24), 2);
+});
+
+test('URL pagination round-trips the current page and page size with category and facets', () => {
+    const filters = resolveCatalogFilters({ category: 'AIE', tools: 'eslint' });
+    const pagination = resolveCatalogPagination({ page: '195', pageSize: '8' });
+    assert.deepEqual(pagination, { page: 195, pageSize: 8 });
+    assert.equal(
+        catalogSearchQuery(filters, false, pagination),
+        'category=AIE&tools=eslint&page=195&pageSize=8',
+    );
+    assert.equal(
+        appliedCatalogUrl(filters, pagination.pageSize),
+        '/signals?category=AIE&tools=eslint&page=1&pageSize=8',
+    );
+    assert.equal(appliedCatalogUrl({}, 24), '/signals?category=all&page=1&pageSize=24');
+});
+
+test('malformed pagination query values fall back to safe defaults', () => {
+    for (const value of ['0', '-1', '1.5', '001', '10001', 'abc', ['1', '2']]) {
+        assert.equal(resolveCatalogPagination({ page: value }).page, 1);
+    }
+    for (const value of ['0', '13', 'abc', ['8', '12']]) {
+        assert.equal(resolveCatalogPagination({ pageSize: value }).pageSize, 12);
+    }
+    assert.deepEqual(resolveCatalogPagination({}), { page: 1, pageSize: 12 });
+    assert.deepEqual(resolveCatalogPagination({ page: '7', pageSize: '24' }), { page: 7, pageSize: 24 });
 });
