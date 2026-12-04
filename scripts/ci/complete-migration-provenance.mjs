@@ -18,9 +18,7 @@ const missing = [];
 
 for (let agent = 1; agent <= 8; agent++) {
     const id = String(agent).padStart(2, '0');
-    const manifest = JSON.parse(
-        await readFile(join(repo, 'docs/signal-migration', 'agent-' + id + '.json'), 'utf8'),
-    );
+    const manifest = JSON.parse(await readFile(join(repo, 'docs/signal-migration', 'agent-' + id + '.json'), 'utf8'));
     for (const sourcePath of manifest.sources) {
         const target = sourcePath.replace(/^signals\//, 'db-migrations/signals/').replace(/\.md$/, '.ts');
         const notePath = join(repo, target.replace(/\.ts$/, '.notes.md'));
