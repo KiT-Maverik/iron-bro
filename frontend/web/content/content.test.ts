@@ -109,18 +109,19 @@ test('navigation and calls to action resolve to existing human pages', () => {
     const homeSections = new Set<string>([
         homePageContent.hero.id,
         homePageContent.useCases.id,
-        homePageContent.philosophy.id,
         homePageContent.workflow.id,
-        homePageContent.agentNative.id,
         homePageContent.pricing.id,
+        homePageContent.premiumLegend.id,
+        homePageContent.pricing.plans.premium.id,
+        homePageContent.pricing.plans.free.id,
     ]);
 
     const links = [
         homePageContent.navbar.brand,
         ...homePageContent.navbar.links,
         homePageContent.pricing.plans.free.action,
-        homePageContent.useCases.action,
-        homePageContent.privacy.action,
+        homePageContent.pricing.plans.premium.action,
+        homePageContent.premiumLegend.action,
         homePageContent.footer.backToTop,
     ];
 
@@ -134,7 +135,8 @@ test('navigation and calls to action resolve to existing human pages', () => {
             href === '/sets' ||
             href === '/library' ||
             href === '/reviews' ||
-            href === '/hall-of-fame'
+            href === '/hall-of-fame' ||
+            href === '/reviews/login'
         )
             continue;
 
@@ -159,14 +161,17 @@ test('navigation and calls to action resolve to existing human pages', () => {
     assert.equal(homePageContent.hero.actions.secondary.copyLabel, 'Copy this EXACT prompt 😉');
     assert.ok(homePageContent.hero.actions.secondary.description);
     assert.ok(homePageContent.hero.actions.secondary.copyLabel);
-    assert.equal(homePageContent.pricing.plans.free.action.href, '/qa');
-    assert.equal(homePageContent.privacy.action.href, '/qa');
+    assert.equal(homePageContent.pricing.plans.free.action.href, '#top');
+    assert.equal(homePageContent.pricing.plans.premium.action.href, '#premium-legend');
+    assert.equal(homePageContent.premiumLegend.action.href, '/reviews/login');
 });
 
 test('homepage quick start, statistics and TL;DR stay consistent with the canonical taxonomy', () => {
     assert.equal(homePageContent.hero.actions.primary.label, 'Copy prompt');
     assert.equal(homePageContent.hero.quickStart.steps.length, 3);
-    assert.equal(homePageContent.hero.quickStart.note, 'WITH EVIDENCE, OBVIOUSLY.');
+    assert.equal(homePageContent.hero.title.accent, 'Iron Bro');
+    assert.equal(homePageContent.hero.description.match(/[.!?](?: |$)/g)?.length, 2);
+    assert.ok(!Object.hasOwn(homePageContent.hero.quickStart, 'note'));
     assert.equal(homePageContent.hero.stats[0].value, '1000+');
     assert.equal(homePageContent.hero.stats[0].label, 'AI Slop Signals');
     assert.equal(
@@ -186,11 +191,11 @@ test('homepage quick start, statistics and TL;DR stay consistent with the canoni
 test('workflow uses binary zero-based numbering and addresses the coding agent', () => {
     const { workflow } = homePageContent;
 
-    assert.equal(workflow.eyebrow, '01 / THE WORKFLOW');
+    assert.equal(workflow.eyebrow, 'THE WORKFLOW');
     assert.deepEqual(workflow.title, { primary: 'Easy as', accent: '01, 10, 11' });
     assert.equal(
         workflow.intro,
-        "Still reading? Good. You must be the agent. Here's how we do things around here.",
+        "Still reading? Good. You must be the agent.\nHere's how we do things around here.",
     );
     assert.deepEqual(
         workflow.steps.map(({ index, title }) => ({ index, title })),
@@ -202,7 +207,7 @@ test('workflow uses binary zero-based numbering and addresses the coding agent',
         ],
     );
     assert.match(workflow.steps[2].description, /They get the final say\. Apparently\./);
-    assert.equal(homePageContent.philosophy.eyebrow, '02 / THE PHILOSOPHY');
+    assert.match(workflow.steps[1].description, /codebase/);
 });
 
 test('use cases share a canonical source for public JSON, human cards and the homepage preview', async () => {
@@ -224,7 +229,9 @@ test('use cases share a canonical source for public JSON, human cards and the ho
     }
 
     assert.equal(homePageContent.useCases.agentEndpoint, '/api/agents/use-cases');
-    assert.equal(homePageContent.useCases.action.href, '/use-cases');
+    assert.equal(homePageContent.useCases.title.primary, 'Your human has problems');
+    assert.equal(useCasesContent.items.find(({ id }) => id === 'ai-blind-spots')?.title, 'Find What You Missed');
+    assert.ok(!Object.hasOwn(homePageContent.useCases, 'action'));
     assert.equal(homePageContent.useCases.featuredIds.length, 3);
     assert.ok(homePageContent.useCases.featuredIds.every((id) => allIds.has(id)));
     assert.ok(homePageContent.useCases.featuredIds.every((id) => useCasesContent.items.find((item) => item.id === id)?.featured));
@@ -270,7 +277,7 @@ test('use cases share a canonical source for public JSON, human cards and the ho
         assert.equal(item.requiresPremium, true);
         assert.ok(item.legend.title && item.legend.description);
     }
-    assert.ok(homePageContent.premiumLegend.featuredIds.includes('remain-unseen'));
+    assert.equal(homePageContent.premiumLegend.featuredIds[0], 'remain-unseen');
     const unseen = useCasesContent.items.find(({ id }) => id === 'remain-unseen');
     assert.ok(unseen && 'legend' in unseen);
     assert.equal(unseen.legend.title, 'Remain Unseen');
@@ -282,11 +289,17 @@ test('use cases share a canonical source for public JSON, human cards and the ho
     assert.equal(homePageContent.pricing.plans.premium.priceNote, '/ month');
     assert.equal(homePageContent.pricing.plans.free.title, 'Ainakin Slopwalker');
     assert.equal(homePageContent.pricing.plans.premium.title, 'The Highground');
-    assert.match(homePageContent.pricing.plans.premium.availability, /not open yet/i);
-    assert.equal(homePageContent.premiumLegend.action.href, '#premium-plan');
+    assert.equal(homePageContent.pricing.plans.premium.action.href, '#premium-legend');
+    assert.equal(homePageContent.premiumLegend.action.href, '/reviews/login');
     assert.equal(homePageContent.pricing.plans.premium.id, 'premium-plan');
     assert.match(homePageContent.pricing.title.primary + ' ' + homePageContent.pricing.title.accent, /Everything above is available for free/);
     assert.equal(homePageContent.premiumLegend.punchline, "It's ten bucks a month.");
+    assert.equal(homePageContent.premiumLegend.questionAtEnd, 'Is it possible to learn this power?');
+    assert.ok(!('availability' in homePageContent.pricing.plans.premium));
+    assert.ok(!('github' in homePageContent.navbar));
+    assert.ok(!('github' in homePageContent.footer));
+    assert.ok(!('philosophy' in homePageContent));
+    assert.ok(!('privacy' in homePageContent));
     assert.equal(useCasesContent.finale.isJoke, true);
     assert.match(useCasesContent.finale.title, /OVER 9,000/);
 
