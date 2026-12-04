@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect } from 'react';
+import { keepPreviousData } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
 import { useListSignals } from '@iron-bro/api-hooks/endpoints/visitor/signals';
@@ -40,9 +41,13 @@ export function SignalCatalog({ filters, pagination, allCategories, backQuery, c
         signals,
         totalCount,
         listSignals: query,
-    } = useListSignals({ ...filters, limit: pageSize, page });
+    } = useListSignals(
+        { ...filters, limit: pageSize, page },
+        { placeholderData: keepPreviousData },
+    );
 
     const totalPages = totalCount === null ? null : catalogPageCount(totalCount, pageSize);
+    const filterKey = catalogSearchQuery(filters, allCategories);
 
     const pageUrl = useCallback(
         (nextPage: number, nextPageSize: CatalogPageSize = pageSize) =>
@@ -72,7 +77,7 @@ export function SignalCatalog({ filters, pagination, allCategories, backQuery, c
 
     return (
         <div className={styles.catalogLayout}>
-            <SignalFilters filters={filters} categories={categories} pageSize={pageSize} />
+            <SignalFilters key={filterKey} filters={filters} categories={categories} pageSize={pageSize} />
             <SignalList
                 selectionName={selectionName}
                 signals={signals}
