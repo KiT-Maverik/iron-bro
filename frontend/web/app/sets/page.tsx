@@ -3,13 +3,16 @@ import { connection } from 'next/server';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { createApiQueryClient } from '@iron-bro/api-hooks/query-client';
 import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
+import { PaginationPage_Schema, PaginationPageSize_Schema } from '@iron-bro/contracts/api';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
 import { PageHeader } from '../_components/PageHeader';
-import { browserMocksEnabled, serverCatalogOptions } from '../../seo/serverCatalog';
+import { browserMocksEnabled, serverCatalogListOptions } from '../../seo/serverCatalog';
 import { getSiteOrigin } from '../../seo/siteOrigin';
 import { SignalSetsList } from './SignalSetsList';
+import { SignalSetsDirectory } from './SignalSetsDirectory';
 import siteStyles from '../page.module.css';
 import styles from '../signals/signals.module.css';
+import setStyles from './sets.module.css';
 
 export const metadata: Metadata = {
     title: 'Signal sets — Iron Bro',
@@ -17,13 +20,25 @@ export const metadata: Metadata = {
     ...(getSiteOrigin() ? { alternates: { canonical: '/sets' } } : {}),
 };
 
-export default async function SetsPage() {
-    // Exclude API-backed catalog from build-time prerendering; public GETs still have a 5-minute data cache.
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function SetsPage({ searchParams }: Props) {
     await connection();
-    let listing = <SignalSetsList />;
+    const params = await searchParams;
+    const pageSize = PaginationPageSize_Schema.parse(params.pageSize);
+    const parsedPage =
+        typeof params.page === 'string' && /^[1-9]\d*$/.test(params.page)
+            ? PaginationPage_Schema.safeParse(params.page)
+            : null;
+    const page = parsedPage?.success ? parsedPage.data : 1;
+
+    let listing = <SignalSetsList page={page} pageSize={pageSize} />;
     if (!browserMocksEnabled) {
         const queryClient = createApiQueryClient();
-        await queryClient.fetchQuery({ ...publicQueryOptions.sets(serverCatalogOptions), retry: false });
+        await queryClient.fetchQuery({
+            ...publicQueryOptions.sets(serverCatalogListOptions, { limit: pageSize, page }),
+            retry: false,
+        });
         listing = <HydrationBoundary state={dehydrate(queryClient)}>{listing}</HydrationBoundary>;
     }
     return (
@@ -33,15 +48,20 @@ export default async function SetsPage() {
                 <div className={siteStyles.container}>
                     <PageHeader
                         className={styles.intro}
-                        eyebrow="ENGINEERING INTELLIGENCE / SIGNAL SETS"
+                        breadcrumbs={[{ text: 'Iron Bro', href: '/' }, { text: 'Signal Sets' }]}
                         title={
                             <>
-                                Curated <span>signal sets.</span>
+                                <span>Curated</span> Signal Sets
                             </>
                         }
-                        description="Browse themed selections from the catalog—books, refactoring techniques, design patterns or industry research. Sets span multiple engineering domains."
+                        description={
+                            <>
+                                Engineering’s best ideas. At your agent’s disposal.
+                                <span className={setStyles.heroUpdate}>Iron Bro keeps them up to date.</span>
+                            </>
+                        }
                     />
-                    {listing}
+                    <SignalSetsDirectory>{listing}</SignalSetsDirectory>
                 </div>
             </main>
             <SiteFooter />

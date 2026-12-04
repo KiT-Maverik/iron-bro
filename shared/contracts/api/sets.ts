@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import { PublicSignalSummary_Schema } from './signals/common';
+import { PagePaginationQuery_Schema } from './pagination';
 import { signalConstraints } from '@iron-bro/db/safe';
 
-/** Public identity only: membership arrays are not duplicated in list responses. */
+/** Public identity: membership arrays are not duplicated in list responses. */
 export const SignalSetSummary_Schema = z
     .object({
         id: z.uuid(),
@@ -15,9 +16,25 @@ export const SignalSetSummary_Schema = z
     })
     .strict();
 
+/** The directory has bounded pages; all facets are derived from current membership. */
+export const ListSignalSets_Input_Schema = PagePaginationQuery_Schema;
+export const SignalSetDirectoryEntry_Schema = SignalSetSummary_Schema.safeExtend({
+    signalCount: z.number().int().nonnegative(),
+    categories: z.array(z.string().min(1)),
+    areas: z.array(z.string().min(1)),
+    architectureStyles: z.array(z.string().min(1)),
+    languages: z.array(z.string().min(1)),
+    frameworks: z.array(z.string().min(1)),
+    runtimes: z.array(z.string().min(1)),
+    ecosystems: z.array(z.string().min(1)),
+    tools: z.array(z.string().min(1)),
+    agentEnvironments: z.array(z.string().min(1)),
+}).strict();
+
 export const ListSignalSets_Output_Schema = z
     .object({
-        sets: z.array(SignalSetSummary_Schema),
+        sets: z.array(SignalSetDirectoryEntry_Schema),
+        totalCount: z.number().int().nonnegative(),
     })
     .strict();
 
@@ -53,4 +70,6 @@ export type GetSignalSet_Input = z.infer<typeof GetSignalSet_Input_Schema>;
 export type GetSignalSet_Output = z.infer<typeof GetSignalSet_Output_Schema>;
 
 export type SignalSetSummary = z.infer<typeof SignalSetSummary_Schema>;
+export type SignalSetDirectoryEntry = z.infer<typeof SignalSetDirectoryEntry_Schema>;
+export type ListSignalSets_Input = z.input<typeof ListSignalSets_Input_Schema>;
 export type ListSignalSets_Output = z.output<typeof ListSignalSets_Output_Schema>;

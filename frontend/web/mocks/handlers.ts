@@ -9,6 +9,7 @@ import {
     PublicCatalogListSignals_Output_Schema,
     makeListCursor,
     parseListCursor,
+    ListSignalSets_Input_Schema,
     ListSignalSets_Output_Schema,
     GetSignalSet_Output_Schema,
     PublicSignalSummary_Schema,
@@ -83,7 +84,7 @@ export const signalHandlers = [
             : HttpResponse.json({ code: 'BOOK_NOT_FOUND', message: 'Book not found' }, { status: 404 }),
     ),
     http.get(`${setsEndpoint}/:id/analytics`, ({ params }) => {
-        const set = mockSignalSets.find((item) => item.id === params.id);
+        const set = mockSignalSets.find((item) => item.id === params.id || item.slug === params.id);
         if (!set) return HttpResponse.json({ code: 'SET_NOT_FOUND', message: 'Signal set not found' }, { status: 404 });
         return HttpResponse.json(
             GetSignalSetAnalytics_Output_Schema.parse({
@@ -100,7 +101,7 @@ export const signalHandlers = [
         );
     }),
     http.get(`${setsEndpoint}/:id`, ({ params }) => {
-        const set = mockSignalSets.find((item) => item.id === params.id || item.slug === params.id);
+        const set = mockSignalSets.find((item) => item.id === params.id);
         if (!set) return HttpResponse.json({ code: 'SET_NOT_FOUND', message: 'Signal set not found' }, { status: 404 });
         const signals = mockSignals
             .filter((s) => set.signalIds.includes(s.id))
@@ -120,13 +121,53 @@ export const signalHandlers = [
             }),
         );
     }),
-    http.get(setsEndpoint, () =>
-        HttpResponse.json(
+    http.get(setsEndpoint, ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        if ([...new Set(params.keys())].some((key) => params.getAll(key).length > 1)) {
+            return HttpResponse.json(
+                { code: 'INVALID_ARGUMENTS', message: 'Invalid signal set pagination' },
+                { status: 400 },
+            );
+        }
+        const parsed = ListSignalSets_Input_Schema.safeParse(Object.fromEntries(params));
+        if (!parsed.success) {
+            return HttpResponse.json(
+                { code: 'INVALID_ARGUMENTS', message: 'Invalid signal set pagination' },
+                { status: 400 },
+            );
+        }
+        const { limit, page = 1 } = parsed.data;
+        const entries = mockSignalSets
+            .map((set) => {
+                const members = mockSignals.filter((signal) => set.signalIds.includes(signal.id));
+                const unique = (items: string[]) => [...new Set(items)].sort();
+                const facet = (key: (typeof catalogFacetKeys)[number]) =>
+                    unique(members.flatMap((signal) => [...signal[key]]));
+                return {
+                    id: set.id,
+                    slug: set.slug,
+                    name: set.name,
+                    description: set.description,
+                    signalCount: members.length,
+                    categories: unique(members.map((signal) => signal.category)),
+                    areas: unique(members.flatMap((signal) => [...signal.areas])),
+                    architectureStyles: facet('architectureStyles'),
+                    languages: facet('languages'),
+                    frameworks: facet('frameworks'),
+                    runtimes: facet('runtimes'),
+                    ecosystems: facet('ecosystems'),
+                    tools: facet('tools'),
+                    agentEnvironments: facet('agentEnvironments'),
+                };
+            })
+            .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+        return HttpResponse.json(
             ListSignalSets_Output_Schema.parse({
-                sets: mockSignalSets.map(({ id, slug, name, description }) => ({ id, slug, name, description })),
+                sets: entries.slice((page - 1) * limit, page * limit),
+                totalCount: entries.length,
             }),
-        ),
-    ),
+        );
+    }),
     http.get(listEndpoint, ({ request }) => {
         const params = new URL(request.url).searchParams;
         // Match the strict backend contract rather than silently accepting duplicate parameters.

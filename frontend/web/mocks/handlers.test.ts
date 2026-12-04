@@ -107,7 +107,16 @@ test('dev Hall of Fame mocks do not fabricate names or attribution', async () =>
 test('curated sets list identities and descriptions, and set filtering spans categories', async () => {
     const response = await listSignalSets(options);
     assert.equal(response.sets[0]?.id, '00000000-0000-4000-8000-000000000044');
-    assert.deepEqual(Object.keys(response.sets[0]).sort(), ['description', 'id', 'name', 'slug']);
+    assert.equal(response.totalCount, 1);
+    assert.equal(response.sets[0]?.signalCount, 2);
+    assert.ok(response.sets[0]?.areas.length);
+    assert.ok(response.sets[0]?.categories.length);
+    assert.ok(response.sets[0]?.languages.length);
+    const emptyPage = await listSignalSets(options, { limit: 4, page: 2 });
+    assert.deepEqual(emptyPage.sets, []);
+    assert.equal(emptyPage.totalCount, 1);
+    const duplicate = await fetch(new URL('/api/visitor/sets?page=1&page=2', apiOrigin));
+    assert.equal(duplicate.status, 400);
     const page = await listSignals({ setId: '00000000-0000-4000-8000-000000000044' }, options);
     assert.equal(page.signals.length, 2);
     const category = page.signals[0].category;

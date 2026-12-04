@@ -1,0 +1,170 @@
+/* Directory-only card detail; base layout and pagination reuse Signals catalog styles. */
+.card {
+    min-width: 0;
+    text-decoration: none;
+}
+
+.heroUpdate {
+    display: block;
+}
+
+.cardHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 0;
+}
+
+.cardHeader h3 {
+    min-width: 0;
+    margin: 0;
+    color: #edf3ec;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.card:hover h3,
+.card:focus-visible h3 {
+    color: #c2fa89;
+}
+
+.card > p {
+    margin: 12px 0 0;
+}
+
+.count {
+    display: inline-block;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding-top: 4px;
+    font:
+        750 12px/1.5 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+    color: #c2fa89;
+}
+
+.coverage {
+    display: grid;
+    margin: 18px 0 0;
+    min-width: 0;
+}
+
+.facet {
+    min-width: 0;
+}
+
+.facet + .facet {
+    border-top: 1px solid rgba(211, 230, 216, 0.15);
+    margin-top: 15px;
+    padding-top: 15px;
+}
+
+/* Show only one line per facet. All chips stay accessible by horizontal scrolling. */
+.facetTags {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(194, 250, 137, 0.35) transparent;
+}
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    padding: 5px 8px;
+    border: 1px solid rgba(194, 250, 137, 0.23);
+    border-radius: 4px;
+    background: rgba(194, 250, 137, 0.06);
+    color: #c3d9bb;
+    font:
+        600 11px/1.4 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+    white-space: nowrap;
+}
+
+/* Sidebar type controls share the selected-state visual language of SidebarCard links. */
+.verticalOptions {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+}
+
+.typeOption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 40px;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: #b7cdb5;
+    font-size: 14px;
+    line-height: 1.45;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease;
+}
+
+.typeOption:hover {
+    color: #c2fa89;
+    background: rgba(194, 250, 137, 0.07);
+}
+
+.typeOption[aria-pressed='true'] {
+    color: #c2fa89;
+    background: #20332a;
+    border-color: #527552;
+}
+
+.typeOption:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+
+.deselectIcon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    opacity: 0;
+    transition: opacity 160ms ease;
+}
+
+.deselectIcon svg {
+    display: block;
+    width: 15px;
+    height: 15px;
+}
+
+.typeOption[aria-pressed='true']:hover .deselectIcon,
+.typeOption[aria-pressed='true']:focus-visible .deselectIcon {
+    opacity: 1;
+}
+
+.filterActions {
+    display: grid;
+    gap: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .typeOption,
+    .deselectIcon {
+        transition: none;
+    }
+}
