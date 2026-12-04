@@ -42,7 +42,7 @@ export const homePageContent = {
         eyebrow: 'FOR MEATBAGS WITH NLAW',
         title: { primary: 'Turn your AI into', accent: 'Iron Bro' },
         description:
-            'Iron Bro equips your coding agent with context-aware engineering signals. Your agent checks the code for real risks and brings you evidence to judge.',
+            'Iron Bro equips your coding agent with cutting-edge AI slop signals to uncover engineering problems it might otherwise miss. Your agent investigates the codebase, brings you the evidence, and you deliver the verdict.',
         actions: {
             primary: {
                 kind: 'copy-agent-prompt',
@@ -74,26 +74,26 @@ export const homePageContent = {
             { value: 'AI Native', label: 'API & MCP for Iron Bros' },
         ],
         preview: {
-            ariaLabel: 'Illustrative agent review example',
+            ariaLabel: 'Illustrative review featuring Iron Bro signal AI-021; the finding is hypothetical',
             windowLabel: 'agent / review-session',
             note: 'ILLUSTRATION',
             invocation: {
                 tool: 'get_signals',
-                argument: 'category: "TST"',
+                argument: 'category: "AIE"',
             },
-            caption: '01 / CONTEXT-AWARE SIGNAL',
+            caption: '01 / FROM THE IRON BRO SIGNAL CATALOG',
             example: {
-                tags: ['REVIEW HINT', 'TESTING'],
-                title: 'Are your tests protecting behavior—or just implementation?',
+                tags: ['AI-021 / SIGNAL', 'SECURITY · RAG'],
+                title: 'RAG Index Lifecycle Omits Source Revocation Propagation',
                 description:
-                    'Investigate brittle assertions and incidental details. Confirm what your project actually needs to guarantee.',
+                    'When a document is deleted or access is revoked, derived vector chunks and caches may remain accessible if those changes are not propagated.',
             },
             steps: [
-                { symbol: '✓', label: 'Inspect code and exceptions' },
-                { symbol: '✓', label: 'Present evidence to owner' },
-                { symbol: '○', label: 'Report outcome (or withhold)' },
+                { symbol: '✓', label: 'Source document access revoked' },
+                { symbol: '✓', label: 'Vector chunks still returned without access checks' },
+                { symbol: '!', label: 'FINDING · Revoked content may be exposed' },
             ],
-            footer: 'A signal is a question, not a verdict.',
+            footer: 'Example finding, not a verified incident.',
         },
     },
     tldr: {
