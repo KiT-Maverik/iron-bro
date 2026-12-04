@@ -192,7 +192,7 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
                             {signals.map((signal) => (
                                 <Link
                                     className={styles.signalCard}
-                                    href={'/signals/' + encodeURIComponent(signal.id) + '?' + backQuery}
+                                    href={'/signals/' + encodeURIComponent(signal.slug)}
                                     key={signal.id}
                                 >
                                     <div className={styles.signalMeta}>
