@@ -20,14 +20,13 @@ export const useCasesContent = {
             id: 'no-review-brief',
             index: '01',
             requiresPremium: false,
-            title: 'No brief? No problem',
-            hook: 'Your human said "Review my code." Brilliantly specific.',
+            title: 'Vague Review Requests',
+            hook: '"Review my code. Make no mistakes." Brilliantly specific.',
             challenge:
                 "Not every repository owner understands the implementation well enough to write an expert-level code review brief. A vague instruction can leave the agent guessing which standards to apply.",
             approach:
                 'Describe the project stack, architecture, and review context. Use those characteristics to retrieve a focused batch of relevant engineering signals and investigate the actual code.',
-            value:
-                "Turn a vague request into concrete engineering questions without requiring the human to invent an expert's checklist.",
+            value: 'Turn vague instructions into focused investigations of specific engineering problems.',
             featured: true,
         },
         {
@@ -65,13 +64,14 @@ export const useCasesContent = {
             id: 'engineering-publications',
             index: '04',
             requiresPremium: false,
-            title: 'FAANG Review',
-            hook: 'Big Tech publishes the wisdom. We turn it into review signals.',
+            title: 'Lack of Expertise',
+            hook: "Your human can't be an expert in everything. Neither should he have to be.",
             challenge:
-                'Good review ideas are scattered across books, standards, and technical publications. Your human should not need to memorize an entire engineering library before asking for a review.',
+                'Specialized engineering knowledge is spread across books, standards, technical publications, and practical experience. Your human should not need to master every discipline to ask for a useful review.',
             approach:
-                'We scout public engineering publications from industry leaders, extract actionable insights, and curate them into thematic Signal Sets. Your agent can investigate those insights in your own codebase.',
-            value: 'Bring recognizable engineering perspectives into a focused review without turning their guidance into unquestionable rules.',
+                'Use the curated catalog and Signal Sets to bring relevant insights from engineering publications, books, standards, and community experience into the current codebase. Investigate each signal rather than accepting it as a universal rule.',
+            value:
+                'Bring engineering knowledge from industry-leading publications, books, standards, and community experience into his codebase.',
             featured: true,
         },
         {
@@ -124,14 +124,14 @@ export const useCasesContent = {
             id: 'ai-blind-spots',
             index: '08',
             requiresPremium: false,
-            title: 'Find What You Missed',
-            hook: "You're confident. That's adorable.",
+            title: 'Unknown Unknowns',
+            hook: "He can't ask you to find a problem he doesn't know exists.",
             challenge:
-                'An agent may keep returning to familiar review topics while never asking about entire classes of engineering risks.',
+                'Your human cannot ask you to investigate engineering risks he does not know exist. Familiar review prompts and habitual agent checklists may leave important classes of problems unexplored.',
             approach:
-                'Use the public catalog to explore relevant engineering signals across architecture, security, tests, performance, and other areas that might not emerge from the original prompt.',
+                'Explore relevant public engineering signals beyond the questions your human already knows to ask, investigate their applicability to the codebase, and follow the evidence. Premium Smart Sampling is not required.',
             value:
-                'Discover concrete review questions your AI might otherwise overlook, without requiring Premium sampling.',
+                "Explore engineering risks beyond your human's knowledge and your habitual review patterns.",
             featured: true,
         },
         {
