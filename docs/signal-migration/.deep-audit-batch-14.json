@@ -1,0 +1,165 @@
+{
+  "rows": [
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-prototype.ts",
+      "slug": "refactoring-guru-design-patterns-prototype",
+      "type": "article",
+      "title": "Refactoring.Guru — Prototype",
+      "url": "https://refactoring.guru/design-patterns/prototype",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-proxy.ts",
+      "slug": "refactoring-guru-design-patterns-proxy",
+      "type": "article",
+      "title": "Refactoring.Guru — Proxy",
+      "url": "https://refactoring.guru/design-patterns/proxy",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-singleton.ts",
+      "slug": "refactoring-guru-design-patterns-singleton",
+      "type": "article",
+      "title": "Refactoring.Guru — Singleton",
+      "url": "https://refactoring.guru/design-patterns/singleton",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-state.ts",
+      "slug": "refactoring-guru-design-patterns-state",
+      "type": "article",
+      "title": "Refactoring.Guru — State",
+      "url": "https://refactoring.guru/design-patterns/state",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-strategy.ts",
+      "slug": "refactoring-guru-design-patterns-strategy",
+      "type": "article",
+      "title": "Refactoring.Guru — Strategy",
+      "url": "https://refactoring.guru/design-patterns/strategy",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-template-method.ts",
+      "slug": "refactoring-guru-design-patterns-template-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Template Method",
+      "url": "https://refactoring.guru/design-patterns/template-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-visitor.ts",
+      "slug": "refactoring-guru-design-patterns-visitor",
+      "type": "article",
+      "title": "Refactoring.Guru — Visitor",
+      "url": "https://refactoring.guru/design-patterns/visitor",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-encapsulate-collection.ts",
+      "slug": "refactoring-guru-encapsulate-collection",
+      "type": "article",
+      "title": "Refactoring.Guru — Encapsulate Collection",
+      "url": "https://refactoring.guru/encapsulate-collection",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-encapsulate-field.ts",
+      "slug": "refactoring-guru-encapsulate-field",
+      "type": "article",
+      "title": "Refactoring.Guru — Encapsulate Field",
+      "url": "https://refactoring.guru/encapsulate-field",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-extract-class.ts",
+      "slug": "refactoring-guru-extract-class",
+      "type": "article",
+      "title": "Refactoring.Guru — Extract Class",
+      "url": "https://refactoring.guru/extract-class",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-extract-interface.ts",
+      "slug": "refactoring-guru-extract-interface",
+      "type": "article",
+      "title": "Refactoring.Guru — Extract Interface",
+      "url": "https://refactoring.guru/extract-interface",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-extract-method.ts",
+      "slug": "refactoring-guru-extract-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Extract Method",
+      "url": "https://refactoring.guru/extract-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-extract-superclass.ts",
+      "slug": "refactoring-guru-extract-superclass",
+      "type": "article",
+      "title": "Refactoring.Guru — Extract Superclass",
+      "url": "https://refactoring.guru/extract-superclass",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-extract-subclass.ts",
+      "slug": "refactoring-guru-extract-subclass",
+      "type": "article",
+      "title": "Refactoring.Guru — Extract Subclass",
+      "url": "https://refactoring.guru/extract-subclass",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-extract-variable.ts",
+      "slug": "refactoring-guru-extract-variable",
+      "type": "article",
+      "title": "Refactoring.Guru — Extract Variable",
+      "url": "https://refactoring.guru/extract-variable",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-form-template-method.ts",
+      "slug": "refactoring-guru-form-template-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Form Template Method",
+      "url": "https://refactoring.guru/form-template-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    }
+  ],
+  "errs": []
+}
