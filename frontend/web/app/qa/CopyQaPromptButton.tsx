@@ -26,7 +26,10 @@ export function CopyQaPromptButton() {
             <button type="button" className={styles.copyButton} onClick={() => void copyPrompt()}>
                 {status === 'copied' ? 'Copied!' : 'Copy prompt'}
             </button>
-            <p className={styles.copyNote}>Don't want to read?<span>You talk with your agent</span></p>
+            <div className={styles.copyNote}>
+                <p>Don't want to read?</p>
+                <p>You talk with your agent</p>
+            </div>
             {status === 'copied' && <p className={styles.copyStatus} role="status">Prompt copied to clipboard.</p>}
             {status === 'failed' && manualPrompt && (
                 <div className={styles.copyFallback}>
