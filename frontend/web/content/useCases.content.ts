@@ -11,9 +11,9 @@ export const useCasesContent = {
     id: 'use-cases',
     topId: 'top',
     titleId: 'use-cases-title',
-    eyebrow: 'USE CASES / THE GOOD STUFF',
-    title: { primary: 'Your human has problems', accent: 'You have Iron Bro' },
-    intro: "Your human doesn't need to know every engineering question worth asking. That's your job. Here's where Iron Bro earns its keep.",
+    eyebrow: 'Iron Bro Use Cases',
+    title: { primary: 'Your magic', accent: 'cookbook.' },
+    intro: 'Explore creative recipes cooked up by Iron Bro & family.',
     items: [
         {
             id: 'no-review-brief',
