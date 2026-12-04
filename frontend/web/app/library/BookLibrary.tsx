@@ -2,11 +2,13 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useListBooks } from '@iron-bro/api-hooks/endpoints/visitor';
+import { useListBooks, useListSignalSets } from '@iron-bro/api-hooks/endpoints/visitor';
 import styles from './library.module.css';
 
 export function BookLibrary() {
     const { books, listBooks: query } = useListBooks();
+    const { sets } = useListSignalSets();
+    const slugsBySetId = new Map(sets.map((set) => [set.id, set.slug]));
     const [search, setSearch] = useState('');
     const [sort, setSort] = useState<'title' | 'newest'>('title');
     const visible = useMemo(
@@ -76,7 +78,7 @@ export function BookLibrary() {
                                     <Link href={`/library/${encodeURIComponent(book.slug)}`}>{book.title}</Link>
                                 </h2>
                                 <p>{book.authors.join(', ')}</p>
-                                <Link className={styles.action} href={`/sets/${encodeURIComponent(book.signalSetId)}`}>
+                                <Link className={styles.action} href={`/sets/${encodeURIComponent(slugsBySetId.get(book.signalSetId) ?? book.signalSetId)}`}>
                                     Explore signal set ↗
                                 </Link>
                             </div>
