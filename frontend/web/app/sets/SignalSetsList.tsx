@@ -66,10 +66,7 @@ export function SignalSetsList({ page, pageSize, kind }: Props) {
         })),
     });
     const fullyLoaded = firstFullPage.isSuccess && otherPages.every((result) => result.isSuccess);
-    const allSets = [
-        ...(firstFullPage.data?.sets ?? []),
-        ...otherPages.flatMap((result) => result.data?.sets ?? []),
-    ];
+    const allSets = [...(firstFullPage.data?.sets ?? []), ...otherPages.flatMap((result) => result.data?.sets ?? [])];
     const matching = fullyLoaded ? allSets.filter((set) => signalSetKind(set.slug) === kind) : [];
     const sets = byType ? matching.slice((page - 1) * pageSize, page * pageSize) : listing.sets;
     const totalCount = byType ? (fullyLoaded ? matching.length : null) : listing.totalCount;

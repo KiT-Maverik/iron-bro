@@ -53,9 +53,4 @@ for (let index = 0; index < changed.length; index += 100) {
         failures += 1;
     }
 }
-if (failures) {
-    // Temporary diagnostic: print Prettier's exact fix diff for the remaining failing file.
-    spawnSync(prettier, ['--write', 'frontend/web/app/sets/SignalSetsList.tsx'], { cwd: root, stdio: 'inherit' });
-    spawnSync('git', ['diff', '--', 'frontend/web/app/sets/SignalSetsList.tsx'], { cwd: root, stdio: 'inherit' });
-    process.exitCode = 1;
-}
+if (failures) process.exitCode = 1;
