@@ -172,7 +172,7 @@ test('homepage quick start, statistics and TL;DR stay consistent with the canoni
     assert.deepEqual(homePageContent.hero.quickStart.steps, [
         { number: '01', label: 'Copy the prompt' },
         { number: '02', label: 'Feed it to your agent' },
-        { number: '03', label: 'Let your AI explain' },
+        { number: '03', label: 'Hear why Iron Bro kicks ass' },
     ]);
     assert.equal(
         homePageContent.hero.quickStart.description,
