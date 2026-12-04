@@ -20,6 +20,10 @@ test('list route rejects missing/invalid filters before database access', async 
         '?category=EFC&cursor=v1.malformed',
         '?category=EFC&languages=typescript&languages=python',
         '?category=EFC&frameworks=',
+        '?category=EFC&page=0',
+        '?category=EFC&page=-4',
+        '?category=EFC&page=abc',
+        '?category=EFC&page=2&page=3',
     ]) {
         const response = await supertest(createApp()).get(path + query);
         assert.equal(response.status, 400, query);
