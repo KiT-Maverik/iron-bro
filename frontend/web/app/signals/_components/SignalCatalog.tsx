@@ -121,7 +121,23 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
 
     function facetDropdown(key: CatalogFacetKey, label: string) {
         const options: FilterOption[] = [
-            { value: 'all', label: 'All' },
+            {
+                value: 'all',
+                label:
+                    key === 'languages'
+                        ? 'All languages'
+                        : key === 'frameworks'
+                          ? 'All frameworks'
+                          : key === 'architectureStyles'
+                            ? 'All architecture styles'
+                            : key === 'runtimes'
+                              ? 'All runtimes'
+                              : key === 'ecosystems'
+                                ? 'All ecosystems'
+                                : key === 'tools'
+                                  ? 'All tools'
+                                  : 'All agent environments',
+            },
             ...catalogFacetOptions[key].map((value) => ({ value, label: facetLabel(value) })),
         ];
         const selected = filters[key];
