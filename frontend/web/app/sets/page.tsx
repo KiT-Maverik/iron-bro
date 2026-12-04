@@ -35,10 +35,7 @@ export default async function SetsPage({ searchParams }: Props) {
     if (!browserMocksEnabled) {
         const queryClient = createApiQueryClient();
         await queryClient.fetchQuery({
-            ...publicQueryOptions.sets(serverCatalogListOptions, {
-                limit: pageSize,
-                page,
-            }),
+            ...publicQueryOptions.sets(serverCatalogListOptions, { limit: pageSize, page }),
             retry: false,
         });
         listing = <HydrationBoundary state={dehydrate(queryClient)}>{listing}</HydrationBoundary>;
@@ -58,9 +55,7 @@ export default async function SetsPage({ searchParams }: Props) {
                         }
                         description="Engineering’s best ideas. At your agent’s disposal. Iron Bro keeps them up to date."
                     />
-                    <SignalSetsDirectory>
-                        {listing}
-                    </SignalSetsDirectory>
+                    <SignalSetsDirectory>{listing}</SignalSetsDirectory>
                 </div>
             </main>
             <SiteFooter />
