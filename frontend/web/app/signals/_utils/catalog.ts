@@ -1,4 +1,4 @@
-import { ListSignals_Input_Schema, catalogFacetKeys } from '@iron-bro/contracts/api';
+import { ListSignals_Input_Schema, PaginationPage_Schema, PaginationLimit_Schema, catalogFacetKeys } from '@iron-bro/contracts/api';
 import type { CatalogFacetKey, ListSignals_Input } from '@iron-bro/contracts/api';
 import { validCategory, validArea } from './categories';
 
@@ -18,11 +18,16 @@ export type CatalogPagination = { page: number; pageSize: CatalogPageSize };
 /** Strictly resolve shareable pagination parameters, ignoring malformed URLs. */
 export function resolveCatalogPagination(params: CatalogSearchParams): CatalogPagination {
     const rawPage = params.page;
-    const page = typeof rawPage === 'string' && /^[1-9]\d*$/.test(rawPage) ? Number(rawPage) : 1;
-    const rawPageSize = typeof params.pageSize === 'string' ? Number(params.pageSize) : NaN;
+    const parsedPage =
+        typeof rawPage === 'string' && /^[1-9]\d*$/.test(rawPage)
+            ? PaginationPage_Schema.safeParse(rawPage)
+            : { success: false as const };
+    const parsedPageSize = PaginationLimit_Schema.safeParse(params.pageSize);
     return {
-        page: Number.isSafeInteger(page) && page >= 1 && page <= 10000 ? page : 1,
-        pageSize: CATALOG_PAGE_SIZES.find((size) => size === rawPageSize) ?? CATALOG_PAGE_SIZE,
+        page: parsedPage.success ? parsedPage.data : 1,
+        pageSize: parsedPageSize.success
+            ? (CATALOG_PAGE_SIZES.find((size) => size === parsedPageSize.data) ?? CATALOG_PAGE_SIZE)
+            : CATALOG_PAGE_SIZE,
     };
 }
 
