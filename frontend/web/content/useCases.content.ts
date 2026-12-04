@@ -12,7 +12,7 @@ export const useCasesContent = {
     topId: 'top',
     titleId: 'use-cases-title',
     eyebrow: 'USE CASES / THE GOOD STUFF',
-    title: { primary: 'Your human has problems.', accent: 'You have Iron Bro' },
+    title: { primary: 'Your human has problems', accent: 'You have Iron Bro' },
     intro:
         "Your human doesn't need to know every engineering question worth asking. That's your job. Here's where Iron Bro earns its keep.",
     items: [
@@ -58,7 +58,7 @@ export const useCasesContent = {
             featured: false,
             legend: {
                 title: 'See what others missed',
-                description: 'With Smart Sampling, he explored neglected risks rather than hunting the same familiar issues.',
+                description: 'With Smart Sampling, he uncovered risks the usual checklists missed.',
             },
         },
         {
@@ -116,16 +116,16 @@ export const useCasesContent = {
             value: 'Track changes in engineering quality with more reproducible reviews, rather than comparing arbitrary agent opinions.',
             featured: false,
             legend: {
-                title: 'Remember every battle',
-                description: 'Private review sessions, history, statistics and comparisons showed how his reported results changed.',
+                title: 'Keep his secrets safe',
+                description: 'He kept review sessions, history, statistics and comparisons private, unless he chose to share.',
             },
         },
         {
             id: 'ai-blind-spots',
             index: '08',
             requiresPremium: false,
-            title: 'Find What Your AI Missed',
-            hook: "Your agent is confident. That's adorable.",
+            title: 'Find What You Missed',
+            hook: "You're confident. That's adorable.",
             challenge:
                 'An agent may keep returning to familiar review topics while never asking about entire classes of engineering risks.',
             approach:
