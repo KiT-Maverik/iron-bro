@@ -328,10 +328,11 @@ test('landing cases have complete, independent copy and explicit links to their 
     assert.match(sourceBacked.approach, /actual signal definitions and supporting citations/);
     assert.match(sourceBacked.approach, /disclose the ranking basis rather than inventing one/);
     const rankings = humanById.get('trending-review-findings');
-    assert.ok(rankings && 'availability' in rankings);
-    assert.match(rankings.approach, /^Planned:/);
+    assert.ok(rankings);
+    assert.match(rankings.approach, /^Discover top findings/);
     assert.match(rankings.approach, /week, month, quarter, or year/);
-    assert.equal(rankings.availability, 'planned');
+    assert.equal(Object.hasOwn(rankings, 'availability'), false);
+    assert.doesNotMatch(rankings.approach, /planned/i);
     assert.equal(linkedIds.includes('trending-review-findings'), false);
 
     assert.equal(premiumLegends[0].title, 'Remain Unseen');

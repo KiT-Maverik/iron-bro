@@ -87,9 +87,8 @@ export const useCasesContent = {
             challenge:
                 'Searching blogs and generic best-practice lists cannot tell you which problems other Iron Bros are actually finding. A popular tip is not necessarily an effective or relevant review signal.',
             approach:
-                'Planned: discover top findings by week, month, quarter, or year using aggregated real-world review outcomes. Build statistically informed signal selections for the relevant project context, with confirmed findings, false positives, and reporting volume visible alongside rankings.',
+                'Discover top findings by week, month, quarter, or year using aggregated real-world review outcomes. Build statistically informed signal selections for the relevant project context, with confirmed findings, false positives, and reporting volume visible alongside rankings.',
             value: 'Spend less time hunting for advice across the internet and more time investigating the problems real reviews are bringing to light.',
-            availability: 'planned',
         },
         {
             id: 'repeatable-quality-reviews',

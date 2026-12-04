@@ -8,5 +8,4 @@ export type UseCase = {
     challenge: string;
     approach: string;
     value: string;
-    availability?: 'planned';
 };
