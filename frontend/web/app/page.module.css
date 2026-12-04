@@ -599,6 +599,11 @@ button.primary {
     padding: 110px 0 120px;
     scroll-margin-top: 20px;
 }
+
+/* Keep section-internal spacing, but do not add another page-end gap. */
+main > .section:last-child {
+    padding-bottom: 0;
+}
 .kicker {
     margin-bottom: 20px;
 }
@@ -884,7 +889,7 @@ button.primary {
     padding: 12px 18px;
 }
 .premiumLegend {
-    padding: 95px 0 105px;
+    padding: 95px 0 0;
     background: radial-gradient(ellipse at 50% 0%, rgba(194, 250, 137, 0.05), transparent 55%), #0b1216;
     border-block: 1px solid var(--border);
     scroll-margin-top: 20px;
@@ -1230,6 +1235,8 @@ button.primary {
     padding: 0 35px 25px 46px;
 }
 .footer {
+    /* The shared footer owns the final content-to-footer gap on every page. */
+    margin-top: var(--page-footer-content-gap);
     background: #111a1d;
     border-top: 1px solid var(--border);
 }
@@ -1398,7 +1405,7 @@ button.primary {
         grid-template-columns: 1fr;
     }
     .premiumLegend {
-        padding: 72px 0 82px;
+        padding: 72px 0 0;
     }
     .privacy {
         padding: 68px 0;
