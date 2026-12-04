@@ -12,6 +12,7 @@ test('set detail requests use a stable ID and reject unknown output', async () =
                 slug: 'my-set',
                 name: 'My set',
                 description: null,
+                type: 'other',
                 signalCount: 0,
                 categories: [],
                 areas: [],

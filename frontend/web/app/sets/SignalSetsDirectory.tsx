@@ -63,7 +63,9 @@ export function SignalSetsDirectory({
         });
     }, [filters.type, filters.category, filters.area, filters.languages, filters.frameworks]);
 
-    const hasActiveFilters = Boolean(filters.type || filters.category || filters.area || filters.languages || filters.frameworks);
+    const hasActiveFilters = Boolean(
+        filters.type || filters.category || filters.area || filters.languages || filters.frameworks,
+    );
     const isDirty = selectedType !== (filters.type ?? null) ||
         (['category', 'area', 'languages', 'frameworks'] as const).some((key) => (draft[key] || undefined) !== filters[key]);
 
