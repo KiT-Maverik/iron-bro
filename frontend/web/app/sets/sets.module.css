@@ -1,0 +1,73 @@
+/* Directory-only card detail; base layout and pagination reuse Signals catalog styles. */
+.card {
+    min-width: 0;
+    text-decoration: none;
+}
+
+.card h3 {
+    margin: 0 0 11px;
+    color: #edf3ec;
+    text-decoration: none;
+}
+
+.card:hover h3,
+.card:focus-visible h3 {
+    color: #c2fa89;
+}
+
+.card > p {
+    margin: 0 0 15px;
+}
+
+.count {
+    display: inline-block;
+    font: 750 12px/1.5 ui-monospace, Menlo, Consolas, monospace;
+    color: #c2fa89;
+}
+
+.coverage {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+    gap: 16px 26px;
+    border-top: 1px solid rgba(211, 230, 216, 0.15);
+    margin: 17px 0 0;
+    padding: 18px 0 0;
+}
+
+.facet {
+    min-width: 0;
+}
+
+.facet dt {
+    margin: 0 0 8px;
+    color: #94a999;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font: 700 10px/1.5 ui-monospace, Menlo, Consolas, monospace;
+}
+
+.facet dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    min-width: 0;
+}
+
+.tag,
+.more {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 5px 8px;
+    border: 1px solid rgba(194, 250, 137, 0.23);
+    border-radius: 4px;
+    background: rgba(194, 250, 137, 0.06);
+    color: #c3d9bb;
+    font: 600 11px/1.4 ui-monospace, Menlo, Consolas, monospace;
+    overflow-wrap: anywhere;
+}
+
+.more {
+    color: #c2fa89;
+}

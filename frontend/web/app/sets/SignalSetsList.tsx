@@ -1,11 +1,66 @@
 'use client';
 
+import { useCallback, useEffect } from 'react';
 import Link from 'next/link';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import { useListSignalSets } from '@iron-bro/api-hooks/endpoints/visitor';
+import type { PaginationPageSize } from '@iron-bro/contracts/api';
+import { SignalPagination } from '../signals/_components/SignalPagination';
+import { categoryLabel, areaLabel } from '../signals/_utils/categoryLabel';
 import styles from '../signals/signals.module.css';
+import setStyles from './sets.module.css';
 
-export function SignalSetsList() {
-    const { sets, listSignalSets: query } = useListSignalSets();
+type Props = {
+    page: number;
+    pageSize: PaginationPageSize;
+};
+
+function CoverageFacet({ label, values }: { label: string; values: readonly string[] }) {
+    if (!values.length) return null;
+    const visible = values.slice(0, 5);
+    const remaining = values.slice(5);
+    return (
+        <div className={setStyles.facet}>
+            <dt>{label}</dt>
+            <dd>
+                {visible.map((value) => (
+                    <span className={setStyles.tag} key={value}>
+                        {value}
+                    </span>
+                ))}
+                {remaining.length > 0 && (
+                    <span className={setStyles.more} title={remaining.join(', ')} aria-label={remaining.join(', ')}>
+                        +{remaining.length} more
+                    </span>
+                )}
+            </dd>
+        </div>
+    );
+}
+
+/** Bounded directory: the URL controls pages and each card links to its set detail. */
+export function SignalSetsList({ page, pageSize }: Props) {
+    const router = useRouter();
+    const {
+        sets,
+        totalCount,
+        listSignalSets: query,
+    } = useListSignalSets({ placeholderData: keepPreviousData }, { limit: pageSize, page });
+
+    const totalPages = totalCount === null ? null : Math.ceil(totalCount / pageSize);
+    const pageUrl = useCallback(
+        (nextPage: number, nextPageSize: PaginationPageSize = pageSize) =>
+            '/sets?' + new URLSearchParams({ page: String(nextPage), pageSize: String(nextPageSize) }),
+        [pageSize],
+    );
+
+    useEffect(() => {
+        if (totalPages !== null && page > Math.max(1, totalPages)) {
+            router.replace(pageUrl(Math.max(1, totalPages)));
+        }
+    }, [page, totalPages, pageUrl, router]);
+
     if (query.isPending)
         return (
             <p className={styles.state} role="status">
@@ -25,28 +80,58 @@ export function SignalSetsList() {
     if (!sets.length)
         return (
             <p className={styles.state} role="status">
-                No curated sets have been published yet. You can still explore signals by category.
+                {totalCount ? 'No signal sets on this page.' : 'No curated sets have been published yet.'}
             </p>
         );
+
     return (
-        <section className={styles.signalList} aria-label="Published signal sets">
-            {sets.map((set) => (
-                <article className={styles.signalCard} key={set.id}>
-                    <div className={styles.signalMeta}>
-                        <code>{set.id}</code>
-                        <span>CURATED SET</span>
-                    </div>
-                    <h3>
-                        <Link href={`/sets/${encodeURIComponent(set.id)}`}>{set.name}</Link>
-                    </h3>
-                    <p>{set.description ?? 'Browse signals from this selection, across categories.'}</p>
-                    <div className={styles.cardBottom}>
-                        <Link href={`/signals?setId=${encodeURIComponent(set.id)}`}>
-                            Browse signals <span aria-hidden="true">↗</span>
-                        </Link>
-                    </div>
-                </article>
-            ))}
+        <section aria-label="Published signal sets" aria-busy={query.isFetching}>
+            <div className={styles.signalList}>
+                {sets.map((set) => (
+                    <Link
+                        className={[styles.signalCard, setStyles.card].join(' ')}
+                        key={set.id}
+                        href={'/sets/' + encodeURIComponent(set.id)}
+                        aria-label={'Explore signal set: ' + set.name}
+                    >
+                        <h3>{set.name}</h3>
+                        <p>{set.description ?? 'A curated selection of engineering review signals.'}</p>
+                        <span className={setStyles.count}>
+                            {set.signalCount} {set.signalCount === 1 ? 'signal' : 'signals'}
+                        </span>
+                        <dl className={setStyles.coverage}>
+                            <CoverageFacet label="Review areas" values={set.areas.map(areaLabel)} />
+                            <CoverageFacet label="Categories" values={set.categories.map(categoryLabel)} />
+                            <CoverageFacet label="Languages" values={set.languages} />
+                            <CoverageFacet label="Frameworks" values={set.frameworks} />
+                            <CoverageFacet label="Architecture" values={set.architectureStyles} />
+                            <CoverageFacet label="Runtimes" values={set.runtimes} />
+                            <CoverageFacet label="Ecosystems" values={set.ecosystems} />
+                            <CoverageFacet label="Tools" values={set.tools} />
+                            <CoverageFacet label="Agent environments" values={set.agentEnvironments} />
+                        </dl>
+                    </Link>
+                ))}
+            </div>
+            {totalPages !== null && totalPages > 1 && (
+                <SignalPagination
+                    currentPage={page}
+                    totalPages={totalPages}
+                    pageSize={pageSize}
+                    hasNextPage={page < totalPages}
+                    isFetching={query.isFetching}
+                    ariaLabel="Signal set pages"
+                    pageSizeLabel="Signal sets per page"
+                    onPageChange={(nextPage) => {
+                        if (nextPage >= 1 && nextPage <= totalPages && nextPage !== page) {
+                            router.push(pageUrl(nextPage));
+                        }
+                    }}
+                    onPageSizeChange={(nextPageSize) => {
+                        if (nextPageSize !== pageSize) router.push(pageUrl(1, nextPageSize));
+                    }}
+                />
+            )}
         </section>
     );
 }
