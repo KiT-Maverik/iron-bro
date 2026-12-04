@@ -407,9 +407,13 @@
     text-decoration: none;
     overflow-wrap: anywhere;
 }
+.tags > a {
+    transition: color 230ms ease, border-color 230ms ease, background-color 230ms ease;
+}
 .tags > a:hover {
     color: #c2fa89;
     border-color: #c2fa89;
+    background: rgba(194, 250, 137, 0.12);
 }
 .state {
     padding: 38px;
@@ -446,9 +450,17 @@
         monospace;
     cursor: pointer;
 }
+.state button,
+.pagination button {
+    transition:
+        border-color 230ms ease,
+        background-color 230ms ease,
+        color 230ms ease;
+}
 .state button:hover:not(:disabled),
 .pagination button:hover:not(:disabled) {
     border-color: #c2fa89;
+    background: #233528;
 }
 .pagination {
     display: flex;
@@ -834,7 +846,8 @@
     .signalCard h3,
     .readSignal,
     .state button,
-    .pagination button {
+    .pagination button,
+    .tags > a {
         transition: none;
     }
     .signalCard:hover {
