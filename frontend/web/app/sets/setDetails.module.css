@@ -1,116 +1,177 @@
 .page {
-    max-width: 990px;
+    min-width: 0;
     color: #e8f3ec;
 }
-.back,
-.links a {
-    color: #c2fa89;
-    text-decoration: none;
-    font-weight: 700;
-    font-size: 13px;
-}
-.eyebrow {
-    font:
-        700 11px ui-monospace,
-        Menlo,
-        monospace;
-    letter-spacing: 0.12em;
-    color: #c2fa89;
-}
+
 .header {
-    margin: 36px 0 58px;
+    max-width: none;
 }
+
 .header h1 {
-    font-size: clamp(42px, 6vw, 78px);
-    letter-spacing: -0.065em;
-    line-height: 1.07;
-    margin: 20px 0;
+    font-size: clamp(36px, 5.5vw, 74px);
+    letter-spacing: -0.075em;
+    line-height: 1.04;
+    overflow-wrap: anywhere;
 }
-.header > p:not(.eyebrow) {
-    color: #a7bbac;
+
+.header p {
+    color: #a7b9ab;
     line-height: 1.8;
-    max-width: 760px;
     white-space: pre-line;
 }
-.links {
-    display: flex;
-    gap: 24px;
-    margin-top: 28px;
-    flex-wrap: wrap;
+
+.tabContent {
+    min-width: 0;
+    margin-top: 38px;
 }
-.page section {
-    border-top: 1px solid #304139;
-    padding-top: 35px;
-    margin-top: 45px;
+
+.tabContent:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 4px;
 }
-.page h2 {
-    font-size: 29px;
-    letter-spacing: -0.04em;
-}
+
 .hint {
-    color: #a0b7a5;
-    line-height: 1.6;
+    color: #9fb2a5;
     font-size: 13px;
+    line-height: 1.65;
 }
-.total {
-    font-size: 16px;
-    font-weight: 750;
+
+.error a {
     color: #c2fa89;
+    text-decoration: none;
 }
+
+/* Existing public analytics results remain real, privacy-suppressed data. */
 .categories {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 16px;
 }
+
 .category {
     display: grid;
     grid-template-columns: 1fr auto;
+    align-items: baseline;
     gap: 10px;
     padding: 17px 19px;
     background: #141e1b;
     border: 1px solid #304139;
     border-radius: 7px;
 }
+
 .category span {
     color: #d4e3d4;
 }
+
 .category strong {
     color: #c2fa89;
     font-variant-numeric: tabular-nums;
 }
-.track {
-    grid-column: 1/-1;
-    background: #2a4033;
-    height: 6px;
-    border-radius: 5px;
-    overflow: hidden;
+
+.stats {
+    display: grid;
+    gap: 30px;
 }
+
+.summaryMetrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.summaryMetric {
+    display: grid;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid rgba(211, 230, 216, 0.16);
+    border-radius: 9px;
+    background: #121c1e;
+}
+
+.summaryMetric span {
+    color: #a7b9ab;
+    font-size: 12px;
+}
+
+.summaryMetric strong {
+    color: #c2fa89;
+    font:
+        750 30px/1.2 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+.statsGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.distribution {
+    min-width: 0;
+    padding: 23px;
+    border: 1px solid rgba(211, 230, 216, 0.16);
+    border-radius: 9px;
+    background: #121c1e;
+}
+
+.distribution h3 {
+    margin: 0 0 18px;
+    font-size: 17px;
+}
+
+.distributionRows {
+    display: grid;
+    gap: 18px;
+}
+
+.distributionLabel {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 9px;
+    font-size: 13px;
+}
+
+.distributionLabel span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: #d4e3d4;
+}
+
+.distributionLabel strong {
+    color: #c2fa89;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.track {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 5px;
+    background: #2a4033;
+}
+
 .track span {
     display: block;
-    background: #a4df80;
     height: 100%;
     border-radius: inherit;
+    background: #a4df80;
 }
-.signals {
-    display: grid;
-    gap: 13px;
-}
-.signal {
-    background: #131d20;
-    border: 1px solid #304139;
-    border-radius: 8px;
-    padding: 21px;
-}
-.signal h3 {
-    margin: 9px 0;
-    font-size: 20px;
-}
-.signal h3 a {
-    color: #eaf3e8;
-    text-decoration: none;
-}
-.signal p:last-child {
-    color: #9dafa4;
-    line-height: 1.7;
-    font-size: 13px;
+
+@media (max-width: 760px) {
+    .tabContent {
+        margin-top: 25px;
+    }
+
+    .statsGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .summaryMetrics {
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    }
 }

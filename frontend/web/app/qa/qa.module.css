@@ -1,5 +1,5 @@
 .main {
-    padding: var(--page-content-top-gap) 24px var(--page-content-top-gap);
+    padding: var(--page-content-top-gap) 24px 0;
 }
 
 .container {
@@ -133,7 +133,10 @@
         block-size: 0;
         opacity: 0;
         overflow: hidden;
-        transition: block-size 220ms ease, opacity 220ms ease, content-visibility 220ms allow-discrete;
+        transition:
+            block-size 220ms ease,
+            opacity 220ms ease,
+            content-visibility 220ms allow-discrete;
     }
 
     .item[open]::details-content {

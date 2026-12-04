@@ -33,11 +33,11 @@ export function SignalSetsList() {
             {sets.map((set) => (
                 <article className={styles.signalCard} key={set.id}>
                     <div className={styles.signalMeta}>
-                        <code>{set.id}</code>
+                        <code>{set.slug}</code>
                         <span>CURATED SET</span>
                     </div>
                     <h3>
-                        <Link href={`/sets/${encodeURIComponent(set.id)}`}>{set.name}</Link>
+                        <Link href={`/sets/${encodeURIComponent(set.slug)}`}>{set.name}</Link>
                     </h3>
                     <p>{set.description ?? 'Browse signals from this selection, across categories.'}</p>
                     <div className={styles.cardBottom}>
