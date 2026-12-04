@@ -121,12 +121,12 @@ test('catalog supports independent area filters and category/area intersections'
     const expected = mockSignals
         .filter((item) => item.areas.includes('types'))
         .sort((a, b) => categories.indexOf(a.category) - categories.indexOf(b.category) || a.index - b.index);
-    const area = await listSignals({ area: 'types' }, options);
+    const area = await listSignals({ area: 'types', limit: 50 }, options);
     assert.deepEqual(
         area.signals.map((item) => item.id),
         expected.map((item) => item.id),
     );
-    const combined = await listSignals({ category: 'CRS', area: 'types' }, options);
+    const combined = await listSignals({ category: 'CRS', area: 'types', limit: 50 }, options);
     assert.ok(combined.signals.every((item) => item.category === 'CRS' && item.areas.includes('types')));
     assert.ok(combined.signals.length > 0);
 });
