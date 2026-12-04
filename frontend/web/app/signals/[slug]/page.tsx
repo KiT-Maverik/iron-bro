@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { permanentRedirect } from 'next/navigation';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { createApiQueryClient } from '@iron-bro/api-hooks/query-client';
 import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
@@ -7,22 +8,21 @@ import { signalsPageContent } from '../../../content/signals.content';
 import { browserMocksEnabled, loadSignal } from '../../../seo/serverCatalog';
 import { getSiteOrigin } from '../../../seo/siteOrigin';
 import { SignalDetail } from '../_components/SignalDetail';
-import { validCategory, validArea } from '../_utils/categories';
 import { resolveCatalogFilters, resolveCatalogPagination, catalogSearchQuery } from '../_utils/catalog';
 import siteStyles from '../../page.module.css';
 import styles from '../signals.module.css';
 
 type PageProps = {
-    params: Promise<{ id: string }>;
+    params: Promise<{ slug: string }>;
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export async function generateMetadata({ params }: Pick<PageProps, 'params'>): Promise<Metadata> {
-    const { id } = await params;
-    const signal = browserMocksEnabled ? null : await loadSignal(id);
-    const title = signal ? `${signal.name} — Iron Bro Signals` : `Signal ${id} — Iron Bro`;
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+    const { slug } = await params;
+    const signal = browserMocksEnabled ? null : await loadSignal(slug);
+    const title = signal ? `${signal.name} — Iron Bro Signals` : signalsPageContent.detail.seo.title;
     const description = (signal?.summary ?? signalsPageContent.detail.seo.description).slice(0, 160);
-    const path = `/signals/${encodeURIComponent(id)}`;
+    const path = '/signals/' + encodeURIComponent(signal?.slug ?? slug);
     return {
         title,
         description,
@@ -31,28 +31,24 @@ export async function generateMetadata({ params }: Pick<PageProps, 'params'>): P
 }
 
 export default async function SignalPage({ params, searchParams }: PageProps) {
-    const [{ id }, query] = await Promise.all([params, searchParams]);
+    const [{ slug }, query] = await Promise.all([params, searchParams]);
     const backQuery = Object.keys(query).length
         ? catalogSearchQuery(resolveCatalogFilters(query), query.category === 'all', resolveCatalogPagination(query))
         : undefined;
-    let detail = (
-        <SignalDetail
-            signalId={id}
-            backQuery={backQuery}
-            category={validCategory(query.category)}
-            area={validArea(query.area)}
-            setId={typeof query.setId === 'string' ? query.setId : undefined}
-        />
-    );
+    let detail = <SignalDetail signalSlug={slug} backQuery={backQuery} />;
+
     if (!browserMocksEnabled) {
         const queryClient = createApiQueryClient();
-        await queryClient.fetchQuery({
-            ...publicQueryOptions.signal(id),
-            queryFn: () => loadSignal(id),
+        const signal = await queryClient.fetchQuery({
+            ...publicQueryOptions.signal(slug),
+            queryFn: () => loadSignal(slug),
             retry: false,
         });
+        // Old UUID links remain valid, but are consolidated under one indexed slug URL.
+        if (slug !== signal.slug) permanentRedirect('/signals/' + encodeURIComponent(signal.slug) + (backQuery ? '?' + backQuery : ''));
         detail = <HydrationBoundary state={dehydrate(queryClient)}>{detail}</HydrationBoundary>;
     }
+
     return (
         <div className={siteStyles.site}>
             <SiteHeader />

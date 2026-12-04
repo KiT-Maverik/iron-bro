@@ -46,6 +46,7 @@ const reportersEndpoint = new URL(`${apiModule.visitor}${visitorRoute.reporter.i
 const summary = (signal: (typeof mockSignals)[number]) =>
     PublicSignalSummary_Schema.parse({
         id: signal.id,
+        slug: signal.slug,
         index: signal.index,
         code: signal.code,
         name: signal.name,
@@ -193,10 +194,10 @@ export const signalHandlers = [
     http.get(`${listEndpoint}/:id`, ({ params }) => {
         const parsed = GetSignal_Input_Schema.safeParse({ id: params.id });
         if (!parsed.success) {
-            return HttpResponse.json({ code: 'INVALID_ARGUMENTS', message: 'Invalid signal ID' }, { status: 400 });
+            return HttpResponse.json({ code: 'INVALID_ARGUMENTS', message: 'Invalid signal identifier' }, { status: 400 });
         }
 
-        const signal = mockSignals.find((entry) => entry.id === parsed.data.id);
+        const signal = mockSignals.find((entry) => entry.id === parsed.data.id || entry.slug === parsed.data.id);
         if (!signal) {
             return HttpResponse.json({ code: 'SIGNAL_NOT_FOUND', message: 'Signal not found' }, { status: 404 });
         }
