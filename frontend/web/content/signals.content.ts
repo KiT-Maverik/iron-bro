@@ -2,17 +2,13 @@
 export const signalsPageContent = {
     catalog: {
         seo: {
-            title: 'Review Signals — Iron Bro',
+            title: 'Iron Bro Signals',
             description:
                 'Explore context-aware engineering review signals by topic. Evidence to investigate, never automatic verdicts.',
         },
-        eyebrow: 'ENGINEERING INTELLIGENCE / PUBLIC CATALOG',
-        title: { primary: 'Review', accent: 'signals.' },
-        intro: "Find questions worth asking about your code. Explore problem categories, review areas or curated signal sets, then inspect each signal's evidence, detection guidance and exceptions.",
-        categoriesTitle: 'Explore domains',
-        categoriesHelp: 'Select a problem category or an area to review.',
-        listTitle: 'Signals in',
-        provisional: 'Each signal is a prompt to investigate—not a confirmed defect or an instruction to refactor.',
+        title: { primary: 'Code Quality / AI Slop', accent: 'Signals' },
+        intro: 'Find questions worth asking about your code.',
+        categoriesTitle: 'Explore catalog',
         listLoading: 'Loading signals…',
         listEmpty: 'No published signals match this selection yet.',
         listError: "The signal catalog couldn't be loaded.",
@@ -21,24 +17,19 @@ export const signalsPageContent = {
         previous: 'Previous page',
         next: 'Next page',
         page: 'Page',
-        moreInfo:
-            'The public catalog is read-only. Viewing signals does not start an agent review or require a report.',
     },
     detail: {
         seo: {
             title: 'Signal details — Iron Bro',
             description: "Review a signal's rationale, detection guidance, potential remediation and valid exceptions.",
         },
-        eyebrow: 'ENGINEERING REVIEW / SIGNAL DETAIL',
-        backToCatalog: 'Back to catalog',
+        catalog: 'Signal Catalog',
         loading: 'Loading signal…',
         error: "This signal couldn't be loaded.",
-        notFound: "We couldn't find a published signal with this ID.",
+        notFound: "We couldn't find this published signal.",
         retry: 'Retry request',
         origin: 'Proposed by',
         sourceLabels: { human: 'Human', ai: 'AI' },
-        disclaimer:
-            'This is a review hypothesis. Check the repository context and evidence before drawing conclusions; the project owner decides whether to change anything.',
         fields: {
             description: 'Description',
             problem: 'Problem to investigate',
@@ -56,10 +47,14 @@ export const signalsPageContent = {
             tools: 'Tools',
             agentEnvironments: 'Agent environments',
         },
-        applicability: 'Applicability',
-        publications: 'Supporting publications',
+        attributes: 'Attributes',
+        category: 'Category',
+        areas: 'Review areas',
+        publications: 'Supporting Publications',
+        publicationGroups: { books: 'Books', articles: 'Articles' },
         reporter: 'Reported by',
-        sourceNote: 'Origin does not imply independent validation.',
+        reminder:
+            'A signal is a reason to investigate, not a confirmed defect. Evaluate it against your project’s context before drawing conclusions.',
         statistics: {
             eyebrow: 'COMMUNITY REVIEW / AGGREGATED SIGNAL DATA',
             title: 'Statistics',

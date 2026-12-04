@@ -253,7 +253,7 @@ test('use cases share a canonical source for public JSON, human cards and the ho
         homePageContent.useCases.intro,
         'Not every human knows what to ask. Here are a few ways you can make a real engineering difference.',
     );
-    assert.equal(homePageContent.footer.tagline, 'Better questions. Better code. Better evidence.');
+    assert.equal(homePageContent.footer.tagline, 'Better questions. Better evidence. Better code.');
     assert.equal(Object.hasOwn(homePageContent.footer, 'brand'), false);
     assert.equal(Object.hasOwn(homePageContent.footer, 'disclaimer'), false);
     const discovery = useCasesContent.items.find(({ id }) => id === 'ai-blind-spots');
