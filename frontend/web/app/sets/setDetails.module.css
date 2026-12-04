@@ -36,14 +36,9 @@
     line-height: 1.65;
 }
 
-.error a,
-.sourceBook a {
+.error a {
     color: #c2fa89;
     text-decoration: none;
-}
-
-.sourceBook a:hover {
-    text-decoration: underline;
 }
 
 /* Existing public analytics results remain real, privacy-suppressed data. */
@@ -51,7 +46,6 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 16px;
-    margin-top: 22px;
 }
 
 .category {
@@ -77,17 +71,6 @@
 .stats {
     display: grid;
     gap: 30px;
-}
-
-.sectionHeading h2 {
-    margin: 0 0 8px;
-    font-size: clamp(23px, 3vw, 30px);
-    letter-spacing: -0.04em;
-}
-
-.sectionHeading p {
-    margin: 0;
-    max-width: 900px;
 }
 
 .summaryMetrics {
@@ -134,8 +117,7 @@
     background: #121c1e;
 }
 
-.distribution h3,
-.sourceBook h3 {
+.distribution h3 {
     margin: 0 0 18px;
     font-size: 17px;
 }
@@ -177,13 +159,6 @@
     height: 100%;
     border-radius: inherit;
     background: #a4df80;
-}
-
-.sourceBook {
-    padding: 20px 23px;
-    border: 1px solid rgba(211, 230, 216, 0.16);
-    border-radius: 9px;
-    background: #121c1e;
 }
 
 @media (max-width: 760px) {
