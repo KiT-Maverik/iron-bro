@@ -118,10 +118,6 @@ export function areCatalogFiltersEqual(left: CatalogFilters, right: CatalogFilte
 }
 
 /** Applying a cleared draft must not silently restore the server's AIE default. */
-export function appliedCatalogUrl(
-    filters: CatalogFilters,
-    pageSize?: CatalogPageSize,
-    basePath = '/signals',
-): string {
+export function appliedCatalogUrl(filters: CatalogFilters, pageSize?: CatalogPageSize, basePath = '/signals'): string {
     return basePath + '?' + catalogSearchQuery(filters, true, pageSize ? { page: 1, pageSize } : undefined);
 }
