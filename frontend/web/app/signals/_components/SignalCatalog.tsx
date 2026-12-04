@@ -1,13 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect } from 'react';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 
 import { useListSignals } from '@iron-bro/api-hooks/endpoints/visitor/signals';
 import { useListSignalSets } from '@iron-bro/api-hooks/endpoints/visitor';
 import type { SignalCategory } from '../_utils/categories';
 import { categoryLabel, areaLabel } from '../_utils/categoryLabel';
-import type { CatalogFilters, CatalogPageSize } from '../_utils/catalog';
-import { CATALOG_PAGE_SIZE, catalogPageCount } from '../_utils/catalog';
+import type { CatalogFilters, CatalogPagination, CatalogPageSize } from '../_utils/catalog';
+import { catalogPageCount, catalogSearchQuery } from '../_utils/catalog';
 import { SignalFilters } from './SignalFilters';
 import { SignalList } from './SignalList';
 import { SignalPagination } from './SignalPagination';
@@ -15,14 +17,16 @@ import styles from '../signals.module.css';
 
 type Props = {
     filters: CatalogFilters;
+    pagination: CatalogPagination;
+    allCategories: boolean;
+    backQuery: string;
     categories: readonly SignalCategory[];
 };
 
-/** Coordinates the applied query and cursor history; presentation lives in child components. */
-export function SignalCatalog({ filters, categories }: Props) {
-    const [pageSize, setPageSize] = useState<CatalogPageSize>(CATALOG_PAGE_SIZE);
-    const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
-    const cursor = cursors[cursors.length - 1];
+/** The URL owns catalog pagination; API page numbers allow direct links without cursor history. */
+export function SignalCatalog({ filters, pagination, allCategories, backQuery, categories }: Props) {
+    const router = useRouter();
+    const { page, pageSize } = pagination;
     const { category, area, setId } = filters;
     const { sets } = useListSignalSets({ enabled: Boolean(setId) });
     const selectionName = setId
@@ -35,30 +39,42 @@ export function SignalCatalog({ filters, categories }: Props) {
 
     const {
         signals,
-        nextCursor,
         totalCount,
         listSignals: query,
-    } = useListSignals({
-        ...filters,
-        limit: pageSize,
-        ...(cursor ? { cursor } : {}),
-    });
+    } = useListSignals({ ...filters, limit: pageSize, page }, { placeholderData: keepPreviousData });
 
-    function changePageSize(value: CatalogPageSize) {
-        setPageSize(value);
-        setCursors([undefined]);
+    const totalPages = totalCount === null ? null : catalogPageCount(totalCount, pageSize);
+    const filterKey = catalogSearchQuery(filters, allCategories);
+
+    const pageUrl = useCallback(
+        (nextPage: number, nextPageSize: CatalogPageSize = pageSize) =>
+            '/signals?' + catalogSearchQuery(filters, allCategories, { page: nextPage, pageSize: nextPageSize }),
+        [filters, allCategories, pageSize],
+    );
+
+    // A formerly valid deep link may exceed the last page after signals are removed.
+    useEffect(() => {
+        if (totalPages !== null && page > Math.max(1, totalPages)) {
+            router.replace(pageUrl(Math.max(1, totalPages)));
+        }
+    }, [page, totalPages, router, pageUrl]);
+
+    function changePage(nextPage: number) {
+        if (nextPage < 1 || nextPage === page || (totalPages !== null && nextPage > Math.max(1, totalPages))) return;
+        router.push(pageUrl(nextPage));
     }
 
-    function nextPage() {
-        if (nextCursor) setCursors((previous) => [...previous, nextCursor]);
+    function changePageSize(nextPageSize: CatalogPageSize) {
+        if (nextPageSize !== pageSize) router.push(pageUrl(1, nextPageSize));
     }
 
     return (
         <div className={styles.catalogLayout}>
-            <SignalFilters filters={filters} categories={categories} />
+            <SignalFilters key={filterKey} filters={filters} categories={categories} pageSize={pageSize} />
             <SignalList
                 selectionName={selectionName}
                 signals={signals}
+                backQuery={backQuery}
                 isPending={query.isPending}
                 isError={query.isError}
                 isSuccess={query.isSuccess}
@@ -66,13 +82,12 @@ export function SignalCatalog({ filters, categories }: Props) {
                 onRetry={() => void query.refetch()}
                 pagination={
                     <SignalPagination
-                        currentPage={cursors.length}
-                        totalPages={totalCount === null ? null : catalogPageCount(totalCount, pageSize)}
+                        currentPage={page}
+                        totalPages={totalPages}
                         pageSize={pageSize}
-                        hasNextPage={Boolean(nextCursor)}
+                        hasNextPage={totalPages === null ? false : page < totalPages}
                         isFetching={query.isFetching}
-                        onPreviousPage={() => setCursors((previous) => previous.slice(0, -1))}
-                        onNextPage={nextPage}
+                        onPageChange={changePage}
                         onPageSizeChange={changePageSize}
                     />
                 }

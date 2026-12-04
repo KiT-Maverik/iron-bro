@@ -66,7 +66,8 @@ export async function listPublishedSignals(raw: ListSignals_Input) {
             .from(Signals_Table)
             .where(and(...predicates, ...cursorPredicates))
             .orderBy(asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id))
-            .limit(input.limit + 1);
+            .limit(input.limit + 1)
+            .offset(input.page ? (input.page - 1) * input.limit : 0);
         const more = rows.length > input.limit;
         const signals = rows.slice(0, input.limit);
         const result = PublicCatalogListSignals_Output_Schema.parse({

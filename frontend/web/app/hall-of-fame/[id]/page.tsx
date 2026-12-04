@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     if (backend) {
         try {
             const response = await getReporter(
-                { id, limit: 1 },
+                { id },
                 {
                     baseUrl: backend,
                     fetcher: (input, init) =>

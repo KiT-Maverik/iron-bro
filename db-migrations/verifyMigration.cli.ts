@@ -209,9 +209,11 @@ async function run(): Promise<void> {
         assert.ok(catalog.creatorSlugs.has('frontend-uncontrolled-search-request-frequency'));
         assert.ok(catalog.creatorSlugs.has('frontend-insufficient-interactive-target-size'));
         assert.ok(catalog.creatorSlugs.has('ci-formatting-autofix-deferred-until-after-merge'));
-        assert.equal(catalog.creatorSlugs.size, 100, 'Creator UUID inventory: 88 historical + 5 previous + 7 new');
-        assert.equal(newSignalSeeds.length, 19, 'Expected 5 earlier and 14 new native signal seeds');
-        assert.equal(newSignalSeeds.filter((entry) => entry.contributor === 'mikurlov').length, 12);
+        assert.ok(catalog.creatorSlugs.has('api-client-controlled-pagination-size-without-server-cap'));
+        assert.ok(catalog.creatorSlugs.has('frontend-inconsistent-spacing-and-sizing-scale'));
+        assert.equal(catalog.creatorSlugs.size, 102, 'Creator UUID inventory: 88 historical + 14 native');
+        assert.equal(newSignalSeeds.length, 21, 'Expected all 21 native signal seeds');
+        assert.equal(newSignalSeeds.filter((entry) => entry.contributor === 'mikurlov').length, 14);
         assert.equal(newSignalSeeds.filter((entry) => entry.contributor === null).length, 7);
         for (const entry of newSignalSeeds) {
             assert.equal(entry.signal.source, entry.contributor === 'mikurlov' ? 'human' : 'ai');
