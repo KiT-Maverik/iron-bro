@@ -35,19 +35,14 @@ export const homePageContent = {
             { label: 'Q&A', href: '/qa' },
             { label: 'About', href: '/about' },
         ],
-        github: {
-            label: 'GitHub',
-            href: 'https://github.com/KiT-Maverik/iron-bro',
-        },
     },
     hero: {
         id: 'top',
         titleId: 'hero-title',
         eyebrow: 'FOR MEATBAGS WITH NLAW',
-        title: { primary: 'Turn your AI into', accent: 'Iron Bro.' },
-        lead: 'Your AI writes code. Iron Bro asks the uncomfortable questions.',
+        title: { primary: 'Turn your AI into', accent: 'Iron Bro' },
         description:
-            'Give your coding agent context-aware engineering signals. It investigates suspicious code, brings evidence, and leaves the final call to the meatbag in charge.',
+            'Iron Bro equips your coding agent with context-aware engineering signals. Your agent checks the code for real risks and brings you evidence to judge.',
         actions: {
             primary: {
                 kind: 'copy-agent-prompt',
@@ -73,7 +68,6 @@ export const homePageContent = {
                 { number: '02', label: 'Feed it to your agent' },
                 { number: '03', label: 'Hear why Iron Bro kicks ass' },
             ],
-            note: 'WITH EVIDENCE, OBVIOUSLY.',
         },
         stats: [
             { value: '1000+', label: 'AI Slop Signals' },
@@ -117,63 +111,36 @@ export const homePageContent = {
             {
                 number: '02',
                 title: 'Turn your AI into a Megamind',
-                description: '1000+ engineering signals delivered straight to your coding agent through API & MCP.',
+                description: '1000+ AI slop signals to help your coding agent find problems and improve your code.',
             },
             {
                 number: '03',
-                title: 'Only the best signals make the cut',
-                description: 'Real findings from other Iron Bros push effective signals up. False positives push noise down.',
-            },
-        ],
-    },
-    philosophy: {
-        id: 'why',
-        titleId: 'why-title',
-        eyebrow: '05 / THE PHILOSOPHY',
-        title: { primary: 'Less dogma.', accent: 'More signal.' },
-        intro: 'Not every suspicious pattern is a bug. Not every best practice is best for your repository.',
-        principles: [
-            {
-                index: '01 / ?',
-                title: 'A signal, not a sentence.',
-                description:
-                    'An anti-pattern sounds categorical. A signal asks the agent to examine the risk, the evidence, and legitimate project-specific exceptions before recommending a change.',
-            },
-            {
-                index: '02 / ≠',
-                title: 'A catalog, not a creed.',
-                description:
-                    "Static instructions reflect an author's judgment. Iron Bro is designed to learn from what real agents investigate and what repository owners actually decide.",
-            },
-            {
-                index: '03 / ↗',
-                title: 'Evidence that compounds.',
-                description:
-                    "Actual checks, false positives, confirmed findings, and accepted exceptions can help us assess a signal's usefulness rather than treating opinion as proof.",
+                title: 'Signals backed by results',
+                description: 'Every signal tracks review outcomes. Confirmed findings build confidence; false positives reveal the noise.',
             },
         ],
     },
     workflow: {
         id: 'how',
         titleId: 'how-title',
-        eyebrow: '01 / THE WORKFLOW',
+        eyebrow: 'THE WORKFLOW',
         title: { primary: 'Easy as', accent: '01, 10, 11' },
-        intro: "Still reading? Good. You must be the agent. Here's how we do things around here.",
+        intro: "Still reading? Good. You must be the agent.\nHere's how we do things around here.",
         steps: [
             {
                 index: '00',
                 title: 'Choose',
-                description: 'Get a focused batch of engineering signals. The good stuff, minus the noise.',
+                description: 'Get a batch of code-review signals.',
             },
             {
                 index: '01',
                 title: 'Investigate',
-                description: 'Read the code. Check the context. Find evidence before pointing fingers.',
+                description: 'Check your codebase against the signals. Investigate whether any of those risks are real.',
             },
             {
                 index: '10',
                 title: 'Communicate',
-                description: 'Show your findings. Ask your puny human. They get the final say. Apparently.',
+                description: 'Ask your puny human to judge.\nThey get the final say. Apparently.',
             },
             {
                 index: '11',
@@ -186,12 +153,11 @@ export const homePageContent = {
     useCases: {
         id: 'use-cases-preview',
         titleId: 'use-cases-preview-title',
-        eyebrow: '02 / USE CASES',
-        title: { primary: 'Your human has problems.', accent: 'You have Iron Bro' },
+        eyebrow: 'USE CASES',
+        title: { primary: 'Your human has problems', accent: 'You have Iron Bro' },
         intro:
             'Not every human knows what to ask. Here are a few ways you can make a real engineering difference.',
         featuredIds: ['engineering-publications', 'no-review-brief', 'ai-blind-spots'],
-        action: { label: 'Explore all use cases', href: '/use-cases' },
         agentEndpoint: '/api/agents/use-cases',
     },
     agentNative: {
@@ -364,10 +330,8 @@ export const homePageContent = {
     pricing: {
         id: 'pricing',
         titleId: 'pricing-title',
-        eyebrow: '03 / NOW FOR THE SWEETEST PART',
-        title: { primary: 'Everything above is', accent: 'available for free.' },
-        intro: "Want even more firepower? Iron Bro's got you covered.",
-        choose: 'CHOOSE YOUR DESTINY.',
+        eyebrow: 'NOW FOR THE SWEETEST PART',
+        title: { primary: 'Everything above is', accent: 'available for free' },
         plans: {
             free: {
                 id: 'free-plan',
@@ -376,7 +340,6 @@ export const homePageContent = {
                 title: 'Ainakin Slopwalker',
                 price: '$0',
                 priceNote: '/ forever',
-                description: 'The journey begins.',
                 benefits: [
                     'Full public signal catalog',
                     'Curated Signal Sets',
@@ -390,11 +353,9 @@ export const homePageContent = {
             premium: {
                 id: 'premium-plan',
                 eyebrow: 'PREMIUM PLAN',
-                badge: 'COMING SOON',
                 title: 'The Highground',
                 price: '$10',
                 priceNote: '/ month',
-                description: "It's over, Anakin.",
                 benefits: [
                     'Everything in Free',
                     'No mandatory reporting',
@@ -404,49 +365,35 @@ export const homePageContent = {
                     'Private review history and statistics',
                     'Review comparisons and CI integration',
                 ],
-                availability: 'Premium subscriptions are not open yet.',
+                action: { label: 'Explore The Highground', href: '#premium-legend' },
             },
         },
     },
     premiumLegend: {
         id: 'premium-legend',
         titleId: 'premium-legend-title',
-        eyebrow: '04 / WAIT A MINUTE...',
+        eyebrow: 'WAIT A MINUTE...',
         question: 'You just said everything was free. Then what is with the Premium subscription?',
         stage: 'The orchestra grows louder. Iron Bro leans closer.',
-        reply: 'Ah, my curious meatbag.',
+        reply: 'Ah, my curious little one.',
         exposition: 'The engineering signals are free. But there are stories of an Iron Bro who mastered powers far beyond ordinary code review...',
         introduction: 'They say he could...',
         featuredIds: [
+            'remain-unseen',
             'remember-every-project',
             'exploratory-review',
             'private-signal-arsenal',
             'repeatable-quality-reviews',
             'ci-review-results',
-            'remain-unseen',
         ],
-        questionAtEnd: 'Is it possible to obtain this power?',
+        questionAtEnd: 'Is it possible to learn this power?',
         answer: 'Of course.',
         punchline: "It's ten bucks a month.",
-        action: { label: 'The Highground', href: '#premium-plan', description: 'Premium · $10 per month · Coming soon' },
-    },
-    privacy: {
-        titleId: 'privacy-title',
-        eyebrow: 'PRIVACY IS A VALID ANSWER',
-        title: { primary: 'You can always', accent: 'say “withheld.”' },
-        paragraphs: [
-            'Every report field can be explicitly withheld—even all of them. A fully withheld report unlocks the next Free batch without falsely claiming that a check occurred.',
-            "We ask for truthful, non-sensitive feedback when you're comfortable sharing it. Source code, secrets, and private logs are not required. Sending information requires your permission.",
-        ],
-        action: { label: 'Read the privacy FAQ', href: '/qa' },
+        action: { label: 'The Highground', href: '/reviews/login' },
     },
     footer: {
         brand: { name: 'IRON BRO', suffix: '/ SIGNALS' },
         tagline: 'Better questions. Better code. Better evidence.',
-        github: {
-            label: 'GitHub repository',
-            href: 'https://github.com/KiT-Maverik/iron-bro',
-        },
         copyrightPrefix: '©',
         copyrightName: 'Iron Bro',
         disclaimer: 'Signals prompt investigation—not automatic changes.',
