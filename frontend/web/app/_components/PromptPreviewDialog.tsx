@@ -85,9 +85,24 @@ export function PromptPreviewDialog({
                 onFocus={(event) => event.currentTarget.select()}
             />
             <div className={styles.actions}>
-                <button type="button" className={copyButtonClassName} onClick={onCopy}>
-                    {status === 'copied' ? copiedLabel : copyLabel}
+                <button
+                    type="button"
+                    className={copyButtonClassName}
+                    onClick={onCopy}
+                    aria-label={status === 'copied' ? copiedLabel : copyLabel}
+                >
+                    <span className={styles.buttonLabels} aria-hidden="true">
+                        <span className={styles.buttonLabel} data-visible={status !== 'copied'}>
+                            {copyLabel}
+                        </span>
+                        <span className={styles.buttonLabel} data-visible={status === 'copied'}>
+                            {copiedLabel}
+                        </span>
+                    </span>
                 </button>
+                <span className={styles.srOnly} role="status">
+                    {status === 'copied' ? copiedLabel : ''}
+                </span>
             </div>
         </dialog>
     );
