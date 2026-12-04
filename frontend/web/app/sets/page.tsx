@@ -9,6 +9,8 @@ import { PageHeader } from '../_components/PageHeader';
 import { browserMocksEnabled, serverCatalogListOptions } from '../../seo/serverCatalog';
 import { getSiteOrigin } from '../../seo/siteOrigin';
 import { SignalSetsList } from './SignalSetsList';
+import { SignalSetsDirectory } from './SignalSetsDirectory';
+import { parseSignalSetKind } from './setKinds';
 import siteStyles from '../page.module.css';
 import styles from '../signals/signals.module.css';
 
@@ -24,17 +26,21 @@ export default async function SetsPage({ searchParams }: Props) {
     await connection();
     const params = await searchParams;
     const pageSize = PaginationPageSize_Schema.parse(params.pageSize);
+    const kind = parseSignalSetKind(params.kind);
     const parsedPage =
         typeof params.page === 'string' && /^[1-9]\d*$/.test(params.page)
             ? PaginationPage_Schema.safeParse(params.page)
             : null;
     const page = parsedPage?.success ? parsedPage.data : 1;
 
-    let listing = <SignalSetsList page={page} pageSize={pageSize} />;
+    let listing = <SignalSetsList page={page} pageSize={pageSize} kind={kind} />;
     if (!browserMocksEnabled) {
         const queryClient = createApiQueryClient();
         await queryClient.fetchQuery({
-            ...publicQueryOptions.sets(serverCatalogListOptions, { limit: pageSize, page }),
+            ...publicQueryOptions.sets(serverCatalogListOptions, {
+                limit: kind === 'all' ? pageSize : 24,
+                page: kind === 'all' ? page : 1,
+            }),
             retry: false,
         });
         listing = <HydrationBoundary state={dehydrate(queryClient)}>{listing}</HydrationBoundary>;
@@ -52,9 +58,11 @@ export default async function SetsPage({ searchParams }: Props) {
                                 <span>Curated</span> Signal Sets
                             </>
                         }
-                        description="Browse themed selections from the catalog—books, refactoring techniques, design patterns or industry research. Sets span multiple engineering domains."
+                        description="The best engineering knowledge. In your agent's hands. Iron Bro curates signals from essential books, industry legends, leading tech publications and standards—so your agent knows what to question."
                     />
-                    {listing}
+                    <SignalSetsDirectory kind={kind} pageSize={pageSize}>
+                        {listing}
+                    </SignalSetsDirectory>
                 </div>
             </main>
             <SiteFooter />
