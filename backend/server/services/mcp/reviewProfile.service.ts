@@ -7,7 +7,7 @@ import type {
     GetReviewProfiles_Output,
     SaveReviewProfile_Output,
 } from '@iron-bro/contracts/mcp';
-import { SaveReviewProfile_Input_Schema } from '@iron-bro/contracts/mcp';
+import { SaveReviewProfile_Input_Schema, ReviewProfileConfig_Schema } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 
@@ -16,7 +16,7 @@ const toProfile = (row: ReviewProfile_Select, includeConfig: boolean) => ({
     name: row.name,
     description: row.description,
     revision: row.revision,
-    ...(includeConfig ? { config: row.config } : {}),
+    ...(includeConfig ? { config: ReviewProfileConfig_Schema.parse(row.config) } : {}),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
 });
@@ -83,7 +83,7 @@ export async function saveReviewProfile(
             .returning();
         if (!inserted) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Review Profile was not saved');
         return {
-            profile: { ...toProfile(inserted, false), config: inserted.config },
+            profile: { ...toProfile(inserted, false), config: ReviewProfileConfig_Schema.parse(inserted.config) },
         } satisfies SaveReviewProfile_Output;
     }
     // The CAS revision check is atomic and prevents accidental overwrites.
@@ -104,7 +104,7 @@ export async function saveReviewProfile(
         )
         .returning();
     if (updated)
-        return { profile: { ...toProfile(updated, false), config: updated.config } } satisfies SaveReviewProfile_Output;
+        return { profile: { ...toProfile(updated, false), config: ReviewProfileConfig_Schema.parse(updated.config) } } satisfies SaveReviewProfile_Output;
     const [existing] = await db
         .select({ id: ReviewProfiles_Table.id })
         .from(ReviewProfiles_Table)

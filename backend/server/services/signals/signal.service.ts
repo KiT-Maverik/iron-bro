@@ -20,7 +20,7 @@ import type {
     GetSignalStatistics_Output,
 } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
-import { signalPublicProjection, signalSummaryProjection } from './signal.projection.js';
+import { signalPublicProjection, signalSummaryProjection, projectSignalNested } from './signal.projection.js';
 import { organizeSignalStatistics } from './signalStatistics.projection.js';
 
 export async function listPublishedSignals(raw: ListSignals_Input): Promise<ListSignals_Output> {
@@ -86,7 +86,7 @@ export async function getPublishedSignal(raw: GetSignal_Input): Promise<GetSigna
         .limit(1);
     if (!signal) return null;
     const statistics = organizeSignalStatistics(await loadPublicSignalStatisticBuckets(id));
-    return { ...signal, statistics } satisfies GetSignal_Output;
+    return { ...projectSignalNested(signal), statistics } satisfies GetSignal_Output;
 }
 
 // Minimum global reporting volume and bucket frequency for public read access.

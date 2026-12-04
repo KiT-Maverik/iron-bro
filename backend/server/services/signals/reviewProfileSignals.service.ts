@@ -6,7 +6,7 @@ import {
     SignalSets_Table,
     Signals_Table,
 } from '@iron-bro/db/restricted';
-import { McpSignalQuery_Schema, type McpSignalQuery } from '@iron-bro/contracts/mcp';
+import { McpSignalQuery_Schema, ReviewProfileConfig_Schema, type McpSignalQuery } from '@iron-bro/contracts/mcp';
 import type { SearchReviewProfileSignals_Output } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
@@ -33,8 +33,9 @@ export async function listReviewProfileSignals(
             .limit(1);
         if (!savedProfile) throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
     }
-    const defaults = savedProfile
-        ? ({ ...savedProfile.config, size: savedProfile.config.defaultSize } as ReviewProfileFilters)
+    const storedConfig = savedProfile ? ReviewProfileConfig_Schema.parse(savedProfile.config) : undefined;
+    const defaults = storedConfig
+        ? ({ ...storedConfig, size: storedConfig.defaultSize } satisfies ReviewProfileFilters)
         : undefined;
     const { effective, includeEffectiveFilters } = resolveSignalFilters(input, defaults);
     const hasStackFilters = Boolean(

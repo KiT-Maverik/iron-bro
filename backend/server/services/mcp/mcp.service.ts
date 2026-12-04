@@ -42,6 +42,8 @@ import { resolveSignalFilters, type ReviewProfileFilters } from './resolveSignal
 import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.service.js';
 import { recordReviewIssuance, recordReviewReport } from './reviewSessionStatistics.service.js';
 import { createDeliveryResult, type DeliveryKind, type DeliveryResult } from './deliveryResult.js';
+import { ReviewProfileConfig_Schema } from '@iron-bro/contracts/mcp';
+import { projectSignalNested } from '../signals/signal.projection.js';
 
 const projection = {
     id: Signals_Table.id,
@@ -300,11 +302,12 @@ async function issueSignals(
                 .limit(1);
             if (!savedProfile) throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
         }
-        const defaults = savedProfile
+        const storedConfig = savedProfile ? ReviewProfileConfig_Schema.parse(savedProfile.config) : undefined;
+        const defaults = storedConfig
             ? ({
-                  ...savedProfile.config,
-                  size: savedProfile.config.defaultSize,
-              } as ReviewProfileFilters)
+                  ...storedConfig,
+                  size: storedConfig.defaultSize,
+              } satisfies ReviewProfileFilters)
             : undefined;
         const { effective, includeEffectiveFilters } = resolveSignalFilters(input, defaults);
         const hasStackFilter =
@@ -414,7 +417,7 @@ async function issueSignals(
                       )
                       .where(eq(SignalDeliveries_Table.reviewSessionId, logicalReview.id))
                 : [];
-            const requestedMode = sampling.mode ?? savedProfile?.config.defaultMode ?? 'random';
+            const requestedMode = sampling.mode ?? storedConfig?.defaultMode ?? 'random';
             samplingMetadata = sampleSignals(
                 candidates,
                 history,
@@ -454,7 +457,7 @@ async function issueSignals(
                     userId,
                     reviewProfileId: savedProfile?.id ?? null,
                     createdTier: isPremium ? 'premium' : 'free',
-                    profileSnapshot: savedProfile ? { ...savedProfile.config, revision: savedProfile.revision } : null,
+                    profileSnapshot: storedConfig && savedProfile ? { ...storedConfig, revision: savedProfile.revision } : null,
                     visibility: isPremium ? 'private' : 'unlisted',
                     shareTokenHash: token ? createHash('sha256').update(token).digest('hex') : null,
                 })
@@ -510,7 +513,7 @@ async function issueSignals(
         const { cursor: _cursor, ...expandedFilters } = effective;
         const common = {
             requestId: session.id,
-            signals,
+            signals: signals.map(projectSignalNested),
             pagination,
             hasReporterProfile,
             ...(includeEffectiveFilters ? { effectiveFilters: expandedFilters } : {}),
