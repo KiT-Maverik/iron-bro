@@ -1,0 +1,165 @@
+{
+  "rows": [
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-hide-delegate.ts",
+      "slug": "refactoring-guru-hide-delegate",
+      "type": "article",
+      "title": "Refactoring.Guru — Hide Delegate",
+      "url": "https://refactoring.guru/hide-delegate",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-inline-class.ts",
+      "slug": "refactoring-guru-inline-class",
+      "type": "article",
+      "title": "Refactoring.Guru — Inline Class",
+      "url": "https://refactoring.guru/inline-class",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-inline-method.ts",
+      "slug": "refactoring-guru-inline-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Inline Method",
+      "url": "https://refactoring.guru/inline-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-introduce-assertion.ts",
+      "slug": "refactoring-guru-introduce-assertion",
+      "type": "article",
+      "title": "Refactoring.Guru — Introduce Assertion",
+      "url": "https://refactoring.guru/introduce-assertion",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-introduce-foreign-method.ts",
+      "slug": "refactoring-guru-introduce-foreign-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Introduce Foreign Method",
+      "url": "https://refactoring.guru/introduce-foreign-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-introduce-local-extension.ts",
+      "slug": "refactoring-guru-introduce-local-extension",
+      "type": "article",
+      "title": "Refactoring.Guru — Introduce Local Extension",
+      "url": "https://refactoring.guru/introduce-local-extension",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-introduce-null-object.ts",
+      "slug": "refactoring-guru-introduce-null-object",
+      "type": "article",
+      "title": "Refactoring.Guru — Introduce Null Object",
+      "url": "https://refactoring.guru/introduce-null-object",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-move-method.ts",
+      "slug": "refactoring-guru-move-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Move Method",
+      "url": "https://refactoring.guru/move-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-move-field.ts",
+      "slug": "refactoring-guru-move-field",
+      "type": "article",
+      "title": "Refactoring.Guru — Move Field",
+      "url": "https://refactoring.guru/move-field",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-introduce-parameter-object.ts",
+      "slug": "refactoring-guru-introduce-parameter-object",
+      "type": "article",
+      "title": "Refactoring.Guru — Introduce Parameter Object",
+      "url": "https://refactoring.guru/introduce-parameter-object",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-preserve-whole-object.ts",
+      "slug": "refactoring-guru-preserve-whole-object",
+      "type": "article",
+      "title": "Refactoring.Guru — Preserve Whole Object",
+      "url": "https://refactoring.guru/preserve-whole-object",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-parameterize-method.ts",
+      "slug": "refactoring-guru-parameterize-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Parameterize Method",
+      "url": "https://refactoring.guru/parameterize-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-pull-up-constructor-body.ts",
+      "slug": "refactoring-guru-pull-up-constructor-body",
+      "type": "article",
+      "title": "Refactoring.Guru — Pull Up Constructor Body",
+      "url": "https://refactoring.guru/pull-up-constructor-body",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-pull-up-method.ts",
+      "slug": "refactoring-guru-pull-up-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Pull Up Method",
+      "url": "https://refactoring.guru/pull-up-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-push-down-field.ts",
+      "slug": "refactoring-guru-push-down-field",
+      "type": "article",
+      "title": "Refactoring.Guru — Push Down Field",
+      "url": "https://refactoring.guru/push-down-field",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-pull-up-field.ts",
+      "slug": "refactoring-guru-pull-up-field",
+      "type": "article",
+      "title": "Refactoring.Guru — Pull Up Field",
+      "url": "https://refactoring.guru/pull-up-field",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    }
+  ],
+  "errs": []
+}
