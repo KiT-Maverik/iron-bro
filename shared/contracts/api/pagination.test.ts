@@ -3,7 +3,6 @@ import { test } from 'node:test';
 import {
     DEFAULT_PAGE_SIZE,
     PAGINATION_PAGE_SIZES,
-    MAX_PAGINATION_LIMIT,
     PaginationLimit_Schema,
     PaginationPageSizeEnum_Schema,
     PaginationPageSize_Schema,
@@ -41,12 +40,16 @@ test('shared pagination query schemas default to eight for missing and invalid l
     }
 });
 
-test('HTTP pagination permits bounded custom limits but never an unbounded response', () => {
-    assert.equal(MAX_PAGINATION_LIMIT, 50);
-    assert.equal(PaginationLimit_Schema.parse('10'), 10);
-    assert.equal(PaginationLimit_Schema.parse(20), 20);
-    assert.equal(PaginationLimit_Schema.parse(50), 50);
-    assert.equal(PaginationLimit_Schema.parse(51), DEFAULT_PAGE_SIZE);
+test('HTTP pagination only accepts enum-defined limits and rejects unbounded work by falling back', () => {
+    for (const value of PAGINATION_PAGE_SIZES) {
+        assert.equal(PaginationLimit_Schema.parse(value), value);
+        assert.equal(PaginationLimit_Schema.parse(String(value)), value);
+    }
+    for (const invalid of [1, 10, 20, 50, 51, 10000, 'abc']) {
+        assert.equal(PaginationLimit_Schema.parse(invalid), DEFAULT_PAGE_SIZE);
+        assert.equal(PagePaginationQuery_Schema.parse({ limit: invalid }).limit, DEFAULT_PAGE_SIZE);
+        assert.equal(OffsetPaginationQuery_Schema.parse({ limit: invalid }).limit, DEFAULT_PAGE_SIZE);
+    }
     for (const invalid of [0, -1, 10001, 1.5]) {
         assert.equal(PaginationPage_Schema.safeParse(invalid).success, false);
     }
