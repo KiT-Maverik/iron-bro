@@ -33,6 +33,8 @@ test('public reporter endpoints enforce bounded pagination and UUIDs', () => {
     assert.deepEqual(ListReporters_Input_Schema.parse({}), { limit: 8, offset: 0 });
     assert.deepEqual(ListReporters_Input_Schema.parse({ limit: 51 }), { limit: 8, offset: 0 });
     assert.deepEqual(ListReporters_Input_Schema.parse({ limit: 'invalid' }), { limit: 8, offset: 0 });
+    assert.deepEqual(ListReporters_Input_Schema.parse({ limit: 10 }), { limit: 8, offset: 0 });
+    assert.deepEqual(ListReporters_Input_Schema.parse({ limit: 24 }), { limit: 24, offset: 0 });
     assert.equal(ListReporters_Input_Schema.safeParse({ offset: -1 }).success, false);
     assert.equal(ListReporters_Input_Schema.safeParse({ userId: id }).success, false);
     assert.equal(GetReporter_Input_Schema.safeParse({ id }).success, true);
