@@ -21,7 +21,7 @@ export const useCasesContent = {
             index: '01',
             requiresPremium: false,
             title: 'Vague Review Requests',
-            hook: 'A vague brief shouldn't produce a vague review.',
+            hook: "A vague brief shouldn\'t produce a vague review.",
             challenge:
                 'Not every repository owner understands the implementation well enough to write an expert-level code review brief. A vague instruction can leave the agent guessing which standards to apply.',
             approach:
