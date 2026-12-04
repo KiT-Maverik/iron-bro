@@ -1,18 +1,10 @@
 import type { GetSignalSet_Output } from '@iron-bro/contracts/api';
 
 import { areaLabel, categoryLabel } from '../signals/_utils/categoryLabel';
+import { facetCounts, type Count } from './signalSetStats.utils';
 import styles from './setDetails.module.css';
 
 type Signal = GetSignalSet_Output['signals'][number];
-type Count = { value: string; count: number };
-
-function countValues(values: readonly string[]): Count[] {
-    const counts = new Map<string, number>();
-    for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
-    return [...counts]
-        .map(([value, count]) => ({ value, count }))
-        .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
-}
 
 function labelValue(value: string): string {
     const names: Record<string, string> = {
@@ -49,7 +41,10 @@ function Distribution({
                         <div className={styles.distributionRow} key={value}>
                             <div className={styles.distributionLabel}>
                                 <span>{label(value)}</span>
-                                <strong>{count.toLocaleString('en-US')}</strong>
+                                <strong title={`${count} of ${total} signals`}>
+                                    {count.toLocaleString('en-US')}{' '}
+                                    <span className={styles.distributionDenominator}>/ {total.toLocaleString('en-US')}</span>
+                                </strong>
                             </div>
                             <div className={styles.track} aria-hidden="true">
                                 <span style={{ width: `${(100 * count) / Math.max(1, total)}%` }} />
@@ -91,23 +86,23 @@ export function SignalSetStats({ set }: { set: GetSignalSet_Output }) {
                 />
                 <Distribution
                     title="Review areas"
-                    entries={countValues(signals.flatMap((signal) => signal.areas.map(areaLabel)))}
+                    entries={facetCounts(signals.map((signal) => signal.areas.map(areaLabel)))}
                     total={total}
                     label={(value) => value}
                 />
                 <Distribution
                     title="Languages"
-                    entries={countValues(signals.flatMap((signal) => signal.languages))}
+                    entries={facetCounts(signals.map((signal) => signal.languages))}
                     total={total}
                 />
                 <Distribution
                     title="Frameworks"
-                    entries={countValues(signals.flatMap((signal) => signal.frameworks))}
+                    entries={facetCounts(signals.map((signal) => signal.frameworks))}
                     total={total}
                 />
                 <Distribution
                     title="Architecture styles"
-                    entries={countValues(signals.flatMap((signal) => signal.architectureStyles))}
+                    entries={facetCounts(signals.map((signal) => signal.architectureStyles))}
                     total={total}
                 />
             </div>
