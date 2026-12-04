@@ -80,31 +80,31 @@ export default async function QaPage({ searchParams }: PageProps) {
                             </SidebarCard>
                         </aside>
                         <div className={qaStyles.results}>
-                        {qaContent.categories
-                            .filter((category) => !selected || category.id === selected.id)
-                            .map((category) => (
-                                <section
-                                    key={category.id}
-                                    aria-labelledby={`category-${category.id}`}
-                                    className={qaStyles.group}
-                                >
-                                    <h2 id={`category-${category.id}`}>{category.label}</h2>
-                                    {items
-                                        .filter((item) => item.category === category.id)
-                                        .map((item) => (
-                                            <details className={qaStyles.item} id={item.id} key={item.id}>
-                                                <summary>
-                                                    <span>{item.question}</span>
-                                                    <span className={qaStyles.indicator} aria-hidden="true" />
-                                                </summary>
-                                                <div className={qaStyles.answer}>
-                                                    <p>{item.answer}</p>
-                                                </div>
-                                            </details>
-                                        ))}
-                                </section>
-                            ))}
-                    </div>
+                            {qaContent.categories
+                                .filter((category) => !selected || category.id === selected.id)
+                                .map((category) => (
+                                    <section
+                                        key={category.id}
+                                        aria-labelledby={`category-${category.id}`}
+                                        className={qaStyles.group}
+                                    >
+                                        <h2 id={`category-${category.id}`}>{category.label}</h2>
+                                        {items
+                                            .filter((item) => item.category === category.id)
+                                            .map((item) => (
+                                                <details className={qaStyles.item} id={item.id} key={item.id}>
+                                                    <summary>
+                                                        <span>{item.question}</span>
+                                                        <span className={qaStyles.indicator} aria-hidden="true" />
+                                                    </summary>
+                                                    <div className={qaStyles.answer}>
+                                                        <p>{item.answer}</p>
+                                                    </div>
+                                                </details>
+                                            ))}
+                                    </section>
+                                ))}
+                        </div>
                     </div>
                 </section>
             </main>

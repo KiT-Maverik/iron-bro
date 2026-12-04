@@ -20,7 +20,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
         title: `${book.title} — Iron Bro Library`,
         description,
-        ...(getSiteOrigin() ? { alternates: { canonical: path }, openGraph: { title: book.title, description, url: path } } : {}),
+        ...(getSiteOrigin()
+            ? { alternates: { canonical: path }, openGraph: { title: book.title, description, url: path } }
+            : {}),
     };
 }
 

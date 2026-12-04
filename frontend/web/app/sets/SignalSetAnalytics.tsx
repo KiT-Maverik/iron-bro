@@ -23,7 +23,9 @@ export function SignalSetAnalytics({ statistics }: { statistics: Statistics }) {
         {
             label: 'Share of explicit verdicts confirmed',
             value:
-                statistics.confirmationRate === null ? 'Not public' : `${Math.round(statistics.confirmationRate * 100)}%`,
+                statistics.confirmationRate === null
+                    ? 'Not public'
+                    : `${Math.round(statistics.confirmationRate * 100)}%`,
         },
     ];
     return (
