@@ -25,6 +25,7 @@ export async function getSignalSet(identifier: string): Promise<GetSignalSet_Out
         slug: set.slug,
         name: set.name,
         description: set.description,
+        type: set.type,
         signalCount: signals.length,
         categories,
         areas,

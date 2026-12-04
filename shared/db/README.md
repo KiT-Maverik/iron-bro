@@ -37,7 +37,7 @@ Book signal membership is represented by `books.signal_set_id` →
 `signal_set_members(set_id, signal_id)`. A signal may belong to zero, one or many sets; duplicate memberships are blocked by the composite primary key. Bibliographic evidence is kept in relational `publications` with `signal_publications` links, not in signals JSONB. The curated `books` table remains independently modeled.
 `BookAuthoring_Schema` validates book metadata before insertion.
 
-The current database is empty. Generate and apply the canonical Drizzle schema only to a new PostgreSQL database. Do not apply legacy migration/backfill scripts. No live import is performed by this repository change.
+Fresh installs use the canonical Drizzle schema. For an existing populated database, back up first and explicitly apply `scripts/migrateSignalSetType.sql` before deploying code that reads `signal_sets.type`. The forward migration marks relationally linked books as `book` and leaves unclassified sets as `other`, rather than guessing from names. It never runs automatically. Do not apply older legacy migration scripts.
 
 **Safe database startup:** `db:init:fresh` checks the target database schema is empty **before**
 running Drizzle `db:push`; it refuses any pre-existing tables, views, sequences,

@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import { PublicSignalSummary_Schema } from './signals/common';
 import { PagePaginationQuery_Schema } from './pagination';
-import { signalConstraints } from '@iron-bro/db/safe';
+import { signalConstraints, signalCategoryCodeValues, signalSetTypeValues } from '@iron-bro/db/safe';
+export { signalSetTypeValues } from '@iron-bro/db/safe';
+export type { SignalSetType } from '@iron-bro/db/safe';
 
 /** Public identity: membership arrays are not duplicated in list responses. */
 export const SignalSetSummary_Schema = z
@@ -13,11 +15,21 @@ export const SignalSetSummary_Schema = z
             .max(160),
         name: z.string().trim().min(1).max(300),
         description: z.string().trim().min(1).max(8000).nullable(),
+        type: z.enum(signalSetTypeValues),
     })
     .strict();
 
 /** The directory has bounded pages; all facets are derived from current membership. */
-export const ListSignalSets_Input_Schema = PagePaginationQuery_Schema;
+export const ListSignalSets_Input_Schema = z
+    .object({
+        ...PagePaginationQuery_Schema.shape,
+        type: z.enum(signalSetTypeValues).optional().describe('Optional editorial signal set type.'),
+        category: z.enum(signalCategoryCodeValues).optional().describe('Optional signal problem category.'),
+        area: z.enum(signalConstraints.areas.items.enum).optional().describe('Optional review area.'),
+        languages: z.string().trim().min(1).max(128).optional().describe('Optional programming language.'),
+        frameworks: z.string().trim().min(1).max(128).optional().describe('Optional framework.'),
+    })
+    .strict();
 export const SignalSetDirectoryEntry_Schema = SignalSetSummary_Schema.safeExtend({
     signalCount: z.number().int().nonnegative(),
     categories: z.array(z.string().min(1)),
