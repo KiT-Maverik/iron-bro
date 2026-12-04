@@ -21,21 +21,32 @@ type Props = {
     allCategories: boolean;
     backQuery: string;
     categories: readonly SignalCategory[];
+    /** Optional embedded catalog route, preserving navigation inside a set. */
+    basePath?: string;
+    selectionName?: string;
 };
 
 /** The URL owns catalog pagination; API page numbers allow direct links without cursor history. */
-export function SignalCatalog({ filters, pagination, allCategories, backQuery, categories }: Props) {
+export function SignalCatalog({
+    filters,
+    pagination,
+    allCategories,
+    backQuery,
+    categories,
+    basePath = '/signals',
+    selectionName: explicitSelectionName,
+}: Props) {
     const router = useRouter();
     const { page, pageSize } = pagination;
     const { category, area, setId } = filters;
-    const { sets } = useListSignalSets({ enabled: Boolean(setId) });
-    const selectionName = setId
+    const { sets } = useListSignalSets({ enabled: Boolean(setId) && !explicitSelectionName });
+    const selectionName = explicitSelectionName ?? (setId
         ? (sets.find((set) => set.id === setId)?.name ?? 'Selected set')
         : category
           ? categoryLabel(category)
           : area
             ? areaLabel(area)
-            : 'All';
+            : 'All');
 
     const {
         signals,
@@ -48,8 +59,8 @@ export function SignalCatalog({ filters, pagination, allCategories, backQuery, c
 
     const pageUrl = useCallback(
         (nextPage: number, nextPageSize: CatalogPageSize = pageSize) =>
-            '/signals?' + catalogSearchQuery(filters, allCategories, { page: nextPage, pageSize: nextPageSize }),
-        [filters, allCategories, pageSize],
+            basePath + '?' + catalogSearchQuery(filters, allCategories, { page: nextPage, pageSize: nextPageSize }),
+        [basePath, filters, allCategories, pageSize],
     );
 
     // A formerly valid deep link may exceed the last page after signals are removed.
@@ -70,7 +81,14 @@ export function SignalCatalog({ filters, pagination, allCategories, backQuery, c
 
     return (
         <div className={styles.catalogLayout}>
-            <SignalFilters key={filterKey} filters={filters} categories={categories} pageSize={pageSize} />
+            <SignalFilters
+                key={filterKey}
+                filters={filters}
+                categories={categories}
+                pageSize={pageSize}
+                basePath={basePath}
+                fixedSetId={basePath === '/signals' ? undefined : setId}
+            />
             <SignalList
                 selectionName={selectionName}
                 signals={signals}
