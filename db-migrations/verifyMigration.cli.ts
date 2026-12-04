@@ -173,9 +173,9 @@ async function run(): Promise<void> {
         strict,
     };
     console.log('Signal migration integrity:', JSON.stringify(report));
-    for (const warning of editorialWarnings.slice(0, 30)) console.warn('REVIEW:', warning);
-    if (editorialWarnings.length > 30)
-        console.warn(`REVIEW: ${editorialWarnings.length - 30} further warnings (details require editorial review)`);
+    for (const warning of editorialWarnings.slice(0, 100)) console.warn('REVIEW:', warning);
+    if (editorialWarnings.length > 100)
+        console.warn(`REVIEW: ${editorialWarnings.length - 100} further warnings (details require editorial review)`);
 }
 run().catch((error: unknown) => {
     console.error(error);
