@@ -18,6 +18,7 @@ import {
 } from '../_utils/catalog';
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import { FilterSelect, type FilterOption } from './FilterSelect';
+import { SidebarCard, SidebarCardDivider, SidebarCardHeading } from '../../_components/SidebarCard';
 import styles from '../signals.module.css';
 
 type SignalFiltersProps = {
@@ -124,8 +125,9 @@ export function SignalFilters({ filters, categories, pageSize }: SignalFiltersPr
 
     return (
         <aside className={styles.sidebar} aria-label={copy.catalog.categoriesTitle}>
-            <div className={styles.filters}>
-                <h2 className={styles.sidebarHeading}>{copy.catalog.categoriesTitle}</h2>
+            <SidebarCard>
+                <SidebarCardHeading>{copy.catalog.categoriesTitle}</SidebarCardHeading>
+                <SidebarCardDivider />
                 <FilterSelect
                     label="Category"
                     value={draftFilters.category ?? 'all'}
@@ -172,7 +174,7 @@ export function SignalFilters({ filters, categories, pageSize }: SignalFiltersPr
                         {additionalFacets.map(([key, label]) => facetDropdown(key, label))}
                     </div>
                 </div>
-            </div>
+            </SidebarCard>
             <div className={styles.clearCard}>
                 <button
                     type="button"
