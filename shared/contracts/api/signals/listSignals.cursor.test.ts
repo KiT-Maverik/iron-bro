@@ -68,3 +68,14 @@ test('cursor binds every public catalog facet and never mixes pages from differe
     assert.equal(ListSignals_Input_Schema.safeParse({ languages: 'typescript' }).success, true);
     assert.equal(ListSignals_Input_Schema.safeParse({ languages: ['typescript', 'python'] }).success, false);
 });
+
+test('numeric pages are validated without changing existing cursor semantics', () => {
+    assert.equal(ListSignals_Input_Schema.safeParse({ category: 'ARC', page: '195', limit: '12' }).success, true);
+    assert.equal(ListSignals_Input_Schema.safeParse({ page: 1 }).success, true);
+    for (const page of ['0', '-2', '1.5', 'invalid', '10001']) {
+        assert.equal(ListSignals_Input_Schema.safeParse({ page }).success, false, page);
+    }
+    const cursor = makeListCursor(signal, filters);
+    assert.equal(ListSignals_Input_Schema.safeParse({ ...filters, cursor, page: 2 }).success, false);
+    assert.equal(ListSignals_Input_Schema.safeParse({ ...filters, cursor }).success, true);
+});
