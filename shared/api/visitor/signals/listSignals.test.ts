@@ -90,3 +90,13 @@ test('catalog still validates totalCount when backend supplies it', async () => 
         /expected number/i,
     );
 });
+
+test('listSignals serializes an explicit page and size for shareable catalog links', async () => {
+    const requests: string[] = [];
+    const fake: typeof fetch = async (url) => {
+        requests.push(String(url));
+        return new Response(JSON.stringify({ signals: [], nextCursor: null, totalCount: 0 }), { status: 200 });
+    };
+    await listSignals({ category: 'AIE', page: 195, limit: 12 }, { baseUrl: 'https://api.example.com', fetcher: fake });
+    assert.equal(requests[0], 'https://api.example.com/api/visitor/signals?category=AIE&limit=12&page=195');
+});
