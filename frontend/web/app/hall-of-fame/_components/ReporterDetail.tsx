@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { DEFAULT_PAGE_SIZE } from '@iron-bro/contracts/api';
 import { PublicApiError } from '@iron-bro/api';
 import { useGetReporter } from '@iron-bro/api-hooks/endpoints/visitor/reporters';
 import { hallOfFameContent as copy } from '../../../content/hallOfFame.content';
 import styles from '../hall-of-fame.module.css';
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
 export function ReporterDetail({ reporterId }: { reporterId: string }) {
     const [offset, setOffset] = useState(0);
