@@ -3,12 +3,18 @@ import { PublicSignal_Schema, SignalId_Input_Schema } from './common';
 import { SignalStatistics_Schema } from './statistics';
 
 /** Accept UUID deep links during migration and canonical public slugs going forward. */
-export const GetSignal_Input_Schema = z.object({
-    id: z.union([
-        SignalId_Input_Schema.shape.id,
-        z.string().min(1).max(160).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-    ]),
-}).strict();
+export const GetSignal_Input_Schema = z
+    .object({
+        id: z.union([
+            SignalId_Input_Schema.shape.id,
+            z
+                .string()
+                .min(1)
+                .max(160)
+                .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+        ]),
+    })
+    .strict();
 
 export const GetSignal_Output_Schema = PublicSignal_Schema.safeExtend({
     statistics: SignalStatistics_Schema,

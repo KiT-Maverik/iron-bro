@@ -93,11 +93,7 @@ export async function getPublishedSignal(raw: GetSignal_Input) {
     const { id } = GetSignal_Input_Schema.parse(raw);
     const identifier = SignalId_Input_Schema.safeParse({ id });
     const condition = identifier.success ? eq(Signals_Table.id, identifier.data.id) : eq(Signals_Table.slug, id);
-    const [signal] = await db
-        .select(signalPublicProjection)
-        .from(Signals_Table)
-        .where(condition)
-        .limit(1);
+    const [signal] = await db.select(signalPublicProjection).from(Signals_Table).where(condition).limit(1);
     if (!signal) return null;
     const statistics = organizeSignalStatistics(await loadPublicSignalStatisticBuckets(signal.id));
     return GetSignal_Output_Schema.parse({ ...signal, statistics });

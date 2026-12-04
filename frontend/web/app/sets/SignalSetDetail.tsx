@@ -69,11 +69,7 @@ export function SignalSetDetail({ setId }: { setId: string }) {
                                 {signal.code} · {categoryLabel(signal.category)}
                             </p>
                             <h3>
-                                <Link
-                                    href={'/signals/' + encodeURIComponent(signal.slug)}
-                                >
-                                    {signal.name}
-                                </Link>
+                                <Link href={'/signals/' + encodeURIComponent(signal.slug)}>{signal.name}</Link>
                             </h3>
                             <p>{signal.summary}</p>
                         </div>

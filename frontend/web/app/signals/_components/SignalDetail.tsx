@@ -12,7 +12,11 @@ import styles from '../signals.module.css';
 type Props = { signalSlug: string };
 type Publication = PublicSignal['supportingPublications'][number];
 
-function PublicationItems({ items, bookSlugs, booksLoading }: {
+function PublicationItems({
+    items,
+    bookSlugs,
+    booksLoading,
+}: {
     items: Publication[];
     bookSlugs: ReadonlySet<string>;
     booksLoading: boolean;
@@ -20,17 +24,25 @@ function PublicationItems({ items, bookSlugs, booksLoading }: {
     return (
         <ul className={styles.publicationItems}>
             {items.map((publication) => {
-                const libraryHref = publication.type === 'book' && publication.slug && bookSlugs.has(publication.slug)
-                    ? '/library/' + encodeURIComponent(publication.slug)
-                    : null;
+                const libraryHref =
+                    publication.type === 'book' && publication.slug && bookSlugs.has(publication.slug)
+                        ? '/library/' + encodeURIComponent(publication.slug)
+                        : null;
                 return (
                     <li key={publication.id}>
                         {libraryHref ? (
-                            <Link className={styles.publicationItem} href={libraryHref}>{publication.title}</Link>
+                            <Link className={styles.publicationItem} href={libraryHref}>
+                                {publication.title}
+                            </Link>
                         ) : publication.type === 'book' && booksLoading && publication.slug ? (
                             <span className={styles.publicationItem}>{publication.title}</span>
                         ) : publication.url ? (
-                            <a className={styles.publicationItem} href={publication.url} target="_blank" rel="noopener noreferrer">
+                            <a
+                                className={styles.publicationItem}
+                                href={publication.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
                                 {publication.title} <span aria-hidden="true">↗</span>
                             </a>
                         ) : (
@@ -72,7 +84,11 @@ export function SignalDetail({ signalSlug }: Props) {
     const { signal, getSignal: query } = useGetSignal(signalSlug);
 
     if (query.isPending) {
-        return <div className={styles.state} role="status">{copy.detail.loading}</div>;
+        return (
+            <div className={styles.state} role="status">
+                {copy.detail.loading}
+            </div>
+        );
     }
 
     if (query.isError) {
@@ -81,8 +97,14 @@ export function SignalDetail({ signalSlug }: Props) {
             <div className={styles.state} role="alert">
                 <h1>{notFound ? copy.detail.notFound : copy.detail.error}</h1>
                 {!notFound && <p>{query.error.message}</p>}
-                {!notFound && <button type="button" onClick={() => void query.refetch()}>{copy.detail.retry}</button>}
-                <p><Link href="/signals">{copy.detail.catalog}</Link></p>
+                {!notFound && (
+                    <button type="button" onClick={() => void query.refetch()}>
+                        {copy.detail.retry}
+                    </button>
+                )}
+                <p>
+                    <Link href="/signals">{copy.detail.catalog}</Link>
+                </p>
             </div>
         );
     }
@@ -113,11 +135,15 @@ export function SignalDetail({ signalSlug }: Props) {
             <div className={styles.detailTopLine}>
                 <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
                     <Link href="/signals">{copy.detail.catalog}</Link>
-                    <span className={styles.breadcrumbSeparator} aria-hidden="true">/</span>
+                    <span className={styles.breadcrumbSeparator} aria-hidden="true">
+                        /
+                    </span>
                     <Link href={'/signals?category=' + encodeURIComponent(signal.category)}>
                         {categoryLabel(signal.category)}
                     </Link>
-                    <span className={styles.breadcrumbSeparator} aria-hidden="true">/</span>
+                    <span className={styles.breadcrumbSeparator} aria-hidden="true">
+                        /
+                    </span>
                     <span className={styles.breadcrumbCurrent} aria-current="page">
                         <code>{signal.code}</code> {signal.name}
                     </span>
@@ -148,14 +174,18 @@ export function SignalDetail({ signalSlug }: Props) {
                         <section className={styles.attribute}>
                             <h3>{copy.detail.category}</h3>
                             <div className={styles.tags}>
-                                <Link href={'/signals?category=' + encodeURIComponent(signal.category)}>{categoryLabel(signal.category)}</Link>
+                                <Link href={'/signals?category=' + encodeURIComponent(signal.category)}>
+                                    {categoryLabel(signal.category)}
+                                </Link>
                             </div>
                         </section>
                         <section className={styles.attribute}>
                             <h3>{copy.detail.areas}</h3>
                             <div className={styles.tags}>
                                 {signal.areas.map((area) => (
-                                    <Link key={area} href={'/signals?area=' + encodeURIComponent(area)}>{areaLabel(area)}</Link>
+                                    <Link key={area} href={'/signals?area=' + encodeURIComponent(area)}>
+                                        {areaLabel(area)}
+                                    </Link>
                                 ))}
                             </div>
                         </section>
@@ -163,16 +193,23 @@ export function SignalDetail({ signalSlug }: Props) {
                             <section className={styles.attribute} key={label}>
                                 <h3>{label}</h3>
                                 <div className={styles.tags}>
-                                    {values.map((value) => <span key={value}>{value}</span>)}
+                                    {values.map((value) => (
+                                        <span key={value}>{value}</span>
+                                    ))}
                                 </div>
                             </section>
                         ))}
                         {signal.reporter && (
                             <section className={styles.attribute}>
                                 <h3>{copy.detail.reporter}</h3>
-                                <a className={styles.reporterLink}
-                                    href={'https://www.linkedin.com/in/' + encodeURIComponent(signal.reporter.linkedinId)}
-                                    target="_blank" rel="noopener noreferrer">
+                                <a
+                                    className={styles.reporterLink}
+                                    href={
+                                        'https://www.linkedin.com/in/' + encodeURIComponent(signal.reporter.linkedinId)
+                                    }
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
                                     {signal.reporter.firstName} {signal.reporter.lastName} ↗
                                 </a>
                             </section>
@@ -184,7 +221,9 @@ export function SignalDetail({ signalSlug }: Props) {
                 </aside>
             </div>
             <SignalStatistics statistics={signal.statistics} />
-            <p className={styles.detailReminder}><strong>Remember:</strong> {copy.detail.reminder}</p>
+            <p className={styles.detailReminder}>
+                <strong>Remember:</strong> {copy.detail.reminder}
+            </p>
         </article>
     );
 }

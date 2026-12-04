@@ -47,7 +47,12 @@ export const McpPublication_Schema = z
     .object({
         id: z.uuid(),
         /** Editorial identity, shared with Library slugs for curated editions. */
-        slug: z.string().min(1).max(160).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional(),
+        slug: z
+            .string()
+            .min(1)
+            .max(160)
+            .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+            .optional(),
         type: z.enum(['book', 'article']),
         title: z.string().trim().min(1).max(300),
         url: z

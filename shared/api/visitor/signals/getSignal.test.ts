@@ -13,14 +13,26 @@ test('getSignal encodes the ID through the shared route generator', async () => 
         assert.equal(init?.credentials, 'omit');
         return new Response(JSON.stringify({}), { status: 404 });
     };
-    await assert.rejects(getSignal({ id: '00000000-0000-4000-8000-000000000123' }, { baseUrl: 'https://api.example.com', fetcher: fake }));
+    await assert.rejects(
+        getSignal(
+            { id: '00000000-0000-4000-8000-000000000123' },
+            { baseUrl: 'https://api.example.com', fetcher: fake },
+        ),
+    );
 });
-
 
 test('getSignal accepts an editorial slug as a public identifier', async () => {
     const fake: typeof fetch = async (url) => {
-        assert.equal(String(url), `https://api.example.com${apiModule.visitor}${visitorRoute.signal.getById('comments-compensating-for-unclear-code')}`);
+        assert.equal(
+            String(url),
+            `https://api.example.com${apiModule.visitor}${visitorRoute.signal.getById('comments-compensating-for-unclear-code')}`,
+        );
         return new Response(JSON.stringify({}), { status: 404 });
     };
-    await assert.rejects(getSignal({ id: 'comments-compensating-for-unclear-code' }, { baseUrl: 'https://api.example.com', fetcher: fake }));
+    await assert.rejects(
+        getSignal(
+            { id: 'comments-compensating-for-unclear-code' },
+            { baseUrl: 'https://api.example.com', fetcher: fake },
+        ),
+    );
 });

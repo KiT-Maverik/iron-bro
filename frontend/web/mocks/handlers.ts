@@ -188,7 +188,10 @@ export const signalHandlers = [
     http.get(`${listEndpoint}/:id`, ({ params }) => {
         const parsed = GetSignal_Input_Schema.safeParse({ id: params.id });
         if (!parsed.success) {
-            return HttpResponse.json({ code: 'INVALID_ARGUMENTS', message: 'Invalid signal identifier' }, { status: 400 });
+            return HttpResponse.json(
+                { code: 'INVALID_ARGUMENTS', message: 'Invalid signal identifier' },
+                { status: 400 },
+            );
         }
 
         const signal = mockSignals.find((entry) => entry.id === parsed.data.id || entry.slug === parsed.data.id);

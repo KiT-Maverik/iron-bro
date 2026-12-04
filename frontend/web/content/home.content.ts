@@ -291,7 +291,8 @@ export const homePageContent = {
                     pathParameters: {
                         id: {
                             required: true,
-                            description: 'Canonical published slug from the list response, or a legacy UUID; not the computed category code.',
+                            description:
+                                'Canonical published slug from the list response, or a legacy UUID; not the computed category code.',
                         },
                     },
                     response: {

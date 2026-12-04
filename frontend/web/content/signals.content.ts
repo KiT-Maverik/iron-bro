@@ -56,7 +56,8 @@ export const signalsPageContent = {
         publications: 'Supporting Publications',
         publicationGroups: { books: 'Books', articles: 'Articles' },
         reporter: 'Reported by',
-        reminder: 'A signal is a reason to investigate, not a confirmed defect. Evaluate it against your project’s context before drawing conclusions.',
+        reminder:
+            'A signal is a reason to investigate, not a confirmed defect. Evaluate it against your project’s context before drawing conclusions.',
         statistics: {
             eyebrow: 'COMMUNITY REVIEW / AGGREGATED SIGNAL DATA',
             title: 'Statistics',

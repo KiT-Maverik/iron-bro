@@ -727,7 +727,11 @@
 .detailOrigin {
     flex: 0 0 auto;
     color: #9cac9f;
-    font: 600 11px/1.7 ui-monospace, Menlo, Consolas, monospace;
+    font:
+        600 11px/1.7 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
     padding: 5px 0;
     white-space: nowrap;
 }
@@ -785,7 +789,11 @@
 .attribute h3,
 .publicationGroup h3 {
     color: #96ad9d;
-    font: 700 10px/1.5 ui-monospace, Menlo, Consolas, monospace;
+    font:
+        700 10px/1.5 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
     text-transform: uppercase;
     letter-spacing: 0.09em;
     margin: 0 0 10px;
@@ -823,7 +831,9 @@
 }
 a.publicationItem {
     cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
 }
 a.publicationItem:hover,
 a.publicationItem:focus-visible {
@@ -868,7 +878,8 @@ a.publicationItem:focus-visible {
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    .breadcrumbs a, a.publicationItem {
+    .breadcrumbs a,
+    a.publicationItem {
         transition: none;
     }
 }
