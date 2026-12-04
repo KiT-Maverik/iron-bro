@@ -673,9 +673,9 @@ button.primary {
 .useCasesPreviewIntro {
     margin: 0 0 36px;
     color: #a8b6ab;
-    max-width: 620px;
     font-size: 15px;
     line-height: 1.85;
+    white-space: nowrap;
 }
 .useCasesPreviewCards {
     display: grid;
@@ -859,13 +859,30 @@ button.primary {
     padding: 26px;
     background: #15221e;
 }
-.legendBadge {
-    align-self: flex-end;
-    color: var(--accent);
-    font: 700 10px/1.4 ui-monospace, Menlo, Consolas, monospace;
-    letter-spacing: 0.1em;
+.legendCardHeading {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
 }
-.legendCard h3 { margin: 16px 0 10px; font-size: 23px; line-height: 1.2; letter-spacing: -0.045em; }
+.legendBadge {
+    flex-shrink: 0;
+    padding: 5px 8px;
+    border: 1px solid #527552;
+    border-radius: 6px;
+    color: var(--accent);
+    font: 700 9px/1.4 ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+}
+.legendCard .legendCardHeading h3 {
+    min-width: 0;
+    margin: 0;
+    font-size: clamp(17px, 1.8vw, 21px);
+    line-height: 1.25;
+    letter-spacing: -0.045em;
+}
 .legendCard p { color: #b7c8ba; font-size: 13px; line-height: 1.8; margin: 0 0 18px; }
 .legendCard a { margin-top: auto; color: var(--accent); font-size: 12px; font-weight: 700; text-decoration: none; }
 .legendCard a:hover { color: #fff; }
@@ -1125,16 +1142,23 @@ button.primary {
     font-weight: 700;
 }
 .footerEnd {
-    min-height: 67px;
-    padding: 20px 0;
-    border-top: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
+    min-height: 84px;
+    padding: 24px 0;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     gap: 20px;
     align-items: center;
     font-size: 11px;
     color: #83958b;
 }
+.footerTagline {
+    color: #b4c6b9;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+.footerEnd a { justify-self: end; }
 .footerEnd a {
     text-decoration: none;
 }
@@ -1243,6 +1267,7 @@ button.primary {
     }
     .useCasesPreview { padding: 72px 0 80px; }
     .useCasesPreviewCards { grid-template-columns: 1fr; }
+    .useCasesPreviewIntro { white-space: normal; }
     .legendCards { grid-template-columns: 1fr; }
     .premiumLegend { padding: 72px 0 82px; }
     .privacy {
@@ -1324,12 +1349,12 @@ button.primary {
         padding-left: 35px;
         padding-right: 10px;
     }
-    .footerMain,
     .footerEnd {
+        display: flex;
         flex-direction: column;
-        align-items: flex-start;
+        text-align: center;
+        align-items: center;
+        gap: 16px;
     }
-    .footerMain {
-        padding: 40px 0 28px;
-    }
+    .footerEnd a { justify-self: auto; }
 }
