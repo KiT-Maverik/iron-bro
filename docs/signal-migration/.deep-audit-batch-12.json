@@ -1,0 +1,165 @@
+{
+  "rows": [
+    {
+      "path": "db-migrations/publications/candidates/agent-02/react-learn-lifecycle-of-reactive-effects.ts",
+      "slug": "react-learn-lifecycle-of-reactive-effects",
+      "type": "article",
+      "title": "React — Lifecycle of Reactive Effects",
+      "url": "https://react.dev/learn/lifecycle-of-reactive-effects",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/react-learn-preserving-and-resetting-state.ts",
+      "slug": "react-learn-preserving-and-resetting-state",
+      "type": "article",
+      "title": "React — Preserving and Resetting State",
+      "url": "https://react.dev/learn/preserving-and-resetting-state",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/react-learn-removing-effect-dependencies.ts",
+      "slug": "react-learn-removing-effect-dependencies",
+      "type": "article",
+      "title": "React — Removing Effect Dependencies",
+      "url": "https://react.dev/learn/removing-effect-dependencies",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/react-learn-separating-events-from-effects.ts",
+      "slug": "react-learn-separating-events-from-effects",
+      "type": "article",
+      "title": "React — Separating Events from Effects",
+      "url": "https://react.dev/learn/separating-events-from-effects",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/react-learn-rendering-lists.ts",
+      "slug": "react-learn-rendering-lists",
+      "type": "article",
+      "title": "React — Rendering Lists",
+      "url": "https://react.dev/learn/rendering-lists",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/react-learn-synchronizing-with-effects.ts",
+      "slug": "react-learn-synchronizing-with-effects",
+      "type": "article",
+      "title": "React — Synchronizing with Effects",
+      "url": "https://react.dev/learn/synchronizing-with-effects",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/refactoring-duplicate-observed-data.ts",
+      "slug": "refactoring-duplicate-observed-data",
+      "type": "article",
+      "title": "Refactoring.Guru — Duplicate Observed Data",
+      "url": "https://refactoring.guru/duplicate-observed-data",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/react-reference-rules-components-and-hooks-must-be-pure.ts",
+      "slug": "react-reference-rules-components-and-hooks-must-be-pure",
+      "type": "article",
+      "title": "React — Components and Hooks Must Be Pure",
+      "url": "https://react.dev/reference/rules/components-and-hooks-must-be-pure",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/react-learn-you-might-not-need-an-effect.ts",
+      "slug": "react-learn-you-might-not-need-an-effect",
+      "type": "article",
+      "title": "React — You Might Not Need an Effect",
+      "url": "https://react.dev/learn/you-might-not-need-an-effect",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-add-parameter.ts",
+      "slug": "refactoring-guru-add-parameter",
+      "type": "article",
+      "title": "Refactoring.Guru — Add Parameter",
+      "url": "https://refactoring.guru/add-parameter",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-change-bidirectional-association-to-unidirectional.ts",
+      "slug": "refactoring-guru-change-bidirectional-association-to-unidirectional",
+      "type": "article",
+      "title": "Refactoring.Guru — Change Bidirectional Association to Unidirectional",
+      "url": "https://refactoring.guru/change-bidirectional-association-to-unidirectional",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-change-reference-to-value.ts",
+      "slug": "refactoring-guru-change-reference-to-value",
+      "type": "article",
+      "title": "Refactoring.Guru — Change Reference to Value",
+      "url": "https://refactoring.guru/change-reference-to-value",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-change-unidirectional-association-to-bidirectional.ts",
+      "slug": "refactoring-guru-change-unidirectional-association-to-bidirectional",
+      "type": "article",
+      "title": "Refactoring.Guru — Change Unidirectional Association to Bidirectional",
+      "url": "https://refactoring.guru/change-unidirectional-association-to-bidirectional",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-change-value-to-reference.ts",
+      "slug": "refactoring-guru-change-value-to-reference",
+      "type": "article",
+      "title": "Refactoring.Guru — Change Value to Reference",
+      "url": "https://refactoring.guru/change-value-to-reference",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-consolidate-conditional-expression.ts",
+      "slug": "refactoring-guru-consolidate-conditional-expression",
+      "type": "article",
+      "title": "Refactoring.Guru — Consolidate Conditional Expression",
+      "url": "https://refactoring.guru/consolidate-conditional-expression",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-collapse-hierarchy.ts",
+      "slug": "refactoring-guru-collapse-hierarchy",
+      "type": "article",
+      "title": "Refactoring.Guru — Collapse Hierarchy",
+      "url": "https://refactoring.guru/collapse-hierarchy",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    }
+  ],
+  "errs": []
+}
