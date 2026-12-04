@@ -169,6 +169,15 @@ test('navigation and calls to action resolve to existing human pages', () => {
 test('homepage quick start, statistics and TL;DR stay consistent with the canonical taxonomy', () => {
     assert.equal(homePageContent.hero.actions.primary.label, 'Copy prompt');
     assert.equal(homePageContent.hero.quickStart.steps.length, 3);
+    assert.deepEqual(homePageContent.hero.quickStart.steps, [
+        { number: '01', label: 'Copy the prompt' },
+        { number: '02', label: 'Feed it to your agent' },
+        { number: '03', label: 'Let your AI explain' },
+    ]);
+    assert.equal(
+        homePageContent.hero.quickStart.description,
+        'Your AI will explain what Iron Bro does, answer your questions, and help you get started.',
+    );
     assert.equal(homePageContent.hero.title.accent, 'Iron Bro');
     assert.equal(
         homePageContent.hero.description,
