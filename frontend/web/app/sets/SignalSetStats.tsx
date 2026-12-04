@@ -7,6 +7,7 @@ import styles from './setDetails.module.css';
 type Signal = GetSignalSet_Output['signals'][number];
 
 function labelValue(value: string): string {
+    if (value === 'Not specified') return value;
     const names: Record<string, string> = {
         typescript: 'TypeScript',
         javascript: 'JavaScript',
