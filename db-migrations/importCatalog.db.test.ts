@@ -10,6 +10,7 @@ import pg from 'pg';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from '../shared/db/src/tables/index.restricted.js';
 import { importReviewedCatalog } from './importCatalog.js';
+import { publicationSeeds } from './publications/index.js';
 import { requiredDrizzleTableNames, verifyDatabaseTables } from '../shared/db/scripts/verifyDatabaseTables.js';
 
 const connectionString = process.env.IRON_BRO_TEST_DATABASE_URL;
@@ -217,6 +218,11 @@ test(
                 '57',
             );
             assert.equal((await client.query<{ count: string }>('SELECT count(*) FROM books')).rows[0]!.count, '21');
+            assert.equal(
+                (await client.query<{ count: string }>('SELECT count(*) FROM publications')).rows[0]!.count,
+                String(publicationSeeds.length),
+                'trusted bootstrap materializes every canonical publication before any reviewed signal',
+            );
             const before = resolved['clean-code-1e'];
 
             // A proposal can create the publication first; editorial import must
@@ -266,8 +272,8 @@ test(
             );
             assert.equal(
                 (await client.query('SELECT * FROM publications')).rowCount,
-                2,
-                'both published sources have a single reusable row',
+                publicationSeeds.length + 2,
+                'the 27 curated references and both integration sources each have one reusable row',
             );
             assert.equal(sources.rowCount, 3, 'one book reused by two signals and an article on one');
             const [adopted] = (
