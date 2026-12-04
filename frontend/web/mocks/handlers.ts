@@ -164,8 +164,12 @@ export const signalHandlers = [
                     catalogFacetKeys.every((key) => {
                         const selected = parsed.data[key];
                         if (!selected) return true;
-                        return signal[key].includes(selected) ||
-                            (selected !== 'agnostic' && (key === 'architectureStyles' || key === 'languages' || key === 'frameworks') && signal[key].includes('agnostic'));
+                        return (
+                            signal[key].includes(selected) ||
+                            (selected !== 'agnostic' &&
+                                (key === 'architectureStyles' || key === 'languages' || key === 'frameworks') &&
+                                signal[key].includes('agnostic'))
+                        );
                     }) &&
                     (!after || compare(signal, after) > 0),
             )

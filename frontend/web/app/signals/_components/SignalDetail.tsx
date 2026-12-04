@@ -20,11 +20,13 @@ type Props = {
 export function SignalDetail({ signalId, category, area, setId, backQuery }: Props) {
     const { signal, getSignal: query } = useGetSignal(signalId);
     const fallbackCategory = category ?? signal?.category ?? 'AIE';
-    const backLink = backQuery ? '/signals?' + backQuery : setId
-        ? `/signals?setId=${encodeURIComponent(setId)}`
-        : area && !category
-          ? `/signals?area=${encodeURIComponent(area)}`
-          : `/signals?category=${encodeURIComponent(fallbackCategory)}`;
+    const backLink = backQuery
+        ? '/signals?' + backQuery
+        : setId
+          ? `/signals?setId=${encodeURIComponent(setId)}`
+          : area && !category
+            ? `/signals?area=${encodeURIComponent(area)}`
+            : `/signals?category=${encodeURIComponent(fallbackCategory)}`;
 
     if (query.isPending) {
         return (

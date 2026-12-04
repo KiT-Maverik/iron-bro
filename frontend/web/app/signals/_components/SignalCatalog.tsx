@@ -60,11 +60,19 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
     const { sets } = useListSignalSets({ enabled: Boolean(setId) });
     const selectionName = setId
         ? (sets.find((set) => set.id === setId)?.name ?? 'Selected set')
-        : category ? categoryLabel(category) : area ? areaLabel(area) : 'All';
+        : category
+          ? categoryLabel(category)
+          : area
+            ? areaLabel(area)
+            : 'All';
     const selectionKind = setId ? 'SET' : category ? 'CATEGORY' : area ? 'AREA' : 'CATALOG';
     const selectionCode = (setId ?? category ?? area ?? 'ALL').toUpperCase();
 
-    const { signals, nextCursor, listSignals: query } = useListSignals({
+    const {
+        signals,
+        nextCursor,
+        listSignals: query,
+    } = useListSignals({
         ...filters,
         limit: CATALOG_PAGE_SIZE,
         ...(cursor ? { cursor } : {}),
@@ -85,13 +93,15 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
         return (
             <label className={styles.filterField} key={key}>
                 <span>{label}</span>
-                <select
-                    value={filters[key] ?? 'all'}
-                    onChange={(event) => selectFilter(key, event.target.value)}
-                >
-                    <option value="all">All {label.toLowerCase()}{label === 'Tools' ? '' : 's'}</option>
+                <select value={filters[key] ?? 'all'} onChange={(event) => selectFilter(key, event.target.value)}>
+                    <option value="all">
+                        All {label.toLowerCase()}
+                        {label === 'Tools' ? '' : 's'}
+                    </option>
                     {catalogFacetOptions[key].map((value) => (
-                        <option key={value} value={value}>{facetLabel(value)}</option>
+                        <option key={value} value={value}>
+                            {facetLabel(value)}
+                        </option>
                     ))}
                 </select>
             </label>
@@ -107,10 +117,15 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
                 <div className={styles.filters}>
                     <label className={styles.filterField}>
                         <span>Category</span>
-                        <select value={category ?? 'all'} onChange={(event) => selectFilter('category', event.target.value)}>
+                        <select
+                            value={category ?? 'all'}
+                            onChange={(event) => selectFilter('category', event.target.value)}
+                        >
                             <option value="all">All categories</option>
                             {categories.map((item) => (
-                                <option value={item} key={item}>{categoryLabel(item)}</option>
+                                <option value={item} key={item}>
+                                    {categoryLabel(item)}
+                                </option>
                             ))}
                         </select>
                     </label>
@@ -119,7 +134,9 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
                         <select value={area ?? 'all'} onChange={(event) => selectFilter('area', event.target.value)}>
                             <option value="all">All areas</option>
                             {signalAreas.map((item) => (
-                                <option key={item} value={item}>{areaLabel(item)}</option>
+                                <option key={item} value={item}>
+                                    {areaLabel(item)}
+                                </option>
                             ))}
                         </select>
                     </label>
@@ -140,25 +157,33 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
             <section className={styles.results} aria-label={selectionName + ' signals'}>
                 <div className={styles.resultsHeading}>
                     <div>
-                        <span className={styles.eyebrow}>{selectionKind} / {selectionCode}</span>
+                        <span className={styles.eyebrow}>
+                            {selectionKind} / {selectionCode}
+                        </span>
                         <h2>{selectionName} Signals</h2>
                     </div>
                 </div>
 
                 {query.isPending && (
-                    <div className={styles.state} role="status">{copy.catalog.listLoading}</div>
+                    <div className={styles.state} role="status">
+                        {copy.catalog.listLoading}
+                    </div>
                 )}
 
                 {query.isError && (
                     <div className={styles.state} role="alert">
                         <strong>{copy.catalog.listError}</strong>
                         <p>{query.error.message}</p>
-                        <button type="button" onClick={() => void query.refetch()}>{copy.catalog.retry}</button>
+                        <button type="button" onClick={() => void query.refetch()}>
+                            {copy.catalog.retry}
+                        </button>
                     </div>
                 )}
 
                 {query.isSuccess && signals.length === 0 && (
-                    <div className={styles.state} role="status">{copy.catalog.listEmpty}</div>
+                    <div className={styles.state} role="status">
+                        {copy.catalog.listEmpty}
+                    </div>
                 )}
 
                 {query.isSuccess && signals.length > 0 && (
@@ -184,7 +209,9 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
                                     <div className={styles.cardBottom}>
                                         <div className={styles.tags}>
                                             <span>{categoryLabel(signal.category)}</span>
-                                            {signal.areas.map((item) => <span key={item}>{areaLabel(item)}</span>)}
+                                            {signal.areas.map((item) => (
+                                                <span key={item}>{areaLabel(item)}</span>
+                                            ))}
                                         </div>
                                         <span className={styles.readSignal}>
                                             {copy.catalog.openSignal} <span aria-hidden="true">↗</span>
@@ -201,7 +228,9 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
                             >
                                 <span aria-hidden="true">←</span> {copy.catalog.previous}
                             </button>
-                            <span aria-live="polite">{copy.catalog.page} {cursors.length}</span>
+                            <span aria-live="polite">
+                                {copy.catalog.page} {cursors.length}
+                            </span>
                             <button
                                 type="button"
                                 disabled={!nextCursor || query.isFetching}

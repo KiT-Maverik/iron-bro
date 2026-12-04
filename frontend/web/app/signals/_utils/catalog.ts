@@ -11,9 +11,10 @@ export type CatalogSearchParams = Record<string, string | string[] | undefined>;
 export function resolveCatalogFilters(params: CatalogSearchParams): CatalogFilters {
     const category = validCategory(params.category) ?? undefined;
     const area = validArea(params.area) ?? undefined;
-    const setId = typeof params.setId === 'string' && ListSignals_Input_Schema.shape.setId.safeParse(params.setId).success
-        ? params.setId
-        : undefined;
+    const setId =
+        typeof params.setId === 'string' && ListSignals_Input_Schema.shape.setId.safeParse(params.setId).success
+            ? params.setId
+            : undefined;
     const facets: Partial<Record<CatalogFacetKey, string>> = {};
     for (const key of catalogFacetKeys) {
         const value = params[key];

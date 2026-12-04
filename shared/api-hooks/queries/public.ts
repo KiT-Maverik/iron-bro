@@ -1,4 +1,12 @@
-import { getBook, getSignal, getSignalSet, getSignalSetAnalytics, listBooks, listSignalSets, listSignals } from '@iron-bro/api';
+import {
+    getBook,
+    getSignal,
+    getSignalSet,
+    getSignalSetAnalytics,
+    listBooks,
+    listSignalSets,
+    listSignals,
+} from '@iron-bro/api';
 import type { PublicApiOptions } from '@iron-bro/api';
 import { ListSignals_Input_Schema } from '@iron-bro/contracts/api';
 import type { GetSignal_Input, ListSignals_Input } from '@iron-bro/contracts/api';
@@ -9,31 +17,37 @@ import { signalQueryKeys } from '../types/query.types.js';
  * Pass server-only fetch options from Server Components; never serialize them to the browser.
  */
 export const publicQueryOptions = {
-    books: (options?: PublicApiOptions) =>
-        ({ queryKey: ['books', 'list'] as const, queryFn: () => listBooks(options) }),
-    book: (slug: string, options?: PublicApiOptions) =>
-        ({ queryKey: ['books', 'detail', slug] as const, queryFn: () => getBook({ slug }, options) }),
-    sets: (options?: PublicApiOptions) =>
-        ({ queryKey: ['listSignalSets'] as const, queryFn: () => listSignalSets(options) }),
-    set: (id: string, options?: PublicApiOptions) =>
-        ({ queryKey: ['signalSets', 'detail', id] as const, queryFn: () => getSignalSet({ id }, options) }),
-    setAnalytics: (id: string, options?: PublicApiOptions) =>
-        ({
-            queryKey: ['signalSets', 'analytics', id] as const,
-            queryFn: () => getSignalSetAnalytics({ id }, options),
-            staleTime: 60_000,
-        }),
-    signal: (id: GetSignal_Input['id'] | undefined, options?: PublicApiOptions) =>
-        ({
-            queryKey: signalQueryKeys.detail(id),
-            queryFn: () => {
-                if (!id) throw new Error('Signal ID is required');
-                return getSignal({ id }, options);
-            },
-        }),
+    books: (options?: PublicApiOptions) => ({
+        queryKey: ['books', 'list'] as const,
+        queryFn: () => listBooks(options),
+    }),
+    book: (slug: string, options?: PublicApiOptions) => ({
+        queryKey: ['books', 'detail', slug] as const,
+        queryFn: () => getBook({ slug }, options),
+    }),
+    sets: (options?: PublicApiOptions) => ({
+        queryKey: ['listSignalSets'] as const,
+        queryFn: () => listSignalSets(options),
+    }),
+    set: (id: string, options?: PublicApiOptions) => ({
+        queryKey: ['signalSets', 'detail', id] as const,
+        queryFn: () => getSignalSet({ id }, options),
+    }),
+    setAnalytics: (id: string, options?: PublicApiOptions) => ({
+        queryKey: ['signalSets', 'analytics', id] as const,
+        queryFn: () => getSignalSetAnalytics({ id }, options),
+        staleTime: 60_000,
+    }),
+    signal: (id: GetSignal_Input['id'] | undefined, options?: PublicApiOptions) => ({
+        queryKey: signalQueryKeys.detail(id),
+        queryFn: () => {
+            if (!id) throw new Error('Signal ID is required');
+            return getSignal({ id }, options);
+        },
+    }),
     signals: (input: ListSignals_Input, options?: PublicApiOptions) => {
         const normalized = ListSignals_Input_Schema.parse(input);
-        return ({
+        return {
             queryKey: signalQueryKeys.list(
                 normalized.category,
                 normalized.limit,
@@ -43,6 +57,6 @@ export const publicQueryOptions = {
                 normalized,
             ),
             queryFn: () => listSignals(normalized, options),
-        });
+        };
     },
 } as const;

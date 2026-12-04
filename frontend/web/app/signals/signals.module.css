@@ -84,7 +84,11 @@
     border-radius: 5px;
     color: #e7f2e3;
     background: #192623;
-    font: 12px ui-monospace, Menlo, Consolas, monospace;
+    font:
+        12px ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
     cursor: pointer;
 }
 .filterField select:hover,
@@ -211,7 +215,9 @@
     color: #c2fa89;
     font-weight: 750;
     white-space: nowrap;
-    transition: background 0.15s, border-color 0.15s;
+    transition:
+        background 0.15s,
+        border-color 0.15s;
 }
 .signalCard:hover .readSignal,
 .signalCard:focus-visible .readSignal {

@@ -32,12 +32,7 @@ export default async function SignalsPage({ searchParams }: PageProps) {
     const backQuery = catalogSearchQuery(filters, params.category === 'all');
 
     let catalog = (
-        <SignalCatalog
-            key={backQuery}
-            filters={filters}
-            backQuery={backQuery}
-            categories={signalCategories}
-        />
+        <SignalCatalog key={backQuery} filters={filters} backQuery={backQuery} categories={signalCategories} />
     );
     if (!browserMocksEnabled) {
         const queryClient = createApiQueryClient();
@@ -54,7 +49,10 @@ export default async function SignalsPage({ searchParams }: PageProps) {
                 <div className={siteStyles.container}>
                     <header className={styles.intro}>
                         <span className={styles.eyebrow}>{signalsPageContent.catalog.eyebrow}</span>
-                        <h1>{signalsPageContent.catalog.title.primary}{' '}<span>{signalsPageContent.catalog.title.accent}</span></h1>
+                        <h1>
+                            {signalsPageContent.catalog.title.primary}{' '}
+                            <span>{signalsPageContent.catalog.title.accent}</span>
+                        </h1>
                         <p>{signalsPageContent.catalog.intro}</p>
                     </header>
                     {catalog}

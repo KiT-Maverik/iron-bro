@@ -34,8 +34,7 @@ export async function listPublishedSignals(raw: ListSignals_Input) {
         // Selecting "agnostic" itself is exact, never an "all" filter.
         const match = sql`${selected} = ANY(${column})`;
         predicates.push(
-            (key === 'architectureStyles' || key === 'languages' || key === 'frameworks') &&
-                selected !== 'agnostic'
+            (key === 'architectureStyles' || key === 'languages' || key === 'frameworks') && selected !== 'agnostic'
                 ? sql`(${match} OR 'agnostic' = ANY(${column}))`
                 : match,
         );

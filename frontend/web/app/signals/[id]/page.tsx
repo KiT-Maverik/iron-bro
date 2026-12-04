@@ -26,15 +26,15 @@ export async function generateMetadata({ params }: Pick<PageProps, 'params'>): P
     return {
         title,
         description,
-        ...(getSiteOrigin()
-            ? { alternates: { canonical: path }, openGraph: { title, description, url: path } }
-            : {}),
+        ...(getSiteOrigin() ? { alternates: { canonical: path }, openGraph: { title, description, url: path } } : {}),
     };
 }
 
 export default async function SignalPage({ params, searchParams }: PageProps) {
     const [{ id }, query] = await Promise.all([params, searchParams]);
-    const backQuery = Object.keys(query).length ? catalogSearchQuery(resolveCatalogFilters(query), query.category === 'all') : undefined;
+    const backQuery = Object.keys(query).length
+        ? catalogSearchQuery(resolveCatalogFilters(query), query.category === 'all')
+        : undefined;
     let detail = (
         <SignalDetail
             signalId={id}

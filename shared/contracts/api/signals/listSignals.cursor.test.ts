@@ -61,10 +61,7 @@ test('cursor binds every public catalog facet and never mixes pages from differe
     assert.deepEqual(parseListCursor(cursor, selected), signal);
     assert.equal(ListSignals_Input_Schema.safeParse({ ...selected, cursor }).success, true);
     for (const field of ['languages', 'frameworks', 'tools', 'architectureStyles'] as const) {
-        assert.equal(
-            ListSignals_Input_Schema.safeParse({ ...selected, [field]: 'agnostic', cursor }).success,
-            false,
-        );
+        assert.equal(ListSignals_Input_Schema.safeParse({ ...selected, [field]: 'agnostic', cursor }).success, false);
     }
     assert.equal(ListSignals_Input_Schema.safeParse({ cursor }).success, false);
     assert.equal(ListSignals_Input_Schema.safeParse({}).success, true);
