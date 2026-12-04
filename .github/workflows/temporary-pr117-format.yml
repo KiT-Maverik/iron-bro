@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   format:
-    if: github.repository == 'KiT-Maverik/iron-bro' && !contains(github.event.head_commit.message, 'style: apply PR117 Prettier')
+    if: github.repository == 'KiT-Maverik/iron-bro' && !contains(github.event.head_commit.message, 'apply PR117 Prettier')
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
