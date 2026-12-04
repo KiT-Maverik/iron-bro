@@ -11,6 +11,7 @@ export const signalQueryKeys = {
         setId?: string,
         area?: ListSignals_Input['area'],
         facets: Partial<Record<CatalogFacetKey, string>> = {},
+        page: number | null = null,
     ) =>
         [
             'listSignals',
@@ -19,6 +20,7 @@ export const signalQueryKeys = {
             setId ?? null,
             limit,
             cursor,
+            page,
             ...catalogFacetKeys.map((key) => facets[key] ?? null),
         ] as const,
     detail: (id: GetSignal_Input['id'] | undefined) => ['getSignal', id] as const,
