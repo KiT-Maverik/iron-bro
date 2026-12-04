@@ -2,6 +2,9 @@
 
 import { useRef, useState } from 'react';
 
+import { PromptPreviewDialog } from './PromptPreviewDialog';
+import { usePromptCopyFeedback } from './usePromptCopyFeedback';
+
 import { buildAgentOnboardingPrompt } from '../../content/agentOnboardingPrompt';
 import styles from '../page.module.css';
 
@@ -23,7 +26,7 @@ type PreviewAction = {
 };
 
 export function CopyAgentPromptButton({ action, previewAction }: { action: CopyAction; previewAction: PreviewAction }) {
-    const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+    const { status, copy, reset } = usePromptCopyFeedback();
     const [manualPrompt, setManualPrompt] = useState<string | null>(null);
     const [previewPrompt, setPreviewPrompt] = useState('');
     const [previewOpen, setPreviewOpen] = useState(false);
@@ -34,21 +37,17 @@ export function CopyAgentPromptButton({ action, previewAction }: { action: CopyA
     }
 
     async function copyPrompt(prompt = buildPrompt()) {
-        try {
-            await navigator.clipboard.writeText(prompt);
+        const copied = await copy(prompt);
+        if (copied) {
             setManualPrompt(null);
-            setStatus('copied');
-        } catch {
-            if (!previewOpen) {
-                setManualPrompt(prompt);
-            }
-            setStatus('failed');
+        } else if (!dialogRef.current?.open) {
+            setManualPrompt(prompt);
         }
     }
 
     function preview() {
         setPreviewPrompt(buildPrompt());
-        setStatus('idle');
+        reset();
         setPreviewOpen(true);
         dialogRef.current?.showModal();
     }
@@ -64,11 +63,6 @@ export function CopyAgentPromptButton({ action, previewAction }: { action: CopyA
                 {previewAction.label}
             </button>
 
-            {status === 'copied' && !previewOpen && (
-                <span className={styles.copyStatus} role="status">
-                    {action.successMessage}
-                </span>
-            )}
             {manualPrompt && (
                 <div className={styles.copyFallback}>
                     <p role="alert">{action.fallbackMessage}</p>
@@ -81,55 +75,22 @@ export function CopyAgentPromptButton({ action, previewAction }: { action: CopyA
                 </div>
             )}
 
-            <dialog
-                className={styles.promptDialog}
-                ref={dialogRef}
-                aria-labelledby="prompt-preview-title"
-                aria-describedby="prompt-preview-intro prompt-preview-description"
+            <PromptPreviewDialog
+                dialogRef={dialogRef}
+                title={previewAction.title}
+                intro={previewAction.intro}
+                description={previewAction.description}
+                promptText={previewPrompt}
+                promptTextLabel="Full Iron Bro introduction prompt"
+                copyLabel={previewAction.copyLabel}
+                copiedLabel={action.copiedLabel}
+                closeLabel={previewAction.closeLabel}
+                failedMessage={action.fallbackMessage}
+                copyButtonClassName={styles.primary}
+                status={status}
+                onCopy={() => void copyPrompt(previewPrompt)}
                 onClose={() => setPreviewOpen(false)}
-            >
-                <div className={styles.promptDialogHeader}>
-                    <h2 id="prompt-preview-title" className={styles.promptDialogTitle}>
-                        {previewAction.title}
-                    </h2>
-                    <button
-                        type="button"
-                        className={styles.promptDialogClose}
-                        aria-label={previewAction.closeLabel}
-                        onClick={() => dialogRef.current?.close()}
-                    >
-                        ×
-                    </button>
-                </div>
-                <p id="prompt-preview-intro" className={styles.promptDialogIntro}>
-                    {previewAction.intro}
-                </p>
-                <p id="prompt-preview-description" className={styles.promptDialogDescription}>
-                    {previewAction.description}
-                </p>
-                {status === 'failed' && (
-                    <p role="alert" className={styles.promptDialogError}>
-                        {action.fallbackMessage}
-                    </p>
-                )}
-                <textarea
-                    className={styles.promptDialogText}
-                    aria-label="Full Iron Bro introduction prompt"
-                    value={previewPrompt}
-                    readOnly
-                    onFocus={(event) => event.currentTarget.select()}
-                />
-                <div className={styles.promptDialogActions}>
-                    <button type="button" className={styles.primary} onClick={() => void copyPrompt(previewPrompt)}>
-                        {status === 'copied' ? action.copiedLabel : previewAction.copyLabel}
-                    </button>
-                    {status === 'copied' && (
-                        <span className={styles.copyStatus} role="status">
-                            {action.successMessage}
-                        </span>
-                    )}
-                </div>
-            </dialog>
+            />
         </div>
     );
 }

@@ -1,6 +1,9 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+
+import { PromptPreviewDialog } from './PromptPreviewDialog';
+import { usePromptCopyFeedback } from './usePromptCopyFeedback';
 
 import styles from './PagePromptControls.module.css';
 
@@ -14,7 +17,6 @@ export type PagePromptLabels = {
     previewDescription: string;
     modalCopyButton: string;
     closeButton: string;
-    successMessage: string;
     failedMessage: string;
     promptTextLabel: string;
 };
@@ -29,7 +31,6 @@ const defaultLabels: PagePromptLabels = {
     previewDescription: 'This is the complete text your agent will receive.',
     modalCopyButton: 'Copy this prompt',
     closeButton: 'Close preview',
-    successMessage: 'Prompt copied to clipboard.',
     failedMessage: 'Automatic copying is unavailable. Select and copy the text below.',
     promptTextLabel: 'Full prompt text',
 };
@@ -42,29 +43,19 @@ type PagePromptControlsProps = {
 /** Reusable page CTA with browser clipboard fallback and an accessible native dialog. */
 export function PagePromptControls({ promptText, labels: overrides }: PagePromptControlsProps) {
     const labels = { ...defaultLabels, ...overrides };
-    const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+    const { status, copy, reset } = usePromptCopyFeedback();
     const [showManualCopy, setShowManualCopy] = useState(false);
-    const [previewOpen, setPreviewOpen] = useState(false);
     const dialogRef = useRef<HTMLDialogElement>(null);
-    const dialogTitleId = useId();
-    const dialogDescriptionId = useId();
 
     async function copyPrompt() {
-        try {
-            await navigator.clipboard.writeText(promptText);
-            setStatus('copied');
-            setShowManualCopy(false);
-        } catch {
-            setStatus('failed');
-            setShowManualCopy(!dialogRef.current?.open);
-        }
+        const copied = await copy(promptText);
+        setShowManualCopy(!copied && !dialogRef.current?.open);
     }
 
     function openPreview() {
-        setStatus('idle');
+        reset();
         setShowManualCopy(false);
         dialogRef.current?.showModal();
-        setPreviewOpen(true);
     }
 
     return (
@@ -79,9 +70,6 @@ export function PagePromptControls({ promptText, labels: overrides }: PagePrompt
             <button className={styles.previewButton} type="button" aria-haspopup="dialog" onClick={openPreview}>
                 {labels.previewButton}
             </button>
-            {status === 'copied' && !previewOpen && (
-                <p className={styles.status} role="status">{labels.successMessage}</p>
-            )}
             {showManualCopy && (
                 <div className={styles.fallback}>
                     <p role="alert">{labels.failedMessage}</p>
@@ -94,40 +82,20 @@ export function PagePromptControls({ promptText, labels: overrides }: PagePrompt
                 </div>
             )}
 
-            <dialog
-                className={styles.modal}
-                ref={dialogRef}
-                aria-labelledby={dialogTitleId}
-                aria-describedby={dialogDescriptionId}
-                onClose={() => setPreviewOpen(false)}
-            >
-                <div className={styles.modalHeading}>
-                    <h2 id={dialogTitleId}>{labels.previewTitle}</h2>
-                    <button
-                        type="button"
-                        aria-label={labels.closeButton}
-                        className={styles.closeButton}
-                        onClick={() => dialogRef.current?.close()}
-                    >
-                        ×
-                    </button>
-                </div>
-                <p className={styles.modalDescription} id={dialogDescriptionId}>{labels.previewDescription}</p>
-                {status === 'failed' && <p role="alert" className={styles.error}>{labels.failedMessage}</p>}
-                <textarea
-                    className={styles.modalText}
-                    aria-label={labels.promptTextLabel}
-                    value={promptText}
-                    readOnly
-                    onFocus={(event) => event.currentTarget.select()}
-                />
-                <div className={styles.modalActions}>
-                    <button className={styles.copyButton} type="button" onClick={() => void copyPrompt()}>
-                        {status === 'copied' ? labels.copiedButton : labels.modalCopyButton}
-                    </button>
-                    {status === 'copied' && <span role="status">{labels.successMessage}</span>}
-                </div>
-            </dialog>
+            <PromptPreviewDialog
+                dialogRef={dialogRef}
+                title={labels.previewTitle}
+                description={labels.previewDescription}
+                promptText={promptText}
+                promptTextLabel={labels.promptTextLabel}
+                copyLabel={labels.modalCopyButton}
+                copiedLabel={labels.copiedButton}
+                closeLabel={labels.closeButton}
+                failedMessage={labels.failedMessage}
+                status={status}
+                copyButtonClassName={styles.copyButton}
+                onCopy={() => void copyPrompt()}
+            />
         </div>
     );
 }
