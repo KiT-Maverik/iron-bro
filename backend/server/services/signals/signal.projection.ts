@@ -6,6 +6,7 @@ import { supportingPublicationsProjection } from './supportingPublications.proje
 /** Explicit public columns: never expose raw persistence rows or review sessions. */
 export const signalPublicProjection = {
     id: Signals_Table.id,
+    slug: Signals_Table.slug,
     index: Signals_Table.index,
     code: sql<string>`${Signals_Table.category} || '-' || lpad(${Signals_Table.index}::text, greatest(length(${Signals_Table.index}::text), 3), '0')`,
     name: Signals_Table.name,
@@ -32,6 +33,7 @@ export const signalPublicProjection = {
 
 export const signalSummaryProjection = {
     id: signalPublicProjection.id,
+    slug: signalPublicProjection.slug,
     index: signalPublicProjection.index,
     code: signalPublicProjection.code,
     name: signalPublicProjection.name,
@@ -44,10 +46,7 @@ export const signalSummaryProjection = {
     frameworks: signalPublicProjection.frameworks,
 } as const;
 
-/**
- * Only persisted nested JSON is runtime-validated. Full freshly constructed
- * success responses are statically checked, not re-parsed.
- */
+/** Validate nested persisted JSONB at the storage boundary, not a fresh response DTO. */
 export function projectSignalNested<T extends { reporter: unknown; supportingPublications: unknown }>(signal: T) {
     return {
         ...signal,

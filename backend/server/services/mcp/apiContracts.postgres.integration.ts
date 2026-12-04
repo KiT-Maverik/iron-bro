@@ -11,7 +11,7 @@ import {
     GetSignalStatistics_Output_Schema,
     ListBooks_Output_Schema,
     ListReporters_Output_Schema,
-    ListSignals_Output_Schema,
+    PublicCatalogListSignals_Output_Schema,
     ListSignalSets_Output_Schema,
     WebLoginExchange_Output_Schema,
     WebLogout_Output_Schema,
@@ -106,6 +106,22 @@ before(async () => {
     if (!set) throw new Error('Could not create integration signal set');
     setId = set.id;
 
+    // A second matching signal makes the facet-bound cursor assertion deterministic.
+    await db.insert(Signals_Table).values({
+        slug: `http-contract-cursor-${unique}`,
+        name: 'HTTP cursor companion',
+        summary: 'Second ALY TypeScript signal for pagination testing',
+        source: 'human',
+        category: 'ALY',
+        areas: ['backend'],
+        languages: ['typescript'],
+        problem: 'Cursor state can lose selected filters',
+        consequences: 'Later pages may include unrelated signals',
+        detection: 'Compare filtered pagination results',
+        remediation: 'Bind all facets to the cursor',
+        exceptions: 'None',
+        reporter: null,
+    });
     await db.insert(SignalSetMembers_Table).values({ setId, signalId });
     bookSlug = `http-contract-book-${unique}`;
     await db.insert(Books_Table).values({
@@ -124,12 +140,42 @@ after(async () => {
 test('real HTTP signal index/detail/statistics and set responses match canonical output schemas', async () => {
     const index = await supertest(app).get(`${apiModule.visitor}${visitorRoute.signal.index}?category=ALY`);
     assert.equal(index.status, 200);
-    const page = ListSignals_Output_Schema.parse(index.body);
+    const page = PublicCatalogListSignals_Output_Schema.parse(index.body);
+    assert.ok(page.totalCount >= 1, 'visitor catalog must include a required totalCount');
     assert.ok(page.signals.some((signal) => signal.id === signalId));
+
+    // The new develop catalog permits an unfiltered search.
+    const unfiltered = await supertest(app).get(`${apiModule.visitor}${visitorRoute.signal.index}?limit=1`);
+    assert.equal(unfiltered.status, 200);
+    assert.ok(PublicCatalogListSignals_Output_Schema.parse(unfiltered.body).totalCount >= page.totalCount);
+
+    const facetQuery = 'category=ALY&languages=typescript&limit=1';
+    const firstResponse = await supertest(app).get(`${apiModule.visitor}${visitorRoute.signal.index}?${facetQuery}`);
+    assert.equal(firstResponse.status, 200);
+    const firstPage = PublicCatalogListSignals_Output_Schema.parse(firstResponse.body);
+    assert.ok(firstPage.totalCount >= 2);
+    assert.ok(firstPage.nextCursor);
+    const cursor = encodeURIComponent(firstPage.nextCursor!);
+    const secondResponse = await supertest(app).get(
+        `${apiModule.visitor}${visitorRoute.signal.index}?${facetQuery}&cursor=${cursor}`,
+    );
+    assert.equal(secondResponse.status, 200);
+    const secondPage = PublicCatalogListSignals_Output_Schema.parse(secondResponse.body);
+    assert.equal(secondPage.totalCount, firstPage.totalCount);
+    assert.notEqual(secondPage.signals[0]?.id, firstPage.signals[0]?.id);
+    const alteredFacet = await supertest(app).get(
+        `${apiModule.visitor}${visitorRoute.signal.index}?category=ALY&languages=javascript&limit=1&cursor=${cursor}`,
+    );
+    assert.equal(alteredFacet.status, 400, 'cursor must bind to technology facet selection');
 
     const detail = await supertest(app).get(`${apiModule.visitor}${visitorRoute.signal.getById(signalId)}`);
     assert.equal(detail.status, 200);
     assert.equal(GetSignal_Output_Schema.parse(detail.body).id, signalId);
+    const bySlug = await supertest(app).get(
+        `${apiModule.visitor}${visitorRoute.signal.getById(detail.body.slug)}`,
+    );
+    assert.equal(bySlug.status, 200, 'preserve develop slug lookups');
+    assert.equal(GetSignal_Output_Schema.parse(bySlug.body).id, signalId);
     assert.equal(Object.hasOwn(detail.body, 'reporterUserId'), false);
 
     const statistics = await supertest(app).get(`${apiModule.visitor}${visitorRoute.signal.statistics(signalId)}`);

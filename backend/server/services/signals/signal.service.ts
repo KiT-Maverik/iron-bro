@@ -1,4 +1,5 @@
-import { and, asc, eq, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, eq, sql, type SQL } from 'drizzle-orm';
+import { catalogFacetKeys } from '@iron-bro/contracts/api';
 import {
     Signals_Table,
     SignalStatistics_Table,
@@ -8,53 +9,74 @@ import {
 } from '@iron-bro/db/restricted';
 import {
     GetSignal_Input_Schema,
+    SignalId_Input_Schema,
     ListSignals_Input_Schema,
     makeListCursor,
     parseListCursor,
 } from '@iron-bro/contracts/api';
 import type {
     GetSignal_Input,
-    ListSignals_Input,
     GetSignal_Output,
-    ListSignals_Output,
     GetSignalStatistics_Output,
+    ListSignals_Input,
+    PublicCatalogListSignals_Output,
 } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { signalPublicProjection, signalSummaryProjection, projectSignalNested } from './signal.projection.js';
 import { organizeSignalStatistics } from './signalStatistics.projection.js';
 
-export async function listPublishedSignals(raw: ListSignals_Input): Promise<ListSignals_Output> {
+export async function listPublishedSignals(raw: ListSignals_Input): Promise<PublicCatalogListSignals_Output> {
     const input = ListSignals_Input_Schema.parse(raw);
     const predicates: SQL[] = [];
     if (input.category) predicates.push(eq(Signals_Table.category, input.category));
     if (input.area) predicates.push(sql`${input.area} = ANY(${Signals_Table.areas})`);
+    for (const key of catalogFacetKeys) {
+        const selected = input[key];
+        if (!selected) continue;
+        const column = Signals_Table[key];
+        // Universal applicability complements technology-specific selection.
+        // Selecting "agnostic" itself is exact, never an "all" filter.
+        const match = sql`${selected} = ANY(${column})`;
+        predicates.push(
+            (key === 'architectureStyles' || key === 'languages' || key === 'frameworks') && selected !== 'agnostic'
+                ? sql`(${match} OR 'agnostic' = ANY(${column}))`
+                : match,
+        );
+    }
     if (input.setId)
         predicates.push(sql`EXISTS (
     SELECT 1 FROM ${SignalSetMembers_Table}
     WHERE ${SignalSetMembers_Table.signalId} = ${Signals_Table.id}
     AND ${SignalSetMembers_Table.setId} = ${input.setId}::uuid
   )`);
+    const cursorPredicates: SQL[] = [];
     if (input.cursor) {
         const after = parseListCursor(input.cursor, input);
-        predicates.push(sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
+        cursorPredicates.push(sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
             > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`);
     }
 
-    // Keep the page read and optional per-set counter update atomic.
+    // Count the full filtered set (not only records after the current cursor).
+    // Keep count, page retrieval and optional per-set statistics update atomic.
     return db.transaction(async (tx) => {
-        // Fetch one extra row for a stable, deterministic cursor without COUNT(*).
+        const [countRow] = await tx
+            .select({ totalCount: count() })
+            .from(Signals_Table)
+            .where(and(...predicates));
+        // Fetch one extra row for a stable, deterministic cursor.
         const rows = await tx
             .select(signalSummaryProjection)
             .from(Signals_Table)
-            .where(and(...predicates))
+            .where(and(...predicates, ...cursorPredicates))
             .orderBy(asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id))
             .limit(input.limit + 1);
         const more = rows.length > input.limit;
         const signals = rows.slice(0, input.limit);
         const result = {
             signals,
+            totalCount: countRow?.totalCount ?? 0,
             nextCursor: more && signals.length ? makeListCursor(signals[signals.length - 1]!, input) : null,
-        } satisfies ListSignals_Output;
+        } satisfies PublicCatalogListSignals_Output;
         if (input.setId) {
             // Unknown public set IDs still return an empty list, not an FK error.
             const [set] = await tx
@@ -79,13 +101,11 @@ export async function listPublishedSignals(raw: ListSignals_Input): Promise<List
 
 export async function getPublishedSignal(raw: GetSignal_Input): Promise<GetSignal_Output | null> {
     const { id } = GetSignal_Input_Schema.parse(raw);
-    const [signal] = await db
-        .select(signalPublicProjection)
-        .from(Signals_Table)
-        .where(eq(Signals_Table.id, id))
-        .limit(1);
+    const identifier = SignalId_Input_Schema.safeParse({ id });
+    const condition = identifier.success ? eq(Signals_Table.id, identifier.data.id) : eq(Signals_Table.slug, id);
+    const [signal] = await db.select(signalPublicProjection).from(Signals_Table).where(condition).limit(1);
     if (!signal) return null;
-    const statistics = organizeSignalStatistics(await loadPublicSignalStatisticBuckets(id));
+    const statistics = organizeSignalStatistics(await loadPublicSignalStatisticBuckets(signal.id));
     return { ...projectSignalNested(signal), statistics } satisfies GetSignal_Output;
 }
 

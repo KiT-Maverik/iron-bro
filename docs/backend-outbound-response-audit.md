@@ -6,7 +6,7 @@ This inventory is the evidence for replacing redundant validation of **newly con
 
 | Route (under `apiModule.visitor`) | Success contract                      | Projection / boundary                                                                   |
 | --------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------- |
-| `visitorRoute.signal.index`       | `ListSignals_Output_Schema`           | Published summary-only select; server cursor encoding                                   |
+| `visitorRoute.signal.index`       | `PublicCatalogListSignals_Output_Schema`           | Published summary-only select; server cursor encoding                                   |
 | `visitorRoute.signal.getById`     | `GetSignal_Output_Schema`             | Explicit published fields, nested persisted JSON validated, privacy-filtered statistics |
 | `visitorRoute.signal.statistics`  | `GetSignalStatistics_Output_Schema`   | Owner-independent aggregate thresholds and bucket suppression                           |
 | `visitorRoute.set.index`          | `ListSignalSets_Output_Schema`        | Explicit curated set identity                                                           |
@@ -84,6 +84,10 @@ Browser pages and Next server actions consume these _same_ contracts with receiv
 - **Untrusted pagination cursors:** decoded cursor payload parsing stays in the input contract, and the typechecked _new cursor constructor_ no longer parses its own object.
 - **Frontend/MCP clients:** receiving-side `postMcpApi`, visitor clients and browser review pages still validate remote JSON; the backend removal does not weaken these boundaries.
 - **Privacy:** identity/access checks, premium entitlement, consent, withholding, scoped query columns and redaction of share tokens from stored replay receipts remain in place. `satisfies` by itself strips no extra properties; projections and nested storage checks are deliberate.
+
+## Synchronization with current develop
+
+The public visitor catalog permits an empty filter set, all seven independent technology facets, agnostic matching, and a filtered `totalCount` computed independently of the cursor. The public endpoint returns `Promise<PublicCatalogListSignals_Output>` and builds its response with `satisfies PublicCatalogListSignals_Output`; the generic list contract makes `totalCount` optional for other existing consumers. Every cursor facet is explicitly preserved in a statically typed cursor payload; untrusted cursor decode still uses runtime Zod validation. Current develop's category/facet validation, no-filter and slug-or-UUID detail lookup behavior is preserved. New HTTP integration covers required count, unfiltered catalog, a real facet-bound cursor, and a detail lookup by slug.
 
 ## Regression evidence
 
