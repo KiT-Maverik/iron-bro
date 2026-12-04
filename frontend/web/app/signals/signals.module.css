@@ -53,7 +53,7 @@
 }
 .sidebarHeader h2 {
     font-size: 15px;
-    margin: 0 0 8px;
+    margin: 0;
     letter-spacing: -0.02em;
 }
 .sidebarHeader p {
@@ -62,50 +62,56 @@
     line-height: 1.6;
     margin: 0;
 }
-.categories {
+.filters {
     display: grid;
-    padding: 9px;
-    gap: 2px;
-    max-height: 700px;
-    overflow-y: auto;
+    padding: 18px;
+    gap: 17px;
 }
-.category,
-.categoryActive {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+.filterField {
+    display: grid;
     gap: 8px;
-    padding: 11px 13px;
-    font-size: 12px;
-    text-decoration: none;
-    border-radius: 5px;
-    color: #c4d0c5;
-    transition:
-        background 0.15s,
-        color 0.15s;
 }
-.category span:last-child,
-.categoryActive span:last-child {
+.filterField > span {
     font-size: 11px;
-    opacity: 0.65;
+    font-weight: 700;
+    color: #bacdbb;
 }
-.category:hover {
-    background: #1a2b27;
-    color: #e8f5e7;
+.filterField select {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 10px;
+    border: 1px solid rgba(211, 230, 216, 0.28);
+    border-radius: 5px;
+    color: #e7f2e3;
+    background: #192623;
+    font: 12px ui-monospace, Menlo, Consolas, monospace;
+    cursor: pointer;
 }
-.categoryActive {
-    background: #c2fa89;
-    color: #15220f;
-    font-weight: 750;
+.filterField select:hover,
+.filterField select:focus-visible {
+    border-color: #c2fa89;
+}
+.moreFilters {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border: 0;
+    border-top: 1px solid rgba(211, 230, 216, 0.13);
+    background: transparent;
+    color: #c2fa89;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.moreFilters:hover {
+    color: #e3ffbd;
 }
 .results {
     min-width: 0;
 }
 .resultsHeading {
-    display: grid;
-    grid-template-columns: 1fr 230px;
-    align-items: end;
-    gap: 28px;
     margin: 0 0 24px;
     padding-bottom: 27px;
     border-bottom: 1px solid rgba(211, 230, 216, 0.16);
@@ -127,6 +133,10 @@
     gap: 14px;
 }
 .signalCard {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
     padding: 27px 30px 24px;
     background: #121b1e;
     border: 1px solid rgba(211, 230, 216, 0.15);
@@ -138,6 +148,10 @@
 .signalCard:hover {
     border-color: #719466;
     transform: translateY(-1px);
+}
+.signalCard:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 3px;
 }
 .signalMeta,
 .detailMeta {
@@ -168,10 +182,8 @@
     letter-spacing: -0.035em;
     margin: 14px 0 10px;
 }
-.signalCard h3 a {
-    text-decoration: none;
-}
-.signalCard h3 a:hover {
+.signalCard:hover h3,
+.signalCard:focus-visible h3 {
     color: #c2fa89;
 }
 .signalCard > p {
@@ -187,16 +199,24 @@
     gap: 17px;
     flex-wrap: wrap;
 }
-.cardBottom > a {
+.readSignal {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 12px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
     font-size: 12px;
     color: #c2fa89;
     font-weight: 750;
-    text-decoration: none;
     white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s;
 }
-.cardBottom > a:hover,
-.back:hover {
-    text-decoration: underline;
+.signalCard:hover .readSignal,
+.signalCard:focus-visible .readSignal {
+    background: rgba(194, 250, 137, 0.14);
+    border-color: rgba(194, 250, 137, 0.55);
 }
 .tags {
     display: flex;
@@ -444,14 +464,6 @@
     .sidebarHeader {
         padding: 18px 18px 12px;
     }
-    .categories {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        max-height: none;
-    }
-    .category,
-    .categoryActive {
-        padding: 10px;
-    }
     .resultsHeading {
         margin-top: 20px;
     }
@@ -463,14 +475,6 @@
     }
 }
 @media (max-width: 460px) {
-    .categories {
-        grid-template-columns: 1fr 1fr;
-    }
-    .category,
-    .categoryActive {
-        font-size: 11px;
-        gap: 4px;
-    }
     .signalCard {
         padding: 21px 19px;
     }
