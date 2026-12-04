@@ -13,12 +13,13 @@ before(async () => {
 test('list route rejects missing/invalid filters before database access', async () => {
     const path = `${apiModule.visitor}${visitorRoute.signal.index}`;
     for (const query of [
-        '',
         '?category=unknown',
         '?category=EFC&category=ARC',
         '?category=EFC&limit=10000',
         '?category=EFC&cursor=',
         '?category=EFC&cursor=v1.malformed',
+        '?category=EFC&languages=typescript&languages=python',
+        '?category=EFC&frameworks=',
     ]) {
         const response = await supertest(createApp()).get(path + query);
         assert.equal(response.status, 400, query);

@@ -2,17 +2,13 @@
 export const signalsPageContent = {
     catalog: {
         seo: {
-            title: 'Review Signals — Iron Bro',
+            title: 'Iron Bro Signals',
             description:
                 'Explore context-aware engineering review signals by topic. Evidence to investigate, never automatic verdicts.',
         },
-        eyebrow: 'ENGINEERING INTELLIGENCE / PUBLIC CATALOG',
-        title: { primary: 'Review', accent: 'signals.' },
-        intro: "Find questions worth asking about your code. Explore problem categories, review areas or curated signal sets, then inspect each signal's evidence, detection guidance and exceptions.",
-        categoriesTitle: 'Explore domains',
-        categoriesHelp: 'Select a problem category or an area to review.',
-        listTitle: 'Signals in',
-        provisional: 'Each signal is a prompt to investigate—not a confirmed defect or an instruction to refactor.',
+        title: { primary: 'Code Quality / AI Slop', accent: 'Signals' },
+        intro: 'Find questions worth asking about your code.',
+        categoriesTitle: 'Explore catalog',
         listLoading: 'Loading signals…',
         listEmpty: 'No published signals match this selection yet.',
         listError: "The signal catalog couldn't be loaded.",
@@ -21,8 +17,6 @@ export const signalsPageContent = {
         previous: 'Previous page',
         next: 'Next page',
         page: 'Page',
-        moreInfo:
-            'The public catalog is read-only. Viewing signals does not start an agent review or require a report.',
     },
     detail: {
         seo: {

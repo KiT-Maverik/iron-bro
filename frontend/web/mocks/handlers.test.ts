@@ -55,12 +55,14 @@ test('catalog filters by category and paginates with the backend cursor contract
     );
     assert.equal(Object.hasOwn(first.signals[0], 'detection'), false);
 
+    assert.equal(first.totalCount, ordered.length);
     const second = await listSignals({ category: 'ARC', limit: 8, cursor: first.nextCursor! }, options);
     assert.deepEqual(
         second.signals.map((item) => item.id),
         ordered.slice(8),
     );
     assert.equal(second.nextCursor, null);
+    assert.equal(second.totalCount, first.totalCount);
 });
 
 test('full signal details work without starting Express or PostgreSQL', async () => {
@@ -127,4 +129,42 @@ test('catalog supports independent area filters and category/area intersections'
     const combined = await listSignals({ category: 'CRS', area: 'types' }, options);
     assert.ok(combined.signals.every((item) => item.category === 'CRS' && item.areas.includes('types')));
     assert.ok(combined.signals.length > 0);
+});
+
+test('public catalog filters technology without treating missing applicability as agnostic', async () => {
+    const all = await listSignals({ category: 'ARC', limit: 50 }, options);
+    const typescript = await listSignals({ category: 'ARC', languages: 'typescript', limit: 50 }, options);
+    assert.deepEqual(
+        typescript.signals.map((signal) => signal.id),
+        all.signals
+            .filter((signal) => signal.languages.includes('typescript') || signal.languages.includes('agnostic'))
+            .map((signal) => signal.id),
+    );
+    const agnostic = await listSignals({ category: 'ARC', languages: 'agnostic', limit: 50 }, options);
+    assert.ok(agnostic.signals.every((signal) => signal.languages.includes('agnostic')));
+    const react = await listSignals({ category: 'ARC', frameworks: 'react', limit: 50 }, options);
+    assert.ok(
+        react.signals.every((signal) => signal.frameworks.includes('react') || signal.frameworks.includes('agnostic')),
+    );
+    assert.ok(all.signals.length >= typescript.signals.length);
+    const allCategories = await listSignals({ limit: 50 }, options);
+    assert.ok(allCategories.signals.length >= all.signals.length);
+});
+
+test('totalCount is the filtered total, independent of cursor and page size', async () => {
+    const category = 'ARC';
+    const all = await listSignals({ category, limit: 50 }, options);
+    for (const limit of [4, 8, 12, 24]) {
+        const first = await listSignals({ category, limit }, options);
+        assert.equal(first.totalCount, all.signals.length);
+        assert.equal(first.signals.length, Math.min(limit, first.totalCount));
+        if (first.nextCursor) {
+            const second = await listSignals({ category, limit, cursor: first.nextCursor }, options);
+            assert.equal(second.totalCount, first.totalCount);
+        }
+    }
+    const unmatched = await listSignals({ category: 'ARC', languages: 'nonexistent-language', limit: 4 }, options);
+    assert.equal(unmatched.totalCount, 0);
+    assert.deepEqual(unmatched.signals, []);
+    assert.equal(unmatched.nextCursor, null);
 });
