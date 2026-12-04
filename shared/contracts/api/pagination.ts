@@ -3,7 +3,7 @@ import { z } from 'zod';
 /** Single source of truth for selectable page sizes in web catalog controls. */
 export const PAGINATION_PAGE_SIZES = [4, 8, 12, 24] as const;
 export type PaginationPageSize = (typeof PAGINATION_PAGE_SIZES)[number];
-export const DEFAULT_PAGE_SIZE: PaginationPageSize = 8;
+export const DEFAULT_PAGE_SIZE = 8 satisfies PaginationPageSize;
 
 /**
  * Numeric Zod enum generated from the selectable values, not a second
@@ -23,17 +23,8 @@ export const PaginationPageSize_Schema = z
     .pipe(PaginationPageSizeEnum_Schema)
     .catch(DEFAULT_PAGE_SIZE);
 
-/**
- * Some public clients need non-selectable sizes (e.g. 20 or 50).
- * Always bound arbitrary limits server-side; never trust a client-side select.
- * Missing, malformed, negative and oversized limits all resolve to 8.
- */
-export const MAX_PAGINATION_LIMIT = 50;
-export const PaginationLimit_Schema = z
-    .union([z.string(), z.number()])
-    .pipe(z.coerce.number<string | number>().int().min(1).max(MAX_PAGINATION_LIMIT))
-    .catch(DEFAULT_PAGE_SIZE)
-    .default(DEFAULT_PAGE_SIZE);
+/** Shared HTTP limit: only selectable sizes are valid, everything else resolves to eight. */
+export const PaginationLimit_Schema = PaginationPageSize_Schema.default(DEFAULT_PAGE_SIZE);
 
 export const MAX_PAGINATION_PAGE = 10000;
 export const PaginationPage_Schema = z.coerce
