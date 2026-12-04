@@ -113,7 +113,7 @@ export function SignalSetsList({ page, pageSize }: Props) {
                     </Link>
                 ))}
             </div>
-            {totalPages !== null && totalPages > 1 && (
+            {totalPages !== null && totalCount !== null && totalCount > 0 && (
                 <SignalPagination
                     currentPage={page}
                     totalPages={totalPages}

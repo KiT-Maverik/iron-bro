@@ -67,5 +67,5 @@ test('signal set pagination validates and serializes page and limit', async () =
     const result = await listSignalSets({ baseUrl: 'https://api.example.com', fetcher: fake }, { limit: 4, page: 3 });
     assert.equal(result.totalCount, 12);
     assert.deepEqual(result.sets, []);
-    await assert.rejects(() => listSignalSets(undefined, { limit: 4, page: -1 }));
+    assert.throws(() => listSignalSets(undefined, { limit: 4, page: -1 }));
 });
