@@ -2,8 +2,8 @@ name: Signal Database Integration
 
 on:
     pull_request:
-        branches: [develop, master, integration/signal-seed-migration-20261203]
-        types: [opened, synchronize, reopened, edited, ready_for_review]
+        branches: [develop, master]
+        types: [opened, synchronize, reopened, ready_for_review]
         paths:
             - 'shared/db/**'
             - 'db-migrations/**'
