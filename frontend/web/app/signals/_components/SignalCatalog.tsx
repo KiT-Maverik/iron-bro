@@ -11,12 +11,14 @@ import type { CatalogFacetKey } from '@iron-bro/contracts/api';
 import type { SignalCategory } from '../_utils/categories';
 import { signalAreas } from '../_utils/categories';
 import { categoryLabel, areaLabel } from '../_utils/categoryLabel';
-import type { CatalogFilters } from '../_utils/catalog';
+import type { CatalogFilters, CatalogPageSize } from '../_utils/catalog';
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import styles from '../signals.module.css';
 
 import {
     CATALOG_PAGE_SIZE,
+    CATALOG_PAGE_SIZES,
+    catalogPageCount,
     hasActiveCatalogFilters,
     hasClearableCatalogFilters,
     areCatalogFiltersEqual,
@@ -99,6 +101,7 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
     const router = useRouter();
     const [draftFilters, setDraftFilters] = useState<CatalogFilters>(filters);
     const [isApplying, startApplyTransition] = useTransition();
+    const [pageSize, setPageSize] = useState<CatalogPageSize>(CATALOG_PAGE_SIZE);
     const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
     const [showMore, setShowMore] = useState(additionalFacets.some(([key]) => Boolean(filters[key])));
     const cursor = cursors[cursors.length - 1];
@@ -115,12 +118,20 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
     const {
         signals,
         nextCursor,
+        totalCount,
         listSignals: query,
     } = useListSignals({
         ...filters,
-        limit: CATALOG_PAGE_SIZE,
+        limit: pageSize,
         ...(cursor ? { cursor } : {}),
     });
+
+    const totalPages = catalogPageCount(totalCount, pageSize);
+
+    function changePageSize(value: CatalogPageSize) {
+        setPageSize(value);
+        setCursors([undefined]);
+    }
 
     function selectFilter(key: 'category' | 'area' | CatalogFacetKey, value: string) {
         setDraftFilters((previous) => updateCatalogDraftFilter(previous, key, value));
@@ -188,9 +199,7 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
         <div className={styles.catalogLayout}>
             <aside className={styles.sidebar} aria-label={copy.catalog.categoriesTitle}>
                 <div className={styles.filters}>
-                    <div className={styles.sidebarHeader}>
-                        <h2>{copy.catalog.categoriesTitle}</h2>
-                    </div>
+                    <h2 className={styles.sidebarHeading}>{copy.catalog.categoriesTitle}</h2>
                     <FilterSelect
                         label="Category"
                         value={draftFilters.category ?? 'all'}
@@ -315,27 +324,61 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
                                 </Link>
                             ))}
                         </div>
-                        <div className={styles.pagination}>
-                            <button
-                                type="button"
-                                disabled={cursors.length === 1 || query.isFetching}
-                                onClick={() => setCursors((previous) => previous.slice(0, -1))}
+                        <nav className={styles.pagination} aria-label="Signal pages">
+                            <div className={styles.paginationSide}>
+                                <button
+                                    type="button"
+                                    disabled={cursors.length === 1 || query.isFetching}
+                                    onClick={() => setCursors((previous) => previous.slice(0, -1))}
+                                >
+                                    <span aria-hidden="true">←</span> {copy.catalog.previous}
+                                </button>
+                                <span className={styles.paginationPlaceholder} aria-hidden="true" />
+                            </div>
+                            <span
+                                className={styles.paginationPages}
+                                aria-live="polite"
+                                aria-label={`Page ${cursors.length} of ${totalPages}`}
                             >
-                                <span aria-hidden="true">←</span> {copy.catalog.previous}
-                            </button>
-                            <span aria-live="polite">
-                                {copy.catalog.page} {cursors.length}
+                                <strong>{cursors.length}</strong>
+                                <span aria-hidden="true">/</span>
+                                <strong>{totalPages}</strong>
                             </span>
-                            <button
-                                type="button"
-                                disabled={!nextCursor || query.isFetching}
-                                onClick={() => {
-                                    if (nextCursor) setCursors((previous) => [...previous, nextCursor]);
-                                }}
-                            >
-                                {copy.catalog.next} <span aria-hidden="true">→</span>
-                            </button>
-                        </div>
+                            <div className={styles.paginationSideRight}>
+                                <label className={styles.paginationLimit}>
+                                    <select
+                                        aria-label="Signals per page"
+                                        value={pageSize}
+                                        onChange={(event) => changePageSize(Number(event.target.value) as CatalogPageSize)}
+                                    >
+                                        {CATALOG_PAGE_SIZES.map((value) => (
+                                            <option value={value} key={value}>
+                                                {value}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                                        <path
+                                            d="m6 9 6 6 6-6"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                            fill="none"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        />
+                                    </svg>
+                                </label>
+                                <button
+                                    type="button"
+                                    disabled={!nextCursor || query.isFetching}
+                                    onClick={() => {
+                                        if (nextCursor) setCursors((previous) => [...previous, nextCursor]);
+                                    }}
+                                >
+                                    {copy.catalog.next} <span aria-hidden="true">→</span>
+                                </button>
+                            </div>
+                        </nav>
                     </>
                 )}
             </section>
