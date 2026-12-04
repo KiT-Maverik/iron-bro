@@ -145,6 +145,13 @@
 .distributionLabel strong {
     color: #c2fa89;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.distributionDenominator {
+    color: #899e92;
+    font-size: 12px;
+    font-weight: 500;
 }
 
 .track {
