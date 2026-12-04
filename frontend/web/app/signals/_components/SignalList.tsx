@@ -14,6 +14,7 @@ type SignalListProps = {
     errorMessage?: string;
     onRetry: () => void;
     pagination: ReactNode;
+    showPagination: boolean;
 };
 
 /** Presents loading/error/empty states, signal cards and optional paging controls. */
@@ -27,6 +28,7 @@ export function SignalList({
     errorMessage,
     onRetry,
     pagination,
+    showPagination,
 }: SignalListProps) {
     return (
         <section className={styles.results} aria-label={selectionName + ' signals'}>
@@ -56,9 +58,15 @@ export function SignalList({
                             <SignalCard key={signal.id} signal={signal} backQuery={backQuery} />
                         ))}
                     </div>
-                    {pagination}
                 </>
             )}
+            <div
+                className={styles.paginationSlot}
+                aria-hidden={!showPagination}
+                inert={!showPagination}
+            >
+                {pagination}
+            </div>
         </section>
     );
 }
