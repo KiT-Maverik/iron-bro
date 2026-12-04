@@ -40,6 +40,7 @@ export const publicQueryOptions = {
                 normalized.cursor ?? null,
                 normalized.setId,
                 normalized.area,
+                normalized,
             ),
             queryFn: () => listSignals(normalized, options),
         });
