@@ -80,14 +80,14 @@ export function SignalSetDetail({
                 id="signal-set-tabs"
             >
                 <Tab value="signals">Signals</Tab>
-                <Tab value="performance">Performance</Tab>
                 <Tab value="stats">Stats</Tab>
+                <Tab value="performance">Performance</Tab>
             </TabPanel>
             <div
                 id="signal-set-tab-content"
                 className={styles.tabContent}
                 role="tabpanel"
-                aria-labelledby={`signal-set-tabs-tab-${['signals', 'performance', 'stats'].indexOf(tab)}`}
+                aria-labelledby={`signal-set-tabs-tab-${['signals', 'stats', 'performance'].indexOf(tab)}`}
                 tabIndex={0}
             >
                 {tab === 'signals' && (
@@ -99,15 +99,11 @@ export function SignalSetDetail({
                         categories={signalCategories}
                         basePath={`/sets/${encodeURIComponent(set.id)}`}
                         selectionName={set.name}
-                    />
-                )}
-                {tab === 'performance' && <SignalSetAnalytics setId={set.id} />}
-                {tab === 'stats' && (
-                    <SignalSetStats
-                        set={set}
                         sourceBook={sourceBook ? { slug: sourceBook.slug, title: sourceBook.title } : undefined}
                     />
                 )}
+                {tab === 'stats' && <SignalSetStats set={set} />}
+                {tab === 'performance' && <SignalSetAnalytics setId={set.id} />}
             </div>
         </article>
     );
