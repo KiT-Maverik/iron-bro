@@ -1,5 +1,4 @@
 import { sql } from 'drizzle-orm';
-import { Signals_Table } from '@iron-bro/db/restricted';
 import type { Publication_Select } from '@iron-bro/db/safe';
 export type PublicPublication = Pick<
     Publication_Select,
@@ -13,5 +12,5 @@ export const supportingPublicationsProjection = sql<PublicPublication[]>`COALESC
     ) ORDER BY p.slug)
     FROM signal_publications sp
     JOIN publications p ON p.id = sp.publication_id
-    WHERE sp.signal_id = ${Signals_Table.id}
+    WHERE sp.signal_id = "signals"."id"
 ), '[]'::jsonb)`;
