@@ -154,6 +154,14 @@ test(
                     report['ci-formatting-autofix-deferred-until-after-merge'],
                     signalIds.get('ci-formatting-autofix-deferred-until-after-merge'),
                 );
+                // New human-reported seeds must be exported for later reporter-profile association.
+                for (const slug of [
+                    'api-client-controlled-pagination-size-without-server-cap',
+                    'frontend-inconsistent-spacing-and-sizing-scale',
+                ]) {
+                    assert.ok(creatorSlugs.has(slug), `Missing creator attribution: ${slug}`);
+                    assert.equal(report[slug], signalIds.get(slug), `Missing creator UUID mapping: ${slug}`);
+                }
                 assert.deepEqual(report, expected);
                 const repeated = await importReviewedCatalogWithIds(db, entries);
                 await writeCreatorSignalIds(reportPath, creatorSlugs, repeated.signalIds);
