@@ -50,15 +50,11 @@ export default async function SetDetailsPage({ params, searchParams }: Props) {
             queryFn: () => loadSet(id),
             retry: false,
         });
+        const listInput = { ...filters, limit: pagination.pageSize, page: pagination.page };
         await Promise.all([
             queryClient.prefetchQuery(publicQueryOptions.books(serverCatalogOptions)),
             queryClient.prefetchQuery(publicQueryOptions.setAnalytics(id, serverCatalogOptions)),
-            queryClient.prefetchQuery(
-                publicQueryOptions.signals(
-                    { ...filters, limit: pagination.pageSize, page: pagination.page },
-                    serverCatalogListOptions,
-                ),
-            ),
+            queryClient.prefetchQuery(publicQueryOptions.signals(listInput, serverCatalogListOptions)),
         ]);
         detail = <HydrationBoundary state={dehydrate(queryClient)}>{detail}</HydrationBoundary>;
     }
