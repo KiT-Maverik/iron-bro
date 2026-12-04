@@ -1,5 +1,6 @@
 import type { UseQueryOptions, UseQueryResult } from '@tanstack/react-query';
-import type { GetSignal_Input, ListSignals_Input } from '@iron-bro/contracts/api';
+import { catalogFacetKeys } from '@iron-bro/contracts/api';
+import type { CatalogFacetKey, GetSignal_Input, ListSignals_Input } from '@iron-bro/contracts/api';
 
 /** Canonical, deterministic cache keys for all live public signal queries. */
 export const signalQueryKeys = {
@@ -9,7 +10,17 @@ export const signalQueryKeys = {
         cursor: string | null = null,
         setId?: string,
         area?: ListSignals_Input['area'],
-    ) => ['listSignals', category ?? null, area ?? null, setId ?? null, limit, cursor] as const,
+        facets: Partial<Record<CatalogFacetKey, string>> = {},
+    ) =>
+        [
+            'listSignals',
+            category ?? null,
+            area ?? null,
+            setId ?? null,
+            limit,
+            cursor,
+            ...catalogFacetKeys.map((key) => facets[key] ?? null),
+        ] as const,
     detail: (id: GetSignal_Input['id'] | undefined) => ['getSignal', id] as const,
     statistics: (id: GetSignal_Input['id'] | undefined) => ['getSignalStatistics', id] as const,
 } as const;
