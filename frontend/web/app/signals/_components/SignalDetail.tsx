@@ -188,10 +188,7 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
                                         <h3>{copy.detail.areas}</h3>
                                         <div className={styles.tags}>
                                             {signal.areas.map((area) => (
-                                                <Link
-                                                    key={area}
-                                                    href={'/signals?area=' + encodeURIComponent(area)}
-                                                >
+                                                <Link key={area} href={'/signals?area=' + encodeURIComponent(area)}>
                                                     {areaLabel(area)}
                                                 </Link>
                                             ))}
@@ -213,8 +210,7 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
                                             <a
                                                 className={styles.reporterLink}
                                                 href={
-                                                    'https://www.linkedin.com/in/' +
-                                                    encodeURIComponent(signal.reporter.linkedinId)
+                                                    'https://www.linkedin.com/in/' + encodeURIComponent(signal.reporter.linkedinId)
                                                 }
                                                 target="_blank"
                                                 rel="noopener noreferrer"
