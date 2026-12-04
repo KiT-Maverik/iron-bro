@@ -7,8 +7,8 @@ import { signalsPageContent } from '../../content/signals.content';
 import { browserMocksEnabled, serverCatalogOptions } from '../../seo/serverCatalog';
 import { getSiteOrigin } from '../../seo/siteOrigin';
 import { SignalCatalog } from './_components/SignalCatalog';
-import { CATALOG_PAGE_SIZE } from './_utils/catalog';
-import { signalCategories, validCategory, validArea } from './_utils/categories';
+import { CATALOG_PAGE_SIZE, resolveCatalogFilters, catalogSearchQuery } from './_utils/catalog';
+import { signalCategories } from './_utils/categories';
 import siteStyles from '../page.module.css';
 import styles from './signals.module.css';
 
@@ -23,34 +23,27 @@ export const metadata: Metadata = {
 };
 
 type PageProps = {
-    searchParams: Promise<{ category?: string | string[]; area?: string | string[]; setId?: string | string[] }>;
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 export default async function SignalsPage({ searchParams }: PageProps) {
     const params = await searchParams;
-    const setId = typeof params.setId === 'string' && params.setId.trim() ? params.setId.trim() : undefined;
-    const area = validArea(params.area) ?? undefined;
-    const category = validCategory(params.category) ?? (setId || area ? undefined : 'ARC');
+    const filters = resolveCatalogFilters(params);
+    const backQuery = catalogSearchQuery(filters, params.category === 'all');
 
     let catalog = (
         <SignalCatalog
-            key={`${category ?? ''}:${area ?? ''}:${setId ?? ''}`}
-            category={category}
-            area={area}
-            setId={setId}
+            key={backQuery}
+            filters={filters}
+            backQuery={backQuery}
             categories={signalCategories}
         />
     );
     if (!browserMocksEnabled) {
         const queryClient = createApiQueryClient();
-        const listInput = {
-            ...(category ? { category } : {}),
-            ...(area ? { area } : {}),
-            ...(setId ? { setId } : {}),
-            limit: CATALOG_PAGE_SIZE,
-        };
+        const listInput = { ...filters, limit: CATALOG_PAGE_SIZE };
         await queryClient.fetchQuery({ ...publicQueryOptions.signals(listInput, serverCatalogOptions), retry: false });
-        if (setId) await queryClient.prefetchQuery(publicQueryOptions.sets(serverCatalogOptions));
+        if (filters.setId) await queryClient.prefetchQuery(publicQueryOptions.sets(serverCatalogOptions));
         catalog = <HydrationBoundary state={dehydrate(queryClient)}>{catalog}</HydrationBoundary>;
     }
 
