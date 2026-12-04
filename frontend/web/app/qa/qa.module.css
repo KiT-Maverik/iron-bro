@@ -247,6 +247,10 @@
     text-align: center;
 }
 
+.copyNote span {
+    display: block;
+}
+
 .copyStatus {
     margin: 0;
     font-size: 0.8rem;
