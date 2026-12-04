@@ -144,16 +144,18 @@ test('llms.txt links only existing paths and explains the separate Express backe
     assert.doesNotMatch(llms, /https:\/\/(?:example\.com|localhost:4000)/);
 });
 
-test('sitemap discovers only opt-in public reporter IDs from the API', async () => {
+test('sitemap traverses every public reporter without gaps with the enum-defined page size', async () => {
     const ids = Array.from(
         { length: 51 },
         (_, index) => `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
     );
+    const requestedOffsets: number[] = [];
     const fetcher: typeof fetch = async (input) => {
         const url = new URL(String(input));
         assert.equal(url.pathname, '/api/visitor/reporters');
         assert.equal(url.searchParams.get('limit'), String(PAGE_LIMIT));
         const offset = Number(url.searchParams.get('offset') ?? '0');
+        requestedOffsets.push(offset);
         const page = ids.slice(offset, offset + PAGE_LIMIT);
         return Response.json({
             reporters: page.map((id) => ({
@@ -168,6 +170,7 @@ test('sitemap discovers only opt-in public reporter IDs from the API', async () 
         });
     };
     assert.deepEqual(await loadPublicReporterIds('https://api.ironbro.example', fetcher), ids);
+    assert.deepEqual(requestedOffsets, [0, PAGE_LIMIT, PAGE_LIMIT * 2]);
 });
 
 test('sitemap publishes individual books and signal sets with deduplicated encoded URLs', () => {
