@@ -3,23 +3,20 @@
 import { useState } from 'react';
 
 import { useCasesContent } from '../../content/useCases.content';
+import { filterUseCasesByAccess, type UseCaseAccess } from '../../content/useCasesFilter';
 import shared from '../page.module.css';
 import styles from './page.module.css';
 
-type AccessTab = 'all' | 'free' | 'premium';
-
-const tabs: { value: AccessTab; label: string }[] = [
+const tabs: { value: UseCaseAccess; label: string }[] = [
     { value: 'all', label: 'All' },
     { value: 'free', label: 'Free' },
     { value: 'premium', label: 'Premium' },
 ];
 
 export function UseCasesCatalog() {
-    const [activeTab, setActiveTab] = useState<AccessTab>('all');
+    const [activeTab, setActiveTab] = useState<UseCaseAccess>('all');
     const content = useCasesContent;
-    const visibleItems = content.items.filter(
-        (item) => activeTab === 'all' || item.requiresPremium === (activeTab === 'premium'),
-    );
+    const visibleItems = filterUseCasesByAccess(content.items, activeTab);
 
     return (
         <section className={styles.collection} aria-label="Ways to use Iron Bro">
