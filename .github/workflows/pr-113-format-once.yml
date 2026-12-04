@@ -1,0 +1,38 @@
+# Temporary, branch-scoped formatting pass for PR #113; delete after it runs.
+name: PR 113 format once
+
+on:
+    push:
+        branches:
+            - feat/signal-detail-slugs-library
+
+permissions:
+    contents: write
+
+jobs:
+    format:
+        if: github.repository == 'KiT-Maverik/iron-bro'
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci --no-audit --no-fund
+            - name: Format only changed files
+              shell: bash
+              run: |
+                  git fetch origin develop
+                  mapfile -d '' files < <(git diff --name-only -z --diff-filter=ACMRT origin/develop...HEAD)
+                  ./node_modules/.bin/prettier --write --ignore-unknown --log-level warn "${files[@]}"
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git add -- "${files[@]}"
+                  if ! git diff --cached --quiet; then
+                    git commit -m "style(signal-details): apply Prettier to changed files"
+                    git push origin HEAD:feat/signal-detail-slugs-library
+                  fi
