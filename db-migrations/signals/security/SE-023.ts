@@ -28,7 +28,7 @@ const signal = {
         '- Publish minimized domain-specific event fields, use references or scoped payloads for restricted data, and enforce broker/storage access and retention constraints.\n- Document required personal data flows and audit subscriber permissions.',
     exceptions:
         '- A carefully authorized replication stream or legally necessary event may contain sensitive data with appropriate controls and justified retention.',
-    supportingPublications: ['zalando-restful-api-event-guidelines'],
+    supportingPublications: ['zalando-restful-api-guidelines'],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

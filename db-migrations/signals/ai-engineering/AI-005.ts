@@ -31,8 +31,8 @@ const signal = {
     exceptions: `- Free-form peer messages can be appropriate for advisory-only analysis with no access escalation or effectful routing.
 - A trusted in-process SDK may already enforce a suitable schema and authorization; inspect the real boundary before adding wrappers.`,
     supportingPublications: [
-        'agent05-developers-agents-guardrails-approvals-1i38fu6',
-        'agent05-learn-agents-transparency-note-118tpyb',
+        'openai-agent-guardrails-approvals',
+        'microsoft-foundry-agent-service-transparency-note',
         'agent05-learn-guide-ai-agent-design-patterns-jdyu0e',
         'source-owasp-agentic-top-10-2026',
         'source-owasp-aisvs-1-0',

@@ -33,7 +33,7 @@ const signal = {
         'clean-code-1e',
         'clean-code-2e',
         'clean-architecture',
-        'agent05-github-3da62bf3fcfd2034de41f30d920d2739e566171f-skill-md-1i802mu',
+        'ub-mode-guide-rev-3da62bf',
         'software-architecture-patterns',
         'working-effectively-with-legacy-code',
         'a-philosophy-of-software-design',

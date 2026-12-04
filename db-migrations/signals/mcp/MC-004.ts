@@ -29,7 +29,7 @@ const signal = {
         'Administrators and maintenance agents may need broad permissions for an explicitly authorized, auditable operation when narrower rights are unavailable or operationally impractical; this is a design trade-off, not automatically a vulnerability. Establish effective scope and which principals the model can actually invoke. Temporary elevation should be time-bound, tenant-scoped where possible, subject to appropriate policy/approval, and revoked after use. A privileged credential held outside the model-invocable execution path is not itself evidence that the agent has those rights; do not report merely because an administrator role exists.',
     supportingPublications: [
         'learn-microsoft-en-us-security-zero-trust-sfi-secure-agentic-systems',
-        'developers-openai-api-docs-guides-agents-guardrails-approvals',
+        'openai-agent-guardrails-approvals',
         'docs-aws-amazon-wellarchitected-latest-agentic-ai-lens-agentsec02-html',
         'source-owasp-mcp-security-cheat-sheet',
         'github-owasp-aisvs-blob-main-1-0-en-0x10-c09-orchestration-and-agentic-action-md',

@@ -26,7 +26,7 @@ const signal = {
     remediation: `- Assign an immutable event ID once per logical event before publishing, persist it with the event or durable queue, and reuse it for retries.
 - Ensure the consumer has effective deduplication/invariant controls independently of publisher behavior.`,
     exceptions: `- Some event transports use stable business identifiers or deterministic conflict resolution instead of an explicit envelope ID.`,
-    supportingPublications: ['agent05-opensource-restful-api-guidelines-1tqn4co'],
+    supportingPublications: ['zalando-restful-api-guidelines'],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

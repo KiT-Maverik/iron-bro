@@ -26,10 +26,7 @@ const signal = {
     remediation: `- Use a stable entity key for partition affinity when the broker orders within partitions, and include monotonic entity versions where available.
 - Alternatively provide explicit causal order and correct consumer reconciliation.`,
     exceptions: `- Deliberately unordered, commutative or version-guarded streams can use alternative partition strategies safely.`,
-    supportingPublications: [
-        'designing-data-intensive-applications',
-        'agent05-opensource-restful-api-guidelines-1tqn4co',
-    ],
+    supportingPublications: ['designing-data-intensive-applications', 'zalando-restful-api-guidelines'],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

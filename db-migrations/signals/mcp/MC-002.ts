@@ -30,7 +30,7 @@ const signal = {
         'Many configured integrations may be appropriate when tools are loaded lazily or consistently relevant to the task. No universal maximum number of MCP servers is implied.',
     supportingPublications: [
         'anthropic-research-writing-tools-for-agents',
-        'anthropic-research-effective-context-engineering-for-ai-agents',
+        'anthropic-effective-context-engineering-for-ai-agents',
     ],
     reporter: null,
 } satisfies PublishedSignalSeed;

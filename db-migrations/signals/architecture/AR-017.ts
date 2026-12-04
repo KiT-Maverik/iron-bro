@@ -65,7 +65,7 @@ When a helper is truly internal, **Hide Method** or an equivalent narrower visib
         'unit-testing-principles-practices-patterns',
         'clean-architecture',
         'working-effectively-with-legacy-code',
-        'agent05-devblogs-dotnet-ten-months-with-cca-in-dotnet-runtime-14okcyx',
+        'microsoft-copilot-dotnet-runtime-ten-months',
         'agent05-refactoring-hide-method-15kehf2',
         'a-philosophy-of-software-design',
     ],

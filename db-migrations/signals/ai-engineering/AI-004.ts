@@ -31,9 +31,9 @@ const signal = {
     exceptions: `- Pre-authorized, tightly scoped, low-risk or reversible operations may not require interactive human review.
 - Approval is only one possible safeguard; deterministic policy gates and sandboxed execution can provide suitable alternatives.`,
     supportingPublications: [
-        'agent05-developers-agents-guardrails-approvals-1i38fu6',
-        'agent05-learn-agents-transparency-note-118tpyb',
-        'agent05-docs-agentic-ai-lens-agentsec02-html-dbrasa',
+        'openai-agent-guardrails-approvals',
+        'microsoft-foundry-agent-service-transparency-note',
+        'docs-aws-amazon-wellarchitected-latest-agentic-ai-lens-agentsec02-html',
         'source-owasp-aisvs-1-0',
         'source-owasp-agentic-top-10-2026',
         'source-owasp-mcp-security-cheat-sheet',

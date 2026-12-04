@@ -28,10 +28,7 @@ const signal = {
     remediation: `- Persist a deduplication or processed-event key atomically with the local effect, or make state transitions idempotent using business keys and version checks.
 - Coordinate outbound effects through durable dispatch or equivalent idempotency at downstream boundaries.`,
     exceptions: `- Approximate analytics with explicitly tolerated duplication may intentionally omit strict deduplication.`,
-    supportingPublications: [
-        'designing-data-intensive-applications',
-        'agent05-opensource-restful-api-guidelines-1tqn4co',
-    ],
+    supportingPublications: ['designing-data-intensive-applications', 'zalando-restful-api-guidelines'],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

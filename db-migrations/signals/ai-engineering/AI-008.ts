@@ -29,10 +29,7 @@ const signal = {
 - Preserve and resume pending tool/approval state using the selected runner's supported continuation mechanism, with tests for retries, replay and migration.`,
     exceptions: `- Stateless full-history replay is valid, as are stateful sessions and provider chaining when each is consistently owned.
 - Combining histories may be needed for migration or failover if explicitly deduplicated. This is not the general context-size issue in CX-002.`,
-    supportingPublications: [
-        'agent05-developers-agents-running-agents-ud1ich',
-        'agent05-developers-concepts-harness-1v23t5n',
-    ],
+    supportingPublications: ['openai-running-agents', 'agent05-developers-concepts-harness-1v23t5n'],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

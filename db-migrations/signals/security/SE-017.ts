@@ -25,7 +25,7 @@ const signal = {
         'Return a stable public error code, appropriate HTTP status and non-sensitive explanation; keep full exception and SQL context in access-controlled diagnostics, correlated by a trace or incident ID. Redact credentials and parameter values, and check proxies/framework defaults that may serialize exceptions automatically. Verify production-mode responses for representative query and connection failures, without weakening internal observability or disclosing private details.',
     exceptions:
         '- Authorized operators and developers can receive detailed diagnostics through separately access-controlled development consoles, observability systems or authenticated administrative interfaces with appropriate redaction and audit.\n- Stable public error identifiers, human-readable explanations and documented validation details are not inherently excessive. The finding requires an actual disclosure of sensitive implementation or user data to a caller not authorized for it.',
-    supportingPublications: ['secure-by-design', 'zalando-restful-api-event-guidelines', 'sql-antipatterns'],
+    supportingPublications: ['secure-by-design', 'zalando-restful-api-guidelines', 'sql-antipatterns'],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

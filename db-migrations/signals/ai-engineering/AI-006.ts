@@ -37,11 +37,11 @@ For RAG agents, test both search behavior and end-to-end outcome: tool selection
     supportingPublications: [
         'agent05-developers-guides-agent-evals-18pyuyd',
         'agent05-www-research-demystifying-evals-for-ai-agents-1xl2jij',
-        'agent05-cloud-ai-machine-learning-a-devs-guide-to-production-ready-ai-agents-1ls3xin',
+        'google-cloud-production-ready-ai-agents-guide',
         'agent05-developers-blog-eval-skills-11y6xxh',
         'agent05-developers-guides-evaluation-best-practices-l4vrq',
         'agent05-learn-rag-rag-agentic-1jev196',
-        'agent05-learn-rag-rag-information-retrieval-1anoajo',
+        'microsoft-azure-rag-information-retrieval',
         'agent05-docs-eval-monitor-evaluate-app-1stuh72',
         'agent05-cloud-developers-practitioners-from-vibe-checks-to-continuous-evaluation-engineering-reliable-ai-agents-v6qgjp',
         'source-owasp-aisvs-1-0',

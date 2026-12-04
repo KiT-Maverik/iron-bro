@@ -33,7 +33,7 @@ Monitor actual run-level resource consumption and abnormal invocation growth whe
     exceptions: `- Exploratory or intentionally long-running agents may require generous or dynamically allocated budgets if they still have enforceable controls and monitoring.
 - A managed runner may already enforce the necessary limits; duplicated safeguards are not inherently better.`,
     supportingPublications: [
-        'agent05-developers-agents-running-agents-ud1ich',
+        'openai-running-agents',
         'agent05-www-research-building-effective-agents-11ko12u',
         'agent05-docs-agentic-ai-lens-agentops04-bp03-html-27fdd3',
         'agent05-docs-agentic-ai-lens-agentcost07-html-4kcxez',

@@ -29,7 +29,7 @@ const signal = {
         '- Narrow trusted service-to-service paths may rely on network identity, hard concurrency budgets or upstream quotas instead of an endpoint-local rate limiter.\n- Low-cost or deliberately public endpoints with a well-supported capacity model may not require caller-specific throttling. Exact timing/burst requirements can justify explicit exemptions with other safeguards.',
     supportingPublications: [
         'source-owasp-api-security-top-10-2023',
-        'zalando-restful-api-event-guidelines',
+        'zalando-restful-api-guidelines',
         'release-it-1e',
     ],
     reporter: null,

@@ -28,8 +28,8 @@ Memory namespace checks must use verified actor/session identity, not raw identi
     exceptions: `Shared public or explicitly authorized team knowledge can use common storage with appropriate policy. Shared physical infrastructure alone is not a defect; report the missing access boundary.`,
     supportingPublications: [
         'agent05-docs-agentic-ai-lens-agentsec01-bp01-html-1qm6vsn',
-        'agent05-docs-agentic-ai-lens-security-design-principles-html-1rac6mz',
-        'agent05-docs-security-reference-architecture-generative-ai-data-and-retrieval-html-1nydczx',
+        'aws-agentic-ai-security-design-principles',
+        'aws-prescriptive-generative-ai-data-and-retrieval',
         'source-owasp-aisvs-1-0',
         'source-owasp-rag-security-cheat-sheet',
     ],

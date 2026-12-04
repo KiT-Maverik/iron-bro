@@ -33,7 +33,7 @@ For agentic retrieval tools, compare whether descriptions lead the model to pick
     exceptions: `- Conventional APIs with self-explanatory schemas may need little prose, especially when the agent has reliable examples.
 - Rich responses or low-level IDs can be necessary for chaining, debugging and specialized tasks.`,
     supportingPublications: [
-        'agent05-www-research-writing-tools-for-agents-1v0gq58',
+        'anthropic-research-writing-tools-for-agents',
         'agent05-docs-resources-known-limitations-aa0bbz',
         'agent05-learn-rag-rag-agentic-1jev196',
     ],

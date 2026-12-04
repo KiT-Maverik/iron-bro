@@ -30,7 +30,7 @@ const signal = {
     exceptions: `- Subjective preferences and creative notes need not undergo factual verification if their status is unambiguous.
 - Some systems should never auto-promote inferred memory. AI-011 concerns tenant isolation; SE-005 covers instruction injection, not unsupported _facts_.`,
     supportingPublications: [
-        'agent05-docs-agentic-ai-lens-agentsec01-bp02-html-1lex1k0',
+        'aws-agentic-memory-input-validation',
         'agent05-docs-agentic-ai-lens-agentsec01-bp03-html-1xzng8d',
         'source-owasp-aisvs-1-0',
         'source-owasp-agentic-top-10-2026',

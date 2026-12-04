@@ -42,11 +42,7 @@ Express invariants at the owner or ingress boundary using a type, validated cons
     exceptions: `External input, stale persisted data, version-skewed clients and unreliable dependencies may require defensive validation and graceful degradation even in well-designed code. A documented default, optional value or recoverable failure is not an illegal state. Runtime checks may still be essential when static types cannot enforce a property across process or trust boundaries; never remove a protective check just to make the code shorter.
 
 Checks at external boundaries, defense in depth across trust zones, concurrency rechecks, transient-failure handling and intentional compatibility fallbacks can be essential. Similar checks may protect independent invariants or serve different callers. If the system cannot guarantee an assumed invariant, retaining the guard is safer than simplifying prematurely.`,
-    supportingPublications: [
-        'code-complete-2e',
-        'agent05-github-3da62bf3fcfd2034de41f30d920d2739e566171f-skill-md-1i802mu',
-        'a-philosophy-of-software-design',
-    ],
+    supportingPublications: ['code-complete-2e', 'ub-mode-guide-rev-3da62bf', 'a-philosophy-of-software-design'],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

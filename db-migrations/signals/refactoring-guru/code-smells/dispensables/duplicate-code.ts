@@ -37,7 +37,7 @@ const signal = {
         'refactoring-guru-pull-up-constructor-body',
         'refactoring-guru-extract-superclass',
         'refactoring-guru-form-template-method',
-        'github-unclebob-ub-mode-blob-3da62bf3fcfd2034de41f30d920d2739e566171f-skill-md',
+        'ub-mode-guide-rev-3da62bf',
         'clean-code-2e',
         'clean-architecture',
         'a-philosophy-of-software-design',

@@ -29,7 +29,7 @@ const signal = {
     supportingPublications: [
         'designing-data-intensive-applications',
         'microservices-antipatterns-pitfalls',
-        'agent05-opensource-restful-api-guidelines-1tqn4co',
+        'zalando-restful-api-guidelines',
     ],
     reporter: null,
 } satisfies PublishedSignalSeed;

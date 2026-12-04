@@ -31,7 +31,7 @@ const signal = {
 - Bounded and clearly marked stale-cache operation can be acceptable. CX-009 concerns outdated engineering evidence, while this signal concerns runtime retrieval-result semantics.`,
     supportingPublications: [
         'agent05-docs-agentic-ai-lens-agentrel05-bp03-html-1nqj8k7',
-        'agent05-learn-concepts-retrieval-augmented-generation-3bni5f',
+        'microsoft-azure-foundry-rag',
         'source-owasp-rag-security-cheat-sheet',
     ],
     reporter: null,

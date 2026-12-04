@@ -40,7 +40,7 @@ const signal = {
         'refactoring-databases',
         'release-it-1e',
         'clean-code-2e',
-        'agent05-www-blog-ai-code-cleanup-t2gozy',
+        'uber-ai-code-cleanup',
         'antipatterns-1998',
     ],
     reporter: null,

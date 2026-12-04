@@ -27,9 +27,7 @@ const signal = {
 - Evaluate results out of band against held-out checks and verify actual task outcomes. For automated prompt/agent optimizers, keep the scorer behind a narrow controlled feedback interface and vary cases to reduce reward hacking.`,
     exceptions: `- For explicitly open-book exercises, the agent may appropriately have the reference answer if the measured capability is something else.
 - The evaluator may need full visibility into the agent execution; the separation requirement applies to the reverse direction. TE-020 concerns tests contaminating each other via shared state; AI-006 concerns incomplete trajectory/outcome checks, not leakage of scoring artifacts.`,
-    supportingPublications: [
-        'agent05-cloud-developers-practitioners-evaluate-agent-skills-before-they-bloat-your-context-window-1jooph',
-    ],
+    supportingPublications: ['google-cloud-evaluate-agent-skills-context-window'],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

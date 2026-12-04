@@ -27,7 +27,7 @@ const signal = {
         '- Define the unknown-field policy at the trust boundary: reject with actionable validation errors when unexpected input signals likely client mistakes; explicitly strip fields only when omission is part of the public contract; or accept a constrained, typed extension map when it is a supported feature.\n- Apply the policy consistently to nested inputs and all write methods, taking full-replacement PUT semantics into account. Keep authorization for protected known fields independent of unknown-field filtering.\n- Add negative contract tests for misspelled keys, nested extras and legitimate extension fields, and verify persisted/readback behavior before tightening an existing public API so clients are not broken unexpectedly.',
     exceptions:
         '- Deliberately extensible metadata or vendor-extension dictionaries can accept additional keys when shape, size, downstream interpretation and access controls are bounded.\n- An API may intentionally ignore unknown inputs for compatibility when this behavior is documented and does not falsely acknowledge a required effect; do not impose a vendor guideline as a universal rule.',
-    supportingPublications: ['zalando-restful-api-event-guidelines'],
+    supportingPublications: ['zalando-restful-api-guidelines'],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

@@ -38,7 +38,7 @@ const signal = {
         'agent05-aws-builders-library-making-retries-safe-with-idempotent-apis-3bbeul',
         'agent05-stripe-blog-idempotency-1mzcgsb',
         'agent05-aws-builders-library-timeouts-retries-and-backoff-with-jitter-j4md22',
-        'agent05-opensource-restful-api-guidelines-1tqn4co',
+        'zalando-restful-api-guidelines',
         'agent05-google-155-1kqlkby',
         'release-it-1e',
     ],

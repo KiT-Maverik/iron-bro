@@ -29,7 +29,7 @@ const signal = {
 - Standard merge isolation and post-merge CI may already be sufficient. This is a signal about coding-agent orchestration artifacts, not ordinary team coordination policy.`,
     supportingPublications: [
         'agent05-www-research-multiagent-systems-1s57zbg',
-        'agent05-www-research-effective-harnesses-for-long-running-agents-1n2m1s1',
+        'anthropic-effective-harnesses-long-running-agents',
         'agent05-www-research-multi-agent-research-system-ygatha',
     ],
     reporter: null,

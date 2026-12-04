@@ -30,8 +30,8 @@ const signal = {
 - Documented, time-bounded transitions with clear remaining consumers are not unjustified compatibility.`,
     supportingPublications: [
         'software-engineering-at-google',
-        'agent05-github-about-lessons-in-spec-coding-md-19suyzc',
-        'agent05-dev-googleai-how-context-drift-impacts-your-ai-agents-1iph-1tt0wu0',
+        'jlevy-lessons-spec-driven-agent-coding',
+        'patrick-kelly-how-context-drift-impacts-ai-agents',
         'agent05-netflixtechblog-beyond-api-compatibility-building-a-tool-to-measure-the-blast-radius-of-library-changes-9-iuicpg',
     ],
     reporter: null,

@@ -33,7 +33,7 @@ const signal = {
         'refactoring-guru-smells-long-method',
         'refactoring-guru-extract-method',
         'refactoring-guru-replace-method-with-method-object',
-        'github-unclebob-ub-mode-blob-3da62bf3fcfd2034de41f30d920d2739e566171f-skill-md',
+        'ub-mode-guide-rev-3da62bf',
         'clean-code-2e',
     ],
     reporter: null,
