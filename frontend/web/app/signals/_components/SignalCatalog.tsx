@@ -199,6 +199,7 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
                     />
                     {facetDropdown('languages', 'Language')}
                     {facetDropdown('frameworks', 'Framework')}
+                    {/* Visually a plain text row; a semantic button keeps keyboard activation. */}
                     <button
                         type="button"
                         className={styles.moreFilters}
@@ -249,12 +250,6 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
             </aside>
 
             <section className={styles.results} aria-label={selectionName + ' signals'}>
-                <div className={styles.resultsHeading}>
-                    <div>
-                        <h2>{selectionName} Signals</h2>
-                    </div>
-                </div>
-
                 {query.isPending && (
                     <div className={styles.state} role="status">
                         {copy.catalog.listLoading}
