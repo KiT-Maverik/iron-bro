@@ -96,7 +96,7 @@ webReviewsRouter.post(
 );
 webReviewsRouter.get(
     '/api/web/me',
-    endpoint(WebMe_Output_Schema, 
+    endpoint(WebMe_Output_Schema,
         async (req) =>
             ({
                 premium: await hasActivePremium(auth(req)),
