@@ -1,7 +1,7 @@
 import { and, eq, gte, sql } from 'drizzle-orm';
 import { PlatformFeedback_Table, ReporterProfiles_Table, Users_Table } from '@iron-bro/db/restricted';
 import { platformFeedbackConstraints } from '@iron-bro/db/safe';
-import { SubmitFeedback_Input_Schema, SubmitFeedback_Output_Schema } from '@iron-bro/contracts/mcp';
+import { SubmitFeedback_Input_Schema, type SubmitFeedback_Output } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { containsLikelyCredential, normalizeFeedbackMessage, platformFeedbackHash } from './platformFeedback.utils.js';
@@ -14,7 +14,7 @@ const ONE_DAY_MS = 24 * ONE_HOUR_MS;
  * The user's row is locked to make rate limiting and 24-hour dedup safe under concurrency.
  * Never return stored untrusted text or expose database errors in MCP responses.
  */
-export async function submitPlatformFeedback(raw: unknown, userId: string) {
+export async function submitPlatformFeedback(raw: unknown, userId: string): Promise<SubmitFeedback_Output> {
     const input = SubmitFeedback_Input_Schema.parse(raw);
     const message = normalizeFeedbackMessage(input.message);
     if (containsLikelyCredential(message)) {
@@ -108,5 +108,5 @@ export async function submitPlatformFeedback(raw: unknown, userId: string) {
         return { feedbackId: created.id, status: 'accepted' as const, deduplicated: false };
     });
 
-    return SubmitFeedback_Output_Schema.parse(receipt);
+    return (receipt satisfies SubmitFeedback_Output);
 }

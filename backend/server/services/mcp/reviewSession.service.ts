@@ -6,7 +6,7 @@ import {
     SignalDeliveries_Table,
     ReviewSessionStatistics_Table,
 } from '@iron-bro/db/restricted';
-import { GetReviewSession_Output_Schema } from '@iron-bro/contracts/mcp';
+import type { GetReviewSession_Output } from '@iron-bro/contracts/mcp';
 import type { GetReviewSession_Input, CompleteReviewSession_Input } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
@@ -110,7 +110,7 @@ async function loadMetrics(
         scoreDenominator: denominator,
     };
 }
-export async function getReviewSession(input: GetReviewSession_Input, userId: string) {
+export async function getReviewSession(input: GetReviewSession_Input, userId: string): Promise<GetReviewSession_Output> {
     const [row] = await db
         .select()
         .from(ReviewSessions_Table)
@@ -118,7 +118,7 @@ export async function getReviewSession(input: GetReviewSession_Input, userId: st
         .limit(1);
     if (!row) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
     const metrics = await db.transaction(async (tx) => loadMetrics(tx, row.id));
-    return GetReviewSession_Output_Schema.parse({ review: summary(row, metrics) });
+    return ({ review: summary(row, metrics) } satisfies GetReviewSession_Output);
 }
 /** A Free delivery must remain reportable until the owner explicitly finishes its disclosure. */
 export async function requireNoPendingFreeDelivery(
@@ -144,7 +144,7 @@ export async function requireNoPendingFreeDelivery(
         );
 }
 
-export async function completeReviewSession(input: CompleteReviewSession_Input, userId: string) {
+export async function completeReviewSession(input: CompleteReviewSession_Input, userId: string): Promise<GetReviewSession_Output> {
     return db.transaction(async (tx) => {
         const [row] = await tx
             .select()
@@ -156,7 +156,7 @@ export async function completeReviewSession(input: CompleteReviewSession_Input, 
         if (row.status === 'cancelled')
             throw new McpHttpError(409, 'INVALID_REVIEW_TRANSITION', 'Cancelled reviews cannot be completed');
         if (row.status === 'completed') {
-            return GetReviewSession_Output_Schema.parse({ review: summary(row, await loadMetrics(tx, row.id)) });
+            return ({ review: summary(row, await loadMetrics(tx, row.id)) } satisfies GetReviewSession_Output);
         }
         await requireNoPendingFreeDelivery(tx, row.id);
         const metrics = await loadMetrics(tx, row.id);
@@ -169,7 +169,7 @@ export async function completeReviewSession(input: CompleteReviewSession_Input, 
             .where(eq(ReviewSessions_Table.id, row.id))
             .returning();
         if (!finished) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Review could not be completed');
-        return GetReviewSession_Output_Schema.parse({ review: summary(finished, metrics) });
+        return ({ review: summary(finished, metrics) } satisfies GetReviewSession_Output);
     });
 }
 

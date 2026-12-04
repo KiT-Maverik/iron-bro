@@ -48,7 +48,7 @@ export {
     SaveReviewProfile_Output_Schema,
     SamplingMode_Schema,
 } from './reviewProfiles';
-export type { GetReviewProfiles_Input, SaveReviewProfile_Input } from './reviewProfiles';
+export type { GetReviewProfiles_Input, SaveReviewProfile_Input, GetReviewProfiles_Output, SaveReviewProfile_Output } from './reviewProfiles';
 
 export {
     GetReviewSignals_Input_Schema,
@@ -59,7 +59,7 @@ export {
     CompleteReviewSession_Output_Schema,
     ReviewSessionSummary_Schema,
 } from './reviewSessions';
-export type { GetReviewSignals_Input, GetReviewSession_Input, CompleteReviewSession_Input } from './reviewSessions';
+export type { GetReviewSignals_Input, GetReviewSession_Input, CompleteReviewSession_Input, GetReviewSignals_Output, GetReviewSession_Output, CompleteReviewSession_Output } from './reviewSessions';
 
 export { GetSampledSignals_Input_Schema, GetSampledSignals_Output_Schema } from './getSampledSignals';
 export type { GetSampledSignals_Input } from './getSampledSignals';
@@ -73,7 +73,7 @@ export {
     DeletePrivateSet_Input_Schema,
     DeletePrivateSet_Output_Schema,
 } from './privateSets';
-export type { GetPrivateSets_Input, SavePrivateSet_Input, DeletePrivateSet_Input } from './privateSets';
+export type { GetPrivateSets_Input, SavePrivateSet_Input, DeletePrivateSet_Input, GetPrivateSets_Output, SavePrivateSet_Output, DeletePrivateSet_Output } from './privateSets';
 
 export {
     CreateReviewCiToken_Input_Schema,
