@@ -1,11 +1,18 @@
-import { ListSignals_Input_Schema, PaginationPage_Schema, PaginationLimit_Schema, catalogFacetKeys } from '@iron-bro/contracts/api';
-import type { CatalogFacetKey, ListSignals_Input } from '@iron-bro/contracts/api';
+import {
+    ListSignals_Input_Schema,
+    PaginationPage_Schema,
+    PaginationPageSize_Schema,
+    PAGINATION_PAGE_SIZES,
+    DEFAULT_PAGE_SIZE,
+    catalogFacetKeys,
+} from '@iron-bro/contracts/api';
+import type { CatalogFacetKey, ListSignals_Input, PaginationPageSize } from '@iron-bro/contracts/api';
 import { validCategory, validArea } from './categories';
 
 /** Keep the initial server prefetch in lockstep with the client catalog pagination. */
-export const CATALOG_PAGE_SIZE = 12;
-export const CATALOG_PAGE_SIZES = [4, 8, 12, 24] as const;
-export type CatalogPageSize = (typeof CATALOG_PAGE_SIZES)[number];
+export const CATALOG_PAGE_SIZE = DEFAULT_PAGE_SIZE;
+export const CATALOG_PAGE_SIZES = PAGINATION_PAGE_SIZES;
+export type CatalogPageSize = PaginationPageSize;
 
 export function catalogPageCount(totalCount: number, pageSize: CatalogPageSize): number {
     return Math.ceil(totalCount / pageSize);
@@ -22,12 +29,10 @@ export function resolveCatalogPagination(params: CatalogSearchParams): CatalogPa
         typeof rawPage === 'string' && /^[1-9]\d*$/.test(rawPage)
             ? PaginationPage_Schema.safeParse(rawPage)
             : { success: false as const };
-    const parsedPageSize = PaginationLimit_Schema.safeParse(params.pageSize);
+    const pageSize = PaginationPageSize_Schema.parse(params.pageSize);
     return {
         page: parsedPage.success ? parsedPage.data : 1,
-        pageSize: parsedPageSize.success
-            ? (CATALOG_PAGE_SIZES.find((size) => size === parsedPageSize.data) ?? CATALOG_PAGE_SIZE)
-            : CATALOG_PAGE_SIZE,
+        pageSize,
     };
 }
 
