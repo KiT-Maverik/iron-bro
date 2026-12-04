@@ -15,6 +15,8 @@
 }
 html {
     scroll-behavior: smooth;
+    /* Prevent horizontal jumps when routes or filters gain/lose a vertical scrollbar. */
+    scrollbar-gutter: stable;
 }
 body {
     margin: 0;
