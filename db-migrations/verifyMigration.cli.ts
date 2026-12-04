@@ -71,6 +71,16 @@ async function run(): Promise<void> {
     );
     const candidateSlugs = new Set<string>();
     const candidateIdentities = new Map<string, string>();
+    const duplicateCandidateIdentities = new Set<string>();
+    let redundantCandidateAliases = 0;
+    const consolidation = JSON.parse(
+        await readFile(join(root, 'docs/signal-migration/publication-consolidation.json'), 'utf8'),
+    ) as {
+        candidateCount: number;
+        canonicalCount: number;
+        duplicateUrlGroups: number;
+        aliasesRemapped: number;
+    };
     for (const path of candidateFiles) {
         const module = (await import(pathToFileURL(join(root, path)).href)) as { default: unknown };
         const seed = PublicationSeed_Schema.parse(module.default);
@@ -79,8 +89,10 @@ async function run(): Promise<void> {
         if (seed.url) {
             const identity = JSON.stringify([seed.type, new URL(seed.url).href]);
             const prior = candidateIdentities.get(identity);
-            if (prior && prior !== seed.slug)
-                editorialWarnings.push(`Duplicate proposed URL identity: ${prior} vs ${seed.slug}`);
+            if (prior && prior !== seed.slug) {
+                redundantCandidateAliases++;
+                duplicateCandidateIdentities.add(identity);
+            }
             candidateIdentities.set(identity, seed.slug);
         }
     }
@@ -154,6 +166,19 @@ async function run(): Promise<void> {
         assert.equal(found.length, sourceCount, 'All 759 source signals must be merged');
         assert.equal(unresolved.size, 0, 'Publication candidates must be consolidated into canonical registry');
         assert.equal(creatorSignals, 88, 'All 88 creator-attributed sources must be preserved');
+        assert.equal(candidateFiles.length, consolidation.candidateCount, 'Staged bibliography candidates changed');
+        assert.equal(knownPublications.size, consolidation.canonicalCount, 'Canonical bibliography count changed');
+        assert.equal(
+            duplicateCandidateIdentities.size,
+            consolidation.duplicateUrlGroups,
+            'Publication source URL duplication no longer matches consolidation report',
+        );
+        assert.equal(
+            redundantCandidateAliases,
+            consolidation.aliasesRemapped,
+            'Staged publication aliases were added or lost without reconciliation',
+        );
+        assert.deepEqual(editorialWarnings, [], 'Potential source content loss or orphan references need editorial review');
     }
     assert.equal(creatorSignals, withCreatorNotes, 'Every creator footer must have a provenance note');
     const report = {
@@ -167,6 +192,8 @@ async function run(): Promise<void> {
         citationLinks,
         curatedPublications: knownPublications.size,
         publicationCandidates: candidateFiles.length,
+        documentedDuplicateUrlGroups: duplicateCandidateIdentities.size,
+        documentedCandidateAliases: redundantCandidateAliases,
         unresolvedPublicationSlugs: unresolved.size,
         candidateSlugCoverage: [...unresolved.keys()].filter((x) => candidateSlugs.has(x)).length,
         editorialWarnings: editorialWarnings.length,
