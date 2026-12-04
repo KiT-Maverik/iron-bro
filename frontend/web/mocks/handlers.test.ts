@@ -168,3 +168,25 @@ test('totalCount is the filtered total, independent of cursor and page size', as
     assert.deepEqual(unmatched.signals, []);
     assert.equal(unmatched.nextCursor, null);
 });
+
+test('numeric pagination supports random page access without prior cursor requests', async () => {
+    const category = 'ARC';
+    const full = await listSignals({ category, limit: 50 }, options);
+    const pageSize = 4;
+    const third = await listSignals({ category, limit: pageSize, page: 3 }, options);
+    assert.deepEqual(
+        third.signals.map((item) => item.id),
+        full.signals.slice(8, 12).map((item) => item.id),
+    );
+    assert.equal(third.totalCount, full.totalCount);
+    const lastPage = Math.ceil(full.signals.length / pageSize);
+    const last = await listSignals({ category, limit: pageSize, page: lastPage }, options);
+    assert.deepEqual(
+        last.signals.map((item) => item.id),
+        full.signals.slice((lastPage - 1) * pageSize).map((item) => item.id),
+    );
+    assert.equal(last.nextCursor, null);
+    const beyond = await listSignals({ category, limit: pageSize, page: lastPage + 1 }, options);
+    assert.deepEqual(beyond.signals, []);
+    assert.equal(beyond.totalCount, full.totalCount);
+});
