@@ -1,0 +1,29 @@
+name: PR118 Final Formatting and Caller Audit
+on:
+  push:
+    branches: [feat/signals-shareable-pagination]
+    paths: ['.github/workflows/pr118-final-format.yml']
+permissions:
+  contents: read
+jobs:
+  format-and-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - shell: bash
+        name: Format PostgreSQL test and find legacy pagination callers
+        run: |
+          npm exec -- prettier --write --log-level silent db-migrations/importAllReviewed.db.test.mjs
+          echo '__PR118_FORMATTED_DB_TEST__'
+          base64 -w0 db-migrations/importAllReviewed.db.test.mjs
+          echo
+          echo '__PR118_FORMATTED_DB_TEST_END__'
+          echo '__PR118_CALLERS_START__'
+          rg -n 'limit[[:space:]]*[:=][[:space:]]*(20|50)|PAGE_(LIMIT|SIZE)[[:space:]]*=[[:space:]]*(20|50)' frontend backend shared db-migrations --glob '*.ts' --glob '*.tsx' --glob '*.mjs' || true
+          echo '__PR118_CALLERS_END__'
