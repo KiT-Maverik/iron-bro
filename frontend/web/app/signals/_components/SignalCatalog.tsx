@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 
 import { useListSignals } from '@iron-bro/api-hooks/endpoints/visitor/signals';
 import { useListSignalSets } from '@iron-bro/api-hooks/endpoints/visitor';
-import { catalogFacetKeys, catalogFacetOptions } from '@iron-bro/contracts/api';
+import { catalogFacetOptions } from '@iron-bro/contracts/api';
 import type { CatalogFacetKey } from '@iron-bro/contracts/api';
 import type { SignalCategory } from '../_utils/categories';
 import { signalAreas } from '../_utils/categories';
@@ -15,7 +15,7 @@ import type { CatalogFilters } from '../_utils/catalog';
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import styles from '../signals.module.css';
 
-import { CATALOG_PAGE_SIZE } from '../_utils/catalog';
+import { CATALOG_PAGE_SIZE, hasActiveCatalogFilters } from '../_utils/catalog';
 
 type FilterOption = { value: string; label: string };
 
@@ -117,7 +117,7 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
         router.push('/signals?' + query.toString());
     }
 
-    const activeFilters = Boolean(category || area || setId || catalogFacetKeys.some((key) => filters[key]));
+    const activeFilters = hasActiveCatalogFilters(filters);
 
     function facetDropdown(key: CatalogFacetKey, label: string) {
         const options: FilterOption[] = [
