@@ -24,6 +24,7 @@ export function buildSitemap(
 ): MetadataRoute.Sitemap {
     const pages: MetadataRoute.Sitemap = [
         { url: new URL('/', origin).toString(), changeFrequency: 'monthly', priority: 1 },
+        { url: new URL('/use-cases', origin).toString(), changeFrequency: 'monthly', priority: 0.8 },
         { url: new URL('/qa', origin).toString(), changeFrequency: 'monthly', priority: 0.6 },
         { url: new URL('/about', origin).toString(), changeFrequency: 'monthly', priority: 0.6 },
         { url: new URL('/signals', origin).toString(), changeFrequency: 'weekly', priority: 0.9 },

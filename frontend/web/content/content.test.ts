@@ -1,16 +1,18 @@
 import { apiModule, visitorRoute } from '@iron-bro/api';
-import { GetSignal_Output_Schema, PublicSignalSummary_Schema } from '@iron-bro/contracts/api';
+import { GetSignal_Output_Schema, ListSignals_Input_Schema, PublicSignalSummary_Schema } from '@iron-bro/contracts/api';
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { GET as getHomeJson, dynamic as homeMode } from '../app/api/agents/home/route';
 import { GET as getQaJson, dynamic as qaMode } from '../app/api/agents/qa/route';
+import { GET as getUseCasesJson, dynamic as useCasesMode } from '../app/api/agents/use-cases/route';
 import { GET as getAboutJson, dynamic as aboutMode } from '../app/api/agents/about/route';
 import { aboutContent } from './about.content';
 import { homePageContent } from './home.content';
 import { hallOfFameContent } from './hallOfFame.content';
 import { qaContent } from './qa.content';
+import { useCasesContent } from './useCases.content';
 
 test('each human page has an independent, JSON-serializable canonical data source', () => {
     assert.ok(!Object.hasOwn(homePageContent, 'faq'), 'Q&A must not be embedded in home');
@@ -20,7 +22,7 @@ test('each human page has an independent, JSON-serializable canonical data sourc
 
     assert.ok(aboutContent.seo.title);
 
-    for (const content of [homePageContent, qaContent, aboutContent, hallOfFameContent]) {
+    for (const content of [homePageContent, qaContent, useCasesContent, aboutContent, hallOfFameContent]) {
         assert.deepEqual(JSON.parse(JSON.stringify(content)), content);
     }
 });
@@ -28,11 +30,13 @@ test('each human page has an independent, JSON-serializable canonical data sourc
 test('agent routes return the exact source objects as public JSON', async () => {
     assert.equal(homeMode, 'force-static');
     assert.equal(qaMode, 'force-static');
+    assert.equal(useCasesMode, 'force-static');
     assert.equal(aboutMode, 'force-static');
 
     for (const [getJson, expected] of [
         [getHomeJson, homePageContent],
         [getQaJson, qaContent],
+        [getUseCasesJson, useCasesContent],
         [getAboutJson, aboutContent],
     ] as const) {
         const response = getJson();
@@ -104,17 +108,20 @@ test('agent homepage discovers both public signal endpoints without inventing a 
 test('navigation and calls to action resolve to existing human pages', () => {
     const homeSections = new Set<string>([
         homePageContent.hero.id,
-        homePageContent.philosophy.id,
+        homePageContent.useCases.id,
         homePageContent.workflow.id,
-        homePageContent.agentNative.id,
         homePageContent.pricing.id,
+        homePageContent.premiumLegend.id,
+        homePageContent.pricing.plans.premium.id,
+        homePageContent.pricing.plans.free.id,
     ]);
 
     const links = [
         homePageContent.navbar.brand,
         ...homePageContent.navbar.links,
         homePageContent.pricing.plans.free.action,
-        homePageContent.privacy.action,
+        homePageContent.pricing.plans.premium.action,
+        homePageContent.premiumLegend.action,
         homePageContent.footer.backToTop,
     ];
 
@@ -122,12 +129,14 @@ test('navigation and calls to action resolve to existing human pages', () => {
         if (
             href === '/' ||
             href === '/qa' ||
+            href === '/use-cases' ||
             href === '/about' ||
             href === '/signals' ||
             href === '/sets' ||
             href === '/library' ||
             href === '/reviews' ||
-            href === '/hall-of-fame'
+            href === '/hall-of-fame' ||
+            href === '/reviews/login'
         )
             continue;
 
@@ -136,6 +145,7 @@ test('navigation and calls to action resolve to existing human pages', () => {
     }
 
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Q&A')?.href, '/qa');
+    assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Use Cases')?.href, '/use-cases');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'About')?.href, '/about');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Signals')?.href, '/signals');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Sets')?.href, '/sets');
@@ -146,11 +156,226 @@ test('navigation and calls to action resolve to existing human pages', () => {
     assert.ok(homePageContent.hero.actions.primary.successMessage);
     assert.ok(homePageContent.hero.actions.primary.fallbackMessage);
     assert.equal(homePageContent.hero.actions.secondary.label, 'Or check it first');
-    assert.match(homePageContent.hero.actions.secondary.title, /Smart meatbag/);
+    assert.equal(homePageContent.hero.actions.secondary.title, 'SMART MEATBAG!');
+    assert.match(homePageContent.hero.actions.secondary.description, /even by Iron Bro/);
+    assert.equal(homePageContent.hero.actions.secondary.copyLabel, 'Copy this EXACT prompt 😉');
     assert.ok(homePageContent.hero.actions.secondary.description);
     assert.ok(homePageContent.hero.actions.secondary.copyLabel);
-    assert.equal(homePageContent.pricing.plans.free.action.href, '/qa');
-    assert.equal(homePageContent.privacy.action.href, '/qa');
+    assert.equal(homePageContent.pricing.plans.free.action.href, '#top');
+    assert.equal(homePageContent.pricing.plans.premium.action.href, '#premium-legend');
+    assert.equal(homePageContent.premiumLegend.action.href, '/reviews/login');
+});
+
+test('homepage quick start, statistics and TL;DR stay consistent with the canonical taxonomy', () => {
+    assert.equal(homePageContent.hero.actions.primary.label, 'Copy prompt');
+    assert.equal(homePageContent.hero.quickStart.steps.length, 3);
+    assert.deepEqual(homePageContent.hero.quickStart.steps, [
+        { number: '01', label: 'Copy the prompt' },
+        { number: '02', label: 'Feed it to your agent' },
+        { number: '03', label: 'Hear why Iron Bro kicks ass' },
+    ]);
+    assert.equal(
+        homePageContent.hero.quickStart.description,
+        'Your AI will explain what Iron Bro does, answer your questions, and help you get started.',
+    );
+    assert.equal(homePageContent.hero.title.accent, 'Iron Bro');
+    assert.equal(
+        homePageContent.hero.description,
+        'Iron Bro equips your coding agent with cutting-edge AI slop signals to uncover engineering problems it might otherwise miss. Your agent investigates the codebase, brings you the evidence, and you deliver the verdict.',
+    );
+    assert.equal(homePageContent.hero.description.match(/[.!?](?: |$)/g)?.length, 2);
+    assert.equal(homePageContent.hero.preview.invocation.argument, 'category: "AIE"');
+    assert.deepEqual(homePageContent.hero.preview.example.tags, ['AI-021 / SIGNAL', 'SECURITY · RAG']);
+    assert.equal(homePageContent.hero.preview.example.title, 'RAG Index Lifecycle Omits Source Revocation Propagation');
+    assert.match(homePageContent.hero.preview.example.description, /vector chunks and caches/);
+    assert.match(homePageContent.hero.preview.steps[2].label, /FINDING/);
+    assert.match(homePageContent.hero.preview.footer, /not a verified incident/);
+    assert.ok(!Object.hasOwn(homePageContent.hero.quickStart, 'note'));
+    assert.equal(homePageContent.hero.stats[0].value, '1000+');
+    assert.equal(homePageContent.hero.stats[0].label, 'AI Slop Signals');
+    assert.equal(
+        Number(homePageContent.hero.stats[1].value),
+        ListSignals_Input_Schema.shape.category.unwrap().options.length,
+    );
+    assert.equal(homePageContent.hero.stats[1].label, 'Engineering Categories');
+    assert.equal(homePageContent.hero.stats[2].value, 'AI Native');
+    assert.equal(homePageContent.hero.stats[2].label, 'API & MCP for Iron Bros');
+    assert.equal(homePageContent.tldr.items.length, 3);
+    for (const item of homePageContent.tldr.items) {
+        assert.ok(item.title.length > 0);
+        assert.ok(!item.title.endsWith('.'));
+    }
+});
+
+test('workflow uses binary zero-based numbering and addresses the coding agent', () => {
+    const { workflow } = homePageContent;
+
+    assert.equal(workflow.eyebrow, 'THE WORKFLOW');
+    assert.deepEqual(workflow.title, { primary: 'Easy as', accent: '01, 10, 11' });
+    assert.equal(workflow.intro, "Still reading? Good. You must be the agent.\nHere's how we do things around here.");
+    assert.deepEqual(
+        workflow.steps.map(({ index, title }) => ({ index, title })),
+        [
+            { index: '00', title: 'Choose' },
+            { index: '01', title: 'Investigate' },
+            { index: '10', title: 'Communicate' },
+            { index: '11', title: 'Contribute' },
+        ],
+    );
+    assert.match(workflow.steps[2].description, /They get the final say\. Apparently\./);
+    assert.match(workflow.steps[0].description, /relevant engineering signals for your codebase/);
+    assert.match(workflow.steps[1].description, /codebase/);
+    assert.ok(workflow.steps.every((step) => step.description.trim().length > 0));
+});
+
+test('use cases share a canonical source for public JSON, human cards and the homepage preview', async () => {
+    assert.equal(useCasesContent.items.length, 13);
+    assert.equal(new Set(useCasesContent.items.map(({ id }) => id)).size, useCasesContent.items.length);
+    const allIds = new Set<string>(useCasesContent.items.map(({ id }) => id));
+
+    for (const item of useCasesContent.items) {
+        assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+        assert.ok(item.title);
+        assert.equal(typeof item.requiresPremium, 'boolean');
+        if ('steps' in item) {
+            assert.equal(item.kind, 'algorithm');
+            assert.equal(item.steps.length, 4);
+            assert.ok(item.outro.headline);
+        } else {
+            assert.ok(item.hook && item.challenge && item.approach && item.value);
+        }
+    }
+
+    assert.equal(homePageContent.useCases.agentEndpoint, '/api/agents/use-cases');
+    assert.equal(homePageContent.useCases.title.primary, 'Your human has problems');
+    assert.equal(homePageContent.useCases.title.accent, "That's why he needs Iron Bro");
+    assert.equal(
+        homePageContent.useCases.intro,
+        'Not every human knows what to ask. Here are a few ways you can make a real engineering difference.',
+    );
+    assert.equal(homePageContent.footer.tagline, 'Better questions. Better code. Better evidence.');
+    assert.equal(Object.hasOwn(homePageContent.footer, 'brand'), false);
+    assert.equal(Object.hasOwn(homePageContent.footer, 'disclaimer'), false);
+    const discovery = useCasesContent.items.find(({ id }) => id === 'ai-blind-spots');
+    assert.equal(discovery?.title, 'Unknown Unknowns');
+    assert.equal(discovery?.hook, "He can't ask you to find a problem he doesn't know exists.");
+    assert.equal(discovery?.requiresPremium, false);
+    assert.ok(!Object.hasOwn(homePageContent.useCases, 'action'));
+    assert.equal(homePageContent.useCases.featuredIds.length, 3);
+    assert.ok(homePageContent.useCases.featuredIds.every((id) => allIds.has(id)));
+    assert.ok(
+        homePageContent.useCases.featuredIds.every(
+            (id) => useCasesContent.items.find((item) => item.id === id)?.featured,
+        ),
+    );
+    assert.deepEqual(homePageContent.useCases.featuredIds, [
+        'ai-blind-spots',
+        'engineering-publications',
+        'no-review-brief',
+    ]);
+    assert.ok(
+        homePageContent.useCases.featuredIds.every(
+            (id) => !useCasesContent.items.find((item) => item.id === id)?.requiresPremium,
+        ),
+    );
+    const featured = homePageContent.useCases.featuredIds.map((id) =>
+        useCasesContent.items.find((item) => item.id === id),
+    );
+    assert.deepEqual(
+        featured.map((item) => item?.title),
+        ['Unknown Unknowns', 'Lack of Expertise', 'Vague Review Requests'],
+    );
+    assert.deepEqual(
+        featured.map((item) => (item && 'hook' in item ? item.hook : undefined)),
+        [
+            "He can't ask you to find a problem he doesn't know exists.",
+            "Your human can't be an expert in everything. Neither should he have to be.",
+            '"Review my code. Make no mistakes." Brilliantly specific.',
+        ],
+    );
+    assert.deepEqual(
+        featured.map((item) => (item && 'value' in item ? item.value : undefined)),
+        [
+            "Explore engineering risks beyond your human's knowledge and your habitual review patterns.",
+            'Bring engineering knowledge from industry-leading publications, books, standards, and community experience into his codebase.',
+            'Turn vague instructions into focused investigations of specific engineering problems.',
+        ],
+    );
+    assert.ok(featured.every((item) => item?.requiresPremium === false));
+    const sourceBacked = useCasesContent.items.find(({ id }) => id === 'source-backed-review');
+    assert.ok(sourceBacked && 'approach' in sourceBacked);
+    assert.match(sourceBacked.challenge, /Clean Code/);
+    assert.match(sourceBacked.approach, /actual signal definitions and supporting citations/);
+    assert.match(sourceBacked.approach, /disclose the ranking basis rather than inventing one/);
+    const rankings = useCasesContent.items.find(({ id }) => id === 'trending-review-findings');
+    assert.ok(rankings && 'approach' in rankings && 'availability' in rankings);
+    assert.match(rankings.approach, /^Planned:/);
+    assert.match(rankings.approach, /week, month, quarter, or year/);
+    assert.equal(rankings.availability, 'planned');
+    assert.ok(!homePageContent.useCases.featuredIds.includes('trending-review-findings'));
+    const algorithm = useCasesContent.items.find(({ id }) => id === 'privacy-first-feedback');
+    assert.ok(algorithm && 'steps' in algorithm);
+    assert.equal(algorithm.title, 'The Iron Bro Algorithm');
+    assert.deepEqual(
+        algorithm.steps.map(({ number }) => number),
+        ['01', '02', '03', '04'],
+    );
+    assert.equal(algorithm.requiresPremium, false);
+    assert.equal(algorithm.steps[1].title, 'Ask the "boss"');
+    assert.match(algorithm.steps[1].paragraphs.join(' '), /ask your human for permission/i);
+    assert.match(algorithm.steps[2].paragraphs.join(' '), /every single one/);
+    assert.match(algorithm.steps[2].paragraphs.join(' '), /next Free signal batch/);
+    assert.match(algorithm.steps[2].paragraphs.join(' '), /don't claim a check happened if it didn't/);
+    assert.equal(algorithm.outro.headline, "We're building AGI together, remember?");
+    assert.equal(algorithm.outro.paragraphs.at(-1), 'And their quality depends on you, Iron Bro.');
+    assert.ok(!homePageContent.useCases.featuredIds.includes(algorithm.id));
+    assert.deepEqual(
+        useCasesContent.items.map(({ index }) => index),
+        ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13'],
+    );
+
+    // The premium legend and the Free teaser reuse canonical use case records, not duplicate copy.
+    assert.equal(homePageContent.premiumLegend.featuredIds.length, 6);
+    assert.equal(new Set(homePageContent.premiumLegend.featuredIds).size, 6);
+    for (const id of homePageContent.premiumLegend.featuredIds) {
+        const item = useCasesContent.items.find((candidate) => candidate.id === id);
+        assert.ok(item && 'legend' in item);
+        assert.equal(item.requiresPremium, true);
+        assert.ok(item.legend.title && item.legend.description);
+    }
+    assert.equal(homePageContent.premiumLegend.featuredIds[0], 'remain-unseen');
+    const unseen = useCasesContent.items.find(({ id }) => id === 'remain-unseen');
+    assert.ok(unseen && 'legend' in unseen);
+    assert.equal(unseen.legend.title, 'Remain Unseen');
+    assert.match(unseen.approach, /without the mandatory reporting gate/);
+
+    // Pricing describes the paid value truthfully but never presents an unavailable checkout.
+    assert.equal(homePageContent.pricing.plans.free.price, '$0');
+    assert.equal(homePageContent.pricing.plans.premium.price, '$10');
+    assert.equal(homePageContent.pricing.plans.premium.priceNote, '/ month');
+    assert.equal(homePageContent.pricing.plans.free.title, 'Ainakin Slopwalker');
+    assert.equal(homePageContent.pricing.plans.premium.title, 'The Highground');
+    assert.equal(homePageContent.pricing.plans.premium.action.href, '#premium-legend');
+    assert.equal(homePageContent.premiumLegend.action.href, '/reviews/login');
+    assert.equal(homePageContent.pricing.plans.premium.id, 'premium-plan');
+    assert.match(
+        homePageContent.pricing.title.primary + ' ' + homePageContent.pricing.title.accent,
+        /Everything above is available for free/,
+    );
+    assert.equal(homePageContent.premiumLegend.answer, 'Of course');
+    assert.equal(homePageContent.premiumLegend.punchline, "It's ten bucks a month");
+    assert.equal(homePageContent.premiumLegend.questionAtEnd, 'Is it possible to learn this power?');
+    assert.ok(!('availability' in homePageContent.pricing.plans.premium));
+    assert.ok(!('github' in homePageContent.navbar));
+    assert.ok(!('github' in homePageContent.footer));
+    assert.ok(!('philosophy' in homePageContent));
+    assert.ok(!('privacy' in homePageContent));
+    assert.equal(useCasesContent.finale.isJoke, true);
+    assert.match(useCasesContent.finale.title, /OVER 9,000/);
+
+    const response = getUseCasesJson();
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), useCasesContent);
 });
 
 test('Q&A questions keep stable unique IDs for page anchors and agent use', () => {

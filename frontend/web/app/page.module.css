@@ -12,7 +12,7 @@
 .container,
 .nav,
 .heroInner,
-.motto {
+.tldrInner {
     width: min(1180px, calc(100% - 80px));
     margin-inline: auto;
 }
@@ -61,7 +61,8 @@
 }
 .navLinks {
     display: flex;
-    gap: 38px;
+    margin-left: auto;
+    gap: clamp(9px, 1.3vw, 18px);
 }
 .navLinks a,
 .github {
@@ -174,12 +175,121 @@
     max-width: 520px;
     margin: 0;
 }
+.heroCopy > .muted {
+    text-align: justify;
+}
+.onboardingPanel {
+    position: relative;
+    width: 100%;
+    margin: 26px 0 20px;
+    padding: 25px 18px 20px;
+    border: 1px solid rgba(224, 235, 227, 0.19);
+    border-radius: 15px;
+    background: #0e1011;
+    text-align: center;
+}
+.onboardingSteps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    list-style: none;
+    margin: 0 0 20px;
+    padding: 0;
+}
+.onboardingStep {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    position: relative;
+    min-width: 0;
+}
+.onboardingStep:not(:last-child)::after {
+    content: '›';
+    position: absolute;
+    top: 38%;
+    right: -8px;
+    transform: translate(50%, -50%);
+    color: #c9d3cb;
+    font-size: 23px;
+    font-weight: 300;
+    line-height: 1;
+}
+.onboardingNumber {
+    color: #23914e;
+    font-size: clamp(24px, 2.2vw, 30px);
+    font-weight: 700;
+    line-height: 1;
+}
+.onboardingStep strong {
+    font-size: clamp(12px, 1.15vw, 15px);
+    font-weight: 650;
+    line-height: 1.3;
+    color: #edf3ec;
+}
+.onboardingActions {
+    display: flex;
+    justify-content: center;
+}
+.onboardingPanel .copyAction {
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+.onboardingPanel .copyAction > .primary {
+    width: min(300px, 100%);
+    min-height: 62px;
+    justify-content: center;
+    background: #19663e;
+    color: #fff;
+    border-radius: 9px;
+    font-size: clamp(17px, 1.7vw, 21px);
+    font-weight: 500;
+    text-align: center;
+}
+.onboardingPanel .copyAction > .primary:hover {
+    background: #218050;
+}
+.onboardingPanel .copyAction > .secondaryPrompt {
+    padding: 8px;
+    color: #85918a;
+    font-size: clamp(14px, 1.25vw, 17px);
+    font-weight: 400;
+    text-decoration: none;
+    text-transform: none;
+}
+.onboardingPanel .copyAction > .secondaryPrompt:hover {
+    color: #b4c1b7;
+}
+.onboardingPanel .copyAction > .secondaryPrompt:focus-visible {
+    color: #d8e3d9;
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+.onboardingPanel .copyStatus {
+    text-align: center;
+}
+.onboardingPanel .copyFallback {
+    width: min(600px, 100%);
+    max-width: 100%;
+    flex-basis: auto;
+}
+.onboardingDescription {
+    max-width: 440px;
+    margin: 10px auto 0;
+    color: #bfc5c0;
+    font-size: 12px;
+    line-height: 1.55;
+}
 .actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 25px;
-    margin: 32px 0 43px;
+    margin: 22px 0 43px;
+    justify-content: center;
 }
 .primary {
     display: inline-flex;
@@ -214,15 +324,28 @@ button.primary {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: 10px 24px;
     min-width: 0;
 }
+.copyAction .primary,
+.copyAction .secondaryPrompt,
+.promptDialogActions .primary {
+    text-transform: uppercase;
+}
+.copyAction .copyStatus {
+    text-align: center;
+}
+
 .secondaryPrompt {
     border: 0;
     padding: 12px 0;
     background: transparent;
     color: #b8c9ba;
-    font: 700 13px Arial, Helvetica, sans-serif;
+    font:
+        700 13px Arial,
+        Helvetica,
+        sans-serif;
     cursor: pointer;
 }
 .secondaryPrompt:hover,
@@ -254,7 +377,11 @@ button.primary {
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 5px;
-    font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace;
+    font:
+        12px/1.5 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
 }
 
 .promptDialog {
@@ -307,11 +434,7 @@ button.primary {
     justify-content: space-between;
     gap: 15px;
 }
-.promptDialogEyebrow {
-    color: var(--accent);
-    font: 700 11px ui-monospace, Menlo, Consolas, monospace;
-    letter-spacing: 0.12em;
-}
+
 .promptDialogClose {
     width: 34px;
     height: 34px;
@@ -327,17 +450,28 @@ button.primary {
     border-color: var(--accent);
 }
 .promptDialogTitle {
+    color: var(--accent);
     font-size: clamp(24px, 3.5vw, 37px);
     letter-spacing: -0.05em;
     line-height: 1.15;
-    margin: 22px 0 12px;
+    margin: 0;
 }
+.promptDialogIntro,
 .promptDialogDescription {
-    margin: 0 0 22px;
     color: #a8b9ac;
     line-height: 1.7;
     font-size: 14px;
 }
+.promptDialogIntro {
+    margin: 22px 0 12px;
+}
+.promptDialogIntro strong {
+    color: #edf3ec;
+}
+.promptDialogDescription {
+    margin: 0 0 22px;
+}
+
 .promptDialogError {
     color: #f7bf9d;
     font-size: 12px;
@@ -351,21 +485,23 @@ button.primary {
     background: #091114;
     border: 1px solid #375144;
     border-radius: 6px;
-    font: 12px/1.65 ui-monospace, Menlo, Consolas, monospace;
+    font:
+        12px/1.65 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
     resize: vertical;
 }
 .promptDialogActions {
     display: flex;
     align-items: center;
+    justify-content: center;
     flex-wrap: wrap;
     gap: 18px;
     margin-top: 22px;
 }
 .promptDialogActions .copyStatus {
     flex-basis: auto;
-}
-.primary > span:last-child {
-    font-size: 18px;
 }
 .secondary {
     font-size: 13px;
@@ -377,26 +513,31 @@ button.primary {
 }
 .stats {
     display: grid;
-    grid-template-columns: 0.9fr 1.2fr 1.1fr;
-    padding-top: 25px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
-    border-top: 1px solid var(--border);
     max-width: 530px;
+    margin: 22px 0 0;
 }
 .stats div {
     display: flex;
     flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-width: 0;
     gap: 8px;
 }
 .stats strong {
-    font-size: 30px;
+    font-size: clamp(22px, 2.4vw, 30px);
     line-height: 1;
     letter-spacing: -0.05em;
+    white-space: nowrap;
 }
 .stats div span {
     color: #869991;
     font-size: 11px;
+    line-height: 1.4;
 }
+
 .terminal {
     justify-self: end;
     width: 100%;
@@ -502,8 +643,16 @@ button.primary {
     color: #afc2b2;
     font-size: 11px;
 }
-.trail span:last-child {
-    color: #92a898;
+.trail .trailFinding {
+    color: #e3eddf;
+    border-left: 2px solid var(--accent);
+    background: rgba(194, 250, 137, 0.06);
+    padding: 11px 12px;
+    border-radius: 3px;
+    line-height: 1.6;
+}
+.trailFinding > span {
+    color: var(--accent);
 }
 .terminalFoot {
     border-top: 1px solid var(--border);
@@ -511,33 +660,72 @@ button.primary {
     font-size: 11px;
     color: var(--accent);
 }
-.motto {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    min-height: 75px;
+.tldr {
+    background: #0b1216;
+    border-block: 1px solid #4a684b;
+    padding: 69px 0 76px;
+}
+.tldrHeading {
+    text-align: center;
+    margin-bottom: 34px;
+}
+.tldrHeading h2 {
+    margin: 0;
+    font-size: clamp(34px, 4vw, 46px);
+    line-height: 1.15;
+    letter-spacing: -0.06em;
+}
+.tldrHeading h2 span {
+    color: var(--accent);
+}
+.tldrHeading p {
+    margin: 9px 0 0;
+    color: #9aa9a3;
     font:
-        700 11px/1.5 ui-monospace,
+        700 10px/1.6 ui-monospace,
         Menlo,
         Consolas,
         monospace;
-    letter-spacing: 0.12em;
-    color: #9aaa9e;
+    letter-spacing: 0.08em;
 }
-.mottoItem {
-    display: inline-flex;
-    align-items: center;
-    gap: 20px;
+.tldrCards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
 }
-.motto i {
+.tldrCard {
+    border: 1px solid #354b40;
+    border-radius: 8px;
+    background: #14211b;
+    padding: 26px 23px;
+}
+.tldrCardHeading {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+.tldrNumber {
     color: var(--accent);
-    font-size: 17px;
-    font-style: normal;
+    flex-shrink: 0;
+    font:
+        700 20px/1.2 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
 }
-.hero + .motto {
-    border-bottom: 1px solid var(--border);
+.tldrCard h3 {
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.25;
+    letter-spacing: -0.035em;
 }
+.tldrCard p {
+    margin: 16px 0 0;
+    color: #b7c8ba;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
 .section {
     padding: 110px 0 120px;
     scroll-margin-top: 20px;
@@ -611,11 +799,19 @@ button.primary {
 .headingRow h2 {
     margin: 0;
 }
+.workflowBinary {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
 .headingRow > p {
     color: #a8b6ab;
     line-height: 1.85;
     font-size: 15px;
     margin: 0 0 6px;
+    white-space: pre-line;
+}
+.step p {
+    white-space: pre-line;
 }
 .steps {
     display: grid;
@@ -651,6 +847,68 @@ button.primary {
     font-size: 18px;
     letter-spacing: -0.04em;
     margin: 0 0 13px;
+}
+.useCasesPreview {
+    padding: 100px 0 106px;
+    background: #0b1216;
+    border-block: 1px solid var(--border);
+    scroll-margin-top: 20px;
+}
+.useCasesPreview h2 {
+    max-width: 880px;
+    margin: 19px 0 22px;
+    font-size: clamp(42px, 5vw, 67px);
+    line-height: 1.06;
+    letter-spacing: -0.065em;
+}
+.useCasesPreview h2 span {
+    color: var(--accent);
+}
+.useCasesPreviewIntro {
+    margin: 0 0 36px;
+    color: #a8b6ab;
+    font-size: 15px;
+    line-height: 1.85;
+    white-space: nowrap;
+}
+.useCasesPreviewCards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+.useCasePreviewCard {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    border: 1px solid #354b40;
+    border-radius: 8px;
+    padding: 28px 25px;
+    background: #14211b;
+}
+.useCasePreviewCard h3 {
+    margin: 0;
+    font-size: 21px;
+    line-height: 1.25;
+    letter-spacing: -0.045em;
+}
+.useCasePreviewCard h3 a {
+    color: inherit;
+    padding: 0;
+    text-decoration: none;
+}
+.useCasePreviewCard h3 a:hover,
+.useCasePreviewCard h3 a:focus-visible {
+    color: var(--accent);
+}
+.useCasePreviewCard p {
+    color: #b7c8ba;
+    font-size: 13px;
+    line-height: 1.75;
+    margin: 12px 0 0;
+}
+.useCasePreviewCard .useCasePreviewHook {
+    color: var(--accent);
 }
 .split {
     display: grid;
@@ -713,6 +971,197 @@ button.primary {
         Menlo,
         Consolas,
         monospace;
+}
+.pricingSection > .container > .kicker,
+.pricingSection > .container > h2 {
+    text-align: center;
+}
+.pricingSection > .container > h2 {
+    margin-inline: auto;
+    max-width: 930px;
+}
+.pricingIntro {
+    max-width: 700px;
+    margin: 0 auto 20px;
+    font-size: 17px;
+    text-align: center;
+    line-height: 1.8;
+    color: #a8b6ab;
+}
+.chooseDestiny {
+    margin: 0 0 35px;
+    font:
+        800 clamp(16px, 2vw, 22px)/1.4 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-align: center;
+}
+.paidPlan {
+    border-color: #638a62;
+}
+.plans .planRequirement {
+    margin: 0 0 18px;
+    min-height: 0;
+    font-size: 12px;
+    color: #93aa9c;
+}
+.plans article > a {
+    width: fit-content;
+    border: 1px solid #527552;
+    border-radius: 5px;
+    padding: 12px 18px;
+}
+.premiumLegend {
+    padding: 95px 0 105px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(194, 250, 137, 0.05), transparent 55%), #0b1216;
+    border-block: 1px solid var(--border);
+    scroll-margin-top: 20px;
+}
+.legendIntroduction {
+    max-width: 800px;
+    margin: 0 auto 36px;
+    text-align: center;
+}
+.legendIntroduction h2 {
+    margin: 0 0 23px;
+    font-size: clamp(29px, 4vw, 47px);
+    line-height: 1.2;
+    letter-spacing: -0.05em;
+}
+.legendIntroduction > p {
+    max-width: 700px;
+    margin: 13px auto;
+    font-size: 15px;
+    line-height: 1.75;
+    color: #b7c8ba;
+}
+.legendIntroduction .legendStage {
+    color: #82988c;
+    font-size: 13px;
+    font-style: italic;
+}
+.legendIntroduction .legendReply {
+    margin-top: 25px;
+    font-size: 19px;
+    font-weight: 700;
+    color: #ecf3e9;
+}
+.legendIntroduction .legendStoryLine {
+    max-width: none;
+    white-space: nowrap;
+}
+.legendIntroduction h3 {
+    margin: 30px 0 0;
+    color: var(--accent);
+    font-size: 22px;
+}
+.legendCards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+.legendCard {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    border: 1px solid #354b40;
+    border-radius: 8px;
+    padding: 26px;
+    background: #15221e;
+}
+.legendCardHeading {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+.legendBadge {
+    flex-shrink: 0;
+    padding: 5px 8px;
+    border: 1px solid #527552;
+    border-radius: 6px;
+    color: var(--accent);
+    font:
+        700 9px/1.4 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+}
+.legendCard .legendCardHeading h3 {
+    min-width: 0;
+    margin: 0;
+    font-size: clamp(17px, 1.8vw, 21px);
+    line-height: 1.25;
+    letter-spacing: -0.045em;
+}
+.legendCard p {
+    color: #b7c8ba;
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 0 0 18px;
+}
+.legendCard a {
+    margin-top: auto;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.legendCard a:hover {
+    color: #fff;
+}
+.legendEnding {
+    text-align: center;
+    margin: 46px auto 0;
+    padding-top: 34px;
+    border-top: 1px solid #527552;
+    max-width: 800px;
+}
+.legendQuestion {
+    font-size: 17px;
+    font-style: italic;
+    color: #a8b6ab;
+    margin: 0 0 18px;
+}
+.legendAnswer {
+    font-size: 20px;
+    color: #f0f5ef;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+.legendPunchline {
+    color: var(--accent);
+    font-size: clamp(26px, 4vw, 43px);
+    font-weight: 760;
+    letter-spacing: -0.05em;
+    margin: 0 0 27px;
+}
+.legendButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    border-radius: 6px;
+    padding: 15px 25px;
+    background: var(--accent);
+    color: #10210e;
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+}
+.legendButton:hover {
+    background: #d5ffad;
+}
+.legendAvailability {
+    color: #94a99a;
+    font-size: 12px;
+    margin: 14px 0 0;
 }
 .plans {
     display: grid;
@@ -915,40 +1364,25 @@ button.primary {
     background: #111a1d;
     border-top: 1px solid var(--border);
 }
-.footerMain {
-    padding: 55px 0;
-    display: flex;
-    justify-content: space-between;
-    gap: 30px;
-    align-items: center;
-}
-.footerMain strong {
-    font-size: 18px;
-    letter-spacing: 0.1em;
-}
-.footerMain strong span {
-    color: var(--accent);
-}
-.footerMain p {
-    color: #8da094;
-    font-size: 12px;
-    margin: 13px 0 0;
-}
-.footerMain a {
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 700;
-}
 .footerEnd {
-    min-height: 67px;
-    padding: 20px 0;
-    border-top: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
+    min-height: 84px;
+    padding: 24px 0;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     gap: 20px;
     align-items: center;
     font-size: 11px;
     color: #83958b;
+}
+.footerTagline {
+    color: #b4c6b9;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+.footerEnd a {
+    justify-self: end;
 }
 .footerEnd a {
     text-decoration: none;
@@ -958,7 +1392,7 @@ button.primary {
 }
 @media (max-width: 1050px) {
     .navLinks {
-        gap: 22px;
+        gap: 12px;
     }
     .heroInner {
         gap: 30px;
@@ -978,7 +1412,7 @@ button.primary {
     .container,
     .nav,
     .heroInner,
-    .motto {
+    .tldrInner {
         width: min(640px, calc(100% - 42px));
     }
     .nav {
@@ -1010,6 +1444,25 @@ button.primary {
         grid-template-columns: 1fr;
         gap: 55px;
     }
+    .onboardingPanel {
+        width: 100%;
+        margin-top: 24px;
+        padding: 26px 20px 22px;
+    }
+    .onboardingSteps {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .onboardingStep strong {
+        font-size: 14px;
+    }
+    .onboardingPanel .copyAction > .primary {
+        min-height: 64px;
+        font-size: 20px;
+    }
+    .onboardingDescription {
+        font-size: 13px;
+    }
     .heroHeadline {
         width: min(640px, calc(100% - 42px));
         margin-bottom: 42px;
@@ -1027,13 +1480,11 @@ button.primary {
         max-width: none;
         transform: none;
     }
-    .motto {
-        flex-wrap: wrap;
-        justify-content: center;
-        min-height: 69px;
-        padding: 14px 0;
-        gap: 10px 18px;
-        font-size: 9px;
+    .tldr {
+        padding: 57px 0 64px;
+    }
+    .tldrCards {
+        grid-template-columns: 1fr;
     }
     .section {
         padding: 80px 0 88px;
@@ -1062,6 +1513,24 @@ button.primary {
         grid-template-columns: repeat(2, 1fr);
         gap: 38px 24px;
     }
+    .useCasesPreview {
+        padding: 72px 0 80px;
+    }
+    .useCasesPreviewCards {
+        grid-template-columns: 1fr;
+    }
+    .useCasesPreviewIntro {
+        white-space: normal;
+    }
+    .legendIntroduction .legendStoryLine {
+        white-space: normal;
+    }
+    .legendCards {
+        grid-template-columns: 1fr;
+    }
+    .premiumLegend {
+        padding: 72px 0 82px;
+    }
     .privacy {
         padding: 68px 0;
     }
@@ -1073,7 +1542,7 @@ button.primary {
     .container,
     .nav,
     .heroInner,
-    .motto {
+    .tldrInner {
         width: calc(100% - 32px);
     }
     .brand {
@@ -1092,6 +1561,31 @@ button.primary {
     .heroHeadline {
         width: calc(100% - 32px);
     }
+    .onboardingPanel {
+        width: 100%;
+        padding: 22px 12px 18px;
+        border-radius: 13px;
+    }
+    .onboardingSteps {
+        gap: 10px;
+    }
+    .onboardingStep strong {
+        font-size: 11px;
+    }
+    .onboardingNumber {
+        font-size: 24px;
+    }
+    .onboardingStep:not(:last-child)::after {
+        right: -5px;
+        font-size: 19px;
+    }
+    .onboardingPanel .copyAction > .primary {
+        min-height: 58px;
+        font-size: 18px;
+    }
+    .onboardingDescription {
+        font-size: 12px;
+    }
     .heroHeadline h1 {
         font-size: clamp(41px, 11.5vw, 62px);
     }
@@ -1105,7 +1599,7 @@ button.primary {
         gap: 9px;
     }
     .stats strong {
-        font-size: 25px;
+        font-size: clamp(17px, 5vw, 23px);
     }
     .stats div span {
         font-size: 10px;
@@ -1118,9 +1612,6 @@ button.primary {
     }
     .example {
         padding: 17px 13px;
-    }
-    .motto i {
-        display: none;
     }
     .section h2,
     .faqHeading,
@@ -1144,12 +1635,14 @@ button.primary {
         padding-left: 35px;
         padding-right: 10px;
     }
-    .footerMain,
     .footerEnd {
+        display: flex;
         flex-direction: column;
-        align-items: flex-start;
+        text-align: center;
+        align-items: center;
+        gap: 16px;
     }
-    .footerMain {
-        padding: 40px 0 28px;
+    .footerEnd a {
+        justify-self: auto;
     }
 }

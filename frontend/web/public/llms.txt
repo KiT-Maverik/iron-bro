@@ -5,6 +5,7 @@
 ## Explore
 
 - [Iron Bro homepage](/): Project purpose, review workflow, access and privacy model.
+- [Use Cases](/use-cases): Practical reasons to use Iron Bro, from vague review requests to exploratory sampling and repeatable quality benchmarks.
 - [Questions and answers](/qa): Reporting, consent, withheld outcomes and the meaning of signals.
 - [About the creator](/about): The developer behind Iron Bro, why it exists, and how to connect on LinkedIn.
 - [Human signal catalog](/signals): Category- or set-filtered public signal summaries and individual published signal pages.
@@ -14,6 +15,7 @@
 ## Agent-readable resources
 
 - [Agent homepage JSON](/api/agents/home): Machine-readable product information, public catalog API endpoint discovery, and MCP availability.
+- [Agent Use Cases JSON](/api/agents/use-cases): Structured use cases with challenges, review approaches and expected benefits; the over-9,000 tagline is explicitly marked as a joke.
 - [Agent Q&A JSON](/api/agents/qa): Structured answers to common questions.
 - [Agent About JSON](/api/agents/about): Structured author background, project motivation, and a public LinkedIn contact.
 

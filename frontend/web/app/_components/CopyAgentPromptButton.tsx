@@ -15,22 +15,14 @@ type CopyAction = {
 
 type PreviewAction = {
     label: string;
-    eyebrow: string;
     title: string;
+    intro: string;
     description: string;
     copyLabel: string;
     closeLabel: string;
 };
 
-export function CopyAgentPromptButton({
-    action,
-    previewAction,
-    publicApiBaseUrl,
-}: {
-    action: CopyAction;
-    previewAction: PreviewAction;
-    publicApiBaseUrl: string | null;
-}) {
+export function CopyAgentPromptButton({ action, previewAction }: { action: CopyAction; previewAction: PreviewAction }) {
     const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
     const [manualPrompt, setManualPrompt] = useState<string | null>(null);
     const [previewPrompt, setPreviewPrompt] = useState('');
@@ -38,10 +30,7 @@ export function CopyAgentPromptButton({
     const dialogRef = useRef<HTMLDialogElement>(null);
 
     function buildPrompt() {
-        return buildAgentOnboardingPrompt({
-            websiteOrigin: window.location.origin,
-            publicApiBaseUrl,
-        });
+        return buildAgentOnboardingPrompt();
     }
 
     async function copyPrompt(prompt = buildPrompt()) {
@@ -68,20 +57,10 @@ export function CopyAgentPromptButton({
         <div className={styles.copyAction}>
             <button type="button" className={styles.primary} onClick={() => void copyPrompt()}>
                 <span>
-                    {status === 'copied'
-                        ? action.copiedLabel
-                        : status === 'failed'
-                          ? action.failedLabel
-                          : action.label}
+                    {status === 'copied' ? action.copiedLabel : status === 'failed' ? action.failedLabel : action.label}
                 </span>
-                <span aria-hidden="true">{status === 'copied' ? '✓' : '⧉'}</span>
             </button>
-            <button
-                type="button"
-                className={styles.secondaryPrompt}
-                onClick={preview}
-                aria-haspopup="dialog"
-            >
+            <button type="button" className={styles.secondaryPrompt} onClick={preview} aria-haspopup="dialog">
                 {previewAction.label}
             </button>
 
@@ -106,11 +85,13 @@ export function CopyAgentPromptButton({
                 className={styles.promptDialog}
                 ref={dialogRef}
                 aria-labelledby="prompt-preview-title"
-                aria-describedby="prompt-preview-description"
+                aria-describedby="prompt-preview-intro prompt-preview-description"
                 onClose={() => setPreviewOpen(false)}
             >
                 <div className={styles.promptDialogHeader}>
-                    <div className={styles.promptDialogEyebrow}>{previewAction.eyebrow}</div>
+                    <h2 id="prompt-preview-title" className={styles.promptDialogTitle}>
+                        {previewAction.title}
+                    </h2>
                     <button
                         type="button"
                         className={styles.promptDialogClose}
@@ -120,9 +101,9 @@ export function CopyAgentPromptButton({
                         ×
                     </button>
                 </div>
-                <h2 id="prompt-preview-title" className={styles.promptDialogTitle}>
-                    {previewAction.title}
-                </h2>
+                <p id="prompt-preview-intro" className={styles.promptDialogIntro}>
+                    {previewAction.intro}
+                </p>
                 <p id="prompt-preview-description" className={styles.promptDialogDescription}>
                     {previewAction.description}
                 </p>
@@ -139,13 +120,8 @@ export function CopyAgentPromptButton({
                     onFocus={(event) => event.currentTarget.select()}
                 />
                 <div className={styles.promptDialogActions}>
-                    <button
-                        type="button"
-                        className={styles.primary}
-                        onClick={() => void copyPrompt(previewPrompt)}
-                    >
+                    <button type="button" className={styles.primary} onClick={() => void copyPrompt(previewPrompt)}>
                         {status === 'copied' ? action.copiedLabel : previewAction.copyLabel}
-                        <span aria-hidden="true">{status === 'copied' ? '✓' : '⧉'}</span>
                     </button>
                     {status === 'copied' && (
                         <span className={styles.copyStatus} role="status">
