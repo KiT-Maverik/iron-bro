@@ -14,7 +14,7 @@ test('use-case tabs show the correct recipes in source order without mutating th
 
     assert.deepEqual(all.map((item) => item.id), initialOrder);
     assert.equal(free.length, 5);
-    assert.equal(premium.length, 7);
+    assert.equal(premium.length, 8);
     assert.ok(free.every((item) => item.requiresPremium === false));
     assert.ok(premium.every((item) => item.requiresPremium === true));
     assert.deepEqual(

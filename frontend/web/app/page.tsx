@@ -192,7 +192,7 @@ export default function HomePage() {
                                 return (
                                     <article className={styles.useCasePreviewCard} key={item.id}>
                                         <h3>
-                                            <a href={`/use-cases#${item.id}`}>{item.title}</a>
+                                            <a href={`/use-cases#${item.useCaseId}`}>{item.title}</a>
                                         </h3>
                                         <p className={styles.useCasePreviewHook}>{item.hook}</p>
                                         <p>{item.value}</p>

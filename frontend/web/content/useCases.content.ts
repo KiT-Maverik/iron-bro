@@ -1,3 +1,5 @@
+import type { UseCase } from './useCase.types';
+
 /**
  * Human-facing use case catalog and detailed public /api/agents/use-cases JSON.
  * Landing-page marketing copy lives independently in landingUseCases.content.ts.
@@ -114,6 +116,18 @@ export const useCasesContent = {
             value: "Explore engineering risks beyond your current knowledge and your agent's habitual review patterns.",
         },
         {
+            id: 'private-review-history',
+            index: '09',
+            requiresPremium: true,
+            title: 'Keep your review history private',
+            hook: 'Your review history should stay yours until you decide otherwise.',
+            challenge:
+                'Review sessions, historical findings, project context, statistics, and comparisons may contain sensitive engineering information that should not be visible to everyone.',
+            approach:
+                'Keep owned review sessions, their history, statistics, and comparisons private by default, and share them only when the owner explicitly chooses to do so.',
+            value: 'Protect sensitive review history and comparisons while retaining control over what gets shared.',
+        },
+        {
             id: 'remember-every-project',
             index: '10',
             requiresPremium: true,
@@ -168,4 +182,4 @@ export const useCasesContent = {
         isJoke: true,
     },
     action: { label: 'Turn your AI into Iron Bro', href: '/' },
-} as const;
+} as const satisfies { items: readonly UseCase[] } & Record<string, unknown>;
