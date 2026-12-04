@@ -6,3 +6,5 @@ export * from './books';
 
 export * from './reporterProfile';
 export * from './reporters';
+
+export * from './webReviews';
