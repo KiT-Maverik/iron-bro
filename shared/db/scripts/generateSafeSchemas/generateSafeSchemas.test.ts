@@ -19,8 +19,8 @@ describe('Scripts', () => {
                 cwd: packageRoot,
             });
 
-            assert.match(stdout, /Generated 36 standalone Zod schemas\./);
-            assert.match(stdout, /Wrote 18 generated schema files to/);
+            assert.match(stdout, /Generated 38 standalone Zod schemas\./);
+            assert.match(stdout, /Wrote 19 generated schema files to/);
 
             for (const [fileName, entityName] of [
                 ['signal.schema.ts', 'Signal'],
@@ -41,6 +41,7 @@ describe('Scripts', () => {
                 ['user.schema.ts', 'User'],
                 ['signalProposal.schema.ts', 'SignalProposal'],
                 ['subscription.schema.ts', 'Subscription'],
+                ['platformFeedback.schema.ts', 'PlatformFeedback'],
             ] as const) {
                 const content = await readFile(path.join(packageRoot, 'src/schemas/generated', fileName), 'utf8');
 
@@ -149,6 +150,12 @@ describe('Scripts', () => {
                         'detection',
                     ]) {
                         assert.ok(content.includes(field), `Missing ${field} from signal-proposal schema`);
+                    }
+                }
+
+                if (entityName === 'PlatformFeedback') {
+                    for (const field of ['userId', 'reporterProfileUserId', 'type', 'status', 'message', 'messageHash', 'idempotencyKey']) {
+                        assert.ok(content.includes(field), `Missing ${field} from platform feedback schema`);
                     }
                 }
 
