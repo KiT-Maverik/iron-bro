@@ -10,6 +10,14 @@ before(async () => {
     ({ createApp } = await import('../../../../app.js'));
 });
 
+test('public signal list normalizes oversized and unsupported limits before SQL', async () => {
+    const { ListSignals_Input_Schema } = await import('@iron-bro/contracts/api');
+    for (const limit of ['10', '50', '10000', '-1', 'invalid']) {
+        assert.equal(ListSignals_Input_Schema.parse({ limit }).limit, 8, limit);
+    }
+    assert.equal(ListSignals_Input_Schema.parse({ limit: '24' }).limit, 24);
+});
+
 test('list route rejects missing/invalid filters before database access', async () => {
     const path = `${apiModule.visitor}${visitorRoute.signal.index}`;
     for (const query of [
