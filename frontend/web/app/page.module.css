@@ -175,15 +175,106 @@
     max-width: 520px;
     margin: 0;
 }
-.quickStart { margin-top: 29px; }
-.quickStartSteps { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; }
-.quickStartStep {
-    display: inline-flex; align-items: center; gap: 6px;
-    font: 700 10px/1.6 ui-monospace, Menlo, Consolas, monospace;
-    color: #d6e3d8;
+.onboardingPanel {
+    position: relative;
+    width: min(1480px, calc(100% - 80px));
+    margin: 60px auto 0;
+    padding: 40px clamp(28px, 4vw, 60px) 30px;
+    border: 1px solid rgba(224, 235, 227, 0.19);
+    border-radius: 22px;
+    background: #0e1011;
+    text-align: center;
 }
-.quickStartStep + .quickStartStep::before { content: '→'; margin-right: 3px; color: #789486; }
-.quickStartNumber { color: var(--accent); }
+.onboardingSteps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 42px;
+    list-style: none;
+    margin: 0 0 28px;
+    padding: 0;
+}
+.onboardingStep {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 13px;
+    position: relative;
+    min-width: 0;
+}
+.onboardingStep:not(:last-child)::after {
+    content: '›';
+    position: absolute;
+    top: 50%;
+    right: -21px;
+    transform: translate(50%, -50%);
+    color: #c9d3cb;
+    font-size: 40px;
+    font-weight: 300;
+    line-height: 1;
+}
+.onboardingNumber {
+    color: #23914e;
+    font-size: clamp(27px, 2.6vw, 40px);
+    font-weight: 700;
+    line-height: 1;
+}
+.onboardingStep strong {
+    font-size: clamp(17px, 1.8vw, 24px);
+    font-weight: 650;
+    line-height: 1.25;
+    color: #edf3ec;
+}
+.onboardingActions {
+    display: flex;
+    justify-content: center;
+}
+.onboardingPanel .copyAction {
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+.onboardingPanel .copyAction > .primary {
+    width: min(420px, 100%);
+    min-height: 90px;
+    justify-content: center;
+    background: #19663e;
+    color: #fff;
+    border-radius: 12px;
+    font-size: clamp(19px, 2vw, 28px);
+    font-weight: 500;
+    text-align: center;
+}
+.onboardingPanel .copyAction > .primary:hover {
+    background: #218050;
+}
+.onboardingPanel .copyAction > .secondaryPrompt {
+    padding: 8px;
+    color: #edf3ec;
+    font-size: clamp(16px, 1.55vw, 21px);
+    font-weight: 400;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-transform: none;
+}
+.onboardingPanel .copyAction > .secondaryPrompt:hover {
+    color: var(--accent);
+}
+.onboardingPanel .copyStatus {
+    text-align: center;
+}
+.onboardingPanel .copyFallback {
+    width: min(600px, 100%);
+    max-width: 100%;
+    flex-basis: auto;
+}
+.onboardingDescription {
+    max-width: 1050px;
+    margin: 10px auto 0;
+    color: #bfc5c0;
+    font-size: clamp(14px, 1.5vw, 19px);
+    line-height: 1.55;
+}
 .actions {
     display: flex;
     flex-wrap: wrap;
@@ -1190,6 +1281,28 @@ button.primary {
         grid-template-columns: 1fr;
         gap: 55px;
     }
+    .onboardingPanel {
+        width: min(640px, calc(100% - 42px));
+        margin-top: 48px;
+        padding: 32px 24px 28px;
+    }
+    .onboardingSteps {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+    .onboardingStep { gap: 8px; }
+    .onboardingStep:not(:last-child)::after {
+        content: '↓';
+        top: auto;
+        right: auto;
+        left: 50%;
+        bottom: -27px;
+        transform: translateX(-50%);
+        font-size: 22px;
+    }
+    .onboardingStep strong { font-size: 18px; }
+    .onboardingPanel .copyAction > .primary { min-height: 72px; font-size: 21px; }
+    .onboardingDescription { font-size: 14px; }
     .heroHeadline {
         width: min(640px, calc(100% - 42px));
         margin-bottom: 42px;
@@ -1271,6 +1384,11 @@ button.primary {
     }
     .heroHeadline {
         width: calc(100% - 32px);
+    }
+    .onboardingPanel {
+        width: calc(100% - 32px);
+        padding: 28px 16px 24px;
+        border-radius: 16px;
     }
     .heroHeadline h1 {
         font-size: clamp(41px, 11.5vw, 62px);
