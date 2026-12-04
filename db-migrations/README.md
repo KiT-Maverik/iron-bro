@@ -86,10 +86,16 @@ resets or migrates the database.
 
 The importer collects persisted signal UUIDs inside its existing transaction. After commit,
 the CLI atomically writes `db-migrations/output/mikurlov-signal-ids.json` as a flat
-`slug -> UUID` object containing the 88 frozen PR #91 creator-attributed signals plus native seeds explicitly attributed to mikurlov (currently 89 total).
+`slug -> UUID` object containing the 88 frozen PR #91 creator-attributed signals plus native seeds explicitly attributed to mikurlov (currently 93 total).
 The report is instance-specific, gitignored, and regenerated on successful reimport.
 A failed import does not produce a new report; an existing report may therefore be stale.
 A filesystem error after database commit fails the command; re-run to regenerate the report.
 No reporter account/profile is created or associated by this command.
 
 Native post-migration TypeScript signals live in `new-signals/` and are registered in its index. The historical 759-source inventory remains frozen. Register new supporting publications in `publications/new-publications.ts`; the same explicit seed command imports both inventories and exports creator UUIDs.
+
+New human-reported frontend seeds cover supported-viewport responsive failures and the systemic absence of reusable design tokens. The design-token signal applies when no adequate shared contract exists; FE-009 applies to literals that bypass an already established token or localization contract. Both are explicitly attributed to mikurlov and included in creator UUID export.
+
+The text-scaling accessibility signal independently checks user-preferred font size and text enlargement without banning CSS pixels. Responsive layout checks supported viewport reflow; prefer the most specific demonstrated failure and avoid duplicate reports.
+
+The Unbounded Text Overflow Breaks Layout signal covers content-driven breakage from unexpectedly long or unbreakable strings. It is distinct from viewport-only responsive failure and text-only scaling. Prefer a single signal for the demonstrated root cause; preserve access to important full text when truncating.

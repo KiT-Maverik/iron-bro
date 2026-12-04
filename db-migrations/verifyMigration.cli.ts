@@ -198,6 +198,10 @@ async function run(): Promise<void> {
         for (const seed of newPublicationSeeds) PublicationSeed_Schema.parse(seed);
         assert.equal(catalog.entries.length, sourceCount + newSignalSeeds.length);
         assert.ok(catalog.creatorSlugs.has('frontend-react-missing-error-boundaries'));
+        assert.ok(catalog.creatorSlugs.has('frontend-responsive-layout-breaks-at-supported-viewports'));
+        assert.ok(catalog.creatorSlugs.has('frontend-repeated-untokenized-design-values'));
+        assert.ok(catalog.creatorSlugs.has('frontend-text-scaling-breaks-ui'));
+        assert.ok(catalog.creatorSlugs.has('frontend-unbounded-text-overflow-breaks-layout'));
         assert.equal(
             duplicateCandidateIdentities.size,
             consolidation.duplicateUrlGroups,
