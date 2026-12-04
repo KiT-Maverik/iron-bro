@@ -175,6 +175,9 @@
     max-width: 520px;
     margin: 0;
 }
+.heroCopy > .muted {
+    text-align: justify;
+}
 .onboardingPanel {
     position: relative;
     width: 100%;
