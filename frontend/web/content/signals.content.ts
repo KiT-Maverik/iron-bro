@@ -6,7 +6,7 @@ export const signalsPageContent = {
             description:
                 'Explore context-aware engineering review signals by topic. Evidence to investigate, never automatic verdicts.',
         },
-        title: { primary: 'Code Quality /', accent: 'AI Slop Signals' },
+        title: { primary: 'Code Quality / AI Slop', accent: 'Signals' },
         intro: 'Find questions worth asking about your code.',
         categoriesTitle: 'Explore catalog',
         listLoading: 'Loading signals…',
