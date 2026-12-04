@@ -1,0 +1,42 @@
+name: Temporary PR 117 Prettier fix
+
+on:
+  push:
+    branches: [task/static-typed-backend-api-responses]
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    if: github.repository == 'KiT-Maverik/iron-bro' && !contains(github.event.head_commit.message, 'style: apply PR117 Prettier')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: task/static-typed-backend-api-responses
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Format changed integration test
+        run: npx prettier --write backend/server/services/mcp/apiContracts.postgres.integration.ts
+      - name: Commit formatted test
+        shell: bash
+        run: |
+          git add -- backend/server/services/mcp/apiContracts.postgres.integration.ts
+          if git diff --cached --quiet; then
+            echo 'Already formatted'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'style: apply PR117 Prettier'
+          git push origin HEAD:task/static-typed-backend-api-responses
