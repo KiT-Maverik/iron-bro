@@ -297,7 +297,7 @@ test('use cases share a canonical source for public JSON, human cards and the ho
     assert.match(sourceBacked.approach, /actual signal definitions and supporting citations/);
     assert.match(sourceBacked.approach, /disclose the ranking basis rather than inventing one/);
     const rankings = useCasesContent.items.find(({ id }) => id === 'trending-review-findings');
-    assert.ok(rankings && 'approach' in rankings);
+    assert.ok(rankings && 'approach' in rankings && 'availability' in rankings);
     assert.match(rankings.approach, /^Planned:/);
     assert.match(rankings.approach, /week, month, quarter, or year/);
     assert.equal(rankings.availability, 'planned');
