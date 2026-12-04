@@ -26,7 +26,11 @@ export default function HallOfFamePage() {
                     <PageHeader
                         className={styles.hero}
                         eyebrow={copy.hero.eyebrow}
-                        title={<>{copy.hero.title} <span>{copy.hero.highlight}</span></>}
+                        title={
+                            <>
+                                {copy.hero.title} <span>{copy.hero.highlight}</span>
+                            </>
+                        }
                         lead={copy.hero.lead}
                         leadClassName={styles.lead}
                         description={copy.hero.description}

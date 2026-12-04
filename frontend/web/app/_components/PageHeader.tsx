@@ -34,7 +34,11 @@ export function PageHeader({
 }: PageHeaderProps) {
     return (
         <header className={className}>
-            {breadcrumbs?.length ? <Breadcrumbs items={breadcrumbs} /> : eyebrow ? <span className={styles.eyebrow}>{eyebrow}</span> : null}
+            {breadcrumbs?.length ? (
+                <Breadcrumbs items={breadcrumbs} />
+            ) : eyebrow ? (
+                <span className={styles.eyebrow}>{eyebrow}</span>
+            ) : null}
             <PageTitle>{title}</PageTitle>
             {lead && <p className={leadClassName}>{lead}</p>}
             {description && <PageSubtitle className={descriptionClassName}>{description}</PageSubtitle>}

@@ -34,7 +34,11 @@ export default async function LibraryPage() {
                     <PageHeader
                         className={styles.intro}
                         eyebrow="ENGINEERING INTELLIGENCE / LIBRARY"
-                        title={<>Engineering <span>Library.</span></>}
+                        title={
+                            <>
+                                Engineering <span>Library.</span>
+                            </>
+                        }
                         description="Explore the books that inform the signal catalog, with their own curated code-review sets."
                     />
                     {library}

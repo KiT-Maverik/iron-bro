@@ -34,7 +34,11 @@ export default async function SetsPage() {
                     <PageHeader
                         className={styles.intro}
                         eyebrow="ENGINEERING INTELLIGENCE / SIGNAL SETS"
-                        title={<>Curated <span>signal sets.</span></>}
+                        title={
+                            <>
+                                Curated <span>signal sets.</span>
+                            </>
+                        }
                         description="Browse themed selections from the catalog—books, refactoring techniques, design patterns or industry research. Sets span multiple engineering domains."
                     />
                     {listing}

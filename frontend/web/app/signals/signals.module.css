@@ -482,7 +482,11 @@
     align-items: center;
     gap: 9px;
     color: #a7b9a9;
-    font: 700 13px ui-monospace, Menlo, Consolas, monospace;
+    font:
+        700 13px ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -508,7 +512,11 @@
     border-radius: 5px;
     background: #17231d;
     color: #d4f8bd;
-    font: 700 12px ui-monospace, Menlo, Consolas, monospace;
+    font:
+        700 12px ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
     cursor: pointer;
     transition:
         border-color 220ms ease,

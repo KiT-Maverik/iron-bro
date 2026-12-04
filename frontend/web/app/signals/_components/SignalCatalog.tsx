@@ -317,9 +317,7 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
                                                 <span key={item}>{areaLabel(item)}</span>
                                             ))}
                                         </div>
-                                        <span className={styles.readSignal}>
-                                            {copy.catalog.openSignal}
-                                        </span>
+                                        <span className={styles.readSignal}>{copy.catalog.openSignal}</span>
                                     </div>
                                 </Link>
                             ))}
@@ -349,7 +347,9 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
                                     <select
                                         aria-label="Signals per page"
                                         value={pageSize}
-                                        onChange={(event) => changePageSize(Number(event.target.value) as CatalogPageSize)}
+                                        onChange={(event) =>
+                                            changePageSize(Number(event.target.value) as CatalogPageSize)
+                                        }
                                     >
                                         {CATALOG_PAGE_SIZES.map((value) => (
                                             <option value={value} key={value}>
