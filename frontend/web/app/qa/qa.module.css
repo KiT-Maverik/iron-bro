@@ -247,8 +247,8 @@
     text-align: center;
 }
 
-.copyNote span {
-    display: block;
+.copyNote p {
+    margin: 0;
 }
 
 .copyStatus {
