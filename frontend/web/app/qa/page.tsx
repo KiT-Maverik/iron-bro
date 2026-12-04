@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-
 import { qaContent } from '../../content/qa.content';
 import { buildQaAgentPrompt } from '../../content/qaAgentPrompt';
 import { getSiteOrigin } from '../../seo/siteOrigin';
 import { PageHeader } from '../_components/PageHeader';
+import { SidebarCard, SidebarCardDivider, SidebarCardHeading, SidebarCardLink } from '../_components/SidebarCard';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
 import styles from '../page.module.css';
 import qaStyles from './qa.module.css';
@@ -60,16 +59,23 @@ export default async function QaPage({ searchParams }: PageProps) {
                         }}
                     />
                     <div className={qaStyles.layout}>
-                        <aside className={qaStyles.sidebar}>
-                            <h2>Categories</h2>
-                            <nav aria-label="Question categories">
-                                <Link href="/qa" aria-current={!selected ? 'page' : undefined}>All questions</Link>
-                                {qaContent.categories.map((category) => (
-                                    <Link key={category.id} href={`/qa?category=${category.id}`} aria-current={selected?.id === category.id ? 'page' : undefined}>
-                                        {category.label}
-                                    </Link>
-                                ))}
-                            </nav>
+                        <aside aria-label="Question categories">
+                            <SidebarCard>
+                                <SidebarCardHeading>Categories</SidebarCardHeading>
+                                <SidebarCardDivider />
+                                <nav className={qaStyles.categoryLinks} aria-label="Question categories">
+                                    <SidebarCardLink href="/qa" active={!selected}>All questions</SidebarCardLink>
+                                    {qaContent.categories.map((category) => (
+                                        <SidebarCardLink
+                                            key={category.id}
+                                            href={`/qa?category=${category.id}`}
+                                            active={selected?.id === category.id}
+                                        >
+                                            {category.label}
+                                        </SidebarCardLink>
+                                    ))}
+                                </nav>
+                            </SidebarCard>
                         </aside>
                         <div className={qaStyles.results}>
                             {qaContent.categories.filter((category) => !selected || category.id === selected.id).map((category) => (
