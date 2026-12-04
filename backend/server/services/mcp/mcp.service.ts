@@ -80,25 +80,36 @@ const checkIdentityExists = async (executor: typeof db, userId: string) => {
 };
 
 /** Each MCP route calls the variant-specific operation, not an unchecked union. */
-export async function deliverFreeSignals(input: GetSignalsApi_Request, userId: string): Promise<GetSignalsApi_Response> {
+export async function deliverFreeSignals(
+    input: GetSignalsApi_Request,
+    userId: string,
+): Promise<GetSignalsApi_Response> {
     const result = await issueSignals(input, userId, false);
     if (result.kind !== 'free') throw new Error('Free delivery response variant mismatch');
     return result.value;
 }
-export async function deliverPremiumSignals(input: GetSignalsApi_Request, userId: string): Promise<GetSignalsPremiumApi_Response> {
+export async function deliverPremiumSignals(
+    input: GetSignalsApi_Request,
+    userId: string,
+): Promise<GetSignalsPremiumApi_Response> {
     const result = await issueSignals(input, userId, true);
     if (result.kind !== 'premium') throw new Error('Premium delivery response variant mismatch');
     return result.value;
 }
 export async function deliverReviewSignals(
-    input: GetSignalsApi_Request, userId: string, isPremium: boolean, reviewSessionId: string,
+    input: GetSignalsApi_Request,
+    userId: string,
+    isPremium: boolean,
+    reviewSessionId: string,
 ): Promise<GetReviewSignals_Output> {
     const result = await issueSignals(input, userId, isPremium, reviewSessionId);
     if (result.kind !== 'review') throw new Error('Review delivery response variant mismatch');
     return result.value;
 }
 export async function deliverSampledSignals(
-    input: GetSignalsApi_Request, userId: string, reviewSessionId: string,
+    input: GetSignalsApi_Request,
+    userId: string,
+    reviewSessionId: string,
     sampling: { mode?: SamplingMode; seed?: string },
 ): Promise<GetSampledSignals_Output> {
     const result = await issueSignals(input, userId, true, reviewSessionId, sampling);
@@ -107,22 +118,37 @@ export async function deliverSampledSignals(
 }
 /** Compatibility entrypoint for existing tests. HTTP routes use variant-specific functions above. */
 export function deliverSignals(
-    input: GetSignalsApi_Request, userId: string, isPremium: true, reviewSessionId: string,
+    input: GetSignalsApi_Request,
+    userId: string,
+    isPremium: true,
+    reviewSessionId: string,
     sampling: { mode?: SamplingMode; seed?: string },
 ): Promise<GetSampledSignals_Output>;
 export function deliverSignals(
-    input: GetSignalsApi_Request, userId: string, isPremium: boolean, reviewSessionId: string,
+    input: GetSignalsApi_Request,
+    userId: string,
+    isPremium: boolean,
+    reviewSessionId: string,
 ): Promise<GetReviewSignals_Output>;
 export function deliverSignals(
-    input: GetSignalsApi_Request, userId: string, isPremium: true,
+    input: GetSignalsApi_Request,
+    userId: string,
+    isPremium: true,
 ): Promise<GetSignalsPremiumApi_Response>;
 export function deliverSignals(
-    input: GetSignalsApi_Request, userId: string, isPremium: false,
+    input: GetSignalsApi_Request,
+    userId: string,
+    isPremium: false,
 ): Promise<GetSignalsApi_Response>;
 export async function deliverSignals(
-    input: GetSignalsApi_Request, userId: string, isPremium: boolean, reviewSessionId?: string,
+    input: GetSignalsApi_Request,
+    userId: string,
+    isPremium: boolean,
+    reviewSessionId?: string,
     sampling?: { mode?: SamplingMode; seed?: string },
-): Promise<GetSignalsApi_Response | GetSignalsPremiumApi_Response | GetReviewSignals_Output | GetSampledSignals_Output> {
+): Promise<
+    GetSignalsApi_Response | GetSignalsPremiumApi_Response | GetReviewSignals_Output | GetSampledSignals_Output
+> {
     if (sampling) {
         if (!reviewSessionId || !isPremium)
             throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'Sampled reviews require Premium');
@@ -132,7 +158,10 @@ export async function deliverSignals(
     return isPremium ? deliverPremiumSignals(input, userId) : deliverFreeSignals(input, userId);
 }
 async function issueSignals(
-    input: GetSignalsApi_Request, userId: string, isPremium: boolean, reviewSessionId?: string,
+    input: GetSignalsApi_Request,
+    userId: string,
+    isPremium: boolean,
+    reviewSessionId?: string,
     sampling?: { mode?: SamplingMode; seed?: string },
 ): Promise<DeliveryResult> {
     const kind: DeliveryKind = sampling ? 'sampled' : reviewSessionId ? 'review' : isPremium ? 'premium' : 'free';
@@ -457,7 +486,8 @@ async function issueSignals(
                     userId,
                     reviewProfileId: savedProfile?.id ?? null,
                     createdTier: isPremium ? 'premium' : 'free',
-                    profileSnapshot: storedConfig && savedProfile ? { ...storedConfig, revision: savedProfile.revision } : null,
+                    profileSnapshot:
+                        storedConfig && savedProfile ? { ...storedConfig, revision: savedProfile.revision } : null,
                     visibility: isPremium ? 'private' : 'unlisted',
                     shareTokenHash: token ? createHash('sha256').update(token).digest('hex') : null,
                 })
@@ -523,15 +553,19 @@ async function issueSignals(
             isPremium,
             reviewSessionId: logicalReview?.id,
             sharePath,
-            ...(samplingMetadata ? { sampling: {
-                requestedMode: samplingMetadata.requestedMode,
-                effectiveMode: samplingMetadata.effectiveMode,
-                seed: samplingMetadata.seed,
-                candidateCount: samplingMetadata.candidateCount,
-                eligibleCount: samplingMetadata.eligibleCount,
-                excludedCount: samplingMetadata.excludedCount,
-                fallbackReason: samplingMetadata.fallbackReason,
-            } } : {}),
+            ...(samplingMetadata
+                ? {
+                      sampling: {
+                          requestedMode: samplingMetadata.requestedMode,
+                          effectiveMode: samplingMetadata.effectiveMode,
+                          seed: samplingMetadata.seed,
+                          candidateCount: samplingMetadata.candidateCount,
+                          eligibleCount: samplingMetadata.eligibleCount,
+                          excludedCount: samplingMetadata.excludedCount,
+                          fallbackReason: samplingMetadata.fallbackReason,
+                      },
+                  }
+                : {}),
         });
         if (effective.setId && !privateSetId) {
             // Count each successfully issued page, without agent/session/cursor deduplication.

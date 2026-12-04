@@ -26,10 +26,7 @@ export async function reviewWebFetch(path: string, init?: RequestInit): Promise<
 }
 
 /** The backend is a remote trust boundary; a TS cast is never JSON validation. */
-export async function parseReviewWebResponse<S extends z.ZodType>(
-    response: Response,
-    schema: S,
-): Promise<z.output<S>> {
+export async function parseReviewWebResponse<S extends z.ZodType>(response: Response, schema: S): Promise<z.output<S>> {
     const payload: unknown = await response.json();
     return schema.parse(payload);
 }

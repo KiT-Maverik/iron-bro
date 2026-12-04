@@ -30,7 +30,7 @@ export default async function PrivateSetsPage({
             </ReviewShell>
         );
     const { sets } = await parseReviewWebResponse(response, GetPrivateSets_Output_Schema);
-    const { premium } = me.ok ? (await parseReviewWebResponse(me, WebMe_Output_Schema)) : { premium: false };
+    const { premium } = me.ok ? await parseReviewWebResponse(me, WebMe_Output_Schema) : { premium: false };
     const selected = setId ? sets[0] : undefined;
     return (
         <ReviewShell

@@ -37,7 +37,7 @@ export default async function ReviewPage({
             </ReviewShell>
         );
     const { review } = await parseReviewWebResponse(result, WebReviewDetail_Output_Schema);
-    const me = account.ok ? (await parseReviewWebResponse(account, WebMe_Output_Schema)) : { premium: false };
+    const me = account.ok ? await parseReviewWebResponse(account, WebMe_Output_Schema) : { premium: false };
     return (
         <ReviewShell
             title={review.name ?? 'Review details'}

@@ -194,7 +194,11 @@ test('authenticated browser review/auth endpoints match shared contracts and pre
 
     const history = await supertest(app).get('/api/web/reviews?limit=50').set('authorization', bearer);
     assert.equal(history.status, 200);
-    assert.ok(WebReviewHistory_Output_Schema.parse(history.body).reviews.some((review) => review.reviewSessionId === reviewId));
+    assert.ok(
+        WebReviewHistory_Output_Schema.parse(history.body).reviews.some(
+            (review) => review.reviewSessionId === reviewId,
+        ),
+    );
 
     const detail = await supertest(app).get(`/api/web/reviews/${reviewId}`).set('authorization', bearer);
     assert.equal(detail.status, 200);
@@ -235,7 +239,14 @@ test('authenticated browser review/auth endpoints match shared contracts and pre
     assert.equal(publicResponse.status, 200);
     const publicReview = PublicReviewSummary_Output_Schema.parse(publicResponse.body);
     assert.equal(publicReview.status, 'open');
-    for (const privateField of ['reviewSessionId', 'userId', 'visibility', 'shareTokenHash', 'profileSnapshot', 'name']) {
+    for (const privateField of [
+        'reviewSessionId',
+        'userId',
+        'visibility',
+        'shareTokenHash',
+        'profileSnapshot',
+        'name',
+    ]) {
         assert.equal(Object.hasOwn(publicResponse.body, privateField), false, privateField);
     }
     const ciToken = await issueReviewCiToken({ reviewSessionId: reviewId }, ownerUserId);

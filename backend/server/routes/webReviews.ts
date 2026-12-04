@@ -96,7 +96,8 @@ webReviewsRouter.post(
 );
 webReviewsRouter.get(
     '/api/web/me',
-    endpoint(WebMe_Output_Schema,
+    endpoint(
+        WebMe_Output_Schema,
         async (req) =>
             ({
                 premium: await hasActivePremium(auth(req)),
@@ -105,7 +106,9 @@ webReviewsRouter.get(
 );
 webReviewsRouter.get(
     '/api/web/reviews',
-    endpoint(WebReviewHistory_Output_Schema, async (req) => listReviewHistory(auth(req), historyQuery.parse(req.query))),
+    endpoint(WebReviewHistory_Output_Schema, async (req) =>
+        listReviewHistory(auth(req), historyQuery.parse(req.query)),
+    ),
 );
 webReviewsRouter.get(
     '/api/web/reviews/compare',
@@ -120,11 +123,15 @@ webReviewsRouter.get(
 );
 webReviewsRouter.patch(
     '/api/web/reviews/:id',
-    endpoint(WebReviewDetail_Output_Schema, async (req) => updateReviewDetails(uuid.parse(req.params.id), auth(req), metadataSchema.parse(req.body))),
+    endpoint(WebReviewDetail_Output_Schema, async (req) =>
+        updateReviewDetails(uuid.parse(req.params.id), auth(req), metadataSchema.parse(req.body)),
+    ),
 );
 webReviewsRouter.post(
     '/api/web/reviews/:id/complete',
-    endpoint(GetReviewSession_Output_Schema, async (req) => completeReviewSession({ reviewSessionId: uuid.parse(req.params.id) }, auth(req))),
+    endpoint(GetReviewSession_Output_Schema, async (req) =>
+        completeReviewSession({ reviewSessionId: uuid.parse(req.params.id) }, auth(req)),
+    ),
 );
 webReviewsRouter.post(
     '/api/web/reviews/:id/cancel',
@@ -139,21 +146,31 @@ webReviewsRouter.post(
 
 webReviewsRouter.get(
     '/api/web/profiles',
-    endpoint(GetReviewProfiles_Output_Schema, async (req) => getReviewProfiles(GetReviewProfiles_Input_Schema.parse(req.query), auth(req))),
+    endpoint(GetReviewProfiles_Output_Schema, async (req) =>
+        getReviewProfiles(GetReviewProfiles_Input_Schema.parse(req.query), auth(req)),
+    ),
 );
 webReviewsRouter.post(
     '/api/web/profiles',
-    endpoint(SaveReviewProfile_Output_Schema, async (req) => saveReviewProfile(SaveReviewProfile_Input_Schema.parse(req.body), auth(req))),
+    endpoint(SaveReviewProfile_Output_Schema, async (req) =>
+        saveReviewProfile(SaveReviewProfile_Input_Schema.parse(req.body), auth(req)),
+    ),
 );
 webReviewsRouter.get(
     '/api/web/private-sets',
-    endpoint(GetPrivateSets_Output_Schema, async (req) => getPrivateSets(GetPrivateSets_Input_Schema.parse(req.query), auth(req))),
+    endpoint(GetPrivateSets_Output_Schema, async (req) =>
+        getPrivateSets(GetPrivateSets_Input_Schema.parse(req.query), auth(req)),
+    ),
 );
 webReviewsRouter.post(
     '/api/web/private-sets',
-    endpoint(SavePrivateSet_Output_Schema, async (req) => savePrivateSet(SavePrivateSet_Input_Schema.parse(req.body), auth(req))),
+    endpoint(SavePrivateSet_Output_Schema, async (req) =>
+        savePrivateSet(SavePrivateSet_Input_Schema.parse(req.body), auth(req)),
+    ),
 );
 webReviewsRouter.delete(
     '/api/web/private-sets/:id',
-    endpoint(DeletePrivateSet_Output_Schema, async (req) => deletePrivateSet({ setId: uuid.parse(req.params.id) }, auth(req))),
+    endpoint(DeletePrivateSet_Output_Schema, async (req) =>
+        deletePrivateSet({ setId: uuid.parse(req.params.id) }, auth(req)),
+    ),
 );

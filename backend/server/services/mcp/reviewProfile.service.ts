@@ -104,7 +104,9 @@ export async function saveReviewProfile(
         )
         .returning();
     if (updated)
-        return { profile: { ...toProfile(updated, false), config: ReviewProfileConfig_Schema.parse(updated.config) } } satisfies SaveReviewProfile_Output;
+        return {
+            profile: { ...toProfile(updated, false), config: ReviewProfileConfig_Schema.parse(updated.config) },
+        } satisfies SaveReviewProfile_Output;
     const [existing] = await db
         .select({ id: ReviewProfiles_Table.id })
         .from(ReviewProfiles_Table)

@@ -9,7 +9,10 @@ export type DeliveryResult =
     | { kind: 'review'; value: GetReviewSignals_Output }
     | { kind: 'sampled'; value: GetSampledSignals_Output };
 
-type Common = Pick<GetSignalsApi_Response, 'requestId' | 'signals' | 'pagination' | 'hasReporterProfile' | 'effectiveFilters'>;
+type Common = Pick<
+    GetSignalsApi_Response,
+    'requestId' | 'signals' | 'pagination' | 'hasReporterProfile' | 'effectiveFilters'
+>;
 type Details = {
     isPremium: boolean;
     reviewSessionId?: string;
@@ -27,18 +30,28 @@ export function createDeliveryResult(kind: DeliveryKind, common: Common, details
                 throw new Error('Inconsistent Premium delivery variant');
             return { kind: 'premium', value: { ...common, isPremium: true } satisfies GetSignalsPremiumApi_Response };
         case 'review':
-            if (!details.reviewSessionId || details.sampling)
-                throw new Error('Inconsistent review delivery variant');
-            return { kind: 'review', value: {
-                ...common, isPremium: details.isPremium, reviewSessionId: details.reviewSessionId,
-                ...(details.sharePath ? { sharePath: details.sharePath } : {}),
-            } satisfies GetReviewSignals_Output };
+            if (!details.reviewSessionId || details.sampling) throw new Error('Inconsistent review delivery variant');
+            return {
+                kind: 'review',
+                value: {
+                    ...common,
+                    isPremium: details.isPremium,
+                    reviewSessionId: details.reviewSessionId,
+                    ...(details.sharePath ? { sharePath: details.sharePath } : {}),
+                } satisfies GetReviewSignals_Output,
+            };
         case 'sampled':
             if (!details.isPremium || !details.reviewSessionId || !details.sampling)
                 throw new Error('Inconsistent sampled delivery variant');
-            return { kind: 'sampled', value: {
-                ...common, isPremium: true, reviewSessionId: details.reviewSessionId,
-                ...(details.sharePath ? { sharePath: details.sharePath } : {}), sampling: details.sampling,
-            } satisfies GetSampledSignals_Output };
+            return {
+                kind: 'sampled',
+                value: {
+                    ...common,
+                    isPremium: true,
+                    reviewSessionId: details.reviewSessionId,
+                    ...(details.sharePath ? { sharePath: details.sharePath } : {}),
+                    sampling: details.sampling,
+                } satisfies GetSampledSignals_Output,
+            };
     }
 }
