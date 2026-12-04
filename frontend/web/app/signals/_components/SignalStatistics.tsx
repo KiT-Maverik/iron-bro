@@ -4,7 +4,7 @@ import { signalsPageContent as copy } from '../../../content/signals.content';
 import styles from '../signals.module.css';
 
 type Statistics = GetSignal_Output['statistics'];
-type Group = Exclude<keyof Statistics, 'available' | 'delivery'>;
+type Group = Exclude<keyof NonNullable<Statistics>, 'delivery'>;
 
 const groups: ReadonlyArray<{ key: Group; title: string; help: string }> = [
     { key: 'checkStatus', ...copy.detail.statistics.groups.checkStatus },
@@ -29,10 +29,9 @@ export function SignalStatistics({ statistics }: { statistics: Statistics }) {
                 <h2 id="signal-statistics-title">{content.title}</h2>
                 <p>{content.description}</p>
             </div>
-            {!statistics.available ? (
+            {statistics === null ? (
                 <div className={styles.statisticsEmpty} role="status">
-                    <strong>{content.notEnoughTitle}</strong>
-                    <p>{content.notEnoughDescription}</p>
+                    <strong>{content.unavailable}</strong>
                 </div>
             ) : (
                 <>

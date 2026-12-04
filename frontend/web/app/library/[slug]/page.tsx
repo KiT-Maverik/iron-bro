@@ -39,7 +39,6 @@ export default async function BookPage({ params }: Props) {
                 ...publicQueryOptions.set(book.signalSetId, serverCatalogOptions),
                 queryFn: () => loadSet(book.signalSetId),
             }),
-            queryClient.prefetchQuery(publicQueryOptions.setAnalytics(book.signalSetId, serverCatalogOptions)),
         ]);
         detail = <HydrationBoundary state={dehydrate(queryClient)}>{detail}</HydrationBoundary>;
     }

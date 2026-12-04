@@ -41,7 +41,7 @@
     text-decoration: none;
 }
 
-/* Performance data will appear here once this set has been served to agents. */
+/* Statistics are displayed only after the public delivery threshold is reached. */
 .performanceEmpty {
     display: grid;
     place-items: center;

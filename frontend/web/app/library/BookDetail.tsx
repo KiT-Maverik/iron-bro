@@ -23,6 +23,7 @@ function BookCategories({ setId }: { setId: string }) {
                     </li>
                 ))}
             </ul>
+            <SignalSetAnalytics statistics={set.statistics} />
         </section>
     );
 }
@@ -72,7 +73,6 @@ export function BookDetail({ slug }: { slug: string }) {
                     )}
                     {book.isbn && <p className={styles.meta}>ISBN: {book.isbn}</p>}
                     <BookCategories setId={book.signalSetId} />
-                    <SignalSetAnalytics setId={book.signalSetId} />
                     <div className={styles.links}>
                         <ExploreSignalSetLink setId={book.signalSetId} />
                         {book.url && (

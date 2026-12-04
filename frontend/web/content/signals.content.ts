@@ -91,9 +91,7 @@ export const signalsPageContent = {
                 provided: 'Provided',
             },
             noPublicBuckets: 'No report categories meet the public display threshold yet.',
-            notEnoughTitle: 'Statistics are not public yet',
-            notEnoughDescription:
-                'Counts appear after sufficient signal deliveries. Early or rare results are hidden to protect privacy.',
+            unavailable: 'Statistics unavailable',
             privacyNote:
                 'For privacy, statistics are shown only after at least 10 deliveries; categories with fewer than 5 reports are omitted. Missing categories do not mean zero. Bars compare only visible counts within each group.',
             suppressed: 'Not available',

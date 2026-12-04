@@ -12,6 +12,7 @@ import type { CatalogFilters, CatalogPagination } from '../signals/_utils/catalo
 import { catalogSearchQuery } from '../signals/_utils/catalog';
 import { buildSignalSetReviewPrompt } from '../../content/signalSetPrompt';
 import { SignalSetStats } from './SignalSetStats';
+import { SignalSetAnalytics } from './SignalSetAnalytics';
 import styles from './setDetails.module.css';
 
 type SetTab = 'signals' | 'performance' | 'stats';
@@ -99,9 +100,7 @@ export function SignalSetDetail({
                     />
                 )}
                 {tab === 'stats' && <SignalSetStats set={set} />}
-                {tab === 'performance' && (
-                    <p className={styles.performanceEmpty}>This signal hasn't been served yet.</p>
-                )}
+                {tab === 'performance' && <SignalSetAnalytics statistics={set.statistics} />}
             </div>
         </article>
     );

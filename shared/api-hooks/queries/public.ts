@@ -2,7 +2,6 @@ import {
     getBook,
     getSignal,
     getSignalSet,
-    getSignalSetAnalytics,
     listBooks,
     listSignalSets,
     listSignals,
@@ -35,11 +34,6 @@ export const publicQueryOptions = {
     set: (id: string, options?: PublicApiOptions) => ({
         queryKey: ['signalSets', 'detail', id] as const,
         queryFn: () => getSignalSet({ id }, options),
-    }),
-    setAnalytics: (id: string, options?: PublicApiOptions) => ({
-        queryKey: ['signalSets', 'analytics', id] as const,
-        queryFn: () => getSignalSetAnalytics({ id }, options),
-        staleTime: 60_000,
     }),
     signal: (id: GetSignal_Input['id'] | undefined, options?: PublicApiOptions) => ({
         queryKey: signalQueryKeys.detail(id),
