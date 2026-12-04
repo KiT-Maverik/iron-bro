@@ -18,6 +18,7 @@ import styles from '../signals.module.css';
 import {
     CATALOG_PAGE_SIZE,
     hasActiveCatalogFilters,
+    hasClearableCatalogFilters,
     areCatalogFiltersEqual,
     updateCatalogDraftFilter,
     appliedCatalogUrl,
@@ -132,8 +133,19 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
         });
     }
 
-    const activeFilters = hasActiveCatalogFilters(draftFilters);
+    const canClearFilters = hasClearableCatalogFilters(draftFilters, filters);
     const hasDraftChanges = !areCatalogFiltersEqual(draftFilters, filters);
+
+    function clearFilters() {
+        if (!canClearFilters || isApplying) return;
+        setDraftFilters({});
+        // Clearing is an immediate applied action; Apply remains manual for dropdown changes.
+        // No duplicate fetch is necessary when the currently applied list is already unfiltered.
+        if (!hasActiveCatalogFilters(filters)) return;
+        startApplyTransition(() => {
+            router.push(appliedCatalogUrl({}));
+        });
+    }
 
     function facetDropdown(key: CatalogFacetKey, label: string) {
         const options: FilterOption[] = [
@@ -175,10 +187,10 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
     return (
         <div className={styles.catalogLayout}>
             <aside className={styles.sidebar} aria-label={copy.catalog.categoriesTitle}>
-                <div className={styles.sidebarHeader}>
-                    <h2>{copy.catalog.categoriesTitle}</h2>
-                </div>
                 <div className={styles.filters}>
+                    <div className={styles.sidebarHeader}>
+                        <h2>{copy.catalog.categoriesTitle}</h2>
+                    </div>
                     <FilterSelect
                         label="Category"
                         value={draftFilters.category ?? 'all'}
@@ -227,9 +239,6 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
                     </div>
                 </div>
                 <div className={styles.clearCard}>
-                    <p className={styles.pendingFilters} role="status" aria-live="polite">
-                        {hasDraftChanges ? 'Unapplied filter changes' : 'Filters are up to date'}
-                    </p>
                     <button
                         type="button"
                         className={styles.applyFilters}
@@ -241,8 +250,8 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
                     <button
                         type="button"
                         className={styles.clearFilters}
-                        disabled={!activeFilters || isApplying}
-                        onClick={() => setDraftFilters({})}
+                        disabled={!canClearFilters || isApplying}
+                        onClick={clearFilters}
                     >
                         Clear filters
                     </button>
