@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 import { useCasesContent } from '../../content/useCases.content';
 import { getSiteOrigin } from '../../seo/siteOrigin';
+import { PageHeader } from '../_components/PageHeader';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
 import shared from '../page.module.css';
 import { UseCasesCatalog } from './UseCasesCatalog';
@@ -29,17 +30,19 @@ export default function UseCasesPage() {
         <div className={shared.site}>
             <SiteHeader />
             <main id={content.topId}>
-                <section className={styles.hero} aria-labelledby={content.titleId}>
+                <section className={styles.hero} aria-label="Iron Bro Use Cases introduction">
                     <div className={shared.container}>
-                        <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-                            <a href="/">Home</a>
-                            <span aria-hidden="true">/</span>
-                            <span aria-current="page">{content.eyebrow}</span>
-                        </nav>
-                        <h1 id={content.titleId}>
-                            {content.title.primary} <span>{content.title.accent}</span>
-                        </h1>
-                        <p>{content.intro}</p>
+                        <PageHeader
+                            className={styles.heroHeader}
+                            breadcrumbs={[{ text: 'Home', href: '/' }, { text: content.eyebrow }]}
+                            title={
+                                <>
+                                    {content.title.primary} <span>{content.title.accent}</span>
+                                </>
+                            }
+                            description={content.intro}
+                            descriptionClassName={styles.heroDescription}
+                        />
                     </div>
                 </section>
                 <UseCasesCatalog />

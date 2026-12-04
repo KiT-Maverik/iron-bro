@@ -12,7 +12,7 @@ export const useCasesContent = {
     topId: 'top',
     titleId: 'use-cases-title',
     eyebrow: 'Iron Bro Use Cases',
-    title: { primary: 'Your magic', accent: 'cookbook.' },
+    title: { primary: 'Your magic', accent: 'cookbook' },
     intro: 'Explore creative recipes cooked up by Iron Bro & family.',
     items: [
         {
