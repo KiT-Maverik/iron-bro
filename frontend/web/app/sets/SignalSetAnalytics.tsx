@@ -11,11 +11,6 @@ export function SignalSetAnalytics({ setId }: { setId: string }) {
     if (query.isError || !analytics) return <p role="status">Aggregate statistics are currently unavailable.</p>;
     return (
         <section aria-label="Set usage and effectiveness">
-            <h2>Usage & review outcomes</h2>
-            <p className={styles.hint}>
-                Self-reported results from MCP reviews initiated with this set. Counts are not unique projects or
-                independently verified bugs.
-            </p>
             <div className={styles.categories}>
                 <div className={styles.category}>
                     <span>Set page requests</span>
@@ -50,11 +45,6 @@ export function SignalSetAnalytics({ setId }: { setId: string }) {
                     </strong>
                 </div>
             </div>
-            <p className={styles.hint}>
-                Withheld, skipped, and undecided results are not negative findings. Confirmation share excludes those
-                cases and is rounded and suppressed for small samples. Set page requests include public browsing and
-                paginated requests, not unique reviews.
-            </p>
         </section>
     );
 }
