@@ -56,10 +56,8 @@
     min-width: 0;
 }
 .sidebarHeader {
-    padding: 22px;
-    border: 1px solid rgba(211, 230, 216, 0.15);
-    border-radius: 9px;
-    background: #111a1d;
+    padding: 4px 0 19px;
+    border-bottom: 1px solid rgba(211, 230, 216, 0.15);
 }
 .sidebarHeader h2 {
     font-size: 15px;
@@ -223,13 +221,6 @@
     border: 1px solid rgba(211, 230, 216, 0.15);
     border-radius: 9px;
     background: #111a1d;
-}
-.pendingFilters {
-    margin: 0 0 2px;
-    text-align: center;
-    color: #91a69a;
-    font-size: 11px;
-    line-height: 1.4;
 }
 .applyFilters {
     display: block;
@@ -636,9 +627,6 @@
     }
     .intro {
         margin-bottom: 38px;
-    }
-    .sidebarHeader {
-        padding: 18px;
     }
     .applicability {
         order: -1;
