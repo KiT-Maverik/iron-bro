@@ -3,10 +3,10 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { signalConstraints } from '@iron-bro/db/safe';
 import {
-    GetReviewProfiles_Output_Schema,
     WebMe_Output_Schema,
     SearchReviewProfileSignals_Output_Schema,
 } from '@iron-bro/contracts/api';
+import { GetReviewProfiles_Output_Schema } from '@iron-bro/contracts/mcp';
 import { ReviewShell } from '../_components/ReviewShell';
 import { reviewWebFetch, parseReviewWebResponse } from '../_lib/api';
 import { saveReviewProfile } from '../actions';
