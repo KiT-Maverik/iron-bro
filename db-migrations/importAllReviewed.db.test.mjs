@@ -76,7 +76,7 @@ test('all 759 individually authored signals: real disposable PostgreSQL import a
         assert.equal(first.length,759,'exact canonical published signal count');
         assert.equal((await client.query('SELECT id FROM publications')).rowCount,publicationSeeds.length,
             'no duplicate publication identities are imported');
-        assert.equal((await client.query('SELECT id FROM signal_publications')).rowCount,citationCount,
+        assert.equal((await client.query('SELECT * FROM signal_publications')).rowCount,citationCount,
             'every unique supporting-publication reference has a DB link');
         const setBefore=(await client.query('SELECT count(*)::int AS n FROM signal_set_members WHERE set_id <> $1',
             [resolved['unclebob-signals']])).rows[0].n;
@@ -94,7 +94,7 @@ test('all 759 individually authored signals: real disposable PostgreSQL import a
         for(const row of second)
             assert.equal(row.id+'|'+row.category+'|'+row.index,ids.get(row.slug),
                 'import must preserve PostgreSQL-generated UUID and category index');
-        assert.equal((await client.query('SELECT id FROM signal_publications')).rowCount,citationCount);
+        assert.equal((await client.query('SELECT * FROM signal_publications')).rowCount,citationCount);
         assert.equal((await client.query('SELECT id FROM publications')).rowCount,publicationSeeds.length);
         assert.equal((await client.query('SELECT count(*)::int AS n FROM signal_set_members WHERE set_id <> $1',
             [resolved['unclebob-signals']])).rows[0].n,directSetCount);
