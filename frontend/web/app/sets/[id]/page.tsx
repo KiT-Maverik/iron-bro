@@ -42,9 +42,7 @@ export default async function SetDetailsPage({ params, searchParams }: Props) {
     };
     const pagination = resolveCatalogPagination(query);
     const backQuery = catalogSearchQuery(filters, true, pagination);
-    let detail = (
-        <SignalSetDetail setId={id} filters={filters} pagination={pagination} backQuery={backQuery} />
-    );
+    let detail = <SignalSetDetail setId={id} filters={filters} pagination={pagination} backQuery={backQuery} />;
     if (!browserMocksEnabled) {
         const queryClient = createApiQueryClient();
         await queryClient.fetchQuery({
@@ -56,7 +54,10 @@ export default async function SetDetailsPage({ params, searchParams }: Props) {
             queryClient.prefetchQuery(publicQueryOptions.books(serverCatalogOptions)),
             queryClient.prefetchQuery(publicQueryOptions.setAnalytics(id, serverCatalogOptions)),
             queryClient.prefetchQuery(
-                publicQueryOptions.signals({ ...filters, limit: pagination.pageSize, page: pagination.page }, serverCatalogListOptions),
+                publicQueryOptions.signals(
+                    { ...filters, limit: pagination.pageSize, page: pagination.page },
+                    serverCatalogListOptions,
+                ),
             ),
         ]);
         detail = <HydrationBoundary state={dehydrate(queryClient)}>{detail}</HydrationBoundary>;
