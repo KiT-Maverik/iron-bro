@@ -1,0 +1,165 @@
+{
+  "rows": [
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-temporary-field.ts",
+      "slug": "refactoring-guru-smells-temporary-field",
+      "type": "article",
+      "title": "Refactoring.Guru — Temporary Field",
+      "url": "https://refactoring.guru/smells/temporary-field",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-switch-statements.ts",
+      "slug": "refactoring-guru-smells-switch-statements",
+      "type": "article",
+      "title": "Refactoring.Guru — Switch Statements",
+      "url": "https://refactoring.guru/smells/switch-statements",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-split-temporary-variable.ts",
+      "slug": "refactoring-guru-split-temporary-variable",
+      "type": "article",
+      "title": "Refactoring.Guru — Split Temporary Variable",
+      "url": "https://refactoring.guru/split-temporary-variable",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-substitute-algorithm.ts",
+      "slug": "refactoring-guru-substitute-algorithm",
+      "type": "article",
+      "title": "Refactoring.Guru — Substitute Algorithm",
+      "url": "https://refactoring.guru/substitute-algorithm",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/salesforce-ai-agent-production-change-reviews.ts",
+      "slug": "salesforce-ai-agent-production-change-reviews",
+      "type": "article",
+      "title": "How an AI Agent Cut Production Change Reviews From 24 Hours to 12 Seconds",
+      "url": "https://engineering.salesforce.com/how-an-ai-agent-cut-production-change-reviews-from-24-hours-to-12-seconds/",
+      "year": "2026",
+      "authors": null,
+      "publisher": "Salesforce Engineering"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-04/salesforce-mulesoft-ai-trust-bar.ts",
+      "slug": "salesforce-mulesoft-ai-trust-bar",
+      "type": "article",
+      "title": "How MuleSoft Is Raising the Trust Bar for AI-Generated Code",
+      "url": "https://engineering.salesforce.com/how-mulesoft-is-raising-the-trust-bar-for-ai-generated-code/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/security-analysis-llm-generated-web-api-backends.ts",
+      "slug": "security-analysis-llm-generated-web-api-backends",
+      "type": "article",
+      "title": "Security Analysis of LLM-Generated Web API Backends",
+      "url": "https://www.utupub.fi/items/f37655c9-68dd-4875-b1c4-eea3ce308734/full",
+      "year": null,
+      "authors": "'Khan', 'Rauti', 'Mäkilä'",
+      "publisher": "UTUPub"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/source-owasp-password-storage-cheat-sheet.ts",
+      "slug": "source-owasp-password-storage-cheat-sheet",
+      "type": "article",
+      "title": "OWASP Password Storage Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/source-andrewconnell-com-articles-ai-coding-agent-mistakes-lessons-learned.ts",
+      "slug": "source-andrewconnell-com-articles-ai-coding-agent-mistakes-lessons-learned",
+      "type": "article",
+      "title": "Andrew Connell — What broke: AI coding agent mistakes and the lessons I learned",
+      "url": "https://www.andrewconnell.com/articles/ai-coding-agent-mistakes-lessons-learned/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/source-owasp-sql-injection-prevention-cheat-sheet.ts",
+      "slug": "source-owasp-sql-injection-prevention-cheat-sheet",
+      "type": "article",
+      "title": "OWASP SQL Injection Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/source-rfc-editor-org-rfc-rfc8259.ts",
+      "slug": "source-rfc-editor-org-rfc-rfc8259",
+      "type": "article",
+      "title": "RFC 8259: The JavaScript Object Notation (JSON) Data Interchange Format",
+      "url": "https://www.rfc-editor.org/rfc/rfc8259",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/source-rfc-editor-org-rfc-rfc9110-html.ts",
+      "slug": "source-rfc-editor-org-rfc-rfc9110-html",
+      "type": "article",
+      "title": "RFC 9110: HTTP Semantics",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-04/spotify-coding-agent-feedback-loops.ts",
+      "slug": "spotify-coding-agent-feedback-loops",
+      "type": "article",
+      "title": "Background Coding Agents: Predictable Results Through Strong Feedback Loops (Honk, Part 3)",
+      "url": "https://engineering.atspotify.com/2025/12/feedback-loops-background-coding-agents-part-3",
+      "year": "2025",
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tanstack-query-latest-docs-framework-react-guides-initial-query-data.ts",
+      "slug": "tanstack-query-latest-docs-framework-react-guides-initial-query-data",
+      "type": "article",
+      "title": "TanStack Query — Initial Query Data",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/initial-query-data",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tanstack-query-docs-framework-react-guides-render-optimizations.ts",
+      "slug": "tanstack-query-docs-framework-react-guides-render-optimizations",
+      "type": "article",
+      "title": "TanStack Query — Render Optimizations",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/render-optimizations",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/stripe-blog-online-migrations.ts",
+      "slug": "stripe-blog-online-migrations",
+      "type": "article",
+      "title": "Online migrations at scale",
+      "url": "https://stripe.com/blog/online-migrations",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    }
+  ],
+  "errs": []
+}
