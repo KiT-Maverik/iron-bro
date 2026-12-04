@@ -1,8 +1,8 @@
-import { getSiteOrigin } from './siteOrigin';
+import { getSiteOrigin, type SiteEnvironment } from './siteOrigin';
 
 /** JSON-LD is plain public metadata, not executable application state. */
-export function homeStructuredData() {
-    const origin = getSiteOrigin();
+export function homeStructuredData(env: SiteEnvironment = process.env) {
+    const origin = getSiteOrigin(env);
     if (!origin) return null;
     const url = origin.toString();
     return {
