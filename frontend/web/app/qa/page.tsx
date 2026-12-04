@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { qaContent } from '../../content/qa.content';
 import { getSiteOrigin } from '../../seo/siteOrigin';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
+import { CopyQaPromptButton } from './CopyQaPromptButton';
 import styles from '../page.module.css';
 import qaStyles from './qa.module.css';
 
@@ -38,10 +39,18 @@ export default async function QaPage({ searchParams }: PageProps) {
                             <span aria-hidden="true">/</span>
                             <span aria-current="page">Questions and Answers</span>
                         </nav>
-                        <h1 id={qaContent.titleId} className={styles.faqHeading}>
-                            {qaContent.title.primary}{' '}<span>{qaContent.title.accent}</span>
-                        </h1>
-                        <p className={styles.intro}>{qaContent.intro}</p>
+                        <div className={qaStyles.headerRow}>
+                            <div className={qaStyles.headerText}>
+                                <h1 id={qaContent.titleId} className={[styles.faqHeading, qaStyles.heading].join(' ')}>
+                                    {qaContent.title.primary}{' '}<span>{qaContent.title.accent}</span>
+                                </h1>
+                                <p className={[styles.intro, qaStyles.intro].join(' ')}>
+                                    {qaContent.intro}
+                                    <span className={qaStyles.tagline}>{qaContent.tagline}</span>
+                                </p>
+                            </div>
+                            <CopyQaPromptButton />
+                        </div>
                     </header>
                     <div className={qaStyles.layout}>
                         <aside className={qaStyles.sidebar}>
