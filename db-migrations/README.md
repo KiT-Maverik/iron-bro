@@ -86,7 +86,7 @@ resets or migrates the database.
 
 The importer collects persisted signal UUIDs inside its existing transaction. After commit,
 the CLI atomically writes `db-migrations/output/mikurlov-signal-ids.json` as a flat
-`slug -> UUID` object containing the 88 frozen PR #91 creator-attributed signals plus native seeds explicitly attributed to mikurlov (currently 93 total).
+`slug -> UUID` object containing the 88 frozen PR #91 creator-attributed signals plus native seeds explicitly attributed to mikurlov (currently 100 total).
 The report is instance-specific, gitignored, and regenerated on successful reimport.
 A failed import does not produce a new report; an existing report may therefore be stale.
 A filesystem error after database commit fails the command; re-run to regenerate the report.
@@ -99,3 +99,7 @@ New human-reported frontend seeds cover supported-viewport responsive failures a
 The text-scaling accessibility signal independently checks user-preferred font size and text enlargement without banning CSS pixels. Responsive layout checks supported viewport reflow; prefer the most specific demonstrated failure and avoid duplicate reports.
 
 The Unbounded Text Overflow Breaks Layout signal covers content-driven breakage from unexpectedly long or unbreakable strings. It is distinct from viewport-only responsive failure and text-only scaling. Prefer a single signal for the demonstrated root cause; preserve access to important full text when truncating.
+
+The post-migration frontend UX and reliability batch adds 13 independent typed seeds: six human-reported by mikurlov (incomplete async states, duplicate submission, form data loss after failed submit, unsaved draft loss, uncontrolled search request frequency, and insufficient target size), plus seven AI-proposed signals (navigation history, main-thread blocking, focus restoration, status announcements, reduced motion, optimistic failure recovery, and third-party script performance). All seeds are discovered explicitly through `new-signals/index.ts`, with `contributor: null` for the seven AI-proposed entries. Expected total: 778 published signals, of which 100 are mikurlov-attributed. Import-time IDs remain PostgreSQL-generated; profile association is separate.
+
+A human-reported engineering-efficiency signal about pre-merge formatter auto-remediation is registered as `ci-formatting-autofix-deferred-until-after-merge`. It examines a real CI automation gap and post-merge formatting churn rather than banning read-only format checks or requiring unsafe writable tokens for fork PRs. Correct integration yields one more PostgreSQL-generated UUID in the mikurlov export.

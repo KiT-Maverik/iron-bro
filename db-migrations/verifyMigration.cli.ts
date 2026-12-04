@@ -202,6 +202,20 @@ async function run(): Promise<void> {
         assert.ok(catalog.creatorSlugs.has('frontend-repeated-untokenized-design-values'));
         assert.ok(catalog.creatorSlugs.has('frontend-text-scaling-breaks-ui'));
         assert.ok(catalog.creatorSlugs.has('frontend-unbounded-text-overflow-breaks-layout'));
+        assert.ok(catalog.creatorSlugs.has('frontend-incomplete-async-ui-states'));
+        assert.ok(catalog.creatorSlugs.has('frontend-duplicate-action-submission'));
+        assert.ok(catalog.creatorSlugs.has('frontend-form-data-lost-after-failed-submission'));
+        assert.ok(catalog.creatorSlugs.has('frontend-unsaved-changes-silently-discarded'));
+        assert.ok(catalog.creatorSlugs.has('frontend-uncontrolled-search-request-frequency'));
+        assert.ok(catalog.creatorSlugs.has('frontend-insufficient-interactive-target-size'));
+        assert.ok(catalog.creatorSlugs.has('ci-formatting-autofix-deferred-until-after-merge'));
+        assert.equal(catalog.creatorSlugs.size, 100, 'Creator UUID inventory: 88 historical + 5 previous + 7 new');
+        assert.equal(newSignalSeeds.length, 19, 'Expected 5 earlier and 14 new native signal seeds');
+        assert.equal(newSignalSeeds.filter((entry) => entry.contributor === 'mikurlov').length, 12);
+        assert.equal(newSignalSeeds.filter((entry) => entry.contributor === null).length, 7);
+        for (const entry of newSignalSeeds) {
+            assert.equal(entry.signal.source, entry.contributor === 'mikurlov' ? 'human' : 'ai');
+        }
         assert.equal(
             duplicateCandidateIdentities.size,
             consolidation.duplicateUrlGroups,
