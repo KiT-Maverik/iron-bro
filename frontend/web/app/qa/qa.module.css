@@ -1,5 +1,5 @@
 .main {
-    padding: var(--page-content-top-gap) 24px var(--page-content-top-gap);
+    padding: var(--page-content-top-gap) 24px 0;
 }
 
 .container {
