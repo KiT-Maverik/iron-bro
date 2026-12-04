@@ -5,7 +5,7 @@ import {
     SignalSetStatistics_Table,
     SignalSets_Table,
 } from '@iron-bro/db/restricted';
-import { GetSignalSetAnalytics_Output_Schema } from '@iron-bro/contracts/api';
+import type { GetSignalSetAnalytics_Output } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 
 const MIN_PUBLIC_CHECKS = 10;
@@ -13,7 +13,7 @@ const MIN_PUBLIC_BUCKET = 5;
 const MIN_DECIDED_FOR_RATE = 20;
 
 /** Review outcomes are attributed only to deliveries explicitly issued with this setId. */
-export async function getSignalSetAnalytics(setId: string) {
+export async function getSignalSetAnalytics(setId: string): Promise<GetSignalSetAnalytics_Output | null> {
     const [set] = await db
         .select({ id: SignalSets_Table.id })
         .from(SignalSets_Table)
@@ -62,15 +62,15 @@ export async function getSignalSetAnalytics(setId: string) {
             ? Math.round((20 * total.confirmed) / total.decided) / 20
             : null;
 
-    return GetSignalSetAnalytics_Output_Schema.parse({
+    return ({
         setId,
         available,
-        setPageRequests: (pageCounter?.count ?? 0) >= MIN_PUBLIC_CHECKS ? pageCounter!.count : null,
+        setPageRequests: (pageCounter?.count ?? 0) >= MIN_PUBLIC_CHECKS ? (pageCounter?.count ?? 0) : null,
         issuedChecks: available ? total.issuedChecks : null,
         checked: expose(total.checked),
         suspected: expose(total.suspected),
         confirmed: expose(total.confirmed),
         falsePositive: expose(total.falsePositive),
         confirmationRate: rate,
-    });
+    } satisfies GetSignalSetAnalytics_Output);
 }

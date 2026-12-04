@@ -7,7 +7,7 @@ import {
     Signals_Table,
 } from '@iron-bro/db/restricted';
 import { McpSignalQuery_Schema, type McpSignalQuery } from '@iron-bro/contracts/mcp';
-import { SearchReviewProfileSignals_Output_Schema } from '@iron-bro/contracts/api';
+import type { SearchReviewProfileSignals_Output } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 import { requireActivePremium } from '../mcp/reviewProfile.service.js';
@@ -17,7 +17,7 @@ import { buildSignalPredicates } from '../mcp/signalPredicates.js';
 import { signalSummaryProjection } from './signal.projection.js';
 
 /** Protected, read-only catalog search using the same canonical Review Profile resolution as delivery. */
-export async function listReviewProfileSignals(raw: McpSignalQuery, userId: string) {
+export async function listReviewProfileSignals(raw: McpSignalQuery, userId: string): Promise<SearchReviewProfileSignals_Output> {
     const input = McpSignalQuery_Schema.parse(raw);
     let savedProfile: typeof ReviewProfiles_Table.$inferSelect | undefined;
     if (input.reviewProfileId) {
@@ -89,9 +89,9 @@ export async function listReviewProfileSignals(raw: McpSignalQuery, userId: stri
     const { signals, pagination } = createSignalPage(filters, rows, 0);
     const { cursor: _cursor, ...expanded } = effective;
     // No signal_deliveries, review_checks or delivery/statistics counter writes here.
-    return SearchReviewProfileSignals_Output_Schema.parse({
+    return ({
         signals,
         nextCursor: pagination.nextCursor,
         ...(includeEffectiveFilters ? { effectiveFilters: expanded } : {}),
-    });
+    } satisfies SearchReviewProfileSignals_Output);
 }

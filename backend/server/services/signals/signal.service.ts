@@ -8,19 +8,16 @@ import {
 } from '@iron-bro/db/restricted';
 import {
     GetSignal_Input_Schema,
-    GetSignal_Output_Schema,
     ListSignals_Input_Schema,
-    ListSignals_Output_Schema,
     makeListCursor,
     parseListCursor,
-    GetSignalStatistics_Output_Schema,
 } from '@iron-bro/contracts/api';
-import type { GetSignal_Input, ListSignals_Input } from '@iron-bro/contracts/api';
+import type { GetSignal_Input, ListSignals_Input, GetSignal_Output, ListSignals_Output, GetSignalStatistics_Output } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { signalPublicProjection, signalSummaryProjection } from './signal.projection.js';
 import { organizeSignalStatistics } from './signalStatistics.projection.js';
 
-export async function listPublishedSignals(raw: ListSignals_Input) {
+export async function listPublishedSignals(raw: ListSignals_Input): Promise<ListSignals_Output> {
     const input = ListSignals_Input_Schema.parse(raw);
     const predicates: SQL[] = [];
     if (input.category) predicates.push(eq(Signals_Table.category, input.category));
@@ -48,10 +45,10 @@ export async function listPublishedSignals(raw: ListSignals_Input) {
             .limit(input.limit + 1);
         const more = rows.length > input.limit;
         const signals = rows.slice(0, input.limit);
-        const result = ListSignals_Output_Schema.parse({
+        const result = ({
             signals,
             nextCursor: more && signals.length ? makeListCursor(signals[signals.length - 1]!, input) : null,
-        });
+        } satisfies ListSignals_Output);
         if (input.setId) {
             // Unknown public set IDs still return an empty list, not an FK error.
             const [set] = await tx
@@ -74,7 +71,7 @@ export async function listPublishedSignals(raw: ListSignals_Input) {
     });
 }
 
-export async function getPublishedSignal(raw: GetSignal_Input) {
+export async function getPublishedSignal(raw: GetSignal_Input): Promise<GetSignal_Output | null> {
     const { id } = GetSignal_Input_Schema.parse(raw);
     const [signal] = await db
         .select(signalPublicProjection)
@@ -83,7 +80,7 @@ export async function getPublishedSignal(raw: GetSignal_Input) {
         .limit(1);
     if (!signal) return null;
     const statistics = organizeSignalStatistics(await loadPublicSignalStatisticBuckets(id));
-    return GetSignal_Output_Schema.parse({ ...signal, statistics });
+    return ({ ...signal, statistics } satisfies GetSignal_Output);
 }
 
 // Minimum global reporting volume and bucket frequency for public read access.
@@ -91,7 +88,7 @@ export async function getPublishedSignal(raw: GetSignal_Input) {
 const MIN_PUBLIC_DELIVERIES = 10;
 const MIN_PUBLIC_BUCKET_COUNT = 5;
 
-async function loadPublicSignalStatisticBuckets(id: string) {
+async function loadPublicSignalStatisticBuckets(id: string): Promise<GetSignalStatistics_Output> {
     const rows = await db
         .select({
             parameter: SignalStatistics_Table.parameter,
@@ -104,11 +101,11 @@ async function loadPublicSignalStatisticBuckets(id: string) {
     const total = rows
         .filter((row) => row.parameter === 'delivery' && row.value === 'served')
         .reduce((count, row) => count + row.count, 0);
-    return GetSignalStatistics_Output_Schema.parse({
+    return ({
         signalId: id,
         available: total >= MIN_PUBLIC_DELIVERIES,
         buckets: total >= MIN_PUBLIC_DELIVERIES ? rows.filter((row) => row.count >= MIN_PUBLIC_BUCKET_COUNT) : [],
-    });
+    } satisfies GetSignalStatistics_Output);
 }
 
 export async function getPublishedSignalStatistics(raw: { id: string }) {

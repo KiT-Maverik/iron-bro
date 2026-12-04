@@ -2,11 +2,9 @@ import { and, asc, count, countDistinct, desc, eq } from 'drizzle-orm';
 import { ReporterProfiles_Table, Signals_Table } from '@iron-bro/db/restricted';
 import {
     GetReporter_Input_Schema,
-    GetReporter_Output_Schema,
     ListReporters_Input_Schema,
-    ListReporters_Output_Schema,
 } from '@iron-bro/contracts/api';
-import type { GetReporter_Input, ListReporters_Input } from '@iron-bro/contracts/api';
+import type { GetReporter_Input, ListReporters_Input, GetReporter_Output, ListReporters_Output } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { signalSummaryProjection } from '../signals/signal.projection.js';
 
@@ -35,7 +33,7 @@ const publicReporters = () =>
             ReporterProfiles_Table.linkedinId,
         );
 
-export async function listPublicReporters(raw: ListReporters_Input) {
+export async function listPublicReporters(raw: ListReporters_Input): Promise<ListReporters_Output> {
     const input = ListReporters_Input_Schema.parse(raw);
 
     const [totals] = await db
@@ -50,15 +48,15 @@ export async function listPublicReporters(raw: ListReporters_Input) {
         .limit(input.limit + 1)
         .offset(input.offset);
     const hasMore = reporters.length > input.limit;
-    return ListReporters_Output_Schema.parse({
+    return ({
         reporters: reporters.slice(0, input.limit),
         total: totals?.total ?? 0,
         hasMore,
-    });
+    } satisfies ListReporters_Output);
 }
 
 /** Non-consenting and unpublished profiles are indistinguishable from missing profiles. */
-export async function getPublicReporter(raw: GetReporter_Input) {
+export async function getPublicReporter(raw: GetReporter_Input): Promise<GetReporter_Output | null> {
     const input = GetReporter_Input_Schema.parse(raw);
     const [profile] = await db
         .select({
@@ -88,7 +86,7 @@ export async function getPublicReporter(raw: GetReporter_Input) {
 
     // Enumerate the public projection rather than spreading an internal row.
     // A user/account identifier must never be serializable into this response.
-    return GetReporter_Output_Schema.parse({
+    return ({
         reporter: {
             id: profile.id,
             firstName: profile.firstName,
@@ -98,5 +96,5 @@ export async function getPublicReporter(raw: GetReporter_Input) {
         },
         signals: rows.slice(0, input.limit),
         hasMore: rows.length > input.limit,
-    });
+    } satisfies GetReporter_Output);
 }
