@@ -8,12 +8,13 @@ import { browserMocksEnabled, loadSignal } from '../../../seo/serverCatalog';
 import { getSiteOrigin } from '../../../seo/siteOrigin';
 import { SignalDetail } from '../_components/SignalDetail';
 import { validCategory, validArea } from '../_utils/categories';
+import { resolveCatalogFilters, catalogSearchQuery } from '../_utils/catalog';
 import siteStyles from '../../page.module.css';
 import styles from '../signals.module.css';
 
 type PageProps = {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ category?: string | string[]; area?: string | string[]; setId?: string | string[] }>;
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 export async function generateMetadata({ params }: Pick<PageProps, 'params'>): Promise<Metadata> {
@@ -33,9 +34,11 @@ export async function generateMetadata({ params }: Pick<PageProps, 'params'>): P
 
 export default async function SignalPage({ params, searchParams }: PageProps) {
     const [{ id }, query] = await Promise.all([params, searchParams]);
+    const backQuery = Object.keys(query).length ? catalogSearchQuery(resolveCatalogFilters(query), query.category === 'all') : undefined;
     let detail = (
         <SignalDetail
             signalId={id}
+            backQuery={backQuery}
             category={validCategory(query.category)}
             area={validArea(query.area)}
             setId={typeof query.setId === 'string' ? query.setId : undefined}
