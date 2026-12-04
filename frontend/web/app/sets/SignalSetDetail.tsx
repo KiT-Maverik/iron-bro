@@ -68,7 +68,8 @@ export function SignalSetDetail({
                     noteLine1: 'Want to review your code?',
                     noteLine2: 'Give this set to your agent.',
                     previewTitle: 'Review this Signal Set with your agent',
-                    previewDescription: 'The prompt identifies this set and tells your agent how to fetch it securely through Iron Bro MCP.',
+                    previewDescription:
+                        'The prompt identifies this set and tells your agent how to fetch it securely through Iron Bro MCP.',
                 }}
             />
             <TabPanel<SetTab>
