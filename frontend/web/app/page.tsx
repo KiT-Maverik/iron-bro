@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getSiteOrigin } from '../seo/siteOrigin';
 import { homeStructuredData, serializeStructuredData } from '../seo/structuredData';
 import { homePageContent as content } from '../content/home.content';
-import { useCasesContent } from '../content/useCases.content';
+import { landingUseCasesContent } from '../content/landingUseCases.content';
 import { CopyAgentPromptButton } from './_components/CopyAgentPromptButton';
 import { SiteFooter, SiteHeader } from './_components/SiteChrome';
 import styles from './page.module.css';
@@ -187,8 +187,8 @@ export default function HomePage() {
                         <p className={styles.useCasesPreviewIntro}>{content.useCases.intro}</p>
                         <div className={styles.useCasesPreviewCards}>
                             {content.useCases.featuredIds.map((id) => {
-                                const item = useCasesContent.items.find((candidate) => candidate.id === id);
-                                if (!item || !('value' in item) || item.requiresPremium) return null;
+                                const item = landingUseCasesContent.freePreviews.find((candidate) => candidate.id === id);
+                                if (!item) return null;
                                 return (
                                     <article className={styles.useCasePreviewCard} key={item.id}>
                                         <h3>
@@ -274,15 +274,15 @@ export default function HomePage() {
 
                         <div className={styles.legendCards}>
                             {content.premiumLegend.featuredIds.map((id) => {
-                                const item = useCasesContent.items.find((candidate) => candidate.id === id);
-                                if (!item || !('legend' in item) || !item.requiresPremium) return null;
+                                const item = landingUseCasesContent.premiumLegends.find((candidate) => candidate.id === id);
+                                if (!item) return null;
                                 return (
                                     <article className={styles.legendCard} key={item.id}>
                                         <div className={styles.legendCardHeading}>
-                                            <h3>{item.legend.title}</h3>
+                                            <h3>{item.title}</h3>
                                             <span className={styles.legendBadge}>PREMIUM USE CASE</span>
                                         </div>
-                                        <p>{item.legend.description}</p>
+                                        <p>{item.description}</p>
                                     </article>
                                 );
                             })}

@@ -21,7 +21,7 @@
     line-height: 1.85;
 }
 .collection {
-    padding: 0 0 105px;
+    padding: 0 0 var(--page-header-content-gap);
 }
 .srOnly {
     position: absolute;
@@ -302,9 +302,6 @@
 @media (max-width: 800px) {
     .hero {
         padding: var(--page-content-top-gap) 0 40px;
-    }
-    .collection {
-        padding-bottom: 75px;
     }
     .cards {
         margin-top: 32px;
