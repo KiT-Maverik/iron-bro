@@ -12,7 +12,7 @@
         "code:clean-artifacts": "rm -rf dist",
         "code:format": "prettier --write --log-level warn index.ts mcp visitor",
         "code:format:check": "prettier --check --log-level warn index.ts mcp visitor",
-        "code:lint": "eslint . --ext ts --report-unused-disable-directives",
+        "code:lint": "eslint index.ts mcp visitor --ext ts --report-unused-disable-directives",
         "test": "tsx --test mcp/*.test.ts visitor/*.test.ts visitor/signals/*.test.ts visitor/reporters/*.test.ts"
     },
     "dependencies": {
