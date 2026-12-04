@@ -1,3 +1,16 @@
+/* Layout values come from global tokens so pages without a header can reuse them. */
+.root {
+    margin: 0 0 var(--page-header-content-gap);
+}
+
+.root .title {
+    margin: var(--page-title-top-gap) 0 var(--page-title-subtitle-gap);
+}
+
+.root .subtitle {
+    margin: 0;
+}
+
 .eyebrow {
     color: #c2fa89;
     font:
