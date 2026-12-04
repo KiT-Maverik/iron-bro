@@ -235,9 +235,45 @@
     overflow: hidden;
 }
 .clearCard {
+    display: grid;
+    gap: 10px;
     padding: 15px 18px 18px;
     border-top: 1px solid rgba(211, 230, 216, 0.15);
     background: rgba(7, 14, 15, 0.22);
+}
+.pendingFilters {
+    margin: 0 0 2px;
+    text-align: center;
+    color: #91a69a;
+    font-size: 11px;
+    line-height: 1.4;
+}
+.applyFilters {
+    display: block;
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 15px;
+    border: 1px solid #c2fa89;
+    border-radius: 6px;
+    background: #c2fa89;
+    color: #142113;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease;
+}
+.applyFilters:hover:not(:disabled),
+.applyFilters:focus-visible:not(:disabled) {
+    background: #d9ffb8;
+    border-color: #d9ffb8;
+}
+.applyFilters:focus-visible {
+    outline: 2px solid #e9f7de;
+    outline-offset: 2px;
+}
+.applyFilters:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
 }
 .clearFilters {
     display: block;
