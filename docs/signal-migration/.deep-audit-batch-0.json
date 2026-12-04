@@ -1,0 +1,165 @@
+{
+  "rows": [
+    {
+      "path": "db-migrations/publications/candidates/agent-02/adrianroselli-2023-03-css-only-widgets-are-inaccessible-html.ts",
+      "slug": "adrianroselli-2023-03-css-only-widgets-are-inaccessible-html",
+      "type": "article",
+      "title": "Adrian Roselli — CSS-only Widgets Are Inaccessible",
+      "url": "https://adrianroselli.com/2023/03/css-only-widgets-are-inaccessible.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-aws-builders-library-avoiding-fallback-in-distributed-systems-g6epgz.ts",
+      "slug": "agent05-aws-builders-library-avoiding-fallback-in-distributed-systems-g6epgz",
+      "type": "article",
+      "title": "Avoiding fallback in distributed systems — Amazon Builders' Library",
+      "url": "https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-aws-builders-library-using-load-shedding-to-avoid-overload-hwi9br.ts",
+      "slug": "agent05-aws-builders-library-using-load-shedding-to-avoid-overload-hwi9br",
+      "type": "article",
+      "title": "Using load shedding to avoid overload — Amazon Builders' Library",
+      "url": "https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-aws-builders-library-making-retries-safe-with-idempotent-apis-3bbeul.ts",
+      "slug": "agent05-aws-builders-library-making-retries-safe-with-idempotent-apis-3bbeul",
+      "type": "article",
+      "title": "Making retries safe with idempotent APIs",
+      "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-blog-11-building-ai-agents-in-kotlin-part-1-a-minimal-coding-agent-1g0x0lz.ts",
+      "slug": "agent05-blog-11-building-ai-agents-in-kotlin-part-1-a-minimal-coding-agent-1g0x0lz",
+      "type": "article",
+      "title": "Building AI Agents in Kotlin – Part 1: A Minimal Coding Agent",
+      "url": "https://blog.jetbrains.com/ai/2025/11/building-ai-agents-in-kotlin-part-1-a-minimal-coding-agent/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-aws-builders-library-timeouts-retries-and-backoff-with-jitter-j4md22.ts",
+      "slug": "agent05-aws-builders-library-timeouts-retries-and-backoff-with-jitter-j4md22",
+      "type": "article",
+      "title": "Timeouts, retries, and backoff with jitter",
+      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-developers-agentic-patterns-long-running-agents-gadgz4.ts",
+      "slug": "agent05-developers-agentic-patterns-long-running-agents-gadgz4",
+      "type": "article",
+      "title": "Cloudflare — Long-running agents",
+      "url": "https://developers.cloudflare.com/agents/concepts/agentic-patterns/long-running-agents/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-developers-blog-eval-skills-11y6xxh.ts",
+      "slug": "agent05-developers-blog-eval-skills-11y6xxh",
+      "type": "article",
+      "title": "OpenAI — Testing Agent Skills Systematically with Evals",
+      "url": "https://developers.openai.com/blog/eval-skills",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-developers-concepts-durable-object-lifecycle-s5wjo5.ts",
+      "slug": "agent05-developers-concepts-durable-object-lifecycle-s5wjo5",
+      "type": "article",
+      "title": "Cloudflare — Lifecycle of a Durable Object",
+      "url": "https://developers.cloudflare.com/durable-objects/concepts/durable-object-lifecycle/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-developer-web-platform-page-lifecycle-api-196812g.ts",
+      "slug": "agent05-developer-web-platform-page-lifecycle-api-196812g",
+      "type": "article",
+      "title": "Philip Walton — Page Lifecycle API (Chrome for Developers)",
+      "url": "https://developer.chrome.com/docs/web-platform/page-lifecycle-api",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-developers-concepts-harness-1v23t5n.ts",
+      "slug": "agent05-developers-concepts-harness-1v23t5n",
+      "type": "article",
+      "title": "Cloudflare — Agent harness architecture",
+      "url": "https://developers.cloudflare.com/agents/concepts/harness/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-cloud-developers-practitioners-from-vibe-checks-to-continuous-evaluation-engineering-reliable-ai-agents-v6qgjp.ts",
+      "slug": "agent05-cloud-developers-practitioners-from-vibe-checks-to-continuous-evaluation-engineering-reliable-ai-agents-v6qgjp",
+      "type": "article",
+      "title": "Google Cloud — From Vibe Checks to Continuous Evaluation",
+      "url": "https://cloud.google.com/blog/topics/developers-practitioners/from-vibe-checks-to-continuous-evaluation-engineering-reliable-ai-agents",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-developers-guides-agent-evals-18pyuyd.ts",
+      "slug": "agent05-developers-guides-agent-evals-18pyuyd",
+      "type": "article",
+      "title": "OpenAI — Evaluate agent workflows",
+      "url": "https://developers.openai.com/api/docs/guides/agent-evals",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-developers-guides-structured-outputs-7mwpwu.ts",
+      "slug": "agent05-developers-guides-structured-outputs-7mwpwu",
+      "type": "article",
+      "title": "OpenAI — Structured model outputs",
+      "url": "https://developers.openai.com/api/docs/guides/structured-outputs",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-developers-guides-evaluation-best-practices-l4vrq.ts",
+      "slug": "agent05-developers-guides-evaluation-best-practices-l4vrq",
+      "type": "article",
+      "title": "OpenAI — Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-agentic-ai-lens-agentcost04-bp01-html-9inyks.ts",
+      "slug": "agent05-docs-agentic-ai-lens-agentcost04-bp01-html-9inyks",
+      "type": "article",
+      "title": "AWS — AGENTCOST04-BP01 Design cost effective tool selection to minimize unnecessary invocations",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentcost04-bp01.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    }
+  ],
+  "errs": []
+}
