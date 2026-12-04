@@ -167,6 +167,10 @@ test('sitemap publishes individual books and signal sets with deduplicated encod
 
 test('homepage structured data escapes script-closing markup', () => {
     assert.equal(typeof homeStructuredData, 'function');
+    const structured = homeStructuredData({ NODE_ENV: 'production', SITE_URL: 'https://ironbro.example' });
+    assert.ok(structured);
+    assert.equal(Object.hasOwn(structured['@graph'][0], 'sameAs'), false);
+    assert.ok(!JSON.stringify(structured).includes('github.com/KiT-Maverik'));
     const serialized = serializeStructuredData({ name: '</script><script>alert(1)</script>' });
     assert.ok(!serialized.includes('</script>'));
     assert.ok(serialized.includes('\\u003c'));
