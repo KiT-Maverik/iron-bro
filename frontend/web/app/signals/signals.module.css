@@ -260,7 +260,9 @@
     font-size: 12px;
     font-weight: 800;
     cursor: pointer;
-    transition: background 160ms ease, border-color 160ms ease;
+    transition:
+        background 160ms ease,
+        border-color 160ms ease;
 }
 .applyFilters:hover:not(:disabled),
 .applyFilters:focus-visible:not(:disabled) {

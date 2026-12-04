@@ -66,7 +66,10 @@ test('draft selections stay local until Apply constructs one URL', () => {
         tools: 'prettier',
     });
     assert.equal(areCatalogFiltersEqual(applied, draft), false);
-    assert.equal(appliedCatalogUrl(draft), '/signals?category=AIE&languages=typescript&frameworks=react&tools=prettier');
+    assert.equal(
+        appliedCatalogUrl(draft),
+        '/signals?category=AIE&languages=typescript&frameworks=react&tools=prettier',
+    );
     assert.equal(areCatalogFiltersEqual(draft, { ...draft }), true);
     draft = updateCatalogDraftFilter(draft, 'frameworks', 'all');
     assert.equal(draft.frameworks, undefined);
