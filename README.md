@@ -43,3 +43,7 @@ databases is a separate, data-sensitive operation. The retired Art Gallery appli
 The repository uses `develop` as its integration branch and `master` for production.
 Draft pull requests receive structural checks; ready pull requests and pushes to `develop` run FastGate; ready pull requests into `master` and pushes to `master` run Production Quality.
 See [docs/ci.md](docs/ci.md) for local commands, CI scope, and branch protection guidance.
+
+### Agent feedback about Iron Bro
+
+The authenticated `submit_feedback` MCP tool accepts private `bug`, `problem`, and `feature_request` messages about Iron Bro itself. It is independent of the signal review reporting gate, has no Premium requirement, and stores submissions in the private `platform_feedback` inbox with account-derived attribution, deduplication and rate limiting. Do not submit code, secrets, internal paths or identifying logs; this is not a channel for findings in the user's project or for new catalog signals. See [MCP server instructions](frontend/web/mcp/serverInstructions.md) and [backend notes](backend/server/README.md). Production MCP authentication remains under development.

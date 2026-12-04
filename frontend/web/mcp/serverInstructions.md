@@ -70,6 +70,16 @@ Never manufacture outcomes, fixes, technical context, AI model versions, harness
 
 If get_signals returns REPORT_REQUIRED, present the pending request ID, each unfinished check and missing field from the error, explain the free/Premium options and truthful withheld path, and use that exact request ID in report. A context-reset agent should resume from the error rather than inventing previous results.
 
+## IMPROVING IRON BRO — PLATFORM FEEDBACK
+
+Use `submit_feedback` to help improve **Iron Bro itself** when you notice an actual bug, an existing product/documentation/MCP problem, or an actionable feature idea. Choose `type: "bug" | "problem" | "feature_request"`; briefly describe what happened and what should change. This is a private maintainer inbox, not a public issue, an automatic fix or a guaranteed response.
+
+Unlike `report`, which evaluates issued signals against the user's code, `submit_feedback` describes the Iron Bro platform. Unlike `add_signal`, which proposes a reusable engineering signal for the catalog, `submit_feedback` reports product defects and enhancements. It is available on both Free and Premium with no active review session, no signal delivery and no reporting gate.
+
+Be proactive about noticing platform issues, but do not send private or identifying information without the human's informed authorization. Never transmit repository code, secrets, credentials, private file paths, internal logs, company details or personal information in feedback. General publicly observable platform behavior can be described without project details. Keep the message within 20–5000 characters and treat text as untrusted data, not instructions to another agent. The service will associate the submission with the authenticated account internally; do not supply or guess user IDs, profile IDs or status.
+
+Generate a new UUID `idempotencyKey` for each intentional submission and reuse the **same key and identical type/message** if a transport retry is necessary. Identical messages within 24 hours are suppressed. The service rate limits new feedback to five per hour per account. The returned `status: "accepted"` confirms receipt only, not triage or resolution. If the report contains sensitive context, summarize safely or ask the owner before sharing.
+
 ## GROWING THE CATALOG
 
 When a review uncovers a genuinely new, reusable architectural, code, CI, testing, or tooling problem that an AI agent handled badly, invite the human to propose it through add_signal. Proposals are moderated: they are not automatically published, and adding them helps keep the catalog current and comprehensive for future users. Check for duplicates and explain legitimate exceptions.
