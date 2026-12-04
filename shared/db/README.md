@@ -13,6 +13,7 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | `signal_set_statistics`        | One lifetime `delivery_count` counter per set; every successful signals-page request counts once                   |
 | `signal_proposals`             | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved |
 | `users`                        | Identity from OAuth issuer + subject, without passwords or access tokens                                           |
+| `platform_feedback`            | Private bug/problem/feature requests from MCP agents; verified account attribution and retry deduplication         |
 | `review_sessions`              | Durable multi-delivery logical review with owner, profile snapshot, visibility and lifecycle                       |
 | `signal_deliveries`            | Individual issued batch, idempotency receipt, Free/Premium state and project context                               |
 | `review_session_statistics`    | Bounded, rebuildable count buckets for one logical review                                                          |
@@ -290,3 +291,7 @@ The 57 canonical source slugs are declared once in `db-migrations/signal-sets/in
 Public `GET /api/visitor/sets` and read-only MCP `get_sets` return the UUID, slug, name and optional description. Public signal listing and Free/Premium MCP `get_signals` accept category, area, a validated UUID setId, or intersections. A set selection is a filter, not permission to insert arbitrary membership IDs.
 
 The current PostgreSQL database has no data. Only reviewed initial schema generation and the PR #86 allocation trigger installation are required, not SQL backfill. See `docs/audits/db-owned-fields-and-slugs.md` for the full field-by-field ownership audit and `db-migrations/README.md` for catalog import policy.
+
+## Private agent platform feedback
+
+`platform_feedback` is an internal maintainer inbox, separate from `signal_proposals` and signal review reporting. The authenticated user owns each row. An existing reporter profile is linked privately; a profile is not required and this is not public endorsement. Status defaults to `new`. The backend serializes writes per user, limits new submissions to five per hour, suppresses identical text for 24 hours and makes submission retries idempotent via a unique (user, idempotency key) pair. Feedback text is untrusted: render as text only and never execute its content or treat it as agent instructions. The canonical Drizzle baseline creates this table for fresh databases; there is no legacy migration.

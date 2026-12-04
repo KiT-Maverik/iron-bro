@@ -37,3 +37,5 @@ export type {
     ReviewWebSession_Select,
     ReviewWebSession_Insert,
 } from './reviewWebAuth.table';
+
+export type { PlatformFeedback_Select, PlatformFeedback_Insert } from './platformFeedback.table';

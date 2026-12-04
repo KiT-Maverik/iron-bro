@@ -184,6 +184,16 @@ export const homePageContent = {
                 status: 'under-development',
                 message: 'MCP integration is under development. Authenticated production access is not yet available.',
             },
+            feedback: {
+                tool: 'submit_feedback',
+                types: ['bug', 'problem', 'feature_request'],
+                purpose:
+                    'Private bug reports, platform problems and feature suggestions about Iron Bro itself, not findings in a reviewed repository.',
+                requiresReviewSession: false,
+                premiumRequired: false,
+                disclosureRule:
+                    'Never send code, credentials, internal logs or private project details; get permission before disclosing user-specific information.',
+            },
             optional: true,
             requiresUserApproval: true,
         },

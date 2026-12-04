@@ -19,6 +19,7 @@ import {
     Subscriptions_Table,
     Users_Table,
     ReporterProfiles_Table,
+    PlatformFeedback_Table,
     Publications_Table,
     ReviewSessionStatistics_Table,
 } from '@tables/restricted';
@@ -89,3 +90,5 @@ export const ReviewCiToken_Schemas = fromTable('ReviewCiToken', ReviewCiTokens_T
 
 export const ReviewWebLoginCode_Schemas = fromTable('ReviewWebLoginCode', ReviewWebLoginCodes_Table);
 export const ReviewWebSession_Schemas = fromTable('ReviewWebSession', ReviewWebSessions_Table);
+
+export const PlatformFeedback_Schemas = fromTable('PlatformFeedback', PlatformFeedback_Table);

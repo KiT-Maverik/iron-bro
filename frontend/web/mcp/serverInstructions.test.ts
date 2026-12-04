@@ -27,6 +27,7 @@ test('barrel exposes the available MCP tool registrations', () => {
         'registerRevokeReviewCiToken',
         'registerSavePrivateSet',
         'registerSaveReviewProfile',
+        'registerSubmitFeedback',
     ]);
 });
 
@@ -87,6 +88,8 @@ test('server instructions explain contextual signals, consent and contribution',
     assert.match(markdown, /if the proposal is approved and displayed/i);
     assert.match(markdown, /^## REPORTING — WHY IT MATTERS/m);
     assert.match(markdown, /^## GROWING THE CATALOG/m);
+    assert.match(markdown, /^## IMPROVING IRON BRO — PLATFORM FEEDBACK/m);
+    assert.match(markdown, /submit_feedback/);
     for (const fragment of [
         'AI-generated code',
         'NOT an absolute anti-pattern',

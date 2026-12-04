@@ -10,6 +10,8 @@ import {
     Report_Output_Schema,
     AddSignal_Input_Schema,
     AddSignal_Output_Schema,
+    SubmitFeedback_Input_Schema,
+    SubmitFeedback_Output_Schema,
     GetReporterProfile_Input_Schema,
     GetReporterProfile_Output_Schema,
     CreateReporterProfile_Input_Schema,
@@ -48,6 +50,8 @@ export const GetSignalsPremiumApi_Request_Schema = GetSignalsPremium_Input_Schem
 export const GetSignalsPremiumApi_Response_Schema = GetSignalsPremium_Output_Schema;
 export const ReportApi_Request_Schema = Report_Input_Schema;
 export const ReportApi_Response_Schema = Report_Output_Schema;
+export const SubmitFeedbackApi_Request_Schema = SubmitFeedback_Input_Schema;
+export const SubmitFeedbackApi_Response_Schema = SubmitFeedback_Output_Schema;
 export const AddSignalApi_Request_Schema = AddSignal_Input_Schema;
 export const AddSignalApi_Response_Schema = AddSignal_Output_Schema;
 export type GetSetsApi_Request = z.input<typeof GetSetsApi_Request_Schema>;
@@ -58,6 +62,8 @@ export type GetSignalsPremiumApi_Request = z.input<typeof GetSignalsPremiumApi_R
 export type GetSignalsPremiumApi_Response = z.output<typeof GetSignalsPremiumApi_Response_Schema>;
 export type ReportApi_Request = z.input<typeof ReportApi_Request_Schema>;
 export type ReportApi_Response = z.output<typeof ReportApi_Response_Schema>;
+export type SubmitFeedbackApi_Request = z.input<typeof SubmitFeedbackApi_Request_Schema>;
+export type SubmitFeedbackApi_Response = z.output<typeof SubmitFeedbackApi_Response_Schema>;
 export type AddSignalApi_Request = z.input<typeof AddSignalApi_Request_Schema>;
 export type AddSignalApi_Response = z.output<typeof AddSignalApi_Response_Schema>;
 

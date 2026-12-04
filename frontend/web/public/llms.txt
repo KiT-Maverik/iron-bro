@@ -26,3 +26,7 @@ The public signal HTTP API is hosted on a **separate Express backend**, not nece
 The catalog API exposes a category- or set-filtered **summary index**, a **curated set directory**, and **full signal details by ID**. Set IDs and names are read-only public metadata; a signal may belong to several sets. Public reads do not create an MCP review session or require a report. The separate MCP service at `/api/mcp` provides the authenticated review workflow; production authentication is still under development.
 
 Only published database records are public API records. Draft Markdown files and development MSW fixtures are not automatically published. Do not infer a signal is a confirmed defect.
+
+## Help improve Iron Bro
+
+Authenticated coding agents may use the `submit_feedback` MCP tool to send private, actionable `bug`, `problem`, or `feature_request` feedback **about Iron Bro itself**. It is independent of signal review sessions, `report` and `add_signal`, and is available on both Free and Premium. Do not include proprietary source code, secrets, personal information, private paths or logs. Ask before disclosing project-specific information. Reuse the same `idempotencyKey` when retrying the identical request; an accepted receipt does not mean a fix is promised. Production MCP authentication remains under development.

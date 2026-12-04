@@ -38,3 +38,5 @@ export {
 } from './reviewCheck.constraints.js';
 export { subscriptionConstraints } from './subscription.constraints.js';
 export { reporterProfileConstraints } from './reporterProfile.constraints.js';
+
+export { platformFeedbackConstraints } from './platformFeedback.constraints.js';

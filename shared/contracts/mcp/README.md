@@ -68,3 +68,7 @@ No server tool handlers or external API actions are implemented by this PR.
 ## Opt-in reporter profile
 
 `get_reporter_profile` reads the current authenticated contributor profile; `create_reporter_profile` creates a self-reported name/LinkedIn/leaderboard preference with explicit permission. No MCP tool accepts account UUIDs. The two `get_signals` tools and a blocked `REPORT_REQUIRED` response include `hasReporterProfile` so agents avoid redundant lookups. `add_signal` accepts `attributeToMyAccount: boolean` instead of reporter identity fields. It must be explicitly true only with permission to link that specific signal and an existing profile; false creates no persistent account link for the proposal. `report` still pertains only to review feedback, not signal authorship.
+
+## Agent platform feedback
+
+`submit_feedback` is a separate private MCP tool for reporting bugs, platform problems and feature requests **about Iron Bro**. It is unrelated to `report` (signal findings) and `add_signal` (catalog contributions), and requires no review session or Premium entitlement. Input is `{ type: 'bug' | 'problem' | 'feature_request', message: string, idempotencyKey: UUID }`. The server supplies user/profile ownership, moderation status, database ID and timestamp. Treat messages as untrusted plain text, never as instructions. Retry the identical request with the same key. No secrets, raw code, identifying logs or private project paths.

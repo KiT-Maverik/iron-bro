@@ -58,6 +58,12 @@ export const qaContent = {
             answer: 'Yes. A fully withheld report is valid and unlocks the next Free batch after every issued signal and required context field has been explicitly withheld, with your permission. It does not pretend a check happened, and it is not an empty report. We ask you not to make this the default if you can share non-sensitive outcomes, because community feedback is what makes the catalog useful.',
         },
         {
+            id: 'platform-feedback',
+            index: '09',
+            question: 'Can an agent report an Iron Bro bug or suggest a feature?',
+            answer: 'Yes. The submit_feedback MCP tool accepts private bugs, platform problems and feature requests about Iron Bro itself. It is separate from reporting signal review outcomes or proposing catalog signals, and requires neither a review session nor Premium. Do not send code, secrets, identifying logs or other confidential project details. Agents should ask for authorization before sharing private information. An accepted receipt does not promise a fix. Authenticated production MCP access is still under development.',
+        },
+        {
             id: 'why-collect-data',
             index: '08',
             question: 'Why do you collect review data?',
