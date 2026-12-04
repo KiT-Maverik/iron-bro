@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import type { DeliveryKind, DeliveryResult } from './deliveryResult.js';
 import {
     GetSignalsApi_Response_Schema,
     GetSignalsPremiumApi_Response_Schema,
@@ -25,11 +26,16 @@ export function issuanceFingerprint(intent: unknown): string {
         .digest('hex');
 }
 
-/** Cached replay does not reissue any bearer share link. */
-export function parseReplayResponse(receipt: unknown, isPremium: boolean, logical: boolean, sampled: boolean) {
-    if (sampled) return GetSampledSignalsApi_Response_Schema.parse(receipt);
-    if (logical) return GetReviewSignalsApi_Response_Schema.parse(receipt);
-    return isPremium
-        ? GetSignalsPremiumApi_Response_Schema.parse(receipt)
-        : GetSignalsApi_Response_Schema.parse(receipt);
+/** Persisted JSON is untrusted; validate exactly the schema associated with the requested variant. */
+export function parseReplayResponse(receipt: unknown, kind: DeliveryKind): DeliveryResult {
+    switch (kind) {
+        case 'free':
+            return { kind: 'free', value: GetSignalsApi_Response_Schema.parse(receipt) };
+        case 'premium':
+            return { kind: 'premium', value: GetSignalsPremiumApi_Response_Schema.parse(receipt) };
+        case 'review':
+            return { kind: 'review', value: GetReviewSignalsApi_Response_Schema.parse(receipt) };
+        case 'sampled':
+            return { kind: 'sampled', value: GetSampledSignalsApi_Response_Schema.parse(receipt) };
+    }
 }

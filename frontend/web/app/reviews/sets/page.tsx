@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ReviewShell } from '../_components/ReviewShell';
-import { reviewWebFetch } from '../_lib/api';
-import type { PrivateSet } from '../_lib/types';
+import { WebMe_Output_Schema } from '@iron-bro/contracts/api';
+import { GetPrivateSets_Output_Schema } from '@iron-bro/contracts/mcp';
+import { reviewWebFetch, parseReviewWebResponse } from '../_lib/api';
 import { savePrivateSet, deletePrivateSet } from '../actions';
 import styles from '../reviews.module.css';
 
@@ -28,8 +29,8 @@ export default async function PrivateSetsPage({
                 </p>
             </ReviewShell>
         );
-    const { sets } = (await response.json()) as { sets: PrivateSet[] };
-    const { premium } = me.ok ? ((await me.json()) as { premium: boolean }) : { premium: false };
+    const { sets } = await parseReviewWebResponse(response, GetPrivateSets_Output_Schema);
+    const { premium } = me.ok ? await parseReviewWebResponse(me, WebMe_Output_Schema) : { premium: false };
     const selected = setId ? sets[0] : undefined;
     return (
         <ReviewShell

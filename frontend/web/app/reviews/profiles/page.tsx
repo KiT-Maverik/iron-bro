@@ -2,10 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { signalConstraints } from '@iron-bro/db/safe';
-import type { SearchReviewProfileSignals_Output } from '@iron-bro/contracts/api';
+import { WebMe_Output_Schema, SearchReviewProfileSignals_Output_Schema } from '@iron-bro/contracts/api';
+import { GetReviewProfiles_Output_Schema } from '@iron-bro/contracts/mcp';
 import { ReviewShell } from '../_components/ReviewShell';
-import { reviewWebFetch } from '../_lib/api';
-import type { ReviewProfile } from '../_lib/types';
+import { reviewWebFetch, parseReviewWebResponse } from '../_lib/api';
 import { saveReviewProfile } from '../actions';
 import styles from '../reviews.module.css';
 
@@ -33,8 +33,8 @@ export default async function ProfilesPage({
                 </p>
             </ReviewShell>
         );
-    const { profiles } = (await response.json()) as { profiles: ReviewProfile[] };
-    const { premium } = me.ok ? ((await me.json()) as { premium: boolean }) : { premium: false };
+    const { profiles } = await parseReviewWebResponse(response, GetReviewProfiles_Output_Schema);
+    const { premium } = me.ok ? await parseReviewWebResponse(me, WebMe_Output_Schema) : { premium: false };
     const selected = profileId ? profiles[0] : undefined;
     const config = selected?.config;
     // Read-only HTTP index: a profile preview never issues a delivery or consumes a Free slot.
@@ -46,7 +46,9 @@ export default async function ProfilesPage({
                   body: JSON.stringify({ reviewProfileId: selected.id }),
               })
             : null;
-    const preview = previewResponse?.ok ? ((await previewResponse.json()) as SearchReviewProfileSignals_Output) : null;
+    const preview = previewResponse?.ok
+        ? await parseReviewWebResponse(previewResponse, SearchReviewProfileSignals_Output_Schema)
+        : null;
     const arrayText = (v: string[] | 'withheld' | undefined) => (typeof v === 'string' ? v : (v ?? []).join(', '));
     return (
         <ReviewShell title="Review Profiles" subtitle="Reusable private defaults for signal selection.">

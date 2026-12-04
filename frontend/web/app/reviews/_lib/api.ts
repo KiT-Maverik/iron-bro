@@ -2,6 +2,7 @@ import 'server-only';
 
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { z } from 'zod';
 
 export const REVIEW_SESSION_COOKIE = 'ironbro_review_session';
 
@@ -24,9 +25,15 @@ export async function reviewWebFetch(path: string, init?: RequestInit): Promise<
     });
 }
 
-export async function reviewWebJson<T>(path: string): Promise<T> {
+/** The backend is a remote trust boundary; a TS cast is never JSON validation. */
+export async function parseReviewWebResponse<S extends z.ZodType>(response: Response, schema: S): Promise<z.output<S>> {
+    const payload: unknown = await response.json();
+    return schema.parse(payload);
+}
+
+export async function reviewWebJson<S extends z.ZodType>(path: string, schema: S): Promise<z.output<S>> {
     const response = await reviewWebFetch(path);
     if (response.status === 401) redirect('/reviews/login');
     if (!response.ok) throw new Error(`Review backend returned ${response.status}`);
-    return response.json() as Promise<T>;
+    return parseReviewWebResponse(response, schema);
 }

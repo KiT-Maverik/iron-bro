@@ -25,14 +25,13 @@ import {
 } from '@iron-bro/db/restricted';
 import { PublicationInput_Schema, technologyFacetKeys } from '@iron-bro/db/safe';
 import { z } from 'zod';
-import {
-    AddSignalApi_Response_Schema,
-    GetSignalsApi_Response_Schema,
-    GetSignalsPremiumApi_Response_Schema,
-    GetReviewSignalsApi_Response_Schema,
-    GetSampledSignalsApi_Response_Schema,
-    ReportApi_Response_Schema,
+import type {
+    AddSignalApi_Response,
+    GetSignalsApi_Response,
+    GetSignalsPremiumApi_Response,
+    ReportApi_Response,
 } from '@iron-bro/contracts/api';
+import type { GetReviewSignals_Output, GetSampledSignals_Output } from '@iron-bro/contracts/mcp';
 import type { AddSignalApi_Request, GetSignalsApi_Request, ReportApi_Request } from '@iron-bro/contracts/api';
 import { AddSignal_Validation_Schema, Report_Validation_Schema, type McpSignalQuery } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
@@ -42,6 +41,9 @@ import { createSignalPage, readSignalCursor } from './signalCursor.js';
 import { resolveSignalFilters, type ReviewProfileFilters } from './resolveSignalFilters.js';
 import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.service.js';
 import { recordReviewIssuance, recordReviewReport } from './reviewSessionStatistics.service.js';
+import { createDeliveryResult, type DeliveryKind, type DeliveryResult } from './deliveryResult.js';
+import { ReviewProfileConfig_Schema } from '@iron-bro/contracts/mcp';
+import { projectSignalNested } from '../signals/signal.projection.js';
 
 const projection = {
     id: Signals_Table.id,
@@ -77,13 +79,92 @@ const checkIdentityExists = async (executor: typeof db, userId: string) => {
     if (!user) throw new McpHttpError(403, 'UNKNOWN_USER', 'MCP account is not provisioned');
 };
 
+/** Each MCP route calls the variant-specific operation, not an unchecked union. */
+export async function deliverFreeSignals(
+    input: GetSignalsApi_Request,
+    userId: string,
+): Promise<GetSignalsApi_Response> {
+    const result = await issueSignals(input, userId, false);
+    if (result.kind !== 'free') throw new Error('Free delivery response variant mismatch');
+    return result.value;
+}
+export async function deliverPremiumSignals(
+    input: GetSignalsApi_Request,
+    userId: string,
+): Promise<GetSignalsPremiumApi_Response> {
+    const result = await issueSignals(input, userId, true);
+    if (result.kind !== 'premium') throw new Error('Premium delivery response variant mismatch');
+    return result.value;
+}
+export async function deliverReviewSignals(
+    input: GetSignalsApi_Request,
+    userId: string,
+    isPremium: boolean,
+    reviewSessionId: string,
+): Promise<GetReviewSignals_Output> {
+    const result = await issueSignals(input, userId, isPremium, reviewSessionId);
+    if (result.kind !== 'review') throw new Error('Review delivery response variant mismatch');
+    return result.value;
+}
+export async function deliverSampledSignals(
+    input: GetSignalsApi_Request,
+    userId: string,
+    reviewSessionId: string,
+    sampling: { mode?: SamplingMode; seed?: string },
+): Promise<GetSampledSignals_Output> {
+    const result = await issueSignals(input, userId, true, reviewSessionId, sampling);
+    if (result.kind !== 'sampled') throw new Error('Sampled delivery response variant mismatch');
+    return result.value;
+}
+/** Compatibility entrypoint for existing tests. HTTP routes use variant-specific functions above. */
+export function deliverSignals(
+    input: GetSignalsApi_Request,
+    userId: string,
+    isPremium: true,
+    reviewSessionId: string,
+    sampling: { mode?: SamplingMode; seed?: string },
+): Promise<GetSampledSignals_Output>;
+export function deliverSignals(
+    input: GetSignalsApi_Request,
+    userId: string,
+    isPremium: boolean,
+    reviewSessionId: string,
+): Promise<GetReviewSignals_Output>;
+export function deliverSignals(
+    input: GetSignalsApi_Request,
+    userId: string,
+    isPremium: true,
+): Promise<GetSignalsPremiumApi_Response>;
+export function deliverSignals(
+    input: GetSignalsApi_Request,
+    userId: string,
+    isPremium: false,
+): Promise<GetSignalsApi_Response>;
 export async function deliverSignals(
     input: GetSignalsApi_Request,
     userId: string,
     isPremium: boolean,
-    reviewSessionId?: 'new' | string,
+    reviewSessionId?: string,
     sampling?: { mode?: SamplingMode; seed?: string },
-) {
+): Promise<
+    GetSignalsApi_Response | GetSignalsPremiumApi_Response | GetReviewSignals_Output | GetSampledSignals_Output
+> {
+    if (sampling) {
+        if (!reviewSessionId || !isPremium)
+            throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'Sampled reviews require Premium');
+        return deliverSampledSignals(input, userId, reviewSessionId, sampling);
+    }
+    if (reviewSessionId) return deliverReviewSignals(input, userId, isPremium, reviewSessionId);
+    return isPremium ? deliverPremiumSignals(input, userId) : deliverFreeSignals(input, userId);
+}
+async function issueSignals(
+    input: GetSignalsApi_Request,
+    userId: string,
+    isPremium: boolean,
+    reviewSessionId?: string,
+    sampling?: { mode?: SamplingMode; seed?: string },
+): Promise<DeliveryResult> {
+    const kind: DeliveryKind = sampling ? 'sampled' : reviewSessionId ? 'review' : isPremium ? 'premium' : 'free';
     if (!input.category && !input.area && !input.setId && !input.reviewProfileId) {
         throw new McpHttpError(
             400,
@@ -127,7 +208,7 @@ export async function deliverSignals(
                 );
             if (!prior.issuanceResponse)
                 throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Original delivery receipt unavailable');
-            return parseReplayResponse(prior.issuanceResponse, isPremium, Boolean(reviewSessionId), Boolean(sampling));
+            return parseReplayResponse(prior.issuanceResponse, kind);
         }
         // Serialize *different* keys for Free deliveries by account as well.
         // Without this lock both requests may observe no pending delivery, and
@@ -250,11 +331,12 @@ export async function deliverSignals(
                 .limit(1);
             if (!savedProfile) throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
         }
-        const defaults = savedProfile
+        const storedConfig = savedProfile ? ReviewProfileConfig_Schema.parse(savedProfile.config) : undefined;
+        const defaults = storedConfig
             ? ({
-                  ...savedProfile.config,
-                  size: savedProfile.config.defaultSize,
-              } as ReviewProfileFilters)
+                  ...storedConfig,
+                  size: storedConfig.defaultSize,
+              } satisfies ReviewProfileFilters)
             : undefined;
         const { effective, includeEffectiveFilters } = resolveSignalFilters(input, defaults);
         const hasStackFilter =
@@ -364,7 +446,7 @@ export async function deliverSignals(
                       )
                       .where(eq(SignalDeliveries_Table.reviewSessionId, logicalReview.id))
                 : [];
-            const requestedMode = sampling.mode ?? savedProfile?.config.defaultMode ?? 'random';
+            const requestedMode = sampling.mode ?? storedConfig?.defaultMode ?? 'random';
             samplingMetadata = sampleSignals(
                 candidates,
                 history,
@@ -404,7 +486,8 @@ export async function deliverSignals(
                     userId,
                     reviewProfileId: savedProfile?.id ?? null,
                     createdTier: isPremium ? 'premium' : 'free',
-                    profileSnapshot: savedProfile ? { ...savedProfile.config, revision: savedProfile.revision } : null,
+                    profileSnapshot:
+                        storedConfig && savedProfile ? { ...storedConfig, revision: savedProfile.revision } : null,
                     visibility: isPremium ? 'private' : 'unlisted',
                     shareTokenHash: token ? createHash('sha256').update(token).digest('hex') : null,
                 })
@@ -458,15 +541,18 @@ export async function deliverSignals(
                 set: { count: sql`${SignalStatistics_Table.count} + excluded.count` },
             });
         const { cursor: _cursor, ...expandedFilters } = effective;
-        const result = {
+        const common = {
             requestId: session.id,
-            isPremium,
-            signals,
+            signals: signals.map(projectSignalNested),
             pagination,
             hasReporterProfile,
             ...(includeEffectiveFilters ? { effectiveFilters: expandedFilters } : {}),
-            ...(logicalReview ? { reviewSessionId: logicalReview.id } : {}),
-            ...(sharePath ? { sharePath } : {}),
+        };
+        // Carry the correlated contract tag through both fresh issuance and persisted replay.
+        const outbound = createDeliveryResult(kind, common, {
+            isPremium,
+            reviewSessionId: logicalReview?.id,
+            sharePath,
             ...(samplingMetadata
                 ? {
                       sampling: {
@@ -480,14 +566,7 @@ export async function deliverSignals(
                       },
                   }
                 : {}),
-        };
-        const validated = samplingMetadata
-            ? GetSampledSignalsApi_Response_Schema.parse(result)
-            : logicalReview
-              ? GetReviewSignalsApi_Response_Schema.parse(result)
-              : isPremium
-                ? GetSignalsPremiumApi_Response_Schema.parse(result)
-                : GetSignalsApi_Response_Schema.parse(result);
+        });
         if (effective.setId && !privateSetId) {
             // Count each successfully issued page, without agent/session/cursor deduplication.
             // The upsert shares the delivery transaction and increments atomically.
@@ -500,17 +579,17 @@ export async function deliverSignals(
                 });
         }
         // Replayed response is non-secret; never store an unlisted sharePath in plaintext.
-        const receipt = { ...validated } as Record<string, unknown>;
-        delete receipt.sharePath;
+        const receipt = { ...outbound.value };
+        if ('sharePath' in receipt) delete receipt.sharePath;
         await tx
             .update(SignalDeliveries_Table)
             .set({ issuanceResponse: receipt })
             .where(eq(SignalDeliveries_Table.id, session.id));
-        return validated;
+        return outbound;
     });
 }
 
-export async function saveReport(raw: ReportApi_Request, userId: string) {
+export async function saveReport(raw: ReportApi_Request, userId: string): Promise<ReportApi_Response> {
     const input = Report_Validation_Schema.parse(raw);
     return db.transaction(async (tx) => {
         // Match the lock order used by completeReviewSession/cancelReview:
@@ -618,14 +697,14 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
         if (!updated) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Report state missing');
 
         const reportedChecks = statuses.filter((c) => c.status !== 'served').length;
-        return ReportApi_Response_Schema.parse({
+        return {
             requestId: session.id,
             isReported: updated.isReported,
             reportedChecks,
             remainingChecks: statuses.length - reportedChecks,
             missingProjectContext: technologyFacetKeys.filter((k) => !(k in updated.projectContext)),
             missingCompany: updated.company === null,
-        });
+        } satisfies ReportApi_Response;
     });
 }
 
@@ -653,7 +732,7 @@ function proposalPublicationSlug(publication: {
     return 'submitted-' + createHash('sha256').update(key).digest('hex');
 }
 
-export async function proposeSignal(raw: AddSignalApi_Request, userId: string) {
+export async function proposeSignal(raw: AddSignalApi_Request, userId: string): Promise<AddSignalApi_Response> {
     const { attributeToMyAccount, supportingPublications: sources, ...input } = AddSignal_Validation_Schema.parse(raw);
     // Tool JSON Schema is intentionally refinement-free; enforce security rules again
     // at the persistence boundary (e.g. reject URL userinfo, control chars, bad author names).
@@ -770,10 +849,10 @@ export async function proposeSignal(raw: AddSignalApi_Request, userId: string) {
                 .values({ proposalId: created.id, publicationId: stored.id })
                 .onConflictDoNothing();
         }
-        return AddSignalApi_Response_Schema.parse({
+        return {
             proposalId: created.id,
             status: 'pending',
             message: 'Signal proposal queued for editorial review',
-        });
+        } satisfies AddSignalApi_Response;
     });
 }

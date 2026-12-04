@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { PublicReviewSummary_Output_Schema, type PublicReviewSummary_Output } from '@iron-bro/contracts/api';
 import { SiteFooter, SiteHeader } from '../../../_components/SiteChrome';
 import styles from '../../../page.module.css';
 
@@ -9,39 +10,19 @@ export const metadata: Metadata = {
     robots: { index: false, follow: false, noarchive: true },
     referrer: 'no-referrer',
 };
-type Summary = {
-    status: string;
-    createdAt: string;
-    completedAt: string | null;
-    issuedDeliveries: number;
-    issuedChecks: number;
-    uniqueSignals: number;
-    checked: number;
-    skipped: number;
-    withheld: number;
-    pending: number;
-    notFound: number;
-    suspected: number;
-    notApplicable: number;
-    humanConfirmed: number;
-    score: number | null;
-    scoreVersion: string;
-    coverage: number | null;
-    disclosureCompletion: number | null;
-};
 export default async function SharedReviewPage({ params }: { params: Promise<{ token: string }> }) {
     const { token } = await params;
     if (!/^[a-f0-9]{64}$/.test(token)) notFound();
     const host = process.env.IRON_BRO_BACKEND_URL;
     if (!host) notFound();
-    let review: Summary | null = null;
+    let review: PublicReviewSummary_Output | null = null;
     try {
         const response = await fetch(new URL(`/api/reviews/share/${token}`, host), {
             cache: 'no-store',
             redirect: 'error',
             headers: { accept: 'application/json' },
         });
-        if (response.ok) review = (await response.json()) as Summary;
+        if (response.ok) review = PublicReviewSummary_Output_Schema.parse(await response.json());
     } catch {
         /* Invalid, revoked and unavailable links are not disclosed. */
     }

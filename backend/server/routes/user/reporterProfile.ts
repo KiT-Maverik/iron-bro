@@ -17,7 +17,7 @@ export const reporterProfileRouter = Router();
 reporterProfileRouter.use(authenticateMcp);
 
 const send =
-    (operation: (req: McpAuthenticatedRequest) => Promise<unknown>) =>
+    <Output>(operation: (req: McpAuthenticatedRequest) => Promise<Output>) =>
     async (req: McpAuthenticatedRequest, res: Response) => {
         try {
             res.json(await operation(req));

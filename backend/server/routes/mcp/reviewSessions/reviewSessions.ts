@@ -3,8 +3,11 @@ import {
     GetReviewSignalsApi_Request_Schema,
     GetReviewSessionApi_Request_Schema,
     CompleteReviewSessionApi_Request_Schema,
+    GetReviewSignalsApi_Response_Schema,
+    GetReviewSessionApi_Response_Schema,
+    CompleteReviewSessionApi_Response_Schema,
 } from '@iron-bro/contracts/api';
-import { deliverSignals } from '../../../services/mcp/mcp.service.js';
+import { deliverReviewSignals } from '../../../services/mcp/mcp.service.js';
 import { getReviewSession, completeReviewSession } from '../../../services/mcp/reviewSession.service.js';
 import { createMcpRoute } from '../createMcpRoute.js';
 import { db } from '../../../lib/postgres.js';
@@ -28,16 +31,19 @@ async function isAccountPremium(userId: string) {
 export const getReviewSignalsRouter = createMcpRoute(
     mcpApiRoutes.getReviewSignals,
     GetReviewSignalsApi_Request_Schema,
+    GetReviewSignalsApi_Response_Schema,
     async ({ reviewSessionId, ...filters }, userId) =>
-        deliverSignals(filters, userId, await isAccountPremium(userId), reviewSessionId),
+        deliverReviewSignals(filters, userId, await isAccountPremium(userId), reviewSessionId),
 );
 export const getReviewSessionRouter = createMcpRoute(
     mcpApiRoutes.getReviewSession,
     GetReviewSessionApi_Request_Schema,
+    GetReviewSessionApi_Response_Schema,
     getReviewSession,
 );
 export const completeReviewSessionRouter = createMcpRoute(
     mcpApiRoutes.completeReviewSession,
     CompleteReviewSessionApi_Request_Schema,
+    CompleteReviewSessionApi_Response_Schema,
     completeReviewSession,
 );

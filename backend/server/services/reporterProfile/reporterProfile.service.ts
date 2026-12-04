@@ -2,11 +2,8 @@ import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { ReporterProfiles_Table, Users_Table } from '@iron-bro/db/restricted';
 import { SignalReporter_Schema } from '@iron-bro/db/safe';
-import {
-    ReporterProfileApi_Response_Schema,
-    ReporterProfileApi_GetResponse_Schema,
-    ReporterProfileApi_UpdateRequest_Schema,
-} from '@iron-bro/contracts/api';
+import { ReporterProfileApi_UpdateRequest_Schema } from '@iron-bro/contracts/api';
+import type { ReporterProfileApi_Response, ReporterProfileApi_GetResponse } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 
@@ -41,17 +38,17 @@ export async function getReporterProfilePresence(userId: string): Promise<boolea
     return Boolean(row);
 }
 
-export async function getOwnReporterProfile(userId: string) {
+export async function getOwnReporterProfile(userId: string): Promise<ReporterProfileApi_GetResponse> {
     await ensureUser(userId);
     const [profile] = await db
         .select(profileColumns)
         .from(ReporterProfiles_Table)
         .where(eq(ReporterProfiles_Table.userId, userId))
         .limit(1);
-    return ReporterProfileApi_GetResponse_Schema.parse({ exists: Boolean(profile), profile: profile ?? null });
+    return { exists: Boolean(profile), profile: profile ?? null } satisfies ReporterProfileApi_GetResponse;
 }
 
-export async function createOwnReporterProfile(raw: unknown, userId: string) {
+export async function createOwnReporterProfile(raw: unknown, userId: string): Promise<ReporterProfileApi_Response> {
     const data = Profile_Validation_Schema.parse(raw);
     await ensureUser(userId);
     const [created] = await db
@@ -61,10 +58,10 @@ export async function createOwnReporterProfile(raw: unknown, userId: string) {
         .returning(profileColumns);
     if (!created)
         throw new McpHttpError(409, 'REPORTER_PROFILE_EXISTS', 'A reporter profile already exists; update it instead');
-    return ReporterProfileApi_Response_Schema.parse(created);
+    return created satisfies ReporterProfileApi_Response;
 }
 
-export async function updateOwnReporterProfile(raw: unknown, userId: string) {
+export async function updateOwnReporterProfile(raw: unknown, userId: string): Promise<ReporterProfileApi_Response> {
     const wire = ReporterProfileApi_UpdateRequest_Schema.parse(raw);
     const data = ProfilePatch_Validation_Schema.parse(wire);
     await ensureUser(userId);
@@ -74,5 +71,5 @@ export async function updateOwnReporterProfile(raw: unknown, userId: string) {
         .where(eq(ReporterProfiles_Table.userId, userId))
         .returning(profileColumns);
     if (!updated) throw new McpHttpError(404, 'REPORTER_PROFILE_NOT_FOUND', 'Create a reporter profile first');
-    return ReporterProfileApi_Response_Schema.parse(updated);
+    return updated satisfies ReporterProfileApi_Response;
 }
