@@ -100,7 +100,10 @@ test(
                     first.filter((row) => creatorSlugs.has(row.slug)).map((row) => [row.slug, row.id]),
                 );
                 assert.equal(Object.keys(report).length, 89);
-                assert.equal(report['frontend-react-missing-error-boundaries'], signalIds.get('frontend-react-missing-error-boundaries'));
+                assert.equal(
+                    report['frontend-react-missing-error-boundaries'],
+                    signalIds.get('frontend-react-missing-error-boundaries'),
+                );
                 assert.deepEqual(report, expected);
                 const repeated = await importReviewedCatalogWithIds(db, entries);
                 await writeCreatorSignalIds(reportPath, creatorSlugs, repeated.signalIds);

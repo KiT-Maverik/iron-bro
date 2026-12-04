@@ -181,7 +181,11 @@ async function run(): Promise<void> {
         assert.equal(unresolved.size, 0, 'Publication candidates must be consolidated into canonical registry');
         assert.equal(creatorSignals, 88, 'All 88 creator-attributed sources must be preserved');
         assert.equal(candidateFiles.length, consolidation.candidateCount, 'Staged bibliography candidates changed');
-        assert.equal(knownPublications.size, consolidation.canonicalCount + newPublicationSeeds.length, 'Canonical bibliography count changed');
+        assert.equal(
+            knownPublications.size,
+            consolidation.canonicalCount + newPublicationSeeds.length,
+            'Canonical bibliography count changed',
+        );
         const catalog = await loadReviewedCatalog();
         const nativePaths = (await walk(join(root, 'db-migrations/new-signals'))).filter(
             (path) => path.endsWith('.ts') && path !== 'db-migrations/new-signals/index.ts',
