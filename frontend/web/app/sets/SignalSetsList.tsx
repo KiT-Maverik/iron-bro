@@ -96,18 +96,28 @@ export function SignalSetsList({ page, pageSize, kind }: Props) {
         }
     }, [page, totalPages, pageUrl, router]);
 
+    function retry() {
+        if (!byType) {
+            void listing.listSignalSets.refetch();
+            return;
+        }
+        const failedPage = otherPages.find((result) => result.isError);
+        if (failedPage) void failedPage.refetch();
+        else void firstFullPage.refetch();
+    }
+
     if (isPending)
         return (
             <p className={styles.state} role="status">
                 Loading signal sets…
             </p>
         );
-    if (Boolean(error))
+    if (error)
         return (
             <div className={styles.state} role="alert">
                 <strong>Could not load signal sets</strong>
-                <p>{error?.message}</p>
-                <button type="button" onClick={() => void (byType ? firstFullPage.refetch() : listing.listSignalSets.refetch())}>
+                <p>{error.message}</p>
+                <button type="button" onClick={retry}>
                     Retry
                 </button>
             </div>
@@ -115,7 +125,11 @@ export function SignalSetsList({ page, pageSize, kind }: Props) {
     if (!sets.length)
         return (
             <p className={styles.state} role="status">
-                {totalCount ? 'No signal sets on this page.' : 'No curated sets have been published yet.'}
+                {totalCount
+                    ? 'No signal sets on this page.'
+                    : byType
+                      ? 'No signal sets match this type yet.'
+                      : 'No curated sets have been published yet.'}
             </p>
         );
 
