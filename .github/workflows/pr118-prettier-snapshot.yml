@@ -1,0 +1,41 @@
+name: PR118 One-time Prettier Snapshot
+on:
+  push:
+    branches: [feat/signals-shareable-pagination]
+    paths: ['.github/workflows/pr118-prettier-snapshot.yml']
+permissions:
+  contents: read
+jobs:
+  format-snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Output formatted code snapshots for PR review
+        shell: bash
+        run: |
+          files=(
+              'frontend/web/app/signals/[slug]/page.tsx'
+              'frontend/web/app/signals/_components/SignalCatalog.tsx'
+              'frontend/web/app/signals/_components/SignalPagination.tsx'
+              'frontend/web/app/signals/_utils/catalog.test.ts'
+              'frontend/web/app/signals/signals.module.css'
+              'frontend/web/mocks/handlers.ts'
+              'frontend/web/seo/seo.test.ts'
+              'shared/contracts/api/pagination.ts'
+              'frontend/web/app/signals/page.tsx'
+              'db-migrations/importAllReviewed.db.test.mjs'
+              'shared/api-hooks/types/query.types.ts'
+          )
+          npm exec -- prettier --write --log-level silent "${files[@]}"
+          for file in "${files[@]}"; do
+            printf '__PR118_BEGIN__%s\n' "$file"
+            base64 -w0 "$file"
+            printf '\n__PR118_END__%s\n' "$file"
+          done
