@@ -53,8 +53,11 @@ export const SignalListCursor_Schema = z
         { message: 'Invalid signal cursor' },
     );
 
-export function makeListCursor(row: { category: string; index: number; id: string }, filters: CursorFilters): string {
-    const payload = CursorPayload_Schema.parse({
+export function makeListCursor(
+    row: { category: (typeof signalCategoryCodeValues)[number]; index: number; id: string },
+    filters: CursorFilters,
+): string {
+    const payload = {
         v: 1,
         // Project only the cursor position: callers may provide a full signal row.
         after: { category: row.category, index: row.index, id: row.id },
@@ -63,7 +66,7 @@ export function makeListCursor(row: { category: string; index: number; id: strin
             area: filters.area ?? null,
             setId: filters.setId ?? null,
         },
-    });
+    } satisfies z.output<typeof CursorPayload_Schema>;
     return 'v1.' + encodeURIComponent(JSON.stringify(payload));
 }
 
