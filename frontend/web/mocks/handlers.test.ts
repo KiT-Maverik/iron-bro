@@ -121,39 +121,39 @@ test('catalog supports independent area filters and category/area intersections'
     const expected = mockSignals
         .filter((item) => item.areas.includes('types'))
         .sort((a, b) => categories.indexOf(a.category) - categories.indexOf(b.category) || a.index - b.index);
-    const area = await listSignals({ area: 'types', limit: 50 }, options);
+    const area = await listSignals({ area: 'types', limit: 24 }, options);
     assert.deepEqual(
         area.signals.map((item) => item.id),
         expected.map((item) => item.id),
     );
-    const combined = await listSignals({ category: 'CRS', area: 'types', limit: 50 }, options);
+    const combined = await listSignals({ category: 'CRS', area: 'types', limit: 24 }, options);
     assert.ok(combined.signals.every((item) => item.category === 'CRS' && item.areas.includes('types')));
     assert.ok(combined.signals.length > 0);
 });
 
 test('public catalog filters technology without treating missing applicability as agnostic', async () => {
-    const all = await listSignals({ category: 'ARC', limit: 50 }, options);
-    const typescript = await listSignals({ category: 'ARC', languages: 'typescript', limit: 50 }, options);
+    const all = await listSignals({ category: 'ARC', limit: 24 }, options);
+    const typescript = await listSignals({ category: 'ARC', languages: 'typescript', limit: 24 }, options);
     assert.deepEqual(
         typescript.signals.map((signal) => signal.id),
         all.signals
             .filter((signal) => signal.languages.includes('typescript') || signal.languages.includes('agnostic'))
             .map((signal) => signal.id),
     );
-    const agnostic = await listSignals({ category: 'ARC', languages: 'agnostic', limit: 50 }, options);
+    const agnostic = await listSignals({ category: 'ARC', languages: 'agnostic', limit: 24 }, options);
     assert.ok(agnostic.signals.every((signal) => signal.languages.includes('agnostic')));
-    const react = await listSignals({ category: 'ARC', frameworks: 'react', limit: 50 }, options);
+    const react = await listSignals({ category: 'ARC', frameworks: 'react', limit: 24 }, options);
     assert.ok(
         react.signals.every((signal) => signal.frameworks.includes('react') || signal.frameworks.includes('agnostic')),
     );
     assert.ok(all.signals.length >= typescript.signals.length);
-    const allCategories = await listSignals({ limit: 50 }, options);
+    const allCategories = await listSignals({ limit: 24 }, options);
     assert.ok(allCategories.signals.length >= all.signals.length);
 });
 
 test('totalCount is the filtered total, independent of cursor and page size', async () => {
     const category = 'ARC';
-    const all = await listSignals({ category, limit: 50 }, options);
+    const all = await listSignals({ category, limit: 24 }, options);
     for (const limit of [4, 8, 12, 24]) {
         const first = await listSignals({ category, limit }, options);
         assert.equal(first.totalCount, all.signals.length);
@@ -171,7 +171,7 @@ test('totalCount is the filtered total, independent of cursor and page size', as
 
 test('numeric pagination supports random page access without prior cursor requests', async () => {
     const category = 'ARC';
-    const full = await listSignals({ category, limit: 50 }, options);
+    const full = await listSignals({ category, limit: 24 }, options);
     const pageSize = 4;
     const third = await listSignals({ category, limit: pageSize, page: 3 }, options);
     assert.deepEqual(
