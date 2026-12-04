@@ -499,8 +499,14 @@
     background: transparent;
     color: #b7cdb5;
     cursor: pointer;
-    font: 700 12px ui-monospace, Menlo, Consolas, monospace;
-    transition: background-color 200ms ease, color 200ms ease;
+    font:
+        700 12px ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+    transition:
+        background-color 200ms ease,
+        color 200ms ease;
 }
 .pagination .paginationIconButton {
     width: 32px;
@@ -560,9 +566,15 @@
     border-radius: 5px;
     background: #17231d;
     color: #d4f8bd;
-    font: 700 12px ui-monospace, Menlo, Consolas, monospace;
+    font:
+        700 12px ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
     cursor: pointer;
-    transition: border-color 220ms ease, background-color 220ms ease;
+    transition:
+        border-color 220ms ease,
+        background-color 220ms ease;
 }
 .paginationLimit select:hover,
 .paginationLimit select:focus-visible {

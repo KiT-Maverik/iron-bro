@@ -45,7 +45,8 @@ export default async function SignalPage({ params, searchParams }: PageProps) {
             retry: false,
         });
         // Old UUID links remain valid, but are consolidated under one indexed slug URL.
-        if (slug !== signal.slug) permanentRedirect('/signals/' + encodeURIComponent(signal.slug) + (backQuery ? '?' + backQuery : ''));
+        if (slug !== signal.slug)
+            permanentRedirect('/signals/' + encodeURIComponent(signal.slug) + (backQuery ? '?' + backQuery : ''));
         detail = <HydrationBoundary state={dehydrate(queryClient)}>{detail}</HydrationBoundary>;
     }
 

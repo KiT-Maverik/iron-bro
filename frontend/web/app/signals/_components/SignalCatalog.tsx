@@ -41,10 +41,7 @@ export function SignalCatalog({ filters, pagination, allCategories, backQuery, c
         signals,
         totalCount,
         listSignals: query,
-    } = useListSignals(
-        { ...filters, limit: pageSize, page },
-        { placeholderData: keepPreviousData },
-    );
+    } = useListSignals({ ...filters, limit: pageSize, page }, { placeholderData: keepPreviousData });
 
     const totalPages = totalCount === null ? null : catalogPageCount(totalCount, pageSize);
     const filterKey = catalogSearchQuery(filters, allCategories);
@@ -63,11 +60,7 @@ export function SignalCatalog({ filters, pagination, allCategories, backQuery, c
     }, [page, totalPages, router, pageUrl]);
 
     function changePage(nextPage: number) {
-        if (
-            nextPage < 1 ||
-            nextPage === page ||
-            (totalPages !== null && nextPage > Math.max(1, totalPages))
-        ) return;
+        if (nextPage < 1 || nextPage === page || (totalPages !== null && nextPage > Math.max(1, totalPages))) return;
         router.push(pageUrl(nextPage));
     }
 

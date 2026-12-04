@@ -26,7 +26,10 @@ export function SignalPagination({
 }: SignalPaginationProps) {
     const firstVisible = Math.max(1, currentPage - 5);
     const lastVisible = totalPages === null ? currentPage : Math.min(totalPages, currentPage + 5);
-    const pages = Array.from({ length: Math.max(0, lastVisible - firstVisible + 1) }, (_, index) => firstVisible + index);
+    const pages = Array.from(
+        { length: Math.max(0, lastVisible - firstVisible + 1) },
+        (_, index) => firstVisible + index,
+    );
     const atFirst = currentPage <= 1;
     const atLast = !hasNextPage;
     const navigationRef = useRef<HTMLDivElement>(null);
@@ -74,7 +77,9 @@ export function SignalPagination({
                 </button>
                 <div className={styles.paginationPageNumbers}>
                     {firstVisible > 1 && (
-                        <span className={styles.paginationEllipsis} aria-hidden="true">…</span>
+                        <span className={styles.paginationEllipsis} aria-hidden="true">
+                            …
+                        </span>
                     )}
                     {pages.map((number) => (
                         <button
@@ -89,7 +94,9 @@ export function SignalPagination({
                         </button>
                     ))}
                     {totalPages !== null && lastVisible < totalPages && (
-                        <span className={styles.paginationEllipsis} aria-hidden="true">…</span>
+                        <span className={styles.paginationEllipsis} aria-hidden="true">
+                            …
+                        </span>
                     )}
                 </div>
                 <button
@@ -124,11 +131,20 @@ export function SignalPagination({
                     onChange={(event) => onPageSizeChange(Number(event.target.value) as CatalogPageSize)}
                 >
                     {CATALOG_PAGE_SIZES.map((value) => (
-                        <option value={value} key={value}>{value}</option>
+                        <option value={value} key={value}>
+                            {value}
+                        </option>
                     ))}
                 </select>
                 <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-                    <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                    <path
+                        d="m6 9 6 6 6-6"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        fill="none"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    />
                 </svg>
             </label>
         </nav>

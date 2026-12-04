@@ -149,10 +149,7 @@ test('URL pagination round-trips the current page and page size with category an
     const filters = resolveCatalogFilters({ category: 'AIE', tools: 'eslint' });
     const pagination = resolveCatalogPagination({ page: '195', pageSize: '8' });
     assert.deepEqual(pagination, { page: 195, pageSize: 8 });
-    assert.equal(
-        catalogSearchQuery(filters, false, pagination),
-        'category=AIE&tools=eslint&page=195&pageSize=8',
-    );
+    assert.equal(catalogSearchQuery(filters, false, pagination), 'category=AIE&tools=eslint&page=195&pageSize=8');
     assert.equal(
         appliedCatalogUrl(filters, pagination.pageSize),
         '/signals?category=AIE&tools=eslint&page=1&pageSize=8',

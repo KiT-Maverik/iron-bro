@@ -27,18 +27,10 @@ export const PaginationPageSize_Schema = z
 export const PaginationLimit_Schema = PaginationPageSize_Schema.default(DEFAULT_PAGE_SIZE);
 
 export const MAX_PAGINATION_PAGE = 10000;
-export const PaginationPage_Schema = z.coerce
-    .number<string | number>()
-    .int()
-    .min(1)
-    .max(MAX_PAGINATION_PAGE);
+export const PaginationPage_Schema = z.coerce.number<string | number>().int().min(1).max(MAX_PAGINATION_PAGE);
 
 export const MAX_PAGINATION_OFFSET = 10000;
-export const PaginationOffset_Schema = z.coerce
-    .number<string | number>()
-    .int()
-    .min(0)
-    .max(MAX_PAGINATION_OFFSET);
+export const PaginationOffset_Schema = z.coerce.number<string | number>().int().min(0).max(MAX_PAGINATION_OFFSET);
 
 /** Random-access pagination (web catalog); cursor exclusivity is checked by consumers. */
 export const PagePaginationQuery_Schema = z

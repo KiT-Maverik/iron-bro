@@ -4,7 +4,12 @@ import test from 'node:test';
 
 import { buildRobots, buildSitemap } from './metadataFiles';
 import { loadPublishedSignalSlugs } from './publishedSignals';
-import { ListSignals_Input_Schema, PAGINATION_PAGE_SIZES, makeListCursor, parseListCursor } from '@iron-bro/contracts/api';
+import {
+    ListSignals_Input_Schema,
+    PAGINATION_PAGE_SIZES,
+    makeListCursor,
+    parseListCursor,
+} from '@iron-bro/contracts/api';
 const PAGE_LIMIT = Math.max(...PAGINATION_PAGE_SIZES);
 const signalUuid = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
 import { homeStructuredData, serializeStructuredData } from './structuredData';
