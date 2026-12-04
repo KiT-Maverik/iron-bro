@@ -31,16 +31,16 @@ const invalidFreeOperation: (
     userId: string,
 ) => Promise<GetSignalsApi_Response> = deliverPremiumSignals;
 
-// @ts-expect-error The HTTP adapter enforces the Free output schema on its operation.
 createMcpRoute(mcpApiRoutes.getSignals, GetSignalsApi_Request_Schema, GetSignalsApi_Response_Schema, (input, userId) =>
+    // @ts-expect-error The adapter rejects the wrong Free operation return type.
     deliverPremiumSignals(input, userId),
 );
 
-// @ts-expect-error A regular review result has no sampled provenance and cannot serve a sampled MCP endpoint.
 createMcpRoute(
     mcpApiRoutes.getSampledSignals,
     GetSampledSignalsApi_Request_Schema,
     GetSampledSignalsApi_Response_Schema,
+    // @ts-expect-error Regular review lacks sampled provenance and cannot serve this endpoint.
     (input, userId) => deliverReviewSignals(input, userId, true, input.reviewSessionId),
 );
 

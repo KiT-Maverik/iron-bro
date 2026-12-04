@@ -84,7 +84,7 @@ before(async () => {
             name: 'HTTP contract signal',
             summary: 'Public wire contract integration fixture',
             source: 'human',
-            category: 'SEC',
+            category: 'ALY',
             areas: ['backend'],
             languages: ['typescript'],
             problem: 'Detect source response drift',
@@ -122,7 +122,7 @@ after(async () => {
 });
 
 test('real HTTP signal index/detail/statistics and set responses match canonical output schemas', async () => {
-    const index = await supertest(app).get(`${apiModule.visitor}${visitorRoute.signal.index}?category=SEC`);
+    const index = await supertest(app).get(`${apiModule.visitor}${visitorRoute.signal.index}?category=ALY`);
     assert.equal(index.status, 200);
     const page = ListSignals_Output_Schema.parse(index.body);
     assert.ok(page.signals.some((signal) => signal.id === signalId));
@@ -172,7 +172,7 @@ test('real HTTP reporter list/detail respect opt-in privacy and shared output sc
 
 test('authenticated browser review/auth endpoints match shared contracts and preserve owner/privacy boundaries', async () => {
     const issued = await deliverReviewSignals(
-        { category: 'SEC', size: 1, idempotencyKey: randomUUID() },
+        { category: 'ALY', size: 1, idempotencyKey: randomUUID() },
         ownerUserId,
         true,
         'new',
