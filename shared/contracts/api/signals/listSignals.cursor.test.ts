@@ -16,7 +16,8 @@ test('HTTP cursor round-trip preserves UUID position and filter binding, not a s
     assert.ok(cursor.length < 4096);
     assert.deepEqual(parseListCursor(cursor, filters), signal);
     assert.equal(ListSignals_Input_Schema.safeParse({ ...filters, cursor }).success, true);
-    assert.equal(ListSignals_Input_Schema.safeParse({ ...filters, limit: 50, cursor }).success, true);
+    assert.equal(ListSignals_Input_Schema.parse({ ...filters, limit: 50, cursor }).limit, 8);
+    assert.equal(ListSignals_Input_Schema.parse({ ...filters, limit: 24, cursor }).limit, 24);
 });
 
 test('HTTP cursor refuses any changed filter combination or malformed position', () => {
