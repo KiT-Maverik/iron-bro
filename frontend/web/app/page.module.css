@@ -501,9 +501,15 @@ button.primary {
     color: #afc2b2;
     font-size: 11px;
 }
-.trail span:last-child {
-    color: #92a898;
+.trail .trailFinding {
+    color: #e3eddf;
+    border-left: 2px solid var(--accent);
+    background: rgba(194, 250, 137, 0.06);
+    padding: 11px 12px;
+    border-radius: 3px;
+    line-height: 1.6;
 }
+.trailFinding > span { color: var(--accent); }
 .terminalFoot {
     border-top: 1px solid var(--border);
     padding-top: 20px;
