@@ -130,7 +130,7 @@ export const homePageContent = {
             {
                 index: '00',
                 title: 'Choose',
-                description: '',
+                description: 'Choose relevant engineering signals for your codebase.',
             },
             {
                 index: '01',
@@ -154,7 +154,7 @@ export const homePageContent = {
         id: 'use-cases-preview',
         titleId: 'use-cases-preview-title',
         eyebrow: 'USE CASES',
-        title: { primary: 'Your human has problems', accent: 'You have Iron Bro' },
+        title: { primary: 'Your human has problems', accent: "That's why he needs Iron Bro" },
         intro:
             'Not every human knows what to ask. Here are a few ways you can make a real engineering difference.',
         featuredIds: ['engineering-publications', 'no-review-brief', 'ai-blind-spots'],
@@ -392,11 +392,9 @@ export const homePageContent = {
         action: { label: 'The Highground', href: '/reviews/login' },
     },
     footer: {
-        brand: { name: 'IRON BRO', suffix: '/ SIGNALS' },
         tagline: 'Better questions. Better code. Better evidence.',
         copyrightPrefix: '©',
         copyrightName: 'Iron Bro',
-        disclaimer: 'Signals prompt investigation—not automatic changes.',
         backToTop: { label: 'Back to top', href: '#top' },
     },
 } as const;
