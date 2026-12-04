@@ -1,6 +1,6 @@
 ---
 id: RG-CS-013
-name: "Comments"
+name: "Comments Compensating for Unclear Code"
 summary: "Comments repeatedly compensate for opaque code instead of explaining genuine rationale or contracts."
 source: ai
 categories: ["documentation","code-quality"]
@@ -21,7 +21,7 @@ supportingPublications:
 reporter: null
 ---
 
-# Comments
+# Comments Compensating for Unclear Code
 
 ## Problem
 Comment-heavy code can signal that names, expressions and method boundaries do not communicate the implementation's intent. An author may annotate each branch or calculation because the structure is difficult to follow, then the prose becomes a second representation of the executable logic. The smell is explanatory comments **masking unclear code**, not comments in general. Chapter 5 of the second edition revisits misplaced, redundant and misleading prose: some commentary can be removed by expressive naming or a focused function, while an important rationale, API contract, non-obvious constraint or warning may still warrant a comment. Verify the code and prose actually agree before using the comment as a review source.

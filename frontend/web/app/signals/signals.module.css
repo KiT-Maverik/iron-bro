@@ -744,6 +744,8 @@
     width: 100%;
     margin: 0;
     overflow-wrap: anywhere;
+    text-align: justify;
+    hyphens: auto;
 }
 .detailLayout {
     gap: clamp(24px, 4vw, 62px);
@@ -856,7 +858,8 @@ a.publicationItem:focus-visible {
     .detailHeader {
         margin-bottom: 30px;
     }
-    .detailSection p {
+    .detailSection p,
+    .detailSummary {
         text-align: left;
         hyphens: none;
     }
