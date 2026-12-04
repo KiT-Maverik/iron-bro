@@ -1,0 +1,165 @@
+{
+  "rows": [
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-divergent-change.ts",
+      "slug": "refactoring-guru-smells-divergent-change",
+      "type": "article",
+      "title": "Refactoring.Guru — Divergent Change",
+      "url": "https://refactoring.guru/smells/divergent-change",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-inappropriate-intimacy.ts",
+      "slug": "refactoring-guru-smells-inappropriate-intimacy",
+      "type": "article",
+      "title": "Refactoring.Guru — Inappropriate Intimacy",
+      "url": "https://refactoring.guru/smells/inappropriate-intimacy",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-duplicate-code.ts",
+      "slug": "refactoring-guru-smells-duplicate-code",
+      "type": "article",
+      "title": "Refactoring.Guru — Duplicate Code",
+      "url": "https://refactoring.guru/smells/duplicate-code",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-incomplete-library-class.ts",
+      "slug": "refactoring-guru-smells-incomplete-library-class",
+      "type": "article",
+      "title": "Refactoring.Guru — Incomplete Library Class",
+      "url": "https://refactoring.guru/smells/incomplete-library-class",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-feature-envy.ts",
+      "slug": "refactoring-guru-smells-feature-envy",
+      "type": "article",
+      "title": "Refactoring.Guru — Feature Envy",
+      "url": "https://refactoring.guru/smells/feature-envy",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-large-class.ts",
+      "slug": "refactoring-guru-smells-large-class",
+      "type": "article",
+      "title": "Refactoring.Guru — Large Class",
+      "url": "https://refactoring.guru/smells/large-class",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-lazy-class.ts",
+      "slug": "refactoring-guru-smells-lazy-class",
+      "type": "article",
+      "title": "Refactoring.Guru — Lazy Class",
+      "url": "https://refactoring.guru/smells/lazy-class",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-long-parameter-list.ts",
+      "slug": "refactoring-guru-smells-long-parameter-list",
+      "type": "article",
+      "title": "Refactoring.Guru — Long Parameter List",
+      "url": "https://refactoring.guru/smells/long-parameter-list",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-long-method.ts",
+      "slug": "refactoring-guru-smells-long-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Long Method",
+      "url": "https://refactoring.guru/smells/long-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-message-chains.ts",
+      "slug": "refactoring-guru-smells-message-chains",
+      "type": "article",
+      "title": "Refactoring.Guru — Message Chains",
+      "url": "https://refactoring.guru/smells/message-chains",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-middle-man.ts",
+      "slug": "refactoring-guru-smells-middle-man",
+      "type": "article",
+      "title": "Refactoring.Guru — Middle Man",
+      "url": "https://refactoring.guru/smells/middle-man",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-parallel-inheritance-hierarchies.ts",
+      "slug": "refactoring-guru-smells-parallel-inheritance-hierarchies",
+      "type": "article",
+      "title": "Refactoring.Guru — Parallel Inheritance Hierarchies",
+      "url": "https://refactoring.guru/smells/parallel-inheritance-hierarchies",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-refused-bequest.ts",
+      "slug": "refactoring-guru-smells-refused-bequest",
+      "type": "article",
+      "title": "Refactoring.Guru — Refused Bequest",
+      "url": "https://refactoring.guru/smells/refused-bequest",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-shotgun-surgery.ts",
+      "slug": "refactoring-guru-smells-shotgun-surgery",
+      "type": "article",
+      "title": "Refactoring.Guru — Shotgun Surgery",
+      "url": "https://refactoring.guru/smells/shotgun-surgery",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-primitive-obsession.ts",
+      "slug": "refactoring-guru-smells-primitive-obsession",
+      "type": "article",
+      "title": "Refactoring.Guru — Primitive Obsession",
+      "url": "https://refactoring.guru/smells/primitive-obsession",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-speculative-generality.ts",
+      "slug": "refactoring-guru-smells-speculative-generality",
+      "type": "article",
+      "title": "Refactoring.Guru — Speculative Generality",
+      "url": "https://refactoring.guru/smells/speculative-generality",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    }
+  ],
+  "errs": []
+}
