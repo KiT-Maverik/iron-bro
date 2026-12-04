@@ -738,6 +738,10 @@
     border-top: 1px solid rgba(211, 230, 216, 0.15);
     padding: 26px 0 31px;
 }
+.detailSection:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
 .detailSection h2 {
     color: #eff4ed;
     font-size: 21px;
@@ -1044,28 +1048,21 @@
     }
 }
 
-/* Signal detail: concise navigation and content-first layout. */
-.detailTopLine {
-    display: flex;
-    justify-content: flex-end;
-    align-items: flex-start;
-    gap: 16px 24px;
-    margin-bottom: 40px;
-}
-.detailOrigin {
-    flex: 0 0 auto;
-    color: #9cac9f;
-    font:
-        600 11px/1.7 ui-monospace,
-        Menlo,
-        Consolas,
-        monospace;
-    padding: 5px 0;
-    white-space: nowrap;
-}
+/* Signal detail: content-first layout and inline code identity. */
 .detailHeader {
     max-width: none;
-    margin-bottom: 49px;
+    margin-bottom: 32px;
+}
+.detailCode {
+    color: #c2fa89;
+}
+.signalTabContent {
+    margin-top: 32px;
+}
+.signalTabContent .statistics {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
 }
 .detailHeader h1 {
     max-width: none;
@@ -1186,15 +1183,14 @@ a.publicationItem:focus-visible {
     }
 }
 @media (max-width: 760px) {
-    .detailTopLine {
-        flex-wrap: wrap;
-        margin-bottom: 32px;
-    }
     .detailLayout {
         grid-template-columns: 1fr;
     }
     .detailHeader {
-        margin-bottom: 30px;
+        margin-bottom: 24px;
+    }
+    .signalTabContent {
+        margin-top: 24px;
     }
     .detailSection p,
     .detailSummary {
