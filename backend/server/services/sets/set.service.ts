@@ -40,7 +40,12 @@ export async function listSignalSets(input: ListSignalSets_Input = {}): Promise<
         })
         .from(SignalSetMembers_Table)
         .innerJoin(Signals_Table, eq(SignalSetMembers_Table.signalId, Signals_Table.id))
-        .where(inArray(SignalSetMembers_Table.setId, sets.map((set) => set.id)));
+        .where(
+            inArray(
+                SignalSetMembers_Table.setId,
+                sets.map((set) => set.id),
+            ),
+        );
 
     const grouped = new Map<string, typeof members>();
     for (const member of members) {
