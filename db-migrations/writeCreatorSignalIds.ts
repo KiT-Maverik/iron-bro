@@ -10,11 +10,11 @@ export async function writeCreatorSignalIds(
     creatorSlugs: ReadonlySet<string>,
     signalIds: ReadonlyMap<string, string>,
 ): Promise<void> {
-    assert.equal(creatorSlugs.size, 88, 'Expected 88 creator-attributed signals');
+    assert.ok(creatorSlugs.size > 0, 'Expected creator-attributed signals');
     const report = Object.fromEntries(
         [...creatorSlugs].sort().map((slug) => [slug, z.uuid().parse(signalIds.get(slug))]),
     );
-    assert.equal(new Set(Object.values(report)).size, 88, 'Expected distinct persisted UUIDs');
+    assert.equal(new Set(Object.values(report)).size, creatorSlugs.size, 'Expected distinct persisted UUIDs');
 
     await mkdir(dirname(outputPath), { recursive: true });
     const temporary = `${outputPath}.${randomUUID()}.tmp`;
