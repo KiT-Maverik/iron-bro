@@ -26,7 +26,11 @@ test('feedback endpoint requires verified identity before accepting payloads', a
     const response = await supertest(createApp())
         .post(mcpApiRoutes.submitFeedback)
         .set('x-ironbro-internal-key', key)
-        .send({ type: 'bug', message: 'The MCP tool unexpectedly returns an invalid response.', idempotencyKey: userId });
+        .send({
+            type: 'bug',
+            message: 'The MCP tool unexpectedly returns an invalid response.',
+            idempotencyKey: userId,
+        });
     assert.equal(response.status, 401);
 });
 

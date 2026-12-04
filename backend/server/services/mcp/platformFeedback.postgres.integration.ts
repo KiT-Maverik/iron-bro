@@ -37,10 +37,7 @@ test('feedback stores account-owned private text without publishing or requiring
     assert.equal(first.status, 'accepted');
     assert.equal(first.deduplicated, false);
 
-    const [row] = await db
-        .select()
-        .from(PlatformFeedback_Table)
-        .where(eq(PlatformFeedback_Table.id, first.feedbackId));
+    const [row] = await db.select().from(PlatformFeedback_Table).where(eq(PlatformFeedback_Table.id, first.feedbackId));
     assert.equal(row.userId, userId);
     assert.equal(row.reporterProfileUserId, null);
     assert.equal(row.message, input.message);
@@ -58,7 +55,10 @@ test('feedback stores account-owned private text without publishing or requiring
         .where(and(eq(PlatformFeedback_Table.userId, userId), eq(PlatformFeedback_Table.message, input.message)));
     assert.equal(count?.total, first.feedbackId);
     await assert.rejects(
-        submitPlatformFeedback({ ...input, message: 'This is a different platform behavior and needs a fresh key.' }, userId),
+        submitPlatformFeedback(
+            { ...input, message: 'This is a different platform behavior and needs a fresh key.' },
+            userId,
+        ),
         isError('IDEMPOTENCY_KEY_REUSED'),
     );
 });
@@ -75,14 +75,20 @@ test('existing contributor profile is linked only to the same authenticated acco
         { ...payload('The platform documentation has a confusing sentence.'), type: 'problem' as const },
         userId,
     );
-    const [row] = await db.select().from(PlatformFeedback_Table).where(eq(PlatformFeedback_Table.id, result.feedbackId));
+    const [row] = await db
+        .select()
+        .from(PlatformFeedback_Table)
+        .where(eq(PlatformFeedback_Table.id, result.feedbackId));
     assert.equal(row.reporterProfileUserId, userId);
 });
 
 test('concurrent submissions are serialized and limited to five new reports per hour', async () => {
     const results = await Promise.allSettled(
         Array.from({ length: 7 }, (_, index) =>
-            submitPlatformFeedback(payload(`The Iron Bro platform has independent feedback issue number ${index + 1}.`), rateUserId),
+            submitPlatformFeedback(
+                payload(`The Iron Bro platform has independent feedback issue number ${index + 1}.`),
+                rateUserId,
+            ),
         ),
     );
     assert.equal(results.filter((result) => result.status === 'fulfilled').length, 5);
@@ -96,7 +102,10 @@ test('concurrent submissions are serialized and limited to five new reports per 
 });
 
 test('unknown users and obvious credentials are rejected', async () => {
-    await assert.rejects(submitPlatformFeedback(payload('A reproducible Iron Bro error occurred.'), randomUUID()), isError('UNKNOWN_USER'));
+    await assert.rejects(
+        submitPlatformFeedback(payload('A reproducible Iron Bro error occurred.'), randomUUID()),
+        isError('UNKNOWN_USER'),
+    );
     await assert.rejects(
         submitPlatformFeedback(payload('The log accidentally includes -----BEGIN PRIVATE KEY-----.'), userId),
         isError('SENSITIVE_CONTENT'),

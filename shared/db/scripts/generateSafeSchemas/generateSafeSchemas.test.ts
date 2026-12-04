@@ -154,7 +154,15 @@ describe('Scripts', () => {
                 }
 
                 if (entityName === 'PlatformFeedback') {
-                    for (const field of ['userId', 'reporterProfileUserId', 'type', 'status', 'message', 'messageHash', 'idempotencyKey']) {
+                    for (const field of [
+                        'userId',
+                        'reporterProfileUserId',
+                        'type',
+                        'status',
+                        'message',
+                        'messageHash',
+                        'idempotencyKey',
+                    ]) {
                         assert.ok(content.includes(field), `Missing ${field} from platform feedback schema`);
                     }
                 }

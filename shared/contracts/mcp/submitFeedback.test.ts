@@ -5,11 +5,21 @@ import { SubmitFeedback_Input_Schema, SubmitFeedback_Output_Schema } from './sub
 import { MCP_TOOL_DEFINITIONS } from './tools';
 
 const idempotencyKey = '11111111-1111-4111-8111-111111111111';
-const good = { type: 'bug', message: 'The MCP server returns an unexpected error for a valid request.', idempotencyKey };
+const good = {
+    type: 'bug',
+    message: 'The MCP server returns an unexpected error for a valid request.',
+    idempotencyKey,
+};
 
 test('accepts legitimate plain-text Iron Bro feedback including harmless code-like text', () => {
     assert.equal(SubmitFeedback_Input_Schema.safeParse(good).success, true);
-    assert.equal(SubmitFeedback_Input_Schema.safeParse({ ...good, message: 'Example: <div> is literally printed, not executed.' }).success, true);
+    assert.equal(
+        SubmitFeedback_Input_Schema.safeParse({
+            ...good,
+            message: 'Example: <div> is literally printed, not executed.',
+        }).success,
+        true,
+    );
     assert.equal(SubmitFeedback_Input_Schema.safeParse({ ...good, type: 'feature_request' }).success, true);
     assert.equal(SubmitFeedback_Input_Schema.safeParse({ ...good, type: 'problem' }).success, true);
 });
@@ -25,7 +35,8 @@ test('rejects malformed, excessive and privileged payloads', () => {
         { ...good, reporterProfileUserId: idempotencyKey },
         { ...good, status: 'resolved' },
         { ...good, reviewSessionId: idempotencyKey },
-    ]) assert.equal(SubmitFeedback_Input_Schema.safeParse(payload).success, false);
+    ])
+        assert.equal(SubmitFeedback_Input_Schema.safeParse(payload).success, false);
 });
 
 test('tool JSON schema and receipt are minimal, agent-discoverable and private', () => {
@@ -34,6 +45,14 @@ test('tool JSON schema and receipt are minimal, agent-discoverable and private',
     assert.match(definition.description, /Iron Bro itself/);
     const schema = z.toJSONSchema(definition.inputSchema, { io: 'input' });
     assert.deepEqual(Object.keys(schema.properties ?? {}).sort(), ['idempotencyKey', 'message', 'type']);
-    assert.equal(SubmitFeedback_Output_Schema.safeParse({ feedbackId: idempotencyKey, status: 'accepted', deduplicated: false }).success, true);
-    assert.equal(SubmitFeedback_Output_Schema.safeParse({ feedbackId: idempotencyKey, status: 'resolved', deduplicated: false }).success, false);
+    assert.equal(
+        SubmitFeedback_Output_Schema.safeParse({ feedbackId: idempotencyKey, status: 'accepted', deduplicated: false })
+            .success,
+        true,
+    );
+    assert.equal(
+        SubmitFeedback_Output_Schema.safeParse({ feedbackId: idempotencyKey, status: 'resolved', deduplicated: false })
+            .success,
+        false,
+    );
 });

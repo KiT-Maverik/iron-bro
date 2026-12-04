@@ -86,7 +86,12 @@ export const getSignalsPremium = (input: GetSignalsPremiumApi_Request, context: 
 export const report = (input: ReportApi_Request, context: McpApiContext) =>
     postMcpApi(context, mcpApiRoutes.report, ReportApi_Request_Schema.parse(input), ReportApi_Response_Schema);
 export const submitFeedback = (input: SubmitFeedbackApi_Request, context: McpApiContext) =>
-    postMcpApi(context, mcpApiRoutes.submitFeedback, SubmitFeedbackApi_Request_Schema.parse(input), SubmitFeedbackApi_Response_Schema);
+    postMcpApi(
+        context,
+        mcpApiRoutes.submitFeedback,
+        SubmitFeedbackApi_Request_Schema.parse(input),
+        SubmitFeedbackApi_Response_Schema,
+    );
 export const addSignal = (input: AddSignalApi_Request, context: McpApiContext) =>
     postMcpApi(context, mcpApiRoutes.addSignal, AddSignalApi_Request_Schema.parse(input), AddSignalApi_Response_Schema);
 

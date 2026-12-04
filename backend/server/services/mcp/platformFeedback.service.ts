@@ -39,11 +39,20 @@ export async function submitPlatformFeedback(raw: unknown, userId: string) {
                 messageHash: PlatformFeedback_Table.messageHash,
             })
             .from(PlatformFeedback_Table)
-            .where(and(eq(PlatformFeedback_Table.userId, userId), eq(PlatformFeedback_Table.idempotencyKey, input.idempotencyKey)))
+            .where(
+                and(
+                    eq(PlatformFeedback_Table.userId, userId),
+                    eq(PlatformFeedback_Table.idempotencyKey, input.idempotencyKey),
+                ),
+            )
             .limit(1);
         if (retry) {
             if (retry.type !== input.type || retry.messageHash !== messageHash) {
-                throw new McpHttpError(409, 'IDEMPOTENCY_KEY_REUSED', 'This key was already used with different feedback');
+                throw new McpHttpError(
+                    409,
+                    'IDEMPOTENCY_KEY_REUSED',
+                    'This key was already used with different feedback',
+                );
             }
             return { feedbackId: retry.id, status: 'accepted' as const, deduplicated: true };
         }
@@ -68,7 +77,12 @@ export async function submitPlatformFeedback(raw: unknown, userId: string) {
         const [rate] = await tx
             .select({ count: sql<number>`count(*)::integer` })
             .from(PlatformFeedback_Table)
-            .where(and(eq(PlatformFeedback_Table.userId, userId), gte(PlatformFeedback_Table.createdAt, new Date(now - ONE_HOUR_MS))));
+            .where(
+                and(
+                    eq(PlatformFeedback_Table.userId, userId),
+                    gte(PlatformFeedback_Table.createdAt, new Date(now - ONE_HOUR_MS)),
+                ),
+            );
         if ((rate?.count ?? 0) >= platformFeedbackConstraints.rateLimit.maxPerHour) {
             throw new McpHttpError(429, 'FEEDBACK_RATE_LIMITED', 'Feedback submission limit reached; try again later');
         }

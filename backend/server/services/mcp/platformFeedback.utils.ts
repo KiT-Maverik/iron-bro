@@ -8,4 +8,6 @@ export const platformFeedbackHash = (type: string, message: string): string =>
 
 /** Best-effort secret rejection; agents must still remove all private information. */
 export const containsLikelyCredential = (message: string): boolean =>
-    /-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|Bearer\s+[A-Za-z0-9_.-]{20,}/i.test(message);
+    /-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|Bearer\s+[A-Za-z0-9_.-]{20,}/i.test(
+        message,
+    );

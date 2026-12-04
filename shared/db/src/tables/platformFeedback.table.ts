@@ -28,14 +28,22 @@ export const PlatformFeedback_Table = pgTable(
     (table) => [
         uniqueIndex('platform_feedback_user_idempotency_uq').on(table.userId, table.idempotencyKey),
         index('platform_feedback_user_created_idx').on(table.userId, table.createdAt),
-        index('platform_feedback_user_hash_created_idx').on(table.userId, table.type, table.messageHash, table.createdAt),
-        index('platform_feedback_status_created_idx').on(table.status, table.createdAt),
-        check('platform_feedback_type_valid', inArray(table.type, [...platformFeedbackConstraints.type.enum]).inlineParams()),
-        check('platform_feedback_status_valid', inArray(table.status, [...platformFeedbackConstraints.status.enum]).inlineParams()),
-        check(
-            'platform_feedback_message_length_valid',
-            sql`char_length(btrim(${table.message})) BETWEEN 20 AND 5000`,
+        index('platform_feedback_user_hash_created_idx').on(
+            table.userId,
+            table.type,
+            table.messageHash,
+            table.createdAt,
         ),
+        index('platform_feedback_status_created_idx').on(table.status, table.createdAt),
+        check(
+            'platform_feedback_type_valid',
+            inArray(table.type, [...platformFeedbackConstraints.type.enum]).inlineParams(),
+        ),
+        check(
+            'platform_feedback_status_valid',
+            inArray(table.status, [...platformFeedbackConstraints.status.enum]).inlineParams(),
+        ),
+        check('platform_feedback_message_length_valid', sql`char_length(btrim(${table.message})) BETWEEN 20 AND 5000`),
         check('platform_feedback_hash_valid', sql`${table.messageHash} ~ '^[a-f0-9]{64}$'`),
         check(
             'platform_feedback_profile_owner_valid',
