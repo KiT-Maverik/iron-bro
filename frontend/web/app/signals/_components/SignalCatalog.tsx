@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 
 import { useListSignals } from '@iron-bro/api-hooks/endpoints/visitor/signals';
 import { useListSignalSets } from '@iron-bro/api-hooks/endpoints/visitor';
-import { catalogFacetOptions } from '@iron-bro/contracts/api';
+import { catalogFacetKeys, catalogFacetOptions } from '@iron-bro/contracts/api';
 import type { CatalogFacetKey } from '@iron-bro/contracts/api';
 import type { SignalCategory } from '../_utils/categories';
 import { signalAreas } from '../_utils/categories';
@@ -16,6 +16,36 @@ import { signalsPageContent as copy } from '../../../content/signals.content';
 import styles from '../signals.module.css';
 
 import { CATALOG_PAGE_SIZE } from '../_utils/catalog';
+
+type FilterOption = { value: string; label: string };
+
+type FilterSelectProps = {
+    label: string;
+    value: string;
+    options: readonly FilterOption[];
+    onChange: (value: string) => void;
+};
+
+/** Keep native select keyboard and screen-reader behavior, but style the visible control. */
+function FilterSelect({ label, value, options, onChange }: FilterSelectProps) {
+    return (
+        <label className={styles.filterField}>
+            <span>{label}</span>
+            <span className={styles.selectShell}>
+                <select value={value} onChange={(event) => onChange(event.target.value)}>
+                    {options.map((option) => (
+                        <option key={option.value} value={option.value}>
+                            {option.label}
+                        </option>
+                    ))}
+                </select>
+                <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false" className={styles.selectChevron}>
+                    <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+            </span>
+        </label>
+    );
+}
 
 type Props = {
     filters: CatalogFilters;
@@ -65,8 +95,6 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
           : area
             ? areaLabel(area)
             : 'All';
-    const selectionKind = setId ? 'SET' : category ? 'CATEGORY' : area ? 'AREA' : 'CATALOG';
-    const selectionCode = (setId ?? category ?? area ?? 'ALL').toUpperCase();
 
     const {
         signals,
@@ -89,22 +117,26 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
         router.push('/signals?' + query.toString());
     }
 
+    const activeFilters = Boolean(category || area || setId || catalogFacetKeys.some((key) => filters[key]));
+
     function facetDropdown(key: CatalogFacetKey, label: string) {
+        const options: FilterOption[] = [
+            { value: 'all', label: 'All' },
+            ...catalogFacetOptions[key].map((value) => ({ value, label: facetLabel(value) })),
+        ];
+        const selected = filters[key];
+        // The schema allows new technology values beyond the suggested list.
+        if (selected && !options.some((option) => option.value === selected)) {
+            options.push({ value: selected, label: facetLabel(selected) });
+        }
         return (
-            <label className={styles.filterField} key={key}>
-                <span>{label}</span>
-                <select value={filters[key] ?? 'all'} onChange={(event) => selectFilter(key, event.target.value)}>
-                    <option value="all">
-                        All {label.toLowerCase()}
-                        {label === 'Tools' ? '' : 's'}
-                    </option>
-                    {catalogFacetOptions[key].map((value) => (
-                        <option key={value} value={value}>
-                            {facetLabel(value)}
-                        </option>
-                    ))}
-                </select>
-            </label>
+            <FilterSelect
+                key={key}
+                label={label}
+                value={selected ?? 'all'}
+                options={options}
+                onChange={(value) => selectFilter(key, value)}
+            />
         );
     }
 
@@ -115,51 +147,67 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
                     <h2>{copy.catalog.categoriesTitle}</h2>
                 </div>
                 <div className={styles.filters}>
-                    <label className={styles.filterField}>
-                        <span>Category</span>
-                        <select
-                            value={category ?? 'all'}
-                            onChange={(event) => selectFilter('category', event.target.value)}
-                        >
-                            <option value="all">All categories</option>
-                            {categories.map((item) => (
-                                <option value={item} key={item}>
-                                    {categoryLabel(item)}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-                    <label className={styles.filterField}>
-                        <span>Review area</span>
-                        <select value={area ?? 'all'} onChange={(event) => selectFilter('area', event.target.value)}>
-                            <option value="all">All areas</option>
-                            {signalAreas.map((item) => (
-                                <option key={item} value={item}>
-                                    {areaLabel(item)}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
+                    <FilterSelect
+                        label="Category"
+                        value={category ?? 'all'}
+                        options={[
+                            { value: 'all', label: 'All categories' },
+                            ...categories.map((item) => ({ value: item, label: categoryLabel(item) })),
+                        ]}
+                        onChange={(value) => selectFilter('category', value)}
+                    />
+                    <FilterSelect
+                        label="Review area"
+                        value={area ?? 'all'}
+                        options={[
+                            { value: 'all', label: 'All areas' },
+                            ...signalAreas.map((item) => ({ value: item, label: areaLabel(item) })),
+                        ]}
+                        onChange={(value) => selectFilter('area', value)}
+                    />
                     {facetDropdown('languages', 'Language')}
                     {facetDropdown('frameworks', 'Framework')}
                     <button
                         type="button"
                         className={styles.moreFilters}
+                        data-expanded={showMore}
                         onClick={() => setShowMore((previous) => !previous)}
                         aria-expanded={showMore}
+                        aria-controls="extra-signal-filters"
+                        aria-label={showMore ? 'Hide extra filters' : 'See more filters'}
                     >
-                        More filters <span aria-hidden="true">{showMore ? '−' : '+'}</span>
+                        <span className={styles.moreFilterLabels} aria-hidden="true">
+                            <span className={styles.moreLabelClosed}>See more filters</span>
+                            <span className={styles.moreLabelOpen}>Hide extra filters</span>
+                        </span>
                     </button>
-                    {showMore && additionalFacets.map(([key, label]) => facetDropdown(key, label))}
+                    <div
+                        id="extra-signal-filters"
+                        className={styles.extraFilters}
+                        data-expanded={showMore}
+                        aria-hidden={!showMore}
+                        inert={!showMore}
+                    >
+                        <div className={styles.extraFiltersInner}>
+                            {additionalFacets.map(([key, label]) => facetDropdown(key, label))}
+                        </div>
+                    </div>
+                </div>
+                <div className={styles.clearCard}>
+                    <button
+                        type="button"
+                        className={styles.clearFilters}
+                        disabled={!activeFilters}
+                        onClick={() => router.push('/signals?category=all')}
+                    >
+                        Clear filters
+                    </button>
                 </div>
             </aside>
 
             <section className={styles.results} aria-label={selectionName + ' signals'}>
                 <div className={styles.resultsHeading}>
                     <div>
-                        <span className={styles.eyebrow}>
-                            {selectionKind} / {selectionCode}
-                        </span>
                         <h2>{selectionName} Signals</h2>
                     </div>
                 </div>
@@ -243,7 +291,6 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
                         </div>
                     </>
                 )}
-                <p className={styles.footnote}>{copy.catalog.moreInfo}</p>
             </section>
         </div>
     );
