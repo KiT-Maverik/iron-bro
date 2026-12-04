@@ -48,23 +48,23 @@ export default function HomePage() {
                     <div className={styles.heroInner}>
                         <div className={styles.heroCopy}>
                             <p className={styles.muted}>{content.hero.description}</p>
-                        <div className={styles.onboardingPanel} aria-label="Get started with Iron Bro">
-                            <ol className={styles.onboardingSteps}>
-                                {content.hero.quickStart.steps.map((step) => (
-                                    <li className={styles.onboardingStep} key={step.number}>
-                                        <span className={styles.onboardingNumber}>{step.number}</span>
-                                        <strong>{step.label}</strong>
-                                    </li>
-                                ))}
-                            </ol>
-                            <div className={styles.onboardingActions}>
-                                <CopyAgentPromptButton
-                                    action={content.hero.actions.primary}
-                                    previewAction={content.hero.actions.secondary}
-                                />
+                            <div className={styles.onboardingPanel} aria-label="Get started with Iron Bro">
+                                <ol className={styles.onboardingSteps}>
+                                    {content.hero.quickStart.steps.map((step) => (
+                                        <li className={styles.onboardingStep} key={step.number}>
+                                            <span className={styles.onboardingNumber}>{step.number}</span>
+                                            <strong>{step.label}</strong>
+                                        </li>
+                                    ))}
+                                </ol>
+                                <div className={styles.onboardingActions}>
+                                    <CopyAgentPromptButton
+                                        action={content.hero.actions.primary}
+                                        previewAction={content.hero.actions.secondary}
+                                    />
+                                </div>
+                                <p className={styles.onboardingDescription}>{content.hero.quickStart.description}</p>
                             </div>
-                            <p className={styles.onboardingDescription}>{content.hero.quickStart.description}</p>
-                        </div>
                             <div className={styles.stats}>
                                 {content.hero.stats.map((stat) => (
                                     <div key={stat.label}>
