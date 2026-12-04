@@ -4,6 +4,12 @@ import { validCategory, validArea } from './categories';
 
 /** Keep the initial server prefetch in lockstep with the client catalog pagination. */
 export const CATALOG_PAGE_SIZE = 12;
+export const CATALOG_PAGE_SIZES = [4, 8, 12, 24] as const;
+export type CatalogPageSize = (typeof CATALOG_PAGE_SIZES)[number];
+
+export function catalogPageCount(totalCount: number, pageSize: CatalogPageSize): number {
+    return Math.ceil(totalCount / pageSize);
+}
 export type CatalogFilters = Omit<ListSignals_Input, 'cursor' | 'limit'>;
 export type CatalogSearchParams = Record<string, string | string[] | undefined>;
 
