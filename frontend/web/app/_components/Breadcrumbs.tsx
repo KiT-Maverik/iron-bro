@@ -28,7 +28,10 @@ export function Breadcrumbs({ items, label = 'Breadcrumb' }: BreadcrumbsProps) {
                                 {item.text}
                             </Link>
                         ) : (
-                            <span className={styles.current} aria-current={index === items.length - 1 ? 'page' : undefined}>
+                            <span
+                                className={styles.current}
+                                aria-current={index === items.length - 1 ? 'page' : undefined}
+                            >
                                 {item.text}
                             </span>
                         )}
