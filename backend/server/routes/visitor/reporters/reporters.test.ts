@@ -20,6 +20,15 @@ test('Hall of Fame list rejects invalid non-limit pagination before database acc
     }
 });
 
+test('reporter endpoints share enum-constrained pagination limit parsing', async () => {
+    const { ListReporters_Input_Schema, GetReporter_Input_Schema } = await import('@iron-bro/contracts/api');
+    const id = '11111111-1111-4111-8111-111111111111';
+    for (const limit of ['10', '50', '10000', '-1', 'invalid']) {
+        assert.equal(ListReporters_Input_Schema.parse({ limit }).limit, 8, limit);
+        assert.equal(GetReporter_Input_Schema.parse({ id, limit }).limit, 8, limit);
+    }
+});
+
 test('Hall of Fame detail rejects invalid public ID and hidden parameters', async () => {
     const path = `${apiModule.visitor}${visitorRoute.reporter.getById('not-a-uuid')}`;
     const res = await supertest(createApp()).get(path);
