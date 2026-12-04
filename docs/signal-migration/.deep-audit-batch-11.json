@@ -1,0 +1,165 @@
+{
+  "rows": [
+    {
+      "path": "db-migrations/publications/candidates/agent-02/nextjs-learn-dashboard-app-fetching-data.ts",
+      "slug": "nextjs-learn-dashboard-app-fetching-data",
+      "type": "article",
+      "title": "Next.js Learn — Fetching Data",
+      "url": "https://nextjs.org/learn/dashboard-app/fetching-data",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/openai-designing-agents-to-resist-prompt-injection.ts",
+      "slug": "openai-designing-agents-to-resist-prompt-injection",
+      "type": "article",
+      "title": "Designing AI agents to resist prompt injection",
+      "url": "https://openai.com/index/designing-agents-to-resist-prompt-injection/",
+      "year": null,
+      "authors": null,
+      "publisher": "OpenAI"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/openai-running-agents.ts",
+      "slug": "openai-running-agents",
+      "type": "article",
+      "title": "Running agents",
+      "url": "https://developers.openai.com/api/docs/guides/agents/running-agents",
+      "year": null,
+      "authors": null,
+      "publisher": "OpenAI"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/openai-agent-guardrails-approvals.ts",
+      "slug": "openai-agent-guardrails-approvals",
+      "type": "article",
+      "title": "Guardrails and human review",
+      "url": "https://developers.openai.com/api/docs/guides/agents/guardrails-approvals",
+      "year": null,
+      "authors": null,
+      "publisher": "OpenAI"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/nvidia-nemo-guardrail-types.ts",
+      "slug": "nvidia-nemo-guardrail-types",
+      "type": "article",
+      "title": "Rail types: NeMo Guardrails",
+      "url": "https://docs.nvidia.com/nemo/guardrails/latest/about-nemo-guardrails-library/rail-types",
+      "year": null,
+      "authors": null,
+      "publisher": "NVIDIA"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/owasp-authentication-cheat-sheet.ts",
+      "slug": "owasp-authentication-cheat-sheet",
+      "type": "article",
+      "title": "Authentication Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+      "year": null,
+      "authors": null,
+      "publisher": "OWASP"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/owasp-forgot-password-cheat-sheet.ts",
+      "slug": "owasp-forgot-password-cheat-sheet",
+      "type": "article",
+      "title": "Forgot Password Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html",
+      "year": null,
+      "authors": null,
+      "publisher": "OWASP"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/owasp-mass-assignment-cheat-sheet.ts",
+      "slug": "owasp-mass-assignment-cheat-sheet",
+      "type": "article",
+      "title": "Mass Assignment Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html",
+      "year": null,
+      "authors": null,
+      "publisher": "OWASP"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/planetscale-blog-what-is-n-1-query-problem-and-how-to-solve-it.ts",
+      "slug": "planetscale-blog-what-is-n-1-query-problem-and-how-to-solve-it",
+      "type": "article",
+      "title": "What is the N+1 Query Problem and How to Solve it?",
+      "url": "https://planetscale.com/blog/what-is-n-1-query-problem-and-how-to-solve-it",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/postgresql-docs-current-explicit-locking-html.ts",
+      "slug": "postgresql-docs-current-explicit-locking-html",
+      "type": "article",
+      "title": "Explicit Locking — PostgreSQL documentation",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/postgresql-docs-current-using-explain-html.ts",
+      "slug": "postgresql-docs-current-using-explain-html",
+      "type": "article",
+      "title": "Using EXPLAIN — PostgreSQL documentation",
+      "url": "https://www.postgresql.org/docs/current/using-explain.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-01/patrick-kelly-how-context-drift-impacts-ai-agents.ts",
+      "slug": "patrick-kelly-how-context-drift-impacts-ai-agents",
+      "type": "article",
+      "title": "How Context Drift Impacts Your AI Agents",
+      "url": "https://dev.to/googleai/how-context-drift-impacts-your-ai-agents-1iph",
+      "year": "2026",
+      "authors": "'Patrick Kelly'",
+      "publisher": "DEV Community (Google AI channel)"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/prisma-docs-orm-v7-prisma-client-queries-advanced-query-optimization-performance.ts",
+      "slug": "prisma-docs-orm-v7-prisma-client-queries-advanced-query-optimization-performance",
+      "type": "article",
+      "title": "Query optimization — Prisma ORM v7",
+      "url": "https://www.prisma.io/docs/orm/v7/prisma-client/queries/advanced/query-optimization-performance",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/react-learn-choosing-the-state-structure.ts",
+      "slug": "react-learn-choosing-the-state-structure",
+      "type": "article",
+      "title": "React — Choosing the State Structure",
+      "url": "https://react.dev/learn/choosing-the-state-structure",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/prisma-docs-orm-v7-prisma-client-setup-and-configuration-introduction.ts",
+      "slug": "prisma-docs-orm-v7-prisma-client-setup-and-configuration-introduction",
+      "type": "article",
+      "title": "Introduction to Prisma Client — Prisma ORM v7",
+      "url": "https://www.prisma.io/docs/orm/v7/prisma-client/setup-and-configuration/introduction",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/react-learn-keeping-components-pure.ts",
+      "slug": "react-learn-keeping-components-pure",
+      "type": "article",
+      "title": "React — Keeping Components Pure",
+      "url": "https://react.dev/learn/keeping-components-pure",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    }
+  ],
+  "errs": []
+}
