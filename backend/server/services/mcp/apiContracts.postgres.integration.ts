@@ -13,13 +13,27 @@ import {
     ListReporters_Output_Schema,
     ListSignals_Output_Schema,
     ListSignalSets_Output_Schema,
+    WebLoginExchange_Output_Schema,
+    WebLogout_Output_Schema,
+    WebMe_Output_Schema,
+    WebReviewHistory_Output_Schema,
+    WebReviewDetail_Output_Schema,
+    WebReviewComparison_Output_Schema,
+    WebReviewSharing_Output_Schema,
+    PublicReviewSummary_Output_Schema,
+    ReviewCiResults_Output_Schema,
 } from '@iron-bro/contracts/api';
+import { GetReviewProfiles_Output_Schema, GetPrivateSets_Output_Schema } from '@iron-bro/contracts/mcp';
+import { deliverReviewSignals } from './mcp.service.js';
+import { issueReviewCiToken } from './ciReviewToken.service.js';
+import { issueWebLoginCode } from '../webReviewAuth.service.js';
 import {
     Books_Table,
     ReporterProfiles_Table,
     SignalSetMembers_Table,
     SignalSets_Table,
     Signals_Table,
+    Subscriptions_Table,
     Users_Table,
 } from '@iron-bro/db/restricted';
 import { createApp } from '../../app.js';
@@ -32,6 +46,7 @@ let signalId: string;
 let setId: string;
 let bookSlug: string;
 let publicReporterId: string;
+let ownerUserId: string;
 
 before(async () => {
     const unique = randomUUID().replaceAll('-', '');
@@ -40,6 +55,14 @@ before(async () => {
         .values({ authIssuer: 'http-contract-integration', authSubject: randomUUID() })
         .returning({ id: Users_Table.id });
     if (!user) throw new Error('Could not create integration identity');
+    ownerUserId = user.id;
+    await db.insert(Subscriptions_Table).values({
+        userId: ownerUserId,
+        provider: 'integration',
+        providerSubscriptionId: randomUUID(),
+        status: 'active',
+        currentPeriodEnd: new Date(Date.now() + 86_400_000),
+    });
 
     const [profile] = await db
         .insert(ReporterProfiles_Table)
@@ -145,4 +168,89 @@ test('real HTTP reporter list/detail respect opt-in privacy and shared output sc
     assert.equal(reporter.reporter.id, publicReporterId);
     assert.ok(reporter.signals.some((signal) => signal.id === signalId));
     assert.equal(Object.hasOwn(detail.body.reporter, 'userId'), false);
+});
+
+test('authenticated browser review/auth endpoints match shared contracts and preserve owner/privacy boundaries', async () => {
+    const issued = await deliverReviewSignals(
+        { category: 'SEC', size: 1, idempotencyKey: randomUUID() },
+        ownerUserId,
+        true,
+        'new',
+    );
+    const reviewId = issued.reviewSessionId;
+    const challenge = await issueWebLoginCode({}, ownerUserId);
+    const exchange = await supertest(app).post('/api/web/auth/exchange').send({ code: challenge.code });
+    assert.equal(exchange.status, 200);
+    const login = WebLoginExchange_Output_Schema.parse(exchange.body);
+    assert.equal(Object.hasOwn(exchange.body, 'userId'), false);
+    const bearer = `Bearer ${login.token}`;
+
+    const duplicateCode = await supertest(app).post('/api/web/auth/exchange').send({ code: challenge.code });
+    assert.equal(duplicateCode.status, 401, 'one-time code cannot be replayed');
+
+    const me = await supertest(app).get('/api/web/me').set('authorization', bearer);
+    assert.equal(me.status, 200);
+    assert.deepEqual(WebMe_Output_Schema.parse(me.body), { premium: true });
+
+    const history = await supertest(app).get('/api/web/reviews?limit=50').set('authorization', bearer);
+    assert.equal(history.status, 200);
+    assert.ok(WebReviewHistory_Output_Schema.parse(history.body).reviews.some((review) => review.reviewSessionId === reviewId));
+
+    const detail = await supertest(app).get(`/api/web/reviews/${reviewId}`).set('authorization', bearer);
+    assert.equal(detail.status, 200);
+    assert.equal(WebReviewDetail_Output_Schema.parse(detail.body).review.reviewSessionId, reviewId);
+    assert.equal(Object.hasOwn(detail.body.review, 'userId'), false);
+    assert.equal(Object.hasOwn(detail.body.review, 'shareTokenHash'), false);
+
+    const amended = await supertest(app)
+        .patch(`/api/web/reviews/${reviewId}`)
+        .set('authorization', bearer)
+        .send({ name: 'Contract review', description: 'HTTP contract regression' });
+    assert.equal(amended.status, 200);
+    assert.equal(WebReviewDetail_Output_Schema.parse(amended.body).review.name, 'Contract review');
+
+    const comparison = await supertest(app)
+        .get(`/api/web/reviews/compare?left=${reviewId}&right=${reviewId}`)
+        .set('authorization', bearer);
+    assert.equal(comparison.status, 200);
+    assert.equal(WebReviewComparison_Output_Schema.parse(comparison.body).scoreDelta, null);
+
+    const profiles = await supertest(app).get('/api/web/profiles').set('authorization', bearer);
+    assert.equal(profiles.status, 200);
+    GetReviewProfiles_Output_Schema.parse(profiles.body);
+    const sets = await supertest(app).get('/api/web/private-sets').set('authorization', bearer);
+    assert.equal(sets.status, 200);
+    GetPrivateSets_Output_Schema.parse(sets.body);
+
+    const sharing = await supertest(app)
+        .post(`/api/web/reviews/${reviewId}/share`)
+        .set('authorization', bearer)
+        .send({ action: 'enable' });
+    assert.equal(sharing.status, 200);
+    const shared = WebReviewSharing_Output_Schema.parse(sharing.body);
+    assert.ok(shared.sharePath?.startsWith('/reviews/share/'));
+    const token = shared.sharePath!.split('/').at(-1)!;
+
+    const publicResponse = await supertest(app).get(`/api/reviews/share/${token}`);
+    assert.equal(publicResponse.status, 200);
+    const publicReview = PublicReviewSummary_Output_Schema.parse(publicResponse.body);
+    assert.equal(publicReview.status, 'open');
+    for (const privateField of ['reviewSessionId', 'userId', 'visibility', 'shareTokenHash', 'profileSnapshot', 'name']) {
+        assert.equal(Object.hasOwn(publicResponse.body, privateField), false, privateField);
+    }
+    const ciToken = await issueReviewCiToken({ reviewSessionId: reviewId }, ownerUserId);
+    const ciResponse = await supertest(app)
+        .get(`/api/reviews/${reviewId}/results`)
+        .set('authorization', `Bearer ${ciToken.token}`);
+    assert.equal(ciResponse.status, 200);
+    assert.equal(ReviewCiResults_Output_Schema.parse(ciResponse.body).review.reviewSessionId, reviewId);
+    assert.equal(Object.hasOwn(ciResponse.body, 'token'), false);
+
+    const unauthorized = await supertest(app).get(`/api/web/reviews/${reviewId}`);
+    assert.equal(unauthorized.status, 401);
+
+    const logout = await supertest(app).post('/api/web/auth/logout').set('authorization', bearer);
+    assert.equal(logout.status, 200);
+    assert.deepEqual(WebLogout_Output_Schema.parse(logout.body), { loggedOut: true });
+    assert.equal((await supertest(app).get('/api/web/me').set('authorization', bearer)).status, 401);
 });
