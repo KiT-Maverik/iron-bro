@@ -126,7 +126,10 @@ async function run(): Promise<void> {
         const hasNotes = allSignalPaths.includes(notesPath);
         const notes = hasNotes ? await readFile(join(root, notesPath), 'utf8') : '';
         if (hasNotes) assert.ok(notes.includes(sourcePath), `${notesPath}: original source path lost`);
-        const historicalId = raw.match(/^id:\s*([^\r\n]+)/m)?.[1]?.trim().replace(/^['"]|['"]$/g, '');
+        const historicalId = raw
+            .match(/^id:\s*([^\r\n]+)/m)?.[1]
+            ?.trim()
+            .replace(/^['"]|['"]$/g, '');
         if (strict) {
             assert.ok(hasNotes, `${path}: missing source provenance note`);
             assert.ok(historicalId && notes.includes(historicalId), `${notesPath}: historical source ID lost`);
@@ -185,7 +188,11 @@ async function run(): Promise<void> {
             consolidation.aliasesRemapped,
             'Staged publication aliases were added or lost without reconciliation',
         );
-        assert.deepEqual(editorialWarnings, [], 'Potential source content loss or orphan references need editorial review');
+        assert.deepEqual(
+            editorialWarnings,
+            [],
+            'Potential source content loss or orphan references need editorial review',
+        );
     }
     assert.equal(creatorSignals, withCreatorNotes, 'Every creator footer must have a provenance note');
     const report = {
