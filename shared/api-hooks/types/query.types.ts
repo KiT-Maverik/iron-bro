@@ -1,12 +1,12 @@
 import type { UseQueryOptions, UseQueryResult } from '@tanstack/react-query';
-import { catalogFacetKeys } from '@iron-bro/contracts/api';
+import { DEFAULT_PAGE_SIZE, catalogFacetKeys } from '@iron-bro/contracts/api';
 import type { CatalogFacetKey, GetSignal_Input, ListSignals_Input } from '@iron-bro/contracts/api';
 
 /** Canonical, deterministic cache keys for all live public signal queries. */
 export const signalQueryKeys = {
     list: (
         category: ListSignals_Input['category'],
-        limit = 20,
+        limit = DEFAULT_PAGE_SIZE,
         cursor: string | null = null,
         setId?: string,
         area?: ListSignals_Input['area'],
