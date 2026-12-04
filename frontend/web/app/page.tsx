@@ -158,7 +158,7 @@ export default function HomePage() {
                                     <span>{step.index}</span>
                                     <div className={styles.stepRule} />
                                     <h3>{step.title}</h3>
-                                    <p>{step.description}</p>
+                                    {step.description && <p>{step.description}</p>}
                                 </article>
                             ))}
                         </div>
