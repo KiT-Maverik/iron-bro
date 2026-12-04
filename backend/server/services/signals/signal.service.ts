@@ -12,7 +12,13 @@ import {
     makeListCursor,
     parseListCursor,
 } from '@iron-bro/contracts/api';
-import type { GetSignal_Input, ListSignals_Input, GetSignal_Output, ListSignals_Output, GetSignalStatistics_Output } from '@iron-bro/contracts/api';
+import type {
+    GetSignal_Input,
+    ListSignals_Input,
+    GetSignal_Output,
+    ListSignals_Output,
+    GetSignalStatistics_Output,
+} from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { signalPublicProjection, signalSummaryProjection } from './signal.projection.js';
 import { organizeSignalStatistics } from './signalStatistics.projection.js';
@@ -45,10 +51,10 @@ export async function listPublishedSignals(raw: ListSignals_Input): Promise<List
             .limit(input.limit + 1);
         const more = rows.length > input.limit;
         const signals = rows.slice(0, input.limit);
-        const result = ({
+        const result = {
             signals,
             nextCursor: more && signals.length ? makeListCursor(signals[signals.length - 1]!, input) : null,
-        } satisfies ListSignals_Output);
+        } satisfies ListSignals_Output;
         if (input.setId) {
             // Unknown public set IDs still return an empty list, not an FK error.
             const [set] = await tx
@@ -80,7 +86,7 @@ export async function getPublishedSignal(raw: GetSignal_Input): Promise<GetSigna
         .limit(1);
     if (!signal) return null;
     const statistics = organizeSignalStatistics(await loadPublicSignalStatisticBuckets(id));
-    return ({ ...signal, statistics } satisfies GetSignal_Output);
+    return { ...signal, statistics } satisfies GetSignal_Output;
 }
 
 // Minimum global reporting volume and bucket frequency for public read access.
@@ -101,11 +107,11 @@ async function loadPublicSignalStatisticBuckets(id: string): Promise<GetSignalSt
     const total = rows
         .filter((row) => row.parameter === 'delivery' && row.value === 'served')
         .reduce((count, row) => count + row.count, 0);
-    return ({
+    return {
         signalId: id,
         available: total >= MIN_PUBLIC_DELIVERIES,
         buckets: total >= MIN_PUBLIC_DELIVERIES ? rows.filter((row) => row.count >= MIN_PUBLIC_BUCKET_COUNT) : [],
-    } satisfies GetSignalStatistics_Output);
+    } satisfies GetSignalStatistics_Output;
 }
 
 export async function getPublishedSignalStatistics(raw: { id: string }) {

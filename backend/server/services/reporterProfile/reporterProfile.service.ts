@@ -2,9 +2,7 @@ import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { ReporterProfiles_Table, Users_Table } from '@iron-bro/db/restricted';
 import { SignalReporter_Schema } from '@iron-bro/db/safe';
-import {
-    ReporterProfileApi_UpdateRequest_Schema,
-} from '@iron-bro/contracts/api';
+import { ReporterProfileApi_UpdateRequest_Schema } from '@iron-bro/contracts/api';
 import type { ReporterProfileApi_Response, ReporterProfileApi_GetResponse } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
@@ -47,7 +45,7 @@ export async function getOwnReporterProfile(userId: string): Promise<ReporterPro
         .from(ReporterProfiles_Table)
         .where(eq(ReporterProfiles_Table.userId, userId))
         .limit(1);
-    return ({ exists: Boolean(profile), profile: profile ?? null } satisfies ReporterProfileApi_GetResponse);
+    return { exists: Boolean(profile), profile: profile ?? null } satisfies ReporterProfileApi_GetResponse;
 }
 
 export async function createOwnReporterProfile(raw: unknown, userId: string): Promise<ReporterProfileApi_Response> {
@@ -60,7 +58,7 @@ export async function createOwnReporterProfile(raw: unknown, userId: string): Pr
         .returning(profileColumns);
     if (!created)
         throw new McpHttpError(409, 'REPORTER_PROFILE_EXISTS', 'A reporter profile already exists; update it instead');
-    return (created satisfies ReporterProfileApi_Response);
+    return created satisfies ReporterProfileApi_Response;
 }
 
 export async function updateOwnReporterProfile(raw: unknown, userId: string): Promise<ReporterProfileApi_Response> {
@@ -73,5 +71,5 @@ export async function updateOwnReporterProfile(raw: unknown, userId: string): Pr
         .where(eq(ReporterProfiles_Table.userId, userId))
         .returning(profileColumns);
     if (!updated) throw new McpHttpError(404, 'REPORTER_PROFILE_NOT_FOUND', 'Create a reporter profile first');
-    return (updated satisfies ReporterProfileApi_Response);
+    return updated satisfies ReporterProfileApi_Response;
 }

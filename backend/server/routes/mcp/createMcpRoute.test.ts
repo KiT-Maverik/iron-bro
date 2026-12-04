@@ -3,7 +3,11 @@ import { test } from 'node:test';
 import express from 'express';
 import supertest from 'supertest';
 import { mcpApiBase, mcpApiRoutes } from '@iron-bro/api/mcp';
-import { GetSetsApi_Request_Schema, GetSetsApi_Response_Schema, type GetSetsApi_Response } from '@iron-bro/contracts/api';
+import {
+    GetSetsApi_Request_Schema,
+    GetSetsApi_Response_Schema,
+    type GetSetsApi_Response,
+} from '@iron-bro/contracts/api';
 import { createMcpRoute } from './createMcpRoute.js';
 
 function buildContractProbe() {
@@ -13,9 +17,15 @@ function buildContractProbe() {
     // HTTP adapter; schema validation here is in the TEST, not the hot path.
     app.use(
         mcpApiBase,
-        createMcpRoute(mcpApiRoutes.getSets, GetSetsApi_Request_Schema, GetSetsApi_Response_Schema, async () => ({
-            sets: [],
-        } satisfies GetSetsApi_Response)),
+        createMcpRoute(
+            mcpApiRoutes.getSets,
+            GetSetsApi_Request_Schema,
+            GetSetsApi_Response_Schema,
+            async () =>
+                ({
+                    sets: [],
+                }) satisfies GetSetsApi_Response,
+        ),
     );
     return app;
 }

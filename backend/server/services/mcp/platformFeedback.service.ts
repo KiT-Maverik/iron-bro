@@ -108,5 +108,5 @@ export async function submitPlatformFeedback(raw: unknown, userId: string): Prom
         return { feedbackId: created.id, status: 'accepted' as const, deduplicated: false };
     });
 
-    return (receipt satisfies SubmitFeedback_Output);
+    return receipt satisfies SubmitFeedback_Output;
 }

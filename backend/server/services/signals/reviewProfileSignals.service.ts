@@ -17,7 +17,10 @@ import { buildSignalPredicates } from '../mcp/signalPredicates.js';
 import { signalSummaryProjection } from './signal.projection.js';
 
 /** Protected, read-only catalog search using the same canonical Review Profile resolution as delivery. */
-export async function listReviewProfileSignals(raw: McpSignalQuery, userId: string): Promise<SearchReviewProfileSignals_Output> {
+export async function listReviewProfileSignals(
+    raw: McpSignalQuery,
+    userId: string,
+): Promise<SearchReviewProfileSignals_Output> {
     const input = McpSignalQuery_Schema.parse(raw);
     let savedProfile: typeof ReviewProfiles_Table.$inferSelect | undefined;
     if (input.reviewProfileId) {
@@ -89,9 +92,9 @@ export async function listReviewProfileSignals(raw: McpSignalQuery, userId: stri
     const { signals, pagination } = createSignalPage(filters, rows, 0);
     const { cursor: _cursor, ...expanded } = effective;
     // No signal_deliveries, review_checks or delivery/statistics counter writes here.
-    return ({
+    return {
         signals,
         nextCursor: pagination.nextCursor,
         ...(includeEffectiveFilters ? { effectiveFilters: expanded } : {}),
-    } satisfies SearchReviewProfileSignals_Output);
+    } satisfies SearchReviewProfileSignals_Output;
 }

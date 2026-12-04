@@ -1,10 +1,12 @@
 import { and, asc, count, countDistinct, desc, eq } from 'drizzle-orm';
 import { ReporterProfiles_Table, Signals_Table } from '@iron-bro/db/restricted';
-import {
-    GetReporter_Input_Schema,
-    ListReporters_Input_Schema,
+import { GetReporter_Input_Schema, ListReporters_Input_Schema } from '@iron-bro/contracts/api';
+import type {
+    GetReporter_Input,
+    ListReporters_Input,
+    GetReporter_Output,
+    ListReporters_Output,
 } from '@iron-bro/contracts/api';
-import type { GetReporter_Input, ListReporters_Input, GetReporter_Output, ListReporters_Output } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { signalSummaryProjection } from '../signals/signal.projection.js';
 
@@ -48,11 +50,11 @@ export async function listPublicReporters(raw: ListReporters_Input): Promise<Lis
         .limit(input.limit + 1)
         .offset(input.offset);
     const hasMore = reporters.length > input.limit;
-    return ({
+    return {
         reporters: reporters.slice(0, input.limit),
         total: totals?.total ?? 0,
         hasMore,
-    } satisfies ListReporters_Output);
+    } satisfies ListReporters_Output;
 }
 
 /** Non-consenting and unpublished profiles are indistinguishable from missing profiles. */
@@ -86,7 +88,7 @@ export async function getPublicReporter(raw: GetReporter_Input): Promise<GetRepo
 
     // Enumerate the public projection rather than spreading an internal row.
     // A user/account identifier must never be serializable into this response.
-    return ({
+    return {
         reporter: {
             id: profile.id,
             firstName: profile.firstName,
@@ -96,5 +98,5 @@ export async function getPublicReporter(raw: GetReporter_Input): Promise<GetRepo
         },
         signals: rows.slice(0, input.limit),
         hasMore: rows.length > input.limit,
-    } satisfies GetReporter_Output);
+    } satisfies GetReporter_Output;
 }

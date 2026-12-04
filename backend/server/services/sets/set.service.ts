@@ -14,5 +14,5 @@ export async function listSignalSets(): Promise<ListSignalSets_Output> {
         })
         .from(SignalSets_Table)
         .orderBy(asc(SignalSets_Table.name), asc(SignalSets_Table.id));
-    return ({ sets } satisfies ListSignalSets_Output);
+    return { sets } satisfies ListSignalSets_Output;
 }

@@ -10,7 +10,10 @@ import { requireActivePremium } from './reviewProfile.service.js';
 
 const tokenPattern = /^ibci_[a-f0-9]{64}$/;
 
-export async function issueReviewCiToken(input: { reviewSessionId: string; expiresInDays?: number }, userId: string): Promise<CreateReviewCiToken_Output> {
+export async function issueReviewCiToken(
+    input: { reviewSessionId: string; expiresInDays?: number },
+    userId: string,
+): Promise<CreateReviewCiToken_Output> {
     // CI Quality Gate tokens are Premium-only, enforced at the service boundary.
     await requireActivePremium(userId);
     await getReviewSession({ reviewSessionId: input.reviewSessionId }, userId);
@@ -34,7 +37,10 @@ export async function issueReviewCiToken(input: { reviewSessionId: string; expir
     } satisfies CreateReviewCiToken_Output;
 }
 
-export async function revokeReviewCiToken(input: { tokenId: string }, userId: string): Promise<RevokeReviewCiToken_Output> {
+export async function revokeReviewCiToken(
+    input: { tokenId: string },
+    userId: string,
+): Promise<RevokeReviewCiToken_Output> {
     const [updated] = await db
         .update(ReviewCiTokens_Table)
         .set({ revokedAt: new Date() })
@@ -44,7 +50,10 @@ export async function revokeReviewCiToken(input: { tokenId: string }, userId: st
     return { revoked: true } satisfies RevokeReviewCiToken_Output;
 }
 
-export async function getAuthenticatedCiResults(token: string, reviewSessionId: string): Promise<ReviewCiResults_Output> {
+export async function getAuthenticatedCiResults(
+    token: string,
+    reviewSessionId: string,
+): Promise<ReviewCiResults_Output> {
     if (!tokenPattern.test(token)) throw new McpHttpError(401, 'UNAUTHORIZED', 'Invalid review access token');
     const digest = createHash('sha256').update(token).digest('hex');
     const [record] = await db

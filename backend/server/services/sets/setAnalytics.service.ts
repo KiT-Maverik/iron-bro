@@ -62,7 +62,7 @@ export async function getSignalSetAnalytics(setId: string): Promise<GetSignalSet
             ? Math.round((20 * total.confirmed) / total.decided) / 20
             : null;
 
-    return ({
+    return {
         setId,
         available,
         setPageRequests: (pageCounter?.count ?? 0) >= MIN_PUBLIC_CHECKS ? (pageCounter?.count ?? 0) : null,
@@ -72,5 +72,5 @@ export async function getSignalSetAnalytics(setId: string): Promise<GetSignalSet
         confirmed: expose(total.confirmed),
         falsePositive: expose(total.falsePositive),
         confirmationRate: rate,
-    } satisfies GetSignalSetAnalytics_Output);
+    } satisfies GetSignalSetAnalytics_Output;
 }

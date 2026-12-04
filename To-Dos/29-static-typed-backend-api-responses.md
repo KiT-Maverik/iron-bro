@@ -7,10 +7,11 @@
 Remove **per-request runtime Zod parsing of successfully constructed outbound API responses on the backend**. Every backend success response must instead be statically type-checked by TypeScript against **the same canonical output type from `@iron-bro/contracts` that the frontend/API client consumes**.
 
 **Asymmetry is intentional:**
+
 - **Inbound, untrusted requests: ALWAYS validate at runtime** using `.parse()` or `.safeParse()` (query parameters, request body, route parameters, authorization-related input, MCP tool input). Do not regress this.
 - **Outbound, server-constructed successful responses: DO NOT run `Output_Schema.parse(...)`/`.safeParse(...)` per request** solely to validate/transform the response. Type-check the constructed object at build time using `Output` types and TypeScript.
-- **Frontend/client receiving remote HTTP JSON: KEEP runtime validation** via shared Zod response schemas (the HTTP boundary remains untrusted). This task removes redundant server-side *output* parsing, not client-side validation, schema definitions, or test validation.
-- Schema parsing used for *other* legitimate trust boundaries (e.g. decoded external content, persisted arbitrary JSON, configuration) is **not** automatically outbound-response parsing. Audit and classify rather than blanket replace.
+- **Frontend/client receiving remote HTTP JSON: KEEP runtime validation** via shared Zod response schemas (the HTTP boundary remains untrusted). This task removes redundant server-side _output_ parsing, not client-side validation, schema definitions, or test validation.
+- Schema parsing used for _other_ legitimate trust boundaries (e.g. decoded external content, persisted arbitrary JSON, configuration) is **not** automatically outbound-response parsing. Audit and classify rather than blanket replace.
 
 ## Canonical contract architecture
 
@@ -81,7 +82,7 @@ Where a DB field type differs from the public contract (nullable values, JSON, n
 - Verify representative successful responses for public catalog, signal detail, books, reporters and relevant MCP routes; also verify input-validation failures and error/status behaviors.
 - Ensure backend no longer executes `*_Output_Schema.parse` for successful outbound responses in the hot path, including hidden utility/helper paths; document legitimate exceptions for non-output trust-boundary validation.
 - Full repo typecheck, lint, tests, production builds and existing PostgreSQL integration checks must pass. Add/extend the test suite where existing coverage of **successful** route responses is missing.
-- Keep client-side runtime Zod parsing intact; the error we saw on the catalog was due to an *independently running older backend* that did not return newly required `totalCount`. Static typing will catch same-source mismatch at compile time, but **cannot by itself guarantee compatibility with deployed old backend versions**. Include rollout/backward-compatibility considerations in PR notes; do not weaken canonical strict output contracts as a substitute for coordinated deployment.
+- Keep client-side runtime Zod parsing intact; the error we saw on the catalog was due to an _independently running older backend_ that did not return newly required `totalCount`. Static typing will catch same-source mismatch at compile time, but **cannot by itself guarantee compatibility with deployed old backend versions**. Include rollout/backward-compatibility considerations in PR notes; do not weaken canonical strict output contracts as a substitute for coordinated deployment.
 
 ## Acceptance criteria
 

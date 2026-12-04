@@ -16,7 +16,7 @@ const summary = {
 /** Public, read-only bibliographic listing; no review-session side effects. */
 export async function listBooks(): Promise<ListBooks_Output> {
     const books = await db.select(summary).from(Books_Table).orderBy(asc(Books_Table.title), asc(Books_Table.id));
-    return ({ books } satisfies ListBooks_Output);
+    return { books } satisfies ListBooks_Output;
 }
 
 export async function getBook(slug: string): Promise<GetBook_Output | null> {

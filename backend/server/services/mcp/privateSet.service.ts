@@ -1,9 +1,14 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { PrivateSignalSets_Table, PrivateSignalSetMembers_Table, Signals_Table } from '@iron-bro/db/restricted';
-import {
-    SavePrivateSet_Input_Schema,
+import { SavePrivateSet_Input_Schema } from '@iron-bro/contracts/mcp';
+import type {
+    GetPrivateSets_Input,
+    SavePrivateSet_Input,
+    DeletePrivateSet_Input,
+    GetPrivateSets_Output,
+    SavePrivateSet_Output,
+    DeletePrivateSet_Output,
 } from '@iron-bro/contracts/mcp';
-import type { GetPrivateSets_Input, SavePrivateSet_Input, DeletePrivateSet_Input, GetPrivateSets_Output, SavePrivateSet_Output, DeletePrivateSet_Output } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { requireActivePremium } from './reviewProfile.service.js';
@@ -31,20 +36,20 @@ export async function getPrivateSets(input: GetPrivateSets_Input, userId: string
         )
         .orderBy(PrivateSignalSets_Table.name);
     if (input.setId && !rows.length) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Private set not found');
-    if (!input.setId) return ({ sets: rows.map((row) => projection(row)) } satisfies GetPrivateSets_Output);
+    if (!input.setId) return { sets: rows.map((row) => projection(row)) } satisfies GetPrivateSets_Output;
     const members = await db
         .select({ signalId: PrivateSignalSetMembers_Table.signalId })
         .from(PrivateSignalSetMembers_Table)
         .where(eq(PrivateSignalSetMembers_Table.setId, input.setId))
         .orderBy(PrivateSignalSetMembers_Table.signalId);
-    return ({
+    return {
         sets: [
             projection(
                 rows[0]!,
                 members.map((item) => item.signalId),
             ),
         ],
-    } satisfies GetPrivateSets_Output);
+    } satisfies GetPrivateSets_Output;
 }
 export async function savePrivateSet(raw: SavePrivateSet_Input, userId: string): Promise<SavePrivateSet_Output> {
     const input = SavePrivateSet_Input_Schema.parse(raw);
@@ -99,10 +104,13 @@ export async function savePrivateSet(raw: SavePrivateSet_Input, userId: string):
             await tx
                 .insert(PrivateSignalSetMembers_Table)
                 .values(unique.map((signalId) => ({ setId: saved.id, signalId })));
-        return ({ set: { ...projection(saved), signalIds: [...unique].sort() } } satisfies SavePrivateSet_Output);
+        return { set: { ...projection(saved), signalIds: [...unique].sort() } } satisfies SavePrivateSet_Output;
     });
 }
-export async function deletePrivateSet(input: DeletePrivateSet_Input, userId: string): Promise<DeletePrivateSet_Output> {
+export async function deletePrivateSet(
+    input: DeletePrivateSet_Input,
+    userId: string,
+): Promise<DeletePrivateSet_Output> {
     await requireActivePremium(userId);
     const [deleted] = await db
         .delete(PrivateSignalSets_Table)

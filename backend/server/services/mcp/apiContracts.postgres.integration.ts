@@ -99,23 +99,17 @@ after(async () => {
 });
 
 test('real HTTP signal index/detail/statistics and set responses match canonical output schemas', async () => {
-    const index = await supertest(app).get(
-        `${apiModule.visitor}${visitorRoute.signal.index}?category=SEC`,
-    );
+    const index = await supertest(app).get(`${apiModule.visitor}${visitorRoute.signal.index}?category=SEC`);
     assert.equal(index.status, 200);
     const page = ListSignals_Output_Schema.parse(index.body);
     assert.ok(page.signals.some((signal) => signal.id === signalId));
 
-    const detail = await supertest(app).get(
-        `${apiModule.visitor}${visitorRoute.signal.getById(signalId)}`,
-    );
+    const detail = await supertest(app).get(`${apiModule.visitor}${visitorRoute.signal.getById(signalId)}`);
     assert.equal(detail.status, 200);
     assert.equal(GetSignal_Output_Schema.parse(detail.body).id, signalId);
     assert.equal(Object.hasOwn(detail.body, 'reporterUserId'), false);
 
-    const statistics = await supertest(app).get(
-        `${apiModule.visitor}${visitorRoute.signal.statistics(signalId)}`,
-    );
+    const statistics = await supertest(app).get(`${apiModule.visitor}${visitorRoute.signal.statistics(signalId)}`);
     assert.equal(statistics.status, 200);
     assert.equal(GetSignalStatistics_Output_Schema.parse(statistics.body).signalId, signalId);
 
@@ -133,9 +127,7 @@ test('real HTTP book index/detail conform to shared schemas, without persistence
     assert.equal(index.status, 200);
     assert.ok(ListBooks_Output_Schema.parse(index.body).books.some((book) => book.slug === bookSlug));
 
-    const detail = await supertest(app).get(
-        `${apiModule.visitor}${visitorRoute.book.getBySlug(bookSlug)}`,
-    );
+    const detail = await supertest(app).get(`${apiModule.visitor}${visitorRoute.book.getBySlug(bookSlug)}`);
     assert.equal(detail.status, 200);
     assert.equal(GetBook_Output_Schema.parse(detail.body).slug, bookSlug);
     assert.equal(Object.hasOwn(detail.body, 'createdAt'), false);
@@ -147,9 +139,7 @@ test('real HTTP reporter list/detail respect opt-in privacy and shared output sc
     const reporters = ListReporters_Output_Schema.parse(index.body);
     assert.ok(reporters.reporters.some((reporter) => reporter.id === publicReporterId));
 
-    const detail = await supertest(app).get(
-        `${apiModule.visitor}${visitorRoute.reporter.getById(publicReporterId)}`,
-    );
+    const detail = await supertest(app).get(`${apiModule.visitor}${visitorRoute.reporter.getById(publicReporterId)}`);
     assert.equal(detail.status, 200);
     const reporter = GetReporter_Output_Schema.parse(detail.body);
     assert.equal(reporter.reporter.id, publicReporterId);

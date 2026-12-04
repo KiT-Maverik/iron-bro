@@ -16,7 +16,7 @@ export async function getSignalSet(id: string): Promise<GetSignalSet_Output | nu
         .where(eq(SignalSetMembers_Table.setId, id))
         .orderBy(asc(Signals_Table.name), asc(Signals_Table.id));
     const { areas, categories } = deriveSignalSetCoverage(signals);
-    return ({
+    return {
         id: set.id,
         slug: set.slug,
         name: set.name,
@@ -25,5 +25,5 @@ export async function getSignalSet(id: string): Promise<GetSignalSet_Output | nu
         categories,
         areas,
         signals,
-    } satisfies GetSignalSet_Output);
+    } satisfies GetSignalSet_Output;
 }

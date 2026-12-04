@@ -49,23 +49,24 @@ const metadataSchema = z
     .strict();
 const sharingSchema = z.object({ action: z.enum(['enable', 'rotate', 'disable']) }).strict();
 
-const endpoint = <Output>(operation: (req: WebAuthenticatedRequest) => Promise<Output>) =>
+const endpoint =
+    <Output>(operation: (req: WebAuthenticatedRequest) => Promise<Output>) =>
     async (req: WebAuthenticatedRequest, res: Response) => {
-    res.set('Cache-Control', 'private, no-store');
-    res.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
-    try {
-        res.json(await operation(req));
-    } catch (error) {
-        if (error instanceof z.ZodError) {
-            res.status(400).json({ code: 'INVALID_ARGUMENTS', message: 'Invalid review request' });
-        } else if (error instanceof McpHttpError) {
-            res.status(error.status).json({ code: error.code, message: error.message });
-        } else {
-            console.error('Authenticated review API failed');
-            res.status(500).json({ code: 'INTERNAL_ERROR', message: 'Review service unavailable' });
+        res.set('Cache-Control', 'private, no-store');
+        res.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+        try {
+            res.json(await operation(req));
+        } catch (error) {
+            if (error instanceof z.ZodError) {
+                res.status(400).json({ code: 'INVALID_ARGUMENTS', message: 'Invalid review request' });
+            } else if (error instanceof McpHttpError) {
+                res.status(error.status).json({ code: error.code, message: error.message });
+            } else {
+                console.error('Authenticated review API failed');
+                res.status(500).json({ code: 'INTERNAL_ERROR', message: 'Review service unavailable' });
+            }
         }
-    }
-};
+    };
 const auth = (req: WebAuthenticatedRequest) => req.webUserId!;
 
 /** Authenticated HTTP signal-index variant. POST carries nested array/XOR facets as JSON. */
@@ -77,9 +78,12 @@ webReviewsRouter.post(
 );
 webReviewsRouter.get(
     '/api/web/me',
-    endpoint(async (req) => ({
-        premium: await hasActivePremium(auth(req)),
-    } satisfies WebMe_Output)),
+    endpoint(
+        async (req) =>
+            ({
+                premium: await hasActivePremium(auth(req)),
+            }) satisfies WebMe_Output,
+    ),
 );
 webReviewsRouter.get(
     '/api/web/reviews',
