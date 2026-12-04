@@ -1,0 +1,165 @@
+{
+  "rows": [
+    {
+      "path": "db-migrations/publications/candidates/agent-02/angular-best-practices-slow-computations.ts",
+      "slug": "angular-best-practices-slow-computations",
+      "type": "article",
+      "title": "Angular — Slow computations",
+      "url": "https://angular.dev/best-practices/slow-computations",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/angular-best-practices-zone-pollution.ts",
+      "slug": "angular-best-practices-zone-pollution",
+      "type": "article",
+      "title": "Angular — Resolving zone pollution",
+      "url": "https://angular.dev/best-practices/zone-pollution",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/angular-best-practices-security.ts",
+      "slug": "angular-best-practices-security",
+      "type": "article",
+      "title": "Angular — Security: Direct use of the DOM APIs and explicit sanitization calls",
+      "url": "https://angular.dev/best-practices/security",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/angular-guide-hydration.ts",
+      "slug": "angular-guide-hydration",
+      "type": "article",
+      "title": "Angular — Hydration",
+      "url": "https://angular.dev/guide/hydration",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/angular-ecosystem-rxjs-interop-take-until-destroyed.ts",
+      "slug": "angular-ecosystem-rxjs-interop-take-until-destroyed",
+      "type": "article",
+      "title": "Angular — Unsubscribing with takeUntilDestroyed",
+      "url": "https://angular.dev/ecosystem/rxjs-interop/take-until-destroyed",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/angular-guide-signals-effect.ts",
+      "slug": "angular-guide-signals-effect",
+      "type": "article",
+      "title": "Angular — Side effects for non-reactive APIs",
+      "url": "https://angular.dev/guide/signals/effect",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/antfu-posts-composable-vue-vueday-2021.ts",
+      "slug": "antfu-posts-composable-vue-vueday-2021",
+      "type": "article",
+      "title": "Anthony Fu — Composable Vue (VueDay 2021)",
+      "url": "https://antfu.me/posts/composable-vue-vueday-2021",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-01/anthropic-effective-context-engineering-for-ai-agents.ts",
+      "slug": "anthropic-effective-context-engineering-for-ai-agents",
+      "type": "article",
+      "title": "Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+      "year": "2025",
+      "authors": null,
+      "publisher": "Anthropic"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/angular-guide-templates-control-flow.ts",
+      "slug": "angular-guide-templates-control-flow",
+      "type": "article",
+      "title": "Angular — Control flow",
+      "url": "https://angular.dev/guide/templates/control-flow",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/anthropic-research-writing-tools-for-agents.ts",
+      "slug": "anthropic-research-writing-tools-for-agents",
+      "type": "article",
+      "title": "Anthropic — Writing effective tools for AI agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/anthropic-effective-harnesses-long-running-agents.ts",
+      "slug": "anthropic-effective-harnesses-long-running-agents",
+      "type": "article",
+      "title": "Effective harnesses for long-running agents",
+      "url": "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents",
+      "year": null,
+      "authors": null,
+      "publisher": "Anthropic"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-08/article-aietalks-talks-i-let-agents-refactor-my-codebase-for-3-weeks-then-i-read-the-code.ts",
+      "slug": "article-aietalks-talks-i-let-agents-refactor-my-codebase-for-3-weeks-then-i-read-the-code",
+      "type": "article",
+      "title": "Third-party detailed recap of the talk",
+      "url": "https://aietalks.com/talks/i-let-agents-refactor-my-codebase-for-3-weeks-then-i-read-the-code",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-08/article-airbnb-infrastructure-accelerating-large-scale-test-migration-with-llms.ts",
+      "slug": "article-airbnb-infrastructure-accelerating-large-scale-test-migration-with-llms",
+      "type": "article",
+      "title": "Accelerating large-scale test migration with LLMs",
+      "url": "https://airbnb.tech/infrastructure/accelerating-large-scale-test-migration-with-llms/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-08/article-atspotify-06-encoding-your-domain-expert-the-context-layer-behind-spotifys-data-assistant.ts",
+      "slug": "article-atspotify-06-encoding-your-domain-expert-the-context-layer-behind-spotifys-data-assistant",
+      "type": "article",
+      "title": "Encoding Your Domain Expert: The Context Layer Behind Spotify's Data Assistant",
+      "url": "https://engineering.atspotify.com/2026/06/encoding-your-domain-expert-the-context-layer-behind-spotifys-data-assistant",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-08/article-atspotify-4-background-coding-agents-dataset-migrations-honk-part-4.ts",
+      "slug": "article-atspotify-4-background-coding-agents-dataset-migrations-honk-part-4",
+      "type": "article",
+      "title": "Background Coding Agents: Supercharging Downstream Consumer Dataset Migrations (Honk, Part 4)",
+      "url": "https://engineering.atspotify.com/2026/4/background-coding-agents-dataset-migrations-honk-part-4",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-08/article-cloudflare-ai-code-review.ts",
+      "slug": "article-cloudflare-ai-code-review",
+      "type": "article",
+      "title": "Orchestrating AI Code Review at scale",
+      "url": "https://blog.cloudflare.com/ai-code-review/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    }
+  ],
+  "errs": []
+}
