@@ -13,8 +13,33 @@
     letter-spacing: 0.14em;
 }
 .intro {
-    max-width: 810px;
+    max-width: 100%;
     margin-bottom: 60px;
+}
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    flex-wrap: wrap;
+    color: #c2fa89;
+    font: 700 11px/1.55 ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.1em;
+}
+.breadcrumb a {
+    text-decoration: none;
+    color: #c2fa89;
+}
+.breadcrumb a:hover,
+.breadcrumb a:focus-visible {
+    text-decoration: underline;
+}
+.breadcrumb > span:last-child {
+    color: #cddacb;
+}
+.intro h1 {
+    font-size: clamp(36px, 5.5vw, 74px);
+    text-wrap: balance;
+    overflow-wrap: break-word;
 }
 .intro h1,
 .detailHeader h1 {
@@ -55,12 +80,7 @@
     font-size: 15px;
     margin: 0;
     letter-spacing: -0.02em;
-}
-.sidebarHeader p {
-    font-size: 12px;
-    color: #9aaca0;
-    line-height: 1.6;
-    margin: 0;
+    text-align: center;
 }
 .filters {
     display: grid;
@@ -71,46 +91,158 @@
     display: grid;
     gap: 8px;
 }
-.filterField > span {
+.filterField > span:first-child {
     font-size: 11px;
     font-weight: 700;
     color: #bacdbb;
+    text-align: center;
+}
+.selectShell {
+    position: relative;
+    display: block;
 }
 .filterField select {
+    appearance: none;
     width: 100%;
     min-width: 0;
-    padding: 11px 10px;
-    border: 1px solid rgba(211, 230, 216, 0.28);
-    border-radius: 5px;
+    min-height: 44px;
+    padding: 11px 41px 11px 13px;
+    border: 1px solid rgba(194, 250, 137, 0.28);
+    border-radius: 7px;
     color: #e7f2e3;
-    background: #192623;
-    font:
-        12px ui-monospace,
-        Menlo,
-        Consolas,
-        monospace;
+    background: linear-gradient(180deg, #20312b 0%, #17241f 100%);
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.035);
+    font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace;
     cursor: pointer;
+    transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
 }
-.filterField select:hover,
+.filterField select option {
+    color: #ecf4e9;
+    background: #192623;
+}
+.filterField select:hover {
+    border-color: #a3d67f;
+    background: #24382e;
+}
 .filterField select:focus-visible {
     border-color: #c2fa89;
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+.selectChevron {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    width: 17px;
+    height: 17px;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: #c2fa89;
 }
 .moreFilters {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 9px 0;
-    border: 0;
-    border-top: 1px solid rgba(211, 230, 216, 0.13);
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 43px;
+    margin-top: 2px;
+    padding: 12px 9px;
+    border: 1px solid rgba(194, 250, 137, 0.17);
+    border-radius: 6px;
     background: transparent;
     color: #c2fa89;
-    text-align: left;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+.moreFilters:hover,
+.moreFilters:focus-visible {
+    background: rgba(194, 250, 137, 0.13);
+    border-color: rgba(194, 250, 137, 0.5);
+    color: #e4ffbd;
+}
+.moreFilters:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+.moreFilterLabels {
+    display: grid;
+    place-items: center;
+    width: 100%;
+}
+.moreLabelClosed,
+.moreLabelOpen {
+    grid-area: 1 / 1;
+    transition: opacity 190ms ease, transform 190ms ease;
+}
+.moreLabelClosed {
+    opacity: 1;
+    transform: translateY(0);
+}
+.moreLabelOpen {
+    opacity: 0;
+    transform: translateY(5px);
+}
+.moreFilters[data-expanded='true'] .moreLabelClosed {
+    opacity: 0;
+    transform: translateY(-5px);
+}
+.moreFilters[data-expanded='true'] .moreLabelOpen {
+    opacity: 1;
+    transform: translateY(0);
+}
+.extraFilters {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition: grid-template-rows 300ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 220ms ease, transform 300ms ease;
+}
+.extraFilters[data-expanded='true'] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+.extraFiltersInner {
+    display: grid;
+    gap: 17px;
+    min-height: 0;
+    overflow: hidden;
+}
+.clearCard {
+    padding: 15px 18px 18px;
+    border-top: 1px solid rgba(211, 230, 216, 0.15);
+    background: rgba(7, 14, 15, 0.22);
+}
+.clearFilters {
+    display: block;
+    width: 100%;
+    min-height: 41px;
+    padding: 10px 15px;
+    border: 1px solid rgba(194, 250, 137, 0.45);
+    border-radius: 6px;
+    background: rgba(194, 250, 137, 0.1);
+    color: #c2fa89;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease;
 }
-.moreFilters:hover {
-    color: #e3ffbd;
+.clearFilters:hover:not(:disabled),
+.clearFilters:focus-visible:not(:disabled) {
+    background: rgba(194, 250, 137, 0.2);
+    border-color: #c2fa89;
+}
+.clearFilters:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+.clearFilters:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
 }
 .results {
     min-width: 0;
@@ -119,18 +251,13 @@
     margin: 0 0 24px;
     padding-bottom: 27px;
     border-bottom: 1px solid rgba(211, 230, 216, 0.16);
+    text-align: center;
 }
 .resultsHeading h2 {
     font-size: clamp(26px, 3.1vw, 39px);
     letter-spacing: -0.06em;
     line-height: 1.15;
-    margin: 12px 0 0;
-}
-.resultsHeading > p {
-    font-size: 12px;
-    line-height: 1.75;
     margin: 0;
-    color: #a2b3a4;
 }
 .signalList {
     display: grid;
@@ -306,12 +433,6 @@
 .pagination button:disabled {
     cursor: not-allowed;
     opacity: 0.42;
-}
-.footnote {
-    font-size: 12px;
-    line-height: 1.7;
-    color: #809588;
-    margin: 27px 0 0;
 }
 .detailPage {
     max-width: 1120px;
@@ -669,6 +790,17 @@
 }
 @media (prefers-reduced-motion: reduce) {
     .statisticsTrack span {
+        transition: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .extraFilters,
+    .moreLabelClosed,
+    .moreLabelOpen,
+    .moreFilters,
+    .filterField select,
+    .clearFilters {
         transition: none;
     }
 }
