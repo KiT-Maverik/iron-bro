@@ -5,7 +5,7 @@ import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
 import { PageHeader } from '../_components/PageHeader';
 import { signalsPageContent } from '../../content/signals.content';
-import { browserMocksEnabled, serverCatalogOptions } from '../../seo/serverCatalog';
+import { browserMocksEnabled, serverCatalogListOptions, serverCatalogOptions } from '../../seo/serverCatalog';
 import { getSiteOrigin } from '../../seo/siteOrigin';
 import { SignalCatalog } from './_components/SignalCatalog';
 import { CATALOG_PAGE_SIZE, resolveCatalogFilters, catalogSearchQuery } from './_utils/catalog';
@@ -46,7 +46,7 @@ export default async function SignalsPage({ searchParams }: PageProps) {
     if (!browserMocksEnabled) {
         const queryClient = createApiQueryClient();
         const listInput = { ...filters, limit: CATALOG_PAGE_SIZE };
-        await queryClient.fetchQuery({ ...publicQueryOptions.signals(listInput, serverCatalogOptions), retry: false });
+        await queryClient.fetchQuery({ ...publicQueryOptions.signals(listInput, serverCatalogListOptions), retry: false });
         if (filters.setId) await queryClient.prefetchQuery(publicQueryOptions.sets(serverCatalogOptions));
         catalog = <HydrationBoundary state={dehydrate(queryClient)}>{catalog}</HydrationBoundary>;
     }
