@@ -50,3 +50,5 @@ export const GetSampledSignals_Output_Schema = GetReviewSignals_Output_Schema.sa
 }).describe('Premium sampled delivery; each check and issuance count is persisted transactionally.');
 
 export type GetSampledSignals_Input = z.input<typeof GetSampledSignals_Input_Schema>;
+
+export type GetSampledSignals_Output = z.output<typeof GetSampledSignals_Output_Schema>;

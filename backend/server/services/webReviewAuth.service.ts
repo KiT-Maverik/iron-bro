@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { and, count, eq, gt, isNull } from 'drizzle-orm';
 import { ReviewWebLoginCodes_Table, ReviewWebSessions_Table, Users_Table } from '@iron-bro/db/restricted';
+import type { CreateWebLoginCode_Output } from '@iron-bro/contracts/mcp';
 import { db } from '../lib/postgres.js';
 import { McpHttpError } from './mcp/mcp.errors.js';
 
@@ -9,7 +10,7 @@ const sessionPattern = /^ibweb_[a-f0-9]{64}$/;
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 
 /** Only an authenticated MCP identity may request a browser sign-in challenge. */
-export async function issueWebLoginCode(_input: Record<string, never>, userId: string) {
+export async function issueWebLoginCode(_input: Record<string, never>, userId: string): Promise<CreateWebLoginCode_Output> {
     const [user] = await db.select({ id: Users_Table.id }).from(Users_Table).where(eq(Users_Table.id, userId)).limit(1);
     if (!user) throw new McpHttpError(403, 'UNKNOWN_USER', 'MCP user is not provisioned');
     const [pending] = await db
@@ -31,7 +32,7 @@ export async function issueWebLoginCode(_input: Record<string, never>, userId: s
         codeHash: digest(code),
         expiresAt,
     });
-    return { code, expiresAt: expiresAt.toISOString(), signInPath: '/reviews/login' };
+    return { code, expiresAt: expiresAt.toISOString(), signInPath: '/reviews/login' } satisfies CreateWebLoginCode_Output;
 }
 
 /** Exchange consumes a high-entropy short-lived code exactly once. */

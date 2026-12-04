@@ -62,7 +62,7 @@ export {
 export type { GetReviewSignals_Input, GetReviewSession_Input, CompleteReviewSession_Input, GetReviewSignals_Output, GetReviewSession_Output, CompleteReviewSession_Output } from './reviewSessions';
 
 export { GetSampledSignals_Input_Schema, GetSampledSignals_Output_Schema } from './getSampledSignals';
-export type { GetSampledSignals_Input } from './getSampledSignals';
+export type { GetSampledSignals_Input, GetSampledSignals_Output } from './getSampledSignals';
 
 export {
     PrivateSet_Schema,
@@ -81,10 +81,10 @@ export {
     RevokeReviewCiToken_Input_Schema,
     RevokeReviewCiToken_Output_Schema,
 } from './reviewCiTokens';
-export type { CreateReviewCiToken_Input, RevokeReviewCiToken_Input } from './reviewCiTokens';
+export type { CreateReviewCiToken_Input, RevokeReviewCiToken_Input, CreateReviewCiToken_Output, RevokeReviewCiToken_Output } from './reviewCiTokens';
 
 export { CreateWebLoginCode_Input_Schema, CreateWebLoginCode_Output_Schema } from './webLogin';
-export type { CreateWebLoginCode_Input } from './webLogin';
+export type { CreateWebLoginCode_Input, CreateWebLoginCode_Output } from './webLogin';
 
 export { SubmitFeedback_Input_Schema, SubmitFeedback_Output_Schema } from './submitFeedback';
 export type { SubmitFeedback_Input, SubmitFeedback_Output } from './submitFeedback';

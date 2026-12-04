@@ -25,14 +25,13 @@ import {
 } from '@iron-bro/db/restricted';
 import { PublicationInput_Schema, technologyFacetKeys } from '@iron-bro/db/safe';
 import { z } from 'zod';
-import {
-    AddSignalApi_Response_Schema,
-    GetSignalsApi_Response_Schema,
-    GetSignalsPremiumApi_Response_Schema,
-    GetReviewSignalsApi_Response_Schema,
-    GetSampledSignalsApi_Response_Schema,
-    ReportApi_Response_Schema,
+import type {
+    AddSignalApi_Response,
+    GetSignalsApi_Response,
+    GetSignalsPremiumApi_Response,
+    ReportApi_Response,
 } from '@iron-bro/contracts/api';
+import type { GetReviewSignals_Output, GetSampledSignals_Output } from '@iron-bro/contracts/mcp';
 import type { AddSignalApi_Request, GetSignalsApi_Request, ReportApi_Request } from '@iron-bro/contracts/api';
 import { AddSignal_Validation_Schema, Report_Validation_Schema, type McpSignalQuery } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
@@ -77,6 +76,30 @@ const checkIdentityExists = async (executor: typeof db, userId: string) => {
     if (!user) throw new McpHttpError(403, 'UNKNOWN_USER', 'MCP account is not provisioned');
 };
 
+// The overloads bind the output contract to the actual MCP operation being served.
+export function deliverSignals(
+    input: GetSignalsApi_Request,
+    userId: string,
+    isPremium: true,
+    reviewSessionId: string,
+    sampling: { mode?: SamplingMode; seed?: string },
+): Promise<GetSampledSignals_Output>;
+export function deliverSignals(
+    input: GetSignalsApi_Request,
+    userId: string,
+    isPremium: boolean,
+    reviewSessionId: string,
+): Promise<GetReviewSignals_Output>;
+export function deliverSignals(
+    input: GetSignalsApi_Request,
+    userId: string,
+    isPremium: true,
+): Promise<GetSignalsPremiumApi_Response>;
+export function deliverSignals(
+    input: GetSignalsApi_Request,
+    userId: string,
+    isPremium: false,
+): Promise<GetSignalsApi_Response>;
 export async function deliverSignals(
     input: GetSignalsApi_Request,
     userId: string,
@@ -458,36 +481,43 @@ export async function deliverSignals(
                 set: { count: sql`${SignalStatistics_Table.count} + excluded.count` },
             });
         const { cursor: _cursor, ...expandedFilters } = effective;
-        const result = {
+        const common = {
             requestId: session.id,
-            isPremium,
             signals,
             pagination,
             hasReporterProfile,
             ...(includeEffectiveFilters ? { effectiveFilters: expandedFilters } : {}),
-            ...(logicalReview ? { reviewSessionId: logicalReview.id } : {}),
-            ...(sharePath ? { sharePath } : {}),
-            ...(samplingMetadata
-                ? {
-                      sampling: {
-                          requestedMode: samplingMetadata.requestedMode,
-                          effectiveMode: samplingMetadata.effectiveMode,
-                          seed: samplingMetadata.seed,
-                          candidateCount: samplingMetadata.candidateCount,
-                          eligibleCount: samplingMetadata.eligibleCount,
-                          excludedCount: samplingMetadata.excludedCount,
-                          fallbackReason: samplingMetadata.fallbackReason,
-                      },
-                  }
-                : {}),
         };
-        const validated = samplingMetadata
-            ? GetSampledSignalsApi_Response_Schema.parse(result)
+        if (samplingMetadata && !logicalReview)
+            throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Sampled delivery has no review session');
+        // Construct precisely the public contract for this route. Do not serialize
+        // internal persistence records or rely on Zod to strip accidental fields.
+        const outbound = samplingMetadata && logicalReview
+            ? ({
+                  ...common,
+                  isPremium: true,
+                  reviewSessionId: logicalReview.id,
+                  ...(sharePath ? { sharePath } : {}),
+                  sampling: {
+                      requestedMode: samplingMetadata.requestedMode,
+                      effectiveMode: samplingMetadata.effectiveMode,
+                      seed: samplingMetadata.seed,
+                      candidateCount: samplingMetadata.candidateCount,
+                      eligibleCount: samplingMetadata.eligibleCount,
+                      excludedCount: samplingMetadata.excludedCount,
+                      fallbackReason: samplingMetadata.fallbackReason,
+                  },
+              } satisfies GetSampledSignals_Output)
             : logicalReview
-              ? GetReviewSignalsApi_Response_Schema.parse(result)
+              ? ({
+                    ...common,
+                    isPremium,
+                    reviewSessionId: logicalReview.id,
+                    ...(sharePath ? { sharePath } : {}),
+                } satisfies GetReviewSignals_Output)
               : isPremium
-                ? GetSignalsPremiumApi_Response_Schema.parse(result)
-                : GetSignalsApi_Response_Schema.parse(result);
+                ? ({ ...common, isPremium: true } satisfies GetSignalsPremiumApi_Response)
+                : ({ ...common, isPremium: false } satisfies GetSignalsApi_Response);
         if (effective.setId && !privateSetId) {
             // Count each successfully issued page, without agent/session/cursor deduplication.
             // The upsert shares the delivery transaction and increments atomically.
@@ -500,17 +530,17 @@ export async function deliverSignals(
                 });
         }
         // Replayed response is non-secret; never store an unlisted sharePath in plaintext.
-        const receipt = { ...validated } as Record<string, unknown>;
-        delete receipt.sharePath;
+        const receipt = { ...outbound };
+        if ('sharePath' in receipt) delete receipt.sharePath;
         await tx
             .update(SignalDeliveries_Table)
             .set({ issuanceResponse: receipt })
             .where(eq(SignalDeliveries_Table.id, session.id));
-        return validated;
+        return outbound;
     });
 }
 
-export async function saveReport(raw: ReportApi_Request, userId: string) {
+export async function saveReport(raw: ReportApi_Request, userId: string): Promise<ReportApi_Response> {
     const input = Report_Validation_Schema.parse(raw);
     return db.transaction(async (tx) => {
         // Match the lock order used by completeReviewSession/cancelReview:
@@ -618,14 +648,14 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
         if (!updated) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Report state missing');
 
         const reportedChecks = statuses.filter((c) => c.status !== 'served').length;
-        return ReportApi_Response_Schema.parse({
+        return ({
             requestId: session.id,
             isReported: updated.isReported,
             reportedChecks,
             remainingChecks: statuses.length - reportedChecks,
             missingProjectContext: technologyFacetKeys.filter((k) => !(k in updated.projectContext)),
             missingCompany: updated.company === null,
-        });
+        } satisfies ReportApi_Response);
     });
 }
 
@@ -653,7 +683,7 @@ function proposalPublicationSlug(publication: {
     return 'submitted-' + createHash('sha256').update(key).digest('hex');
 }
 
-export async function proposeSignal(raw: AddSignalApi_Request, userId: string) {
+export async function proposeSignal(raw: AddSignalApi_Request, userId: string): Promise<AddSignalApi_Response> {
     const { attributeToMyAccount, supportingPublications: sources, ...input } = AddSignal_Validation_Schema.parse(raw);
     // Tool JSON Schema is intentionally refinement-free; enforce security rules again
     // at the persistence boundary (e.g. reject URL userinfo, control chars, bad author names).
@@ -770,10 +800,10 @@ export async function proposeSignal(raw: AddSignalApi_Request, userId: string) {
                 .values({ proposalId: created.id, publicationId: stored.id })
                 .onConflictDoNothing();
         }
-        return AddSignalApi_Response_Schema.parse({
+        return ({
             proposalId: created.id,
             status: 'pending',
             message: 'Signal proposal queued for editorial review',
-        });
+        } satisfies AddSignalApi_Response);
     });
 }

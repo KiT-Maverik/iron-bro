@@ -22,3 +22,5 @@ export const CreateWebLoginCode_Output_Schema = z
     .strict()
     .describe('Short-lived browser sign-in challenge for MCP-verified owner.');
 export type CreateWebLoginCode_Input = z.input<typeof CreateWebLoginCode_Input_Schema>;
+
+export type CreateWebLoginCode_Output = z.output<typeof CreateWebLoginCode_Output_Schema>;

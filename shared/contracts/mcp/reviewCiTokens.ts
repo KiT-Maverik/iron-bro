@@ -43,3 +43,6 @@ export const RevokeReviewCiToken_Output_Schema = z
     .describe('Confirmation that CI credential has been revoked.');
 export type CreateReviewCiToken_Input = z.input<typeof CreateReviewCiToken_Input_Schema>;
 export type RevokeReviewCiToken_Input = z.input<typeof RevokeReviewCiToken_Input_Schema>;
+
+export type CreateReviewCiToken_Output = z.output<typeof CreateReviewCiToken_Output_Schema>;
+export type RevokeReviewCiToken_Output = z.output<typeof RevokeReviewCiToken_Output_Schema>;
