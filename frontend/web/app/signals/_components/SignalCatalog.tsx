@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -15,7 +15,13 @@ import type { CatalogFilters } from '../_utils/catalog';
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import styles from '../signals.module.css';
 
-import { CATALOG_PAGE_SIZE, hasActiveCatalogFilters } from '../_utils/catalog';
+import {
+    CATALOG_PAGE_SIZE,
+    hasActiveCatalogFilters,
+    areCatalogFiltersEqual,
+    updateCatalogDraftFilter,
+    appliedCatalogUrl,
+} from '../_utils/catalog';
 
 type FilterOption = { value: string; label: string };
 
@@ -90,6 +96,8 @@ const facetLabel = (value: string) =>
 
 export function SignalCatalog({ filters, backQuery, categories }: Props) {
     const router = useRouter();
+    const [draftFilters, setDraftFilters] = useState<CatalogFilters>(filters);
+    const [isApplying, startApplyTransition] = useTransition();
     const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
     const [showMore, setShowMore] = useState(additionalFacets.some(([key]) => Boolean(filters[key])));
     const cursor = cursors[cursors.length - 1];
@@ -114,17 +122,18 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
     });
 
     function selectFilter(key: 'category' | 'area' | CatalogFacetKey, value: string) {
-        const query = new URLSearchParams(backQuery);
-        if (value === 'all') {
-            if (key === 'category') query.set(key, 'all');
-            else query.delete(key);
-        } else {
-            query.set(key, value);
-        }
-        router.push('/signals?' + query.toString());
+        setDraftFilters((previous) => updateCatalogDraftFilter(previous, key, value));
     }
 
-    const activeFilters = hasActiveCatalogFilters(filters);
+    function applyFilters() {
+        if (!hasDraftChanges || isApplying) return;
+        startApplyTransition(() => {
+            router.push(appliedCatalogUrl(draftFilters));
+        });
+    }
+
+    const activeFilters = hasActiveCatalogFilters(draftFilters);
+    const hasDraftChanges = !areCatalogFiltersEqual(draftFilters, filters);
 
     function facetDropdown(key: CatalogFacetKey, label: string) {
         const options: FilterOption[] = [
@@ -147,7 +156,7 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
             },
             ...catalogFacetOptions[key].map((value) => ({ value, label: facetLabel(value) })),
         ];
-        const selected = filters[key];
+        const selected = draftFilters[key];
         // The schema allows new technology values beyond the suggested list.
         if (selected && !options.some((option) => option.value === selected)) {
             options.push({ value: selected, label: facetLabel(selected) });
@@ -172,7 +181,7 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
                 <div className={styles.filters}>
                     <FilterSelect
                         label="Category"
-                        value={category ?? 'all'}
+                        value={draftFilters.category ?? 'all'}
                         options={[
                             { value: 'all', label: 'All categories' },
                             ...categories.map((item) => ({ value: item, label: categoryLabel(item) })),
@@ -181,7 +190,7 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
                     />
                     <FilterSelect
                         label="Review area"
-                        value={area ?? 'all'}
+                        value={draftFilters.area ?? 'all'}
                         options={[
                             { value: 'all', label: 'All areas' },
                             ...signalAreas.map((item) => ({ value: item, label: areaLabel(item) })),
@@ -217,11 +226,22 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
                     </div>
                 </div>
                 <div className={styles.clearCard}>
+                    <p className={styles.pendingFilters} role="status" aria-live="polite">
+                        {hasDraftChanges ? 'Unapplied filter changes' : 'Filters are up to date'}
+                    </p>
+                    <button
+                        type="button"
+                        className={styles.applyFilters}
+                        disabled={!hasDraftChanges || isApplying}
+                        onClick={applyFilters}
+                    >
+                        {isApplying ? 'Applying…' : 'Apply filters'}
+                    </button>
                     <button
                         type="button"
                         className={styles.clearFilters}
-                        disabled={!activeFilters}
-                        onClick={() => router.push('/signals?category=all')}
+                        disabled={!activeFilters || isApplying}
+                        onClick={() => setDraftFilters({})}
                     >
                         Clear filters
                     </button>
