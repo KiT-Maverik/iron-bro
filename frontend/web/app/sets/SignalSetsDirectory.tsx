@@ -99,7 +99,7 @@ export function SignalSetsDirectory({
         <div className={styles.catalogLayout}>
             <aside className={styles.sidebar} aria-label="Signal set navigation">
                 <SidebarCard>
-                    <SidebarCardHeading>Signal Sets</SidebarCardHeading>
+                    <SidebarCardHeading>Prebaked</SidebarCardHeading>
                     <SidebarCardDivider />
                     <nav className={setStyles.verticalOptions} aria-label="Signal set types">
                         {SIGNAL_SET_KINDS.map((option) => (
