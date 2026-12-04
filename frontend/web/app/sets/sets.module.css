@@ -84,62 +84,18 @@
     color: #c2fa89;
 }
 
-/* Signal Set discovery chips and the future rankings navigation. */
-.quickFilters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 9px;
-    margin-bottom: 25px;
-}
-
-.quickFilter {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 39px;
-    padding: 9px 13px;
-    border: 1px solid rgba(194, 250, 137, 0.27);
-    border-radius: 7px;
-    background: #17231d;
-    color: #c2d7bd;
-    text-decoration: none;
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1.4;
-    transition:
-        border-color 180ms ease,
-        background-color 180ms ease,
-        color 180ms ease;
-}
-
-.quickFilter:hover,
-.quickFilter:focus-visible {
-    color: #edffe5;
-    border-color: #c2fa89;
-    background: #24382e;
-}
-
-.quickFilter[aria-current='page'] {
-    color: #142113;
-    background: #c2fa89;
-    border-color: #c2fa89;
-}
-
-.quickFilter:focus-visible,
-.rankingLink:focus-visible {
-    outline: 2px solid #c2fa89;
-    outline-offset: 2px;
-}
-
-.rankings {
+/* The vertical type and dynamic menus match the shared SidebarCard links. */
+.verticalOptions {
     display: grid;
     gap: 5px;
+    min-width: 0;
 }
 
-.rankingLink {
+.dynamicOption {
+    display: flex;
+    align-items: center;
     width: 100%;
-    min-height: 41px;
+    min-height: 40px;
     padding: 10px 12px;
     border: 1px solid transparent;
     border-radius: 6px;
@@ -149,34 +105,32 @@
     line-height: 1.45;
     text-align: left;
     cursor: pointer;
-    transition:
-        color 160ms ease,
-        border-color 160ms ease,
-        background-color 160ms ease;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 
-.rankingLink:hover,
-.rankingLink:focus-visible {
+.dynamicOption:hover {
     color: #c2fa89;
     background: rgba(194, 250, 137, 0.07);
 }
 
-.rankingLink[aria-pressed='true'] {
+.dynamicOption[aria-pressed='true'] {
     color: #c2fa89;
-    border-color: #527552;
     background: #20332a;
+    border-color: #527552;
 }
 
-.rankingNote {
-    margin: 0;
-    color: #8fa395;
-    font-size: 11px;
-    line-height: 1.6;
+.dynamicOption:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+
+.filterActions {
+    display: grid;
+    gap: 10px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .quickFilter,
-    .rankingLink {
+    .dynamicOption {
         transition: none;
     }
 }

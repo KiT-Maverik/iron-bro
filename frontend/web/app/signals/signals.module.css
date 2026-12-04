@@ -539,6 +539,13 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* No active-page marker dot or pseudo-element: the selected button has a contour. */
+.pagination .paginationNumber::before,
+.pagination .paginationNumber::after {
+    content: none;
+    display: none;
+}
+
 .pagination .paginationNumber[aria-current='page'] {
     border-color: rgba(194, 250, 137, 0.42);
     background: rgba(194, 250, 137, 0.045);
