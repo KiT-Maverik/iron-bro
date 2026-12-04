@@ -61,6 +61,7 @@
 }
 .navLinks {
     display: flex;
+    margin-left: auto;
     gap: clamp(9px, 1.3vw, 18px);
 }
 .navLinks a,
@@ -183,17 +184,13 @@
 }
 .quickStartStep + .quickStartStep::before { content: '→'; margin-right: 3px; color: #789486; }
 .quickStartNumber { color: var(--accent); }
-.quickStartNote {
-    margin: 13px 0 0; text-align: center;
-    font: 700 10px/1.5 ui-monospace, Menlo, Consolas, monospace;
-    letter-spacing: 0.08em; color: #9aa9a3;
-}
 .actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 25px;
     margin: 22px 0 43px;
+    justify-content: center;
 }
 .primary {
     display: inline-flex;
@@ -228,9 +225,17 @@ button.primary {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: 10px 24px;
     min-width: 0;
 }
+.copyAction .primary,
+.copyAction .secondaryPrompt,
+.promptDialogActions .primary {
+    text-transform: uppercase;
+}
+.copyAction .copyStatus { text-align: center; }
+
 .secondaryPrompt {
     border: 0;
     padding: 12px 0;
@@ -371,9 +376,6 @@ button.primary {
 }
 .promptDialogActions .copyStatus {
     flex-basis: auto;
-}
-.primary > span:last-child {
-    font-size: 18px;
 }
 .secondary {
     font-size: 13px;
@@ -616,7 +618,9 @@ button.primary {
     line-height: 1.85;
     font-size: 15px;
     margin: 0 0 6px;
+    white-space: pre-line;
 }
+.step p { white-space: pre-line; }
 .steps {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -688,26 +692,19 @@ button.primary {
     padding: 28px 25px;
     background: #14211b;
 }
-.useCaseTier {
-    align-self: flex-end;
-    margin-top: -18px;
-    border: 1px solid #527552;
-    border-radius: 3px;
-    padding: 4px 7px;
-    color: var(--accent);
-    font: 700 10px/1.3 ui-monospace, Menlo, Consolas, monospace;
-    letter-spacing: 0.1em;
-}
-.useCasePreviewIndex {
-    color: var(--accent);
-    font: 700 17px/1.3 ui-monospace, Menlo, Consolas, monospace;
-}
 .useCasePreviewCard h3 {
-    margin: 20px 0 0;
+    margin: 0;
     font-size: 21px;
     line-height: 1.25;
     letter-spacing: -0.045em;
 }
+.useCasePreviewCard h3 a {
+    color: inherit;
+    padding: 0;
+    text-decoration: none;
+}
+.useCasePreviewCard h3 a:hover,
+.useCasePreviewCard h3 a:focus-visible { color: var(--accent); }
 .useCasePreviewCard p {
     color: #b7c8ba;
     font-size: 13px;
@@ -715,15 +712,6 @@ button.primary {
     margin: 12px 0 0;
 }
 .useCasePreviewCard .useCasePreviewHook { color: var(--accent); }
-.useCasePreviewCard a {
-    margin-top: auto;
-    padding-top: 24px;
-    color: var(--accent);
-    font-size: 12px;
-    font-weight: 700;
-    text-decoration: none;
-}
-.useCasePreviewCard a:hover { color: #fff; }
 .useCasesPreviewAction { text-align: center; margin-top: 33px; }
 .useCasesPreviewAction a {
     display: inline-block;
@@ -872,6 +860,7 @@ button.primary {
     background: #15221e;
 }
 .legendBadge {
+    align-self: flex-end;
     color: var(--accent);
     font: 700 10px/1.4 ui-monospace, Menlo, Consolas, monospace;
     letter-spacing: 0.1em;
