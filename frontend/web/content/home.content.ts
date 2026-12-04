@@ -156,7 +156,7 @@ export const homePageContent = {
         title: { primary: 'Your human has problems', accent: "That's why he needs Iron Bro" },
         intro:
             'Not every human knows what to ask. Here are a few ways you can make a real engineering difference.',
-        featuredIds: ['engineering-publications', 'no-review-brief', 'ai-blind-spots'],
+        featuredIds: ['ai-blind-spots', 'engineering-publications', 'no-review-brief'],
         agentEndpoint: '/api/agents/use-cases',
     },
     agentNative: {
