@@ -65,10 +65,13 @@ test('legacy deployed catalog responses without totalCount remain readable durin
     const legacyFetcher: typeof fetch = async () =>
         new Response(JSON.stringify({ signals: [], nextCursor: null }), { status: 200 });
 
-    const result = await listSignals({ category: 'AIE' }, {
-        baseUrl: 'https://api.example.com',
-        fetcher: legacyFetcher,
-    });
+    const result = await listSignals(
+        { category: 'AIE' },
+        {
+            baseUrl: 'https://api.example.com',
+            fetcher: legacyFetcher,
+        },
+    );
     assert.deepEqual(result, { signals: [], nextCursor: null });
     assert.equal(result.totalCount, undefined);
 });
@@ -76,8 +79,14 @@ test('legacy deployed catalog responses without totalCount remain readable durin
 test('catalog still validates totalCount when backend supplies it', async () => {
     const badFetcher: typeof fetch = async () =>
         new Response(JSON.stringify({ signals: [], nextCursor: null, totalCount: '12' }), { status: 200 });
-    await assert.rejects(listSignals({ category: 'AIE' }, {
-        baseUrl: 'https://api.example.com',
-        fetcher: badFetcher,
-    }), /expected number/i);
+    await assert.rejects(
+        listSignals(
+            { category: 'AIE' },
+            {
+                baseUrl: 'https://api.example.com',
+                fetcher: badFetcher,
+            },
+        ),
+        /expected number/i,
+    );
 });
