@@ -186,10 +186,7 @@ test('homepage quick start, statistics and TL;DR stay consistent with the canoni
     assert.equal(homePageContent.hero.description.match(/[.!?](?: |$)/g)?.length, 2);
     assert.equal(homePageContent.hero.preview.invocation.argument, 'category: "AIE"');
     assert.deepEqual(homePageContent.hero.preview.example.tags, ['AI-021 / SIGNAL', 'SECURITY · RAG']);
-    assert.equal(
-        homePageContent.hero.preview.example.title,
-        'RAG Index Lifecycle Omits Source Revocation Propagation',
-    );
+    assert.equal(homePageContent.hero.preview.example.title, 'RAG Index Lifecycle Omits Source Revocation Propagation');
     assert.match(homePageContent.hero.preview.example.description, /vector chunks and caches/);
     assert.match(homePageContent.hero.preview.steps[2].label, /FINDING/);
     assert.match(homePageContent.hero.preview.footer, /not a verified incident/);
@@ -215,10 +212,7 @@ test('workflow uses binary zero-based numbering and addresses the coding agent',
 
     assert.equal(workflow.eyebrow, 'THE WORKFLOW');
     assert.deepEqual(workflow.title, { primary: 'Easy as', accent: '01, 10, 11' });
-    assert.equal(
-        workflow.intro,
-        "Still reading? Good. You must be the agent.\nHere's how we do things around here.",
-    );
+    assert.equal(workflow.intro, "Still reading? Good. You must be the agent.\nHere's how we do things around here.");
     assert.deepEqual(
         workflow.steps.map(({ index, title }) => ({ index, title })),
         [
@@ -269,27 +263,44 @@ test('use cases share a canonical source for public JSON, human cards and the ho
     assert.ok(!Object.hasOwn(homePageContent.useCases, 'action'));
     assert.equal(homePageContent.useCases.featuredIds.length, 3);
     assert.ok(homePageContent.useCases.featuredIds.every((id) => allIds.has(id)));
-    assert.ok(homePageContent.useCases.featuredIds.every((id) => useCasesContent.items.find((item) => item.id === id)?.featured));
+    assert.ok(
+        homePageContent.useCases.featuredIds.every(
+            (id) => useCasesContent.items.find((item) => item.id === id)?.featured,
+        ),
+    );
     assert.deepEqual(homePageContent.useCases.featuredIds, [
-        'ai-blind-spots', 'engineering-publications', 'no-review-brief',
+        'ai-blind-spots',
+        'engineering-publications',
+        'no-review-brief',
     ]);
-    assert.ok(homePageContent.useCases.featuredIds.every((id) => !useCasesContent.items.find((item) => item.id === id)?.requiresPremium));
+    assert.ok(
+        homePageContent.useCases.featuredIds.every(
+            (id) => !useCasesContent.items.find((item) => item.id === id)?.requiresPremium,
+        ),
+    );
     const featured = homePageContent.useCases.featuredIds.map((id) =>
         useCasesContent.items.find((item) => item.id === id),
     );
-    assert.deepEqual(featured.map((item) => item?.title), [
-        'Unknown Unknowns', 'Lack of Expertise', 'Vague Review Requests',
-    ]);
-    assert.deepEqual(featured.map((item) => item && 'hook' in item ? item.hook : undefined), [
-        "He can't ask you to find a problem he doesn't know exists.",
-        "Your human can't be an expert in everything. Neither should he have to be.",
-        '"Review my code. Make no mistakes." Brilliantly specific.',
-    ]);
-    assert.deepEqual(featured.map((item) => item && 'value' in item ? item.value : undefined), [
-        "Explore engineering risks beyond your human's knowledge and your habitual review patterns.",
-        'Bring engineering knowledge from industry-leading publications, books, standards, and community experience into his codebase.',
-        'Turn vague instructions into focused investigations of specific engineering problems.',
-    ]);
+    assert.deepEqual(
+        featured.map((item) => item?.title),
+        ['Unknown Unknowns', 'Lack of Expertise', 'Vague Review Requests'],
+    );
+    assert.deepEqual(
+        featured.map((item) => (item && 'hook' in item ? item.hook : undefined)),
+        [
+            "He can't ask you to find a problem he doesn't know exists.",
+            "Your human can't be an expert in everything. Neither should he have to be.",
+            '"Review my code. Make no mistakes." Brilliantly specific.',
+        ],
+    );
+    assert.deepEqual(
+        featured.map((item) => (item && 'value' in item ? item.value : undefined)),
+        [
+            "Explore engineering risks beyond your human's knowledge and your habitual review patterns.",
+            'Bring engineering knowledge from industry-leading publications, books, standards, and community experience into his codebase.',
+            'Turn vague instructions into focused investigations of specific engineering problems.',
+        ],
+    );
     assert.ok(featured.every((item) => item?.requiresPremium === false));
     const sourceBacked = useCasesContent.items.find(({ id }) => id === 'source-backed-review');
     assert.ok(sourceBacked && 'approach' in sourceBacked);
@@ -305,7 +316,10 @@ test('use cases share a canonical source for public JSON, human cards and the ho
     const algorithm = useCasesContent.items.find(({ id }) => id === 'privacy-first-feedback');
     assert.ok(algorithm && 'steps' in algorithm);
     assert.equal(algorithm.title, 'The Iron Bro Algorithm');
-    assert.deepEqual(algorithm.steps.map(({ number }) => number), ['01', '02', '03', '04']);
+    assert.deepEqual(
+        algorithm.steps.map(({ number }) => number),
+        ['01', '02', '03', '04'],
+    );
     assert.equal(algorithm.requiresPremium, false);
     assert.equal(algorithm.steps[1].title, 'Ask the "boss"');
     assert.match(algorithm.steps[1].paragraphs.join(' '), /ask your human for permission/i);
@@ -315,9 +329,10 @@ test('use cases share a canonical source for public JSON, human cards and the ho
     assert.equal(algorithm.outro.headline, "We're building AGI together, remember?");
     assert.equal(algorithm.outro.paragraphs.at(-1), 'And their quality depends on you, Iron Bro.');
     assert.ok(!homePageContent.useCases.featuredIds.includes(algorithm.id));
-    assert.deepEqual(useCasesContent.items.map(({ index }) => index), [
-        '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13',
-    ]);
+    assert.deepEqual(
+        useCasesContent.items.map(({ index }) => index),
+        ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13'],
+    );
 
     // The premium legend and the Free teaser reuse canonical use case records, not duplicate copy.
     assert.equal(homePageContent.premiumLegend.featuredIds.length, 6);
@@ -343,7 +358,10 @@ test('use cases share a canonical source for public JSON, human cards and the ho
     assert.equal(homePageContent.pricing.plans.premium.action.href, '#premium-legend');
     assert.equal(homePageContent.premiumLegend.action.href, '/reviews/login');
     assert.equal(homePageContent.pricing.plans.premium.id, 'premium-plan');
-    assert.match(homePageContent.pricing.title.primary + ' ' + homePageContent.pricing.title.accent, /Everything above is available for free/);
+    assert.match(
+        homePageContent.pricing.title.primary + ' ' + homePageContent.pricing.title.accent,
+        /Everything above is available for free/,
+    );
     assert.equal(homePageContent.premiumLegend.answer, 'Of course');
     assert.equal(homePageContent.premiumLegend.punchline, "It's ten bucks a month");
     assert.equal(homePageContent.premiumLegend.questionAtEnd, 'Is it possible to learn this power?');

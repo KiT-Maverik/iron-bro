@@ -22,13 +22,7 @@ type PreviewAction = {
     closeLabel: string;
 };
 
-export function CopyAgentPromptButton({
-    action,
-    previewAction,
-}: {
-    action: CopyAction;
-    previewAction: PreviewAction;
-}) {
+export function CopyAgentPromptButton({ action, previewAction }: { action: CopyAction; previewAction: PreviewAction }) {
     const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
     const [manualPrompt, setManualPrompt] = useState<string | null>(null);
     const [previewPrompt, setPreviewPrompt] = useState('');
@@ -63,19 +57,10 @@ export function CopyAgentPromptButton({
         <div className={styles.copyAction}>
             <button type="button" className={styles.primary} onClick={() => void copyPrompt()}>
                 <span>
-                    {status === 'copied'
-                        ? action.copiedLabel
-                        : status === 'failed'
-                          ? action.failedLabel
-                          : action.label}
+                    {status === 'copied' ? action.copiedLabel : status === 'failed' ? action.failedLabel : action.label}
                 </span>
             </button>
-            <button
-                type="button"
-                className={styles.secondaryPrompt}
-                onClick={preview}
-                aria-haspopup="dialog"
-            >
+            <button type="button" className={styles.secondaryPrompt} onClick={preview} aria-haspopup="dialog">
                 {previewAction.label}
             </button>
 
@@ -135,11 +120,7 @@ export function CopyAgentPromptButton({
                     onFocus={(event) => event.currentTarget.select()}
                 />
                 <div className={styles.promptDialogActions}>
-                    <button
-                        type="button"
-                        className={styles.primary}
-                        onClick={() => void copyPrompt(previewPrompt)}
-                    >
+                    <button type="button" className={styles.primary} onClick={() => void copyPrompt(previewPrompt)}>
                         {status === 'copied' ? action.copiedLabel : previewAction.copyLabel}
                     </button>
                     {status === 'copied' && (

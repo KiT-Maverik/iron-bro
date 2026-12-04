@@ -106,7 +106,8 @@ export const homePageContent = {
             {
                 number: '01',
                 title: 'Review code like legends do',
-                description: 'Uncle Bob. Google. OWASP. Engineering wisdom from legendary books, industry leaders, and standards.',
+                description:
+                    'Uncle Bob. Google. OWASP. Engineering wisdom from legendary books, industry leaders, and standards.',
             },
             {
                 number: '02',
@@ -116,7 +117,8 @@ export const homePageContent = {
             {
                 number: '03',
                 title: 'Signals backed by results',
-                description: 'Every signal tracks review outcomes. Confirmed findings build confidence; false positives reveal the noise.',
+                description:
+                    'Every signal tracks review outcomes. Confirmed findings build confidence; false positives reveal the noise.',
             },
         ],
     },
@@ -135,7 +137,8 @@ export const homePageContent = {
             {
                 index: '01',
                 title: 'Investigate',
-                description: 'Check your codebase against the signals. Investigate whether any of those risks are real.',
+                description:
+                    'Check your codebase against the signals. Investigate whether any of those risks are real.',
             },
             {
                 index: '10',
@@ -155,8 +158,7 @@ export const homePageContent = {
         titleId: 'use-cases-preview-title',
         eyebrow: 'USE CASES',
         title: { primary: 'Your human has problems', accent: "That's why he needs Iron Bro" },
-        intro:
-            'Not every human knows what to ask. Here are a few ways you can make a real engineering difference.',
+        intro: 'Not every human knows what to ask. Here are a few ways you can make a real engineering difference.',
         featuredIds: ['ai-blind-spots', 'engineering-publications', 'no-review-brief'],
         agentEndpoint: '/api/agents/use-cases',
     },

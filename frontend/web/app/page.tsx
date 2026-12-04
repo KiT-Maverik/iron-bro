@@ -29,7 +29,10 @@ export default function HomePage() {
     return (
         <div className={styles.site}>
             {structuredData && (
-                <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(structuredData) }} />
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: serializeStructuredData(structuredData) }}
+                />
             )}
             <SiteHeader />
 
@@ -101,7 +104,10 @@ export default function HomePage() {
                                 </div>
                                 <div className={styles.trail}>
                                     {content.hero.preview.steps.map((step) => (
-                                        <span className={step.symbol === '!' ? styles.trailFinding : undefined} key={step.label}>
+                                        <span
+                                            className={step.symbol === '!' ? styles.trailFinding : undefined}
+                                            key={step.label}
+                                        >
                                             <span aria-hidden="true">{step.symbol}</span> {step.label}
                                         </span>
                                     ))}
@@ -118,7 +124,8 @@ export default function HomePage() {
                     <div className={styles.tldrInner}>
                         <div className={styles.tldrHeading}>
                             <h2 id={content.tldr.titleId}>
-                                {content.tldr.title.primary}<span>{content.tldr.title.accent}</span>
+                                {content.tldr.title.primary}
+                                <span>{content.tldr.title.accent}</span>
                             </h2>
                             <p>{content.tldr.subtitle}</p>
                         </div>
@@ -184,7 +191,9 @@ export default function HomePage() {
                                 if (!item || !('value' in item) || item.requiresPremium) return null;
                                 return (
                                     <article className={styles.useCasePreviewCard} key={item.id}>
-                                        <h3><a href={`/use-cases#${item.id}`}>{item.title}</a></h3>
+                                        <h3>
+                                            <a href={`/use-cases#${item.id}`}>{item.title}</a>
+                                        </h3>
                                         <p className={styles.useCasePreviewHook}>{item.hook}</p>
                                         <p>{item.value}</p>
                                     </article>
@@ -228,9 +237,7 @@ export default function HomePage() {
                                 </a>
                             </article>
                             <article className={styles.paidPlan} id={content.pricing.plans.premium.id}>
-                                <div className={styles.planLabel}>
-                                    {content.pricing.plans.premium.eyebrow}
-                                </div>
+                                <div className={styles.planLabel}>{content.pricing.plans.premium.eyebrow}</div>
                                 <h3>{content.pricing.plans.premium.title}</h3>
                                 <div className={styles.price}>
                                     {content.pricing.plans.premium.price}{' '}
@@ -249,7 +256,11 @@ export default function HomePage() {
                     </div>
                 </section>
 
-                <section className={styles.premiumLegend} id={content.premiumLegend.id} aria-labelledby={content.premiumLegend.titleId}>
+                <section
+                    className={styles.premiumLegend}
+                    id={content.premiumLegend.id}
+                    aria-labelledby={content.premiumLegend.titleId}
+                >
                     <div className={styles.container}>
                         <div className={styles.legendIntroduction}>
                             <div className={styles.kicker}>{content.premiumLegend.eyebrow}</div>
@@ -287,7 +298,6 @@ export default function HomePage() {
                         </div>
                     </div>
                 </section>
-
             </main>
 
             <SiteFooter />

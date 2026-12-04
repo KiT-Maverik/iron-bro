@@ -61,7 +61,9 @@ export default function UseCasesPage() {
                                                             {paragraph.split('`withheld`').map((part, partIndex) => (
                                                                 <span key={partIndex}>
                                                                     {partIndex > 0 && (
-                                                                        <code className={styles.algorithmCode}>withheld</code>
+                                                                        <code className={styles.algorithmCode}>
+                                                                            withheld
+                                                                        </code>
                                                                     )}
                                                                     {part}
                                                                 </span>
@@ -85,7 +87,11 @@ export default function UseCasesPage() {
                                             <div>
                                                 <div className={styles.cardTitleRow}>
                                                     <h2>{item.title}</h2>
-                                                    <span className={item.requiresPremium ? styles.tierPremium : styles.tierFree}>
+                                                    <span
+                                                        className={
+                                                            item.requiresPremium ? styles.tierPremium : styles.tierFree
+                                                        }
+                                                    >
                                                         {item.requiresPremium ? 'PREMIUM' : 'FREE'}
                                                     </span>
                                                     {'availability' in item && item.availability === 'planned' && (
@@ -117,7 +123,9 @@ export default function UseCasesPage() {
                             <p>{content.finale.description}</p>
                         </aside>
                         <div className={styles.action}>
-                            <a href={content.action.href}>{content.action.label} <span aria-hidden="true">↗</span></a>
+                            <a href={content.action.href}>
+                                {content.action.label} <span aria-hidden="true">↗</span>
+                            </a>
                         </div>
                     </div>
                 </section>

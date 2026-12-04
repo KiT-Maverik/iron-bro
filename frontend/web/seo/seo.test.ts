@@ -80,7 +80,9 @@ test('published UUIDs are fetched across numeric-category cursor pages', async (
         const url = new URL(input instanceof Request ? input.url : input.toString());
         assert.equal(url.origin, 'https://api.ironbro.example');
         assert.equal(url.pathname, '/api/visitor/signals');
-        const categoryResult = ListSignals_Input_Schema.shape.category.unwrap().safeParse(url.searchParams.get('category'));
+        const categoryResult = ListSignals_Input_Schema.shape.category
+            .unwrap()
+            .safeParse(url.searchParams.get('category'));
         if (!categoryResult.success) throw new Error('Expected canonical category query');
         const category = categoryResult.data;
         const cursor = url.searchParams.get('cursor');
@@ -89,11 +91,21 @@ test('published UUIDs are fetched across numeric-category cursor pages', async (
         calls.push(category);
         const all = category === 'ARC' ? architecture : category === 'SEC' ? security : [];
         const after = cursor ? parseListCursor(cursor, { category }) : null;
-        const rows = all.map((id, i) => ({
-            id, index: i + 1, code: `${category}-${String(i + 1).padStart(3, '0')}`,
-            name: `Sample ${id}`, summary: 'Test-only published response', source: 'human',
-            category, areas: ['cross-cutting'], architectureStyles: [], languages: [], frameworks: [],
-        })).filter((row) => !after || row.index > after.index);
+        const rows = all
+            .map((id, i) => ({
+                id,
+                index: i + 1,
+                code: `${category}-${String(i + 1).padStart(3, '0')}`,
+                name: `Sample ${id}`,
+                summary: 'Test-only published response',
+                source: 'human',
+                category,
+                areas: ['cross-cutting'],
+                architectureStyles: [],
+                languages: [],
+                frameworks: [],
+            }))
+            .filter((row) => !after || row.index > after.index);
         const page = rows.slice(0, limit);
         return Response.json({
             signals: page,
@@ -111,7 +123,17 @@ test('published UUIDs are fetched across numeric-category cursor pages', async (
 test('llms.txt links only existing paths and explains the separate Express backend', () => {
     const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
     assert.match(llms, /^# Iron Bro Signals/m);
-    for (const path of ['/', '/use-cases', '/qa', '/about', '/signals', '/api/agents/home', '/api/agents/use-cases', '/api/agents/qa', '/api/agents/about']) {
+    for (const path of [
+        '/',
+        '/use-cases',
+        '/qa',
+        '/about',
+        '/signals',
+        '/api/agents/home',
+        '/api/agents/use-cases',
+        '/api/agents/qa',
+        '/api/agents/about',
+    ]) {
         assert.ok(llms.includes(`](${path})`), `Missing link to ${path}`);
     }
     assert.match(llms, /separate Express backend/);
@@ -163,7 +185,6 @@ test('sitemap publishes individual books and signal sets with deduplicated encod
         ],
     );
 });
-
 
 test('homepage structured data escapes script-closing markup', () => {
     assert.equal(typeof homeStructuredData, 'function');
