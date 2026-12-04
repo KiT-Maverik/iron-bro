@@ -440,7 +440,7 @@
 /* Keep the pager's layout footprint even when there are no further pages.
  * Reserving its height avoids content/footer jumps as data or filters change. */
 .paginationSlot {
-    min-height: 69px;
+    min-height: 76px;
     width: 100%;
 }
 
@@ -451,117 +451,143 @@
 
 .pagination {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
     align-items: center;
     column-gap: 12px;
     margin-top: 26px;
+    min-width: 0;
 }
-.paginationNavigation {
+
+.paginationLeading,
+.paginationTrailing {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.paginationLeading {
+    grid-column: 1;
+    justify-self: start;
+}
+
+.paginationTrailing {
+    grid-column: 3;
+    justify-self: end;
+}
+
+.paginationPageNumbers {
     grid-column: 2;
     display: flex;
     align-items: center;
-    justify-content: center;
-    min-width: 0;
+    justify-self: center;
     gap: 3px;
-}
-.paginationPageNumbers {
-    display: flex;
-    align-items: center;
     min-width: 0;
     max-width: 100%;
     overflow-x: auto;
     scrollbar-width: thin;
     font-variant-numeric: tabular-nums;
 }
+
 .paginationEllipsis {
     display: grid;
     place-items: center;
     flex: 0 0 22px;
     color: #93a898;
-    font-size: 15px;
+    font-size: 16px;
     pointer-events: none;
 }
+
 .pagination .paginationIconButton,
 .pagination .paginationNumber {
     display: grid;
     place-items: center;
     flex: 0 0 auto;
     padding: 0;
-    height: 38px;
+    height: 43px;
     border: 1px solid transparent;
     border-radius: 6px;
     background: transparent;
     color: #b7cdb5;
     cursor: pointer;
     font:
-        700 12px ui-monospace,
+        700 16px ui-monospace,
         Menlo,
         Consolas,
         monospace;
     transition:
+        border-color 200ms ease,
         background-color 200ms ease,
         color 200ms ease;
 }
+
 .pagination .paginationIconButton {
-    width: 32px;
+    width: 43px;
+    border-color: rgba(194, 250, 137, 0.45);
+    background: linear-gradient(180deg, #20312b 0%, #17241f 100%);
+    color: #d4f8bd;
 }
+
 .paginationIconButton svg {
-    width: 17px;
-    height: 17px;
+    width: 18px;
+    height: 18px;
 }
+
 .pagination .paginationNumber {
-    position: relative;
-    min-width: 30px;
-    padding: 0 5px 8px;
+    min-width: 37px;
+    padding: 0 7px;
     font-variant-numeric: tabular-nums;
 }
+
 .pagination .paginationNumber[aria-current='page'] {
+    border-color: rgba(194, 250, 137, 0.42);
+    background: rgba(194, 250, 137, 0.045);
     color: #e8f5df;
     font-weight: 800;
 }
-.paginationNumber[aria-current='page']::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    bottom: 5px;
-    transform: translateX(-50%);
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: #c2fa89;
-}
+
 .pagination .paginationNumber:hover:not(:disabled),
 .pagination .paginationIconButton:hover:not(:disabled) {
-    background: rgba(194, 250, 137, 0.12);
-    border-color: transparent;
+    background: rgba(194, 250, 137, 0.13);
+    border-color: #c2fa89;
     color: #e8f5df;
 }
+
 .pagination .paginationIconButton:focus-visible,
 .pagination .paginationNumber:focus-visible {
     outline: 2px solid #c2fa89;
     outline-offset: 2px;
 }
-.paginationLimit {
-    grid-column: 3;
-    justify-self: end;
-    position: relative;
-    display: block;
+
+.paginationLimit,
+.paginationLimitSpacer {
     box-sizing: border-box;
+    display: block;
     width: 67px;
     height: 43px;
     flex: 0 0 67px;
 }
+
+.paginationLimit {
+    position: relative;
+}
+
+.paginationLimitSpacer {
+    visibility: hidden;
+    pointer-events: none;
+}
+
 .paginationLimit select {
     appearance: none;
     width: 100%;
     height: 100%;
-    padding: 10px 24px 10px 11px;
-    border: 1px solid #647965;
-    border-radius: 5px;
-    background: #17231d;
+    padding: 9px 24px 9px 11px;
+    border: 1px solid rgba(194, 250, 137, 0.45);
+    border-radius: 6px;
+    background: linear-gradient(180deg, #20312b 0%, #17241f 100%);
     color: #d4f8bd;
     font:
-        700 12px ui-monospace,
+        700 16px ui-monospace,
         Menlo,
         Consolas,
         monospace;
@@ -570,19 +596,23 @@
         border-color 220ms ease,
         background-color 220ms ease;
 }
+
 .paginationLimit select:hover,
 .paginationLimit select:focus-visible {
     border-color: #c2fa89;
     background: #233528;
 }
+
 .paginationLimit select:focus-visible {
     outline: 2px solid #c2fa89;
     outline-offset: 2px;
 }
+
 .paginationLimit option {
     background: #17231d;
     color: #d4f8bd;
 }
+
 .paginationLimit svg {
     width: 13px;
     height: 13px;
@@ -593,192 +623,57 @@
     pointer-events: none;
     color: #c2fa89;
 }
+
 .pagination button:disabled {
     cursor: not-allowed;
     opacity: 0.42;
 }
-@media (max-width: 760px) {
-    .paginationSlot {
-        min-height: 121px;
-    }
+
+@media (max-width: 980px) {
     .pagination {
-        grid-template-columns: minmax(0, 1fr);
-        justify-items: center;
-        row-gap: 14px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        row-gap: 15px;
     }
-    .paginationNavigation {
-        grid-column: 1;
-        max-width: 100%;
+
+    .paginationPageNumbers {
+        grid-column: 1 / -1;
+        grid-row: 1;
     }
-    .paginationLimit {
-        grid-column: 1;
-        justify-self: center;
+
+    .paginationLeading,
+    .paginationTrailing {
+        grid-row: 2;
     }
-}
-.detailPage {
-    max-width: 1120px;
-    margin: 0 auto;
-}
-.back {
-    display: inline-block;
-    color: #bbdfab;
-    text-decoration: none;
-    font-size: 12px;
-    font-weight: 750;
-    margin-bottom: 47px;
-}
-.detailHeader {
-    max-width: 820px;
-}
-.detailMeta {
-    color: #a6baa9;
-    margin-top: 24px;
-}
-.detailHeader h1 {
-    font-size: clamp(42px, 5.5vw, 74px);
-    margin: 21px 0 17px;
-    overflow-wrap: anywhere;
-}
-.detailSummary {
-    color: #b5c4b7;
-    font-size: clamp(17px, 2vw, 21px);
-    line-height: 1.7;
-    margin: 0 0 23px;
-}
-.note {
-    background: #19261c;
-    color: #cde2c4;
-    border: 1px solid #445a3b;
-    border-left: 3px solid #c2fa89;
-    border-radius: 6px;
-    padding: 21px 24px;
-    font-size: 13px;
-    line-height: 1.75;
-    margin: 40px 0 58px;
-}
-.detailLayout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 280px;
-    gap: 72px;
-    align-items: start;
-}
-.detailSections {
-    min-width: 0;
-}
-.detailSection {
-    border-top: 1px solid rgba(211, 230, 216, 0.15);
-    padding: 26px 0 31px;
-}
-.detailSection h2 {
-    color: #eff4ed;
-    font-size: 21px;
-    letter-spacing: -0.035em;
-    margin: 0 0 15px;
-}
-.detailSection p {
-    color: #b0c0b2;
-    font-size: 14px;
-    line-height: 1.95;
-    white-space: pre-line;
-    overflow-wrap: anywhere;
-    margin: 0;
-}
-.applicability {
-    border: 1px solid rgba(211, 230, 216, 0.16);
-    border-radius: 8px;
-    padding: 25px;
-    background: #121c1e;
-}
-.applicability > h2 {
-    font-size: 17px;
-    letter-spacing: -0.03em;
-    margin: 0 0 20px;
-}
-.facet {
-    padding: 16px 0;
-    border-top: 1px solid rgba(211, 230, 216, 0.13);
-}
-.facet h3 {
-    color: #96ad9d;
-    font:
-        700 10px/1.5 ui-monospace,
-        Menlo,
-        Consolas,
-        monospace;
-    text-transform: uppercase;
-    letter-spacing: 0.09em;
-    margin: 0 0 12px;
-}
-.facet a {
-    color: #c2fa89;
-    font-size: 12px;
-    line-height: 1.6;
-    text-decoration: none;
-    overflow-wrap: anywhere;
-}
-.facet a:hover {
-    text-decoration: underline;
-}
-.sourceNote {
-    color: #819588;
-    font-size: 11px;
-    line-height: 1.7;
-    border-top: 1px solid rgba(211, 230, 216, 0.13);
-    margin: 12px 0 0;
-    padding-top: 18px;
-}
-.publications {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 12px;
-}
-.publications a {
-    color: #c2fa89;
-    font-size: 13px;
-    text-decoration: none;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-}
-.publications a:hover {
-    text-decoration: underline;
-}
-@media (max-width: 1000px) {
-    .catalogLayout {
-        gap: 28px;
-        grid-template-columns: 215px minmax(0, 1fr);
-    }
-    .detailLayout {
-        gap: 30px;
-        grid-template-columns: minmax(0, 1fr) 245px;
+
+    .paginationTrailing {
+        grid-column: 2;
     }
 }
-@media (max-width: 760px) {
-    .main {
-        padding: var(--page-content-top-gap) 0 80px;
+
+@media (max-width: 480px) {
+    .paginationSlot {
+        min-height: 124px;
     }
-    .catalogLayout,
-    .detailLayout {
-        grid-template-columns: 1fr;
+
+    .paginationLeading,
+    .paginationTrailing {
+        gap: 3px;
     }
-    .applicability {
-        order: -1;
+
+    .pagination .paginationIconButton {
+        width: 35px;
+        height: 41px;
     }
-    .back {
-        margin-bottom: 28px;
+
+    .paginationLimit,
+    .paginationLimitSpacer {
+        width: 55px;
+        height: 41px;
+        flex-basis: 55px;
     }
-}
-@media (max-width: 460px) {
-    .signalCard {
-        padding: 21px 19px;
-    }
-    .cardBottom {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-    .note {
-        padding: 17px;
+
+    .paginationLimit select {
+        padding-left: 7px;
     }
 }
 
