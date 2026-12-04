@@ -44,7 +44,7 @@ function generateSql() {
     }
 }
 test(
-    'all 778 individually authored signals: real disposable PostgreSQL import and stable reimport',
+    'all 779 individually authored signals: real disposable PostgreSQL import and stable reimport',
     {
         skip: !connection,
         timeout: 240000,
@@ -64,11 +64,11 @@ test(
             const citationCount = entries.reduce((sum, e) => sum + (e.signal.supportingPublications?.length ?? 0), 0);
             const directSetCount = entries.reduce((sum, e) => sum + e.setSlugs.length, 0);
             const before = new Map(entries.map((e) => [e.signal.slug, e.sourcePath]));
-            assert.equal(before.size, 778, 'all editorial signal slugs must be unique');
+            assert.equal(before.size, 779, 'all editorial signal slugs must be unique');
             const { setIds: resolved, signalIds } = await importReviewedCatalogWithIds(db, entries);
             assert.equal(Object.keys(resolved).length, 57);
             const first = (await client.query('SELECT id,slug,category,"index",source FROM signals')).rows;
-            assert.equal(first.length, 778, 'exact canonical published signal count');
+            assert.equal(first.length, 779, 'exact canonical published signal count');
             assert.equal(
                 (await client.query('SELECT id FROM publications')).rowCount,
                 publicationSeeds.length,
@@ -86,7 +86,7 @@ test(
             ).rows[0].n;
             assert.equal(setBefore, directSetCount, 'every direct M:N set membership is persisted');
             const indexKeys = new Set(first.map((r) => r.category + ':' + r.index));
-            assert.equal(indexKeys.size, 778, 'DB category index allocations are unique');
+            assert.equal(indexKeys.size, 779, 'DB category index allocations are unique');
             const seedBySlug = new Map(entries.map((entry) => [entry.signal.slug, entry.signal]));
             for (const row of first) {
                 assert.match(row.id, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
@@ -166,7 +166,7 @@ test(
                 rmSync(output, { recursive: true, force: true });
             }
             const second = (await client.query('SELECT id,slug,category,"index" FROM signals')).rows;
-            assert.equal(second.length, 778, 'repeat import does not duplicate source rows');
+            assert.equal(second.length, 779, 'repeat import does not duplicate source rows');
             const ids = new Map(first.map((row) => [row.slug, row.id + '|' + row.category + '|' + row.index]));
             for (const row of second)
                 assert.equal(
