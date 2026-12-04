@@ -75,7 +75,6 @@ export function CopyAgentPromptButton({
                           ? action.failedLabel
                           : action.label}
                 </span>
-                <span aria-hidden="true">{status === 'copied' ? '✓' : '⧉'}</span>
             </button>
             <button
                 type="button"
@@ -148,7 +147,6 @@ export function CopyAgentPromptButton({
                         onClick={() => void copyPrompt(previewPrompt)}
                     >
                         {status === 'copied' ? action.copiedLabel : previewAction.copyLabel}
-                        <span aria-hidden="true">{status === 'copied' ? '✓' : '⧉'}</span>
                     </button>
                     {status === 'copied' && (
                         <span className={styles.copyStatus} role="status">
