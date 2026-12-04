@@ -56,7 +56,7 @@ export function hasClearableCatalogFilters(draft: CatalogFilters, applied: Catal
         !value.setId &&
         (!value.category || value.category === 'AIE') &&
         catalogFacetKeys.every((key) => !value[key]);
-    return !isEmptyOrDefault(draft) || !isEmptyOrDefault(applied);
+    return !areCatalogFiltersEqual(draft, applied) || !isEmptyOrDefault(draft) || !isEmptyOrDefault(applied);
 }
 
 /** Editing a filter is local form state. Navigation happens only when applying. */
