@@ -58,6 +58,10 @@ import formattingAutofixDeferred, {
     signalSetSlugs as formattingAutofixDeferredSets,
 } from './ci/formatting-autofix-deferred-until-after-merge.js';
 
+import clientControlledPagination, {
+    signalSetSlugs as clientControlledPaginationSets,
+} from './api/client-controlled-pagination-size-without-server-cap.js';
+
 /** Native post-migration seeds. Creator attribution is editorial metadata, not a DB identity. */
 export const newSignalSeeds = [
     {
@@ -172,6 +176,12 @@ export const newSignalSeeds = [
         signal: formattingAutofixDeferred,
         setSlugs: formattingAutofixDeferredSets,
         sourcePath: 'db-migrations/new-signals/ci/formatting-autofix-deferred-until-after-merge.ts',
+        contributor: 'mikurlov',
+    },
+    {
+        signal: clientControlledPagination,
+        setSlugs: clientControlledPaginationSets,
+        sourcePath: 'db-migrations/new-signals/api/client-controlled-pagination-size-without-server-cap.ts',
         contributor: 'mikurlov',
     },
 ] as const;
