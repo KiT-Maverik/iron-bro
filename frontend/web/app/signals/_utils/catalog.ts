@@ -10,8 +10,21 @@ export type CatalogPageSize = (typeof CATALOG_PAGE_SIZES)[number];
 export function catalogPageCount(totalCount: number, pageSize: CatalogPageSize): number {
     return Math.ceil(totalCount / pageSize);
 }
-export type CatalogFilters = Omit<ListSignals_Input, 'cursor' | 'limit'>;
+export type CatalogFilters = Omit<ListSignals_Input, 'cursor' | 'limit' | 'page'>;
 export type CatalogSearchParams = Record<string, string | string[] | undefined>;
+
+export type CatalogPagination = { page: number; pageSize: CatalogPageSize };
+
+/** Strictly resolve shareable pagination parameters, ignoring malformed URLs. */
+export function resolveCatalogPagination(params: CatalogSearchParams): CatalogPagination {
+    const rawPage = params.page;
+    const page = typeof rawPage === 'string' && /^[1-9]\\d*$/.test(rawPage) ? Number(rawPage) : 1;
+    const rawPageSize = typeof params.pageSize === 'string' ? Number(params.pageSize) : NaN;
+    return {
+        page: Number.isSafeInteger(page) && page >= 1 && page <= 10000 ? page : 1,
+        pageSize: CATALOG_PAGE_SIZES.find((size) => size === rawPageSize) ?? CATALOG_PAGE_SIZE,
+    };
+}
 
 /** Resolve defaults on the server, before the query and client hydration. */
 export function resolveCatalogFilters(params: CatalogSearchParams): CatalogFilters {
@@ -38,7 +51,11 @@ export function resolveCatalogFilters(params: CatalogSearchParams): CatalogFilte
 }
 
 /** Shared URL state for navigation to signal details and back. */
-export function catalogSearchQuery(filters: CatalogFilters, allCategories = false): string {
+export function catalogSearchQuery(
+    filters: CatalogFilters,
+    allCategories = false,
+    pagination?: CatalogPagination,
+): string {
     const query = new URLSearchParams();
     if (filters.category) query.set('category', filters.category);
     else if (allCategories) query.set('category', 'all');
@@ -46,6 +63,10 @@ export function catalogSearchQuery(filters: CatalogFilters, allCategories = fals
     if (filters.setId) query.set('setId', filters.setId);
     for (const key of catalogFacetKeys) {
         if (filters[key]) query.set(key, filters[key]);
+    }
+    if (pagination) {
+        query.set('page', String(pagination.page));
+        query.set('pageSize', String(pagination.pageSize));
     }
     return query.toString();
 }
@@ -87,6 +108,6 @@ export function areCatalogFiltersEqual(left: CatalogFilters, right: CatalogFilte
 }
 
 /** Applying a cleared draft must not silently restore the server's AIE default. */
-export function appliedCatalogUrl(filters: CatalogFilters): string {
-    return '/signals?' + catalogSearchQuery(filters, true);
+export function appliedCatalogUrl(filters: CatalogFilters, pageSize?: CatalogPageSize): string {
+    return '/signals?' + catalogSearchQuery(filters, true, pageSize ? { page: 1, pageSize } : undefined);
 }
