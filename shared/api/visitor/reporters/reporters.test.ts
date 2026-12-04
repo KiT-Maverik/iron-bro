@@ -11,7 +11,7 @@ test('ranked list uses the canonical public endpoint and never sends credentials
     const fetcher: typeof fetch = async (input, init) => {
         const url = new URL(String(input));
         assert.equal(url.pathname, '/api/visitor/reporters');
-        assert.equal(url.searchParams.get('limit'), '20');
+        assert.equal(url.searchParams.get('limit'), '8');
         assert.equal(url.searchParams.get('offset'), '0');
         assert.equal(init?.credentials, 'omit');
         return Response.json({ reporters: [], total: 0, hasMore: false });
