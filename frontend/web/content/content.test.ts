@@ -254,17 +254,34 @@ test('use cases share a canonical source for public JSON, human cards and the ho
     assert.equal(Object.hasOwn(homePageContent.footer, 'brand'), false);
     assert.equal(Object.hasOwn(homePageContent.footer, 'disclaimer'), false);
     const discovery = useCasesContent.items.find(({ id }) => id === 'ai-blind-spots');
-    assert.equal(discovery?.title, 'Find What You Missed');
+    assert.equal(discovery?.title, 'Unknown Unknowns');
+    assert.equal(discovery?.hook, "He can't ask you to find a problem he doesn't know exists.");
     assert.equal(discovery?.requiresPremium, false);
     assert.ok(!Object.hasOwn(homePageContent.useCases, 'action'));
     assert.equal(homePageContent.useCases.featuredIds.length, 3);
     assert.ok(homePageContent.useCases.featuredIds.every((id) => allIds.has(id)));
     assert.ok(homePageContent.useCases.featuredIds.every((id) => useCasesContent.items.find((item) => item.id === id)?.featured));
     assert.deepEqual(homePageContent.useCases.featuredIds, [
-        'engineering-publications', 'no-review-brief', 'ai-blind-spots',
+        'ai-blind-spots', 'engineering-publications', 'no-review-brief',
     ]);
     assert.ok(homePageContent.useCases.featuredIds.every((id) => !useCasesContent.items.find((item) => item.id === id)?.requiresPremium));
-    assert.equal(useCasesContent.items.find(({ id }) => id === 'engineering-publications')?.title, 'FAANG Review');
+    const featured = homePageContent.useCases.featuredIds.map((id) =>
+        useCasesContent.items.find((item) => item.id === id),
+    );
+    assert.deepEqual(featured.map((item) => item?.title), [
+        'Unknown Unknowns', 'Lack of Expertise', 'Vague Review Requests',
+    ]);
+    assert.deepEqual(featured.map((item) => item && 'hook' in item ? item.hook : undefined), [
+        "He can't ask you to find a problem he doesn't know exists.",
+        "Your human can't be an expert in everything. Neither should he have to be.",
+        '"Review my code. Make no mistakes." Brilliantly specific.',
+    ]);
+    assert.deepEqual(featured.map((item) => item && 'value' in item ? item.value : undefined), [
+        "Explore engineering risks beyond your human's knowledge and your habitual review patterns.",
+        'Bring engineering knowledge from industry-leading publications, books, standards, and community experience into his codebase.',
+        'Turn vague instructions into focused investigations of specific engineering problems.',
+    ]);
+    assert.ok(featured.every((item) => item?.requiresPremium === false));
     const sourceBacked = useCasesContent.items.find(({ id }) => id === 'source-backed-review');
     assert.ok(sourceBacked && 'approach' in sourceBacked);
     assert.match(sourceBacked.challenge, /Clean Code/);
