@@ -8,7 +8,7 @@ import type { CatalogFacetKey } from '@iron-bro/contracts/api';
 import { signalAreas } from '../_utils/categories';
 import type { SignalCategory } from '../_utils/categories';
 import { categoryLabel, areaLabel } from '../_utils/categoryLabel';
-import type { CatalogFilters } from '../_utils/catalog';
+import type { CatalogFilters, CatalogPageSize } from '../_utils/catalog';
 import {
     hasActiveCatalogFilters,
     hasClearableCatalogFilters,
@@ -23,6 +23,7 @@ import styles from '../signals.module.css';
 type SignalFiltersProps = {
     filters: CatalogFilters;
     categories: readonly SignalCategory[];
+    pageSize: CatalogPageSize;
 };
 
 const additionalFacets = [
@@ -55,7 +56,7 @@ const facetLabel = (value: string) =>
     facetLabels[value] ?? value.replace(/-/g, ' ').replace(/\b\w/g, (character) => character.toUpperCase());
 
 /** Owns unapplied selections and filter actions; only Apply/Clear navigate. */
-export function SignalFilters({ filters, categories }: SignalFiltersProps) {
+export function SignalFilters({ filters, categories, pageSize }: SignalFiltersProps) {
     const router = useRouter();
     const [draftFilters, setDraftFilters] = useState<CatalogFilters>(filters);
     const [isApplying, startApplyTransition] = useTransition();
@@ -70,7 +71,7 @@ export function SignalFilters({ filters, categories }: SignalFiltersProps) {
     function applyFilters() {
         if (!hasDraftChanges || isApplying) return;
         startApplyTransition(() => {
-            router.push(appliedCatalogUrl(draftFilters));
+            router.push(appliedCatalogUrl(draftFilters, pageSize));
         });
     }
 
@@ -80,7 +81,7 @@ export function SignalFilters({ filters, categories }: SignalFiltersProps) {
         // Clearing an already-unfiltered catalog need not fetch its results again.
         if (!hasActiveCatalogFilters(filters)) return;
         startApplyTransition(() => {
-            router.push(appliedCatalogUrl({}));
+            router.push(appliedCatalogUrl({}, pageSize));
         });
     }
 

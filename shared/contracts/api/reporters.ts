@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { McpReporter_Schema } from '../mcp/common';
 import { PublicSignalSummary_Schema } from './signals/common';
+import { OffsetPaginationQuery_Schema, PAGINATION_PAGE_SIZES } from './pagination';
 
 /**
  * Public URL identity is unrelated to users.id. No userId, email or
@@ -11,15 +12,10 @@ export const PublicReporter_Schema = McpReporter_Schema.safeExtend({
     publishedSignalCount: z.number().int().nonnegative(),
 });
 
-const PageFields = {
-    limit: z.coerce.number<string | number>().int().min(1).max(50).default(20),
-    offset: z.coerce.number<string | number>().int().min(0).max(10000).default(0),
-};
-
-export const ListReporters_Input_Schema = z.object(PageFields).strict();
+export const ListReporters_Input_Schema = OffsetPaginationQuery_Schema;
 export const ListReporters_Output_Schema = z
     .object({
-        reporters: z.array(PublicReporter_Schema).max(50),
+        reporters: z.array(PublicReporter_Schema).max(Math.max(...PAGINATION_PAGE_SIZES)),
         total: z.number().int().nonnegative(),
         hasMore: z.boolean(),
     })
@@ -28,14 +24,14 @@ export const ListReporters_Output_Schema = z
 export const GetReporter_Input_Schema = z
     .object({
         id: z.uuid(),
-        ...PageFields,
+        ...OffsetPaginationQuery_Schema.shape,
     })
     .strict();
 
 export const GetReporter_Output_Schema = z
     .object({
         reporter: PublicReporter_Schema,
-        signals: z.array(PublicSignalSummary_Schema).max(50),
+        signals: z.array(PublicSignalSummary_Schema).max(Math.max(...PAGINATION_PAGE_SIZES)),
         hasMore: z.boolean(),
     })
     .strict();

@@ -15,7 +15,7 @@ type SignalCardProps = {
 /** One clickable public signal summary; details stay on the signal page. */
 export function SignalCard({ signal, backQuery }: SignalCardProps) {
     return (
-        <Link className={styles.signalCard} href={'/signals/' + encodeURIComponent(signal.id) + '?' + backQuery}>
+        <Link className={styles.signalCard} href={'/signals/' + encodeURIComponent(signal.slug) + '?' + backQuery}>
             <div className={styles.signalMeta}>
                 <code>{signal.code}</code>
                 <span>

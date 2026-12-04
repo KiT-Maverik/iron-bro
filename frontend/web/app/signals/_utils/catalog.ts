@@ -1,17 +1,40 @@
-import { ListSignals_Input_Schema, catalogFacetKeys } from '@iron-bro/contracts/api';
-import type { CatalogFacetKey, ListSignals_Input } from '@iron-bro/contracts/api';
+import {
+    ListSignals_Input_Schema,
+    PaginationPage_Schema,
+    PaginationPageSize_Schema,
+    PAGINATION_PAGE_SIZES,
+    DEFAULT_PAGE_SIZE,
+    catalogFacetKeys,
+} from '@iron-bro/contracts/api';
+import type { CatalogFacetKey, ListSignals_Input, PaginationPageSize } from '@iron-bro/contracts/api';
 import { validCategory, validArea } from './categories';
 
 /** Keep the initial server prefetch in lockstep with the client catalog pagination. */
-export const CATALOG_PAGE_SIZE = 12;
-export const CATALOG_PAGE_SIZES = [4, 8, 12, 24] as const;
-export type CatalogPageSize = (typeof CATALOG_PAGE_SIZES)[number];
+export const CATALOG_PAGE_SIZE = DEFAULT_PAGE_SIZE;
+export const CATALOG_PAGE_SIZES = PAGINATION_PAGE_SIZES;
+export type CatalogPageSize = PaginationPageSize;
 
 export function catalogPageCount(totalCount: number, pageSize: CatalogPageSize): number {
     return Math.ceil(totalCount / pageSize);
 }
-export type CatalogFilters = Omit<ListSignals_Input, 'cursor' | 'limit'>;
+export type CatalogFilters = Omit<ListSignals_Input, 'cursor' | 'limit' | 'page'>;
 export type CatalogSearchParams = Record<string, string | string[] | undefined>;
+
+export type CatalogPagination = { page: number; pageSize: CatalogPageSize };
+
+/** Strictly resolve shareable pagination parameters, ignoring malformed URLs. */
+export function resolveCatalogPagination(params: CatalogSearchParams): CatalogPagination {
+    const rawPage = params.page;
+    const parsedPage =
+        typeof rawPage === 'string' && /^[1-9]\d*$/.test(rawPage)
+            ? PaginationPage_Schema.safeParse(rawPage)
+            : { success: false as const };
+    const pageSize = PaginationPageSize_Schema.parse(params.pageSize);
+    return {
+        page: parsedPage.success ? parsedPage.data : 1,
+        pageSize,
+    };
+}
 
 /** Resolve defaults on the server, before the query and client hydration. */
 export function resolveCatalogFilters(params: CatalogSearchParams): CatalogFilters {
@@ -38,7 +61,11 @@ export function resolveCatalogFilters(params: CatalogSearchParams): CatalogFilte
 }
 
 /** Shared URL state for navigation to signal details and back. */
-export function catalogSearchQuery(filters: CatalogFilters, allCategories = false): string {
+export function catalogSearchQuery(
+    filters: CatalogFilters,
+    allCategories = false,
+    pagination?: CatalogPagination,
+): string {
     const query = new URLSearchParams();
     if (filters.category) query.set('category', filters.category);
     else if (allCategories) query.set('category', 'all');
@@ -46,6 +73,10 @@ export function catalogSearchQuery(filters: CatalogFilters, allCategories = fals
     if (filters.setId) query.set('setId', filters.setId);
     for (const key of catalogFacetKeys) {
         if (filters[key]) query.set(key, filters[key]);
+    }
+    if (pagination) {
+        query.set('page', String(pagination.page));
+        query.set('pageSize', String(pagination.pageSize));
     }
     return query.toString();
 }
@@ -87,6 +118,6 @@ export function areCatalogFiltersEqual(left: CatalogFilters, right: CatalogFilte
 }
 
 /** Applying a cleared draft must not silently restore the server's AIE default. */
-export function appliedCatalogUrl(filters: CatalogFilters): string {
-    return '/signals?' + catalogSearchQuery(filters, true);
+export function appliedCatalogUrl(filters: CatalogFilters, pageSize?: CatalogPageSize): string {
+    return '/signals?' + catalogSearchQuery(filters, true, pageSize ? { page: 1, pageSize } : undefined);
 }

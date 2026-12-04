@@ -201,7 +201,7 @@ export const homePageContent = {
             id: 'iron-bro-public-signal-catalog',
             title: 'Public signal catalog HTTP API',
             description:
-                'Read published signal summaries by category or curated set and full signal details by ID. This is a public, read-only HTTP API, separate from the authenticated MCP review workflow.',
+                'Read published signal summaries by category or curated set and full signal details by canonical slug or legacy UUID. This is a public, read-only HTTP API, separate from the authenticated MCP review workflow.',
             connection: {
                 protocol: 'HTTP',
                 mediaType: 'application/json',
@@ -248,6 +248,7 @@ export const homePageContent = {
                             type: 'array',
                             itemFields: [
                                 'id',
+                                'slug',
                                 'index',
                                 'code',
                                 'name',
@@ -290,13 +291,15 @@ export const homePageContent = {
                     pathParameters: {
                         id: {
                             required: true,
-                            description: 'Opaque signal UUID from the list response, not the computed category code.',
+                            description:
+                                'Canonical published slug from the list response, or a legacy UUID; not the computed category code.',
                         },
                     },
                     response: {
                         type: 'object',
                         fields: [
                             'id',
+                            'slug',
                             'index',
                             'code',
                             'name',
@@ -396,7 +399,7 @@ export const homePageContent = {
             'remember-every-project',
             'exploratory-review',
             'private-signal-arsenal',
-            'repeatable-quality-reviews',
+            'private-review-history',
             'ci-review-results',
         ],
         questionAtEnd: 'Is it possible to learn this power?',

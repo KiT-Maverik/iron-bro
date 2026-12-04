@@ -3,8 +3,14 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { buildRobots, buildSitemap } from './metadataFiles';
-import { loadPublishedSignalIds } from './publishedSignals';
-import { ListSignals_Input_Schema, makeListCursor, parseListCursor } from '@iron-bro/contracts/api';
+import { loadPublishedSignalSlugs } from './publishedSignals';
+import {
+    ListSignals_Input_Schema,
+    PAGINATION_PAGE_SIZES,
+    makeListCursor,
+    parseListCursor,
+} from '@iron-bro/contracts/api';
+const PAGE_LIMIT = Math.max(...PAGINATION_PAGE_SIZES);
 const signalUuid = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
 import { homeStructuredData, serializeStructuredData } from './structuredData';
 import { loadPublicReporterIds } from './publishedReporters';
@@ -46,10 +52,10 @@ test('robots advertises only configured canonical sitemap and does not block pub
     );
 });
 
-test('sitemap includes stable human routes and only deduplicated published IDs', () => {
+test('sitemap includes stable human routes and only deduplicated published slugs', () => {
     const urls = buildSitemap(
         new URL('https://ironbro.example'),
-        [signalUuid(1), signalUuid(52), signalUuid(1)],
+        ['first-signal', 'second-signal', 'first-signal'],
         ['11111111-1111-4111-8111-111111111111'],
     );
     assert.deepEqual(
@@ -64,15 +70,15 @@ test('sitemap includes stable human routes and only deduplicated published IDs',
             'https://ironbro.example/library',
             'https://ironbro.example/hall-of-fame',
             'https://ironbro.example/hall-of-fame/11111111-1111-4111-8111-111111111111',
-            `https://ironbro.example/signals/${signalUuid(1)}`,
-            `https://ironbro.example/signals/${signalUuid(52)}`,
+            'https://ironbro.example/signals/first-signal',
+            'https://ironbro.example/signals/second-signal',
         ],
     );
     assert.ok(urls.every((entry) => !entry.url.includes('/api/')));
     assert.equal(buildSitemap(new URL('https://ironbro.example')).length, 8);
 });
 
-test('published UUIDs are fetched across numeric-category cursor pages', async () => {
+test('published slugs are fetched across category cursor pages', async () => {
     const calls: string[] = [];
     const architecture = Array.from({ length: 51 }, (_, i) => signalUuid(i + 1));
     const security = [signalUuid(1), signalUuid(52)];
@@ -87,13 +93,14 @@ test('published UUIDs are fetched across numeric-category cursor pages', async (
         const category = categoryResult.data;
         const cursor = url.searchParams.get('cursor');
         const limit = Number(url.searchParams.get('limit'));
-        assert.equal(limit, 50);
+        assert.equal(limit, PAGE_LIMIT);
         calls.push(category);
         const all = category === 'ARC' ? architecture : category === 'SEC' ? security : [];
         const after = cursor ? parseListCursor(cursor, { category }) : null;
         const rows = all
             .map((id, i) => ({
                 id,
+                slug: `signal-${id.slice(-12)}`,
                 index: i + 1,
                 code: `${category}-${String(i + 1).padStart(3, '0')}`,
                 name: `Sample ${id}`,
@@ -113,11 +120,11 @@ test('published UUIDs are fetched across numeric-category cursor pages', async (
             nextCursor: rows.length > limit ? makeListCursor(page[page.length - 1]!, { category }) : null,
         });
     };
-    const ids = await loadPublishedSignalIds('https://api.ironbro.example', mockFetch);
-    assert.equal(ids.length, 52);
-    assert.deepEqual(ids.slice(0, 3), [signalUuid(1), signalUuid(2), signalUuid(3)]);
-    assert.ok(ids.includes(signalUuid(52)));
-    assert.equal(calls.filter((category) => category === 'ARC').length, 2);
+    const slugs = await loadPublishedSignalSlugs('https://api.ironbro.example', mockFetch);
+    assert.equal(slugs.length, 52);
+    assert.deepEqual(slugs.slice(0, 3), ['signal-000000000001', 'signal-000000000002', 'signal-000000000003']);
+    assert.ok(slugs.includes('signal-000000000052'));
+    assert.equal(calls.filter((category) => category === 'ARC').length, Math.ceil(architecture.length / PAGE_LIMIT));
     assert.equal(calls.filter((category) => category === 'SEC').length, 1);
 });
 
@@ -142,17 +149,19 @@ test('llms.txt links only existing paths and explains the separate Express backe
     assert.doesNotMatch(llms, /https:\/\/(?:example\.com|localhost:4000)/);
 });
 
-test('sitemap discovers only opt-in public reporter IDs from the API', async () => {
+test('sitemap traverses every public reporter without gaps with the enum-defined page size', async () => {
     const ids = Array.from(
         { length: 51 },
         (_, index) => `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
     );
+    const requestedOffsets: number[] = [];
     const fetcher: typeof fetch = async (input) => {
         const url = new URL(String(input));
         assert.equal(url.pathname, '/api/visitor/reporters');
-        assert.equal(url.searchParams.get('limit'), '50');
+        assert.equal(url.searchParams.get('limit'), String(PAGE_LIMIT));
         const offset = Number(url.searchParams.get('offset') ?? '0');
-        const page = ids.slice(offset, offset + 50);
+        requestedOffsets.push(offset);
+        const page = ids.slice(offset, offset + PAGE_LIMIT);
         return Response.json({
             reporters: page.map((id) => ({
                 id,
@@ -162,10 +171,11 @@ test('sitemap discovers only opt-in public reporter IDs from the API', async () 
                 publishedSignalCount: 2,
             })),
             total: ids.length,
-            hasMore: offset + 50 < ids.length,
+            hasMore: offset + PAGE_LIMIT < ids.length,
         });
     };
     assert.deepEqual(await loadPublicReporterIds('https://api.ironbro.example', fetcher), ids);
+    assert.deepEqual(requestedOffsets, [0, PAGE_LIMIT, PAGE_LIMIT * 2]);
 });
 
 test('sitemap publishes individual books and signal sets with deduplicated encoded URLs', () => {

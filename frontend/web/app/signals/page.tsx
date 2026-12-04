@@ -8,7 +8,7 @@ import { signalsPageContent } from '../../content/signals.content';
 import { browserMocksEnabled, serverCatalogListOptions, serverCatalogOptions } from '../../seo/serverCatalog';
 import { getSiteOrigin } from '../../seo/siteOrigin';
 import { SignalCatalog } from './_components/SignalCatalog';
-import { CATALOG_PAGE_SIZE, resolveCatalogFilters, catalogSearchQuery } from './_utils/catalog';
+import { resolveCatalogPagination, resolveCatalogFilters, catalogSearchQuery } from './_utils/catalog';
 import { signalCategories } from './_utils/categories';
 import { categoryLabel, areaLabel } from './_utils/categoryLabel';
 import siteStyles from '../page.module.css';
@@ -31,7 +31,9 @@ type PageProps = {
 export default async function SignalsPage({ searchParams }: PageProps) {
     const params = await searchParams;
     const filters = resolveCatalogFilters(params);
-    const backQuery = catalogSearchQuery(filters, params.category === 'all');
+    const pagination = resolveCatalogPagination(params);
+    const allCategories = params.category === 'all';
+    const backQuery = catalogSearchQuery(filters, allCategories, pagination);
     const breadcrumbLocation = filters.category
         ? categoryLabel(filters.category)
         : filters.area
@@ -41,11 +43,17 @@ export default async function SignalsPage({ searchParams }: PageProps) {
             : 'All signals';
 
     let catalog = (
-        <SignalCatalog key={backQuery} filters={filters} backQuery={backQuery} categories={signalCategories} />
+        <SignalCatalog
+            filters={filters}
+            pagination={pagination}
+            allCategories={allCategories}
+            backQuery={backQuery}
+            categories={signalCategories}
+        />
     );
     if (!browserMocksEnabled) {
         const queryClient = createApiQueryClient();
-        const listInput = { ...filters, limit: CATALOG_PAGE_SIZE };
+        const listInput = { ...filters, limit: pagination.pageSize, page: pagination.page };
         await queryClient.fetchQuery({
             ...publicQueryOptions.signals(listInput, serverCatalogListOptions),
             retry: false,

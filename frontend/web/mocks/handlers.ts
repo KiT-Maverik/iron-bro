@@ -46,6 +46,7 @@ const reportersEndpoint = new URL(`${apiModule.visitor}${visitorRoute.reporter.i
 const summary = (signal: (typeof mockSignals)[number]) =>
     PublicSignalSummary_Schema.parse({
         id: signal.id,
+        slug: signal.slug,
         index: signal.index,
         code: signal.code,
         name: signal.name,
@@ -143,7 +144,7 @@ export const signalHandlers = [
             );
         }
 
-        const { category, area, setId, limit, cursor } = parsed.data;
+        const { category, area, setId, limit, cursor, page: requestedPage } = parsed.data;
         const set = mockSignalSets.find((item) => item.id === setId);
         const categoryCodes = ListSignals_Input_Schema.shape.category.unwrap().options;
         const compare = (
@@ -176,12 +177,16 @@ export const signalHandlers = [
 
         const totalCount = matching.length;
         const remaining = after ? matching.filter((signal) => compare(signal, after) > 0) : matching;
-        const page = remaining.slice(0, limit);
+        const offset = requestedPage ? (requestedPage - 1) * limit : 0;
+        const page = remaining.slice(offset, offset + limit);
         return HttpResponse.json(
             PublicCatalogListSignals_Output_Schema.parse({
                 signals: page.map(summary),
                 totalCount,
-                nextCursor: remaining.length > limit ? makeListCursor(page[page.length - 1]!, parsed.data) : null,
+                nextCursor:
+                    remaining.length > offset + limit && page.length
+                        ? makeListCursor(page[page.length - 1]!, parsed.data)
+                        : null,
             }),
         );
     }),
@@ -189,10 +194,13 @@ export const signalHandlers = [
     http.get(`${listEndpoint}/:id`, ({ params }) => {
         const parsed = GetSignal_Input_Schema.safeParse({ id: params.id });
         if (!parsed.success) {
-            return HttpResponse.json({ code: 'INVALID_ARGUMENTS', message: 'Invalid signal ID' }, { status: 400 });
+            return HttpResponse.json(
+                { code: 'INVALID_ARGUMENTS', message: 'Invalid signal identifier' },
+                { status: 400 },
+            );
         }
 
-        const signal = mockSignals.find((entry) => entry.id === parsed.data.id);
+        const signal = mockSignals.find((entry) => entry.id === parsed.data.id || entry.slug === parsed.data.id);
         if (!signal) {
             return HttpResponse.json({ code: 'SIGNAL_NOT_FOUND', message: 'Signal not found' }, { status: 404 });
         }
