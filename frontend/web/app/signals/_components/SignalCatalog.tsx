@@ -40,13 +40,14 @@ export function SignalCatalog({
     const { page, pageSize } = pagination;
     const { category, area, setId } = filters;
     const { sets } = useListSignalSets({ enabled: Boolean(setId) && !explicitSelectionName });
-    const selectionName = explicitSelectionName ?? (setId
+    const fallbackSelectionName = setId
         ? (sets.find((set) => set.id === setId)?.name ?? 'Selected set')
         : category
           ? categoryLabel(category)
           : area
             ? areaLabel(area)
-            : 'All');
+            : 'All';
+    const selectionName = explicitSelectionName ?? fallbackSelectionName;
 
     const {
         signals,
