@@ -170,7 +170,20 @@ test('homepage quick start, statistics and TL;DR stay consistent with the canoni
     assert.equal(homePageContent.hero.actions.primary.label, 'Copy prompt');
     assert.equal(homePageContent.hero.quickStart.steps.length, 3);
     assert.equal(homePageContent.hero.title.accent, 'Iron Bro');
+    assert.equal(
+        homePageContent.hero.description,
+        'Iron Bro equips your coding agent with cutting-edge AI slop signals to uncover engineering problems it might otherwise miss. Your agent investigates the codebase, brings you the evidence, and you deliver the verdict.',
+    );
     assert.equal(homePageContent.hero.description.match(/[.!?](?: |$)/g)?.length, 2);
+    assert.equal(homePageContent.hero.preview.invocation.argument, 'category: "AIE"');
+    assert.deepEqual(homePageContent.hero.preview.example.tags, ['AI-021 / SIGNAL', 'SECURITY · RAG']);
+    assert.equal(
+        homePageContent.hero.preview.example.title,
+        'RAG Index Lifecycle Omits Source Revocation Propagation',
+    );
+    assert.match(homePageContent.hero.preview.example.description, /vector chunks and caches/);
+    assert.match(homePageContent.hero.preview.steps[2].label, /FINDING/);
+    assert.match(homePageContent.hero.preview.footer, /not a verified incident/);
     assert.ok(!Object.hasOwn(homePageContent.hero.quickStart, 'note'));
     assert.equal(homePageContent.hero.stats[0].value, '1000+');
     assert.equal(homePageContent.hero.stats[0].label, 'AI Slop Signals');
