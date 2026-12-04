@@ -210,7 +210,8 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
                                             <a
                                                 className={styles.reporterLink}
                                                 href={
-                                                    'https://www.linkedin.com/in/' + encodeURIComponent(signal.reporter.linkedinId)
+                                                    'https://www.linkedin.com/in/' +
+                                                    encodeURIComponent(signal.reporter.linkedinId)
                                                 }
                                                 target="_blank"
                                                 rel="noopener noreferrer"
