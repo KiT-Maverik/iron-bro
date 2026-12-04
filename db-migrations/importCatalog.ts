@@ -81,6 +81,15 @@ export async function importReviewedCatalog(
     reviewedSignals: readonly ReviewedSignalSeed[] = [],
     additionalPublications: readonly unknown[] = [],
 ): Promise<ResolvedSignalSetIds> {
+    return (await importReviewedCatalogWithIds(db, reviewedSignals, additionalPublications)).setIds;
+}
+
+/** Return actual persisted IDs only after the catalog transaction commits. */
+export async function importReviewedCatalogWithIds(
+    db: SignalDatabase,
+    reviewedSignals: readonly ReviewedSignalSeed[] = [],
+    additionalPublications: readonly unknown[] = [],
+): Promise<{ setIds: ResolvedSignalSetIds; signalIds: ReadonlyMap<string, string> }> {
     // Reject duplicate editorial identity before opening any SQL transaction.
     const uniqueReviewedSignals = validateReviewedSignalBatch(reviewedSignals);
     const sources = [...publicationSeeds, ...additionalPublications].map((raw) => PublicationSeed_Schema.parse(raw));
@@ -236,11 +245,13 @@ export async function importReviewedCatalog(
                 await tx.insert(Publications_Table).values({ slug: source.slug, ...metadata });
             }
         }
+        const signalIds = new Map<string, string>();
         for (const reviewed of uniqueReviewedSignals) {
-            await importPublishedSignal(tx, ids, reviewed.signal, reviewed.setSlugs);
+            const id = await importPublishedSignal(tx, ids, reviewed.signal, reviewed.setSlugs);
+            signalIds.set(reviewed.signal.slug, id);
         }
         await refreshUncleBobAggregate(tx, ids);
-        return ids;
+        return { setIds: ids, signalIds };
     });
 }
 

@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { SignalAuthoring_Schema } from '../shared/db/src/schemas/signalAuthoring.schema.js';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const contributor = /^\*\*Contributor:\*\* Микурлов\.[ \t]*$/m;
+
+function hasCreatorAttribution(markdown: string): boolean {
+    const section = markdown.split(/^## /m).find((part) => /^Creator attribution\r?\n/i.test(part));
+    return section !== undefined && contributor.test(section);
+}
+
+/** Load the frozen PR #85 inventory and resolve creator attribution by source path, never legacy ID. */
+export async function loadReviewedCatalog() {
+    const entries = [];
+    const creatorSlugs = new Set<string>();
+    const sourcePaths = new Set<string>();
+    const signalSlugs = new Set<string>();
+    for (let agent = 1; agent <= 8; agent++) {
+        const id = String(agent).padStart(2, '0');
+        const assignment = JSON.parse(
+            await readFile(join(root, 'docs/signal-migration', `agent-${id}.json`), 'utf8'),
+        ) as { sources: string[]; sourceCount: number };
+        assert.equal(assignment.sources.length, assignment.sourceCount, `Agent ${id}: manifest count`);
+        for (const sourcePath of assignment.sources) {
+            assert.match(sourcePath, /^signals\/[^.]+\.md$/, 'Expected a frozen signal source path');
+            assert.ok(!sourcePaths.has(sourcePath), `Duplicate source path: ${sourcePath}`);
+            sourcePaths.add(sourcePath);
+            const relativeTarget = sourcePath.replace(/^signals\//, 'db-migrations/signals/').replace(/\.md$/, '.ts');
+            const target = join(root, relativeTarget);
+            const [module, source, notes] = await Promise.all([
+                import(pathToFileURL(target).href) as Promise<{ default: unknown; signalSetSlugs: string[] }>,
+                readFile(join(root, sourcePath), 'utf8'),
+                readFile(target.replace(/\.ts$/, '.notes.md'), 'utf8'),
+            ]);
+            const signal = SignalAuthoring_Schema.parse(module.default);
+            assert.ok(!signalSlugs.has(signal.slug), `Duplicate signal slug: ${signal.slug}`);
+            signalSlugs.add(signal.slug);
+            const attributed = hasCreatorAttribution(source);
+            assert.equal(hasCreatorAttribution(notes), attributed, `Creator provenance mismatch: ${sourcePath}`);
+            if (attributed) creatorSlugs.add(signal.slug);
+            entries.push({ signal, setSlugs: module.signalSetSlugs, sourcePath });
+        }
+    }
+    assert.equal(entries.length, 759, 'Expected the complete frozen signal inventory');
+    assert.equal(creatorSlugs.size, 88, 'Expected all 88 creator-attributed signals');
+    return { entries, creatorSlugs };
+}

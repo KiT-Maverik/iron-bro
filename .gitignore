@@ -10,3 +10,6 @@
 *.lcov
 .coverage/
 /.idea/copilotDiffState.xml
+
+# Database-instance-specific catalog export
+/db-migrations/output/
