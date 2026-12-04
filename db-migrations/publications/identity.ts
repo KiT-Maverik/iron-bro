@@ -18,11 +18,8 @@ export const normalizePublicationUrl = (source: string): string => {
     url.hostname = url.hostname.replace(/^www\./i, '');
     url.pathname = url.pathname.replace(/\/+$/, '') || '/';
 
-    const parameters = [...url.searchParams.entries()]
-        .filter(([name]) => !trackingParameter.test(name))
-        .sort(([leftName, leftValue], [rightName, rightValue]) =>
-            leftName.localeCompare(rightName) || leftValue.localeCompare(rightValue),
-        );
+    const parameters = [...url.searchParams.entries()].filter(([name]) => !trackingParameter.test(name));
+    parameters.sort((left, right) => left[0].localeCompare(right[0]) || left[1].localeCompare(right[1]));
     url.search = '';
     for (const [name, value] of parameters) url.searchParams.append(name, value);
     return url.origin + url.pathname + url.search;
@@ -55,20 +52,14 @@ const sameAuthor = (left: PublicationIdentity, right: PublicationIdentity): bool
 };
 
 /** Deterministic high-confidence collisions; fuzzy-title matches require editorial review. */
-export const findPublicationIdentityCollisions = (
-    sources: readonly PublicationIdentity[],
-): PublicationCollision[] => {
+export const findPublicationIdentityCollisions = (sources: readonly PublicationIdentity[]): PublicationCollision[] => {
     const byUrl = new Map<string, PublicationIdentity>();
     const byTitle = new Map<string, PublicationIdentity[]>();
     const byIsbn = new Map<string, PublicationIdentity>();
     const collisions: PublicationCollision[] = [];
     const emitted = new Set<string>();
 
-    const add = (
-        left: PublicationIdentity,
-        right: PublicationIdentity,
-        reason: PublicationCollision['reason'],
-    ) => {
+    const add = (left: PublicationIdentity, right: PublicationIdentity, reason: PublicationCollision['reason']) => {
         const key = [left.slug, right.slug].sort().join('|');
         if (emitted.has(key)) return;
         emitted.add(key);
