@@ -1,0 +1,165 @@
+{
+  "rows": [
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-push-down-method.ts",
+      "slug": "refactoring-guru-push-down-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Push Down Method",
+      "url": "https://refactoring.guru/push-down-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-remove-control-flag.ts",
+      "slug": "refactoring-guru-remove-control-flag",
+      "type": "article",
+      "title": "Refactoring.Guru — Remove Control Flag",
+      "url": "https://refactoring.guru/remove-control-flag",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-remove-assignments-to-parameters.ts",
+      "slug": "refactoring-guru-remove-assignments-to-parameters",
+      "type": "article",
+      "title": "Refactoring.Guru — Remove Assignments to Parameters",
+      "url": "https://refactoring.guru/remove-assignments-to-parameters",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-remove-middle-man.ts",
+      "slug": "refactoring-guru-remove-middle-man",
+      "type": "article",
+      "title": "Refactoring.Guru — Remove Middle Man",
+      "url": "https://refactoring.guru/remove-middle-man",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-remove-setting-method.ts",
+      "slug": "refactoring-guru-remove-setting-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Remove Setting Method",
+      "url": "https://refactoring.guru/remove-setting-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-remove-parameter.ts",
+      "slug": "refactoring-guru-remove-parameter",
+      "type": "article",
+      "title": "Refactoring.Guru — Remove Parameter",
+      "url": "https://refactoring.guru/remove-parameter",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-rename-method.ts",
+      "slug": "refactoring-guru-rename-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Rename Method",
+      "url": "https://refactoring.guru/rename-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-conditional-with-polymorphism.ts",
+      "slug": "refactoring-guru-replace-conditional-with-polymorphism",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Conditional with Polymorphism",
+      "url": "https://refactoring.guru/replace-conditional-with-polymorphism",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-constructor-with-factory-method.ts",
+      "slug": "refactoring-guru-replace-constructor-with-factory-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Constructor with Factory Method",
+      "url": "https://refactoring.guru/replace-constructor-with-factory-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-data-value-with-object.ts",
+      "slug": "refactoring-guru-replace-data-value-with-object",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Data Value with Object",
+      "url": "https://refactoring.guru/replace-data-value-with-object",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-array-with-object.ts",
+      "slug": "refactoring-guru-replace-array-with-object",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Array with Object",
+      "url": "https://refactoring.guru/replace-array-with-object",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-delegation-with-inheritance.ts",
+      "slug": "refactoring-guru-replace-delegation-with-inheritance",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Delegation with Inheritance",
+      "url": "https://refactoring.guru/replace-delegation-with-inheritance",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-error-code-with-exception.ts",
+      "slug": "refactoring-guru-replace-error-code-with-exception",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Error Code with Exception",
+      "url": "https://refactoring.guru/replace-error-code-with-exception",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-exception-with-test.ts",
+      "slug": "refactoring-guru-replace-exception-with-test",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Exception with Test",
+      "url": "https://refactoring.guru/replace-exception-with-test",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-inheritance-with-delegation.ts",
+      "slug": "refactoring-guru-replace-inheritance-with-delegation",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Inheritance with Delegation",
+      "url": "https://refactoring.guru/replace-inheritance-with-delegation",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-magic-number-with-symbolic-constant.ts",
+      "slug": "refactoring-guru-replace-magic-number-with-symbolic-constant",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Magic Number with Symbolic Constant",
+      "url": "https://refactoring.guru/replace-magic-number-with-symbolic-constant",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    }
+  ],
+  "errs": []
+}
