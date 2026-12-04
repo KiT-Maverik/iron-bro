@@ -1,0 +1,165 @@
+{
+  "rows": [
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-refactoring-design-patterns-factory-method-1lqlgvj.ts",
+      "slug": "agent05-refactoring-design-patterns-factory-method-1lqlgvj",
+      "type": "article",
+      "title": "Refactoring.Guru — Factory Method",
+      "url": "https://refactoring.guru/design-patterns/factory-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-netflixtechblog-beyond-api-compatibility-building-a-tool-to-measure-the-blast-radius-of-library-changes-9-iuicpg.ts",
+      "slug": "agent05-netflixtechblog-beyond-api-compatibility-building-a-tool-to-measure-the-blast-radius-of-library-changes-9-iuicpg",
+      "type": "article",
+      "title": "Beyond API Compatibility: Building a Tool to Measure the Blast Radius of Library Changes",
+      "url": "https://netflixtechblog.com/beyond-api-compatibility-building-a-tool-to-measure-the-blast-radius-of-library-changes-9474f2fd4f90",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-refactoring-hide-method-15kehf2.ts",
+      "slug": "agent05-refactoring-hide-method-15kehf2",
+      "type": "article",
+      "title": "Refactoring.Guru — Hide Method",
+      "url": "https://refactoring.guru/hide-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-refactoring-inline-temp-1ha19w6.ts",
+      "slug": "agent05-refactoring-inline-temp-1ha19w6",
+      "type": "article",
+      "title": "Refactoring.Guru — Inline Temp",
+      "url": "https://refactoring.guru/inline-temp",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-stripe-blog-idempotency-1mzcgsb.ts",
+      "slug": "agent05-stripe-blog-idempotency-1mzcgsb",
+      "type": "article",
+      "title": "Designing robust and predictable APIs with idempotency",
+      "url": "https://stripe.com/blog/idempotency",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-web-articles-bfcache-12qluqw.ts",
+      "slug": "agent05-web-articles-bfcache-12qluqw",
+      "type": "article",
+      "title": "Philip Walton and Barry Pollard — Back/forward cache (web.dev)",
+      "url": "https://web.dev/articles/bfcache",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-web-articles-service-worker-lifecycle-qh0g9b.ts",
+      "slug": "agent05-web-articles-service-worker-lifecycle-qh0g9b",
+      "type": "article",
+      "title": "Jake Archibald — The service worker lifecycle (web.dev)",
+      "url": "https://web.dev/articles/service-worker-lifecycle",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-www-current-transaction-iso-html-1yjfqop.ts",
+      "slug": "agent05-www-current-transaction-iso-html-1yjfqop",
+      "type": "article",
+      "title": "PostgreSQL: Transaction Isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-www-insights-observability-in-the-agentic-era-aj1s26.ts",
+      "slug": "agent05-www-insights-observability-in-the-agentic-era-aj1s26",
+      "type": "article",
+      "title": "IBM — Observability in the agentic era",
+      "url": "https://www.ibm.com/think/insights/observability-in-the-agentic-era",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-www-research-building-effective-agents-11ko12u.ts",
+      "slug": "agent05-www-research-building-effective-agents-11ko12u",
+      "type": "article",
+      "title": "Anthropic — Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-web-pwa-update-wy61a1.ts",
+      "slug": "agent05-web-pwa-update-wy61a1",
+      "type": "article",
+      "title": "web.dev — Updating PWAs",
+      "url": "https://web.dev/learn/pwa/update",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-www-research-demystifying-evals-for-ai-agents-1xl2jij.ts",
+      "slug": "agent05-www-research-demystifying-evals-for-ai-agents-1xl2jij",
+      "type": "article",
+      "title": "Anthropic — Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/airbnb-web-improving-performance-with-http-streaming.ts",
+      "slug": "airbnb-web-improving-performance-with-http-streaming",
+      "type": "article",
+      "title": "Airbnb Tech Blog — Improving performance with HTTP streaming",
+      "url": "https://airbnb.tech/web/improving-performance-with-http-streaming/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-www-research-multiagent-systems-1s57zbg.ts",
+      "slug": "agent05-www-research-multiagent-systems-1s57zbg",
+      "type": "article",
+      "title": "Anthropic — Patterns and problems in multiagent systems",
+      "url": "https://www.anthropic.com/research/multiagent-systems",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-www-research-multi-agent-research-system-ygatha.ts",
+      "slug": "agent05-www-research-multi-agent-research-system-ygatha",
+      "type": "article",
+      "title": "Anthropic — How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/angular-best-practices-performance.ts",
+      "slug": "angular-best-practices-performance",
+      "type": "article",
+      "title": "Angular — Performance overview",
+      "url": "https://angular.dev/best-practices/performance",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    }
+  ],
+  "errs": []
+}
