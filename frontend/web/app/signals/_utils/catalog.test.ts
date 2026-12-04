@@ -100,14 +100,16 @@ test('reselecting the applied value disables Apply without any changes to applie
     assert.deepEqual(updateCatalogDraftFilter({}, 'area', 'mcp'), { area: 'mcp' });
 });
 
-test('Clear is disabled for the initial/default view and after a reset', () => {
+test('Clear is enabled for the initial AIE selection and disabled only after resetting all filters', () => {
     const initial = resolveCatalogFilters({});
     const cleared = resolveCatalogFilters({ category: 'all' });
-    assert.equal(hasClearableCatalogFilters(initial, initial), false);
+    assert.equal(hasClearableCatalogFilters(initial, initial), true);
     assert.equal(hasClearableCatalogFilters(cleared, cleared), false);
     assert.equal(hasClearableCatalogFilters(initial, cleared), true);
     assert.equal(hasClearableCatalogFilters(cleared, initial), true);
     assert.equal(appliedCatalogUrl({}), '/signals?category=all');
+    assert.deepEqual(resolveCatalogFilters({ category: 'AIE' }), { category: 'AIE' });
+    assert.equal(hasClearableCatalogFilters(resolveCatalogFilters({ category: 'AIE' }), initial), true);
 });
 
 test('Clear can reset draft and applied nondefault filters in one action', () => {
@@ -122,12 +124,12 @@ test('Clear can reset draft and applied nondefault filters in one action', () =>
     assert.deepEqual(resolveCatalogFilters({ category: 'all' }), {});
 });
 
-test('Editing away from the default enables Clear; returning to default disables it', () => {
+test('Editing away from AIE keeps Clear enabled when draft returns to the applied selection', () => {
     const initial = { category: 'AIE' as const };
     const changed = updateCatalogDraftFilter(initial, 'tools', 'eslint');
     assert.equal(hasClearableCatalogFilters(changed, initial), true);
     const restored = updateCatalogDraftFilter(changed, 'tools', 'all');
-    assert.equal(hasClearableCatalogFilters(restored, initial), false);
+    assert.equal(hasClearableCatalogFilters(restored, initial), true);
     assert.equal(hasClearableCatalogFilters({ category: 'ARC' }, initial), true);
     assert.equal(hasClearableCatalogFilters({ category: 'AIE', area: 'frontend' }, initial), true);
 });
