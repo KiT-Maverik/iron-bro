@@ -10,35 +10,54 @@ import { db } from '../../lib/postgres.js';
 
 /** Count distinct MCP issuances for this set, not catalog page requests or member checks. */
 export async function getPublicSignalSetStatistics(setId: string): Promise<SignalSetStatistics | null> {
-    const [aggregate] = await db.select({
-        deliveries: countDistinct(SignalDeliveries_Table.id),
-        issuedChecks: count(ReviewChecks_Table.id),
-        checked: sql<number>`count(*) filter (where ${ReviewChecks_Table.checkStatus} = 'checked')`.mapWith(Number),
-        suspected: sql<number>`count(*) filter (where ${ReviewChecks_Table.finding} = 'suspected')`.mapWith(Number),
-        confirmed: sql<number>`count(*) filter (where ${ReviewChecks_Table.userVerdict} = 'confirmed')`.mapWith(Number),
-        falsePositive: sql<number>`count(*) filter (where ${ReviewChecks_Table.userVerdict} = 'false-positive')`.mapWith(Number),
-        decided: sql<number>`count(*) filter (where ${ReviewChecks_Table.userVerdict} in ('confirmed','false-positive','irrelevant','trivial','spam'))`.mapWith(Number),
-    }).from(SignalDeliveries_Table)
+    const [aggregate] = await db
+        .select({
+            deliveries: countDistinct(SignalDeliveries_Table.id),
+            issuedChecks: count(ReviewChecks_Table.id),
+            checked: sql<number>`count(*) filter (where ${ReviewChecks_Table.checkStatus} = 'checked')`.mapWith(Number),
+            suspected: sql<number>`count(*) filter (where ${ReviewChecks_Table.finding} = 'suspected')`.mapWith(Number),
+            confirmed: sql<number>`count(*) filter (where ${ReviewChecks_Table.userVerdict} = 'confirmed')`.mapWith(
+                Number,
+            ),
+            falsePositive:
+                sql<number>`count(*) filter (where ${ReviewChecks_Table.userVerdict} = 'false-positive')`.mapWith(
+                    Number,
+                ),
+            decided: sql<number>`count(*) filter (where ${ReviewChecks_Table.userVerdict}
+                in ('confirmed','false-positive','irrelevant','trivial','spam'))`.mapWith(Number),
+        })
+        .from(SignalDeliveries_Table)
         .leftJoin(ReviewChecks_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
         .where(eq(SignalDeliveries_Table.signalSetId, setId));
 
-    const totals = aggregate ?? { deliveries: 0, issuedChecks: 0, checked: 0, suspected: 0, confirmed: 0, falsePositive: 0, decided: 0 };
+    const totals = aggregate ?? {
+        deliveries: 0,
+        issuedChecks: 0,
+        checked: 0,
+        suspected: 0,
+        confirmed: 0,
+        falsePositive: 0,
+        decided: 0,
+    };
     if (totals.deliveries < MIN_PUBLIC_STATISTICS_DELIVERIES) return null;
 
-    const [pageCounter] = await db.select({ count: SignalSetStatistics_Table.deliveryCount })
+    const [pageCounter] = await db
+        .select({ count: SignalSetStatistics_Table.deliveryCount })
         .from(SignalSetStatistics_Table)
         .where(eq(SignalSetStatistics_Table.setId, setId))
         .limit(1);
 
-    const expose = (value: number) => value >= MIN_PUBLIC_STATISTICS_BUCKET_COUNT ? value : null;
-    const confirmationRate = totals.decided >= MIN_PUBLIC_STATISTICS_VERDICTS_FOR_RATE &&
+    const pageRequests = pageCounter?.count ?? 0;
+    const expose = (value: number) => (value >= MIN_PUBLIC_STATISTICS_BUCKET_COUNT ? value : null);
+    const confirmationRate =
+        totals.decided >= MIN_PUBLIC_STATISTICS_VERDICTS_FOR_RATE &&
         totals.confirmed >= MIN_PUBLIC_STATISTICS_BUCKET_COUNT &&
         totals.decided - totals.confirmed >= MIN_PUBLIC_STATISTICS_BUCKET_COUNT
-        ? Math.round((20 * totals.confirmed) / totals.decided) / 20
-        : null;
+            ? Math.round((20 * totals.confirmed) / totals.decided) / 20
+            : null;
 
     return {
-        setPageRequests: (pageCounter?.count ?? 0) >= MIN_PUBLIC_STATISTICS_DELIVERIES ? (pageCounter?.count ?? 0) : null,
+        setPageRequests: pageRequests >= MIN_PUBLIC_STATISTICS_DELIVERIES ? pageRequests : null,
         issuedChecks: totals.issuedChecks,
         checked: expose(totals.checked),
         suspected: expose(totals.suspected),

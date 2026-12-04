@@ -5,9 +5,7 @@ import {
 } from '@iron-bro/contracts/api';
 
 /** Pure adapter from flat aggregate rows to the canonical public detail shape. */
-export function organizeSignalStatistics(
-    source: Pick<GetSignalStatistics_Output, 'buckets'>,
-): SignalStatistics | null {
+export function organizeSignalStatistics(source: Pick<GetSignalStatistics_Output, 'buckets'>): SignalStatistics | null {
     if (source.buckets === null) return null;
     const metrics: Record<
         'delivery' | 'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus' | 'userNote' | 'signalFeedback',

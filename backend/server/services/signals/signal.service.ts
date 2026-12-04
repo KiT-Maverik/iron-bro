@@ -22,7 +22,10 @@ import type {
     PublicCatalogListSignals_Output,
 } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
-import { MIN_PUBLIC_STATISTICS_DELIVERIES, MIN_PUBLIC_STATISTICS_BUCKET_COUNT } from '../../constants/statistics.constants.js';
+import {
+    MIN_PUBLIC_STATISTICS_DELIVERIES,
+    MIN_PUBLIC_STATISTICS_BUCKET_COUNT,
+} from '../../constants/statistics.constants.js';
 import { signalPublicProjection, signalSummaryProjection, projectSignalNested } from './signal.projection.js';
 import { organizeSignalStatistics } from './signalStatistics.projection.js';
 
@@ -127,9 +130,10 @@ async function loadPublicSignalStatisticBuckets(id: string): Promise<GetSignalSt
         .reduce((count, row) => count + row.count, 0);
     return {
         signalId: id,
-        buckets: total >= MIN_PUBLIC_STATISTICS_DELIVERIES
-            ? rows.filter((row) => row.count >= MIN_PUBLIC_STATISTICS_BUCKET_COUNT)
-            : null,
+        buckets:
+            total >= MIN_PUBLIC_STATISTICS_DELIVERIES
+                ? rows.filter((row) => row.count >= MIN_PUBLIC_STATISTICS_BUCKET_COUNT)
+                : null,
     } satisfies GetSignalStatistics_Output;
 }
 

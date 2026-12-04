@@ -34,12 +34,10 @@ export default async function BookPage({ params }: Props) {
             queryFn: () => loadBook(slug),
             retry: false,
         });
-        await Promise.all([
-            queryClient.prefetchQuery({
-                ...publicQueryOptions.set(book.signalSetId, serverCatalogOptions),
-                queryFn: () => loadSet(book.signalSetId),
-            }),
-        ]);
+        await queryClient.prefetchQuery({
+            ...publicQueryOptions.set(book.signalSetId, serverCatalogOptions),
+            queryFn: () => loadSet(book.signalSetId),
+        });
         detail = <HydrationBoundary state={dehydrate(queryClient)}>{detail}</HydrationBoundary>;
     }
     return (

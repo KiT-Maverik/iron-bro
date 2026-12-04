@@ -27,15 +27,17 @@ export const GetSignalStatistics_Input_Schema = SignalId_Input_Schema;
 export const GetSignalStatistics_Output_Schema = z
     .object({
         signalId: z.uuid(),
-        buckets: z.array(
-            z
-                .object({
-                    parameter: z.enum(signalStatisticParameters),
-                    value: z.string(),
-                    count: Count_Schema,
-                })
-                .strict(),
-        ).nullable(),
+        buckets: z
+            .array(
+                z
+                    .object({
+                        parameter: z.enum(signalStatisticParameters),
+                        value: z.string(),
+                        count: Count_Schema,
+                    })
+                    .strict(),
+            )
+            .nullable(),
     })
     .strict();
 export type GetSignalStatistics_Input = z.input<typeof GetSignalStatistics_Input_Schema>;
