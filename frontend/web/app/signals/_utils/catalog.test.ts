@@ -4,6 +4,7 @@ import {
     catalogSearchQuery,
     resolveCatalogFilters,
     hasActiveCatalogFilters,
+    hasClearableCatalogFilters,
     areCatalogFiltersEqual,
     updateCatalogDraftFilter,
     appliedCatalogUrl,
@@ -76,7 +77,7 @@ test('draft selections stay local until Apply constructs one URL', () => {
     assert.equal(applied.frameworks, undefined);
 });
 
-test('Clear only updates the draft; explicit Apply can browse all categories', () => {
+test('Clear applies the unfiltered URL immediately, without an extra Apply click', () => {
     const applied = { category: 'ARC' as const, area: 'frontend' as const, languages: 'typescript' };
     const cleared = {};
     assert.equal(hasActiveCatalogFilters(applied), true);
@@ -95,4 +96,36 @@ test('reselecting the applied value disables Apply without any changes to applie
     assert.deepEqual(updateCatalogDraftFilter(applied, 'category', 'all'), {});
     assert.deepEqual(updateCatalogDraftFilter({}, 'category', 'ARC'), { category: 'ARC' });
     assert.deepEqual(updateCatalogDraftFilter({}, 'area', 'mcp'), { area: 'mcp' });
+});
+
+test('Clear is disabled for the initial/default view and after a reset', () => {
+    const initial = resolveCatalogFilters({});
+    const cleared = resolveCatalogFilters({ category: 'all' });
+    assert.equal(hasClearableCatalogFilters(initial, initial), false);
+    assert.equal(hasClearableCatalogFilters(cleared, cleared), false);
+    assert.equal(hasClearableCatalogFilters(initial, cleared), false);
+    assert.equal(hasClearableCatalogFilters(cleared, initial), false);
+    assert.equal(appliedCatalogUrl({}), '/signals?category=all');
+});
+
+test('Clear can reset draft and applied nondefault filters in one action', () => {
+    const applied = { category: 'ARC' as const, frameworks: 'react' };
+    const draft = updateCatalogDraftFilter(applied, 'languages', 'typescript');
+    assert.equal(hasClearableCatalogFilters(applied, applied), true);
+    assert.equal(hasClearableCatalogFilters(draft, applied), true);
+    assert.equal(hasClearableCatalogFilters({ category: 'AIE' }, applied), true);
+    assert.equal(hasClearableCatalogFilters({}, applied), true);
+    assert.equal(hasClearableCatalogFilters({}, {}), false);
+    assert.equal(appliedCatalogUrl({}), '/signals?category=all');
+    assert.deepEqual(resolveCatalogFilters({ category: 'all' }), {});
+});
+
+test('Editing away from the default enables Clear; returning to default disables it', () => {
+    const initial = { category: 'AIE' as const };
+    const changed = updateCatalogDraftFilter(initial, 'tools', 'eslint');
+    assert.equal(hasClearableCatalogFilters(changed, initial), true);
+    const restored = updateCatalogDraftFilter(changed, 'tools', 'all');
+    assert.equal(hasClearableCatalogFilters(restored, initial), false);
+    assert.equal(hasClearableCatalogFilters({ category: 'ARC' }, initial), true);
+    assert.equal(hasClearableCatalogFilters({ category: 'AIE', area: 'frontend' }, initial), true);
 });
