@@ -226,9 +226,6 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
                                 )}
                             </aside>
                         </div>
-                        <p className={styles.detailReminder}>
-                            <strong>Remember:</strong> {copy.detail.reminder}
-                        </p>
                     </>
                 ) : (
                     <SignalStatistics statistics={signal.statistics} />
