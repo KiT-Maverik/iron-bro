@@ -16,7 +16,8 @@ test('HTTP cursor round-trip preserves UUID position and filter binding, not a s
     assert.ok(cursor.length < 4096);
     assert.deepEqual(parseListCursor(cursor, filters), signal);
     assert.equal(ListSignals_Input_Schema.safeParse({ ...filters, cursor }).success, true);
-    assert.equal(ListSignals_Input_Schema.safeParse({ ...filters, limit: 50, cursor }).success, true);
+    assert.equal(ListSignals_Input_Schema.parse({ ...filters, limit: 50, cursor }).limit, 8);
+    assert.equal(ListSignals_Input_Schema.parse({ ...filters, limit: 24, cursor }).limit, 24);
 });
 
 test('HTTP cursor refuses any changed filter combination or malformed position', () => {
@@ -67,4 +68,15 @@ test('cursor binds every public catalog facet and never mixes pages from differe
     assert.equal(ListSignals_Input_Schema.safeParse({}).success, true);
     assert.equal(ListSignals_Input_Schema.safeParse({ languages: 'typescript' }).success, true);
     assert.equal(ListSignals_Input_Schema.safeParse({ languages: ['typescript', 'python'] }).success, false);
+});
+
+test('numeric pages are validated without changing existing cursor semantics', () => {
+    assert.equal(ListSignals_Input_Schema.safeParse({ category: 'ARC', page: '195', limit: '12' }).success, true);
+    assert.equal(ListSignals_Input_Schema.safeParse({ page: 1 }).success, true);
+    for (const page of ['0', '-2', '1.5', 'invalid', '10001']) {
+        assert.equal(ListSignals_Input_Schema.safeParse({ page }).success, false, page);
+    }
+    const cursor = makeListCursor(signal, filters);
+    assert.equal(ListSignals_Input_Schema.safeParse({ ...filters, cursor, page: 2 }).success, false);
+    assert.equal(ListSignals_Input_Schema.safeParse({ ...filters, cursor }).success, true);
 });

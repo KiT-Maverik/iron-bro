@@ -14,5 +14,6 @@ export const listSignals = (input: ListSignals_Input, options?: PublicApiOptions
     for (const key of catalogFacetKeys) if (params[key]) query.set(key, params[key]);
     query.set('limit', String(params.limit));
     if (params.cursor) query.set('cursor', params.cursor);
+    if (params.page !== undefined) query.set('page', String(params.page));
     return publicGet(`${apiModule.visitor}${visitorRoute.signal.index}?${query}`, ListSignals_Output_Schema, options);
 };

@@ -9,7 +9,7 @@ import { SignalStatistics } from './SignalStatistics';
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import styles from '../signals.module.css';
 
-type Props = { signalSlug: string };
+type Props = { signalSlug: string; backQuery?: string };
 type Publication = PublicSignal['supportingPublications'][number];
 
 function PublicationItems({
@@ -80,7 +80,8 @@ function SupportingPublications({ publications }: { publications: PublicSignal['
     );
 }
 
-export function SignalDetail({ signalSlug }: Props) {
+export function SignalDetail({ signalSlug, backQuery }: Props) {
+    const backHref = backQuery ? '/signals?' + backQuery : '/signals';
     const { signal, getSignal: query } = useGetSignal(signalSlug);
 
     if (query.isPending) {
@@ -103,7 +104,7 @@ export function SignalDetail({ signalSlug }: Props) {
                     </button>
                 )}
                 <p>
-                    <Link href="/signals">{copy.detail.catalog}</Link>
+                    <Link href={backHref}>{copy.detail.catalog}</Link>
                 </p>
             </div>
         );
@@ -134,7 +135,7 @@ export function SignalDetail({ signalSlug }: Props) {
         <article className={styles.detailPage}>
             <div className={styles.detailTopLine}>
                 <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
-                    <Link href="/signals">{copy.detail.catalog}</Link>
+                    <Link href={backHref}>{copy.detail.catalog}</Link>
                     <span className={styles.breadcrumbSeparator} aria-hidden="true">
                         /
                     </span>

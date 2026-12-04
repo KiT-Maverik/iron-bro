@@ -8,10 +8,14 @@ import { signalsPageContent } from '../../../content/signals.content';
 import { browserMocksEnabled, loadSignal } from '../../../seo/serverCatalog';
 import { getSiteOrigin } from '../../../seo/siteOrigin';
 import { SignalDetail } from '../_components/SignalDetail';
+import { resolveCatalogFilters, resolveCatalogPagination, catalogSearchQuery } from '../_utils/catalog';
 import siteStyles from '../../page.module.css';
 import styles from '../signals.module.css';
 
-type PageProps = { params: Promise<{ slug: string }> };
+type PageProps = {
+    params: Promise<{ slug: string }>;
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
     const { slug } = await params;
@@ -26,9 +30,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
 }
 
-export default async function SignalPage({ params }: PageProps) {
-    const { slug } = await params;
-    let detail = <SignalDetail signalSlug={slug} />;
+export default async function SignalPage({ params, searchParams }: PageProps) {
+    const [{ slug }, query] = await Promise.all([params, searchParams]);
+    const backQuery = Object.keys(query).length
+        ? catalogSearchQuery(resolveCatalogFilters(query), query.category === 'all', resolveCatalogPagination(query))
+        : undefined;
+    let detail = <SignalDetail signalSlug={slug} backQuery={backQuery} />;
 
     if (!browserMocksEnabled) {
         const queryClient = createApiQueryClient();
@@ -38,7 +45,8 @@ export default async function SignalPage({ params }: PageProps) {
             retry: false,
         });
         // Old UUID links remain valid, but are consolidated under one indexed slug URL.
-        if (slug !== signal.slug) permanentRedirect('/signals/' + encodeURIComponent(signal.slug));
+        if (slug !== signal.slug)
+            permanentRedirect('/signals/' + encodeURIComponent(signal.slug) + (backQuery ? '?' + backQuery : ''));
         detail = <HydrationBoundary state={dehydrate(queryClient)}>{detail}</HydrationBoundary>;
     }
 

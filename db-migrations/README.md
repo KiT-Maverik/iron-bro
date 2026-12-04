@@ -86,7 +86,7 @@ resets or migrates the database.
 
 The importer collects persisted signal UUIDs inside its existing transaction. After commit,
 the CLI atomically writes `db-migrations/output/mikurlov-signal-ids.json` as a flat
-`slug -> UUID` object containing the 88 frozen PR #91 creator-attributed signals plus native seeds explicitly attributed to mikurlov (currently 100 total).
+`slug -> UUID` object containing the 88 frozen PR #91 creator-attributed signals plus native seeds explicitly attributed to mikurlov (currently 102 total).
 The report is instance-specific, gitignored, and regenerated on successful reimport.
 A failed import does not produce a new report; an existing report may therefore be stale.
 A filesystem error after database commit fails the command; re-run to regenerate the report.
@@ -100,6 +100,18 @@ The text-scaling accessibility signal independently checks user-preferred font s
 
 The Unbounded Text Overflow Breaks Layout signal covers content-driven breakage from unexpectedly long or unbreakable strings. It is distinct from viewport-only responsive failure and text-only scaling. Prefer a single signal for the demonstrated root cause; preserve access to important full text when truncating.
 
-The post-migration frontend UX and reliability batch adds 13 independent typed seeds: six human-reported by mikurlov (incomplete async states, duplicate submission, form data loss after failed submit, unsaved draft loss, uncontrolled search request frequency, and insufficient target size), plus seven AI-proposed signals (navigation history, main-thread blocking, focus restoration, status announcements, reduced motion, optimistic failure recovery, and third-party script performance). All seeds are discovered explicitly through `new-signals/index.ts`, with `contributor: null` for the seven AI-proposed entries. Expected total: 778 published signals, of which 100 are mikurlov-attributed. Import-time IDs remain PostgreSQL-generated; profile association is separate.
+The post-migration frontend UX and reliability batch adds 13 independent typed seeds: six human-reported by mikurlov (incomplete async states, duplicate submission, form data loss after failed submit, unsaved draft loss, uncontrolled search request frequency, and insufficient target size), plus seven AI-proposed signals (navigation history, main-thread blocking, focus restoration, status announcements, reduced motion, optimistic failure recovery, and third-party script performance). All seeds are discovered explicitly through `new-signals/index.ts`, with `contributor: null` for the seven AI-proposed entries. Expected total before the paginated API seed: 778 published signals, of which 100 are mikurlov-attributed. Import-time IDs remain PostgreSQL-generated; profile association is separate.
 
 A human-reported engineering-efficiency signal about pre-merge formatter auto-remediation is registered as `ci-formatting-autofix-deferred-until-after-merge`. It examines a real CI automation gap and post-merge formatting churn rather than banning read-only format checks or requiring unsafe writable tokens for fork PRs. Correct integration yields one more PostgreSQL-generated UUID in the mikurlov export. This catalog signal is diagnostic metadata: it does not silently grant CI write permissions or modify the project's formatter workflow.
+
+## Human-reported API pagination enforcement seed
+
+The post-migration catalog now also registers `new-signals/api/client-controlled-pagination-size-without-server-cap.ts` as an importable, human-reported Performance signal for API and backend review. It detects paginated APIs whose trusted server boundary accepts unsupported or excessive client-specified page sizes even when the UI advertises safe choices. This is intentionally narrower than the frozen API-001 signal about an unbounded collection response; do not issue duplicate findings for one root cause. The source seed is loaded through `new-signals/index.ts` during an explicit `npm run db:seed`, not automatically on deploy. Its UUID and public category code are assigned by PostgreSQL.
+
+Expected total after registration: **779 published signals**, **101 attributed to mikurlov**. No fresh database schema migration is necessary.
+
+## Human-reported frontend spatial scale consistency seed
+
+The native `new-signals/frontend/inconsistent-spacing-and-sizing-scale.ts` seed identifies repeated spacing/sizing decisions that do not follow the product's established or designer-approved spatial scale (for example a 4pt or 8pt rhythm). The signal is distinct from the existing `frontend-repeated-untokenized-design-values`: having tokens does not guarantee that components consistently select the correct scale steps. An investigator must validate the **actual** design specification and allow justified optical, accessible, typographic and responsive exceptions; no universal fixed pixel grid is imposed. Registered with `new-signals/index.ts` for explicit import, attributed to mikurlov.
+
+Expected total after both new API and spacing seeds: **780 published signals**, **102 attributed to mikurlov**. Existing databases are not changed until an authorized explicit `npm run db:seed` reimport.

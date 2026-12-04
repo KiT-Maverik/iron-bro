@@ -8,7 +8,7 @@ test('listSignals uses the central visitor route and validated query', async () 
     const fake: typeof fetch = async (url, init) => {
         assert.equal(
             String(url),
-            `https://api.example.com${apiModule.visitor}${visitorRoute.signal.index}?category=EFC&limit=20`,
+            `https://api.example.com${apiModule.visitor}${visitorRoute.signal.index}?category=EFC&limit=8`,
         );
         assert.equal(init?.credentials, 'omit');
         return new Response(JSON.stringify({ signals: [], nextCursor: null, totalCount: 0 }), { status: 200 });
@@ -36,16 +36,16 @@ test('listSignals supports set-only and category/set intersection without passin
     );
     assert.equal(
         requests[0],
-        'https://api.example.com/api/visitor/signals?setId=00000000-0000-4000-8000-000000000044&limit=20',
+        'https://api.example.com/api/visitor/signals?setId=00000000-0000-4000-8000-000000000044&limit=8',
     );
     assert.equal(
         requests[1],
-        'https://api.example.com/api/visitor/signals?category=ARC&setId=00000000-0000-4000-8000-000000000044&limit=20',
+        'https://api.example.com/api/visitor/signals?category=ARC&setId=00000000-0000-4000-8000-000000000044&limit=8',
     );
     await listSignals({ area: 'mcp' }, { baseUrl: 'https://api.example.com', fetcher: fake });
-    assert.equal(requests[2], 'https://api.example.com/api/visitor/signals?area=mcp&limit=20');
+    assert.equal(requests[2], 'https://api.example.com/api/visitor/signals?area=mcp&limit=8');
     await listSignals({}, { baseUrl: 'https://api.example.com', fetcher: fake });
-    assert.equal(requests[3], 'https://api.example.com/api/visitor/signals?limit=20');
+    assert.equal(requests[3], 'https://api.example.com/api/visitor/signals?limit=8');
 });
 
 test('listSignals serializes selected technology facets without inventing All filters', async () => {
@@ -58,7 +58,7 @@ test('listSignals serializes selected technology facets without inventing All fi
     await listSignals({ category: 'AIE', languages: 'typescript', frameworks: 'react', tools: 'eslint' }, options);
     await listSignals({ category: 'AIE' }, options);
     assert.ok(requests[0].includes('languages=typescript&frameworks=react&tools=eslint'));
-    assert.equal(requests[1], 'https://api.example.com/api/visitor/signals?category=AIE&limit=20');
+    assert.equal(requests[1], 'https://api.example.com/api/visitor/signals?category=AIE&limit=8');
 });
 
 test('legacy deployed catalog responses without totalCount remain readable during rollout', async () => {
@@ -89,4 +89,26 @@ test('catalog still validates totalCount when backend supplies it', async () => 
         ),
         /expected number/i,
     );
+});
+
+test('listSignals serializes an explicit page and size for shareable catalog links', async () => {
+    const requests: string[] = [];
+    const fake: typeof fetch = async (url) => {
+        requests.push(String(url));
+        return new Response(JSON.stringify({ signals: [], nextCursor: null, totalCount: 0 }), { status: 200 });
+    };
+    await listSignals({ category: 'AIE', page: 195, limit: 12 }, { baseUrl: 'https://api.example.com', fetcher: fake });
+    assert.equal(requests[0], 'https://api.example.com/api/visitor/signals?category=AIE&limit=12&page=195');
+});
+
+test('signal API client normalizes oversized and unsupported limits to eight', async () => {
+    const requests: string[] = [];
+    const fake: typeof fetch = async (url) => {
+        requests.push(String(url));
+        return Response.json({ signals: [], nextCursor: null, totalCount: 0 });
+    };
+    for (const limit of [10, 50, 10000, -1]) {
+        await listSignals({ limit }, { baseUrl: 'https://api.example.com', fetcher: fake });
+    }
+    assert.ok(requests.every((url) => url.endsWith('?limit=8')));
 });
