@@ -1,0 +1,165 @@
+{
+  "rows": [
+    {
+      "path": "db-migrations/publications/candidates/agent-01/meta-thin-orchestrator-ai-agents.ts",
+      "slug": "meta-thin-orchestrator-ai-agents",
+      "type": "article",
+      "title": "The Thin Orchestrator: How We Made Our AI Agents More Reliable by Giving the Router Less to Do",
+      "url": "https://engineering.fb.com/2026/10/19/ml-applications/thin-orchestrator-ai-agent-architecture/",
+      "year": "2026",
+      "authors": null,
+      "publisher": "Engineering at Meta"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-04/martin-fowler-tests-as-data.ts",
+      "slug": "martin-fowler-tests-as-data",
+      "type": "article",
+      "title": "Tests as data",
+      "url": "https://martinfowler.com/articles/tests-as-data.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/meta-prompt-guard-model-card.ts",
+      "slug": "meta-prompt-guard-model-card",
+      "type": "article",
+      "title": "Prompt Guard Model Card",
+      "url": "https://github.com/meta-llama/PurpleLlama/blob/main/Prompt-Guard/MODEL_CARD.md",
+      "year": null,
+      "authors": null,
+      "publisher": "Meta"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/microsoft-azure-foundry-rag.ts",
+      "slug": "microsoft-azure-foundry-rag",
+      "type": "article",
+      "title": "Retrieval-augmented generation",
+      "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation",
+      "year": null,
+      "authors": null,
+      "publisher": "Microsoft"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/michaelnthiessen-bulletproof-watchers-in-vue.ts",
+      "slug": "michaelnthiessen-bulletproof-watchers-in-vue",
+      "type": "article",
+      "title": "Michael Thiessen — Bulletproof Watchers in Vue",
+      "url": "https://michaelnthiessen.com/bulletproof-watchers-in-vue/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-01/microsoft-azure-rag-information-retrieval.ts",
+      "slug": "microsoft-azure-rag-information-retrieval",
+      "type": "article",
+      "title": "Develop a RAG solution on Azure — Information-retrieval phase",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-information-retrieval",
+      "year": null,
+      "authors": null,
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-04/microsoft-copilot-dotnet-runtime-ten-months.ts",
+      "slug": "microsoft-copilot-dotnet-runtime-ten-months",
+      "type": "article",
+      "title": "Ten Months with Copilot Coding Agent in dotnet/runtime",
+      "url": "https://devblogs.microsoft.com/dotnet/ten-months-with-cca-in-dotnet-runtime/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/microsoft-foundry-agent-service-transparency-note.ts",
+      "slug": "microsoft-foundry-agent-service-transparency-note",
+      "type": "article",
+      "title": "Transparency Note for Foundry Agent Service",
+      "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/agents/transparency-note",
+      "year": null,
+      "authors": null,
+      "publisher": "Microsoft"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/mitre-cwe-204-observable-response-discrepancy.ts",
+      "slug": "mitre-cwe-204-observable-response-discrepancy",
+      "type": "article",
+      "title": "CWE-204: Observable Response Discrepancy",
+      "url": "https://cwe.mitre.org/data/definitions/204.html",
+      "year": null,
+      "authors": null,
+      "publisher": "MITRE"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/nextjs-docs-app-api-reference-functions-redirect.ts",
+      "slug": "nextjs-docs-app-api-reference-functions-redirect",
+      "type": "article",
+      "title": "Next.js — redirect API",
+      "url": "https://nextjs.org/docs/app/api-reference/functions/redirect",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/nextjs-docs-app-api-reference-functions-unstable-rethrow.ts",
+      "slug": "nextjs-docs-app-api-reference-functions-unstable-rethrow",
+      "type": "article",
+      "title": "Next.js — unstable_rethrow API",
+      "url": "https://nextjs.org/docs/app/api-reference/functions/unstable_rethrow",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/nextjs-docs-app-api-reference-functions-updatetag.ts",
+      "slug": "nextjs-docs-app-api-reference-functions-updatetag",
+      "type": "article",
+      "title": "Next.js — updateTag",
+      "url": "https://nextjs.org/docs/app/api-reference/functions/updateTag",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/nextjs-docs-messages-react-hydration-error.ts",
+      "slug": "nextjs-docs-messages-react-hydration-error",
+      "type": "article",
+      "title": "Next.js — Text content does not match server-rendered HTML",
+      "url": "https://nextjs.org/docs/messages/react-hydration-error",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/nextjs-docs-app-getting-started-revalidating.ts",
+      "slug": "nextjs-docs-app-getting-started-revalidating",
+      "type": "article",
+      "title": "Next.js — Getting Started: Revalidating",
+      "url": "https://nextjs.org/docs/app/getting-started/revalidating",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/nextjs-docs-app-getting-started-server-and-client-components.ts",
+      "slug": "nextjs-docs-app-getting-started-server-and-client-components",
+      "type": "article",
+      "title": "Next.js — Server and Client Components",
+      "url": "https://nextjs.org/docs/app/getting-started/server-and-client-components",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/nextjs-docs-app-getting-started-fetching-data.ts",
+      "slug": "nextjs-docs-app-getting-started-fetching-data",
+      "type": "article",
+      "title": "Next.js — Getting Started: Fetching Data",
+      "url": "https://nextjs.org/docs/app/getting-started/fetching-data",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    }
+  ],
+  "errs": []
+}
