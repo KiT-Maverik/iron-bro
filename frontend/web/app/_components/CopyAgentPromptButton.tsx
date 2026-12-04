@@ -25,11 +25,9 @@ type PreviewAction = {
 export function CopyAgentPromptButton({
     action,
     previewAction,
-    publicApiBaseUrl,
 }: {
     action: CopyAction;
     previewAction: PreviewAction;
-    publicApiBaseUrl: string | null;
 }) {
     const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
     const [manualPrompt, setManualPrompt] = useState<string | null>(null);
@@ -38,10 +36,7 @@ export function CopyAgentPromptButton({
     const dialogRef = useRef<HTMLDialogElement>(null);
 
     function buildPrompt() {
-        return buildAgentOnboardingPrompt({
-            websiteOrigin: window.location.origin,
-            publicApiBaseUrl,
-        });
+        return buildAgentOnboardingPrompt();
     }
 
     async function copyPrompt(prompt = buildPrompt()) {
