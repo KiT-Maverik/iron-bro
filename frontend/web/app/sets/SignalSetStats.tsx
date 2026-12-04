@@ -42,12 +42,7 @@ function Distribution({
                         <div className={styles.distributionRow} key={value}>
                             <div className={styles.distributionLabel}>
                                 <span>{label(value)}</span>
-                                <strong title={`${count} of ${total} signals`}>
-                                    {count.toLocaleString('en-US')}{' '}
-                                    <span className={styles.distributionDenominator}>
-                                        / {total.toLocaleString('en-US')}
-                                    </span>
-                                </strong>
+                                <strong>{count.toLocaleString('en-US')}</strong>
                             </div>
                             <div className={styles.track} aria-hidden="true">
                                 <span style={{ width: `${(100 * count) / Math.max(1, total)}%` }} />
