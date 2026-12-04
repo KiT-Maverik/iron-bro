@@ -52,7 +52,10 @@ export function SignalSetsDirectory({
     const router = useRouter();
     const [selectedType, setSelectedType] = useState<SignalSetType | null>(filters.type ?? null);
     const [draft, setDraft] = useState<FacetDraft>({
-        category: filters.category, area: filters.area, languages: filters.languages, frameworks: filters.frameworks,
+        category: filters.category,
+        area: filters.area,
+        languages: filters.languages,
+        frameworks: filters.frameworks,
     });
 
     const hasActiveFilters = Boolean(

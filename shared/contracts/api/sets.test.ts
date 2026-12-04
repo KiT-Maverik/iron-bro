@@ -20,8 +20,13 @@ test('public set detail rejects malformed identifiers and extra fields', () => {
 test('signal set filtering accepts canonical types and member facets only', async () => {
     const { ListSignalSets_Input_Schema } = await import('./sets.js');
     const parsed = ListSignalSets_Input_Schema.parse({
-        type: 'ai-providers', category: 'ARC', area: 'backend',
-        languages: 'typescript', frameworks: 'react', limit: 8, page: 1,
+        type: 'ai-providers',
+        category: 'ARC',
+        area: 'backend',
+        languages: 'typescript',
+        frameworks: 'react',
+        limit: 8,
+        page: 1,
     });
     assert.equal(parsed.type, 'ai-providers');
     assert.equal(parsed.category, 'ARC');
@@ -35,8 +40,18 @@ test('MCP set discovery accepts filters without HTTP pagination', async () => {
     const { GetSets_Input_Schema, GetSets_Output_Schema } = await import('../mcp/getSets.js');
     assert.equal(GetSets_Input_Schema.safeParse({ type: 'book', area: 'backend' }).success, true);
     assert.equal(GetSets_Input_Schema.safeParse({ type: 'book', page: 1 }).success, false);
-    assert.equal(GetSets_Output_Schema.safeParse({
-        sets: [{ id: '00000000-0000-4000-8000-000000000044', slug: 'clean-code',
-            name: 'Clean Code', description: null, type: 'book' }],
-    }).success, true);
+    assert.equal(
+        GetSets_Output_Schema.safeParse({
+            sets: [
+                {
+                    id: '00000000-0000-4000-8000-000000000044',
+                    slug: 'clean-code',
+                    name: 'Clean Code',
+                    description: null,
+                    type: 'book',
+                },
+            ],
+        }).success,
+        true,
+    );
 });

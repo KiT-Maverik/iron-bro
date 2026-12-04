@@ -44,8 +44,11 @@ export default async function SetsPage({ searchParams }: Props) {
     });
     const parsed = selected.success ? selected.data : ListSignalSets_Input_Schema.parse({ limit: pageSize, page });
     const filters: SignalSetDirectoryFilters = {
-        type: parsed.type, category: parsed.category, area: parsed.area,
-        languages: parsed.languages, frameworks: parsed.frameworks,
+        type: parsed.type,
+        category: parsed.category,
+        area: parsed.area,
+        languages: parsed.languages,
+        frameworks: parsed.frameworks,
     };
 
     let listing = <SignalSetsList page={page} pageSize={pageSize} filters={filters} />;

@@ -15,4 +15,7 @@ const labels: Record<SignalSetType, string> = {
 };
 export const SIGNAL_SET_TYPES = signalSetTypeValues.map((value) => ({ value, label: labels[value] }));
 export type { SignalSetType };
-export type SignalSetDirectoryFilters = Pick<ListSignalSets_Input, 'type' | 'category' | 'area' | 'languages' | 'frameworks'>;
+export type SignalSetDirectoryFilters = Pick<
+    ListSignalSets_Input,
+    'type' | 'category' | 'area' | 'languages' | 'frameworks'
+>;

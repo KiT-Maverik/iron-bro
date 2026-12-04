@@ -25,7 +25,9 @@ function setFilterPredicates(input: SetFilters): SQL[] {
         if (!value) continue;
         const match = sql`${value} = ANY(${Signals_Table[key]})`;
         // Match public signal-catalog behavior; "agnostic" selection remains exact.
-        signalPredicates.push(value === 'agnostic' ? match : sql`(${match} OR 'agnostic' = ANY(${Signals_Table[key]}))`);
+        signalPredicates.push(
+            value === 'agnostic' ? match : sql`(${match} OR 'agnostic' = ANY(${Signals_Table[key]}))`,
+        );
     }
 
     if (signalPredicates.length) {

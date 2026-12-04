@@ -143,13 +143,16 @@ export const signalHandlers = [
                 if (type && type !== set.type) return false;
                 if (!category && !area && !languages && !frameworks) return true;
                 const members = mockSignals.filter((signal) => set.signalIds.includes(signal.id));
-                return members.some((signal) =>
-                    (!category || signal.category === category) &&
-                    (!area || signal.areas.includes(area)) &&
-                    (!languages || signal.languages.includes(languages) ||
-                        (languages !== 'agnostic' && signal.languages.includes('agnostic'))) &&
-                    (!frameworks || signal.frameworks.includes(frameworks) ||
-                        (frameworks !== 'agnostic' && signal.frameworks.includes('agnostic')))
+                return members.some(
+                    (signal) =>
+                        (!category || signal.category === category) &&
+                        (!area || signal.areas.includes(area)) &&
+                        (!languages ||
+                            signal.languages.includes(languages) ||
+                            (languages !== 'agnostic' && signal.languages.includes('agnostic'))) &&
+                        (!frameworks ||
+                            signal.frameworks.includes(frameworks) ||
+                            (frameworks !== 'agnostic' && signal.frameworks.includes('agnostic'))),
                 );
             })
             .map((set) => {

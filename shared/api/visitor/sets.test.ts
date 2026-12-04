@@ -80,15 +80,28 @@ test('signal set directory serializes independent type, category, area and techn
         const parsed = new URL(String(url));
         assert.equal(parsed.pathname, apiModule.visitor + visitorRoute.set.index);
         assert.deepEqual(Object.fromEntries(parsed.searchParams), {
-            limit: '4', page: '2', type: 'book', category: 'ARC', area: 'backend',
-            languages: 'typescript', frameworks: 'react',
+            limit: '4',
+            page: '2',
+            type: 'book',
+            category: 'ARC',
+            area: 'backend',
+            languages: 'typescript',
+            frameworks: 'react',
         });
         return new Response(JSON.stringify({ sets: [], totalCount: 0 }), { status: 200 });
     };
-    const result = await listSignalSets({ baseUrl: 'https://api.example.com', fetcher: fake }, {
-        limit: 4, page: 2, type: 'book', category: 'ARC', area: 'backend',
-        languages: 'typescript', frameworks: 'react',
-    });
+    const result = await listSignalSets(
+        { baseUrl: 'https://api.example.com', fetcher: fake },
+        {
+            limit: 4,
+            page: 2,
+            type: 'book',
+            category: 'ARC',
+            area: 'backend',
+            languages: 'typescript',
+            frameworks: 'react',
+        },
+    );
     assert.equal(result.totalCount, 0);
     assert.throws(() => listSignalSets(undefined, { type: 'invalid' as 'book' }));
 });
