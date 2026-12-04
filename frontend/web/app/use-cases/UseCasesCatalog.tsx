@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useCasesContent } from '../../content/useCases.content';
 import { filterUseCasesByAccess, type UseCaseAccess } from '../../content/useCasesFilter';
 import shared from '../page.module.css';
-import { UseCaseAccessTabs } from './UseCaseAccessTabs';
+import { Tab, TabPanel } from '../_components/TabPanel';
 import { UseCaseItem } from './UseCaseItem';
 import styles from './page.module.css';
 
@@ -17,11 +17,21 @@ export function UseCasesCatalog() {
     return (
         <section className={styles.collection} aria-label="Ways to use Iron Bro">
             <div className={shared.container}>
-                <UseCaseAccessTabs value={activeTab} onChange={setActiveTab} />
+                <TabPanel
+                    id="use-case-access-tabs"
+                    ariaLabel="Filter recipes by access"
+                    panelId="use-case-results"
+                    value={activeTab}
+                    onChange={setActiveTab}
+                >
+                    <Tab value="all">All</Tab>
+                    <Tab value="free">Free</Tab>
+                    <Tab value="premium">Premium</Tab>
+                </TabPanel>
                 <p className={styles.srOnly} role="status">
                     Showing {visibleItems.length} {activeTab === 'all' ? 'total' : activeTab} recipes.
                 </p>
-                <div className={styles.cards}>
+                <div id="use-case-results" role="tabpanel" aria-label="Use case recipes" className={styles.cards}>
                     {visibleItems.map((item) => (
                         <UseCaseItem key={item.id} item={item} />
                     ))}
