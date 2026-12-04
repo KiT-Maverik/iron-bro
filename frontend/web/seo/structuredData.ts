@@ -13,7 +13,6 @@ export function homeStructuredData() {
                 '@id': `${url}#organization`,
                 name: 'Iron Bro',
                 url,
-                sameAs: ['https://github.com/KiT-Maverik/iron-bro'],
             },
             {
                 '@type': 'WebSite',
