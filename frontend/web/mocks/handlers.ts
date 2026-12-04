@@ -5,6 +5,7 @@ import {
     GetSignal_Input_Schema,
     GetSignal_Output_Schema,
     ListSignals_Input_Schema,
+    catalogFacetKeys,
     ListSignals_Output_Schema,
     makeListCursor,
     parseListCursor,
@@ -160,6 +161,12 @@ export const signalHandlers = [
                     (!category || signal.category === category) &&
                     (!area || signal.areas.includes(area)) &&
                     (!setId || (set ? set.signalIds.includes(signal.id) : false)) &&
+                    catalogFacetKeys.every((key) => {
+                        const selected = parsed.data[key];
+                        if (!selected) return true;
+                        return signal[key].includes(selected) ||
+                            (selected !== 'agnostic' && (key === 'architectureStyles' || key === 'languages' || key === 'frameworks') && signal[key].includes('agnostic'));
+                    }) &&
                     (!after || compare(signal, after) > 0),
             )
             .sort(compare);
