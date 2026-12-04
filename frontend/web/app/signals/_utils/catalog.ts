@@ -18,7 +18,7 @@ export type CatalogPagination = { page: number; pageSize: CatalogPageSize };
 /** Strictly resolve shareable pagination parameters, ignoring malformed URLs. */
 export function resolveCatalogPagination(params: CatalogSearchParams): CatalogPagination {
     const rawPage = params.page;
-    const page = typeof rawPage === 'string' && /^[1-9]\\d*$/.test(rawPage) ? Number(rawPage) : 1;
+    const page = typeof rawPage === 'string' && /^[1-9]\d*$/.test(rawPage) ? Number(rawPage) : 1;
     const rawPageSize = typeof params.pageSize === 'string' ? Number(params.pageSize) : NaN;
     return {
         page: Number.isSafeInteger(page) && page >= 1 && page <= 10000 ? page : 1,
