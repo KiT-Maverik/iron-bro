@@ -32,7 +32,8 @@ export const MAX_PAGINATION_LIMIT = 50;
 export const PaginationLimit_Schema = z
     .union([z.string(), z.number()])
     .pipe(z.coerce.number<string | number>().int().min(1).max(MAX_PAGINATION_LIMIT))
-    .catch(DEFAULT_PAGE_SIZE);
+    .catch(DEFAULT_PAGE_SIZE)
+    .default(DEFAULT_PAGE_SIZE);
 
 export const MAX_PAGINATION_PAGE = 10000;
 export const PaginationPage_Schema = z.coerce
