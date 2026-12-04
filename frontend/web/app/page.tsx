@@ -48,22 +48,6 @@ export default function HomePage() {
                     <div className={styles.heroInner}>
                         <div className={styles.heroCopy}>
                             <p className={styles.muted}>{content.hero.description}</p>
-                            <div className={styles.quickStart} aria-label="How to get started with Iron Bro">
-                                <div className={styles.quickStartSteps}>
-                                    {content.hero.quickStart.steps.map((step) => (
-                                        <span className={styles.quickStartStep} key={step.number}>
-                                            <span className={styles.quickStartNumber}>{step.number}</span>
-                                            {step.label}
-                                        </span>
-                                    ))}
-                                </div>
-                            </div>
-                            <div className={styles.actions}>
-                                <CopyAgentPromptButton
-                                    action={content.hero.actions.primary}
-                                    previewAction={content.hero.actions.secondary}
-                                />
-                            </div>
                             <div className={styles.stats}>
                                 {content.hero.stats.map((stat) => (
                                     <div key={stat.label}>
@@ -110,6 +94,23 @@ export default function HomePage() {
                                 </div>
                             </div>
                         </div>
+                    </div>
+                    <div className={styles.onboardingPanel} aria-label="Get started with Iron Bro">
+                        <ol className={styles.onboardingSteps}>
+                            {content.hero.quickStart.steps.map((step) => (
+                                <li className={styles.onboardingStep} key={step.number}>
+                                    <span className={styles.onboardingNumber}>{step.number}</span>
+                                    <strong>{step.label}</strong>
+                                </li>
+                            ))}
+                        </ol>
+                        <div className={styles.onboardingActions}>
+                            <CopyAgentPromptButton
+                                action={content.hero.actions.primary}
+                                previewAction={content.hero.actions.secondary}
+                            />
+                        </div>
+                        <p className={styles.onboardingDescription}>{content.hero.quickStart.description}</p>
                     </div>
                 </section>
 
