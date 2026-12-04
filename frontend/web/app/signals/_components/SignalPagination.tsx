@@ -5,7 +5,7 @@ import styles from '../signals.module.css';
 
 type SignalPaginationProps = {
     currentPage: number;
-    totalPages: number;
+    totalPages: number | null;
     pageSize: CatalogPageSize;
     hasNextPage: boolean;
     isFetching: boolean;
@@ -36,11 +36,11 @@ export function SignalPagination({
             <span
                 className={styles.paginationPages}
                 aria-live="polite"
-                aria-label={`Page ${currentPage} of ${totalPages}`}
+                aria-label={totalPages === null ? `Page ${currentPage}, total pages unavailable` : `Page ${currentPage} of ${totalPages}`}
             >
                 <strong>{currentPage}</strong>
                 <span aria-hidden="true">/</span>
-                <strong>{totalPages}</strong>
+                <strong>{totalPages ?? '?'}</strong>
             </span>
             <div className={styles.paginationSideRight}>
                 <label className={styles.paginationLimit}>
