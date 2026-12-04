@@ -1,5 +1,5 @@
 import { mcpApiRoutes } from '@iron-bro/api/mcp';
-import { GetSignalsPremiumApi_Request_Schema } from '@iron-bro/contracts/api';
+import { GetSignalsPremiumApi_Request_Schema, GetSignalsPremiumApi_Response_Schema } from '@iron-bro/contracts/api';
 import { deliverSignals } from '../../../services/mcp/mcp.service.js';
 import { createMcpRoute } from '../createMcpRoute.js';
 
@@ -7,5 +7,6 @@ import { createMcpRoute } from '../createMcpRoute.js';
 export const getSignalsPremiumRouter = createMcpRoute(
     mcpApiRoutes.getSignalsPremium,
     GetSignalsPremiumApi_Request_Schema,
+    GetSignalsPremiumApi_Response_Schema,
     (input, userId) => deliverSignals(input, userId, true),
 );
