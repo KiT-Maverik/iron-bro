@@ -4,14 +4,13 @@ import { signalsPageContent as copy } from '../../../content/signals.content';
 import styles from '../signals.module.css';
 
 type Statistics = GetSignal_Output['statistics'];
-type Group = Exclude<keyof Statistics, 'available' | 'delivery'>;
+type Group = Exclude<keyof NonNullable<Statistics>, 'delivery' | 'userNote'>;
 
-const groups: ReadonlyArray<{ key: Group; title: string; help: string }> = [
+const groups: ReadonlyArray<{ key: Group; title: string }> = [
     { key: 'checkStatus', ...copy.detail.statistics.groups.checkStatus },
     { key: 'finding', ...copy.detail.statistics.groups.finding },
     { key: 'userVerdict', ...copy.detail.statistics.groups.userVerdict },
     { key: 'fixStatus', ...copy.detail.statistics.groups.fixStatus },
-    { key: 'userNote', ...copy.detail.statistics.groups.userNote },
 ];
 
 const countLabel = (count: number) => count.toLocaleString('en-US');
@@ -23,16 +22,10 @@ export function SignalStatistics({ statistics }: { statistics: Statistics }) {
     const content = copy.detail.statistics;
 
     return (
-        <section className={styles.statistics} aria-labelledby="signal-statistics-title">
-            <div className={styles.statisticsHeading}>
-                <span className={styles.statisticsEyebrow}>{content.eyebrow}</span>
-                <h2 id="signal-statistics-title">{content.title}</h2>
-                <p>{content.description}</p>
-            </div>
-            {!statistics.available ? (
+        <section className={styles.statistics} aria-label="Signal performance">
+            {statistics === null ? (
                 <div className={styles.statisticsEmpty} role="status">
-                    <strong>{content.notEnoughTitle}</strong>
-                    <p>{content.notEnoughDescription}</p>
+                    <strong>{content.unavailable}</strong>
                 </div>
             ) : (
                 <>
@@ -43,11 +36,10 @@ export function SignalStatistics({ statistics }: { statistics: Statistics }) {
                                 ? content.suppressed
                                 : countLabel(statistics.delivery.served)}
                         </strong>
-                        <p>{content.deliveredDescription}</p>
                     </div>
 
                     <div className={styles.statisticsGrid}>
-                        {groups.map(({ key, title, help }) => {
+                        {groups.map(({ key, title }) => {
                             // Omitted privacy-filtered buckets must never appear as zeros.
                             const entries = Object.entries(statistics[key]).flatMap(([value, count]) =>
                                 typeof count === 'number' ? [[value, count] as [string, number]] : [],
@@ -56,10 +48,7 @@ export function SignalStatistics({ statistics }: { statistics: Statistics }) {
 
                             return (
                                 <section className={styles.statisticsCard} key={key}>
-                                    <div className={styles.statisticsCardHeading}>
-                                        <h3>{title}</h3>
-                                        <p>{help}</p>
-                                    </div>
+                                    <h3>{title}</h3>
                                     {entries.length === 0 ? (
                                         <p className={styles.statisticsNoData}>{content.noPublicBuckets}</p>
                                     ) : (
@@ -83,7 +72,6 @@ export function SignalStatistics({ statistics }: { statistics: Statistics }) {
                             );
                         })}
                     </div>
-                    <p className={styles.statisticsPrivacy}>{content.privacyNote}</p>
                 </>
             )}
         </section>

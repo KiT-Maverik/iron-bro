@@ -48,7 +48,6 @@ export default async function SetsPage({ searchParams }: Props) {
                 <div className={siteStyles.container}>
                     <PageHeader
                         className={styles.intro}
-                        breadcrumbs={[{ text: 'Iron Bro', href: '/' }, { text: 'Signal Sets' }]}
                         title={
                             <>
                                 <span>Curated</span> Signal Sets

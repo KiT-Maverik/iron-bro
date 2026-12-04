@@ -22,6 +22,10 @@ import type {
     PublicCatalogListSignals_Output,
 } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
+import {
+    MIN_PUBLIC_STATISTICS_DELIVERIES,
+    MIN_PUBLIC_STATISTICS_BUCKET_COUNT,
+} from '../../constants/statistics.constants.js';
 import { signalPublicProjection, signalSummaryProjection, projectSignalNested } from './signal.projection.js';
 import { organizeSignalStatistics } from './signalStatistics.projection.js';
 
@@ -110,11 +114,7 @@ export async function getPublishedSignal(raw: GetSignal_Input): Promise<GetSigna
     return { ...projectSignalNested(signal), statistics } satisfies GetSignal_Output;
 }
 
-// Minimum global reporting volume and bucket frequency for public read access.
-// Suppressed buckets are *unknown*, not zeros; no per-user data is exposed.
-const MIN_PUBLIC_DELIVERIES = 10;
-const MIN_PUBLIC_BUCKET_COUNT = 5;
-
+// Suppressed buckets are unknown, not zeros; no per-user data is exposed.
 async function loadPublicSignalStatisticBuckets(id: string): Promise<GetSignalStatistics_Output> {
     const rows = await db
         .select({
@@ -130,8 +130,10 @@ async function loadPublicSignalStatisticBuckets(id: string): Promise<GetSignalSt
         .reduce((count, row) => count + row.count, 0);
     return {
         signalId: id,
-        available: total >= MIN_PUBLIC_DELIVERIES,
-        buckets: total >= MIN_PUBLIC_DELIVERIES ? rows.filter((row) => row.count >= MIN_PUBLIC_BUCKET_COUNT) : [],
+        buckets:
+            total >= MIN_PUBLIC_STATISTICS_DELIVERIES
+                ? rows.filter((row) => row.count >= MIN_PUBLIC_STATISTICS_BUCKET_COUNT)
+                : null,
     } satisfies GetSignalStatistics_Output;
 }
 

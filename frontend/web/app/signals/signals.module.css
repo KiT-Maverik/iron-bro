@@ -738,6 +738,10 @@
     border-top: 1px solid rgba(211, 230, 216, 0.15);
     padding: 26px 0 31px;
 }
+.detailSection:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
 .detailSection h2 {
     color: #eff4ed;
     font-size: 21px;
@@ -851,35 +855,9 @@
     }
 }
 
-/* Signal detail statistics — public, aggregated data only. */
+/* Signal performance is a tab, with no introductory heading or divider. */
 .statistics {
-    margin-top: 72px;
-    padding-top: 43px;
-    border-top: 1px solid rgba(211, 230, 216, 0.2);
-}
-.statisticsHeading {
-    max-width: 690px;
-    margin-bottom: 28px;
-}
-.statisticsEyebrow {
-    font:
-        700 10px/1.5 ui-monospace,
-        Menlo,
-        Consolas,
-        monospace;
-    letter-spacing: 0.14em;
-    color: #c2fa89;
-}
-.statisticsHeading h2 {
-    margin: 10px 0 10px;
-    font-size: clamp(31px, 4vw, 45px);
-    letter-spacing: -0.06em;
-}
-.statisticsHeading p {
-    margin: 0;
-    color: #a6baa9;
-    line-height: 1.8;
-    font-size: 13px;
+    min-width: 0;
 }
 .statisticsHero {
     border: 1px solid rgba(194, 250, 137, 0.28);
@@ -903,12 +881,6 @@
     line-height: 1.2;
     margin: 7px 0;
 }
-.statisticsHero p {
-    font-size: 12px;
-    color: #91a792;
-    line-height: 1.7;
-    margin: 0;
-}
 .statisticsGrid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -921,21 +893,11 @@
     background: #121b1e;
     padding: 25px;
 }
-.statisticsCardHeading {
-    min-height: 73px;
-    margin-bottom: 20px;
-}
 .statisticsCard h3 {
     color: #eaf2e8;
     font-size: 17px;
-    margin: 0 0 8px;
+    margin: 0 0 20px;
     letter-spacing: -0.03em;
-}
-.statisticsCardHeading p {
-    color: #8ea394;
-    font-size: 12px;
-    line-height: 1.55;
-    margin: 0;
 }
 .statisticsRows {
     display: grid;
@@ -980,12 +942,6 @@
     line-height: 1.7;
     margin: 0;
 }
-.statisticsPrivacy {
-    color: #8da18f;
-    font-size: 11px;
-    line-height: 1.8;
-    margin: 23px 0 0;
-}
 .statisticsEmpty {
     border: 1px dashed rgba(211, 230, 216, 0.22);
     border-radius: 9px;
@@ -1003,14 +959,8 @@
     margin: 9px 0 0;
 }
 @media (max-width: 760px) {
-    .statistics {
-        margin-top: 52px;
-    }
     .statisticsGrid {
         grid-template-columns: 1fr;
-    }
-    .statisticsCardHeading {
-        min-height: 0;
     }
     .statisticsHero {
         padding: 24px;
@@ -1044,71 +994,21 @@
     }
 }
 
-/* Signal detail: concise navigation and content-first layout. */
-.detailTopLine {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px 24px;
-    margin-bottom: 40px;
-}
-.breadcrumbs {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    min-width: 0;
-    gap: 3px;
-    color: #b2c5b5;
-    font-size: 12px;
-    line-height: 1.7;
-}
-.breadcrumbs a {
-    display: inline-flex;
-    align-items: center;
-    padding: 5px 9px;
-    border-radius: 5px;
-    color: #c2fa89;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background-color 0.15s ease;
-}
-.breadcrumbs a:hover,
-.breadcrumbs a:focus-visible {
-    background: rgba(194, 250, 137, 0.13);
-}
-.breadcrumbs a:focus-visible,
-.publicationItem:focus-visible {
-    outline: 2px solid #c2fa89;
-    outline-offset: 2px;
-}
-.breadcrumbSeparator {
-    color: #74877c;
-    user-select: none;
-}
-.breadcrumbCurrent {
-    min-width: 0;
-    padding: 5px 3px;
-    overflow-wrap: anywhere;
-    color: #e5eee3;
-}
-.breadcrumbCurrent code {
-    color: #c2fa89;
-    font-size: 0.95em;
-}
-.detailOrigin {
-    flex: 0 0 auto;
-    color: #9cac9f;
-    font:
-        600 11px/1.7 ui-monospace,
-        Menlo,
-        Consolas,
-        monospace;
-    padding: 5px 0;
-    white-space: nowrap;
-}
+/* Signal detail: content-first layout and inline code identity. */
 .detailHeader {
     max-width: none;
-    margin-bottom: 49px;
+    margin-bottom: 32px;
+}
+.detailCode {
+    color: #c2fa89;
+}
+.signalTabContent {
+    margin-top: 32px;
+}
+.signalTabContent .statistics {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
 }
 .detailHeader h1 {
     max-width: none;
@@ -1211,17 +1111,6 @@ a.publicationItem:focus-visible {
     color: #c2fa89;
     background: rgba(194, 250, 137, 0.11);
 }
-.detailReminder {
-    border-top: 1px solid rgba(211, 230, 216, 0.12);
-    padding-top: 22px;
-    margin: 65px 0 0;
-    font-size: 12px;
-    line-height: 1.8;
-    color: #809588;
-}
-.detailReminder strong {
-    color: #b4c5b8;
-}
 @media (max-width: 1000px) {
     .detailLayout {
         grid-template-columns: minmax(0, 1fr) minmax(220px, 245px);
@@ -1229,28 +1118,34 @@ a.publicationItem:focus-visible {
     }
 }
 @media (max-width: 760px) {
-    .detailTopLine {
-        flex-wrap: wrap;
-        margin-bottom: 32px;
-    }
     .detailLayout {
         grid-template-columns: 1fr;
     }
     .detailHeader {
-        margin-bottom: 30px;
+        margin-bottom: 24px;
+    }
+    .signalTabContent {
+        margin-top: 24px;
     }
     .detailSection p,
     .detailSummary {
         text-align: left;
         hyphens: none;
     }
-    .detailReminder {
-        margin-top: 45px;
-    }
 }
 @media (prefers-reduced-motion: reduce) {
-    .breadcrumbs a,
     a.publicationItem {
         transition: none;
     }
+}
+
+/* Center only the Sourcebook title link, leaving other sidebar navigation unchanged. */
+.publicationItem:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+
+.sourceBookLink a {
+    justify-content: center;
+    text-align: center;
 }

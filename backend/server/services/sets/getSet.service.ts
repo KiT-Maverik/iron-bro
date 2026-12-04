@@ -5,6 +5,7 @@ import type { GetSignalSet_Output } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { signalSummaryProjection } from '../signals/signal.projection.js';
 import { deriveSignalSetCoverage } from './setMetadata.js';
+import { getPublicSignalSetStatistics } from './setAnalytics.service.js';
 
 /** Resolve UUID or canonical slug, then read membership using the stable internal UUID. */
 export async function getSignalSet(identifier: string): Promise<GetSignalSet_Output | null> {
@@ -20,6 +21,7 @@ export async function getSignalSet(identifier: string): Promise<GetSignalSet_Out
         .where(eq(SignalSetMembers_Table.setId, set.id))
         .orderBy(asc(Signals_Table.name), asc(Signals_Table.id));
     const { areas, categories } = deriveSignalSetCoverage(signals);
+    const statistics = await getPublicSignalSetStatistics(set.id);
     return {
         id: set.id,
         slug: set.slug,
@@ -29,5 +31,6 @@ export async function getSignalSet(identifier: string): Promise<GetSignalSet_Out
         categories,
         areas,
         signals,
+        statistics,
     } satisfies GetSignalSet_Output;
 }

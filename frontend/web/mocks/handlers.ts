@@ -13,7 +13,6 @@ import {
     ListSignalSets_Output_Schema,
     GetSignalSet_Output_Schema,
     PublicSignalSummary_Schema,
-    GetSignalSetAnalytics_Output_Schema,
     ListBooks_Output_Schema,
     GetBook_Output_Schema,
     GetReporter_Input_Schema,
@@ -83,25 +82,8 @@ export const signalHandlers = [
             ? HttpResponse.json(GetBook_Output_Schema.parse(mockBook))
             : HttpResponse.json({ code: 'BOOK_NOT_FOUND', message: 'Book not found' }, { status: 404 }),
     ),
-    http.get(`${setsEndpoint}/:id/analytics`, ({ params }) => {
-        const set = mockSignalSets.find((item) => item.id === params.id || item.slug === params.id);
-        if (!set) return HttpResponse.json({ code: 'SET_NOT_FOUND', message: 'Signal set not found' }, { status: 404 });
-        return HttpResponse.json(
-            GetSignalSetAnalytics_Output_Schema.parse({
-                setId: set.id,
-                available: false,
-                setPageRequests: null,
-                issuedChecks: null,
-                checked: null,
-                suspected: null,
-                confirmed: null,
-                falsePositive: null,
-                confirmationRate: null,
-            }),
-        );
-    }),
     http.get(`${setsEndpoint}/:id`, ({ params }) => {
-        const set = mockSignalSets.find((item) => item.id === params.id);
+        const set = mockSignalSets.find((item) => item.id === params.id || item.slug === params.id);
         if (!set) return HttpResponse.json({ code: 'SET_NOT_FOUND', message: 'Signal set not found' }, { status: 404 });
         const signals = mockSignals
             .filter((s) => set.signalIds.includes(s.id))
@@ -118,6 +100,7 @@ export const signalHandlers = [
                 signalCount: signals.length,
                 areas: [...new Set(signals.flatMap((signal) => signal.areas))].sort(),
                 categories: [...counts].map(([category, count]) => ({ category, count })),
+                statistics: null,
             }),
         );
     }),
@@ -250,16 +233,7 @@ export const signalHandlers = [
             GetSignal_Output_Schema.parse({
                 ...signal,
                 // Development mocks carry no real metrics. Never invent public credibility data.
-                statistics: {
-                    available: false,
-                    delivery: {},
-                    checkStatus: {},
-                    finding: {},
-                    userVerdict: {},
-                    fixStatus: {},
-                    userNote: {},
-                    signalFeedback: {},
-                },
+                statistics: null,
             }),
         );
     }),

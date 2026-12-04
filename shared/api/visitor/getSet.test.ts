@@ -16,6 +16,7 @@ test('set detail requests use a stable ID and reject unknown output', async () =
                 categories: [],
                 areas: [],
                 signals: [],
+                statistics: null,
             }),
             { status: 200 },
         );
@@ -25,6 +26,7 @@ test('set detail requests use a stable ID and reject unknown output', async () =
         { baseUrl: 'https://api.example.com', fetcher },
     );
     assert.equal(response.signalCount, 0);
+    assert.equal(response.statistics, null);
     assert.deepEqual(response.categories, []);
     assert.deepEqual(response.areas, []);
 });

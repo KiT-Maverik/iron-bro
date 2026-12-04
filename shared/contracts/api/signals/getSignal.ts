@@ -17,7 +17,7 @@ export const GetSignal_Input_Schema = z
     .strict();
 
 export const GetSignal_Output_Schema = PublicSignal_Schema.safeExtend({
-    statistics: SignalStatistics_Schema,
+    statistics: SignalStatistics_Schema.nullable(),
 });
 
 export type GetSignal_Input = z.input<typeof GetSignal_Input_Schema>;

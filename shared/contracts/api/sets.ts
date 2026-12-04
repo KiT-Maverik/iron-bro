@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { PublicSignalSummary_Schema } from './signals/common';
 import { PagePaginationQuery_Schema } from './pagination';
 import { signalConstraints } from '@iron-bro/db/safe';
+import { SignalSetStatistics_Schema } from './setAnalytics';
 
 /** Public identity: membership arrays are not duplicated in list responses. */
 export const SignalSetSummary_Schema = z
@@ -64,6 +65,7 @@ export const GetSignalSet_Output_Schema = SignalSetSummary_Schema.safeExtend({
             .strict(),
     ),
     signals: z.array(PublicSignalSummary_Schema),
+    statistics: SignalSetStatistics_Schema.nullable(),
 }).strict();
 
 export type GetSignalSet_Input = z.infer<typeof GetSignalSet_Input_Schema>;

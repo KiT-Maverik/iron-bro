@@ -20,7 +20,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
         title: `${book.title} — Iron Bro Library`,
         description,
-        ...(getSiteOrigin() ? { alternates: { canonical: path }, openGraph: { title: book.title, description, url: path } } : {}),
+        ...(getSiteOrigin()
+            ? { alternates: { canonical: path }, openGraph: { title: book.title, description, url: path } }
+            : {}),
     };
 }
 
@@ -34,13 +36,10 @@ export default async function BookPage({ params }: Props) {
             queryFn: () => loadBook(slug),
             retry: false,
         });
-        await Promise.all([
-            queryClient.prefetchQuery({
-                ...publicQueryOptions.set(book.signalSetId, serverCatalogOptions),
-                queryFn: () => loadSet(book.signalSetId),
-            }),
-            queryClient.prefetchQuery(publicQueryOptions.setAnalytics(book.signalSetId, serverCatalogOptions)),
-        ]);
+        await queryClient.prefetchQuery({
+            ...publicQueryOptions.set(book.signalSetId, serverCatalogOptions),
+            queryFn: () => loadSet(book.signalSetId),
+        });
         detail = <HydrationBoundary state={dehydrate(queryClient)}>{detail}</HydrationBoundary>;
     }
     return (
