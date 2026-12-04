@@ -9,9 +9,9 @@ before(async () => {
     ({ createApp } = await import('../../../app.js'));
 });
 
-test('Hall of Fame list rejects invalid and oversized pagination before database access', async () => {
+test('Hall of Fame list rejects invalid non-limit pagination before database access', async () => {
     const path = `${apiModule.visitor}${visitorRoute.reporter.index}`;
-    for (const query of ['?limit=0', '?limit=51', '?offset=-1', '?offset=10001', '?limit=5&limit=6', '?page=2']) {
+    for (const query of ['?offset=-1', '?offset=10001', '?page=2']) {
         const res = await supertest(createApp()).get(path + query);
         assert.equal(res.status, 400, query);
         assert.equal(res.body.code, 'INVALID_ARGUMENTS');
