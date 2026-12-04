@@ -1,0 +1,165 @@
+{
+  "rows": [
+    {
+      "path": "db-migrations/publications/candidates/agent-03/github-owasp-aisvs-blob-main-1-0-en-0x10-c10-mcp-security-md.ts",
+      "slug": "github-owasp-aisvs-blob-main-1-0-en-0x10-c10-mcp-security-md",
+      "type": "article",
+      "title": "OWASP AISVS 1.0 — C10 MCP Security",
+      "url": "https://github.com/OWASP/AISVS/blob/main/1.0/en/0x10-C10-MCP-Security.md",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/github-engineering-user-experience-your-alt-text-passes-automated-checks-that-doesnt-mean-its-any-good.ts",
+      "slug": "github-engineering-user-experience-your-alt-text-passes-automated-checks-that-doesnt-mean-its-any-good",
+      "type": "article",
+      "title": "Taarik Ashenafi and Keenan Zhou — Your alt text passes automated checks. That doesn't mean it's any good.",
+      "url": "https://github.blog/engineering/user-experience/your-alt-text-passes-automated-checks-that-doesnt-mean-its-any-good/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/github-owasp-aisvs-blob-main-1-0-en-0x10-c09-orchestration-and-agentic-action-md.ts",
+      "slug": "github-owasp-aisvs-blob-main-1-0-en-0x10-c09-orchestration-and-agentic-action-md",
+      "type": "article",
+      "title": "OWASP AISVS 1.0 — C9 Orchestration and Agentic Action",
+      "url": "https://github.com/OWASP/AISVS/blob/main/1.0/en/0x10-C09-Orchestration-and-Agentic-Action.md",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-126.ts",
+      "slug": "google-aip-126",
+      "type": "article",
+      "title": "AIP-126: Enumerations",
+      "url": "https://google.aip.dev/126",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-122.ts",
+      "slug": "google-aip-122",
+      "type": "article",
+      "title": "AIP-122: Resource names",
+      "url": "https://google.aip.dev/122",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-128.ts",
+      "slug": "google-aip-128",
+      "type": "article",
+      "title": "Google AIP-128: Declarative-friendly interfaces",
+      "url": "https://google.aip.dev/128",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-129.ts",
+      "slug": "google-aip-129",
+      "type": "article",
+      "title": "AIP-129: Server-modified values and defaults",
+      "url": "https://google.aip.dev/129",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-132.ts",
+      "slug": "google-aip-132",
+      "type": "article",
+      "title": "AIP-132: Standard methods: List",
+      "url": "https://google.aip.dev/132",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-134.ts",
+      "slug": "google-aip-134",
+      "type": "article",
+      "title": "AIP-134: Standard methods: Update",
+      "url": "https://google.aip.dev/134",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-141.ts",
+      "slug": "google-aip-141",
+      "type": "article",
+      "title": "Google AIP-141: Quantities",
+      "url": "https://google.aip.dev/141",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-136.ts",
+      "slug": "google-aip-136",
+      "type": "article",
+      "title": "AIP-136: Custom methods",
+      "url": "https://google.aip.dev/136",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-142.ts",
+      "slug": "google-aip-142",
+      "type": "article",
+      "title": "Google AIP-142: Time and duration",
+      "url": "https://google.aip.dev/142",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/google-aip-147-sensitive-fields.ts",
+      "slug": "google-aip-147-sensitive-fields",
+      "type": "article",
+      "title": "AIP-147: Sensitive fields",
+      "url": "https://google.aip.dev/147",
+      "year": null,
+      "authors": null,
+      "publisher": "Google"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-149.ts",
+      "slug": "google-aip-149",
+      "type": "article",
+      "title": "AIP-149: Unset field values",
+      "url": "https://google.aip.dev/149",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-151.ts",
+      "slug": "google-aip-151",
+      "type": "article",
+      "title": "AIP-151: Long-running operations",
+      "url": "https://google.aip.dev/151",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-153.ts",
+      "slug": "google-aip-153",
+      "type": "article",
+      "title": "AIP-153: Import and export",
+      "url": "https://google.aip.dev/153",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    }
+  ],
+  "errs": []
+}
