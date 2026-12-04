@@ -84,9 +84,8 @@ export function SignalFilters({
     function applyFilters() {
         if (!hasDraftChanges || isApplying) return;
         startApplyTransition(() => {
-            router.push(
-                appliedCatalogUrl({ ...draftFilters, ...(fixedSetId ? { setId: fixedSetId } : {}) }, pageSize, basePath),
-            );
+            const nextFilters = fixedSetId ? { ...draftFilters, setId: fixedSetId } : draftFilters;
+            router.push(appliedCatalogUrl(nextFilters, pageSize, basePath));
         });
     }
 
