@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
+import { PageHeader } from '../_components/PageHeader';
 import { hallOfFameContent as copy } from '../../content/hallOfFame.content';
 import { getSiteOrigin } from '../../seo/siteOrigin';
 import { HallOfFameList } from './_components/HallOfFameList';
@@ -22,14 +23,19 @@ export default function HallOfFamePage() {
             <SiteHeader />
             <main className={styles.main}>
                 <div className={siteStyles.container}>
-                    <header className={styles.hero}>
-                        <span className={styles.eyebrow}>{copy.hero.eyebrow}</span>
-                        <h1>
-                            {copy.hero.title} <span>{copy.hero.highlight}</span>
-                        </h1>
-                        <p className={styles.lead}>{copy.hero.lead}</p>
-                        <p className={styles.description}>{copy.hero.description}</p>
-                    </header>
+                    <PageHeader
+                        className={styles.hero}
+                        eyebrow={copy.hero.eyebrow}
+                        title={
+                            <>
+                                {copy.hero.title} <span>{copy.hero.highlight}</span>
+                            </>
+                        }
+                        lead={copy.hero.lead}
+                        leadClassName={styles.lead}
+                        description={copy.hero.description}
+                        descriptionClassName={styles.description}
+                    />
                     <HallOfFameList />
                 </div>
             </main>

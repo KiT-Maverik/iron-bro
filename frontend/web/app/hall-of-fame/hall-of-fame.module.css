@@ -1,7 +1,7 @@
 /* Hall of Fame uses the same restrained green-on-charcoal visual language as the signal catalog. */
 .main {
     min-height: 72vh;
-    padding: 82px 0 120px;
+    padding: var(--page-content-top-gap) 0 120px;
     background: radial-gradient(ellipse at 85% 6%, rgba(98, 153, 94, 0.16), transparent 42%), #090e12;
 }
 .eyebrow {
@@ -15,10 +15,8 @@
 }
 .hero {
     max-width: 790px;
-    margin: 0 0 73px;
 }
 .hero h1 {
-    margin: 22px 0 20px;
     font-size: clamp(54px, 8vw, 102px);
     line-height: 1;
     letter-spacing: -0.078em;
@@ -420,10 +418,7 @@
 }
 @media (max-width: 800px) {
     .main {
-        padding: 55px 0 85px;
-    }
-    .hero {
-        margin-bottom: 48px;
+        padding: var(--page-content-top-gap) 0 85px;
     }
     .columnLabels {
         display: none;
