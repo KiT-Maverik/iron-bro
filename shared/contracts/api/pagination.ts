@@ -10,8 +10,8 @@ export const DEFAULT_PAGE_SIZE = 8 satisfies PaginationPageSize;
  * hardcoded list. Useful for UI selectors and URL validation.
  */
 export const PaginationPageSizeEnum_Schema = z.enum(
-    Object.fromEntries(PAGINATION_PAGE_SIZES.map((size) => [size, size])) as Record<
-        `${PaginationPageSize}`,
+    Object.fromEntries(PAGINATION_PAGE_SIZES.map((size) => [`size_${size}`, size])) as Record<
+        `size_${PaginationPageSize}`,
         PaginationPageSize
     >,
 );
