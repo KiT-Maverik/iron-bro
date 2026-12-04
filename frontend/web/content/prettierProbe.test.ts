@@ -8,7 +8,7 @@ const paths = [
 ] as const;
 
 test('temporary formatter diagnostic', async () => {
-    const results = [];
+    const results: { path: string; formatted: string }[] = [];
     for (const [path, relativePath] of paths) {
         const input = await readFile(new URL(relativePath, import.meta.url), 'utf8');
         const formatted = await format(input, {
