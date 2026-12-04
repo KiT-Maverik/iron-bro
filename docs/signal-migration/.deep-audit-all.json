@@ -1,0 +1,2565 @@
+{
+  "rows": [
+    {
+      "path": "db-migrations/publications/candidates/agent-02/adrianroselli-2023-03-css-only-widgets-are-inaccessible-html.ts",
+      "slug": "adrianroselli-2023-03-css-only-widgets-are-inaccessible-html",
+      "type": "article",
+      "title": "Adrian Roselli — CSS-only Widgets Are Inaccessible",
+      "url": "https://adrianroselli.com/2023/03/css-only-widgets-are-inaccessible.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-aws-builders-library-avoiding-fallback-in-distributed-systems-g6epgz.ts",
+      "slug": "agent05-aws-builders-library-avoiding-fallback-in-distributed-systems-g6epgz",
+      "type": "article",
+      "title": "Avoiding fallback in distributed systems — Amazon Builders' Library",
+      "url": "https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-aws-builders-library-using-load-shedding-to-avoid-overload-hwi9br.ts",
+      "slug": "agent05-aws-builders-library-using-load-shedding-to-avoid-overload-hwi9br",
+      "type": "article",
+      "title": "Using load shedding to avoid overload — Amazon Builders' Library",
+      "url": "https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-aws-builders-library-making-retries-safe-with-idempotent-apis-3bbeul.ts",
+      "slug": "agent05-aws-builders-library-making-retries-safe-with-idempotent-apis-3bbeul",
+      "type": "article",
+      "title": "Making retries safe with idempotent APIs",
+      "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-blog-11-building-ai-agents-in-kotlin-part-1-a-minimal-coding-agent-1g0x0lz.ts",
+      "slug": "agent05-blog-11-building-ai-agents-in-kotlin-part-1-a-minimal-coding-agent-1g0x0lz",
+      "type": "article",
+      "title": "Building AI Agents in Kotlin – Part 1: A Minimal Coding Agent",
+      "url": "https://blog.jetbrains.com/ai/2025/11/building-ai-agents-in-kotlin-part-1-a-minimal-coding-agent/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-aws-builders-library-timeouts-retries-and-backoff-with-jitter-j4md22.ts",
+      "slug": "agent05-aws-builders-library-timeouts-retries-and-backoff-with-jitter-j4md22",
+      "type": "article",
+      "title": "Timeouts, retries, and backoff with jitter",
+      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-developers-agentic-patterns-long-running-agents-gadgz4.ts",
+      "slug": "agent05-developers-agentic-patterns-long-running-agents-gadgz4",
+      "type": "article",
+      "title": "Cloudflare — Long-running agents",
+      "url": "https://developers.cloudflare.com/agents/concepts/agentic-patterns/long-running-agents/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-developers-blog-eval-skills-11y6xxh.ts",
+      "slug": "agent05-developers-blog-eval-skills-11y6xxh",
+      "type": "article",
+      "title": "OpenAI — Testing Agent Skills Systematically with Evals",
+      "url": "https://developers.openai.com/blog/eval-skills",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-developers-concepts-durable-object-lifecycle-s5wjo5.ts",
+      "slug": "agent05-developers-concepts-durable-object-lifecycle-s5wjo5",
+      "type": "article",
+      "title": "Cloudflare — Lifecycle of a Durable Object",
+      "url": "https://developers.cloudflare.com/durable-objects/concepts/durable-object-lifecycle/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-developer-web-platform-page-lifecycle-api-196812g.ts",
+      "slug": "agent05-developer-web-platform-page-lifecycle-api-196812g",
+      "type": "article",
+      "title": "Philip Walton — Page Lifecycle API (Chrome for Developers)",
+      "url": "https://developer.chrome.com/docs/web-platform/page-lifecycle-api",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-developers-concepts-harness-1v23t5n.ts",
+      "slug": "agent05-developers-concepts-harness-1v23t5n",
+      "type": "article",
+      "title": "Cloudflare — Agent harness architecture",
+      "url": "https://developers.cloudflare.com/agents/concepts/harness/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-cloud-developers-practitioners-from-vibe-checks-to-continuous-evaluation-engineering-reliable-ai-agents-v6qgjp.ts",
+      "slug": "agent05-cloud-developers-practitioners-from-vibe-checks-to-continuous-evaluation-engineering-reliable-ai-agents-v6qgjp",
+      "type": "article",
+      "title": "Google Cloud — From Vibe Checks to Continuous Evaluation",
+      "url": "https://cloud.google.com/blog/topics/developers-practitioners/from-vibe-checks-to-continuous-evaluation-engineering-reliable-ai-agents",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-developers-guides-agent-evals-18pyuyd.ts",
+      "slug": "agent05-developers-guides-agent-evals-18pyuyd",
+      "type": "article",
+      "title": "OpenAI — Evaluate agent workflows",
+      "url": "https://developers.openai.com/api/docs/guides/agent-evals",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-developers-guides-structured-outputs-7mwpwu.ts",
+      "slug": "agent05-developers-guides-structured-outputs-7mwpwu",
+      "type": "article",
+      "title": "OpenAI — Structured model outputs",
+      "url": "https://developers.openai.com/api/docs/guides/structured-outputs",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-developers-guides-evaluation-best-practices-l4vrq.ts",
+      "slug": "agent05-developers-guides-evaluation-best-practices-l4vrq",
+      "type": "article",
+      "title": "OpenAI — Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-agentic-ai-lens-agentcost04-bp01-html-9inyks.ts",
+      "slug": "agent05-docs-agentic-ai-lens-agentcost04-bp01-html-9inyks",
+      "type": "article",
+      "title": "AWS — AGENTCOST04-BP01 Design cost effective tool selection to minimize unnecessary invocations",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentcost04-bp01.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-agentic-ai-lens-agentcost07-html-4kcxez.ts",
+      "slug": "agent05-docs-agentic-ai-lens-agentcost07-html-4kcxez",
+      "type": "article",
+      "title": "AWS — Agent cost governance and continuous optimization",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentcost07.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-agentic-ai-lens-agentops02-bp03-html-b1kkb9.ts",
+      "slug": "agent05-docs-agentic-ai-lens-agentops02-bp03-html-b1kkb9",
+      "type": "article",
+      "title": "AWS — Implement agent behavior versioning and rollback capabilities",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentops02-bp03.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-agentic-ai-lens-agentops02-html-2noh3p.ts",
+      "slug": "agent05-docs-agentic-ai-lens-agentops02-html-2noh3p",
+      "type": "article",
+      "title": "AWS — Prompt and configuration lifecycle management",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentops02.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-agentic-ai-lens-agentperf06-bp01-html-177yqkw.ts",
+      "slug": "agent05-docs-agentic-ai-lens-agentperf06-bp01-html-177yqkw",
+      "type": "article",
+      "title": "AWS Agentic AI Lens — AGENTPERF06-BP01 Optimized tool integration",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentperf06-bp01.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-agentic-ai-lens-agentops04-bp03-html-27fdd3.ts",
+      "slug": "agent05-docs-agentic-ai-lens-agentops04-bp03-html-27fdd3",
+      "type": "article",
+      "title": "AWS — Develop fallback behavior and error handling for tool invocations",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentops04-bp03.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-agentic-ai-lens-agentperf07-bp02-html-1yn2cs8.ts",
+      "slug": "agent05-docs-agentic-ai-lens-agentperf07-bp02-html-1yn2cs8",
+      "type": "article",
+      "title": "AWS — Implement tenant-aware performance isolation and throttling",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentperf07-bp02.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-agentic-ai-lens-agentrel05-bp03-html-1nqj8k7.ts",
+      "slug": "agent05-docs-agentic-ai-lens-agentrel05-bp03-html-1nqj8k7",
+      "type": "article",
+      "title": "AWS Agentic AI Lens — AGENTREL05-BP03 Ground agent cognition in real information",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentrel05-bp03.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-agentic-ai-lens-agentrel06-bp04-html-1xoftot.ts",
+      "slug": "agent05-docs-agentic-ai-lens-agentrel06-bp04-html-1xoftot",
+      "type": "article",
+      "title": "AWS — Implement idempotent task execution patterns",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentrel06-bp04.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-agentic-ai-lens-agentsec01-bp01-html-1qm6vsn.ts",
+      "slug": "agent05-docs-agentic-ai-lens-agentsec01-bp01-html-1qm6vsn",
+      "type": "article",
+      "title": "AWS — Implement memory isolation and integrity controls",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec01-bp01.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-agentic-ai-lens-agentsec01-bp03-html-1xzng8d.ts",
+      "slug": "agent05-docs-agentic-ai-lens-agentsec01-bp03-html-1xzng8d",
+      "type": "article",
+      "title": "AWS Agentic AI Lens — AGENTSEC01-BP03 Monitor for hallucination propagation",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec01-bp03.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-agentic-ai-lens-agentsec05-html-2azwzl.ts",
+      "slug": "agent05-docs-agentic-ai-lens-agentsec05-html-2azwzl",
+      "type": "article",
+      "title": "AWS — Agent observability and non-repudiation",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec05.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-agentic-ai-lens-design-principles-html-1syg6bw.ts",
+      "slug": "agent05-docs-agentic-ai-lens-design-principles-html-1syg6bw",
+      "type": "article",
+      "title": "AWS — Agentic AI Lens design principles",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/design-principles.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-changelog-rerank-v5-1v5zr8i.ts",
+      "slug": "agent05-docs-changelog-rerank-v5-1v5zr8i",
+      "type": "article",
+      "title": "Cohere — Rerank 5 release notes",
+      "url": "https://docs.cohere.com/v2/changelog/rerank-v5",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-architecture-choose-design-pattern-agentic-ai-system-d5p0p9.ts",
+      "slug": "agent05-docs-architecture-choose-design-pattern-agentic-ai-system-d5p0p9",
+      "type": "article",
+      "title": "Google Cloud — Choose a design pattern for your agentic AI system",
+      "url": "https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-eval-monitor-evaluate-app-1stuh72.ts",
+      "slug": "agent05-docs-eval-monitor-evaluate-app-1stuh72",
+      "type": "article",
+      "title": "Databricks — Tutorial: Evaluate and improve an agent",
+      "url": "https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-app",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-docs-reranking-best-practices-q7rk05.ts",
+      "slug": "agent05-docs-docs-reranking-best-practices-q7rk05",
+      "type": "article",
+      "title": "Cohere — Best Practices for using Rerank",
+      "url": "https://docs.cohere.com/v2/docs/reranking-best-practices",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-release-notes-2024-05-23-mandatory-tool-call-id-in-function-calling-osweco.ts",
+      "slug": "agent05-docs-release-notes-2024-05-23-mandatory-tool-call-id-in-function-calling-osweco",
+      "type": "article",
+      "title": "Mistral AI — Function calling: tool_call_id is now mandatory for tool messages",
+      "url": "https://docs.mistral.ai/resources/release-notes/2024-05-23-mandatory-tool-call-id-in-function-calling",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-resources-known-limitations-aa0bbz.ts",
+      "slug": "agent05-docs-resources-known-limitations-aa0bbz",
+      "type": "article",
+      "title": "Mistral AI — Known limitations: function calling and JSON mode",
+      "url": "https://docs.mistral.ai/resources/known-limitations",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-models-migrate-pjob9j.ts",
+      "slug": "agent05-docs-models-migrate-pjob9j",
+      "type": "article",
+      "title": "Google Cloud — Migrate to the latest Gemini models",
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/migrate",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-resources-runtime-security-faq-jsu5tl.ts",
+      "slug": "agent05-docs-resources-runtime-security-faq-jsu5tl",
+      "type": "article",
+      "title": "NVIDIA — AI Runtime Security FAQ",
+      "url": "https://docs.nvidia.com/nemo/guardrails/resources/runtime-security-faq",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-docs-streaming-output-rail-streaming-a9cln9.ts",
+      "slug": "agent05-docs-streaming-output-rail-streaming-a9cln9",
+      "type": "article",
+      "title": "NVIDIA — Output Rail Streaming Configuration",
+      "url": "https://docs.nvidia.com/nemo/guardrails/configure-guardrails/yaml-schema/streaming/output-rail-streaming",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-github-ch-design-jsdoc-repeat-md-1j07i2n.ts",
+      "slug": "agent05-github-ch-design-jsdoc-repeat-md-1j07i2n",
+      "type": "article",
+      "title": "Dan Vanderkam, Effective TypeScript (2nd ed., 2024), Item 31 — Don’t Repeat Type Information in Documentation",
+      "url": "https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/jsdoc-repeat.md",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-github-ch-types-map-between-types-md-k0t1hy.ts",
+      "slug": "agent05-github-ch-types-map-between-types-md-k0t1hy",
+      "type": "article",
+      "title": "Dan Vanderkam, Effective TypeScript (2nd ed., 2024), Item 15 — Use Type Operations and Generic Types to Avoid Repeating Yourself",
+      "url": "https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/map-between-types.md",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-github-ch-recipes-values-in-sync-md-18c1p97.ts",
+      "slug": "agent05-github-ch-recipes-values-in-sync-md-18c1p97",
+      "type": "article",
+      "title": "Dan Vanderkam, Effective TypeScript (2nd ed., 2024), Item 61 — Use Record Types to Keep Values in Sync",
+      "url": "https://github.com/danvk/effective-typescript/blob/main/samples/ch-recipes/values-in-sync.md",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-google-155-1kqlkby.ts",
+      "slug": "agent05-google-155-1kqlkby",
+      "type": "article",
+      "title": "AIP-155: Request identification",
+      "url": "https://google.aip.dev/155",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-github-ch-types-type-entire-functions-md-14z6tv1.ts",
+      "slug": "agent05-github-ch-types-type-entire-functions-md-14z6tv1",
+      "type": "article",
+      "title": "Dan Vanderkam, Effective TypeScript (2nd ed., 2024), Item 12 — Apply Types to Entire Function Expressions When Possible",
+      "url": "https://github.com/danvk/effective-typescript/blob/main/samples/ch-types/type-entire-functions.md",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-google-194-lieuu5.ts",
+      "slug": "agent05-google-194-lieuu5",
+      "type": "article",
+      "title": "AIP-194: Automatic retry configuration",
+      "url": "https://google.aip.dev/194",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-learn-guide-ai-agent-design-patterns-jdyu0e.ts",
+      "slug": "agent05-learn-guide-ai-agent-design-patterns-jdyu0e",
+      "type": "article",
+      "title": "Microsoft — AI Agent Orchestration Patterns",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/ai-agent-design-patterns",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-learn-rag-rag-agentic-1jev196.ts",
+      "slug": "agent05-learn-rag-rag-agentic-1jev196",
+      "type": "article",
+      "title": "Microsoft Azure Architecture Center — Develop an Agentic RAG Solution",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-agentic",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-learn-sfi-observability-ai-systems-1ochr9y.ts",
+      "slug": "agent05-learn-sfi-observability-ai-systems-1ochr9y",
+      "type": "article",
+      "title": "Microsoft — Observability for Generative AI and agentic AI systems",
+      "url": "https://learn.microsoft.com/en-us/security/zero-trust/sfi/observability-ai-systems",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-martinfowler-exploring-gen-ai-13-role-of-developer-skills-html-recntb.ts",
+      "slug": "agent05-martinfowler-exploring-gen-ai-13-role-of-developer-skills-html-recntb",
+      "type": "article",
+      "title": "The role of developer skills in agentic coding",
+      "url": "https://martinfowler.com/articles/exploring-gen-ai/13-role-of-developer-skills.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-model-context-protocol-authorization-2025-11-25.ts",
+      "slug": "agent05-model-context-protocol-authorization-2025-11-25",
+      "type": "article",
+      "title": "Model Context Protocol — Authorization specification (2025-11-25)",
+      "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-refactoring-design-patterns-factory-method-1lqlgvj.ts",
+      "slug": "agent05-refactoring-design-patterns-factory-method-1lqlgvj",
+      "type": "article",
+      "title": "Refactoring.Guru — Factory Method",
+      "url": "https://refactoring.guru/design-patterns/factory-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-netflixtechblog-beyond-api-compatibility-building-a-tool-to-measure-the-blast-radius-of-library-changes-9-iuicpg.ts",
+      "slug": "agent05-netflixtechblog-beyond-api-compatibility-building-a-tool-to-measure-the-blast-radius-of-library-changes-9-iuicpg",
+      "type": "article",
+      "title": "Beyond API Compatibility: Building a Tool to Measure the Blast Radius of Library Changes",
+      "url": "https://netflixtechblog.com/beyond-api-compatibility-building-a-tool-to-measure-the-blast-radius-of-library-changes-9474f2fd4f90",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-refactoring-hide-method-15kehf2.ts",
+      "slug": "agent05-refactoring-hide-method-15kehf2",
+      "type": "article",
+      "title": "Refactoring.Guru — Hide Method",
+      "url": "https://refactoring.guru/hide-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-refactoring-inline-temp-1ha19w6.ts",
+      "slug": "agent05-refactoring-inline-temp-1ha19w6",
+      "type": "article",
+      "title": "Refactoring.Guru — Inline Temp",
+      "url": "https://refactoring.guru/inline-temp",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-stripe-blog-idempotency-1mzcgsb.ts",
+      "slug": "agent05-stripe-blog-idempotency-1mzcgsb",
+      "type": "article",
+      "title": "Designing robust and predictable APIs with idempotency",
+      "url": "https://stripe.com/blog/idempotency",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-web-articles-bfcache-12qluqw.ts",
+      "slug": "agent05-web-articles-bfcache-12qluqw",
+      "type": "article",
+      "title": "Philip Walton and Barry Pollard — Back/forward cache (web.dev)",
+      "url": "https://web.dev/articles/bfcache",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-web-articles-service-worker-lifecycle-qh0g9b.ts",
+      "slug": "agent05-web-articles-service-worker-lifecycle-qh0g9b",
+      "type": "article",
+      "title": "Jake Archibald — The service worker lifecycle (web.dev)",
+      "url": "https://web.dev/articles/service-worker-lifecycle",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-www-current-transaction-iso-html-1yjfqop.ts",
+      "slug": "agent05-www-current-transaction-iso-html-1yjfqop",
+      "type": "article",
+      "title": "PostgreSQL: Transaction Isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-www-insights-observability-in-the-agentic-era-aj1s26.ts",
+      "slug": "agent05-www-insights-observability-in-the-agentic-era-aj1s26",
+      "type": "article",
+      "title": "IBM — Observability in the agentic era",
+      "url": "https://www.ibm.com/think/insights/observability-in-the-agentic-era",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-www-research-building-effective-agents-11ko12u.ts",
+      "slug": "agent05-www-research-building-effective-agents-11ko12u",
+      "type": "article",
+      "title": "Anthropic — Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-web-pwa-update-wy61a1.ts",
+      "slug": "agent05-web-pwa-update-wy61a1",
+      "type": "article",
+      "title": "web.dev — Updating PWAs",
+      "url": "https://web.dev/learn/pwa/update",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-www-research-demystifying-evals-for-ai-agents-1xl2jij.ts",
+      "slug": "agent05-www-research-demystifying-evals-for-ai-agents-1xl2jij",
+      "type": "article",
+      "title": "Anthropic — Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/airbnb-web-improving-performance-with-http-streaming.ts",
+      "slug": "airbnb-web-improving-performance-with-http-streaming",
+      "type": "article",
+      "title": "Airbnb Tech Blog — Improving performance with HTTP streaming",
+      "url": "https://airbnb.tech/web/improving-performance-with-http-streaming/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-www-research-multiagent-systems-1s57zbg.ts",
+      "slug": "agent05-www-research-multiagent-systems-1s57zbg",
+      "type": "article",
+      "title": "Anthropic — Patterns and problems in multiagent systems",
+      "url": "https://www.anthropic.com/research/multiagent-systems",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-05/agent05-www-research-multi-agent-research-system-ygatha.ts",
+      "slug": "agent05-www-research-multi-agent-research-system-ygatha",
+      "type": "article",
+      "title": "Anthropic — How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/angular-best-practices-performance.ts",
+      "slug": "angular-best-practices-performance",
+      "type": "article",
+      "title": "Angular — Performance overview",
+      "url": "https://angular.dev/best-practices/performance",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/angular-best-practices-slow-computations.ts",
+      "slug": "angular-best-practices-slow-computations",
+      "type": "article",
+      "title": "Angular — Slow computations",
+      "url": "https://angular.dev/best-practices/slow-computations",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/angular-best-practices-zone-pollution.ts",
+      "slug": "angular-best-practices-zone-pollution",
+      "type": "article",
+      "title": "Angular — Resolving zone pollution",
+      "url": "https://angular.dev/best-practices/zone-pollution",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/angular-best-practices-security.ts",
+      "slug": "angular-best-practices-security",
+      "type": "article",
+      "title": "Angular — Security: Direct use of the DOM APIs and explicit sanitization calls",
+      "url": "https://angular.dev/best-practices/security",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/angular-guide-hydration.ts",
+      "slug": "angular-guide-hydration",
+      "type": "article",
+      "title": "Angular — Hydration",
+      "url": "https://angular.dev/guide/hydration",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/angular-ecosystem-rxjs-interop-take-until-destroyed.ts",
+      "slug": "angular-ecosystem-rxjs-interop-take-until-destroyed",
+      "type": "article",
+      "title": "Angular — Unsubscribing with takeUntilDestroyed",
+      "url": "https://angular.dev/ecosystem/rxjs-interop/take-until-destroyed",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/angular-guide-signals-effect.ts",
+      "slug": "angular-guide-signals-effect",
+      "type": "article",
+      "title": "Angular — Side effects for non-reactive APIs",
+      "url": "https://angular.dev/guide/signals/effect",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/antfu-posts-composable-vue-vueday-2021.ts",
+      "slug": "antfu-posts-composable-vue-vueday-2021",
+      "type": "article",
+      "title": "Anthony Fu — Composable Vue (VueDay 2021)",
+      "url": "https://antfu.me/posts/composable-vue-vueday-2021",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-01/anthropic-effective-context-engineering-for-ai-agents.ts",
+      "slug": "anthropic-effective-context-engineering-for-ai-agents",
+      "type": "article",
+      "title": "Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+      "year": "2025",
+      "authors": null,
+      "publisher": "Anthropic"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/angular-guide-templates-control-flow.ts",
+      "slug": "angular-guide-templates-control-flow",
+      "type": "article",
+      "title": "Angular — Control flow",
+      "url": "https://angular.dev/guide/templates/control-flow",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/anthropic-research-writing-tools-for-agents.ts",
+      "slug": "anthropic-research-writing-tools-for-agents",
+      "type": "article",
+      "title": "Anthropic — Writing effective tools for AI agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/anthropic-effective-harnesses-long-running-agents.ts",
+      "slug": "anthropic-effective-harnesses-long-running-agents",
+      "type": "article",
+      "title": "Effective harnesses for long-running agents",
+      "url": "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents",
+      "year": null,
+      "authors": null,
+      "publisher": "Anthropic"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-08/article-aietalks-talks-i-let-agents-refactor-my-codebase-for-3-weeks-then-i-read-the-code.ts",
+      "slug": "article-aietalks-talks-i-let-agents-refactor-my-codebase-for-3-weeks-then-i-read-the-code",
+      "type": "article",
+      "title": "Third-party detailed recap of the talk",
+      "url": "https://aietalks.com/talks/i-let-agents-refactor-my-codebase-for-3-weeks-then-i-read-the-code",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-08/article-airbnb-infrastructure-accelerating-large-scale-test-migration-with-llms.ts",
+      "slug": "article-airbnb-infrastructure-accelerating-large-scale-test-migration-with-llms",
+      "type": "article",
+      "title": "Accelerating large-scale test migration with LLMs",
+      "url": "https://airbnb.tech/infrastructure/accelerating-large-scale-test-migration-with-llms/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-08/article-atspotify-06-encoding-your-domain-expert-the-context-layer-behind-spotifys-data-assistant.ts",
+      "slug": "article-atspotify-06-encoding-your-domain-expert-the-context-layer-behind-spotifys-data-assistant",
+      "type": "article",
+      "title": "Encoding Your Domain Expert: The Context Layer Behind Spotify's Data Assistant",
+      "url": "https://engineering.atspotify.com/2026/06/encoding-your-domain-expert-the-context-layer-behind-spotifys-data-assistant",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-08/article-atspotify-4-background-coding-agents-dataset-migrations-honk-part-4.ts",
+      "slug": "article-atspotify-4-background-coding-agents-dataset-migrations-honk-part-4",
+      "type": "article",
+      "title": "Background Coding Agents: Supercharging Downstream Consumer Dataset Migrations (Honk, Part 4)",
+      "url": "https://engineering.atspotify.com/2026/4/background-coding-agents-dataset-migrations-honk-part-4",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-08/article-cloudflare-ai-code-review.ts",
+      "slug": "article-cloudflare-ai-code-review",
+      "type": "article",
+      "title": "Orchestrating AI Code Review at scale",
+      "url": "https://blog.cloudflare.com/ai-code-review/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-08/article-fb-android-how-ai-transforming-secure-by-default-mobile-frameworks-adoption.ts",
+      "slug": "article-fb-android-how-ai-transforming-secure-by-default-mobile-frameworks-adoption",
+      "type": "article",
+      "title": "How AI Is Transforming the Adoption of Secure-by-Default Mobile Frameworks",
+      "url": "https://engineering.fb.com/2025/12/15/android/how-ai-transforming-secure-by-default-mobile-frameworks-adoption/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-08/article-gitlab-blog-critical-rce-in-serena.ts",
+      "slug": "article-gitlab-blog-critical-rce-in-serena",
+      "type": "article",
+      "title": "Critical remote code execution in Serena, a popular MCP coding agent",
+      "url": "https://about.gitlab.com/blog/critical-rce-in-serena/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-08/article-fb-ml-applications-how-meta-built-forum-ai-native-engineering.ts",
+      "slug": "article-fb-ml-applications-how-meta-built-forum-ai-native-engineering",
+      "type": "article",
+      "title": "How Meta Built Forum With AI-Native Engineering",
+      "url": "https://engineering.fb.com/2026/10/15/ml-applications/how-meta-built-forum-ai-native-engineering/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-08/article-fb-developer-tools-how-meta-used-ai-to-map-tribal-knowledge-in-large-scale-data-pipelines.ts",
+      "slug": "article-fb-developer-tools-how-meta-used-ai-to-map-tribal-knowledge-in-large-scale-data-pipelines",
+      "type": "article",
+      "title": "How Meta Used AI to Map Tribal Knowledge in Large-Scale Data Pipelines",
+      "url": "https://engineering.fb.com/2026/04/06/developer-tools/how-meta-used-ai-to-map-tribal-knowledge-in-large-scale-data-pipelines/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-08/article-fb-security-catching-bugs-before-they-land-jittestings-human-on-the-loop-approach-at-full-scale.ts",
+      "slug": "article-fb-security-catching-bugs-before-they-land-jittestings-human-on-the-loop-approach-at-full-scale",
+      "type": "article",
+      "title": "Catching Bugs Before They Land: JiTTesting’s Human-on-the-Loop Approach at Full Scale",
+      "url": "https://engineering.fb.com/2026/10/29/security/catching-bugs-before-they-land-jittestings-human-on-the-loop-approach-at-full-scale/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-08/article-googleblog-agent-distraction.ts",
+      "slug": "article-googleblog-agent-distraction",
+      "type": "article",
+      "title": "Agent Distraction",
+      "url": "https://developers.googleblog.com/agent-distraction/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-08/article-shopify-shopify-app-rebuild.ts",
+      "slug": "article-shopify-shopify-app-rebuild",
+      "type": "article",
+      "title": "How we rebuilt the Shopify app in 12 weeks",
+      "url": "https://shopify.engineering/shopify-app-rebuild",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-08/article-stripe-blog-can-ai-agents-build-real-stripe-integrations.ts",
+      "slug": "article-stripe-blog-can-ai-agents-build-real-stripe-integrations",
+      "type": "article",
+      "title": "Can AI agents build real Stripe integrations? We built a benchmark to find out",
+      "url": "https://stripe.com/blog/can-ai-agents-build-real-stripe-integrations",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-08/article-vercel-blog-how-we-made-v0-an-effective-coding-agent.ts",
+      "slug": "article-vercel-blog-how-we-made-v0-an-effective-coding-agent",
+      "type": "article",
+      "title": "How we made v0 an effective coding agent",
+      "url": "https://vercel.com/blog/how-we-made-v0-an-effective-coding-agent",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-08/article-jetbrains-07-rtk-claude-code-token-savings.ts",
+      "slug": "article-jetbrains-07-rtk-claude-code-token-savings",
+      "type": "article",
+      "title": "Does “rtk” skill really cut agent tokens by 60–90%? We tested it",
+      "url": "https://blog.jetbrains.com/ai/2026/07/rtk-claude-code-token-savings/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-08/article-youtube-watch-6tjfjhpjvh0.ts",
+      "slug": "article-youtube-watch-6tjfjhpjvh0",
+      "type": "article",
+      "title": "I Let Agents Refactor My Codebase for 3 Weeks. Then I Read the Code.",
+      "url": "https://www.youtube.com/watch?v=6TjFjHPjVH0",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-01/aws-agentic-ai-lens-agent-memory-cost.ts",
+      "slug": "aws-agentic-ai-lens-agent-memory-cost",
+      "type": "article",
+      "title": "Agent memory and state cost management — AWS Agentic AI Lens",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentcost03.html",
+      "year": null,
+      "authors": null,
+      "publisher": "Amazon Web Services"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-01/aws-agentic-ai-lens-memory-context-rag.ts",
+      "slug": "aws-agentic-ai-lens-memory-context-rag",
+      "type": "article",
+      "title": "Memory, context, and RAG optimization — AWS Agentic AI Lens",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentperf03.html",
+      "year": null,
+      "authors": null,
+      "publisher": "Amazon Web Services"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/aws-agentic-ai-reliability-design-principles.ts",
+      "slug": "aws-agentic-ai-reliability-design-principles",
+      "type": "article",
+      "title": "Design principles — Reliability (Agentic AI Lens)",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/reliability-design-principles.html",
+      "year": null,
+      "authors": null,
+      "publisher": "Amazon Web Services"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/aws-agentic-memory-input-validation.ts",
+      "slug": "aws-agentic-memory-input-validation",
+      "type": "article",
+      "title": "AGENTSEC01-BP02: Validate and sanitize memory inputs",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec01-bp02.html",
+      "year": null,
+      "authors": null,
+      "publisher": "AWS Well-Architected"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/aws-agentic-ai-security-design-principles.ts",
+      "slug": "aws-agentic-ai-security-design-principles",
+      "type": "article",
+      "title": "Security design principles",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/security-design-principles.html",
+      "year": null,
+      "authors": null,
+      "publisher": "AWS Well-Architected"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-01/cloudflare-engineering-standards-enforcement.ts",
+      "slug": "cloudflare-engineering-standards-enforcement",
+      "type": "article",
+      "title": "How Cloudflare enforces engineering standards using AI",
+      "url": "https://blog.cloudflare.com/engineering-standards-enforcement/",
+      "year": "2026",
+      "authors": "'Timo Reimann'",
+      "publisher": "Cloudflare"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/aws-prescriptive-generative-ai-data-and-retrieval.ts",
+      "slug": "aws-prescriptive-generative-ai-data-and-retrieval",
+      "type": "article",
+      "title": "Data and retrieval: Security reference architecture for generative AI",
+      "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture-generative-ai/data-and-retrieval.html",
+      "year": null,
+      "authors": null,
+      "publisher": "AWS Prescriptive Guidance"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/aws-security-balancing-speed-and-safety-2026.ts",
+      "slug": "aws-security-balancing-speed-and-safety-2026",
+      "type": "article",
+      "title": "Balancing speed and safety: A control framework for AI coding agents",
+      "url": "https://aws.amazon.com/blogs/security/balancing-speed-and-safety-a-control-framework-for-ai-coding-agents/",
+      "year": "2026",
+      "authors": "'Daniel Begimher', 'Danny Cortegaca'",
+      "publisher": "AWS Security Blog"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/docs-aws-amazon-wellarchitected-latest-agentic-ai-lens-agentsec02-html.ts",
+      "slug": "docs-aws-amazon-wellarchitected-latest-agentic-ai-lens-agentsec02-html",
+      "type": "article",
+      "title": "AWS — Secure agent tool usage",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec02.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/decodedfrontend-tackling-angular-subscriptions-with-rxjs.ts",
+      "slug": "decodedfrontend-tackling-angular-subscriptions-with-rxjs",
+      "type": "article",
+      "title": "Decoded Frontend — Tackling Angular Subscriptions with RxJS (Michał Grzegorczyk)",
+      "url": "https://decodedfrontend.io/tackling-angular-subscriptions-with-rxjs/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/dropbox-design-to-code-security-gap.ts",
+      "slug": "dropbox-design-to-code-security-gap",
+      "type": "article",
+      "title": "How Dropbox uses MCP and Dash to close the design-to-code security gap",
+      "url": "https://dropbox.tech/security/dropbox-mcp-dash-design-code-security",
+      "year": "2026",
+      "authors": "'Mark Breitenbach', 'Ishan Mishra'",
+      "publisher": "Dropbox"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/engineering-fb-2022-09-12-open-source-memlab.ts",
+      "slug": "engineering-fb-2022-09-12-open-source-memlab",
+      "type": "article",
+      "title": "Meta Engineering — MemLab: An open source framework for finding JavaScript memory leaks",
+      "url": "https://engineering.fb.com/2022/09/12/open-source/memlab/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/github-danvk-effective-typescript-blob-main-samples-ch-design-same-type-params-md.ts",
+      "slug": "github-danvk-effective-typescript-blob-main-samples-ch-design-same-type-params-md",
+      "type": "article",
+      "title": "Dan Vanderkam, Effective TypeScript (2nd ed., 2024), Item 38 — Avoid Repeated Parameters of the Same Type",
+      "url": "https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/same-type-params.md",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/engineering-fb-2020-05-08-web-facebook-redesign.ts",
+      "slug": "engineering-fb-2020-05-08-web-facebook-redesign",
+      "type": "article",
+      "title": "Meta Engineering — Tech stack rebuild for a new Facebook.com",
+      "url": "https://engineering.fb.com/2020/05/08/web/facebook-redesign/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/github-danvk-effective-typescript-blob-main-samples-ch-design-in-domain-null-md.ts",
+      "slug": "github-danvk-effective-typescript-blob-main-samples-ch-design-in-domain-null-md",
+      "type": "article",
+      "title": "Dan Vanderkam, Effective TypeScript (2nd ed., 2024), Item 36 — Use a Distinct Type for Special Values",
+      "url": "https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/in-domain-null.md",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/github-danvk-effective-typescript-blob-main-samples-ch-inference-one-var-one-type-md.ts",
+      "slug": "github-danvk-effective-typescript-blob-main-samples-ch-inference-one-var-one-type-md",
+      "type": "article",
+      "title": "Dan Vanderkam, Effective TypeScript (2nd ed., 2024), Item 19 — Use Different Variables for Different Types",
+      "url": "https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/one-var-one-type.md",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-01/github-copilot-review-tools-workflow.ts",
+      "slug": "github-copilot-review-tools-workflow",
+      "type": "article",
+      "title": "Better tools made Copilot code review worse. Here's how we actually improved it.",
+      "url": "https://github.blog/ai-and-ml/github-copilot/better-tools-made-copilot-code-review-worse-heres-how-we-actually-improved-it/",
+      "year": "2026",
+      "authors": "'Napalys Klicius'",
+      "publisher": "GitHub"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/github-engineering-architecture-optimization-improving-site-performance-by-shipping-more-css.ts",
+      "slug": "github-engineering-architecture-optimization-improving-site-performance-by-shipping-more-css",
+      "type": "article",
+      "title": "Josh Black and Marie Lucca — Improving site performance by shipping more CSS",
+      "url": "https://github.blog/engineering/architecture-optimization/improving-site-performance-by-shipping-more-css/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/github-engineering-user-experience-design-system-annotations-part-1-how-accessibility-gets-left-out-of-components.ts",
+      "slug": "github-engineering-user-experience-design-system-annotations-part-1-how-accessibility-gets-left-out-of-components",
+      "type": "article",
+      "title": "Jan Maarten — Design system annotations, part 1: How accessibility gets left out of components",
+      "url": "https://github.blog/engineering/user-experience/design-system-annotations-part-1-how-accessibility-gets-left-out-of-components/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/github-engineering-user-experience-rendering-huge-pull-requests-in-the-github-copilot-app.ts",
+      "slug": "github-engineering-user-experience-rendering-huge-pull-requests-in-the-github-copilot-app",
+      "type": "article",
+      "title": "Alberto Gimeno — Rendering huge pull requests in the GitHub Copilot app",
+      "url": "https://github.blog/engineering/user-experience/rendering-huge-pull-requests-in-the-github-copilot-app/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/github-engineering-exploring-the-challenges-in-creating-an-accessible-sortable-list-drag-and-drop.ts",
+      "slug": "github-engineering-exploring-the-challenges-in-creating-an-accessible-sortable-list-drag-and-drop",
+      "type": "article",
+      "title": "GitHub Engineering — Exploring the challenges in creating an accessible sortable list",
+      "url": "https://github.blog/engineering/exploring-the-challenges-in-creating-an-accessible-sortable-list-drag-and-drop/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/github-owasp-aisvs-blob-main-1-0-en-0x10-c10-mcp-security-md.ts",
+      "slug": "github-owasp-aisvs-blob-main-1-0-en-0x10-c10-mcp-security-md",
+      "type": "article",
+      "title": "OWASP AISVS 1.0 — C10 MCP Security",
+      "url": "https://github.com/OWASP/AISVS/blob/main/1.0/en/0x10-C10-MCP-Security.md",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/github-engineering-user-experience-your-alt-text-passes-automated-checks-that-doesnt-mean-its-any-good.ts",
+      "slug": "github-engineering-user-experience-your-alt-text-passes-automated-checks-that-doesnt-mean-its-any-good",
+      "type": "article",
+      "title": "Taarik Ashenafi and Keenan Zhou — Your alt text passes automated checks. That doesn't mean it's any good.",
+      "url": "https://github.blog/engineering/user-experience/your-alt-text-passes-automated-checks-that-doesnt-mean-its-any-good/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/github-owasp-aisvs-blob-main-1-0-en-0x10-c09-orchestration-and-agentic-action-md.ts",
+      "slug": "github-owasp-aisvs-blob-main-1-0-en-0x10-c09-orchestration-and-agentic-action-md",
+      "type": "article",
+      "title": "OWASP AISVS 1.0 — C9 Orchestration and Agentic Action",
+      "url": "https://github.com/OWASP/AISVS/blob/main/1.0/en/0x10-C09-Orchestration-and-Agentic-Action.md",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-126.ts",
+      "slug": "google-aip-126",
+      "type": "article",
+      "title": "AIP-126: Enumerations",
+      "url": "https://google.aip.dev/126",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-122.ts",
+      "slug": "google-aip-122",
+      "type": "article",
+      "title": "AIP-122: Resource names",
+      "url": "https://google.aip.dev/122",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-128.ts",
+      "slug": "google-aip-128",
+      "type": "article",
+      "title": "Google AIP-128: Declarative-friendly interfaces",
+      "url": "https://google.aip.dev/128",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-129.ts",
+      "slug": "google-aip-129",
+      "type": "article",
+      "title": "AIP-129: Server-modified values and defaults",
+      "url": "https://google.aip.dev/129",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-132.ts",
+      "slug": "google-aip-132",
+      "type": "article",
+      "title": "AIP-132: Standard methods: List",
+      "url": "https://google.aip.dev/132",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-134.ts",
+      "slug": "google-aip-134",
+      "type": "article",
+      "title": "AIP-134: Standard methods: Update",
+      "url": "https://google.aip.dev/134",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-141.ts",
+      "slug": "google-aip-141",
+      "type": "article",
+      "title": "Google AIP-141: Quantities",
+      "url": "https://google.aip.dev/141",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-136.ts",
+      "slug": "google-aip-136",
+      "type": "article",
+      "title": "AIP-136: Custom methods",
+      "url": "https://google.aip.dev/136",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-142.ts",
+      "slug": "google-aip-142",
+      "type": "article",
+      "title": "Google AIP-142: Time and duration",
+      "url": "https://google.aip.dev/142",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/google-aip-147-sensitive-fields.ts",
+      "slug": "google-aip-147-sensitive-fields",
+      "type": "article",
+      "title": "AIP-147: Sensitive fields",
+      "url": "https://google.aip.dev/147",
+      "year": null,
+      "authors": null,
+      "publisher": "Google"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-149.ts",
+      "slug": "google-aip-149",
+      "type": "article",
+      "title": "AIP-149: Unset field values",
+      "url": "https://google.aip.dev/149",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-151.ts",
+      "slug": "google-aip-151",
+      "type": "article",
+      "title": "AIP-151: Long-running operations",
+      "url": "https://google.aip.dev/151",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-153.ts",
+      "slug": "google-aip-153",
+      "type": "article",
+      "title": "AIP-153: Import and export",
+      "url": "https://google.aip.dev/153",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-157.ts",
+      "slug": "google-aip-157",
+      "type": "article",
+      "title": "AIP-157: Partial responses",
+      "url": "https://google.aip.dev/157",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-158.ts",
+      "slug": "google-aip-158",
+      "type": "article",
+      "title": "AIP-158: Pagination",
+      "url": "https://google.aip.dev/158",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-160.ts",
+      "slug": "google-aip-160",
+      "type": "article",
+      "title": "AIP-160: Filtering",
+      "url": "https://google.aip.dev/160",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-159.ts",
+      "slug": "google-aip-159",
+      "type": "article",
+      "title": "AIP-159: Reading across collections",
+      "url": "https://google.aip.dev/159",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-161.ts",
+      "slug": "google-aip-161",
+      "type": "article",
+      "title": "AIP-161: Field masks",
+      "url": "https://google.aip.dev/161",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-154.ts",
+      "slug": "google-aip-154",
+      "type": "article",
+      "title": "AIP-154: Resource freshness validation",
+      "url": "https://google.aip.dev/154",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-164.ts",
+      "slug": "google-aip-164",
+      "type": "article",
+      "title": "AIP-164: Soft delete",
+      "url": "https://google.aip.dev/164",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-165.ts",
+      "slug": "google-aip-165",
+      "type": "article",
+      "title": "AIP-165: Criteria-based delete",
+      "url": "https://google.aip.dev/165",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-180.ts",
+      "slug": "google-aip-180",
+      "type": "article",
+      "title": "AIP-180: Backwards compatibility",
+      "url": "https://google.aip.dev/180",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-163.ts",
+      "slug": "google-aip-163",
+      "type": "article",
+      "title": "AIP-163: Change validation",
+      "url": "https://google.aip.dev/163",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-193.ts",
+      "slug": "google-aip-193",
+      "type": "article",
+      "title": "AIP-193: Errors",
+      "url": "https://google.aip.dev/193",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-210.ts",
+      "slug": "google-aip-210",
+      "type": "article",
+      "title": "Google AIP-210: Unicode",
+      "url": "https://google.aip.dev/210",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-214.ts",
+      "slug": "google-aip-214",
+      "type": "article",
+      "title": "AIP-214: Resource expiration",
+      "url": "https://google.aip.dev/214",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/google-aip-211-authorization-checks.ts",
+      "slug": "google-aip-211-authorization-checks",
+      "type": "article",
+      "title": "AIP-211: Authorization checks",
+      "url": "https://google.aip.dev/211",
+      "year": null,
+      "authors": null,
+      "publisher": "Google"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-217.ts",
+      "slug": "google-aip-217",
+      "type": "article",
+      "title": "AIP-217: Unreachable resources",
+      "url": "https://google.aip.dev/217",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-216.ts",
+      "slug": "google-aip-216",
+      "type": "article",
+      "title": "Google AIP-216: States",
+      "url": "https://google.aip.dev/216",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/google-aip-231.ts",
+      "slug": "google-aip-231",
+      "type": "article",
+      "title": "AIP-231: Batch methods: Get",
+      "url": "https://google.aip.dev/231",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-235.ts",
+      "slug": "google-aip-235",
+      "type": "article",
+      "title": "AIP-235: Batch methods: Delete",
+      "url": "https://google.aip.dev/235",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-234.ts",
+      "slug": "google-aip-234",
+      "type": "article",
+      "title": "AIP-234: Batch methods: Update",
+      "url": "https://google.aip.dev/234",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-233.ts",
+      "slug": "google-aip-233",
+      "type": "article",
+      "title": "AIP-233: Batch methods: Create",
+      "url": "https://google.aip.dev/233",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-236.ts",
+      "slug": "google-aip-236",
+      "type": "article",
+      "title": "Google AIP-236: Policy preview",
+      "url": "https://google.aip.dev/236",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-01/google-cloud-evaluate-agent-skills-context-window.ts",
+      "slug": "google-cloud-evaluate-agent-skills-context-window",
+      "type": "article",
+      "title": "Five rules for evaluating agent skills before they bloat your context window",
+      "url": "https://cloud.google.com/blog/topics/developers-practitioners/evaluate-agent-skills-before-they-bloat-your-context-window",
+      "year": "2026",
+      "authors": "'Karl Weinmeister', 'Alan Blount'",
+      "publisher": "Google Cloud"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-01/google-cloud-production-ready-ai-agents-guide.ts",
+      "slug": "google-cloud-production-ready-ai-agents-guide",
+      "type": "article",
+      "title": "A developer's guide to production-ready AI agents",
+      "url": "https://cloud.google.com/blog/products/ai-machine-learning/a-devs-guide-to-production-ready-ai-agents",
+      "year": "2026",
+      "authors": "'Kanchana Patlolla', 'Anant Nawalgaria'",
+      "publisher": "Google Cloud"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/huggingface-smolagents-secure-code-execution.ts",
+      "slug": "huggingface-smolagents-secure-code-execution",
+      "type": "article",
+      "title": "Secure code execution",
+      "url": "https://huggingface.co/docs/smolagents/main/tutorials/secure_code_execution",
+      "year": null,
+      "authors": null,
+      "publisher": "Hugging Face"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-04/jlevy-lessons-spec-driven-agent-coding.ts",
+      "slug": "jlevy-lessons-spec-driven-agent-coding",
+      "type": "article",
+      "title": "Lessons from 500K Lines of Spec-Driven Agent Coding",
+      "url": "https://github.com/jlevy/speculate/blob/main/about/lessons_in_spec_coding.md",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/joshwcomeau-css-stacking-contexts.ts",
+      "slug": "joshwcomeau-css-stacking-contexts",
+      "type": "article",
+      "title": "Josh W. Comeau — What The Heck, z-index?",
+      "url": "https://www.joshwcomeau.com/css/stacking-contexts/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/kentcdodds-blog-fix-the-slow-render-before-you-fix-the-re-render.ts",
+      "slug": "kentcdodds-blog-fix-the-slow-render-before-you-fix-the-re-render",
+      "type": "article",
+      "title": "Kent C. Dodds — Fix the Slow Render Before You Fix the Re-render",
+      "url": "https://kentcdodds.com/blog/fix-the-slow-render-before-you-fix-the-re-render",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/learn-microsoft-en-us-ef-core-performance-efficient-querying.ts",
+      "slug": "learn-microsoft-en-us-ef-core-performance-efficient-querying",
+      "type": "article",
+      "title": "Efficient Querying — EF Core",
+      "url": "https://learn.microsoft.com/en-us/ef/core/performance/efficient-querying",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/learn-microsoft-en-us-ef-core-querying-single-split-queries.ts",
+      "slug": "learn-microsoft-en-us-ef-core-querying-single-split-queries",
+      "type": "article",
+      "title": "Single vs. Split Queries — EF Core",
+      "url": "https://learn.microsoft.com/en-us/ef/core/querying/single-split-queries",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/learn-microsoft-en-us-ef-core-performance-efficient-updating.ts",
+      "slug": "learn-microsoft-en-us-ef-core-performance-efficient-updating",
+      "type": "article",
+      "title": "Efficient Updating — EF Core",
+      "url": "https://learn.microsoft.com/en-us/ef/core/performance/efficient-updating",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/learn-microsoft-en-us-ef-core-querying-tracking.ts",
+      "slug": "learn-microsoft-en-us-ef-core-querying-tracking",
+      "type": "article",
+      "title": "Tracking vs. No-Tracking Queries — EF Core",
+      "url": "https://learn.microsoft.com/en-us/ef/core/querying/tracking",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/learn-microsoft-en-us-security-zero-trust-sfi-secure-agentic-systems.ts",
+      "slug": "learn-microsoft-en-us-security-zero-trust-sfi-secure-agentic-systems",
+      "type": "article",
+      "title": "Microsoft — Secure autonomous agentic AI systems",
+      "url": "https://learn.microsoft.com/en-us/security/zero-trust/sfi/secure-agentic-systems",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-01/meta-thin-orchestrator-ai-agents.ts",
+      "slug": "meta-thin-orchestrator-ai-agents",
+      "type": "article",
+      "title": "The Thin Orchestrator: How We Made Our AI Agents More Reliable by Giving the Router Less to Do",
+      "url": "https://engineering.fb.com/2026/10/19/ml-applications/thin-orchestrator-ai-agent-architecture/",
+      "year": "2026",
+      "authors": null,
+      "publisher": "Engineering at Meta"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-04/martin-fowler-tests-as-data.ts",
+      "slug": "martin-fowler-tests-as-data",
+      "type": "article",
+      "title": "Tests as data",
+      "url": "https://martinfowler.com/articles/tests-as-data.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/meta-prompt-guard-model-card.ts",
+      "slug": "meta-prompt-guard-model-card",
+      "type": "article",
+      "title": "Prompt Guard Model Card",
+      "url": "https://github.com/meta-llama/PurpleLlama/blob/main/Prompt-Guard/MODEL_CARD.md",
+      "year": null,
+      "authors": null,
+      "publisher": "Meta"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/microsoft-azure-foundry-rag.ts",
+      "slug": "microsoft-azure-foundry-rag",
+      "type": "article",
+      "title": "Retrieval-augmented generation",
+      "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation",
+      "year": null,
+      "authors": null,
+      "publisher": "Microsoft"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/michaelnthiessen-bulletproof-watchers-in-vue.ts",
+      "slug": "michaelnthiessen-bulletproof-watchers-in-vue",
+      "type": "article",
+      "title": "Michael Thiessen — Bulletproof Watchers in Vue",
+      "url": "https://michaelnthiessen.com/bulletproof-watchers-in-vue/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-01/microsoft-azure-rag-information-retrieval.ts",
+      "slug": "microsoft-azure-rag-information-retrieval",
+      "type": "article",
+      "title": "Develop a RAG solution on Azure — Information-retrieval phase",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-information-retrieval",
+      "year": null,
+      "authors": null,
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-04/microsoft-copilot-dotnet-runtime-ten-months.ts",
+      "slug": "microsoft-copilot-dotnet-runtime-ten-months",
+      "type": "article",
+      "title": "Ten Months with Copilot Coding Agent in dotnet/runtime",
+      "url": "https://devblogs.microsoft.com/dotnet/ten-months-with-cca-in-dotnet-runtime/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/microsoft-foundry-agent-service-transparency-note.ts",
+      "slug": "microsoft-foundry-agent-service-transparency-note",
+      "type": "article",
+      "title": "Transparency Note for Foundry Agent Service",
+      "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/agents/transparency-note",
+      "year": null,
+      "authors": null,
+      "publisher": "Microsoft"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/mitre-cwe-204-observable-response-discrepancy.ts",
+      "slug": "mitre-cwe-204-observable-response-discrepancy",
+      "type": "article",
+      "title": "CWE-204: Observable Response Discrepancy",
+      "url": "https://cwe.mitre.org/data/definitions/204.html",
+      "year": null,
+      "authors": null,
+      "publisher": "MITRE"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/nextjs-docs-app-api-reference-functions-redirect.ts",
+      "slug": "nextjs-docs-app-api-reference-functions-redirect",
+      "type": "article",
+      "title": "Next.js — redirect API",
+      "url": "https://nextjs.org/docs/app/api-reference/functions/redirect",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/nextjs-docs-app-api-reference-functions-unstable-rethrow.ts",
+      "slug": "nextjs-docs-app-api-reference-functions-unstable-rethrow",
+      "type": "article",
+      "title": "Next.js — unstable_rethrow API",
+      "url": "https://nextjs.org/docs/app/api-reference/functions/unstable_rethrow",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/nextjs-docs-app-api-reference-functions-updatetag.ts",
+      "slug": "nextjs-docs-app-api-reference-functions-updatetag",
+      "type": "article",
+      "title": "Next.js — updateTag",
+      "url": "https://nextjs.org/docs/app/api-reference/functions/updateTag",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/nextjs-docs-messages-react-hydration-error.ts",
+      "slug": "nextjs-docs-messages-react-hydration-error",
+      "type": "article",
+      "title": "Next.js — Text content does not match server-rendered HTML",
+      "url": "https://nextjs.org/docs/messages/react-hydration-error",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/nextjs-docs-app-getting-started-revalidating.ts",
+      "slug": "nextjs-docs-app-getting-started-revalidating",
+      "type": "article",
+      "title": "Next.js — Getting Started: Revalidating",
+      "url": "https://nextjs.org/docs/app/getting-started/revalidating",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/nextjs-docs-app-getting-started-server-and-client-components.ts",
+      "slug": "nextjs-docs-app-getting-started-server-and-client-components",
+      "type": "article",
+      "title": "Next.js — Server and Client Components",
+      "url": "https://nextjs.org/docs/app/getting-started/server-and-client-components",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/nextjs-docs-app-getting-started-fetching-data.ts",
+      "slug": "nextjs-docs-app-getting-started-fetching-data",
+      "type": "article",
+      "title": "Next.js — Getting Started: Fetching Data",
+      "url": "https://nextjs.org/docs/app/getting-started/fetching-data",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/nextjs-learn-dashboard-app-fetching-data.ts",
+      "slug": "nextjs-learn-dashboard-app-fetching-data",
+      "type": "article",
+      "title": "Next.js Learn — Fetching Data",
+      "url": "https://nextjs.org/learn/dashboard-app/fetching-data",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/openai-designing-agents-to-resist-prompt-injection.ts",
+      "slug": "openai-designing-agents-to-resist-prompt-injection",
+      "type": "article",
+      "title": "Designing AI agents to resist prompt injection",
+      "url": "https://openai.com/index/designing-agents-to-resist-prompt-injection/",
+      "year": null,
+      "authors": null,
+      "publisher": "OpenAI"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/openai-running-agents.ts",
+      "slug": "openai-running-agents",
+      "type": "article",
+      "title": "Running agents",
+      "url": "https://developers.openai.com/api/docs/guides/agents/running-agents",
+      "year": null,
+      "authors": null,
+      "publisher": "OpenAI"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/openai-agent-guardrails-approvals.ts",
+      "slug": "openai-agent-guardrails-approvals",
+      "type": "article",
+      "title": "Guardrails and human review",
+      "url": "https://developers.openai.com/api/docs/guides/agents/guardrails-approvals",
+      "year": null,
+      "authors": null,
+      "publisher": "OpenAI"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/nvidia-nemo-guardrail-types.ts",
+      "slug": "nvidia-nemo-guardrail-types",
+      "type": "article",
+      "title": "Rail types: NeMo Guardrails",
+      "url": "https://docs.nvidia.com/nemo/guardrails/latest/about-nemo-guardrails-library/rail-types",
+      "year": null,
+      "authors": null,
+      "publisher": "NVIDIA"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/owasp-authentication-cheat-sheet.ts",
+      "slug": "owasp-authentication-cheat-sheet",
+      "type": "article",
+      "title": "Authentication Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+      "year": null,
+      "authors": null,
+      "publisher": "OWASP"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/owasp-forgot-password-cheat-sheet.ts",
+      "slug": "owasp-forgot-password-cheat-sheet",
+      "type": "article",
+      "title": "Forgot Password Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html",
+      "year": null,
+      "authors": null,
+      "publisher": "OWASP"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/owasp-mass-assignment-cheat-sheet.ts",
+      "slug": "owasp-mass-assignment-cheat-sheet",
+      "type": "article",
+      "title": "Mass Assignment Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html",
+      "year": null,
+      "authors": null,
+      "publisher": "OWASP"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/planetscale-blog-what-is-n-1-query-problem-and-how-to-solve-it.ts",
+      "slug": "planetscale-blog-what-is-n-1-query-problem-and-how-to-solve-it",
+      "type": "article",
+      "title": "What is the N+1 Query Problem and How to Solve it?",
+      "url": "https://planetscale.com/blog/what-is-n-1-query-problem-and-how-to-solve-it",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/postgresql-docs-current-explicit-locking-html.ts",
+      "slug": "postgresql-docs-current-explicit-locking-html",
+      "type": "article",
+      "title": "Explicit Locking — PostgreSQL documentation",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/postgresql-docs-current-using-explain-html.ts",
+      "slug": "postgresql-docs-current-using-explain-html",
+      "type": "article",
+      "title": "Using EXPLAIN — PostgreSQL documentation",
+      "url": "https://www.postgresql.org/docs/current/using-explain.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-01/patrick-kelly-how-context-drift-impacts-ai-agents.ts",
+      "slug": "patrick-kelly-how-context-drift-impacts-ai-agents",
+      "type": "article",
+      "title": "How Context Drift Impacts Your AI Agents",
+      "url": "https://dev.to/googleai/how-context-drift-impacts-your-ai-agents-1iph",
+      "year": "2026",
+      "authors": "'Patrick Kelly'",
+      "publisher": "DEV Community (Google AI channel)"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/prisma-docs-orm-v7-prisma-client-queries-advanced-query-optimization-performance.ts",
+      "slug": "prisma-docs-orm-v7-prisma-client-queries-advanced-query-optimization-performance",
+      "type": "article",
+      "title": "Query optimization — Prisma ORM v7",
+      "url": "https://www.prisma.io/docs/orm/v7/prisma-client/queries/advanced/query-optimization-performance",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/react-learn-choosing-the-state-structure.ts",
+      "slug": "react-learn-choosing-the-state-structure",
+      "type": "article",
+      "title": "React — Choosing the State Structure",
+      "url": "https://react.dev/learn/choosing-the-state-structure",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/prisma-docs-orm-v7-prisma-client-setup-and-configuration-introduction.ts",
+      "slug": "prisma-docs-orm-v7-prisma-client-setup-and-configuration-introduction",
+      "type": "article",
+      "title": "Introduction to Prisma Client — Prisma ORM v7",
+      "url": "https://www.prisma.io/docs/orm/v7/prisma-client/setup-and-configuration/introduction",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/react-learn-keeping-components-pure.ts",
+      "slug": "react-learn-keeping-components-pure",
+      "type": "article",
+      "title": "React — Keeping Components Pure",
+      "url": "https://react.dev/learn/keeping-components-pure",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/react-learn-lifecycle-of-reactive-effects.ts",
+      "slug": "react-learn-lifecycle-of-reactive-effects",
+      "type": "article",
+      "title": "React — Lifecycle of Reactive Effects",
+      "url": "https://react.dev/learn/lifecycle-of-reactive-effects",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/react-learn-preserving-and-resetting-state.ts",
+      "slug": "react-learn-preserving-and-resetting-state",
+      "type": "article",
+      "title": "React — Preserving and Resetting State",
+      "url": "https://react.dev/learn/preserving-and-resetting-state",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/react-learn-removing-effect-dependencies.ts",
+      "slug": "react-learn-removing-effect-dependencies",
+      "type": "article",
+      "title": "React — Removing Effect Dependencies",
+      "url": "https://react.dev/learn/removing-effect-dependencies",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/react-learn-separating-events-from-effects.ts",
+      "slug": "react-learn-separating-events-from-effects",
+      "type": "article",
+      "title": "React — Separating Events from Effects",
+      "url": "https://react.dev/learn/separating-events-from-effects",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/react-learn-rendering-lists.ts",
+      "slug": "react-learn-rendering-lists",
+      "type": "article",
+      "title": "React — Rendering Lists",
+      "url": "https://react.dev/learn/rendering-lists",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/react-learn-synchronizing-with-effects.ts",
+      "slug": "react-learn-synchronizing-with-effects",
+      "type": "article",
+      "title": "React — Synchronizing with Effects",
+      "url": "https://react.dev/learn/synchronizing-with-effects",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/refactoring-duplicate-observed-data.ts",
+      "slug": "refactoring-duplicate-observed-data",
+      "type": "article",
+      "title": "Refactoring.Guru — Duplicate Observed Data",
+      "url": "https://refactoring.guru/duplicate-observed-data",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/react-reference-rules-components-and-hooks-must-be-pure.ts",
+      "slug": "react-reference-rules-components-and-hooks-must-be-pure",
+      "type": "article",
+      "title": "React — Components and Hooks Must Be Pure",
+      "url": "https://react.dev/reference/rules/components-and-hooks-must-be-pure",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/react-learn-you-might-not-need-an-effect.ts",
+      "slug": "react-learn-you-might-not-need-an-effect",
+      "type": "article",
+      "title": "React — You Might Not Need an Effect",
+      "url": "https://react.dev/learn/you-might-not-need-an-effect",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-add-parameter.ts",
+      "slug": "refactoring-guru-add-parameter",
+      "type": "article",
+      "title": "Refactoring.Guru — Add Parameter",
+      "url": "https://refactoring.guru/add-parameter",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-change-bidirectional-association-to-unidirectional.ts",
+      "slug": "refactoring-guru-change-bidirectional-association-to-unidirectional",
+      "type": "article",
+      "title": "Refactoring.Guru — Change Bidirectional Association to Unidirectional",
+      "url": "https://refactoring.guru/change-bidirectional-association-to-unidirectional",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-change-reference-to-value.ts",
+      "slug": "refactoring-guru-change-reference-to-value",
+      "type": "article",
+      "title": "Refactoring.Guru — Change Reference to Value",
+      "url": "https://refactoring.guru/change-reference-to-value",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-change-unidirectional-association-to-bidirectional.ts",
+      "slug": "refactoring-guru-change-unidirectional-association-to-bidirectional",
+      "type": "article",
+      "title": "Refactoring.Guru — Change Unidirectional Association to Bidirectional",
+      "url": "https://refactoring.guru/change-unidirectional-association-to-bidirectional",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-change-value-to-reference.ts",
+      "slug": "refactoring-guru-change-value-to-reference",
+      "type": "article",
+      "title": "Refactoring.Guru — Change Value to Reference",
+      "url": "https://refactoring.guru/change-value-to-reference",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-consolidate-conditional-expression.ts",
+      "slug": "refactoring-guru-consolidate-conditional-expression",
+      "type": "article",
+      "title": "Refactoring.Guru — Consolidate Conditional Expression",
+      "url": "https://refactoring.guru/consolidate-conditional-expression",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-collapse-hierarchy.ts",
+      "slug": "refactoring-guru-collapse-hierarchy",
+      "type": "article",
+      "title": "Refactoring.Guru — Collapse Hierarchy",
+      "url": "https://refactoring.guru/collapse-hierarchy",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-consolidate-duplicate-conditional-fragments.ts",
+      "slug": "refactoring-guru-consolidate-duplicate-conditional-fragments",
+      "type": "article",
+      "title": "Refactoring.Guru — Consolidate Duplicate Conditional Fragments",
+      "url": "https://refactoring.guru/consolidate-duplicate-conditional-fragments",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-abstract-factory.ts",
+      "slug": "refactoring-guru-design-patterns-abstract-factory",
+      "type": "article",
+      "title": "Refactoring.Guru — Abstract Factory",
+      "url": "https://refactoring.guru/design-patterns/abstract-factory",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-adapter.ts",
+      "slug": "refactoring-guru-design-patterns-adapter",
+      "type": "article",
+      "title": "Refactoring.Guru — Adapter",
+      "url": "https://refactoring.guru/design-patterns/adapter",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-bridge.ts",
+      "slug": "refactoring-guru-design-patterns-bridge",
+      "type": "article",
+      "title": "Refactoring.Guru — Bridge",
+      "url": "https://refactoring.guru/design-patterns/bridge",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-decompose-conditional.ts",
+      "slug": "refactoring-guru-decompose-conditional",
+      "type": "article",
+      "title": "Refactoring.Guru — Decompose Conditional",
+      "url": "https://refactoring.guru/decompose-conditional",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-builder.ts",
+      "slug": "refactoring-guru-design-patterns-builder",
+      "type": "article",
+      "title": "Refactoring.Guru — Builder",
+      "url": "https://refactoring.guru/design-patterns/builder",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-chain-of-responsibility.ts",
+      "slug": "refactoring-guru-design-patterns-chain-of-responsibility",
+      "type": "article",
+      "title": "Refactoring.Guru — Chain of Responsibility",
+      "url": "https://refactoring.guru/design-patterns/chain-of-responsibility",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-command.ts",
+      "slug": "refactoring-guru-design-patterns-command",
+      "type": "article",
+      "title": "Refactoring.Guru — Command",
+      "url": "https://refactoring.guru/design-patterns/command",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-composite.ts",
+      "slug": "refactoring-guru-design-patterns-composite",
+      "type": "article",
+      "title": "Refactoring.Guru — Composite",
+      "url": "https://refactoring.guru/design-patterns/composite",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-decorator.ts",
+      "slug": "refactoring-guru-design-patterns-decorator",
+      "type": "article",
+      "title": "Refactoring.Guru — Decorator",
+      "url": "https://refactoring.guru/design-patterns/decorator",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-facade.ts",
+      "slug": "refactoring-guru-design-patterns-facade",
+      "type": "article",
+      "title": "Refactoring.Guru — Facade",
+      "url": "https://refactoring.guru/design-patterns/facade",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-flyweight.ts",
+      "slug": "refactoring-guru-design-patterns-flyweight",
+      "type": "article",
+      "title": "Refactoring.Guru — Flyweight",
+      "url": "https://refactoring.guru/design-patterns/flyweight",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-iterator.ts",
+      "slug": "refactoring-guru-design-patterns-iterator",
+      "type": "article",
+      "title": "Refactoring.Guru — Iterator",
+      "url": "https://refactoring.guru/design-patterns/iterator",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-mediator.ts",
+      "slug": "refactoring-guru-design-patterns-mediator",
+      "type": "article",
+      "title": "Refactoring.Guru — Mediator",
+      "url": "https://refactoring.guru/design-patterns/mediator",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-memento.ts",
+      "slug": "refactoring-guru-design-patterns-memento",
+      "type": "article",
+      "title": "Refactoring.Guru — Memento",
+      "url": "https://refactoring.guru/design-patterns/memento",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-observer.ts",
+      "slug": "refactoring-guru-design-patterns-observer",
+      "type": "article",
+      "title": "Refactoring.Guru — Observer",
+      "url": "https://refactoring.guru/design-patterns/observer",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-prototype.ts",
+      "slug": "refactoring-guru-design-patterns-prototype",
+      "type": "article",
+      "title": "Refactoring.Guru — Prototype",
+      "url": "https://refactoring.guru/design-patterns/prototype",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-proxy.ts",
+      "slug": "refactoring-guru-design-patterns-proxy",
+      "type": "article",
+      "title": "Refactoring.Guru — Proxy",
+      "url": "https://refactoring.guru/design-patterns/proxy",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-singleton.ts",
+      "slug": "refactoring-guru-design-patterns-singleton",
+      "type": "article",
+      "title": "Refactoring.Guru — Singleton",
+      "url": "https://refactoring.guru/design-patterns/singleton",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-state.ts",
+      "slug": "refactoring-guru-design-patterns-state",
+      "type": "article",
+      "title": "Refactoring.Guru — State",
+      "url": "https://refactoring.guru/design-patterns/state",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-strategy.ts",
+      "slug": "refactoring-guru-design-patterns-strategy",
+      "type": "article",
+      "title": "Refactoring.Guru — Strategy",
+      "url": "https://refactoring.guru/design-patterns/strategy",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-template-method.ts",
+      "slug": "refactoring-guru-design-patterns-template-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Template Method",
+      "url": "https://refactoring.guru/design-patterns/template-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-design-patterns-visitor.ts",
+      "slug": "refactoring-guru-design-patterns-visitor",
+      "type": "article",
+      "title": "Refactoring.Guru — Visitor",
+      "url": "https://refactoring.guru/design-patterns/visitor",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-encapsulate-collection.ts",
+      "slug": "refactoring-guru-encapsulate-collection",
+      "type": "article",
+      "title": "Refactoring.Guru — Encapsulate Collection",
+      "url": "https://refactoring.guru/encapsulate-collection",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-encapsulate-field.ts",
+      "slug": "refactoring-guru-encapsulate-field",
+      "type": "article",
+      "title": "Refactoring.Guru — Encapsulate Field",
+      "url": "https://refactoring.guru/encapsulate-field",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-extract-class.ts",
+      "slug": "refactoring-guru-extract-class",
+      "type": "article",
+      "title": "Refactoring.Guru — Extract Class",
+      "url": "https://refactoring.guru/extract-class",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-extract-interface.ts",
+      "slug": "refactoring-guru-extract-interface",
+      "type": "article",
+      "title": "Refactoring.Guru — Extract Interface",
+      "url": "https://refactoring.guru/extract-interface",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-extract-method.ts",
+      "slug": "refactoring-guru-extract-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Extract Method",
+      "url": "https://refactoring.guru/extract-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-extract-superclass.ts",
+      "slug": "refactoring-guru-extract-superclass",
+      "type": "article",
+      "title": "Refactoring.Guru — Extract Superclass",
+      "url": "https://refactoring.guru/extract-superclass",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-extract-subclass.ts",
+      "slug": "refactoring-guru-extract-subclass",
+      "type": "article",
+      "title": "Refactoring.Guru — Extract Subclass",
+      "url": "https://refactoring.guru/extract-subclass",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-extract-variable.ts",
+      "slug": "refactoring-guru-extract-variable",
+      "type": "article",
+      "title": "Refactoring.Guru — Extract Variable",
+      "url": "https://refactoring.guru/extract-variable",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-form-template-method.ts",
+      "slug": "refactoring-guru-form-template-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Form Template Method",
+      "url": "https://refactoring.guru/form-template-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-hide-delegate.ts",
+      "slug": "refactoring-guru-hide-delegate",
+      "type": "article",
+      "title": "Refactoring.Guru — Hide Delegate",
+      "url": "https://refactoring.guru/hide-delegate",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-inline-class.ts",
+      "slug": "refactoring-guru-inline-class",
+      "type": "article",
+      "title": "Refactoring.Guru — Inline Class",
+      "url": "https://refactoring.guru/inline-class",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-inline-method.ts",
+      "slug": "refactoring-guru-inline-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Inline Method",
+      "url": "https://refactoring.guru/inline-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-introduce-assertion.ts",
+      "slug": "refactoring-guru-introduce-assertion",
+      "type": "article",
+      "title": "Refactoring.Guru — Introduce Assertion",
+      "url": "https://refactoring.guru/introduce-assertion",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-introduce-foreign-method.ts",
+      "slug": "refactoring-guru-introduce-foreign-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Introduce Foreign Method",
+      "url": "https://refactoring.guru/introduce-foreign-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-introduce-local-extension.ts",
+      "slug": "refactoring-guru-introduce-local-extension",
+      "type": "article",
+      "title": "Refactoring.Guru — Introduce Local Extension",
+      "url": "https://refactoring.guru/introduce-local-extension",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-introduce-null-object.ts",
+      "slug": "refactoring-guru-introduce-null-object",
+      "type": "article",
+      "title": "Refactoring.Guru — Introduce Null Object",
+      "url": "https://refactoring.guru/introduce-null-object",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-move-method.ts",
+      "slug": "refactoring-guru-move-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Move Method",
+      "url": "https://refactoring.guru/move-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-move-field.ts",
+      "slug": "refactoring-guru-move-field",
+      "type": "article",
+      "title": "Refactoring.Guru — Move Field",
+      "url": "https://refactoring.guru/move-field",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-introduce-parameter-object.ts",
+      "slug": "refactoring-guru-introduce-parameter-object",
+      "type": "article",
+      "title": "Refactoring.Guru — Introduce Parameter Object",
+      "url": "https://refactoring.guru/introduce-parameter-object",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-preserve-whole-object.ts",
+      "slug": "refactoring-guru-preserve-whole-object",
+      "type": "article",
+      "title": "Refactoring.Guru — Preserve Whole Object",
+      "url": "https://refactoring.guru/preserve-whole-object",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-parameterize-method.ts",
+      "slug": "refactoring-guru-parameterize-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Parameterize Method",
+      "url": "https://refactoring.guru/parameterize-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-pull-up-constructor-body.ts",
+      "slug": "refactoring-guru-pull-up-constructor-body",
+      "type": "article",
+      "title": "Refactoring.Guru — Pull Up Constructor Body",
+      "url": "https://refactoring.guru/pull-up-constructor-body",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-pull-up-method.ts",
+      "slug": "refactoring-guru-pull-up-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Pull Up Method",
+      "url": "https://refactoring.guru/pull-up-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-push-down-field.ts",
+      "slug": "refactoring-guru-push-down-field",
+      "type": "article",
+      "title": "Refactoring.Guru — Push Down Field",
+      "url": "https://refactoring.guru/push-down-field",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-pull-up-field.ts",
+      "slug": "refactoring-guru-pull-up-field",
+      "type": "article",
+      "title": "Refactoring.Guru — Pull Up Field",
+      "url": "https://refactoring.guru/pull-up-field",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    }
+  ],
+  "errs": []
+}
