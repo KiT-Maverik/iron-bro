@@ -8,6 +8,7 @@ const paths = [
 ] as const;
 
 test('temporary formatter diagnostic', async () => {
+    const results = [];
     for (const [path, relativePath] of paths) {
         const input = await readFile(new URL(relativePath, import.meta.url), 'utf8');
         const formatted = await format(input, {
@@ -19,6 +20,8 @@ test('temporary formatter diagnostic', async () => {
             useTabs: false,
             printWidth: 120,
         });
-        process.stdout.write('FORMAT_JSON_' + JSON.stringify({ path, formatted }) + '\n');
+        results.push({ path, formatted });
     }
+    // The CI dot reporter prints errors, but suppresses ordinary test console output.
+    throw new Error('FORMAT_JSON_' + JSON.stringify(results));
 });
