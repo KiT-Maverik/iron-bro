@@ -60,3 +60,24 @@ test('listSignals serializes selected technology facets without inventing All fi
     assert.ok(requests[0].includes('languages=typescript&frameworks=react&tools=eslint'));
     assert.equal(requests[1], 'https://api.example.com/api/visitor/signals?category=AIE&limit=20');
 });
+
+test('legacy deployed catalog responses without totalCount remain readable during rollout', async () => {
+    const legacyFetcher: typeof fetch = async () =>
+        new Response(JSON.stringify({ signals: [], nextCursor: null }), { status: 200 });
+
+    const result = await listSignals({ category: 'AIE' }, {
+        baseUrl: 'https://api.example.com',
+        fetcher: legacyFetcher,
+    });
+    assert.deepEqual(result, { signals: [], nextCursor: null });
+    assert.equal(result.totalCount, undefined);
+});
+
+test('catalog still validates totalCount when backend supplies it', async () => {
+    const badFetcher: typeof fetch = async () =>
+        new Response(JSON.stringify({ signals: [], nextCursor: null, totalCount: '12' }), { status: 200 });
+    await assert.rejects(listSignals({ category: 'AIE' }, {
+        baseUrl: 'https://api.example.com',
+        fetcher: badFetcher,
+    }), /expected number/i);
+});
