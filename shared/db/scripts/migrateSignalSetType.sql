@@ -10,7 +10,7 @@ WHERE (s.type IS NULL OR s.type = 'other')
 UPDATE signal_sets SET type = 'other' WHERE type IS NULL;
 ALTER TABLE signal_sets ALTER COLUMN type SET DEFAULT 'other', ALTER COLUMN type SET NOT NULL;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'signal_sets_type_valid') THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'signal_sets'::regclass AND conname = 'signal_sets_type_valid') THEN
     ALTER TABLE signal_sets ADD CONSTRAINT signal_sets_type_valid
     CHECK (type IN ('ai-providers','big-tech','book','community','dynamic','faang','legend','other','standard'));
   END IF;
