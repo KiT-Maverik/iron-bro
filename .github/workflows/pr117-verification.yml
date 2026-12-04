@@ -35,6 +35,7 @@ jobs:
             - run: npm run -w @iron-bro/server app:build
             - run: npm run -w @iron-bro/web app:build
             - run: git fetch origin develop
+            - run: git diff --check origin/develop...HEAD
             - run: npm run ci:format:check
     database:
         name: Fresh PostgreSQL and Real Integration Tests
