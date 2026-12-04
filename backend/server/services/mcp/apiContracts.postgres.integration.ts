@@ -130,10 +130,9 @@ before(async () => {
         )
         .returning({ id: Signals_Table.id });
     assert.equal(companions.length, 4);
-    await db.insert(SignalSetMembers_Table).values([
-        { setId, signalId },
-        ...companions.map((companion) => ({ setId, signalId: companion.id })),
-    ]);
+    await db
+        .insert(SignalSetMembers_Table)
+        .values([{ setId, signalId }, ...companions.map((companion) => ({ setId, signalId: companion.id }))]);
     bookSlug = `http-contract-book-${unique}`;
     await db.insert(Books_Table).values({
         slug: bookSlug,
@@ -187,7 +186,10 @@ test('real HTTP signal index/detail/statistics and set responses match canonical
     assert.equal(numberedResponse.status, 200);
     const numberedPage = PublicCatalogListSignals_Output_Schema.parse(numberedResponse.body);
     assert.equal(numberedPage.totalCount, 5);
-    assert.deepEqual(numberedPage.signals.map((signal) => signal.id), secondPage.signals.map((signal) => signal.id));
+    assert.deepEqual(
+        numberedPage.signals.map((signal) => signal.id),
+        secondPage.signals.map((signal) => signal.id),
+    );
     const alteredFacet = await supertest(app).get(
         `${apiModule.visitor}${visitorRoute.signal.index}?category=ALY&languages=javascript&setId=${setId}&limit=4&cursor=${cursor}`,
     );
