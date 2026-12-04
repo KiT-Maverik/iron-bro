@@ -57,7 +57,9 @@ export function SignalSetDetail({
                     { text: 'Signal Sets', href: '/sets' },
                 ]}
                 title={set.name}
-                description={set.description ?? 'A curated collection of engineering signals for contextual code review.'}
+                description={
+                    set.description ?? 'A curated collection of engineering signals for contextual code review.'
+                }
                 showPrompt
                 promptText={promptText}
                 promptLabels={{
@@ -69,7 +71,13 @@ export function SignalSetDetail({
                     previewDescription: 'The prompt identifies this set and tells your agent how to fetch it securely through Iron Bro MCP.',
                 }}
             />
-            <TabPanel<SetTab> value={tab} onChange={setTab} ariaLabel="Signal Set sections" panelId="signal-set-tab-content" id="signal-set-tabs">
+            <TabPanel<SetTab>
+                value={tab}
+                onChange={setTab}
+                ariaLabel="Signal Set sections"
+                panelId="signal-set-tab-content"
+                id="signal-set-tabs"
+            >
                 <Tab value="signals">Signals</Tab>
                 <Tab value="performance">Performance</Tab>
                 <Tab value="stats">Stats</Tab>
