@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { createApiQueryClient } from '@iron-bro/api-hooks/query-client';
 import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
@@ -9,6 +10,7 @@ import { getSiteOrigin } from '../../seo/siteOrigin';
 import { SignalCatalog } from './_components/SignalCatalog';
 import { CATALOG_PAGE_SIZE, resolveCatalogFilters, catalogSearchQuery } from './_utils/catalog';
 import { signalCategories } from './_utils/categories';
+import { categoryLabel, areaLabel } from './_utils/categoryLabel';
 import siteStyles from '../page.module.css';
 import styles from './signals.module.css';
 
@@ -30,6 +32,13 @@ export default async function SignalsPage({ searchParams }: PageProps) {
     const params = await searchParams;
     const filters = resolveCatalogFilters(params);
     const backQuery = catalogSearchQuery(filters, params.category === 'all');
+    const breadcrumbLocation = filters.category
+        ? categoryLabel(filters.category)
+        : filters.area
+          ? areaLabel(filters.area)
+          : filters.setId
+            ? 'Signal set'
+            : 'All signals';
 
     let catalog = (
         <SignalCatalog key={backQuery} filters={filters} backQuery={backQuery} categories={signalCategories} />
@@ -48,7 +57,11 @@ export default async function SignalsPage({ searchParams }: PageProps) {
             <main className={styles.main}>
                 <div className={siteStyles.container}>
                     <header className={styles.intro}>
-                        <span className={styles.eyebrow}>{signalsPageContent.catalog.eyebrow}</span>
+                        <nav className={styles.breadcrumb} aria-label="Breadcrumb">
+                            <Link href="/signals?category=all">Iron Bro Skills Catalog</Link>
+                            <span aria-hidden="true">/</span>
+                            <span aria-current="page">{breadcrumbLocation}</span>
+                        </nav>
                         <h1>
                             {signalsPageContent.catalog.title.primary}{' '}
                             <span>{signalsPageContent.catalog.title.accent}</span>
