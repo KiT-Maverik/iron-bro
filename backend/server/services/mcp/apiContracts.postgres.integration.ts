@@ -171,9 +171,7 @@ test('real HTTP signal index/detail/statistics and set responses match canonical
     const detail = await supertest(app).get(`${apiModule.visitor}${visitorRoute.signal.getById(signalId)}`);
     assert.equal(detail.status, 200);
     assert.equal(GetSignal_Output_Schema.parse(detail.body).id, signalId);
-    const bySlug = await supertest(app).get(
-        `${apiModule.visitor}${visitorRoute.signal.getById(detail.body.slug)}`,
-    );
+    const bySlug = await supertest(app).get(`${apiModule.visitor}${visitorRoute.signal.getById(detail.body.slug)}`);
     assert.equal(bySlug.status, 200, 'preserve develop slug lookups');
     assert.equal(GetSignal_Output_Schema.parse(bySlug.body).id, signalId);
     assert.equal(Object.hasOwn(detail.body, 'reporterUserId'), false);

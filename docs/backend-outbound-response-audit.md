@@ -4,18 +4,18 @@ This inventory is the evidence for replacing redundant validation of **newly con
 
 ## Public visitor endpoints
 
-| Route (under `apiModule.visitor`) | Success contract                      | Projection / boundary                                                                   |
-| --------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------- |
-| `visitorRoute.signal.index`       | `PublicCatalogListSignals_Output_Schema`           | Published summary-only select; server cursor encoding                                   |
-| `visitorRoute.signal.getById`     | `GetSignal_Output_Schema`             | Explicit published fields, nested persisted JSON validated, privacy-filtered statistics |
-| `visitorRoute.signal.statistics`  | `GetSignalStatistics_Output_Schema`   | Owner-independent aggregate thresholds and bucket suppression                           |
-| `visitorRoute.set.index`          | `ListSignalSets_Output_Schema`        | Explicit curated set identity                                                           |
-| `visitorRoute.set.getById`        | `GetSignalSet_Output_Schema`          | Explicit set and published member summary columns                                       |
-| `visitorRoute.set.analytics`      | `GetSignalSetAnalytics_Output_Schema` | Suppressed/nullable public aggregates                                                   |
-| `visitorRoute.book.index`         | `ListBooks_Output_Schema`             | Explicit bibliographic public columns                                                   |
-| `visitorRoute.book.getBySlug`     | `GetBook_Output_Schema`               | Explicit detail, no persistence metadata or raw signal IDs                              |
-| `visitorRoute.reporter.index`     | `ListReporters_Output_Schema`         | Opted-in contributors only, publicId (not userId)                                       |
-| `visitorRoute.reporter.getById`   | `GetReporter_Output_Schema`           | Opted-in public profile and published summaries only                                    |
+| Route (under `apiModule.visitor`) | Success contract                         | Projection / boundary                                                                   |
+| --------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------- |
+| `visitorRoute.signal.index`       | `PublicCatalogListSignals_Output_Schema` | Published summary-only select; server cursor encoding                                   |
+| `visitorRoute.signal.getById`     | `GetSignal_Output_Schema`                | Explicit published fields, nested persisted JSON validated, privacy-filtered statistics |
+| `visitorRoute.signal.statistics`  | `GetSignalStatistics_Output_Schema`      | Owner-independent aggregate thresholds and bucket suppression                           |
+| `visitorRoute.set.index`          | `ListSignalSets_Output_Schema`           | Explicit curated set identity                                                           |
+| `visitorRoute.set.getById`        | `GetSignalSet_Output_Schema`             | Explicit set and published member summary columns                                       |
+| `visitorRoute.set.analytics`      | `GetSignalSetAnalytics_Output_Schema`    | Suppressed/nullable public aggregates                                                   |
+| `visitorRoute.book.index`         | `ListBooks_Output_Schema`                | Explicit bibliographic public columns                                                   |
+| `visitorRoute.book.getBySlug`     | `GetBook_Output_Schema`                  | Explicit detail, no persistence metadata or raw signal IDs                              |
+| `visitorRoute.reporter.index`     | `ListReporters_Output_Schema`            | Opted-in contributors only, publicId (not userId)                                       |
+| `visitorRoute.reporter.getById`   | `GetReporter_Output_Schema`              | Opted-in public profile and published summaries only                                    |
 
 The unlisted `GET /api/reviews/share/:token` uses `PublicReviewSummary_Output_Schema`, deliberately omitting owner IDs, logical-review ID and visibility. Token-protected `GET /api/reviews/:reviewSessionId/results` uses `ReviewCiResults_Output_Schema` and still requires an active Premium subscription. `GET /health` returns the static infrastructure value `{ status: 'ok' }`; it is not a versioned business API.
 
