@@ -36,7 +36,11 @@ export function SignalPagination({
             <span
                 className={styles.paginationPages}
                 aria-live="polite"
-                aria-label={totalPages === null ? `Page ${currentPage}, total pages unavailable` : `Page ${currentPage} of ${totalPages}`}
+                aria-label={
+                    totalPages === null
+                        ? `Page ${currentPage}, total pages unavailable`
+                        : `Page ${currentPage} of ${totalPages}`
+                }
             >
                 <strong>{currentPage}</strong>
                 <span aria-hidden="true">/</span>
