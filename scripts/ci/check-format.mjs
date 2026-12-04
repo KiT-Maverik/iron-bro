@@ -35,11 +35,6 @@ if (changed.length === 0) {
 
 console.log(`Prettier ${write ? 'write' : 'check'} for ${changed.length} changed files (${range})`);
 const prettier = join(root, 'node_modules', '.bin', 'prettier');
-const qa = 'frontend/web/app/qa/page.tsx';
-if (changed.includes(qa)) {
-    const formatted = execFileSync(prettier, [qa], { cwd: root, encoding: 'utf8' });
-    console.log('QA_PRETTIER_BEGIN\n' + formatted + '\nQA_PRETTIER_END');
-}
 let failures = 0;
 for (let index = 0; index < changed.length; index += 100) {
     const files = changed.slice(index, index + 100);
