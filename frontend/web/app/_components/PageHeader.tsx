@@ -1,14 +1,11 @@
 import type { ReactNode } from 'react';
 import { Breadcrumbs, type BreadcrumbItem } from './Breadcrumbs';
+import { PageTitle } from './PageTitle';
+import { PageSubtitle } from './PageSubtitle';
 import styles from './PageHeader.module.css';
 
-export function PageTitle({ children }: { children: ReactNode }) {
-    return <h1>{children}</h1>;
-}
-
-export function PageSubtitle({ children, className }: { children: ReactNode; className?: string }) {
-    return <p className={className}>{children}</p>;
-}
+export { PageTitle } from './PageTitle';
+export { PageSubtitle } from './PageSubtitle';
 
 type PageHeaderProps = {
     title: ReactNode;
@@ -21,7 +18,7 @@ type PageHeaderProps = {
     leadClassName?: string;
 };
 
-/** Shared composition for catalog and information-page heroes, with page-specific layout styles. */
+/** Shared page header: breadcrumbs/eyebrow, title, subtitle and vertical spacing. */
 export function PageHeader({
     title,
     description,
@@ -33,7 +30,7 @@ export function PageHeader({
     leadClassName,
 }: PageHeaderProps) {
     return (
-        <header className={className}>
+        <header className={[styles.root, className].filter(Boolean).join(' ')}>
             {breadcrumbs?.length ? (
                 <Breadcrumbs items={breadcrumbs} />
             ) : eyebrow ? (
