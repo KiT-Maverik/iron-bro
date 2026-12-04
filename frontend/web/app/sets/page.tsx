@@ -60,7 +60,7 @@ export default async function SetsPage({ searchParams }: Props) {
                                 <span>Curated</span> Signal Sets
                             </>
                         }
-                        description="The best engineering knowledge. At your agent's disposal. Iron Bro turns insights from essential books, industry legends, and leading tech publications into actionable signal sets — and keeps them up to date as new knowledge emerges."
+                        description="The best engineering knowledge. At your agent's disposal. Iron Bro keeps that knowledge up to date."
                     />
                     <SignalSetsDirectory
                         key={[filters.category, filters.area, filters.languages, filters.frameworks].join('|')}
