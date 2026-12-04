@@ -126,9 +126,14 @@ export const ListSignals_Input_Schema = z
         agentEnvironments: z.string().trim().min(1).max(128).optional(),
         limit: z.coerce.number<string | number>().int().min(1).max(50).default(20),
         cursor: SignalListCursor_Schema.optional(),
+        /** One-based random-access pagination for shareable web catalog URLs. */
+        page: z.coerce.number<string | number>().int().min(1).max(10000).optional(),
     })
     .strict()
     .superRefine((value, ctx) => {
+        if (value.cursor && value.page !== undefined) {
+            ctx.addIssue({ code: 'custom', message: 'Page and cursor cannot be combined', path: ['page'] });
+        }
         if (value.cursor) {
             try {
                 parseListCursor(value.cursor, value);
