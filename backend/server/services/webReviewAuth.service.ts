@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { and, count, eq, gt, isNull } from 'drizzle-orm';
 import { ReviewWebLoginCodes_Table, ReviewWebSessions_Table, Users_Table } from '@iron-bro/db/restricted';
 import type { CreateWebLoginCode_Output } from '@iron-bro/contracts/mcp';
+import type { WebLoginExchange_Output } from '@iron-bro/contracts/api';
 import { db } from '../lib/postgres.js';
 import { McpHttpError } from './mcp/mcp.errors.js';
 
@@ -36,7 +37,7 @@ export async function issueWebLoginCode(_input: Record<string, never>, userId: s
 }
 
 /** Exchange consumes a high-entropy short-lived code exactly once. */
-export async function exchangeWebLoginCode(code: string) {
+export async function exchangeWebLoginCode(code: string): Promise<WebLoginExchange_Output> {
     if (!loginPattern.test(code)) throw new McpHttpError(401, 'UNAUTHORIZED', 'Invalid or expired code');
     return db.transaction(async (tx) => {
         const [challenge] = await tx
@@ -63,7 +64,7 @@ export async function exchangeWebLoginCode(code: string) {
             tokenHash: digest(token),
             expiresAt,
         });
-        return { token, expiresAt: expiresAt.toISOString() };
+        return { token, expiresAt: expiresAt.toISOString() } satisfies WebLoginExchange_Output;
     });
 }
 

@@ -1,6 +1,12 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { and, desc, eq, gt } from 'drizzle-orm';
 import { ReviewSessions_Table, Subscriptions_Table } from '@iron-bro/db/restricted';
+import type {
+    WebReviewHistory_Output,
+    WebReviewDetail_Output,
+    WebReviewComparison_Output,
+    WebReviewSharing_Output,
+} from '@iron-bro/contracts/api';
 import { db } from '../lib/postgres.js';
 import { McpHttpError } from './mcp/mcp.errors.js';
 import { getReviewSession, requireNoPendingFreeDelivery } from './mcp/reviewSession.service.js';
@@ -30,7 +36,7 @@ export async function listReviewHistory(
         reviewProfileId?: string;
         limit?: number;
     },
-) {
+): Promise<WebReviewHistory_Output> {
     await requireActivePremium(userId);
     const rows = await db
         .select()
@@ -54,9 +60,9 @@ export async function listReviewHistory(
             hasShareLink: row.visibility === 'unlisted' && Boolean(row.shareTokenHash),
         })),
     );
-    return { reviews };
+    return { reviews } satisfies WebReviewHistory_Output;
 }
-export async function getReviewDetails(reviewSessionId: string, userId: string) {
+export async function getReviewDetails(reviewSessionId: string, userId: string): Promise<WebReviewDetail_Output> {
     const summary = (await getReviewSession({ reviewSessionId }, userId)).review;
     const [row] = await db
         .select({
@@ -79,7 +85,7 @@ export async function getReviewDetails(reviewSessionId: string, userId: string) 
             createdTier: row.createdTier,
             hasShareLink: summary.visibility === 'unlisted' && Boolean(row.shareTokenHash),
         },
-    };
+    } satisfies WebReviewDetail_Output;
 }
 export async function updateReviewDetails(
     reviewSessionId: string,
@@ -88,7 +94,7 @@ export async function updateReviewDetails(
         name?: string | null;
         description?: string | null;
     },
-) {
+): Promise<WebReviewDetail_Output> {
     if (!Object.keys(input).length)
         throw new McpHttpError(400, 'INVALID_ARGUMENTS', 'Provide a name or description update');
     const [changed] = await db
@@ -108,7 +114,7 @@ export async function updateReviewSharing(
     reviewSessionId: string,
     userId: string,
     action: 'enable' | 'rotate' | 'disable',
-) {
+): Promise<WebReviewSharing_Output> {
     return db.transaction(async (tx) => {
         const [row] = await tx
             .select()
@@ -124,7 +130,7 @@ export async function updateReviewSharing(
                 .update(ReviewSessions_Table)
                 .set({ visibility: visibilityAfterShareRevocation(row.createdTier), shareTokenHash: null })
                 .where(eq(ReviewSessions_Table.id, row.id));
-            return { sharing: false, sharePath: null };
+            return { sharing: false, sharePath: null } satisfies WebReviewSharing_Output;
         }
         if (row.createdTier === 'premium') {
             // Entitlement is verified on every new sharing decision; it is not
@@ -150,10 +156,10 @@ export async function updateReviewSharing(
                 shareTokenHash: createHash('sha256').update(token).digest('hex'),
             })
             .where(eq(ReviewSessions_Table.id, row.id));
-        return { sharing: true, sharePath: `/reviews/share/${token}` };
+        return { sharing: true, sharePath: `/reviews/share/${token}` } satisfies WebReviewSharing_Output;
     });
 }
-export async function cancelReview(reviewSessionId: string, userId: string) {
+export async function cancelReview(reviewSessionId: string, userId: string): Promise<WebReviewDetail_Output> {
     await db.transaction(async (tx) => {
         const [row] = await tx
             .select()
@@ -173,7 +179,7 @@ export async function cancelReview(reviewSessionId: string, userId: string) {
     });
     return getReviewDetails(reviewSessionId, userId);
 }
-export async function compareReviews(userId: string, left: string, right: string) {
+export async function compareReviews(userId: string, left: string, right: string): Promise<WebReviewComparison_Output> {
     await requireActivePremium(userId);
     const [first, second] = await Promise.all([
         getReviewSession({ reviewSessionId: left }, userId),
@@ -189,5 +195,5 @@ export async function compareReviews(userId: string, left: string, right: string
         checkedDelta: b.checked - a.checked,
         suspectedDelta: b.suspected - a.suspected,
         caveat: 'Observational samples may differ in scope; score changes alone do not prove quality change.',
-    };
+    } satisfies WebReviewComparison_Output;
 }

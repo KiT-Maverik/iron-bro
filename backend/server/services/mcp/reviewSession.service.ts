@@ -7,6 +7,7 @@ import {
     ReviewSessionStatistics_Table,
 } from '@iron-bro/db/restricted';
 import type { GetReviewSession_Output } from '@iron-bro/contracts/mcp';
+import type { PublicReviewSummary_Output } from '@iron-bro/contracts/api';
 import type { GetReviewSession_Input, CompleteReviewSession_Input } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
@@ -63,7 +64,7 @@ function summary(row: ReviewRecord, metrics: Metrics) {
         createdAt: row.createdAt.toISOString(),
         completedAt: row.completedAt?.toISOString() ?? null,
         ...metrics,
-    };
+    } satisfies PublicReviewSummary_Output;
 }
 /** Summary reads bounded counters only; history scans are confined to trusted rebuilds. */
 async function loadMetrics(
@@ -177,7 +178,7 @@ export async function completeReviewSession(input: CompleteReviewSession_Input, 
  * Capability-only public report projection: no identity, private set, profile,
  * repository metadata or raw notes; unpublished/private sessions always 404.
  */
-export async function getPublicReviewSummary(token: string) {
+export async function getPublicReviewSummary(token: string): Promise<PublicReviewSummary_Output> {
     if (!/^[a-f0-9]{64}$/.test(token)) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Report not found');
     const digest = createHash('sha256').update(token).digest('hex');
     const [row] = await db

@@ -18,7 +18,7 @@ import {
 } from '../services/webReview.service.js';
 import { completeReviewSession } from '../services/mcp/reviewSession.service.js';
 import { listReviewProfileSignals } from '../services/signals/reviewProfileSignals.service.js';
-import { SearchReviewProfileSignals_Input_Schema } from '@iron-bro/contracts/api';
+import { SearchReviewProfileSignals_Input_Schema, type WebMe_Output } from '@iron-bro/contracts/api';
 import { getReviewProfiles, saveReviewProfile } from '../services/mcp/reviewProfile.service.js';
 import { getPrivateSets, savePrivateSet, deletePrivateSet } from '../services/mcp/privateSet.service.js';
 import { requireWebSession, type WebAuthenticatedRequest } from './requireWebAuth.js';
@@ -49,8 +49,8 @@ const metadataSchema = z
     .strict();
 const sharingSchema = z.object({ action: z.enum(['enable', 'rotate', 'disable']) }).strict();
 
-type Op = (req: WebAuthenticatedRequest) => Promise<unknown>;
-const endpoint = (operation: Op) => async (req: WebAuthenticatedRequest, res: Response) => {
+const endpoint = <Output>(operation: (req: WebAuthenticatedRequest) => Promise<Output>) =>
+    async (req: WebAuthenticatedRequest, res: Response) => {
     res.set('Cache-Control', 'private, no-store');
     res.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
     try {
@@ -79,7 +79,7 @@ webReviewsRouter.get(
     '/api/web/me',
     endpoint(async (req) => ({
         premium: await hasActivePremium(auth(req)),
-    })),
+    } satisfies WebMe_Output)),
 );
 webReviewsRouter.get(
     '/api/web/reviews',

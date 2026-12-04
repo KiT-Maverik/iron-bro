@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { and, eq, gt, isNull } from 'drizzle-orm';
 import { ReviewCiTokens_Table, ReviewSessions_Table } from '@iron-bro/db/restricted';
 import type { CreateReviewCiToken_Output, RevokeReviewCiToken_Output } from '@iron-bro/contracts/mcp';
+import type { ReviewCiResults_Output } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { getReviewSession } from './reviewSession.service.js';
@@ -43,7 +44,7 @@ export async function revokeReviewCiToken(input: { tokenId: string }, userId: st
     return { revoked: true } satisfies RevokeReviewCiToken_Output;
 }
 
-export async function getAuthenticatedCiResults(token: string, reviewSessionId: string) {
+export async function getAuthenticatedCiResults(token: string, reviewSessionId: string): Promise<ReviewCiResults_Output> {
     if (!tokenPattern.test(token)) throw new McpHttpError(401, 'UNAUTHORIZED', 'Invalid review access token');
     const digest = createHash('sha256').update(token).digest('hex');
     const [record] = await db
@@ -74,5 +75,5 @@ export async function getAuthenticatedCiResults(token: string, reviewSessionId: 
                   ? 'completed_no_score'
                   : 'completed_scored',
         review: response.review,
-    };
+    } satisfies ReviewCiResults_Output;
 }

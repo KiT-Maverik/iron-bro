@@ -16,9 +16,18 @@
         "services/sets/**/*.ts",
         "services/reporters/**/*.ts",
         "services/reporterProfile/**/*.ts",
+        "services/books/**/*.ts",
+        "services/webReview.service.ts",
+        "services/webReviewAuth.service.ts",
+        "services/reviewVisibility.ts",
         "routes/visitor/signals/**/*.ts",
         "routes/visitor/sets/**/*.ts",
         "routes/visitor/reporters/**/*.ts",
+        "routes/visitor/books/**/*.ts",
+        "routes/visitor/reviews/**/*.ts",
+        "routes/webAuth.ts",
+        "routes/webReviews.ts",
+        "routes/requireWebAuth.ts",
         "routes/user/**/*.ts"
     ],
     "exclude": ["node_modules", "dist", "testing", "**/*.test.ts", "**/*.integration.ts"]
