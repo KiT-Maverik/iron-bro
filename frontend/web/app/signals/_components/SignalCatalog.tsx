@@ -69,7 +69,7 @@ export function SignalCatalog({ filters, backQuery, categories }: Props) {
                 pagination={
                     <SignalPagination
                         currentPage={cursors.length}
-                        totalPages={catalogPageCount(totalCount, pageSize)}
+                        totalPages={totalCount === null ? null : catalogPageCount(totalCount, pageSize)}
                         pageSize={pageSize}
                         hasNextPage={Boolean(nextCursor)}
                         isFetching={query.isFetching}
