@@ -677,5 +677,34 @@
             "verdict": "distinct-publications",
             "rationale": "Two separately named refactoring techniques with distinct source paths and intended operations."
         }
+    ],
+    "summary": {
+        "historicalInputCount": 404,
+        "historicalAliasesRemovedInPr85": 32,
+        "canonicalPublicationCount": 372,
+        "catalogPairsCompared": 69006,
+        "highSimilarityPairs": 61,
+        "pairsWithDifferentRefactoringGuruPages": 57,
+        "pairsWithDifferentOtherSources": 4,
+        "additionalConfirmedDuplicates": 0,
+        "signalReferencesRewritten": 0,
+        "sourceRecordsDeleted": 0
+    },
+    "authorCoverage": {
+        "curatedBookAuthorsPresent": 21,
+        "approvedCandidateAuthorsPresent": 8,
+        "explicitAuthorCount": 29,
+        "missingExplicitAuthorCount": 343,
+        "limitation": "Many publisher bylines are not present in seed metadata. Shared authorship alone is insufficient to merge independent works."
+    },
+    "additionalReview": [
+        "Broader title-token and URL-path similarity checks found related but distinct Next.js documentation and Next.js Learn tutorials.",
+        "TanStack Query documentation versus independently published TkDodo blog posts are different citations, despite topical overlap.",
+        "Effective TypeScript chapter links are distinct numbered sections of the same book, not duplicate publications."
+    ],
+    "limitations": [
+        "Seed identity and title/path comparison; not a full crawl of all live article bodies or redirect chains.",
+        "Potential republications under entirely different URL, title and byline cannot be excluded without further source-level verification.",
+        "Do not automatically combine independent sources that address the same concept."
     ]
 }
