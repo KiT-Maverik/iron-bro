@@ -40,9 +40,7 @@ export default async function SignalsPage({ searchParams }: PageProps) {
             ? 'Signal set'
             : 'All signals';
 
-    let catalog = (
-        <SignalCatalog key={backQuery} filters={filters} categories={signalCategories} />
-    );
+    let catalog = <SignalCatalog key={backQuery} filters={filters} categories={signalCategories} />;
     if (!browserMocksEnabled) {
         const queryClient = createApiQueryClient();
         const listInput = { ...filters, limit: CATALOG_PAGE_SIZE };
