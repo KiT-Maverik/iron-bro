@@ -8,9 +8,5 @@ import { publicGet, type PublicApiOptions } from './client';
 export const listSignalSets = (options?: PublicApiOptions, input: ListSignalSets_Input = {}) => {
     const { limit, page = 1 } = ListSignalSets_Input_Schema.parse(input);
     const query = new URLSearchParams({ limit: String(limit), page: String(page) });
-    return publicGet(
-        apiModule.visitor + visitorRoute.set.index + '?' + query,
-        ListSignalSets_Output_Schema,
-        options,
-    );
+    return publicGet(apiModule.visitor + visitorRoute.set.index + '?' + query, ListSignalSets_Output_Schema, options);
 };

@@ -58,7 +58,6 @@ export async function listSignalSets(input: ListSignalSets_Input = {}): Promise<
     };
 }
 
-
 /** Unpaginated identity-only lookup for the existing MCP get_sets contract. */
 export async function listAllSignalSets() {
     const sets = await db

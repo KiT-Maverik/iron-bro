@@ -21,7 +21,11 @@
 
 .count {
     display: inline-block;
-    font: 750 12px/1.5 ui-monospace, Menlo, Consolas, monospace;
+    font:
+        750 12px/1.5 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
     color: #c2fa89;
 }
 
@@ -43,7 +47,11 @@
     color: #94a999;
     text-transform: uppercase;
     letter-spacing: 0.07em;
-    font: 700 10px/1.5 ui-monospace, Menlo, Consolas, monospace;
+    font:
+        700 10px/1.5 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
 }
 
 .facet dd {
@@ -64,7 +72,11 @@
     border-radius: 4px;
     background: rgba(194, 250, 137, 0.06);
     color: #c3d9bb;
-    font: 600 11px/1.4 ui-monospace, Menlo, Consolas, monospace;
+    font:
+        600 11px/1.4 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
     overflow-wrap: anywhere;
 }
 

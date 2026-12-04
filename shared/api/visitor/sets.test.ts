@@ -6,7 +6,10 @@ import { listSignalSets } from './sets';
 
 test('public signal set directory uses canonical route, no credentials and only summary fields', async () => {
     const fake: typeof fetch = async (url, init) => {
-        assert.equal(String(url), `https://api.example.com${apiModule.visitor}${visitorRoute.set.index}?limit=8&page=1`);
+        assert.equal(
+            String(url),
+            `https://api.example.com${apiModule.visitor}${visitorRoute.set.index}?limit=8&page=1`,
+        );
         assert.equal(init?.credentials, 'omit');
         return new Response(
             JSON.stringify({
