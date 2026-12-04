@@ -130,7 +130,7 @@ export const homePageContent = {
             {
                 index: '00',
                 title: 'Choose',
-                description: 'Get a batch of code-review signals.',
+                description: '',
             },
             {
                 index: '01',
