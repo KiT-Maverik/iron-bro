@@ -165,8 +165,8 @@ test('malformed pagination query values fall back to safe defaults', () => {
         assert.equal(resolveCatalogPagination({ page: value }).page, 1);
     }
     for (const value of ['0', '13', 'abc', ['8', '12']]) {
-        assert.equal(resolveCatalogPagination({ pageSize: value }).pageSize, 12);
+        assert.equal(resolveCatalogPagination({ pageSize: value }).pageSize, 8);
     }
-    assert.deepEqual(resolveCatalogPagination({}), { page: 1, pageSize: 12 });
+    assert.deepEqual(resolveCatalogPagination({}), { page: 1, pageSize: 8 });
     assert.deepEqual(resolveCatalogPagination({ page: '7', pageSize: '24' }), { page: 7, pageSize: 24 });
 });
