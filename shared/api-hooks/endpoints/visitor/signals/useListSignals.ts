@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import type { ListSignals_Input, PublicCatalogListSignals_Output } from '@iron-bro/contracts/api';
+import type { ListSignals_Input, ListSignals_Output } from '@iron-bro/contracts/api';
 import { publicQueryOptions } from '../../../queries/public.js';
 import type { UnifiedQueryOptions, UnifiedQueryResult } from '../../../types/query.types.js';
 
 type ListSignals_QueryKey = ReturnType<typeof publicQueryOptions.signals>['queryKey'];
 type ListSignals_QueryOptions = UnifiedQueryOptions<
-    PublicCatalogListSignals_Output,
+    ListSignals_Output,
     PublicCatalogListSignals_Output,
     ListSignals_QueryKey,
     Error
@@ -18,7 +18,7 @@ export const useListSignals = (input: ListSignals_Input, options: ListSignals_Qu
     return {
         signals: query.data?.signals ?? [],
         nextCursor: query.data?.nextCursor ?? null,
-        totalCount: query.data?.totalCount ?? 0,
+        totalCount: query.data?.totalCount ?? null,
         listSignals: query,
     } as const;
 };
