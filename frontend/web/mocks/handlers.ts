@@ -170,8 +170,7 @@ export const signalHandlers = [
                                 (key === 'architectureStyles' || key === 'languages' || key === 'frameworks') &&
                                 signal[key].includes('agnostic'))
                         );
-                    }) &&
-                ,
+                    }),
             )
             .sort(compare);
 
