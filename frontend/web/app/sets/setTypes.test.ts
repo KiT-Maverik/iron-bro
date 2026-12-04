@@ -9,5 +9,6 @@ test('Signal Set types are unique and include dynamic and AI providers without a
     assert.ok(types.includes('ai-providers'));
     assert.ok(!types.some((type) => String(type) === 'all'));
     const labels = SIGNAL_SET_TYPES.map((option) => option.label);
-    assert.deepEqual(labels, [...labels].sort((a, b) => a.localeCompare(b, 'en')));
+    const alphabetizedLabels = [...labels].sort((a, b) => a.localeCompare(b, 'en'));
+    assert.deepEqual(labels, alphabetizedLabels);
 });
