@@ -4,6 +4,7 @@ import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { createApiQueryClient } from '@iron-bro/api-hooks/query-client';
 import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
+import { PageHeader } from '../_components/PageHeader';
 import { browserMocksEnabled, serverCatalogOptions } from '../../seo/serverCatalog';
 import { getSiteOrigin } from '../../seo/siteOrigin';
 import { SignalSetsList } from './SignalSetsList';
@@ -30,11 +31,12 @@ export default async function SetsPage() {
             <SiteHeader />
             <main className={styles.main}>
                 <div className={siteStyles.container}>
-                    <header className={styles.intro}>
-                        <span className={styles.eyebrow}>ENGINEERING INTELLIGENCE / SIGNAL SETS</span>
-                        <h1>Curated <span style={{ color: '#c2fa89' }}>signal sets.</span></h1>
-                        <p>Browse themed selections from the catalog—books, refactoring techniques, design patterns or industry research. Sets span multiple engineering domains.</p>
-                    </header>
+                    <PageHeader
+                        className={styles.intro}
+                        eyebrow="ENGINEERING INTELLIGENCE / SIGNAL SETS"
+                        title={<>Curated <span>signal sets.</span></>}
+                        description="Browse themed selections from the catalog—books, refactoring techniques, design patterns or industry research. Sets span multiple engineering domains."
+                    />
                     {listing}
                 </div>
             </main>
