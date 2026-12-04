@@ -25,11 +25,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (browserMocksEnabled) return { title: `Signal set ${id} — Iron Bro` };
     const set = await loadSet(id);
     const path = `/sets/${encodeURIComponent(set.id)}`;
-    const description = (set.description ?? 'Explore a curated collection of engineering review signals.').slice(0, 160);
+    const description = (set.description ?? 'Explore a curated collection of engineering review signals.').slice(
+        0,
+        160,
+    );
     return {
         title: `${set.name} — Iron Bro Signal Sets`,
         description,
-        ...(getSiteOrigin() ? { alternates: { canonical: path }, openGraph: { title: set.name, description, url: path } } : {}),
+        ...(getSiteOrigin()
+            ? { alternates: { canonical: path }, openGraph: { title: set.name, description, url: path } }
+            : {}),
     };
 }
 
