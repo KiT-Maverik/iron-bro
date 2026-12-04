@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { z } from 'zod';
-import { reviewWebFetch } from '../_lib/api';
-import type { ReviewDetail } from '../_lib/types';
+import { WebMe_Output_Schema, WebReviewDetail_Output_Schema } from '@iron-bro/contracts/api';
+import { reviewWebFetch, parseReviewWebResponse } from '../_lib/api';
 import { ReviewShell } from '../_components/ReviewShell';
 import { ReviewStats } from '../_components/ReviewStats';
 import { SharingForm } from '../_components/SharingForm';
@@ -36,8 +36,8 @@ export default async function ReviewPage({
                 </p>
             </ReviewShell>
         );
-    const { review } = (await result.json()) as { review: ReviewDetail };
-    const me = account.ok ? ((await account.json()) as { premium: boolean }) : { premium: false };
+    const { review } = await parseReviewWebResponse(result, WebReviewDetail_Output_Schema);
+    const me = account.ok ? (await parseReviewWebResponse(account, WebMe_Output_Schema)) : { premium: false };
     return (
         <ReviewShell
             title={review.name ?? 'Review details'}

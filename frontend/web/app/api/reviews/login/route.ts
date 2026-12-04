@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { WebLoginExchange_Output_Schema } from '@iron-bro/contracts/api';
 
 const COOKIE = 'ironbro_review_session';
 const CODE_PATTERN = /^iblogin_[a-f0-9]{64}$/;
@@ -21,8 +22,7 @@ export async function POST(request: NextRequest) {
             redirect: 'error',
         });
         if (!result.ok) return back('invalid');
-        const payload = (await result.json()) as { token?: string; expiresAt?: string };
-        if (!payload.token || !/^ibweb_[a-f0-9]{64}$/.test(payload.token)) return back('unavailable');
+        const payload = WebLoginExchange_Output_Schema.parse(await result.json());
         const next = NextResponse.redirect(new URL('/reviews', request.url), 303);
         next.cookies.set(COOKIE, payload.token, {
             httpOnly: true,
