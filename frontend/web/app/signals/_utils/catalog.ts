@@ -55,14 +55,9 @@ export function hasActiveCatalogFilters(filters: CatalogFilters): boolean {
     return Boolean(filters.category || filters.area || filters.setId || catalogFacetKeys.some((key) => filters[key]));
 }
 
-/** Implicit AI engineering is the initial selection, not a user-added filter. */
+/** Any selected category (including the initial AIE category) is an active, clearable filter. */
 export function hasClearableCatalogFilters(draft: CatalogFilters, applied: CatalogFilters): boolean {
-    const isEmptyOrDefault = (value: CatalogFilters) =>
-        !value.area &&
-        !value.setId &&
-        (!value.category || value.category === 'AIE') &&
-        catalogFacetKeys.every((key) => !value[key]);
-    return !areCatalogFiltersEqual(draft, applied) || !isEmptyOrDefault(draft) || !isEmptyOrDefault(applied);
+    return hasActiveCatalogFilters(draft) || hasActiveCatalogFilters(applied);
 }
 
 /** Editing a filter is local form state. Navigation happens only when applying. */
