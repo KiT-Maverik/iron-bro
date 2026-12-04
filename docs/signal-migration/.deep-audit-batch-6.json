@@ -1,0 +1,165 @@
+{
+  "rows": [
+    {
+      "path": "db-migrations/publications/candidates/agent-01/cloudflare-engineering-standards-enforcement.ts",
+      "slug": "cloudflare-engineering-standards-enforcement",
+      "type": "article",
+      "title": "How Cloudflare enforces engineering standards using AI",
+      "url": "https://blog.cloudflare.com/engineering-standards-enforcement/",
+      "year": "2026",
+      "authors": "'Timo Reimann'",
+      "publisher": "Cloudflare"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/aws-prescriptive-generative-ai-data-and-retrieval.ts",
+      "slug": "aws-prescriptive-generative-ai-data-and-retrieval",
+      "type": "article",
+      "title": "Data and retrieval: Security reference architecture for generative AI",
+      "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture-generative-ai/data-and-retrieval.html",
+      "year": null,
+      "authors": null,
+      "publisher": "AWS Prescriptive Guidance"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/aws-security-balancing-speed-and-safety-2026.ts",
+      "slug": "aws-security-balancing-speed-and-safety-2026",
+      "type": "article",
+      "title": "Balancing speed and safety: A control framework for AI coding agents",
+      "url": "https://aws.amazon.com/blogs/security/balancing-speed-and-safety-a-control-framework-for-ai-coding-agents/",
+      "year": "2026",
+      "authors": "'Daniel Begimher', 'Danny Cortegaca'",
+      "publisher": "AWS Security Blog"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/docs-aws-amazon-wellarchitected-latest-agentic-ai-lens-agentsec02-html.ts",
+      "slug": "docs-aws-amazon-wellarchitected-latest-agentic-ai-lens-agentsec02-html",
+      "type": "article",
+      "title": "AWS — Secure agent tool usage",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec02.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/decodedfrontend-tackling-angular-subscriptions-with-rxjs.ts",
+      "slug": "decodedfrontend-tackling-angular-subscriptions-with-rxjs",
+      "type": "article",
+      "title": "Decoded Frontend — Tackling Angular Subscriptions with RxJS (Michał Grzegorczyk)",
+      "url": "https://decodedfrontend.io/tackling-angular-subscriptions-with-rxjs/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/dropbox-design-to-code-security-gap.ts",
+      "slug": "dropbox-design-to-code-security-gap",
+      "type": "article",
+      "title": "How Dropbox uses MCP and Dash to close the design-to-code security gap",
+      "url": "https://dropbox.tech/security/dropbox-mcp-dash-design-code-security",
+      "year": "2026",
+      "authors": "'Mark Breitenbach', 'Ishan Mishra'",
+      "publisher": "Dropbox"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/engineering-fb-2022-09-12-open-source-memlab.ts",
+      "slug": "engineering-fb-2022-09-12-open-source-memlab",
+      "type": "article",
+      "title": "Meta Engineering — MemLab: An open source framework for finding JavaScript memory leaks",
+      "url": "https://engineering.fb.com/2022/09/12/open-source/memlab/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/github-danvk-effective-typescript-blob-main-samples-ch-design-same-type-params-md.ts",
+      "slug": "github-danvk-effective-typescript-blob-main-samples-ch-design-same-type-params-md",
+      "type": "article",
+      "title": "Dan Vanderkam, Effective TypeScript (2nd ed., 2024), Item 38 — Avoid Repeated Parameters of the Same Type",
+      "url": "https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/same-type-params.md",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/engineering-fb-2020-05-08-web-facebook-redesign.ts",
+      "slug": "engineering-fb-2020-05-08-web-facebook-redesign",
+      "type": "article",
+      "title": "Meta Engineering — Tech stack rebuild for a new Facebook.com",
+      "url": "https://engineering.fb.com/2020/05/08/web/facebook-redesign/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/github-danvk-effective-typescript-blob-main-samples-ch-design-in-domain-null-md.ts",
+      "slug": "github-danvk-effective-typescript-blob-main-samples-ch-design-in-domain-null-md",
+      "type": "article",
+      "title": "Dan Vanderkam, Effective TypeScript (2nd ed., 2024), Item 36 — Use a Distinct Type for Special Values",
+      "url": "https://github.com/danvk/effective-typescript/blob/main/samples/ch-design/in-domain-null.md",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/github-danvk-effective-typescript-blob-main-samples-ch-inference-one-var-one-type-md.ts",
+      "slug": "github-danvk-effective-typescript-blob-main-samples-ch-inference-one-var-one-type-md",
+      "type": "article",
+      "title": "Dan Vanderkam, Effective TypeScript (2nd ed., 2024), Item 19 — Use Different Variables for Different Types",
+      "url": "https://github.com/danvk/effective-typescript/blob/main/samples/ch-inference/one-var-one-type.md",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-01/github-copilot-review-tools-workflow.ts",
+      "slug": "github-copilot-review-tools-workflow",
+      "type": "article",
+      "title": "Better tools made Copilot code review worse. Here's how we actually improved it.",
+      "url": "https://github.blog/ai-and-ml/github-copilot/better-tools-made-copilot-code-review-worse-heres-how-we-actually-improved-it/",
+      "year": "2026",
+      "authors": "'Napalys Klicius'",
+      "publisher": "GitHub"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/github-engineering-architecture-optimization-improving-site-performance-by-shipping-more-css.ts",
+      "slug": "github-engineering-architecture-optimization-improving-site-performance-by-shipping-more-css",
+      "type": "article",
+      "title": "Josh Black and Marie Lucca — Improving site performance by shipping more CSS",
+      "url": "https://github.blog/engineering/architecture-optimization/improving-site-performance-by-shipping-more-css/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/github-engineering-user-experience-design-system-annotations-part-1-how-accessibility-gets-left-out-of-components.ts",
+      "slug": "github-engineering-user-experience-design-system-annotations-part-1-how-accessibility-gets-left-out-of-components",
+      "type": "article",
+      "title": "Jan Maarten — Design system annotations, part 1: How accessibility gets left out of components",
+      "url": "https://github.blog/engineering/user-experience/design-system-annotations-part-1-how-accessibility-gets-left-out-of-components/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/github-engineering-user-experience-rendering-huge-pull-requests-in-the-github-copilot-app.ts",
+      "slug": "github-engineering-user-experience-rendering-huge-pull-requests-in-the-github-copilot-app",
+      "type": "article",
+      "title": "Alberto Gimeno — Rendering huge pull requests in the GitHub Copilot app",
+      "url": "https://github.blog/engineering/user-experience/rendering-huge-pull-requests-in-the-github-copilot-app/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/github-engineering-exploring-the-challenges-in-creating-an-accessible-sortable-list-drag-and-drop.ts",
+      "slug": "github-engineering-exploring-the-challenges-in-creating-an-accessible-sortable-list-drag-and-drop",
+      "type": "article",
+      "title": "GitHub Engineering — Exploring the challenges in creating an accessible sortable list",
+      "url": "https://github.blog/engineering/exploring-the-challenges-in-creating-an-accessible-sortable-list-drag-and-drop/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    }
+  ],
+  "errs": []
+}
