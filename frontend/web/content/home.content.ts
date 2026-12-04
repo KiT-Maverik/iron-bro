@@ -399,7 +399,7 @@ export const homePageContent = {
             'remember-every-project',
             'exploratory-review',
             'private-signal-arsenal',
-            'repeatable-quality-reviews',
+            'private-review-history',
             'ci-review-results',
         ],
         questionAtEnd: 'Is it possible to learn this power?',

@@ -1,0 +1,94 @@
+.controls {
+    flex: 0 0 230px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    min-width: 0;
+}
+.copyButton {
+    min-height: 52px;
+    padding: 12px 18px;
+    border: 1px solid #358957;
+    border-radius: 9px;
+    background: #19663e;
+    color: #fff;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease;
+}
+.copyButton:hover {
+    background: #218050;
+    border-color: #53b174;
+}
+.copyButton:focus-visible,
+.previewButton:focus-visible,
+.closeButton:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 3px;
+}
+.note {
+    color: #a8b6ab;
+    font-size: 0.79rem;
+    line-height: 1.5;
+    text-align: center;
+}
+.note p {
+    margin: 0;
+}
+.previewButton {
+    align-self: center;
+    padding: 2px 8px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #85918a;
+    font: inherit;
+    font-size: 0.79rem;
+    text-decoration: none;
+    cursor: pointer;
+}
+.previewButton:hover {
+    color: #b4c1b7;
+}
+.fallback p {
+    margin: 0;
+    color: #c2fa89;
+    font-size: 0.79rem;
+    line-height: 1.5;
+}
+.fallback {
+    display: grid;
+    gap: 8px;
+}
+.fallback textarea {
+    width: 100%;
+    min-height: 100px;
+    box-sizing: border-box;
+    padding: 12px;
+    resize: vertical;
+    border: 1px solid #527552;
+    border-radius: 6px;
+    background: #101a1c;
+    color: #edf3ec;
+    font:
+        12px/1.6 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+}
+@media (max-width: 960px) {
+    .controls {
+        flex: 0 1 auto;
+        width: min(300px, 100%);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .copyButton {
+        transition: none;
+    }
+}
