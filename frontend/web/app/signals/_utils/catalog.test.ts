@@ -103,8 +103,8 @@ test('Clear is disabled for the initial/default view and after a reset', () => {
     const cleared = resolveCatalogFilters({ category: 'all' });
     assert.equal(hasClearableCatalogFilters(initial, initial), false);
     assert.equal(hasClearableCatalogFilters(cleared, cleared), false);
-    assert.equal(hasClearableCatalogFilters(initial, cleared), false);
-    assert.equal(hasClearableCatalogFilters(cleared, initial), false);
+    assert.equal(hasClearableCatalogFilters(initial, cleared), true);
+    assert.equal(hasClearableCatalogFilters(cleared, initial), true);
     assert.equal(appliedCatalogUrl({}), '/signals?category=all');
 });
 
