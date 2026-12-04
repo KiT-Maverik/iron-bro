@@ -10,14 +10,12 @@
 
 ## Second-pass results
 
-| Check | Result |
-| --- | ---: |
-| Additional duplicate normalized URLs | 0 |
-| Additional identical normalized titles | 0 |
-| Fuzzy title pairs at trigram Dice similarity >= 0.73 | 61 |
-| Additional confirmed publication duplicates | **0** |
-| New canonical slug remappings or signal reference rewrites | **0** |
-| Importable bibliography after this audit | **372** |
+- Additional duplicate normalized URLs: **0**.
+- Additional identical normalized titles: **0**.
+- Fuzzy title pairs at trigram Dice similarity >= 0.73: **61**.
+- Additional confirmed publication duplicates: **0**.
+- New canonical slug remappings or signal reference rewrites: **0**.
+- Importable bibliography after this audit: **372**.
 
 The fuzzy-title candidates were reviewed by comparing their distinct titles and source paths. They are separate documents, techniques, editions, or publishers and must NOT be blindly combined. Examples:
 
