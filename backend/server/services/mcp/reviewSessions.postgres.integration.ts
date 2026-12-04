@@ -1,4 +1,17 @@
 import assert from 'node:assert/strict';
+import express from 'express';
+import supertest from 'supertest';
+import { mcpApiBase, mcpApiRoutes } from '@iron-bro/api/mcp';
+import {
+    GetSignalsApi_Response_Schema,
+    GetSignalsPremiumApi_Response_Schema,
+    GetReviewSignalsApi_Response_Schema,
+    GetSampledSignalsApi_Response_Schema,
+} from '@iron-bro/contracts/api';
+import { getSignalsRouter } from '../../routes/mcp/getSignals/getSignals.js';
+import { getSignalsPremiumRouter } from '../../routes/mcp/getSignalsPremium/getSignalsPremium.js';
+import { getReviewSignalsRouter } from '../../routes/mcp/reviewSessions/reviewSessions.js';
+import { getSampledSignalsRouter } from '../../routes/mcp/sampleSignals/sampleSignals.js';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { and, eq } from 'drizzle-orm';
@@ -722,6 +735,86 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
         ),
         unavailable('REVIEW_CLOSED'),
     );
+});
+
+test('real MCP HTTP operations and idempotent replays satisfy all four canonical delivery contracts', async () => {
+    const [freeAccount] = await db
+        .insert(Users_Table)
+        .values({ authIssuer: 'delivery-contract-integration', authSubject: randomUUID() })
+        .returning({ id: Users_Table.id });
+    if (!freeAccount) throw new Error('Could not create Free delivery fixture');
+
+    // Test-only verified identity injection; production authentication is covered
+    // separately by the route authorization tests. These are REAL business routes.
+    const routeApp = (userId: string) => {
+        const app = express();
+        app.use(express.json());
+        app.use(mcpApiBase, (req, _res, next) => {
+            Object.assign(req, { mcpUserId: userId });
+            next();
+        });
+        app.use(mcpApiBase, getSignalsRouter, getSignalsPremiumRouter, getReviewSignalsRouter, getSampledSignalsRouter);
+        return app;
+    };
+    const freeApp = routeApp(freeAccount.id);
+    const premiumApp = routeApp(paidUser);
+    const query = (idempotencyKey: string) => ({ idempotencyKey, category: 'SEC', size: 1 });
+
+    const freeRequest = query(randomUUID());
+    const firstFree = await supertest(freeApp).post(mcpApiRoutes.getSignals).send(freeRequest);
+    assert.equal(firstFree.status, 200);
+    assert.deepEqual(firstFree.body, GetSignalsApi_Response_Schema.parse(firstFree.body));
+    assert.equal(firstFree.body.isPremium, false);
+    const replayFree = await supertest(freeApp).post(mcpApiRoutes.getSignals).send(freeRequest);
+    assert.equal(replayFree.status, 200);
+    assert.deepEqual(replayFree.body, firstFree.body);
+
+    const premiumRequest = query(randomUUID());
+    const firstPremium = await supertest(premiumApp).post(mcpApiRoutes.getSignalsPremium).send(premiumRequest);
+    assert.equal(firstPremium.status, 200);
+    assert.deepEqual(firstPremium.body, GetSignalsPremiumApi_Response_Schema.parse(firstPremium.body));
+    assert.equal(firstPremium.body.isPremium, true);
+    const replayPremium = await supertest(premiumApp).post(mcpApiRoutes.getSignalsPremium).send(premiumRequest);
+    assert.deepEqual(replayPremium.body, firstPremium.body);
+
+    const reviewRequest = { ...query(randomUUID()), reviewSessionId: 'new' };
+    const firstReview = await supertest(premiumApp).post(mcpApiRoutes.getReviewSignals).send(reviewRequest);
+    assert.equal(firstReview.status, 200);
+    assert.deepEqual(firstReview.body, GetReviewSignalsApi_Response_Schema.parse(firstReview.body));
+    assert.ok(firstReview.body.reviewSessionId);
+    const replayReview = await supertest(premiumApp).post(mcpApiRoutes.getReviewSignals).send(reviewRequest);
+    assert.equal(replayReview.status, 200);
+    assert.deepEqual(replayReview.body, firstReview.body);
+
+    const sampledRequest = {
+        ...query(randomUUID()),
+        reviewSessionId: firstReview.body.reviewSessionId,
+        mode: 'random',
+        seed: 'contract-replay-integration',
+    };
+    const firstSample = await supertest(premiumApp).post(mcpApiRoutes.getSampledSignals).send(sampledRequest);
+    assert.equal(firstSample.status, 200);
+    assert.deepEqual(firstSample.body, GetSampledSignalsApi_Response_Schema.parse(firstSample.body));
+    assert.equal(firstSample.body.sampling.requestedMode, 'random');
+    const replaySample = await supertest(premiumApp).post(mcpApiRoutes.getSampledSignals).send(sampledRequest);
+    assert.equal(replaySample.status, 200);
+    assert.deepEqual(replaySample.body, firstSample.body);
+
+    for (const wire of [firstFree.body, firstPremium.body, firstReview.body, firstSample.body]) {
+        assert.equal(Object.hasOwn(wire, 'userId'), false);
+        assert.equal(Object.hasOwn(wire, 'issuanceFingerprint'), false);
+        assert.equal(Object.hasOwn(wire, 'shareTokenHash'), false);
+        for (const signal of wire.signals) {
+            assert.equal(Object.hasOwn(signal, 'reporterUserId'), false);
+            assert.equal(Object.hasOwn(signal, 'createdAt'), false);
+        }
+    }
+    const [stored] = await db
+        .select({ issuanceResponse: SignalDeliveries_Table.issuanceResponse })
+        .from(SignalDeliveries_Table)
+        .where(eq(SignalDeliveries_Table.id, firstReview.body.requestId));
+    assert.ok(stored?.issuanceResponse);
+    assert.equal(Object.hasOwn(stored.issuanceResponse, 'sharePath'), false);
 });
 
 test('CI results require current subscription, including after token issuance', async () => {
