@@ -112,7 +112,11 @@
 
 .summaryMetric strong {
     color: #c2fa89;
-    font: 750 30px/1.2 ui-monospace, Menlo, Consolas, monospace;
+    font:
+        750 30px/1.2 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
     font-variant-numeric: tabular-nums;
 }
 
