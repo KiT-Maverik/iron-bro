@@ -376,7 +376,8 @@ export const homePageContent = {
         question: 'You just said everything was free. Then what is with the Premium subscription?',
         stage: 'The orchestra grows louder. Iron Bro leans closer.',
         reply: 'Ah, my curious little one.',
-        exposition: 'The engineering signals are free. But there are stories of an Iron Bro who mastered powers far beyond ordinary code review...',
+        expositionIntro: 'The engineering signals are free.',
+        exposition: 'But there are stories of an Iron Bro who mastered powers far beyond ordinary code review...',
         introduction: 'They say he could...',
         featuredIds: [
             'remain-unseen',
