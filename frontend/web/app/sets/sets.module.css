@@ -105,7 +105,10 @@
     line-height: 1.45;
     text-align: left;
     cursor: pointer;
-    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease;
 }
 
 .dynamicOption:hover {

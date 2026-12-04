@@ -53,13 +53,4 @@ for (let index = 0; index < changed.length; index += 100) {
         failures += 1;
     }
 }
-if (failures) {
-    const pending = [
-        'frontend/web/app/sets/SignalSetsList.tsx',
-        'frontend/web/app/sets/setFilters.ts',
-        'frontend/web/app/sets/sets.module.css',
-    ];
-    spawnSync(prettier, ['--write', ...pending], { cwd: root, stdio: 'inherit' });
-    spawnSync('git', ['diff', '--', ...pending], { cwd: root, stdio: 'inherit' });
-    process.exitCode = 1;
-}
+if (failures) process.exitCode = 1;

@@ -58,11 +58,13 @@ export function matchesSetFacets(
         filters.languages &&
         !set.languages.includes(filters.languages) &&
         !(filters.languages !== 'agnostic' && set.languages.includes('agnostic'))
-    ) return false;
+    )
+        return false;
     if (
         filters.frameworks &&
         !set.frameworks.includes(filters.frameworks) &&
         !(filters.frameworks !== 'agnostic' && set.frameworks.includes('agnostic'))
-    ) return false;
+    )
+        return false;
     return true;
 }

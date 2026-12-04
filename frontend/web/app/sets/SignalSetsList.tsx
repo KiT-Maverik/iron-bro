@@ -70,7 +70,9 @@ export function SignalSetsList({ page, pageSize, kind, filters }: Props) {
     const fullyLoaded = firstFullPage.isSuccess && otherPages.every((result) => result.isSuccess);
     const allSets = [...(firstFullPage.data?.sets ?? []), ...otherPages.flatMap((result) => result.data?.sets ?? [])];
     const matching = fullyLoaded
-        ? allSets.filter((set) => (kind === 'all' || signalSetKind(set.slug) === kind) && matchesSetFacets(set, filters))
+        ? allSets.filter(
+              (set) => (kind === 'all' || signalSetKind(set.slug) === kind) && matchesSetFacets(set, filters),
+          )
         : [];
     const sets = byFilter ? matching.slice((page - 1) * pageSize, page * pageSize) : listing.sets;
     const totalCount = byFilter ? (fullyLoaded ? matching.length : null) : listing.totalCount;
