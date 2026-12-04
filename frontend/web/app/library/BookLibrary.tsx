@@ -78,7 +78,10 @@ export function BookLibrary() {
                                     <Link href={`/library/${encodeURIComponent(book.slug)}`}>{book.title}</Link>
                                 </h2>
                                 <p>{book.authors.join(', ')}</p>
-                                <Link className={styles.action} href={`/sets/${encodeURIComponent(slugsBySetId.get(book.signalSetId) ?? book.signalSetId)}`}>
+                                <Link
+                                    className={styles.action}
+                                    href={`/sets/${encodeURIComponent(slugsBySetId.get(book.signalSetId) ?? book.signalSetId)}`}
+                                >
                                     Explore signal set ↗
                                 </Link>
                             </div>
