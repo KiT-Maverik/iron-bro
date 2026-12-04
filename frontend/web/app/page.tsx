@@ -266,8 +266,10 @@ export default function HomePage() {
                                 if (!item || !('legend' in item) || !item.requiresPremium) return null;
                                 return (
                                     <article className={styles.legendCard} key={item.id}>
-                                        <span className={styles.legendBadge}>PREMIUM USE CASE</span>
-                                        <h3>{item.legend.title}</h3>
+                                        <div className={styles.legendCardHeading}>
+                                            <h3>{item.legend.title}</h3>
+                                            <span className={styles.legendBadge}>PREMIUM USE CASE</span>
+                                        </div>
                                         <p>{item.legend.description}</p>
                                     </article>
                                 );
