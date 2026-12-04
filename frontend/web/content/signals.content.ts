@@ -24,6 +24,7 @@ export const signalsPageContent = {
             description: "Review a signal's rationale, detection guidance, potential remediation and valid exceptions.",
         },
         catalog: 'Signal Catalog',
+        sourceLabels: { human: 'Human', ai: 'AI' },
         loading: 'Loading signal…',
         error: "This signal couldn't be loaded.",
         notFound: "We couldn't find this published signal.",
