@@ -65,7 +65,7 @@ export const homePageContent = {
             steps: [
                 { number: '01', label: 'Copy the prompt' },
                 { number: '02', label: 'Feed it to your agent' },
-                { number: '03', label: 'Let your AI explain' },
+                { number: '03', label: 'Hear why Iron Bro kicks ass' },
             ],
             description: 'Your AI will explain what Iron Bro does, answer your questions, and help you get started.',
         },
