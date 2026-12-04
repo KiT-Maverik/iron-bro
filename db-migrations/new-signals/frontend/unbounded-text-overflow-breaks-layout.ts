@@ -27,11 +27,7 @@ const signal = {
         'Choose the behavior according to the content contract. Preserve full information with normal wrapping and overflow-wrap: anywhere when long tokens must break, and ensure the parent can shrink with appropriate min-width: 0, min-inline-size: 0, or minmax(0, 1fr) where justified. If a compact single-line or multi-line label is genuinely required, apply a coherent truncation or line-clamp strategy with controlled overflow and a reliable keyboard/touch/assistive-technology-accessible way to inspect the full meaningful value. For intentionally scrollable regions, constrain scrolling to the relevant container and maintain discoverability. Avoid globally forcing word-break: break-all or overflow: hidden merely to suppress visible symptoms; test natural text, long tokens, localization, zoom and related interactive controls after changing layout constraints.',
     exceptions:
         'Fixed-format fields with enforced length limits, intentionally scrollable code/log views, data grids with designed overflow, and components already inheriting effective wrapping or truncation policies do not require additional CSS. Content that can be clipped without losing important meaning may be safely truncated; essential labels, identifiers, instructions and interactive controls generally need a usable full-content path. Do not require ellipsis everywhere, truncate semantically important values solely to preserve appearance, or issue a finding without confirming a realistic failure.',
-    supportingPublications: [
-        'mdn-css-overflow-wrap',
-        'mdn-css-wrapping-breaking-text',
-        'mdn-css-text-overflow',
-    ],
+    supportingPublications: ['mdn-css-overflow-wrap', 'mdn-css-wrapping-breaking-text', 'mdn-css-text-overflow'],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

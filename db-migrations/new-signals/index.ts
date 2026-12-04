@@ -8,9 +8,7 @@ import responsiveLayout, {
 import repeatedUntokenizedDesignValues, {
     signalSetSlugs as repeatedUntokenizedDesignValuesSets,
 } from './frontend/repeated-untokenized-design-values.js';
-import textScalingBreaksUI, {
-    signalSetSlugs as textScalingBreaksUISets,
-} from './frontend/text-scaling-breaks-ui.js';
+import textScalingBreaksUI, { signalSetSlugs as textScalingBreaksUISets } from './frontend/text-scaling-breaks-ui.js';
 
 import unboundedTextOverflow, {
     signalSetSlugs as unboundedTextOverflowSets,

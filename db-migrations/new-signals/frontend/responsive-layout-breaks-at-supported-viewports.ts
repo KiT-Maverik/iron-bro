@@ -27,7 +27,11 @@ const signal = {
         'Define supported viewport behavior and content priorities; build fluid layouts with intrinsic sizing, flexible grid/flex constraints, sensible min/max widths, and content-driven breakpoints. For example, use max-width and width: 100% to let a fixed maximum card size shrink, and avoid unnecessary fixed heights for text-bearing controls. Choose rem/em for text-related scaling when appropriate, percentages/fr for fluid sizing, and px where precise local dimensions make sense; no unit guarantees responsiveness without suitable constraints. Often a compact default layout expanded for available space is effective, but retain a desktop-first approach where it meets supported requirements. Use responsive images, container queries, and progressive disclosure when appropriate, and ensure intentional overflow remains discoverable and usable. Test key journeys across representative widths, zoom, localization, and text growth, adding automated viewport regression coverage where it has value.',
     exceptions:
         'Deliberately desktop-only or fixed-size tools, specialized canvases, and constrained embedded interfaces may have an explicitly limited viewport contract. Some dense tables or editors reasonably scroll horizontally within a bounded region. An otherwise usable responsive interface need not be rewritten to mobile-first media queries or have every px declaration replaced with rem/em solely for style consistency. Test actual reflow, readability, and supported user preferences rather than enforcing a blanket ban on fixed sizes or pixels.',
-    supportingPublications: ['mdn-learn-responsive-web-design', 'mdn-css-length-units', 'w3c-wcag22-reflow-understanding'],
+    supportingPublications: [
+        'mdn-learn-responsive-web-design',
+        'mdn-css-length-units',
+        'w3c-wcag22-reflow-understanding',
+    ],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

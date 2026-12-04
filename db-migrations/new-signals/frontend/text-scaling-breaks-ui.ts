@@ -27,10 +27,7 @@ const signal = {
         'Prefer typography based on the user’s root font-size using rem/em or an equivalent accessible design-system scale, and avoid unnecessarily overriding the root baseline. Allow text-bearing components to grow, wrap, and reflow; use appropriate unitless line-height, intrinsic sizing, and flexible min/max constraints rather than fixed heights that clip larger text. When using viewport-dependent or fluid font sizing, include accessible font-relative bounds and verify that text can still grow. Retest text-only scaling, keyboard/focus access, localization, and supported zoom modes without imposing a blanket migration from px to rem on all CSS declarations.',
     exceptions:
         'CSS pixels are valid for borders, icons, precise decorative sizing, and contextual dimensions; a px declaration does not prove a text-resizing failure. Some essential two-dimensional widgets, user-controlled presentations, and component-specific typographic constraints warrant special treatment, but the actual text-resizing requirement and supported platform behavior still apply. A responsive layout may work at narrow widths while separately failing text enlargement, or vice versa; report the most specific observed root cause, not both signals for one manifestation.',
-    supportingPublications: [
-        'mdn-css-font-size',
-        'w3c-wcag22-resize-text-understanding',
-    ],
+    supportingPublications: ['mdn-css-font-size', 'w3c-wcag22-resize-text-understanding'],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
