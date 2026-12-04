@@ -1047,53 +1047,10 @@
 /* Signal detail: concise navigation and content-first layout. */
 .detailTopLine {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: flex-start;
     gap: 16px 24px;
     margin-bottom: 40px;
-}
-.breadcrumbs {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    min-width: 0;
-    gap: 3px;
-    color: #b2c5b5;
-    font-size: 12px;
-    line-height: 1.7;
-}
-.breadcrumbs a {
-    display: inline-flex;
-    align-items: center;
-    padding: 5px 9px;
-    border-radius: 5px;
-    color: #c2fa89;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background-color 0.15s ease;
-}
-.breadcrumbs a:hover,
-.breadcrumbs a:focus-visible {
-    background: rgba(194, 250, 137, 0.13);
-}
-.breadcrumbs a:focus-visible,
-.publicationItem:focus-visible {
-    outline: 2px solid #c2fa89;
-    outline-offset: 2px;
-}
-.breadcrumbSeparator {
-    color: #74877c;
-    user-select: none;
-}
-.breadcrumbCurrent {
-    min-width: 0;
-    padding: 5px 3px;
-    overflow-wrap: anywhere;
-    color: #e5eee3;
-}
-.breadcrumbCurrent code {
-    color: #c2fa89;
-    font-size: 0.95em;
 }
 .detailOrigin {
     flex: 0 0 auto;
@@ -1249,8 +1206,18 @@ a.publicationItem:focus-visible {
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    .breadcrumbs a,
     a.publicationItem {
         transition: none;
     }
+}
+
+/* Center only the Sourcebook title link, leaving other sidebar navigation unchanged. */
+.publicationItem:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+
+.sourceBookLink a {
+    justify-content: center;
+    text-align: center;
 }

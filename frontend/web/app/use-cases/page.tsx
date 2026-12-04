@@ -35,7 +35,6 @@ export default function UseCasesPage() {
                     <div className={shared.container}>
                         <PageHeader
                             className={styles.heroHeader}
-                            breadcrumbs={[{ text: 'Iron Bro', href: '/' }, { text: 'Use Cases' }]}
                             title={
                                 <>
                                     {content.title.primary} <span>{content.title.accent}</span>

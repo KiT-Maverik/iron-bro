@@ -35,7 +35,6 @@ export default async function QaPage({ searchParams }: PageProps) {
                 <section className={qaStyles.container} id={qaContent.id} aria-label="Questions and Answers">
                     <PageHeader
                         className={qaStyles.pageHeader}
-                        breadcrumbs={[{ text: 'Iron Bro', href: '/' }, { text: 'Questions and Answers' }]}
                         title={
                             <>
                                 {qaContent.title.primary}{' '}<span>{qaContent.title.accent}</span>

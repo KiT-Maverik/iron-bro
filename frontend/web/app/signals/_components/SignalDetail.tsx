@@ -134,21 +134,6 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
     return (
         <article className={styles.detailPage}>
             <div className={styles.detailTopLine}>
-                <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
-                    <Link href={backHref}>{copy.detail.catalog}</Link>
-                    <span className={styles.breadcrumbSeparator} aria-hidden="true">
-                        /
-                    </span>
-                    <Link href={'/signals?category=' + encodeURIComponent(signal.category)}>
-                        {categoryLabel(signal.category)}
-                    </Link>
-                    <span className={styles.breadcrumbSeparator} aria-hidden="true">
-                        /
-                    </span>
-                    <span className={styles.breadcrumbCurrent} aria-current="page">
-                        <code>{signal.code}</code> {signal.name}
-                    </span>
-                </nav>
                 <span className={styles.detailOrigin}>
                     {copy.detail.origin} {copy.detail.sourceLabels[signal.source]}
                 </span>

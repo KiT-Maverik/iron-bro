@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { Breadcrumbs, type BreadcrumbItem } from './Breadcrumbs';
 import { PagePromptControls, type PagePromptLabels } from './PagePromptControls';
 import { PageTitle } from './PageTitle';
 import { PageSubtitle } from './PageSubtitle';
@@ -11,7 +10,6 @@ export { PageSubtitle } from './PageSubtitle';
 type BasePageHeaderProps = {
     title: ReactNode;
     description?: ReactNode;
-    breadcrumbs?: readonly BreadcrumbItem[];
     eyebrow?: ReactNode;
     lead?: ReactNode;
     className?: string;
@@ -29,7 +27,6 @@ type PageHeaderProps = BasePageHeaderProps &
 export function PageHeader({
     title,
     description,
-    breadcrumbs,
     eyebrow,
     lead,
     className,
@@ -49,11 +46,7 @@ export function PageHeader({
 
     return (
         <header className={[styles.root, className].filter(Boolean).join(' ')}>
-            {breadcrumbs?.length ? (
-                <Breadcrumbs items={breadcrumbs} />
-            ) : eyebrow ? (
-                <span className={styles.eyebrow}>{eyebrow}</span>
-            ) : null}
+            {eyebrow && <span className={styles.eyebrow}>{eyebrow}</span>}
             {showPrompt && promptText ? (
                 <div className={styles.withPrompt}>
                     <div className={styles.headingCopy}>{headingContent}</div>

@@ -10,7 +10,6 @@ import { getSiteOrigin } from '../../seo/siteOrigin';
 import { SignalCatalog } from './_components/SignalCatalog';
 import { resolveCatalogPagination, resolveCatalogFilters, catalogSearchQuery } from './_utils/catalog';
 import { signalCategories } from './_utils/categories';
-import { categoryLabel, areaLabel } from './_utils/categoryLabel';
 import siteStyles from '../page.module.css';
 import styles from './signals.module.css';
 
@@ -34,14 +33,6 @@ export default async function SignalsPage({ searchParams }: PageProps) {
     const pagination = resolveCatalogPagination(params);
     const allCategories = params.category === 'all';
     const backQuery = catalogSearchQuery(filters, allCategories, pagination);
-    const breadcrumbLocation = filters.category
-        ? categoryLabel(filters.category)
-        : filters.area
-          ? areaLabel(filters.area)
-          : filters.setId
-            ? 'Signal set'
-            : 'All signals';
-
     let catalog = (
         <SignalCatalog
             filters={filters}
@@ -69,7 +60,6 @@ export default async function SignalsPage({ searchParams }: PageProps) {
                 <div className={siteStyles.container}>
                     <PageHeader
                         className={styles.intro}
-                        breadcrumbs={[{ text: 'Iron Bro Signals Catalog' }, { text: breadcrumbLocation }]}
                         title={
                             <>
                                 {signalsPageContent.catalog.title.primary}{' '}
