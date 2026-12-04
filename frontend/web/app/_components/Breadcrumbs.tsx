@@ -17,7 +17,7 @@ export function Breadcrumbs({ items, label = 'Breadcrumb' }: BreadcrumbsProps) {
         <nav aria-label={label}>
             <ol className={styles.list}>
                 {items.map((item, index) => (
-                    <li className={styles.item} key={index}>
+                    <li className={styles.item} key={`${item.href ?? ''}:${item.text}`}>
                         {index > 0 && (
                             <span className={styles.separator} aria-hidden="true">
                                 /
