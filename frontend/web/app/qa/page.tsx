@@ -2,9 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { qaContent } from '../../content/qa.content';
+import { buildQaAgentPrompt } from '../../content/qaAgentPrompt';
 import { getSiteOrigin } from '../../seo/siteOrigin';
+import { PageHeader } from '../_components/PageHeader';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
-import { CopyQaPromptButton } from './CopyQaPromptButton';
 import styles from '../page.module.css';
 import qaStyles from './qa.module.css';
 
@@ -32,26 +33,32 @@ export default async function QaPage({ searchParams }: PageProps) {
         <div className={styles.site}>
             <SiteHeader />
             <main id={qaContent.topId} className={qaStyles.main}>
-                <section className={qaStyles.container} id={qaContent.id} aria-labelledby={qaContent.titleId}>
-                    <header className={qaStyles.header}>
-                        <nav className={qaStyles.breadcrumbs} aria-label="Breadcrumb">
-                            <Link href="/">Iron Bro</Link>
-                            <span aria-hidden="true">/</span>
-                            <span aria-current="page">Questions and Answers</span>
-                        </nav>
-                        <div className={qaStyles.headerRow}>
-                            <div className={qaStyles.headerText}>
-                                <h1 id={qaContent.titleId} className={[styles.faqHeading, qaStyles.heading].join(' ')}>
-                                    {qaContent.title.primary}{' '}<span>{qaContent.title.accent}</span>
-                                </h1>
-                                <p className={[styles.intro, qaStyles.intro].join(' ')}>
-                                    {qaContent.intro}
-                                    <span className={qaStyles.tagline}>{qaContent.tagline}</span>
-                                </p>
-                            </div>
-                            <CopyQaPromptButton />
-                        </div>
-                    </header>
+                <section className={qaStyles.container} id={qaContent.id} aria-label="Questions and Answers">
+                    <PageHeader
+                        className={qaStyles.pageHeader}
+                        breadcrumbs={[{ text: 'Iron Bro', href: '/' }, { text: 'Questions and Answers' }]}
+                        title={
+                            <>
+                                {qaContent.title.primary}{' '}<span>{qaContent.title.accent}</span>
+                            </>
+                        }
+                        description={
+                            <>
+                                {qaContent.intro}
+                                <span className={qaStyles.tagline}>{qaContent.tagline}</span>
+                            </>
+                        }
+                        descriptionClassName={qaStyles.subtitle}
+                        showPrompt
+                        promptText={buildQaAgentPrompt()}
+                        promptLabels={{
+                            noteLine1: "Don't want to read?",
+                            noteLine2: 'You talk with your agent',
+                            previewTitle: 'Iron Bro Q&A prompt',
+                            previewDescription: 'This prompt includes the full current Q&A reference for your agent.',
+                            promptTextLabel: 'Iron Bro Q&A prompt text',
+                        }}
+                    />
                     <div className={qaStyles.layout}>
                         <aside className={qaStyles.sidebar}>
                             <h2>Categories</h2>
