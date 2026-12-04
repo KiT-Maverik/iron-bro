@@ -831,6 +831,7 @@ button.primary {
 }
 .legendIntroduction .legendStage { color: #82988c; font-size: 13px; font-style: italic; }
 .legendIntroduction .legendReply { margin-top: 25px; font-size: 19px; font-weight: 700; color: #ecf3e9; }
+.legendIntroduction .legendStoryLine { max-width: none; white-space: nowrap; }
 .legendIntroduction h3 { margin: 30px 0 0; color: var(--accent); font-size: 22px; }
 .legendCards {
     display: grid;
@@ -1232,6 +1233,7 @@ button.primary {
     .useCasesPreview { padding: 72px 0 80px; }
     .useCasesPreviewCards { grid-template-columns: 1fr; }
     .useCasesPreviewIntro { white-space: normal; }
+    .legendIntroduction .legendStoryLine { white-space: normal; }
     .legendCards { grid-template-columns: 1fr; }
     .premiumLegend { padding: 72px 0 82px; }
     .privacy {
