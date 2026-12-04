@@ -43,5 +43,19 @@ test('listSignals supports set-only and category/set intersection without passin
     );
     await listSignals({ area: 'mcp' }, { baseUrl: 'https://api.example.com', fetcher: fake });
     assert.equal(requests[2], 'https://api.example.com/api/visitor/signals?area=mcp&limit=20');
-    assert.throws(() => listSignals({}, { baseUrl: 'https://api.example.com', fetcher: fake }));
+    await listSignals({}, { baseUrl: 'https://api.example.com', fetcher: fake });
+    assert.equal(requests[3], 'https://api.example.com/api/visitor/signals?limit=20');
+});
+
+test('listSignals serializes selected technology facets without inventing All filters', async () => {
+    const requests: string[] = [];
+    const fake: typeof fetch = async (url) => {
+        requests.push(String(url));
+        return new Response(JSON.stringify({ signals: [], nextCursor: null }), { status: 200 });
+    };
+    const options = { baseUrl: 'https://api.example.com', fetcher: fake };
+    await listSignals({ category: 'AIE', languages: 'typescript', frameworks: 'react', tools: 'eslint' }, options);
+    await listSignals({ category: 'AIE' }, options);
+    assert.ok(requests[0].includes('languages=typescript&frameworks=react&tools=eslint'));
+    assert.equal(requests[1], 'https://api.example.com/api/visitor/signals?category=AIE&limit=20');
 });
