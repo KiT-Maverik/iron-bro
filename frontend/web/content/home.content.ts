@@ -388,8 +388,8 @@ export const homePageContent = {
             'ci-review-results',
         ],
         questionAtEnd: 'Is it possible to learn this power?',
-        answer: 'Of course.',
-        punchline: "It's ten bucks a month.",
+        answer: 'Of course',
+        punchline: "It's ten bucks a month",
         action: { label: 'The Highground', href: '/reviews/login' },
     },
     footer: {
