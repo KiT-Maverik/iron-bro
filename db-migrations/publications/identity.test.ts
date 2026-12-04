@@ -126,6 +126,28 @@ test('independent editions and opposite refactoring techniques are not duplicate
     );
 });
 
+test('the same author can publish multiple independent works', () => {
+    assert.deepEqual(
+        findPublicationIdentityCollisions([
+            {
+                slug: 'first',
+                type: 'article',
+                title: 'Avoiding cache stampedes',
+                url: 'https://blog.example.org/cache-stampedes',
+                authors: ['A. Engineer'],
+            },
+            {
+                slug: 'second',
+                type: 'article',
+                title: 'Designing retry strategies',
+                url: 'https://blog.example.org/retry-strategies',
+                authors: ['A. Engineer'],
+            },
+        ]),
+        [],
+    );
+});
+
 test('identical ISBNs from different retailers point to the same book', () => {
     assert.deepEqual(
         findPublicationIdentityCollisions([
