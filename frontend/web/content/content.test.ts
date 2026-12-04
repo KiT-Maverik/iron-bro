@@ -241,8 +241,20 @@ test('landing cases have complete, independent copy and explicit links to their 
 
     assert.equal(freePreviews.length, 3);
     assert.equal(premiumLegends.length, 6);
-    assert.deepEqual(homePageContent.useCases.featuredIds, freePreviews.map((item) => item.id));
-    assert.deepEqual(homePageContent.premiumLegend.featuredIds, premiumLegends.map((item) => item.id));
+    assert.deepEqual(homePageContent.useCases.featuredIds, freePreviews.map((item) => item.useCaseId));
+    // Existing home/agent JSON IDs continue to refer to detailed use cases, not marketing cards.
+    assert.deepEqual(homePageContent.premiumLegend.featuredIds, [
+        'remain-unseen',
+        'remember-every-project',
+        'exploratory-review',
+        'private-signal-arsenal',
+        'private-review-history',
+        'ci-review-results',
+    ]);
+    assert.deepEqual(
+        homePageContent.premiumLegend.featuredIds,
+        premiumLegends.map((item) => item.useCaseId),
+    );
     assert.equal(new Set(landing.map((item) => item.id)).size, 9);
     assert.equal(new Set(linkedIds).size, 9);
     assert.equal(useCasesContent.items.filter((item) => !linkedIds.includes(item.id)).length, 4);
