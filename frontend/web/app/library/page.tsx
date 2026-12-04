@@ -4,6 +4,7 @@ import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { createApiQueryClient } from '@iron-bro/api-hooks/query-client';
 import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
+import { PageHeader } from '../_components/PageHeader';
 import { getSiteOrigin } from '../../seo/siteOrigin';
 import { browserMocksEnabled, serverCatalogOptions } from '../../seo/serverCatalog';
 import { BookLibrary } from './BookLibrary';
@@ -30,11 +31,12 @@ export default async function LibraryPage() {
             <SiteHeader />
             <main className={styles.main}>
                 <div className={siteStyles.container}>
-                    <header className={styles.intro}>
-                        <span className={styles.eyebrow}>ENGINEERING INTELLIGENCE / LIBRARY</span>
-                        <h1>Engineering <span>Library.</span></h1>
-                        <p>Explore the books that inform the signal catalog, with their own curated code-review sets.</p>
-                    </header>
+                    <PageHeader
+                        className={styles.intro}
+                        eyebrow="ENGINEERING INTELLIGENCE / LIBRARY"
+                        title={<>Engineering <span>Library.</span></>}
+                        description="Explore the books that inform the signal catalog, with their own curated code-review sets."
+                    />
                     {library}
                 </div>
             </main>
