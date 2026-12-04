@@ -37,7 +37,7 @@ export const qaContent = {
             id: 'free-and-premium',
             index: '04',
             question: 'Is Iron Bro free? Why pay?',
-            answer: 'The core workflow is intended to be free. Premium is planned for people who want to support the project, say thanks, or use additional batches without the Free reporting gate. No paid checkout or price is available yet.',
+            answer: 'The engineering signal catalog and Free review workflow cost $0. Premium is priced at $10/month and adds optional reporting, Review Profiles, private Signal Sets, smart sampling, private review history and statistics, review comparisons, and CI results integration. Access to Premium tools requires an active subscription.',
         },
         {
             id: 'reporting-required',
