@@ -175,6 +175,126 @@
     }
 }
 
+
+.headerRow {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 28px;
+}
+
+.headerText {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.header .heading {
+    margin: 0 0 16px;
+    font-size: clamp(2.25rem, 4.1vw, 3.7rem);
+    letter-spacing: -0.055em;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.header .intro {
+    max-width: 690px;
+    margin: 0;
+}
+
+.tagline {
+    display: block;
+    margin-top: 4px;
+}
+
+.copyAction {
+    display: flex;
+    flex: 0 0 230px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding-top: 4px;
+}
+
+.copyButton {
+    cursor: pointer;
+    min-height: 52px;
+    padding: 12px 18px;
+    border: 1px solid #358957;
+    border-radius: 9px;
+    background: #19663e;
+    color: #fff;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 650;
+    transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.copyButton:hover {
+    background: #218050;
+    border-color: #53b174;
+}
+
+.copyButton:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.copyNote {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.79rem;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.copyStatus {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--accent);
+    text-align: center;
+}
+
+.copyFallback {
+    display: grid;
+    gap: 8px;
+}
+
+.copyFallback p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
+.copyFallback textarea {
+    width: 100%;
+    min-height: 112px;
+    padding: 8px;
+    resize: vertical;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: inherit;
+    font-size: 0.8rem;
+}
+
+@media (max-width: 1050px) {
+    .headerRow {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .copyAction {
+        flex: 0 1 auto;
+        width: min(300px, 100%);
+    }
+}
+
+@media (max-width: 620px) {
+    .header .heading {
+        white-space: normal;
+    }
+}
+
 @media (max-width: 800px) {
     .main {
         padding: 40px 20px 64px;
@@ -192,7 +312,8 @@
 
 @media (prefers-reduced-motion: reduce) {
     .item::details-content,
-    .indicator::after {
+    .indicator::after,
+    .copyButton {
         transition: none;
     }
 }
