@@ -77,7 +77,9 @@ export default async function SetsPage({ searchParams }: Props) {
                             </>
                         }
                     />
-                    <SignalSetsDirectory filters={filters} pageSize={pageSize}>{listing}</SignalSetsDirectory>
+                    <SignalSetsDirectory key={JSON.stringify(filters)} filters={filters} pageSize={pageSize}>
+                        {listing}
+                    </SignalSetsDirectory>
                 </div>
             </main>
             <SiteFooter />

@@ -43,13 +43,16 @@ export function SignalSetsList({ page, pageSize, filters }: Props) {
     } = useListSignalSets({ placeholderData: keepPreviousData }, { limit: pageSize, page, ...filters });
 
     const totalPages = totalCount === null ? null : Math.ceil(totalCount / pageSize);
+    const { type, category, area, languages, frameworks } = filters;
     const pageUrl = useCallback(
         (nextPage: number, nextPageSize: PaginationPageSize = pageSize) => {
             const params = new URLSearchParams({ page: String(nextPage), pageSize: String(nextPageSize) });
-            for (const [key, value] of Object.entries(filters)) if (value !== undefined) params.set(key, value);
+            for (const [key, value] of Object.entries({ type, category, area, languages, frameworks })) {
+                if (value !== undefined) params.set(key, value);
+            }
             return '/sets?' + params;
         },
-        [pageSize, filters.type, filters.category, filters.area, filters.languages, filters.frameworks],
+        [pageSize, type, category, area, languages, frameworks],
     );
 
     useEffect(() => {

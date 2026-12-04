@@ -270,7 +270,7 @@ export const homePageContent = {
                 sets: {
                     method: 'GET',
                     path: '/api/visitor/sets',
-                    description: 'Curated cross-category signal sets; returns id and name.',
+                    description: 'Curated signal sets, filterable by type, category, review area, language and framework; returns IDs, slugs, types and names.'
                 },
                 reporters: {
                     list: {

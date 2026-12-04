@@ -28,9 +28,16 @@ export const publicQueryOptions = {
     sets: (options?: PublicApiOptions, input: ListSignalSets_Input = {}) => {
         const pagination = ListSignalSets_Input_Schema.parse(input);
         return {
-            queryKey: ['listSignalSets', pagination.limit, pagination.page ?? 1,
-                pagination.type ?? null, pagination.category ?? null, pagination.area ?? null,
-                pagination.languages ?? null, pagination.frameworks ?? null] as const,
+            queryKey: [
+                'listSignalSets',
+                pagination.limit,
+                pagination.page ?? 1,
+                pagination.type ?? null,
+                pagination.category ?? null,
+                pagination.area ?? null,
+                pagination.languages ?? null,
+                pagination.frameworks ?? null,
+            ] as const,
             queryFn: () => listSignalSets(options, pagination),
         };
     },

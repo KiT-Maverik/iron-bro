@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import type { PaginationPageSize } from '@iron-bro/contracts/api';
 import { catalogFacetOptions } from '@iron-bro/contracts/api';
@@ -55,19 +55,14 @@ export function SignalSetsDirectory({
         category: filters.category, area: filters.area, languages: filters.languages, frameworks: filters.frameworks,
     });
 
-    useEffect(() => {
-        setSelectedType(filters.type ?? null);
-        setDraft({
-            category: filters.category, area: filters.area,
-            languages: filters.languages, frameworks: filters.frameworks,
-        });
-    }, [filters.type, filters.category, filters.area, filters.languages, filters.frameworks]);
-
     const hasActiveFilters = Boolean(
         filters.type || filters.category || filters.area || filters.languages || filters.frameworks,
     );
-    const isDirty = selectedType !== (filters.type ?? null) ||
-        (['category', 'area', 'languages', 'frameworks'] as const).some((key) => (draft[key] || undefined) !== filters[key]);
+    const isDirty =
+        selectedType !== (filters.type ?? null) ||
+        (['category', 'area', 'languages', 'frameworks'] as const).some(
+            (key) => (draft[key] || undefined) !== filters[key],
+        );
 
     function navigate(type: SignalSetType | null, facets: FacetDraft) {
         const params = new URLSearchParams({ page: '1', pageSize: String(pageSize) });
