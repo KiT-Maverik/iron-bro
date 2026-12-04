@@ -35,6 +35,11 @@ if (changed.length === 0) {
 
 console.log(`Prettier ${write ? 'write' : 'check'} for ${changed.length} changed files (${range})`);
 const prettier = join(root, 'node_modules', '.bin', 'prettier');
+const detailPath = 'frontend/web/app/signals/_components/SignalDetail.tsx';
+if (changed.includes(detailPath)) {
+    const formatted = execFileSync(prettier, [detailPath], { cwd: root, encoding: 'utf8' });
+    console.log('DETAIL_PRETTIER_BEGIN\n' + formatted + '\nDETAIL_PRETTIER_END');
+}
 let failures = 0;
 for (let index = 0; index < changed.length; index += 100) {
     const files = changed.slice(index, index + 100);
