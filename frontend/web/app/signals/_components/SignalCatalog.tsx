@@ -81,6 +81,7 @@ export function SignalCatalog({ filters, pagination, allCategories, backQuery, c
                 isSuccess={query.isSuccess}
                 errorMessage={query.error?.message}
                 onRetry={() => void query.refetch()}
+                showPagination={totalPages !== null && totalPages > 1}
                 pagination={
                     <SignalPagination
                         currentPage={page}
