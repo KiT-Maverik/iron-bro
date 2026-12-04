@@ -6,6 +6,7 @@ import { keepPreviousData } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useListSignalSets } from '@iron-bro/api-hooks/endpoints/visitor';
 import type { PaginationPageSize } from '@iron-bro/contracts/api';
+import type { SignalSetDirectoryFilters } from './setTypes';
 import { SignalPagination } from '../signals/_components/SignalPagination';
 import { categoryLabel, areaLabel } from '../signals/_utils/categoryLabel';
 import styles from '../signals/signals.module.css';
@@ -14,6 +15,7 @@ import setStyles from './sets.module.css';
 type Props = {
     page: number;
     pageSize: PaginationPageSize;
+    filters: SignalSetDirectoryFilters;
 };
 
 function CoverageFacet({ label, values }: { label: string; values: readonly string[] }) {
@@ -32,19 +34,25 @@ function CoverageFacet({ label, values }: { label: string; values: readonly stri
 }
 
 /** Bounded directory: the URL controls pages and each card links to its set detail. */
-export function SignalSetsList({ page, pageSize }: Props) {
+export function SignalSetsList({ page, pageSize, filters }: Props) {
     const router = useRouter();
     const {
         sets,
         totalCount,
         listSignalSets: query,
-    } = useListSignalSets({ placeholderData: keepPreviousData }, { limit: pageSize, page });
+    } = useListSignalSets({ placeholderData: keepPreviousData }, { limit: pageSize, page, ...filters });
 
     const totalPages = totalCount === null ? null : Math.ceil(totalCount / pageSize);
+    const { type, category, area, languages, frameworks } = filters;
     const pageUrl = useCallback(
-        (nextPage: number, nextPageSize: PaginationPageSize = pageSize) =>
-            '/sets?' + new URLSearchParams({ page: String(nextPage), pageSize: String(nextPageSize) }),
-        [pageSize],
+        (nextPage: number, nextPageSize: PaginationPageSize = pageSize) => {
+            const params = new URLSearchParams({ page: String(nextPage), pageSize: String(nextPageSize) });
+            for (const [key, value] of Object.entries({ type, category, area, languages, frameworks })) {
+                if (value !== undefined) params.set(key, value);
+            }
+            return '/sets?' + params;
+        },
+        [pageSize, type, category, area, languages, frameworks],
     );
 
     useEffect(() => {
@@ -69,10 +77,15 @@ export function SignalSetsList({ page, pageSize }: Props) {
                 </button>
             </div>
         );
+    const hasActiveFilters = Object.values(filters).some((value) => value !== undefined);
     if (!sets.length)
         return (
             <p className={styles.state} role="status">
-                {totalCount ? 'No signal sets on this page.' : 'No curated sets have been published yet.'}
+                {totalCount
+                    ? 'No signal sets on this page.'
+                    : hasActiveFilters
+                      ? 'No signal sets match these filters.'
+                      : 'No curated sets have been published yet.'}
             </p>
         );
 

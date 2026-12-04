@@ -11,7 +11,7 @@ listSetsRouter.get(
     async (req: Request, res: Response) => {
         const input = ListSignalSets_Input_Schema.safeParse(req.query);
         if (!input.success) {
-            res.status(400).json({ code: 'INVALID_ARGUMENTS', message: 'Invalid signal set pagination' });
+            res.status(400).json({ code: 'INVALID_ARGUMENTS', message: 'Invalid signal set filters or pagination' });
             return;
         }
         try {

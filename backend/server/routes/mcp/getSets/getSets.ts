@@ -8,5 +8,5 @@ export const getSetsRouter = createMcpRoute(
     mcpApiRoutes.getSets,
     GetSetsApi_Request_Schema,
     GetSetsApi_Response_Schema,
-    async () => listAllSignalSets(),
+    async (input) => listAllSignalSets(input),
 );

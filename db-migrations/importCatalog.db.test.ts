@@ -11,6 +11,8 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from '../shared/db/src/tables/index.restricted.js';
 import { importReviewedCatalog } from './importCatalog.js';
 import { publicationSeeds } from './publications/index.js';
+import { signalSetTypeBySlug } from './setTypeAssignments.js';
+
 import { requiredDrizzleTableNames, verifyDatabaseTables } from '../shared/db/scripts/verifyDatabaseTables.js';
 
 const connectionString = process.env.IRON_BRO_TEST_DATABASE_URL;
@@ -21,6 +23,10 @@ const bootstrapSql = readFileSync(
 );
 const verifySql = readFileSync(new URL('../shared/db/scripts/verifyDatabaseReady.sql', import.meta.url), 'utf8');
 const preflightSql = readFileSync(new URL('../shared/db/scripts/assertFreshDatabase.sql', import.meta.url), 'utf8');
+const migrateSetTypeSql = readFileSync(
+    new URL('../shared/db/scripts/migrateSignalSetType.sql', import.meta.url),
+    'utf8',
+);
 
 function generateActualSchema(): string[] {
     const output = mkdtempSync(join(tmpdir(), 'iron-bro-catalog-drizzle-'));
@@ -209,6 +215,60 @@ test(
             );
             await client.query('SET search_path TO "' + tempSchema + '", public');
             await client.query('DROP SCHEMA "' + partialSchema + '" CASCADE');
+
+            // Simulate a PRE-upgrade populated schema, including one book-linked set.
+            // Verify readiness rejects it before applying the explicit forward migration.
+            await client.query('ALTER TABLE signal_sets DROP COLUMN type');
+            await assert.rejects(verifyDatabaseTables(client), /signal_sets.type/);
+            await assert.rejects(client.query(verifySql), /signal_sets.type/);
+            const [legacyBookSet] = (
+                await client.query<{ id: string }>(
+                    "INSERT INTO signal_sets (slug,name) VALUES ('legacy-book-set','Legacy book set') RETURNING id",
+                )
+            ).rows;
+            await client.query(
+                "INSERT INTO signal_sets (slug,name) VALUES ('legacy-unclassified-set','Legacy unclassified set')",
+            );
+            await client.query(
+                "INSERT INTO books (slug,title,description,authors,signal_set_id) VALUES ('legacy-book','Legacy book','Legacy source',ARRAY['Fixture Author']::text[],$1)",
+                [legacyBookSet!.id],
+            );
+            await client.query(migrateSetTypeSql);
+            await client.query(migrateSetTypeSql); // Upgrading twice must preserve the same classifications.
+            const migrated = await client.query<{ slug: string; type: string }>(
+                "SELECT slug,type FROM signal_sets WHERE slug LIKE 'legacy-%' ORDER BY slug",
+            );
+            assert.deepEqual(migrated.rows, [
+                { slug: 'legacy-book-set', type: 'book' },
+                { slug: 'legacy-unclassified-set', type: 'other' },
+            ]);
+            const migrationCheck = await client.query<{
+                not_null: boolean;
+                has_default: boolean;
+                check_validated: boolean;
+            }>(`
+                SELECT a.attnotnull AS not_null,
+                       pg_get_expr(d.adbin, d.adrelid) = '''other''::text' AS has_default,
+                       EXISTS (
+                           SELECT 1 FROM pg_constraint c
+                           WHERE c.conrelid = 'signal_sets'::regclass
+                             AND c.conname = 'signal_sets_type_valid'
+                             AND c.contype = 'c' AND c.convalidated
+                       ) AS check_validated
+                FROM pg_attribute a
+                LEFT JOIN pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum
+                WHERE a.attrelid = 'signal_sets'::regclass AND a.attname = 'type'
+            `);
+            assert.deepEqual(migrationCheck.rows, [{ not_null: true, has_default: true, check_validated: true }]);
+            await assert.rejects(
+                client.query("UPDATE signal_sets SET type = 'invalid' WHERE slug = 'legacy-unclassified-set'"),
+                /signal_sets_type_valid/,
+            );
+            await verifyDatabaseTables(client);
+            await client.query(verifySql);
+            await client.query("DELETE FROM books WHERE slug = 'legacy-book'");
+            await client.query("DELETE FROM signal_sets WHERE slug LIKE 'legacy-%'");
+
             const db = drizzle(client, { schema });
             const resolved = await importReviewedCatalog(db);
             assert.equal(Object.keys(resolved).length, 57);
@@ -223,6 +283,16 @@ test(
                 String(publicationSeeds.length),
                 'trusted bootstrap materializes every canonical publication before any reviewed signal',
             );
+            const editorialTypes = async () => {
+                const saved = await client.query<{ slug: string; type: string }>(
+                    'SELECT slug,type FROM signal_sets ORDER BY slug',
+                );
+                assert.deepEqual(
+                    Object.fromEntries(saved.rows.map((row) => [row.slug, row.type])),
+                    signalSetTypeBySlug,
+                );
+            };
+            await editorialTypes();
             const before = resolved['clean-code-1e'];
 
             // A proposal can create the publication first; editorial import must
@@ -265,6 +335,7 @@ test(
             ];
             await importReviewedCatalog(db, reviewed, publications);
             const after = await importReviewedCatalog(db, reviewed, publications);
+            await editorialTypes(); // Re-import must preserve every curated classification.
             const sources = await client.query<{ slug: string; signal_slug: string; type: string }>(
                 'SELECT p.slug, s.slug AS signal_slug, p.type FROM signal_publications sp ' +
                     'JOIN publications p ON p.id = sp.publication_id ' +
@@ -556,6 +627,128 @@ test(
                 're-importing a signal without publications removes stale links',
             );
             assert.equal(remainingLinks.rows.filter((row) => row.slug === 'cross-source-sample').length, 2);
+
+            // Exercise the actual REST and MCP SQL service functions against real
+            // PostgreSQL memberships, not mocked query responses.
+            // Dynamic import preserves the backend package's ESM-only dependencies
+            // when this catalog test is run from the root CommonJS package.
+            const { listSignalSets, listAllSignalSets } =
+                await import('../backend/server/services/sets/set.service.js');
+            const suffix = randomUUID().replaceAll('-', '');
+            const fixtureSignal = async (
+                label: string,
+                category: 'ARC' | 'SEC',
+                areas: ['backend'] | ['frontend'],
+                languages: ['typescript'] | ['javascript'] | ['agnostic'],
+                frameworks: ['react'] | ['vue'] | ['agnostic'],
+            ) => {
+                const [saved] = await db
+                    .insert(schema.Signals_Table)
+                    .values({
+                        slug: `set-filter-${label}-${suffix}`,
+                        name: `Set filter fixture ${label}`,
+                        summary: 'PostgreSQL set directory intersection fixture',
+                        source: 'human',
+                        category,
+                        areas,
+                        languages,
+                        frameworks,
+                        problem: 'Test independent membership facets',
+                        consequences: 'Incorrect filtered sets',
+                        detection: 'Execute the correlated EXISTS',
+                        remediation: 'Require same-signal intersection',
+                        exceptions: 'No exception for fixture',
+                        reporter: null,
+                    })
+                    .returning({ id: schema.Signals_Table.id });
+                assert.ok(saved);
+                return saved.id;
+            };
+            const backendVue = await fixtureSignal('backend-vue', 'ARC', ['backend'], ['typescript'], ['vue']);
+            const frontendReact = await fixtureSignal('frontend-react', 'SEC', ['frontend'], ['javascript'], ['react']);
+            const matching = await fixtureSignal('matching', 'ARC', ['backend'], ['typescript'], ['react']);
+            const universal = await fixtureSignal('universal', 'ARC', ['backend'], ['agnostic'], ['agnostic']);
+            const names = [
+                'A Different members',
+                'B Exact match',
+                'C Agnostic match',
+                'D Second exact match',
+                'E Third exact match',
+                'F Fourth exact match',
+                'G Empty set',
+            ];
+            const fixtures = await db
+                .insert(schema.SignalSets_Table)
+                .values(
+                    names.map((name, index) => ({
+                        slug: `set-filter-${index}-${suffix}`,
+                        name,
+                        type: 'dynamic' as const,
+                    })),
+                )
+                .returning({ id: schema.SignalSets_Table.id });
+            assert.equal(fixtures.length, 7);
+            const membership = (setIndex: number, signalId: string) => ({
+                setId: fixtures[setIndex]!.id,
+                signalId,
+            });
+            await db
+                .insert(schema.SignalSetMembers_Table)
+                .values([
+                    membership(0, backendVue),
+                    membership(0, frontendReact),
+                    membership(1, matching),
+                    membership(2, universal),
+                    membership(3, matching),
+                    membership(4, matching),
+                    membership(5, matching),
+                ]);
+            const requested = {
+                type: 'dynamic' as const,
+                category: 'ARC' as const,
+                area: 'backend' as const,
+                languages: 'typescript',
+                frameworks: 'react',
+            };
+            const firstPage = await listSignalSets({ ...requested, limit: 4, page: 1 }, db);
+            assert.equal(firstPage.totalCount, 5, 'COUNT must use filtered set membership');
+            assert.deepEqual(
+                firstPage.sets.map((set) => set.name),
+                names.slice(1, 5),
+                'different signals satisfying separate facets must NOT produce a match',
+            );
+            const secondPage = await listSignalSets({ ...requested, limit: 4, page: 2 }, db);
+            assert.equal(secondPage.totalCount, 5);
+            assert.deepEqual(
+                secondPage.sets.map((set) => set.name),
+                [names[5]],
+            );
+            assert.equal(firstPage.sets[0]!.signalCount, 1, 'metadata uses actual membership');
+            const allMatches = await listAllSignalSets(requested, db);
+            assert.deepEqual(
+                allMatches.sets.map((set) => set.name),
+                names.slice(1, 6),
+            );
+            const agnosticOnly = await listSignalSets(
+                { type: 'dynamic', languages: 'agnostic', frameworks: 'agnostic', limit: 4 },
+                db,
+            );
+            assert.deepEqual(
+                agnosticOnly.sets.map((set) => set.name),
+                [names[2]],
+            );
+            const agnosticMcp = await listAllSignalSets(
+                { type: 'dynamic', languages: 'agnostic', frameworks: 'agnostic' },
+                db,
+            );
+            assert.deepEqual(
+                agnosticMcp.sets.map((set) => set.name),
+                [names[2]],
+            );
+            const typeOnly = await listSignalSets({ type: 'dynamic', limit: 4 }, db);
+            assert.equal(typeOnly.totalCount, 7, 'set type filtering includes empty and mismatching sets');
+            assert.equal((await listAllSignalSets({ type: 'dynamic' }, db)).sets.length, 7);
+            assert.equal((await listSignalSets({ type: 'book', limit: 4 }, db)).totalCount, 21);
         } finally {
             await client.query('ROLLBACK').catch(() => undefined);
             await client.query('SET search_path TO public').catch(() => undefined);

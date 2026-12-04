@@ -53,6 +53,7 @@ import type {
     CreateReviewCiTokenApi_Request,
     RevokeReviewCiTokenApi_Request,
     CreateWebLoginCodeApi_Request,
+    GetSetsApi_Request,
     GetSignalsApi_Request,
     GetSignalsPremiumApi_Request,
     ReportApi_Request,
@@ -67,8 +68,8 @@ import { mcpApiRoutes } from './routes';
 export { McpApiError } from './client';
 export type { McpApiContext } from './client';
 export { mcpApiBase, mcpApiRoutes } from './routes';
-export const getSets = (context: McpApiContext) =>
-    postMcpApi(context, mcpApiRoutes.getSets, GetSetsApi_Request_Schema.parse({}), GetSetsApi_Response_Schema);
+export const getSets = (context: McpApiContext, input: GetSetsApi_Request = {}) =>
+    postMcpApi(context, mcpApiRoutes.getSets, GetSetsApi_Request_Schema.parse(input), GetSetsApi_Response_Schema);
 export const getSignals = (input: GetSignalsApi_Request, context: McpApiContext) =>
     postMcpApi(
         context,
