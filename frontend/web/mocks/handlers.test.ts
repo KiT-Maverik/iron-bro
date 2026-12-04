@@ -75,8 +75,7 @@ test('full signal details work without starting Express or PostgreSQL', async ()
     assert.equal(signal.slug, sample.slug);
     assert.equal((await getSignal({ id: sample.slug }, options)).id, sample.id);
     GetSignal_Output_Schema.parse(signal);
-    assert.equal(signal.statistics.available, false);
-    assert.deepEqual(signal.statistics.delivery, {});
+    assert.equal(signal.statistics, null);
 });
 
 test('invalid categories and missing signals return the same API errors', async () => {
