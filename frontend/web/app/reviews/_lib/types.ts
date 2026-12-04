@@ -1,9 +1,5 @@
-import type {
-    WebReview,
-    GetReviewProfiles_Output,
-    GetPrivateSets_Output,
-} from '@iron-bro/contracts/api';
-import type { GetReviewSession_Output } from '@iron-bro/contracts/mcp';
+import type { WebReview } from '@iron-bro/contracts/api';
+import type { GetReviewSession_Output, GetReviewProfiles_Output, GetPrivateSets_Output } from '@iron-bro/contracts/mcp';
 
 // UI aliases preserve existing component imports without duplicating wire DTOs.
 export type ReviewSummary = GetReviewSession_Output['review'];

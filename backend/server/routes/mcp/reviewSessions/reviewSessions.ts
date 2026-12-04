@@ -7,7 +7,7 @@ import {
     GetReviewSessionApi_Response_Schema,
     CompleteReviewSessionApi_Response_Schema,
 } from '@iron-bro/contracts/api';
-import { deliverSignals } from '../../../services/mcp/mcp.service.js';
+import { deliverReviewSignals } from '../../../services/mcp/mcp.service.js';
 import { getReviewSession, completeReviewSession } from '../../../services/mcp/reviewSession.service.js';
 import { createMcpRoute } from '../createMcpRoute.js';
 import { db } from '../../../lib/postgres.js';
@@ -33,7 +33,7 @@ export const getReviewSignalsRouter = createMcpRoute(
     GetReviewSignalsApi_Request_Schema,
     GetReviewSignalsApi_Response_Schema,
     async ({ reviewSessionId, ...filters }, userId) =>
-        deliverSignals(filters, userId, await isAccountPremium(userId), reviewSessionId),
+        deliverReviewSignals(filters, userId, await isAccountPremium(userId), reviewSessionId),
 );
 export const getReviewSessionRouter = createMcpRoute(
     mcpApiRoutes.getReviewSession,
