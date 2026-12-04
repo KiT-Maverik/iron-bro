@@ -256,7 +256,8 @@ export default function HomePage() {
                             <h2 id={content.premiumLegend.titleId}>“{content.premiumLegend.question}”</h2>
                             <p className={styles.legendStage}>{content.premiumLegend.stage}</p>
                             <p className={styles.legendReply}>{content.premiumLegend.reply}</p>
-                            <p>{content.premiumLegend.exposition}</p>
+                            <p>{content.premiumLegend.expositionIntro}</p>
+                            <p className={styles.legendStoryLine}>{content.premiumLegend.exposition}</p>
                             <h3>{content.premiumLegend.introduction}</h3>
                         </div>
 
