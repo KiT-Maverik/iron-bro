@@ -12,8 +12,9 @@ export const qaContent = {
     topId: 'top',
     titleId: 'faq-title',
     eyebrow: 'Iron Bro / Questions and Answers',
-    title: { primary: 'Questions', accent: 'worth asking.' },
-    intro: 'How Iron Bro works, what makes it different, and where its responsibilities end. Engineering deserves more than a sales pitch.',
+    title: { primary: 'Questions', accent: 'worth asking' },
+    intro: 'How Iron Bro works, what makes it different, and where its responsibilities end.',
+    tagline: 'Engineering deserves more than a sales pitch.',
     categories: [
     {
         "id": "product",
