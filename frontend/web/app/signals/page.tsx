@@ -59,7 +59,7 @@ export default async function SignalsPage({ searchParams }: PageProps) {
                     <header className={styles.intro}>
                         <Breadcrumbs
                             items={[
-                                { text: 'Iron Bro Skills Catalog', href: '/signals?category=all' },
+                                { text: 'Iron Bro Signals Catalog' },
                                 { text: breadcrumbLocation },
                             ]}
                         />
