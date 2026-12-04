@@ -41,6 +41,7 @@ import { createSignalPage, readSignalCursor } from './signalCursor.js';
 import { resolveSignalFilters, type ReviewProfileFilters } from './resolveSignalFilters.js';
 import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.service.js';
 import { recordReviewIssuance, recordReviewReport } from './reviewSessionStatistics.service.js';
+import { createDeliveryResult, type DeliveryKind, type DeliveryResult } from './deliveryResult.js';
 
 const projection = {
     id: Signals_Table.id,
@@ -76,37 +77,63 @@ const checkIdentityExists = async (executor: typeof db, userId: string) => {
     if (!user) throw new McpHttpError(403, 'UNKNOWN_USER', 'MCP account is not provisioned');
 };
 
-// The overloads bind the output contract to the actual MCP operation being served.
+/** Each MCP route calls the variant-specific operation, not an unchecked union. */
+export async function deliverFreeSignals(input: GetSignalsApi_Request, userId: string): Promise<GetSignalsApi_Response> {
+    const result = await issueSignals(input, userId, false);
+    if (result.kind !== 'free') throw new Error('Free delivery response variant mismatch');
+    return result.value;
+}
+export async function deliverPremiumSignals(input: GetSignalsApi_Request, userId: string): Promise<GetSignalsPremiumApi_Response> {
+    const result = await issueSignals(input, userId, true);
+    if (result.kind !== 'premium') throw new Error('Premium delivery response variant mismatch');
+    return result.value;
+}
+export async function deliverReviewSignals(
+    input: GetSignalsApi_Request, userId: string, isPremium: boolean, reviewSessionId: string,
+): Promise<GetReviewSignals_Output> {
+    const result = await issueSignals(input, userId, isPremium, reviewSessionId);
+    if (result.kind !== 'review') throw new Error('Review delivery response variant mismatch');
+    return result.value;
+}
+export async function deliverSampledSignals(
+    input: GetSignalsApi_Request, userId: string, reviewSessionId: string,
+    sampling: { mode?: SamplingMode; seed?: string },
+): Promise<GetSampledSignals_Output> {
+    const result = await issueSignals(input, userId, true, reviewSessionId, sampling);
+    if (result.kind !== 'sampled') throw new Error('Sampled delivery response variant mismatch');
+    return result.value;
+}
+/** Compatibility entrypoint for existing tests. HTTP routes use variant-specific functions above. */
 export function deliverSignals(
-    input: GetSignalsApi_Request,
-    userId: string,
-    isPremium: true,
-    reviewSessionId: string,
+    input: GetSignalsApi_Request, userId: string, isPremium: true, reviewSessionId: string,
     sampling: { mode?: SamplingMode; seed?: string },
 ): Promise<GetSampledSignals_Output>;
 export function deliverSignals(
-    input: GetSignalsApi_Request,
-    userId: string,
-    isPremium: boolean,
-    reviewSessionId: string,
+    input: GetSignalsApi_Request, userId: string, isPremium: boolean, reviewSessionId: string,
 ): Promise<GetReviewSignals_Output>;
 export function deliverSignals(
-    input: GetSignalsApi_Request,
-    userId: string,
-    isPremium: true,
+    input: GetSignalsApi_Request, userId: string, isPremium: true,
 ): Promise<GetSignalsPremiumApi_Response>;
 export function deliverSignals(
-    input: GetSignalsApi_Request,
-    userId: string,
-    isPremium: false,
+    input: GetSignalsApi_Request, userId: string, isPremium: false,
 ): Promise<GetSignalsApi_Response>;
 export async function deliverSignals(
-    input: GetSignalsApi_Request,
-    userId: string,
-    isPremium: boolean,
-    reviewSessionId?: 'new' | string,
+    input: GetSignalsApi_Request, userId: string, isPremium: boolean, reviewSessionId?: string,
     sampling?: { mode?: SamplingMode; seed?: string },
-) {
+): Promise<GetSignalsApi_Response | GetSignalsPremiumApi_Response | GetReviewSignals_Output | GetSampledSignals_Output> {
+    if (sampling) {
+        if (!reviewSessionId || !isPremium)
+            throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'Sampled reviews require Premium');
+        return deliverSampledSignals(input, userId, reviewSessionId, sampling);
+    }
+    if (reviewSessionId) return deliverReviewSignals(input, userId, isPremium, reviewSessionId);
+    return isPremium ? deliverPremiumSignals(input, userId) : deliverFreeSignals(input, userId);
+}
+async function issueSignals(
+    input: GetSignalsApi_Request, userId: string, isPremium: boolean, reviewSessionId?: string,
+    sampling?: { mode?: SamplingMode; seed?: string },
+): Promise<DeliveryResult> {
+    const kind: DeliveryKind = sampling ? 'sampled' : reviewSessionId ? 'review' : isPremium ? 'premium' : 'free';
     if (!input.category && !input.area && !input.setId && !input.reviewProfileId) {
         throw new McpHttpError(
             400,
@@ -150,7 +177,7 @@ export async function deliverSignals(
                 );
             if (!prior.issuanceResponse)
                 throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Original delivery receipt unavailable');
-            return parseReplayResponse(prior.issuanceResponse, isPremium, Boolean(reviewSessionId), Boolean(sampling));
+            return parseReplayResponse(prior.issuanceResponse, kind);
         }
         // Serialize *different* keys for Free deliveries by account as well.
         // Without this lock both requests may observe no pending delivery, and
@@ -488,37 +515,21 @@ export async function deliverSignals(
             hasReporterProfile,
             ...(includeEffectiveFilters ? { effectiveFilters: expandedFilters } : {}),
         };
-        if (samplingMetadata && !logicalReview)
-            throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Sampled delivery has no review session');
-        // Construct precisely the public contract for this route. Do not serialize
-        // internal persistence records or rely on Zod to strip accidental fields.
-        const outbound =
-            samplingMetadata && logicalReview
-                ? ({
-                      ...common,
-                      isPremium: true,
-                      reviewSessionId: logicalReview.id,
-                      ...(sharePath ? { sharePath } : {}),
-                      sampling: {
-                          requestedMode: samplingMetadata.requestedMode,
-                          effectiveMode: samplingMetadata.effectiveMode,
-                          seed: samplingMetadata.seed,
-                          candidateCount: samplingMetadata.candidateCount,
-                          eligibleCount: samplingMetadata.eligibleCount,
-                          excludedCount: samplingMetadata.excludedCount,
-                          fallbackReason: samplingMetadata.fallbackReason,
-                      },
-                  } satisfies GetSampledSignals_Output)
-                : logicalReview
-                  ? ({
-                        ...common,
-                        isPremium,
-                        reviewSessionId: logicalReview.id,
-                        ...(sharePath ? { sharePath } : {}),
-                    } satisfies GetReviewSignals_Output)
-                  : isPremium
-                    ? ({ ...common, isPremium: true } satisfies GetSignalsPremiumApi_Response)
-                    : ({ ...common, isPremium: false } satisfies GetSignalsApi_Response);
+        // Carry the correlated contract tag through both fresh issuance and persisted replay.
+        const outbound = createDeliveryResult(kind, common, {
+            isPremium,
+            reviewSessionId: logicalReview?.id,
+            sharePath,
+            ...(samplingMetadata ? { sampling: {
+                requestedMode: samplingMetadata.requestedMode,
+                effectiveMode: samplingMetadata.effectiveMode,
+                seed: samplingMetadata.seed,
+                candidateCount: samplingMetadata.candidateCount,
+                eligibleCount: samplingMetadata.eligibleCount,
+                excludedCount: samplingMetadata.excludedCount,
+                fallbackReason: samplingMetadata.fallbackReason,
+            } } : {}),
+        });
         if (effective.setId && !privateSetId) {
             // Count each successfully issued page, without agent/session/cursor deduplication.
             // The upsert shares the delivery transaction and increments atomically.
@@ -531,7 +542,7 @@ export async function deliverSignals(
                 });
         }
         // Replayed response is non-secret; never store an unlisted sharePath in plaintext.
-        const receipt = { ...outbound };
+        const receipt = { ...outbound.value };
         if ('sharePath' in receipt) delete receipt.sharePath;
         await tx
             .update(SignalDeliveries_Table)
