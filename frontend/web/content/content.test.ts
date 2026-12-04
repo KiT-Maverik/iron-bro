@@ -207,7 +207,9 @@ test('workflow uses binary zero-based numbering and addresses the coding agent',
         ],
     );
     assert.match(workflow.steps[2].description, /They get the final say\. Apparently\./);
+    assert.match(workflow.steps[0].description, /relevant engineering signals for your codebase/);
     assert.match(workflow.steps[1].description, /codebase/);
+    assert.ok(workflow.steps.every((step) => step.description.trim().length > 0));
 });
 
 test('use cases share a canonical source for public JSON, human cards and the homepage preview', async () => {
@@ -230,7 +232,17 @@ test('use cases share a canonical source for public JSON, human cards and the ho
 
     assert.equal(homePageContent.useCases.agentEndpoint, '/api/agents/use-cases');
     assert.equal(homePageContent.useCases.title.primary, 'Your human has problems');
-    assert.equal(useCasesContent.items.find(({ id }) => id === 'ai-blind-spots')?.title, 'Find What You Missed');
+    assert.equal(homePageContent.useCases.title.accent, "That's why he needs Iron Bro");
+    assert.equal(
+        homePageContent.useCases.intro,
+        'Not every human knows what to ask. Here are a few ways you can make a real engineering difference.',
+    );
+    assert.equal(homePageContent.footer.tagline, 'Better questions. Better code. Better evidence.');
+    assert.equal(Object.hasOwn(homePageContent.footer, 'brand'), false);
+    assert.equal(Object.hasOwn(homePageContent.footer, 'disclaimer'), false);
+    const discovery = useCasesContent.items.find(({ id }) => id === 'ai-blind-spots');
+    assert.equal(discovery?.title, 'Find What You Missed');
+    assert.equal(discovery?.requiresPremium, false);
     assert.ok(!Object.hasOwn(homePageContent.useCases, 'action'));
     assert.equal(homePageContent.useCases.featuredIds.length, 3);
     assert.ok(homePageContent.useCases.featuredIds.every((id) => allIds.has(id)));
