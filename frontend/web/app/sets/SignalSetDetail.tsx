@@ -9,6 +9,7 @@ import { Tab, TabPanel } from '../_components/TabPanel';
 import { SignalCatalog } from '../signals/_components/SignalCatalog';
 import { signalCategories } from '../signals/_utils/categories';
 import type { CatalogFilters, CatalogPagination } from '../signals/_utils/catalog';
+import { catalogSearchQuery } from '../signals/_utils/catalog';
 import { buildSignalSetReviewPrompt } from '../../content/signalSetPrompt';
 import { SignalSetAnalytics } from './SignalSetAnalytics';
 import { SignalSetStats } from './SignalSetStats';
@@ -20,12 +21,10 @@ export function SignalSetDetail({
     setId,
     filters,
     pagination,
-    backQuery,
 }: {
     setId: string;
     filters: CatalogFilters;
     pagination: CatalogPagination;
-    backQuery: string;
 }) {
     const [tab, setTab] = useState<SetTab>('signals');
     const { set, getSignalSet: query } = useGetSignalSet(setId);
@@ -46,6 +45,9 @@ export function SignalSetDetail({
     if (!set) return <p role="status">Signal set not found.</p>;
 
     const sourceBook = books.find((item) => item.signalSetId === set.id);
+    // In MSW mode the route is a slug, so the resolved set UUID must own catalog filters.
+    const scopedFilters = { ...filters, setId: set.id };
+    const backQuery = catalogSearchQuery(scopedFilters, true, pagination);
     const promptText = buildSignalSetReviewPrompt({ id: set.id, name: set.name });
     const description = set.description ?? 'A curated collection of engineering signals for contextual code review.';
     const breadcrumbs = [
@@ -92,12 +94,12 @@ export function SignalSetDetail({
             >
                 {tab === 'signals' && (
                     <SignalCatalog
-                        filters={filters}
+                        filters={scopedFilters}
                         pagination={pagination}
                         allCategories
                         backQuery={backQuery}
                         categories={signalCategories}
-                        basePath={`/sets/${encodeURIComponent(set.id)}`}
+                        basePath={`/sets/${encodeURIComponent(set.slug)}`}
                         selectionName={set.name}
                         sourceBook={sourceBook ? { slug: sourceBook.slug, title: sourceBook.title } : undefined}
                     />
