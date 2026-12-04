@@ -256,7 +256,7 @@ test('landing cases have complete, independent copy and explicit links to their 
         assert.equal('legend' in item, false);
     }
     assert.equal(humanById.size, useCasesContent.items.length);
-    assert.ok(!humanById.has('privacy-first-feedback'), 'The Iron Bro Algorithm is not a use case');
+    assert.ok(!new Set<string>(humanById.keys()).has('privacy-first-feedback'), 'The Iron Bro Algorithm is not a use case');
 
     for (const landingItem of landing) {
         assert.match(landingItem.id, /^landing-(free|premium)-[a-z0-9-]+$/);
@@ -320,7 +320,7 @@ test('landing cases have complete, independent copy and explicit links to their 
     assert.match(rankings.approach, /^Planned:/);
     assert.match(rankings.approach, /week, month, quarter, or year/);
     assert.equal(rankings.availability, 'planned');
-    assert.equal(landing.some((item) => item.useCaseId === 'trending-review-findings'), false);
+    assert.equal(linkedIds.includes('trending-review-findings'), false);
 
     assert.equal(premiumLegends[0].title, 'Remain Unseen');
     assert.equal(premiumLegends[1].title, 'Remember every project');
