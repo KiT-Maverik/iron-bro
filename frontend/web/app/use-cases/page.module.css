@@ -20,7 +20,7 @@
     line-height: 1.85;
 }
 .collection {
-    padding: 0 0 var(--page-header-content-gap);
+    min-width: 0;
 }
 .srOnly {
     position: absolute;
