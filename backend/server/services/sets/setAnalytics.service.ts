@@ -1,76 +1,49 @@
-import { count, eq, sql } from 'drizzle-orm';
+import { count, countDistinct, eq, sql } from 'drizzle-orm';
+import { ReviewChecks_Table, SignalDeliveries_Table, SignalSetStatistics_Table } from '@iron-bro/db/restricted';
+import type { SignalSetStatistics } from '@iron-bro/contracts/api';
 import {
-    ReviewChecks_Table,
-    SignalDeliveries_Table,
-    SignalSetStatistics_Table,
-    SignalSets_Table,
-} from '@iron-bro/db/restricted';
-import type { GetSignalSetAnalytics_Output } from '@iron-bro/contracts/api';
+    MIN_PUBLIC_STATISTICS_BUCKET_COUNT,
+    MIN_PUBLIC_STATISTICS_DELIVERIES,
+    MIN_PUBLIC_STATISTICS_VERDICTS_FOR_RATE,
+} from '../../constants/statistics.constants.js';
 import { db } from '../../lib/postgres.js';
 
-const MIN_PUBLIC_CHECKS = 10;
-const MIN_PUBLIC_BUCKET = 5;
-const MIN_DECIDED_FOR_RATE = 20;
+/** Count distinct MCP issuances for this set, not catalog page requests or member checks. */
+export async function getPublicSignalSetStatistics(setId: string): Promise<SignalSetStatistics | null> {
+    const [aggregate] = await db.select({
+        deliveries: countDistinct(SignalDeliveries_Table.id),
+        issuedChecks: count(ReviewChecks_Table.id),
+        checked: sql<number>`count(*) filter (where ${ReviewChecks_Table.checkStatus} = 'checked')`.mapWith(Number),
+        suspected: sql<number>`count(*) filter (where ${ReviewChecks_Table.finding} = 'suspected')`.mapWith(Number),
+        confirmed: sql<number>`count(*) filter (where ${ReviewChecks_Table.userVerdict} = 'confirmed')`.mapWith(Number),
+        falsePositive: sql<number>`count(*) filter (where ${ReviewChecks_Table.userVerdict} = 'false-positive')`.mapWith(Number),
+        decided: sql<number>`count(*) filter (where ${ReviewChecks_Table.userVerdict} in ('confirmed','false-positive','irrelevant','trivial','spam'))`.mapWith(Number),
+    }).from(SignalDeliveries_Table)
+        .leftJoin(ReviewChecks_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
+        .where(eq(SignalDeliveries_Table.signalSetId, setId));
 
-/** Review outcomes are attributed only to deliveries explicitly issued with this setId. */
-export async function getSignalSetAnalytics(setId: string): Promise<GetSignalSetAnalytics_Output | null> {
-    const [set] = await db
-        .select({ id: SignalSets_Table.id })
-        .from(SignalSets_Table)
-        .where(eq(SignalSets_Table.id, setId))
-        .limit(1);
-    if (!set) return null;
+    const totals = aggregate ?? { deliveries: 0, issuedChecks: 0, checked: 0, suspected: 0, confirmed: 0, falsePositive: 0, decided: 0 };
+    if (totals.deliveries < MIN_PUBLIC_STATISTICS_DELIVERIES) return null;
 
-    const [pageCounter] = await db
-        .select({ count: SignalSetStatistics_Table.deliveryCount })
+    const [pageCounter] = await db.select({ count: SignalSetStatistics_Table.deliveryCount })
         .from(SignalSetStatistics_Table)
         .where(eq(SignalSetStatistics_Table.setId, setId))
         .limit(1);
-    const [aggregate] = await db
-        .select({
-            issuedChecks: count(ReviewChecks_Table.id),
-            checked: sql<number>`count(*) filter (where ${ReviewChecks_Table.checkStatus} = 'checked')`.mapWith(Number),
-            suspected: sql<number>`count(*) filter (where ${ReviewChecks_Table.finding} = 'suspected')`.mapWith(Number),
-            confirmed: sql<number>`count(*) filter (where ${ReviewChecks_Table.userVerdict} = 'confirmed')`.mapWith(
-                Number,
-            ),
-            falsePositive:
-                sql<number>`count(*) filter (where ${ReviewChecks_Table.userVerdict} = 'false-positive')`.mapWith(
-                    Number,
-                ),
-            decided: sql<number>`count(*) filter (where ${ReviewChecks_Table.userVerdict}
-            in ('confirmed','false-positive','irrelevant','trivial','spam'))`.mapWith(Number),
-        })
-        .from(SignalDeliveries_Table)
-        .innerJoin(ReviewChecks_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
-        .where(eq(SignalDeliveries_Table.signalSetId, setId));
-    const total = aggregate ?? {
-        issuedChecks: 0,
-        checked: 0,
-        suspected: 0,
-        confirmed: 0,
-        falsePositive: 0,
-        decided: 0,
-    };
-    const available = total.issuedChecks >= MIN_PUBLIC_CHECKS;
-    const expose = (count: number) => (available && count >= MIN_PUBLIC_BUCKET ? count : null);
-    const rate =
-        available &&
-        total.decided >= MIN_DECIDED_FOR_RATE &&
-        total.confirmed >= MIN_PUBLIC_BUCKET &&
-        total.decided - total.confirmed >= MIN_PUBLIC_BUCKET
-            ? Math.round((20 * total.confirmed) / total.decided) / 20
-            : null;
+
+    const expose = (value: number) => value >= MIN_PUBLIC_STATISTICS_BUCKET_COUNT ? value : null;
+    const confirmationRate = totals.decided >= MIN_PUBLIC_STATISTICS_VERDICTS_FOR_RATE &&
+        totals.confirmed >= MIN_PUBLIC_STATISTICS_BUCKET_COUNT &&
+        totals.decided - totals.confirmed >= MIN_PUBLIC_STATISTICS_BUCKET_COUNT
+        ? Math.round((20 * totals.confirmed) / totals.decided) / 20
+        : null;
 
     return {
-        setId,
-        available,
-        setPageRequests: (pageCounter?.count ?? 0) >= MIN_PUBLIC_CHECKS ? (pageCounter?.count ?? 0) : null,
-        issuedChecks: available ? total.issuedChecks : null,
-        checked: expose(total.checked),
-        suspected: expose(total.suspected),
-        confirmed: expose(total.confirmed),
-        falsePositive: expose(total.falsePositive),
-        confirmationRate: rate,
-    } satisfies GetSignalSetAnalytics_Output;
+        setPageRequests: (pageCounter?.count ?? 0) >= MIN_PUBLIC_STATISTICS_DELIVERIES ? (pageCounter?.count ?? 0) : null,
+        issuedChecks: totals.issuedChecks,
+        checked: expose(totals.checked),
+        suspected: expose(totals.suspected),
+        confirmed: expose(totals.confirmed),
+        falsePositive: expose(totals.falsePositive),
+        confirmationRate,
+    } satisfies SignalSetStatistics;
 }

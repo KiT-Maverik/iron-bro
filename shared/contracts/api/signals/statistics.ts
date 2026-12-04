@@ -11,7 +11,6 @@ import { SignalId_Input_Schema } from './common';
 const Count_Schema = z.number().int().nonnegative();
 export const SignalStatistics_Schema = z
     .object({
-        available: z.boolean(),
         delivery: z.object({ served: Count_Schema.optional() }).strict(),
         checkStatus: z.partialRecord(z.enum(reportedCheckStatuses), Count_Schema),
         finding: z.partialRecord(z.enum(reviewCheckConstraints.finding.enum), Count_Schema),
@@ -28,7 +27,6 @@ export const GetSignalStatistics_Input_Schema = SignalId_Input_Schema;
 export const GetSignalStatistics_Output_Schema = z
     .object({
         signalId: z.uuid(),
-        available: z.boolean(),
         buckets: z.array(
             z
                 .object({
@@ -37,7 +35,7 @@ export const GetSignalStatistics_Output_Schema = z
                     count: Count_Schema,
                 })
                 .strict(),
-        ),
+        ).nullable(),
     })
     .strict();
 export type GetSignalStatistics_Input = z.input<typeof GetSignalStatistics_Input_Schema>;
