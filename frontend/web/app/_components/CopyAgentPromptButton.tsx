@@ -16,7 +16,6 @@ type CopyAction = {
 type PreviewAction = {
     label: string;
     title: string;
-    introLead: string;
     intro: string;
     description: string;
     copyLabel: string;
@@ -123,7 +122,7 @@ export function CopyAgentPromptButton({
                     </button>
                 </div>
                 <p id="prompt-preview-intro" className={styles.promptDialogIntro}>
-                    <strong>{previewAction.introLead}</strong> {previewAction.intro}
+                    {previewAction.intro}
                 </p>
                 <p id="prompt-preview-description" className={styles.promptDialogDescription}>
                     {previewAction.description}

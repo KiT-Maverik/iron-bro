@@ -55,7 +55,6 @@ export const homePageContent = {
             secondary: {
                 label: 'Or check it first',
                 title: 'SMART MEATBAG!',
-                introLead: 'Respect:',
                 intro: "You don't paste mystery prompts into your AI. Look at you, putting that squishy brain to work.",
                 description: "Here's exactly what you'll copy. Read it first. Trust is earned — even by Iron Bro.",
                 copyLabel: 'Copy this EXACT prompt 😉',
