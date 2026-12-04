@@ -1,0 +1,165 @@
+{
+  "rows": [
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-157.ts",
+      "slug": "google-aip-157",
+      "type": "article",
+      "title": "AIP-157: Partial responses",
+      "url": "https://google.aip.dev/157",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-158.ts",
+      "slug": "google-aip-158",
+      "type": "article",
+      "title": "AIP-158: Pagination",
+      "url": "https://google.aip.dev/158",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-160.ts",
+      "slug": "google-aip-160",
+      "type": "article",
+      "title": "AIP-160: Filtering",
+      "url": "https://google.aip.dev/160",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-159.ts",
+      "slug": "google-aip-159",
+      "type": "article",
+      "title": "AIP-159: Reading across collections",
+      "url": "https://google.aip.dev/159",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-161.ts",
+      "slug": "google-aip-161",
+      "type": "article",
+      "title": "AIP-161: Field masks",
+      "url": "https://google.aip.dev/161",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-154.ts",
+      "slug": "google-aip-154",
+      "type": "article",
+      "title": "AIP-154: Resource freshness validation",
+      "url": "https://google.aip.dev/154",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-164.ts",
+      "slug": "google-aip-164",
+      "type": "article",
+      "title": "AIP-164: Soft delete",
+      "url": "https://google.aip.dev/164",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-165.ts",
+      "slug": "google-aip-165",
+      "type": "article",
+      "title": "AIP-165: Criteria-based delete",
+      "url": "https://google.aip.dev/165",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-180.ts",
+      "slug": "google-aip-180",
+      "type": "article",
+      "title": "AIP-180: Backwards compatibility",
+      "url": "https://google.aip.dev/180",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-163.ts",
+      "slug": "google-aip-163",
+      "type": "article",
+      "title": "AIP-163: Change validation",
+      "url": "https://google.aip.dev/163",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-193.ts",
+      "slug": "google-aip-193",
+      "type": "article",
+      "title": "AIP-193: Errors",
+      "url": "https://google.aip.dev/193",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-210.ts",
+      "slug": "google-aip-210",
+      "type": "article",
+      "title": "Google AIP-210: Unicode",
+      "url": "https://google.aip.dev/210",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-214.ts",
+      "slug": "google-aip-214",
+      "type": "article",
+      "title": "AIP-214: Resource expiration",
+      "url": "https://google.aip.dev/214",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/google-aip-211-authorization-checks.ts",
+      "slug": "google-aip-211-authorization-checks",
+      "type": "article",
+      "title": "AIP-211: Authorization checks",
+      "url": "https://google.aip.dev/211",
+      "year": null,
+      "authors": null,
+      "publisher": "Google"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-217.ts",
+      "slug": "google-aip-217",
+      "type": "article",
+      "title": "AIP-217: Unreachable resources",
+      "url": "https://google.aip.dev/217",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/google-aip-216.ts",
+      "slug": "google-aip-216",
+      "type": "article",
+      "title": "Google AIP-216: States",
+      "url": "https://google.aip.dev/216",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    }
+  ],
+  "errs": []
+}
