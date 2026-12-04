@@ -3,7 +3,7 @@ import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { createApiQueryClient } from '@iron-bro/api-hooks/query-client';
 import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
-import { Breadcrumbs } from '../_components/Breadcrumbs';
+import { PageHeader } from '../_components/PageHeader';
 import { signalsPageContent } from '../../content/signals.content';
 import { browserMocksEnabled, serverCatalogOptions } from '../../seo/serverCatalog';
 import { getSiteOrigin } from '../../seo/siteOrigin';
@@ -56,14 +56,17 @@ export default async function SignalsPage({ searchParams }: PageProps) {
             <SiteHeader />
             <main className={styles.main}>
                 <div className={siteStyles.container}>
-                    <header className={styles.intro}>
-                        <Breadcrumbs items={[{ text: 'Iron Bro Signals Catalog' }, { text: breadcrumbLocation }]} />
-                        <h1>
-                            {signalsPageContent.catalog.title.primary}{' '}
-                            <span>{signalsPageContent.catalog.title.accent}</span>
-                        </h1>
-                        <p>{signalsPageContent.catalog.intro}</p>
-                    </header>
+                    <PageHeader
+                        className={styles.intro}
+                        breadcrumbs={[{ text: 'Iron Bro Signals Catalog' }, { text: breadcrumbLocation }]}
+                        title={
+                            <>
+                                {signalsPageContent.catalog.title.primary}{' '}
+                                <span>{signalsPageContent.catalog.title.accent}</span>
+                            </>
+                        }
+                        description={signalsPageContent.catalog.intro}
+                    />
                     {catalog}
                 </div>
             </main>
