@@ -29,7 +29,6 @@ export function CopyAgentPromptButton({ action, previewAction }: { action: CopyA
     const { status, copy, reset } = usePromptCopyFeedback();
     const [manualPrompt, setManualPrompt] = useState<string | null>(null);
     const [previewPrompt, setPreviewPrompt] = useState('');
-    const [previewOpen, setPreviewOpen] = useState(false);
     const dialogRef = useRef<HTMLDialogElement>(null);
 
     function buildPrompt() {
@@ -48,7 +47,6 @@ export function CopyAgentPromptButton({ action, previewAction }: { action: CopyA
     function preview() {
         setPreviewPrompt(buildPrompt());
         reset();
-        setPreviewOpen(true);
         dialogRef.current?.showModal();
     }
 
@@ -89,7 +87,6 @@ export function CopyAgentPromptButton({ action, previewAction }: { action: CopyA
                 copyButtonClassName={styles.primary}
                 status={status}
                 onCopy={() => void copyPrompt(previewPrompt)}
-                onClose={() => setPreviewOpen(false)}
             />
         </div>
     );
