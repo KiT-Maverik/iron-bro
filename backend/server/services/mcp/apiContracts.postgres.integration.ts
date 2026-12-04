@@ -106,23 +106,34 @@ before(async () => {
     if (!set) throw new Error('Could not create integration signal set');
     setId = set.id;
 
-    // A second matching signal makes the facet-bound cursor assertion deterministic.
-    await db.insert(Signals_Table).values({
-        slug: `http-contract-cursor-${unique}`,
-        name: 'HTTP cursor companion',
-        summary: 'Second ALY TypeScript signal for pagination testing',
-        source: 'human',
-        category: 'ALY',
-        areas: ['backend'],
-        languages: ['typescript'],
-        problem: 'Cursor state can lose selected filters',
-        consequences: 'Later pages may include unrelated signals',
-        detection: 'Compare filtered pagination results',
-        remediation: 'Bind all facets to the cursor',
-        exceptions: 'None',
-        reporter: null,
-    });
-    await db.insert(SignalSetMembers_Table).values({ setId, signalId });
+    // The public HTTP contract allows a minimum page size of four. Five
+    // set-scoped fixtures guarantee a non-empty next page without relying
+    // on other integration tests or a pre-populated catalog.
+    const companions = await db
+        .insert(Signals_Table)
+        .values(
+            Array.from({ length: 4 }, (_, index) => ({
+                slug: `http-contract-cursor-${index}-${unique}`,
+                name: `HTTP cursor companion ${index + 1}`,
+                summary: 'ALY TypeScript signal for pagination testing',
+                source: 'human' as const,
+                category: 'ALY' as const,
+                areas: ['backend'],
+                languages: ['typescript'],
+                problem: 'Cursor state can lose selected filters',
+                consequences: 'Later pages may include unrelated signals',
+                detection: 'Compare filtered pagination results',
+                remediation: 'Bind all facets to the cursor',
+                exceptions: 'None',
+                reporter: null,
+            })),
+        )
+        .returning({ id: Signals_Table.id });
+    assert.equal(companions.length, 4);
+    await db.insert(SignalSetMembers_Table).values([
+        { setId, signalId },
+        ...companions.map((companion) => ({ setId, signalId: companion.id })),
+    ]);
     bookSlug = `http-contract-book-${unique}`;
     await db.insert(Books_Table).values({
         slug: bookSlug,
@@ -144,27 +155,41 @@ test('real HTTP signal index/detail/statistics and set responses match canonical
     assert.ok(page.totalCount >= 1, 'visitor catalog must include a required totalCount');
     assert.ok(page.signals.some((signal) => signal.id === signalId));
 
-    // The new develop catalog permits an unfiltered search.
-    const unfiltered = await supertest(app).get(`${apiModule.visitor}${visitorRoute.signal.index}?limit=1`);
+    // The public catalog permits an unfiltered search with a supported page size.
+    const unfiltered = await supertest(app).get(`${apiModule.visitor}${visitorRoute.signal.index}?limit=4`);
     assert.equal(unfiltered.status, 200);
     assert.ok(PublicCatalogListSignals_Output_Schema.parse(unfiltered.body).totalCount >= page.totalCount);
 
-    const facetQuery = 'category=ALY&languages=typescript&limit=1';
+    const facetQuery = `category=ALY&languages=typescript&setId=${setId}&limit=4`;
     const firstResponse = await supertest(app).get(`${apiModule.visitor}${visitorRoute.signal.index}?${facetQuery}`);
     assert.equal(firstResponse.status, 200);
     const firstPage = PublicCatalogListSignals_Output_Schema.parse(firstResponse.body);
-    assert.ok(firstPage.totalCount >= 2);
+    assert.equal(firstPage.totalCount, 5, 'set-scoped fixtures isolate the filtered count');
+    assert.equal(firstPage.signals.length, 4);
     assert.ok(firstPage.nextCursor);
-    const cursor = encodeURIComponent(firstPage.nextCursor!);
+    const cursor = encodeURIComponent(firstPage.nextCursor);
     const secondResponse = await supertest(app).get(
         `${apiModule.visitor}${visitorRoute.signal.index}?${facetQuery}&cursor=${cursor}`,
     );
     assert.equal(secondResponse.status, 200);
     const secondPage = PublicCatalogListSignals_Output_Schema.parse(secondResponse.body);
     assert.equal(secondPage.totalCount, firstPage.totalCount);
-    assert.notEqual(secondPage.signals[0]?.id, firstPage.signals[0]?.id);
+    assert.equal(secondPage.signals.length, 1);
+    assert.equal(secondPage.nextCursor, null);
+    assert.equal(
+        new Set([...firstPage.signals, ...secondPage.signals].map((signal) => signal.id)).size,
+        5,
+        'cursor pages must cover every matching signal exactly once',
+    );
+    const numberedResponse = await supertest(app).get(
+        `${apiModule.visitor}${visitorRoute.signal.index}?${facetQuery}&page=2`,
+    );
+    assert.equal(numberedResponse.status, 200);
+    const numberedPage = PublicCatalogListSignals_Output_Schema.parse(numberedResponse.body);
+    assert.equal(numberedPage.totalCount, 5);
+    assert.deepEqual(numberedPage.signals.map((signal) => signal.id), secondPage.signals.map((signal) => signal.id));
     const alteredFacet = await supertest(app).get(
-        `${apiModule.visitor}${visitorRoute.signal.index}?category=ALY&languages=javascript&limit=1&cursor=${cursor}`,
+        `${apiModule.visitor}${visitorRoute.signal.index}?category=ALY&languages=javascript&setId=${setId}&limit=4&cursor=${cursor}`,
     );
     assert.equal(alteredFacet.status, 400, 'cursor must bind to technology facet selection');
 
