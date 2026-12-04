@@ -57,12 +57,7 @@ export default async function SignalsPage({ searchParams }: PageProps) {
             <main className={styles.main}>
                 <div className={siteStyles.container}>
                     <header className={styles.intro}>
-                        <Breadcrumbs
-                            items={[
-                                { text: 'Iron Bro Signals Catalog' },
-                                { text: breadcrumbLocation },
-                            ]}
-                        />
+                        <Breadcrumbs items={[{ text: 'Iron Bro Signals Catalog' }, { text: breadcrumbLocation }]} />
                         <h1>
                             {signalsPageContent.catalog.title.primary}{' '}
                             <span>{signalsPageContent.catalog.title.accent}</span>
