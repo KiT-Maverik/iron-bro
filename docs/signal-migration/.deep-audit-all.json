@@ -2559,6 +2559,896 @@
       "year": null,
       "authors": null,
       "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-push-down-method.ts",
+      "slug": "refactoring-guru-push-down-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Push Down Method",
+      "url": "https://refactoring.guru/push-down-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-remove-control-flag.ts",
+      "slug": "refactoring-guru-remove-control-flag",
+      "type": "article",
+      "title": "Refactoring.Guru — Remove Control Flag",
+      "url": "https://refactoring.guru/remove-control-flag",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-remove-assignments-to-parameters.ts",
+      "slug": "refactoring-guru-remove-assignments-to-parameters",
+      "type": "article",
+      "title": "Refactoring.Guru — Remove Assignments to Parameters",
+      "url": "https://refactoring.guru/remove-assignments-to-parameters",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-remove-middle-man.ts",
+      "slug": "refactoring-guru-remove-middle-man",
+      "type": "article",
+      "title": "Refactoring.Guru — Remove Middle Man",
+      "url": "https://refactoring.guru/remove-middle-man",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-remove-setting-method.ts",
+      "slug": "refactoring-guru-remove-setting-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Remove Setting Method",
+      "url": "https://refactoring.guru/remove-setting-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-remove-parameter.ts",
+      "slug": "refactoring-guru-remove-parameter",
+      "type": "article",
+      "title": "Refactoring.Guru — Remove Parameter",
+      "url": "https://refactoring.guru/remove-parameter",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-rename-method.ts",
+      "slug": "refactoring-guru-rename-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Rename Method",
+      "url": "https://refactoring.guru/rename-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-conditional-with-polymorphism.ts",
+      "slug": "refactoring-guru-replace-conditional-with-polymorphism",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Conditional with Polymorphism",
+      "url": "https://refactoring.guru/replace-conditional-with-polymorphism",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-constructor-with-factory-method.ts",
+      "slug": "refactoring-guru-replace-constructor-with-factory-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Constructor with Factory Method",
+      "url": "https://refactoring.guru/replace-constructor-with-factory-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-data-value-with-object.ts",
+      "slug": "refactoring-guru-replace-data-value-with-object",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Data Value with Object",
+      "url": "https://refactoring.guru/replace-data-value-with-object",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-array-with-object.ts",
+      "slug": "refactoring-guru-replace-array-with-object",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Array with Object",
+      "url": "https://refactoring.guru/replace-array-with-object",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-delegation-with-inheritance.ts",
+      "slug": "refactoring-guru-replace-delegation-with-inheritance",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Delegation with Inheritance",
+      "url": "https://refactoring.guru/replace-delegation-with-inheritance",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-error-code-with-exception.ts",
+      "slug": "refactoring-guru-replace-error-code-with-exception",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Error Code with Exception",
+      "url": "https://refactoring.guru/replace-error-code-with-exception",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-exception-with-test.ts",
+      "slug": "refactoring-guru-replace-exception-with-test",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Exception with Test",
+      "url": "https://refactoring.guru/replace-exception-with-test",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-inheritance-with-delegation.ts",
+      "slug": "refactoring-guru-replace-inheritance-with-delegation",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Inheritance with Delegation",
+      "url": "https://refactoring.guru/replace-inheritance-with-delegation",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-magic-number-with-symbolic-constant.ts",
+      "slug": "refactoring-guru-replace-magic-number-with-symbolic-constant",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Magic Number with Symbolic Constant",
+      "url": "https://refactoring.guru/replace-magic-number-with-symbolic-constant",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-method-with-method-object.ts",
+      "slug": "refactoring-guru-replace-method-with-method-object",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Method with Method Object",
+      "url": "https://refactoring.guru/replace-method-with-method-object",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-nested-conditional-with-guard-clauses.ts",
+      "slug": "refactoring-guru-replace-nested-conditional-with-guard-clauses",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Nested Conditional with Guard Clauses",
+      "url": "https://refactoring.guru/replace-nested-conditional-with-guard-clauses",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-parameter-with-explicit-methods.ts",
+      "slug": "refactoring-guru-replace-parameter-with-explicit-methods",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Parameter with Explicit Methods",
+      "url": "https://refactoring.guru/replace-parameter-with-explicit-methods",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-parameter-with-method-call.ts",
+      "slug": "refactoring-guru-replace-parameter-with-method-call",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Parameter with Method Call",
+      "url": "https://refactoring.guru/replace-parameter-with-method-call",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-temp-with-query.ts",
+      "slug": "refactoring-guru-replace-temp-with-query",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Temp with Query",
+      "url": "https://refactoring.guru/replace-temp-with-query",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-subclass-with-fields.ts",
+      "slug": "refactoring-guru-replace-subclass-with-fields",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Subclass with Fields",
+      "url": "https://refactoring.guru/replace-subclass-with-fields",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-type-code-with-state-strategy.ts",
+      "slug": "refactoring-guru-replace-type-code-with-state-strategy",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Type Code with State/Strategy",
+      "url": "https://refactoring.guru/replace-type-code-with-state-strategy",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-type-code-with-class.ts",
+      "slug": "refactoring-guru-replace-type-code-with-class",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Type Code with Class",
+      "url": "https://refactoring.guru/replace-type-code-with-class",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-replace-type-code-with-subclasses.ts",
+      "slug": "refactoring-guru-replace-type-code-with-subclasses",
+      "type": "article",
+      "title": "Refactoring.Guru — Replace Type Code with Subclasses",
+      "url": "https://refactoring.guru/replace-type-code-with-subclasses",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-self-encapsulate-field.ts",
+      "slug": "refactoring-guru-self-encapsulate-field",
+      "type": "article",
+      "title": "Refactoring.Guru — Self Encapsulate Field",
+      "url": "https://refactoring.guru/self-encapsulate-field",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-separate-query-from-modifier.ts",
+      "slug": "refactoring-guru-separate-query-from-modifier",
+      "type": "article",
+      "title": "Refactoring.Guru — Separate Query from Modifier",
+      "url": "https://refactoring.guru/separate-query-from-modifier",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-alternative-classes-with-different-interfaces.ts",
+      "slug": "refactoring-guru-smells-alternative-classes-with-different-interfaces",
+      "type": "article",
+      "title": "Refactoring.Guru — Alternative Classes with Different Interfaces",
+      "url": "https://refactoring.guru/smells/alternative-classes-with-different-interfaces",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-data-clumps.ts",
+      "slug": "refactoring-guru-smells-data-clumps",
+      "type": "article",
+      "title": "Refactoring.Guru — Data Clumps",
+      "url": "https://refactoring.guru/smells/data-clumps",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-comments.ts",
+      "slug": "refactoring-guru-smells-comments",
+      "type": "article",
+      "title": "Refactoring.Guru — Comments",
+      "url": "https://refactoring.guru/smells/comments",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-data-class.ts",
+      "slug": "refactoring-guru-smells-data-class",
+      "type": "article",
+      "title": "Refactoring.Guru — Data Class",
+      "url": "https://refactoring.guru/smells/data-class",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-dead-code.ts",
+      "slug": "refactoring-guru-smells-dead-code",
+      "type": "article",
+      "title": "Refactoring.Guru — Dead Code",
+      "url": "https://refactoring.guru/smells/dead-code",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-divergent-change.ts",
+      "slug": "refactoring-guru-smells-divergent-change",
+      "type": "article",
+      "title": "Refactoring.Guru — Divergent Change",
+      "url": "https://refactoring.guru/smells/divergent-change",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-inappropriate-intimacy.ts",
+      "slug": "refactoring-guru-smells-inappropriate-intimacy",
+      "type": "article",
+      "title": "Refactoring.Guru — Inappropriate Intimacy",
+      "url": "https://refactoring.guru/smells/inappropriate-intimacy",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-duplicate-code.ts",
+      "slug": "refactoring-guru-smells-duplicate-code",
+      "type": "article",
+      "title": "Refactoring.Guru — Duplicate Code",
+      "url": "https://refactoring.guru/smells/duplicate-code",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-incomplete-library-class.ts",
+      "slug": "refactoring-guru-smells-incomplete-library-class",
+      "type": "article",
+      "title": "Refactoring.Guru — Incomplete Library Class",
+      "url": "https://refactoring.guru/smells/incomplete-library-class",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-feature-envy.ts",
+      "slug": "refactoring-guru-smells-feature-envy",
+      "type": "article",
+      "title": "Refactoring.Guru — Feature Envy",
+      "url": "https://refactoring.guru/smells/feature-envy",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-large-class.ts",
+      "slug": "refactoring-guru-smells-large-class",
+      "type": "article",
+      "title": "Refactoring.Guru — Large Class",
+      "url": "https://refactoring.guru/smells/large-class",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-lazy-class.ts",
+      "slug": "refactoring-guru-smells-lazy-class",
+      "type": "article",
+      "title": "Refactoring.Guru — Lazy Class",
+      "url": "https://refactoring.guru/smells/lazy-class",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-long-parameter-list.ts",
+      "slug": "refactoring-guru-smells-long-parameter-list",
+      "type": "article",
+      "title": "Refactoring.Guru — Long Parameter List",
+      "url": "https://refactoring.guru/smells/long-parameter-list",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-long-method.ts",
+      "slug": "refactoring-guru-smells-long-method",
+      "type": "article",
+      "title": "Refactoring.Guru — Long Method",
+      "url": "https://refactoring.guru/smells/long-method",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-message-chains.ts",
+      "slug": "refactoring-guru-smells-message-chains",
+      "type": "article",
+      "title": "Refactoring.Guru — Message Chains",
+      "url": "https://refactoring.guru/smells/message-chains",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-middle-man.ts",
+      "slug": "refactoring-guru-smells-middle-man",
+      "type": "article",
+      "title": "Refactoring.Guru — Middle Man",
+      "url": "https://refactoring.guru/smells/middle-man",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-parallel-inheritance-hierarchies.ts",
+      "slug": "refactoring-guru-smells-parallel-inheritance-hierarchies",
+      "type": "article",
+      "title": "Refactoring.Guru — Parallel Inheritance Hierarchies",
+      "url": "https://refactoring.guru/smells/parallel-inheritance-hierarchies",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-refused-bequest.ts",
+      "slug": "refactoring-guru-smells-refused-bequest",
+      "type": "article",
+      "title": "Refactoring.Guru — Refused Bequest",
+      "url": "https://refactoring.guru/smells/refused-bequest",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-shotgun-surgery.ts",
+      "slug": "refactoring-guru-smells-shotgun-surgery",
+      "type": "article",
+      "title": "Refactoring.Guru — Shotgun Surgery",
+      "url": "https://refactoring.guru/smells/shotgun-surgery",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-primitive-obsession.ts",
+      "slug": "refactoring-guru-smells-primitive-obsession",
+      "type": "article",
+      "title": "Refactoring.Guru — Primitive Obsession",
+      "url": "https://refactoring.guru/smells/primitive-obsession",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-speculative-generality.ts",
+      "slug": "refactoring-guru-smells-speculative-generality",
+      "type": "article",
+      "title": "Refactoring.Guru — Speculative Generality",
+      "url": "https://refactoring.guru/smells/speculative-generality",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-temporary-field.ts",
+      "slug": "refactoring-guru-smells-temporary-field",
+      "type": "article",
+      "title": "Refactoring.Guru — Temporary Field",
+      "url": "https://refactoring.guru/smells/temporary-field",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-smells-switch-statements.ts",
+      "slug": "refactoring-guru-smells-switch-statements",
+      "type": "article",
+      "title": "Refactoring.Guru — Switch Statements",
+      "url": "https://refactoring.guru/smells/switch-statements",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-split-temporary-variable.ts",
+      "slug": "refactoring-guru-split-temporary-variable",
+      "type": "article",
+      "title": "Refactoring.Guru — Split Temporary Variable",
+      "url": "https://refactoring.guru/split-temporary-variable",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/refactoring-guru-substitute-algorithm.ts",
+      "slug": "refactoring-guru-substitute-algorithm",
+      "type": "article",
+      "title": "Refactoring.Guru — Substitute Algorithm",
+      "url": "https://refactoring.guru/substitute-algorithm",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/salesforce-ai-agent-production-change-reviews.ts",
+      "slug": "salesforce-ai-agent-production-change-reviews",
+      "type": "article",
+      "title": "How an AI Agent Cut Production Change Reviews From 24 Hours to 12 Seconds",
+      "url": "https://engineering.salesforce.com/how-an-ai-agent-cut-production-change-reviews-from-24-hours-to-12-seconds/",
+      "year": "2026",
+      "authors": null,
+      "publisher": "Salesforce Engineering"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-04/salesforce-mulesoft-ai-trust-bar.ts",
+      "slug": "salesforce-mulesoft-ai-trust-bar",
+      "type": "article",
+      "title": "How MuleSoft Is Raising the Trust Bar for AI-Generated Code",
+      "url": "https://engineering.salesforce.com/how-mulesoft-is-raising-the-trust-bar-for-ai-generated-code/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-07/security-analysis-llm-generated-web-api-backends.ts",
+      "slug": "security-analysis-llm-generated-web-api-backends",
+      "type": "article",
+      "title": "Security Analysis of LLM-Generated Web API Backends",
+      "url": "https://www.utupub.fi/items/f37655c9-68dd-4875-b1c4-eea3ce308734/full",
+      "year": null,
+      "authors": "'Khan', 'Rauti', 'Mäkilä'",
+      "publisher": "UTUPub"
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/source-owasp-password-storage-cheat-sheet.ts",
+      "slug": "source-owasp-password-storage-cheat-sheet",
+      "type": "article",
+      "title": "OWASP Password Storage Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/source-andrewconnell-com-articles-ai-coding-agent-mistakes-lessons-learned.ts",
+      "slug": "source-andrewconnell-com-articles-ai-coding-agent-mistakes-lessons-learned",
+      "type": "article",
+      "title": "Andrew Connell — What broke: AI coding agent mistakes and the lessons I learned",
+      "url": "https://www.andrewconnell.com/articles/ai-coding-agent-mistakes-lessons-learned/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/source-owasp-sql-injection-prevention-cheat-sheet.ts",
+      "slug": "source-owasp-sql-injection-prevention-cheat-sheet",
+      "type": "article",
+      "title": "OWASP SQL Injection Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/source-rfc-editor-org-rfc-rfc8259.ts",
+      "slug": "source-rfc-editor-org-rfc-rfc8259",
+      "type": "article",
+      "title": "RFC 8259: The JavaScript Object Notation (JSON) Data Interchange Format",
+      "url": "https://www.rfc-editor.org/rfc/rfc8259",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/source-rfc-editor-org-rfc-rfc9110-html.ts",
+      "slug": "source-rfc-editor-org-rfc-rfc9110-html",
+      "type": "article",
+      "title": "RFC 9110: HTTP Semantics",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-04/spotify-coding-agent-feedback-loops.ts",
+      "slug": "spotify-coding-agent-feedback-loops",
+      "type": "article",
+      "title": "Background Coding Agents: Predictable Results Through Strong Feedback Loops (Honk, Part 3)",
+      "url": "https://engineering.atspotify.com/2025/12/feedback-loops-background-coding-agents-part-3",
+      "year": "2025",
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tanstack-query-latest-docs-framework-react-guides-initial-query-data.ts",
+      "slug": "tanstack-query-latest-docs-framework-react-guides-initial-query-data",
+      "type": "article",
+      "title": "TanStack Query — Initial Query Data",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/initial-query-data",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tanstack-query-docs-framework-react-guides-render-optimizations.ts",
+      "slug": "tanstack-query-docs-framework-react-guides-render-optimizations",
+      "type": "article",
+      "title": "TanStack Query — Render Optimizations",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/render-optimizations",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-03/stripe-blog-online-migrations.ts",
+      "slug": "stripe-blog-online-migrations",
+      "type": "article",
+      "title": "Online migrations at scale",
+      "url": "https://stripe.com/blog/online-migrations",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tanstack-query-latest-docs-framework-react-guides-optimistic-updates.ts",
+      "slug": "tanstack-query-latest-docs-framework-react-guides-optimistic-updates",
+      "type": "article",
+      "title": "TanStack Query — Optimistic Updates",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tanstack-query-latest-docs-framework-react-guides-placeholder-query-data.ts",
+      "slug": "tanstack-query-latest-docs-framework-react-guides-placeholder-query-data",
+      "type": "article",
+      "title": "TanStack Query — Placeholder Query Data",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/placeholder-query-data",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tanstack-query-latest-docs-framework-react-guides-query-keys.ts",
+      "slug": "tanstack-query-latest-docs-framework-react-guides-query-keys",
+      "type": "article",
+      "title": "TanStack Query — Query Keys",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/query-keys",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tkdodo-blog-concurrent-optimistic-updates-in-react-query.ts",
+      "slug": "tkdodo-blog-concurrent-optimistic-updates-in-react-query",
+      "type": "article",
+      "title": "TkDodo — Concurrent Optimistic Updates in React Query",
+      "url": "https://tkdodo.eu/blog/concurrent-optimistic-updates-in-react-query",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tkdodo-blog-hooks-dependencies-and-stale-closures.ts",
+      "slug": "tkdodo-blog-hooks-dependencies-and-stale-closures",
+      "type": "article",
+      "title": "TkDodo — Hooks, Dependencies and Stale Closures",
+      "url": "https://tkdodo.eu/blog/hooks-dependencies-and-stale-closures",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tkdodo-blog-placeholder-and-initial-data-in-react-query.ts",
+      "slug": "tkdodo-blog-placeholder-and-initial-data-in-react-query",
+      "type": "article",
+      "title": "TkDodo — Placeholder and Initial Data in React Query",
+      "url": "https://tkdodo.eu/blog/placeholder-and-initial-data-in-react-query",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tkdodo-status-checks-in-react-query.ts",
+      "slug": "tkdodo-status-checks-in-react-query",
+      "type": "article",
+      "title": "TkDodo — Status Checks in React Query",
+      "url": "https://tkdodo.eu/status-checks-in-react-query",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tkdodo-blog-react-query-fa-qs.ts",
+      "slug": "tkdodo-blog-react-query-fa-qs",
+      "type": "article",
+      "title": "TkDodo — React Query FAQs",
+      "url": "https://tkdodo.eu/blog/react-query-fa-qs",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/tkdodo-blog-react-query-error-handling.ts",
+      "slug": "tkdodo-blog-react-query-error-handling",
+      "type": "article",
+      "title": "TkDodo — React Query Error Handling",
+      "url": "https://tkdodo.eu/blog/react-query-error-handling",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-01/ub-mode-guide-rev-3da62bf.ts",
+      "slug": "ub-mode-guide-rev-3da62bf",
+      "type": "article",
+      "title": "ub-mode — SKILL.md (revision 3da62bf)",
+      "url": "https://github.com/unclebob/ub-mode/blob/3da62bf3fcfd2034de41f30d920d2739e566171f/SKILL.md",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-04/uber-ai-code-cleanup.ts",
+      "slug": "uber-ai-code-cleanup",
+      "type": "article",
+      "title": "Using AI to Delete Code: Agentic Tech Debt Cleanup at Uber",
+      "url": "https://www.uber.com/us/en/blog/ai-code-cleanup/",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/vercel-blog-common-mistakes-with-the-next-js-app-router-and-how-to-fix-them.ts",
+      "slug": "vercel-blog-common-mistakes-with-the-next-js-app-router-and-how-to-fix-them",
+      "type": "article",
+      "title": "Lee Robinson — Common mistakes with the Next.js App Router and how to fix them",
+      "url": "https://vercel.com/blog/common-mistakes-with-the-next-js-app-router-and-how-to-fix-them",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/vuejs-guide-best-practices-performance.ts",
+      "slug": "vuejs-guide-best-practices-performance",
+      "type": "article",
+      "title": "Vue — Performance Best Practices",
+      "url": "https://vuejs.org/guide/best-practices/performance",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/vuejs-guide-components-props.ts",
+      "slug": "vuejs-guide-components-props",
+      "type": "article",
+      "title": "Vue — Props: One-Way Data Flow",
+      "url": "https://vuejs.org/guide/components/props",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/vuejs-guide-best-practices-security.ts",
+      "slug": "vuejs-guide-best-practices-security",
+      "type": "article",
+      "title": "Vue — Security: Rule No.1: Never Use Non-trusted Templates",
+      "url": "https://vuejs.org/guide/best-practices/security",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/vuejs-guide-essentials-computed.ts",
+      "slug": "vuejs-guide-essentials-computed",
+      "type": "article",
+      "title": "Vue — Computed Properties",
+      "url": "https://vuejs.org/guide/essentials/computed",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/vuejs-guide-essentials-list.ts",
+      "slug": "vuejs-guide-essentials-list",
+      "type": "article",
+      "title": "Vue — List Rendering: Maintaining State with key",
+      "url": "https://vuejs.org/guide/essentials/list",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/vuejs-guide-reusability-composables.ts",
+      "slug": "vuejs-guide-reusability-composables",
+      "type": "article",
+      "title": "Vue — Composables: Return Values",
+      "url": "https://vuejs.org/guide/reusability/composables",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/vuejs-guide-essentials-watchers.ts",
+      "slug": "vuejs-guide-essentials-watchers",
+      "type": "article",
+      "title": "Vue — Watchers: Side Effect Cleanup",
+      "url": "https://vuejs.org/guide/essentials/watchers",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/vuejs-guide-scaling-up-ssr.ts",
+      "slug": "vuejs-guide-scaling-up-ssr",
+      "type": "article",
+      "title": "Vue — Server-Side Rendering: Hydration Mismatch",
+      "url": "https://vuejs.org/guide/scaling-up/ssr",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/vuejs-style-guide-rules-essential-html.ts",
+      "slug": "vuejs-style-guide-rules-essential-html",
+      "type": "article",
+      "title": "Vue — Essential Style Guide: Use keyed v-for",
+      "url": "https://vuejs.org/style-guide/rules-essential.html",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/web-articles-avoid-large-complex-layouts-and-layout-thrashing.ts",
+      "slug": "web-articles-avoid-large-complex-layouts-and-layout-thrashing",
+      "type": "article",
+      "title": "web.dev — Avoid Large, Complex Layouts and Layout Thrashing",
+      "url": "https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/web-articles-optimize-lcp.ts",
+      "slug": "web-articles-optimize-lcp",
+      "type": "article",
+      "title": "web.dev — Optimize Largest Contentful Paint",
+      "url": "https://web.dev/articles/optimize-lcp",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-02/web-articles-optimize-cls.ts",
+      "slug": "web-articles-optimize-cls",
+      "type": "article",
+      "title": "web.dev — Optimize Cumulative Layout Shift",
+      "url": "https://web.dev/articles/optimize-cls",
+      "year": null,
+      "authors": null,
+      "publisher": null
+    },
+    {
+      "path": "db-migrations/publications/candidates/agent-06/zalando-restful-api-guidelines.ts",
+      "slug": "zalando-restful-api-guidelines",
+      "type": "article",
+      "title": "Zalando RESTful API and Event Guidelines",
+      "url": "https://opensource.zalando.com/restful-api-guidelines/",
+      "year": null,
+      "authors": null,
+      "publisher": null
     }
   ],
   "errs": []
