@@ -1,4 +1,5 @@
 import { and, asc, eq, sql, type SQL } from 'drizzle-orm';
+import { catalogFacetKeys } from '@iron-bro/contracts/api';
 import {
     Signals_Table,
     SignalStatistics_Table,
@@ -25,6 +26,20 @@ export async function listPublishedSignals(raw: ListSignals_Input) {
     const predicates: SQL[] = [];
     if (input.category) predicates.push(eq(Signals_Table.category, input.category));
     if (input.area) predicates.push(sql`${input.area} = ANY(${Signals_Table.areas})`);
+    for (const key of catalogFacetKeys) {
+        const selected = input[key];
+        if (!selected) continue;
+        const column = Signals_Table[key];
+        // Universal applicability complements technology-specific selection.
+        // Selecting "agnostic" itself is exact, never an "all" filter.
+        const match = sql`${selected} = ANY(${column})`;
+        predicates.push(
+            (key === 'architectureStyles' || key === 'languages' || key === 'frameworks') &&
+                selected !== 'agnostic'
+                ? sql`(${match} OR 'agnostic' = ANY(${column}))`
+                : match,
+        );
+    }
     if (input.setId)
         predicates.push(sql`EXISTS (
     SELECT 1 FROM ${SignalSetMembers_Table}
