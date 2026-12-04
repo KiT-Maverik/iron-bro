@@ -30,4 +30,30 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
     if (missing.length) {
         throw new Error(`Incomplete Iron Bro database: missing Drizzle tables: ${missing.join(', ')}`);
     }
+
+    const signalSetType = await client.query<{ valid_column: boolean; valid_check: boolean }>(`
+        SELECT
+            EXISTS (
+                SELECT 1 FROM pg_catalog.pg_attribute a
+                JOIN pg_catalog.pg_class t ON t.oid = a.attrelid
+                WHERE t.relnamespace = current_schema()::regnamespace
+                  AND t.relname = 'signal_sets'
+                  AND a.attname = 'type'
+                  AND a.attnum > 0 AND NOT a.attisdropped AND a.attnotnull
+            ) AS valid_column,
+            EXISTS (
+                SELECT 1 FROM pg_catalog.pg_constraint c
+                JOIN pg_catalog.pg_class t ON t.oid = c.conrelid
+                WHERE t.relnamespace = current_schema()::regnamespace
+                  AND t.relname = 'signal_sets'
+                  AND c.conname = 'signal_sets_type_valid'
+                  AND c.contype = 'c' AND c.convalidated
+            ) AS valid_check
+    `);
+    if (!signalSetType.rows[0]?.valid_column || !signalSetType.rows[0].valid_check) {
+        throw new Error(
+            'Incomplete Iron Bro database: signal_sets.type requires NOT NULL and the signal_sets_type_valid ' +
+                'CHECK constraint. Apply shared/db/scripts/migrateSignalSetType.sql explicitly on existing databases.',
+        );
+    }
 }

@@ -20,6 +20,8 @@ export async function verifyDatabaseConnection() {
         counters: boolean;
         allocate: boolean;
         immutable: boolean;
+        setTypeColumn: boolean;
+        setTypeCheck: boolean;
     }>(`
         SELECT
             to_regclass('signal_category_counters') IS NOT NULL AS counters,
@@ -38,7 +40,19 @@ export async function verifyDatabaseConnection() {
                   AND t.tgfoid = to_regprocedure('signals_prevent_address_change()')
                   AND t.tgenabled IN ('O', 'A')
                   AND NOT t.tgisinternal
-            ) AS immutable
+            ) AS immutable,
+            EXISTS (
+                SELECT 1 FROM pg_attribute a
+                WHERE a.attrelid = to_regclass('signal_sets')
+                  AND a.attname = 'type'
+                  AND a.attnum > 0 AND NOT a.attisdropped AND a.attnotnull
+            ) AS "setTypeColumn",
+            EXISTS (
+                SELECT 1 FROM pg_constraint c
+                WHERE c.conrelid = to_regclass('signal_sets')
+                  AND c.conname = 'signal_sets_type_valid'
+                  AND c.contype = 'c' AND c.convalidated
+            ) AS "setTypeCheck"
     `);
     const state = rows[0];
     if (!state?.counters || !state.allocate || !state.immutable) {
@@ -46,6 +60,12 @@ export async function verifyDatabaseConnection() {
             'Incomplete signal schema: the category counter and both signal index triggers must be installed. ' +
             'Apply the fresh Drizzle baseline followed by shared/db/scripts/installSignalIndexAllocation.sql ' +
             'before starting the backend.',
+        );
+    }
+    if (!state.setTypeColumn || !state.setTypeCheck) {
+        throw new Error(
+            'Incomplete signal set schema: signal_sets.type must be NOT NULL with signal_sets_type_valid CHECK. ' +
+                'For existing databases, explicitly apply shared/db/scripts/migrateSignalSetType.sql before deployment.',
         );
     }
 }

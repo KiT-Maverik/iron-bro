@@ -1,5 +1,5 @@
 import { and, asc, count, eq, inArray, sql, type SQL } from 'drizzle-orm';
-import { SignalSets_Table, SignalSetMembers_Table, Signals_Table } from '@iron-bro/db/restricted';
+import { SignalSets_Table, SignalSetMembers_Table, Signals_Table, type SignalDatabase } from '@iron-bro/db/restricted';
 import { ListSignalSets_Input_Schema } from '@iron-bro/contracts/api';
 import { GetSets_Input_Schema } from '@iron-bro/contracts/mcp';
 import type { ListSignalSets_Input, ListSignalSets_Output } from '@iron-bro/contracts/api';
@@ -43,11 +43,14 @@ function setFilterPredicates(input: SetFilters): SQL[] {
 }
 
 /** Stable alphabetical pages, with coverage derived from actual membership. */
-export async function listSignalSets(input: ListSignalSets_Input = {}): Promise<ListSignalSets_Output> {
+export async function listSignalSets(
+    input: ListSignalSets_Input = {},
+    database: SignalDatabase = db,
+): Promise<ListSignalSets_Output> {
     const { limit, page = 1, ...filters } = ListSignalSets_Input_Schema.parse(input);
     const predicates = setFilterPredicates(filters);
     const [sets, total] = await Promise.all([
-        db
+        database
             .select({
                 id: SignalSets_Table.id,
                 slug: SignalSets_Table.slug,
@@ -60,11 +63,11 @@ export async function listSignalSets(input: ListSignalSets_Input = {}): Promise<
             .orderBy(asc(SignalSets_Table.name), asc(SignalSets_Table.id))
             .limit(limit)
             .offset((page - 1) * limit),
-        db.select({ value: count() }).from(SignalSets_Table).where(and(...predicates)),
+        database.select({ value: count() }).from(SignalSets_Table).where(and(...predicates)),
     ]);
     if (!sets.length) return { sets: [], totalCount: total[0]?.value ?? 0 };
 
-    const members = await db
+    const members = await database
         .select({
             setId: SignalSetMembers_Table.setId,
             category: Signals_Table.category,
@@ -95,9 +98,9 @@ export async function listSignalSets(input: ListSignalSets_Input = {}): Promise<
 }
 
 /** Unpaginated MCP directory uses the exact same SQL filter semantics. */
-export async function listAllSignalSets(input: GetSets_Input = {}) {
+export async function listAllSignalSets(input: GetSets_Input = {}, database: SignalDatabase = db) {
     const predicates = setFilterPredicates(GetSets_Input_Schema.parse(input));
-    const sets = await db
+    const sets = await database
         .select({
             id: SignalSets_Table.id,
             slug: SignalSets_Table.slug,
