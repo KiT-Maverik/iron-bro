@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { useCasesContent } from '../../content/useCases.content';
+import { buildUseCasesAgentPrompt } from '../../content/useCasesAgentPrompt';
 import { getSiteOrigin } from '../../seo/siteOrigin';
 import { PageHeader } from '../_components/PageHeader';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
@@ -42,6 +43,14 @@ export default function UseCasesPage() {
                             }
                             description={content.intro}
                             descriptionClassName={styles.heroDescription}
+                            showPrompt
+                            promptText={buildUseCasesAgentPrompt()}
+                            promptLabels={{
+                                previewTitle: 'Everything your agent will see',
+                                previewDescription: 'The complete Iron Bro introduction and all current Use Cases, ready to copy.',
+                                noteLine1: "Don't want to read?",
+                                noteLine2: 'Talk with your agent.',
+                            }}
                         />
                     </div>
                 </section>

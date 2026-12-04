@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Breadcrumbs, type BreadcrumbItem } from './Breadcrumbs';
+import { PagePromptControls, type PagePromptLabels } from './PagePromptControls';
 import { PageTitle } from './PageTitle';
 import { PageSubtitle } from './PageSubtitle';
 import styles from './PageHeader.module.css';
@@ -7,7 +8,7 @@ import styles from './PageHeader.module.css';
 export { PageTitle } from './PageTitle';
 export { PageSubtitle } from './PageSubtitle';
 
-type PageHeaderProps = {
+type BasePageHeaderProps = {
     title: ReactNode;
     description?: ReactNode;
     breadcrumbs?: readonly BreadcrumbItem[];
@@ -18,7 +19,13 @@ type PageHeaderProps = {
     leadClassName?: string;
 };
 
-/** Shared page header: breadcrumbs/eyebrow, title, subtitle and vertical spacing. */
+type PageHeaderProps = BasePageHeaderProps &
+    (
+        | { showPrompt?: false; promptText?: never; promptLabels?: never }
+        | { showPrompt: true; promptText: string; promptLabels?: Partial<PagePromptLabels> }
+    );
+
+/** Shared page header with an optional, reusable agent prompt CTA and preview. */
 export function PageHeader({
     title,
     description,
@@ -28,7 +35,18 @@ export function PageHeader({
     className,
     descriptionClassName,
     leadClassName,
+    showPrompt = false,
+    promptText,
+    promptLabels,
 }: PageHeaderProps) {
+    const headingContent = (
+        <>
+            <PageTitle>{title}</PageTitle>
+            {lead && <p className={leadClassName}>{lead}</p>}
+            {description && <PageSubtitle className={descriptionClassName}>{description}</PageSubtitle>}
+        </>
+    );
+
     return (
         <header className={[styles.root, className].filter(Boolean).join(' ')}>
             {breadcrumbs?.length ? (
@@ -36,9 +54,14 @@ export function PageHeader({
             ) : eyebrow ? (
                 <span className={styles.eyebrow}>{eyebrow}</span>
             ) : null}
-            <PageTitle>{title}</PageTitle>
-            {lead && <p className={leadClassName}>{lead}</p>}
-            {description && <PageSubtitle className={descriptionClassName}>{description}</PageSubtitle>}
+            {showPrompt && promptText ? (
+                <div className={styles.withPrompt}>
+                    <div className={styles.headingCopy}>{headingContent}</div>
+                    <PagePromptControls promptText={promptText} labels={promptLabels} />
+                </div>
+            ) : (
+                headingContent
+            )}
         </header>
     );
 }
