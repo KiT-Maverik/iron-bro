@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { catalogSearchQuery, resolveCatalogFilters, hasActiveCatalogFilters } from './catalog';
+import {
+    catalogSearchQuery,
+    resolveCatalogFilters,
+    hasActiveCatalogFilters,
+    areCatalogFiltersEqual,
+    updateCatalogDraftFilter,
+    appliedCatalogUrl,
+} from './catalog';
 
 test('the server chooses AI engineering for unfiltered catalog requests', () => {
     assert.deepEqual(resolveCatalogFilters({}), { category: 'AIE' });
@@ -44,4 +51,45 @@ test('Clear is inactive only when there are no active catalog restrictions', () 
     assert.equal(hasActiveCatalogFilters({ languages: 'typescript' }), true);
     assert.equal(hasActiveCatalogFilters({ tools: 'prettier' }), true);
     assert.equal(hasActiveCatalogFilters({ area: 'mcp' }), true);
+});
+
+test('draft selections stay local until Apply constructs one URL', () => {
+    const applied = resolveCatalogFilters({});
+    let draft = updateCatalogDraftFilter(applied, 'languages', 'typescript');
+    draft = updateCatalogDraftFilter(draft, 'frameworks', 'react');
+    draft = updateCatalogDraftFilter(draft, 'tools', 'prettier');
+    assert.deepEqual(applied, { category: 'AIE' });
+    assert.deepEqual(draft, {
+        category: 'AIE',
+        languages: 'typescript',
+        frameworks: 'react',
+        tools: 'prettier',
+    });
+    assert.equal(areCatalogFiltersEqual(applied, draft), false);
+    assert.equal(appliedCatalogUrl(draft), '/signals?category=AIE&languages=typescript&frameworks=react&tools=prettier');
+    assert.equal(areCatalogFiltersEqual(draft, { ...draft }), true);
+    draft = updateCatalogDraftFilter(draft, 'frameworks', 'all');
+    assert.equal(draft.frameworks, undefined);
+    assert.equal(applied.frameworks, undefined);
+});
+
+test('Clear only updates the draft; explicit Apply can browse all categories', () => {
+    const applied = { category: 'ARC' as const, area: 'frontend' as const, languages: 'typescript' };
+    const cleared = {};
+    assert.equal(hasActiveCatalogFilters(applied), true);
+    assert.equal(hasActiveCatalogFilters(cleared), false);
+    assert.equal(areCatalogFiltersEqual(applied, cleared), false);
+    assert.equal(appliedCatalogUrl(cleared), '/signals?category=all');
+    assert.deepEqual(resolveCatalogFilters({ category: 'all' }), cleared);
+});
+
+test('reselecting the applied value disables Apply without any changes to applied state', () => {
+    const applied = { category: 'AIE' as const };
+    const newDraft = updateCatalogDraftFilter(applied, 'languages', 'python');
+    const restoredDraft = updateCatalogDraftFilter(newDraft, 'languages', 'all');
+    assert.equal(areCatalogFiltersEqual(restoredDraft, applied), true);
+    assert.deepEqual(applied, { category: 'AIE' });
+    assert.deepEqual(updateCatalogDraftFilter(applied, 'category', 'all'), {});
+    assert.deepEqual(updateCatalogDraftFilter({}, 'category', 'ARC'), { category: 'ARC' });
+    assert.deepEqual(updateCatalogDraftFilter({}, 'area', 'mcp'), { area: 'mcp' });
 });
