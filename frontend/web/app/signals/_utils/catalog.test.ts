@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
     catalogSearchQuery,
+    catalogPageCount,
+    CATALOG_PAGE_SIZES,
     resolveCatalogFilters,
     hasActiveCatalogFilters,
     hasClearableCatalogFilters,
@@ -128,4 +130,14 @@ test('Editing away from the default enables Clear; returning to default disables
     assert.equal(hasClearableCatalogFilters(restored, initial), false);
     assert.equal(hasClearableCatalogFilters({ category: 'ARC' }, initial), true);
     assert.equal(hasClearableCatalogFilters({ category: 'AIE', area: 'frontend' }, initial), true);
+});
+
+test('numeric pagination supports four page sizes and exact page counts', () => {
+    assert.deepEqual(CATALOG_PAGE_SIZES, [4, 8, 12, 24]);
+    assert.equal(catalogPageCount(0, 12), 0);
+    assert.equal(catalogPageCount(12, 12), 1);
+    assert.equal(catalogPageCount(13, 12), 2);
+    assert.equal(catalogPageCount(13, 4), 4);
+    assert.equal(catalogPageCount(13, 8), 2);
+    assert.equal(catalogPageCount(25, 24), 2);
 });
