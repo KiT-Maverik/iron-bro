@@ -26,3 +26,5 @@ export { ReviewCiTokens_Table } from './reviewCiToken.table';
 export { ReviewWebLoginCodes_Table, ReviewWebSessions_Table } from './reviewWebAuth.table';
 
 export { SignalCategoryCounters_Table } from './signalCategoryCounter.table';
+
+export { PlatformFeedback_Table } from './platformFeedback.table';
