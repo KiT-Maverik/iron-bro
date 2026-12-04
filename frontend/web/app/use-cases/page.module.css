@@ -58,6 +58,14 @@
     align-items: flex-start;
     gap: 20px;
 }
+.cardHeader > div {
+    flex: 1;
+    min-width: 0;
+}
+.cardHeader > .tierFree,
+.cardHeader > .tierPremium {
+    margin-left: auto;
+}
 .cardTitleRow {
     display: flex;
     align-items: center;
@@ -159,15 +167,21 @@
 }
 .algorithmHeader {
     display: flex;
-    align-items: baseline;
+    align-items: flex-start;
     gap: 21px;
     margin-bottom: 35px;
 }
 .algorithmHeader h2 {
+    flex: 1;
+    min-width: 0;
     margin: 0;
     font-size: clamp(26px, 3.4vw, 40px);
     line-height: 1.16;
     letter-spacing: -0.045em;
+}
+.algorithmHeader > .tierFree,
+.algorithmHeader > .tierPremium {
+    margin-left: auto;
 }
 .algorithmSteps {
     display: grid;

@@ -61,13 +61,13 @@ export function UseCaseItem({ item, index, showTierBadge = true }: UseCaseItemPr
                 <div>
                     <div className={styles.cardTitleRow}>
                         <h2>{item.title}</h2>
-                        {tierBadge}
                         {'availability' in item && item.availability === 'planned' && (
                             <span className={styles.tierPlanned}>PLANNED</span>
                         )}
                     </div>
                     <p className={styles.hook}>{item.hook}</p>
                 </div>
+                {tierBadge}
             </div>
             <div className={styles.details}>
                 <div>
