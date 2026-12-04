@@ -1,7 +1,7 @@
 import type { PublishedSignalSeed } from '../../../types.js';
 import type { SignalSetSlug } from '../../../signal-sets/index.js';
 
-/** Curated from signals/frontend/performance/FE-PF-003.md; original source has not been modified. */
+/** Canonical seed aligned with signals/frontend/performance/FE-PF-003.md. */
 const signal = {
     slug: 'frontend-performance-dynamically-inserted-content-causes-unreserved-layout-shift',
     name: 'Dynamically Inserted Content Causes Unreserved Layout Shift',
