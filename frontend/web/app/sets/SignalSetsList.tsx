@@ -18,23 +18,15 @@ type Props = {
 
 function CoverageFacet({ label, values }: { label: string; values: readonly string[] }) {
     if (!values.length) return null;
-    const visible = values.slice(0, 5);
-    const remaining = values.slice(5);
     return (
-        <div className={setStyles.facet}>
-            <dt>{label}</dt>
-            <dd>
-                {visible.map((value) => (
+        <div className={setStyles.facet} role="group" aria-label={label}>
+            <div className={setStyles.facetTags} title={values.join(', ')}>
+                {values.map((value) => (
                     <span className={setStyles.tag} key={value}>
                         {value}
                     </span>
                 ))}
-                {remaining.length > 0 && (
-                    <span className={setStyles.more} title={remaining.join(', ')} aria-label={remaining.join(', ')}>
-                        +{remaining.length} more
-                    </span>
-                )}
-            </dd>
+            </div>
         </div>
     );
 }
@@ -101,10 +93,10 @@ export function SignalSetsList({ page, pageSize }: Props) {
                             </span>
                         </div>
                         <p>{set.description ?? 'A curated selection of engineering review signals.'}</p>
-                        <dl className={setStyles.coverage}>
+                        <div className={setStyles.coverage}>
                             <CoverageFacet label="Categories" values={set.categories.map(categoryLabel)} />
                             <CoverageFacet label="Review areas" values={set.areas.map(areaLabel)} />
-                        </dl>
+                        </div>
                     </Link>
                 ))}
             </div>
