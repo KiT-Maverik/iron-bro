@@ -1,47 +1,68 @@
-# Deep publication deduplication audit — 2026-12-04
+# Publication deduplication: second-pass audit (2026-12-04)
 
-## Scope and baseline
+## Scope
 
-- Base: develop, following the merged publication consolidation in PR #85.
-- Importable bibliography: **372 records** = 27 curated baseline publications + 345 approved candidates.
-- Exhaustive pairwise seed-metadata comparison: **69,006 record pairs**.
-- Identity evidence: source URL, normalized URL, title, normalized title, type, year, credited authors, and source path.
-- Historical PR #85 deduplication already reduced 404 source entries to 372 canonical entries by consolidating 32 aliases in 29 exact-URL groups. Those 32 removals are NOT attributable to this PR.
+- Base: `develop` after the publication consolidation in PR #85.
+- Importable entries: 372 (27 curated, 345 approved candidates).
+- All 69,006 possible pairs compared using the stored seed metadata.
+- Previous PR #85: 404 source entries reduced to 372 by removing 32 URL aliases.
 
-## Second-pass results
+## Results
 
-- Additional duplicate normalized URLs: **0**.
-- Additional identical normalized titles: **0**.
-- Fuzzy title pairs at trigram Dice similarity >= 0.73: **61**.
-- Additional confirmed publication duplicates: **0**.
-- New canonical slug remappings or signal reference rewrites: **0**.
-- Importable bibliography after this audit: **372**.
+- Exact and normalized URL duplicates remaining: **0**.
+- Exact normalized-title duplicates remaining: **0**.
+- Fuzzy-title candidate pairs with trigram Dice similarity at least 0.73: **61**.
+- Independently confirmed new duplicates: **0**.
+- Seed removals, signal-reference rewrites, and canonical slug changes: **0**.
+- Importable records retained: **372**.
 
-The fuzzy-title candidates were reviewed by comparing their distinct titles and source paths. They are separate documents, techniques, editions, or publishers and must NOT be blindly combined. Examples:
+Every flagged pair and its disposition is recorded in
+`docs/signal-migration/publication-fuzzy-pair-review.json`.
 
-- Refactoring.Guru: *Change Reference to Value* vs. *Change Value to Reference* — opposite refactorings.
-- Refactoring.Guru: *Change Bidirectional Association to Unidirectional* vs. its reverse — different transformations.
-- Refactoring.Guru: *Template Method* design pattern vs. *Form Template Method* refactoring — separate topics.
-- AWS Agentic AI Lens: general *design principles* vs. *Reliability design principles* — distinct pages.
-- Cloudflare *Long-running agents* vs. OpenAI *Running agents* — unrelated providers and documentation.
-- *AntiPatterns* vs. *SQL Antipatterns* — different books.
-- OWASP *MCP Security Cheat Sheet* vs. *RAG Security Cheat Sheet* — separate cheat sheets.
+Of the 61 fuzzy pairs, 57 compare two distinct pages from Refactoring.Guru.
+They refer to different refactoring operations, design patterns, or code smells.
+The remaining four pairs also represent distinct sources:
 
-The original publication-consolidation.json documents 19 disagreements in title metadata across earlier exact-URL aliases. Those represent alternative titles/attributions of already-consolidated sources, not 19 remaining duplicates. The historical consolidation report is intentionally unchanged.
+- Cloudflare *Long-running agents* and OpenAI *Running agents*: different publisher guides.
+- AWS Agentic AI Lens design principles and reliability design principles: different chapters.
+- *AntiPatterns* (1998) and *SQL Antipatterns* (2010): different books and authors.
+- OWASP MCP Security Cheat Sheet and OWASP RAG Security Cheat Sheet: different subjects.
 
-## Preventive validation
+A second, broader title-token and URL-path similarity pass surfaced related references
+outside those 61. Examples include Next.js documentation versus its hands-on Learn
+tutorial, TanStack Query guides versus TkDodo articles, and separate chapters of
+Effective TypeScript. They are different publications and were not merged.
 
-The new identity helpers and editorial-catalog test:
+## Author attribution limitation
 
-- Check canonical URL equality independently of publication type, normalizing HTTP(S), www, trailing slashes, fragment identifiers, query ordering, and known tracking parameters.
-- Preserve content- and version-significant query parameters; two YouTube videos or API versions must not collapse.
-- Detect identical normalized titles on the same origin or with a matching credited author (but do not conflate explicitly different years).
-- Detect identical ISBN-13 identifiers even when book URLs use different domains or stores.
-- Keep distinct book editions, reversed operations, and independently authored sources separate.
-- Execute through the existing db-migrations test discovery; no database is needed.
+Only 8 of the 345 approved candidate entries explicitly contain an `authors` field.
+The curated baseline contributes another 21 authored book entries.
+Thus, only **29 of 372** canonical records have explicit author metadata.
+Comparing authors is useful for investigating duplicate syndication, but an author
+may publish multiple independent works. Shared authorship **alone is not identity**.
 
-## Boundaries
+This audit did not fetch and verify the bylines or full body text of all external
+pages. It cannot rule out republished articles with entirely different metadata.
 
-This was an exhaustive **metadata-level** examination of the 372 importable seeds. It is not a redirect crawl or line-by-line comparison of every publisher page. A reprint with a wholly different title, URL, and attribution could require further content-level source verification. The result therefore means **zero additional duplicates confirmed by this audit**, not a claim that semantically identical documents are mathematically impossible.
+## Identity safeguards
 
-No signal citations or seeds were altered, because there was no safely justified additional merge. Should a future audit find a true duplicate, all existing supportingPublications references must be remapped to the chosen canonical slug without dropping any link.
+- Normalize host case, `www`, HTTP(S), trailing slashes, URL fragments, and tracking parameters.
+- Preserve query parameters that distinguish content or document revisions.
+- Identify same-title records from the same origin or attributed to the same author.
+- Identify matching ISBN-13 book references across different storefronts.
+- Retain separate editions, similar design patterns, and distinct source documents.
+- Enforce these checks in the editorial catalog test suite.
+
+The 19 metadata conflicts in `publication-consolidation.json` concern earlier
+aliases of already-deduplicated URLs. They do not indicate 19 new canonical duplicates.
+
+## Limitations and next investigation
+
+The completed comparison is exhaustive over **stored metadata**, not over
+live redirects and full external article text. A future content-verification audit
+could enrich missing bylines, compare canonical page identifiers and redirects,
+and then merge verified reprints only.
+
+A genuine future merge must choose a stable canonical slug and update **every**
+`supportingPublications` reference without losing source links. No such rewrite
+was justified by this pass.
