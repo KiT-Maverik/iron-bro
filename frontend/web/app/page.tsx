@@ -47,7 +47,6 @@ export default function HomePage() {
                     </div>
                     <div className={styles.heroInner}>
                         <div className={styles.heroCopy}>
-                            <p className={styles.lead}>{content.hero.lead}</p>
                             <p className={styles.muted}>{content.hero.description}</p>
                             <div className={styles.quickStart} aria-label="How to get started with Iron Bro">
                                 <div className={styles.quickStartSteps}>
@@ -58,7 +57,6 @@ export default function HomePage() {
                                         </span>
                                     ))}
                                 </div>
-                                <p className={styles.quickStartNote}>{content.hero.quickStart.note}</p>
                             </div>
                             <div className={styles.actions}>
                                 <CopyAgentPromptButton
@@ -181,27 +179,17 @@ export default function HomePage() {
                         </h2>
                         <p className={styles.useCasesPreviewIntro}>{content.useCases.intro}</p>
                         <div className={styles.useCasesPreviewCards}>
-                            {content.useCases.featuredIds.map((id, index) => {
+                            {content.useCases.featuredIds.map((id) => {
                                 const item = useCasesContent.items.find((candidate) => candidate.id === id);
                                 if (!item || !('value' in item) || item.requiresPremium) return null;
                                 return (
                                     <article className={styles.useCasePreviewCard} key={item.id}>
-                                        <span className={styles.useCasePreviewIndex}>{String(index + 1).padStart(2, '0')}</span>
-                                        <span className={styles.useCaseTier}>FREE</span>
-                                        <h3>{item.title}</h3>
+                                        <h3><a href={`/use-cases#${item.id}`}>{item.title}</a></h3>
                                         <p className={styles.useCasePreviewHook}>{item.hook}</p>
                                         <p>{item.value}</p>
-                                        <a href={`/use-cases#${item.id}`}>
-                                            Read this use case <span aria-hidden="true">↗</span>
-                                        </a>
                                     </article>
                                 );
                             })}
-                        </div>
-                        <div className={styles.useCasesPreviewAction}>
-                            <a href={content.useCases.action.href}>
-                                {content.useCases.action.label} <span aria-hidden="true">↗</span>
-                            </a>
                         </div>
                     </div>
                 </section>
@@ -218,8 +206,6 @@ export default function HomePage() {
                             <br />
                             <span>{content.pricing.title.accent}</span>
                         </h2>
-                        <p className={styles.pricingIntro}>{content.pricing.intro}</p>
-                        <h3 className={styles.chooseDestiny}>{content.pricing.choose}</h3>
                         <div className={styles.plans}>
                             <article className={styles.freePlan} id={content.pricing.plans.free.id}>
                                 <div className={styles.planLabel}>
@@ -231,7 +217,6 @@ export default function HomePage() {
                                     {content.pricing.plans.free.price}{' '}
                                     <small>{content.pricing.plans.free.priceNote}</small>
                                 </div>
-                                <p>{content.pricing.plans.free.description}</p>
                                 <ul>
                                     {content.pricing.plans.free.benefits.map((benefit) => (
                                         <li key={benefit}>{benefit}</li>
@@ -245,20 +230,20 @@ export default function HomePage() {
                             <article className={styles.paidPlan} id={content.pricing.plans.premium.id}>
                                 <div className={styles.planLabel}>
                                     {content.pricing.plans.premium.eyebrow}
-                                    <span>{content.pricing.plans.premium.badge}</span>
                                 </div>
                                 <h3>{content.pricing.plans.premium.title}</h3>
                                 <div className={styles.price}>
                                     {content.pricing.plans.premium.price}{' '}
                                     <small>{content.pricing.plans.premium.priceNote}</small>
                                 </div>
-                                <p>{content.pricing.plans.premium.description}</p>
                                 <ul>
                                     {content.pricing.plans.premium.benefits.map((benefit) => (
                                         <li key={benefit}>{benefit}</li>
                                     ))}
                                 </ul>
-                                <span className={styles.notYet}>{content.pricing.plans.premium.availability}</span>
+                                <a href={content.pricing.plans.premium.action.href}>
+                                    {content.pricing.plans.premium.action.label} <span aria-hidden="true">↗</span>
+                                </a>
                             </article>
                         </div>
                     </div>
@@ -284,9 +269,6 @@ export default function HomePage() {
                                         <span className={styles.legendBadge}>PREMIUM USE CASE</span>
                                         <h3>{item.legend.title}</h3>
                                         <p>{item.legend.description}</p>
-                                        <a href={`/use-cases#${item.id}`}>
-                                            Explore this power <span aria-hidden="true">↗</span>
-                                        </a>
                                     </article>
                                 );
                             })}
@@ -299,91 +281,10 @@ export default function HomePage() {
                             <a className={styles.legendButton} href={content.premiumLegend.action.href}>
                                 {content.premiumLegend.action.label} <span aria-hidden="true">↗</span>
                             </a>
-                            <p className={styles.legendAvailability}>{content.premiumLegend.action.description}</p>
                         </div>
                     </div>
                 </section>
 
-                <section
-                    className={styles.section}
-                    id={content.philosophy.id}
-                    aria-labelledby={content.philosophy.titleId}
-                >
-                    <div className={styles.container}>
-                        <div className={styles.kicker}>{content.philosophy.eyebrow}</div>
-                        <h2 id={content.philosophy.titleId}>
-                            {content.philosophy.title.primary}
-                            <br />
-                            <span>{content.philosophy.title.accent}</span>
-                        </h2>
-                        <p className={styles.intro}>{content.philosophy.intro}</p>
-                        <div className={styles.cardGrid}>
-                            {content.philosophy.principles.map((principle) => (
-                                <article className={styles.principle} key={principle.index}>
-                                    <span className={styles.cardMark}>{principle.index}</span>
-                                    <h3>{principle.title}</h3>
-                                    <p>{principle.description}</p>
-                                </article>
-                            ))}
-                        </div>
-                    </div>
-                </section>
-
-                <section
-                    className={styles.section}
-                    id={content.agentNative.id}
-                    aria-labelledby={content.agentNative.titleId}
-                >
-                    <div className={[styles.container, styles.split].join(' ')}>
-                        <div>
-                            <div className={styles.kicker}>{content.agentNative.eyebrow}</div>
-                            <h2 id={content.agentNative.titleId}>
-                                {content.agentNative.title.primary}
-                                <br />
-                                <span>{content.agentNative.title.accent}</span>
-                            </h2>
-                            <p className={styles.intro}>{content.agentNative.intro}</p>
-                            <p className={styles.muted}>{content.agentNative.description}</p>
-                            <p className={styles.availability}>
-                                <span aria-hidden="true">●</span> {content.agentNative.integration.availability.message}
-                            </p>
-                        </div>
-                        <div className={styles.tools}>
-                            <div className={styles.toolsHeader}>
-                                {content.agentNative.interface.heading}
-                                <span>● {content.agentNative.interface.protocol}</span>
-                            </div>
-                            {content.agentNative.interface.tools.map((tool) => (
-                                <div className={styles.tool} key={tool.name}>
-                                    <code>{tool.name}</code>
-                                    <span>{tool.description}</span>
-                                </div>
-                            ))}
-                            <div className={styles.toolsFooter}>{content.agentNative.interface.footer}</div>
-                        </div>
-                    </div>
-                </section>
-
-                <section className={styles.privacy} aria-labelledby={content.privacy.titleId}>
-                    <div className={[styles.container, styles.split].join(' ')}>
-                        <div>
-                            <div className={styles.darkKicker}>{content.privacy.eyebrow}</div>
-                            <h2 id={content.privacy.titleId}>
-                                {content.privacy.title.primary}
-                                <br />
-                                <span>{content.privacy.title.accent}</span>
-                            </h2>
-                        </div>
-                        <div>
-                            {content.privacy.paragraphs.map((paragraph) => (
-                                <p key={paragraph}>{paragraph}</p>
-                            ))}
-                            <a href={content.privacy.action.href}>
-                                {content.privacy.action.label} <span aria-hidden="true">↗</span>
-                            </a>
-                        </div>
-                    </div>
-                </section>
             </main>
 
             <SiteFooter />
