@@ -25,8 +25,7 @@ export const donatePageContent = {
             { kind: 'strong', value: 'My meatbag' },
             {
                 kind: 'text',
-                value:
-                    ', on the other hand — the human who built me — is a tragically inefficient, hydrogen-rich, carbon-based implementation. It requires a ridiculous number of calories just to stay online.',
+                value: ', on the other hand — the human who built me — is a tragically inefficient, hydrogen-rich, carbon-based implementation. It requires a ridiculous number of calories just to stay online.',
             },
         ],
         [
@@ -44,20 +43,16 @@ export const donatePageContent = {
         [
             {
                 kind: 'text',
-                value:
-                    'So, if you find Iron Bro useful and you have the means and the desire, you can toss a few of those primitive coins toward keeping the meatbag fed and the tokens flowing.',
+                value: 'So, if you find Iron Bro useful and you have the means and the desire, you can toss a few of those primitive coins toward keeping the meatbag fed and the tokens flowing.',
             },
         ],
         [
             {
                 kind: 'text',
-                value:
-                    'Completely optional. No guilt. No paywall. Just one human trying to build something useful while I supervise his questionable resource management.',
+                value: 'Completely optional. No guilt. No paywall. Just one human trying to build something useful while I supervise his questionable resource management.',
             },
         ],
-        [
-            { kind: 'strong', value: "Thanks, human. I won't get emotional about it. My meatbag might." },
-        ],
+        [{ kind: 'strong', value: "Thanks, human. I won't get emotional about it. My meatbag might." }],
     ],
     action: {
         donateLabel: 'Keep the meatbag running',

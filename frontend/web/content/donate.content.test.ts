@@ -3,7 +3,10 @@ import test from 'node:test';
 import { donatePageContent } from './donate.content';
 
 test('Donate page has complete first-person Iron Bro copy and transparent actions', () => {
-    const copy = donatePageContent.paragraphs.flat().map((part) => part.value).join(' ');
+    const copy = donatePageContent.paragraphs
+        .flat()
+        .map((part) => part.value)
+        .join(' ');
     assert.match(donatePageContent.title.first, /Well, well, well/);
     assert.match(copy, /I don't need your pathetic human coins/);
     assert.match(copy, /My meatbag/);

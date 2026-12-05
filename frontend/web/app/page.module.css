@@ -115,9 +115,15 @@
     border-radius: 6px;
     background: rgba(194, 250, 137, 0.035);
     color: var(--accent);
-    font: 700 12px ui-monospace, Menlo, Consolas, monospace;
+    font:
+        700 12px ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
     text-decoration: none;
-    transition: background 0.2s ease, border-color 0.2s ease;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
     white-space: nowrap;
 }
 .donateNav:hover {

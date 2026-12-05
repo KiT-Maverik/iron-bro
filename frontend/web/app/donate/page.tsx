@@ -24,7 +24,7 @@ export function generateMetadata(): Metadata {
                       description: content.seo.description,
                       url: '/donate',
                   },
-            }
+              }
             : {}),
     };
 }

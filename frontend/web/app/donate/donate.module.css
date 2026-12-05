@@ -3,9 +3,7 @@
     align-items: flex-start;
     justify-content: center;
     padding: clamp(64px, 8vw, 116px) 20px 100px;
-    background:
-        radial-gradient(ellipse at 50% 5%, rgba(89, 154, 71, 0.12), transparent 65%),
-        #090e12;
+    background: radial-gradient(ellipse at 50% 5%, rgba(89, 154, 71, 0.12), transparent 65%), #090e12;
 }
 
 .message {
@@ -18,7 +16,11 @@
     gap: 11px;
     align-items: center;
     color: #c2fa89;
-    font: 700 11px/1.5 ui-monospace, Menlo, Consolas, monospace;
+    font:
+        700 11px/1.5 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
     letter-spacing: 0.16em;
 }
 
@@ -90,7 +92,9 @@
     font-size: 14px;
     font-weight: 700;
     text-decoration: none;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
 }
 
 .primary:hover {
