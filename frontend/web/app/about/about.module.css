@@ -42,6 +42,10 @@ main.aboutMain > .contact:last-child {
     color: var(--accent);
 }
 
+.contact h2 span {
+    display: block;
+}
+
 .introGrid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(240px, 280px);
