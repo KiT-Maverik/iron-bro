@@ -23,7 +23,7 @@ const withheld: ReportedCheck = {
     userVerdict: 'withheld',
     fixStatus: 'withheld',
     userNote: 'withheld',
-    signalFeedback: null,
+    signalFeedback: 'withheld',
 };
 const skipped: ReportedCheck = {
     signalId: '00000000-0000-4000-8000-000000000002',
@@ -32,7 +32,7 @@ const skipped: ReportedCheck = {
     userVerdict: 'skipped',
     fixStatus: 'skipped',
     userNote: 'skipped',
-    signalFeedback: null,
+    signalFeedback: 'not-evaluated',
 };
 const checked: ReportedCheck = {
     signalId: '00000000-0000-4000-8000-000000000001',
@@ -61,7 +61,7 @@ test('a newly submitted result increments six dimensions without leaking note te
 
 test('withheld is not skipped and unreported checks are never counted', () => {
     const increments = collectStatisticIncrements([served, withheld, skipped]);
-    assert.equal(increments.length, 10);
+    assert.equal(increments.length, 12);
     assert.equal(
         increments.filter((i) => i.signalId === '00000000-0000-4000-8000-000000000001').every((i) => i.value === 'withheld'),
         true,
@@ -86,7 +86,7 @@ test('wrong signal categorization is reported as a separate feedback statistic',
 
 test('same buckets in a batch collapse into one UPSERT value', () => {
     const increments = collectStatisticIncrements([withheld, withheld]);
-    assert.equal(increments.length, 5);
+    assert.equal(increments.length, 6);
     assert.equal(count(increments, 'checkStatus', 'withheld'), 2);
 });
 
