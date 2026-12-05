@@ -31,6 +31,7 @@ import { recordReviewIssuance } from './reviewSessionStatistics.service.js';
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type FrozenInput = Omit<McpSignalQuery, 'cursor'> & {
+    idempotencyKey: string;
     batchSize?: number;
     selectionLimit?: number;
     sampling?: { mode?: SamplingMode; seed?: string };
@@ -92,9 +93,11 @@ export async function createFrozenReviewSelection(
     userId: string,
     isPremium: boolean,
 ): Promise<FrozenReviewCreated> {
+    const creationKey = z.uuid().parse(input.idempotencyKey).toLowerCase();
     const batchSize = parseBatchSize(input.batchSize);
     const selectionLimit = parseSelectionLimit(input.selectionLimit);
-    const { batchSize: _batchSize, selectionLimit: _selectionLimit, sampling, ...raw } = input;
+    const { batchSize: _batchSize, selectionLimit: _selectionLimit, idempotencyKey: _key, sampling, ...raw } = input;
+    const fingerprint = issuanceFingerprint({ queryIntent: { ...raw, batchSize, selectionLimit, sampling }, reviewSessionId: 'new', isPremium });
     if ('cursor' in raw) throw new McpHttpError(400, 'INVALID_CURSOR', 'Frozen selections do not accept a cursor');
     if (!raw.signalId && !raw.category && !raw.area && !raw.setId && !raw.reviewProfileId)
         throw new McpHttpError(400, 'FILTER_REQUIRED', 'Specify a category, area, set, signal, or Review Profile');
@@ -102,6 +105,20 @@ export async function createFrozenReviewSelection(
     if (sampling?.seed !== undefined && (typeof sampling.seed !== 'string' || !sampling.seed.trim() || sampling.seed.length > 128))
         throw new McpHttpError(400, 'INVALID_SAMPLING_SEED', 'Sampling seed must be 1–128 characters');
     return retryConsistentSelection(() => db.transaction(async (tx) => {
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`review-create:${userId}:${creationKey}`}, 0))`);
+        const [existing] = await tx.select().from(ReviewSessions_Table)
+            .where(and(eq(ReviewSessions_Table.userId, userId), eq(ReviewSessions_Table.creationKey, creationKey)))
+            .limit(1);
+        if (existing) {
+            if (existing.creationFingerprint !== fingerprint)
+                throw new McpHttpError(409, 'IDEMPOTENCY_KEY_REUSED', 'Review creation key was used for a different selection');
+            return {
+                reviewSessionId: existing.id,
+                batchSize: existing.batchSize,
+                selectionCount: existing.selectionCount,
+                selectionLimit: existing.selectionLimit,
+            };
+        }
         const [user] = await tx.select({ id: Users_Table.id }).from(Users_Table)
             .where(eq(Users_Table.id, userId)).limit(1);
         if (!user) throw new McpHttpError(403, 'UNKNOWN_USER', 'Account is not provisioned');
@@ -200,6 +217,8 @@ export async function createFrozenReviewSelection(
                 reviewProfileId: savedProfile?.id ?? null,
                 profileSnapshot: config && savedProfile ? { ...config, revision: savedProfile.revision } : null,
                 batchSize,
+                creationKey,
+                creationFingerprint: fingerprint,
                 selectionLimit,
                 selectionCount: orderedIds.length,
                 nextPosition: 0,

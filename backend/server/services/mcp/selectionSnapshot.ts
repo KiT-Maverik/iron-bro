@@ -12,6 +12,7 @@
 const retryableDeliveryConstraints = new Set([
     'signal_deliveries_user_idempotency_uq',
     'signal_deliveries_user_pending_free_uq',
+    'logical_reviews_creation_key_uq',
 ]);
 
 function retryable(error: unknown): boolean {
