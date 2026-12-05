@@ -24,9 +24,7 @@ export default async function ReviewHistoryPage() {
     if ([accessResponse, historyResponse, currentResponse].some((response) => response.status === 401))
         redirect('/reviews/login');
 
-    const access = accessResponse.ok
-        ? await parseReviewWebResponse(accessResponse, WebAccess_Output_Schema)
-        : null;
+    const access = accessResponse.ok ? await parseReviewWebResponse(accessResponse, WebAccess_Output_Schema) : null;
     const history = historyResponse.ok
         ? await parseReviewWebResponse(historyResponse, WebReviewHistory_Output_Schema)
         : null;
@@ -39,7 +37,9 @@ export default async function ReviewHistoryPage() {
             {access ? (
                 <AccessStatus access={access} />
             ) : (
-                <p role="alert" className={styles.error}>Current access could not be verified. Advanced actions are unavailable until it can be refreshed.</p>
+                <p role="alert" className={styles.error}>
+                    Current access could not be verified. Advanced actions are unavailable until it can be refreshed.
+                </p>
             )}
             {current?.review ? (
                 <ReviewProgress progress={current.review} />
@@ -49,31 +49,47 @@ export default async function ReviewHistoryPage() {
                     <p>No open review. Start a review with an authenticated Iron Bro agent.</p>
                 </section>
             ) : (
-                <p role="alert" className={styles.error}>Current review progress is temporarily unavailable.</p>
+                <p role="alert" className={styles.error}>
+                    Current review progress is temporarily unavailable.
+                </p>
             )}
             <section className={styles.panel}>
                 <h2>Review history</h2>
                 <p className={styles.hint}>
-                    These are observations within the selected review scope, not a quality certification.
-                    Issued, reported, pending, and still-unissued selections are different measurements.
-                    Your history remains private and accessible in both contribution modes.
+                    These are observations within the selected review scope, not a quality certification. Issued,
+                    reported, pending, and still-unissued selections are different measurements. Your history remains
+                    private and accessible in both contribution modes.
                 </p>
                 {!history ? (
-                    <p role="alert" className={styles.error}>Could not load review history.</p>
+                    <p role="alert" className={styles.error}>
+                        Could not load review history.
+                    </p>
                 ) : history.reviews.length === 0 ? (
-                    <p>No saved reviews yet. Start with <code>start_review</code> in authenticated Iron Bro MCP.</p>
+                    <p>
+                        No saved reviews yet. Start with <code>start_review</code> in authenticated Iron Bro MCP.
+                    </p>
                 ) : (
                     <div className={styles.grid}>
                         {history.reviews.map((review) => (
-                            <Link href={`/reviews/${review.reviewSessionId}`} className={styles.item} key={review.reviewSessionId}>
+                            <Link
+                                href={`/reviews/${review.reviewSessionId}`}
+                                className={styles.item}
+                                key={review.reviewSessionId}
+                            >
                                 <strong>{review.name ?? `Review ${review.reviewSessionId.slice(0, 8)}`}</strong>
                                 <span>
-                                    {review.status === 'cancelled' ? 'Closed early' : review.status === 'completed' ? 'Completed' : 'Open'}
-                                    {' · '}{review.visibility}
+                                    {review.status === 'cancelled'
+                                        ? 'Closed early'
+                                        : review.status === 'completed'
+                                          ? 'Completed'
+                                          : 'Open'}
+                                    {' · '}
+                                    {review.visibility}
                                 </span>
                                 <p>Observed pass rate: {review.score === null ? 'Unavailable' : `${review.score}%`}</p>
                                 <small>
-                                    {review.checked} inspected · {review.pending} awaiting reports · {review.issuedChecks} issued
+                                    {review.checked} inspected · {review.pending} awaiting reports ·{' '}
+                                    {review.issuedChecks} issued
                                 </small>
                             </Link>
                         ))}
