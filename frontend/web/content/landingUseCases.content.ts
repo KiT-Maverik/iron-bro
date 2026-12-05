@@ -48,18 +48,18 @@ export const landingUseCasesContent = {
     ],
     premiumLegends: [
         {
-            id: 'landing-premium-remain-unseen',
-            useCaseId: 'remain-unseen',
-            index: '13',
+            id: 'landing-premium-custom-signal-thresholds',
+            useCaseId: 'custom-signal-thresholds',
+            index: '14',
             requiresPremium: true,
-            title: 'Remain Unseen',
-            hook: 'Retrieve signals without mandatory reporting.',
+            title: 'Tame the noise',
+            hook: 'Even Iron Bro should know which fights are worth picking.',
             challenge:
-                'The Free workflow asks for a completed report before another signal batch. Sometimes the owner prefers not to report results at all.',
+                'Repeatedly noisy checks consume review time, even when the team knows which historical outcomes matter most.',
             approach:
-                'Use Premium signal retrieval without the mandatory reporting gate. Voluntary reporting is still available with human consent.',
-            value: 'Retrieve the next signal batch without being required to disclose review findings.',
-            description: 'He took the signals he needed without revealing a single finding.',
+                'With active Premium, set owner-approved delivery thresholds using aggregated signal statistics or persisted scores. The rules narrow individual signals in Premium batches, including signals selected from a Signal Set; they never redefine the set.',
+            value: 'Give your agent a tighter review selection without hiding anything from the Free public catalog.',
+            description: 'He made Iron Bro follow his rules: fewer noisy signals, more time for the real fights.',
         },
         {
             id: 'landing-premium-remember-every-project',
