@@ -112,6 +112,39 @@ async function loadMetrics(
         scoreDenominator: denominator,
     };
 }
+
+/**
+ * Called only while holding the logical review row FOR UPDATE, after the
+ * last report or issuance transition. Snapshot positions (not check counts)
+ * determine exhaustion; only actually issued deliveries create report debt.
+ * Never turn early-cancelled reviews into completed/certifiable reviews.
+ */
+export async function autoCompleteFrozenReview(
+    tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+    reviewSessionId: string,
+): Promise<boolean> {
+    const [session] = await tx.select().from(ReviewSessions_Table)
+        .where(eq(ReviewSessions_Table.id, reviewSessionId)).limit(1);
+    if (!session || session.status !== 'open' || !session.selectionSnapshot) return false;
+    const assignments = await tx.select({
+        nextPosition: ReviewAgentAssignments_Table.nextPosition,
+        endPosition: ReviewAgentAssignments_Table.endPosition,
+    }).from(ReviewAgentAssignments_Table)
+        .where(eq(ReviewAgentAssignments_Table.reviewSessionId, reviewSessionId));
+    const exhausted = assignments.length
+        ? assignments.every(a => a.nextPosition === a.endPosition)
+        : session.nextPosition === session.selectionCount;
+    if (!exhausted) return false;
+    const [outstanding] = await tx.select({id: SignalDeliveries_Table.id})
+        .from(SignalDeliveries_Table)
+        .where(and(eq(SignalDeliveries_Table.reviewSessionId, reviewSessionId),
+                   eq(SignalDeliveries_Table.isReported, false))).limit(1);
+    if (outstanding) return false;
+    await tx.update(ReviewSessions_Table).set({status: 'completed', completedAt: new Date()})
+        .where(and(eq(ReviewSessions_Table.id, reviewSessionId), eq(ReviewSessions_Table.status, 'open')));
+    return true;
+}
+
 export async function getReviewSession(
     input: GetReviewSession_Input,
     userId: string,
@@ -174,6 +207,8 @@ export async function completeReviewSession(
             })
             .from(ReviewAgentAssignments_Table)
             .where(eq(ReviewAgentAssignments_Table.reviewSessionId, row.id));
+        if (!assignments.length && row.selectionSnapshot && row.nextPosition !== row.selectionCount)
+            throw new McpHttpError(409, 'REVIEW_NOT_EXHAUSTED', 'Not all frozen signals have been issued');
         if (assignments.length) {
             if (assignments.some((assignment) => assignment.nextPosition !== assignment.endPosition))
                 throw new McpHttpError(
