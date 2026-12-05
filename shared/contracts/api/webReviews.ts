@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ReviewSessionSummary_Schema } from '../mcp/reviewSessions';
+import { ContributionEntitlement_Output_Schema } from '../mcp/contributionEntitlement';
 
 /** Browser review API: explicit projections and shared wire types, not database rows. */
 export const WebReview_Schema = ReviewSessionSummary_Schema.safeExtend({
@@ -9,6 +10,35 @@ export const WebReview_Schema = ReviewSessionSummary_Schema.safeExtend({
     reviewProfileId: z.uuid().nullable(),
     hasShareLink: z.boolean(),
 });
+
+/** Authenticated owner-only status; never includes selected signals or private report contents. */
+export const WebAccess_Output_Schema = ContributionEntitlement_Output_Schema;
+
+export const WebReviewAssignmentProgress_Schema = z.object({
+    agentAssignmentId: z.uuid(),
+    slot: z.number().int().positive(),
+    status: z.enum(['not_started', 'in_progress', 'completed']),
+    assignedSignals: z.number().int().nonnegative(),
+    issued: z.number().int().nonnegative(),
+    reported: z.number().int().nonnegative(),
+    pending: z.number().int().nonnegative(),
+    notIssued: z.number().int().nonnegative(),
+    canIssueNext: z.boolean(),
+}).strict();
+export const WebReviewProgress_Schema = z.object({
+    reviewSessionId: z.uuid(),
+    status: z.enum(['open', 'completed', 'cancelled']),
+    batchSize: z.number().int().positive(),
+    total: z.number().int().nonnegative(),
+    issued: z.number().int().nonnegative(),
+    reported: z.number().int().nonnegative(),
+    pending: z.number().int().nonnegative(),
+    notIssued: z.number().int().nonnegative(),
+    assignments: z.array(WebReviewAssignmentProgress_Schema),
+}).strict();
+export const WebReviewProgress_Output_Schema = z.object({ progress: WebReviewProgress_Schema }).strict();
+export const WebCurrentReviewProgress_Output_Schema = z.object({ review: WebReviewProgress_Schema.nullable() }).strict();
+export type WebReviewProgress = z.output<typeof WebReviewProgress_Schema>;
 
 export const WebReviewHistory_Output_Schema = z.object({ reviews: z.array(WebReview_Schema) }).strict();
 export const WebReviewDetail_Output_Schema = z.object({ review: WebReview_Schema }).strict();
