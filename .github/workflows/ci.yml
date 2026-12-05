@@ -162,8 +162,6 @@ jobs:
               run: bash scripts/ci/test-contribution-upgrade.sh
 
             - name: Smoke-test additive threshold migration from populated legacy database
-
-            - name: Smoke-test additive threshold migration from populated legacy database
               if: contains(github.event.pull_request.body, '<!-- ci:threshold-migration-smoke -->')
               run: bash scripts/ci/test-thresholds-upgrade.sh
 
