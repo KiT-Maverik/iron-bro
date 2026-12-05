@@ -19,17 +19,17 @@ export function UseCasesCatalog() {
             <div className={shared.container}>
                 <TabPanel
                     id="use-case-access-tabs"
-                    ariaLabel="Filter recipes by access"
+                    ariaLabel="Filter use cases by contribution access"
                     panelId="use-case-results"
                     value={activeTab}
                     onChange={setActiveTab}
                 >
                     <Tab value="all">All</Tab>
-                    <Tab value="free">Free</Tab>
-                    <Tab value="premium">Premium</Tab>
+                    <Tab value="free">Ainakin Slopwalker</Tab>
+                    <Tab value="premium">The High Ground</Tab>
                 </TabPanel>
                 <p className={styles.srOnly} role="status">
-                    Showing {visibleItems.length} {activeTab === 'all' ? 'total' : activeTab} recipes.
+                    Showing {visibleItems.length} {activeTab === 'all' ? 'total' : activeTab === 'free' ? 'Ainakin Slopwalker' : 'The High Ground'} use cases.
                 </p>
                 <div id="use-case-results" role="tabpanel" aria-label="Use case recipes" className={styles.cards}>
                     {visibleItems.map((item) => (
