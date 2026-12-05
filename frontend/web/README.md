@@ -10,7 +10,7 @@ App Router metadata conventions:
 | URL            | Implementation    | Purpose                                                                    |
 | -------------- | ----------------- | -------------------------------------------------------------------------- |
 | `/robots.txt`  | `app/robots.ts`   | Permit public crawling; exclude the authenticated MCP transport `/api/mcp` |
-| `/sitemap.xml` | `app/sitemap.ts`  | Canonical public pages and published signal, book, and set detail URLs               |
+| `/sitemap.xml` | `app/sitemap.ts`  | Canonical public pages and published signal, book, and set detail URLs     |
 | `/llms.txt`    | `public/llms.txt` | Compact Markdown guide to the human pages and agent JSON discovery         |
 | `/icon.svg`    | `app/icon.svg`    | Site icon (Next.js metadata file convention)                               |
 
@@ -132,11 +132,11 @@ and static-content integrity. Also run TypeScript and lint checks.
 Four informational human-facing pages render the same structured content that the corresponding
 read-only JSON endpoints serve to agents:
 
-| Human HTML | Agent JSON              | Canonical source                              |
-| ---------- | ----------------------- | --------------------------------------------- |
-| `/`        | `GET /api/agents/home`  | `content/home.content.ts` → `homePageContent` |
-| `/qa`      | `GET /api/agents/qa`    | `content/qa.content.ts` → `qaContent`         |
-| `/about`   | `GET /api/agents/about` | `content/about.content.ts` → `aboutContent`   |
+| Human HTML   | Agent JSON                  | Canonical source                                  |
+| ------------ | --------------------------- | ------------------------------------------------- |
+| `/`          | `GET /api/agents/home`      | `content/home.content.ts` → `homePageContent`     |
+| `/qa`        | `GET /api/agents/qa`        | `content/qa.content.ts` → `qaContent`             |
+| `/about`     | `GET /api/agents/about`     | `content/about.content.ts` → `aboutContent`       |
 | `/use-cases` | `GET /api/agents/use-cases` | `content/useCases.content.ts` → `useCasesContent` |
 
 - `homePageContent` is one nested object grouped by page sections (`navbar`,
