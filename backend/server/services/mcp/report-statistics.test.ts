@@ -66,7 +66,9 @@ test('withheld is not skipped and unreported checks are never counted', () => {
     const increments = collectStatisticIncrements([served, withheld, skipped]);
     assert.equal(increments.length, 12);
     assert.equal(
-        increments.filter((i) => i.signalId === '00000000-0000-4000-8000-000000000001').every((i) => i.value === 'withheld'),
+        increments
+            .filter((i) => i.signalId === '00000000-0000-4000-8000-000000000001')
+            .every((i) => i.value === 'withheld'),
         true,
     );
     assert.equal(count(increments, 'checkStatus', 'skipped'), 1);
@@ -110,10 +112,17 @@ test('subsequent reports can only fill missing checks; changes to old answers ar
 });
 
 test('every successful delivery counts as served, without requiring a report', () => {
-    assert.deepEqual(collectDeliveryIncrements(['00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000001']), [
-        { signalId: '00000000-0000-4000-8000-000000000001', parameter: 'delivery', value: 'served', count: 2 },
-        { signalId: '00000000-0000-4000-8000-000000000002', parameter: 'delivery', value: 'served', count: 1 },
-    ]);
+    assert.deepEqual(
+        collectDeliveryIncrements([
+            '00000000-0000-4000-8000-000000000001',
+            '00000000-0000-4000-8000-000000000002',
+            '00000000-0000-4000-8000-000000000001',
+        ]),
+        [
+            { signalId: '00000000-0000-4000-8000-000000000001', parameter: 'delivery', value: 'served', count: 2 },
+            { signalId: '00000000-0000-4000-8000-000000000002', parameter: 'delivery', value: 'served', count: 1 },
+        ],
+    );
     assert.deepEqual(collectDeliveryIncrements([]), []);
 });
 
@@ -137,7 +146,10 @@ test('historical signalFeedback NULL is not fabricated into a statistic', () => 
     const oldReport = { ...checked, signalFeedback: null };
     const increments = collectStatisticIncrements([oldReport]);
     assert.equal(increments.length, 5);
-    assert.equal(increments.some(i => i.parameter === 'signalFeedback'), false);
+    assert.equal(
+        increments.some((i) => i.parameter === 'signalFeedback'),
+        false,
+    );
 });
 
 test('historical SQL statistic rebuild includes signal-feedback buckets and excludes NULL', () => {
