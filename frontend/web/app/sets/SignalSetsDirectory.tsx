@@ -8,7 +8,13 @@ import { signalAreas, signalCategories } from '../signals/_utils/categories';
 import { categoryLabel, areaLabel } from '../signals/_utils/categoryLabel';
 import { FilterSelect, type FilterOption } from '../signals/_components/FilterSelect';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading } from '../_components/SidebarCard';
-import { SIGNAL_SET_TYPES, type SignalSetType, type SignalSetDirectoryFilters } from './setTypes';
+import {
+    SIGNAL_SET_TYPES,
+    type SignalSetType,
+    type SignalSetSortBy,
+    type SignalSetSortOrder,
+    type SignalSetDirectoryFilters,
+} from './setTypes';
 import styles from '../signals/signals.module.css';
 import setStyles from './sets.module.css';
 
@@ -51,6 +57,8 @@ export function SignalSetsDirectory({
 }) {
     const router = useRouter();
     const [selectedType, setSelectedType] = useState<SignalSetType | null>(filters.type ?? null);
+    const [selectedSortBy, setSelectedSortBy] = useState<SignalSetSortBy | 'name'>(filters.sortBy ?? 'name');
+    const [selectedSortOrder, setSelectedSortOrder] = useState<SignalSetSortOrder>(filters.sortOrder ?? 'desc');
     const [draft, setDraft] = useState<FacetDraft>({
         category: filters.category,
         area: filters.area,
@@ -65,9 +73,25 @@ export function SignalSetsDirectory({
         (key) => (draft[key] || undefined) !== filters[key],
     );
 
-    function navigate(type: SignalSetType | null, facets: FacetDraft) {
+    const appliedFacets: FacetDraft = {
+        category: filters.category,
+        area: filters.area,
+        languages: filters.languages,
+        frameworks: filters.frameworks,
+    };
+
+    function navigate(
+        type: SignalSetType | null,
+        facets: FacetDraft,
+        sortBy: SignalSetSortBy | 'name' = selectedSortBy,
+        sortOrder: SignalSetSortOrder = selectedSortOrder,
+    ) {
         const params = new URLSearchParams({ page: '1', pageSize: String(pageSize) });
         if (type) params.set('type', type);
+        if (sortBy !== 'name') {
+            params.set('sortBy', sortBy);
+            params.set('sortOrder', sortOrder);
+        }
         for (const key of ['category', 'area', 'languages', 'frameworks'] as const) {
             if (facets[key]) params.set(key, facets[key]);
         }
@@ -172,6 +196,45 @@ export function SignalSetsDirectory({
                             Clear filters
                         </button>
                     </div>
+                </SidebarCard>
+                <SidebarCard>
+                    <SidebarCardHeading>Sort</SidebarCardHeading>
+                    <SidebarCardDivider />
+                    <FilterSelect
+                        label="Sort by"
+                        value={selectedSortBy}
+                        options={[
+                            { value: 'name', label: 'Name (alphabetical)' },
+                            { value: 'weight', label: 'Weight' },
+                            { value: 'rating', label: 'Rating' },
+                            { value: 'performanceScore', label: 'Performance Score' },
+                        ]}
+                        onChange={(value) => {
+                            const next = value as SignalSetSortBy | 'name';
+                            setSelectedSortBy(next);
+                            navigate(selectedType, appliedFacets, next);
+                        }}
+                    />
+                    {selectedSortBy !== 'name' && (
+                        <>
+                            <FilterSelect
+                                label="Direction"
+                                value={selectedSortOrder}
+                                options={[
+                                    { value: 'desc', label: 'High to low' },
+                                    { value: 'asc', label: 'Low to high' },
+                                ]}
+                                onChange={(value) => {
+                                    const next = value as SignalSetSortOrder;
+                                    setSelectedSortOrder(next);
+                                    navigate(selectedType, appliedFacets, selectedSortBy, next);
+                                }}
+                            />
+                            <p className={setStyles.sortHint}>
+                                Sets without publicly available statistics appear last, alphabetically.
+                            </p>
+                        </>
+                    )}
                 </SidebarCard>
             </aside>
             <div className={styles.results}>{children}</div>

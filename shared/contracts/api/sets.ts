@@ -29,6 +29,9 @@ export const ListSignalSets_Input_Schema = z
         area: z.enum(signalConstraints.areas.items.enum).optional().describe('Optional review area.'),
         languages: z.string().trim().min(1).max(128).optional().describe('Optional programming language.'),
         frameworks: z.string().trim().min(1).max(128).optional().describe('Optional framework.'),
+        sortBy: z.enum(['weight', 'rating', 'performanceScore']).optional()
+            .describe('Public sort by a materialized member-average score; omitted means alphabetical by name.'),
+        sortOrder: z.enum(['asc', 'desc']).optional().describe('Direction for score sorting; ignored without sortBy.'),
     })
     .strict();
 export const SignalSetDirectoryEntry_Schema = SignalSetSummary_Schema.safeExtend({
