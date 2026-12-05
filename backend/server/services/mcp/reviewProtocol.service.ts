@@ -84,19 +84,28 @@ export async function nextReviewBatch(input: NextBatch_Input, userId: string) {
         throw new McpHttpError(400, 'ASSIGNMENT_NOT_APPLICABLE', 'Sequential reviews omit agentAssignmentId');
     if (input.agentAssignmentId && !assignment)
         throw new McpHttpError(404, 'ASSIGNMENT_NOT_FOUND', 'Assignment does not belong to this review');
-    if (current.status === 'cancelled')
-        throw new McpHttpError(409, 'REVIEW_CLOSED', 'Closed review cannot issue further checks');
-    const scopeNotIssued = assignment ? assignment.notIssued : current.notIssued;
-    if (!scopeNotIssued && (assignment ? assignment.pending : current.pending) === 0) {
-        return NextBatch_Output_Schema.parse({
-            status: 'complete', reviewSessionId: input.reviewSessionId,
-            ...(input.agentAssignmentId ? { agentAssignmentId: input.agentAssignmentId } : {}),
-            signals: [], progress: current,
-        });
+    // Always ask the DB for the idempotent receipt FIRST. An exact retry of
+    // the final issuance must return its ORIGINAL requestId even if the review
+    // auto-completed after reporting it. A new key at exhaustion is terminal.
+    let receipt;
+    try {
+        receipt = await issueFrozenReviewBatch(
+            input.reviewSessionId, userId, input.idempotencyKey, input.agentAssignmentId,
+        );
+    } catch (error) {
+        const scopeNotIssued = assignment ? assignment.notIssued : current.notIssued;
+        const scopePending = assignment ? assignment.pending : current.pending;
+        if (error instanceof McpHttpError &&
+            ['REVIEW_EXHAUSTED', 'ASSIGNMENT_COMPLETE', 'REVIEW_COMPLETED'].includes(error.code) &&
+            scopeNotIssued === 0 && scopePending === 0) {
+            return NextBatch_Output_Schema.parse({
+                status: 'complete', reviewSessionId: input.reviewSessionId,
+                ...(input.agentAssignmentId ? { agentAssignmentId: input.agentAssignmentId } : {}),
+                signals: [], progress: current,
+            });
+        }
+        throw error;
     }
-    const receipt = await issueFrozenReviewBatch(
-        input.reviewSessionId, userId, input.idempotencyKey, input.agentAssignmentId,
-    );
     return NextBatch_Output_Schema.parse({
         status: 'delivery', reviewSessionId: input.reviewSessionId,
         ...(input.agentAssignmentId ? { agentAssignmentId: input.agentAssignmentId } : {}),
