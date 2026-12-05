@@ -4,6 +4,7 @@ import { reportDisclosureValue } from '../constants/reviewSession.constraints.js
 import { reviewCheckConstraints, reportedCheckStatuses } from '../constants/reviewCheck.constraints.js';
 import { technologyFacetKeys } from '../constants/signal.constraints.js';
 import { containsLikelyPrivateContent } from './disclosureSafety.js';
+import { CheckModelProvenance_Schema } from './modelProvenance.schema.js';
 
 /**
  * MCP reports may submit subsets of the issued signal checks. Every call must
@@ -65,6 +66,7 @@ export const ReviewReportItem_Schema = z
             .optional(),
         /** Explicit signal-document assessment independent of code findings. */
         signalFeedback: z.enum(reviewCheckConstraints.signalFeedback.enum),
+        modelProvenance: CheckModelProvenance_Schema.optional(),
         signalFeedbackNote: z
             .string()
             .trim()
@@ -78,6 +80,20 @@ export const ReviewReportItem_Schema = z
     })
     .strict()
     .superRefine((item, context) => {
+        if (item.modelProvenance?.reviewingModel && item.checkStatus !== 'checked') {
+            context.addIssue({
+                code: 'custom',
+                path: ['modelProvenance', 'reviewingModel'],
+                message: 'A reviewing model can only be attributed to a check actually performed',
+            });
+        }
+        if (item.modelProvenance?.fixingModel && item.fixStatus !== 'fixed') {
+            context.addIssue({
+                code: 'custom',
+                path: ['modelProvenance', 'fixingModel'],
+                message: 'A fixing model requires an explicitly completed fix',
+            });
+        }
         if (item.checkStatus === 'withheld') {
             if (
                 item.finding !== 'withheld' ||

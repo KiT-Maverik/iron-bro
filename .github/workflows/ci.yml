@@ -158,6 +158,10 @@ jobs:
             - name: Verify real-DB review lifecycle, concurrency and entitlements
               run: npm run -w @iron-bro/server test:postgres
 
+            - name: Smoke-test model provenance upgrade on populated database
+              if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-d-model-context-taxonomy'
+              run: bash scripts/ci/test-model-provenance-upgrade.sh
+
             - name: Smoke-test populated assignment upgrade
               if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-l-distributed-review-assignments'
               run: bash scripts/ci/test-review-assignment-upgrade.sh

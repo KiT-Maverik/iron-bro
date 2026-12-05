@@ -786,6 +786,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                         userNote: check.userNote ?? null,
                         signalFeedback: check.signalFeedback,
                         signalFeedbackNote: check.signalFeedbackNote ?? null,
+                        modelProvenance: check.modelProvenance ?? null,
                     })
                 ) {
                     throw new McpHttpError(
@@ -807,6 +808,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                     userNote: check.userNote ?? null,
                     signalFeedback: check.signalFeedback,
                     signalFeedbackNote: check.signalFeedbackNote ?? null,
+                    modelProvenance: check.modelProvenance ?? null,
                     checkedAt: check.checkStatus === 'checked' ? new Date() : null,
                     reportedAt: new Date(),
                 })
