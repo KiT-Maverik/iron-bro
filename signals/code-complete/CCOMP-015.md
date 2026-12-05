@@ -4,17 +4,17 @@ name: "Caller-Side Setup and Takedown Ceremony Hides an Operation's Real Contrac
 summary: "Callers repeatedly construct and unpack temporary state solely to adapt to an operation's mismatched interface, introducing redundant work and hidden state-transfer obligations."
 source: ai
 basis: literature-derived
-categories: ["api", "code-quality", "architecture"]
-architectureStyles: ["agnostic"]
-languages: ["agnostic"]
-frameworks: ["agnostic"]
+categories: ['api', 'code-quality', 'architecture']
+architectureStyles: ['agnostic']
+languages: ['agnostic']
+frameworks: ['agnostic']
 runtimes: []
 ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24, §24.2, pp. 568–569 — repeated setup/takedown around routine calls"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
+    - title: 'Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 24, §24.2, pp. 568–569 — repeated setup/takedown around routine calls'
+      link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

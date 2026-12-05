@@ -1,20 +1,20 @@
 ---
 id: CCOMP-003
-name: "Intermediate Integer Arithmetic Exceeds Its Representation"
-summary: "A calculation can overflow or truncate at an intermediate operation even when the mathematically correct final result fits the destination type."
+name: 'Intermediate Integer Arithmetic Exceeds Its Representation'
+summary: 'A calculation can overflow or truncate at an intermediate operation even when the mathematically correct final result fits the destination type.'
 source: ai
 basis: literature-derived
-categories: ["code-quality", "reliability"]
-architectureStyles: ["agnostic"]
-languages: ["agnostic"]
-frameworks: ["agnostic"]
+categories: ['code-quality', 'reliability']
+architectureStyles: ['agnostic']
+languages: ['agnostic']
+frameworks: ['agnostic']
 runtimes: []
 ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 12, §12.2, pp. 293–295 — integer division and intermediate overflow"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
+    - title: 'Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 12, §12.2, pp. 293–295 — integer division and intermediate overflow'
+      link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

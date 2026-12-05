@@ -1,20 +1,20 @@
 ---
 id: CCOMP-007
-name: "Unmarked Switch Fallthrough Creates Hidden Cross-Case Execution"
-summary: "A switch branch flows into the next case in a fallthrough-capable language without a clear, intentional and verified combined-case contract."
+name: 'Unmarked Switch Fallthrough Creates Hidden Cross-Case Execution'
+summary: 'A switch branch flows into the next case in a fallthrough-capable language without a clear, intentional and verified combined-case contract.'
 source: ai
 basis: literature-derived
-categories: ["code-quality", "reliability"]
-architectureStyles: ["agnostic"]
-languages: ["c", "cpp", "java"]
-frameworks: ["agnostic"]
+categories: ['code-quality', 'reliability']
+architectureStyles: ['agnostic']
+languages: ['c', 'cpp', 'java']
+frameworks: ['agnostic']
 runtimes: []
 ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 15, §15.2, pp. 363–365 — case fallthrough and overlapping control constructs"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
+    - title: 'Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 15, §15.2, pp. 363–365 — case fallthrough and overlapping control constructs'
+      link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

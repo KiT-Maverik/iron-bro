@@ -1,20 +1,20 @@
 ---
 id: CCOMP-010
-name: "Guard Condition Uses Eager Evaluation Instead of Required Short-Circuiting"
-summary: "A predicate relies on one condition preventing an unsafe later evaluation, but the chosen operator or expression form still evaluates that later operand."
+name: 'Guard Condition Uses Eager Evaluation Instead of Required Short-Circuiting'
+summary: 'A predicate relies on one condition preventing an unsafe later evaluation, but the chosen operator or expression form still evaluates that later operand.'
 source: ai
 basis: literature-derived
-categories: ["reliability", "code-quality"]
-architectureStyles: ["agnostic"]
-languages: ["agnostic"]
-frameworks: ["agnostic"]
+categories: ['reliability', 'code-quality']
+architectureStyles: ['agnostic']
+languages: ['agnostic']
+frameworks: ['agnostic']
 runtimes: []
 ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 19, §19.1, pp. 437–440 — evaluation order, short-circuit guards and unsafe operand execution"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
+    - title: 'Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 19, §19.1, pp. 437–440 — evaluation order, short-circuit guards and unsafe operand execution'
+      link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

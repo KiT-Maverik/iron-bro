@@ -1,20 +1,20 @@
 ---
 id: CCOMP-020
-name: "Visual Indentation Contradicts the Executed Control-Flow Scope"
+name: 'Visual Indentation Contradicts the Executed Control-Flow Scope'
 summary: "Indentation visually groups statements under a conditional or loop even though the language's syntax executes some of those statements outside that control construct."
 source: ai
 basis: literature-derived
-categories: ["code-quality", "reliability"]
-architectureStyles: ["agnostic"]
-languages: ["c", "cpp", "java", "javascript", "typescript", "csharp"]
-frameworks: ["agnostic"]
+categories: ['code-quality', 'reliability']
+architectureStyles: ['agnostic']
+languages: ['c', 'cpp', 'java', 'javascript', 'typescript', 'csharp']
+frameworks: ['agnostic']
 runtimes: []
 ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 31, §§31.1,31.4, pp. 732–733, 748–749 — indentation versus actual statement scope"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
+    - title: 'Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 31, §§31.1,31.4, pp. 732–733, 748–749 — indentation versus actual statement scope'
+      link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

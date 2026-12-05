@@ -40,7 +40,10 @@
     line-height: 1.45;
     text-decoration: none;
     overflow-wrap: anywhere;
-    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease;
 }
 
 .navLink:hover {

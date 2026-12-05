@@ -4,25 +4,25 @@
 
 ## Target: one existing, persisted signal
 
-| Attribute | Value |
-| --- | --- |
-| Existing catalog reference | `FE-PF-003` (editorial identifier) |
-| Canonical DB lookup | `slug = 'frontend-performance-dynamically-inserted-content-causes-unreserved-layout-shift'` |
-| Current name | Dynamically Inserted Content Causes Unreserved Layout Shift |
-| Primary category | `UXP` |
-| Review area | `frontend` |
-| Current source | `ai` |
-| Supporting publication to retain | `web-articles-optimize-cls` (web.dev — Optimize Cumulative Layout Shift) |
+| Attribute                        | Value                                                                                       |
+| -------------------------------- | ------------------------------------------------------------------------------------------- |
+| Existing catalog reference       | `FE-PF-003` (editorial identifier)                                                          |
+| Canonical DB lookup              | `slug = 'frontend-performance-dynamically-inserted-content-causes-unreserved-layout-shift'` |
+| Current name                     | Dynamically Inserted Content Causes Unreserved Layout Shift                                 |
+| Primary category                 | `UXP`                                                                                       |
+| Review area                      | `frontend`                                                                                  |
+| Current source                   | `ai`                                                                                        |
+| Supporting publication to retain | `web-articles-optimize-cls` (web.dev — Optimize Cumulative Layout Shift)                    |
 
 The catalog item already exists in the **database**. Its markdown authoring record is `signals/frontend/performance/FE-PF-003.md`; its historical/initial import definition is `db-migrations/signals/frontend/performance/FE-PF-003.ts`. **Editing a seed or the Markdown file alone does not apply an update to a previously populated database.** Do not use a new slug, new index, new UUID, new insert, or a duplicated `new-signals` entry.
 
 ## Why this enhancement is needed
 
-The current FE-PF-003 addresses unreserved space for images, embeds, fonts, banners and asynchronous content. A real UI implementation exposed a related condition: **pagination is conditionally removed when no additional pages exist**, causing the layout's height or browser scrollbar to change as filters, loading states, and result counts change. Users see nearby content or the footer move, and, with classic scrollbars, the whole page may jump horizontally. This belongs to the *same mechanism* as FE-PF-003 and should be an enrichment, not another finding.
+The current FE-PF-003 addresses unreserved space for images, embeds, fonts, banners and asynchronous content. A real UI implementation exposed a related condition: **pagination is conditionally removed when no additional pages exist**, causing the layout's height or browser scrollbar to change as filters, loading states, and result counts change. Users see nearby content or the footer move, and, with classic scrollbars, the whole page may jump horizontally. This belongs to the _same mechanism_ as FE-PF-003 and should be an enrichment, not another finding.
 
 ## Proposed new editorial values
 
-Replace the following six *content* fields on the existing row after an editorial review. The proposed text extends rather than removes the previous signal's coverage.
+Replace the following six _content_ fields on the existing row after an editorial review. The proposed text extends rather than removes the previous signal's coverage.
 
 ### `summary`
 
@@ -55,7 +55,7 @@ Some user-initiated expansion intentionally changes the page. Responsive layout 
 3. Apply an **UPDATE of the existing `signals` row**, preferably in an explicit transaction through the existing trusted DB/Drizzle infrastructure. Match by the verified slug and/or the returned DB-owned UUID and change only `summary`, `problem`, `consequences`, `detection`, `remediation`, `exceptions` (plus the standard `updated_at`). Require exactly one affected row. Fail and roll back if that condition is not met.
 4. **Do not modify identity or attribution:** `id`, `slug`, DB-generated `index`, `name`, `source`, `category`, `areas`, technology facets, `reporter`, `reporter_user_id`, `created_at`, publication links, signal-set memberships, review statistics, and existing reports all remain unchanged. In particular, do not reset or relink any aggregates.
 5. Verify the updated row with the application's existing read path and ensure the public signal detail renders the expanded fields. Run any relevant tests and check that the signal count and relationships did not change.
-6. **Prevent reimport regressions.** After the DB update is approved and verified, reconcile the canonical Markdown and historical/editorial seed with the accepted wording in the dedicated implementation work, so future *explicit* catalog imports do not revert the live text. Do not run a bulk re-import merely to update this one signal. Confirm the importer's actual upsert semantics before any sync; the source file updates are not the DB update itself.
+6. **Prevent reimport regressions.** After the DB update is approved and verified, reconcile the canonical Markdown and historical/editorial seed with the accepted wording in the dedicated implementation work, so future _explicit_ catalog imports do not revert the live text. Do not run a bulk re-import merely to update this one signal. Confirm the importer's actual upsert semantics before any sync; the source file updates are not the DB update itself.
 
 ## Acceptance criteria
 

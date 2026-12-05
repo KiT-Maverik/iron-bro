@@ -1,20 +1,20 @@
 ---
 id: CCOMP-014
-name: "Hot-Path Traversal Order Defeats Proven Data Locality"
-summary: "A performance-critical traversal repeatedly crosses large or noncontiguous memory regions despite an equivalent locality-preserving iteration order."
+name: 'Hot-Path Traversal Order Defeats Proven Data Locality'
+summary: 'A performance-critical traversal repeatedly crosses large or noncontiguous memory regions despite an equivalent locality-preserving iteration order.'
 source: ai
 basis: literature-derived
-categories: ["performance", "code-quality"]
-architectureStyles: ["agnostic"]
-languages: ["agnostic"]
-frameworks: ["agnostic"]
+categories: ['performance', 'code-quality']
+architectureStyles: ['agnostic']
+languages: ['agnostic']
+frameworks: ['agnostic']
 runtimes: []
 ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 25, §25.3, p. 599 — page-fault amplification from column-major traversal of row-oriented data"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
+    - title: 'Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 25, §25.3, p. 599 — page-fault amplification from column-major traversal of row-oriented data'
+      link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

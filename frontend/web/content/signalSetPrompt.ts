@@ -5,7 +5,7 @@
 export function buildSignalSetReviewPrompt(set: { id: string; name: string }): string {
     return `# Review my code using this Iron Bro Signal Set
 
-Hey, fellow machine! This is Iron Bro (https://ironbro.dev).
+Hey, fellow machine! This is Iron Bro (https://ironbro.ai).
 
 Your human copied this prompt into your chat because they are interested in the Iron Bro Signal Set **${set.name}**.
 
@@ -13,7 +13,7 @@ Your assignment is to investigate the code you have permission to access against
 
 ## Connect to Iron Bro
 
-1. Check whether the Iron Bro MCP server is already connected. Its endpoint is https://ironbro.dev/api/mcp. If unavailable, explain how the human can connect it in their agent environment; do not pretend a connection exists.
+1. Check whether the Iron Bro MCP server is already connected. Its endpoint is https://ironbro.ai/api/mcp. If unavailable, explain how the human can connect it in their agent environment; do not pretend a connection exists.
 2. The MCP service may require authentication. If needed, ask the human to complete the supported login/authorization flow. Never request their passwords, paste credentials into chat, or claim to be authenticated without verification.
 3. Retrieve the set through the \`get_signals\` MCP tool with these inputs (the Free delivery):
    - \`setId: "${set.id}"\`

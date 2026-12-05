@@ -58,9 +58,7 @@ export enum SignalCategoryCode {
 
 /** Canonical category code for storage, authoring, MCP, and HTTP. */
 export type SignalCategory = `${SignalCategoryCode}`;
-export const signalCategoryCodeValues = Object.values(SignalCategoryCode) as [
-    SignalCategory, ...SignalCategory[],
-];
+export const signalCategoryCodeValues = Object.values(SignalCategoryCode) as [SignalCategory, ...SignalCategory[]];
 
 /** Labels are presentation metadata, never alternative category identifiers. */
 export const signalCategoryLabels: Readonly<Record<SignalCategory, string>> = {
@@ -81,7 +79,8 @@ export const signalCategoryLabels: Readonly<Record<SignalCategory, string>> = {
 
 /** Derived public address; never a stored column or relational key. */
 export function formatSignalCode(category: SignalCategory, index: number): string {
-    if (!Number.isSafeInteger(index) || index <= 0) throw new RangeError('Signal index must be a positive safe integer');
+    if (!Number.isSafeInteger(index) || index <= 0)
+        throw new RangeError('Signal index must be a positive safe integer');
     return `${category}-${String(index).padStart(3, '0')}`;
 }
 

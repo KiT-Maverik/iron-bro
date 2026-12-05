@@ -10,7 +10,7 @@ App Router metadata conventions:
 | URL            | Implementation    | Purpose                                                                    |
 | -------------- | ----------------- | -------------------------------------------------------------------------- |
 | `/robots.txt`  | `app/robots.ts`   | Permit public crawling; exclude the authenticated MCP transport `/api/mcp` |
-| `/sitemap.xml` | `app/sitemap.ts`  | Canonical public pages and published signal, book, and set detail URLs               |
+| `/sitemap.xml` | `app/sitemap.ts`  | Canonical public pages and published signal, book, and set detail URLs     |
 | `/llms.txt`    | `public/llms.txt` | Compact Markdown guide to the human pages and agent JSON discovery         |
 | `/icon.svg`    | `app/icon.svg`    | Site icon (Next.js metadata file convention)                               |
 
@@ -254,9 +254,9 @@ The latter can only appear on its own and indicates a genuinely area-independent
 
 ```json
 {
-  "category": "ai-engineering",
-  "area": "mcp",
-  "size": 10
+    "category": "ai-engineering",
+    "area": "mcp",
+    "size": 10
 }
 ```
 

@@ -1,20 +1,20 @@
 ---
 id: CCOMP-019
-name: "Invariant Hot-Loop Work Recomputed Despite Measured Reuse Opportunity"
-summary: "A verified critical loop repeatedly executes expensive work whose output stays constant across iterations, instead of using an equivalent reusable result."
+name: 'Invariant Hot-Loop Work Recomputed Despite Measured Reuse Opportunity'
+summary: 'A verified critical loop repeatedly executes expensive work whose output stays constant across iterations, instead of using an equivalent reusable result.'
 source: ai
 basis: literature-derived
-categories: ["performance", "code-quality"]
-architectureStyles: ["agnostic"]
-languages: ["agnostic"]
-frameworks: ["agnostic"]
+categories: ['performance', 'code-quality']
+architectureStyles: ['agnostic']
+languages: ['agnostic']
+frameworks: ['agnostic']
 runtimes: []
 ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 26, §§26.2–26.3, pp. 620–621, 626–627 — hoist invariant work and repeated array access"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
+    - title: 'Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 26, §§26.2–26.3, pp. 620–621, 626–627 — hoist invariant work and repeated array access'
+      link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 
