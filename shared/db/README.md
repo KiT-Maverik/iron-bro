@@ -10,7 +10,7 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | `signal_sets`                  | Curated groups with database-generated UUID `id` and unique editorial `slug`                                       |
 | `signal_set_members`           | Many-to-many set ↔ signal membership (two UUID FKs and composite primary key)                                      |
 | `books`                        | Bibliographic records with unique `slug` and one required UUID `signal_set_id`                                     |
-| `signal_set_statistics`        | One lifetime `delivery_count` counter per set; every successful signals-page request counts once                   |
+| `signal_set_statistics`        | Legacy per-set MCP issuance counter; pre-fix historical rows may also include catalog requests                   |
 | `signal_proposals`             | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved |
 | `users`                        | Identity from OAuth issuer + subject, without passwords or access tokens                                           |
 | `platform_feedback`            | Private bug/problem/feature requests from MCP agents; verified account attribution and retry deduplication         |
@@ -57,9 +57,9 @@ sessions remain NULL; never infer historical set attribution from signal overlap
 The set foreign key is now a UUID. Install it through the canonical fresh-schema bootstrap.
 
 The analytics route counts review checks for sessions launched with this set,
-rather than the global lifetime statistics of included signals. Set page requests
-are counted separately (public browsing + paginated MCP reads; not unique users).
-Public aggregates are suppressed below 10 issued checks; individual reported
+rather than the global lifetime statistics of included signals. Catalog browsing does not contribute to performance statistics. Public
+set performance is gated on 10 distinct set-linked MCP issuances (not checks);
+individual reported
 outcomes below 5 are suppressed. The share of confirmed explicit owner verdicts
 is rounded to 5% and withheld below 20 explicit verdicts or for one-sided small
 samples. Every suppressed field is NULL, never a fabricated zero. All verdicts
@@ -68,19 +68,17 @@ remain self-reported rather than independently verified.
 ## Per-set delivery statistics
 
 `signal_set_statistics` has one row per requested set (`set_id`, `delivery_count bigint`).
-A successful `get_signals`, `get_signals_premium` or public
-`GET /api/visitor/signals?setId=...` increments the counter **once per request**,
-regardless of cursor/page. Three successfully fetched pages count as three
-deliveries. There is no session deduplication, first-page special case, or
-unique-agent tracking. `get_sets`, set-directory browsing and requests without
-a `setId` do not count. Rejected/failed MCP requests do not count; public
-requests for unknown IDs return an empty page without creating a statistic.
-Public empty pages for a valid set are successful requests and do count.
+Only successful set-scoped MCP `get_signals` and `get_signals_premium`
+issuances increment this legacy counter, once per issued page. Public catalog
+requests, including `GET /api/visitor/signals?setId=...`, do not increment it.
+Rejected requests and idempotent replays do not increment it.
 
-Increments use PostgreSQL `INSERT ... ON CONFLICT DO UPDATE`, adding to the
-existing value atomically in the same transaction as the corresponding signal
-read or issuance. The foreign key cascades if a set is removed. The aggregate
-is internal and requires no extra public endpoint or generated Zod schema.
+The legacy counter is not used for public analytics or disclosure thresholds.
+Its historical values may include catalog reads from earlier releases, so it
+must not be interpreted as a clean lifetime MCP delivery total. The authoritative
+`setDeliveries` metric is computed from distinct `signal_deliveries.id` rows
+associated with the set. The counter remains internally persisted for schema
+compatibility; do not backfill or automatically reset historical values.
 
 ## Request lifecycle: free or premium
 

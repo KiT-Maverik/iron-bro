@@ -823,9 +823,15 @@ test(
                 for (let index = 0; index < 9; index += 1) await addChecks(await issue(setId));
                 assert.equal(await getPublicSignalSetStatistics(setId, db), null, 'nine deliveries are private');
 
-                // A tenth distinct issuance unlocks statistics; it contributes two checks,
-                // so issuedChecks must not accidentally be used as the disclosure gate.
-                await addChecks(await issue(setId));
+                // A tenth distinct issuance unlocks statistics even with only 18 checks.
+                // The confirmation rate stays hidden until there are twenty decisions.
+                const tenthDelivery = await issue(setId);
+                const beforeRate = await getPublicSignalSetStatistics(setId, db);
+                assert.ok(beforeRate);
+                assert.equal(beforeRate.setDeliveries, 10);
+                assert.equal(beforeRate.issuedChecks, 18);
+                assert.equal(beforeRate.confirmationRate, null, 'fewer than twenty verdicts suppresses the rate');
+                await addChecks(tenthDelivery);
                 const otherSetDelivery = await issue(fixtures[2]!.id);
                 await db.insert(schema.ReviewChecks_Table).values({
                     signalDeliveryId: otherSetDelivery,
