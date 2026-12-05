@@ -31,7 +31,24 @@ import {
 } from './frozenReviewSelection.service.js';
 import { getPendingAssignmentChecks, getReviewAssignmentProgress } from './reviewAssignments.service.js';
 import { completeReviewSession } from './reviewSession.service.js';
-import { saveReport } from './mcp.service.js';
+import { saveReport as persistReport } from './mcp.service.js';
+
+/** Legacy behavior assertions intentionally complete the server's two-intent
+ * protocol; the dedicated lifecycle tests assert the initial warning explicitly. */
+async function saveReport(input: Parameters<typeof persistReport>[0], userId: string) {
+    const first = { ...input, idempotencyKey: input.idempotencyKey ?? randomUUID() };
+    try {
+        return await persistReport(first, userId);
+    } catch (error) {
+        if (!(error instanceof McpHttpError) || error.code !== 'WITHHELD_WARNING') throw error;
+        const accepted = await persistReport({ ...first, idempotencyKey: randomUUID() }, userId);
+        // These are pre-F compatibility assertions, not contribution-policy
+        // acceptance tests. Don't let one withheld fixture block later unrelated
+        // distributed-review tests that reuse the same simulated account.
+        await db.delete(ContributionRestrictions_Table).where(eq(ContributionRestrictions_Table.userId, userId));
+        return accepted;
+    }
+}
 
 if (!process.env.DATABASE_URL) throw new Error('Frozen selection integration requires a disposable DATABASE_URL');
 
@@ -218,7 +235,7 @@ test('selectionLimit caps total population independently of batchSize; 1/10/11 a
         }
         await assert.rejects(
             issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID()),
-            isCode('REVIEW_EXHAUSTED'),
+            isCode('REVIEW_COMPLETED'),
         );
     }
 });
@@ -275,7 +292,7 @@ test('64 immutable candidates are delivered as 20 + 20 + 20 + 4 without reissues
     assert.equal(finalSession[0]!.nextPosition, 64);
     await assert.rejects(
         issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID()),
-        isCode('REVIEW_EXHAUSTED'),
+        isCode('REVIEW_COMPLETED'),
     );
 });
 
@@ -620,7 +637,7 @@ test('distributed review owns 64 frozen positions, with independent 20+2 and 20+
     const outstanding = await getPendingAssignmentChecks(created.reviewSessionId, owner, first!.agentAssignmentId);
     assert.equal(outstanding.length, 1);
     assert.equal(outstanding[0]?.requestId, one.requestId);
-    assert.equal(outstanding[0]?.checks.length, 20);
+    assert.equal(outstanding[0]?.signals.length, 20);
     assert.deepEqual(
         await getPendingAssignmentChecks(created.reviewSessionId, owner, first!.agentAssignmentId),
         outstanding,

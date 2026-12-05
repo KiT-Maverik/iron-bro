@@ -27,6 +27,7 @@ import {
     Subscriptions_Table,
     SignalDeliveries_Table,
     ReviewChecks_Table,
+    ContributionRestrictions_Table,
     SignalStatistics_Table,
     SignalSets_Table,
     SignalSetMembers_Table,
@@ -40,7 +41,7 @@ import {
 import { db, postgres, closeDatabaseConnection } from '../../lib/postgres.js';
 import { SIGNAL_SCORING_LOCK_NAMESPACE, SIGNAL_SCORING_LOCK_KEY } from '@iron-bro/db/safe';
 import { importReviewedCatalogWithIds } from '../../../../db-migrations/importCatalog.js';
-import { deliverSignals, proposeSignal, saveReport } from './mcp.service.js';
+import { deliverSignals, proposeSignal, saveReport as persistReport } from './mcp.service.js';
 import {
     calculateReviewMetrics,
     completeReviewSession,
@@ -54,6 +55,23 @@ import { getPrivateSets, savePrivateSet } from './privateSet.service.js';
 import { updateReviewSharing, getReviewDetails } from '../webReview.service.js';
 import { rebuildSignalScores } from './signalScoring.service.js';
 import { McpHttpError } from './mcp.errors.js';
+
+/** Legacy behavior assertions intentionally complete the server's two-intent
+ * protocol; the dedicated lifecycle tests assert the initial warning explicitly. */
+async function saveReport(input: Parameters<typeof persistReport>[0], userId: string) {
+    const first = { ...input, idempotencyKey: input.idempotencyKey ?? randomUUID() };
+    try {
+        return await persistReport(first, userId);
+    } catch (error) {
+        if (!(error instanceof McpHttpError) || error.code !== 'WITHHELD_WARNING') throw error;
+        const accepted = await persistReport({ ...first, idempotencyKey: randomUUID() }, userId);
+        // These are pre-F compatibility assertions, not contribution-policy
+        // acceptance tests. Don't let one withheld fixture block later unrelated
+        // distributed-review tests that reuse the same simulated account.
+        await db.delete(ContributionRestrictions_Table).where(eq(ContributionRestrictions_Table.userId, userId));
+        return accepted;
+    }
+}
 
 if (!process.env.DATABASE_URL) throw new Error('Postgres integration tests require DATABASE_URL');
 
@@ -964,10 +982,28 @@ test('real MCP HTTP operations and idempotent replays satisfy all four canonical
     const blocked = await supertest(freeApp).post(mcpApiRoutes.getSignals).send(secondFreeRequest);
     assert.equal(blocked.status, 409);
     assert.equal(blocked.body.code, 'REPORT_REQUIRED');
+    // Canonical HTTP transport/replay uses an ordinary disclosed outcome; the
+    // separate lifecycle acceptance suite asserts two-intent WITHHELD_WARNING.
+    const disclosedCheck = (signalId: string) => ({
+        signalId,
+        checkStatus: 'skipped' as const,
+        finding: 'skipped' as const,
+        userVerdict: 'skipped' as const,
+        fixStatus: 'skipped' as const,
+        signalFeedback: 'not-evaluated' as const,
+    });
+    const disclosedContext = {
+        languages: [],
+        frameworks: [],
+        runtimes: [],
+        ecosystems: [],
+        tools: [],
+        agentEnvironments: [],
+    };
     const reportWire = {
         requestId: firstFree.body.requestId,
-        checks: [withheldCheck(firstFree.body.signals[0].id)],
-        projectContext: context,
+        checks: [disclosedCheck(firstFree.body.signals[0].id)],
+        projectContext: disclosedContext,
     };
     const malformedReport = await supertest(freeApp)
         .post(mcpApiRoutes.report)
@@ -988,7 +1024,7 @@ test('real MCP HTTP operations and idempotent replays satisfy all four canonical
         .post(mcpApiRoutes.report)
         .send({
             ...reportWire,
-            checks: [withheldCheck(firstFree.body.signals[1].id)],
+            checks: [disclosedCheck(firstFree.body.signals[1].id)],
         });
     assert.equal(finalReport.status, 200);
     assert.equal(ReportApi_Response_Schema.parse(finalReport.body).isReported, true);

@@ -7,7 +7,7 @@ BEGIN
         'signals','signal_category_counters','publications','signal_publications',
         'signal_proposal_publications','review_profiles','threshold_policies','threshold_rules','review_sessions','review_agent_assignments','review_session_signals',
         'signal_deliveries','review_ci_tokens','review_checks','technology_aliases',
-        'review_session_statistics'
+        'review_session_statistics','review_lifecycle_intents'
     ] LOOP
         IF to_regclass(required) IS NULL THEN
             RAISE EXCEPTION 'Incomplete Iron Bro database: missing table %', required;

@@ -531,3 +531,46 @@ test('unidentified users can report SEC checks; malformed security withheld note
         .where(eq(ReviewChecks_Table.signalDeliveryId, otherRequest));
     assert.equal(rows[0]?.checkStatus, 'served');
 });
+
+test('mixed protected security result is reported while ordinary context withheld warns and unapproved security stays pending', async () => {
+    const deliveryId = await addDelivery(owner, [securityWithheld, ordinary, securityBlocked]);
+    const retryKey = randomUUID();
+    const payload = {
+        requestId: deliveryId,
+        idempotencyKey: retryKey,
+        checks: [withheld(securityWithheld), checked(ordinary), checked(securityBlocked)],
+        projectContext: { ...context, languages: 'withheld' as const },
+    };
+    const expectWarning = (error: unknown) => {
+        const warning = error as {
+            code: string;
+            details?: {
+                fieldPaths: string[];
+                acceptedSignalIds: string[];
+                securityBlocked?: { signalIds: string[] };
+            };
+        };
+        assert.equal(warning.code, 'WITHHELD_WARNING');
+        assert.deepEqual(warning.details?.fieldPaths, ['projectContext.languages']);
+        if (warning.details?.acceptedSignalIds) {
+            assert.deepEqual(warning.details.acceptedSignalIds, [securityWithheld, ordinary]);
+            assert.deepEqual(warning.details.securityBlocked?.signalIds, [securityBlocked]);
+        }
+        return true;
+    };
+    await assert.rejects(saveReport(payload, owner), expectWarning);
+    const rows = await db.select().from(ReviewChecks_Table).where(eq(ReviewChecks_Table.signalDeliveryId, deliveryId));
+    assert.equal(rows.find((row) => row.signalId === securityWithheld)?.checkStatus, 'withheld');
+    assert.equal(rows.find((row) => row.signalId === ordinary)?.checkStatus, 'checked');
+    assert.equal(rows.find((row) => row.signalId === securityBlocked)?.checkStatus, 'served');
+    const [pending] = await db.select().from(SignalDeliveries_Table).where(eq(SignalDeliveries_Table.id, deliveryId));
+    assert.equal(pending?.projectContext.languages, undefined, 'unapproved ordinary withheld remains unwritten');
+    await assert.rejects(saveReport(payload, owner), expectWarning);
+    const accepted = await saveReport({ ...payload, idempotencyKey: randomUUID() }, owner);
+    assert.deepEqual(accepted.acceptedSignalIds, [securityWithheld, ordinary]);
+    assert.deepEqual(accepted.securityBlocked?.signalIds, [securityBlocked]);
+    assert.equal(accepted.isReported, false, 'unapproved protected finding still blocks completion');
+    const [after] = await db.select().from(SignalDeliveries_Table).where(eq(SignalDeliveries_Table.id, deliveryId));
+    assert.equal(after?.projectContext.languages, 'withheld');
+    await assert.rejects(saveReport(payload, owner), expectWarning);
+});

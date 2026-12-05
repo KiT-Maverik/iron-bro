@@ -4,9 +4,12 @@ import {
     ReviewChecks_Table,
     ReviewSessions_Table,
     SignalDeliveries_Table,
+    Signals_Table,
 } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
+import { projection } from './mcp.service.js';
+import { projectSignalNested } from '../signals/signal.projection.js';
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -127,15 +130,17 @@ export async function getPendingAssignmentChecks(reviewSessionId: string, userId
             const pending = [];
             for (const delivery of deliveries) {
                 const checks = await tx
-                    .select({ signalId: ReviewChecks_Table.signalId, checkStatus: ReviewChecks_Table.checkStatus })
+                    .select(projection)
                     .from(ReviewChecks_Table)
+                    .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
                     .where(
                         and(
                             eq(ReviewChecks_Table.signalDeliveryId, delivery.requestId),
                             eq(ReviewChecks_Table.checkStatus, 'served'),
                         ),
-                    );
-                pending.push({ requestId: delivery.requestId, checks });
+                    )
+                    .orderBy(asc(ReviewChecks_Table.servedAt), asc(ReviewChecks_Table.signalId));
+                pending.push({ requestId: delivery.requestId, signals: checks.map(projectSignalNested) });
             }
             // Preserve an unreported delivery even if no 'served' checks remain;
             // project-context / disclosure may still block the next issue.
