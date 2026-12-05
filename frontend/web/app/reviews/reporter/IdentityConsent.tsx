@@ -1,15 +1,15 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import styles from '../reviews.module.css';
 
 /** Optional real-world identity is never demanded to use Iron Bro. */
 export function IdentityConsent({ hasPersonalIdentity }: { hasPersonalIdentity: boolean }) {
+    const [editing, setEditing] = useState(false);
     const firstRef = useRef<HTMLDialogElement>(null);
     const secondRef = useRef<HTMLDialogElement>(null);
-    const formRef = useRef<HTMLFormElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
-    const authorizedSubmit = useRef(false);
+    const firstInputRef = useRef<HTMLInputElement>(null);
 
     const close = () => {
         firstRef.current?.close();
@@ -34,59 +34,69 @@ export function IdentityConsent({ hasPersonalIdentity }: { hasPersonalIdentity: 
                     </form>
                 </div>
             )}
-            <form
-                ref={formRef}
-                className={styles.form}
-                method="POST"
-                action="/api/reviews/step-up/start"
-                onSubmit={(event) => {
-                    if (authorizedSubmit.current) return;
-                    event.preventDefault();
-                    firstRef.current?.showModal();
-                }}
-            >
-                <input type="hidden" name="kind" value="identity-update" />
-                <fieldset className={styles.fieldset}>
-                    <legend>Optional real-world identity</legend>
-                    <p className={styles.hint}>
-                        Add or replace a value, or explicitly clear it. Empty inputs leave the existing value
-                        untouched. You can remain pseudonymous and use all the same features.
-                    </p>
-                    {([
-                        ['firstName', 'First name', 120],
-                        ['lastName', 'Last name', 120],
-                        ['linkedinId', 'LinkedIn personal /in/ identifier (not URL)', 100],
-                    ] as const).map(([key, label, maxLength]) => (
-                        <div key={key} className={styles.identityField}>
-                            <label className={styles.field}>
-                                {label}
-                                <input name={key} maxLength={maxLength} autoComplete="off" />
-                            </label>
-                            <label>
-                                <input type="checkbox" name={'clear_' + key} /> Remove saved {label.toLowerCase()}
-                            </label>
-                        </div>
-                    ))}
-                    <label className={styles.field}>
-                        Hall of Fame visibility (independent opt-in)
-                        <select name="showOnLeaderboard" defaultValue="">
-                            <option value="">Leave unchanged</option>
-                            <option value="true">Display my credited published proposals</option>
-                            <option value="false">Do not display my proposals</option>
-                        </select>
-                    </label>
-                    <label className={styles.field}>
-                        <span>
-                            <input type="checkbox" name="consentToPersonalAttribution" required /> I acknowledge that
-                            revealing my name or LinkedIn can link earlier and future findings to me or my employer.
-                            There are no additional features for identified users.
-                        </span>
-                    </label>
-                </fieldset>
-                <button type="submit" ref={triggerRef} className={styles.button}>
-                    Review optional identity change
+            {!editing ? (
+                <button
+                    type="button"
+                    className={styles.button + ' ' + styles.secondary}
+                    ref={triggerRef}
+                    onClick={() => firstRef.current?.showModal()}
+                >
+                    {hasPersonalIdentity ? 'Change or remove my real identity' : 'Consider voluntary identification'}
                 </button>
-            </form>
+            ) : (
+                <form className={styles.form} method="POST" action="/api/reviews/step-up/start">
+                    <input type="hidden" name="kind" value="identity-update" />
+                    <fieldset className={styles.fieldset}>
+                        <legend>Edit human-only identity</legend>
+                        <p className={styles.hint}>
+                            Add or replace a value, or explicitly clear it. Blank inputs leave the existing value
+                            untouched. Removing your personal identity never requires an agent.
+                        </p>
+                        {([
+                            ['firstName', 'First name', 120],
+                            ['lastName', 'Last name', 120],
+                            ['linkedinId', 'LinkedIn personal /in/ identifier (not URL)', 100],
+                        ] as const).map(([key, label, maxLength], index) => (
+                            <div key={key} className={styles.identityField}>
+                                <label className={styles.field}>
+                                    {label}
+                                    <input
+                                        name={key}
+                                        maxLength={maxLength}
+                                        autoComplete="off"
+                                        ref={index === 0 ? firstInputRef : undefined}
+                                    />
+                                </label>
+                                <label>
+                                    <input type="checkbox" name={'clear_' + key} /> Remove saved {label.toLowerCase()}
+                                </label>
+                            </div>
+                        ))}
+                        <label className={styles.field}>
+                            Hall of Fame visibility (independent opt-in)
+                            <select name="showOnLeaderboard" defaultValue="">
+                                <option value="">Leave unchanged</option>
+                                <option value="true">Display my credited published proposals</option>
+                                <option value="false">Do not display my proposals</option>
+                            </select>
+                        </label>
+                        <label className={styles.field}>
+                            <span>
+                                <input type="checkbox" name="consentToPersonalAttribution" required /> I acknowledge
+                                that revealing my name or LinkedIn can link earlier and future findings to me
+                                or my employer. There are no extra features for identified users.
+                            </span>
+                        </label>
+                    </fieldset>
+                    <div className={styles.actions}>
+                        <button type="submit" className={styles.button}>Verify and save my selected changes</button>
+                        <button type="button" className={styles.button + ' ' + styles.secondary}
+                            onClick={() => { setEditing(false); triggerRef.current?.focus(); }}>
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            )}
             <dialog
                 ref={firstRef}
                 className={styles.consentDialog}
@@ -99,7 +109,7 @@ export function IdentityConsent({ hasPersonalIdentity }: { hasPersonalIdentity: 
                     or employer, even when no company or repository is submitted. This disclosure can have
                     professional and contractual consequences. It adds public recognition, not functionality.
                 </p>
-                <p>You may remove your personal fields later. Choosing anonymity is always the safer default.</p>
+                <p>You may remove personal fields later. Choosing anonymity is always the safer default.</p>
                 <div className={styles.actions}>
                     <button type="button" className={styles.button} onClick={close}>
                         Thanks, Iron Bro. Keep my identity private.
@@ -134,15 +144,13 @@ export function IdentityConsent({ hasPersonalIdentity }: { hasPersonalIdentity: 
                 </p>
                 <p><strong>Your ego may be reckless. Your Iron Bro isn&apos;t.</strong></p>
                 <div className={styles.actions}>
-                    <button type="button" className={styles.button} onClick={close}>
-                        Keep my identity private
-                    </button>
+                    <button type="button" className={styles.button} onClick={close}>Keep my identity private</button>
                     <button type="button" className={styles.button + ' ' + styles.secondary} onClick={() => {
-                        authorizedSubmit.current = true;
                         secondRef.current?.close();
-                        formRef.current?.requestSubmit();
+                        setEditing(true);
+                        requestAnimationFrame(() => firstInputRef.current?.focus());
                     }}>
-                        Continue to independent verification
+                        Continue to optional identity fields
                     </button>
                 </div>
             </dialog>

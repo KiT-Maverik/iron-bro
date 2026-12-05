@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
-import {
-    WebReporterProfile_UpdateRequest_Schema,
-} from '@iron-bro/contracts/api';
 import { reviewWebFetch } from '../../../../reviews/_lib/api';
+import { parseIdentityUpdate } from '../_lib/identityPayload';
 import {
     FLOW_COOKIE, FLOW_SECONDS, challengeFor, discoverProvider, makeState, makeVerifier, sealFlow,
     type StepUpAction,
@@ -26,22 +24,6 @@ function formText(form: FormData, field: string): string {
     return typeof value === 'string' ? value.trim() : '';
 }
 
-function identityPayload(form: FormData): Record<string, unknown> {
-    const payload: Record<string, unknown> = {};
-    for (const key of ['firstName', 'lastName', 'linkedinId'] as const) {
-        const value = formText(form, key);
-        const clear = formText(form, 'clear_' + key) === 'on';
-        if (value && clear) throw new Error('Choose edit or clear, not both');
-        if (clear) payload[key] = null;
-        else if (value) payload[key] = value;
-    }
-    const visibility = formText(form, 'showOnLeaderboard');
-    if (visibility === 'true' || visibility === 'false') payload.showOnLeaderboard = visibility === 'true';
-    if (!Object.keys(payload).length) throw new Error('No identity changes selected');
-    if (formText(form, 'consentToPersonalAttribution') !== 'on') throw new Error('Acknowledgement required');
-    payload.consentToPersonalAttribution = true;
-    return WebReporterProfile_UpdateRequest_Schema.parse(payload);
-}
 
 /**
  * Only an authenticated human can complete the subsequent provider login.
@@ -71,7 +53,7 @@ export async function POST(request: NextRequest) {
             payload = { requestId, signalIds };
         } else if (kind === 'identity-update') {
             action = 'identity-update';
-            payload = identityPayload(form);
+            payload = parseIdentityUpdate(form);
         } else if (kind === 'identity-read') {
             action = 'identity-read';
             payload = {};
@@ -87,7 +69,7 @@ export async function POST(request: NextRequest) {
             const code = challengeResponse.status === 409 ? 'expired' : 'unavailable';
             if (action === 'security-grant') {
                 return NextResponse.redirect(
-                    new URL('/reviews/security-authorization?requestId=' + payload.requestId + '&error=' + code, request.url),
+                    new URL('/reviews/security-authorization?requestId=' + String(payload.requestId) + '&error=' + code, request.url),
                     303,
                 );
             }
