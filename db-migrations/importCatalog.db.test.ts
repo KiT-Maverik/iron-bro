@@ -762,7 +762,10 @@ test(
                         await import('../backend/server/services/sets/setAnalytics.service.js');
                     const setId = fixtures[1]!.id;
                     const setScores = { weight: 3.5, rating: 0.125, performanceScore: 0.289 };
-                    await db.update(schema.SignalSets_Table).set(setScores).where(eq(schema.SignalSets_Table.id, setId));
+                    await db
+                        .update(schema.SignalSets_Table)
+                        .set(setScores)
+                        .where(eq(schema.SignalSets_Table.id, setId));
                     await db.insert(schema.SignalSetMembers_Table).values({ setId, signalId: universal });
                     const catalog = await listPublishedSignals({ setId, limit: 4 }, db);
                     assert.equal(catalog.totalCount, 2);
@@ -877,7 +880,10 @@ test(
                     const sparse = await getPublishedSignal({ id: universal }, db);
                     assert.equal(sparse?.statistics, null);
                     const signalScores = { weight: -7, rating: -0.21, performanceScore: -0.49 };
-                    await db.update(schema.Signals_Table).set(signalScores).where(eq(schema.Signals_Table.id, matching));
+                    await db
+                        .update(schema.Signals_Table)
+                        .set(signalScores)
+                        .where(eq(schema.Signals_Table.id, matching));
                     await db
                         .update(schema.SignalStatistics_Table)
                         .set({ count: 12 })
