@@ -20,9 +20,10 @@ import {
     updateReviewSharing,
     cancelReview,
     compareReviews,
-    hasActivePremium,
 } from '../services/webReview.service.js';
 import { completeReviewSession } from '../services/mcp/reviewSession.service.js';
+import { getReviewAssignmentProgress, getCurrentReviewAssignmentProgress } from '../services/mcp/reviewAssignments.service.js';
+import { getContributionEntitlement } from '../services/contribution/contribution.service.js';
 import { listReviewProfileSignals } from '../services/signals/reviewProfileSignals.service.js';
 import {
     SearchReviewProfileSignals_Input_Schema,
@@ -33,6 +34,9 @@ import {
     WebReviewComparison_Output_Schema,
     WebReviewSharing_Output_Schema,
     type WebMe_Output,
+    WebAccess_Output_Schema,
+    WebReviewProgress_Output_Schema,
+    WebCurrentReviewProgress_Output_Schema,
 } from '@iron-bro/contracts/api';
 import { getReviewProfiles, saveReviewProfile } from '../services/mcp/reviewProfile.service.js';
 import { getPrivateSets, savePrivateSet, deletePrivateSet } from '../services/mcp/privateSet.service.js';
@@ -113,9 +117,26 @@ webReviewsRouter.get(
         WebMe_Output_Schema,
         async (req) =>
             ({
-                premium: await hasActivePremium(auth(req)),
+                // Legacy field retained only for clients not yet migrated; no entitlement depends on payment.
+                premium: (await getContributionEntitlement(auth(req))).tier === 'the-high-ground',
             }) satisfies WebMe_Output,
     ),
+);
+webReviewsRouter.get(
+    '/api/web/access',
+    endpoint(WebAccess_Output_Schema, async (req) => getContributionEntitlement(auth(req))),
+);
+webReviewsRouter.get(
+    '/api/web/reviews/current/progress',
+    endpoint(WebCurrentReviewProgress_Output_Schema, async (req) =>
+        getCurrentReviewAssignmentProgress(auth(req)),
+    ),
+);
+webReviewsRouter.get(
+    '/api/web/reviews/:id/progress',
+    endpoint(WebReviewProgress_Output_Schema, async (req) => ({
+        progress: await getReviewAssignmentProgress(uuid.parse(req.params.id), auth(req)),
+    })),
 );
 webReviewsRouter.get(
     '/api/web/reviews',
