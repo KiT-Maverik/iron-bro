@@ -37,11 +37,13 @@ async function hasActiveSubscription(userId: string): Promise<boolean> {
     const [subscription] = await db
         .select({ id: Subscriptions_Table.id })
         .from(Subscriptions_Table)
-        .where(and(
-            eq(Subscriptions_Table.userId, userId),
-            eq(Subscriptions_Table.status, 'active'),
-            gt(Subscriptions_Table.currentPeriodEnd, new Date()),
-        ))
+        .where(
+            and(
+                eq(Subscriptions_Table.userId, userId),
+                eq(Subscriptions_Table.status, 'active'),
+                gt(Subscriptions_Table.currentPeriodEnd, new Date()),
+            ),
+        )
         .limit(1);
     return Boolean(subscription);
 }
@@ -53,19 +55,18 @@ async function hasActiveSubscription(userId: string): Promise<boolean> {
 export async function startReview(input: StartReview_Input, userId: string) {
     const { review, firstBatch } = await startReviewLifecycle(input, userId, await hasActiveSubscription(userId));
     const current = await progress(review.reviewSessionId, userId);
-    const assignments = review.assignments?.map(({ agentAssignmentId, slot }) => ({
-        agentAssignmentId,
-        slot,
-        command: `Do Iron Bro review; use reviewSessionId ${review.reviewSessionId} and agentAssignmentId ${agentAssignmentId}. Call get_pending_signals to resume, then next_batch with a fresh UUID idempotencyKey to start.`,
-    })) ?? [];
+    const assignments =
+        review.assignments?.map(({ agentAssignmentId, slot }) => ({
+            agentAssignmentId,
+            slot,
+            command: `Do Iron Bro review; use reviewSessionId ${review.reviewSessionId} and agentAssignmentId ${agentAssignmentId}. Call get_pending_signals to resume, then next_batch with a fresh UUID idempotencyKey to start.`,
+        })) ?? [];
     return StartReview_Output_Schema.parse({
         mode: assignments.length ? 'distributed' : 'sequential',
         reviewSessionId: review.reviewSessionId,
         batchSize: review.batchSize,
         selectionCount: review.selectionCount,
-        ...(firstBatch
-            ? { requestId: firstBatch.requestId, signals: await issuedSignals(firstBatch.signalIds) }
-            : {}),
+        ...(firstBatch ? { requestId: firstBatch.requestId, signals: await issuedSignals(firstBatch.signalIds) } : {}),
         assignments,
         progress: current,
         ...(review.sharePath ? { sharePath: review.sharePath } : {}),
@@ -89,24 +90,33 @@ export async function nextReviewBatch(input: NextBatch_Input, userId: string) {
     let receipt;
     try {
         receipt = await issueFrozenReviewBatch(
-            input.reviewSessionId, userId, input.idempotencyKey, input.agentAssignmentId,
+            input.reviewSessionId,
+            userId,
+            input.idempotencyKey,
+            input.agentAssignmentId,
         );
     } catch (error) {
         const scopeNotIssued = assignment ? assignment.notIssued : current.notIssued;
         const scopePending = assignment ? assignment.pending : current.pending;
-        if (error instanceof McpHttpError &&
+        if (
+            error instanceof McpHttpError &&
             ['REVIEW_EXHAUSTED', 'ASSIGNMENT_COMPLETE', 'REVIEW_COMPLETED'].includes(error.code) &&
-            scopeNotIssued === 0 && scopePending === 0) {
+            scopeNotIssued === 0 &&
+            scopePending === 0
+        ) {
             return NextBatch_Output_Schema.parse({
-                status: 'complete', reviewSessionId: input.reviewSessionId,
+                status: 'complete',
+                reviewSessionId: input.reviewSessionId,
                 ...(input.agentAssignmentId ? { agentAssignmentId: input.agentAssignmentId } : {}),
-                signals: [], progress: current,
+                signals: [],
+                progress: current,
             });
         }
         throw error;
     }
     return NextBatch_Output_Schema.parse({
-        status: 'delivery', reviewSessionId: input.reviewSessionId,
+        status: 'delivery',
+        reviewSessionId: input.reviewSessionId,
         ...(input.agentAssignmentId ? { agentAssignmentId: input.agentAssignmentId } : {}),
         requestId: receipt.requestId,
         signals: await issuedSignals(receipt.signalIds),
