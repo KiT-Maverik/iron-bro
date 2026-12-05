@@ -2,8 +2,8 @@ name: Signal Database Integration
 
 on:
     pull_request:
-        branches: [develop, master]
-        types: [opened, synchronize, reopened, ready_for_review]
+        branches: [develop, master, integration/issue-121-premium-thresholds]
+        types: [opened, synchronize, reopened, edited, ready_for_review]
         paths:
             - 'shared/db/**'
             - 'db-migrations/**'

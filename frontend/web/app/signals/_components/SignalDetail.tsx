@@ -60,7 +60,13 @@ function PublicationItems({
     );
 }
 
-function SupportingPublications({ publications }: { publications: PublicSignal['supportingPublications'] }) {
+function SupportingPublications({
+    publications,
+    signalSlug,
+}: {
+    publications: PublicSignal['supportingPublications'];
+    signalSlug: string;
+}) {
     const { books: libraryBooks, listBooks: booksQuery } = useListBooks();
     const bookSlugs = new Set(libraryBooks.map((book) => book.slug));
     const books = publications.filter((publication) => publication.type === 'book');
@@ -69,6 +75,7 @@ function SupportingPublications({ publications }: { publications: PublicSignal['
         <section className={styles.asideCard} aria-labelledby="supporting-publications-heading">
             <h2 id="supporting-publications-heading">{copy.detail.publications}</h2>
             <div className={styles.asideDivider} />
+            {books.length === 0 && articles.length === 0 && <p>No supporting sources have been linked yet.</p>}
             {books.length > 0 && (
                 <section className={styles.publicationGroup}>
                     <h3>{copy.detail.publicationGroups.books}</h3>
@@ -81,6 +88,9 @@ function SupportingPublications({ publications }: { publications: PublicSignal['
                     <PublicationItems items={articles} bookSlugs={bookSlugs} booksLoading={false} />
                 </section>
             )}
+            <Link className={styles.publicationItem} href={'/report?signal=' + encodeURIComponent(signalSlug)}>
+                Suggest a source ↗
+            </Link>
         </section>
     );
 }
@@ -238,9 +248,10 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
                                         </section>
                                     )}
                                 </section>
-                                {signal.supportingPublications.length > 0 && (
-                                    <SupportingPublications publications={signal.supportingPublications} />
-                                )}
+                                <SupportingPublications
+                                    publications={signal.supportingPublications}
+                                    signalSlug={signalSlug}
+                                />
                             </aside>
                         </div>
                     </>
