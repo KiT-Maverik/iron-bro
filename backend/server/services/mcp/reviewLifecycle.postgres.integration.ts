@@ -226,7 +226,7 @@ test('context-only withheld warning accepts other facets; valid disclosure repla
             {
                 requestId: receipt.requestId,
                 idempotencyKey: key,
-                checks: [],
+                checks: [skipped(ordinaryId)],
                 projectContext: undisclosed,
             },
             owner,
