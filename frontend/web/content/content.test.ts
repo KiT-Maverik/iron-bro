@@ -347,7 +347,7 @@ test('landing cases have complete, independent copy and explicit links to their 
     assert.ok(premiumLegends.every((item) => item.description.trim()));
     assert.equal(premiumLegends[0].id, 'landing-premium-remain-unseen');
     assert.equal(premiumLegends[4].id, 'landing-premium-custom-signal-thresholds');
-    assert.ok(premiumLegends.every(({ useCaseId }) => useCaseId !== 'private-review-history'));
+    assert.ok(!new Set<string>(premiumLegends.map(({ useCaseId }) => useCaseId)).has('private-review-history'));
     assert.ok(humanById.has('private-review-history'));
     assert.equal(humanById.get('private-review-history')?.requiresPremium, true);
     assert.equal(humanById.get('remain-unseen')?.requiresPremium, true);
