@@ -49,8 +49,8 @@ test('server instructions explain contextual signals, consent and contribution',
     ]) {
         assert.ok(markdown.includes('### ' + heading), `Missing SOP step: ${heading}`);
     }
-    assert.match(markdown, /do\s+\*\*not\*\*\s+claim they are completely anonymous/i);
-    assert.match(markdown, /do not send one/i);
+    assert.match(markdown, /not mathematically anonymous/i);
+    assert.match(markdown, /Never transmit company\/repository\/project names/i);
     assert.match(markdown, /`category` as the \*\*primary problem filter\*\*/);
     assert.match(markdown, /at least one is required/);
     assert.match(markdown, /get_sets/);

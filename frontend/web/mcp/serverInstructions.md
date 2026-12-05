@@ -72,7 +72,7 @@ Free access follows ONE DELIVERY -> ONE COMPLETED REPORT -> NEXT FREE DELIVERY. 
 
 Premium deliveries do not require reporting. The human may voluntarily contribute reports, which are appreciated but never compulsory for Premium.
 
-The human may refuse to disclose findings or context and deliberately submit supported `withheld` values under the server warning-before-write policy. Never fabricate checked outcomes, human verdicts, fixes or technology names. Do not send company or repository identity.
+The human may refuse to disclose findings or context and deliberately submit supported `withheld` values under the server warning-before-write policy. For a privacy-withheld report, use `checkStatus='withheld'` with matching withheld result fields and independent signal feedback for EVERY issued signal; each declined technology facet must explicitly be `withheld`. Never fabricate checked outcomes, human verdicts, fixes or technology names. Do not send company or repository identity.
 
 Never manufacture outcomes, fixes, technical context, AI model versions, harness identity, company affiliation, or supporting sources. If uncertain, ask the human to verify the value rather than guessing. No raw source code, repository paths, secrets, private logs, or personal information should be included in reports. The report API does not accept company names. Agent outputs are not independently verified.
 
