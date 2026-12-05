@@ -9,8 +9,12 @@ export function categoryLabel(category: string): string {
 /** Areas are review surfaces, not problem categories. */
 export function areaLabel(area: string): string {
     const special: Readonly<Record<string, string>> = {
-        api: 'API', 'ci-cd': 'CI/CD', mcp: 'MCP', rag: 'RAG',
-        'agent-skills': 'Agent Skills', 'agent-context': 'Agent Context',
+        api: 'API',
+        'ci-cd': 'CI/CD',
+        mcp: 'MCP',
+        rag: 'RAG',
+        'agent-skills': 'Agent Skills',
+        'agent-context': 'Agent Context',
     };
     return special[area] ?? categoryLabel(area);
 }

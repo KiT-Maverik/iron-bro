@@ -1,20 +1,20 @@
 ---
 id: CCOMP-004
-name: "Approximate Floating-Point Results Compared as Exact Values"
-summary: "Numerical logic compares independently computed approximate floating-point quantities for exact equality despite an algorithm that can introduce representational or rounding differences."
+name: 'Approximate Floating-Point Results Compared as Exact Values'
+summary: 'Numerical logic compares independently computed approximate floating-point quantities for exact equality despite an algorithm that can introduce representational or rounding differences.'
 source: ai
 basis: literature-derived
-categories: ["code-quality", "reliability", "testing"]
-architectureStyles: ["agnostic"]
-languages: ["agnostic"]
-frameworks: ["agnostic"]
+categories: ['code-quality', 'reliability', 'testing']
+architectureStyles: ['agnostic']
+languages: ['agnostic']
+frameworks: ['agnostic']
 runtimes: []
 ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 12, §12.3, pp. 295–297 — floating-point rounding and equality"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
+    - title: 'Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 12, §12.3, pp. 295–297 — floating-point rounding and equality'
+      link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

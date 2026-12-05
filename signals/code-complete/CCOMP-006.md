@@ -1,20 +1,20 @@
 ---
 id: CCOMP-006
-name: "Resource Allocation and Release Ownership Is Implicit Across Callers"
-summary: "Resource-producing code transfers a pointer or handle without a reliable contract identifying who may use, retain and release it."
+name: 'Resource Allocation and Release Ownership Is Implicit Across Callers'
+summary: 'Resource-producing code transfers a pointer or handle without a reliable contract identifying who may use, retain and release it.'
 source: ai
 basis: literature-derived
-categories: ["reliability", "code-quality", "architecture"]
-architectureStyles: ["agnostic"]
-languages: ["agnostic"]
-frameworks: ["agnostic"]
+categories: ['reliability', 'code-quality', 'architecture']
+architectureStyles: ['agnostic']
+languages: ['agnostic']
+frameworks: ['agnostic']
 runtimes: []
 ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 13, §13.2, pp. 325–333 — pointer initialization, allocation/deallocation symmetry and lifetime checks"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
+    - title: 'Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 13, §13.2, pp. 325–333 — pointer initialization, allocation/deallocation symmetry and lifetime checks'
+      link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 
@@ -37,7 +37,7 @@ An API allocates a native resource, memory region, file handle or other explicit
 2. Inspect documentation, type contracts and ownership conventions: does the return value transfer ownership, provide a scoped borrow, or share reference-counted responsibility? Check whether another layer or runtime enforces the lifetime.
 3. Establish a plausible supported path where no component releases the resource, callers both believe the other owns cleanup, or a reference outlives the releasing owner. Require concrete dataflow or lifecycle evidence; a raw pointer alone is insufficient.
 4. Verify existing mitigations such as RAII, scope guards, move-only types, language borrowing rules, try/finally, managed lifetimes or idempotent close semantics.
-5. Distinguish from **CC-062**, which specifically covers *two independently scheduled owners* disposing the same resource during overlapping lifecycles. **CC-029** covers partial-state handling after failure. Report the most specific underlying ownership defect once.
+5. Distinguish from **CC-062**, which specifically covers _two independently scheduled owners_ disposing the same resource during overlapping lifecycles. **CC-029** covers partial-state handling after failure. Report the most specific underlying ownership defect once.
 
 ## Remediation
 

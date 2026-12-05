@@ -1,20 +1,20 @@
 ---
 id: CCOMP-008
-name: "Loop Control Variable Reassigned to Force Termination"
-summary: "A loop modifies its own control index to emulate an exit, making termination and subsequent index use depend on hidden arithmetic."
+name: 'Loop Control Variable Reassigned to Force Termination'
+summary: 'A loop modifies its own control index to emulate an exit, making termination and subsequent index use depend on hidden arithmetic.'
 source: ai
 basis: literature-derived
-categories: ["code-quality", "reliability"]
-architectureStyles: ["agnostic"]
-languages: ["agnostic"]
-frameworks: ["agnostic"]
+categories: ['code-quality', 'reliability']
+architectureStyles: ['agnostic']
+languages: ['agnostic']
+frameworks: ['agnostic']
 runtimes: []
 ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 16, §16.2, pp. 377–378 — termination via loop-index reassignment and misuse of terminal index"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
+    - title: 'Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 16, §16.2, pp. 377–378 — termination via loop-index reassignment and misuse of terminal index'
+      link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

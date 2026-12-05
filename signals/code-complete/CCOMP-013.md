@@ -1,20 +1,20 @@
 ---
 id: CCOMP-013
-name: "Performance-Driven Code Complexity Lacks Representative Measurement"
-summary: "A performance-motivated code transformation increases implementation complexity without evidence that it improves a relevant bottleneck under supported workloads."
+name: 'Performance-Driven Code Complexity Lacks Representative Measurement'
+summary: 'A performance-motivated code transformation increases implementation complexity without evidence that it improves a relevant bottleneck under supported workloads.'
 source: ai
 basis: literature-derived
-categories: ["performance", "code-quality"]
-architectureStyles: ["agnostic"]
-languages: ["agnostic"]
-frameworks: ["agnostic"]
+categories: ['performance', 'code-quality']
+architectureStyles: ['agnostic']
+languages: ['agnostic']
+frameworks: ['agnostic']
 runtimes: []
 ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 25, §§25.2,25.4–25.6, pp. 591–596,603–606 — premature tuning, profiling and measured verification; Ch. 26 §§26.1–26.7 pp. 609–645 — platform-specific tuning outcomes demand measurement"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
+    - title: 'Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 25, §§25.2,25.4–25.6, pp. 591–596,603–606 — premature tuning, profiling and measured verification; Ch. 26 §§26.1–26.7 pp. 609–645 — platform-specific tuning outcomes demand measurement'
+      link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 
@@ -24,7 +24,7 @@ reporter: null
 
 Code is deliberately made more intricate, less maintainable or semantically fragile **to obtain a claimed speed or resource improvement**, but the change has no credible measurement connecting it to a significant bottleneck or demonstrating an advantage on a representative workload. Examples include replacing a straightforward loop with opaque pointer arithmetic, hand-rolling an optimized helper despite a well-supported library operation, or introducing low-level memory tricks solely on the assumption they are faster.
 
-The concern is an **unverified performance trade-off with real maintenance or correctness cost**, not the mere absence of microbenchmarks for otherwise clear code. McConnell describes actual tuning attempts that *slowed* execution despite a plausible theoretical speedup; the relevant compiler, hardware and workload determine the outcome.
+The concern is an **unverified performance trade-off with real maintenance or correctness cost**, not the mere absence of microbenchmarks for otherwise clear code. McConnell describes actual tuning attempts that _slowed_ execution despite a plausible theoretical speedup; the relevant compiler, hardware and workload determine the outcome.
 
 ## Consequences
 
