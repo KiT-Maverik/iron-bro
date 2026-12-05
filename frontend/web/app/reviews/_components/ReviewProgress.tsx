@@ -11,7 +11,9 @@ export function ReviewProgress({ progress }: { progress: WebReviewProgress }) {
               ? 'Review closed early. Unissued selections are not reported checks.'
               : progress.pending > 0
                 ? 'Issued checks need reports before their assignment can advance.'
-                : progress.notIssued > 0
+                : progress.pendingDeliveries > 0
+                  ? 'An issued delivery still needs mandatory project context before it can advance.'
+                  : progress.notIssued > 0
                   ? 'Next batch available for the eligible assignment or sequential review.'
                   : 'Waiting for the final report to complete the review.';
 
@@ -34,7 +36,8 @@ export function ReviewProgress({ progress }: { progress: WebReviewProgress }) {
                             ['Frozen selection', progress.total],
                             ['Issued', progress.issued],
                             ['Reported', progress.reported],
-                            ['Pending reports', progress.pending],
+                            ['Pending check outcomes', progress.pending],
+                            ['Incomplete deliveries', progress.pendingDeliveries],
                             ['Not yet issued', progress.notIssued],
                         ] as const
                     ).map(([title, value]) => (
@@ -68,7 +71,9 @@ export function ReviewProgress({ progress }: { progress: WebReviewProgress }) {
                       ? 'Each assignment advances through its own report-gated batches; see each agent below.'
                       : progress.pending > 0
                         ? `${progress.pending} issued checks are still waiting for their report.`
-                        : progress.notIssued > 0
+                        : progress.pendingDeliveries > 0
+                          ? 'An issued delivery still requires mandatory technology context.'
+                          : progress.notIssued > 0
                           ? 'The next sequential batch can now be requested.'
                           : 'All selected positions were issued; the final report is required.'}
             </p>
@@ -87,13 +92,13 @@ export function ReviewProgress({ progress }: { progress: WebReviewProgress }) {
                                 <p className={styles.hint}>
                                     Assigned {assignment.assignedSignals} · Issued {assignment.issued} · Reported{' '}
                                     {assignment.reported} · Pending {assignment.pending} · Not issued{' '}
-                                    {assignment.notIssued}
+                                    {assignment.notIssued} · Incomplete deliveries {assignment.pendingDeliveries}
                                 </p>
                                 <p>
                                     {assignment.canIssueNext
                                         ? 'Next batch available'
-                                        : assignment.pending > 0
-                                          ? 'Report issued checks first'
+                                        : assignment.pendingDeliveries > 0
+                                          ? 'Complete the issued delivery report and context first'
                                           : assignment.status === 'completed'
                                             ? 'Assignment complete'
                                             : 'No new batch available'}

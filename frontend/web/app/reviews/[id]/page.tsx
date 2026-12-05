@@ -52,7 +52,11 @@ export default async function ReviewPage({
         ? (await parseReviewWebResponse(progressResponse, WebReviewProgress_Output_Schema)).progress
         : null;
     const canComplete =
-        review.status === 'open' && Boolean(progress) && progress!.pending === 0 && progress!.notIssued === 0;
+        review.status === 'open' &&
+        Boolean(progress) &&
+        progress!.pending === 0 &&
+        progress!.pendingDeliveries === 0 &&
+        progress!.notIssued === 0;
     const confirmClose = notice === 'close-warning';
 
     return (
