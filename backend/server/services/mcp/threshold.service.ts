@@ -14,19 +14,23 @@ const toRule = (row: ThresholdRule_Select): ThresholdRule => row.kind === 'score
         value: row.value!, unit: row.unit as 'count' | 'percent', operator: row.operator, threshold: row.threshold };
 
 export async function getThresholds(_input: GetThresholds_Input, userId: string): Promise<GetThresholds_Output> {
-    // Owner read-after-downgrade allowed, like Review Profiles.
-    const [policy] = await db.select({ revision: ThresholdPolicies_Table.revision })
-        .from(ThresholdPolicies_Table).where(eq(ThresholdPolicies_Table.userId, userId)).limit(1);
-    if (!policy) return { revision: 0, rules: [] };
-    const rules = await db.select().from(ThresholdRules_Table)
-        .where(eq(ThresholdRules_Table.policyUserId, userId)).orderBy(ThresholdRules_Table.position);
-    return GetThresholds_Output_Schema.parse({ revision: policy.revision, rules: rules.map(toRule) });
+    // Lock the policy row while reading rules to avoid a mixed revision/rules snapshot.
+    // Owner read-after-downgrade is allowed, like Review Profiles.
+    return db.transaction(async (tx) => {
+        const [policy] = await tx.select({ revision: ThresholdPolicies_Table.revision })
+            .from(ThresholdPolicies_Table).where(eq(ThresholdPolicies_Table.userId, userId))
+            .limit(1).for('share');
+        if (!policy) return { revision: 0, rules: [] };
+        const rules = await tx.select().from(ThresholdRules_Table)
+            .where(eq(ThresholdRules_Table.policyUserId, userId)).orderBy(ThresholdRules_Table.position);
+        return GetThresholds_Output_Schema.parse({ revision: policy.revision, rules: rules.map(toRule) });
+    });
 }
 
 export async function setThresholds(raw: SetThresholds_Input, userId: string): Promise<SetThresholds_Output> {
     const input = SetThresholds_Validation_Schema.parse(raw);
-    await requireActivePremium(userId);
     return db.transaction(async (tx) => {
+        await requireActivePremium(userId, tx as unknown as typeof db);
         // Insert-on-conflict and CAS UPDATE serialize first writes and later replacements.
         await tx.insert(ThresholdPolicies_Table).values({ userId }).onConflictDoNothing();
         const [updated] = await tx.update(ThresholdPolicies_Table)

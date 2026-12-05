@@ -16,7 +16,7 @@ describe('account-level threshold policy', () => {
             assert.equal(z.toJSONSchema(tool.inputSchema, { io: 'input' }).type, 'object');
             assert.equal(z.toJSONSchema(tool.outputSchema, { io: 'output' }).type, 'object');
         }
-        assert.equal(GetThresholds_Input_Schema.safeParse({ userId: crypto.randomUUID() }).success, false);
+        assert.equal(GetThresholds_Input_Schema.safeParse({ userId: '11111111-1111-4111-8111-111111111111' }).success, false);
         assert.equal(GetThresholds_Input_Schema.safeParse({}).success, true);
     });
     test('valid comparison ranges, signed scores and empty clears', () => {
