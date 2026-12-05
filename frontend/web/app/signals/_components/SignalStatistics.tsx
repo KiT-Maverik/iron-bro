@@ -1,8 +1,8 @@
 import type { PerformanceScores, SignalStatistics as Statistics } from '@iron-bro/contracts/api';
 
 import { signalsPageContent as copy } from '../../../content/signals.content';
-import { PerformanceDistribution, PerformanceHero } from './PerformanceWidgets';
-import { PerformanceScoreMetrics } from './PerformanceMetrics';
+import { PerformanceDistribution } from './PerformanceWidgets';
+import { PerformanceSummaryMetrics } from './PerformanceMetrics';
 import { formatCompactNumber } from '../../../utils/numbers/formatCompactNumber';
 import styles from '../signals.module.css';
 
@@ -15,6 +15,44 @@ const groups: ReadonlyArray<{ key: Group; title: string }> = [
     { key: 'fixStatus', ...copy.detail.statistics.groups.fixStatus },
 ];
 
+/** Identical summary cards for an individual signal and aggregated set members. */
+export function SignalPerformanceOverview({
+    statistics,
+    scores,
+    deliveredLabel = copy.detail.statistics.delivered,
+}: {
+    statistics: Statistics;
+    scores: PerformanceScores;
+    deliveredLabel?: string;
+}) {
+    return (
+        <PerformanceSummaryMetrics
+            deliveredLabel={deliveredLabel}
+            deliveredValue={
+                statistics.delivery.served === undefined
+                    ? copy.detail.statistics.suppressed
+                    : formatCompactNumber(statistics.delivery.served)
+            }
+            scores={scores}
+        />
+    );
+}
+
+/** Reusable categorical result distributions, separate from headline scores. */
+export function SignalPerformanceDistributions({ statistics }: { statistics: Statistics }) {
+    return (
+        <div className={styles.statisticsGrid}>
+            {groups.map(({ key, title }) => {
+                // Suppressed buckets are unknown, never zeros.
+                const entries = Object.entries(statistics[key]).flatMap(([value, count]) =>
+                    typeof count === 'number' ? [[value, count] as const] : [],
+                );
+                return <PerformanceDistribution key={key} title={title} entries={entries} />;
+            })}
+        </div>
+    );
+}
+
 export function SignalStatistics({
     statistics,
     deliveredLabel = copy.detail.statistics.delivered,
@@ -26,39 +64,21 @@ export function SignalStatistics({
     ariaLabel?: string;
     scores?: PerformanceScores;
 }) {
-    const content = copy.detail.statistics;
-
     return (
         <section className={styles.statistics} aria-label={ariaLabel}>
-            {statistics === null ? (
+            {statistics === null || scores === undefined ? (
                 <div className={styles.statisticsEmpty} role="status">
-                    <strong>{content.unavailable}</strong>
+                    <strong>{copy.detail.statistics.unavailable}</strong>
                 </div>
             ) : (
-                <>
-                    <PerformanceHero
-                        label={deliveredLabel}
-                        value={
-                            statistics.delivery.served === undefined
-                                ? content.suppressed
-                                : formatCompactNumber(statistics.delivery.served)
-                        }
+                <div className={styles.statisticsStack}>
+                    <SignalPerformanceOverview
+                        statistics={statistics}
+                        scores={scores}
+                        deliveredLabel={deliveredLabel}
                     />
-                    {scores && (
-                        <div className={styles.statisticsScoreMetrics}>
-                            <PerformanceScoreMetrics scores={scores} />
-                        </div>
-                    )}
-                    <div className={styles.statisticsGrid}>
-                        {groups.map(({ key, title }) => {
-                            // Suppressed buckets are unknown, never zeros.
-                            const entries = Object.entries(statistics[key]).flatMap(([value, count]) =>
-                                typeof count === 'number' ? [[value, count] as const] : [],
-                            );
-                            return <PerformanceDistribution key={key} title={title} entries={entries} />;
-                        })}
-                    </div>
-                </>
+                    <SignalPerformanceDistributions statistics={statistics} />
+                </div>
             )}
         </section>
     );

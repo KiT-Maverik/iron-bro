@@ -54,11 +54,20 @@ export function PerformanceMetricGrid({ entries }: { entries: readonly Performan
     );
 }
 
-/** Format only; scores are calculated and persisted by the backend. */
-export function PerformanceScoreMetrics({ scores }: { scores: PerformanceScores }) {
+/** One uniform four-card row; values are computed by the backend, not here. */
+export function PerformanceSummaryMetrics({
+    deliveredLabel,
+    deliveredValue,
+    scores,
+}: {
+    deliveredLabel: string;
+    deliveredValue: string;
+    scores: PerformanceScores;
+}) {
     return (
         <PerformanceMetricGrid
             entries={[
+                { label: deliveredLabel, value: deliveredValue },
                 {
                     label: 'Weight',
                     value: formatGroupedNumber(scores.weight, Number.isInteger(scores.weight) ? 0 : 2),
