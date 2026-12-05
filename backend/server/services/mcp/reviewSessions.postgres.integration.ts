@@ -1,8 +1,5 @@
 import assert from 'node:assert/strict';
-import {
-    GetSignalsApi_Response_Schema,
-    GetSignalsPremiumApi_Response_Schema,
-} from '@iron-bro/contracts/api';
+import { GetSignalsApi_Response_Schema, GetSignalsPremiumApi_Response_Schema } from '@iron-bro/contracts/api';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
