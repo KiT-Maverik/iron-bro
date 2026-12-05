@@ -1,4 +1,9 @@
 import assert from 'node:assert/strict';
+import express from 'express';
+import supertest from 'supertest';
+import { mcpApiBase, mcpApiRoutes } from '@iron-bro/api/mcp';
+import { GetThresholdsApi_Response_Schema, SetThresholdsApi_Response_Schema } from '@iron-bro/contracts/api';
+import { getThresholdsRouter, setThresholdsRouter } from '../../routes/mcp/thresholds/thresholds.js';
 import { randomUUID } from 'node:crypto';
 import { before, after, test } from 'node:test';
 import { eq } from 'drizzle-orm';
@@ -85,5 +90,70 @@ test('PostgreSQL rejects invalid bucket pairs, nullable dimensions, and nonfinit
             operator: 'gte', threshold: rule.threshold,
         }));
     }
+    assert.deepEqual(await getThresholds({}, owner), { revision: 3, rules: [] });
+});
+
+test('real authenticated-identity HTTP adapter preserves wire contracts, Premium authorization and 409', async () => {
+    const [user] = await db.insert(Users_Table)
+        .values({ authIssuer: 'threshold-http-integration', authSubject: randomUUID() })
+        .returning({ id: Users_Table.id });
+    assert.ok(user);
+    await db.insert(Subscriptions_Table).values({
+        userId: user.id, provider: 'integration', providerSubscriptionId: randomUUID(),
+        status: 'active', currentPeriodEnd: new Date(Date.now() + 86_400_000),
+    });
+    // Test-only identity injection matches the existing reviewSessions HTTP integration pattern.
+    // The real authentication middleware is tested separately at the route boundary.
+    const appFor = (identity: string) => {
+        const app = express();
+        app.use(express.json());
+        app.use(mcpApiBase, (req, _res, next) => {
+            Object.assign(req, { mcpUserId: identity });
+            next();
+        });
+        app.use(mcpApiBase, getThresholdsRouter, setThresholdsRouter);
+        return app;
+    };
+    const app = appFor(user.id);
+    const initial = await supertest(app).post(mcpApiRoutes.getThresholds).send({});
+    assert.equal(initial.status, 200);
+    assert.deepEqual(GetThresholdsApi_Response_Schema.parse(initial.body), { revision: 0, rules: [] });
+    const save = await supertest(app).post(mcpApiRoutes.setThresholds)
+        .send({ expectedRevision: 0, rules: [served, score(-0.5)] });
+    assert.equal(save.status, 200);
+    assert.deepEqual(SetThresholdsApi_Response_Schema.parse(save.body), {
+        revision: 1, rules: [served, score(-0.5)],
+    });
+    const stale = await supertest(app).post(mcpApiRoutes.setThresholds)
+        .send({ expectedRevision: 0, rules: [] });
+    assert.equal(stale.status, 409);
+    assert.equal(stale.body.code, 'STALE_THRESHOLD_REVISION');
+    const read = await supertest(app).post(mcpApiRoutes.getThresholds).send({});
+    assert.deepEqual(read.body, save.body);
+    const freeWrite = await supertest(appFor(free)).post(mcpApiRoutes.setThresholds)
+        .send({ expectedRevision: 0, rules: [served] });
+    assert.equal(freeWrite.status, 403);
+    assert.equal(freeWrite.body.code, 'PREMIUM_REQUIRED');
+    const invalidPair = await supertest(app).post(mcpApiRoutes.setThresholds)
+        .send({ expectedRevision: 1, rules: [{ ...served, unit: 'percent' }] });
+    assert.equal(invalidPair.status, 400);
+    assert.equal(invalidPair.body.code, 'INVALID_ARGUMENTS');
+    const clear = await supertest(app).post(mcpApiRoutes.setThresholds)
+        .send({ expectedRevision: 1, rules: [] });
+    assert.equal(clear.status, 200);
+    assert.deepEqual(clear.body, { revision: 2, rules: [] });
+});
+
+test('PostgreSQL rolls back the complete duplicate rule insert', async () => {
+    const duplicate = {
+        policyUserId: owner, kind: 'score' as const, metric: 'rating' as const,
+        operator: 'gte' as const, threshold: -0.25,
+    };
+    await assert.rejects(db.transaction(async (tx) => {
+        await tx.insert(ThresholdRules_Table).values([
+            { ...duplicate, position: 0 },
+            { ...duplicate, position: 1 },
+        ]);
+    }));
     assert.deepEqual(await getThresholds({}, owner), { revision: 3, rules: [] });
 });
