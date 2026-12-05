@@ -258,60 +258,49 @@ describe('MCP contract tools', () => {
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, category: 'engineering-efficiency' }).success, false);
     });
 
-    test('reporter profile tools use explicit consent and never accept caller-supplied IDs', () => {
-        const profile = {
-            firstName: 'Ada',
-            lastName: 'Lovelace',
-            linkedinId: 'ada-lovelace',
-            showOnLeaderboard: false,
-        };
+    test('reporter MCP permits pseudonyms only and never accepts personal identity or account IDs', () => {
+        const persona = { displayName: 'Iron Bro Alpha', identityType: 'iron-bro' };
         assert.equal(GetReporterProfile_Input_Schema.safeParse({}).success, true);
         assert.equal(GetReporterProfile_Input_Schema.safeParse({ userId: pendingId }).success, false);
-        assert.equal(CreateReporterProfile_Input_Schema.safeParse(profile).success, true);
-        assert.equal(CreateReporterProfile_Input_Schema.safeParse({ ...profile, userId: pendingId }).success, false);
-        assert.equal(
-            CreateReporterProfile_Input_Schema.safeParse({ ...profile, reporterUserId: pendingId }).success,
-            false,
-        );
-        assert.equal(
-            CreateReporterProfile_Input_Schema.safeParse({ ...profile, showOnLeaderboard: undefined }).success,
-            false,
-        );
-        assert.equal(
-            CreateReporterProfile_Input_Schema.safeParse({
-                ...profile,
-                linkedinId: 'https://linkedin.com/company/iron-bro',
-            }).success,
-            false,
-        );
-        assert.equal(
-            CreateReporterProfile_Input_Schema.safeParse({ ...profile, linkedinId: '../evil' }).success,
-            false,
-        );
-        assert.equal(
-            CreateReporterProfile_Input_Schema.safeParse({
-                ...profile,
-                linkedinUrl: 'https://linkedin.com/in/ada-lovelace',
-            }).success,
-            false,
-        );
-        assert.equal(
-            CreateReporterProfile_Input_Schema.safeParse({
-                ...profile,
-                firstName: `Ada${String.fromCharCode(0x202e)}`,
-            }).success,
-            false,
-        );
+        assert.equal(CreateReporterProfile_Input_Schema.safeParse({}).success, true);
+        assert.equal(CreateReporterProfile_Input_Schema.safeParse(persona).success, true);
+        assert.equal(GetReporterProfile_Output_Schema.safeParse({ exists: true, profile: persona }).success, true);
         assert.equal(GetReporterProfile_Output_Schema.safeParse({ exists: false, profile: null }).success, true);
-        assert.equal(GetReporterProfile_Output_Schema.safeParse({ exists: true, profile }).success, true);
+        for (const forbidden of [
+            'firstName',
+            'lastName',
+            'linkedinId',
+            'linkedinUrl',
+            'showOnLeaderboard',
+            'userId',
+            'reporterUserId',
+            'personalIdentityConsentAt',
+        ]) {
+            assert.equal(
+                CreateReporterProfile_Input_Schema.safeParse({ ...persona, [forbidden]: 'private' }).success,
+                false,
+                forbidden,
+            );
+            assert.equal(
+                GetReporterProfile_Output_Schema.safeParse({
+                    exists: true,
+                    profile: { ...persona, [forbidden]: 'private' },
+                }).success,
+                false,
+                forbidden,
+            );
+            assert.equal(
+                UpdateReporterProfile_Input_Schema.safeParse({ [forbidden]: 'private' }).success,
+                false,
+                forbidden,
+            );
+        }
+        assert.equal(UpdateReporterProfile_Input_Schema.safeParse({}).success, false);
+        assert.equal(UpdateReporterProfile_Input_Schema.safeParse({ displayName: 'Meatbag Two' }).success, true);
         assert.equal(
-            GetReporterProfile_Output_Schema.safeParse({ exists: true, profile: { ...profile, userId: pendingId } })
-                .success,
+            UpdateReporterProfile_Input_Schema.safeParse({ identityType: 'real-human-verified' }).success,
             false,
         );
-        assert.equal(UpdateReporterProfile_Input_Schema.safeParse({}).success, false);
-        assert.equal(UpdateReporterProfile_Input_Schema.safeParse({ showOnLeaderboard: true }).success, true);
-        assert.equal(UpdateReporterProfile_Input_Schema.safeParse({ userId: pendingId }).success, false);
     });
 
     test('get_signals always reports profile presence on both successful tiers', () => {

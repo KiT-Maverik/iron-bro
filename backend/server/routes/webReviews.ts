@@ -39,6 +39,18 @@ import { getPrivateSets, savePrivateSet, deletePrivateSet } from '../services/mc
 import { requireWebSession, type WebAuthenticatedRequest } from './requireWebAuth.js';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 
+import {
+    WebReporterProfile_CreateRequest_Schema,
+    WebReporterProfile_UpdateRequest_Schema,
+    WebReporterProfile_GetResponse_Schema,
+    WebReporterProfile_Schema,
+} from '@iron-bro/contracts/api';
+import {
+    getOwnReporterProfileWeb,
+    createOwnReporterProfileWeb,
+    updateOwnReporterProfileWeb,
+} from '../services/reporterProfile/reporterProfile.service.js';
+
 export const webReviewsRouter = Router();
 webReviewsRouter.use('/api/web', requireWebSession);
 const uuid = z.uuid();
@@ -172,5 +184,23 @@ webReviewsRouter.delete(
     '/api/web/private-sets/:id',
     endpoint(DeletePrivateSet_Output_Schema, async (req) =>
         deletePrivateSet({ setId: uuid.parse(req.params.id) }, auth(req)),
+    ),
+);
+
+// Human-only reporter identity endpoints. Never mount on /api/user or MCP auth.
+webReviewsRouter.get(
+    '/api/web/reporter-profile',
+    endpoint(WebReporterProfile_GetResponse_Schema, async (req) => getOwnReporterProfileWeb(auth(req))),
+);
+webReviewsRouter.post(
+    '/api/web/reporter-profile',
+    endpoint(WebReporterProfile_Schema, async (req) =>
+        createOwnReporterProfileWeb(WebReporterProfile_CreateRequest_Schema.parse(req.body), auth(req)),
+    ),
+);
+webReviewsRouter.patch(
+    '/api/web/reporter-profile',
+    endpoint(WebReporterProfile_Schema, async (req) =>
+        updateOwnReporterProfileWeb(WebReporterProfile_UpdateRequest_Schema.parse(req.body), auth(req)),
     ),
 );

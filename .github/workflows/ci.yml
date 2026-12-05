@@ -150,6 +150,7 @@ jobs:
             - name: Install fresh-database signal index allocation triggers
               run: |
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSignalIndexAllocation.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReporterAttributionPrivacy.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
             - name: Verify complete Drizzle schema and custom triggers
               run: npm run -w @iron-bro/db db:verify
@@ -163,3 +164,7 @@ jobs:
             - name: Smoke-test additive threshold migration from populated legacy database
               if: contains(github.event.pull_request.body, '<!-- ci:threshold-migration-smoke -->')
               run: bash scripts/ci/test-thresholds-upgrade.sh
+
+            - name: Smoke-test additive reporter identity migration from populated legacy database
+              if: contains(github.event.pull_request.body, '<!-- ci:reporter-identity-migration-smoke -->')
+              run: bash scripts/ci/test-reporter-identity-upgrade.sh

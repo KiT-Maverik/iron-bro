@@ -22,6 +22,7 @@ git worktree add --detach "$legacy_dir" "origin/$GITHUB_BASE_REF"
   npm ci --no-audit --no-fund
   DATABASE_URL="$upgrade_url" npm run -w @iron-bro/db db:push -- --force
   psql "$upgrade_url" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSignalIndexAllocation.sql
+  psql "$upgrade_url" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReporterAttributionPrivacy.sql
   psql "$upgrade_url" -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
 )
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 <<'SQL'
@@ -49,6 +50,7 @@ test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM review_session_signals")
 DATABASE_URL="$upgrade_url" npm run -w @iron-bro/db db:verify
 DATABASE_URL="$fresh_url" npm run -w @iron-bro/db db:push -- --force
 psql "$fresh_url" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSignalIndexAllocation.sql
+psql "$fresh_url" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReporterAttributionPrivacy.sql
 DATABASE_URL="$fresh_url" npm run -w @iron-bro/db db:verify
 
 # PostgreSQL-normalized column, CHECK/FK and index parity (not text file ordering).
