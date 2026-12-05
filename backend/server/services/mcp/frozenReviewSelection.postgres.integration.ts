@@ -27,6 +27,7 @@ import {
     issueFrozenReviewBatch,
     listFrozenReviewSelection,
 } from './frozenReviewSelection.service.js';
+import { saveReport } from './mcp.service.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Frozen selection integration requires a disposable DATABASE_URL');
 
@@ -38,14 +39,48 @@ let publicSet: string;
 let emptySet: string;
 let fixtureSlug: string;
 
-const newSelection = (userId: string, options: Record<string, unknown> = {}) =>
-    createFrozenReviewSelection(
+/** Fixture transition only; production reviews are never silently cancelled. */
+const retireFixture = async (userId: string) => {
+    await db.update(ReviewSessions_Table).set({ status: 'cancelled' })
+        .where(and(eq(ReviewSessions_Table.userId, userId), eq(ReviewSessions_Table.status, 'open')));
+};
+const newSelection = async (userId: string, options: Record<string, unknown> = {}) => {
+    await retireFixture(userId);
+    return createFrozenReviewSelection(
         { idempotencyKey: randomUUID(), setId: publicSet, ...options } as Parameters<
             typeof createFrozenReviewSelection
         >[0],
         userId,
         true,
     );
+};
+const withheldCheck = (signalId: string) => ({
+    signalId,
+    checkStatus: 'withheld' as const,
+    finding: 'withheld' as const,
+    userVerdict: 'withheld' as const,
+    fixStatus: 'withheld' as const,
+    userNote: 'withheld',
+    signalFeedback: 'withheld' as const,
+});
+const withheldContext = {
+    languages: 'withheld',
+    frameworks: 'withheld',
+    runtimes: 'withheld',
+    ecosystems: 'withheld',
+    tools: 'withheld',
+    agentEnvironments: 'withheld',
+} as const;
+const reportBatch = (
+    receipt: Awaited<ReturnType<typeof issueFrozenReviewBatch>>,
+    userId: string,
+    signalIds = receipt.signalIds,
+) => saveReport({
+    requestId: receipt.requestId,
+    checks: signalIds.map(withheldCheck),
+    projectContext: withheldContext,
+    company: 'withheld',
+}, userId);
 const isCode = (code: string) => (error: unknown) => error instanceof McpHttpError && error.code === code;
 
 before(async () => {
@@ -160,10 +195,16 @@ test('selectionLimit caps total population independently of batchSize; 1/10/11 a
         const first = await issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID());
         assert.equal(first.signalIds.length, Math.min(selectionLimit, 10));
         assert.equal(first.hasMore, selectionLimit > 10);
+        await assert.rejects(
+            issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID()),
+            isCode('REPORT_REQUIRED'),
+        );
+        assert.equal((await reportBatch(first, owner)).isReported, true);
         if (selectionLimit === 11) {
             const second = await issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID());
             assert.equal(second.signalIds.length, 1);
             assert.equal(second.hasMore, false);
+            assert.equal((await reportBatch(second, owner)).isReported, true);
         }
         await assert.rejects(
             issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID()),
@@ -190,6 +231,7 @@ test('64 immutable candidates are delivered as 20 + 20 + 20 + 4 without reissues
         const next = await issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID());
         assert.equal(next.signalIds.length, expected);
         batches.push(next);
+        assert.equal((await reportBatch(next, owner)).isReported, true);
     }
     assert.deepEqual(
         batches.map((batch) => batch.hasMore),
@@ -228,6 +270,7 @@ test('64 immutable candidates are delivered as 20 + 20 + 20 + 4 without reissues
 });
 
 test('same-key creation and delivery retries do not duplicate snapshots or served checks', async () => {
+    await retireFixture(owner);
     const key = randomUUID();
     const args = { idempotencyKey: key, setId: publicSet, batchSize: 20, selectionLimit: 40 };
     const [first, replay] = await Promise.all([
@@ -263,19 +306,64 @@ test('same-key creation and delivery retries do not duplicate snapshots or serve
     assert.equal(session[0]?.nextPosition, 20);
 });
 
-test('concurrent distinct-key issuance claims disjoint position ranges', async () => {
+test('concurrent distinct-key Premium issuance blocks until canonical reports are complete', async () => {
     const created = await newSelection(owner, { selectionLimit: 64, batchSize: 20 });
-    const [a, b] = await Promise.all([
+    const requests = await Promise.allSettled([
         issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID()),
         issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID()),
     ]);
-    assert.equal(a.signalIds.length, 20);
-    assert.equal(b.signalIds.length, 20);
-    assert.equal(new Set([...a.signalIds, ...b.signalIds]).size, 40);
-    assert.deepEqual(
-        [a.nextPosition, b.nextPosition].sort((x, y) => x - y),
-        [20, 40],
+    const successes = requests.filter((r): r is PromiseFulfilledResult<
+        Awaited<ReturnType<typeof issueFrozenReviewBatch>>
+    > => r.status === 'fulfilled');
+    const failures = requests.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
+    assert.equal(successes.length, 1);
+    assert.equal(failures.length, 1);
+    assert.ok(isCode('REPORT_REQUIRED')(failures[0]!.reason));
+    const first = successes[0]!.value;
+    assert.equal(first.signalIds.length, 20);
+    assert.equal((await reportBatch(first, owner, first.signalIds.slice(0, 1))).isReported, false);
+    await assert.rejects(
+        issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID()),
+        isCode('REPORT_REQUIRED'),
     );
+    assert.equal((await reportBatch(first, owner, first.signalIds.slice(1))).isReported, true);
+    const second = await issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID());
+    assert.equal(second.signalIds.length, 20);
+    assert.equal(new Set([...first.signalIds, ...second.signalIds]).size, 40);
+    assert.equal(second.nextPosition, 40);
+});
+
+test('one open owner review: distinct creation keys race safely, legacy review blocks creation', async () => {
+    await retireFixture(owner);
+    const [first, second] = await Promise.allSettled([
+        createFrozenReviewSelection({ setId: publicSet, idempotencyKey: randomUUID() }, owner, true),
+        createFrozenReviewSelection({ setId: publicSet, idempotencyKey: randomUUID() }, owner, true),
+    ]);
+    const accepted = [first, second].filter((r) => r.status === 'fulfilled');
+    const rejected = [first, second].filter((r): r is PromiseRejectedResult => r.status === 'rejected');
+    assert.equal(accepted.length, 1);
+    assert.equal(rejected.length, 1);
+    assert.ok(isCode('REVIEW_ALREADY_OPEN')(rejected[0]!.reason));
+    const open = await db.select({ id: ReviewSessions_Table.id }).from(ReviewSessions_Table)
+        .where(and(eq(ReviewSessions_Table.userId, owner), eq(ReviewSessions_Table.status, 'open')));
+    assert.equal(open.length, 1);
+    await assert.rejects(
+        db.insert(ReviewSessions_Table).values({
+            userId: owner,
+            createdTier: 'premium',
+            selectionSnapshot: { filters: { setId: publicSet } },
+        }),
+        /logical_reviews_one_open_frozen_uq/,
+    );
+    await retireFixture(owner);
+    const [legacy] = await db.insert(ReviewSessions_Table).values({ userId: owner })
+        .returning({ id: ReviewSessions_Table.id });
+    await assert.rejects(
+        createFrozenReviewSelection({ setId: publicSet, idempotencyKey: randomUUID() }, owner, true),
+        isCode('REVIEW_ALREADY_OPEN'),
+    );
+    await db.update(ReviewSessions_Table).set({ status: 'cancelled' })
+        .where(eq(ReviewSessions_Table.id, legacy!.id));
 });
 
 test('50-signal batches remain valid complete projections with a bounded serialization footprint', async () => {
@@ -394,6 +482,7 @@ test('profile, thresholds, statistics, text and membership changes cannot recalc
     const frozenBefore = await listFrozenReviewSelection(created.reviewSessionId, another);
     const first = await issueFrozenReviewBatch(created.reviewSessionId, another, randomUUID());
     assert.equal(first.signalIds.length, 20);
+    assert.equal((await reportBatch(first, another)).isReported, true);
     await db
         .update(ReviewProfiles_Table)
         .set({
@@ -436,6 +525,7 @@ test('profile, thresholds, statistics, text and membership changes cannot recalc
         const batch = await issueFrozenReviewBatch(created.reviewSessionId, another, randomUUID());
         assert.equal(batch.signalIds.length, size);
         rest.push(batch);
+        assert.equal((await reportBatch(batch, another)).isReported, true);
     }
     const all = [...first.signalIds, ...rest.flatMap((batch) => batch.signalIds)];
     assert.deepEqual(
