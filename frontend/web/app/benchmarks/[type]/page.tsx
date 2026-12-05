@@ -41,10 +41,11 @@ export default async function BenchmarkPage({ params }: Props) {
                         <li key={report.id}>
                             <article className={styles.instance}>
                                 <div className={styles.reportHeading}>
-                                    <h3>{report.title}</h3>
+                                    <h3>
+                                        {report.title} | {benchmarkAreas[report.area]}
+                                    </h3>
                                     <code>{benchmarkReportCode(benchmark, report.area)}</code>
                                 </div>
-                                <p>{benchmarkAreas[report.area]}</p>
                                 <p>{report.description}</p>
                                 <ul className={styles.modelChips} aria-label="Participating models">
                                     {report.models.map((model) => (
@@ -60,7 +61,7 @@ export default async function BenchmarkPage({ params }: Props) {
                             <li key={area}>
                                 <article className={styles.instance}>
                                     <div className={styles.reportHeading}>
-                                        <h3>{benchmarkAreas[area]} Report</h3>
+                                        <h3>Upcoming Report | {benchmarkAreas[area]}</h3>
                                         <code>{benchmarkReportCode(benchmark, area)}</code>
                                     </div>
                                     <p>
