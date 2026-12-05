@@ -6,8 +6,8 @@ BEGIN
     FOREACH required IN ARRAY ARRAY[
         'signals','signal_category_counters','publications','signal_publications',
         'signal_proposal_publications','review_profiles','threshold_policies','threshold_rules','review_sessions','review_agent_assignments','review_session_signals',
-        'signal_deliveries','review_ci_tokens','review_checks','review_lifecycle_intents',
-        'review_session_statistics'
+        'signal_deliveries','review_ci_tokens','review_checks','technology_aliases',
+        'review_session_statistics','review_lifecycle_intents'
     ] LOOP
         IF to_regclass(required) IS NULL THEN
             RAISE EXCEPTION 'Incomplete Iron Bro database: missing table %', required;
@@ -33,6 +33,20 @@ BEGIN
           AND a.attname = 'company' AND a.attnum > 0 AND NOT a.attisdropped
     ) THEN
         RAISE EXCEPTION 'Legacy company disclosure column still present; apply migrateReportDataMinimization.sql explicitly';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('review_checks')
+          AND a.attname = 'model_provenance'
+          AND a.atttypid = 'jsonb'::regtype
+          AND a.attnum > 0 AND NOT a.attisdropped
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_constraint c
+        WHERE c.conrelid = to_regclass('review_checks')
+          AND c.conname = 'review_checks_model_provenance_object'
+          AND c.contype = 'c' AND c.convalidated
+    ) THEN
+        RAISE EXCEPTION 'Model provenance migration missing; apply migrateCheckModelProvenance.sql';
     END IF;
     -- Pseudonymous reporter identity migration is mandatory for the new API.
     IF NOT EXISTS (
