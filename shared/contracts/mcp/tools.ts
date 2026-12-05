@@ -42,7 +42,7 @@ import {
  * "rules" tool that an agent would have to remember to call first.
  */
 export const IRON_BRO_MCP_INSTRUCTIONS = [
-    'Iron Bro supplies contextual engineering review signals, not automatic verdicts. Investigate the code and exceptions; never fabricate findings, owner verdicts or fixes.',
+    'Iron Bro supplies contextual engineering review signals, not automatic verdicts; beware false positives. Investigate the code and exceptions; never fabricate findings, owner verdicts or fixes.',
     'Use get_sets for curated discovery and start_review to freeze an exact signal, category/area, set, profile, architecture, technology context and optional sampling. batchSize MUST be exactly 10, 20, 30, 40 or 50; selectionLimit caps the whole frozen selection, not one batch.',
     'Sequential start_review returns the first real delivery. Distributed start_review with parallelAgents 2–64 gives assignment handles and copyable commands but issues NO signals; each agent calls next_batch with its own agentAssignmentId for first delivery. Assignment IDs are not bearer secrets.',
     'Report issued checks with their original requestId, real check outcomes and independent signalFeedback plus all six projectContext facets. Ask the human for informed disclosure consent. Do not send source code, secrets, project identities, private paths or personally identifying data; never assume a generated-model identity.',
