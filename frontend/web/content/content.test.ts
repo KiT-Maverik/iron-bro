@@ -230,7 +230,7 @@ test('workflow uses binary zero-based numbering and addresses the coding agent',
 });
 
 test('landing cases have complete, independent copy and explicit links to their human counterparts', async () => {
-    assert.equal(useCasesContent.items.length, 13);
+    assert.equal(useCasesContent.items.length, 14);
     assert.deepEqual(JSON.parse(JSON.stringify(landingUseCasesContent)), landingUseCasesContent);
 
     const humanById = new Map(useCasesContent.items.map((item) => [item.id, item]));
@@ -247,7 +247,7 @@ test('landing cases have complete, independent copy and explicit links to their 
     );
     // Existing home/agent JSON IDs continue to refer to detailed use cases, not marketing cards.
     assert.deepEqual(homePageContent.premiumLegend.featuredIds, [
-        'remain-unseen',
+        'custom-signal-thresholds',
         'remember-every-project',
         'exploratory-review',
         'private-signal-arsenal',
@@ -260,7 +260,7 @@ test('landing cases have complete, independent copy and explicit links to their 
     );
     assert.equal(new Set(landing.map((item) => item.id)).size, 9);
     assert.equal(new Set(linkedIds).size, 9);
-    assert.equal(useCasesContent.items.filter((item) => !linkedIds.includes(item.id)).length, 4);
+    assert.equal(useCasesContent.items.filter((item) => !linkedIds.includes(item.id)).length, 5);
 
     for (const item of useCasesContent.items) {
         assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -341,7 +341,7 @@ test('landing cases have complete, independent copy and explicit links to their 
     assert.doesNotMatch(rankings.approach, /planned/i);
     assert.equal(linkedIds.includes('trending-review-findings'), false);
 
-    assert.equal(premiumLegends[0].title, 'Remain Unseen');
+    assert.equal(premiumLegends[0].title, 'Tame the noise');
     assert.equal(premiumLegends[1].title, 'Remember every project');
     assert.ok(premiumLegends.every((item) => item.description.trim()));
     const privacyStory = premiumLegends.find((item) => item.id === 'landing-premium-keep-his-secrets-safe');
@@ -354,7 +354,7 @@ test('landing cases have complete, independent copy and explicit links to their 
 
     assert.deepEqual(
         useCasesContent.items.map(({ index }) => index),
-        ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13'],
+        ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14'],
     );
 
     // Pricing describes the paid value truthfully but never presents an unavailable checkout.
@@ -384,6 +384,59 @@ test('landing cases have complete, independent copy and explicit links to their 
     const response = getUseCasesJson();
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), useCasesContent);
+});
+
+
+test('Custom Signal Thresholds stay consistent in pricing, landing, detailed use cases, Q&A and agent JSON', async () => {
+    const id = 'custom-signal-thresholds';
+    const detailed = useCasesContent.items.find((item) => item.id === id);
+    const featured = landingUseCasesContent.premiumLegends.find((item) => item.useCaseId === id);
+    const answer = qaContent.items.find((item) => item.id === id);
+    const remainingPrivacyCase = useCasesContent.items.find((item) => item.id === 'remain-unseen');
+
+    assert.ok(detailed);
+    assert.equal(detailed.requiresPremium, true);
+    assert.match(detailed.approach, /get_thresholds/);
+    assert.match(detailed.approach, /set_thresholds/);
+    assert.match(detailed.approach, /20 recorded signal deliveries/);
+    assert.match(detailed.approach, /meaningful/);
+    assert.match(detailed.approach, /AND/);
+    assert.match(detailed.value, /not.*proof of defects/);
+    assert.ok(featured);
+    assert.equal(featured.requiresPremium, true);
+    assert.equal(featured.id, 'landing-premium-custom-signal-thresholds');
+    assert.equal(homePageContent.premiumLegend.featuredIds[0], id);
+    assert.ok(homePageContent.pricing.plans.premium.benefits.includes('Custom Signal Thresholds'));
+    assert.ok(homePageContent.pricing.plans.free.benefits.includes('Full public signal catalog'));
+    assert.ok(remainingPrivacyCase);
+    assert.equal(remainingPrivacyCase.requiresPremium, true);
+    assert.ok(!homePageContent.premiumLegend.featuredIds.includes('remain-unseen'));
+
+    assert.ok(answer);
+    assert.equal(answer.category, 'premium');
+    assert.match(answer.answer, /Review Profiles/);
+    assert.match(answer.answer, /Signal Set/);
+    assert.match(answer.answer, /Free get_signals is never silently threshold-filtered/);
+    assert.match(answer.answer, /stop applying until Premium is active again/);
+    assert.match(answer.answer, /withheld with consent/);
+    assert.match(answer.answer, /under development/);
+
+    const [homeJson, useCasesJson, qaJson] = await Promise.all([
+        getHomeJson().json(),
+        getUseCasesJson().json(),
+        getQaJson().json(),
+    ]);
+    assert.deepEqual(homeJson, homePageContent);
+    assert.deepEqual(useCasesJson, useCasesContent);
+    assert.deepEqual(qaJson, qaContent);
+    assert.deepEqual(
+        useCasesJson.items.find((item: { id: string }) => item.id === id),
+        detailed,
+    );
+    assert.deepEqual(
+        qaJson.items.find((item: { id: string }) => item.id === id),
+        answer,
+    );
 });
 
 test('Q&A questions keep stable unique IDs for page anchors and agent use', () => {
