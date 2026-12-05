@@ -56,7 +56,9 @@ const toOwnerResponse = (row: OwnerRow): WebReporterProfile_Response =>
     });
 
 const randomPseudonym = (type: 'meatbag' | 'iron-bro'): string =>
-    `${type === 'meatbag' ? 'Meatbag' : 'Iron Bro'}-${randomBytes(4).toString('hex').replace(/[0-9a-f]/g, (hex) => 'abcdefghijklmnop'[parseInt(hex, 16)]!)}`;
+    `${type === 'meatbag' ? 'Meatbag' : 'Iron Bro'}-${randomBytes(4)
+        .toString('hex')
+        .replace(/[0-9a-f]/g, (hex) => 'abcdefghijklmnop'[parseInt(hex, 16)]!)}`;
 
 const ensureUser = async (userId: string) => {
     const [user] = await db.select({ id: Users_Table.id }).from(Users_Table).where(eq(Users_Table.id, userId)).limit(1);
@@ -64,8 +66,11 @@ const ensureUser = async (userId: string) => {
 };
 
 export async function getReporterProfilePresence(userId: string): Promise<boolean> {
-    const [row] = await db.select({ userId: ReporterProfiles_Table.userId })
-        .from(ReporterProfiles_Table).where(eq(ReporterProfiles_Table.userId, userId)).limit(1);
+    const [row] = await db
+        .select({ userId: ReporterProfiles_Table.userId })
+        .from(ReporterProfiles_Table)
+        .where(eq(ReporterProfiles_Table.userId, userId))
+        .limit(1);
     return Boolean(row);
 }
 
@@ -74,19 +79,26 @@ export async function getReporterProfilePresence(userId: string): Promise<boolea
  * persisted fields, NEVER from a caller-provided identityType/consent checkbox.
  */
 export async function hasPersistedPersonalReporterIdentity(userId: string): Promise<boolean> {
-    const [row] = await db.select({
-        firstName: ReporterProfiles_Table.firstName,
-        lastName: ReporterProfiles_Table.lastName,
-        linkedinId: ReporterProfiles_Table.linkedinId,
-    }).from(ReporterProfiles_Table).where(eq(ReporterProfiles_Table.userId, userId)).limit(1);
+    const [row] = await db
+        .select({
+            firstName: ReporterProfiles_Table.firstName,
+            lastName: ReporterProfiles_Table.lastName,
+            linkedinId: ReporterProfiles_Table.linkedinId,
+        })
+        .from(ReporterProfiles_Table)
+        .where(eq(ReporterProfiles_Table.userId, userId))
+        .limit(1);
     return row ? hasIdentity(row) : false;
 }
 
 /** MCP and x-ironbro-internal-key routes expose ONLY public persona fields. */
 export async function getOwnReporterProfile(userId: string): Promise<ReporterProfileApi_GetResponse> {
     await ensureUser(userId);
-    const [profile] = await db.select(agentColumns).from(ReporterProfiles_Table)
-        .where(eq(ReporterProfiles_Table.userId, userId)).limit(1);
+    const [profile] = await db
+        .select(agentColumns)
+        .from(ReporterProfiles_Table)
+        .where(eq(ReporterProfiles_Table.userId, userId))
+        .limit(1);
     return { exists: Boolean(profile), profile: profile ?? null };
 }
 
@@ -97,9 +109,11 @@ export async function createOwnReporterProfile(raw: unknown, userId: string): Pr
         identityType: input.identityType ?? 'iron-bro',
     });
     await ensureUser(userId);
-    const [created] = await db.insert(ReporterProfiles_Table)
+    const [created] = await db
+        .insert(ReporterProfiles_Table)
         .values({ userId, ...persona, showOnLeaderboard: false })
-        .onConflictDoNothing().returning(agentColumns);
+        .onConflictDoNothing()
+        .returning(agentColumns);
     if (!created) throw new McpHttpError(409, 'REPORTER_PROFILE_EXISTS', 'A reporter profile already exists');
     return created;
 }
@@ -108,8 +122,11 @@ export async function createOwnReporterProfile(raw: unknown, userId: string): Pr
 export async function updateOwnReporterProfile(raw: unknown, userId: string): Promise<ReporterProfileApi_Response> {
     const patch = ReporterPersona_Validation_Schema.partial().parse(ReporterProfileApi_UpdateRequest_Schema.parse(raw));
     await ensureUser(userId);
-    const [updated] = await db.update(ReporterProfiles_Table).set(patch)
-        .where(eq(ReporterProfiles_Table.userId, userId)).returning(agentColumns);
+    const [updated] = await db
+        .update(ReporterProfiles_Table)
+        .set(patch)
+        .where(eq(ReporterProfiles_Table.userId, userId))
+        .returning(agentColumns);
     if (!updated) throw new McpHttpError(404, 'REPORTER_PROFILE_NOT_FOUND', 'Create a reporter profile first');
     return updated;
 }
@@ -117,8 +134,11 @@ export async function updateOwnReporterProfile(raw: unknown, userId: string): Pr
 /** Only valid behind requireWebSession, never authenticateMcp. */
 export async function getOwnReporterProfileWeb(userId: string): Promise<WebReporterProfile_GetResponse> {
     await ensureUser(userId);
-    const [profile] = await db.select(ownerColumns).from(ReporterProfiles_Table)
-        .where(eq(ReporterProfiles_Table.userId, userId)).limit(1);
+    const [profile] = await db
+        .select(ownerColumns)
+        .from(ReporterProfiles_Table)
+        .where(eq(ReporterProfiles_Table.userId, userId))
+        .limit(1);
     return { exists: Boolean(profile), profile: profile ? toOwnerResponse(profile) : null };
 }
 
@@ -143,15 +163,24 @@ export async function createOwnReporterProfileWeb(raw: unknown, userId: string):
         linkedinId: input.linkedinId ?? null,
     };
     if (hasIdentity(personalFields) && input.consentToPersonalAttribution !== true)
-        throw new McpHttpError(403, 'IDENTITY_ACKNOWLEDGEMENT_REQUIRED', 'Explicit personal attribution acknowledgement required');
+        throw new McpHttpError(
+            403,
+            'IDENTITY_ACKNOWLEDGEMENT_REQUIRED',
+            'Explicit personal attribution acknowledgement required',
+        );
     await ensureUser(userId);
-    const [created] = await db.insert(ReporterProfiles_Table)
+    const [created] = await db
+        .insert(ReporterProfiles_Table)
         .values({
-            userId, ...persona, ...personalFields,
+            userId,
+            ...persona,
+            ...personalFields,
             showOnLeaderboard: input.showOnLeaderboard ?? false,
-            personalIdentityConsentAt: acknowledgePersonalFields(personalFields, input.consentToPersonalAttribution) ?? null,
+            personalIdentityConsentAt:
+                acknowledgePersonalFields(personalFields, input.consentToPersonalAttribution) ?? null,
         })
-        .onConflictDoNothing().returning(ownerColumns);
+        .onConflictDoNothing()
+        .returning(ownerColumns);
     if (!created) throw new McpHttpError(409, 'REPORTER_PROFILE_EXISTS', 'A reporter profile already exists');
     return toOwnerResponse(created);
 }
@@ -161,8 +190,12 @@ export async function updateOwnReporterProfileWeb(raw: unknown, userId: string):
     await ensureUser(userId);
     // Row-level lock serializes acknowledgements with identity edits and visibility.
     return db.transaction(async (tx) => {
-        const [current] = await tx.select(ownerColumns).from(ReporterProfiles_Table)
-            .where(eq(ReporterProfiles_Table.userId, userId)).for('update').limit(1);
+        const [current] = await tx
+            .select(ownerColumns)
+            .from(ReporterProfiles_Table)
+            .where(eq(ReporterProfiles_Table.userId, userId))
+            .for('update')
+            .limit(1);
         if (!current) throw new McpHttpError(404, 'REPORTER_PROFILE_NOT_FOUND', 'Create a reporter profile first');
 
         const desired = {
@@ -172,11 +205,18 @@ export async function updateOwnReporterProfileWeb(raw: unknown, userId: string):
         };
         // Any non-null personal-field write must have an explicit acknowledgement
         // from this authenticated human request (old consent is insufficient).
-        if (['firstName', 'lastName', 'linkedinId'].some((key) => {
-            const value = input[key as keyof typeof desired];
-            return value !== undefined && value !== null && value !== current[key as keyof typeof desired];
-        }) && input.consentToPersonalAttribution !== true)
-            throw new McpHttpError(403, 'IDENTITY_ACKNOWLEDGEMENT_REQUIRED', 'Explicit personal attribution acknowledgement required');
+        if (
+            ['firstName', 'lastName', 'linkedinId'].some((key) => {
+                const value = input[key as keyof typeof desired];
+                return value !== undefined && value !== null && value !== current[key as keyof typeof desired];
+            }) &&
+            input.consentToPersonalAttribution !== true
+        )
+            throw new McpHttpError(
+                403,
+                'IDENTITY_ACKNOWLEDGEMENT_REQUIRED',
+                'Explicit personal attribution acknowledgement required',
+            );
 
         const identityAck = acknowledgePersonalFields(desired, input.consentToPersonalAttribution);
         const update = {
@@ -188,8 +228,11 @@ export async function updateOwnReporterProfileWeb(raw: unknown, userId: string):
             ...(input.showOnLeaderboard === undefined ? {} : { showOnLeaderboard: input.showOnLeaderboard }),
             ...(identityAck === undefined ? {} : { personalIdentityConsentAt: identityAck }),
         };
-        const [saved] = await tx.update(ReporterProfiles_Table).set(update)
-            .where(eq(ReporterProfiles_Table.userId, userId)).returning(ownerColumns);
+        const [saved] = await tx
+            .update(ReporterProfiles_Table)
+            .set(update)
+            .where(eq(ReporterProfiles_Table.userId, userId))
+            .returning(ownerColumns);
         if (!saved) throw new McpHttpError(404, 'REPORTER_PROFILE_NOT_FOUND', 'Profile disappeared');
         return toOwnerResponse(saved);
     });

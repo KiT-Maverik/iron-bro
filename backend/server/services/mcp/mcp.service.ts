@@ -57,7 +57,10 @@ import { recordReviewIssuance, recordReviewReport } from './reviewSessionStatist
 import { createDeliveryResult, type DeliveryKind, type DeliveryResult } from './deliveryResult.js';
 import { ReviewProfileConfig_Schema } from '@iron-bro/contracts/mcp';
 import { projectSignalNested } from '../signals/signal.projection.js';
-import { consentAwareSignalReporter, consentedSignalReporterPersona } from '../signals/reporterAttribution.projection.js';
+import {
+    consentAwareSignalReporter,
+    consentedSignalReporterPersona,
+} from '../signals/reporterAttribution.projection.js';
 
 const projection = {
     id: Signals_Table.id,

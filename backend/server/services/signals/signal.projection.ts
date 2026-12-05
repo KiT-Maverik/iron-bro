@@ -49,7 +49,9 @@ export const signalSummaryProjection = {
 } as const;
 
 /** Validate nested persisted JSONB at the storage boundary, not a fresh response DTO. */
-export function projectSignalNested<T extends { reporter: unknown; reporterPersona?: unknown; supportingPublications: unknown }>(signal: T) {
+export function projectSignalNested<
+    T extends { reporter: unknown; reporterPersona?: unknown; supportingPublications: unknown },
+>(signal: T) {
     return {
         ...signal,
         reporter: McpSignal_Schema.shape.reporter.parse(signal.reporter),
