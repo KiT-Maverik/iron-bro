@@ -12,6 +12,7 @@ type GetSignal_QueryResult = UnifiedQueryResult<GetSignal_Output, Error>;
  * Never persist or report these invented values as real signal statistics.
  */
 const previewSignalStatistics = {
+    scores: { weight: 47, rating: 0.231, performanceScore: 0.488 },
     delivery: { served: 128 },
     checkStatus: { checked: 108, skipped: 12, withheld: 8 },
     finding: { 'not-found': 51, suspected: 42, 'not-applicable': 15 },

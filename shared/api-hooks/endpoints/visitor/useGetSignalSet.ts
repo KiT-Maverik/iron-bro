@@ -8,6 +8,7 @@ import { publicQueryOptions } from '../../queries/public.js';
  */
 const previewSetStatistics = {
     setDeliveries: 96,
+    scores: { weight: 3.4, rating: 0.124, performanceScore: 0.271 },
     memberPerformance: {
         delivery: { served: 356 },
         checkStatus: { checked: 290, skipped: 42, withheld: 24 },
