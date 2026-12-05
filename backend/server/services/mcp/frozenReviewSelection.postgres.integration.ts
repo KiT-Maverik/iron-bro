@@ -111,20 +111,7 @@ after(async () => {
         await db.delete(ReviewProfiles_Table).where(inArray(ReviewProfiles_Table.userId, ids.users));
         await db.delete(PrivateSignalSets_Table).where(inArray(PrivateSignalSets_Table.userId, ids.users));
         await db.delete(ThresholdPolicies_Table).where(inArray(ThresholdPolicies_Table.userId, ids.users));
-        await db.insert(SignalStatistics_Table).values({
-        signalId: ids.signals[0]!,
-        parameter: 'finding',
-        value: 'suspected',
-        count: 700,
-    }).onConflictDoUpdate({
-        target: [
-            SignalStatistics_Table.signalId,
-            SignalStatistics_Table.parameter,
-            SignalStatistics_Table.value,
-        ],
-        set: { count: 700 },
-    });
-    await db.delete(SignalSetMembers_Table).where(eq(SignalSetMembers_Table.setId, publicSet));
+        await db.delete(SignalSetMembers_Table).where(eq(SignalSetMembers_Table.setId, publicSet));
         await db.delete(SignalSets_Table).where(inArray(SignalSets_Table.id, [publicSet, emptySet]));
         await db.delete(Signals_Table).where(inArray(Signals_Table.id, ids.signals));
         await db.delete(Subscriptions_Table).where(inArray(Subscriptions_Table.userId, ids.users));
@@ -365,8 +352,10 @@ test('private sets are owner-scoped and Free batches preserve the report gate', 
     const first = await issueFrozenReviewBatch(freeCreated.reviewSessionId, outsider, key);
     const retry = await issueFrozenReviewBatch(freeCreated.reviewSessionId, outsider, key);
     assert.equal(retry.requestId, first.requestId);
-    await assert.rejects(issueFrozenReviewBatch(freeCreated.reviewSessionId, outsider, randomUUID()),
-        isCode('REPORT_REQUIRED'));
+    await assert.rejects(
+        issueFrozenReviewBatch(freeCreated.reviewSessionId, outsider, randomUUID()),
+        isCode('REPORT_REQUIRED'),
+    );
 });
 
 test('owner isolation and closed review state fail without mutating the cursor', async () => {
@@ -429,6 +418,22 @@ test('profile, thresholds, statistics, text and membership changes cannot recalc
             name: 'Catalog wording changed after snapshot',
         })
         .where(eq(Signals_Table.id, ids.signals[0]!));
+    await db
+        .insert(SignalStatistics_Table)
+        .values({
+            signalId: ids.signals[0]!,
+            parameter: 'finding',
+            value: 'suspected',
+            count: 700,
+        })
+        .onConflictDoUpdate({
+            target: [
+                SignalStatistics_Table.signalId,
+                SignalStatistics_Table.parameter,
+                SignalStatistics_Table.value,
+            ],
+            set: { count: 700 },
+        });
     await db.delete(SignalSetMembers_Table).where(eq(SignalSetMembers_Table.setId, publicSet));
     const rest = [];
     for (const size of [20, 20, 4]) {
