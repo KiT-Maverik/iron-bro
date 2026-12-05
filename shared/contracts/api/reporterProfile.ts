@@ -34,6 +34,10 @@ export const WebReporterProfile_Schema = z
     .object({
         ...webFields,
         hasPersonalIdentity: z.boolean().describe('Server-derived from persisted names/LinkedIn, never user-selected.'),
+        sensitiveFieldsRedacted: z
+            .boolean()
+            .optional()
+            .describe('Personal fields are masked until independent interactive owner step-up.'),
         hasAcknowledgedIdentityRisk: z.boolean(),
     })
     .strict();

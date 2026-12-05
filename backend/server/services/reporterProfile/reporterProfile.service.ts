@@ -29,6 +29,7 @@ const ownerColumns = {
     linkedinId: ReporterProfiles_Table.linkedinId,
     showOnLeaderboard: ReporterProfiles_Table.showOnLeaderboard,
     personalIdentityConsentAt: ReporterProfiles_Table.personalIdentityConsentAt,
+    updatedAt: ReporterProfiles_Table.updatedAt,
 } as const;
 type OwnerRow = {
     displayName: string;
@@ -43,13 +44,14 @@ type OwnerRow = {
 const hasIdentity = (row: Pick<OwnerRow, 'firstName' | 'lastName' | 'linkedinId'>): boolean =>
     Boolean(row.firstName || row.lastName || row.linkedinId);
 
-const toOwnerResponse = (row: OwnerRow): WebReporterProfile_Response =>
+const toOwnerResponse = (row: OwnerRow, sensitiveVerified = false): WebReporterProfile_Response =>
     WebReporterProfile_Schema.parse({
         displayName: row.displayName,
         identityType: row.identityType,
-        firstName: row.firstName,
-        lastName: row.lastName,
-        linkedinId: row.linkedinId,
+        firstName: sensitiveVerified ? row.firstName : null,
+        lastName: sensitiveVerified ? row.lastName : null,
+        linkedinId: sensitiveVerified ? row.linkedinId : null,
+        sensitiveFieldsRedacted: !sensitiveVerified && hasIdentity(row),
         showOnLeaderboard: row.showOnLeaderboard,
         hasPersonalIdentity: hasIdentity(row),
         hasAcknowledgedIdentityRisk: row.personalIdentityConsentAt !== null,
@@ -132,14 +134,17 @@ export async function updateOwnReporterProfile(raw: unknown, userId: string): Pr
 }
 
 /** Only valid behind requireWebSession, never authenticateMcp. */
-export async function getOwnReporterProfileWeb(userId: string): Promise<WebReporterProfile_GetResponse> {
+export async function getOwnReporterProfileWeb(
+    userId: string,
+    humanVerified = false,
+): Promise<WebReporterProfile_GetResponse> {
     await ensureUser(userId);
     const [profile] = await db
         .select(ownerColumns)
         .from(ReporterProfiles_Table)
         .where(eq(ReporterProfiles_Table.userId, userId))
         .limit(1);
-    return { exists: Boolean(profile), profile: profile ? toOwnerResponse(profile) : null };
+    return { exists: Boolean(profile), profile: profile ? toOwnerResponse(profile, humanVerified) : null };
 }
 
 function acknowledgePersonalFields(
@@ -182,10 +187,14 @@ export async function createOwnReporterProfileWeb(raw: unknown, userId: string):
         .onConflictDoNothing()
         .returning(ownerColumns);
     if (!created) throw new McpHttpError(409, 'REPORTER_PROFILE_EXISTS', 'A reporter profile already exists');
-    return toOwnerResponse(created);
+    return toOwnerResponse(created, true);
 }
 
-export async function updateOwnReporterProfileWeb(raw: unknown, userId: string): Promise<WebReporterProfile_Response> {
+export async function updateOwnReporterProfileWeb(
+    raw: unknown,
+    userId: string,
+    verifiedIdentityVersion?: number,
+): Promise<WebReporterProfile_Response> {
     const input = WebReporterProfile_UpdateRequest_Schema.parse(raw);
     await ensureUser(userId);
     // Row-level lock serializes acknowledgements with identity edits and visibility.
@@ -197,6 +206,8 @@ export async function updateOwnReporterProfileWeb(raw: unknown, userId: string):
             .for('update')
             .limit(1);
         if (!current) throw new McpHttpError(404, 'REPORTER_PROFILE_NOT_FOUND', 'Create a reporter profile first');
+        if (verifiedIdentityVersion !== undefined && current.updatedAt.getTime() !== verifiedIdentityVersion)
+            throw new McpHttpError(409, 'HUMAN_STEP_UP_REQUIRED', 'Identity changed since reauthentication');
 
         const desired = {
             firstName: input.firstName === undefined ? current.firstName : input.firstName,
@@ -234,6 +245,6 @@ export async function updateOwnReporterProfileWeb(raw: unknown, userId: string):
             .where(eq(ReporterProfiles_Table.userId, userId))
             .returning(ownerColumns);
         if (!saved) throw new McpHttpError(404, 'REPORTER_PROFILE_NOT_FOUND', 'Profile disappeared');
-        return toOwnerResponse(saved);
+        return toOwnerResponse(saved, verifiedIdentityVersion !== undefined);
     });
 }
