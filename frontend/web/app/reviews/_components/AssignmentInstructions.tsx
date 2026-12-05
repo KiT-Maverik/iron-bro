@@ -3,7 +3,10 @@
 import { useState } from 'react';
 import styles from '../reviews.module.css';
 
-export function AssignmentInstructions({ reviewSessionId, agentAssignmentId }: {
+export function AssignmentInstructions({
+    reviewSessionId,
+    agentAssignmentId,
+}: {
     reviewSessionId: string;
     agentAssignmentId: string;
 }) {
@@ -20,12 +23,19 @@ export function AssignmentInstructions({ reviewSessionId, agentAssignmentId }: {
     return (
         <div className={styles.assignmentPrompt}>
             <label htmlFor={`assignment-${agentAssignmentId}`}>Instructions for another authenticated agent chat</label>
-            <textarea id={`assignment-${agentAssignmentId}`} value={prompt} readOnly rows={4}
-                onFocus={(event) => event.currentTarget.select()} />
+            <textarea
+                id={`assignment-${agentAssignmentId}`}
+                value={prompt}
+                readOnly
+                rows={4}
+                onFocus={(event) => event.currentTarget.select()}
+            />
             <button type="button" className={styles.button} onClick={() => void copy()}>
                 {state === 'copied' ? 'Copied instructions' : 'Copy assignment instructions'}
             </button>
-            {state === 'failed' && <span role="alert">Clipboard unavailable. Select and copy the instructions above.</span>}
+            {state === 'failed' && (
+                <span role="alert">Clipboard unavailable. Select and copy the instructions above.</span>
+            )}
         </div>
     );
 }
