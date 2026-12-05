@@ -38,7 +38,9 @@ const report = (overrides: Record<string, unknown> = {}) => ({
 before(async () => {
     const users = await db
         .insert(Users_Table)
-        .values([0, 1, 2, 3, 4].map(() => ({ authIssuer: 'contribution-policy-integration', authSubject: randomUUID() })))
+        .values(
+            [0, 1, 2, 3, 4].map(() => ({ authIssuer: 'contribution-policy-integration', authSubject: randomUUID() })),
+        )
         .returning({ id: Users_Table.id });
     owner = users[0]!.id;
     other = users[1]!.id;
