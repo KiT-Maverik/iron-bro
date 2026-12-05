@@ -108,6 +108,25 @@ Use community signal reputation as a distinctive source of benchmark candidates,
 - [ ] Legacy: give models identical existing repositories (human-authored or model-authored) and change requests; assess architecture comprehension, reuse, unnecessary churn, compatibility and regression avoidance. Compare against greenfield Build separately; use authorized/licensed fixtures. Treat as a Build scenario for feature additions or a Refactor scenario for transformations initially.
 - [ ] Wire: potential integration specialization covering API contracts, service interactions, events, MCP and external dependencies; defer creating a separate benchmark type until it adds distinct value beyond Build/Hunt/Shield.
 
+## Public benchmarks landing page — UI concept
+
+- [ ] Present the benchmark types as compact cards with the abbreviated brand prefix IB, a short title, and exactly one memorable, provocative question. Avoid dense technical descriptions at the landing-page level; link each card to its methodology, specialization filters and model records.
+- [ ] Explore the existing Iron Bro visual identity (dark surfaces, neon green accents, simple icons), responsive grid and accessible keyboard/focus/contrast behavior. The following copy is proposed, not final.
+
+| Card title | Question |
+| --- | --- |
+| IB Build | Can it build? |
+| IB Hunt | Can it spot bullshit? |
+| IB Fix | Can it fix it? |
+| IB Shield | Is it secure? |
+| IB Greed | Is it worth it? |
+| IB Slop | Is it dumb? |
+| IB Pack | Can it play along? |
+| IB Refactor | Can it clean up? |
+| IB Vibe | Can it read your mind? |
+
+Proposed landing headline: "Know your Iron Bro." Supporting copy: "Not all intelligence is created equal." Prefer "Is it worth it?" over "Is it cheap?" for Greed, because the benchmark measures value relative to quality rather than absolute price. Keep playful copy distinct from actual measured claims.
+
 ## Infrastructure and reproducibility
 
 - [ ] Design a separate benchmark domain (suite/task/signal snapshots, model configurations, runs, artifacts, reviews, adjudications, metrics and costs); investigate reusing Signal Sets, Review Profiles and Review Sessions without polluting production Reports/Signal Statistics.
