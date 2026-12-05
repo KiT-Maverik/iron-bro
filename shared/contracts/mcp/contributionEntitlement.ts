@@ -43,4 +43,5 @@ export const ContributionEntitlement_Output_Schema = z
     })
     .strict();
 
+export type ContributionAccessMode = z.infer<typeof ContributionAccessMode_Schema>;
 export type ContributionEntitlement_Output = z.output<typeof ContributionEntitlement_Output_Schema>;
