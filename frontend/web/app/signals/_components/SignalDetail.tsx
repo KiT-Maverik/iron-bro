@@ -152,7 +152,7 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
                 promptText={buildSignalReviewPrompt(signal)}
                 promptLabels={{
                     copyButton: 'Copy prompt',
-                    noteLine1: 'Want to check your codebase?',
+                    noteLine1: 'Want to check this signal in your codebase?',
                     noteLine2: 'Copy this prompt for your agent.',
                     previewTitle: 'Review your code against this signal',
                     previewDescription:
