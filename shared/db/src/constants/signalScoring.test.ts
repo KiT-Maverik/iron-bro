@@ -13,9 +13,18 @@ test('first-report verdicts get one score, with fixed superseding confirmed', ()
     assert.deepEqual(checked('trivial', 'fixed'), { weight: -1, evaluated: 1 });
     assert.deepEqual(checked('spam', 'skipped'), { weight: 0, evaluated: 1 });
     assert.deepEqual(checked('skipped', 'skipped'), { weight: 0, evaluated: 1 });
-    assert.deepEqual(scoreReportedCheck({ checkStatus: 'skipped', userVerdict: 'skipped', fixStatus: 'skipped' }), { weight: -1, evaluated: 1 });
-    assert.deepEqual(scoreReportedCheck({ checkStatus: 'withheld', userVerdict: 'withheld', fixStatus: 'withheld' }), { weight: 0, evaluated: 0 });
-    assert.deepEqual(scoreReportedCheck({ checkStatus: 'served', userVerdict: null, fixStatus: null }), { weight: 0, evaluated: 0 });
+    assert.deepEqual(scoreReportedCheck({ checkStatus: 'skipped', userVerdict: 'skipped', fixStatus: 'skipped' }), {
+        weight: -1,
+        evaluated: 1,
+    });
+    assert.deepEqual(scoreReportedCheck({ checkStatus: 'withheld', userVerdict: 'withheld', fixStatus: 'withheld' }), {
+        weight: 0,
+        evaluated: 0,
+    });
+    assert.deepEqual(scoreReportedCheck({ checkStatus: 'served', userVerdict: null, fixStatus: null }), {
+        weight: 0,
+        evaluated: 0,
+    });
 });
 
 test('Bayesian and logarithmic scores prefer evidenced strong performers', () => {

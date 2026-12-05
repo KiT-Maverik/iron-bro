@@ -2,7 +2,19 @@ import type { ArchitectureStyleArray, TechnologyFacetArray } from '../constants/
 import type { SignalReporter } from '../schemas/signalAttribution.schema.js';
 
 import { inArray, sql } from 'drizzle-orm';
-import { check, doublePrecision, index, integer, uniqueIndex, pgEnum, pgTable, text, timestamp, jsonb, uuid } from 'drizzle-orm/pg-core';
+import {
+    check,
+    doublePrecision,
+    index,
+    integer,
+    uniqueIndex,
+    pgEnum,
+    pgTable,
+    text,
+    timestamp,
+    jsonb,
+    uuid,
+} from 'drizzle-orm/pg-core';
 
 import { signalCategoryCodeValues, signalAreaValues, signalConstraints } from '../constants/signal.constraints.js';
 import { ReporterProfiles_Table } from './reporterProfile.table.js';

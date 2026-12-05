@@ -23,21 +23,16 @@ type ScoredCheck = {
  * Served/withheld have no effect, and unknown outcomes cannot manufacture points.
  */
 export function scoreReportedCheck(check: ScoredCheck): { weight: number; evaluated: number } {
-    if (check.checkStatus === 'served' || check.checkStatus === 'withheld')
-        return { weight: 0, evaluated: 0 };
+    if (check.checkStatus === 'served' || check.checkStatus === 'withheld') return { weight: 0, evaluated: 0 };
     if (check.checkStatus === 'skipped') return { weight: SIGNAL_SCORING_POINTS.skipped, evaluated: 1 };
     if (check.checkStatus !== 'checked') return { weight: 0, evaluated: 0 };
 
-    if (check.userVerdict === 'false-positive')
-        return { weight: SIGNAL_SCORING_POINTS.falsePositive, evaluated: 1 };
-    if (check.userVerdict === 'irrelevant')
-        return { weight: SIGNAL_SCORING_POINTS.irrelevant, evaluated: 1 };
-    if (check.userVerdict === 'trivial')
-        return { weight: SIGNAL_SCORING_POINTS.trivial, evaluated: 1 };
+    if (check.userVerdict === 'false-positive') return { weight: SIGNAL_SCORING_POINTS.falsePositive, evaluated: 1 };
+    if (check.userVerdict === 'irrelevant') return { weight: SIGNAL_SCORING_POINTS.irrelevant, evaluated: 1 };
+    if (check.userVerdict === 'trivial') return { weight: SIGNAL_SCORING_POINTS.trivial, evaluated: 1 };
     if (check.fixStatus === 'fixed') return { weight: SIGNAL_SCORING_POINTS.fixed, evaluated: 1 };
     if (check.fixStatus === 'wont-fix') return { weight: SIGNAL_SCORING_POINTS.wontFix, evaluated: 1 };
-    if (check.userVerdict === 'confirmed')
-        return { weight: SIGNAL_SCORING_POINTS.confirmed, evaluated: 1 };
+    if (check.userVerdict === 'confirmed') return { weight: SIGNAL_SCORING_POINTS.confirmed, evaluated: 1 };
     return { weight: 0, evaluated: 1 };
 }
 

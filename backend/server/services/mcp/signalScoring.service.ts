@@ -115,7 +115,10 @@ export async function rebuildSignalScores(database: typeof db): Promise<void> {
             .select({
                 signalId: ReviewChecks_Table.signalId,
                 weight: sql<number>`COALESCE(SUM(${weight}), 0)::integer`.mapWith(Number),
-                evaluated: sql<number>`COUNT(*) FILTER (WHERE ${ReviewChecks_Table.checkStatus} IN ('checked','skipped'))::integer`.mapWith(Number),
+                evaluated:
+                    sql<number>`COUNT(*) FILTER (WHERE ${ReviewChecks_Table.checkStatus} IN ('checked','skipped'))::integer`.mapWith(
+                        Number,
+                    ),
             })
             .from(ReviewChecks_Table)
             .groupBy(ReviewChecks_Table.signalId);
