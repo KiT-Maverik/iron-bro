@@ -184,3 +184,37 @@ test('catalog filtering can remain scoped to a signal-set detail page', () => {
     assert.equal(areCatalogFiltersEqual({ setId }, filters), false);
     assert.equal(areCatalogFiltersEqual({ setId }, { setId }), true);
 });
+
+test('score sort URL state round-trips through reload, browser navigation and embedded set routes', () => {
+    const selected = resolveCatalogFilters({
+        category: 'all',
+        languages: 'typescript',
+        sortBy: 'performanceScore',
+        sortOrder: 'desc',
+    });
+    assert.deepEqual(selected, { languages: 'typescript', sortBy: 'performanceScore', sortOrder: 'desc' });
+    const query = catalogSearchQuery(selected, true, { page: 3, pageSize: 12 });
+    assert.equal(query, 'category=all&languages=typescript&sortBy=performanceScore&sortOrder=desc&page=3&pageSize=12');
+    assert.deepEqual(resolveCatalogFilters(Object.fromEntries(new URLSearchParams(query))), selected);
+    assert.deepEqual(resolveCatalogPagination(Object.fromEntries(new URLSearchParams(query))), { page: 3, pageSize: 12 });
+
+    const revised = updateCatalogDraftFilter(selected, 'sortOrder', 'asc');
+    assert.equal(revised.sortOrder, undefined);
+    assert.equal(appliedCatalogUrl(revised, 12), '/signals?category=all&languages=typescript&sortBy=performanceScore&page=1&pageSize=12');
+    const changedMetric = updateCatalogDraftFilter(revised, 'sortBy', 'weight');
+    assert.equal(changedMetric.sortBy, 'weight');
+    assert.equal(areCatalogFiltersEqual(revised, changedMetric), false);
+    assert.equal(hasClearableCatalogFilters(changedMetric, selected), true);
+    const clearedSort = updateCatalogDraftFilter(changedMetric, 'sortBy', 'all');
+    assert.deepEqual(clearedSort, { languages: 'typescript' });
+    assert.equal(hasActiveCatalogFilters({ sortBy: 'rating' }), true);
+
+    const setId = '00000000-0000-4000-8000-000000000044';
+    assert.equal(
+        appliedCatalogUrl({ setId, sortBy: 'weight', sortOrder: 'desc' }, 8, '/sets/example-set'),
+        '/sets/example-set?category=all&setId=' + setId + '&sortBy=weight&sortOrder=desc&page=1&pageSize=8',
+    );
+    assert.deepEqual(resolveCatalogFilters({ category: 'all', sortBy: 'bogus', sortOrder: 'desc' }), {});
+    assert.deepEqual(resolveCatalogFilters({ category: 'all', sortOrder: 'desc' }), {});
+    assert.deepEqual(resolveCatalogFilters({ category: 'all', sortBy: ['weight', 'rating'] }), {});
+});
