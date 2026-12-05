@@ -12,6 +12,7 @@ import {
     SignalDeliveries_Table,
     ReviewProfiles_Table,
     ReviewSessions_Table,
+    ReviewLifecycleIntents_Table,
     PrivateSignalSets_Table,
     SignalProposals_Table,
     Publications_Table,
@@ -659,6 +660,48 @@ async function issueSignals(
 
 export async function saveReport(raw: ReportApi_Request, userId: string): Promise<ReportApi_Response> {
     const input = Report_Validation_Schema.parse(raw);
+    // Read-only replay fast path. A previously WARNED transport intent must
+    // return the same warning even after a separate accepted call finished the
+    // delivery or automatically completed the entire review.
+    if (input.idempotencyKey) {
+        const [replay] = await db.select().from(ReviewLifecycleIntents_Table).where(and(
+            eq(ReviewLifecycleIntents_Table.userId, userId),
+            eq(ReviewLifecycleIntents_Table.idempotencyKey, input.idempotencyKey.toLowerCase()),
+        )).limit(1);
+        if (replay) {
+            const payloadFingerprint = fingerprint({
+                requestId: input.requestId, checks: input.checks, projectContext: input.projectContext,
+            });
+            if (replay.kind !== 'ordinary-withheld' || replay.signalDeliveryId !== input.requestId
+                || replay.payloadFingerprint !== payloadFingerprint)
+                throw new McpHttpError(409, 'IDEMPOTENCY_KEY_REUSED',
+                    'The idempotencyKey was already used for a different report intent');
+            if (replay.state === 'warned') {
+                throw new McpHttpError(409, 'WITHHELD_WARNING',
+                    "Don't do it, bro. This is a transport retry of the original warning, NOT consent. Explain the 24-hour High Ground restriction before a new intentional request.",
+                    { requestId: input.requestId, affectedCount: replay.affectedCount,
+                      signalIds: input.checks.filter(check => [
+                          check.checkStatus, check.finding, check.userVerdict,
+                          check.fixStatus, check.signalFeedback,
+                      ].includes('withheld')).map(check => check.signalId) });
+            }
+            // An ACCEPTED exact retry must be a non-writing status recovery.
+            const [delivery] = await db.select().from(SignalDeliveries_Table).where(and(
+                eq(SignalDeliveries_Table.id, input.requestId),
+                eq(SignalDeliveries_Table.userId, userId),
+            )).limit(1);
+            if (!delivery) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Delivery not found');
+            const statuses = await db.select({ status: ReviewChecks_Table.checkStatus })
+                .from(ReviewChecks_Table)
+                .where(eq(ReviewChecks_Table.signalDeliveryId, delivery.id));
+            const reportedChecks = statuses.filter(c => c.status !== 'served').length;
+            return {
+                requestId: delivery.id, isReported: delivery.isReported, reportedChecks,
+                remainingChecks: statuses.length - reportedChecks,
+                missingProjectContext: technologyFacetKeys.filter(key => !(key in delivery.projectContext)),
+            } satisfies ReportApi_Response;
+        }
+    }
     const result = await db.transaction(async (tx) => {
         // Owner-row lock MUST precede every review/session lock: C's restriction
         // writer and distributed admission use this stable global lock order.
