@@ -57,6 +57,7 @@ import { recordReviewIssuance, recordReviewReport } from './reviewSessionStatist
 import { createDeliveryResult, type DeliveryKind, type DeliveryResult } from './deliveryResult.js';
 import { ReviewProfileConfig_Schema } from '@iron-bro/contracts/mcp';
 import { projectSignalNested } from '../signals/signal.projection.js';
+import { consentAwareSignalReporter } from '../signals/reporterAttribution.projection.js';
 
 const projection = {
     id: Signals_Table.id,
@@ -80,7 +81,7 @@ const projection = {
     remediation: Signals_Table.remediation,
     exceptions: Signals_Table.exceptions,
     supportingPublications: supportingPublicationsProjection,
-    reporter: Signals_Table.reporter,
+    reporter: consentAwareSignalReporter,
 } as const;
 
 const checkIdentityExists = async (executor: typeof db, userId: string) => {

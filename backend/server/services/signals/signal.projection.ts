@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import { Signals_Table } from '@iron-bro/db/restricted';
 import { McpSignal_Schema } from '@iron-bro/contracts/mcp';
 import { supportingPublicationsProjection } from './supportingPublications.projection.js';
+import { consentAwareSignalReporter } from './reporterAttribution.projection.js';
 
 /** Explicit public columns: never expose raw persistence rows or review sessions. */
 export const signalPublicProjection = {
@@ -28,7 +29,7 @@ export const signalPublicProjection = {
     remediation: Signals_Table.remediation,
     exceptions: Signals_Table.exceptions,
     supportingPublications: supportingPublicationsProjection,
-    reporter: Signals_Table.reporter,
+    reporter: consentAwareSignalReporter,
 } as const;
 
 export const signalSummaryProjection = {

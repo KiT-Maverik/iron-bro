@@ -17,8 +17,12 @@ export const GetReporterProfile_Output_Schema = z.object({
 }).strict().describe('Reporter persona belonging to the authenticated MCP account, or absence.');
 
 /** An empty request receives a randomly generated, non-identifying pseudonym. */
-export const CreateReporterProfile_Input_Schema = ReporterPersona_Schema.partial()
-    .describe('Create an optional public pseudonym and self-declared role. Never provide legal names or LinkedIn.');
+export const CreateReporterProfile_Input_Schema = z.object({
+    displayName: ReporterPersona_Schema.shape.displayName.optional()
+        .describe('Optional public pseudonym; the backend generates a safe one when omitted.'),
+    identityType: ReporterPersona_Schema.shape.identityType.optional()
+        .describe('Optional self-declared human/agent role label; not verified identity.'),
+}).strict().describe('Create an optional public pseudonym and self-declared role. Never provide legal names or LinkedIn.');
 export const CreateReporterProfile_Output_Schema = ReporterProfile_Agent_Schema;
 export const UpdateReporterProfile_Input_Schema = ReporterPersona_Schema.partial()
     .refine((fields) => Object.keys(fields).length > 0, 'At least one persona field must be provided');
