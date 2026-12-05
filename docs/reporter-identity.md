@@ -64,10 +64,10 @@ logic belong to #140, not this PR.
    `reporter_profiles`, `signals`, their account links and proposals.
 2. Apply only the reviewed additive migration:
 
-   ```sh
-   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
-     -f shared/db/scripts/migrateReporterIdentity.sql
-   ```
+    ```sh
+    psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
+      -f shared/db/scripts/migrateReporterIdentity.sql
+    ```
 
 3. The migration preserves preexisting names, LinkedIn details,
    leaderboard preferences, public IDs and signal credit associations.
@@ -75,11 +75,11 @@ logic belong to #140, not this PR.
    `personal_identity_consent_at` (no presumed renewed consent).
 4. Verify the canonical schema and startup requirements:
 
-   ```sh
-   npm run -w @iron-bro/db db:verify
-   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
-     -f shared/db/scripts/verifyDatabaseReady.sql
-   ```
+    ```sh
+    npm run -w @iron-bro/db db:verify
+    psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
+      -f shared/db/scripts/verifyDatabaseReady.sql
+    ```
 
 Do **not** run `db:init:fresh` or an unreviewed Drizzle push on
 populated production data. A second execution of the migration is

@@ -70,10 +70,15 @@ export function HallOfFameList() {
                 <ol className={styles.reporterList} start={offset + 1}>
                     {reporters.map((reporter, index) => {
                         const position = offset + index + 1;
-                        const name = reporter.firstName && reporter.lastName
-                            ? `${reporter.firstName} ${reporter.lastName}`
-                            : reporter.displayName;
-                        const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0] ?? '').join('');
+                        const name =
+                            reporter.firstName && reporter.lastName
+                                ? `${reporter.firstName} ${reporter.lastName}`
+                                : reporter.displayName;
+                        const initials = name
+                            .split(/\s+/)
+                            .slice(0, 2)
+                            .map((part) => part[0] ?? '')
+                            .join('');
                         const linkedinHref = reporter.linkedinId
                             ? `https://www.linkedin.com/in/${encodeURIComponent(reporter.linkedinId)}`
                             : null;
@@ -91,11 +96,19 @@ export function HallOfFameList() {
                                             {name}
                                         </Link>
                                         {linkedinHref ? (
-                                            <a className={styles.linkedIn} href={linkedinHref} target="_blank" rel="noopener noreferrer">
+                                            <a
+                                                className={styles.linkedIn}
+                                                href={linkedinHref}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >
                                                 {copy.list.linkedIn} <span aria-hidden="true">↗</span>
                                             </a>
                                         ) : (
-                                            <span className={styles.linkedIn}>{reporter.identityType === 'iron-bro' ? 'Iron Bro' : 'Meatbag'} · self-declared</span>
+                                            <span className={styles.linkedIn}>
+                                                {reporter.identityType === 'iron-bro' ? 'Iron Bro' : 'Meatbag'} ·
+                                                self-declared
+                                            </span>
                                         )}
                                     </div>
                                 </div>

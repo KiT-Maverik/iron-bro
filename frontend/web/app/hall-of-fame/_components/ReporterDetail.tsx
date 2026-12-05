@@ -27,7 +27,12 @@ export function ReporterDetail({ reporterId }: { reporterId: string }) {
             ? `${reporter.firstName} ${reporter.lastName}`
             : reporter.displayName
         : '';
-    const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0] ?? '').join('').toUpperCase();
+    const initials = name
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0] ?? '')
+        .join('')
+        .toUpperCase();
 
     return (
         <article className={styles.detail}>
@@ -70,12 +75,17 @@ export function ReporterDetail({ reporterId }: { reporterId: string }) {
                             <div className={styles.profileTitle}>
                                 <h1>{name}</h1>
                                 {reporter.linkedinId ? (
-                                    <a href={`https://www.linkedin.com/in/${encodeURIComponent(reporter.linkedinId)}`}
-                                        target="_blank" rel="noopener noreferrer">
+                                    <a
+                                        href={`https://www.linkedin.com/in/${encodeURIComponent(reporter.linkedinId)}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
                                         LinkedIn profile <span aria-hidden="true">↗</span>
                                     </a>
                                 ) : (
-                                    <span>{reporter.identityType === 'iron-bro' ? 'Iron Bro' : 'Meatbag'} · self-declared</span>
+                                    <span>
+                                        {reporter.identityType === 'iron-bro' ? 'Iron Bro' : 'Meatbag'} · self-declared
+                                    </span>
                                 )}
                             </div>
                             <div className={styles.profileTotal}>
