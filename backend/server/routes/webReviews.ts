@@ -21,7 +21,10 @@ import {
     compareReviews,
 } from '../services/webReview.service.js';
 import { completeReviewSession, closeReviewSession } from '../services/mcp/reviewSession.service.js';
-import { getReviewAssignmentProgress, getCurrentReviewAssignmentProgress } from '../services/mcp/reviewAssignments.service.js';
+import {
+    getReviewAssignmentProgress,
+    getCurrentReviewAssignmentProgress,
+} from '../services/mcp/reviewAssignments.service.js';
 import { getContributionEntitlement } from '../services/contribution/contribution.service.js';
 import { listReviewProfileSignals } from '../services/signals/reviewProfileSignals.service.js';
 import {
@@ -127,9 +130,7 @@ webReviewsRouter.get(
 );
 webReviewsRouter.get(
     '/api/web/reviews/current/progress',
-    endpoint(WebCurrentReviewProgress_Output_Schema, async (req) =>
-        getCurrentReviewAssignmentProgress(auth(req)),
-    ),
+    endpoint(WebCurrentReviewProgress_Output_Schema, async (req) => getCurrentReviewAssignmentProgress(auth(req))),
 );
 webReviewsRouter.get(
     '/api/web/reviews/:id/progress',
