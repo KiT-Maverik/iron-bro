@@ -36,15 +36,21 @@ export function makeSignalCursor(input: FilterFingerprintInput, after: SignalCur
     return Buffer.from(JSON.stringify(value)).toString('base64url');
 }
 
+const invalidSignalCursor = () =>
+    new McpHttpError(
+        400,
+        'INVALID_CURSOR',
+        'Cursor is invalid or does not match these filters; restart without cursor',
+    );
+
 /**
- * Cursor is an opaque, versioned keyset token bound to its query filters.
- * A bad token is a client error, never a server crash or an arbitrary SQL offset.
+ * Parse a versioned, canonical cursor without requiring private owner policy.
+ * This validation must run before database access even for Premium requests.
  */
-export function readSignalCursor(input: FilterFingerprintInput): SignalCursorPosition | null {
-    if (!input.cursor) return null;
+function parseSignalCursor(cursor: string): SignalCursor {
     try {
-        if (!/^[A-Za-z0-9_-]+$/.test(input.cursor)) throw new Error('Malformed base64url');
-        const text = Buffer.from(input.cursor, 'base64url').toString('utf8');
+        if (!/^[A-Za-z0-9_-]+$/.test(cursor)) throw new Error('Malformed base64url');
+        const text = Buffer.from(cursor, 'base64url').toString('utf8');
         const payload: unknown = JSON.parse(text);
         if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
             throw new Error('Malformed token');
@@ -58,19 +64,30 @@ export function readSignalCursor(input: FilterFingerprintInput): SignalCursorPos
             token.after.index <= 0 ||
             token.after.index > 2147483647 ||
             !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token.after.id) ||
-            token.filterHash !== signalFilterHash(input) ||
-            Buffer.from(text).toString('base64url') !== input.cursor
+            !/^[0-9a-f]{64}$/i.test(token.filterHash ?? '') ||
+            Buffer.from(text).toString('base64url') !== cursor
         ) {
-            throw new Error('Cursor incompatible with filters');
+            throw new Error('Malformed cursor');
         }
-        return token.after;
+        return token as SignalCursor;
     } catch {
-        throw new McpHttpError(
-            400,
-            'INVALID_CURSOR',
-            'Cursor is invalid or does not match these filters; restart without cursor',
-        );
+        throw invalidSignalCursor();
     }
+}
+
+export function validateSignalCursorSyntax(cursor: string | undefined): void {
+    if (cursor) parseSignalCursor(cursor);
+}
+
+/**
+ * Validate the same token against the effective filters and saved policy
+ * revision AFTER entitlement and owner policy are resolved.
+ */
+export function readSignalCursor(input: FilterFingerprintInput): SignalCursorPosition | null {
+    if (!input.cursor) return null;
+    const token = parseSignalCursor(input.cursor);
+    if (token.filterHash !== signalFilterHash(input)) throw invalidSignalCursor();
+    return token.after;
 }
 
 /** Trim the size+1 fetch to the issued page, preserving continuation metadata. */
