@@ -12,7 +12,9 @@ import { containsLikelyPrivateContent } from './disclosureSafety.js';
  */
 /** Bound free-text facets to prevent oversized report and signal-filter payloads. */
 export const ReviewReportFacet_Schema = z.union([
-    z.array(z.string().trim().min(1).max(128).refine((value) => !containsLikelyPrivateContent(value, 'technology'), 'Use public technology names only')).max(32),
+    // This shared facet schema is also serialized by the DB safe-schema
+    // generator for review profiles. Runtime-only privacy checks belong below.
+    z.array(z.string().trim().min(1).max(128)).max(32),
     z.literal(reportDisclosureValue),
 ]);
 
@@ -25,8 +27,24 @@ export const ReviewProjectContextPatch_Schema = z
     )
     .strict();
 
-/** Required report-level context; keep the patch schema for issuance/filtering. */
-export const ReviewProjectContextReport_Schema = ReviewProjectContextPatch_Schema.required();
+/** Report-level context is mandatory on every call and screened at ingestion. */
+export const ReviewProjectContextReport_Schema = ReviewProjectContextPatch_Schema.required().superRefine(
+    (projectContext, context) => {
+        for (const key of technologyFacetKeys) {
+            const values = projectContext[key];
+            if (!Array.isArray(values)) continue;
+            for (const [index, name] of values.entries()) {
+                if (containsLikelyPrivateContent(name, 'technology')) {
+                    context.addIssue({
+                        code: 'custom',
+                        path: [key, index],
+                        message: 'Use public technology names only, no code or private identifiers',
+                    });
+                }
+            }
+        }
+    },
+);
 
 export const ReviewReportItem_Schema = z
     .object({
