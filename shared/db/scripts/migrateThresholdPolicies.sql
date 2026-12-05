@@ -46,6 +46,12 @@ CREATE TABLE threshold_rules (
     ),
     CONSTRAINT threshold_rules_policy_position_uq UNIQUE (policy_user_id, position)
 );
+CREATE UNIQUE INDEX threshold_rules_statistic_unique
+    ON threshold_rules(policy_user_id, parameter, value, unit, operator, threshold)
+    WHERE kind = 'statistic';
+CREATE UNIQUE INDEX threshold_rules_score_unique
+    ON threshold_rules(policy_user_id, metric, operator, threshold)
+    WHERE kind = 'score';
 CREATE INDEX threshold_rules_policy_idx ON threshold_rules(policy_user_id);
 
 COMMIT;

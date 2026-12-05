@@ -1,9 +1,14 @@
-import { sql } from 'drizzle-orm';
+import { inArray, sql } from 'drizzle-orm';
 import { check, doublePrecision, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
-import { signalStatisticParameters } from '../constants/reviewCheck.constraints.js';
+import {
+    reportPlaceholderValues,
+    reportedCheckStatuses,
+    reviewCheckConstraints,
+    signalStatisticParameters,
+} from '../constants/reviewCheck.constraints.js';
 import { Users_Table } from './user.table';
 
-/** Durable owner policy, including a revision when all rules are cleared. */
+/** Durable owner policy; an empty rule set retains its monotonic revision. */
 export const ThresholdPolicies_Table = pgTable(
     'threshold_policies',
     {
@@ -11,15 +16,17 @@ export const ThresholdPolicies_Table = pgTable(
         revision: integer('revision').notNull().default(0),
         updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
     },
-    () => [check('threshold_policies_revision_valid', sql.raw('revision >= 0'))],
+    (table) => [check('threshold_policies_revision_valid', sql`${table.revision} >= 0`)],
 );
 
-/** Normalized AND rules; score dimensions cannot masquerade as statistic buckets. */
+/** Normalized, ordered AND rules. Score dimensions are not statistic buckets. */
 export const ThresholdRules_Table = pgTable(
     'threshold_rules',
     {
         id: uuid('id').defaultRandom().primaryKey(),
-        policyUserId: uuid('policy_user_id').notNull().references(() => ThresholdPolicies_Table.userId, { onDelete: 'cascade' }),
+        policyUserId: uuid('policy_user_id')
+            .notNull()
+            .references(() => ThresholdPolicies_Table.userId, { onDelete: 'cascade' }),
         position: integer('position').notNull(),
         kind: text('kind', { enum: ['statistic', 'score'] }).notNull(),
         parameter: text('parameter', { enum: signalStatisticParameters }),
@@ -31,26 +38,71 @@ export const ThresholdRules_Table = pgTable(
     },
     (table) => [
         uniqueIndex('threshold_rules_policy_position_uq').on(table.policyUserId, table.position),
+        uniqueIndex('threshold_rules_statistic_unique')
+            .on(table.policyUserId, table.parameter, table.value, table.unit, table.operator, table.threshold)
+            .where(sql`${table.kind} = 'statistic'`),
+        uniqueIndex('threshold_rules_score_unique')
+            .on(table.policyUserId, table.metric, table.operator, table.threshold)
+            .where(sql`${table.kind} = 'score'`),
         index('threshold_rules_policy_idx').on(table.policyUserId),
-        check('threshold_rules_position_valid', sql.raw('position >= 0 AND position < 64')),
-        check('threshold_rules_operator_valid', sql.raw('"operator" IN (\'lt\',\'lte\',\'eq\',\'neq\',\'gte\',\'gt\')')),
-        check('threshold_rules_dimensions_valid', sql.raw(
-            "(kind = 'score' AND metric IN ('weight','rating','performanceScore') AND parameter IS NULL AND value IS NULL AND unit IS NULL) OR " +
-            "(kind = 'statistic' AND metric IS NULL AND parameter IS NOT NULL AND value IS NOT NULL AND unit IS NOT NULL AND unit IN ('count','percent') AND (" +
-            "(parameter = 'delivery' AND value = 'served') OR " +
-            "(parameter = 'checkStatus' AND value IN ('checked','skipped','withheld')) OR " +
-            "(parameter = 'finding' AND value IN ('not-found','suspected','not-applicable','skipped','withheld')) OR " +
-            "(parameter = 'userVerdict' AND value IN ('confirmed','false-positive','irrelevant','trivial','spam','skipped','withheld')) OR " +
-            "(parameter = 'fixStatus' AND value IN ('deferred','wont-fix','fixed','skipped','withheld')) OR " +
-            "(parameter = 'userNote' AND value IN ('provided','skipped','withheld')) OR " +
-            "(parameter = 'signalFeedback' AND value IN ('ok','incorrect','incorrect-classification','incomplete','unclear','duplicate','ai-slop','not-evaluated','withheld'))" +
-            ") AND (unit = 'count' OR (parameter <> 'delivery' AND value <> 'withheld' AND NOT (parameter = 'signalFeedback' AND value = 'not-evaluated'))))"
-        )),
-        check('threshold_rules_numeric_valid', sql.raw(
-            "threshold NOT IN ('NaN'::float8,'Infinity'::float8,'-Infinity'::float8) AND " +
-            "(kind = 'score' OR (threshold = trunc(threshold) AND threshold >= 0 AND threshold <= 9007199254740991 " +
-            "AND (unit = 'count' OR threshold <= 100)))"
-        )),
+        check('threshold_rules_position_valid', sql`${table.position} >= 0 AND ${table.position} < 64`),
+        check(
+            'threshold_rules_operator_valid',
+            inArray(table.operator, ['lt', 'lte', 'eq', 'neq', 'gte', 'gt']).inlineParams(),
+        ),
+        check(
+            'threshold_rules_dimensions_valid',
+            sql`
+                (${table.kind} = 'score'
+                    AND ${table.metric} IN ('weight', 'rating', 'performanceScore')
+                    AND ${table.parameter} IS NULL
+                    AND ${table.value} IS NULL
+                    AND ${table.unit} IS NULL
+                ) OR (
+                    ${table.kind} = 'statistic'
+                    AND ${table.metric} IS NULL
+                    AND ${table.parameter} IS NOT NULL
+                    AND ${table.value} IS NOT NULL
+                    AND ${table.unit} IN ('count', 'percent')
+                    AND (
+                        (${table.parameter} = 'delivery' AND ${table.value} = 'served')
+                        OR (${table.parameter} = 'checkStatus'
+                            AND ${inArray(table.value, [...reportedCheckStatuses]).inlineParams()})
+                        OR (${table.parameter} = 'finding'
+                            AND ${inArray(table.value, [...reviewCheckConstraints.finding.enum]).inlineParams()})
+                        OR (${table.parameter} = 'userVerdict'
+                            AND ${inArray(table.value, [...reviewCheckConstraints.userVerdict.enum]).inlineParams()})
+                        OR (${table.parameter} = 'fixStatus'
+                            AND ${inArray(table.value, [...reviewCheckConstraints.fixStatus.enum]).inlineParams()})
+                        OR (${table.parameter} = 'userNote'
+                            AND ${inArray(table.value, ['provided', ...reportPlaceholderValues]).inlineParams()})
+                        OR (${table.parameter} = 'signalFeedback'
+                            AND ${inArray(table.value, [...reviewCheckConstraints.signalFeedback.enum]).inlineParams()})
+                    )
+                    AND (
+                        ${table.unit} = 'count'
+                        OR (${table.parameter} <> 'delivery'
+                            AND ${table.value} <> 'withheld'
+                            AND NOT (${table.parameter} = 'signalFeedback' AND ${table.value} = 'not-evaluated'))
+                    )
+                )
+            `,
+        ),
+        check(
+            'threshold_rules_numeric_valid',
+            sql`
+                ${table.threshold} NOT IN ('NaN'::float8, 'Infinity'::float8, '-Infinity'::float8)
+                AND (
+                    ${table.kind} = 'score'
+                    OR (
+                        ${table.threshold} = trunc(${table.threshold})
+                        AND ${table.threshold} >= 0
+                        AND ${table.threshold} <= 9007199254740991
+                        AND (${table.unit} = 'count' OR ${table.threshold} <= 100)
+                    )
+                )
+            `,
+        ),
     ],
 );
 
