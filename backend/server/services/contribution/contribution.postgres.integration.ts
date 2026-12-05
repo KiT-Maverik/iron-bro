@@ -106,7 +106,7 @@ test('accepted projectContext-only withheld triggers one atomic 24h restriction;
     assert.equal(restricted.getTime(), at.getTime() + 86_400_000);
     assert.equal((await getContributionEntitlement(other)).tier, 'the-high-ground');
     const access = await getContributionEntitlement(owner);
-    assert.equal(access.tier, 'anakin-slop-walker');
+    assert.equal(access.tier, 'ainakin-slopwalker');
     assert.equal(access.capabilities['review:start-sequential'], true);
     assert.equal(access.capabilities['review:report-issued'], true);
     assert.equal(access.capabilities['review:recover-distributed-assignment'], true);
@@ -215,5 +215,5 @@ test('first close warning is non-mutating; accepted repeated close restricts exa
         .from(ContributionRestrictions_Table)
         .where(eq(ContributionRestrictions_Table.userId, owner));
     assert.equal(replay!.expiresAt.getTime(), first!.expiresAt.getTime());
-    assert.equal((await getContributionEntitlement(owner)).tier, 'anakin-slop-walker');
+    assert.equal((await getContributionEntitlement(owner)).tier, 'ainakin-slopwalker');
 });
