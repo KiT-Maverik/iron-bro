@@ -54,8 +54,6 @@ export const SignalDeliveries_Table = pgTable(
             .$type<ReviewProjectContext>()
             .notNull()
             .default(sql`'{}'::jsonb`),
-        /** Self-reported organization name, 'withheld', or null until supplied. Never verified. */
-        company: text('company'),
         agent: text('agent'),
         executionPlatform: text('execution_platform'),
         provider: text('provider'),
@@ -102,10 +100,6 @@ export const SignalDeliveries_Table = pgTable(
         check(
             'signal_deliveries_reported_at_consistent',
             sql`(${table.isReported} = (${table.reportedAt} IS NOT NULL))`,
-        ),
-        check(
-            'signal_deliveries_company_valid',
-            sql`${table.company} IS NULL OR (length(btrim(${table.company})) BETWEEN 1 AND 200)`,
         ),
         check('signal_deliveries_project_context_object', sql`jsonb_typeof(${table.projectContext}) = 'object'`),
         check(

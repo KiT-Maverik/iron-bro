@@ -26,6 +26,14 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'Incomplete Iron Bro database: signal_sets.type must be NOT NULL with the signal_sets_type_valid CHECK constraint; apply migrateSignalSetType.sql explicitly';
     END IF;
+    -- Report minimization must erase the old company column.
+    IF EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('signal_deliveries')
+          AND a.attname = 'company' AND a.attnum > 0 AND NOT a.attisdropped
+    ) THEN
+        RAISE EXCEPTION 'Legacy company disclosure column still present; apply migrateReportDataMinimization.sql explicitly';
+    END IF;
     -- Pseudonymous reporter identity migration is mandatory for the new API.
     IF NOT EXISTS (
         SELECT 1 FROM pg_attribute a

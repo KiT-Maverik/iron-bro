@@ -32,7 +32,6 @@ test('HTTP transport rejects missing required disclosure fields before database 
     const valid = {
         requestId: '11111111-1111-4111-8111-111111111111',
         checks: [],
-        company: 'withheld',
         projectContext: {
             languages: 'withheld',
             frameworks: 'withheld',
@@ -44,7 +43,7 @@ test('HTTP transport rejects missing required disclosure fields before database 
     };
     assert.equal(ReportApi_Request_Schema.safeParse(valid).success, true);
     const cases = [
-        { ...valid, company: undefined },
+        { ...valid, company: 'ACME' },
         { ...valid, projectContext: undefined },
         { ...valid, projectContext: { languages: 'withheld' } },
         {

@@ -28,7 +28,7 @@ export const ReportCheck_Schema = z
             'Disposition of a confirmed or trivial finding, or skipped/withheld. Do not claim a fix without evidence.',
         ),
         userNote: ReviewReportItem_Schema.shape.userNote.describe(
-            'Brief factual owner-provided note for a suspected finding; use skipped/withheld when appropriate. Never include secrets, code, paths or company-identifying information.',
+            'OPTIONAL short factual owner note for a suspected finding. Omit when not useful; never use skipped/withheld placeholders or include proprietary code, secrets, paths or identifiers.',
         ),
         signalFeedback: ReviewReportItem_Schema.shape.signalFeedback.describe(
             'REQUIRED independent assessment of the SIGNAL DOCUMENT (not the code finding): ok, incorrect, incorrect-classification, incomplete, unclear, duplicate, ai-slop, not-evaluated (not assessed), or withheld (no disclosure). Never invent an opinion.',
@@ -50,18 +50,15 @@ export const Report_Input_Schema = z
         checks: z
             .array(ReportCheck_Schema)
             .describe(
-                'Partial or complete list of results for previously issued checks. Empty is valid when updating company or project context.',
+                'Partial or complete list of issued-check results. Empty is valid for a technology-context-only call.',
             ),
         projectContext: McpProjectContext_Schema.required().describe(
             'REQUIRED on every report call: all six technology facets. Each must be a disclosed array or explicitly "withheld"; never infer undisclosed technology.',
         ),
-        company: ReviewReport_Schema.shape.company.describe(
-            'REQUIRED on every call: human-authorized company name or explicit "withheld". Never infer employment or imply corporate endorsement.',
-        ),
     })
     .strict()
     .describe(
-        'Report any subset of issued checks (including zero for a context-only call), with company and all six technology facets on EVERY call. Report each check with an explicit independent signalFeedback, using not-evaluated/withheld when appropriate. Consistent retries are idempotent; conflicting changes are rejected. Free access requires all issued checks reported; Premium reporting is voluntary. Obtain consent; never invent findings.',
+        'Report any subset of issued checks (including zero for a technology-context-only call), with all six technology facets on EVERY call. Every submitted check has explicit signalFeedback; owner notes and feedback notes are optional. Withheld follows server warning semantics. Never send code, private project identifiers, secrets, personal information or internal tool names. Obtain consent; never invent findings. Retries are idempotent.',
     );
 
 /** Canonical runtime validator enforcing DB-authored report cross-field rules. */
@@ -71,7 +68,7 @@ export const Report_Output_Schema = z
     .object({
         requestId: SignalDelivery_Select_Schema.shape.id.describe('UUID of the updated signal delivery (requestId).'),
         isReported: SignalDelivery_Select_Schema.shape.isReported.describe(
-            'True only when all issued checks, all six technology facets and a company response (including withheld) have been recorded.',
+            'True only when all issued checks and all six technology facets have been recorded.',
         ),
         reportedChecks: z
             .number()
@@ -86,7 +83,6 @@ export const Report_Output_Schema = z
         missingProjectContext: z
             .array(McpTechnologyFacet_Schema)
             .describe('Technology facets that still need an explicit value or withheld.'),
-        missingCompany: z.boolean().describe('Whether the human still needs to provide a company name or withheld.'),
     })
     .strict()
     .describe(
