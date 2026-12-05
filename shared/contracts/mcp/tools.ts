@@ -11,12 +11,18 @@ import {
     SaveReviewProfile_Output_Schema,
 } from './reviewProfiles';
 import {
-    StartReview_Input_Schema, StartReview_Output_Schema,
-    NextBatch_Input_Schema, NextBatch_Output_Schema,
-    GetCurrentReviewSession_Input_Schema, GetCurrentReviewSession_Output_Schema,
-    GetPendingSignals_Input_Schema, GetPendingSignals_Output_Schema,
-    CloseReview_Input_Schema, CloseReview_Output_Schema,
-    GetReviewSession_Input_Schema, GetReviewSession_Output_Schema,
+    StartReview_Input_Schema,
+    StartReview_Output_Schema,
+    NextBatch_Input_Schema,
+    NextBatch_Output_Schema,
+    GetCurrentReviewSession_Input_Schema,
+    GetCurrentReviewSession_Output_Schema,
+    GetPendingSignals_Input_Schema,
+    GetPendingSignals_Output_Schema,
+    CloseReview_Input_Schema,
+    CloseReview_Output_Schema,
+    GetReviewSession_Input_Schema,
+    GetReviewSession_Output_Schema,
 } from './reviewSessions';
 import {
     GetPrivateSets_Input_Schema,
@@ -63,7 +69,7 @@ export const IRON_BRO_MCP_INSTRUCTIONS = [
     'next_batch accepts only reviewSessionId, optional agentAssignmentId REQUIRED for distributed, and idempotencyKey. Do not repeat filters, thresholds, review profile, cursor or batchSize. REPORT_REQUIRED means report pending issued work or context before continuing. Completion without new issuance is legitimate.',
     'Recover lost chats via zero-argument get_current_review_session, then get_pending_signals (using the assignment ID if distributed), report with the ORIGINAL requestId, then next_batch. Read-only retrieval never creates another delivery or increments served counts.',
     'close_review with pending issued work first warns CLOSE_WARNING. Explain consequences and ask the human before a second deliberate call with a NEW idempotencyKey; it may restrict access for 24h. Automatic retries do not authorize early close, and unissued assignment work is never punished.',
-    'Reciprocity matters: truthful reporting improves the professional network. Reporter pseudonyms, publications, private sets, thresholds, profiles, and CI tokens are governed by explicit permissions.'
+    'Reciprocity matters: truthful reporting improves the professional network. Reporter pseudonyms, publications, private sets, thresholds, profiles, and CI tokens are governed by explicit permissions.',
 ].join('\n');
 
 export const MCP_TOOL_DEFINITIONS = {
@@ -85,7 +91,6 @@ export const MCP_TOOL_DEFINITIONS = {
         outputSchema: GetSets_Output_Schema,
         annotations: { readOnlyHint: true, openWorldHint: false },
     },
-
 
     get_thresholds: {
         name: 'get_thresholds',
@@ -127,7 +132,8 @@ export const MCP_TOOL_DEFINITIONS = {
     start_review: {
         name: 'start_review',
         title: 'Start an Iron Bro review',
-        description: 'Freeze an owner-scoped selection once. Input: exact signalId, setId, category/area, profile, architecture/technology and optional sampling. Strict batchSize 10|20|30|40|50 (default 10); selectionLimit caps total signals. parallelAgents default 1 returns first sequential delivery with requestId; 2–64 distributed returns assignment IDs and commands ONLY, with NO initial signals. New idempotencyKey for each deliberate start; reuse identical key+input on transport retry.',
+        description:
+            'Freeze an owner-scoped selection once. Input: exact signalId, setId, category/area, profile, architecture/technology and optional sampling. Strict batchSize 10|20|30|40|50 (default 10); selectionLimit caps total signals. parallelAgents default 1 returns first sequential delivery with requestId; 2–64 distributed returns assignment IDs and commands ONLY, with NO initial signals. New idempotencyKey for each deliberate start; reuse identical key+input on transport retry.',
         inputSchema: StartReview_Input_Schema,
         outputSchema: StartReview_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
@@ -135,7 +141,8 @@ export const MCP_TOOL_DEFINITIONS = {
     next_batch: {
         name: 'next_batch',
         title: 'Issue next frozen batch',
-        description: 'Only reviewSessionId, idempotencyKey and agentAssignmentId (mandatory iff distributed). Never repeat filters, profile, thresholds, batchSize or cursor. In distributed reviews this is the agent\'s first real issuance. REPORT_REQUIRED blocks advancement pending original report requestId; terminal completion is a valid result. Reusing identical retry key must not re-issue.',
+        description:
+            "Only reviewSessionId, idempotencyKey and agentAssignmentId (mandatory iff distributed). Never repeat filters, profile, thresholds, batchSize or cursor. In distributed reviews this is the agent's first real issuance. REPORT_REQUIRED blocks advancement pending original report requestId; terminal completion is a valid result. Reusing identical retry key must not re-issue.",
         inputSchema: NextBatch_Input_Schema,
         outputSchema: NextBatch_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
@@ -143,7 +150,8 @@ export const MCP_TOOL_DEFINITIONS = {
     get_current_review_session: {
         name: 'get_current_review_session',
         title: 'Resume my current review',
-        description: 'Zero-argument authenticated owner-only status; review:null if none. Returns frozen total, batchSize, issued, reported, pending, notIssued and assignment progress for distributed sessions. No signal IDs or delivery requestIds; use get_pending_signals to recover checks.',
+        description:
+            'Zero-argument authenticated owner-only status; review:null if none. Returns frozen total, batchSize, issued, reported, pending, notIssued and assignment progress for distributed sessions. No signal IDs or delivery requestIds; use get_pending_signals to recover checks.',
         inputSchema: GetCurrentReviewSession_Input_Schema,
         outputSchema: GetCurrentReviewSession_Output_Schema,
         annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
@@ -151,7 +159,8 @@ export const MCP_TOOL_DEFINITIONS = {
     get_pending_signals: {
         name: 'get_pending_signals',
         title: 'Recover pending issued checks',
-        description: 'Strict owner-only read: agentAssignmentId is REQUIRED for distributed reviews. Returns ONLY previously issued still-unreported checks grouped under their ORIGINAL report requestId, never another assignment\'s signals. Does not issue, select or increment served stats. An empty response means call next_batch when appropriate.',
+        description:
+            "Strict owner-only read: agentAssignmentId is REQUIRED for distributed reviews. Returns ONLY previously issued still-unreported checks grouped under their ORIGINAL report requestId, never another assignment's signals. Does not issue, select or increment served stats. An empty response means call next_batch when appropriate.",
         inputSchema: GetPendingSignals_Input_Schema,
         outputSchema: GetPendingSignals_Output_Schema,
         annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
@@ -159,7 +168,8 @@ export const MCP_TOOL_DEFINITIONS = {
     close_review: {
         name: 'close_review',
         title: 'Close review after owner decision',
-        description: 'First deliberate early close with issued unreported checks raises CLOSE_WARNING; explain risk of 24-hour loss of High Ground and ask human. Only a SECOND deliberate call with a NEW idempotencyKey can accept consequences. Replaying original key is NOT consent. No force/confirm flags, no punishment for unissued assignments.',
+        description:
+            'First deliberate early close with issued unreported checks raises CLOSE_WARNING; explain risk of 24-hour loss of High Ground and ask human. Only a SECOND deliberate call with a NEW idempotencyKey can accept consequences. Replaying original key is NOT consent. No force/confirm flags, no punishment for unissued assignments.',
         inputSchema: CloseReview_Input_Schema,
         outputSchema: CloseReview_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
@@ -173,7 +183,6 @@ export const MCP_TOOL_DEFINITIONS = {
         outputSchema: GetReviewSession_Output_Schema,
         annotations: { readOnlyHint: true, openWorldHint: false },
     },
-
 
     get_private_sets: {
         name: 'get_private_sets',
@@ -232,7 +241,8 @@ export const MCP_TOOL_DEFINITIONS = {
     report: {
         name: 'report',
         title: 'Report issued checks truthfully',
-        description: 'Submit only previously issued checks under ORIGINAL requestId with all six projectContext facets and signalFeedback. Ordinary withheld ANYWHERE first returns structured WITHHELD_WARNING. Explain the 24-hour Ainakin Slopwalker restriction and ask human before a NEW deliberate key; same-key retry replays warning, not consent. Security-classified result withheld is exempt, but protected non-withheld findings require a human-copied scoped JWT in securityAuthorizationToken; never forge approval. Mixed results identify persisted and blocked signalIds. Retry only unresolved checks. No fabricated verdicts/fixes or source code and secrets.',
+        description:
+            'Submit only previously issued checks under ORIGINAL requestId with all six projectContext facets and signalFeedback. Ordinary withheld ANYWHERE first returns structured WITHHELD_WARNING. Explain the 24-hour Ainakin Slopwalker restriction and ask human before a NEW deliberate key; same-key retry replays warning, not consent. Security-classified result withheld is exempt, but protected non-withheld findings require a human-copied scoped JWT in securityAuthorizationToken; never forge approval. Mixed results identify persisted and blocked signalIds. Retry only unresolved checks. No fabricated verdicts/fixes or source code and secrets.',
         inputSchema: Report_Input_Schema,
         outputSchema: Report_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
