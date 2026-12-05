@@ -38,6 +38,7 @@ import { getReviewProfiles, saveReviewProfile } from '../services/mcp/reviewProf
 import { getPrivateSets, savePrivateSet, deletePrivateSet } from '../services/mcp/privateSet.service.js';
 import { requireWebSession, type WebAuthenticatedRequest } from './requireWebAuth.js';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
+import { currentIdentityVersion, requireHumanStepUp } from '../services/security/humanStepUp.service.js';
 
 import {
     WebReporterProfile_CreateRequest_Schema,
@@ -194,13 +195,33 @@ webReviewsRouter.get(
 );
 webReviewsRouter.post(
     '/api/web/reporter-profile',
-    endpoint(WebReporterProfile_Schema, async (req) =>
-        createOwnReporterProfileWeb(WebReporterProfile_CreateRequest_Schema.parse(req.body), auth(req)),
-    ),
+    endpoint(WebReporterProfile_Schema, async (req) => {
+        const payload = WebReporterProfile_CreateRequest_Schema.parse(req.body);
+        if (['firstName', 'lastName', 'linkedinId'].some((key) => key in payload)) {
+            await requireHumanStepUp(req.get('x-ironbro-human-stepup') || undefined, {
+                userId: auth(req),
+                sessionBearer: (req.get('authorization') ?? '').replace(/^Bearer /, ''),
+                action: 'identity-create',
+                payload,
+                identityVersion: await currentIdentityVersion(auth(req)),
+            });
+        }
+        return createOwnReporterProfileWeb(payload, auth(req));
+    }),
 );
 webReviewsRouter.patch(
     '/api/web/reporter-profile',
-    endpoint(WebReporterProfile_Schema, async (req) =>
-        updateOwnReporterProfileWeb(WebReporterProfile_UpdateRequest_Schema.parse(req.body), auth(req)),
-    ),
+    endpoint(WebReporterProfile_Schema, async (req) => {
+        const payload = WebReporterProfile_UpdateRequest_Schema.parse(req.body);
+        if (['firstName', 'lastName', 'linkedinId'].some((key) => key in payload)) {
+            await requireHumanStepUp(req.get('x-ironbro-human-stepup') || undefined, {
+                userId: auth(req),
+                sessionBearer: (req.get('authorization') ?? '').replace(/^Bearer /, ''),
+                action: 'identity-update',
+                payload,
+                identityVersion: await currentIdentityVersion(auth(req)),
+            });
+        }
+        return updateOwnReporterProfileWeb(payload, auth(req));
+    }),
 );

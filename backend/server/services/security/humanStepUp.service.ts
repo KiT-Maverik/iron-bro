@@ -1,7 +1,7 @@
 import { createHash, createHmac, createPublicKey, randomBytes, timingSafeEqual, verify } from 'node:crypto';
 import { z } from 'zod';
 import { eq } from 'drizzle-orm';
-import { Users_Table } from '@iron-bro/db/restricted';
+import { Users_Table, ReporterProfiles_Table } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 
@@ -145,6 +145,20 @@ async function trustedKeys(): Promise<Jwk[]> {
 }
 
 /** Verify a fresh provider-issued ID token; no MCP/session credential can mint this. */
+export async function currentIdentityVersion(userId: string): Promise<number> {
+    const [profile] = await db.select({ updatedAt: ReporterProfiles_Table.updatedAt })
+        .from(ReporterProfiles_Table).where(eq(ReporterProfiles_Table.userId, userId)).limit(1);
+    return profile?.updatedAt.getTime() ?? 0;
+}
+
+/** Only OIDC issuers already bound to this internal owner may complete step-up. */
+export async function ensureStepUpSupported(userId: string): Promise<void> {
+    const [user] = await db.select({ authIssuer: Users_Table.authIssuer })
+        .from(Users_Table).where(eq(Users_Table.id, userId)).limit(1);
+    if (!user || user.authIssuer !== process.env.IRON_BRO_STEPUP_OIDC_ISSUER)
+        throw new McpHttpError(403, 'HUMAN_STEP_UP_UNAVAILABLE', 'Interactive reauthentication is not configured for this account');
+}
+
 export async function requireHumanStepUp(idToken: string | undefined, context: StepUpContext, now = Date.now()): Promise<void> {
     if (!idToken || idToken.length > 12000) throw error();
     try {
