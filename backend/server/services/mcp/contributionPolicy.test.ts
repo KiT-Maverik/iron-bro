@@ -57,10 +57,7 @@ test('High Ground is default; restricted mode retains core reporting and distrib
     const restricted = contributionCapabilitiesFor('ainakin-slopwalker');
     for (const capability of Object.keys(high) as (keyof typeof high)[]) {
         assert.equal(high[capability], true);
-        assert.equal(
-            restricted[capability],
-            contributionCapabilityAllowed('ainakin-slopwalker', capability),
-        );
+        assert.equal(restricted[capability], contributionCapabilityAllowed('ainakin-slopwalker', capability));
     }
     assert.equal(restricted['review:start-sequential'], true);
     assert.equal(restricted['review:report-issued'], true);
@@ -126,10 +123,7 @@ test('a trusted protected security result alone does not restrict; unrelated fac
         true,
     );
     // A user/client can label a signal "security", but only trusted guard IDs exempt it.
-    assert.equal(
-        hasOrdinaryWithheld({ ...security, protectedSecurityWithheldCheckIds: new Set<string>() }),
-        true,
-    );
+    assert.equal(hasOrdinaryWithheld({ ...security, protectedSecurityWithheldCheckIds: new Set<string>() }), true);
     assert.equal(
         hasOrdinaryWithheld({
             ...security,
@@ -158,8 +152,5 @@ test('immutable acceptedAt is idempotent even after later independent events and
     const independent = new Date('2026-01-01T10:00:00Z');
     const expiry = extendContributionRestriction(extendContributionRestriction(null, original), independent);
     assert.equal(extendContributionRestriction(expiry, original).getTime(), expiry.getTime());
-    assert.equal(
-        getContributionAccessMode(expiry, new Date('2026-01-02T10:00:00Z')),
-        'the-high-ground',
-    );
+    assert.equal(getContributionAccessMode(expiry, new Date('2026-01-02T10:00:00Z')), 'the-high-ground');
 });
