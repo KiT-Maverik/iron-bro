@@ -490,7 +490,7 @@ describe('retry-safe issuance contracts', () => {
 });
 
 describe('review-first strict wire semantics', () => {
-    
+
     test('frozen batch size enumeration and no repeated cursor or batch size on next', () => {
         for (const batchSize of [10, 20, 30, 40, 50])
             assert.equal(StartReview_Input_Schema.safeParse({ category: 'SEC', idempotencyKey: deliveryKey, batchSize }).success, true);
