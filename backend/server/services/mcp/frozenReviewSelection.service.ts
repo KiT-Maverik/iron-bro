@@ -439,7 +439,13 @@ export async function issueFrozenReviewBatch(
                     .for('update')
                     .limit(1);
                 if (!session) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
-                if (session.status !== 'open') throw new McpHttpError(409, 'REVIEW_CLOSED', 'Review is not open');
+                if (session.status !== 'open')
+                    throw new McpHttpError(409,
+                        session.status === 'completed' ? 'REVIEW_COMPLETED' : 'REVIEW_CLOSED',
+                        session.status === 'completed'
+                            ? 'This review is completed; no further signals will be issued'
+                            : 'This review was closed; start a new review to continue',
+                        { reviewSessionId: session.id, status: session.status });
                 if (!session.selectionSnapshot)
                     throw new McpHttpError(409, 'REVIEW_NOT_FROZEN', 'This review predates frozen selection');
                 if (session.createdTier === 'premium') await requirePremium(tx, userId);
@@ -483,12 +489,23 @@ export async function issueFrozenReviewBatch(
                         ),
                     )
                     .limit(1);
-                if (pendingReviewDelivery)
+                if (pendingReviewDelivery) {
+                    const unresolved = await tx.select({ signalId: ReviewChecks_Table.signalId })
+                        .from(ReviewChecks_Table)
+                        .where(and(eq(ReviewChecks_Table.signalDeliveryId, pendingReviewDelivery.id),
+                                   eq(ReviewChecks_Table.checkStatus, 'served')));
+                    const [pendingContext] = await tx.select({ projectContext: SignalDeliveries_Table.projectContext })
+                        .from(SignalDeliveries_Table).where(eq(SignalDeliveries_Table.id, pendingReviewDelivery.id));
                     throw new McpHttpError(
-                        409,
-                        'REPORT_REQUIRED',
+                        409, 'REPORT_REQUIRED',
                         `Report the previous delivery ${pendingReviewDelivery.id} before requesting the next batch`,
+                        { requestId: pendingReviewDelivery.id,
+                          outstandingCount: unresolved.length,
+                          signalIds: unresolved.map(c => c.signalId),
+                          missingProjectContext: ['languages','frameworks','runtimes','ecosystems','tools','agentEnvironments']
+                            .filter(k => !(k in (pendingContext?.projectContext ?? {}))) },
                     );
+                }
                 if (session.createdTier === 'free' && !assignment) {
                     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${'free:' + userId}, 0))`);
                     const [pending] = await tx
@@ -508,7 +525,10 @@ export async function issueFrozenReviewBatch(
                 const start = assignment ? assignment.nextPosition : session.nextPosition;
                 const rangeEnd = assignment ? assignment.endPosition : session.selectionCount;
                 if (start >= rangeEnd)
-                    throw new McpHttpError(404, 'REVIEW_EXHAUSTED', 'Every frozen signal has already been issued');
+                    throw new McpHttpError(409, assignment ? 'ASSIGNMENT_COMPLETE' : 'REVIEW_EXHAUSTED',
+                        assignment ? 'This assignment has finished issuing all frozen checks; other assignments may still be active'
+                                   : 'All frozen checks have been issued; report the final delivery to complete the review',
+                        { reviewSessionId: session.id, status: 'issued', agentAssignmentId: assignment?.id ?? null });
                 const end = Math.min(start + session.batchSize, rangeEnd);
                 const rows = await tx
                     .select({
@@ -618,4 +638,16 @@ export async function listFrozenReviewSelection(reviewSessionId: string, userId:
         .from(ReviewSessionSignals_Table)
         .where(eq(ReviewSessionSignals_Table.reviewSessionId, reviewSessionId))
         .orderBy(asc(ReviewSessionSignals_Table.position));
+}
+
+/** Service-level entrypoint for G: one frozen selection, one initial sequential
+ * delivery. Distributed start creates only assignment handles (zero issuance).
+ * The creation key is reused as the deterministic first-delivery key, so a
+ * transport retry cannot duplicate issuance even across process restarts.
+ */
+export async function startReviewLifecycle(input: FrozenInput, userId: string, isPremium: boolean) {
+    const created = await createFrozenReviewSelection(input, userId, isPremium);
+    if (created.assignments?.length) return { review: created, firstBatch: null };
+    const firstBatch = await issueFrozenReviewBatch(created.reviewSessionId, userId, input.idempotencyKey);
+    return { review: created, firstBatch };
 }
