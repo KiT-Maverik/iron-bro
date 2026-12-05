@@ -29,6 +29,7 @@
         "routes/requireWebAuth.ts",
         "routes/user/**/*.ts",
         "services/mcp/**/*.ts",
+        "services/contribution/**/*.ts",
         "services/signals/**/*.ts",
         "services/sets/**/*.ts",
         "services/reporters/**/*.ts",
