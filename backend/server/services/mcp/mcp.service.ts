@@ -315,7 +315,6 @@ async function issueSignals(
                                 summary: c.summary,
                             })),
                             missingProjectContext: technologyFacetKeys.filter((k) => !(k in pending.projectContext)),
-                            missingCompany: pending.company === null,
                             hasReporterProfile,
                         });
                         throw new McpHttpError(409, 'REPORT_REQUIRED', details.message, details);
@@ -695,13 +694,6 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         }
         // Reject contradictory retries before any mutation. Each delivery is locked above,
         // so concurrent identical submissions are safe; divergent submissions return 409.
-        if (session.company !== null && session.company !== input.company) {
-            throw new McpHttpError(
-                409,
-                'REPORT_CONFLICT',
-                'Company response is already recorded and cannot be changed',
-            );
-        }
         for (const facet of technologyFacetKeys) {
             const previous = session.projectContext[facet];
             if (previous !== undefined && !matchesReportFacet(previous, input.projectContext[facet])) {
@@ -720,7 +712,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                         finding: check.finding,
                         userVerdict: check.userVerdict,
                         fixStatus: check.fixStatus,
-                        userNote: check.userNote,
+                        userNote: check.userNote ?? null,
                         signalFeedback: check.signalFeedback,
                         signalFeedbackNote: check.signalFeedbackNote ?? null,
                     })
@@ -741,8 +733,8 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                     finding: check.finding,
                     userVerdict: check.userVerdict,
                     fixStatus: check.fixStatus,
-                    userNote: check.userNote,
-                    signalFeedback: check.signalFeedback ?? null,
+                    userNote: check.userNote ?? null,
+                    signalFeedback: check.signalFeedback,
                     signalFeedbackNote: check.signalFeedbackNote ?? null,
                     checkedAt: check.checkStatus === 'checked' ? new Date() : null,
                     reportedAt: new Date(),
@@ -780,13 +772,12 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
 
         await updateReportedScores(tx, newlyReported, scoreLocks);
 
-        // First disclosure wins for every facet and company too. Later partial calls may
+        // First disclosure wins for every technology facet. Later partial calls may
         // fill missing values but must never replace information the user already sent.
         await tx
             .update(SignalDeliveries_Table)
             .set({
                 projectContext: { ...input.projectContext, ...session.projectContext },
-                company: session.company ?? input.company,
             })
             .where(eq(SignalDeliveries_Table.id, session.id));
         await syncReviewReportedState(tx, session.id);
@@ -808,7 +799,6 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             reportedChecks,
             remainingChecks: statuses.length - reportedChecks,
             missingProjectContext: technologyFacetKeys.filter((k) => !(k in updated.projectContext)),
-            missingCompany: updated.company === null,
         } satisfies ReportApi_Response;
     });
 }

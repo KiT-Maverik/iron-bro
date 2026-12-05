@@ -1,6 +1,6 @@
 import { and, eq, gte, sql } from 'drizzle-orm';
 import { PlatformFeedback_Table, ReporterProfiles_Table, Users_Table } from '@iron-bro/db/restricted';
-import { platformFeedbackConstraints } from '@iron-bro/db/safe';
+import { containsLikelyPrivateContent, platformFeedbackConstraints } from '@iron-bro/db/safe';
 import { SubmitFeedback_Input_Schema, type SubmitFeedback_Output } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
@@ -19,6 +19,9 @@ export async function submitPlatformFeedback(raw: unknown, userId: string): Prom
     const message = normalizeFeedbackMessage(input.message);
     if (containsLikelyCredential(message)) {
         throw new McpHttpError(400, 'SENSITIVE_CONTENT', 'Remove credentials or private keys before sending feedback');
+    }
+    if (containsLikelyPrivateContent(message)) {
+        throw new McpHttpError(400, 'SENSITIVE_CONTENT', 'Remove private identifiers, URLs, paths and code before submitting feedback');
     }
     const messageHash = platformFeedbackHash(input.type, message);
     const now = Date.now();
