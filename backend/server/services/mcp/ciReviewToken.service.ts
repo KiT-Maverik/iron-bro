@@ -6,7 +6,7 @@ import type { ReviewCiResults_Output } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { getReviewSession } from './reviewSession.service.js';
-import { requireActivePremium } from './reviewProfile.service.js';
+import { withContributionCapability } from '../contribution/contribution.service.js';
 
 const tokenPattern = /^ibci_[a-f0-9]{64}$/;
 
@@ -14,27 +14,38 @@ export async function issueReviewCiToken(
     input: { reviewSessionId: string; expiresInDays?: number },
     userId: string,
 ): Promise<CreateReviewCiToken_Output> {
-    // CI Quality Gate tokens are Premium-only, enforced at the service boundary.
-    await requireActivePremium(userId);
-    await getReviewSession({ reviewSessionId: input.reviewSessionId }, userId);
-    const token = `ibci_${randomBytes(32).toString('hex')}`;
-    const expiresAt = new Date(Date.now() + (input.expiresInDays ?? 30) * 86400000);
-    const [created] = await db
-        .insert(ReviewCiTokens_Table)
-        .values({
-            userId,
-            reviewSessionId: input.reviewSessionId,
-            expiresAt,
-            tokenHash: createHash('sha256').update(token).digest('hex'),
-        })
-        .returning({ id: ReviewCiTokens_Table.id });
-    if (!created) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not create review token');
-    return {
-        tokenId: created.id,
-        token,
-        expiresAt: expiresAt.toISOString(),
-        scope: 'review:results:read',
-    } satisfies CreateReviewCiToken_Output;
+    // Admission and token persistence MUST share the same owner-locked transaction.
+    // Billing state is irrelevant; only the High Ground contribution capability
+    // authorizes a new read credential.
+    return withContributionCapability(userId, 'ci:create-token', async (tx) => {
+        const [ownedReview] = await tx
+            .select({ id: ReviewSessions_Table.id })
+            .from(ReviewSessions_Table)
+            .where(
+                and(eq(ReviewSessions_Table.id, input.reviewSessionId), eq(ReviewSessions_Table.userId, userId)),
+            )
+            .limit(1);
+        if (!ownedReview) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
+
+        const token = `ibci_${randomBytes(32).toString('hex')}`;
+        const expiresAt = new Date(Date.now() + (input.expiresInDays ?? 30) * 86400000);
+        const [created] = await tx
+            .insert(ReviewCiTokens_Table)
+            .values({
+                userId,
+                reviewSessionId: ownedReview.id,
+                expiresAt,
+                tokenHash: createHash('sha256').update(token).digest('hex'),
+            })
+            .returning({ id: ReviewCiTokens_Table.id });
+        if (!created) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not create review token');
+        return {
+            tokenId: created.id,
+            token,
+            expiresAt: expiresAt.toISOString(),
+            scope: 'review:results:read',
+        } satisfies CreateReviewCiToken_Output;
+    });
 }
 
 export async function revokeReviewCiToken(
@@ -72,9 +83,8 @@ export async function getAuthenticatedCiResults(
         )
         .limit(1);
     if (!record) throw new McpHttpError(401, 'UNAUTHORIZED', 'Invalid, expired or revoked review access token');
-    // A token is a read credential, not a perpetual subscription. Active Premium
-    // is required for every CI Quality Gate read, including already-issued tokens.
-    await requireActivePremium(record.userId);
+    // Valid scoped tokens remain readable during Ainakin restriction and after
+    // any historical subscription expires; revocation and expiry always apply.
     const response = await getReviewSession({ reviewSessionId: record.reviewSessionId }, record.userId);
     return {
         state:

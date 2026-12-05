@@ -215,7 +215,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'create_review_ci_token',
         title: 'Issue read-only token for one review CI result',
         description:
-            'Create a time-limited credential scoped to one owned logical review. The secret token is returned once and must be stored in CI secrets, never logged or committed. The HTTP GET /api/reviews/{reviewSessionId}/results endpoint requires Authorization: Bearer token. Iron Bro returns metrics but never chooses CI pass/fail thresholds.',
+            'Create a time-limited credential scoped to one owned logical review. Issuance requires the High Ground ci:create-token contribution capability; paid subscription is irrelevant. A valid existing token may still read under Ainakin restriction. The secret token is returned once and must be stored in CI secrets, never logged or committed. The HTTP GET /api/reviews/{reviewSessionId}/results endpoint requires Authorization: Bearer token. Iron Bro returns metrics but never chooses CI pass/fail thresholds.',
         inputSchema: CreateReviewCiToken_Input_Schema,
         outputSchema: CreateReviewCiToken_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
