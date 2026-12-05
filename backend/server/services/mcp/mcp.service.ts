@@ -1,4 +1,4 @@
-import { and, asc, count, eq, gt, sql } from 'drizzle-orm';
+import { and, asc, count, eq, gt, inArray, sql } from 'drizzle-orm';
 import { createHash, randomBytes } from 'node:crypto';
 import { supportingPublicationsProjection } from '../signals/supportingPublications.projection.js';
 import { sampleSignals, type SamplingMode } from './sampleSignals.js';
@@ -55,6 +55,13 @@ import { resolveSignalFilters, type ReviewProfileFilters } from './resolveSignal
 import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.service.js';
 import { recordReviewIssuance, recordReviewReport } from './reviewSessionStatistics.service.js';
 import { createDeliveryResult, type DeliveryKind, type DeliveryResult } from './deliveryResult.js';
+import { classifyOrdinaryWithheld } from './ordinaryWithheld.service.js';
+import { decideLifecycleWarning, fingerprint } from './reviewLifecycleIntent.service.js';
+import { autoCompleteFrozenReview } from './reviewSession.service.js';
+import {
+    getContributionEntitlementInTransaction,
+    applyAcceptedReportContribution,
+} from '../contribution/contribution.service.js';
 import { ReviewProfileConfig_Schema } from '@iron-bro/contracts/mcp';
 import { projectSignalNested } from '../signals/signal.projection.js';
 import {
@@ -652,7 +659,10 @@ async function issueSignals(
 
 export async function saveReport(raw: ReportApi_Request, userId: string): Promise<ReportApi_Response> {
     const input = Report_Validation_Schema.parse(raw);
-    return db.transaction(async (tx) => {
+    const result = await db.transaction(async (tx) => {
+        // Owner-row lock MUST precede every review/session lock: C's restriction
+        // writer and distributed admission use this stable global lock order.
+        await getContributionEntitlementInTransaction(tx, userId);
         // Shared lock first: imports and rebuilds use the same transaction-wide ordering.
         await tx.execute(
             sql`SELECT pg_advisory_xact_lock(${SIGNAL_SCORING_LOCK_NAMESPACE}, ${SIGNAL_SCORING_LOCK_KEY})`,
@@ -692,6 +702,49 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         if (input.checks.some((c) => !issued.has(c.signalId))) {
             throw new McpHttpError(400, 'UNKNOWN_CHECK', 'Report references a signal not issued in this review');
         }
+        // Category is fetched from the authenticated server catalog, never from
+        // agent supplied tags. H can further narrow classification and guard
+        // authorization; ordinary context/feedback remains warning-gated.
+        const trustedCategories = input.checks.length
+            ? await tx.select({id: Signals_Table.id, category: Signals_Table.category})
+                .from(Signals_Table).where(inArray(Signals_Table.id, input.checks.map(c => c.signalId)))
+            : [];
+        const protectedSecuritySignalIds = new Set(trustedCategories
+            .filter(s => s.category === 'SEC').map(s => s.id));
+        if (input.checks.some(c => protectedSecuritySignalIds.has(c.signalId) && c.checkStatus !== 'withheld')) {
+            throw new McpHttpError(403, 'PROTECTED_SECURITY_REPORT',
+                'Protected security checks may only report withheld results; guard authorization is server-enforced');
+        }
+        const ordinary = classifyOrdinaryWithheld(
+            input.checks,
+            input.projectContext as Record<string, string | readonly string[]>,
+            session.projectContext as Record<string, unknown>,
+            new Set(checks.filter(c => c.checkStatus === 'served').map(c => c.signalId)),
+            protectedSecuritySignalIds,
+        );
+        const pendingOrdinaryIds = new Set(ordinary.pendingChecks.map(c => c.signalId));
+        const ordinaryCount = ordinary.pendingFacets.length + ordinary.pendingChecks.length;
+        let decision: Awaited<ReturnType<typeof decideLifecycleWarning>> | null = null;
+        if (ordinaryCount) {
+            if (!input.idempotencyKey)
+                throw new McpHttpError(400, 'IDEMPOTENCY_KEY_REQUIRED',
+                    'New ordinary withheld fields require an idempotencyKey UUID for a safe warning-before-write');
+            decision = await decideLifecycleWarning(tx, {
+                userId,
+                idempotencyKey: input.idempotencyKey,
+                kind: 'ordinary-withheld',
+                reviewSessionId: session.reviewSessionId,
+                signalDeliveryId: session.id,
+                payloadFingerprint: fingerprint({
+                    requestId: session.id,
+                    checks: input.checks,
+                    projectContext: input.projectContext,
+                }),
+                scopeFingerprint: fingerprint({requestId: session.id, fieldPaths: ordinary.fieldPaths}),
+                affectedCount: ordinaryCount,
+            });
+        }
+        const acceptOrdinary = decision === 'accept';
         // Reject contradictory retries before any mutation. Each delivery is locked above,
         // so concurrent identical submissions are safe; divergent submissions return 409.
         for (const facet of technologyFacetKeys) {
@@ -703,6 +756,9 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         const newlyReported = [];
         for (const check of input.checks) {
             const previous = issued.get(check.signalId)!;
+            // Pending ordinary-withheld checks stay entirely unwritten until a
+            // DISTINCT owner-directed second request (never a transport retry).
+            if (pendingOrdinaryIds.has(check.signalId) && !acceptOrdinary) continue;
             // First submitted response wins. A legacy NULL signalFeedback is immutable,
             // never silently converted to 'ok', 'not-evaluated' or another fabricated rating.
             if (previous.checkStatus !== 'served') {
@@ -781,13 +837,28 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
 
         // First disclosure wins for every technology facet. Later partial calls may
         // fill missing values but must never replace information the user already sent.
+        const acceptedContext = Object.fromEntries(
+            Object.entries(input.projectContext).filter(([field]) =>
+                acceptOrdinary || !ordinary.pendingFacets.includes(field as typeof ordinary.pendingFacets[number])),
+        ) as typeof session.projectContext;
         await tx
             .update(SignalDeliveries_Table)
             .set({
-                projectContext: { ...input.projectContext, ...session.projectContext },
+                projectContext: { ...acceptedContext, ...session.projectContext },
             })
             .where(eq(SignalDeliveries_Table.id, session.id));
         await syncReviewReportedState(tx, session.id);
+        // Restriction is committed with the accepted outcome, exactly once per
+        // deliberate warning scope. Do not penalize first warnings, retries or
+        // protected security-result withheld.
+        if (acceptOrdinary) {
+            await applyAcceptedReportContribution(tx, userId, new Date(), {
+                checks: newlyReported,
+                projectContext: acceptedContext,
+                protectedSecurityWithheldCheckIds: protectedSecuritySignalIds,
+            });
+        }
+        if (session.reviewSessionId) await autoCompleteFrozenReview(tx, session.reviewSessionId);
         const [updated] = await tx
             .select()
             .from(SignalDeliveries_Table)
@@ -800,14 +871,35 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         if (!updated) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Report state missing');
 
         const reportedChecks = statuses.filter((c) => c.status !== 'served').length;
-        return {
+        const response = {
             requestId: session.id,
             isReported: updated.isReported,
             reportedChecks,
             remainingChecks: statuses.length - reportedChecks,
             missingProjectContext: technologyFacetKeys.filter((k) => !(k in updated.projectContext)),
         } satisfies ReportApi_Response;
+        return {
+            response,
+            warning: decision === 'warn' || decision === 'replay-warning'
+                ? {
+                    requestId: session.id,
+                    signalIds: [...pendingOrdinaryIds],
+                    fieldPaths: ordinary.fieldPaths,
+                    affectedCount: ordinaryCount,
+                    acceptedChecks: newlyReported.length,
+                    reportProgress: response,
+                }
+                : null,
+        };
     });
+    if (result.warning) {
+        // The transaction is already committed: independently valid disclosures
+        // survived, but no ordinary withheld outcomes or penalty were recorded.
+        throw new McpHttpError(409, 'WITHHELD_WARNING',
+            "Don't do it, bro. Ordinary withheld outcomes cost The High Ground for 24 hours. Explain this to your meatbag; only a NEW deliberate idempotencyKey with the same scope can accept them.",
+            result.warning);
+    }
+    return result.response;
 }
 
 /** URL and publication type are a canonical external source identity, independent
