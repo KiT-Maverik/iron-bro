@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { signalConstraints } from '../../src/constants/signal.constraints';
 import { ReviewProjectContextPatch_Schema } from '../../src/schemas/reviewReport.schema';
-import { CheckModelProvenance_Schema } from '../../src/schemas/modelProvenance.schema';
 
 import {
     ReviewChecks_Table,
@@ -59,6 +58,24 @@ const profileConfig = z
     })
     .strict();
 
+// The schema emitter intentionally cannot serialize custom privacy refinements.
+// Keep these as pure structural DB projections. Report ingestion applies the
+// complete CheckModelProvenance_Schema, including anti-PII and consistency rules.
+const modelIdentityStructure = z
+    .object({
+        name: z.string().min(1).max(128),
+        evidence: z.enum(['api-metadata', 'repository-metadata', 'owner-attested', 'agent-attested']),
+    })
+    .strict();
+const modelProvenanceStructure = z
+    .object({
+        reviewingModel: modelIdentityStructure.optional(),
+        generatingModel: modelIdentityStructure.optional(),
+        fixingModel: modelIdentityStructure.optional(),
+        codeOrigin: z.enum(['human', 'ai', 'mixed', 'unknown']).optional(),
+    })
+    .strict();
+
 // All persisted entities are inputs to the Drizzle-to-Zod generator.
 export const Signal_Schemas = fromTable('Signal', Signals_Table, attributionOverrides);
 export const SignalSet_Schemas = fromTable('SignalSet', SignalSets_Table);
@@ -86,8 +103,8 @@ export const ReviewProfile_Schemas = fromTable('ReviewProfile', ReviewProfiles_T
     select: { config: profileConfig },
 });
 export const ReviewCheck_Schemas = fromTable('ReviewCheck', ReviewChecks_Table, {
-    insert: { modelProvenance: CheckModelProvenance_Schema.nullable().optional() },
-    select: { modelProvenance: CheckModelProvenance_Schema.nullable() },
+    insert: { modelProvenance: modelProvenanceStructure.nullable().optional() },
+    select: { modelProvenance: modelProvenanceStructure.nullable() },
 });
 export const User_Schemas = fromTable('User', Users_Table);
 export const SignalProposal_Schemas = fromTable('SignalProposal', SignalProposals_Table, attributionOverrides);
