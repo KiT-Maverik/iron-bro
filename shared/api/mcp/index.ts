@@ -33,6 +33,8 @@ import {
     ReportApi_Response_Schema,
     AddSignalApi_Request_Schema,
     AddSignalApi_Response_Schema,
+    ProposeSignalPublicationApi_Request_Schema,
+    ProposeSignalPublicationApi_Response_Schema,
     SubmitFeedbackApi_Request_Schema,
     SubmitFeedbackApi_Response_Schema,
     GetReporterProfileApi_Request_Schema,
@@ -58,6 +60,7 @@ import type {
     GetSignalsPremiumApi_Request,
     ReportApi_Request,
     AddSignalApi_Request,
+    ProposeSignalPublicationApi_Request,
     SubmitFeedbackApi_Request,
     GetReporterProfileApi_Request,
     CreateReporterProfileApi_Request,
@@ -95,6 +98,13 @@ export const submitFeedback = (input: SubmitFeedbackApi_Request, context: McpApi
     );
 export const addSignal = (input: AddSignalApi_Request, context: McpApiContext) =>
     postMcpApi(context, mcpApiRoutes.addSignal, AddSignalApi_Request_Schema.parse(input), AddSignalApi_Response_Schema);
+export const proposeSignalPublication = (input: ProposeSignalPublicationApi_Request, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.proposeSignalPublication,
+        ProposeSignalPublicationApi_Request_Schema.parse(input),
+        ProposeSignalPublicationApi_Response_Schema,
+    );
 
 export const getReporterProfile = (context: McpApiContext) =>
     postMcpApi(

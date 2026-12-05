@@ -110,5 +110,11 @@ export type {
 export { CreateWebLoginCode_Input_Schema, CreateWebLoginCode_Output_Schema } from './webLogin';
 export type { CreateWebLoginCode_Input, CreateWebLoginCode_Output } from './webLogin';
 
+export {
+    ProposeSignalPublication_Input_Schema,
+    ProposeSignalPublication_Output_Schema,
+} from './proposeSignalPublication';
+export type { ProposeSignalPublication_Input, ProposeSignalPublication_Output } from './proposeSignalPublication';
+
 export { SubmitFeedback_Input_Schema, SubmitFeedback_Output_Schema } from './submitFeedback';
 export type { SubmitFeedback_Input, SubmitFeedback_Output } from './submitFeedback';

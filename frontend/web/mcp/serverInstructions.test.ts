@@ -23,6 +23,7 @@ test('barrel exposes the available MCP tool registrations', () => {
         'registerGetSets',
         'registerGetSignals',
         'registerGetSignalsPremium',
+        'registerProposeSignalPublication',
         'registerReport',
         'registerRevokeReviewCiToken',
         'registerSavePrivateSet',
