@@ -376,6 +376,7 @@ export const homePageContent = {
                     'Everything in Free',
                     'No mandatory reporting',
                     'Reusable Review Profiles',
+                    'Custom Signal Thresholds',
                     'Private Signal Sets',
                     'Smart signal sampling',
                     'Private review history and statistics',
@@ -396,7 +397,7 @@ export const homePageContent = {
         exposition: 'But there are stories of an Iron Bro who mastered powers far beyond ordinary code review...',
         introduction: 'They say he could...',
         featuredIds: [
-            'remain-unseen',
+            'custom-signal-thresholds',
             'remember-every-project',
             'exploratory-review',
             'private-signal-arsenal',
