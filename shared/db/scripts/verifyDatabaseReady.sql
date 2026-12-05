@@ -26,6 +26,32 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'Incomplete Iron Bro database: signal_sets.type must be NOT NULL with the signal_sets_type_valid CHECK constraint; apply migrateSignalSetType.sql explicitly';
     END IF;
+    -- Pseudonymous reporter identity migration is mandatory for the new API.
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('reporter_profiles')
+          AND a.attname = 'display_name' AND a.attnum > 0 AND NOT a.attisdropped AND a.attnotnull
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('reporter_profiles')
+          AND a.attname = 'identity_type' AND a.attnum > 0 AND NOT a.attisdropped AND a.attnotnull
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('reporter_profiles')
+          AND a.attname = 'personal_identity_consent_at' AND a.attnum > 0 AND NOT a.attisdropped
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_constraint c
+        WHERE c.conrelid = to_regclass('reporter_profiles')
+          AND c.conname = 'reporter_profiles_persona_type_valid'
+          AND c.contype = 'c' AND c.convalidated
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_constraint c
+        WHERE c.conrelid = to_regclass('reporter_profiles')
+          AND c.conname = 'reporter_profiles_display_name_length_valid'
+          AND c.contype = 'c' AND c.convalidated
+    ) THEN
+        RAISE EXCEPTION 'Incomplete reporter_profiles identity upgrade; apply migrateReporterIdentity.sql';
+    END IF;
     -- Fail closed on partially migrated derived score columns.
     FOREACH required IN ARRAY ARRAY[
         'signals:weight:integer',
@@ -51,6 +77,8 @@ BEGIN
         'review_sessions:review_sessions_profile_owner_before_write',
         'review_sessions:review_sessions_immutable_owner_before_update',
         'review_profiles:review_profiles_immutable_owner_before_update',
+        'signals:signals_scrub_reporter_on_unlink',
+        'signal_proposals:signal_proposals_scrub_reporter_on_unlink',
         'signal_deliveries:signal_deliveries_owner_before_write',
         'review_ci_tokens:review_ci_tokens_owner_before_write'
     ] LOOP

@@ -28,7 +28,9 @@ export type { ReportRequired_Error } from './reportRequired';
 export { MCP_TOOL_DEFINITIONS, IRON_BRO_MCP_INSTRUCTIONS } from './tools';
 export type { McpToolName } from './tools';
 
+export { ReporterPersona_Schema, ReporterPersona_Validation_Schema } from './reporterPersona';
 export {
+    ReporterProfile_Agent_Schema,
     ReporterProfile_Public_Schema,
     GetReporterProfile_Input_Schema,
     GetReporterProfile_Output_Schema,
