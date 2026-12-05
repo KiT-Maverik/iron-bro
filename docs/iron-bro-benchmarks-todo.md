@@ -27,6 +27,8 @@ For M model configurations, T tasks, R independent implementations per model/tas
 - [ ] Evaluate implementation, issue search/detection, remediation and prevention separately. Reuse the same artifacts across applicable suites without treating repeated observations as independent.
 - [ ] Explore Model Intelligence API, model routing by role/stack, private company benchmarks, and regression tracking across versions.
 
+Frontend and backend are specialization suites, not competing standards: use a shared protocol and common metric definitions with task-specific acceptance tests, applicability criteria and frozen signal sets. Examples: Build / Frontend, Hunt / Backend, Shield / API, Greed / TypeScript, Pack / Full-stack. Do not compare scores from unrelated suites as if they were interchangeable.
+
 ## Proposed benchmark family
 
 | Track | Purpose |
@@ -36,7 +38,15 @@ For M model configurations, T tasks, R independent implementations per model/tas
 | Iron Bro Fix | Correct remediation without regressions |
 | Iron Bro Greed | Cost efficiency and whether premium models justify their price |
 | Iron Bro Slop | Primitive AI-generated mistakes and susceptibility to low-quality signals |
-| Iron Bro Crew | Multi-agent orchestration and role allocation |
+| Iron Bro Pack | Multi-agent orchestration and role allocation |
+| Iron Bro Shield | Secure implementation, vulnerability detection and remediation |
+
+### Iron Bro Shield (Security)
+
+- [ ] Establish a dedicated security track with secure generation, vulnerability detection and verified remediation as separate sub-scores. Use frontend, backend, API, authentication/authorization, dependency and infrastructure security suites where relevant.
+- [ ] Curate versioned security signal sets, including applicable OWASP sets; specify threat models, trust boundaries and security acceptance criteria per task.
+- [ ] Validate findings with isolated, authorized security tests and independent adjudication; include secure negative controls and distinguish severity, exploitability, false positives and missed vulnerabilities. Preserve functional requirements during remediation.
+- [ ] Report critical/high-severity defects separately; a high general engineering score must not mask a critical security failure. Avoid testing real third-party systems.
 
 ### Iron Bro Greed
 
@@ -58,7 +68,7 @@ Use community signal reputation as a distinctive source of benchmark candidates,
 - [ ] Report generation defect rate and false-positive/susceptibility rate separately; distinguish triviality from severity and signal quality from code quality. Publish counts, applicability and uncertainty, with lower slop rates preferred.
 - [ ] Feed validated community observations into future benchmark versions, not silently into an existing version. Keep benchmark outcomes out of ordinary community reputation counters to avoid feedback loops.
 
-### Iron Bro Fix and Crew
+### Iron Bro Fix and Pack
 
 - [ ] Measure verified fixes, preserved functionality and absence of new defects under fixed budgets.
 - [ ] Compare model combinations by author, reviewer, architect and remediation role, controlling tool access and budget. Test whether Iron Bro enables cheaper configurations to reach premium quality.
