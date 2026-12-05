@@ -323,6 +323,7 @@ export const homePageContent = {
                             'exceptions',
                             'supportingPublications',
                             'reporter',
+                            'reporterPersona',
                             'description',
                             'statistics',
                         ],
