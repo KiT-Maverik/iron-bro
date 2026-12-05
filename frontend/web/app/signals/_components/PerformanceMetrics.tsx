@@ -1,14 +1,45 @@
+import { useId } from 'react';
 import type { PerformanceScores } from '@iron-bro/contracts/api';
+
+import { performanceMetricQuestions } from '../../../content/performanceMetricQuestions';
+import { formatGroupedNumber } from '../../../utils/numbers/formatGroupedNumber';
 import styles from './PerformanceMetrics.module.css';
 
-export type PerformanceMetricEntry = { label: string; value: string };
+type PerformanceQuestionId = (typeof performanceMetricQuestions)[number]['id'];
 
-/** Reusable compact metric card, independent of the data source and page. */
-export function PerformanceMetric({ label, value }: PerformanceMetricEntry) {
+export type PerformanceMetricEntry = {
+    label: string;
+    value: string;
+    questionId?: PerformanceQuestionId;
+};
+
+/** Reusable metric card; Q&A explanations are attached only when requested. */
+export function PerformanceMetric({ label, value, questionId }: PerformanceMetricEntry) {
+    const tooltipId = useId();
+    const help = questionId ? performanceMetricQuestions.find((question) => question.id === questionId) : undefined;
+
     return (
         <div className={styles.metric}>
-            <span>{label}</span>
-            <strong>{value}</strong>
+            <div className={styles.header}>
+                <span className={styles.label}>{label}</span>
+                {help && (
+                    <div className={styles.info}>
+                        <button
+                            className={styles.infoButton}
+                            type="button"
+                            aria-label={`About ${label}`}
+                            aria-describedby={tooltipId}
+                        >
+                            <span aria-hidden="true">ⓘ</span>
+                        </button>
+                        <div className={styles.tooltip} role="tooltip" id={tooltipId}>
+                            <strong className={styles.tooltipTitle}>{help.question}</strong>
+                            <p>{help.answer}</p>
+                        </div>
+                    </div>
+                )}
+            </div>
+            <strong className={styles.value}>{value}</strong>
         </div>
     );
 }
@@ -16,23 +47,29 @@ export function PerformanceMetric({ label, value }: PerformanceMetricEntry) {
 export function PerformanceMetricGrid({ entries }: { entries: readonly PerformanceMetricEntry[] }) {
     return (
         <div className={styles.grid}>
-            {entries.map(({ label, value }) => (
-                <PerformanceMetric key={label} label={label} value={value} />
+            {entries.map(({ label, value, questionId }) => (
+                <PerformanceMetric key={label} label={label} value={value} questionId={questionId} />
             ))}
         </div>
     );
 }
 
-/** Format only; scores are computed and persisted by the backend. */
+/** Format only; scores are calculated and persisted by the backend. */
 export function PerformanceScoreMetrics({ scores }: { scores: PerformanceScores }) {
-    const number = (value: number, digits: number) =>
-        value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
     return (
         <PerformanceMetricGrid
             entries={[
-                { label: 'Weight', value: scores.weight.toLocaleString('en-US', { maximumFractionDigits: 2 }) },
-                { label: 'Rating', value: number(scores.rating, 3) },
-                { label: 'Performance Score', value: number(scores.performanceScore, 3) },
+                {
+                    label: 'Weight',
+                    value: formatGroupedNumber(scores.weight, Number.isInteger(scores.weight) ? 0 : 2),
+                    questionId: 'metric-weight',
+                },
+                { label: 'Rating', value: formatGroupedNumber(scores.rating, 3), questionId: 'metric-rating' },
+                {
+                    label: 'Performance Score',
+                    value: formatGroupedNumber(scores.performanceScore, 3),
+                    questionId: 'metric-performance-score',
+                },
             ]}
         />
     );

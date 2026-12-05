@@ -2,6 +2,8 @@
  * Canonical questions and answers. This is UI-independent so the same data can
  * be rendered on the Q&A page or served directly to agents as JSON.
  */
+import { performanceMetricQuestions } from './performanceMetricQuestions';
+
 export const qaContent = {
     seo: {
         title: 'Q&A — Iron Bro Signals',
@@ -27,6 +29,10 @@ export const qaContent = {
     {
         "id": "engineering",
         "label": "Engineering & credibility"
+    },
+    {
+        "id": "metrics",
+        "label": "Performance metrics"
     },
     {
         "id": "workflow",
@@ -319,6 +325,7 @@ export const qaContent = {
             question: "Can I integrate Iron Bro with CI?",
             answer: "CI integration is intended to expose structured review results for organization-defined quality gates, warnings or other actions. Iron Bro provides evidence; your team defines acceptable thresholds. Check current API and integration availability.",
         },
+        ...performanceMetricQuestions,
         {
             id: "contribute-signal",
             category: "community",
