@@ -151,3 +151,20 @@ test('set-only cursors can be paginated and cannot switch sets', () => {
         (error: unknown) => error instanceof McpHttpError && error.code === 'INVALID_CURSOR',
     );
 });
+
+test('Premium cursor binds owner policy identity and monotonic revision, not page size', () => {
+    const oldPolicy = { ...filters, thresholdPolicyFingerprint: 'owner-a:1' };
+    const cursor = makeSignalCursor(oldPolicy, position(2));
+    assert.deepEqual(readSignalCursor({ ...oldPolicy, size: 10, cursor }), position(2));
+    for (const thresholdPolicyFingerprint of ['owner-a:0', 'owner-a:2', 'owner-b:1']) {
+        assert.throws(
+            () => readSignalCursor({ ...filters, thresholdPolicyFingerprint, cursor }),
+            (error: unknown) => error instanceof McpHttpError && error.code === 'INVALID_CURSOR',
+        );
+    }
+    const freeCursor = makeSignalCursor(filters, position(2));
+    assert.throws(
+        () => readSignalCursor({ ...oldPolicy, cursor: freeCursor }),
+        (error: unknown) => error instanceof McpHttpError && error.code === 'INVALID_CURSOR',
+    );
+});

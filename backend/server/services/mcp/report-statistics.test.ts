@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
     collectDeliveryIncrements,
     collectStatisticIncrements,
     selectUnreportedChecks,
+    matchesReportFacet,
+    matchesReportedAnswer,
     type ReportedCheck,
 } from './report-statistics.js';
 
@@ -23,7 +26,7 @@ const withheld: ReportedCheck = {
     userVerdict: 'withheld',
     fixStatus: 'withheld',
     userNote: 'withheld',
-    signalFeedback: null,
+    signalFeedback: 'withheld',
 };
 const skipped: ReportedCheck = {
     signalId: '00000000-0000-4000-8000-000000000002',
@@ -32,7 +35,7 @@ const skipped: ReportedCheck = {
     userVerdict: 'skipped',
     fixStatus: 'skipped',
     userNote: 'skipped',
-    signalFeedback: null,
+    signalFeedback: 'not-evaluated',
 };
 const checked: ReportedCheck = {
     signalId: '00000000-0000-4000-8000-000000000001',
@@ -61,15 +64,15 @@ test('a newly submitted result increments six dimensions without leaking note te
 
 test('withheld is not skipped and unreported checks are never counted', () => {
     const increments = collectStatisticIncrements([served, withheld, skipped]);
-    assert.equal(increments.length, 10);
+    assert.equal(increments.length, 12);
     assert.equal(
-        increments.filter((i) => i.signalId === '00000000-0000-4000-8000-000000000001').every((i) => i.value === 'withheld'),
+        increments
+            .filter((i) => i.signalId === '00000000-0000-4000-8000-000000000001')
+            .every((i) => i.value === 'withheld'),
         true,
     );
-    assert.equal(
-        increments.filter((i) => i.signalId === '00000000-0000-4000-8000-000000000002').every((i) => i.value === 'skipped'),
-        true,
-    );
+    assert.equal(count(increments, 'checkStatus', 'skipped'), 1);
+    assert.equal(count(increments, 'signalFeedback', 'not-evaluated'), 1);
 });
 
 test('signal quality feedback is independent of finding status', () => {
@@ -86,7 +89,7 @@ test('wrong signal categorization is reported as a separate feedback statistic',
 
 test('same buckets in a batch collapse into one UPSERT value', () => {
     const increments = collectStatisticIncrements([withheld, withheld]);
-    assert.equal(increments.length, 5);
+    assert.equal(increments.length, 6);
     assert.equal(count(increments, 'checkStatus', 'withheld'), 2);
 });
 
@@ -109,9 +112,53 @@ test('subsequent reports can only fill missing checks; changes to old answers ar
 });
 
 test('every successful delivery counts as served, without requiring a report', () => {
-    assert.deepEqual(collectDeliveryIncrements(['00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000001']), [
-        { signalId: '00000000-0000-4000-8000-000000000001', parameter: 'delivery', value: 'served', count: 2 },
-        { signalId: '00000000-0000-4000-8000-000000000002', parameter: 'delivery', value: 'served', count: 1 },
-    ]);
+    assert.deepEqual(
+        collectDeliveryIncrements([
+            '00000000-0000-4000-8000-000000000001',
+            '00000000-0000-4000-8000-000000000002',
+            '00000000-0000-4000-8000-000000000001',
+        ]),
+        [
+            { signalId: '00000000-0000-4000-8000-000000000001', parameter: 'delivery', value: 'served', count: 2 },
+            { signalId: '00000000-0000-4000-8000-000000000002', parameter: 'delivery', value: 'served', count: 1 },
+        ],
+    );
     assert.deepEqual(collectDeliveryIncrements([]), []);
+});
+
+test('retries match immutable answers exactly, including withheld and legacy NULL feedback', () => {
+    const first = { ...checked, signalFeedbackNote: null };
+    assert.equal(matchesReportedAnswer(first, { ...first }), true);
+    assert.equal(matchesReportedAnswer(first, { ...first, signalFeedback: 'withheld' }), false);
+    assert.equal(matchesReportedAnswer(first, { ...first, finding: 'not-found' }), false);
+    assert.equal(matchesReportedAnswer({ ...first, signalFeedback: null }, first), false);
+});
+
+test('reordered disclosed technology is idempotent; withheld cannot be changed', () => {
+    assert.equal(matchesReportFacet(['typescript', 'javascript'], ['javascript', 'typescript']), true);
+    assert.equal(matchesReportFacet('withheld', 'withheld'), true);
+    assert.equal(matchesReportFacet('withheld', ['typescript']), false);
+    assert.equal(matchesReportFacet(['typescript'], 'withheld'), false);
+    assert.equal(matchesReportFacet(['typescript'], ['python']), false);
+});
+
+test('historical signalFeedback NULL is not fabricated into a statistic', () => {
+    const oldReport = { ...checked, signalFeedback: null };
+    const increments = collectStatisticIncrements([oldReport]);
+    assert.equal(increments.length, 5);
+    assert.equal(
+        increments.some((i) => i.parameter === 'signalFeedback'),
+        false,
+    );
+});
+
+test('historical SQL statistic rebuild includes signal-feedback buckets and excludes NULL', () => {
+    const sql = readFileSync(
+        new URL('../../../../shared/db/scripts/rebuildSignalStatistics.sql', import.meta.url),
+        'utf8',
+    );
+    assert.match(sql, /\('signalFeedback', checks\.signal_feedback\)/);
+    assert.match(sql, /dims\.value IS NOT NULL/);
+    assert.match(sql, /checks\.check_status <> 'served'/);
+    assert.match(sql, /\('delivery', 'served'\)/);
 });

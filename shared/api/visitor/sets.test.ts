@@ -105,3 +105,29 @@ test('signal set directory serializes independent type, category, area and techn
     assert.equal(result.totalCount, 0);
     assert.throws(() => listSignalSets(undefined, { type: 'invalid' as 'book' }));
 });
+
+test('public set sorting serializes both direction and filters, never authentication', async () => {
+    for (const sortBy of ['weight', 'rating', 'performanceScore'] as const) {
+        for (const sortOrder of ['asc', 'desc'] as const) {
+            const fake: typeof fetch = async (url, init) => {
+                const params = new URL(String(url)).searchParams;
+                assert.deepEqual(Object.fromEntries(params), {
+                    limit: '4',
+                    page: '2',
+                    type: 'book',
+                    category: 'ARC',
+                    sortBy,
+                    sortOrder,
+                });
+                assert.equal(init?.credentials, 'omit');
+                return new Response(JSON.stringify({ sets: [], totalCount: 17 }), { status: 200 });
+            };
+            const result = await listSignalSets(
+                { baseUrl: 'https://api.example.com', fetcher: fake },
+                { limit: 4, page: 2, type: 'book', category: 'ARC', sortBy, sortOrder },
+            );
+            assert.equal(result.totalCount, 17);
+        }
+    }
+    assert.throws(() => listSignalSets(undefined, { sortBy: 'secret' as 'weight' }));
+});
