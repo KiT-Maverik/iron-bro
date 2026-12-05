@@ -41,7 +41,10 @@ export async function renameReview(form: FormData): Promise<void> {
 }
 async function reviewFailureCode(response: Response): Promise<string | null> {
     try {
-        const parsed = z.object({ code: z.string() }).passthrough().safeParse(await response.json());
+        const parsed = z
+            .object({ code: z.string() })
+            .passthrough()
+            .safeParse(await response.json());
         return parsed.success ? parsed.data.code : null;
     } catch {
         return null;
@@ -70,8 +73,8 @@ export async function requestEarlyClose(form: FormData): Promise<void> {
     const response = await callMutation(`/api/web/reviews/${id}/close`, 'POST', { idempotencyKey: key });
     if (!response.ok) {
         const code = await reviewFailureCode(response);
-        const notice = code === 'CLOSE_WARNING' ? 'close-warning' : code === 'REPORT_REQUIRED' ?
-            'report-required' : 'close-error';
+        const notice =
+            code === 'CLOSE_WARNING' ? 'close-warning' : code === 'REPORT_REQUIRED' ? 'report-required' : 'close-error';
         redirect(`/reviews/${id}?notice=${notice}`);
     }
     revalidatePath(`/reviews/${id}`);
