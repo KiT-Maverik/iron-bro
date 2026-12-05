@@ -22,6 +22,9 @@ export async function verifyDatabaseConnection() {
         immutable: boolean;
         setTypeColumn: boolean;
         setTypeCheck: boolean;
+        thresholdPolicies: boolean;
+        thresholdRules: boolean;
+        reporterUnlinkGuards: boolean;
     }>(`
         SELECT
             to_regclass('signal_category_counters') IS NOT NULL AS counters,
@@ -52,7 +55,16 @@ export async function verifyDatabaseConnection() {
                 WHERE c.conrelid = to_regclass('signal_sets')
                   AND c.conname = 'signal_sets_type_valid'
                   AND c.contype = 'c' AND c.convalidated
-            ) AS "setTypeCheck"
+            ) AS "setTypeCheck",
+            to_regclass('threshold_policies') IS NOT NULL AS "thresholdPolicies",
+            to_regclass('threshold_rules') IS NOT NULL AS "thresholdRules",
+            (SELECT count(*) = 2 FROM pg_trigger tr
+              JOIN pg_class tbl ON tbl.oid = tr.tgrelid
+              WHERE tbl.relname IN ('signals', 'signal_proposals')
+                AND (tbl.relname, tr.tgname) IN (
+                    ('signals', 'signals_scrub_reporter_on_unlink'),
+                    ('signal_proposals', 'signal_proposals_scrub_reporter_on_unlink'))
+                AND tr.tgenabled <> 'D' AND NOT tr.tgisinternal) AS "reporterUnlinkGuards"
     `);
     const state = rows[0];
     if (!state?.counters || !state.allocate || !state.immutable) {
@@ -60,6 +72,14 @@ export async function verifyDatabaseConnection() {
             'Incomplete signal schema: the category counter and both signal index triggers must be installed. ' +
                 'Apply the fresh Drizzle baseline followed by shared/db/scripts/installSignalIndexAllocation.sql ' +
                 'before starting the backend.',
+        );
+    }
+    if (!state.reporterUnlinkGuards) {
+        throw new Error('Incomplete reporter privacy migration: installReporterAttributionPrivacy.sql is required');
+    }
+    if (!state.thresholdPolicies || !state.thresholdRules) {
+        throw new Error(
+            'Incomplete signal threshold schema: apply the additive threshold policy migration before deployment.',
         );
     }
     if (!state.setTypeColumn || !state.setTypeCheck) {

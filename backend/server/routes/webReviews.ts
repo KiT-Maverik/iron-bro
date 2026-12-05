@@ -38,6 +38,19 @@ import { getReviewProfiles, saveReviewProfile } from '../services/mcp/reviewProf
 import { getPrivateSets, savePrivateSet, deletePrivateSet } from '../services/mcp/privateSet.service.js';
 import { requireWebSession, type WebAuthenticatedRequest } from './requireWebAuth.js';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
+import { currentIdentityVersion, requireHumanStepUp } from '../services/security/humanStepUp.service.js';
+
+import {
+    WebReporterProfile_CreateRequest_Schema,
+    WebReporterProfile_UpdateRequest_Schema,
+    WebReporterProfile_GetResponse_Schema,
+    WebReporterProfile_Schema,
+} from '@iron-bro/contracts/api';
+import {
+    getOwnReporterProfileWeb,
+    createOwnReporterProfileWeb,
+    updateOwnReporterProfileWeb,
+} from '../services/reporterProfile/reporterProfile.service.js';
 
 export const webReviewsRouter = Router();
 webReviewsRouter.use('/api/web', requireWebSession);
@@ -173,4 +186,62 @@ webReviewsRouter.delete(
     endpoint(DeletePrivateSet_Output_Schema, async (req) =>
         deletePrivateSet({ setId: uuid.parse(req.params.id) }, auth(req)),
     ),
+);
+
+// Human-only reporter identity endpoints. Never mount on /api/user or MCP auth.
+webReviewsRouter.get(
+    '/api/web/reporter-profile',
+    endpoint(WebReporterProfile_GetResponse_Schema, async (req) => {
+        const proof = req.get('x-ironbro-human-stepup') || undefined;
+        if (proof) {
+            await requireHumanStepUp(proof, {
+                userId: auth(req),
+                sessionBearer: (req.get('authorization') ?? '').replace(/^Bearer /, ''),
+                action: 'identity-read',
+                payload: {},
+                identityVersion: await currentIdentityVersion(auth(req)),
+            });
+        }
+        // MCP-derived web sessions may see existence/consent flags, never names.
+        return getOwnReporterProfileWeb(auth(req), Boolean(proof));
+    }),
+);
+webReviewsRouter.post(
+    '/api/web/reporter-profile',
+    endpoint(WebReporterProfile_Schema, async (req) => {
+        const payload = WebReporterProfile_CreateRequest_Schema.parse(req.body);
+        const needsHumanStepUp =
+            ['firstName', 'lastName', 'linkedinId'].some((key) => key in payload) || payload.showOnLeaderboard === true;
+        if (needsHumanStepUp) {
+            const identityVersion = await currentIdentityVersion(auth(req));
+            await requireHumanStepUp(req.get('x-ironbro-human-stepup') || undefined, {
+                userId: auth(req),
+                sessionBearer: (req.get('authorization') ?? '').replace(/^Bearer /, ''),
+                action: 'identity-create',
+                payload,
+                identityVersion,
+            });
+        }
+        return createOwnReporterProfileWeb(payload, auth(req));
+    }),
+);
+webReviewsRouter.patch(
+    '/api/web/reporter-profile',
+    endpoint(WebReporterProfile_Schema, async (req) => {
+        const payload = WebReporterProfile_UpdateRequest_Schema.parse(req.body);
+        let verifiedVersion: number | undefined;
+        const needsHumanStepUp =
+            ['firstName', 'lastName', 'linkedinId'].some((key) => key in payload) || payload.showOnLeaderboard === true;
+        if (needsHumanStepUp) {
+            verifiedVersion = await currentIdentityVersion(auth(req));
+            await requireHumanStepUp(req.get('x-ironbro-human-stepup') || undefined, {
+                userId: auth(req),
+                sessionBearer: (req.get('authorization') ?? '').replace(/^Bearer /, ''),
+                action: 'identity-update',
+                payload,
+                identityVersion: verifiedVersion,
+            });
+        }
+        return updateOwnReporterProfileWeb(payload, auth(req), verifiedVersion);
+    }),
 );

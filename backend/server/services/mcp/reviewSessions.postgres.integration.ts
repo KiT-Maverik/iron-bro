@@ -7,12 +7,15 @@ import {
     GetSignalsPremiumApi_Response_Schema,
     GetReviewSignalsApi_Response_Schema,
     GetSampledSignalsApi_Response_Schema,
+    ReportApi_Response_Schema,
 } from '@iron-bro/contracts/api';
 import { getSignalsRouter } from '../../routes/mcp/getSignals/getSignals.js';
 import { getSignalsPremiumRouter } from '../../routes/mcp/getSignalsPremium/getSignalsPremium.js';
 import { getReviewSignalsRouter } from '../../routes/mcp/reviewSessions/reviewSessions.js';
 import { getSampledSignalsRouter } from '../../routes/mcp/sampleSignals/sampleSignals.js';
+import { reportRouter } from '../../routes/mcp/report/report.js';
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { AddSignal_Validation_Schema, GetReviewSignals_Output_Schema } from '@iron-bro/contracts/mcp';
@@ -34,7 +37,7 @@ import {
     Publications_Table,
     SignalProposalPublications_Table,
 } from '@iron-bro/db/restricted';
-import { db, closeDatabaseConnection } from '../../lib/postgres.js';
+import { db, postgres, closeDatabaseConnection } from '../../lib/postgres.js';
 import { SIGNAL_SCORING_LOCK_NAMESPACE, SIGNAL_SCORING_LOCK_KEY } from '@iron-bro/db/safe';
 import { importReviewedCatalogWithIds } from '../../../../db-migrations/importCatalog.js';
 import { deliverSignals, proposeSignal, saveReport } from './mcp.service.js';
@@ -77,7 +80,7 @@ const withheldCheck = (id: string) => ({
     finding: 'withheld' as const,
     userVerdict: 'withheld' as const,
     fixStatus: 'withheld' as const,
-    userNote: 'withheld',
+    signalFeedback: 'withheld' as const,
 });
 
 before(async () => {
@@ -204,7 +207,6 @@ test('fresh-schema Free deliveries: same-key concurrency is idempotent, report g
             requestId: first.requestId,
             checks: [withheldCheck(signalId)],
             projectContext: context,
-            company: 'withheld',
         },
         freeUser,
     );
@@ -220,7 +222,7 @@ test('fresh-schema Free deliveries: same-key concurrency is idempotent, report g
             {
                 requestId: first.requestId,
                 checks: [withheldCheck(signalId)],
-                projectContext: {},
+                projectContext: context,
             },
             freeUser,
         ),
@@ -321,7 +323,6 @@ test('active Premium owner can select a private set through Free get_signals; Fr
             requestId: first.requestId,
             checks: [withheldCheck(signalId)],
             projectContext: context,
-            company: 'withheld',
         },
         paidUser,
     );
@@ -481,7 +482,6 @@ test('concurrent Free reporting and review completion never deadlock or finalize
                 requestId: issued.requestId,
                 checks: [withheldCheck(issued.signals[0]!.id)],
                 projectContext: context,
-                company: 'withheld',
             },
             freeUser,
         ),
@@ -611,7 +611,8 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
         finding,
         userVerdict: finding === 'suspected' ? ('confirmed' as const) : ('withheld' as const),
         fixStatus: finding === 'suspected' ? ('fixed' as const) : ('withheld' as const),
-        userNote: finding === 'suspected' ? 'Human verified' : 'withheld',
+        userNote: finding === 'suspected' ? 'Human verified' : undefined,
+        signalFeedback: 'not-evaluated' as const,
     });
     const cases = [
         checked(first.signals[0]!.id, 'not-found'),
@@ -622,32 +623,23 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
             finding: 'skipped' as const,
             userVerdict: 'skipped' as const,
             fixStatus: 'skipped' as const,
-            userNote: 'skipped',
+            signalFeedback: 'not-evaluated' as const,
         },
         withheldCheck(repeats[1]!.signals[0]!.id),
         checked(repeats[2]!.signals[0]!.id, 'not-applicable'),
     ];
-    // First write wins even for conflicting retries; later context disclosure is still allowed.
-    await saveReport({ requestId: first.requestId, checks: [cases[0]!], projectContext: {} }, paidUser);
-    const firstRetry = await saveReport(
-        {
-            requestId: first.requestId,
-            checks: [withheldCheck(first.signals[0]!.id)],
-            projectContext: context,
-            company: 'withheld',
-        },
-        paidUser,
+    // Repeated identical reports are idempotent; attempted changes are rejected.
+    const initial = { requestId: first.requestId, checks: [cases[0]!], projectContext: context };
+    await saveReport(initial, paidUser);
+    await assert.rejects(
+        saveReport({ ...initial, checks: [withheldCheck(first.signals[0]!.id)] }, paidUser),
+        unavailable('REPORT_CONFLICT'),
     );
+    const firstRetry = await saveReport(initial, paidUser);
     assert.equal(firstRetry.isReported, true);
     const [a, b] = await Promise.all([
-        saveReport(
-            { requestId: next.requestId, checks: [cases[1]!], projectContext: context, company: 'withheld' },
-            paidUser,
-        ),
-        saveReport(
-            { requestId: next.requestId, checks: [cases[1]!], projectContext: context, company: 'withheld' },
-            paidUser,
-        ),
+        saveReport({ requestId: next.requestId, checks: [cases[1]!], projectContext: context }, paidUser),
+        saveReport({ requestId: next.requestId, checks: [cases[1]!], projectContext: context }, paidUser),
     ]);
     assert.equal(a.isReported, true);
     assert.equal(b.isReported, true);
@@ -657,7 +649,6 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
                 requestId: repeats[n]!.requestId,
                 checks: [cases[n + 2]!],
                 projectContext: context,
-                company: 'withheld',
             },
             paidUser,
         );
@@ -742,6 +733,193 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
     );
 });
 
+test('historical signal-statistics SQL rebuild handles reported feedback and legacy NULL in isolated temp tables', async () => {
+    // TEMP tables shadow production names on this one PostgreSQL connection;
+    // the exact maintenance script runs without truncating any real statistics.
+    const client = await postgres.pool.connect();
+    try {
+        await client.query(`CREATE TEMP TABLE review_checks (
+            signal_id uuid NOT NULL, check_status text NOT NULL,
+            finding text, user_verdict text, fix_status text,
+            user_note text, signal_feedback text
+        )`);
+        await client.query(`CREATE TEMP TABLE signal_statistics (
+            signal_id uuid, parameter text, value text, count bigint
+        )`);
+        const id = '00000000-0000-4000-8000-000000000001';
+        await client.query(
+            `
+            INSERT INTO review_checks
+                (signal_id, check_status, finding, user_verdict, fix_status, user_note, signal_feedback)
+            VALUES
+                ($1, 'served', NULL, NULL, NULL, NULL, NULL),
+                ($1, 'withheld', 'withheld', 'withheld', 'withheld', 'withheld', 'withheld'),
+                ($1, 'checked', 'not-found', 'skipped', 'skipped', 'skipped', NULL)
+        `,
+            [id],
+        );
+        const script = readFileSync(
+            new URL('../../../../shared/db/scripts/rebuildSignalStatistics.sql', import.meta.url),
+            'utf8',
+        );
+        await client.query(script);
+        const result = await client.query<{ parameter: string; value: string; count: string }>(
+            'SELECT parameter, value, count FROM signal_statistics ORDER BY parameter, value',
+        );
+        const get = (parameter: string, value: string) =>
+            result.rows.find((row) => row.parameter === parameter && row.value === value)?.count;
+        assert.equal(get('delivery', 'served'), '3');
+        assert.equal(get('checkStatus', 'checked'), '1');
+        assert.equal(get('checkStatus', 'withheld'), '1');
+        assert.equal(get('signalFeedback', 'withheld'), '1');
+        assert.equal(
+            result.rows.filter((row) => row.parameter === 'signalFeedback').length,
+            1,
+            'legacy NULL feedback must not become ok or not-evaluated',
+        );
+    } finally {
+        await client.query('ROLLBACK');
+        await client.query('DROP TABLE IF EXISTS signal_statistics; DROP TABLE IF EXISTS review_checks');
+        client.release();
+    }
+});
+
+test('partial reports persist distinct checks and reject conflicting facets or answers', async () => {
+    const delivered = await deliverSignals({ idempotencyKey: randomUUID(), category: 'SEC', size: 2 }, paidUser, true);
+    assert.equal(delivered.signals.length, 2);
+    const first = withheldCheck(delivered.signals[0]!.id);
+    const second = { ...withheldCheck(delivered.signals[1]!.id), signalFeedback: 'not-evaluated' as const };
+    const firstCall = {
+        requestId: delivered.requestId,
+        projectContext: context,
+        checks: [first],
+    };
+    const partial = await saveReport(firstCall, paidUser);
+    assert.equal(partial.isReported, false);
+    assert.equal(partial.reportedChecks, 1);
+    assert.equal(partial.remainingChecks, 1);
+    assert.deepEqual(partial.missingProjectContext, []);
+
+    const buckets = () =>
+        db
+            .select()
+            .from(SignalStatistics_Table)
+            .where(
+                inArray(
+                    SignalStatistics_Table.signalId,
+                    delivered.signals.map((signal) => signal.id),
+                ),
+            );
+    const beforeRetry = await buckets();
+    const identical = await saveReport(firstCall, paidUser);
+    assert.deepEqual(identical, partial);
+    assert.deepEqual(await buckets(), beforeRetry, 'identical retry must not increment public statistics');
+
+    await assert.rejects(
+        saveReport(
+            {
+                ...firstCall,
+                checks: [{ ...first, signalFeedback: 'not-evaluated' }],
+            },
+            paidUser,
+        ),
+        unavailable('REPORT_CONFLICT'),
+    );
+    await assert.rejects(
+        saveReport({ ...firstCall, company: 'Some Company', checks: [] } as never, paidUser),
+        (error: unknown) => error instanceof Error && error.name === 'ZodError',
+        'legacy company field must fail strict input validation',
+    );
+    await assert.rejects(
+        saveReport(
+            {
+                ...firstCall,
+                projectContext: { ...context, languages: ['typescript'] },
+                checks: [],
+            },
+            paidUser,
+        ),
+        unavailable('REPORT_CONFLICT'),
+    );
+    await assert.rejects(
+        saveReport(
+            {
+                ...firstCall,
+                checks: [
+                    {
+                        ...first,
+                        checkStatus: 'skipped',
+                        finding: 'skipped',
+                        userVerdict: 'skipped',
+                        fixStatus: 'skipped',
+                    },
+                ],
+            },
+            paidUser,
+        ),
+        unavailable('REPORT_CONFLICT'),
+    );
+
+    const complete = await saveReport({ ...firstCall, checks: [second] }, paidUser);
+    assert.equal(complete.isReported, true);
+    assert.equal(complete.remainingChecks, 0);
+    const finalBuckets = await buckets();
+    assert.equal((await saveReport({ ...firstCall, checks: [second] }, paidUser)).isReported, true);
+    assert.deepEqual(await buckets(), finalBuckets, 'later duplicate must not increment statistics');
+    const reported = await db
+        .select()
+        .from(ReviewChecks_Table)
+        .where(eq(ReviewChecks_Table.signalDeliveryId, delivered.requestId));
+    assert.equal(reported.find((row) => row.signalId === first.signalId)?.signalFeedback, 'withheld');
+    assert.equal(reported.find((row) => row.signalId === second.signalId)?.signalFeedback, 'not-evaluated');
+});
+
+test('legacy signal feedback NULL remains immutable on a completed context-only report', async () => {
+    const delivered = await deliverSignals({ idempotencyKey: randomUUID(), category: 'SEC', size: 1 }, paidUser, true);
+    const id = delivered.signals[0]!.id;
+    // Simulate a previously reported row written before feedback was mandatory.
+    await db
+        .update(ReviewChecks_Table)
+        .set({
+            checkStatus: 'skipped',
+            finding: 'skipped',
+            userVerdict: 'skipped',
+            fixStatus: 'skipped',
+            userNote: 'skipped',
+            signalFeedback: null,
+            signalFeedbackNote: null,
+            reportedAt: new Date(),
+        })
+        .where(and(eq(ReviewChecks_Table.signalDeliveryId, delivered.requestId), eq(ReviewChecks_Table.signalId, id)));
+    const base = { requestId: delivered.requestId, projectContext: context };
+    const contextOnly = await saveReport({ ...base, checks: [] }, paidUser);
+    assert.equal(contextOnly.isReported, true);
+    await assert.rejects(
+        saveReport(
+            {
+                ...base,
+                checks: [
+                    {
+                        signalId: id,
+                        checkStatus: 'skipped',
+                        finding: 'skipped',
+                        userVerdict: 'skipped',
+                        fixStatus: 'skipped',
+                        signalFeedback: 'not-evaluated',
+                    },
+                ],
+            },
+            paidUser,
+        ),
+        unavailable('REPORT_CONFLICT'),
+    );
+    const [historical] = await db
+        .select({ feedback: ReviewChecks_Table.signalFeedback })
+        .from(ReviewChecks_Table)
+        .where(and(eq(ReviewChecks_Table.signalDeliveryId, delivered.requestId), eq(ReviewChecks_Table.signalId, id)));
+    assert.equal(historical?.feedback, null, 'do not invent positive feedback on legacy data');
+});
+
 test('real MCP HTTP operations and idempotent replays satisfy all four canonical delivery contracts', async () => {
     const [freeAccount] = await db
         .insert(Users_Table)
@@ -758,21 +936,65 @@ test('real MCP HTTP operations and idempotent replays satisfy all four canonical
             Object.assign(req, { mcpUserId: userId });
             next();
         });
-        app.use(mcpApiBase, getSignalsRouter, getSignalsPremiumRouter, getReviewSignalsRouter, getSampledSignalsRouter);
+        app.use(
+            mcpApiBase,
+            getSignalsRouter,
+            getSignalsPremiumRouter,
+            getReviewSignalsRouter,
+            getSampledSignalsRouter,
+            reportRouter,
+        );
         return app;
     };
     const freeApp = routeApp(freeAccount.id);
     const premiumApp = routeApp(paidUser);
     const query = (idempotencyKey: string) => ({ idempotencyKey, category: 'SEC', size: 1 });
 
-    const freeRequest = query(randomUUID());
+    const freeRequest = { ...query(randomUUID()), size: 2 };
     const firstFree = await supertest(freeApp).post(mcpApiRoutes.getSignals).send(freeRequest);
     assert.equal(firstFree.status, 200);
     assert.deepEqual(firstFree.body, GetSignalsApi_Response_Schema.parse(firstFree.body));
     assert.equal(firstFree.body.isPremium, false);
+    assert.equal(firstFree.body.signals.length, 2);
     const replayFree = await supertest(freeApp).post(mcpApiRoutes.getSignals).send(freeRequest);
     assert.equal(replayFree.status, 200);
     assert.deepEqual(replayFree.body, firstFree.body);
+
+    const secondFreeRequest = query(randomUUID());
+    const blocked = await supertest(freeApp).post(mcpApiRoutes.getSignals).send(secondFreeRequest);
+    assert.equal(blocked.status, 409);
+    assert.equal(blocked.body.code, 'REPORT_REQUIRED');
+    const reportWire = {
+        requestId: firstFree.body.requestId,
+        checks: [withheldCheck(firstFree.body.signals[0].id)],
+        projectContext: context,
+    };
+    const malformedReport = await supertest(freeApp)
+        .post(mcpApiRoutes.report)
+        .send({ ...reportWire, company: 'PrivateExampleCompany' });
+    assert.equal(malformedReport.status, 400);
+    assert.equal(malformedReport.body.code, 'INVALID_ARGUMENTS');
+    const reportResponse = await supertest(freeApp).post(mcpApiRoutes.report).send(reportWire);
+    assert.equal(reportResponse.status, 200);
+    assert.equal(ReportApi_Response_Schema.parse(reportResponse.body).isReported, false);
+    assert.equal(reportResponse.body.remainingChecks, 1);
+    const reportRetry = await supertest(freeApp).post(mcpApiRoutes.report).send(reportWire);
+    assert.equal(reportRetry.status, 200);
+    assert.deepEqual(reportRetry.body, reportResponse.body);
+    const stillBlocked = await supertest(freeApp).post(mcpApiRoutes.getSignals).send(secondFreeRequest);
+    assert.equal(stillBlocked.status, 409);
+    assert.equal(stillBlocked.body.code, 'REPORT_REQUIRED');
+    const finalReport = await supertest(freeApp)
+        .post(mcpApiRoutes.report)
+        .send({
+            ...reportWire,
+            checks: [withheldCheck(firstFree.body.signals[1].id)],
+        });
+    assert.equal(finalReport.status, 200);
+    assert.equal(ReportApi_Response_Schema.parse(finalReport.body).isReported, true);
+    assert.equal(finalReport.body.remainingChecks, 0);
+    const afterReport = await supertest(freeApp).post(mcpApiRoutes.getSignals).send(secondFreeRequest);
+    assert.equal(afterReport.status, 200);
 
     const premiumRequest = query(randomUUID());
     const firstPremium = await supertest(premiumApp).post(mcpApiRoutes.getSignalsPremium).send(premiumRequest);
@@ -923,7 +1145,6 @@ test('persisted signal and set scores update on first report and survive histori
     assert.deepEqual(new Set(delivery.signals.map((signal) => signal.id)), new Set([first.id, second.id]));
     const report = {
         requestId: delivery.requestId,
-        company: 'withheld' as const,
         projectContext: context,
         checks: [
             {
@@ -932,7 +1153,7 @@ test('persisted signal and set scores update on first report and survive histori
                 finding: 'suspected' as const,
                 userVerdict: 'confirmed' as const,
                 fixStatus: 'fixed' as const,
-                userNote: 'withheld',
+                signalFeedback: 'ok' as const,
             },
             withheldCheck(second.id),
         ],
@@ -1017,7 +1238,6 @@ test('concurrent catalog import, report and score rebuild preserve current set m
     );
     const report = {
         requestId: delivery.requestId,
-        company: 'withheld',
         projectContext: context,
         checks: [
             {
@@ -1026,7 +1246,7 @@ test('concurrent catalog import, report and score rebuild preserve current set m
                 finding: 'suspected' as const,
                 userVerdict: 'confirmed' as const,
                 fixStatus: 'fixed' as const,
-                userNote: 'withheld',
+                signalFeedback: 'not-evaluated' as const,
             },
         ],
     };
