@@ -46,6 +46,7 @@ CREATE TABLE threshold_rules (
     ),
     CONSTRAINT threshold_rules_policy_position_uq UNIQUE (policy_user_id, position)
 );
+-- Identical rule signatures are rejected in SQL. Different operators form legitimate AND ranges.
 CREATE UNIQUE INDEX threshold_rules_statistic_unique
     ON threshold_rules(policy_user_id, parameter, value, unit, "operator", threshold)
     WHERE kind = 'statistic';
@@ -55,3 +56,7 @@ CREATE UNIQUE INDEX threshold_rules_score_unique
 CREATE INDEX threshold_rules_policy_idx ON threshold_rules(policy_user_id);
 
 COMMIT;
+
+-- Validate independently after applying:
+-- npm run -w @iron-bro/db db:verify
+-- Do NOT run db:init:fresh or an unreviewed drizzle-kit push on a populated database.
