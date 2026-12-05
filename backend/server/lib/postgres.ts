@@ -22,6 +22,8 @@ export async function verifyDatabaseConnection() {
         immutable: boolean;
         setTypeColumn: boolean;
         setTypeCheck: boolean;
+        thresholdPolicies: boolean;
+        thresholdRules: boolean;
     }>(`
         SELECT
             to_regclass('signal_category_counters') IS NOT NULL AS counters,
@@ -52,7 +54,9 @@ export async function verifyDatabaseConnection() {
                 WHERE c.conrelid = to_regclass('signal_sets')
                   AND c.conname = 'signal_sets_type_valid'
                   AND c.contype = 'c' AND c.convalidated
-            ) AS "setTypeCheck"
+            ) AS "setTypeCheck",
+            to_regclass('threshold_policies') IS NOT NULL AS "thresholdPolicies",
+            to_regclass('threshold_rules') IS NOT NULL AS "thresholdRules"
     `);
     const state = rows[0];
     if (!state?.counters || !state.allocate || !state.immutable) {
@@ -61,6 +65,9 @@ export async function verifyDatabaseConnection() {
                 'Apply the fresh Drizzle baseline followed by shared/db/scripts/installSignalIndexAllocation.sql ' +
                 'before starting the backend.',
         );
+    }
+    if (!state.thresholdPolicies || !state.thresholdRules) {
+        throw new Error('Incomplete signal threshold schema: apply the additive threshold policy migration before deployment.');
     }
     if (!state.setTypeColumn || !state.setTypeCheck) {
         throw new Error(

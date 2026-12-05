@@ -20,10 +20,10 @@ CREATE TABLE threshold_rules (
     value text,
     unit text,
     metric text,
-    operator text NOT NULL,
+    "operator" text NOT NULL,
     threshold double precision NOT NULL,
     CONSTRAINT threshold_rules_position_valid CHECK (position >= 0 AND position < 64),
-    CONSTRAINT threshold_rules_operator_valid CHECK (operator IN ('lt','lte','eq','neq','gte','gt')),
+    CONSTRAINT threshold_rules_operator_valid CHECK ("operator" IN ('lt','lte','eq','neq','gte','gt')),
     CONSTRAINT threshold_rules_dimensions_valid CHECK (
         (kind = 'score' AND metric IN ('weight','rating','performanceScore')
             AND parameter IS NULL AND value IS NULL AND unit IS NULL)
@@ -47,10 +47,10 @@ CREATE TABLE threshold_rules (
     CONSTRAINT threshold_rules_policy_position_uq UNIQUE (policy_user_id, position)
 );
 CREATE UNIQUE INDEX threshold_rules_statistic_unique
-    ON threshold_rules(policy_user_id, parameter, value, unit, operator, threshold)
+    ON threshold_rules(policy_user_id, parameter, value, unit, "operator", threshold)
     WHERE kind = 'statistic';
 CREATE UNIQUE INDEX threshold_rules_score_unique
-    ON threshold_rules(policy_user_id, metric, operator, threshold)
+    ON threshold_rules(policy_user_id, metric, "operator", threshold)
     WHERE kind = 'score';
 CREATE INDEX threshold_rules_policy_idx ON threshold_rules(policy_user_id);
 
