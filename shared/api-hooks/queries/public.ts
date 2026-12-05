@@ -1,4 +1,11 @@
-import { getBook, getSignal, getSignalSet, listBooks, listSignalSets, listSignals } from '@iron-bro/api';
+import {
+    getBook,
+    getSignal,
+    getSignalSet,
+    listBooks,
+    listSignalSets,
+    listSignals,
+} from '@iron-bro/api';
 import type { PublicApiOptions } from '@iron-bro/api';
 import { ListSignals_Input_Schema, ListSignalSets_Input_Schema } from '@iron-bro/contracts/api';
 import type { GetSignal_Input, ListSignals_Input, ListSignalSets_Input } from '@iron-bro/contracts/api';
@@ -20,7 +27,16 @@ export const publicQueryOptions = {
     sets: (options?: PublicApiOptions, input: ListSignalSets_Input = {}) => {
         const pagination = ListSignalSets_Input_Schema.parse(input);
         return {
-            queryKey: ['listSignalSets', pagination.limit, pagination.page ?? 1] as const,
+            queryKey: [
+                'listSignalSets',
+                pagination.limit,
+                pagination.page ?? 1,
+                pagination.type ?? null,
+                pagination.category ?? null,
+                pagination.area ?? null,
+                pagination.languages ?? null,
+                pagination.frameworks ?? null,
+            ] as const,
             queryFn: () => listSignalSets(options, pagination),
         };
     },

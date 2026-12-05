@@ -1,12 +1,14 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import type { PaginationPageSize } from '@iron-bro/contracts/api';
 import { catalogFacetOptions } from '@iron-bro/contracts/api';
 import { signalAreas, signalCategories } from '../signals/_utils/categories';
 import { categoryLabel, areaLabel } from '../signals/_utils/categoryLabel';
 import { FilterSelect, type FilterOption } from '../signals/_components/FilterSelect';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading } from '../_components/SidebarCard';
-import { SIGNAL_SET_TYPES, type SignalSetType } from './setTypes';
+import { SIGNAL_SET_TYPES, type SignalSetType, type SignalSetDirectoryFilters } from './setTypes';
 import styles from '../signals/signals.module.css';
 import setStyles from './sets.module.css';
 
@@ -37,16 +39,42 @@ function technologyOptions(key: 'languages' | 'frameworks'): FilterOption[] {
     ];
 }
 
-/**
- * Frontend-only control prototype. Changing the selections does not filter the
- * database-backed directory; type and facet querying will be wired up together
- * once the signal_sets.type migration and API filters are implemented.
- */
-export function SignalSetsDirectory({ children }: { children: ReactNode }) {
-    const [selectedType, setSelectedType] = useState<SignalSetType | null>(null);
-    const [draft, setDraft] = useState<FacetDraft>({});
+/** URL-backed controls shared by SSR prefetch and client pagination. */
+export function SignalSetsDirectory({
+    children,
+    filters,
+    pageSize,
+}: {
+    children: ReactNode;
+    filters: SignalSetDirectoryFilters;
+    pageSize: PaginationPageSize;
+}) {
+    const router = useRouter();
+    const [selectedType, setSelectedType] = useState<SignalSetType | null>(filters.type ?? null);
+    const [draft, setDraft] = useState<FacetDraft>({
+        category: filters.category,
+        area: filters.area,
+        languages: filters.languages,
+        frameworks: filters.frameworks,
+    });
 
-    const hasDraft = Object.values(draft).some(Boolean);
+    const hasActiveFilters = Boolean(
+        filters.type || filters.category || filters.area || filters.languages || filters.frameworks,
+    );
+    const isDirty =
+        selectedType !== (filters.type ?? null) ||
+        (['category', 'area', 'languages', 'frameworks'] as const).some(
+            (key) => (draft[key] || undefined) !== filters[key],
+        );
+
+    function navigate(type: SignalSetType | null, facets: FacetDraft) {
+        const params = new URLSearchParams({ page: '1', pageSize: String(pageSize) });
+        if (type) params.set('type', type);
+        for (const key of ['category', 'area', 'languages', 'frameworks'] as const) {
+            if (facets[key]) params.set(key, facets[key]);
+        }
+        router.push('/sets?' + params);
+    }
 
     function selectFacet(key: FilterKey, value: string) {
         setDraft((current) => ({ ...current, [key]: value === 'all' ? undefined : value }));
@@ -67,7 +95,11 @@ export function SignalSetsDirectory({ children }: { children: ReactNode }) {
                                     type="button"
                                     className={setStyles.typeOption}
                                     aria-pressed={selected}
-                                    onClick={() => setSelectedType(selected ? null : option.value)}
+                                    onClick={() => {
+                                        const next = selected ? null : option.value;
+                                        setSelectedType(next);
+                                        navigate(next, draft);
+                                    }}
                                 >
                                     <span>{option.label}</span>
                                     {selected && (
@@ -125,16 +157,20 @@ export function SignalSetsDirectory({ children }: { children: ReactNode }) {
                         <button
                             type="button"
                             className={styles.applyFilters}
-                            disabled
-                            title="Filtering will be enabled with the database and API implementation"
+                            disabled={!isDirty}
+                            onClick={() => navigate(selectedType, draft)}
                         >
                             Apply filters
                         </button>
                         <button
                             type="button"
                             className={styles.clearFilters}
-                            disabled={!hasDraft}
-                            onClick={() => setDraft({})}
+                            disabled={!hasActiveFilters && !isDirty}
+                            onClick={() => {
+                                setDraft({});
+                                setSelectedType(null);
+                                navigate(null, {});
+                            }}
                         >
                             Clear filters
                         </button>

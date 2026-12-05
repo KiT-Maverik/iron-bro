@@ -11,6 +11,7 @@ import { SignalSetMembers_Table } from '../shared/db/src/tables/signalSetMember.
 import { SignalAuthoring_Schema } from '../shared/db/src/schemas/signalAuthoring.schema.js';
 import type { BookSeed, SignalSetSeed } from './types.js';
 import { isSignalSetSlug, signalSetSlugs, type SignalSetSlug } from './signal-sets/index.js';
+import { signalSetTypeBySlug } from './setTypeAssignments.js';
 
 /**
  * Trusted, server-only catalog import library. Nothing here runs without an
@@ -153,10 +154,10 @@ export async function importReviewedCatalogWithIds(
         for (const set of sets) {
             const [stored] = await tx
                 .insert(SignalSets_Table)
-                .values(set)
+                .values({ ...set, type: signalSetTypeBySlug[set.slug] })
                 .onConflictDoUpdate({
                     target: SignalSets_Table.slug,
-                    set: { name: set.name, description: set.description ?? null },
+                    set: { name: set.name, description: set.description ?? null, type: signalSetTypeBySlug[set.slug] },
                 })
                 .returning({ id: SignalSets_Table.id });
             if (!stored) throw new Error(`Could not resolve Signal Set: ${set.slug}`);

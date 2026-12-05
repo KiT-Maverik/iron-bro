@@ -13,6 +13,19 @@ BEGIN
             RAISE EXCEPTION 'Incomplete Iron Bro database: missing table %', required;
         END IF;
     END LOOP;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('signal_sets')
+          AND a.attname = 'type'
+          AND a.attnum > 0 AND NOT a.attisdropped AND a.attnotnull
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_constraint c
+        WHERE c.conrelid = to_regclass('signal_sets')
+          AND c.conname = 'signal_sets_type_valid'
+          AND c.contype = 'c' AND c.convalidated
+    ) THEN
+        RAISE EXCEPTION 'Incomplete Iron Bro database: signal_sets.type must be NOT NULL with the signal_sets_type_valid CHECK constraint; apply migrateSignalSetType.sql explicitly';
+    END IF;
     FOREACH required IN ARRAY ARRAY[
         'signals:signals_allocate_index_before_insert',
         'signals:signals_immutable_address_before_update',

@@ -96,6 +96,7 @@ export const signalHandlers = [
                 slug: set.slug,
                 name: set.name,
                 description: set.description,
+                type: set.type,
                 signals,
                 signalCount: signals.length,
                 areas: [...new Set(signals.flatMap((signal) => signal.areas))].sort(),
@@ -119,8 +120,24 @@ export const signalHandlers = [
                 { status: 400 },
             );
         }
-        const { limit, page = 1 } = parsed.data;
+        const { limit, page = 1, type, category, area, languages, frameworks } = parsed.data;
         const entries = mockSignalSets
+            .filter((set) => {
+                if (type && type !== set.type) return false;
+                if (!category && !area && !languages && !frameworks) return true;
+                const members = mockSignals.filter((signal) => set.signalIds.includes(signal.id));
+                return members.some(
+                    (signal) =>
+                        (!category || signal.category === category) &&
+                        (!area || signal.areas.includes(area)) &&
+                        (!languages ||
+                            signal.languages.includes(languages) ||
+                            (languages !== 'agnostic' && signal.languages.includes('agnostic'))) &&
+                        (!frameworks ||
+                            signal.frameworks.includes(frameworks) ||
+                            (frameworks !== 'agnostic' && signal.frameworks.includes('agnostic'))),
+                );
+            })
             .map((set) => {
                 const members = mockSignals.filter((signal) => set.signalIds.includes(signal.id));
                 const unique = (items: string[]) => [...new Set(items)].sort();
@@ -131,6 +148,7 @@ export const signalHandlers = [
                     slug: set.slug,
                     name: set.name,
                     description: set.description,
+                    type: set.type,
                     signalCount: members.length,
                     categories: unique(members.map((signal) => signal.category)),
                     areas: unique(members.flatMap((signal) => [...signal.areas])),

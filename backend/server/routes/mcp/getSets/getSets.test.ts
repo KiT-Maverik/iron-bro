@@ -17,12 +17,22 @@ test('get_sets is protected by the same service authentication', async () => {
     const response = await supertest(createApp()).post(mcpApiRoutes.getSets).send({});
     assert.equal(response.status, 401);
 });
-test('get_sets cannot accept caller-controlled identity or filtering arguments', async () => {
+test('get_sets cannot accept caller-controlled identity or unknown arguments', async () => {
     const response = await supertest(createApp())
         .post(mcpApiRoutes.getSets)
         .set('x-ironbro-internal-key', key)
         .set('x-ironbro-user-id', userId)
         .send({ userId });
+    assert.equal(response.status, 400);
+    assert.equal(response.body.code, 'INVALID_ARGUMENTS');
+});
+
+test('get_sets rejects unsupported set types before any database query', async () => {
+    const response = await supertest(createApp())
+        .post(mcpApiRoutes.getSets)
+        .set('x-ironbro-internal-key', key)
+        .set('x-ironbro-user-id', userId)
+        .send({ type: 'not-a-real-type' });
     assert.equal(response.status, 400);
     assert.equal(response.body.code, 'INVALID_ARGUMENTS');
 });

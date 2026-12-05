@@ -3,7 +3,8 @@ import { connection } from 'next/server';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { createApiQueryClient } from '@iron-bro/api-hooks/query-client';
 import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
-import { PaginationPage_Schema, PaginationPageSize_Schema } from '@iron-bro/contracts/api';
+import { ListSignalSets_Input_Schema, PaginationPage_Schema, PaginationPageSize_Schema } from '@iron-bro/contracts/api';
+import type { SignalSetDirectoryFilters } from './setTypes';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
 import { PageHeader } from '../_components/PageHeader';
 import { browserMocksEnabled, serverCatalogListOptions } from '../../seo/serverCatalog';
@@ -32,11 +33,29 @@ export default async function SetsPage({ searchParams }: Props) {
             : null;
     const page = parsedPage?.success ? parsedPage.data : 1;
 
-    let listing = <SignalSetsList page={page} pageSize={pageSize} />;
+    const selected = ListSignalSets_Input_Schema.safeParse({
+        limit: pageSize,
+        page,
+        type: typeof params.type === 'string' ? params.type : undefined,
+        category: typeof params.category === 'string' ? params.category : undefined,
+        area: typeof params.area === 'string' ? params.area : undefined,
+        languages: typeof params.languages === 'string' ? params.languages : undefined,
+        frameworks: typeof params.frameworks === 'string' ? params.frameworks : undefined,
+    });
+    const parsed = selected.success ? selected.data : ListSignalSets_Input_Schema.parse({ limit: pageSize, page });
+    const filters: SignalSetDirectoryFilters = {
+        type: parsed.type,
+        category: parsed.category,
+        area: parsed.area,
+        languages: parsed.languages,
+        frameworks: parsed.frameworks,
+    };
+
+    let listing = <SignalSetsList page={page} pageSize={pageSize} filters={filters} />;
     if (!browserMocksEnabled) {
         const queryClient = createApiQueryClient();
         await queryClient.fetchQuery({
-            ...publicQueryOptions.sets(serverCatalogListOptions, { limit: pageSize, page }),
+            ...publicQueryOptions.sets(serverCatalogListOptions, { limit: pageSize, page, ...filters }),
             retry: false,
         });
         listing = <HydrationBoundary state={dehydrate(queryClient)}>{listing}</HydrationBoundary>;
@@ -60,7 +79,9 @@ export default async function SetsPage({ searchParams }: Props) {
                             </>
                         }
                     />
-                    <SignalSetsDirectory>{listing}</SignalSetsDirectory>
+                    <SignalSetsDirectory key={JSON.stringify(filters)} filters={filters} pageSize={pageSize}>
+                        {listing}
+                    </SignalSetsDirectory>
                 </div>
             </main>
             <SiteFooter />

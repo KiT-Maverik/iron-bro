@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { signalSetSlugs, unresolvedSignalSetIds, isSignalSetSlug } from './index.js';
+import { signalSetTypeValues } from '../../shared/db/src/constants/signalSet.constraints.js';
+import { signalSetTypeBySlug } from '../setTypeAssignments.js';
 
 test('registry exactly matches the existing 57 seed modules', () => {
     const dir = dirname(fileURLToPath(import.meta.url));
@@ -48,4 +50,15 @@ test('forbidden seed keys are actually detected by regex guards', () => {
     assert.match(authoredUuid, /\bid\s*:/);
     assert.match(authoredArray, /signalIds\s*:/);
     assert.doesNotMatch("const signalSet = { slug: 'good' }", /\bid\s*:/);
+});
+
+test('every seeded set has one explicit, supported editorial type', () => {
+    assert.deepEqual(Object.keys(signalSetTypeBySlug).sort(), [...signalSetSlugs].sort());
+    for (const slug of signalSetSlugs) {
+        assert.ok(signalSetTypeValues.includes(signalSetTypeBySlug[slug]), slug + ': invalid type');
+    }
+    assert.equal(signalSetTypeBySlug['unclebob-signals'], 'legend');
+    assert.equal(signalSetTypeBySlug['company-openai'], 'ai-providers');
+    assert.equal(signalSetTypeBySlug['source-wcag'], 'standard');
+    assert.equal(signalSetTypeBySlug['clean-code-1e'], 'book');
 });
