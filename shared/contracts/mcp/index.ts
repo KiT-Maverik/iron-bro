@@ -116,6 +116,7 @@ export type { SubmitFeedback_Input, SubmitFeedback_Output } from './submitFeedba
 export {
     ThresholdRule_Schema,
     SetThresholds_Validation_Schema,
+    AppliedThresholds_Schema,
     GetThresholds_Input_Schema,
     GetThresholds_Output_Schema,
     SetThresholds_Input_Schema,
