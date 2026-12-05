@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { benchmarkAreas, benchmarkReportCode, benchmarks, findBenchmark } from '../../../content/benchmarks.content';
+import { benchmarkAreas, benchmarkReportCode, benchmarks, findBenchmark, reportsForBenchmark } from '../../../content/benchmarks.content';
 import { PageHeader } from '../../_components/PageHeader';
 import styles from '../benchmarks.module.css';
 
@@ -26,24 +26,53 @@ export default async function BenchmarkPage({ params }: Props) {
     const benchmark = findBenchmark((await params).type);
     if (!benchmark) notFound();
 
+    const reports = reportsForBenchmark(benchmark);
+    const areas = Object.keys(benchmarkAreas) as (keyof typeof benchmarkAreas)[];
+
     return (
         <>
             <PageHeader title={`IB ${benchmark.name}`} description={benchmark.description} />
-            <section aria-labelledby="specializations-heading">
-                <h2 className={styles.sectionTitle} id="specializations-heading">
-                    Specializations
+            <section aria-labelledby="reports-heading">
+                <h2 className={styles.sectionTitle} id="reports-heading">
+                    Reports
                 </h2>
-                <p className={styles.notice}>Planned benchmark instances. No model results are available yet.</p>
-                <ul className={styles.grid}>
-                    {(Object.keys(benchmarkAreas) as (keyof typeof benchmarkAreas)[]).map((area) => (
-                        <li key={area}>
+                <ul className={styles.reportList}>
+                    {reports.map((report) => (
+                        <li key={report.id}>
                             <article className={styles.instance}>
-                                <h3>{benchmarkReportCode(benchmark, area)} Report</h3>
-                                <p>{benchmarkAreas[area]}</p>
-                                <p>Not published yet.</p>
+                                <div className={styles.reportHeading}>
+                                    <h3>{report.title}</h3>
+                                    <code>{benchmarkReportCode(benchmark, report.area)}</code>
+                                </div>
+                                <p>{benchmarkAreas[report.area]}</p>
+                                <p>{report.description}</p>
+                                <ul className={styles.modelChips} aria-label="Participating models">
+                                    {report.models.map((model) => (
+                                        <li key={model}>{model}</li>
+                                    ))}
+                                </ul>
                             </article>
                         </li>
                     ))}
+                    {areas
+                        .filter((area) => !reports.some((report) => report.area === area))
+                        .map((area) => (
+                            <li key={area}>
+                                <article className={styles.instance}>
+                                    <div className={styles.reportHeading}>
+                                        <h3>{benchmarkAreas[area]} Report</h3>
+                                        <code>{benchmarkReportCode(benchmark, area)}</code>
+                                    </div>
+                                    <p>
+                                        {benchmark.description} This report will cover {benchmarkAreas[area]}.
+                                    </p>
+                                    <p className={styles.reportStatus}>Not published yet.</p>
+                                    <ul className={styles.modelChips} aria-label="Participating models">
+                                        <li>No models announced</li>
+                                    </ul>
+                                </article>
+                            </li>
+                        ))}
                 </ul>
             </section>
             <Link className={styles.back} href="/benchmarks">
