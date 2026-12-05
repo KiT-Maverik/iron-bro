@@ -36,8 +36,8 @@ export function SignalSetAnalytics({ statistics }: { statistics: Statistics }) {
             <section aria-label="Aggregate performance of member signals">
                 <h2 className={styles.performanceHeading}>Member signal performance</h2>
                 <p className={styles.hint}>
-                    Aggregated across all deliveries of the signals in this set, including reviews started outside
-                    this set.
+                    Aggregated across all deliveries of the signals in this set, including reviews started outside this
+                    set.
                 </p>
                 <SignalStatistics
                     statistics={statistics.memberPerformance}
