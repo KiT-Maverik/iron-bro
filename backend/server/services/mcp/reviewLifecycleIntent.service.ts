@@ -29,6 +29,8 @@ export async function decideLifecycleWarning(
         payloadFingerprint: string;
         scopeFingerprint: string;
         affectedCount: number;
+        /** Validated server-generated safe paths only; no withheld values. */
+        scopePaths?: string[];
     },
 ): Promise<WarningDecision> {
     const idempotencyKey = z.uuid().parse(input.idempotencyKey).toLowerCase();
@@ -86,6 +88,7 @@ export async function decideLifecycleWarning(
         payloadFingerprint: input.payloadFingerprint,
         scopeFingerprint: input.scopeFingerprint,
         affectedCount: input.affectedCount,
+        scopePaths: input.scopePaths ?? [],
         state: warned ? 'accepted' : 'warned',
         acceptedAt: warned ? now : null,
     });
