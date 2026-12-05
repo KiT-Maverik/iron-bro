@@ -79,10 +79,13 @@ function appFor(userId: string) {
 }
 
 before(async () => {
-    const users = await db.insert(Users_Table).values([
-        { authIssuer: 'review-first-integration', authSubject: randomUUID() },
-        { authIssuer: 'review-first-integration', authSubject: randomUUID() },
-    ]).returning({ id: Users_Table.id });
+    const users = await db
+        .insert(Users_Table)
+        .values([
+            { authIssuer: 'review-first-integration', authSubject: randomUUID() },
+            { authIssuer: 'review-first-integration', authSubject: randomUUID() },
+        ])
+        .returning({ id: Users_Table.id });
     [freeUser, paidUser] = users.map(({ id }) => id);
     await db.insert(Subscriptions_Table).values({
         userId: paidUser,
@@ -91,32 +94,36 @@ before(async () => {
         status: 'active',
         currentPeriodEnd: new Date(Date.now() + 86_400_000),
     });
-    const signals = await db.insert(Signals_Table).values(
-        Array.from({ length: 12 }, (_, i) => ({
-            slug: `mcp-protocol-integration-${i}-${randomUUID()}`,
-            name: `Review protocol test signal ${i}`,
-            summary: 'A narrow integration fixture for review-first issuance',
-            source: 'human' as const,
-            category: 'CDQ' as const,
-            areas: ['backend'] as const,
-            languages: ['typescript'],
-            problem: 'Verify an integration-only problem',
-            consequences: 'Test consequences',
-            detection: 'Inspect this test fixture',
-            remediation: 'No production changes required',
-            exceptions: 'Only a protocol fixture',
-            reporter: null,
-        })),
-    ).returning({ id: Signals_Table.id });
-    const [set] = await db.insert(SignalSets_Table).values({
-        slug: `mcp-protocol-${randomUUID()}`,
-        name: 'Review-first integration collection',
-        type: 'dynamic',
-    }).returning({ id: SignalSets_Table.id });
+    const signals = await db
+        .insert(Signals_Table)
+        .values(
+            Array.from({ length: 12 }, (_, i) => ({
+                slug: `mcp-protocol-integration-${i}-${randomUUID()}`,
+                name: `Review protocol test signal ${i}`,
+                summary: 'A narrow integration fixture for review-first issuance',
+                source: 'human' as const,
+                category: 'CDQ' as const,
+                areas: ['backend'] as const,
+                languages: ['typescript'],
+                problem: 'Verify an integration-only problem',
+                consequences: 'Test consequences',
+                detection: 'Inspect this test fixture',
+                remediation: 'No production changes required',
+                exceptions: 'Only a protocol fixture',
+                reporter: null,
+            })),
+        )
+        .returning({ id: Signals_Table.id });
+    const [set] = await db
+        .insert(SignalSets_Table)
+        .values({
+            slug: `mcp-protocol-${randomUUID()}`,
+            name: 'Review-first integration collection',
+            type: 'dynamic',
+        })
+        .returning({ id: SignalSets_Table.id });
     setId = set!.id;
-    await db.insert(SignalSetMembers_Table).values(
-        signals.map(({ id }) => ({ setId, signalId: id })),
-    );
+    await db.insert(SignalSetMembers_Table).values(signals.map(({ id }) => ({ setId, signalId: id })));
 });
 
 after(async () => {
@@ -126,7 +133,9 @@ after(async () => {
 test('sequential MCP start, replay, pending recovery and report gate use original request IDs', async () => {
     const app = appFor(freeUser);
     const request = { setId, selectionLimit: 2, batchSize: 10, idempotencyKey: randomUUID() };
-    const invalid = await supertest(app).post(mcpApiRoutes.startReview).send({ ...request, batchSize: 1 });
+    const invalid = await supertest(app)
+        .post(mcpApiRoutes.startReview)
+        .send({ ...request, batchSize: 1 });
     assert.equal(invalid.status, 400);
     const created = await supertest(app).post(mcpApiRoutes.startReview).send(request);
     assert.equal(created.status, 200, JSON.stringify(created.body));
@@ -163,11 +172,13 @@ test('sequential MCP start, replay, pending recovery and report gate use origina
         first.signals?.map((signal) => signal.id),
     );
 
-    const disclosed = await supertest(app).post(mcpApiRoutes.report).send({
-        requestId: first.requestId,
-        projectContext: context,
-        checks: first.signals!.map(({ id }) => skipped(id)),
-    });
+    const disclosed = await supertest(app)
+        .post(mcpApiRoutes.report)
+        .send({
+            requestId: first.requestId,
+            projectContext: context,
+            checks: first.signals!.map(({ id }) => skipped(id)),
+        });
     assert.equal(disclosed.status, 200, JSON.stringify(disclosed.body));
     assert.equal(ReportApi_Response_Schema.parse(disclosed.body).isReported, true);
     const completed = await supertest(app).post(mcpApiRoutes.nextBatch).send(nextIntent);
@@ -182,7 +193,11 @@ test('ten agent distributed start issues nothing and assignment-scoped reads nev
     const app = appFor(paidUser);
     const stranger = appFor(freeUser);
     const request = {
-        setId, selectionLimit: 10, batchSize: 10, parallelAgents: 10, idempotencyKey: randomUUID(),
+        setId,
+        selectionLimit: 10,
+        batchSize: 10,
+        parallelAgents: 10,
+        idempotencyKey: randomUUID(),
     };
     const created = await supertest(app).post(mcpApiRoutes.startReview).send(request);
     assert.equal(created.status, 200, JSON.stringify(created.body));
@@ -193,8 +208,12 @@ test('ten agent distributed start issues nothing and assignment-scoped reads nev
     assert.equal(first.progress.issued, 0);
     assert.equal(first.requestId, undefined);
     assert.equal(first.signals, undefined);
-    assert.equal(first.progress.assignments.every((assignment) =>
-        assignment.status === 'not_started' && assignment.nextBatchAvailable), true);
+    assert.equal(
+        first.progress.assignments.every(
+            (assignment) => assignment.status === 'not_started' && assignment.nextBatchAvailable,
+        ),
+        true,
+    );
     for (const handle of first.assignments) {
         assert.ok(handle.command.includes(first.reviewSessionId));
         assert.ok(handle.command.includes(handle.agentAssignmentId));
@@ -203,8 +222,11 @@ test('ten agent distributed start issues nothing and assignment-scoped reads nev
     assert.equal(JSON.stringify(first.progress).includes('"signalId"'), false);
     assert.equal(JSON.stringify(first.progress).includes('"requestId"'), false);
 
-    const [zero] = await db.select({ count: SignalDeliveries_Table.id }).from(SignalDeliveries_Table)
-        .where(eq(SignalDeliveries_Table.reviewSessionId, first.reviewSessionId)).limit(1);
+    const [zero] = await db
+        .select({ count: SignalDeliveries_Table.id })
+        .from(SignalDeliveries_Table)
+        .where(eq(SignalDeliveries_Table.reviewSessionId, first.reviewSessionId))
+        .limit(1);
     assert.equal(zero, undefined, 'distributed start must not serve any check');
     const replay = await supertest(app).post(mcpApiRoutes.startReview).send(request);
     assert.equal(replay.status, 200);
@@ -222,8 +244,11 @@ test('ten agent distributed start issues nothing and assignment-scoped reads nev
     assert.equal(foreign.status, 404);
 
     const assignment = first.assignments[0]!.agentAssignmentId;
-    const nextIntent = { reviewSessionId: first.reviewSessionId, agentAssignmentId: assignment,
-        idempotencyKey: randomUUID() };
+    const nextIntent = {
+        reviewSessionId: first.reviewSessionId,
+        agentAssignmentId: assignment,
+        idempotencyKey: randomUUID(),
+    };
     const issued = await supertest(app).post(mcpApiRoutes.nextBatch).send(nextIntent);
     assert.equal(issued.status, 200, JSON.stringify(issued.body));
     const delivery = NextBatchApi_Response_Schema.parse(issued.body);
@@ -249,23 +274,33 @@ test('ten agent distributed start issues nothing and assignment-scoped reads nev
     assert.equal(other.status, 200);
     assert.deepEqual(other.body.deliveries, []);
 
-    const reported = await supertest(app).post(mcpApiRoutes.report).send({
-        requestId: delivery.requestId, projectContext: context,
-        checks: [skipped(delivery.signals[0]!.id)],
-    });
+    const reported = await supertest(app)
+        .post(mcpApiRoutes.report)
+        .send({
+            requestId: delivery.requestId,
+            projectContext: context,
+            checks: [skipped(delivery.signals[0]!.id)],
+        });
     assert.equal(reported.status, 200);
-    const terminal = await supertest(app).post(mcpApiRoutes.nextBatch).send({
-        ...nextIntent, idempotencyKey: randomUUID(),
-    });
+    const terminal = await supertest(app)
+        .post(mcpApiRoutes.nextBatch)
+        .send({
+            ...nextIntent,
+            idempotencyKey: randomUUID(),
+        });
     assert.equal(terminal.status, 200);
     assert.equal(terminal.body.status, 'complete');
 
     const closed = await supertest(app).post(mcpApiRoutes.closeReview).send({
-        reviewSessionId: first.reviewSessionId, idempotencyKey: randomUUID(),
+        reviewSessionId: first.reviewSessionId,
+        idempotencyKey: randomUUID(),
     });
     assert.equal(closed.status, 200, JSON.stringify(closed.body));
     assert.equal(closed.body.review.status, 'cancelled');
-    const [penalty] = await db.select().from(ContributionRestrictions_Table)
-        .where(eq(ContributionRestrictions_Table.userId, paidUser)).limit(1);
+    const [penalty] = await db
+        .select()
+        .from(ContributionRestrictions_Table)
+        .where(eq(ContributionRestrictions_Table.userId, paidUser))
+        .limit(1);
     assert.equal(penalty, undefined, 'unused assignments cannot impose a contribution penalty');
 });
