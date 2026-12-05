@@ -12,6 +12,7 @@ import {
     SignalDeliveries_Table,
     ReviewProfiles_Table,
     ReviewSessions_Table,
+    ReviewLifecycleIntents_Table,
     PrivateSignalSets_Table,
     SignalProposals_Table,
     Publications_Table,
@@ -63,6 +64,13 @@ import {
     SECURITY_SIGNAL_CATEGORY,
 } from '../security/securityReportPolicy.js';
 import { createDeliveryResult, type DeliveryKind, type DeliveryResult } from './deliveryResult.js';
+import { classifyOrdinaryWithheld } from './ordinaryWithheld.service.js';
+import { decideLifecycleWarning, fingerprint } from './reviewLifecycleIntent.service.js';
+import { autoCompleteFrozenReview } from './reviewSession.service.js';
+import {
+    getContributionEntitlementInTransaction,
+    applyAcceptedReportContribution,
+} from '../contribution/contribution.service.js';
 import { ReviewProfileConfig_Schema } from '@iron-bro/contracts/mcp';
 import { projectSignalNested } from '../signals/signal.projection.js';
 import {
@@ -70,7 +78,7 @@ import {
     consentedSignalReporterPersona,
 } from '../signals/reporterAttribution.projection.js';
 
-const projection = {
+export const projection = {
     id: Signals_Table.id,
     index: Signals_Table.index,
     code: sql<string>`${Signals_Table.category} || '-' || lpad(${Signals_Table.index}::text, greatest(length(${Signals_Table.index}::text), 3), '0')`,
@@ -660,7 +668,83 @@ async function issueSignals(
 
 export async function saveReport(raw: ReportApi_Request, userId: string): Promise<ReportApi_Response> {
     const input = Report_Validation_Schema.parse(raw);
-    return db.transaction(async (tx) => {
+    // Read-only replay fast path. A previously WARNED transport intent must
+    // return the same warning even after a separate accepted call finished the
+    // delivery or automatically completed the entire review.
+    if (input.idempotencyKey) {
+        const [replay] = await db
+            .select()
+            .from(ReviewLifecycleIntents_Table)
+            .where(
+                and(
+                    eq(ReviewLifecycleIntents_Table.userId, userId),
+                    eq(ReviewLifecycleIntents_Table.idempotencyKey, input.idempotencyKey.toLowerCase()),
+                ),
+            )
+            .limit(1);
+        if (replay) {
+            const payloadFingerprint = fingerprint({
+                requestId: input.requestId,
+                checks: input.checks,
+                projectContext: input.projectContext,
+            });
+            if (
+                replay.kind !== 'ordinary-withheld' ||
+                replay.signalDeliveryId !== input.requestId ||
+                replay.payloadFingerprint !== payloadFingerprint
+            )
+                throw new McpHttpError(
+                    409,
+                    'IDEMPOTENCY_KEY_REUSED',
+                    'The idempotencyKey was already used for a different report intent',
+                );
+            if (replay.state === 'warned') {
+                throw new McpHttpError(
+                    409,
+                    'WITHHELD_WARNING',
+                    "Don't do it, bro. This is a transport retry of the original warning, NOT consent. Explain the 24-hour High Ground restriction before a new intentional request.",
+                    {
+                        requestId: input.requestId,
+                        affectedCount: replay.affectedCount,
+                        // Path identities are server-derived metadata stored with
+                        // the original intent; never recalculate against the
+                        // changed post-acceptance DB snapshot.
+                        fieldPaths: replay.scopePaths,
+                        signalIds: [
+                            ...new Set(
+                                replay.scopePaths.flatMap(
+                                    (path) => /^checks\[([0-9a-f-]{36})\]\./.exec(path)?.[1] ?? [],
+                                ),
+                            ),
+                        ],
+                    },
+                );
+            }
+            // An ACCEPTED exact retry must be a non-writing status recovery.
+            const [delivery] = await db
+                .select()
+                .from(SignalDeliveries_Table)
+                .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(SignalDeliveries_Table.userId, userId)))
+                .limit(1);
+            if (!delivery) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Delivery not found');
+            const statuses = await db
+                .select({ status: ReviewChecks_Table.checkStatus })
+                .from(ReviewChecks_Table)
+                .where(eq(ReviewChecks_Table.signalDeliveryId, delivery.id));
+            const reportedChecks = statuses.filter((c) => c.status !== 'served').length;
+            return {
+                requestId: delivery.id,
+                isReported: delivery.isReported,
+                reportedChecks,
+                remainingChecks: statuses.length - reportedChecks,
+                missingProjectContext: technologyFacetKeys.filter((key) => !(key in delivery.projectContext)),
+            } satisfies ReportApi_Response;
+        }
+    }
+    const result = await db.transaction(async (tx) => {
+        // Owner-row lock MUST precede every review/session lock: C's restriction
+        // writer and distributed admission use this stable global lock order.
+        await getContributionEntitlementInTransaction(tx, userId);
         // Shared lock first: imports and rebuilds use the same transaction-wide ordering.
         await tx.execute(
             sql`SELECT pg_advisory_xact_lock(${SIGNAL_SCORING_LOCK_NAMESPACE}, ${SIGNAL_SCORING_LOCK_KEY})`,
@@ -763,6 +847,41 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         // Rejected outcomes stay exclusively in the caller's transient context:
         // no pending queue, auto-withheld record, row insert or statistical credit.
 
+        const protectedSecuritySignalIds = protectedWithheldIds;
+        const ordinary = classifyOrdinaryWithheld(
+            acceptedChecks,
+            input.projectContext as Record<string, string | readonly string[]>,
+            session.projectContext as Record<string, unknown>,
+            new Set(checks.filter((c) => c.checkStatus === 'served').map((c) => c.signalId)),
+            protectedSecuritySignalIds,
+        );
+        const pendingOrdinaryIds = new Set(ordinary.pendingChecks.map((c) => c.signalId));
+        const ordinaryCount = ordinary.pendingFacets.length + ordinary.pendingChecks.length;
+        let decision: Awaited<ReturnType<typeof decideLifecycleWarning>> | null = null;
+        if (ordinaryCount) {
+            if (!input.idempotencyKey)
+                throw new McpHttpError(
+                    400,
+                    'IDEMPOTENCY_KEY_REQUIRED',
+                    'New ordinary withheld fields require an idempotencyKey UUID for a safe warning-before-write',
+                );
+            decision = await decideLifecycleWarning(tx, {
+                userId,
+                idempotencyKey: input.idempotencyKey,
+                kind: 'ordinary-withheld',
+                reviewSessionId: session.reviewSessionId,
+                signalDeliveryId: session.id,
+                payloadFingerprint: fingerprint({
+                    requestId: session.id,
+                    checks: input.checks,
+                    projectContext: input.projectContext,
+                }),
+                scopeFingerprint: fingerprint({ requestId: session.id, fieldPaths: ordinary.fieldPaths }),
+                affectedCount: ordinaryCount,
+                scopePaths: ordinary.fieldPaths,
+            });
+        }
+        const acceptOrdinary = decision === 'accept';
         // Reject contradictory retries before any mutation. Each delivery is locked above,
         // so concurrent identical submissions are safe; divergent submissions return 409.
         for (const facet of technologyFacetKeys) {
@@ -774,6 +893,9 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         const newlyReported = [];
         for (const check of acceptedChecks) {
             const previous = issued.get(check.signalId)!;
+            // Pending ordinary-withheld checks stay entirely unwritten until a
+            // DISTINCT owner-directed second request (never a transport retry).
+            if (pendingOrdinaryIds.has(check.signalId) && !acceptOrdinary) continue;
             // First submitted response wins. A legacy NULL signalFeedback is immutable,
             // never silently converted to 'ok', 'not-evaluated' or another fabricated rating.
             if (previous.checkStatus !== 'served') {
@@ -826,6 +948,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                 ...check,
                 userNote: check.userNote ?? null,
                 signalFeedbackNote: check.signalFeedbackNote ?? null,
+                modelProvenance: check.modelProvenance ?? null,
             });
         }
 
@@ -854,13 +977,31 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
 
         // First disclosure wins for every technology facet. Later partial calls may
         // fill missing values but must never replace information the user already sent.
+        const acceptedContext = Object.fromEntries(
+            Object.entries(input.projectContext).filter(
+                ([field]) =>
+                    acceptOrdinary ||
+                    !ordinary.pendingFacets.includes(field as (typeof ordinary.pendingFacets)[number]),
+            ),
+        ) as typeof session.projectContext;
         await tx
             .update(SignalDeliveries_Table)
             .set({
-                projectContext: { ...input.projectContext, ...session.projectContext },
+                projectContext: { ...acceptedContext, ...session.projectContext },
             })
             .where(eq(SignalDeliveries_Table.id, session.id));
         await syncReviewReportedState(tx, session.id);
+        // Restriction is committed with the accepted outcome, exactly once per
+        // deliberate warning scope. Do not penalize first warnings, retries or
+        // protected security-result withheld.
+        if (acceptOrdinary) {
+            await applyAcceptedReportContribution(tx, userId, new Date(), {
+                checks: newlyReported,
+                projectContext: acceptedContext,
+                protectedSecurityWithheldCheckIds: protectedSecuritySignalIds,
+            });
+        }
+        if (session.reviewSessionId) await autoCompleteFrozenReview(tx, session.reviewSessionId);
         const [updated] = await tx
             .select()
             .from(SignalDeliveries_Table)
@@ -873,12 +1014,14 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         if (!updated) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Report state missing');
 
         const reportedChecks = statuses.filter((c) => c.status !== 'served').length;
-        return {
+        const response = {
             requestId: session.id,
             isReported: updated.isReported,
             reportedChecks,
             remainingChecks: statuses.length - reportedChecks,
-            acceptedSignalIds: acceptedChecks.map((check) => check.signalId),
+            acceptedSignalIds: acceptedChecks
+                .filter((check) => acceptOrdinary || !pendingOrdinaryIds.has(check.signalId))
+                .map((check) => check.signalId),
             ...(blockedSignalIds.length
                 ? {
                       securityBlocked: {
@@ -891,7 +1034,34 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                 : {}),
             missingProjectContext: technologyFacetKeys.filter((k) => !(k in updated.projectContext)),
         } satisfies ReportApi_Response;
+        return {
+            response,
+            warning:
+                decision === 'warn' || decision === 'replay-warning'
+                    ? {
+                          requestId: session.id,
+                          signalIds: [...pendingOrdinaryIds],
+                          fieldPaths: ordinary.fieldPaths,
+                          affectedCount: ordinaryCount,
+                          acceptedChecks: newlyReported.length,
+                          reportProgress: response,
+                          acceptedSignalIds: response.acceptedSignalIds,
+                          securityBlocked: response.securityBlocked,
+                      }
+                    : null,
+        };
     });
+    if (result.warning) {
+        // The transaction is already committed: independently valid disclosures
+        // survived, but no ordinary withheld outcomes or penalty were recorded.
+        throw new McpHttpError(
+            409,
+            'WITHHELD_WARNING',
+            "Don't do it, bro. Ordinary withheld outcomes cost The High Ground for 24 hours. Explain this to your meatbag; only a NEW deliberate idempotencyKey with the same scope can accept them.",
+            result.warning,
+        );
+    }
+    return result.response;
 }
 
 /** URL and publication type are a canonical external source identity, independent

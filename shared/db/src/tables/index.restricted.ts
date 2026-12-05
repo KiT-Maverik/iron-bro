@@ -38,3 +38,5 @@ export { signalSetScoreAverages } from '../scoring/signalSetScoreAverages.js';
 export { ThresholdPolicies_Table, ThresholdRules_Table } from './thresholdPolicy.table';
 
 export { ContributionRestrictions_Table } from './contributionRestriction.table';
+
+export { ReviewLifecycleIntents_Table } from './reviewLifecycleIntent.table';

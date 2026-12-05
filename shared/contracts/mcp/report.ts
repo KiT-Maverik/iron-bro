@@ -47,6 +47,12 @@ export const ReportCheck_Schema = z
 
 export const Report_Input_Schema = z
     .object({
+        idempotencyKey: z
+            .uuid()
+            .optional()
+            .describe(
+                'Stable request retry key, mandatory for newly proposed ordinary withheld values. Use a new key only after explaining a warning to the owner.',
+            ),
         requestId: ReviewReport_Schema.shape.requestId.describe(
             'UUID from a previous signal delivery that belongs to the authenticated user; never invent it.',
         ),
@@ -73,7 +79,9 @@ export const Report_Input_Schema = z
     );
 
 /** Canonical runtime validator enforcing DB-authored report cross-field rules. */
-export const Report_Validation_Schema = ReviewReport_Schema;
+export const Report_Validation_Schema = ReviewReport_Schema.safeExtend({
+    idempotencyKey: z.uuid().optional(),
+});
 
 export const Report_Output_Schema = z
     .object({
