@@ -83,20 +83,23 @@ before(async () => {
         .returning({ id: Users_Table.id });
     users.push(...owners.map((x) => x.id));
     const suffix = randomUUID().replaceAll('-', '');
-    const [ordinary] = await db.insert(Signals_Table).values({
-        slug: 'lifecycle-ordinary-' + suffix,
-        name: 'Ordinary lifecycle fixture',
-        summary: 'Ordinary check',
-        source: 'human',
-        category: 'CDQ',
-        areas: ['backend'],
-        problem: 'A test problem',
-        consequences: 'A test consequence',
-        detection: 'A test detection',
-        remediation: 'A test remediation',
-        exceptions: 'A test exception',
-        reporter: null,
-    }).returning({ id: Signals_Table.id });
+    const [ordinary] = await db
+        .insert(Signals_Table)
+        .values({
+            slug: 'lifecycle-ordinary-' + suffix,
+            name: 'Ordinary lifecycle fixture',
+            summary: 'Ordinary check',
+            source: 'human',
+            category: 'CDQ',
+            areas: ['backend'],
+            problem: 'A test problem',
+            consequences: 'A test consequence',
+            detection: 'A test detection',
+            remediation: 'A test remediation',
+            exceptions: 'A test exception',
+            reporter: null,
+        })
+        .returning({ id: Signals_Table.id });
     ordinaryId = ordinary!.id;
 });
 
@@ -222,19 +225,36 @@ test('independent signal-document feedback withholding requires two deliberate i
     const { receipt } = await issue(owner, ordinaryId);
     const key = randomUUID();
     const feedbackWithheld = { ...skipped(ordinaryId), signalFeedback: 'withheld' as const };
-    await assert.rejects(saveReport({
-        requestId: receipt.requestId, idempotencyKey: key,
-        checks: [feedbackWithheld], projectContext: context,
-    }, owner), isWarning('WITHHELD_WARNING'));
-    const [served] = await db.select().from(ReviewChecks_Table)
+    await assert.rejects(
+        saveReport(
+            {
+                requestId: receipt.requestId,
+                idempotencyKey: key,
+                checks: [feedbackWithheld],
+                projectContext: context,
+            },
+            owner,
+        ),
+        isWarning('WITHHELD_WARNING'),
+    );
+    const [served] = await db
+        .select()
+        .from(ReviewChecks_Table)
         .where(eq(ReviewChecks_Table.signalDeliveryId, receipt.requestId));
     assert.equal(served?.checkStatus, 'served');
-    const completed = await saveReport({
-        requestId: receipt.requestId, idempotencyKey: randomUUID(),
-        checks: [feedbackWithheld], projectContext: context,
-    }, owner);
+    const completed = await saveReport(
+        {
+            requestId: receipt.requestId,
+            idempotencyKey: randomUUID(),
+            checks: [feedbackWithheld],
+            projectContext: context,
+        },
+        owner,
+    );
     assert.equal(completed.isReported, true);
-    const [restriction] = await db.select().from(ContributionRestrictions_Table)
+    const [restriction] = await db
+        .select()
+        .from(ContributionRestrictions_Table)
         .where(eq(ContributionRestrictions_Table.userId, owner));
     assert.ok(restriction);
 });

@@ -68,8 +68,7 @@ async function saveReport(input: Parameters<typeof persistReport>[0], userId: st
         // These are pre-F compatibility assertions, not contribution-policy
         // acceptance tests. Don't let one withheld fixture block later unrelated
         // distributed-review tests that reuse the same simulated account.
-        await db.delete(ContributionRestrictions_Table)
-            .where(eq(ContributionRestrictions_Table.userId, userId));
+        await db.delete(ContributionRestrictions_Table).where(eq(ContributionRestrictions_Table.userId, userId));
         return accepted;
     }
 }
@@ -994,7 +993,12 @@ test('real MCP HTTP operations and idempotent replays satisfy all four canonical
         signalFeedback: 'not-evaluated' as const,
     });
     const disclosedContext = {
-        languages: [], frameworks: [], runtimes: [], ecosystems: [], tools: [], agentEnvironments: [],
+        languages: [],
+        frameworks: [],
+        runtimes: [],
+        ecosystems: [],
+        tools: [],
+        agentEnvironments: [],
     };
     const reportWire = {
         requestId: firstFree.body.requestId,

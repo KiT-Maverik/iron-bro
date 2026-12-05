@@ -6,22 +6,27 @@ const signalId = '00000000-0000-4000-8000-000000000001';
 const protectedChecks = new Set([signalId]);
 const pending = new Set([signalId]);
 const withheldResult = {
-    signalId, checkStatus: 'withheld',
-    finding: 'withheld', userVerdict: 'withheld', fixStatus: 'withheld',
+    signalId,
+    checkStatus: 'withheld',
+    finding: 'withheld',
+    userVerdict: 'withheld',
+    fixStatus: 'withheld',
     signalFeedback: 'ok',
 };
 
 test('protected security outcome is exempt only for its result placeholders', () => {
-    const ordinary = classifyOrdinaryWithheld(
-        [withheldResult], {}, {}, pending, protectedChecks,
-    );
+    const ordinary = classifyOrdinaryWithheld([withheldResult], {}, {}, pending, protectedChecks);
     assert.deepEqual(ordinary.fieldPaths, []);
     assert.equal(ordinary.pendingChecks.length, 0);
 });
 
 test('signal feedback withheld remains ordinary even for protected security result', () => {
     const ordinary = classifyOrdinaryWithheld(
-        [{ ...withheldResult, signalFeedback: 'withheld' }], {}, {}, pending, protectedChecks,
+        [{ ...withheldResult, signalFeedback: 'withheld' }],
+        {},
+        {},
+        pending,
+        protectedChecks,
     );
     assert.deepEqual(ordinary.fieldPaths, ['checks[' + signalId + '].signalFeedback']);
     assert.equal(ordinary.pendingChecks.length, 1);

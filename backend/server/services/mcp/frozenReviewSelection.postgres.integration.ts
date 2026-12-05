@@ -45,8 +45,7 @@ async function saveReport(input: Parameters<typeof persistReport>[0], userId: st
         // These are pre-F compatibility assertions, not contribution-policy
         // acceptance tests. Don't let one withheld fixture block later unrelated
         // distributed-review tests that reuse the same simulated account.
-        await db.delete(ContributionRestrictions_Table)
-            .where(eq(ContributionRestrictions_Table.userId, userId));
+        await db.delete(ContributionRestrictions_Table).where(eq(ContributionRestrictions_Table.userId, userId));
         return accepted;
     }
 }
