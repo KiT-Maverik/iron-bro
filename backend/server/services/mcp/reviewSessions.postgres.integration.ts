@@ -900,9 +900,12 @@ test('persisted signal and set scores update on first report and survive histori
         exceptions: 'Test exceptions',
         reporter: null,
     });
-    const [first, second] = await db.insert(Signals_Table).values([scoreSignal('a'), scoreSignal('b')]).returning({
-        id: Signals_Table.id,
-    });
+    const [first, second] = await db
+        .insert(Signals_Table)
+        .values([scoreSignal('a'), scoreSignal('b')])
+        .returning({
+            id: Signals_Table.id,
+        });
     assert.ok(first && second);
     const [set] = await db
         .insert(SignalSets_Table)
@@ -914,11 +917,7 @@ test('persisted signal and set scores update on first report and survive histori
         { setId: set.id, signalId: second.id },
     ]);
 
-    const delivery = await deliverSignals(
-        { setId: set.id, idempotencyKey: randomUUID(), size: 2 },
-        account.id,
-        true,
-    );
+    const delivery = await deliverSignals({ setId: set.id, idempotencyKey: randomUUID(), size: 2 }, account.id, true);
     assert.deepEqual(new Set(delivery.signals.map((signal) => signal.id)), new Set([first.id, second.id]));
     const report = {
         requestId: delivery.requestId,
@@ -940,11 +939,20 @@ test('persisted signal and set scores update on first report and survive histori
     // The first response is +5, not +7; a withheld response remains unscored.
     const getScores = async () => ({
         signals: await db
-            .select({ id: Signals_Table.id, weight: Signals_Table.weight, rating: Signals_Table.rating, score: Signals_Table.performanceScore })
+            .select({
+                id: Signals_Table.id,
+                weight: Signals_Table.weight,
+                rating: Signals_Table.rating,
+                score: Signals_Table.performanceScore,
+            })
             .from(Signals_Table)
             .where(eq(Signals_Table.id, first.id)),
         sets: await db
-            .select({ weight: SignalSets_Table.weight, rating: SignalSets_Table.rating, score: SignalSets_Table.performanceScore })
+            .select({
+                weight: SignalSets_Table.weight,
+                rating: SignalSets_Table.rating,
+                score: SignalSets_Table.performanceScore,
+            })
             .from(SignalSets_Table)
             .where(eq(SignalSets_Table.id, set.id)),
     });
