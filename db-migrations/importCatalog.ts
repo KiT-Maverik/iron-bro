@@ -8,6 +8,7 @@ import { PublicationSeed_Schema } from '../shared/db/src/schemas/publication.sch
 import { publicationSeeds } from './publications/index.js';
 import { SignalSets_Table } from '../shared/db/src/tables/signalSet.table.js';
 import { SignalSetMembers_Table } from '../shared/db/src/tables/signalSetMember.table.js';
+import { signalSetScoreAverages } from '../shared/db/src/scoring/signalSetScoreAverages.js';
 import { SignalAuthoring_Schema } from '../shared/db/src/schemas/signalAuthoring.schema.js';
 import type { BookSeed, SignalSetSeed } from './types.js';
 import { isSignalSetSlug, signalSetSlugs, type SignalSetSlug } from './signal-sets/index.js';
@@ -252,6 +253,9 @@ export async function importReviewedCatalogWithIds(
             signalIds.set(reviewed.signal.slug, id);
         }
         await refreshUncleBobAggregate(tx, ids);
+        // Membership is replaced in this import. Scores must reflect the new
+        // complete unique membership, including removed and unreviewed signals.
+        await tx.update(SignalSets_Table).set(signalSetScoreAverages());
         return { setIds: ids, signalIds };
     });
 }

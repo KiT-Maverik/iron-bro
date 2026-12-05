@@ -37,6 +37,7 @@ import { AddSignal_Validation_Schema, Report_Validation_Schema, type McpSignalQu
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { collectDeliveryIncrements, collectStatisticIncrements, selectUnreportedChecks } from './report-statistics.js';
+import { lockReportedScoreRows, updateReportedScores } from './signalScoring.service.js';
 import { createSignalPage, readSignalCursor } from './signalCursor.js';
 import { resolveSignalFilters, type ReviewProfileFilters } from './resolveSignalFilters.js';
 import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.service.js';
@@ -658,6 +659,9 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         }
 
         if (session.reviewSessionId) await recordReviewReport(tx, session.reviewSessionId, newlyReported);
+        // Lock affected public sets, then signals, before changing aggregates.
+        // Distinct deliveries can report the same signal concurrently.
+        const scoreLocks = await lockReportedScoreRows(tx, newlyReported);
         const increments = collectStatisticIncrements(newlyReported);
         if (increments.length) {
             // Every counted check transitions served -> reported once. Updates are serialized
@@ -674,6 +678,8 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                     set: { count: sql`${SignalStatistics_Table.count} + excluded.count` },
                 });
         }
+
+        await updateReportedScores(tx, newlyReported, scoreLocks);
 
         // First disclosure wins for every facet and company too. Later partial calls may
         // fill missing values but must never replace information the user already sent.
