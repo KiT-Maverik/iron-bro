@@ -34,7 +34,11 @@ export async function listReviewProfileSignals(
             async (tx) => {
                 const verifySavedProfileAccess = () => {
                     if (!access.capabilities['signals:use-saved-profile'])
-                        throw new McpHttpError(403, 'CONTRIBUTION_RESTRICTED', 'Saved-profile selection is temporarily restricted');
+                        throw new McpHttpError(
+                            403,
+                            'CONTRIBUTION_RESTRICTED',
+                            'Saved-profile selection is temporarily restricted',
+                        );
                 };
 
                 let savedProfile: typeof ReviewProfiles_Table.$inferSelect | undefined;
