@@ -1,72 +1,50 @@
-import { getReviewSignals, getReviewSession, completeReviewSession } from '@iron-bro/api/mcp';
+import { startReview, nextBatch, getCurrentReviewSession, getPendingSignals, closeReview, getReviewSession } from '@iron-bro/api/mcp';
 import { MCP_TOOL_DEFINITIONS } from '@iron-bro/contracts/mcp';
 import type {
-    GetReviewSignals_Input,
-    GetReviewSession_Input,
-    CompleteReviewSession_Input,
+    StartReview_Input, NextBatch_Input, GetPendingSignals_Input, CloseReview_Input, GetReviewSession_Input,
 } from '@iron-bro/contracts/mcp';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { mcpToolFailure, mcpToolSuccess, requireMcpApiContext, type McpInvocationContext } from '../toolTransport';
-export async function handleGetReviewSignals(input: GetReviewSignals_Input, ctx?: McpInvocationContext) {
-    try {
-        return mcpToolSuccess(await getReviewSignals(input, requireMcpApiContext(ctx)));
-    } catch (error) {
-        return mcpToolFailure(error);
-    }
+
+const invoke = async <T>(action: () => Promise<T>) => {
+    try { return mcpToolSuccess(await action()); }
+    catch (error) { return mcpToolFailure(error); }
+};
+
+export const handleStartReview = (input: StartReview_Input, ctx?: McpInvocationContext) =>
+    invoke(() => startReview(input, requireMcpApiContext(ctx)));
+export const handleNextBatch = (input: NextBatch_Input, ctx?: McpInvocationContext) =>
+    invoke(() => nextBatch(input, requireMcpApiContext(ctx)));
+export const handleGetCurrentReviewSession = (_input: Record<string, never>, ctx?: McpInvocationContext) =>
+    invoke(() => getCurrentReviewSession(requireMcpApiContext(ctx)));
+export const handleGetPendingSignals = (input: GetPendingSignals_Input, ctx?: McpInvocationContext) =>
+    invoke(() => getPendingSignals(input, requireMcpApiContext(ctx)));
+export const handleCloseReview = (input: CloseReview_Input, ctx?: McpInvocationContext) =>
+    invoke(() => closeReview(input, requireMcpApiContext(ctx)));
+export const handleGetReviewSession = (input: GetReviewSession_Input, ctx?: McpInvocationContext) =>
+    invoke(() => getReviewSession(input, requireMcpApiContext(ctx)));
+
+export function registerStartReview(server: McpServer) {
+    const tool = MCP_TOOL_DEFINITIONS.start_review;
+    server.registerTool(tool.name, tool, (input, ctx) => handleStartReview(input, ctx));
 }
-export async function handleGetReviewSession(input: GetReviewSession_Input, ctx?: McpInvocationContext) {
-    try {
-        return mcpToolSuccess(await getReviewSession(input, requireMcpApiContext(ctx)));
-    } catch (error) {
-        return mcpToolFailure(error);
-    }
+export function registerNextBatch(server: McpServer) {
+    const tool = MCP_TOOL_DEFINITIONS.next_batch;
+    server.registerTool(tool.name, tool, (input, ctx) => handleNextBatch(input, ctx));
 }
-export async function handleCompleteReviewSession(input: CompleteReviewSession_Input, ctx?: McpInvocationContext) {
-    try {
-        return mcpToolSuccess(await completeReviewSession(input, requireMcpApiContext(ctx)));
-    } catch (error) {
-        return mcpToolFailure(error);
-    }
+export function registerGetCurrentReviewSession(server: McpServer) {
+    const tool = MCP_TOOL_DEFINITIONS.get_current_review_session;
+    server.registerTool(tool.name, tool, (input, ctx) => handleGetCurrentReviewSession(input, ctx));
 }
-export function registerGetReviewSignals(server: McpServer): void {
-    const tool = MCP_TOOL_DEFINITIONS.get_review_signals;
-    server.registerTool(
-        tool.name,
-        {
-            title: tool.title,
-            description: tool.description,
-            inputSchema: tool.inputSchema,
-            outputSchema: tool.outputSchema,
-            annotations: tool.annotations,
-        },
-        (input, ctx) => handleGetReviewSignals(input, ctx),
-    );
+export function registerGetPendingSignals(server: McpServer) {
+    const tool = MCP_TOOL_DEFINITIONS.get_pending_signals;
+    server.registerTool(tool.name, tool, (input, ctx) => handleGetPendingSignals(input, ctx));
 }
-export function registerGetReviewSession(server: McpServer): void {
+export function registerCloseReview(server: McpServer) {
+    const tool = MCP_TOOL_DEFINITIONS.close_review;
+    server.registerTool(tool.name, tool, (input, ctx) => handleCloseReview(input, ctx));
+}
+export function registerGetReviewSession(server: McpServer) {
     const tool = MCP_TOOL_DEFINITIONS.get_review_session;
-    server.registerTool(
-        tool.name,
-        {
-            title: tool.title,
-            description: tool.description,
-            inputSchema: tool.inputSchema,
-            outputSchema: tool.outputSchema,
-            annotations: tool.annotations,
-        },
-        (input, ctx) => handleGetReviewSession(input, ctx),
-    );
-}
-export function registerCompleteReviewSession(server: McpServer): void {
-    const tool = MCP_TOOL_DEFINITIONS.complete_review_session;
-    server.registerTool(
-        tool.name,
-        {
-            title: tool.title,
-            description: tool.description,
-            inputSchema: tool.inputSchema,
-            outputSchema: tool.outputSchema,
-            annotations: tool.annotations,
-        },
-        (input, ctx) => handleCompleteReviewSession(input, ctx),
-    );
+    server.registerTool(tool.name, tool, (input, ctx) => handleGetReviewSession(input, ctx));
 }
