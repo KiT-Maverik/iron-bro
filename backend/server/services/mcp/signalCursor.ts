@@ -16,7 +16,7 @@ export function signalFilterHash(input: FilterFingerprintInput): string {
         return [key, Array.isArray(value) ? uniqueSorted(value) : []] as const;
     });
     const filters = {
-        signalId: input.signalId ?? null,
+        ...(input.signalId ? { signalId: input.signalId } : {}),
         category: input.category ?? null,
         area: input.area ?? null,
         setId: input.setId ?? null,

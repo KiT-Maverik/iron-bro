@@ -5,10 +5,12 @@ import { useState } from 'react';
 import type { PublicSignal } from '@iron-bro/contracts/api';
 import { useListBooks } from '@iron-bro/api-hooks/endpoints/visitor';
 import { useGetSignal } from '@iron-bro/api-hooks/endpoints/visitor/signals';
+import { PageHeader } from '../../_components/PageHeader';
 import { Tab, TabPanel } from '../../_components/TabPanel';
 import { categoryLabel, areaLabel } from '../_utils/categoryLabel';
 import { SignalStatistics } from './SignalStatistics';
 import { signalsPageContent as copy } from '../../../content/signals.content';
+import { buildSignalReviewPrompt } from '../../../content/signalReviewPrompt';
 import styles from '../signals.module.css';
 
 type Props = { signalSlug: string; backQuery?: string };
@@ -137,12 +139,26 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
 
     return (
         <article className={styles.detailPage}>
-            <header className={styles.detailHeader}>
-                <h1>
-                    <span className={styles.detailCode}>{signal.code}:</span> {signal.name}
-                </h1>
-                <p className={styles.detailSummary}>{signal.summary}</p>
-            </header>
+            <PageHeader
+                className={styles.detailHeader}
+                title={
+                    <>
+                        <span className={styles.detailCode}>{signal.code}:</span> {signal.name}
+                    </>
+                }
+                description={signal.summary}
+                descriptionClassName={styles.detailSummary}
+                showPrompt
+                promptText={buildSignalReviewPrompt(signal)}
+                promptLabels={{
+                    copyButton: 'Copy prompt',
+                    noteLine1: 'Want to check your codebase?',
+                    noteLine2: 'Copy this prompt for your agent.',
+                    previewTitle: 'Review your code against this signal',
+                    previewDescription: 'Send this prompt to your coding agent to investigate this exact Iron Bro signal.',
+                    promptTextLabel: 'Single-signal review prompt text',
+                }}
+            />
             <TabPanel<SignalTab>
                 value={tab}
                 onChange={setTab}
