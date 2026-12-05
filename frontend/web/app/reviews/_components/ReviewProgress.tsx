@@ -38,12 +38,22 @@ export function ReviewProgress({ progress }: { progress: WebReviewProgress }) {
                             ['Not yet issued', progress.notIssued],
                         ] as const
                     ).map(([title, value]) => (
-                        <div key={title}><strong>{value}</strong><span>{title}</span></div>
+                        <div key={title}>
+                            <strong>{value}</strong>
+                            <span>{title}</span>
+                        </div>
                     ))}
                 </div>
             )}
             <p className={progress.status === 'cancelled' ? styles.warning : styles.hint}>
-                <strong>{progress.status === 'completed' ? 'Completed' : progress.status === 'cancelled' ? 'Early closed' : 'In progress'}:</strong>{' '}
+                <strong>
+                    {progress.status === 'completed'
+                        ? 'Completed'
+                        : progress.status === 'cancelled'
+                          ? 'Early closed'
+                          : 'In progress'}
+                    :
+                </strong>{' '}
                 {lastState}
             </p>
             <p className={styles.hint}>
@@ -52,27 +62,42 @@ export function ReviewProgress({ progress }: { progress: WebReviewProgress }) {
             </p>
             <h3>Current batch</h3>
             <p className={styles.hint}>
-                {progress.status !== 'open' ? 'No active batch; this review is closed.' :
-                    isDistributed ? 'Each assignment advances through its own report-gated batches; see each agent below.' :
-                        progress.pending > 0 ? `${progress.pending} issued checks are still waiting for their report.` :
-                            progress.notIssued > 0 ? 'The next sequential batch can now be requested.' :
-                                'All selected positions were issued; the final report is required.'}
+                {progress.status !== 'open'
+                    ? 'No active batch; this review is closed.'
+                    : isDistributed
+                      ? 'Each assignment advances through its own report-gated batches; see each agent below.'
+                      : progress.pending > 0
+                        ? `${progress.pending} issued checks are still waiting for their report.`
+                        : progress.notIssued > 0
+                          ? 'The next sequential batch can now be requested.'
+                          : 'All selected positions were issued; the final report is required.'}
             </p>
-            <p className={styles.hint}>Batch size: {progress.batchSize} checks per delivery, not per agent&apos;s total share.</p>
+            <p className={styles.hint}>
+                Batch size: {progress.batchSize} checks per delivery, not per agent&apos;s total share.
+            </p>
             {isDistributed && (
                 <>
                     <h3>Agent assignments ({progress.assignments.length})</h3>
                     <div className={styles.assignmentGrid}>
                         {progress.assignments.map((assignment) => (
                             <article className={styles.assignmentCard} key={assignment.agentAssignmentId}>
-                                <h4>Agent {assignment.slot} · {assignment.status.replaceAll('_', ' ')}</h4>
+                                <h4>
+                                    Agent {assignment.slot} · {assignment.status.replaceAll('_', ' ')}
+                                </h4>
                                 <p className={styles.hint}>
-                                    Assigned {assignment.assignedSignals} · Issued {assignment.issued} · Reported {assignment.reported}
-                                    {' '}· Pending {assignment.pending} · Not issued {assignment.notIssued}
+                                    Assigned {assignment.assignedSignals} · Issued {assignment.issued} · Reported{' '}
+                                    {assignment.reported} · Pending {assignment.pending} · Not issued{' '}
+                                    {assignment.notIssued}
                                 </p>
-                                <p>{assignment.canIssueNext ? 'Next batch available' :
-                                    assignment.pending > 0 ? 'Report issued checks first' :
-                                    assignment.status === 'completed' ? 'Assignment complete' : 'No new batch available'}</p>
+                                <p>
+                                    {assignment.canIssueNext
+                                        ? 'Next batch available'
+                                        : assignment.pending > 0
+                                          ? 'Report issued checks first'
+                                          : assignment.status === 'completed'
+                                            ? 'Assignment complete'
+                                            : 'No new batch available'}
+                                </p>
                                 {progress.status === 'open' && assignment.status !== 'completed' && (
                                     <AssignmentInstructions
                                         reviewSessionId={progress.reviewSessionId}
