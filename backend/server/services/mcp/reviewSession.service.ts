@@ -12,6 +12,9 @@ import type { PublicReviewSummary_Output } from '@iron-bro/contracts/api';
 import type { GetReviewSession_Input, CompleteReviewSession_Input } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
+import { getContributionEntitlementInTransaction, applyAcceptedRepeatedCloseContribution } from '../contribution/contribution.service.js';
+import { decideLifecycleWarning, fingerprint } from './reviewLifecycleIntent.service.js';
+
 
 type ReviewRecord = typeof ReviewSessions_Table.$inferSelect;
 type Metrics = ReturnType<typeof calculateReviewMetrics>;
@@ -242,6 +245,96 @@ export async function completeReviewSession(
         if (!finished) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Review could not be completed');
         return { review: summary(finished, metrics) } satisfies GetReviewSession_Output;
     });
+}
+
+
+/**
+ * Intent-scoped, owner-authorized early close. The first deliberate attempt
+ * with issued unreported work only records a WARNING. A different UUID intent
+ * against the same pending scope closes as cancelled with one 24h restriction.
+ * No synthetic skipped/withheld outcomes and no score certification.
+ *
+ * Child G owns MCP naming and wire schemas. The only ordinary inputs are
+ * the review selector and the transport/retry UUID, never a confirmation flag.
+ */
+export async function closeReviewSession(
+    reviewSessionId: string,
+    userId: string,
+    idempotencyKey: string,
+): Promise<GetReviewSession_Output> {
+    const result = await db.transaction(async tx => {
+        // Lock owner BEFORE review/session to keep C policy lock ordering stable.
+        await getContributionEntitlementInTransaction(tx, userId);
+        const [row] = await tx.select().from(ReviewSessions_Table)
+            .where(and(eq(ReviewSessions_Table.id, reviewSessionId), eq(ReviewSessions_Table.userId, userId)))
+            .for('update').limit(1);
+        if (!row) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
+        if (row.status !== 'open')
+            return { review: summary(row, await loadMetrics(tx, row.id)) };
+        const incomplete = await tx.select({
+            requestId: SignalDeliveries_Table.id,
+        }).from(SignalDeliveries_Table).where(and(
+            eq(SignalDeliveries_Table.reviewSessionId, row.id),
+            eq(SignalDeliveries_Table.isReported, false),
+        ));
+        if (!incomplete.length) {
+            // A clean EARLY close with unissued frozen positions is not a
+            // completed-review certification. All delivered reports remain valid.
+            const assignments = await tx.select({
+                nextPosition: ReviewAgentAssignments_Table.nextPosition,
+                endPosition: ReviewAgentAssignments_Table.endPosition,
+            }).from(ReviewAgentAssignments_Table)
+                .where(eq(ReviewAgentAssignments_Table.reviewSessionId, row.id));
+            const exhausted = row.selectionSnapshot
+                ? assignments.length
+                    ? assignments.every(a => a.nextPosition === a.endPosition)
+                    : row.nextPosition === row.selectionCount
+                : true;
+            const [closed] = await tx.update(ReviewSessions_Table).set({
+                status: exhausted ? 'completed' : 'cancelled',
+                completedAt: exhausted ? new Date() : null,
+            }).where(eq(ReviewSessions_Table.id, row.id)).returning();
+            return { review: summary(closed!, await loadMetrics(tx, row.id)) };
+        }
+        const requestIds = incomplete.map(d => d.requestId).sort();
+        const pending = await tx.select({
+            requestId: SignalDeliveries_Table.id,
+            signalId: ReviewChecks_Table.signalId,
+        }).from(ReviewChecks_Table)
+            .innerJoin(SignalDeliveries_Table,
+                eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
+            .where(and(eq(SignalDeliveries_Table.reviewSessionId, row.id),
+                       eq(ReviewChecks_Table.checkStatus, 'served')));
+        const signalIds = [...new Set(pending.map(p => p.signalId))].sort();
+        const scopeFingerprint = fingerprint({ requestIds, signalIds });
+        const decision = await decideLifecycleWarning(tx, {
+            userId,
+            idempotencyKey,
+            reviewSessionId: row.id,
+            kind: 'early-close',
+            payloadFingerprint: fingerprint({ reviewSessionId: row.id }),
+            scopeFingerprint,
+            affectedCount: incomplete.length,
+        });
+        if (decision === 'warn' || decision === 'replay-warning') {
+            return { warning: { reviewSessionId: row.id, pendingDeliveries: requestIds,
+                signalIds, pendingChecks: pending.length } };
+        }
+        if (decision === 'accept') {
+            const acceptedAt = new Date();
+            await applyAcceptedRepeatedCloseContribution(tx, userId, acceptedAt);
+        }
+        const [closed] = await tx.update(ReviewSessions_Table).set({
+            status: 'cancelled', completedAt: null,
+        }).where(eq(ReviewSessions_Table.id, row.id)).returning();
+        return { review: summary(closed!, await loadMetrics(tx, row.id)) };
+    }, { isolationLevel: 'read committed' });
+    if ('warning' in result) {
+        throw new McpHttpError(409, 'CLOSE_WARNING',
+            "Don't do it, bro. Reporting outstanding issued checks avoids a 24-hour loss of The High Ground. Ask your meatbag before repeating close_review with a NEW intent key; no forceClose flag.",
+            result.warning);
+    }
+    return result as GetReviewSession_Output;
 }
 
 /**
