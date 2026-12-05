@@ -89,7 +89,7 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
                 AND (
                     (a.attname IN ('display_name', 'identity_type') AND a.attnotnull)
                     OR (a.attname IN ('first_name', 'last_name', 'linkedin_id', 'personal_identity_consent_at', 'public_id')
-                        AND NOT a.attnotnull = (a.attname <> 'public_id'))
+                        AND a.attnotnull = (a.attname = 'public_id'))
                 )) AS valid_columns,
             (SELECT count(*) = 2 FROM pg_catalog.pg_constraint c
               JOIN pg_catalog.pg_class t ON t.oid = c.conrelid
