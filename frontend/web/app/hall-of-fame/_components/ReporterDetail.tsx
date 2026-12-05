@@ -27,7 +27,7 @@ export function ReporterDetail({ reporterId }: { reporterId: string }) {
             ? `${reporter.firstName} ${reporter.lastName}`
             : reporter.displayName
         : '';
-    const initials = name.split(/\\s+/).slice(0, 2).map((part) => part[0] ?? '').join('').toUpperCase();
+    const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0] ?? '').join('').toUpperCase();
 
     return (
         <article className={styles.detail}>

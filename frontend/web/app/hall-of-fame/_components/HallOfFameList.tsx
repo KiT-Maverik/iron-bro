@@ -73,7 +73,7 @@ export function HallOfFameList() {
                         const name = reporter.firstName && reporter.lastName
                             ? `${reporter.firstName} ${reporter.lastName}`
                             : reporter.displayName;
-                        const initials = name.split(/\\s+/).slice(0, 2).map((part) => part[0] ?? '').join('');
+                        const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0] ?? '').join('');
                         const linkedinHref = reporter.linkedinId
                             ? `https://www.linkedin.com/in/${encodeURIComponent(reporter.linkedinId)}`
                             : null;
