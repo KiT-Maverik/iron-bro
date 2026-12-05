@@ -43,5 +43,10 @@ export const ContributionEntitlement_Output_Schema = z
     })
     .strict();
 
+export const CONTRIBUTION_ACCESS_LABELS = {
+    'the-high-ground': 'The High Ground',
+    'anakin-slop-walker': 'Ainakin Slopwalker',
+} as const;
+
 export type ContributionAccessMode = z.infer<typeof ContributionAccessMode_Schema>;
 export type ContributionEntitlement_Output = z.output<typeof ContributionEntitlement_Output_Schema>;
