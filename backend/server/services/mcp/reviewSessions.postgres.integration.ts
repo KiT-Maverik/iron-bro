@@ -963,7 +963,10 @@ test('existing CI tokens and new High Ground token issuance survive historical s
         .where(eq(Subscriptions_Table.userId, paidUser));
     assert.equal((await getAuthenticatedCiResults(ci.token, issued.reviewSessionId!)).state, 'incomplete');
     const afterBillingExpiry = await issueReviewCiToken({ reviewSessionId: issued.reviewSessionId! }, paidUser);
-    assert.equal((await getAuthenticatedCiResults(afterBillingExpiry.token, issued.reviewSessionId!)).state, 'incomplete');
+    assert.equal(
+        (await getAuthenticatedCiResults(afterBillingExpiry.token, issued.reviewSessionId!)).state,
+        'incomplete',
+    );
     await assert.rejects(
         deliverSignals({ idempotencyKey: randomUUID(), setId: privateSetId }, paidUser, false),
         unavailable('PREMIUM_REQUIRED'),

@@ -21,9 +21,7 @@ export async function issueReviewCiToken(
         const [ownedReview] = await tx
             .select({ id: ReviewSessions_Table.id })
             .from(ReviewSessions_Table)
-            .where(
-                and(eq(ReviewSessions_Table.id, input.reviewSessionId), eq(ReviewSessions_Table.userId, userId)),
-            )
+            .where(and(eq(ReviewSessions_Table.id, input.reviewSessionId), eq(ReviewSessions_Table.userId, userId)))
             .limit(1);
         if (!ownedReview) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
 
