@@ -14,7 +14,7 @@ import { getReviewSignalsRouter } from '../../routes/mcp/reviewSessions/reviewSe
 import { getSampledSignalsRouter } from '../../routes/mcp/sampleSignals/sampleSignals.js';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { AddSignal_Validation_Schema, GetReviewSignals_Output_Schema } from '@iron-bro/contracts/mcp';
 import {
     Users_Table,
@@ -35,6 +35,8 @@ import {
     SignalProposalPublications_Table,
 } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
+import { SIGNAL_SCORING_LOCK_NAMESPACE, SIGNAL_SCORING_LOCK_KEY } from '@iron-bro/db/safe';
+import { importReviewedCatalogWithIds } from '../../../../db-migrations/importCatalog.js';
 import { deliverSignals, proposeSignal, saveReport } from './mcp.service.js';
 import {
     calculateReviewMetrics,
@@ -968,4 +970,122 @@ test('persisted signal and set scores update on first report and survive histori
     assert.deepEqual(await getScores(), before, 'duplicate reports cannot accrue scores');
     await rebuildSignalScores(db);
     assert.deepEqual(await getScores(), before, 'rebuild must reproduce first-report metrics');
+});
+
+test('concurrent catalog import, report and score rebuild preserve current set membership and averages', async () => {
+    const [account] = await db
+        .insert(Users_Table)
+        .values({ authIssuer: 'iron-bro-scoring-concurrency', authSubject: randomUUID() })
+        .returning({ id: Users_Table.id });
+    assert.ok(account);
+    await db.insert(Subscriptions_Table).values({
+        userId: account.id,
+        provider: 'integration',
+        providerSubscriptionId: randomUUID(),
+        status: 'active',
+        currentPeriodEnd: new Date(Date.now() + 86_400_000),
+    });
+    const authored = {
+        slug: `concurrent-score-${randomUUID()}`,
+        name: 'Concurrency scoring signal',
+        summary: 'Regression test for concurrent changes',
+        source: 'human' as const,
+        category: 'SEC' as const,
+        areas: ['backend' as const],
+        problem: 'Test problem',
+        consequences: 'Test consequence',
+        detection: 'Test detection',
+        remediation: 'Test remediation',
+        exceptions: 'Test exceptions',
+        supportingPublications: null,
+        reporter: null,
+    };
+    const assigned = (setSlug: string) =>
+        importReviewedCatalogWithIds(db, [{ signal: authored, setSlugs: [setSlug] }]);
+    const imported = await assigned('clean-code-1e');
+    const firstSetId = imported.setIds['clean-code-1e'];
+    const secondSetId = imported.setIds['clean-code-2e'];
+    const signalId = imported.signalIds.get(authored.slug)!;
+    const delivery = await deliverSignals(
+        { setId: firstSetId, idempotencyKey: randomUUID(), size: 1 },
+        account.id,
+        true,
+    );
+    assert.deepEqual(delivery.signals.map((signal) => signal.id), [signalId]);
+    const report = {
+        requestId: delivery.requestId,
+        company: 'withheld',
+        projectContext: context,
+        checks: [
+            {
+                signalId,
+                checkStatus: 'checked' as const,
+                finding: 'suspected' as const,
+                userVerdict: 'confirmed' as const,
+                fixStatus: 'fixed' as const,
+                userNote: 'withheld',
+            },
+        ],
+    };
+    const getScoreRows = () =>
+        db.select({
+            id: SignalSets_Table.id,
+            weight: SignalSets_Table.weight,
+            rating: SignalSets_Table.rating,
+            score: SignalSets_Table.performanceScore,
+        })
+            .from(SignalSets_Table)
+            .where(inArray(SignalSets_Table.id, [firstSetId, secondSetId]));
+    const checkMembership = async (expectedSetId: string) => {
+        const membership = await db
+            .select({ setId: SignalSetMembers_Table.setId })
+            .from(SignalSetMembers_Table)
+            .where(eq(SignalSetMembers_Table.signalId, signalId));
+        assert.deepEqual(membership.map((row) => row.setId), [expectedSetId]);
+        const scoring = await db
+            .select({
+                weight: Signals_Table.weight,
+                rating: Signals_Table.rating,
+                performanceScore: Signals_Table.performanceScore,
+            })
+            .from(Signals_Table)
+            .where(eq(Signals_Table.id, signalId));
+        assert.equal(scoring[0]?.weight, 5);
+        assert.equal(scoring[0]?.rating, 5 / 21);
+        const rows = await getScoreRows();
+        for (const row of rows) {
+            const isActive = row.id === expectedSetId;
+            assert.equal(row.weight, isActive ? 5 : 0);
+            assert.equal(row.rating, isActive ? scoring[0]!.rating : 0);
+            assert.equal(row.score, isActive ? scoring[0]!.performanceScore : 0);
+        }
+    };
+
+    // Hold the shared advisory lock to force both operations to queue before a
+    // deterministic release. The importer and report must not complete early.
+    let reportCompleted = false;
+    let importCompleted = false;
+    let reporting!: ReturnType<typeof saveReport>;
+    let importing!: ReturnType<typeof assigned>;
+    await db.transaction(async (tx) => {
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(${SIGNAL_SCORING_LOCK_NAMESPACE}, ${SIGNAL_SCORING_LOCK_KEY})`);
+        reporting = saveReport(report, account.id).then((result) => {
+            reportCompleted = true;
+            return result;
+        });
+        importing = assigned('clean-code-2e').then((result) => {
+            importCompleted = true;
+            return result;
+        });
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        assert.equal(reportCompleted, false, 'report must wait for the shared scoring lock');
+        assert.equal(importCompleted, false, 'import must wait for the shared scoring lock');
+    });
+    await Promise.all([reporting, importing]);
+    await checkMembership(secondSetId);
+
+    // The rebuild used to lock member rows before set rows, the reverse of
+    // the importer. Concurrent operations must complete without a deadlock.
+    await Promise.all([assigned('clean-code-1e'), rebuildSignalScores(db)]);
+    await checkMembership(firstSetId);
 });
