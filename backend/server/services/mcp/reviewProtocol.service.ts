@@ -1,0 +1,130 @@
+import { and, eq, gt, inArray } from 'drizzle-orm';
+import { z } from 'zod';
+import {
+    ReviewChecks_Table, Signals_Table, Subscriptions_Table,
+} from '@iron-bro/db/restricted';
+import {
+    StartReview_Output_Schema, NextBatch_Output_Schema,
+    GetCurrentReviewSession_Output_Schema, GetPendingSignals_Output_Schema,
+    ReviewProgress_Schema,
+} from '@iron-bro/contracts/mcp';
+import type { StartReview_Input, NextBatch_Input, GetPendingSignals_Input, CloseReview_Input } from '@iron-bro/contracts/mcp';
+import { db } from '../../lib/postgres.js';
+import { projection } from './mcp.service.js';
+import { projectSignalNested } from '../signals/signal.projection.js';
+import { startReviewLifecycle, issueFrozenReviewBatch } from './frozenReviewSelection.service.js';
+import {
+    getCurrentReviewAssignmentProgress, getPendingAssignmentChecks, getReviewAssignmentProgress,
+} from './reviewAssignments.service.js';
+import { closeReviewSession } from './reviewSession.service.js';
+import { McpHttpError } from './mcp.errors.js';
+
+/** Load precisely the already-issued checks. Read-only; never changes served statistics. */
+async function issuedSignals(signalIds: string[]) {
+    if (!signalIds.length) return [];
+    const rows = await db.select(projection).from(Signals_Table).where(inArray(Signals_Table.id, signalIds));
+    const map = new Map(rows.map((row) => [row.id, projectSignalNested(row)]));
+    const ordered = signalIds.map((id) => map.get(id));
+    if (ordered.some((signal) => !signal))
+        throw new McpHttpError(409, 'ISSUED_SIGNAL_MISSING', 'An issued signal is no longer available');
+    return ordered.filter((signal): signal is NonNullable<typeof signal> => Boolean(signal));
+}
+
+async function progress(reviewSessionId: string, userId: string) {
+    return ReviewProgress_Schema.parse(await getReviewAssignmentProgress(reviewSessionId, userId));
+}
+
+async function hasActiveSubscription(userId: string): Promise<boolean> {
+    const [subscription] = await db
+        .select({ id: Subscriptions_Table.id })
+        .from(Subscriptions_Table)
+        .where(and(
+            eq(Subscriptions_Table.userId, userId),
+            eq(Subscriptions_Table.status, 'active'),
+            gt(Subscriptions_Table.currentPeriodEnd, new Date()),
+        ))
+        .limit(1);
+    return Boolean(subscription);
+}
+
+/**
+ * Session creation is idempotent at the database layer. The distributed
+ * starter receives ONLY opaque assignment handles, never other agents' data.
+ */
+export async function startReview(input: StartReview_Input, userId: string) {
+    const { review, firstBatch } = await startReviewLifecycle(input, userId, await hasActiveSubscription(userId));
+    const current = await progress(review.reviewSessionId, userId);
+    const assignments = review.assignments?.map(({ agentAssignmentId, slot }) => ({
+        agentAssignmentId,
+        slot,
+        command: `Do Iron Bro review; use reviewSessionId ${review.reviewSessionId} and agentAssignmentId ${agentAssignmentId}. Call get_pending_signals to resume, then next_batch with a fresh UUID idempotencyKey to start.`,
+    })) ?? [];
+    return StartReview_Output_Schema.parse({
+        mode: assignments.length ? 'distributed' : 'sequential',
+        reviewSessionId: review.reviewSessionId,
+        batchSize: review.batchSize,
+        selectionCount: review.selectionCount,
+        ...(firstBatch
+            ? { requestId: firstBatch.requestId, signals: await issuedSignals(firstBatch.signalIds) }
+            : {}),
+        assignments,
+        progress: current,
+        ...(review.sharePath ? { sharePath: review.sharePath } : {}),
+    });
+}
+
+export async function nextReviewBatch(input: NextBatch_Input, userId: string) {
+    const current = await progress(input.reviewSessionId, userId);
+    const assignment = input.agentAssignmentId
+        ? current.assignments.find(({ agentAssignmentId }) => agentAssignmentId === input.agentAssignmentId)
+        : null;
+    if (current.assignments.length && !input.agentAssignmentId)
+        throw new McpHttpError(400, 'ASSIGNMENT_REQUIRED', 'Distributed reviews require agentAssignmentId');
+    if (!current.assignments.length && input.agentAssignmentId)
+        throw new McpHttpError(400, 'ASSIGNMENT_NOT_APPLICABLE', 'Sequential reviews omit agentAssignmentId');
+    if (input.agentAssignmentId && !assignment)
+        throw new McpHttpError(404, 'ASSIGNMENT_NOT_FOUND', 'Assignment does not belong to this review');
+    if (current.status === 'cancelled')
+        throw new McpHttpError(409, 'REVIEW_CLOSED', 'Closed review cannot issue further checks');
+    const scopeNotIssued = assignment ? assignment.notIssued : current.notIssued;
+    if (!scopeNotIssued && (assignment ? assignment.pending : current.pending) === 0) {
+        return NextBatch_Output_Schema.parse({
+            status: 'complete', reviewSessionId: input.reviewSessionId,
+            ...(input.agentAssignmentId ? { agentAssignmentId: input.agentAssignmentId } : {}),
+            signals: [], progress: current,
+        });
+    }
+    const receipt = await issueFrozenReviewBatch(
+        input.reviewSessionId, userId, input.idempotencyKey, input.agentAssignmentId,
+    );
+    return NextBatch_Output_Schema.parse({
+        status: 'delivery', reviewSessionId: input.reviewSessionId,
+        ...(input.agentAssignmentId ? { agentAssignmentId: input.agentAssignmentId } : {}),
+        requestId: receipt.requestId,
+        signals: await issuedSignals(receipt.signalIds),
+        progress: await progress(input.reviewSessionId, userId),
+    });
+}
+
+/** No arguments, no signal IDs, no request IDs, scoped by verified MCP user. */
+export async function getCurrentReviewSession(_input: Record<string, never>, userId: string) {
+    const result = await getCurrentReviewAssignmentProgress(userId);
+    return GetCurrentReviewSession_Output_Schema.parse(result);
+}
+
+/** Pure read/recovery path. Rejects absent or cross-assignment scope BEFORE data retrieval. */
+export async function getPendingReviewSignals(input: GetPendingSignals_Input, userId: string) {
+    const deliveries = await getPendingAssignmentChecks(input.reviewSessionId, userId, input.agentAssignmentId);
+    return GetPendingSignals_Output_Schema.parse({
+        reviewSessionId: input.reviewSessionId,
+        ...(input.agentAssignmentId ? { agentAssignmentId: input.agentAssignmentId } : {}),
+        deliveries,
+        nextStep: deliveries.length
+            ? 'Inspect or recover these checks; report each group with its ORIGINAL requestId before next_batch.'
+            : 'No pending checks. Call next_batch for a new issuance, or close_review if finished.',
+    });
+}
+
+export async function closeReview(input: CloseReview_Input, userId: string) {
+    return closeReviewSession(input.reviewSessionId, userId, input.idempotencyKey);
+}
