@@ -83,11 +83,7 @@ async function ownerReview(tx: Transaction, reviewSessionId: string, userId: str
     return session;
 }
 
-async function validateAssignmentScope(
-    tx: Transaction,
-    reviewSessionId: string,
-    agentAssignmentId?: string,
-) {
+async function validateAssignmentScope(tx: Transaction, reviewSessionId: string, agentAssignmentId?: string) {
     const assignments = await tx
         .select({
             id: ReviewAgentAssignments_Table.id,
@@ -110,44 +106,43 @@ async function validateAssignmentScope(
 }
 
 /** Owner-only read for downstream F/G. Never creates or reissues a check. */
-export async function getPendingAssignmentChecks(
-    reviewSessionId: string,
-    userId: string,
-    agentAssignmentId?: string,
-) {
-    return db.transaction(async (tx) => {
-        await ownerReview(tx, reviewSessionId, userId);
-        const assignment = await validateAssignmentScope(tx, reviewSessionId, agentAssignmentId);
-        const deliveries = await tx
-            .select({ requestId: SignalDeliveries_Table.id })
-            .from(SignalDeliveries_Table)
-            .where(
-                and(
-                    eq(SignalDeliveries_Table.reviewSessionId, reviewSessionId),
-                    assignment
-                        ? eq(SignalDeliveries_Table.agentAssignmentId, assignment.id)
-                        : sql`${SignalDeliveries_Table.agentAssignmentId} IS NULL`,
-                    eq(SignalDeliveries_Table.isReported, false),
-                ),
-            )
-            .orderBy(asc(SignalDeliveries_Table.createdAt), asc(SignalDeliveries_Table.id));
-        const pending = [];
-        for (const delivery of deliveries) {
-            const checks = await tx
-                .select({ signalId: ReviewChecks_Table.signalId, checkStatus: ReviewChecks_Table.checkStatus })
-                .from(ReviewChecks_Table)
+export async function getPendingAssignmentChecks(reviewSessionId: string, userId: string, agentAssignmentId?: string) {
+    return db.transaction(
+        async (tx) => {
+            await ownerReview(tx, reviewSessionId, userId);
+            const assignment = await validateAssignmentScope(tx, reviewSessionId, agentAssignmentId);
+            const deliveries = await tx
+                .select({ requestId: SignalDeliveries_Table.id })
+                .from(SignalDeliveries_Table)
                 .where(
                     and(
-                        eq(ReviewChecks_Table.signalDeliveryId, delivery.requestId),
-                        eq(ReviewChecks_Table.checkStatus, 'served'),
+                        eq(SignalDeliveries_Table.reviewSessionId, reviewSessionId),
+                        assignment
+                            ? eq(SignalDeliveries_Table.agentAssignmentId, assignment.id)
+                            : sql`${SignalDeliveries_Table.agentAssignmentId} IS NULL`,
+                        eq(SignalDeliveries_Table.isReported, false),
                     ),
-                );
-            pending.push({ requestId: delivery.requestId, checks });
-        }
-        // Preserve an unreported delivery even if no 'served' checks remain;
-        // project-context / disclosure may still block the next issue.
-        return pending;
-    }, { isolationLevel: 'repeatable read' });
+                )
+                .orderBy(asc(SignalDeliveries_Table.createdAt), asc(SignalDeliveries_Table.id));
+            const pending = [];
+            for (const delivery of deliveries) {
+                const checks = await tx
+                    .select({ signalId: ReviewChecks_Table.signalId, checkStatus: ReviewChecks_Table.checkStatus })
+                    .from(ReviewChecks_Table)
+                    .where(
+                        and(
+                            eq(ReviewChecks_Table.signalDeliveryId, delivery.requestId),
+                            eq(ReviewChecks_Table.checkStatus, 'served'),
+                        ),
+                    );
+                pending.push({ requestId: delivery.requestId, checks });
+            }
+            // Preserve an unreported delivery even if no 'served' checks remain;
+            // project-context / disclosure may still block the next issue.
+            return pending;
+        },
+        { isolationLevel: 'repeatable read' },
+    );
 }
 
 /**
@@ -156,82 +151,91 @@ export async function getPendingAssignmentChecks(
  * or request IDs. Empty assignments means sequential mode.
  */
 export async function getReviewAssignmentProgress(reviewSessionId: string, userId: string) {
-    return db.transaction(async (tx) => {
-        const session = await ownerReview(tx, reviewSessionId, userId);
-        const assignments = await tx
-            .select()
-            .from(ReviewAgentAssignments_Table)
-            .where(eq(ReviewAgentAssignments_Table.reviewSessionId, reviewSessionId))
-            .orderBy(asc(ReviewAgentAssignments_Table.slot));
-        const checkCounts = await tx
-            .select({
-                agentAssignmentId: SignalDeliveries_Table.agentAssignmentId,
-                status: ReviewChecks_Table.checkStatus,
-                count: sql<number>`count(*)::int`,
-            })
-            .from(ReviewChecks_Table)
-            .innerJoin(SignalDeliveries_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
-            .where(eq(SignalDeliveries_Table.reviewSessionId, reviewSessionId))
-            .groupBy(SignalDeliveries_Table.agentAssignmentId, ReviewChecks_Table.checkStatus);
-        const outstanding = await tx
-            .select({
-                agentAssignmentId: SignalDeliveries_Table.agentAssignmentId,
-                count: sql<number>`count(*)::int`,
-            })
-            .from(SignalDeliveries_Table)
-            .where(and(
-                eq(SignalDeliveries_Table.reviewSessionId, reviewSessionId),
-                eq(SignalDeliveries_Table.isReported, false),
-            ))
-            .groupBy(SignalDeliveries_Table.agentAssignmentId);
-        const count = (key: string | null, status?: string) =>
-            checkCounts
-                .filter((row) => row.agentAssignmentId === key && (!status || row.status === status))
+    return db.transaction(
+        async (tx) => {
+            const session = await ownerReview(tx, reviewSessionId, userId);
+            const assignments = await tx
+                .select()
+                .from(ReviewAgentAssignments_Table)
+                .where(eq(ReviewAgentAssignments_Table.reviewSessionId, reviewSessionId))
+                .orderBy(asc(ReviewAgentAssignments_Table.slot));
+            const checkCounts = await tx
+                .select({
+                    agentAssignmentId: SignalDeliveries_Table.agentAssignmentId,
+                    status: ReviewChecks_Table.checkStatus,
+                    count: sql<number>`count(*)::int`,
+                })
+                .from(ReviewChecks_Table)
+                .innerJoin(SignalDeliveries_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
+                .where(eq(SignalDeliveries_Table.reviewSessionId, reviewSessionId))
+                .groupBy(SignalDeliveries_Table.agentAssignmentId, ReviewChecks_Table.checkStatus);
+            const outstanding = await tx
+                .select({
+                    agentAssignmentId: SignalDeliveries_Table.agentAssignmentId,
+                    count: sql<number>`count(*)::int`,
+                })
+                .from(SignalDeliveries_Table)
+                .where(
+                    and(
+                        eq(SignalDeliveries_Table.reviewSessionId, reviewSessionId),
+                        eq(SignalDeliveries_Table.isReported, false),
+                    ),
+                )
+                .groupBy(SignalDeliveries_Table.agentAssignmentId);
+            const count = (key: string | null, status?: string) =>
+                checkCounts
+                    .filter((row) => row.agentAssignmentId === key && (!status || row.status === status))
+                    .reduce((sum, row) => sum + row.count, 0);
+            const outstandingCount = (key: string | null) =>
+                outstanding.find((row) => row.agentAssignmentId === key)?.count ?? 0;
+            const issued = checkCounts.reduce((sum, row) => sum + row.count, 0);
+            const pending = checkCounts
+                .filter((row) => row.status === 'served')
                 .reduce((sum, row) => sum + row.count, 0);
-        const outstandingCount = (key: string | null) =>
-            outstanding.find((row) => row.agentAssignmentId === key)?.count ?? 0;
-        const issued = checkCounts.reduce((sum, row) => sum + row.count, 0);
-        const pending = checkCounts.filter((row) => row.status === 'served')
-            .reduce((sum, row) => sum + row.count, 0);
-        const reported = issued - pending;
-        const items = assignments.map((assignment) => {
-            const assignedSignals = assignment.endPosition - assignment.startPosition;
-            const assignmentIssued = count(assignment.id);
-            const assignmentPending = count(assignment.id, 'served');
-            const assignmentReported = assignmentIssued - assignmentPending;
-            const hasOutstandingDelivery = outstandingCount(assignment.id) > 0;
-            const completed = assignmentIssued === assignedSignals && !hasOutstandingDelivery;
+            const reported = issued - pending;
+            const items = assignments.map((assignment) => {
+                const assignedSignals = assignment.endPosition - assignment.startPosition;
+                const assignmentIssued = count(assignment.id);
+                const assignmentPending = count(assignment.id, 'served');
+                const assignmentReported = assignmentIssued - assignmentPending;
+                const hasOutstandingDelivery = outstandingCount(assignment.id) > 0;
+                const completed = assignmentIssued === assignedSignals && !hasOutstandingDelivery;
+                return {
+                    agentAssignmentId: assignment.id,
+                    slot: assignment.slot,
+                    status: (completed ? 'completed' : assignmentIssued ? 'in_progress' : 'not_started') as
+                        'completed' | 'in_progress' | 'not_started',
+                    assignedSignals,
+                    issued: assignmentIssued,
+                    reported: assignmentReported,
+                    pending: assignmentPending,
+                    notIssued: assignedSignals - assignmentIssued,
+                    canIssueNext:
+                        session.status === 'open' &&
+                        assignment.nextPosition < assignment.endPosition &&
+                        !hasOutstandingDelivery,
+                };
+            });
+            // The session can only finish when every assignment is complete.
             return {
-                agentAssignmentId: assignment.id,
-                slot: assignment.slot,
-                status: (completed ? 'completed' : assignmentIssued ? 'in_progress' : 'not_started') as
-                    'completed' | 'in_progress' | 'not_started',
-                assignedSignals,
-                issued: assignmentIssued,
-                reported: assignmentReported,
-                pending: assignmentPending,
-                notIssued: assignedSignals - assignmentIssued,
-                canIssueNext: session.status === 'open' &&
-                    assignment.nextPosition < assignment.endPosition && !hasOutstandingDelivery,
+                reviewSessionId: session.id,
+                status: session.status,
+                batchSize: session.batchSize,
+                total: session.selectionCount,
+                issued,
+                reported,
+                pending,
+                notIssued: session.selectionCount - issued,
+                assignments: items,
             };
-        });
-        // The session can only finish when every assignment is complete.
-        return {
-            reviewSessionId: session.id,
-            status: session.status,
-            batchSize: session.batchSize,
-            total: session.selectionCount,
-            issued,
-            reported,
-            pending,
-            notIssued: session.selectionCount - issued,
-            assignments: items,
-        };
-    }, { isolationLevel: 'repeatable read' });
+        },
+        { isolationLevel: 'repeatable read' },
+    );
 }
 
 export async function getCurrentReviewAssignmentProgress(userId: string) {
-    const [session] = await db.select({ id: ReviewSessions_Table.id })
+    const [session] = await db
+        .select({ id: ReviewSessions_Table.id })
         .from(ReviewSessions_Table)
         .where(and(eq(ReviewSessions_Table.userId, userId), eq(ReviewSessions_Table.status, 'open')))
         .orderBy(asc(ReviewSessions_Table.createdAt))

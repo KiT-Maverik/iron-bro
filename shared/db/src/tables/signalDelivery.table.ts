@@ -1,5 +1,16 @@
 import { inArray, sql } from 'drizzle-orm';
-import { boolean, check, foreignKey, index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import {
+    boolean,
+    check,
+    foreignKey,
+    index,
+    jsonb,
+    pgTable,
+    text,
+    timestamp,
+    uniqueIndex,
+    uuid,
+} from 'drizzle-orm/pg-core';
 
 import { reporterProfileConstraints } from '../constants/reporterProfile.constraints.js';
 import { reviewSessionConstraints } from '../constants/reviewSession.constraints.js';
@@ -106,12 +117,17 @@ export const SignalDeliveries_Table = pgTable(
             columns: [table.reviewSessionId, table.agentAssignmentId],
             foreignColumns: [ReviewAgentAssignments_Table.reviewSessionId, ReviewAgentAssignments_Table.id],
         }).onDelete('restrict'),
-        check('signal_deliveries_assignment_review_required', sql`${table.agentAssignmentId} IS NULL OR ${table.reviewSessionId} IS NOT NULL`),
+        check(
+            'signal_deliveries_assignment_review_required',
+            sql`${table.agentAssignmentId} IS NULL OR ${table.reviewSessionId} IS NOT NULL`,
+        ),
         index('signal_deliveries_signal_set_id_idx').on(table.signalSetId),
         /** A free account may hold only one pending delivery; premium deliveries do not block. */
         uniqueIndex('signal_deliveries_user_pending_free_uq')
             .on(table.userId)
-            .where(sql`${table.isPremium} = false AND ${table.isReported} = false AND ${table.agentAssignmentId} IS NULL`),
+            .where(
+                sql`${table.isPremium} = false AND ${table.isReported} = false AND ${table.agentAssignmentId} IS NULL`,
+            ),
         check(
             'signal_deliveries_reported_at_consistent',
             sql`(${table.isReported} = (${table.reportedAt} IS NOT NULL))`,

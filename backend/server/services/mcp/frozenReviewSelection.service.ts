@@ -108,7 +108,14 @@ export async function createFrozenReviewSelection(
     const batchSize = parseBatchSize(input.batchSize);
     const selectionLimit = parseSelectionLimit(input.selectionLimit);
     const parallelAgents = parseParallelAgents(input.parallelAgents);
-    const { batchSize: _batchSize, selectionLimit: _selectionLimit, parallelAgents: _agents, idempotencyKey: _key, sampling, ...raw } = input;
+    const {
+        batchSize: _batchSize,
+        selectionLimit: _selectionLimit,
+        parallelAgents: _agents,
+        idempotencyKey: _key,
+        sampling,
+        ...raw
+    } = input;
     const fingerprint = issuanceFingerprint({
         queryIntent: { ...raw, batchSize, selectionLimit, sampling, ...(parallelAgents > 1 ? { parallelAgents } : {}) },
         reviewSessionId: 'new',
@@ -129,8 +136,7 @@ export async function createFrozenReviewSelection(
                 // Owner-row lock precedes ALL review locks. A concurrent restriction
                 // write changes that row's MVCC version; RR aborts with 40001
                 // and retryConsistentSelection retries the entire transaction.
-                if (parallelAgents > 1)
-                    await requireContributionCapability(tx, userId, 'review:create-distributed');
+                if (parallelAgents > 1) await requireContributionCapability(tx, userId, 'review:create-distributed');
                 await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`review-owner:${userId}`}, 0))`);
                 const [existing] = await tx
                     .select()
@@ -151,7 +157,9 @@ export async function createFrozenReviewSelection(
                         batchSize: existing.batchSize,
                         selectionCount: existing.selectionCount,
                         selectionLimit: existing.selectionLimit,
-                        ...(parallelAgents > 1 ? { assignments: await listReviewAgentAssignmentHandles(tx, existing.id) } : {}),
+                        ...(parallelAgents > 1
+                            ? { assignments: await listReviewAgentAssignmentHandles(tx, existing.id) }
+                            : {}),
                     };
                 }
                 // #132 requires at most one open logical review per owner. A single
@@ -332,9 +340,10 @@ export async function createFrozenReviewSelection(
                 }
                 // Assignment handles, not signal deliveries. No statistics or
                 // report obligations arise from this insert.
-                const assignments = parallelAgents > 1
-                    ? await createReviewAgentAssignments(tx, session.id, orderedIds.length, parallelAgents)
-                    : undefined;
+                const assignments =
+                    parallelAgents > 1
+                        ? await createReviewAgentAssignments(tx, session.id, orderedIds.length, parallelAgents)
+                        : undefined;
                 return {
                     reviewSessionId: session.id,
                     batchSize,
@@ -430,11 +439,17 @@ export async function issueFrozenReviewBatch(
                 if (!anyAssignment && agentAssignmentId)
                     throw new McpHttpError(400, 'ASSIGNMENT_NOT_APPLICABLE', 'Sequential review has no assignments');
                 const [assignment] = agentAssignmentId
-                    ? await tx.select().from(ReviewAgentAssignments_Table)
-                        .where(and(
-                            eq(ReviewAgentAssignments_Table.id, agentAssignmentId),
-                            eq(ReviewAgentAssignments_Table.reviewSessionId, session.id),
-                        )).for('update').limit(1)
+                    ? await tx
+                          .select()
+                          .from(ReviewAgentAssignments_Table)
+                          .where(
+                              and(
+                                  eq(ReviewAgentAssignments_Table.id, agentAssignmentId),
+                                  eq(ReviewAgentAssignments_Table.reviewSessionId, session.id),
+                              ),
+                          )
+                          .for('update')
+                          .limit(1)
                     : [];
                 if (agentAssignmentId && !assignment)
                     throw new McpHttpError(404, 'ASSIGNMENT_NOT_FOUND', 'Assignment not found in this review');
@@ -447,7 +462,9 @@ export async function issueFrozenReviewBatch(
                     .where(
                         and(
                             eq(SignalDeliveries_Table.reviewSessionId, session.id),
-                            assignment ? eq(SignalDeliveries_Table.agentAssignmentId, assignment.id) : sql`${SignalDeliveries_Table.agentAssignmentId} IS NULL`,
+                            assignment
+                                ? eq(SignalDeliveries_Table.agentAssignmentId, assignment.id)
+                                : sql`${SignalDeliveries_Table.agentAssignmentId} IS NULL`,
                             eq(SignalDeliveries_Table.isReported, false),
                         ),
                     )
@@ -541,11 +558,13 @@ export async function issueFrozenReviewBatch(
                             set: { deliveryCount: sql`${SignalSetStatistics_Table.deliveryCount} + 1` },
                         });
                 if (assignment)
-                    await tx.update(ReviewAgentAssignments_Table)
+                    await tx
+                        .update(ReviewAgentAssignments_Table)
                         .set({ nextPosition: end })
                         .where(eq(ReviewAgentAssignments_Table.id, assignment.id));
                 else
-                    await tx.update(ReviewSessions_Table)
+                    await tx
+                        .update(ReviewSessions_Table)
                         .set({ nextPosition: end })
                         .where(eq(ReviewSessions_Table.id, session.id));
                 const receipt: FrozenReceipt = {

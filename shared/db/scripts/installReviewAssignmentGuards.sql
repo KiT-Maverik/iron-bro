@@ -33,4 +33,3 @@ $partition$;
 CREATE TRIGGER review_agent_assignments_partition_before_write
     BEFORE INSERT OR UPDATE ON review_agent_assignments
     FOR EACH ROW EXECUTE FUNCTION enforce_review_agent_assignment_partition();
-

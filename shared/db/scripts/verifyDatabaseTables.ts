@@ -104,7 +104,9 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         )
     `);
     if (assignmentReadiness.rows.length)
-        throw new Error('Incomplete assignment migration: ' + assignmentReadiness.rows.map((row) => row.missing).join(', '));
+        throw new Error(
+            'Incomplete assignment migration: ' + assignmentReadiness.rows.map((row) => row.missing).join(', '),
+        );
 
     const thresholdConstraints = await client.query<{ name: string }>(`
         SELECT expected.name

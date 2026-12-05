@@ -26,8 +26,14 @@ export const ReviewAgentAssignments_Table = pgTable(
         uniqueIndex('review_agent_assignments_session_id_uq').on(table.reviewSessionId, table.id),
         index('review_agent_assignments_session_next_idx').on(table.reviewSessionId, table.nextPosition),
         check('review_agent_assignments_slot_valid', sql`${table.slot} BETWEEN 1 AND 64`),
-        check('review_agent_assignments_range_valid', sql`${table.startPosition} >= 0 AND ${table.endPosition} > ${table.startPosition}`),
-        check('review_agent_assignments_cursor_valid', sql`${table.nextPosition} >= ${table.startPosition} AND ${table.nextPosition} <= ${table.endPosition}`),
+        check(
+            'review_agent_assignments_range_valid',
+            sql`${table.startPosition} >= 0 AND ${table.endPosition} > ${table.startPosition}`,
+        ),
+        check(
+            'review_agent_assignments_cursor_valid',
+            sql`${table.nextPosition} >= ${table.startPosition} AND ${table.nextPosition} <= ${table.endPosition}`,
+        ),
     ],
 );
 

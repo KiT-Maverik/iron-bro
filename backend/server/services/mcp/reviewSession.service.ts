@@ -176,14 +176,20 @@ export async function completeReviewSession(
             .where(eq(ReviewAgentAssignments_Table.reviewSessionId, row.id));
         if (assignments.length) {
             if (assignments.some((assignment) => assignment.nextPosition !== assignment.endPosition))
-                throw new McpHttpError(409, 'ASSIGNMENTS_INCOMPLETE', 'Every assignment must issue all its frozen signals');
+                throw new McpHttpError(
+                    409,
+                    'ASSIGNMENTS_INCOMPLETE',
+                    'Every assignment must issue all its frozen signals',
+                );
             const [outstanding] = await tx
                 .select({ id: SignalDeliveries_Table.id })
                 .from(SignalDeliveries_Table)
-                .where(and(
-                    eq(SignalDeliveries_Table.reviewSessionId, row.id),
-                    eq(SignalDeliveries_Table.isReported, false),
-                ))
+                .where(
+                    and(
+                        eq(SignalDeliveries_Table.reviewSessionId, row.id),
+                        eq(SignalDeliveries_Table.isReported, false),
+                    ),
+                )
                 .limit(1);
             if (outstanding)
                 throw new McpHttpError(409, 'REPORT_REQUIRED', 'Every assignment delivery must be fully reported');
