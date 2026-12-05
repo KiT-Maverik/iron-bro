@@ -11,7 +11,7 @@ ALTER TABLE reporter_profiles ADD COLUMN IF NOT EXISTS personal_identity_consent
 -- people become public pseudonyms until they explicitly acknowledge new terms.
 -- public_id is an independent random UUID (not users.id).
 UPDATE reporter_profiles
-SET display_name = 'Meatbag-' || left(replace(public_id::text, '-', ''), 8)
+SET display_name = 'Meatbag-' || translate(left(replace(public_id::text, '-', ''), 8), '0123456789abcdef', 'abcdefghijklmnop')
 WHERE display_name IS NULL;
 UPDATE reporter_profiles SET identity_type = 'meatbag' WHERE identity_type IS NULL;
 

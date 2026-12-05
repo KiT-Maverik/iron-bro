@@ -56,7 +56,7 @@ const toOwnerResponse = (row: OwnerRow): WebReporterProfile_Response =>
     });
 
 const randomPseudonym = (type: 'meatbag' | 'iron-bro'): string =>
-    `${type === 'meatbag' ? 'Meatbag' : 'Iron Bro'}-${randomBytes(4).toString('hex')}`;
+    `${type === 'meatbag' ? 'Meatbag' : 'Iron Bro'}-${randomBytes(4).toString('hex').replace(/[0-9a-f]/g, (hex) => 'abcdefghijklmnop'[parseInt(hex, 16)]!)}`;
 
 const ensureUser = async (userId: string) => {
     const [user] = await db.select({ id: Users_Table.id }).from(Users_Table).where(eq(Users_Table.id, userId)).limit(1);
