@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AppliedThresholds_Schema } from './thresholds';
 import { McpSignalQuery_Schema, McpSignalDelivery_Schema, McpIdempotencyKey_Schema } from './common';
 
 export const GetReviewSignals_Input_Schema = McpSignalQuery_Schema.safeExtend({
@@ -11,6 +12,7 @@ export const GetReviewSignals_Input_Schema = McpSignalQuery_Schema.safeExtend({
 }).describe('Get a delivery within a durable Free or Premium review, subject to the standard Free reporting rule.');
 
 export const GetReviewSignals_Output_Schema = McpSignalDelivery_Schema.safeExtend({
+    thresholds: AppliedThresholds_Schema.optional().describe('Present for verified Premium review batches; never for Free.'),
     reviewSessionId: z.uuid().describe('Logical multi-batch review UUID, distinct from report requestId.'),
     sharePath: z
         .string()
