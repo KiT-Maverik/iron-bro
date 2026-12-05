@@ -58,3 +58,17 @@ test('human-only reporter profile API rejects unauthenticated access', async () 
         assert.equal(result.status, 401);
     }
 });
+
+test('browser profile endpoints do not accept MCP service credentials as browser authentication', async () => {
+    const app = createApp();
+    const headers = {
+        'x-ironbro-internal-key': 'a'.repeat(64),
+        'x-ironbro-user-id': '11111111-1111-4111-8111-111111111111',
+    };
+    const response = await supertest(app)
+        .patch('/api/web/reporter-profile')
+        .set(headers)
+        .send({ firstName: 'Ada', consentToPersonalAttribution: true });
+    assert.equal(response.status, 401);
+    assert.equal(response.body.code, 'UNAUTHORIZED');
+});
