@@ -1,7 +1,7 @@
 import { eq, sql, type SQL } from 'drizzle-orm';
 import { Signals_Table, ThresholdPolicies_Table, ThresholdRules_Table } from '@iron-bro/db/restricted';
 import { SetThresholds_Validation_Schema, type ThresholdRule } from '@iron-bro/contracts/mcp';
-import { db } from '../../lib/postgres.js';
+import type { db } from '../../lib/postgres.js';
 import { toThresholdRule } from './threshold.service.js';
 
 /**
