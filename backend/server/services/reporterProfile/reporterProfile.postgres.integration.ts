@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { ReporterProfiles_Table, Signals_Table, Users_Table } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
 import { getPublishedSignal } from '../signals/signal.service.js';
@@ -21,6 +21,7 @@ if (!process.env.DATABASE_URL) throw new Error('Reporter identity integration te
 let ownerId: string;
 let signalId: string;
 let publicId: string;
+const issuedReaderIds: string[] = [];
 
 before(async () => {
     const [owner] = await db.insert(Users_Table)
@@ -31,6 +32,8 @@ before(async () => {
 });
 
 after(async () => {
+    // Deleting the delivery-owning users cascades review checks before signal cleanup.
+    if (issuedReaderIds.length) await db.delete(Users_Table).where(inArray(Users_Table.id, issuedReaderIds));
     if (signalId) await db.delete(Signals_Table).where(eq(Signals_Table.id, signalId));
     if (ownerId) await db.delete(Users_Table).where(eq(Users_Table.id, ownerId));
     await closeDatabaseConnection();
@@ -89,6 +92,7 @@ test('pseudonymous defaults, real-database privacy boundary and human-only ackno
         .values({ authIssuer: 'reporter-privacy-reader', authSubject: randomUUID() })
         .returning({ id: Users_Table.id });
     assert.ok(reader);
+    issuedReaderIds.push(reader.id);
     const issued = await deliverFreeSignals({ signalId, idempotencyKey: randomUUID(), size: 1 }, reader.id);
     assert.equal(issued.signals.length, 1);
     assert.deepEqual(issued.signals[0]?.reporterPersona, hidden?.reporterPersona);
@@ -162,6 +166,7 @@ test('pseudonymous defaults, real-database privacy boundary and human-only ackno
         .values({ authIssuer: 'reporter-privacy-reader', authSubject: randomUUID() })
         .returning({ id: Users_Table.id });
     assert.ok(secondReader);
+    issuedReaderIds.push(secondReader.id);
     const afterDeletion = await deliverFreeSignals({
         signalId, idempotencyKey: randomUUID(), size: 1,
     }, secondReader.id);
