@@ -158,7 +158,12 @@ test('pseudonymous defaults, real-database privacy boundary and human-only ackno
 
     // Returning a profile to an agent must never expose the changed PII.
     assert.deepEqual(await getOwnReporterProfile(ownerId), { exists: true, profile: persona });
-    assert.equal((await getOwnReporterProfileWeb(ownerId)).profile?.firstName, 'Ada');
+    // MCP-derived browser sessions are not an independent human proof: mask
+    // PII in the default web projection until fresh owner reauthentication.
+    const masked = await getOwnReporterProfileWeb(ownerId);
+    assert.equal(masked.profile?.firstName, null);
+    assert.equal(masked.profile?.hasPersonalIdentity, true);
+    assert.equal(masked.profile?.sensitiveFieldsRedacted, true);
 
     // Website can update pseudonym independently of unchanged private fields.
     const relabeled = await updateOwnReporterProfileWeb({ displayName: 'Anonymous Builder' }, ownerId);

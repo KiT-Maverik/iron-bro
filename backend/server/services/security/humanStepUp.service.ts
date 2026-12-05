@@ -262,7 +262,7 @@ export async function requireHumanStepUp(
                 key.e,
         );
         if (matches.length !== 1) throw error();
-        const key = createPublicKey({ key: matches[0] as JsonWebKey, format: 'jwk' });
+        const key = createPublicKey({ key: matches[0] as import('node:crypto').JsonWebKey, format: 'jwk' });
         const valid = verify(
             'RSA-SHA256',
             Buffer.from(protectedPart + '.' + payloadPart),
