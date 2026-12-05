@@ -7,6 +7,11 @@ import {
     GetReviewProfilesApi_Response_Schema,
     SaveReviewProfileApi_Request_Schema,
     SaveReviewProfileApi_Response_Schema,
+    StartReviewApi_Request_Schema, StartReviewApi_Response_Schema,
+    NextBatchApi_Request_Schema, NextBatchApi_Response_Schema,
+    GetCurrentReviewSessionApi_Request_Schema, GetCurrentReviewSessionApi_Response_Schema,
+    GetPendingSignalsApi_Request_Schema, GetPendingSignalsApi_Response_Schema,
+    CloseReviewApi_Request_Schema, CloseReviewApi_Response_Schema,
     GetReviewSignalsApi_Request_Schema,
     GetReviewSignalsApi_Response_Schema,
     GetReviewSessionApi_Request_Schema,
@@ -51,6 +56,8 @@ import type {
     SetThresholdsApi_Request,
     GetReviewProfilesApi_Request,
     SaveReviewProfileApi_Request,
+    StartReviewApi_Request, NextBatchApi_Request,
+    GetCurrentReviewSessionApi_Request, GetPendingSignalsApi_Request, CloseReviewApi_Request,
     GetReviewSignalsApi_Request,
     GetReviewSessionApi_Request,
     CompleteReviewSessionApi_Request,
@@ -231,3 +238,14 @@ export const createWebLoginCode = (input: CreateWebLoginCodeApi_Request, context
         CreateWebLoginCodeApi_Request_Schema.parse(input),
         CreateWebLoginCodeApi_Response_Schema,
     );
+
+export const startReview = (input: StartReviewApi_Request, context: McpApiContext) =>
+    postMcpApi(context, mcpApiRoutes.startReview, StartReviewApi_Request_Schema.parse(input), StartReviewApi_Response_Schema);
+export const nextBatch = (input: NextBatchApi_Request, context: McpApiContext) =>
+    postMcpApi(context, mcpApiRoutes.nextBatch, NextBatchApi_Request_Schema.parse(input), NextBatchApi_Response_Schema);
+export const getCurrentReviewSession = (context: McpApiContext) =>
+    postMcpApi(context, mcpApiRoutes.getCurrentReviewSession, GetCurrentReviewSessionApi_Request_Schema.parse({}), GetCurrentReviewSessionApi_Response_Schema);
+export const getPendingSignals = (input: GetPendingSignalsApi_Request, context: McpApiContext) =>
+    postMcpApi(context, mcpApiRoutes.getPendingSignals, GetPendingSignalsApi_Request_Schema.parse(input), GetPendingSignalsApi_Response_Schema);
+export const closeReview = (input: CloseReviewApi_Request, context: McpApiContext) =>
+    postMcpApi(context, mcpApiRoutes.closeReview, CloseReviewApi_Request_Schema.parse(input), CloseReviewApi_Response_Schema);
