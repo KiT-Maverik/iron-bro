@@ -35,13 +35,14 @@ export default async function ReviewPage({
         reviewWebFetch('/api/web/access'),
         reviewWebFetch(`/api/web/reviews/${id}/progress`),
     ]);
-    if ([response, accessResponse, progressResponse].some((r) => r.status === 401))
-        redirect('/reviews/login');
+    if ([response, accessResponse, progressResponse].some((r) => r.status === 401)) redirect('/reviews/login');
     if (response.status === 404 || progressResponse.status === 404) notFound();
     if (!response.ok)
         return (
             <ReviewShell title="Review details">
-                <p role="alert" className={styles.error}>Review unavailable.</p>
+                <p role="alert" className={styles.error}>
+                    Review unavailable.
+                </p>
             </ReviewShell>
         );
 
@@ -50,8 +51,8 @@ export default async function ReviewPage({
     const progress = progressResponse.ok
         ? (await parseReviewWebResponse(progressResponse, WebReviewProgress_Output_Schema)).progress
         : null;
-    const canComplete = review.status === 'open' && Boolean(progress) &&
-        progress!.pending === 0 && progress!.notIssued === 0;
+    const canComplete =
+        review.status === 'open' && Boolean(progress) && progress!.pending === 0 && progress!.notIssued === 0;
     const confirmClose = notice === 'close-warning';
 
     return (
@@ -66,31 +67,41 @@ export default async function ReviewPage({
             )}
             {notice === 'close-warning' && (
                 <div role="alert" className={styles.warning}>
-                    <strong>Early-close warning: nothing was closed yet.</strong> Issued checks are awaiting
-                    reports. Ask your agent to report them first. If you knowingly submit a second distinct
-                    early-close request without those reports, the review is cancelled and advanced access
-                    is restricted for 24 hours. Unissued assignment shares are not missing reports.
+                    <strong>Early-close warning: nothing was closed yet.</strong> Issued checks are awaiting reports.
+                    Ask your agent to report them first. If you knowingly submit a second distinct early-close request
+                    without those reports, the review is cancelled and advanced access is restricted for 24 hours.
+                    Unissued assignment shares are not missing reports.
                 </div>
             )}
             {notice === 'report-required' && (
                 <p role="alert" className={styles.warning}>
-                    REPORT_REQUIRED: finish the original issued delivery&apos;s report before requesting another
-                    batch or completing the review. Withheld or partial reports do not count as inspected checks.
+                    REPORT_REQUIRED: finish the original issued delivery&apos;s report before requesting another batch
+                    or completing the review. Withheld or partial reports do not count as inspected checks.
                 </p>
             )}
             {notice === 'close-result' && (
-                <p role="status" className={styles.success}>Close request processed. The lifecycle state below is authoritative.</p>
+                <p role="status" className={styles.success}>
+                    Close request processed. The lifecycle state below is authoritative.
+                </p>
             )}
             {(notice === 'close-error' || notice === 'complete-error' || notice === 'invalid-close') && (
                 <p role="alert" className={styles.error}>
                     Review operation was rejected. Check the current review state and retry intentionally.
                 </p>
             )}
-            {access ? <AccessStatus access={access} /> : (
-                <p role="alert" className={styles.error}>Could not verify current access; advanced actions are unavailable.</p>
+            {access ? (
+                <AccessStatus access={access} />
+            ) : (
+                <p role="alert" className={styles.error}>
+                    Could not verify current access; advanced actions are unavailable.
+                </p>
             )}
-            {progress ? <ReviewProgress progress={progress} /> : (
-                <p role="alert" className={styles.error}>Frozen review progress is unavailable.</p>
+            {progress ? (
+                <ReviewProgress progress={progress} />
+            ) : (
+                <p role="alert" className={styles.error}>
+                    Frozen review progress is unavailable.
+                </p>
             )}
             <ReviewStats review={review} />
             <section className={styles.panel}>
@@ -105,15 +116,17 @@ export default async function ReviewPage({
                         Description
                         <textarea name="description" maxLength={500} defaultValue={review.description ?? ''} />
                     </label>
-                    <button className={styles.button} type="submit">Save metadata</button>
+                    <button className={styles.button} type="submit">
+                        Save metadata
+                    </button>
                 </form>
             </section>
             <section className={styles.panel}>
                 <h2>Review lifecycle</h2>
                 <p className={styles.hint}>
-                    A review completes automatically after all frozen positions are issued and their deliveries
-                    are reported. Closing early is not a completed inspection and never converts pending
-                    or withheld findings to successes.
+                    A review completes automatically after all frozen positions are issued and their deliveries are
+                    reported. Closing early is not a completed inspection and never converts pending or withheld
+                    findings to successes.
                 </p>
                 {review.status === 'open' ? (
                     <div className={styles.actions}>
@@ -127,7 +140,9 @@ export default async function ReviewPage({
                             <input type="hidden" name="id" value={id} />
                             <input type="hidden" name="idempotencyKey" value={randomUUID()} />
                             <button className={`${styles.button} ${styles.secondary}`}>
-                                {confirmClose ? 'Close early despite pending reports (24h consequence)' : 'Request early close'}
+                                {confirmClose
+                                    ? 'Close early despite pending reports (24h consequence)'
+                                    : 'Request early close'}
                             </button>
                         </form>
                     </div>
@@ -144,17 +159,19 @@ export default async function ReviewPage({
                 <h2>CI integration</h2>
                 {access?.capabilities['ci:create-token'] ? (
                     <p className={styles.hint}>
-                        Authenticated Iron Bro MCP can issue a scoped read-only CI token for this owned review.
-                        Keep that token in CI secrets. Use the machine-readable review results to enforce
-                        your own coverage and observation thresholds; Iron Bro does not certify code quality.
+                        Authenticated Iron Bro MCP can issue a scoped read-only CI token for this owned review. Keep
+                        that token in CI secrets. Use the machine-readable review results to enforce your own coverage
+                        and observation thresholds; Iron Bro does not certify code quality.
                     </p>
                 ) : (
                     <p className={styles.warning}>
-                        New CI Quality Gate tokens are unavailable during the contribution restriction or
-                        while access status is unavailable. Existing read-only tokens are not revoked by it.
+                        New CI Quality Gate tokens are unavailable during the contribution restriction or while access
+                        status is unavailable. Existing read-only tokens are not revoked by it.
                     </p>
                 )}
-                <p>Review ID: <code>{id}</code></p>
+                <p>
+                    Review ID: <code>{id}</code>
+                </p>
             </section>
         </ReviewShell>
     );
