@@ -25,6 +25,8 @@ import {
     SignalDeliveries_Table,
     ReviewChecks_Table,
     SignalStatistics_Table,
+    SignalSets_Table,
+    SignalSetMembers_Table,
     ReviewSessionStatistics_Table,
     ReviewCiTokens_Table,
     ReviewProfiles_Table,
@@ -45,6 +47,7 @@ import { issueReviewCiToken, revokeReviewCiToken, getAuthenticatedCiResults } fr
 import { saveReviewProfile, getReviewProfiles } from './reviewProfile.service.js';
 import { getPrivateSets, savePrivateSet } from './privateSet.service.js';
 import { updateReviewSharing, getReviewDetails } from '../webReview.service.js';
+import { rebuildSignalScores } from './signalScoring.service.js';
 import { McpHttpError } from './mcp.errors.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Postgres integration tests require DATABASE_URL');
@@ -867,4 +870,94 @@ test('CI results require current subscription, including after token issuance', 
         getReviewSession({ reviewSessionId: issued.reviewSessionId! }, stranger),
         unavailable('REVIEW_NOT_FOUND'),
     );
+});
+
+test('persisted signal and set scores update on first report and survive historical rebuild', async () => {
+    const [account] = await db
+        .insert(Users_Table)
+        .values({ authIssuer: 'iron-bro-db-integration', authSubject: randomUUID() })
+        .returning({ id: Users_Table.id });
+    assert.ok(account);
+    await db.insert(Subscriptions_Table).values({
+        userId: account.id,
+        provider: 'integration',
+        providerSubscriptionId: randomUUID(),
+        status: 'active',
+        currentPeriodEnd: new Date(Date.now() + 86_400_000),
+    });
+
+    const scoreSignal = (suffix: string) => ({
+        slug: `scoring-integration-${suffix}-${randomUUID()}`,
+        name: 'Independent scoring test',
+        summary: 'Scoring test',
+        source: 'human' as const,
+        category: 'SEC' as const,
+        areas: ['backend'] as const,
+        problem: 'Test problem',
+        consequences: 'Test consequence',
+        detection: 'Test detection',
+        remediation: 'Test remediation',
+        exceptions: 'Test exceptions',
+        reporter: null,
+    });
+    const [first, second] = await db.insert(Signals_Table).values([scoreSignal('a'), scoreSignal('b')]).returning({
+        id: Signals_Table.id,
+    });
+    assert.ok(first && second);
+    const [set] = await db
+        .insert(SignalSets_Table)
+        .values({ slug: `scoring-test-${randomUUID()}`, name: 'Scoring test set', type: 'dynamic' })
+        .returning({ id: SignalSets_Table.id });
+    assert.ok(set);
+    await db.insert(SignalSetMembers_Table).values([
+        { setId: set.id, signalId: first.id },
+        { setId: set.id, signalId: second.id },
+    ]);
+
+    const delivery = await deliverSignals(
+        { setId: set.id, idempotencyKey: randomUUID(), size: 2 },
+        account.id,
+        true,
+    );
+    assert.deepEqual(new Set(delivery.signals.map((signal) => signal.id)), new Set([first.id, second.id]));
+    const report = {
+        requestId: delivery.requestId,
+        company: 'withheld' as const,
+        projectContext: context,
+        checks: [
+            {
+                signalId: first.id,
+                checkStatus: 'checked' as const,
+                finding: 'suspected' as const,
+                userVerdict: 'confirmed' as const,
+                fixStatus: 'fixed' as const,
+                userNote: 'withheld',
+            },
+            withheldCheck(second.id),
+        ],
+    };
+    await saveReport(report, account.id);
+    // The first response is +5, not +7; a withheld response remains unscored.
+    const getScores = async () => ({
+        signals: await db
+            .select({ id: Signals_Table.id, weight: Signals_Table.weight, rating: Signals_Table.rating, score: Signals_Table.performanceScore })
+            .from(Signals_Table)
+            .where(eq(Signals_Table.id, first.id)),
+        sets: await db
+            .select({ weight: SignalSets_Table.weight, rating: SignalSets_Table.rating, score: SignalSets_Table.performanceScore })
+            .from(SignalSets_Table)
+            .where(eq(SignalSets_Table.id, set.id)),
+    });
+    const before = await getScores();
+    assert.equal(before.signals[0]?.weight, 5);
+    assert.equal(before.signals[0]?.rating, 5 / 21);
+    assert.equal(before.signals[0]?.score, (5 / 21) * Math.log10(2));
+    assert.equal(before.sets[0]?.weight, 2.5);
+    assert.equal(before.sets[0]?.rating, 5 / 42);
+    assert.equal(before.sets[0]?.score, (5 / 42) * Math.log10(2));
+
+    await saveReport(report, account.id);
+    assert.deepEqual(await getScores(), before, 'duplicate reports cannot accrue scores');
+    await rebuildSignalScores(db);
+    assert.deepEqual(await getScores(), before, 'rebuild must reproduce first-report metrics');
 });
