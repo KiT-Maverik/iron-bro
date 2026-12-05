@@ -6,7 +6,7 @@ import { z } from 'zod';
  * These patterns reject obvious contact information, not arbitrary real names.
  */
 export const ReporterDisplayName_Schema = z.string().trim().min(2).max(64)
-    .regex(/^(?!.*\\d{7,})(?!.*(?:https?|www|linkedin|github)\\b)[\\p{L}\\p{N}][\\p{L}\\p{N} ._-]*$/u,
+    .regex(/^(?!.*\d{7,})(?!.*(?:https?|www|linkedin|github)\b)[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u,
         'Use a pseudonym, not an email, URL, handle, phone or account number')
     .describe('Public pseudonym. Avoid real names, employer details and contact information.');
 
@@ -22,7 +22,7 @@ export const ReporterPersona_Schema = z.object({
  */
 export const ReporterPersona_Validation_Schema = ReporterPersona_Schema.safeExtend({
     displayName: ReporterDisplayName_Schema.refine(
-        (value) => !/\\d[\\s.()-]*\\d[\\s.()-]*\\d[\\s.()-]*\\d[\\s.()-]*\\d[\\s.()-]*\\d[\\s.()-]*\\d/.test(value),
+        (value) => !/\d[\s.()-]*\d[\s.()-]*\d[\s.()-]*\d[\s.()-]*\d[\s.()-]*\d[\s.()-]*\d/.test(value),
         'Do not include phone-like identifiers',
     ),
 });
