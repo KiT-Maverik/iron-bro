@@ -1,3 +1,4 @@
+import { GetThresholds_Input_Schema, GetThresholds_Output_Schema, SetThresholds_Input_Schema, SetThresholds_Output_Schema } from './thresholds';
 import {
     GetReviewProfiles_Input_Schema,
     GetReviewProfiles_Output_Schema,
@@ -52,6 +53,7 @@ export const IRON_BRO_MCP_INSTRUCTIONS = [
     'Reporting outcomes helps improve the catalog by distinguishing relevant signals, false positives, skipped checks and actual fixes. Optional signalFeedback rates the quality of the signal itself, independently from the code finding; provide an honest classification and optional private note only when justified. Free users must report a previous delivery before requesting another. Premium users are not required to report.',
     'Generate a fresh UUID idempotencyKey for each intentional signal delivery; reuse the identical input and key on network retries. The backend returns the original delivery rather than issuing duplicates. Never reuse a key for different filters, review, cursor or sampling mode.',
     'Ask the human for permission before sending findings, company details or other potentially identifying project context. Use skipped or withheld honestly; do not fabricate any review result, company, model, agent harness or framework.',
+    'Account-level Premium signal thresholds can be read with get_thresholds and replaced only with explicit owner approval using set_thresholds. Rules combine using AND, allow ranges and do not modify Signal Sets or Free retrieval.',
     'get_signals and get_signals_premium can filter by category, area, setId, or their intersection; at least one is required. Both return totalMatches, hasMore and nextCursor for fixed-filter keyset pagination; use the returned token unchanged and only when another batch is useful. Each Free page still requires its own completed, consented report before the next call.',
     'If a new signal does not fit an existing category or review area, tell the human which classification is missing and propose an explicit taxonomy extension; never misclassify to pass validation. If an important recurring engineering issue is missing, propose it with add_signal. Use hasReporterProfile on successful get_signals or REPORT_REQUIRED before optionally offering to create a reporter profile. The account link is always an explicit per-proposal decision; false means no account association. Profiles never imply consent to attribute every proposal.',
     'Use submit_feedback to report actionable bugs, platform problems and feature requests about Iron Bro itself (not the reviewed code). This private tool is independent of review sessions, signal reporting and subscription tier. Ask permission before transmitting any potentially private data; never include secrets, code, internal paths or identifying logs. Reuse the same idempotencyKey for identical transport retries.',
@@ -93,6 +95,24 @@ export const MCP_TOOL_DEFINITIONS = {
             'Retrieve Iron Bro coding signals filtered by category, area and/or setId, optional architectureStyles, and project technologies when the server verifies an active subscription. No compulsory report; voluntary, consented reports improve signal relevance. Use size (1–10, default 10) and nextCursor from the preceding page with unchanged filters; totalMatches and hasMore indicate whether further results exist. Optional reviewProfileId merges scalar overrides and XOR array toggles; only reviewProfileId plus projectContext returns effectiveFilters. Never construct cursors or claim premium entitlement from agent-supplied data. The response also includes hasReporterProfile for the authenticated account.',
         inputSchema: GetSignalsPremium_Input_Schema,
         outputSchema: GetSignalsPremium_Output_Schema,
+        annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    get_thresholds: {
+        name: 'get_thresholds',
+        title: 'Read my signal threshold policy',
+        description:
+            "Read the authenticated owner's saved signal threshold rules and revision; owner-only even after Premium expires. No user ID or raw report input. Rules combine with AND and are distinct from Signal Sets. Read the revision before editing.",
+        inputSchema: GetThresholds_Input_Schema,
+        outputSchema: GetThresholds_Output_Schema,
+        annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    set_thresholds: {
+        name: 'set_thresholds',
+        title: 'Replace my Premium signal thresholds',
+        description:
+            'Only after explicit owner approval, replace the ENTIRE account-level signal policy. Requires verified active Premium and expectedRevision from get_thresholds (0 for first save); 409 means reload, seek approval again, and never blind-retry overwriting. Statistic rules use real signal_statistics parameter/value pairs (delivery/served count-only, signalFeedback/not-evaluated count-only, withheld count-only); other percentage bounds are integers 0..100 and counts are nonnegative integers. Score rules use metric weight, rating or performanceScore with signed finite decimal bounds, no unit or fake bucket. Comparison operators lt/lte/eq/neq/gte/gt; rules combine with AND and may form gte/lte ranges on one metric. Empty [] clears settings and increments revision; no arbitrary userId or Signal Set thresholds. Re-read after uncertain outcomes.',
+        inputSchema: SetThresholds_Input_Schema,
+        outputSchema: SetThresholds_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
     },
     get_review_profiles: {
