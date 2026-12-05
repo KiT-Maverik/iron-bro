@@ -60,6 +60,7 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
     const frozenConstraints = await client.query<{ name: string }>(`
         SELECT expected.name FROM (VALUES
             ('logical_reviews_batch_size_valid'),
+            ('logical_reviews_creation_fingerprint_valid'),
             ('logical_reviews_selection_limit_valid'),
             ('logical_reviews_selection_progress_valid'),
             ('logical_reviews_selection_snapshot_object'),

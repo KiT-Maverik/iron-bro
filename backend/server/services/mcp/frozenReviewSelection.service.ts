@@ -1,9 +1,8 @@
-import { and, asc, count, eq, gt, gte, lt, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, gte, lt, sql } from 'drizzle-orm';
 import { createHash, randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import {
     PrivateSignalSets_Table,
-    ReporterProfiles_Table,
     ReviewChecks_Table,
     ReviewProfiles_Table,
     ReviewSessionSignals_Table,
@@ -55,7 +54,7 @@ export type FrozenReviewCreated = {
 
 /** Only the five canonical numeric sizes are accepted; never coerce or clamp. */
 function parseBatchSize(value: unknown): 10 | 20 | 30 | 40 | 50 {
-    const result = ReviewBatchSize_Schema.safeParse(value ?? 10);
+    const result = ReviewBatchSize_Schema.safeParse(value === undefined ? 10 : value);
     if (!result.success)
         throw new McpHttpError(400, 'INVALID_BATCH_SIZE', 'batchSize must be exactly 10, 20, 30, 40 or 50');
     return result.data;
