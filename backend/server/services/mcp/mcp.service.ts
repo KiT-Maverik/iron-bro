@@ -4,6 +4,7 @@ import { supportingPublicationsProjection } from '../signals/supportingPublicati
 import { sampleSignals, type SamplingMode } from './sampleSignals.js';
 import { issuanceFingerprint, parseReplayResponse } from './issuanceIdempotency.js';
 import { buildSignalPredicates } from './signalPredicates.js';
+import { readPremiumThresholds, buildThresholdPredicates } from './thresholdSelection.js';
 import {
     createReportRequiredError,
     ReviewChecks_Table,
@@ -185,7 +186,7 @@ async function issueSignals(
     }
     // Standalone legacy requests keep cursor validation before DB access.
     const standalone = input.reviewProfileId ? null : resolveSignalFilters(input);
-    const standaloneAfter = standalone ? readSignalCursor(standalone.effective) : null;
+    const standaloneAfter = standalone && !isPremium ? readSignalCursor(standalone.effective) : null;
     // Advisory lock serializes same-key races; the DB uniqueness index also enforces the invariant.
     const { idempotencyKey: suppliedKey, ...queryIntent } = input;
     const idempotencyKey = suppliedKey.toLowerCase();
@@ -366,12 +367,6 @@ async function issueSignals(
                 'Choose signalId, category, area, setId or an authorized profile with stack filters',
             );
         }
-        const cursorFilters = {
-            ...effective,
-            ...(savedProfile ? { profileFingerprint: `${savedProfile.id}:${savedProfile.revision}` } : {}),
-        };
-        const after = savedProfile ? readSignalCursor(cursorFilters) : standaloneAfter;
-
         let privateSetId: string | null = null;
         if (effective.setId) {
             const [curated] = await tx
@@ -397,7 +392,21 @@ async function issueSignals(
                 privateSetId = owned.id;
             }
         }
-        const predicates = buildSignalPredicates(effective, privateSetId);
+        // Read the owner policy once, after entitlement and private-set checks.
+        // Idempotent replays have already returned, so revisions do not affect receipts.
+        const thresholds = isPremium
+            ? await readPremiumThresholds(tx as unknown as typeof db, userId)
+            : undefined;
+        const cursorFilters = {
+            ...effective,
+            ...(savedProfile ? { profileFingerprint: `${savedProfile.id}:${savedProfile.revision}` } : {}),
+            ...(thresholds ? { thresholdPolicyFingerprint: `${userId}:${thresholds.revision}` } : {}),
+        };
+        const after = isPremium || savedProfile ? readSignalCursor(cursorFilters) : standaloneAfter;
+        const predicates = [
+            ...buildSignalPredicates(effective, privateSetId),
+            ...buildThresholdPredicates(thresholds?.rules ?? []),
+        ];
         // Exact matching count ignores the cursor. It is a live count, not a frozen catalog snapshot.
         const [totals] = await tx
             .select({ totalMatches: count() })
@@ -526,6 +535,7 @@ async function issueSignals(
                 selectionSnapshot: {
                     filters: effective,
                     profileRevision: savedProfile?.revision ?? null,
+                    thresholdPolicyRevision: thresholds?.revision ?? null,
                     ...(samplingMetadata ? { sampling: samplingMetadata } : {}),
                 },
             })
@@ -568,6 +578,7 @@ async function issueSignals(
         // Carry the correlated contract tag through both fresh issuance and persisted replay.
         const outbound = createDeliveryResult(kind, common, {
             isPremium,
+            thresholds,
             reviewSessionId: logicalReview?.id,
             sharePath,
             ...(samplingMetadata
