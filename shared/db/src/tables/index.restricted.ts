@@ -31,3 +31,5 @@ export { SignalCategoryCounters_Table } from './signalCategoryCounter.table';
 export { PlatformFeedback_Table } from './platformFeedback.table';
 
 export { signalSetScoreAverages } from '../scoring/signalSetScoreAverages.js';
+
+export { ThresholdPolicies_Table, ThresholdRules_Table } from './thresholdPolicy.table';

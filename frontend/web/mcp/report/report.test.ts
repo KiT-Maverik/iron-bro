@@ -11,7 +11,14 @@ test('report handler fails closed; no synthetic success is returned', async () =
     const response = await handleReport({
         requestId,
         checks: [],
-        projectContext: {},
+        projectContext: {
+            languages: 'withheld',
+            frameworks: 'withheld',
+            runtimes: 'withheld',
+            ecosystems: 'withheld',
+            tools: 'withheld',
+            agentEnvironments: 'withheld',
+        },
         company: 'withheld',
     });
     assert.equal('isError' in response && response.isError, true);
@@ -38,6 +45,7 @@ test('privacy-preserving complete report is valid without invented findings', ()
                 userVerdict: 'withheld',
                 fixStatus: 'withheld',
                 userNote: 'withheld',
+                signalFeedback: 'withheld',
             },
         ],
     });

@@ -7,6 +7,8 @@ import {
     ReviewSessions_Table,
     SignalDeliveries_Table,
     ReviewProfiles_Table,
+    ThresholdPolicies_Table,
+    ThresholdRules_Table,
     ReviewCiTokens_Table,
     ReviewWebLoginCodes_Table,
     ReviewWebSessions_Table,
@@ -92,3 +94,6 @@ export const ReviewWebLoginCode_Schemas = fromTable('ReviewWebLoginCode', Review
 export const ReviewWebSession_Schemas = fromTable('ReviewWebSession', ReviewWebSessions_Table);
 
 export const PlatformFeedback_Schemas = fromTable('PlatformFeedback', PlatformFeedback_Table);
+
+export const ThresholdPolicy_Schemas = fromTable('ThresholdPolicy', ThresholdPolicies_Table);
+export const ThresholdRule_Schemas = fromTable('ThresholdRule', ThresholdRules_Table);

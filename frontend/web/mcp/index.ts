@@ -10,6 +10,8 @@ export { registerSubmitFeedback } from './submitFeedback/submitFeedback';
 export { registerGetReporterProfile } from './getReporterProfile/getReporterProfile';
 export { registerCreateReporterProfile } from './createReporterProfile/createReporterProfile';
 
+export { registerGetThresholds, registerSetThresholds } from './thresholds/thresholds';
+
 export { registerGetReviewProfiles, registerSaveReviewProfile } from './reviewProfiles/reviewProfiles';
 
 export {

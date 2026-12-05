@@ -23,11 +23,13 @@ test('barrel exposes the available MCP tool registrations', () => {
         'registerGetSets',
         'registerGetSignals',
         'registerGetSignalsPremium',
+        'registerGetThresholds',
         'registerProposeSignalPublication',
         'registerReport',
         'registerRevokeReviewCiToken',
         'registerSavePrivateSet',
         'registerSaveReviewProfile',
+        'registerSetThresholds',
         'registerSubmitFeedback',
     ]);
 });

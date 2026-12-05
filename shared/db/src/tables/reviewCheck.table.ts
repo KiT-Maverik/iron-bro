@@ -26,7 +26,7 @@ export const ReviewChecks_Table = pgTable(
         humanValidation: text('human_validation', { enum: reviewCheckConstraints.humanValidation.enum }),
         /** Free text is private and is never used as a statistic dimension. */
         userNote: text('user_note'),
-        /** Optional agent-authored evaluation of the delivered signal, not of the reviewed code. */
+        /** Mandatory in new MCP reports; nullable for served checks and immutable historical reports. */
         signalFeedback: text('signal_feedback', { enum: reviewCheckConstraints.signalFeedback.enum }),
         /** Private explanation of the signal-quality evaluation; never aggregated as raw text. */
         signalFeedbackNote: text('signal_feedback_note'),
