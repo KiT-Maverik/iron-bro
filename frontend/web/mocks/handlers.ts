@@ -85,9 +85,7 @@ export const signalHandlers = [
     http.get(`${setsEndpoint}/:id`, ({ params }) => {
         const set = mockSignalSets.find((item) => item.id === params.id || item.slug === params.id);
         if (!set) return HttpResponse.json({ code: 'SET_NOT_FOUND', message: 'Signal set not found' }, { status: 404 });
-        const signals = mockSignals
-            .filter((s) => set.signalIds.includes(s.id))
-            .map((s) => PublicSignalSummary_Schema.parse(s));
+        const signals = mockSignals.filter((signal) => set.signalIds.includes(signal.id)).map(summary);
         const counts = new Map<string, number>();
         for (const signal of signals) counts.set(signal.category, (counts.get(signal.category) ?? 0) + 1);
         return HttpResponse.json(
