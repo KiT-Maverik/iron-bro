@@ -1,6 +1,7 @@
 .main {
     min-height: 75vh;
-    padding: 58px 0 0;
+    min-width: 0;
+    padding: var(--page-content-top-gap) 0 var(--page-footer-content-gap);
     background: #090e12;
     color: #edf3ec;
 }
@@ -177,5 +178,93 @@
     }
     .panel {
         padding: 16px;
+    }
+}
+
+.accessHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.accessHeader > div {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+.countdown {
+    font-variant-numeric: tabular-nums;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    color: #c2fa89;
+    white-space: nowrap;
+}
+.capabilities {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 8px 20px;
+    margin: 0 0 18px;
+    padding-left: 20px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+.assignmentGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 14px;
+    min-width: 0;
+}
+.assignmentCard {
+    min-width: 0;
+    padding: 18px;
+    background: #0a1215;
+    border: 1px solid #405145;
+    border-radius: 8px;
+}
+.assignmentCard h4 {
+    margin: 0 0 10px;
+    color: #edf3ec;
+    overflow-wrap: anywhere;
+}
+.assignmentPrompt {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 14px;
+    font-size: 13px;
+}
+.assignmentPrompt label {
+    color: #c2fa89;
+}
+.assignmentPrompt textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 110px;
+    padding: 10px;
+    color: #edf3ec;
+    background: #11191e;
+    border: 1px solid #58745b;
+    border-radius: 5px;
+    resize: vertical;
+    overflow-wrap: anywhere;
+    font: inherit;
+    line-height: 1.6;
+}
+.assignmentPrompt textarea:focus-visible,
+.assignmentPrompt button:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 3px;
+}
+@media (max-width: 600px) {
+    .accessHeader > .button,
+    .assignmentPrompt > .button {
+        width: 100%;
+    }
+    .assignmentCard {
+        padding: 14px;
+    }
+    .stats {
+        gap: 16px;
     }
 }
