@@ -17,7 +17,7 @@
         "db:check": "drizzle-kit check",
         "db:generate": "drizzle-kit generate",
         "db:push": "drizzle-kit push",
-        "db:init:fresh": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f scripts/assertFreshDatabase.sql && npm run db:push && psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f scripts/installSignalIndexAllocation.sql && psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f scripts/installReporterAttributionPrivacy.sql && npm run db:verify",
+        "db:init:fresh": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f scripts/assertFreshDatabase.sql && npm run db:push && psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f scripts/installSignalIndexAllocation.sql && psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f scripts/installReporterAttributionPrivacy.sql && psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f scripts/installReviewAssignmentGuards.sql && npm run db:verify",
         "db:verify": "tsx scripts/verifyDatabaseTables.cli.ts",
         "db:studio": "drizzle-kit studio",
         "generate:safe-schemas": "tsx scripts/generateSafeSchemas/generateSafeSchemas.utils.ts",

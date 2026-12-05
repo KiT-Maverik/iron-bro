@@ -15,7 +15,7 @@ export const MAX_PARALLEL_AGENTS = 64;
 
 export function parseParallelAgents(value: unknown): number {
     if (value === undefined) return 1;
-    if (!Number.isSafeInteger(value) || typeof value !== 'number' || value < 1 || value > MAX_PARALLEL_AGENTS)
+    if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > MAX_PARALLEL_AGENTS)
         throw new McpHttpError(
             400,
             'INVALID_PARALLEL_AGENTS',

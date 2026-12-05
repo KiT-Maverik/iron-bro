@@ -151,11 +151,16 @@ jobs:
               run: |
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSignalIndexAllocation.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReporterAttributionPrivacy.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewAssignmentGuards.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
             - name: Verify complete Drizzle schema and custom triggers
               run: npm run -w @iron-bro/db db:verify
             - name: Verify real-DB review lifecycle, concurrency and entitlements
               run: npm run -w @iron-bro/server test:postgres
+
+            - name: Smoke-test populated assignment upgrade
+              if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-l-distributed-review-assignments'
+              run: bash scripts/ci/test-review-assignment-upgrade.sh
 
             - name: Smoke-test populated contribution restriction upgrade
               if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-c-contribution-entitlement-policy'
