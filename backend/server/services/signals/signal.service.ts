@@ -138,7 +138,7 @@ export async function listPublishedSignals(
                 nextCursor: hasMore && pageRows.length ? makeListCursor(pageRows[pageRows.length - 1]!, input) : null,
             } satisfies PublicCatalogListSignals_Output;
         },
-        { isolationLevel: 'repeatable read', readOnly: true },
+        { isolationLevel: 'repeatable read', accessMode: 'read only' },
     );
 }
 
