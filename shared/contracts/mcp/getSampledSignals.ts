@@ -2,10 +2,13 @@ import { z } from 'zod';
 import { McpSignalQuery_Schema, McpIdempotencyKey_Schema } from './common';
 import { GetReviewSignals_Output_Schema } from './reviewSessions';
 import { SamplingMode_Schema } from './reviewProfiles';
+import { ReviewBatchSize_Schema } from './reviewBatchSize';
 
 export const GetSampledSignals_Input_Schema = McpSignalQuery_Schema.omit({ cursor: true })
     .safeExtend({
         idempotencyKey: McpIdempotencyKey_Schema,
+        batchSize: ReviewBatchSize_Schema.optional(),
+        selectionLimit: z.number().int().positive().max(20000).optional(),
         reviewSessionId: z
             .union([z.literal('new'), z.uuid()])
             .describe('Required logical review UUID or "new"; Premium-only.'),

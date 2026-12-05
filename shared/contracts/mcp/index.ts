@@ -135,3 +135,6 @@ export type {
     SetThresholds_Input,
     SetThresholds_Output,
 } from './thresholds';
+
+export { ReviewBatchSize_Schema } from './reviewBatchSize';
+export type { ReviewBatchSize } from './reviewBatchSize';
