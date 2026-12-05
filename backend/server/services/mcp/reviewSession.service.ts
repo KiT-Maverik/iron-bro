@@ -243,10 +243,7 @@ export async function completeReviewSession(
             .select({ id: SignalDeliveries_Table.id })
             .from(SignalDeliveries_Table)
             .where(
-                and(
-                    eq(SignalDeliveries_Table.reviewSessionId, row.id),
-                    eq(SignalDeliveries_Table.isReported, false),
-                ),
+                and(eq(SignalDeliveries_Table.reviewSessionId, row.id), eq(SignalDeliveries_Table.isReported, false)),
             )
             .limit(1);
         if (outstanding)

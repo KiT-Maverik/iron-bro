@@ -702,8 +702,13 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                         // the original intent; never recalculate against the
                         // changed post-acceptance DB snapshot.
                         fieldPaths: replay.scopePaths,
-                        signalIds: [...new Set(replay.scopePaths
-                            .flatMap(path => /^checks\[([0-9a-f-]{36})\]\./.exec(path)?.[1] ?? []))],
+                        signalIds: [
+                            ...new Set(
+                                replay.scopePaths.flatMap(
+                                    (path) => /^checks\[([0-9a-f-]{36})\]\./.exec(path)?.[1] ?? [],
+                                ),
+                            ),
+                        ],
                     },
                 );
             }
