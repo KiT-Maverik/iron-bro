@@ -135,3 +135,15 @@ export type {
     SetThresholds_Input,
     SetThresholds_Output,
 } from './thresholds';
+
+export {
+    CONTRIBUTION_CAPABILITIES,
+    ContributionAccessMode_Schema,
+    ContributionCapability_Schema,
+    ContributionEntitlement_Output_Schema,
+} from './contributionEntitlement';
+export type {
+    ContributionAccessMode,
+    ContributionCapability,
+    ContributionEntitlement_Output,
+} from './contributionEntitlement';
