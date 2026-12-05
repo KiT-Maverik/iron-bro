@@ -4,27 +4,28 @@ import styles from '../reviews.module.css';
 
 export function ReviewProgress({ progress }: { progress: WebReviewProgress }) {
     const isDistributed = progress.assignments.length > 0;
-    const lastState = progress.status === 'completed'
-        ? 'All frozen positions issued and all deliveries reported. Review completed.'
-        : progress.status === 'cancelled'
-            ? 'Review closed early. Unissued selections are not reported checks.'
-            : progress.pending > 0
+    const lastState =
+        progress.status === 'completed'
+            ? 'All frozen positions issued and all deliveries reported. Review completed.'
+            : progress.status === 'cancelled'
+              ? 'Review closed early. Unissued selections are not reported checks.'
+              : progress.pending > 0
                 ? 'Issued checks need reports before their assignment can advance.'
                 : progress.notIssued > 0
-                    ? 'Next batch available for the eligible assignment or sequential review.'
-                    : 'Waiting for the final report to complete the review.';
+                  ? 'Next batch available for the eligible assignment or sequential review.'
+                  : 'Waiting for the final report to complete the review.';
 
     return (
         <section className={styles.panel} aria-labelledby="review-progress-title">
             <h2 id="review-progress-title">Frozen review progress</h2>
             <p className={styles.hint}>
-                {isDistributed ? 'Independent assignments share one review.' : 'Sequential review.'}
-                {' '}Assigned-but-unissued signals are never report debt. Counts come from owner-scoped server data.
+                {isDistributed ? 'Independent assignments share one review.' : 'Sequential review.'}{' '}
+                Assigned-but-unissued signals are never report debt. Counts come from owner-scoped server data.
             </p>
             {progress.total === 0 ? (
                 <p className={styles.warning}>
-                    This older review has no frozen-selection total. Delivery counts are available below, but
-                    selection completion cannot be inferred.
+                    This older review has no frozen-selection total. Delivery counts are available below, but selection
+                    completion cannot be inferred.
                 </p>
             ) : (
                 <div className={styles.stats}>
