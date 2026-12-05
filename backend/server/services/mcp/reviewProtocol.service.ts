@@ -29,8 +29,18 @@ async function issuedSignals(signalIds: string[]) {
     return ordered.filter((signal): signal is NonNullable<typeof signal> => Boolean(signal));
 }
 
+function projectReviewProgress(result: Awaited<ReturnType<typeof getReviewAssignmentProgress>>) {
+    return ReviewProgress_Schema.parse({
+        ...result,
+        assignments: result.assignments.map(({ canIssueNext, ...assignment }) => ({
+            ...assignment,
+            nextBatchAvailable: canIssueNext,
+        })),
+    });
+}
+
 async function progress(reviewSessionId: string, userId: string) {
-    return ReviewProgress_Schema.parse(await getReviewAssignmentProgress(reviewSessionId, userId));
+    return projectReviewProgress(await getReviewAssignmentProgress(reviewSessionId, userId));
 }
 
 async function hasActiveSubscription(userId: string): Promise<boolean> {
@@ -127,7 +137,9 @@ export async function nextReviewBatch(input: NextBatch_Input, userId: string) {
 /** No arguments, no signal IDs, no request IDs, scoped by verified MCP user. */
 export async function getCurrentReviewSession(_input: Record<string, never>, userId: string) {
     const result = await getCurrentReviewAssignmentProgress(userId);
-    return GetCurrentReviewSession_Output_Schema.parse(result);
+    return GetCurrentReviewSession_Output_Schema.parse({
+        review: result.review ? projectReviewProgress(result.review) : null,
+    });
 }
 
 /** Pure read/recovery path. Rejects absent or cross-assignment scope BEFORE data retrieval. */
