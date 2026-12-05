@@ -573,7 +573,10 @@ test('Premium issuance, review, sampling and search use eligible universe; Free 
         deliverPremiumSignals(input(), owner),
         (e: unknown) => e instanceof McpHttpError && e.code === 'PREMIUM_REQUIRED',
     );
-    const downgraded = await listReviewProfileSignals({ setId }, owner);
-    assert.equal(downgraded.totalCount, 3);
-    assert.equal(downgraded.thresholds, undefined);
+    // Subscription cancellation is not a contribution downgrade. Only an
+    // active contribution restriction removes High Ground capabilities.
+    const afterSubscriptionCancellation = await listReviewProfileSignals({ setId }, owner);
+    assert.equal(afterSubscriptionCancellation.totalCount, 1);
+    assert.equal(afterSubscriptionCancellation.thresholds?.revision, 2);
+    assert.equal(afterSubscriptionCancellation.thresholds?.applied, true);
 });

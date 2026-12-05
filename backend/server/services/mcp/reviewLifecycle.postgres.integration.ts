@@ -16,6 +16,7 @@ import {
 import { closeDatabaseConnection, db } from '../../lib/postgres.js';
 import { createFrozenReviewSelection, issueFrozenReviewBatch } from './frozenReviewSelection.service.js';
 import { closeReviewSession, completeReviewSession } from './reviewSession.service.js';
+import { getReviewAssignmentProgress } from './reviewAssignments.service.js';
 import { saveReport, deliverSignals } from './mcp.service.js';
 import { McpHttpError } from './mcp.errors.js';
 
@@ -176,14 +177,14 @@ test('ordinary withheld first warning never writes the outcome/penalty; second d
 
 test('context-only withheld warning accepts other facets; valid disclosure replaces pending withheld without penalty', async () => {
     const owner = users[1]!;
-    const { receipt } = await issue(owner, ordinaryId);
+    const { review, receipt } = await issue(owner, ordinaryId);
     const key = randomUUID();
     await assert.rejects(
         saveReport(
             {
                 requestId: receipt.requestId,
                 idempotencyKey: key,
-                checks: [],
+                checks: [skipped(ordinaryId)],
                 projectContext: undisclosed,
             },
             owner,
@@ -196,6 +197,11 @@ test('context-only withheld warning accepts other facets; valid disclosure repla
         .where(eq(SignalDeliveries_Table.id, receipt.requestId));
     assert.equal('languages' in partial!.projectContext, false);
     assert.equal(Object.keys(partial!.projectContext).length, 5);
+    const partialProgress = await getReviewAssignmentProgress(review.reviewSessionId, owner);
+    assert.equal(partialProgress.issued, 1);
+    assert.equal(partialProgress.reported, 1, 'check status is recorded');
+    assert.equal(partialProgress.pending, 0, 'no check outcome is missing');
+    assert.equal(partialProgress.pendingDeliveries, 1, 'mandatory context is still incomplete');
     assert.equal(
         (
             await saveReport(

@@ -198,6 +198,9 @@ export async function getReviewAssignmentProgress(reviewSessionId: string, userI
                 .filter((row) => row.status === 'served')
                 .reduce((sum, row) => sum + row.count, 0);
             const reported = issued - pending;
+            // All check outcomes may be recorded while mandatory project-context
+            // disclosure is still missing; that is an incomplete delivery.
+            const pendingDeliveries = outstanding.reduce((sum, row) => sum + row.count, 0);
             const items = assignments.map((assignment) => {
                 const assignedSignals = assignment.endPosition - assignment.startPosition;
                 const assignmentIssued = count(assignment.id);
@@ -214,6 +217,7 @@ export async function getReviewAssignmentProgress(reviewSessionId: string, userI
                     issued: assignmentIssued,
                     reported: assignmentReported,
                     pending: assignmentPending,
+                    pendingDeliveries: outstandingCount(assignment.id),
                     notIssued: assignedSignals - assignmentIssued,
                     canIssueNext:
                         session.status === 'open' &&
@@ -230,6 +234,7 @@ export async function getReviewAssignmentProgress(reviewSessionId: string, userI
                 issued,
                 reported,
                 pending,
+                pendingDeliveries,
                 notIssued: session.selectionCount - issued,
                 assignments: items,
             };

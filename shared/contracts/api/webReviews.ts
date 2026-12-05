@@ -23,6 +23,7 @@ export const WebReviewAssignmentProgress_Schema = z
         issued: z.number().int().nonnegative(),
         reported: z.number().int().nonnegative(),
         pending: z.number().int().nonnegative(),
+        pendingDeliveries: z.number().int().nonnegative(),
         notIssued: z.number().int().nonnegative(),
         canIssueNext: z.boolean(),
     })
@@ -36,6 +37,7 @@ export const WebReviewProgress_Schema = z
         issued: z.number().int().nonnegative(),
         reported: z.number().int().nonnegative(),
         pending: z.number().int().nonnegative(),
+        pendingDeliveries: z.number().int().nonnegative(),
         notIssued: z.number().int().nonnegative(),
         assignments: z.array(WebReviewAssignmentProgress_Schema),
     })

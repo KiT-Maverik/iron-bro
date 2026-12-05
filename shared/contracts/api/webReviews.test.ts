@@ -55,6 +55,7 @@ test('ten distributed assignments represent issued and unissued separately, with
         issued: index === 0 ? 10 : index === 1 ? 5 : 0,
         reported: index === 0 ? 10 : index === 1 ? 3 : 0,
         pending: index === 1 ? 2 : 0,
+        pendingDeliveries: index === 1 ? 1 : 0,
         notIssued: index === 0 ? 0 : index === 1 ? 5 : 10,
         canIssueNext: index === 2,
     }));
@@ -66,6 +67,7 @@ test('ten distributed assignments represent issued and unissued separately, with
         issued: 15,
         reported: 13,
         pending: 2,
+        pendingDeliveries: 1,
         notIssued: 85,
         assignments,
     };
@@ -73,6 +75,7 @@ test('ten distributed assignments represent issued and unissued separately, with
     assert.equal(progress.notIssued, 85);
     assert.equal(assignments.filter((a) => a.status === 'not_started').length, 8);
     assert.equal(progress.pending, 2);
+    assert.equal(progress.pendingDeliveries, 1);
     assert.equal(
         WebReviewProgress_Output_Schema.safeParse({
             progress: { ...progress, assignments: [{ ...assignments[0], signals: ['private finding'] }] },
@@ -95,6 +98,7 @@ test('no open review returns null; sequential review has no fake assignment', ()
                 issued: 10,
                 reported: 10,
                 pending: 0,
+                pendingDeliveries: 0,
                 notIssued: 0,
                 assignments: [],
             },
