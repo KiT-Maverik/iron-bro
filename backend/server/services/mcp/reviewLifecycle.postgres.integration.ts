@@ -9,13 +9,14 @@ import {
     ReviewLifecycleIntents_Table,
     SignalStatistics_Table,
     SignalDeliveries_Table,
+    Subscriptions_Table,
     Signals_Table,
     Users_Table,
 } from '@iron-bro/db/restricted';
 import { closeDatabaseConnection, db } from '../../lib/postgres.js';
 import { createFrozenReviewSelection, issueFrozenReviewBatch } from './frozenReviewSelection.service.js';
-import { closeReviewSession } from './reviewSession.service.js';
-import { saveReport } from './mcp.service.js';
+import { closeReviewSession, completeReviewSession } from './reviewSession.service.js';
+import { saveReport, deliverSignals } from './mcp.service.js';
 import { McpHttpError } from './mcp.errors.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Lifecycle integration tests require disposable DATABASE_URL');
@@ -75,7 +76,7 @@ before(async () => {
     const owners = await db
         .insert(Users_Table)
         .values(
-            Array.from({ length: 6 }, () => ({
+            Array.from({ length: 9 }, () => ({
                 authIssuer: 'lifecycle-acceptance',
                 authSubject: randomUUID(),
             })),
@@ -101,6 +102,10 @@ before(async () => {
         })
         .returning({ id: Signals_Table.id });
     ordinaryId = ordinary!.id;
+    await db.insert(Subscriptions_Table).values({
+        userId: users[6]!, provider: 'integration', providerSubscriptionId: randomUUID(),
+        status: 'active', currentPeriodEnd: new Date(Date.now() + 86_400_000),
+    });
 });
 
 after(async () => {
@@ -109,6 +114,7 @@ after(async () => {
     await db.delete(SignalDeliveries_Table).where(inArray(SignalDeliveries_Table.userId, users));
     await db.delete(ReviewSessions_Table).where(inArray(ReviewSessions_Table.userId, users));
     await db.delete(ContributionRestrictions_Table).where(inArray(ContributionRestrictions_Table.userId, users));
+    await db.delete(Subscriptions_Table).where(inArray(Subscriptions_Table.userId, users));
     await db.delete(SignalStatistics_Table).where(eq(SignalStatistics_Table.signalId, ordinaryId));
     await db.delete(Signals_Table).where(eq(Signals_Table.id, ordinaryId));
     await db.delete(Users_Table).where(inArray(Users_Table.id, users));
@@ -306,4 +312,148 @@ test('early close before first delivery is penalty-free and never a completed re
         .from(ContributionRestrictions_Table)
         .where(eq(ContributionRestrictions_Table.userId, owner));
     assert.equal(restriction, undefined);
+});
+
+
+test('Premium sequential completion refuses unreported checks and missing context, then finishes cleanly', async () => {
+    const owner = users[6]!;
+    const review = await createFrozenReviewSelection(
+        { signalId: ordinaryId, idempotencyKey: randomUUID() }, owner, true,
+    );
+    const receipt = await issueFrozenReviewBatch(review.reviewSessionId, owner, randomUUID());
+    await assert.rejects(
+        completeReviewSession({ reviewSessionId: review.reviewSessionId }, owner),
+        isWarning('REPORT_REQUIRED'),
+    );
+    const input = {
+        requestId: receipt.requestId, idempotencyKey: randomUUID(),
+        checks: [skipped(ordinaryId)], projectContext: undisclosed,
+    };
+    await assert.rejects(saveReport(input, owner), isWarning('WITHHELD_WARNING'));
+    const [pending] = await db.select().from(SignalDeliveries_Table)
+        .where(eq(SignalDeliveries_Table.id, receipt.requestId));
+    assert.equal(pending?.isReported, false);
+    const [reportedCheck] = await db.select().from(ReviewChecks_Table)
+        .where(eq(ReviewChecks_Table.signalDeliveryId, receipt.requestId));
+    assert.equal(reportedCheck?.checkStatus, 'skipped', 'unrelated checked outcome is saved');
+    await assert.rejects(
+        completeReviewSession({ reviewSessionId: review.reviewSessionId }, owner),
+        isWarning('REPORT_REQUIRED'),
+    );
+    const done = await saveReport({
+        requestId: receipt.requestId, checks: [], projectContext: context,
+    }, owner);
+    assert.equal(done.isReported, true);
+    const completed = await completeReviewSession({ reviewSessionId: review.reviewSessionId }, owner);
+    assert.equal(completed.review.status, 'completed');
+    assert.equal(completed.review.pending, 0);
+});
+
+test('model provenance first write, identical retry and changed provenance are immutable', async () => {
+    const owner = users[7]!;
+    const issued = await deliverSignals({
+        signalId: ordinaryId, idempotencyKey: randomUUID(), size: 1,
+    }, owner, false);
+    const modelProvenance = {
+        reviewingModel: { name: 'GPT-6', evidence: 'agent-attested' as const },
+        generatingModel: { name: 'GPT-5.6', evidence: 'repository-metadata' as const },
+        codeOrigin: 'mixed' as const,
+    };
+    const checked = {
+        signalId: ordinaryId, checkStatus: 'checked' as const,
+        finding: 'not-found' as const, userVerdict: 'skipped' as const,
+        fixStatus: 'skipped' as const, signalFeedback: 'ok' as const, modelProvenance,
+    };
+    const input = { requestId: issued.requestId, checks: [checked], projectContext: context };
+    assert.equal((await saveReport(input, owner)).isReported, true);
+    const [stored] = await db.select().from(ReviewChecks_Table)
+        .where(eq(ReviewChecks_Table.signalDeliveryId, issued.requestId));
+    assert.deepEqual(stored?.modelProvenance, modelProvenance);
+    assert.equal((await saveReport(input, owner)).isReported, true, 'exact retry is safe');
+    await assert.rejects(saveReport({
+        ...input, checks: [{ ...checked, modelProvenance: {
+            ...modelProvenance, reviewingModel: { name: 'GPT-5.6', evidence: 'agent-attested' as const },
+        } }],
+    }, owner), isWarning('REPORT_CONFLICT'));
+});
+
+test('withheld warning and deliberate accept retain provenance; replay includes the original safe field paths', async () => {
+    const owner = users[8]!;
+    const issued = await deliverSignals({
+        signalId: ordinaryId, idempotencyKey: randomUUID(), size: 1,
+    }, owner, false);
+    const modelProvenance = {
+        reviewingModel: { name: 'GPT-6', evidence: 'agent-attested' as const },
+        codeOrigin: 'ai' as const,
+    };
+    const check = {
+        signalId: ordinaryId, checkStatus: 'checked' as const,
+        finding: 'not-found' as const, userVerdict: 'withheld' as const,
+        fixStatus: 'withheld' as const, signalFeedback: 'ok' as const,
+        modelProvenance,
+    };
+    const originalKey = randomUUID();
+    const input = {
+        requestId: issued.requestId, idempotencyKey: originalKey,
+        checks: [check], projectContext: undisclosed,
+    };
+    const warnedPaths = ['checks[' + ordinaryId + '].fixStatus',
+        'checks[' + ordinaryId + '].userVerdict', 'projectContext.languages'].sort();
+    for (let i = 0; i < 2; i++) {
+        await assert.rejects(saveReport(input, owner), (error: unknown) => {
+            assert.ok(error instanceof McpHttpError);
+            assert.equal(error.code, 'WITHHELD_WARNING');
+            const details = error.details as { fieldPaths?: string[] };
+            assert.deepEqual(details.fieldPaths, warnedPaths);
+            return true;
+        });
+    }
+    const [before] = await db.select().from(ReviewChecks_Table)
+        .where(eq(ReviewChecks_Table.signalDeliveryId, issued.requestId));
+    assert.equal(before?.modelProvenance, null, 'warning alone never writes provenance');
+    const deliberateKey = randomUUID();
+    const accepted = await saveReport({ ...input, idempotencyKey: deliberateKey }, owner);
+    assert.equal(accepted.isReported, true);
+    const [stored] = await db.select().from(ReviewChecks_Table)
+        .where(eq(ReviewChecks_Table.signalDeliveryId, issued.requestId));
+    assert.deepEqual(stored?.modelProvenance, modelProvenance);
+    await assert.rejects(saveReport(input, owner), (error: unknown) => {
+        assert.ok(error instanceof McpHttpError);
+        assert.equal(error.code, 'WITHHELD_WARNING');
+        assert.deepEqual((error.details as { fieldPaths?: string[] }).fieldPaths, warnedPaths);
+        return true;
+    });
+    assert.equal((await saveReport({ ...input, idempotencyKey: deliberateKey }, owner)).isReported, true);
+    await assert.rejects(saveReport({
+        ...input, idempotencyKey: randomUUID(),
+        checks: [{ ...check, modelProvenance: { ...modelProvenance, codeOrigin: 'mixed' as const } }],
+    }, owner), isWarning('REPORT_CONFLICT'));
+});
+
+test('context-only warning replays original field path before and after acceptance', async () => {
+    const owner = users[5]!;
+    // The earlier cancelled session on this account is irrelevant: standalone
+    // delivery has its own immutable report and owner-scoped warning identity.
+    const issued = await deliverSignals({
+        signalId: ordinaryId, idempotencyKey: randomUUID(), size: 1,
+    }, owner, false);
+    const key = randomUUID();
+    const input = { requestId: issued.requestId, idempotencyKey: key,
+        checks: [], projectContext: undisclosed };
+    for (let i = 0; i < 2; i++) {
+        await assert.rejects(saveReport(input, owner), (error: unknown) => {
+            assert.ok(error instanceof McpHttpError);
+            assert.equal(error.code, 'WITHHELD_WARNING');
+            assert.deepEqual((error.details as { fieldPaths?: string[] }).fieldPaths,
+                ['projectContext.languages']);
+            return true;
+        });
+    }
+    await saveReport({ ...input, idempotencyKey: randomUUID() }, owner);
+    await assert.rejects(saveReport(input, owner), (error: unknown) => {
+        assert.ok(error instanceof McpHttpError);
+        assert.deepEqual((error.details as { fieldPaths?: string[] }).fieldPaths,
+            ['projectContext.languages']);
+        return true;
+    });
 });
