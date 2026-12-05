@@ -867,7 +867,16 @@ test('partial reports persist distinct checks and reject conflicting company, fa
         saveReport(
             {
                 ...firstCall,
-                checks: [{ ...first, userNote: 'skipped' }],
+                checks: [
+                    {
+                        ...first,
+                        checkStatus: 'skipped',
+                        finding: 'skipped',
+                        userVerdict: 'skipped',
+                        fixStatus: 'skipped',
+                        userNote: 'skipped',
+                    },
+                ],
             },
             paidUser,
         ),
