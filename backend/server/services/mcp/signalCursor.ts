@@ -4,7 +4,10 @@ import type { McpSignalQuery } from '@iron-bro/contracts/mcp';
 import { McpHttpError } from './mcp.errors.js';
 
 export type SignalCursorPosition = { category: (typeof signalCategoryCodeValues)[number]; index: number; id: string };
-type FilterFingerprintInput = McpSignalQuery & { profileFingerprint?: string };
+type FilterFingerprintInput = McpSignalQuery & {
+    profileFingerprint?: string;
+    thresholdPolicyFingerprint?: string;
+};
 type SignalCursor = { v: 2; after: SignalCursorPosition; filterHash: string };
 
 const uniqueSorted = (items: readonly string[] | undefined) => [...new Set(items ?? [])].sort();
@@ -22,6 +25,7 @@ export function signalFilterHash(input: FilterFingerprintInput): string {
         setId: input.setId ?? null,
         architectureStyles: uniqueSorted(input.architectureStyles),
         ...(input.profileFingerprint ? { profileFingerprint: input.profileFingerprint } : {}),
+        ...(input.thresholdPolicyFingerprint ? { thresholdPolicyFingerprint: input.thresholdPolicyFingerprint } : {}),
         projectContext: facets,
     };
     return createHash('sha256').update(JSON.stringify(filters)).digest('hex');
