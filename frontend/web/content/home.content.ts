@@ -31,6 +31,7 @@ export const homePageContent = {
             { label: 'Library', href: '/library' },
             { label: 'Hall of Fame', href: '/hall-of-fame' },
             { label: 'My Reviews', href: '/reviews' },
+            { label: 'Report', href: '/report' },
             { label: 'Use Cases', href: '/use-cases' },
             { label: 'Q&A', href: '/qa' },
             { label: 'About', href: '/about' },

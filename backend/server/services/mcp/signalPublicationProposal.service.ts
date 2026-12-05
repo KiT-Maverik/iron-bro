@@ -71,6 +71,7 @@ export async function proposeSignalPublication(raw: unknown, userId: string): Pr
                 eq(SignalPublicationProposals_Table.idempotencyKey, input.idempotencyKey))).limit(1);
         if (retry) {
             if (retry.hash !== hash) throw new McpHttpError(409, 'IDEMPOTENCY_KEY_REUSED', 'Retry key belongs to a different citation');
+            if (retry.status !== 'pending') throw new McpHttpError(409, 'PUBLICATION_PROPOSAL_REVIEWED', 'Citation was already reviewed');
             return { publicationProposalId: retry.id, status: 'pending' as const, deduplicated: true };
         }
 
