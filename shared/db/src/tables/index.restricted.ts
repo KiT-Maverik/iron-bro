@@ -16,6 +16,7 @@ export { ReviewSessionStatistics_Table } from './reviewSessionStatistics.table';
 export { Publications_Table, PublicationType_Enum } from './publication.table';
 export { SignalPublications_Table } from './signalPublication.table';
 export { SignalProposalPublications_Table } from './signalProposalPublication.table';
+export { SignalPublicationProposals_Table } from './signalPublicationProposal.table';
 
 export { ReporterProfiles_Table } from './reporterProfile.table';
 
@@ -30,3 +31,5 @@ export { SignalCategoryCounters_Table } from './signalCategoryCounter.table';
 export { PlatformFeedback_Table } from './platformFeedback.table';
 
 export { signalSetScoreAverages } from '../scoring/signalSetScoreAverages.js';
+
+export { ThresholdPolicies_Table, ThresholdRules_Table } from './thresholdPolicy.table';

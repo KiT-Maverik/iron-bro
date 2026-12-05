@@ -20,6 +20,7 @@ export type { SignalStatistic_Select, SignalStatistic_Insert } from './signalSta
 export type { ReviewSessionStatistic_Select, ReviewSessionStatistic_Insert } from './reviewSessionStatistics.table';
 export type { Publication_Select, Publication_Insert } from './publication.table';
 export type { SignalPublication_Select, SignalPublication_Insert } from './signalPublication.table';
+export type { SignalPublicationProposal_Select } from './signalPublicationProposal.table';
 export type {
     SignalProposalPublication_Select,
     SignalProposalPublication_Insert,
@@ -39,3 +40,10 @@ export type {
 } from './reviewWebAuth.table';
 
 export type { PlatformFeedback_Select, PlatformFeedback_Insert } from './platformFeedback.table';
+
+export type {
+    ThresholdPolicy_Select,
+    ThresholdPolicy_Insert,
+    ThresholdRule_Select,
+    ThresholdRule_Insert,
+} from './thresholdPolicy.table';

@@ -34,3 +34,6 @@ export * from './generated/reviewWebLoginCode.schema';
 export * from './generated/reviewWebSession.schema';
 
 export * from './generated/platformFeedback.schema';
+
+export * from './generated/thresholdPolicy.schema';
+export * from './generated/thresholdRule.schema';
