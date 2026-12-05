@@ -7,7 +7,7 @@ import { getThresholdsRouter, setThresholdsRouter } from '../../routes/mcp/thres
 import { randomUUID } from 'node:crypto';
 import { before, after, test } from 'node:test';
 import { eq } from 'drizzle-orm';
-import { Users_Table, Subscriptions_Table, ThresholdRules_Table, ThresholdPolicies_Table } from '@iron-bro/db/restricted';
+import { Users_Table, Subscriptions_Table, ThresholdRules_Table } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
 import { getThresholds, setThresholds } from './threshold.service.js';
 import { McpHttpError } from './mcp.errors.js';
@@ -85,7 +85,7 @@ test('High Ground owner policy is persistent, isolated, CAS-atomic and read-afte
     assert.equal(current.revision, 2);
     assert.equal(current.rules.length, 1);
     assert.deepEqual(await setThresholds({ expectedRevision: 2, rules: [] }, owner), { revision: 3, rules: [] });
-    assert.deepEqual(await getThresholds({}, owner), { revision: 4, rules: [served] });
+    assert.deepEqual(await getThresholds({}, owner), { revision: 3, rules: [] });
 
     // Historical billing expiry does not remove High Ground write access.
     await db.update(Subscriptions_Table).set({ status: 'canceled' }).where(eq(Subscriptions_Table.userId, owner));
@@ -130,7 +130,7 @@ test('PostgreSQL rejects invalid bucket pairs, nullable dimensions, and nonfinit
             }),
         );
     }
-    assert.deepEqual(await getThresholds({}, owner), { revision: 3, rules: [] });
+    assert.deepEqual(await getThresholds({}, owner), { revision: 4, rules: [served] });
 });
 
 test('authenticated HTTP adapter preserves High Ground authorization, restriction and revision conflict', async () => {
@@ -213,5 +213,5 @@ test('PostgreSQL rolls back the complete duplicate rule insert', async () => {
             ]);
         }),
     );
-    assert.deepEqual(await getThresholds({}, owner), { revision: 3, rules: [] });
+    assert.deepEqual(await getThresholds({}, owner), { revision: 4, rules: [served] });
 });
