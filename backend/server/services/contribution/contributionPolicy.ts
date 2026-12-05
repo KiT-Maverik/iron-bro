@@ -39,7 +39,7 @@ export function getContributionAccessMode(
 ): ContributionAccessMode {
     if (!Number.isFinite(now.getTime())) throw new RangeError('Invalid current time');
     if (expiresAt && !Number.isFinite(expiresAt.getTime())) throw new RangeError('Invalid restriction expiry');
-    return expiresAt && expiresAt.getTime() > now.getTime() ? 'anakin-slop-walker' : 'the-high-ground';
+    return expiresAt && expiresAt.getTime() > now.getTime() ? 'ainakin-slopwalker' : 'the-high-ground';
 }
 
 /**
