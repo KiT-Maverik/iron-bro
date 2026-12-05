@@ -46,3 +46,13 @@ export function isSafeProtectedSecurityWithheld(check: SecurityReportShape): boo
 export function securityAuthorizationPath(requestId: string): string {
     return SECURITY_AUTHORIZATION_PATH + '?requestId=' + encodeURIComponent(requestId);
 }
+
+/** F consumes this only after looking up categories from issued database rows. */
+export function protectedSecurityWithheldCheckIds(
+    categories: ReadonlyMap<string, string>,
+    checks: ReadonlyArray<SecurityReportShape & { signalId: string }>,
+): ReadonlySet<string> {
+    return new Set(checks
+        .filter((check) => isProtectedSecurityWithheld(categories.get(check.signalId) ?? '', check))
+        .map((check) => check.signalId));
+}

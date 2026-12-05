@@ -134,7 +134,10 @@ test('grant API is browser-only, owner-scoped, subset-limited, no-store, and rev
 
 test('forged/wrong request/wrong user scopes are rejected without writes; changed identity revokes outstanding token', async () => {
     const token = (await createSecurityGrant(requestId, [securityBlocked], owner)).token;
-    const changed = token.slice(0, -1) + (token.endsWith('A') ? 'B' : 'A');
+    const parts = token.split('.');
+    const signature = parts[2]!;
+    parts[2] = (signature.startsWith('A') ? 'B' : 'A') + signature.slice(1);
+    const changed = parts.join('.');
     const blocked = await saveReport({
         requestId, checks: [checked(securityBlocked)], projectContext: context,
         securityAuthorizationToken: changed,

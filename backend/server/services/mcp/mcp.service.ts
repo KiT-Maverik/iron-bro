@@ -57,9 +57,9 @@ import { recordReviewIssuance, recordReviewReport } from './reviewSessionStatist
 import { verifySecurityGrant } from '../security/securityReportJwt.js';
 import {
     hasPersonalIdentity,
-    isProtectedSecurityWithheld,
     isSafeProtectedSecurityWithheld,
     securityAuthorizationPath,
+    protectedSecurityWithheldCheckIds,
     SECURITY_SIGNAL_CATEGORY,
 } from '../security/securityReportPolicy.js';
 import { createDeliveryResult, type DeliveryKind, type DeliveryResult } from './deliveryResult.js';
@@ -718,12 +718,12 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             .where(eq(ReviewChecks_Table.signalDeliveryId, session.id));
         const categories = new Map(issuedCategories.map((item) => [item.signalId, item.category]));
 
+        const protectedWithheldIds = protectedSecurityWithheldCheckIds(categories, input.checks);
         // A security withheld result can bypass the ordinary withholding gate,
         // but only its checked outcome placeholders. Independent signal-feedback
         // withholding and projectContext facets remain ordinary disclosures.
         for (const check of input.checks) {
-            if (isProtectedSecurityWithheld(categories.get(check.signalId) ?? '', check) &&
-                !isSafeProtectedSecurityWithheld(check)) {
+            if (protectedWithheldIds.has(check.signalId) && !isSafeProtectedSecurityWithheld(check)) {
                 throw new McpHttpError(400, 'INVALID_ARGUMENTS', 'Protected security withheld cannot contain result notes');
             }
         }
