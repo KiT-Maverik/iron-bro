@@ -5,7 +5,7 @@ DECLARE required text;
 BEGIN
     FOREACH required IN ARRAY ARRAY[
         'signals','signal_category_counters','publications','signal_publications',
-        'signal_proposal_publications','review_profiles','threshold_policies','threshold_rules','review_sessions',
+        'signal_proposal_publications','review_profiles','threshold_policies','threshold_rules','review_sessions','review_agent_assignments','review_session_signals',
         'signal_deliveries','review_ci_tokens','review_checks',
         'review_session_statistics'
     ] LOOP
@@ -76,6 +76,7 @@ BEGIN
         'signals:signals_immutable_address_before_update',
         'review_sessions:review_sessions_profile_owner_before_write',
         'review_sessions:review_sessions_immutable_owner_before_update',
+        'review_agent_assignments:review_agent_assignments_partition_before_write',
         'review_profiles:review_profiles_immutable_owner_before_update',
         'signals:signals_scrub_reporter_on_unlink',
         'signal_proposals:signal_proposals_scrub_reporter_on_unlink',

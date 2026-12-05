@@ -6,6 +6,7 @@ import {
     ReviewChecks_Table,
     ReviewSessions_Table,
     ReviewSessionSignals_Table,
+    ReviewAgentAssignments_Table,
     SignalDeliveries_Table,
     ReviewProfiles_Table,
     ThresholdPolicies_Table,
@@ -64,6 +65,7 @@ export const Book_Schemas = fromTable('Book', Books_Table);
 export const Publication_Schemas = fromTable('Publication', Publications_Table);
 export const ReviewSessionStatistic_Schemas = fromTable('ReviewSessionStatistic', ReviewSessionStatistics_Table);
 export const ReviewSessionSignal_Schemas = fromTable('ReviewSessionSignal', ReviewSessionSignals_Table);
+export const ReviewAgentAssignment_Schemas = fromTable('ReviewAgentAssignment', ReviewAgentAssignments_Table);
 export const ReviewSession_Schemas = fromTable('ReviewSession', ReviewSessions_Table, {
     insert: {
         profileSnapshot: objectSnapshot.nullable().optional(),
