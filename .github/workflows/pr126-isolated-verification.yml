@@ -1,0 +1,79 @@
+name: PR 126 — isolated full verification
+
+# This child PR targets an integration branch, so repository pull_request
+# workflows targeting develop/master never run for its implementation head.
+# Execute on the actual child head without retargeting or merging the PR.
+on:
+    push:
+        branches:
+            - feature/121-report-required-disclosures
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: pr126-verification-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    verify:
+        name: Full quality and isolated PostgreSQL report tests
+        runs-on: ubuntu-latest
+        timeout-minutes: 45
+        env:
+            CI: 'true'
+            NEXT_TELEMETRY_DISABLED: '1'
+            DATABASE_URL: postgresql://postgres:postgres@localhost:5432/iron_bro_verify126
+            FORMAT_BASE_BRANCH: integration/issue-121-premium-thresholds
+        services:
+            postgres:
+                image: postgres:16
+                env:
+                    POSTGRES_USER: postgres
+                    POSTGRES_PASSWORD: postgres
+                    POSTGRES_DB: iron_bro_verify126
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U postgres -d iron_bro_verify126"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
+        steps:
+            - name: Checkout exact implementation head
+              uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+            - name: Print verified commit
+              run: git rev-parse HEAD && git status --short
+            - name: Set up Node.js 22
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: npm
+            - name: Install locked dependencies
+              run: npm ci --no-audit --no-fund
+            - name: Check formatting against integration base
+              run: npm run ci:format:check
+            - name: Build shared dependencies
+              run: npm run app:build:dependencies
+            - name: Typecheck all workspaces
+              run: npm run code:check-types
+            - name: Lint all workspaces
+              run: npm run code:lint
+            - name: Unit and workspace tests
+              run: npm test
+            - name: Build backend
+              run: npm run -w @iron-bro/server app:build
+            - name: Build frontend
+              run: npm run -w @iron-bro/web app:build
+            - name: Initialize fresh PostgreSQL Drizzle tables
+              run: npm run -w @iron-bro/db db:push -- --force
+            - name: Install triggers and verify database
+              run: |
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSignalIndexAllocation.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
+                  npm run -w @iron-bro/db db:verify
+            - name: Execute real PostgreSQL report integration
+              run: npm run -w @iron-bro/server test:postgres
