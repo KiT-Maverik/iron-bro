@@ -1,10 +1,6 @@
 import { z } from 'zod';
 
-import {
-    ReviewReport_Schema,
-    ReviewReportItem_Schema,
-    SignalDelivery_Select_Schema,
-} from '@iron-bro/db/safe';
+import { ReviewReport_Schema, ReviewReportItem_Schema, SignalDelivery_Select_Schema } from '@iron-bro/db/safe';
 import type { SignalDelivery_Select } from '@iron-bro/db/safe';
 
 import { McpProjectContext_Schema, McpTechnologyFacet_Schema } from './common';
@@ -59,10 +55,9 @@ export const Report_Input_Schema = z
         projectContext: McpProjectContext_Schema.required().describe(
             'REQUIRED on every report call: all six technology facets. Each must be a disclosed array or explicitly "withheld"; never infer undisclosed technology.',
         ),
-        company: ReviewReport_Schema.shape.company
-            .describe(
-                'REQUIRED on every call: human-authorized company name or explicit "withheld". Never infer employment or imply corporate endorsement.',
-            ),
+        company: ReviewReport_Schema.shape.company.describe(
+            'REQUIRED on every call: human-authorized company name or explicit "withheld". Never infer employment or imply corporate endorsement.',
+        ),
     })
     .strict()
     .describe(
