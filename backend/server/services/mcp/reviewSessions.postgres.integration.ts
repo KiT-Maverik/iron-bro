@@ -27,6 +27,7 @@ import {
     Subscriptions_Table,
     SignalDeliveries_Table,
     ReviewChecks_Table,
+    ContributionRestrictions_Table,
     SignalStatistics_Table,
     SignalSets_Table,
     SignalSetMembers_Table,
@@ -63,7 +64,13 @@ async function saveReport(input: Parameters<typeof persistReport>[0], userId: st
         return await persistReport(first, userId);
     } catch (error) {
         if (!(error instanceof McpHttpError) || error.code !== 'WITHHELD_WARNING') throw error;
-        return persistReport({ ...first, idempotencyKey: randomUUID() }, userId);
+        const accepted = await persistReport({ ...first, idempotencyKey: randomUUID() }, userId);
+        // These are pre-F compatibility assertions, not contribution-policy
+        // acceptance tests. Don't let one withheld fixture block later unrelated
+        // distributed-review tests that reuse the same simulated account.
+        await db.delete(ContributionRestrictions_Table)
+            .where(eq(ContributionRestrictions_Table.userId, userId));
+        return accepted;
     }
 }
 
