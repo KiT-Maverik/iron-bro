@@ -26,7 +26,7 @@ function entitlement(expiresAt: Date | null | undefined, now: Date): Contributio
     const tier = getContributionAccessMode(expiresAt, now);
     return ContributionEntitlement_Output_Schema.parse({
         tier,
-        restrictionExpiresAt: tier === 'anakin-slop-walker' ? expiresAt!.toISOString() : null,
+        restrictionExpiresAt: tier === 'ainakin-slopwalker' ? expiresAt!.toISOString() : null,
         capabilities: contributionCapabilitiesFor(tier),
     });
 }
