@@ -30,16 +30,20 @@ test('a new account has all advanced capabilities and no fabricated expiry', () 
         'ci:create-token': true,
         'ci:revoke-token': true,
     };
-    assert.ok(WebAccess_Output_Schema.safeParse({
-        tier: 'the-high-ground',
-        restrictionExpiresAt: null,
-        capabilities,
-    }).success);
-    assert.ok(WebAccess_Output_Schema.safeParse({
-        tier: 'ainakin-slopwalker',
-        restrictionExpiresAt: '2026-12-06T00:00:00.000Z',
-        capabilities: { ...capabilities, 'review:create-distributed': false },
-    }).success);
+    assert.ok(
+        WebAccess_Output_Schema.safeParse({
+            tier: 'the-high-ground',
+            restrictionExpiresAt: null,
+            capabilities,
+        }).success,
+    );
+    assert.ok(
+        WebAccess_Output_Schema.safeParse({
+            tier: 'ainakin-slopwalker',
+            restrictionExpiresAt: '2026-12-06T00:00:00.000Z',
+            capabilities: { ...capabilities, 'review:create-distributed': false },
+        }).success,
+    );
 });
 
 test('ten distributed assignments represent issued and unissued separately, without signal payloads', () => {
@@ -69,19 +73,31 @@ test('ten distributed assignments represent issued and unissued separately, with
     assert.equal(progress.notIssued, 85);
     assert.equal(assignments.filter((a) => a.status === 'not_started').length, 8);
     assert.equal(progress.pending, 2);
-    assert.equal(WebReviewProgress_Output_Schema.safeParse({
-        progress: { ...progress, assignments: [{ ...assignments[0], signals: ['private finding'] }] },
-    }).success, false, 'progress projection rejects full signals and private findings');
+    assert.equal(
+        WebReviewProgress_Output_Schema.safeParse({
+            progress: { ...progress, assignments: [{ ...assignments[0], signals: ['private finding'] }] },
+        }).success,
+        false,
+        'progress projection rejects full signals and private findings',
+    );
 });
 
 test('no open review returns null; sequential review has no fake assignment', () => {
     assert.ok(WebCurrentReviewProgress_Output_Schema.safeParse({ review: null }).success);
     assert.ok(WebCurrentReviewProgress_Output_Schema.safeParse({ review: null, signals: [] }).success === false);
-    assert.ok(WebReviewProgress_Output_Schema.safeParse({
-        progress: {
-            reviewSessionId: randomUUID(),
-            status: 'completed', batchSize: 10, total: 10, issued: 10, reported: 10,
-            pending: 0, notIssued: 0, assignments: [],
-        },
-    }).success);
+    assert.ok(
+        WebReviewProgress_Output_Schema.safeParse({
+            progress: {
+                reviewSessionId: randomUUID(),
+                status: 'completed',
+                batchSize: 10,
+                total: 10,
+                issued: 10,
+                reported: 10,
+                pending: 0,
+                notIssued: 0,
+                assignments: [],
+            },
+        }).success,
+    );
 });
