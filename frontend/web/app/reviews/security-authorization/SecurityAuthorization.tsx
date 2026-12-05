@@ -39,8 +39,8 @@ export function SecurityAuthorization({ requestId, signals }: { requestId: strin
     return (
         <div className={styles.form}>
             <p className={styles.hint}>
-                Only public signal titles are visible below. Nothing about your code, findings or review notes
-                is displayed here. You may authorize a subset, or withhold them all.
+                Only public signal titles are visible below. Nothing about your code, findings or review notes is
+                displayed here. You may authorize a subset, or withhold them all.
             </p>
             <form id="security-grant-form" action="/api/reviews/step-up/start" method="POST" className={styles.form}>
                 <input type="hidden" name="kind" value="security-grant" />
@@ -55,10 +55,13 @@ export function SecurityAuthorization({ requestId, signals }: { requestId: strin
                                     name="signalIds"
                                     value={signal.signalId}
                                     checked={chosen.includes(signal.signalId)}
-                                    onChange={(event) => setChosen((current) =>
-                                        event.target.checked
-                                            ? [...current, signal.signalId]
-                                            : current.filter((id) => id !== signal.signalId))}
+                                    onChange={(event) =>
+                                        setChosen((current) =>
+                                            event.target.checked
+                                                ? [...current, signal.signalId]
+                                                : current.filter((id) => id !== signal.signalId),
+                                        )
+                                    }
                                 />
                                 <span>
                                     <strong>{signal.name}</strong>
@@ -92,7 +95,12 @@ export function SecurityAuthorization({ requestId, signals }: { requestId: strin
                 <div className={styles.form}>
                     <label className={styles.field}>
                         Clipboard blocked. Select and manually copy this withholding prompt.
-                        <textarea readOnly value={safePrompt} ref={manualRef} onFocus={(event) => event.target.select()} />
+                        <textarea
+                            readOnly
+                            value={safePrompt}
+                            ref={manualRef}
+                            onFocus={(event) => event.target.select()}
+                        />
                     </label>
                 </div>
             )}
@@ -104,12 +112,15 @@ export function SecurityAuthorization({ requestId, signals }: { requestId: strin
             >
                 <h2 id="grant-confirm-title">One issuance. {chosen.length} selected signal(s).</h2>
                 <p>
-                    This requires fresh, independent human sign-in. The approval will last at most one hour
-                    and apply only to the checked IDs. All others remain protected.
+                    This requires fresh, independent human sign-in. The approval will last at most one hour and apply
+                    only to the checked IDs. All others remain protected.
                 </p>
                 <div className={styles.actions}>
-                    <button type="button" className={styles.button + ' ' + styles.secondary}
-                        onClick={() => confirmRef.current?.close()}>
+                    <button
+                        type="button"
+                        className={styles.button + ' ' + styles.secondary}
+                        onClick={() => confirmRef.current?.close()}
+                    >
                         Keep them private
                     </button>
                     <button type="submit" form="security-grant-form" className={styles.button}>

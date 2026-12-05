@@ -10,7 +10,9 @@ function form(values: Record<string, string>): FormData {
 const approved = { consentToPersonalAttribution: 'on' };
 
 test('blank redacted fields never trigger destructive clears', () => {
-    const update = parseIdentityUpdate(form({ ...approved, firstName: '', lastName: '', linkedinId: '', showOnLeaderboard: 'false' }));
+    const update = parseIdentityUpdate(
+        form({ ...approved, firstName: '', lastName: '', linkedinId: '', showOnLeaderboard: 'false' }),
+    );
     assert.deepEqual(update, { showOnLeaderboard: false, consentToPersonalAttribution: true });
     assert.equal(Object.prototype.hasOwnProperty.call(update, 'firstName'), false);
     assert.equal(Object.prototype.hasOwnProperty.call(update, 'lastName'), false);

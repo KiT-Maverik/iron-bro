@@ -15,11 +15,13 @@ export const metadata: Metadata = {
 const uuid = z.uuid();
 const eligibleSchema = z.object({
     requestId: z.uuid(),
-    signals: z.array(z.object({
-        signalId: z.uuid(),
-        name: z.string(),
-        summary: z.string().optional(),
-    })),
+    signals: z.array(
+        z.object({
+            signalId: z.uuid(),
+            name: z.string(),
+            summary: z.string().optional(),
+        }),
+    ),
 });
 
 export default async function SecurityAuthorizationPage({
@@ -32,7 +34,9 @@ export default async function SecurityAuthorizationPage({
     if (!requestId) {
         return (
             <ReviewShell title="Ah, little one. We meet again.">
-                <p role="alert" className={styles.error}>This authorization link is invalid.</p>
+                <p role="alert" className={styles.error}>
+                    This authorization link is invalid.
+                </p>
             </ReviewShell>
         );
     }
@@ -59,27 +63,27 @@ export default async function SecurityAuthorizationPage({
             <section className={styles.panel}>
                 <h2>What you are authorizing</h2>
                 <p className={styles.hint}>
-                    Your real name or LinkedIn can connect earlier and future security findings to you or your
-                    employer, even when the repository and company were withheld. You decide which signals in
-                    this exact issuance may be reported. Approval expires in one hour. It does not grant
-                    account-wide permission or authorize another review.
+                    Your real name or LinkedIn can connect earlier and future security findings to you or your employer,
+                    even when the repository and company were withheld. You decide which signals in this exact issuance
+                    may be reported. Approval expires in one hour. It does not grant account-wide permission or
+                    authorize another review.
                 </p>
                 {error && (
                     <p role="alert" className={styles.error}>
-                        The earlier authorization could not be completed. Your existing selection has not been authorized.
-                        Please review the pending signals again.
+                        The earlier authorization could not be completed. Your existing selection has not been
+                        authorized. Please review the pending signals again.
                     </p>
                 )}
                 {state === 'unavailable' && (
                     <p role="alert" className={styles.error}>
-                        This link is expired, belongs to another account, or cannot be verified. No authorization
-                        was issued. Check the signed-in account or request a new link from the agent.
+                        This link is expired, belongs to another account, or cannot be verified. No authorization was
+                        issued. Check the signed-in account or request a new link from the agent.
                     </p>
                 )}
                 {state === 'empty' && (
                     <p role="status">
-                        There are no pending security checks for this issuance. They may already have been
-                        submitted, or the review has expired. No authorization is necessary.
+                        There are no pending security checks for this issuance. They may already have been submitted, or
+                        the review has expired. No authorization is necessary.
                     </p>
                 )}
                 {state === 'ready' && <SecurityAuthorization requestId={requestId} signals={signals} />}

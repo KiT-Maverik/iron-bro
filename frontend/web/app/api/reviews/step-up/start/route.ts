@@ -4,7 +4,13 @@ import { z } from 'zod';
 import { reviewWebFetch } from '../../../../reviews/_lib/api';
 import { parseIdentityUpdate } from '../_lib/identityPayload';
 import {
-    FLOW_COOKIE, FLOW_SECONDS, challengeFor, discoverProvider, makeState, makeVerifier, sealFlow,
+    FLOW_COOKIE,
+    FLOW_SECONDS,
+    challengeFor,
+    discoverProvider,
+    makeState,
+    makeVerifier,
+    sealFlow,
     type StepUpAction,
 } from '../_lib/flow';
 
@@ -23,7 +29,6 @@ function formText(form: FormData, field: string): string {
     const value = form.get(field);
     return typeof value === 'string' ? value.trim() : '';
 }
-
 
 /**
  * Only an authenticated human can complete the subsequent provider login.
@@ -69,7 +74,10 @@ export async function POST(request: NextRequest) {
             const code = challengeResponse.status === 409 ? 'expired' : 'unavailable';
             if (action === 'security-grant') {
                 return NextResponse.redirect(
-                    new URL('/reviews/security-authorization?requestId=' + String(payload.requestId) + '&error=' + code, request.url),
+                    new URL(
+                        '/reviews/security-authorization?requestId=' + String(payload.requestId) + '&error=' + code,
+                        request.url,
+                    ),
                     303,
                 );
             }

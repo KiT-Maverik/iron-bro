@@ -18,17 +18,19 @@ export type StepUpFlow = {
     createdAt: number;
 };
 
-const flowSchema = z.object({
-    action: z.enum(['security-grant', 'identity-create', 'identity-update', 'identity-read']),
-    payload: z.record(z.string(), z.unknown()),
-    state: z.string().regex(/^[a-f0-9]{64}$/),
-    verifier: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
-    clientId: z.string().min(1),
-    issuer: z.url(),
-    tokenEndpoint: z.url(),
-    redirectUri: z.url(),
-    createdAt: z.number().int().positive(),
-}).strict();
+const flowSchema = z
+    .object({
+        action: z.enum(['security-grant', 'identity-create', 'identity-update', 'identity-read']),
+        payload: z.record(z.string(), z.unknown()),
+        state: z.string().regex(/^[a-f0-9]{64}$/),
+        verifier: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+        clientId: z.string().min(1),
+        issuer: z.url(),
+        tokenEndpoint: z.url(),
+        redirectUri: z.url(),
+        createdAt: z.number().int().positive(),
+    })
+    .strict();
 
 function secret(): Buffer {
     const encoded = process.env.IRON_BRO_WEB_STEPUP_KEY ?? '';
@@ -79,7 +81,9 @@ function trustedHttps(raw: string): URL {
 }
 
 /** Discovery comes only from the pinned issuer; never use a caller-supplied URL. */
-export async function discoverProvider(issuer: string): Promise<{ authorizationEndpoint: string; tokenEndpoint: string }> {
+export async function discoverProvider(
+    issuer: string,
+): Promise<{ authorizationEndpoint: string; tokenEndpoint: string }> {
     const pinned = process.env.IRON_BRO_STEPUP_OIDC_ISSUER;
     if (!pinned || issuer !== pinned) throw new Error('Untrusted OpenID issuer');
     const origin = trustedHttps(issuer);
@@ -94,14 +98,18 @@ export async function discoverProvider(issuer: string): Promise<{ authorizationE
         throw new Error('OpenID discovery unavailable');
     const raw = await response.text();
     if (raw.length > 16384) throw new Error('OpenID discovery unavailable');
-    const discovery = z.object({
-        issuer: z.string(),
-        authorization_endpoint: z.string(),
-        token_endpoint: z.string(),
-        code_challenge_methods_supported: z.array(z.string()).optional(),
-    }).parse(JSON.parse(raw));
-    if (discovery.issuer !== issuer ||
-        (discovery.code_challenge_methods_supported && !discovery.code_challenge_methods_supported.includes('S256'))) {
+    const discovery = z
+        .object({
+            issuer: z.string(),
+            authorization_endpoint: z.string(),
+            token_endpoint: z.string(),
+            code_challenge_methods_supported: z.array(z.string()).optional(),
+        })
+        .parse(JSON.parse(raw));
+    if (
+        discovery.issuer !== issuer ||
+        (discovery.code_challenge_methods_supported && !discovery.code_challenge_methods_supported.includes('S256'))
+    ) {
         throw new Error('OpenID provider does not support secure reauthentication');
     }
     return {

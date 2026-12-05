@@ -26,18 +26,22 @@ export default async function ReporterIdentityPage({
                 <h2>Your public persona</h2>
                 <p className={styles.hint}>
                     Iron Bro and Meatbag are self-declared roles, not verified qualifications. Identifying yourself
-                    changes no functionality or signal weight. Only separately approved published signal proposals
-                    can appear in the Hall of Fame; private code reviews are not directly published.
+                    changes no functionality or signal weight. Only separately approved published signal proposals can
+                    appear in the Hall of Fame; private code reviews are not directly published.
                 </p>
                 {error && (
                     <p className={styles.error} role="alert">
-                        {error === 'unavailable' ? 'Independent human verification is unavailable or was cancelled. Nothing was disclosed.' :
-                            error === 'expired' ? 'This request expired or was already submitted. Review the fields and retry.' :
-                            'Identity change could not be saved. Validate the values, and try again.'}
+                        {error === 'unavailable'
+                            ? 'Independent human verification is unavailable or was cancelled. Nothing was disclosed.'
+                            : error === 'expired'
+                              ? 'This request expired or was already submitted. Review the fields and retry.'
+                              : 'Identity change could not be saved. Validate the values, and try again.'}
                     </p>
                 )}
                 {updated === '1' && (
-                    <p className={styles.success} role="status">Reporter preferences saved.</p>
+                    <p className={styles.success} role="status">
+                        Reporter preferences saved.
+                    </p>
                 )}
                 <form className={styles.form} action={saveReporterPersona}>
                     <input type="hidden" name="exists" value={String(exists)} />
@@ -69,10 +73,9 @@ export default async function ReporterIdentityPage({
             <section className={styles.panel}>
                 <h2>Personal identity — entirely optional</h2>
                 <p className={styles.hint}>
-                    Think twice, meatbag. Your real name or LinkedIn can make earlier and future
-                    review findings attributable to you or your employer, even if the company
-                    and repository were never collected. Identifying yourself earns recognition,
-                    not extra permissions or features.
+                    Think twice, meatbag. Your real name or LinkedIn can make earlier and future review findings
+                    attributable to you or your employer, even if the company and repository were never collected.
+                    Identifying yourself earns recognition, not extra permissions or features.
                 </p>
                 {!exists ? (
                     <p>Create a pseudonymous profile above before optionally identifying yourself.</p>
