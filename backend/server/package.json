@@ -18,7 +18,7 @@
         "modules:update": "npm update",
         "test": "tsx --test routes/mcp/*.test.ts routes/mcp/*/*.test.ts routes/user/*.test.ts routes/visitor/signals/*/*.test.ts routes/visitor/reporters/*.test.ts services/mcp/*.test.ts services/signals/*.test.ts",
         "test:smoke": "tsx scripts/smoke.ts",
-        "test:postgres": "tsx --test services/mcp/*.postgres.integration.ts services/sets/*.postgres.integration.ts",
+        "test:postgres": "tsx --test services/mcp/*.postgres.integration.ts services/sets/*.postgres.integration.ts services/reporterProfile/*.postgres.integration.ts",
         "test:signal-routes": "tsx --test routes/visitor/signals/*/*.test.ts"
     },
     "dependencies": {
