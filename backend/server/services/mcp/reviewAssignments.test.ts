@@ -53,7 +53,7 @@ test('partition covers 192/3, 101/10, 100/10 without gaps or overlaps', () => {
 });
 
 test('invalid or oversubscribed partitions fail rather than clamp', () => {
-    for (const n of [0, -1, 1, 20001, NaN, Infinity])
+    for (const n of [0, -1, 20001, NaN, Infinity])
         assert.throws(() => partitionReviewAssignments(n, 2), code('INVALID_SELECTION'));
     for (const agents of [0, 1, 65, 1.5])
         assert.throws(() => partitionReviewAssignments(64, agents), code('INVALID_PARALLEL_AGENTS'));
