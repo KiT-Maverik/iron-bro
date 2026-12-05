@@ -9,6 +9,16 @@ import {
 
 test('public set statistics are nullable as a whole, with individually suppressed buckets', () => {
     const statistics = {
+        setDeliveries: 12,
+        memberPerformance: {
+            delivery: { served: 30 },
+            checkStatus: { checked: 22 },
+            finding: {},
+            userVerdict: {},
+            fixStatus: {},
+            userNote: {},
+            signalFeedback: {},
+        },
         setPageRequests: null,
         issuedChecks: 30,
         checked: 14,

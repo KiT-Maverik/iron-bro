@@ -7,6 +7,16 @@ import { publicQueryOptions } from '../../queries/public.js';
  * Synthetic data for designing Signal Set Performance, not actual review evidence.
  */
 const previewSetStatistics = {
+    setDeliveries: 96,
+    memberPerformance: {
+        delivery: { served: 356 },
+        checkStatus: { checked: 290, skipped: 42, withheld: 24 },
+        finding: { 'not-found': 136, suspected: 115, 'not-applicable': 39 },
+        userVerdict: { confirmed: 76, 'false-positive': 29, irrelevant: 10 },
+        fixStatus: { fixed: 45, deferred: 39, 'wont-fix': 24 },
+        userNote: { provided: 65, withheld: 19 },
+        signalFeedback: { ok: 241, incomplete: 33 },
+    },
     setPageRequests: 156,
     issuedChecks: 240,
     checked: 170,

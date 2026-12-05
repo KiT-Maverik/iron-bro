@@ -1,10 +1,10 @@
-import type { GetSignal_Output } from '@iron-bro/contracts/api';
+import type { SignalStatistics as Statistics } from '@iron-bro/contracts/api';
 
 import { signalsPageContent as copy } from '../../../content/signals.content';
+import { PerformanceDistribution, PerformanceHero } from './PerformanceWidgets';
 import styles from '../signals.module.css';
 
-type Statistics = GetSignal_Output['statistics'];
-type Group = Exclude<keyof NonNullable<Statistics>, 'delivery' | 'userNote'>;
+type Group = 'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus';
 
 const groups: ReadonlyArray<{ key: Group; title: string }> = [
     { key: 'checkStatus', ...copy.detail.statistics.groups.checkStatus },
@@ -13,63 +13,40 @@ const groups: ReadonlyArray<{ key: Group; title: string }> = [
     { key: 'fixStatus', ...copy.detail.statistics.groups.fixStatus },
 ];
 
-const countLabel = (count: number) => count.toLocaleString('en-US');
-const valueLabel = (value: string) =>
-    copy.detail.statistics.valueLabels[value as keyof typeof copy.detail.statistics.valueLabels] ??
-    value.replaceAll('-', ' ');
-
-export function SignalStatistics({ statistics }: { statistics: Statistics }) {
+export function SignalStatistics({
+    statistics,
+    deliveredLabel = copy.detail.statistics.delivered,
+    ariaLabel = 'Signal performance',
+}: {
+    statistics: Statistics | null;
+    deliveredLabel?: string;
+    ariaLabel?: string;
+}) {
     const content = copy.detail.statistics;
 
     return (
-        <section className={styles.statistics} aria-label="Signal performance">
+        <section className={styles.statistics} aria-label={ariaLabel}>
             {statistics === null ? (
                 <div className={styles.statisticsEmpty} role="status">
                     <strong>{content.unavailable}</strong>
                 </div>
             ) : (
                 <>
-                    <div className={styles.statisticsHero}>
-                        <span>{content.delivered}</span>
-                        <strong>
-                            {statistics.delivery.served === undefined
+                    <PerformanceHero
+                        label={deliveredLabel}
+                        value={
+                            statistics.delivery.served === undefined
                                 ? content.suppressed
-                                : countLabel(statistics.delivery.served)}
-                        </strong>
-                    </div>
-
+                                : statistics.delivery.served.toLocaleString('en-US')
+                        }
+                    />
                     <div className={styles.statisticsGrid}>
                         {groups.map(({ key, title }) => {
-                            // Omitted privacy-filtered buckets must never appear as zeros.
+                            // Suppressed buckets are unknown, never zeros.
                             const entries = Object.entries(statistics[key]).flatMap(([value, count]) =>
-                                typeof count === 'number' ? [[value, count] as [string, number]] : [],
+                                typeof count === 'number' ? [[value, count] as const] : [],
                             );
-                            const largest = Math.max(...entries.map(([, value]) => value), 1);
-
-                            return (
-                                <section className={styles.statisticsCard} key={key}>
-                                    <h3>{title}</h3>
-                                    {entries.length === 0 ? (
-                                        <p className={styles.statisticsNoData}>{content.noPublicBuckets}</p>
-                                    ) : (
-                                        <div className={styles.statisticsRows}>
-                                            {entries
-                                                .sort((a, b) => b[1] - a[1])
-                                                .map(([value, count]) => (
-                                                    <div className={styles.statisticsRow} key={value}>
-                                                        <div className={styles.statisticsRowLabel}>
-                                                            <span>{valueLabel(value)}</span>
-                                                            <strong>{countLabel(count)}</strong>
-                                                        </div>
-                                                        <div className={styles.statisticsTrack} aria-hidden="true">
-                                                            <span style={{ width: `${(count / largest) * 100}%` }} />
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                        </div>
-                                    )}
-                                </section>
-                            );
+                            return <PerformanceDistribution key={key} title={title} entries={entries} />;
                         })}
                     </div>
                 </>

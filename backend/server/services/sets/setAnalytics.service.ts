@@ -1,5 +1,11 @@
 import { count, countDistinct, eq, sql } from 'drizzle-orm';
-import { ReviewChecks_Table, SignalDeliveries_Table, SignalSetStatistics_Table } from '@iron-bro/db/restricted';
+import {
+    ReviewChecks_Table,
+    SignalDeliveries_Table,
+    SignalSetMembers_Table,
+    SignalSetStatistics_Table,
+    SignalStatistics_Table,
+} from '@iron-bro/db/restricted';
 import type { SignalSetStatistics } from '@iron-bro/contracts/api';
 import {
     MIN_PUBLIC_STATISTICS_BUCKET_COUNT,
@@ -7,6 +13,7 @@ import {
     MIN_PUBLIC_STATISTICS_VERDICTS_FOR_RATE,
 } from '../../constants/statistics.constants.js';
 import { db } from '../../lib/postgres.js';
+import { organizeSignalStatistics } from '../signals/signalStatistics.projection.js';
 
 /** Count distinct MCP issuances for this set, not catalog page requests or member checks. */
 export async function getPublicSignalSetStatistics(setId: string): Promise<SignalSetStatistics | null> {
@@ -41,6 +48,25 @@ export async function getPublicSignalSetStatistics(setId: string): Promise<Signa
     };
     if (totals.deliveries < MIN_PUBLIC_STATISTICS_DELIVERIES) return null;
 
+    // Aggregate each member signal's lifetime buckets, including deliveries outside
+    // this set. Join on membership once so each signal contributes at most once.
+    const memberRows = await db
+        .select({
+            parameter: SignalStatistics_Table.parameter,
+            value: SignalStatistics_Table.value,
+            count: sql<number>`sum(${SignalStatistics_Table.count})`.mapWith(Number),
+        })
+        .from(SignalSetMembers_Table)
+        .innerJoin(SignalStatistics_Table, eq(SignalStatistics_Table.signalId, SignalSetMembers_Table.signalId))
+        .where(eq(SignalSetMembers_Table.setId, setId))
+        .groupBy(SignalStatistics_Table.parameter, SignalStatistics_Table.value);
+
+    // Suppress only after aggregation; an omitted bucket must not render as zero.
+    const memberPerformance = organizeSignalStatistics({
+        buckets: memberRows.filter((row) => row.count >= MIN_PUBLIC_STATISTICS_BUCKET_COUNT),
+    });
+    if (memberPerformance === null) throw new Error('Expected aggregate member performance');
+
     const [pageCounter] = await db
         .select({ count: SignalSetStatistics_Table.deliveryCount })
         .from(SignalSetStatistics_Table)
@@ -57,6 +83,8 @@ export async function getPublicSignalSetStatistics(setId: string): Promise<Signa
             : null;
 
     return {
+        setDeliveries: totals.deliveries,
+        memberPerformance,
         setPageRequests: pageRequests >= MIN_PUBLIC_STATISTICS_DELIVERIES ? pageRequests : null,
         issuedChecks: totals.issuedChecks,
         checked: expose(totals.checked),

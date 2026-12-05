@@ -62,6 +62,21 @@
     gap: 30px;
 }
 
+.performanceStack {
+    display: grid;
+    gap: 42px;
+}
+
+.performanceHeading {
+    font-size: 20px;
+    letter-spacing: -0.035em;
+    margin: 0 0 10px;
+}
+
+.performanceStack .hint {
+    margin: 0 0 18px;
+}
+
 .summaryMetrics {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
