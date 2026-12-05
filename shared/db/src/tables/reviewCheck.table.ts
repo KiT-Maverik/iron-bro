@@ -1,7 +1,8 @@
 import { inArray, sql } from 'drizzle-orm';
-import { check, index, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { check, index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 import { reviewCheckConstraints } from '../constants/reviewCheck.constraints.js';
+import type { CheckModelProvenance } from '../schemas/modelProvenance.schema.js';
 import { SignalDeliveries_Table } from './signalDelivery.table';
 import { Signals_Table } from './signal.table';
 
@@ -30,6 +31,8 @@ export const ReviewChecks_Table = pgTable(
         signalFeedback: text('signal_feedback', { enum: reviewCheckConstraints.signalFeedback.enum }),
         /** Private explanation of the signal-quality evaluation; never aggregated as raw text. */
         signalFeedbackNote: text('signal_feedback_note'),
+        /** Optional attribution for THIS check, never copied from delivery-wide model guesses. */
+        modelProvenance: jsonb('model_provenance').$type<CheckModelProvenance>(),
         servedAt: timestamp('served_at', { withTimezone: true }).notNull().defaultNow(),
         checkedAt: timestamp('checked_at', { withTimezone: true }),
         reportedAt: timestamp('reported_at', { withTimezone: true }),
@@ -61,6 +64,10 @@ export const ReviewChecks_Table = pgTable(
         check(
             'review_checks_signal_feedback_note_valid',
             sql`${table.signalFeedbackNote} IS NULL OR (${table.signalFeedback} IS NOT NULL AND length(btrim(${table.signalFeedbackNote})) > 0)`,
+        ),
+        check(
+            'review_checks_model_provenance_object',
+            sql`${table.modelProvenance} IS NULL OR jsonb_typeof(${table.modelProvenance}) = 'object'`,
         ),
         check(
             'review_checks_human_validation_valid',

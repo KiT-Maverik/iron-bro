@@ -1,4 +1,5 @@
 import { reviewStatisticParameters } from '@iron-bro/db/safe';
+import { isDeepStrictEqual } from 'node:util';
 import type { signalStatisticParameters } from '@iron-bro/db/safe';
 import type { ReviewCheck_Select } from '@iron-bro/db/safe';
 
@@ -59,7 +60,7 @@ export const collectDeliveryIncrements = (signalIds: ReadonlyArray<string>): Sta
 type PriorAnswer = Pick<
     ReviewCheck_Select,
     'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus' | 'userNote' | 'signalFeedback' | 'signalFeedbackNote'
->;
+> & { modelProvenance?: ReviewCheck_Select['modelProvenance'] };
 
 export function matchesReportedAnswer(previous: PriorAnswer, submitted: PriorAnswer): boolean {
     return (
@@ -69,7 +70,8 @@ export function matchesReportedAnswer(previous: PriorAnswer, submitted: PriorAns
         previous.fixStatus === submitted.fixStatus &&
         previous.userNote === submitted.userNote &&
         previous.signalFeedback === submitted.signalFeedback &&
-        previous.signalFeedbackNote === submitted.signalFeedbackNote
+        previous.signalFeedbackNote === submitted.signalFeedbackNote &&
+        isDeepStrictEqual(previous.modelProvenance ?? null, submitted.modelProvenance ?? null)
     );
 }
 
