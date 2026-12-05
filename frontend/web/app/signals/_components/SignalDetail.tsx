@@ -231,7 +231,22 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
                                             </div>
                                         </section>
                                     ))}
-                                    {signal.reporter && (
+                                    {signal.reporterPersona ? (
+                                        <section className={styles.attribute}>
+                                            <h3>{copy.detail.reporter}</h3>
+                                            {signal.reporterPersona.hasPublicProfile ? (
+                                                <Link
+                                                    className={styles.reporterLink}
+                                                    href={'/hall-of-fame/' + encodeURIComponent(signal.reporterPersona.publicId)}
+                                                >
+                                                    {signal.reporterPersona.displayName} ↗
+                                                </Link>
+                                            ) : (
+                                                <span>{signal.reporterPersona.displayName}</span>
+                                            )}
+                                            <p>Credited for this signal · {signal.reporterPersona.identityType === 'meatbag' ? 'Meatbag' : 'Iron Bro'} (self-declared)</p>
+                                        </section>
+                                    ) : signal.reporter && (
                                         <section className={styles.attribute}>
                                             <h3>{copy.detail.reporter}</h3>
                                             <a

@@ -17,3 +17,23 @@ export const consentAwareSignalReporter = sql<SignalReporter | null>`
           AND privacy_profile.personal_identity_consent_at IS NULL
     ) THEN NULL ELSE ${Signals_Table.reporter} END
 `;
+
+/**
+ * Separate from Hall-of-Fame opt-in: the signal's own account attribution
+ * was consented to individually on add_signal. This byline is non-identifying.
+ */
+export const consentedSignalReporterPersona = sql<{
+    displayName: string;
+    identityType: 'meatbag' | 'iron-bro';
+    publicId: string;
+    hasPublicProfile: boolean;
+} | null>`(
+    SELECT jsonb_build_object(
+        'displayName', profile.display_name,
+        'identityType', profile.identity_type,
+        'publicId', profile.public_id,
+        'hasPublicProfile', profile.show_on_leaderboard
+    )
+    FROM reporter_profiles profile
+    WHERE profile.user_id = ${Signals_Table.reporterUserId}
+)`;
