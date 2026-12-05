@@ -386,7 +386,6 @@ test('landing cases have complete, independent copy and explicit links to their 
     assert.deepEqual(await response.json(), useCasesContent);
 });
 
-
 test('Custom Signal Thresholds stay consistent in pricing, landing, detailed use cases, Q&A and agent JSON', async () => {
     const id = 'custom-signal-thresholds';
     const detailed = useCasesContent.items.find((item) => item.id === id);
