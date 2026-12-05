@@ -67,7 +67,7 @@ test "$(psql "$upgrade_url" -tAc "SELECT count(*) FROM signals s
 # Unlinking a credited profile MUST scrub historic PII before the FK is nulled.
 psql "$upgrade_url" -v ON_ERROR_STOP=1 <<'SQL'
 DELETE FROM reporter_profiles WHERE linkedin_id='ada-lovelace';
-DO $
+DO $$
 BEGIN
     IF EXISTS (
         SELECT 1 FROM signals WHERE slug='reporter-upgrade-smoke'
@@ -76,7 +76,7 @@ BEGIN
         RAISE EXCEPTION 'Reporter PII reappeared after profile deletion';
     END IF;
 END
-$;
+$$;
 SQL
 DATABASE_URL="$upgrade_url" npm run -w @iron-bro/db db:verify
 psql "$upgrade_url" -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
