@@ -711,10 +711,8 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             : [];
         const protectedSecuritySignalIds = new Set(trustedCategories
             .filter(s => s.category === 'SEC').map(s => s.id));
-        if (input.checks.some(c => protectedSecuritySignalIds.has(c.signalId) && c.checkStatus !== 'withheld')) {
-            throw new McpHttpError(403, 'PROTECTED_SECURITY_REPORT',
-                'Protected security checks may only report withheld results; guard authorization is server-enforced');
-        }
+        // Child H applies the signed authorization / protected-security write
+        // guard. Do not fabricate an H decision from agent-supplied metadata.
         const ordinary = classifyOrdinaryWithheld(
             input.checks,
             input.projectContext as Record<string, string | readonly string[]>,
