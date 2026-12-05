@@ -72,6 +72,7 @@ export function resolveSignalFilters(
 
     // Do not let schema defaults in the raw request masquerade as explicit overrides.
     const candidate = {
+        ...(raw.signalId !== undefined ? { signalId: raw.signalId } : {}),
         ...(raw.category !== undefined || profile?.category !== undefined
             ? { category: raw.category ?? profile?.category }
             : {}),

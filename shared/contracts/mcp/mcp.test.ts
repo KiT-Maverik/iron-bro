@@ -137,6 +137,16 @@ describe('MCP contract tools', () => {
         assert.equal(GetSignalsPremium_Output_Schema.shape.isPremium.safeParse(true).success, true);
     });
 
+    test('all three delivery tools accept an exact UUID signalId and reject non-UUID identifiers', () => {
+        for (const schema of [GetSignals_Input_Schema, GetSignalsPremium_Input_Schema, GetReviewSignals_Input_Schema]) {
+            const extras = schema === GetReviewSignals_Input_Schema ? { reviewSessionId: 'new' } : {};
+            const input = { ...extras, signalId: pendingId, idempotencyKey: deliveryKey, size: 1 };
+            assert.equal(schema.safeParse(input).success, true);
+            assert.equal(schema.safeParse({ ...input, signalId: 'not-a-uuid' }).success, false);
+            assert.equal(schema.safeParse({ ...input, signalId: null }).success, false);
+        }
+    });
+
     test('free and premium accept one category and optional review area', () => {
         const categories = signalConstraints.category.enum;
         const areas = signalConstraints.areas.items.enum;

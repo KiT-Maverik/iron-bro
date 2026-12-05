@@ -11,8 +11,8 @@ import { signalCategories } from '../signals/_utils/categories';
 import type { CatalogFilters, CatalogPagination } from '../signals/_utils/catalog';
 import { catalogSearchQuery } from '../signals/_utils/catalog';
 import { buildSignalSetReviewPrompt } from '../../content/signalSetPrompt';
-import { SignalSetAnalytics } from './SignalSetAnalytics';
 import { SignalSetStats } from './SignalSetStats';
+import { SignalSetAnalytics } from './SignalSetAnalytics';
 import styles from './setDetails.module.css';
 
 type SetTab = 'signals' | 'performance' | 'stats';
@@ -50,16 +50,11 @@ export function SignalSetDetail({
     const backQuery = catalogSearchQuery(scopedFilters, true, pagination);
     const promptText = buildSignalSetReviewPrompt({ id: set.id, name: set.name });
     const description = set.description ?? 'A curated collection of engineering signals for contextual code review.';
-    const breadcrumbs = [
-        { text: 'Iron Bro', href: '/' },
-        { text: 'Signal Sets', href: '/sets' },
-    ];
 
     return (
         <article className={styles.page}>
             <PageHeader
                 className={styles.header}
-                breadcrumbs={breadcrumbs}
                 title={set.name}
                 description={description}
                 showPrompt
@@ -67,8 +62,8 @@ export function SignalSetDetail({
                 promptLabels={{
                     copyButton: 'Copy prompt',
                     copiedButton: 'Copied!',
-                    noteLine1: 'Want to review your code?',
-                    noteLine2: 'Give this set to your agent.',
+                    noteLine1: 'Want to use this set?',
+                    noteLine2: 'Give this prompt to your agent.',
                     previewTitle: 'Review this Signal Set with your agent',
                     previewDescription:
                         'The prompt identifies this set and tells your agent how to fetch it securely through Iron Bro MCP.',
@@ -105,7 +100,7 @@ export function SignalSetDetail({
                     />
                 )}
                 {tab === 'stats' && <SignalSetStats set={set} />}
-                {tab === 'performance' && <SignalSetAnalytics setId={set.id} />}
+                {tab === 'performance' && <SignalSetAnalytics statistics={set.statistics} />}
             </div>
         </article>
     );

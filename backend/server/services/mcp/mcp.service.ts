@@ -176,11 +176,11 @@ async function issueSignals(
     sampling?: { mode?: SamplingMode; seed?: string },
 ): Promise<DeliveryResult> {
     const kind: DeliveryKind = sampling ? 'sampled' : reviewSessionId ? 'review' : isPremium ? 'premium' : 'free';
-    if (!input.category && !input.area && !input.setId && !input.reviewProfileId) {
+    if (!input.signalId && !input.category && !input.area && !input.setId && !input.reviewProfileId) {
         throw new McpHttpError(
             400,
             'FILTER_REQUIRED',
-            'Provide category, area, setId, or an authorized Review Profile',
+            'Provide signalId, category, area, setId, or an authorized Review Profile',
         );
     }
     // Standalone legacy requests keep cursor validation before DB access.
@@ -353,11 +353,17 @@ async function issueSignals(
         const hasStackFilter =
             effective.architectureStyles?.length ||
             Object.values(effective.projectContext ?? {}).some((value) => Array.isArray(value) && value.length > 0);
-        if (!effective.category && !effective.area && !effective.setId && !(savedProfile && hasStackFilter)) {
+        if (
+            !effective.signalId &&
+            !effective.category &&
+            !effective.area &&
+            !effective.setId &&
+            !(savedProfile && hasStackFilter)
+        ) {
             throw new McpHttpError(
                 400,
                 'FILTER_REQUIRED',
-                'Choose category, area, setId or an authorized profile with stack filters',
+                'Choose signalId, category, area, setId or an authorized profile with stack filters',
             );
         }
         const cursorFilters = {

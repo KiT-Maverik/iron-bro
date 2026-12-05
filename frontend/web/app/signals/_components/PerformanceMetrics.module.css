@@ -1,0 +1,145 @@
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.metric {
+    display: grid;
+    align-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid rgba(211, 230, 216, 0.16);
+    border-radius: 9px;
+    background: #121c1e;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.label {
+    color: #a7b9ab;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.value {
+    color: #c2fa89;
+    font:
+        750 30px/1.2 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.info {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.infoButton {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    color: #a7b9ab;
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    font-size: 20px;
+    line-height: 1;
+    cursor: help;
+}
+
+.infoButton:hover,
+.infoButton:focus-visible {
+    color: #c2fa89;
+}
+
+.infoButton:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+
+.tooltip {
+    position: absolute;
+    z-index: 20;
+    right: 0;
+    top: calc(100% + 8px);
+    width: min(360px, calc(100vw - 48px));
+    padding: 16px 18px;
+    border: 1px solid rgba(194, 250, 137, 0.32);
+    border-radius: 9px;
+    background: #172523;
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.35);
+    color: #dce9dc;
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: left;
+    overflow-wrap: anywhere;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-4px);
+    transition:
+        opacity 150ms ease,
+        transform 150ms ease,
+        visibility 150ms ease;
+}
+
+.tooltipTitle {
+    display: block;
+    margin-bottom: 8px;
+    color: #c2fa89;
+    font-size: 14px;
+}
+
+.tooltip p {
+    margin: 0;
+}
+
+.info:hover .tooltip,
+.info:focus-within .tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+@media (max-width: 900px) {
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 760px) {
+    .tooltip {
+        position: fixed;
+        top: auto;
+        bottom: 16px;
+        right: 16px;
+        left: 16px;
+        width: auto;
+        max-height: 50vh;
+        overflow-y: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tooltip {
+        transition: none;
+    }
+}

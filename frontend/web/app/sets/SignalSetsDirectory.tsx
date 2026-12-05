@@ -58,14 +58,12 @@ export function SignalSetsDirectory({
         frameworks: filters.frameworks,
     });
 
-    const hasActiveFilters = Boolean(
-        filters.type || filters.category || filters.area || filters.languages || filters.frameworks,
+    const hasActiveFilters = (['category', 'area', 'languages', 'frameworks'] as const).some((key) =>
+        Boolean(filters[key]),
     );
-    const isDirty =
-        selectedType !== (filters.type ?? null) ||
-        (['category', 'area', 'languages', 'frameworks'] as const).some(
-            (key) => (draft[key] || undefined) !== filters[key],
-        );
+    const isDirty = (['category', 'area', 'languages', 'frameworks'] as const).some(
+        (key) => (draft[key] || undefined) !== filters[key],
+    );
 
     function navigate(type: SignalSetType | null, facets: FacetDraft) {
         const params = new URLSearchParams({ page: '1', pageSize: String(pageSize) });
@@ -168,8 +166,7 @@ export function SignalSetsDirectory({
                             disabled={!hasActiveFilters && !isDirty}
                             onClick={() => {
                                 setDraft({});
-                                setSelectedType(null);
-                                navigate(null, {});
+                                navigate(selectedType, {});
                             }}
                         >
                             Clear filters

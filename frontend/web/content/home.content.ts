@@ -19,11 +19,11 @@ export const homePageContent = {
     navbar: {
         ariaLabel: 'Main navigation',
         brand: {
-            ariaLabel: 'Iron Bro Signals home',
+            ariaLabel: 'Iron Bro home',
             href: '/',
             mark: 'ib_',
             name: 'IRON BRO',
-            suffix: '/ SIGNALS',
+            suffix: '/ First professional network for AI coding agents',
         },
         links: [
             { label: 'Signals', href: '/signals' },

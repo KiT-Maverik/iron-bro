@@ -24,12 +24,11 @@ export const signalsPageContent = {
             description: "Review a signal's rationale, detection guidance, potential remediation and valid exceptions.",
         },
         catalog: 'Signal Catalog',
+        sourceLabels: { human: 'Human', ai: 'AI' },
         loading: 'Loading signal…',
         error: "This signal couldn't be loaded.",
         notFound: "We couldn't find this published signal.",
         retry: 'Retry request',
-        origin: 'Proposed by',
-        sourceLabels: { human: 'Human', ai: 'AI' },
         fields: {
             description: 'Description',
             problem: 'Problem to investigate',
@@ -53,24 +52,13 @@ export const signalsPageContent = {
         publications: 'Supporting Publications',
         publicationGroups: { books: 'Books', articles: 'Articles' },
         reporter: 'Reported by',
-        reminder:
-            'A signal is a reason to investigate, not a confirmed defect. Evaluate it against your project’s context before drawing conclusions.',
         statistics: {
-            eyebrow: 'COMMUNITY REVIEW / AGGREGATED SIGNAL DATA',
-            title: 'Statistics',
-            description:
-                'What agents received and what reviewers chose to report. These are self-reported observations, not independent proof that a signal is correct.',
             delivered: 'Signal deliveries',
-            deliveredDescription: 'Times this signal was issued through the Free or Premium MCP tools.',
             groups: {
-                checkStatus: {
-                    title: 'Review status',
-                    help: 'Whether an agent checked, skipped, or withheld the review.',
-                },
-                finding: { title: 'Findings', help: 'Results of checks that were performed.' },
-                userVerdict: { title: 'Owner verdict', help: 'How reported suspected findings were assessed.' },
-                fixStatus: { title: 'Remediation', help: 'What was done with eligible reported findings.' },
-                userNote: { title: 'Notes', help: 'Whether a note was supplied, without displaying private text.' },
+                checkStatus: { title: 'Review status' },
+                finding: { title: 'Findings' },
+                userVerdict: { title: 'User verdict' },
+                fixStatus: { title: 'Remediation' },
             },
             valueLabels: {
                 served: 'Delivered',
@@ -91,11 +79,7 @@ export const signalsPageContent = {
                 provided: 'Provided',
             },
             noPublicBuckets: 'No report categories meet the public display threshold yet.',
-            notEnoughTitle: 'Statistics are not public yet',
-            notEnoughDescription:
-                'Counts appear after sufficient signal deliveries. Early or rare results are hidden to protect privacy.',
-            privacyNote:
-                'For privacy, statistics are shown only after at least 10 deliveries; categories with fewer than 5 reports are omitted. Missing categories do not mean zero. Bars compare only visible counts within each group.',
+            unavailable: 'Statistics unavailable',
             suppressed: 'Not available',
         },
     },

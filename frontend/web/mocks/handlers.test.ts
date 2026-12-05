@@ -2,8 +2,22 @@ import assert from 'node:assert/strict';
 import { after, afterEach, before, test } from 'node:test';
 
 import { setupServer } from 'msw/node';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useGetSignal } from '@iron-bro/api-hooks/endpoints/visitor/signals';
+import { useGetSignalSet } from '@iron-bro/api-hooks/endpoints/visitor';
+import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
 
-import { getSignal, listSignals, listSignalSets, listReporters, getReporter, PublicApiError } from '@iron-bro/api';
+import {
+    getSignal,
+    getSignalSet,
+    listSignals,
+    listSignalSets,
+    listReporters,
+    getReporter,
+    PublicApiError,
+} from '@iron-bro/api';
 import {
     GetSignal_Output_Schema,
     PublicSignal_Schema,
@@ -75,8 +89,7 @@ test('full signal details work without starting Express or PostgreSQL', async ()
     assert.equal(signal.slug, sample.slug);
     assert.equal((await getSignal({ id: sample.slug }, options)).id, sample.id);
     GetSignal_Output_Schema.parse(signal);
-    assert.equal(signal.statistics.available, false);
-    assert.deepEqual(signal.statistics.delivery, {});
+    assert.equal(signal.statistics, null);
 });
 
 test('invalid categories and missing signals return the same API errors', async () => {
@@ -200,4 +213,43 @@ test('numeric pagination supports random page access without prior cursor reques
     const beyond = await listSignals({ category, limit: pageSize, page: lastPage + 1 }, options);
     assert.deepEqual(beyond.signals, []);
     assert.equal(beyond.totalCount, full.totalCount);
+});
+
+test('nullable API statistics remain null in Signal, Signal Set and Book shared data hooks', async () => {
+    const sample = mockSignals.find((item) => item.category === 'SEC')!;
+    const signal = await getSignal({ id: sample.id }, options);
+    const set = await getSignalSet({ id: '00000000-0000-4000-8000-000000000044' }, options);
+    assert.equal(signal.statistics, null);
+    assert.equal(set.statistics, null);
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const signalKey = publicQueryOptions.signal(sample.id).queryKey;
+    const setKey = publicQueryOptions.set(set.id).queryKey;
+    client.setQueryData(signalKey, signal);
+    client.setQueryData(setKey, set);
+
+    let result: { signal: unknown; set: unknown } | undefined;
+    function HookProbe() {
+        const { signal: detail } = useGetSignal(sample.id);
+        const { set: setDetail } = useGetSignalSet(set.id);
+        result = { signal: detail?.statistics, set: setDetail?.statistics };
+        return createElement(
+            'output',
+            null,
+            detail?.statistics === null && setDetail?.statistics === null
+                ? 'Statistics unavailable'
+                : 'Invalid statistics',
+        );
+    }
+
+    try {
+        const markup = renderToStaticMarkup(createElement(QueryClientProvider, { client }, createElement(HookProbe)));
+        assert.match(markup, /Statistics unavailable/);
+        assert.deepEqual(result, { signal: null, set: null });
+        // BookDetail reads the same set hook; these values must stay null for that view too.
+        assert.equal(client.getQueryData<typeof set>(setKey)?.statistics, null);
+        assert.equal(client.getQueryData<typeof signal>(signalKey)?.statistics, null);
+    } finally {
+        client.clear();
+    }
 });

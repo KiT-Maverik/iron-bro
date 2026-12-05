@@ -11,7 +11,7 @@
         "app:start": "next start",
         "app:build": "next build",
         "code:check-types": "tsc --noEmit",
-        "code:lint": "eslint app content mcp mocks seo next.config.ts",
+        "code:lint": "eslint app content mcp mocks seo utils next.config.ts",
         "dev": "npm run deps:build && next dev",
         "build": "npm run deps:build && next build",
         "start": "next start",
