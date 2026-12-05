@@ -174,7 +174,7 @@ export async function updateOwnReporterProfileWeb(raw: unknown, userId: string):
         // from this authenticated human request (old consent is insufficient).
         if (['firstName', 'lastName', 'linkedinId'].some((key) => {
             const value = input[key as keyof typeof desired];
-            return value !== undefined && value !== null;
+            return value !== undefined && value !== null && value !== current[key as keyof typeof desired];
         }) && input.consentToPersonalAttribution !== true)
             throw new McpHttpError(403, 'IDENTITY_ACKNOWLEDGEMENT_REQUIRED', 'Explicit personal attribution acknowledgement required');
 
