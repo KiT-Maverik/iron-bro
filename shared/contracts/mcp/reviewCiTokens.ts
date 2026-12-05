@@ -15,7 +15,7 @@ export const CreateReviewCiToken_Input_Schema = z
     })
     .strict()
     .describe(
-        'Issue a Premium-only single-review read-only CI credential, returned ONCE. Active Premium is required both when issuing and when using this token. Store as a CI secret; never upload as source or report.',
+        'Issue a High Ground-only single-review CI read credential, returned ONCE. Issuance requires ci:create-token within a protected transaction; a valid existing token remains readable during Ainakin restriction and after historical subscription expiry. Store as a CI secret; never upload as source or report.',
     );
 export const CreateReviewCiToken_Output_Schema = z
     .object({

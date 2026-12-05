@@ -924,7 +924,7 @@ test('legacy signal feedback NULL remains immutable on a completed context-only 
     assert.equal(historical?.feedback, null, 'do not invent positive feedback on legacy data');
 });
 
-test('CI results require current subscription, including after token issuance', async () => {
+test('existing CI tokens and new High Ground token issuance survive historical subscription expiry', async () => {
     const issued = GetReviewSignals_Output_Schema.parse(
         await deliverSignals(
             {
@@ -961,10 +961,11 @@ test('CI results require current subscription, including after token issuance', 
         .update(Subscriptions_Table)
         .set({ currentPeriodEnd: new Date(Date.now() - 60_000) })
         .where(eq(Subscriptions_Table.userId, paidUser));
-    await assert.rejects(getAuthenticatedCiResults(ci.token, issued.reviewSessionId!), unavailable('PREMIUM_REQUIRED'));
-    await assert.rejects(
-        issueReviewCiToken({ reviewSessionId: issued.reviewSessionId! }, paidUser),
-        unavailable('PREMIUM_REQUIRED'),
+    assert.equal((await getAuthenticatedCiResults(ci.token, issued.reviewSessionId!)).state, 'incomplete');
+    const afterBillingExpiry = await issueReviewCiToken({ reviewSessionId: issued.reviewSessionId! }, paidUser);
+    assert.equal(
+        (await getAuthenticatedCiResults(afterBillingExpiry.token, issued.reviewSessionId!)).state,
+        'incomplete',
     );
     await assert.rejects(
         deliverSignals({ idempotencyKey: randomUUID(), setId: privateSetId }, paidUser, false),
