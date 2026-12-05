@@ -12,6 +12,7 @@ export type {
 } from './signalDelivery.table';
 export type { ReviewProfileConfig, ReviewProfile_Select, ReviewProfile_Insert } from './reviewProfile.table';
 export type { ReviewSession_Select, ReviewSession_Insert } from './reviewSession.table';
+export type { ReviewSessionSignal_Select, ReviewSessionSignal_Insert } from './reviewSessionSignal.table';
 export type { ReviewCheck_Select, ReviewCheck_Insert } from './reviewCheck.table';
 export type { User_Select, User_Insert } from './user.table';
 export type { Subscription_Select, Subscription_Insert } from './subscription.table';
@@ -20,6 +21,7 @@ export type { SignalStatistic_Select, SignalStatistic_Insert } from './signalSta
 export type { ReviewSessionStatistic_Select, ReviewSessionStatistic_Insert } from './reviewSessionStatistics.table';
 export type { Publication_Select, Publication_Insert } from './publication.table';
 export type { SignalPublication_Select, SignalPublication_Insert } from './signalPublication.table';
+export type { SignalPublicationProposal_Select } from './signalPublicationProposal.table';
 export type {
     SignalProposalPublication_Select,
     SignalProposalPublication_Insert,
@@ -39,3 +41,12 @@ export type {
 } from './reviewWebAuth.table';
 
 export type { PlatformFeedback_Select, PlatformFeedback_Insert } from './platformFeedback.table';
+
+export type {
+    ThresholdPolicy_Select,
+    ThresholdPolicy_Insert,
+    ThresholdRule_Select,
+    ThresholdRule_Insert,
+} from './thresholdPolicy.table';
+
+export type { ContributionRestriction_Select, ContributionRestriction_Insert } from './contributionRestriction.table';

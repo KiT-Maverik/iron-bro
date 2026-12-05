@@ -5,9 +5,9 @@ import { reviewCheckConstraints, reportedCheckStatuses } from '../constants/revi
 import { technologyFacetKeys } from '../constants/signal.constraints.js';
 
 /**
- * An MCP report may update a subset of signal checks and project-context facets.
- * Every submitted check object has all required fields, including explicit
- * 'withheld' where the user does not disclose outcomes.
+ * MCP reports may submit subsets of the issued signal checks. Every call must
+ * disclose company and ALL six technology facets (or explicitly 'withheld');
+ * every submitted check must disclose its own outcome and signal feedback.
  */
 /** Bound free-text facets to prevent oversized report and signal-filter payloads. */
 export const ReviewReportFacet_Schema = z.union([
@@ -24,6 +24,9 @@ export const ReviewProjectContextPatch_Schema = z
     )
     .strict();
 
+/** Required report-level context; keep the patch schema for issuance/filtering. */
+export const ReviewProjectContextReport_Schema = ReviewProjectContextPatch_Schema.required();
+
 export const ReviewReportItem_Schema = z
     .object({
         signalId: z.uuid(),
@@ -36,8 +39,8 @@ export const ReviewReportItem_Schema = z
             .trim()
             .min(reviewCheckConstraints.userNote.minLength)
             .max(reviewCheckConstraints.userNote.maxLength),
-        /** Optional assessment of signal quality; does not require finding a code issue. */
-        signalFeedback: z.enum(reviewCheckConstraints.signalFeedback.enum).optional(),
+        /** Explicit signal-document assessment independent of code findings. */
+        signalFeedback: z.enum(reviewCheckConstraints.signalFeedback.enum),
         signalFeedbackNote: z
             .string()
             .trim()
@@ -47,13 +50,6 @@ export const ReviewReportItem_Schema = z
     })
     .strict()
     .superRefine((item, context) => {
-        if (item.signalFeedbackNote !== undefined && item.signalFeedback === undefined) {
-            context.addIssue({
-                code: 'custom',
-                path: ['signalFeedbackNote'],
-                message: 'Signal feedback note requires a signal feedback classification',
-            });
-        }
         if (item.checkStatus === 'withheld') {
             if (
                 item.finding !== 'withheld' ||
@@ -123,16 +119,15 @@ export const ReviewReportItem_Schema = z
 export const ReviewReport_Schema = z
     .object({
         requestId: z.uuid(),
-        /** Optional per call; required (or withheld) before the complete free report. */
+        /** Required on every call; 'withheld' is an explicit privacy choice. */
         company: z
             .string()
             .trim()
             .min(reviewSessionConstraints.company.minLength)
             .max(reviewSessionConstraints.company.maxLength)
-            .regex(/^[^\x00-\x1F\x7F-\x9F\u202A-\u202E\u2066-\u2069]+$/)
-            .optional(),
+            .regex(/^[^\x00-\x1F\x7F-\x9F\u202A-\u202E\u2066-\u2069]+$/),
         checks: z.array(ReviewReportItem_Schema),
-        projectContext: ReviewProjectContextPatch_Schema,
+        projectContext: ReviewProjectContextReport_Schema,
     })
     .strict()
     .superRefine((report, context) => {
@@ -146,18 +141,6 @@ export const ReviewReport_Schema = z
                 });
             }
             seen.add(check.signalId);
-        }
-
-        if (
-            report.checks.length === 0 &&
-            Object.keys(report.projectContext).length === 0 &&
-            report.company === undefined
-        ) {
-            context.addIssue({
-                code: 'custom',
-                path: ['checks'],
-                message: 'Report must contain at least one result, project-context field, or company',
-            });
         }
     });
 

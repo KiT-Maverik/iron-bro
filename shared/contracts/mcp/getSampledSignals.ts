@@ -2,10 +2,21 @@ import { z } from 'zod';
 import { McpSignalQuery_Schema, McpIdempotencyKey_Schema } from './common';
 import { GetReviewSignals_Output_Schema } from './reviewSessions';
 import { SamplingMode_Schema } from './reviewProfiles';
+import { ReviewBatchSize_Schema } from './reviewBatchSize';
 
 export const GetSampledSignals_Input_Schema = McpSignalQuery_Schema.omit({ cursor: true })
     .safeExtend({
         idempotencyKey: McpIdempotencyKey_Schema,
+        batchSize: ReviewBatchSize_Schema.optional().describe(
+            'Strict numeric batch size: 10, 20, 30, 40 or 50 signals per delivery. Default 10 at review creation.',
+        ),
+        selectionLimit: z
+            .number()
+            .int()
+            .positive()
+            .max(20000)
+            .optional()
+            .describe('Optional total cap on frozen candidates, independent from batchSize.'),
         reviewSessionId: z
             .union([z.literal('new'), z.uuid()])
             .describe('Required logical review UUID or "new"; Premium-only.'),

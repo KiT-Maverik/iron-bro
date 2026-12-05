@@ -253,3 +253,16 @@ test('nullable API statistics remain null in Signal, Signal Set and Book shared 
         client.clear();
     }
 });
+
+test('development set directory accepts score sorts without revealing synthetic scores', async () => {
+    for (const sortBy of ['weight', 'rating', 'performanceScore'] as const) {
+        for (const sortOrder of ['asc', 'desc'] as const) {
+            const page = await listSignalSets(options, { sortBy, sortOrder, limit: 4, page: 1 });
+            assert.equal(page.totalCount, 1);
+            assert.equal(page.sets[0]?.name, 'Cross-category (development sample)');
+            assert.equal(Object.hasOwn(page.sets[0]!, 'weight'), false);
+            assert.equal(Object.hasOwn(page.sets[0]!, 'rating'), false);
+            assert.equal(Object.hasOwn(page.sets[0]!, 'performanceScore'), false);
+        }
+    }
+});
