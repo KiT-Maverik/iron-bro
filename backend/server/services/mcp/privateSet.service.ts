@@ -11,7 +11,7 @@ import type {
 } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
-import { requireActivePremium } from './reviewProfile.service.js';
+import { requireContributionCapability, withContributionCapability } from '../contribution/contribution.service.js';
 
 type PrivateSet = typeof PrivateSignalSets_Table.$inferSelect;
 const projection = (set: PrivateSet, signalIds?: string[]) => ({
@@ -58,8 +58,7 @@ export async function savePrivateSet(raw: SavePrivateSet_Input, userId: string):
     const unique = [...new Set(input.signalIds)];
     if (unique.length !== input.signalIds.length)
         throw new McpHttpError(400, 'INVALID_ARGUMENTS', 'Duplicate signal IDs');
-    await requireActivePremium(userId);
-    return db.transaction(async (tx) => {
+    return withContributionCapability(userId, 'private-set:write', async (tx) => {
         if (unique.length) {
             const existing = await tx
                 .select({ id: Signals_Table.id })
@@ -111,11 +110,12 @@ export async function deletePrivateSet(
     input: DeletePrivateSet_Input,
     userId: string,
 ): Promise<DeletePrivateSet_Output> {
-    await requireActivePremium(userId);
-    const [deleted] = await db
+    return withContributionCapability(userId, 'private-set:write', async (tx) => {
+    const [deleted] = await tx
         .delete(PrivateSignalSets_Table)
         .where(and(eq(PrivateSignalSets_Table.id, input.setId), eq(PrivateSignalSets_Table.userId, userId)))
         .returning({ id: PrivateSignalSets_Table.id });
     if (!deleted) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Private signal set not found');
     return { deleted: true as const };
+    });
 }
