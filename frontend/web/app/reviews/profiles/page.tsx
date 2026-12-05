@@ -79,7 +79,7 @@ export default async function ProfilesPage({
                     </p>
                 )}
             </section>
-            {selected && premium && (
+            {selected && canPreview && (
                 <section className={styles.panel}>
                     <h2>Profile signal index preview</h2>
                     <p className={styles.hint}>
