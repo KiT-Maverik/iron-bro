@@ -46,6 +46,11 @@ export const ReviewSessions_Table = pgTable(
     (table) => [
         index('logical_reviews_user_created_idx').on(table.userId, table.createdAt),
         uniqueIndex('logical_reviews_creation_key_uq').on(table.userId, table.creationKey),
+        // New frozen reviews share one open owner-level session. Legacy session writers
+        // are handed off to #138 for full unification without breaking old flows.
+        uniqueIndex('logical_reviews_one_open_frozen_uq')
+            .on(table.userId)
+            .where(sql`${table.status} = 'open' AND ${table.selectionSnapshot} IS NOT NULL`),
         check(
             'logical_reviews_creation_fingerprint_valid',
             sql`(${table.creationKey} IS NULL AND ${table.creationFingerprint} IS NULL) OR (${table.creationKey} IS NOT NULL AND ${table.creationFingerprint} ~ '^[a-f0-9]{64}$')`,

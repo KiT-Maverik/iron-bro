@@ -116,7 +116,7 @@ export async function createFrozenReviewSelection(
         db.transaction(
             async (tx) => {
                 await tx.execute(
-                    sql`SELECT pg_advisory_xact_lock(hashtextextended(${`review-create:${userId}:${creationKey}`}, 0))`,
+                    sql`SELECT pg_advisory_xact_lock(hashtextextended(${`review-owner:${userId}`}, 0))`,
                 );
                 const [existing] = await tx
                     .select()
@@ -139,6 +139,20 @@ export async function createFrozenReviewSelection(
                         selectionLimit: existing.selectionLimit,
                     };
                 }
+                // #132 requires at most one open logical review per owner. A single
+                // review can later own multiple distributed agent assignments (#146).
+                // Check legacy open sessions as well as newly frozen sessions.
+                const [active] = await tx
+                    .select({ id: ReviewSessions_Table.id })
+                    .from(ReviewSessions_Table)
+                    .where(and(eq(ReviewSessions_Table.userId, userId), eq(ReviewSessions_Table.status, 'open')))
+                    .limit(1);
+                if (active)
+                    throw new McpHttpError(
+                        409,
+                        'REVIEW_ALREADY_OPEN',
+                        'An open review already exists; resume or close it before starting a new review',
+                    );
                 const [user] = await tx
                     .select({ id: Users_Table.id })
                     .from(Users_Table)
@@ -381,6 +395,23 @@ export async function issueFrozenReviewBatch(
                 if (!session.selectionSnapshot)
                     throw new McpHttpError(409, 'REVIEW_NOT_FROZEN', 'This review predates frozen selection');
                 if (session.createdTier === 'premium') await requirePremium(tx, userId);
+                // EVERY actual sequential delivery must be fully reported before
+                // advancing, regardless of subscription / High Ground entitlement.
+                // "isReported" includes required context/company, not only check states.
+                const [pendingReviewDelivery] = await tx
+                    .select({ id: SignalDeliveries_Table.id })
+                    .from(SignalDeliveries_Table)
+                    .where(and(
+                        eq(SignalDeliveries_Table.reviewSessionId, session.id),
+                        eq(SignalDeliveries_Table.isReported, false),
+                    ))
+                    .limit(1);
+                if (pendingReviewDelivery)
+                    throw new McpHttpError(
+                        409,
+                        'REPORT_REQUIRED',
+                        `Report the previous delivery ${pendingReviewDelivery.id} before requesting the next batch`,
+                    );
                 if (session.createdTier === 'free') {
                     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${'free:' + userId}, 0))`);
                     const [pending] = await tx
