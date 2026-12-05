@@ -1009,10 +1009,12 @@ test('real MCP HTTP operations and idempotent replays satisfy all four canonical
     const stillBlocked = await supertest(freeApp).post(mcpApiRoutes.getSignals).send(secondFreeRequest);
     assert.equal(stillBlocked.status, 409);
     assert.equal(stillBlocked.body.code, 'REPORT_REQUIRED');
-    const finalReport = await supertest(freeApp).post(mcpApiRoutes.report).send({
-        ...reportWire,
-        checks: [withheldCheck(firstFree.body.signals[1].id)],
-    });
+    const finalReport = await supertest(freeApp)
+        .post(mcpApiRoutes.report)
+        .send({
+            ...reportWire,
+            checks: [withheldCheck(firstFree.body.signals[1].id)],
+        });
     assert.equal(finalReport.status, 200);
     assert.equal(ReportApi_Response_Schema.parse(finalReport.body).isReported, true);
     assert.equal(finalReport.body.remainingChecks, 0);
