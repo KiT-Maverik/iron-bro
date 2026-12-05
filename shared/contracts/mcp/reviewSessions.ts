@@ -198,7 +198,9 @@ export const ReviewProgress_Schema = z
                     reported: z.number().int().nonnegative(),
                     pending: z.number().int().nonnegative(),
                     notIssued: z.number().int().nonnegative(),
-                    nextBatchAvailable: z.boolean().describe('Whether this assignment can issue a new frozen batch now.'),
+                    nextBatchAvailable: z
+                        .boolean()
+                        .describe('Whether this assignment can issue a new frozen batch now.'),
                 })
                 .strict(),
         ),
