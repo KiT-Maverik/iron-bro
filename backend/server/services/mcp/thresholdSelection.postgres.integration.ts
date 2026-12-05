@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { before, after, test } from 'node:test';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import type { ThresholdRule } from '@iron-bro/contracts/mcp';
 import {
     SignalSets_Table,
@@ -9,9 +9,17 @@ import {
     PrivateSignalSets_Table,
     PrivateSignalSetMembers_Table,
     SignalStatistics_Table,
+    SignalSetStatistics_Table,
     Signals_Table,
     Subscriptions_Table,
     Users_Table,
+    ThresholdPolicies_Table,
+    ThresholdRules_Table,
+    ReviewProfiles_Table,
+    ReviewSessions_Table,
+    ReviewSessionStatistics_Table,
+    ReviewChecks_Table,
+    SignalDeliveries_Table,
 } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
 import {
@@ -33,6 +41,24 @@ let another: string;
 let free: string;
 let setId: string;
 let ids: string[] = [];
+
+// All identifiers are created by this suite; never use a table-wide cleanup.
+// Capture issued IDs as they are returned, including reviews created with "new".
+const fixtures = {
+    users: [] as string[],
+    subscriptions: [] as string[],
+    publicSets: [] as string[],
+    signals: [] as string[],
+    privateSets: [] as string[],
+    reviewProfiles: [] as string[],
+    deliveries: [] as string[],
+    reviews: [] as string[],
+};
+const trackDelivery = <T extends { requestId: string; reviewSessionId?: string }>(receipt: T): T => {
+    fixtures.deliveries.push(receipt.requestId);
+    if (receipt.reviewSessionId) fixtures.reviews.push(receipt.reviewSessionId);
+    return receipt;
+};
 
 const score = (
     metric: 'weight' | 'rating' | 'performanceScore',
@@ -61,7 +87,8 @@ before(async () => {
         .values([0, 1, 2].map(() => ({ authIssuer: 'threshold-selection-integration', authSubject: randomUUID() })))
         .returning({ id: Users_Table.id });
     [owner, another, free] = users.map((row) => row.id);
-    await db.insert(Subscriptions_Table).values(
+    fixtures.users = users.map((row) => row.id);
+    const subscriptions = await db.insert(Subscriptions_Table).values(
         [owner, another].map((userId) => ({
             userId,
             provider: 'integration',
@@ -69,7 +96,8 @@ before(async () => {
             status: 'active' as const,
             currentPeriodEnd: new Date(Date.now() + 86_400_000),
         })),
-    );
+    ).returning({ id: Subscriptions_Table.id });
+    fixtures.subscriptions = subscriptions.map((row) => row.id);
 
     const suffix = randomUUID().replaceAll('-', '');
     const [set] = await db
@@ -78,6 +106,7 @@ before(async () => {
         .returning({ id: SignalSets_Table.id });
     if (!set) throw new Error('Missing set fixture');
     setId = set.id;
+    fixtures.publicSets.push(set.id);
     const rows = await db
         .insert(Signals_Table)
         .values(
@@ -102,6 +131,7 @@ before(async () => {
         )
         .returning({ id: Signals_Table.id });
     ids = rows.map((row) => row.id);
+    fixtures.signals = [...ids];
     await db.insert(SignalSetMembers_Table).values(ids.map((signalId) => ({ setId, signalId })));
     await db.insert(SignalStatistics_Table).values([
         { signalId: ids[0]!, parameter: 'finding', value: 'not-found', count: 1 },
@@ -114,10 +144,120 @@ before(async () => {
     ]);
 });
 
-// The integration harness owns a disposable database. Delivered checks retain
-// foreign keys to fixture signals, so never delete these rows out from under them.
+/**
+ * Local test:postgres can point at a persistent developer DB, not just CI's
+ * ephemeral instance. Delete only our generated rows in reverse FK order.
+ * Tracked deliveries own their review_checks; review_sessions own their
+ * review_session_statistics; individual signals own signal_statistics.
+ * The category index allocator is monotonic by design: do NOT rewind its
+ * shared counter (that could collide with another writer's signal index).
+ */
 after(async () => {
-    await closeDatabaseConnection();
+    try {
+        const unique = (values: string[]) => [...new Set(values)];
+        await db.transaction(async (tx) => {
+            const deliveryIds = unique(fixtures.deliveries);
+            const reviewIds = unique(fixtures.reviews);
+            const privateSetIds = unique(fixtures.privateSets);
+            const profileIds = unique(fixtures.reviewProfiles);
+            const userIds = unique(fixtures.users);
+            const signalIds = unique(fixtures.signals);
+            const publicSetIds = unique(fixtures.publicSets);
+
+            // Save IDs of dependent rows to assert their deletion, too.
+            const checks = deliveryIds.length
+                ? await tx.select({ id: ReviewChecks_Table.id }).from(ReviewChecks_Table)
+                    .where(inArray(ReviewChecks_Table.signalDeliveryId, deliveryIds))
+                : [];
+            const ruleIds = userIds.length
+                ? await tx.select({ id: ThresholdRules_Table.id }).from(ThresholdRules_Table)
+                    .where(inArray(ThresholdRules_Table.policyUserId, userIds))
+                : [];
+
+            if (deliveryIds.length)
+                await tx.delete(SignalDeliveries_Table).where(inArray(SignalDeliveries_Table.id, deliveryIds));
+            if (reviewIds.length)
+                await tx.delete(ReviewSessions_Table).where(inArray(ReviewSessions_Table.id, reviewIds));
+            if (profileIds.length)
+                await tx.delete(ReviewProfiles_Table).where(inArray(ReviewProfiles_Table.id, profileIds));
+
+            if (userIds.length) {
+                await tx.delete(ThresholdRules_Table).where(inArray(ThresholdRules_Table.policyUserId, userIds));
+                await tx.delete(ThresholdPolicies_Table).where(inArray(ThresholdPolicies_Table.userId, userIds));
+            }
+            if (privateSetIds.length) {
+                await tx.delete(PrivateSignalSetMembers_Table)
+                    .where(inArray(PrivateSignalSetMembers_Table.setId, privateSetIds));
+                await tx.delete(PrivateSignalSets_Table).where(inArray(PrivateSignalSets_Table.id, privateSetIds));
+            }
+            if (publicSetIds.length)
+                await tx.delete(SignalSetMembers_Table).where(inArray(SignalSetMembers_Table.setId, publicSetIds));
+            if (signalIds.length)
+                await tx.delete(Signals_Table).where(inArray(Signals_Table.id, signalIds));
+            if (publicSetIds.length)
+                await tx.delete(SignalSets_Table).where(inArray(SignalSets_Table.id, publicSetIds));
+            if (fixtures.subscriptions.length)
+                await tx.delete(Subscriptions_Table).where(inArray(Subscriptions_Table.id, fixtures.subscriptions));
+            if (userIds.length)
+                await tx.delete(Users_Table).where(inArray(Users_Table.id, userIds));
+
+            // The teardown is itself a real-Postgres regression assertion.
+            // Every check is ID-scoped; no existing catalog or account is touched.
+            const assertMissing = async (
+                label: string,
+                rows: Promise<unknown[]>,
+            ) => assert.equal((await rows).length, 0, label);
+            if (deliveryIds.length)
+                await assertMissing('fixture deliveries', tx.select({ id: SignalDeliveries_Table.id })
+                    .from(SignalDeliveries_Table).where(inArray(SignalDeliveries_Table.id, deliveryIds)));
+            if (checks.length)
+                await assertMissing('fixture review checks', tx.select({ id: ReviewChecks_Table.id })
+                    .from(ReviewChecks_Table).where(inArray(ReviewChecks_Table.id, checks.map((r) => r.id))));
+            if (reviewIds.length) {
+                await assertMissing('fixture review sessions', tx.select({ id: ReviewSessions_Table.id })
+                    .from(ReviewSessions_Table).where(inArray(ReviewSessions_Table.id, reviewIds)));
+                await assertMissing('fixture review session statistics', tx.select({ id: ReviewSessionStatistics_Table.reviewSessionId })
+                    .from(ReviewSessionStatistics_Table).where(inArray(ReviewSessionStatistics_Table.reviewSessionId, reviewIds)));
+            }
+            if (profileIds.length)
+                await assertMissing('fixture review profiles', tx.select({ id: ReviewProfiles_Table.id })
+                    .from(ReviewProfiles_Table).where(inArray(ReviewProfiles_Table.id, profileIds)));
+            if (ruleIds.length)
+                await assertMissing('fixture threshold rules', tx.select({ id: ThresholdRules_Table.id })
+                    .from(ThresholdRules_Table).where(inArray(ThresholdRules_Table.id, ruleIds.map((r) => r.id))));
+            if (userIds.length) {
+                await assertMissing('fixture threshold policies', tx.select({ id: ThresholdPolicies_Table.userId })
+                    .from(ThresholdPolicies_Table).where(inArray(ThresholdPolicies_Table.userId, userIds)));
+                await assertMissing('fixture users', tx.select({ id: Users_Table.id })
+                    .from(Users_Table).where(inArray(Users_Table.id, userIds)));
+            }
+            if (privateSetIds.length) {
+                await assertMissing('fixture private set memberships', tx.select({ id: PrivateSignalSetMembers_Table.setId })
+                    .from(PrivateSignalSetMembers_Table).where(inArray(PrivateSignalSetMembers_Table.setId, privateSetIds)));
+                await assertMissing('fixture private sets', tx.select({ id: PrivateSignalSets_Table.id })
+                    .from(PrivateSignalSets_Table).where(inArray(PrivateSignalSets_Table.id, privateSetIds)));
+            }
+            if (signalIds.length) {
+                await assertMissing('fixture signals in public catalog', tx.select({ id: Signals_Table.id })
+                    .from(Signals_Table).where(inArray(Signals_Table.id, signalIds)));
+                await assertMissing('fixture signal statistics', tx.select({ id: SignalStatistics_Table.signalId })
+                    .from(SignalStatistics_Table).where(inArray(SignalStatistics_Table.signalId, signalIds)));
+            }
+            if (publicSetIds.length) {
+                await assertMissing('fixture public set memberships', tx.select({ id: SignalSetMembers_Table.setId })
+                    .from(SignalSetMembers_Table).where(inArray(SignalSetMembers_Table.setId, publicSetIds)));
+                await assertMissing('fixture public catalog sets', tx.select({ id: SignalSets_Table.id })
+                    .from(SignalSets_Table).where(inArray(SignalSets_Table.id, publicSetIds)));
+                await assertMissing('fixture public set statistics', tx.select({ id: SignalSetStatistics_Table.setId })
+                    .from(SignalSetStatistics_Table).where(inArray(SignalSetStatistics_Table.setId, publicSetIds)));
+            }
+            if (fixtures.subscriptions.length)
+                await assertMissing('fixture subscriptions', tx.select({ id: Subscriptions_Table.id })
+                    .from(Subscriptions_Table).where(inArray(Subscriptions_Table.id, fixtures.subscriptions)));
+        });
+    } finally {
+        await closeDatabaseConnection();
+    }
 });
 
 test('SQL comparisons honor all operators, signed scores and AND ranges', async () => {
@@ -168,14 +308,15 @@ test('Premium issuance, review, sampling and search use eligible universe; Free 
         .values({ userId: owner, name: 'Owner threshold private fixture' })
         .returning({ id: PrivateSignalSets_Table.id });
     assert.ok(privateSet);
+    fixtures.privateSets.push(privateSet.id);
     await db.insert(PrivateSignalSetMembers_Table).values([
         { setId: privateSet.id, signalId: ids[0]! },
         { setId: privateSet.id, signalId: ids[1]! },
     ]);
-    const privateDelivery = await deliverPremiumSignals(
+    const privateDelivery = trackDelivery(await deliverPremiumSignals(
         { idempotencyKey: randomUUID(), setId: privateSet.id, size: 10 },
         owner,
-    );
+    ));
     assert.equal(privateDelivery.pagination.totalMatches, 1);
     assert.equal(privateDelivery.signals[0]?.id, ids[1]);
     await assert.rejects(
@@ -192,13 +333,14 @@ test('Premium issuance, review, sampling and search use eligible universe; Free 
         },
         owner,
     );
-    const inherited = await deliverPremiumSignals(
+    fixtures.reviewProfiles.push(profile.profile.id);
+    const inherited = trackDelivery(await deliverPremiumSignals(
         { idempotencyKey: randomUUID(), reviewProfileId: profile.profile.id, size: 10 },
         owner,
-    );
+    ));
     assert.equal(inherited.pagination.totalMatches, 1);
     assert.equal(inherited.signals[0]?.id, ids[1]);
-    const xor = await deliverPremiumSignals(
+    const xor = trackDelivery(await deliverPremiumSignals(
         {
             idempotencyKey: randomUUID(),
             reviewProfileId: profile.profile.id,
@@ -206,14 +348,14 @@ test('Premium issuance, review, sampling and search use eligible universe; Free 
             size: 10,
         },
         owner,
-    );
+    ));
     assert.equal(xor.pagination.totalMatches, 2);
     assert.equal(xor.signals.length, 2);
     assert.equal(xor.thresholds?.revision, 1);
     assert.ok(xor.effectiveFilters);
 
     const firstRequest = input();
-    const first = await deliverPremiumSignals(firstRequest, owner);
+    const first = trackDelivery(await deliverPremiumSignals(firstRequest, owner));
     assert.equal(first.thresholds?.revision, 1);
     assert.equal(first.thresholds?.applied, true);
     assert.equal(first.pagination.totalMatches, 2);
@@ -232,15 +374,15 @@ test('Premium issuance, review, sampling and search use eligible universe; Free 
     assert.equal(freeSearch.totalCount, 3);
     assert.equal(freeSearch.thresholds, undefined);
 
-    const freeDelivery = await deliverFreeSignals(input(10), owner);
+    const freeDelivery = trackDelivery(await deliverFreeSignals(input(10), owner));
     assert.equal(freeDelivery.pagination.totalMatches, 3);
     assert.equal(freeDelivery.signals.length, 3);
-    const review = await deliverReviewSignals(input(10), owner, true, 'new');
+    const review = trackDelivery(await deliverReviewSignals(input(10), owner, true, 'new'));
     assert.equal(review.thresholds?.revision, 1);
     assert.equal(review.pagination.totalMatches, 2);
     assert.equal(review.signals.length, 2);
     for (const mode of ['random', 'balanced', 'unexplored', 'regression'] as const) {
-        const batch = await deliverSampledSignals(input(10), owner, 'new', { mode, seed: randomUUID() });
+        const batch = trackDelivery(await deliverSampledSignals(input(10), owner, 'new', { mode, seed: randomUUID() }));
         assert.equal(batch.sampling.candidateCount, 2, mode);
         assert.equal(batch.signals.length, 2, mode);
         assert.equal(batch.thresholds?.revision, 1, mode);
@@ -278,7 +420,7 @@ test('Premium issuance, review, sampling and search use eligible universe; Free 
         deliverPremiumSignals({ ...input(), cursor: first.pagination.nextCursor! }, owner),
         (e: unknown) => e instanceof McpHttpError && e.code === 'INVALID_CURSOR',
     );
-    const fresh = await deliverPremiumSignals(input(10), owner);
+    const fresh = trackDelivery(await deliverPremiumSignals(input(10), owner));
     assert.equal(fresh.pagination.totalMatches, 1);
     assert.equal(fresh.signals[0]?.id, ids[0]);
     assert.equal(fresh.thresholds?.revision, 2);
