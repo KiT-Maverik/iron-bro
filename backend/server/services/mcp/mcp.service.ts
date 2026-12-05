@@ -746,7 +746,14 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                         eq(ReviewChecks_Table.checkStatus, 'served'),
                     ),
                 );
-            newlyReported.push(check);
+            // Persisted notes have nullable columns, even though both fields are
+            // optional in the incoming report schema. Normalize once so every
+            // downstream statistics/scoring consumer sees the same snapshot.
+            newlyReported.push({
+                ...check,
+                userNote: check.userNote ?? null,
+                signalFeedbackNote: check.signalFeedbackNote ?? null,
+            });
         }
 
         if (session.reviewSessionId) await recordReviewReport(tx, session.reviewSessionId, newlyReported);
