@@ -38,10 +38,14 @@ ALTER TABLE review_sessions
     );
 
 CREATE TABLE review_session_signals (
-    review_session_id uuid NOT NULL REFERENCES review_sessions(id) ON DELETE CASCADE,
-    signal_id uuid NOT NULL REFERENCES signals(id) ON DELETE RESTRICT,
+    review_session_id uuid NOT NULL,
+    signal_id uuid NOT NULL,
     position integer NOT NULL,
     CONSTRAINT review_session_signals_position_pk PRIMARY KEY (review_session_id, position),
+    CONSTRAINT review_session_signals_review_session_id_review_sessions_id_fk
+        FOREIGN KEY (review_session_id) REFERENCES review_sessions(id) ON DELETE CASCADE,
+    CONSTRAINT review_session_signals_signal_id_signals_id_fk
+        FOREIGN KEY (signal_id) REFERENCES signals(id) ON DELETE RESTRICT,
     CONSTRAINT review_session_signals_position_valid CHECK (position >= 0)
 );
 
