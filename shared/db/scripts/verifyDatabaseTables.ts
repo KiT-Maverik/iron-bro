@@ -57,6 +57,28 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         );
     }
 
+    const frozenConstraints = await client.query<{ name: string }>(`
+        SELECT expected.name FROM (VALUES
+            ('logical_reviews_batch_size_valid'),
+            ('logical_reviews_creation_fingerprint_valid'),
+            ('logical_reviews_selection_limit_valid'),
+            ('logical_reviews_selection_progress_valid'),
+            ('logical_reviews_selection_snapshot_object'),
+            ('review_session_signals_position_valid')
+        ) AS expected(name)
+        WHERE NOT EXISTS (
+            SELECT 1 FROM pg_catalog.pg_constraint c
+            JOIN pg_catalog.pg_class t ON t.oid = c.conrelid
+            WHERE t.relnamespace = current_schema()::regnamespace
+              AND t.relname IN ('review_sessions', 'review_session_signals')
+              AND c.conname = expected.name AND c.contype = 'c' AND c.convalidated
+        )
+    `);
+    if (frozenConstraints.rows.length)
+        throw new Error(
+            'Incomplete frozen-review constraints: ' + frozenConstraints.rows.map((row) => row.name).join(', '),
+        );
+
     const thresholdConstraints = await client.query<{ name: string }>(`
         SELECT expected.name
         FROM (VALUES

@@ -138,6 +138,9 @@ export type {
     SetThresholds_Output,
 } from './thresholds';
 
+export { ReviewBatchSize_Schema } from './reviewBatchSize';
+export type { ReviewBatchSize } from './reviewBatchSize';
+
 export {
     CONTRIBUTION_CAPABILITIES,
     CONTRIBUTION_ACCESS_LABELS,
