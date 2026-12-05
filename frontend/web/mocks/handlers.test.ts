@@ -9,7 +9,15 @@ import { useGetSignal } from '@iron-bro/api-hooks/endpoints/visitor/signals';
 import { useGetSignalSet } from '@iron-bro/api-hooks/endpoints/visitor';
 import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
 
-import { getSignal, getSignalSet, listSignals, listSignalSets, listReporters, getReporter, PublicApiError } from '@iron-bro/api';
+import {
+    getSignal,
+    getSignalSet,
+    listSignals,
+    listSignalSets,
+    listReporters,
+    getReporter,
+    PublicApiError,
+} from '@iron-bro/api';
 import {
     GetSignal_Output_Schema,
     PublicSignal_Schema,
@@ -228,14 +236,14 @@ test('nullable API statistics remain null in Signal, Signal Set and Book shared 
         return createElement(
             'output',
             null,
-            detail?.statistics === null && setDetail?.statistics === null ? 'Statistics unavailable' : 'Invalid statistics',
+            detail?.statistics === null && setDetail?.statistics === null
+                ? 'Statistics unavailable'
+                : 'Invalid statistics',
         );
     }
 
     try {
-        const markup = renderToStaticMarkup(
-            createElement(QueryClientProvider, { client }, createElement(HookProbe)),
-        );
+        const markup = renderToStaticMarkup(createElement(QueryClientProvider, { client }, createElement(HookProbe)));
         assert.match(markup, /Statistics unavailable/);
         assert.deepEqual(result, { signal: null, set: null });
         // BookDetail reads the same set hook; these values must stay null for that view too.
