@@ -859,30 +859,9 @@
 .statistics {
     min-width: 0;
 }
-.statisticsHero {
-    border: 1px solid rgba(194, 250, 137, 0.28);
-    background: radial-gradient(ellipse at top right, rgba(194, 250, 137, 0.12), transparent 65%), #141f1d;
-    border-radius: 9px;
-    padding: 28px 30px;
-    margin-bottom: 18px;
-}
-.statisticsHero > span {
-    display: block;
-    font-size: 12px;
-    font-weight: 700;
-    color: #b5c9b3;
-}
-.statisticsHero > strong {
-    display: block;
-    color: #c2fa89;
-    font-variant-numeric: tabular-nums;
-    font-size: clamp(38px, 5vw, 56px);
-    letter-spacing: -0.06em;
-    line-height: 1.2;
-    margin: 7px 0;
-}
-.statisticsScoreMetrics {
-    margin-bottom: 18px;
+.statisticsStack {
+    display: grid;
+    gap: 32px;
 }
 .statisticsGrid {
     display: grid;
@@ -964,9 +943,6 @@
 @media (max-width: 760px) {
     .statisticsGrid {
         grid-template-columns: 1fr;
-    }
-    .statisticsHero {
-        padding: 24px;
     }
 }
 @media (prefers-reduced-motion: reduce) {
