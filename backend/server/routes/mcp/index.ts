@@ -16,6 +16,7 @@ import { getSetsRouter } from './getSets/getSets.js';
 import { getSignalsPremiumRouter } from './getSignalsPremium/getSignalsPremium.js';
 import { reportRouter } from './report/report.js';
 import { addSignalRouter } from './addSignal/addSignal.js';
+import { proposeSignalPublicationRouter } from './proposeSignalPublication/proposeSignalPublication.js';
 import { submitFeedbackRouter } from './submitFeedback/submitFeedback.js';
 import { getReporterProfileRouter } from './getReporterProfile/getReporterProfile.js';
 import { createReporterProfileRouter } from './createReporterProfile/createReporterProfile.js';
@@ -43,6 +44,7 @@ mcpRouter.use(
     getSignalsPremiumRouter,
     reportRouter,
     addSignalRouter,
+    proposeSignalPublicationRouter,
     submitFeedbackRouter,
     getReporterProfileRouter,
     createReporterProfileRouter,

@@ -65,6 +65,7 @@ describe('MCP contract tools', () => {
             'get_signals',
             'get_signals_premium',
             'get_thresholds',
+            'propose_signal_publication',
             'report',
             'revoke_review_ci_token',
             'save_private_set',

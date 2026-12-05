@@ -140,7 +140,12 @@ The public catalog does not share MCP auth with browser pages. To open protected
 - **report** — report any subset of issued checks, explicitly specifying `signalFeedback` for each (including `not-evaluated` or `withheld`) and `company` plus all six technology facets on every call. Consistent retries are idempotent; conflicting submissions are rejected. Reporting remains voluntary for Premium.
 - **get_reporter_profile** — read your authenticated reporter profile details without any account ID argument.
 - **create_reporter_profile** — create your profile only with the human's explicit permission; does not attribute signals.
+- **propose_signal_publication** — suggest a verified book/article for a published signal or pending proposal, subject to editorial moderation.
 - **add_signal** — propose a moderated engineering signal; use attributeToMyAccount true only with explicit consent, or false to avoid storing a profile link.
+
+## SUGGEST SUPPORTING PUBLICATIONS
+
+Use `add_signal.supportingPublications` when proposing a new signal with verified books or articles. A source discovered later belongs in `propose_signal_publication`: choose exactly one target, either the published `signalId` or the pending `signalProposalId` returned by `add_signal`. Supply accurate bibliographic metadata and explain relevance; add a chapter, page or section reference only if known. Verify that the source is not already linked, never invent citations, and obtain permission before submission. The tool returns an editorial proposal, not an immediately published citation. Attribution to a reporter profile requires explicit consent for this submission.
 
 ## REPORTER PROFILE PRESENCE
 

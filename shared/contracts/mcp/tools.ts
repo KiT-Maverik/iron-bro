@@ -36,6 +36,10 @@ import {
 import { CreateWebLoginCode_Input_Schema, CreateWebLoginCode_Output_Schema } from './webLogin';
 import { AddSignal_Input_Schema, AddSignal_Output_Schema } from './addSignal';
 import { SubmitFeedback_Input_Schema, SubmitFeedback_Output_Schema } from './submitFeedback';
+import {
+    ProposeSignalPublication_Input_Schema,
+    ProposeSignalPublication_Output_Schema,
+} from './proposeSignalPublication';
 import { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
 import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';
 import { GetSignalsPremium_Input_Schema, GetSignalsPremium_Output_Schema } from './getSignalsPremium';
@@ -62,6 +66,7 @@ export const IRON_BRO_MCP_INSTRUCTIONS = [
     'get_signals and get_signals_premium can filter by an exact signalId, category, area, setId, or their intersection; at least one is required. Both return totalMatches, hasMore and nextCursor for fixed-filter keyset pagination; use the returned token unchanged and only when another batch is useful. Each Free page still requires its own completed, consented report before the next call.',
     'If a new signal does not fit an existing category or review area, tell the human which classification is missing and propose an explicit taxonomy extension; never misclassify to pass validation. If an important recurring engineering issue is missing, propose it with add_signal. Use hasReporterProfile on successful get_signals or REPORT_REQUIRED before optionally offering to create a reporter profile. The account link is always an explicit per-proposal decision; false means no account association. Profiles never imply consent to attribute every proposal.',
     'Use submit_feedback to report actionable bugs, platform problems and feature requests about Iron Bro itself (not the reviewed code). This private tool is independent of review sessions, signal reporting and subscription tier. Ask permission before transmitting any potentially private data; never include secrets, code, internal paths or identifying logs. Reuse the same idempotencyKey for identical transport retries.',
+    'Use propose_signal_publication to suggest a verified book or article for a published signalId or an awaiting-approval add_signal proposalId. Supply exactly one target, source metadata and relevance; the citation remains pending editorial moderation and is not automatically added. For new signal submissions use add_signal supportingPublications directly. Ask for submission and attribution consent.',
     'Never submit raw source code, secrets, repository names, internal file paths or identifying logs through these tools.',
 ].join('\n');
 
@@ -254,6 +259,15 @@ export const MCP_TOOL_DEFINITIONS = {
         inputSchema: CreateReporterProfile_Input_Schema,
         outputSchema: CreateReporterProfile_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    propose_signal_publication: {
+        name: 'propose_signal_publication',
+        title: 'Suggest a supporting book or article for a signal',
+        description:
+            'Propose a verified bibliographic source for an existing published signal (signalId UUID) OR a pending add_signal proposal (signalProposalId UUID). Supply exactly one target, source details, evidence-based relevance, optional accurate chapter/section/pages locator, a fresh retry idempotencyKey and explicit per-proposal attribution consent. Never fabricate a citation; check existing publications to avoid duplication. Queues for moderation; does NOT immediately update the signal. For sources known when creating a new signal, use add_signal supportingPublications instead. No review session or Premium required.',
+        inputSchema: ProposeSignalPublication_Input_Schema,
+        outputSchema: ProposeSignalPublication_Output_Schema,
+        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
     },
     add_signal: {
         name: 'add_signal',

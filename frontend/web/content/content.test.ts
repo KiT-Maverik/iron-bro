@@ -136,6 +136,7 @@ test('navigation and calls to action resolve to existing human pages', () => {
             href === '/sets' ||
             href === '/library' ||
             href === '/reviews' ||
+            href === '/report' ||
             href === '/hall-of-fame' ||
             href === '/reviews/login'
         )
@@ -148,6 +149,7 @@ test('navigation and calls to action resolve to existing human pages', () => {
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Q&A')?.href, '/qa');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Use Cases')?.href, '/use-cases');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'About')?.href, '/about');
+    assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Report')?.href, '/report');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Signals')?.href, '/signals');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Sets')?.href, '/sets');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Hall of Fame')?.href, '/hall-of-fame');
