@@ -142,7 +142,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'get_review_signals',
         title: 'Get signals for a durable logical review',
         description:
-            'Set required reviewSessionId="new" to create an owned logical review with the first successful batch, or use an existing open owned UUID. To review exactly one signal, supply its published UUID as signalId and size: 1; do not substitute category or size alone for exact selection. Returns distinct reviewSessionId and delivery requestId; report by requestId. Profile scalar fields override and array facets XOR-toggle. Free users still report each delivery first. A mistyped or unauthorized review ID never creates a new review. Premium review batches obey the owner's saved signal thresholds; Free batches do not, even when the account is Premium.',
+            'Set required reviewSessionId="new" to create an owned logical review with the first successful batch, or use an existing open owned UUID. To review exactly one signal, supply its published UUID as signalId and size: 1; do not substitute category or size alone for exact selection. Returns distinct reviewSessionId and delivery requestId; report by requestId. Profile scalar fields override and array facets XOR-toggle. Free users still report each delivery first. A mistyped or unauthorized review ID never creates a new review. Premium review batches obey the saved account-level signal thresholds; Free batches do not, even when the account is Premium.',
         inputSchema: GetReviewSignals_Input_Schema,
         outputSchema: GetReviewSignals_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
