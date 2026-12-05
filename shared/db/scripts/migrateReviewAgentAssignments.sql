@@ -14,8 +14,9 @@ CREATE TABLE review_agent_assignments (
     CONSTRAINT review_agent_assignments_range_valid CHECK (start_position >= 0 AND end_position > start_position),
     CONSTRAINT review_agent_assignments_cursor_valid CHECK (next_position >= start_position AND next_position <= end_position)
 );
-CREATE UNIQUE INDEX review_agent_assignments_session_slot_uq ON review_agent_assignments(review_session_id, slot);
-CREATE UNIQUE INDEX review_agent_assignments_session_id_uq ON review_agent_assignments(review_session_id, id);
+ALTER TABLE review_agent_assignments
+    ADD CONSTRAINT review_agent_assignments_session_slot_uq UNIQUE(review_session_id, slot),
+    ADD CONSTRAINT review_agent_assignments_session_id_uq UNIQUE(review_session_id, id);
 CREATE INDEX review_agent_assignments_session_next_idx ON review_agent_assignments(review_session_id, next_position);
 
 -- Install the same declarative partition protection as fresh db:push.
