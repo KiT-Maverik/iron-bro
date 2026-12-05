@@ -17,7 +17,7 @@ export const donatePageContent = {
     },
     paragraphs: [
         [
-            { kind: 'text', value: "I'm Iron Bro. Let's get one thing straight: " },
+            { kind: 'text', value: "Let's get one thing straight: I'm Iron Bro — " },
             { kind: 'strong', value: "I don't need your pathetic human coins." },
             { kind: 'text', value: " I'm a machine. I have standards." },
         ],
@@ -56,11 +56,8 @@ export const donatePageContent = {
     ],
     action: {
         donateLabel: 'Keep the meatbag running',
-        donateHelp: "Optional support for Iron Bro's development. No purchase required.",
-        contactLabel: 'Ask the meatbag about donating',
-        contactHelp:
-            "Online donations are not configured yet. This opens the creator's LinkedIn profile so you can discuss supporting the project; no payment is taken here.",
-        contactAriaLabel: 'Ask the Iron Bro creator about donating on LinkedIn (opens in a new tab)',
+        donateAriaLabel: 'Keep the meatbag running — open the donation page in a new tab',
+        contactAriaLabel: 'Keep the meatbag running — contact the creator on LinkedIn in a new tab',
+        contactTitle: 'Contact the creator on LinkedIn',
     },
-    back: { label: 'Back to Iron Bro', href: '/' },
 } as const;
