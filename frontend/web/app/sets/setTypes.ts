@@ -15,7 +15,9 @@ const labels: Record<SignalSetType, string> = {
 };
 export const SIGNAL_SET_TYPES = signalSetTypeValues.map((value) => ({ value, label: labels[value] }));
 export type { SignalSetType };
+export type SignalSetSortBy = NonNullable<ListSignalSets_Input['sortBy']>;
+export type SignalSetSortOrder = NonNullable<ListSignalSets_Input['sortOrder']>;
 export type SignalSetDirectoryFilters = Pick<
     ListSignalSets_Input,
-    'type' | 'category' | 'area' | 'languages' | 'frameworks'
+    'type' | 'category' | 'area' | 'languages' | 'frameworks' | 'sortBy' | 'sortOrder'
 >;

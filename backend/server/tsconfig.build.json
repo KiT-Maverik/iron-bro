@@ -12,6 +12,7 @@
         "lib/postgres.ts",
         "routes/mcp/**/*.ts",
         "services/mcp/**/*.ts",
+        "services/contribution/**/*.ts",
         "services/signals/**/*.ts",
         "services/sets/**/*.ts",
         "services/reporters/**/*.ts",

@@ -1,7 +1,8 @@
 import { inArray, sql } from 'drizzle-orm';
-import { check, index, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { check, index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 import { reviewCheckConstraints } from '../constants/reviewCheck.constraints.js';
+import type { CheckModelProvenance } from '../schemas/modelProvenance.schema.js';
 import { SignalDeliveries_Table } from './signalDelivery.table';
 import { Signals_Table } from './signal.table';
 
@@ -26,10 +27,12 @@ export const ReviewChecks_Table = pgTable(
         humanValidation: text('human_validation', { enum: reviewCheckConstraints.humanValidation.enum }),
         /** Free text is private and is never used as a statistic dimension. */
         userNote: text('user_note'),
-        /** Optional agent-authored evaluation of the delivered signal, not of the reviewed code. */
+        /** Mandatory in new MCP reports; nullable for served checks and immutable historical reports. */
         signalFeedback: text('signal_feedback', { enum: reviewCheckConstraints.signalFeedback.enum }),
         /** Private explanation of the signal-quality evaluation; never aggregated as raw text. */
         signalFeedbackNote: text('signal_feedback_note'),
+        /** Optional attribution for THIS check, never copied from delivery-wide model guesses. */
+        modelProvenance: jsonb('model_provenance').$type<CheckModelProvenance>(),
         servedAt: timestamp('served_at', { withTimezone: true }).notNull().defaultNow(),
         checkedAt: timestamp('checked_at', { withTimezone: true }),
         reportedAt: timestamp('reported_at', { withTimezone: true }),
@@ -63,6 +66,10 @@ export const ReviewChecks_Table = pgTable(
             sql`${table.signalFeedbackNote} IS NULL OR (${table.signalFeedback} IS NOT NULL AND length(btrim(${table.signalFeedbackNote})) > 0)`,
         ),
         check(
+            'review_checks_model_provenance_object',
+            sql`${table.modelProvenance} IS NULL OR jsonb_typeof(${table.modelProvenance}) = 'object'`,
+        ),
+        check(
             'review_checks_human_validation_valid',
             sql`${table.humanValidation} IS NULL OR ${inArray(table.humanValidation, [...reviewCheckConstraints.humanValidation.enum]).inlineParams()}`,
         ),
@@ -86,19 +93,18 @@ export const ReviewChecks_Table = pgTable(
                 AND ${table.finding} = ${table.checkStatus}
                 AND ${table.userVerdict} = ${table.checkStatus}
                 AND ${table.fixStatus} = ${table.checkStatus}
-                AND ${table.userNote} = ${table.checkStatus}
+                AND (${table.userNote} IS NULL OR ${table.userNote} = ${table.checkStatus})
             ) OR (
                 ${table.checkStatus} = 'checked'
                 AND ${table.finding} IN ('not-found', 'suspected', 'not-applicable')
                 AND ${table.userVerdict} IS NOT NULL
                 AND ${table.fixStatus} IS NOT NULL
-                AND ${table.userNote} IS NOT NULL
                 AND (
                     ${table.finding} = 'suspected'
                     OR (
                         ${table.userVerdict} IN ('skipped', 'withheld')
                         AND ${table.fixStatus} IN ('skipped', 'withheld')
-                        AND ${table.userNote} IN ('skipped', 'withheld')
+                        AND (${table.userNote} IS NULL OR ${table.userNote} IN ('skipped', 'withheld'))
                     )
                 )
                 AND (

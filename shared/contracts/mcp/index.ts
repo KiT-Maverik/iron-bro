@@ -28,7 +28,9 @@ export type { ReportRequired_Error } from './reportRequired';
 export { MCP_TOOL_DEFINITIONS, IRON_BRO_MCP_INSTRUCTIONS } from './tools';
 export type { McpToolName } from './tools';
 
+export { ReporterPersona_Schema, ReporterPersona_Validation_Schema } from './reporterPersona';
 export {
+    ReporterProfile_Agent_Schema,
     ReporterProfile_Public_Schema,
     GetReporterProfile_Input_Schema,
     GetReporterProfile_Output_Schema,
@@ -110,5 +112,44 @@ export type {
 export { CreateWebLoginCode_Input_Schema, CreateWebLoginCode_Output_Schema } from './webLogin';
 export type { CreateWebLoginCode_Input, CreateWebLoginCode_Output } from './webLogin';
 
+export {
+    ProposeSignalPublication_Input_Schema,
+    ProposeSignalPublication_Output_Schema,
+} from './proposeSignalPublication';
+export type { ProposeSignalPublication_Input, ProposeSignalPublication_Output } from './proposeSignalPublication';
+
 export { SubmitFeedback_Input_Schema, SubmitFeedback_Output_Schema } from './submitFeedback';
 export type { SubmitFeedback_Input, SubmitFeedback_Output } from './submitFeedback';
+
+export {
+    ThresholdRule_Schema,
+    SetThresholds_Validation_Schema,
+    AppliedThresholds_Schema,
+    GetThresholds_Input_Schema,
+    GetThresholds_Output_Schema,
+    SetThresholds_Input_Schema,
+    SetThresholds_Output_Schema,
+} from './thresholds';
+export type {
+    ThresholdRule,
+    GetThresholds_Input,
+    GetThresholds_Output,
+    SetThresholds_Input,
+    SetThresholds_Output,
+} from './thresholds';
+
+export { ReviewBatchSize_Schema } from './reviewBatchSize';
+export type { ReviewBatchSize } from './reviewBatchSize';
+
+export {
+    CONTRIBUTION_CAPABILITIES,
+    CONTRIBUTION_ACCESS_LABELS,
+    ContributionAccessMode_Schema,
+    ContributionCapability_Schema,
+    ContributionEntitlement_Output_Schema,
+} from './contributionEntitlement';
+export type {
+    ContributionAccessMode,
+    ContributionCapability,
+    ContributionEntitlement_Output,
+} from './contributionEntitlement';

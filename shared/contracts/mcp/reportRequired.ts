@@ -27,7 +27,6 @@ export const ReportRequired_Error_Schema = z
         missingProjectContext: z
             .array(z.enum(technologyFacetKeys))
             .describe('Technology facets that still need explicit values or withheld.'),
-        missingCompany: z.boolean().describe('Whether a company response (name or withheld) remains missing.'),
         hasReporterProfile: z
             .boolean()
             .describe('Presence of the authenticated account reporter profile, including when free access is blocked.'),

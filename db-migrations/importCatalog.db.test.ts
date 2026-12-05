@@ -22,6 +22,14 @@ const bootstrapSql = readFileSync(
     new URL('../shared/db/scripts/installSignalIndexAllocation.sql', import.meta.url),
     'utf8',
 );
+const reporterPrivacySql = readFileSync(
+    new URL('../shared/db/scripts/installReporterAttributionPrivacy.sql', import.meta.url),
+    'utf8',
+);
+const reviewAssignmentGuardsSql = readFileSync(
+    new URL('../shared/db/scripts/installReviewAssignmentGuards.sql', import.meta.url),
+    'utf8',
+);
 const verifySql = readFileSync(new URL('../shared/db/scripts/verifyDatabaseReady.sql', import.meta.url), 'utf8');
 const preflightSql = readFileSync(new URL('../shared/db/scripts/assertFreshDatabase.sql', import.meta.url), 'utf8');
 const migrateSetTypeSql = readFileSync(
@@ -184,6 +192,8 @@ test(
                 await client.query(statement.replaceAll('"public".', '"' + tempSchema + '".'));
             }
             await client.query(bootstrapSql);
+            await client.query(reporterPrivacySql);
+            await client.query(reviewAssignmentGuardsSql);
             await verifyDatabaseTables(client);
             await client.query(verifySql); // freshly initialized schema is complete
             await assert.rejects(
@@ -198,6 +208,8 @@ test(
                 await client.query(statement.replaceAll('"public".', '"' + tempSchema + '_broken".'));
             }
             await client.query(bootstrapSql);
+            await client.query(reporterPrivacySql);
+            await client.query(reviewAssignmentGuardsSql);
             await verifyDatabaseTables(client);
             await client.query('DROP TABLE books CASCADE');
             await assert.rejects(verifyDatabaseTables(client), /missing Drizzle tables: books/);
