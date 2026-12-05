@@ -5,7 +5,7 @@ This module is a **live authorization decision**, not a reputation score or a su
 | Mode | Assignment |
 | --- | --- |
 | `the-high-ground` | Default for every authenticated account, including new accounts with no reports. All capabilities allowed. |
-| `anakin-slop-walker` | 24 hours after an accepted ordinary withheld or a deliberately repeated close of pending checks. Can still complete, report and recover earlier work. |
+| `ainakin-slopwalker` | 24 hours after an accepted ordinary withheld or a deliberately repeated close of pending checks. Can still complete, report and recover earlier work. |
 
 There are no points, paid overrides, quotas, probation, behavioral-history tables or permanent penalties. Subscription and donation records do **not** affect contribution entitlement. Expiry is UTC elapsed time, not a calendar day and not a scheduled-job boundary.
 
