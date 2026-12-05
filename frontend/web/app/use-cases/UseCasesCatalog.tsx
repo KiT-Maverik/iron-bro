@@ -29,7 +29,9 @@ export function UseCasesCatalog() {
                     <Tab value="premium">The High Ground</Tab>
                 </TabPanel>
                 <p className={styles.srOnly} role="status">
-                    Showing {visibleItems.length} {activeTab === 'all' ? 'total' : activeTab === 'free' ? 'Ainakin Slopwalker' : 'The High Ground'} use cases.
+                    Showing {visibleItems.length}{' '}
+                    {activeTab === 'all' ? 'total' : activeTab === 'free' ? 'Ainakin Slopwalker' : 'The High Ground'}{' '}
+                    use cases.
                 </p>
                 <div id="use-case-results" role="tabpanel" aria-label="Use case recipes" className={styles.cards}>
                     {visibleItems.map((item) => (
