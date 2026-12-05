@@ -1,3 +1,9 @@
+import { CONTRIBUTION_CAPABILITIES } from '@iron-bro/contracts/mcp';
+import type { ContributionAccessMode, ContributionCapability } from '@iron-bro/contracts/mcp';
+
+export { CONTRIBUTION_CAPABILITIES } from '@iron-bro/contracts/mcp';
+export type { ContributionAccessMode, ContributionCapability } from '@iron-bro/contracts/mcp';
+
 /**
  * Canonical contribution policy — no scores, reporting quotas, paid bypasses
  * or permanent behavior history. An expired row never restricts entitlement.
@@ -5,38 +11,11 @@
 export const CONTRIBUTION_RESTRICTION_HOURS = 24;
 const RESTRICTION_DURATION_MS = CONTRIBUTION_RESTRICTION_HOURS * 60 * 60 * 1000;
 
-export type ContributionAccessMode = 'the-high-ground' | 'anakin-slop-walker';
-
 /**
  * Stable server capability identifiers consumed by the MCP, web and review
  * lifecycle integrations. Read/recovery and already-issued report obligations
  * remain available to both modes, including during a distributed review.
  */
-export const CONTRIBUTION_CAPABILITIES = {
-    'review:start-sequential': true,
-    'review:resume-existing': true,
-    'review:report-issued': true,
-    'review:recover-distributed-assignment': true,
-    'review:read-history': true,
-    'review:finish-existing': true,
-    'review:create-distributed': false,
-    'review:sample-signals': false,
-    'signals:premium-delivery': false,
-    'signals:use-saved-profile': false,
-    'signals:use-thresholds': false,
-    'review-profile:read': true,
-    'review-profile:write': false,
-    'thresholds:read': true,
-    'thresholds:write': false,
-    'private-set:read': true,
-    'private-set:write': false,
-    'ci:read-issued-token': true,
-    'ci:create-token': false,
-    'ci:revoke-token': true,
-} as const;
-
-export type ContributionCapability = keyof typeof CONTRIBUTION_CAPABILITIES;
-
 export function contributionCapabilityAllowed(mode: ContributionAccessMode, capability: ContributionCapability): boolean {
     return mode === 'the-high-ground' || CONTRIBUTION_CAPABILITIES[capability];
 }
