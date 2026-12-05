@@ -152,7 +152,7 @@ export const StartReview_Input_Schema = McpSignalQuery_Schema.omit({ cursor: tru
     sampling: z.object({
         mode: z.enum(['random', 'balanced', 'unexplored', 'regression']).optional(),
         seed: z.string().trim().min(1).max(128).optional(),
-    }).strict().optional(),
+    }).strict().optional().describe('Optional backend-owned seeded sampling strategy, gated by eligibility.'),
 }).describe('Create a frozen owner-scoped review once. Distributed start issues NO checks; each agent calls next_batch for its own assignment.');
 
 export const ReviewProgress_Schema = z.object({
@@ -178,59 +178,59 @@ export const ReviewProgress_Schema = z.object({
 }).strict().describe('Read-only counters, no signal content or delivery requestIds.');
 
 export const StartReview_Output_Schema = z.object({
-    mode: z.enum(['sequential', 'distributed']),
-    reviewSessionId: z.uuid(),
+    mode: z.enum(['sequential', 'distributed']).describe('The immutable review execution mode.'),
+    reviewSessionId: z.uuid().describe('Created owner-scoped logical review UUID.'),
     batchSize: ReviewBatchSize_Schema,
-    selectionCount: z.number().int().positive(),
+    selectionCount: z.number().int().positive().describe('Frozen total checks selected for this review.'),
     requestId: z.uuid().optional().describe('Present only for initial sequential delivery; report by this requestId.'),
     signals: z.array(McpSignal_Schema).max(50).optional().describe('Present only for initial sequential delivery.'),
     assignments: z.array(z.object({
         agentAssignmentId: z.uuid(),
         slot: z.number().int().positive(),
         command: z.string().min(1).describe('Copyable command with full review and assignment UUIDs; never contains a token.'),
-    }).strict()),
-    progress: ReviewProgress_Schema,
-    sharePath: z.string().optional(),
-}).strict();
+    }).strict()).describe('Copyable assignment handles; empty in sequential reviews.'),
+    progress: ReviewProgress_Schema.describe('Lightweight progress without signal or request IDs.'),
+    sharePath: z.string().optional().describe('Optional unlisted share path for the session; keep private.'),
+}).strict().describe('New review with either first sequential delivery or distributed assignment handles.');
 
 export const NextBatch_Input_Schema = z.object({
-    reviewSessionId: z.uuid(),
+    reviewSessionId: z.uuid().describe('Owner-scoped immutable review UUID.'),
     agentAssignmentId: z.uuid().optional().describe('REQUIRED in distributed mode; omit for sequential.'),
     idempotencyKey: McpIdempotencyKey_Schema,
 }).strict().describe('Issue the next frozen batch. Never repeat filters, thresholds, profile, batchSize or cursor.');
 
 export const NextBatch_Output_Schema = z.object({
-    status: z.enum(['delivery', 'complete']),
-    reviewSessionId: z.uuid(),
-    agentAssignmentId: z.uuid().optional(),
-    requestId: z.uuid().optional(),
-    signals: z.array(McpSignal_Schema).max(50),
-    progress: ReviewProgress_Schema,
+    status: z.enum(['delivery', 'complete']).describe('Delivery issued or this assignment/review has reached the end.'),
+    reviewSessionId: z.uuid().describe('Existing frozen review UUID.'),
+    agentAssignmentId: z.uuid().optional().describe('Scoped assignment, present only in distributed mode.'),
+    requestId: z.uuid().optional().describe('Original issued delivery report requestId, only for status delivery.'),
+    signals: z.array(McpSignal_Schema).max(50).describe('The newly issued batch; [] on completion.'),
+    progress: ReviewProgress_Schema.describe('Current owner-only review progress.'),
 }).strict().describe('A real delivery, or a terminal completion with no new checks issued.');
 
-export const GetCurrentReviewSession_Input_Schema = z.object({}).strict();
-export const GetCurrentReviewSession_Output_Schema = z.object({ review: ReviewProgress_Schema.nullable() }).strict()
+export const GetCurrentReviewSession_Input_Schema = z.object({}).strict().describe('Zero-argument current review lookup for the authenticated owner.');
+export const GetCurrentReviewSession_Output_Schema = z.object({ review: ReviewProgress_Schema.nullable().describe('Open review summary or null if none.') }).strict()
     .describe('Owner-only status for at most one open review. No signal or request IDs.');
 
 export const GetPendingSignals_Input_Schema = z.object({
-    reviewSessionId: z.uuid(),
+    reviewSessionId: z.uuid().describe('Owner-scoped immutable review UUID.'),
     agentAssignmentId: z.uuid().optional().describe('Required for distributed reviews, forbidden for sequential.'),
-}).strict();
+}).strict().describe('Read already-issued pending signals without creating a delivery.');
 export const GetPendingSignals_Output_Schema = z.object({
-    reviewSessionId: z.uuid(),
-    agentAssignmentId: z.uuid().optional(),
+    reviewSessionId: z.uuid().describe('Owner-scoped immutable review UUID.'),
+    agentAssignmentId: z.uuid().optional().describe('Assignment scope for distributed reviews.'),
     deliveries: z.array(z.object({
         requestId: z.uuid(),
         signals: z.array(McpSignal_Schema).max(50),
-    }).strict()),
-    nextStep: z.string(),
+    }).strict()).describe('Read-only pending signals grouped by original report requestId.'),
+    nextStep: z.string().describe('Recovery guidance; does not issue new signals.'),
 }).strict().describe('Pure read: previously issued, unreported checks grouped by their ORIGINAL report requestId.');
 
 export const CloseReview_Input_Schema = z.object({
     reviewSessionId: z.uuid().describe('Owned review to close; explicit ID avoids closing an unrelated session.'),
     idempotencyKey: McpIdempotencyKey_Schema.describe('Transport retries reuse the same key. A NEW deliberate call after the warning must use a new key; never automate consent.'),
-}).strict();
-export const CloseReview_Output_Schema = GetReviewSession_Output_Schema;
+}).strict().describe('Deliberate close with technical retry identity; no confirmation flag.');
+export const CloseReview_Output_Schema = GetReviewSession_Output_Schema.describe('Closed review summary without invented skipped outcomes.');
 
 export type StartReview_Input = z.input<typeof StartReview_Input_Schema>;
 export type NextBatch_Input = z.input<typeof NextBatch_Input_Schema>;
