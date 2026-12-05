@@ -1,0 +1,151 @@
+.main {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: clamp(64px, 8vw, 116px) 20px 100px;
+    background: radial-gradient(ellipse at 50% 5%, rgba(89, 154, 71, 0.12), transparent 65%), #090e12;
+}
+
+.message {
+    width: min(760px, 100%);
+    min-width: 0;
+}
+
+.kicker {
+    display: flex;
+    gap: 11px;
+    align-items: center;
+    color: #c2fa89;
+    font:
+        700 11px/1.5 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+    letter-spacing: 0.16em;
+}
+
+.statusDot {
+    display: block;
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #c2fa89;
+}
+
+.title {
+    margin: 19px 0 38px;
+    font-size: clamp(38px, 5vw, 68px);
+    line-height: 1.12;
+    letter-spacing: -0.05em;
+}
+
+.title span {
+    display: block;
+    margin-top: 6px;
+    color: #c2fa89;
+}
+
+.story {
+    max-width: 680px;
+}
+
+.story p {
+    margin: 0 0 22px;
+    font-size: clamp(15px, 1.5vw, 17px);
+    line-height: 1.85;
+    color: #d1dbd2;
+}
+
+.story p:first-child {
+    font-size: clamp(17px, 1.8vw, 20px);
+    color: #f0f6ec;
+}
+
+.story strong {
+    color: #f5f9f1;
+    font-weight: 700;
+}
+
+.story em {
+    color: #e5eedc;
+}
+
+.actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+    padding-top: 16px;
+}
+
+.primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 49px;
+    padding: 13px 19px;
+    border-radius: 7px;
+    background: #c2fa89;
+    color: #10210e;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+.primary:hover {
+    background: #d5ffb2;
+    transform: translateY(-2px);
+}
+
+.disclosure {
+    max-width: 490px;
+    margin: 0;
+    color: #9aa9a3;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.back {
+    margin-top: 10px;
+    color: #c2fa89;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.back:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+    .main {
+        padding: 55px 18px 76px;
+    }
+
+    .title {
+        margin-bottom: 28px;
+    }
+
+    .story p {
+        line-height: 1.72;
+    }
+
+    .primary {
+        max-width: 100%;
+        text-align: left;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .primary {
+        transition: none;
+    }
+
+    .primary:hover {
+        transform: none;
+    }
+}

@@ -76,6 +76,9 @@ test('sitemap includes stable human routes and only deduplicated published slugs
     );
     assert.ok(urls.every((entry) => !entry.url.includes('/api/')));
     assert.equal(buildSitemap(new URL('https://ironbro.example')).length, 8);
+    const withDonate = buildSitemap(new URL('https://ironbro.example'), [], [], [], [], true);
+    assert.ok(withDonate.some((entry) => entry.url === 'https://ironbro.example/donate'));
+    assert.ok(!urls.some((entry) => entry.url.endsWith('/donate')));
 });
 
 test('published slugs are fetched across category cursor pages', async () => {

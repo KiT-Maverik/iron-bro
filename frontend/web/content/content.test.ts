@@ -120,6 +120,7 @@ test('navigation and calls to action resolve to existing human pages', () => {
     const links = [
         homePageContent.navbar.brand,
         ...homePageContent.navbar.links,
+        homePageContent.navbar.donate,
         homePageContent.pricing.plans.free.action,
         homePageContent.pricing.plans.premium.action,
         homePageContent.premiumLegend.action,
@@ -132,6 +133,7 @@ test('navigation and calls to action resolve to existing human pages', () => {
             href === '/qa' ||
             href === '/use-cases' ||
             href === '/about' ||
+            href === '/donate' ||
             href === '/signals' ||
             href === '/sets' ||
             href === '/library' ||
@@ -149,6 +151,7 @@ test('navigation and calls to action resolve to existing human pages', () => {
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Q&A')?.href, '/qa');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Use Cases')?.href, '/use-cases');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'About')?.href, '/about');
+    assert.deepEqual(homePageContent.navbar.donate, { label: 'Donate', href: '/donate' });
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Report')?.href, '/report');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Signals')?.href, '/signals');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Sets')?.href, '/sets');

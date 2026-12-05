@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 import { buildSitemap } from '../seo/metadataFiles';
+import { getDonationUrl } from '../utils/donationUrl';
 import { getSiteOrigin } from '../seo/siteOrigin';
 import { loadPublishedSignalSlugs } from '../seo/publishedSignals';
 import { loadPublicReporterIds } from '../seo/publishedReporters';
@@ -12,10 +13,11 @@ export const revalidate = 3600;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const origin = getSiteOrigin();
     if (!origin) return [];
+    const includeDonate = Boolean(getDonationUrl());
 
     // Catalog lives on an independent Express backend, not this Next.js origin.
     const backend = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
-    if (!backend) return buildSitemap(origin);
+    if (!backend) return buildSitemap(origin, [], [], [], [], includeDonate);
 
     const fetchWithTimeout: typeof fetch = (input, init) =>
         fetch(input, { ...init, signal: AbortSignal.timeout(5000) });
@@ -42,7 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         console.warn(
             'Iron Bro sitemap exceeds 50,000 entries; split into multiple sitemaps before indexing all records',
         );
-        return buildSitemap(origin);
+        return buildSitemap(origin, [], [], [], [], includeDonate);
     }
-    return buildSitemap(origin, slugs, publicReporterIds, bookSlugs, setIds);
+    return buildSitemap(origin, slugs, publicReporterIds, bookSlugs, setIds, includeDonate);
 }

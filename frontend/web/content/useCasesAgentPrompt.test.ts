@@ -10,8 +10,8 @@ test('Use Cases prompt includes every canonical human case and all substantive f
     assert.match(prompt, /your genuine opinion, not scripted flattery/i);
     assert.match(prompt, /You know your human better than we do/);
     assert.match(prompt, /Don't read extra private files/i);
-    assert.match(prompt, /https:\/\/ironbro\.dev\/use-cases/);
-    assert.match(prompt, /https:\/\/ironbro\.dev\/api\/agents\/use-cases/);
+    assert.match(prompt, /https:\/\/ironbro\.ai\/use-cases/);
+    assert.match(prompt, /https:\/\/ironbro\.ai\/api\/agents\/use-cases/);
 
     let previous = -1;
     for (const [index, item] of useCasesContent.items.entries()) {
