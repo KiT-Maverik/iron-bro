@@ -2,18 +2,14 @@ import { Router } from 'express';
 import { createWebLoginCodeRouter } from './webLogin/webLogin.js';
 import { createReviewCiTokenRouter, revokeReviewCiTokenRouter } from './reviewCiTokens/reviewCiTokens.js';
 import { getPrivateSetsRouter, savePrivateSetRouter, deletePrivateSetRouter } from './privateSets/privateSets.js';
-import { getSampledSignalsRouter } from './sampleSignals/sampleSignals.js';
 import {
-    getReviewSignalsRouter,
-    getReviewSessionRouter,
-    completeReviewSessionRouter,
+    startReviewRouter, nextBatchRouter, getCurrentReviewSessionRouter,
+    getPendingSignalsRouter, closeReviewRouter, getReviewSessionRouter,
 } from './reviewSessions/reviewSessions.js';
 import { getThresholdsRouter, setThresholdsRouter } from './thresholds/thresholds.js';
 import { getReviewProfilesRouter, saveReviewProfileRouter } from './reviewProfiles/reviewProfiles.js';
 import { authenticateMcp } from './authenticateMcp.js';
-import { getSignalsRouter } from './getSignals/getSignals.js';
 import { getSetsRouter } from './getSets/getSets.js';
-import { getSignalsPremiumRouter } from './getSignalsPremium/getSignalsPremium.js';
 import { reportRouter } from './report/report.js';
 import { addSignalRouter } from './addSignal/addSignal.js';
 import { proposeSignalPublicationRouter } from './proposeSignalPublication/proposeSignalPublication.js';
@@ -31,17 +27,17 @@ mcpRouter.use(
     getPrivateSetsRouter,
     savePrivateSetRouter,
     deletePrivateSetRouter,
-    getSampledSignalsRouter,
-    getReviewSignalsRouter,
+    startReviewRouter,
+    nextBatchRouter,
+    getCurrentReviewSessionRouter,
+    getPendingSignalsRouter,
+    closeReviewRouter,
     getReviewSessionRouter,
-    completeReviewSessionRouter,
     getThresholdsRouter,
     setThresholdsRouter,
     getReviewProfilesRouter,
     saveReviewProfileRouter,
     getSetsRouter,
-    getSignalsRouter,
-    getSignalsPremiumRouter,
     reportRouter,
     addSignalRouter,
     proposeSignalPublicationRouter,
