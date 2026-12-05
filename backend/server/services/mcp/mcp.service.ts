@@ -454,10 +454,12 @@ async function issueSignals(
                 })
                 .from(ReviewChecks_Table)
                 .innerJoin(SignalDeliveries_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
+                .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
                 .where(
                     and(
                         eq(SignalDeliveries_Table.userId, userId),
                         ...(savedProfile ? [eq(SignalDeliveries_Table.reviewProfileId, savedProfile.id)] : []),
+                        ...predicates,
                     ),
                 );
             const issued = logicalReview
@@ -468,7 +470,8 @@ async function issueSignals(
                           SignalDeliveries_Table,
                           eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id),
                       )
-                      .where(eq(SignalDeliveries_Table.reviewSessionId, logicalReview.id))
+                      .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
+                      .where(and(eq(SignalDeliveries_Table.reviewSessionId, logicalReview.id), ...predicates))
                 : [];
             const requestedMode = sampling.mode ?? storedConfig?.defaultMode ?? 'random';
             samplingMetadata = sampleSignals(
