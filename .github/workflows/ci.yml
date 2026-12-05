@@ -4,7 +4,7 @@ on:
     push:
         branches: [develop, master]
     pull_request:
-        branches: [develop, master]
+        branches: [develop, master, integration/issue-121-premium-thresholds]
         types: [opened, synchronize, reopened, edited, ready_for_review, converted_to_draft]
 
 permissions:
