@@ -33,10 +33,7 @@ export function contributionCapabilitiesFor(mode: ContributionAccessMode): Recor
 }
 
 /** Expiry at the exact boundary is unrestricted, even before a cleanup job. */
-export function getContributionAccessMode(
-    expiresAt: Date | null | undefined,
-    now: Date,
-): ContributionAccessMode {
+export function getContributionAccessMode(expiresAt: Date | null | undefined, now: Date): ContributionAccessMode {
     if (!Number.isFinite(now.getTime())) throw new RangeError('Invalid current time');
     if (expiresAt && !Number.isFinite(expiresAt.getTime())) throw new RangeError('Invalid restriction expiry');
     return expiresAt && expiresAt.getTime() > now.getTime() ? 'ainakin-slopwalker' : 'the-high-ground';
@@ -47,10 +44,7 @@ export function getContributionAccessMode(
  * accepted reporting/close operation. Never supply a fresh transport retry time.
  * Database upsert uses GREATEST to make concurrent updates monotonic.
  */
-export function extendContributionRestriction(
-    currentExpiresAt: Date | null | undefined,
-    eventAt: Date,
-): Date {
+export function extendContributionRestriction(currentExpiresAt: Date | null | undefined, eventAt: Date): Date {
     const eventMs = eventAt.getTime();
     if (!Number.isFinite(eventMs) || !Number.isFinite(eventMs + RESTRICTION_DURATION_MS))
         throw new RangeError('Invalid contribution event timestamp');
