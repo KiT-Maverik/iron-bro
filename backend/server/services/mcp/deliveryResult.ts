@@ -29,7 +29,14 @@ export function createDeliveryResult(kind: DeliveryKind, common: Common, details
         case 'premium':
             if (!details.isPremium || details.reviewSessionId || details.sampling)
                 throw new Error('Inconsistent Premium delivery variant');
-            return { kind: 'premium', value: { ...common, isPremium: true, thresholds: details.thresholds } satisfies GetSignalsPremiumApi_Response };
+            return {
+                kind: 'premium',
+                value: {
+                    ...common,
+                    isPremium: true,
+                    thresholds: details.thresholds,
+                } satisfies GetSignalsPremiumApi_Response,
+            };
         case 'review':
             if (!details.reviewSessionId || details.sampling) throw new Error('Inconsistent review delivery variant');
             return {
