@@ -14,7 +14,7 @@ import type {
     WebReporterProfile_GetResponse,
     WebReporterProfile_Response,
 } from '@iron-bro/contracts/api';
-import { ReporterPersona_Schema } from '@iron-bro/contracts/mcp';
+import { ReporterPersona_Validation_Schema } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 
@@ -92,7 +92,7 @@ export async function getOwnReporterProfile(userId: string): Promise<ReporterPro
 
 export async function createOwnReporterProfile(raw: unknown, userId: string): Promise<ReporterProfileApi_Response> {
     const input = ReporterProfileApi_CreateRequest_Schema.parse(raw);
-    const persona = ReporterPersona_Schema.parse({
+    const persona = ReporterPersona_Validation_Schema.parse({
         displayName: input.displayName ?? randomPseudonym(input.identityType ?? 'iron-bro'),
         identityType: input.identityType ?? 'iron-bro',
     });
@@ -106,7 +106,7 @@ export async function createOwnReporterProfile(raw: unknown, userId: string): Pr
 
 /** Internal agent PATCH remains persona-only and strictly rejects human PII. */
 export async function updateOwnReporterProfile(raw: unknown, userId: string): Promise<ReporterProfileApi_Response> {
-    const patch = ReporterProfileApi_UpdateRequest_Schema.parse(raw);
+    const patch = ReporterPersona_Validation_Schema.partial().parse(ReporterProfileApi_UpdateRequest_Schema.parse(raw));
     await ensureUser(userId);
     const [updated] = await db.update(ReporterProfiles_Table).set(patch)
         .where(eq(ReporterProfiles_Table.userId, userId)).returning(agentColumns);
@@ -133,7 +133,7 @@ function acknowledgePersonalFields(
 export async function createOwnReporterProfileWeb(raw: unknown, userId: string): Promise<WebReporterProfile_Response> {
     const input = WebReporterProfile_CreateRequest_Schema.parse(raw);
     const identityType = input.identityType ?? 'meatbag';
-    const persona = ReporterPersona_Schema.parse({
+    const persona = ReporterPersona_Validation_Schema.parse({
         displayName: input.displayName ?? randomPseudonym(identityType),
         identityType,
     });

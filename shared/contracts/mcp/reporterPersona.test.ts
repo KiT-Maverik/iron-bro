@@ -35,3 +35,10 @@ test('agent persona schema refuses obvious personal identifiers and injected ide
     );
     assert.equal(ReporterPersona_Schema.safeParse({ displayName: 'Iron Bro', identityType: 'bot' }).success, false);
 });
+
+test('server-side reporter validation detects separated phone-like numeric identifiers', async () => {
+    const { ReporterPersona_Validation_Schema } = await import('./reporterPersona');
+    assert.equal(ReporterPersona_Validation_Schema.safeParse({
+        displayName: '12 34 56 78', identityType: 'meatbag',
+    }).success, false);
+});
