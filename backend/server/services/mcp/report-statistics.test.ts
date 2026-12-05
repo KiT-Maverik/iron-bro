@@ -62,6 +62,12 @@ test('a newly submitted result increments six dimensions without leaking note te
     assert.equal(count(increments, 'finding', 'suspected'), 1);
 });
 
+test('optional absent user note has no statistics bucket and is not silently withheld', () => {
+    const increments = collectStatisticIncrements([{ ...checked, userNote: null }]);
+    assert.equal(increments.length, 5);
+    assert.equal(increments.some((increment) => increment.parameter === 'userNote'), false);
+});
+
 test('withheld is not skipped and unreported checks are never counted', () => {
     const increments = collectStatisticIncrements([served, withheld, skipped]);
     assert.equal(increments.length, 12);

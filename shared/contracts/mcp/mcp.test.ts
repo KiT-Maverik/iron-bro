@@ -340,20 +340,17 @@ describe('MCP contract tools', () => {
             finding: 'not-found',
             userVerdict: 'withheld',
             fixStatus: 'withheld',
-            userNote: 'withheld',
             signalFeedback: 'not-evaluated',
         };
-        const base = { requestId: pendingId, company: 'withheld', checks: [check], projectContext: context };
+        const base = { requestId: pendingId, checks: [check], projectContext: context };
         for (const schema of [Report_Input_Schema, Report_Validation_Schema, ReportApi_Request_Schema]) {
             assert.equal(schema.safeParse(base).success, true);
             assert.equal(schema.safeParse({ ...base, checks: [] }).success, true);
-            assert.equal(schema.safeParse({ ...base, company: null }).success, false);
+            assert.equal(schema.safeParse({ ...base, company: 'ACME' }).success, false);
             assert.equal(schema.safeParse({ ...base, projectContext: null }).success, false);
-            const { company: _company, ...withoutCompany } = base;
             const { projectContext: _context, ...withoutContext } = base;
             const { signalFeedback: _feedback, ...withoutFeedback } = check;
-            assert.equal(schema.safeParse(withoutCompany).success, false);
-            assert.equal(schema.safeParse(withoutContext).success, false);
+                        assert.equal(schema.safeParse(withoutContext).success, false);
             assert.equal(schema.safeParse({ ...base, checks: [withoutFeedback] }).success, false);
             for (const key of Object.keys(context)) {
                 const incomplete = { ...context } as Record<string, unknown>;
@@ -378,9 +375,9 @@ describe('MCP contract tools', () => {
         );
     });
 
-    test('MCP JSON Schema agrees with runtime schema: mandatory feedback, company and all six facets', () => {
+    test('MCP JSON Schema agrees with runtime schema: mandatory feedback and all six facets', () => {
         const json = z.toJSONSchema(Report_Input_Schema, { io: 'input' });
-        assert.deepEqual(new Set(json.required), new Set(['requestId', 'checks', 'company', 'projectContext']));
+        assert.deepEqual(new Set(json.required), new Set(['requestId', 'checks', 'projectContext']));
         const contextSchema = json.properties?.projectContext as { required?: string[] };
         assert.deepEqual(
             new Set(contextSchema.required),
@@ -389,7 +386,7 @@ describe('MCP contract tools', () => {
         const item = z.toJSONSchema(Report_Input_Schema.shape.checks.element, { io: 'input' });
         assert.deepEqual(
             new Set(item.required),
-            new Set(['signalId', 'checkStatus', 'finding', 'userVerdict', 'fixStatus', 'userNote', 'signalFeedback']),
+            new Set(['signalId', 'checkStatus', 'finding', 'userVerdict', 'fixStatus', 'signalFeedback']),
         );
         const properties = item.properties as Record<string, { enum?: string[] }>;
         assert.deepEqual(properties.signalFeedback.enum, [
@@ -404,9 +401,9 @@ describe('MCP contract tools', () => {
             'withheld',
         ]);
         assert.equal(item.required?.includes('signalFeedbackNote'), false);
+        assert.equal(item.required?.includes('userNote'), false);
         const allRequired = {
             requestId: pendingId,
-            company: 'withheld',
             checks: [
                 {
                     signalId: '00000000-0000-4000-8000-000000000001',
@@ -414,7 +411,6 @@ describe('MCP contract tools', () => {
                     finding: 'skipped',
                     userVerdict: 'skipped',
                     fixStatus: 'skipped',
-                    userNote: 'skipped',
                     signalFeedback: 'withheld',
                     signalFeedbackNote: 'No signal-document assessment authorized',
                 },
@@ -439,7 +435,6 @@ describe('MCP contract tools', () => {
                 { signalId: '00000000-0000-4000-8000-000000000001', name: 'Noisy CI', summary: 'Check oversized logs' },
             ],
             missingProjectContext: ['languages', 'agentEnvironments'],
-            missingCompany: true,
             hasReporterProfile: false,
         });
         assert.equal(ReportRequired_Error_Schema.safeParse(error).success, true);
