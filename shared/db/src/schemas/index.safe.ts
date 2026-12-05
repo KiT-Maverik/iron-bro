@@ -37,3 +37,5 @@ export * from './generated/platformFeedback.schema';
 
 export * from './generated/thresholdPolicy.schema';
 export * from './generated/thresholdRule.schema';
+
+export * from './generated/contributionRestriction.schema';
