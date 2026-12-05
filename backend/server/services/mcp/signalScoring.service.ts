@@ -84,7 +84,7 @@ export async function updateReportedScores(
     for (const signal of before) {
         const weight = signal.weight + (deltas.get(signal.id) ?? 0);
         const scores = calculateSignalScores(weight, evaluated.get(signal.id) ?? 0);
-        await tx.update(Signals_Table).set(scores).where(eq(Signals_Table.id, signal.id));
+        await tx.update(Signals_Table).set({ ...scores, updatedAt: sql`${Signals_Table.updatedAt}` }).where(eq(Signals_Table.id, signal.id));
     }
 
     if (locks.setIds.length)
@@ -122,10 +122,10 @@ export async function rebuildSignalScores(database: typeof db): Promise<void> {
             })
             .from(ReviewChecks_Table)
             .groupBy(ReviewChecks_Table.signalId);
-        await tx.update(Signals_Table).set({ weight: 0, rating: 0, performanceScore: 0 });
+        await tx.update(Signals_Table).set({ weight: 0, rating: 0, performanceScore: 0, updatedAt: sql`${Signals_Table.updatedAt}` });
         for (const row of totals) {
             const scores = calculateSignalScores(row.weight, row.evaluated);
-            await tx.update(Signals_Table).set(scores).where(eq(Signals_Table.id, row.signalId));
+            await tx.update(Signals_Table).set({ ...scores, updatedAt: sql`${Signals_Table.updatedAt}` }).where(eq(Signals_Table.id, row.signalId));
         }
         await tx.update(SignalSets_Table).set(signalSetScoreAverages());
     });
