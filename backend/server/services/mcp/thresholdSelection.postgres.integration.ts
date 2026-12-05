@@ -514,7 +514,8 @@ test('Premium issuance, review, sampling and search use eligible universe; Free 
     assert.equal(anotherSearch.signals[0]?.id, ids[0]);
     const freeSearch = await listReviewProfileSignals({ setId }, free);
     assert.equal(freeSearch.totalCount, 3);
-    assert.equal(freeSearch.thresholds, undefined);
+    assert.deepEqual(freeSearch.thresholds, { applied: false, revision: 0, rules: [] });
+    // New accounts begin on The High Ground regardless of old subscription state.
 
     const freeDelivery = trackDelivery(await deliverFreeSignals(input(10), owner));
     assert.equal(freeDelivery.pagination.totalMatches, 3);
