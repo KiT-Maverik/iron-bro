@@ -39,7 +39,8 @@ export const collectStatisticIncrements = (checks: ReadonlyArray<ReportedCheck>)
 };
 
 // Service calls this after ownership and issued-signal checks. Once a check is
-// reported, even an altered retry payload must be ignored.
+// reported, a repeated check is never re-counted. The service separately rejects
+// altered retries with REPORT_CONFLICT rather than silently discarding them.
 export const selectUnreportedChecks = <T extends { signalId: string }>(
     submitted: ReadonlyArray<T>,
     issued: ReadonlyMap<string, { checkStatus: string }>,
