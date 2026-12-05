@@ -219,7 +219,9 @@ export const SearchReviewProfileSignals_Input_Schema = McpSignalQuery_Schema.des
     'Authenticated owner-only profile-aware signal catalog query. The backend verifies Premium entitlement before using saved profiles or private sets.',
 );
 export const SearchReviewProfileSignals_Output_Schema = ListSignals_Output_Schema.safeExtend({
-    thresholds: AppliedThresholds_Schema.optional().describe('Effective policy for an authenticated Premium search only.'),
+    thresholds: AppliedThresholds_Schema.optional().describe(
+        'Effective policy for an authenticated Premium search only.',
+    ),
     effectiveFilters: McpSignalQuery_Schema.omit({ reviewProfileId: true, cursor: true }).optional(),
 }).describe('Read-only catalog selection; no delivery, report obligation or issuance statistics.');
 export type SearchReviewProfileSignals_Input = z.input<typeof SearchReviewProfileSignals_Input_Schema>;
