@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { z } from 'zod';
-import { redirect } from 'next/navigation';
 import { ReviewShell } from '../_components/ReviewShell';
 import { reviewWebFetch } from '../_lib/api';
 import { SecurityAuthorization } from './SecurityAuthorization';
@@ -39,9 +38,8 @@ export default async function SecurityAuthorizationPage({
     }
     let state: 'ready' | 'unavailable' | 'empty' = 'unavailable';
     let signals: { signalId: string; name: string }[] = [];
+    const response = await reviewWebFetch('/api/web/security/authorizations/' + requestId);
     try {
-        const response = await reviewWebFetch('/api/web/security/authorizations/' + requestId);
-        if (response.status === 401) redirect('/reviews/login');
         if (response.ok) {
             const parsed = eligibleSchema.parse(await response.json());
             if (parsed.requestId !== requestId) throw new Error('Unexpected authorization scope');
