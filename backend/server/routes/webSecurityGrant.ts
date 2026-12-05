@@ -30,22 +30,30 @@ const grantRequest = z
     .refine((input) => new Set(input.signalIds).size === input.signalIds.length);
 
 const stepUpChallengeRequest = z.discriminatedUnion('action', [
-    z.object({
-        action: z.literal('security-grant'),
-        payload: grantRequest,
-    }).strict(),
-    z.object({
-        action: z.literal('identity-read'),
-        payload: z.object({}).strict(),
-    }).strict(),
-    z.object({
-        action: z.literal('identity-create'),
-        payload: WebReporterProfile_CreateRequest_Schema,
-    }).strict(),
-    z.object({
-        action: z.literal('identity-update'),
-        payload: WebReporterProfile_UpdateRequest_Schema,
-    }).strict(),
+    z
+        .object({
+            action: z.literal('security-grant'),
+            payload: grantRequest,
+        })
+        .strict(),
+    z
+        .object({
+            action: z.literal('identity-read'),
+            payload: z.object({}).strict(),
+        })
+        .strict(),
+    z
+        .object({
+            action: z.literal('identity-create'),
+            payload: WebReporterProfile_CreateRequest_Schema,
+        })
+        .strict(),
+    z
+        .object({
+            action: z.literal('identity-update'),
+            payload: WebReporterProfile_UpdateRequest_Schema,
+        })
+        .strict(),
 ]);
 const webSessionBearer = (req: WebAuthenticatedRequest): string =>
     (req.get('authorization') ?? '').replace(/^Bearer /, '');
@@ -84,7 +92,11 @@ webSecurityGrantRouter.post(
             const { signals } = await getEligibleSecurityGrantSignals(payload.requestId, req.webUserId!);
             const available = new Set(signals.map((item) => item.signalId));
             if (payload.signalIds.some((id) => !available.has(id)))
-                throw new McpHttpError(409, 'AUTHORIZATION_SCOPE_INVALID', 'Only pending security checks may be authorized');
+                throw new McpHttpError(
+                    409,
+                    'AUTHORIZATION_SCOPE_INVALID',
+                    'Only pending security checks may be authorized',
+                );
         }
         return issueHumanStepUpChallenge({
             userId: req.webUserId!,

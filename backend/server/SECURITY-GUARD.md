@@ -35,6 +35,7 @@ to the corresponding backend mutation. A token for another owner, session,
 payload, version, issuer, client, or stale login fails closed.
 
 Without independent verification:
+
 - A direct MCP-only bearer cannot mint a security JWT.
 - Clearing, setting, or restoring `firstName`, `lastName`, or `linkedinId`
   fails before any profile write.

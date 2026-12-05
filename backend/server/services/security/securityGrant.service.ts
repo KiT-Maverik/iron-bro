@@ -55,7 +55,12 @@ export async function getEligibleSecurityGrantSignals(requestId: string, userId:
  * against report recording on the delivery row so scope cannot be minted for
  * checks that were concurrently reported. No token/payload is persisted.
  */
-export async function createSecurityGrant(requestId: string, signalIds: string[], userId: string, verifiedIdentityVersion?: number) {
+export async function createSecurityGrant(
+    requestId: string,
+    signalIds: string[],
+    userId: string,
+    verifiedIdentityVersion?: number,
+) {
     return db.transaction(async (tx) => {
         const [delivery] = await tx
             .select({ id: SignalDeliveries_Table.id })

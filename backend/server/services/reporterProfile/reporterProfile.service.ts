@@ -134,7 +134,10 @@ export async function updateOwnReporterProfile(raw: unknown, userId: string): Pr
 }
 
 /** Only valid behind requireWebSession, never authenticateMcp. */
-export async function getOwnReporterProfileWeb(userId: string, humanVerified = false): Promise<WebReporterProfile_GetResponse> {
+export async function getOwnReporterProfileWeb(
+    userId: string,
+    humanVerified = false,
+): Promise<WebReporterProfile_GetResponse> {
     await ensureUser(userId);
     const [profile] = await db
         .select(ownerColumns)
@@ -187,7 +190,11 @@ export async function createOwnReporterProfileWeb(raw: unknown, userId: string):
     return toOwnerResponse(created, true);
 }
 
-export async function updateOwnReporterProfileWeb(raw: unknown, userId: string, verifiedIdentityVersion?: number): Promise<WebReporterProfile_Response> {
+export async function updateOwnReporterProfileWeb(
+    raw: unknown,
+    userId: string,
+    verifiedIdentityVersion?: number,
+): Promise<WebReporterProfile_Response> {
     const input = WebReporterProfile_UpdateRequest_Schema.parse(raw);
     await ensureUser(userId);
     // Row-level lock serializes acknowledgements with identity edits and visibility.
