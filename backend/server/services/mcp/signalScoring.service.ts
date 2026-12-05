@@ -1,5 +1,11 @@
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
-import { calculateSignalScores, scoreReportedCheck, SIGNAL_SCORING_POINTS } from '@iron-bro/db/safe';
+import {
+    calculateSignalScores,
+    scoreReportedCheck,
+    SIGNAL_SCORING_POINTS,
+    SIGNAL_SCORING_LOCK_NAMESPACE,
+    SIGNAL_SCORING_LOCK_KEY,
+} from '@iron-bro/db/safe';
 import {
     ReviewChecks_Table,
     SignalSetMembers_Table,
@@ -103,6 +109,8 @@ export async function updateReportedScores(
  */
 export async function rebuildSignalScores(database: typeof db): Promise<void> {
     await database.transaction(async (tx) => {
+        // Match the importer/report lock order BEFORE acquiring table-level locks.
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(${SIGNAL_SCORING_LOCK_NAMESPACE}, ${SIGNAL_SCORING_LOCK_KEY})`);
         await tx.execute(sql`LOCK TABLE review_checks, signal_set_members IN SHARE MODE`);
         const weight = sql<number>`CASE
             WHEN ${ReviewChecks_Table.checkStatus} = 'skipped' THEN ${SIGNAL_SCORING_POINTS.skipped}

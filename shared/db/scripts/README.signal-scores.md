@@ -35,5 +35,7 @@ changes. Do not run `db:init:fresh` on an existing database.
 
 Ordinary reporting updates signal scores and all affected sets in the same
 transaction as first-time statistics. The editorial catalog importer refreshes
-set averages after replacing membership. Changing point coefficients requires
+set averages after replacing membership. All three write paths take the same
+transaction-scoped PostgreSQL advisory lock first, so membership edits cannot
+race score calculations or invert table-lock order. Changing point coefficients requires
 bumping `SIGNAL_SCORING_VERSION` and rerunning the rebuild.
