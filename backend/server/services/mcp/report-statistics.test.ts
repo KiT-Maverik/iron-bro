@@ -4,6 +4,8 @@ import {
     collectDeliveryIncrements,
     collectStatisticIncrements,
     selectUnreportedChecks,
+    matchesReportFacet,
+    matchesReportedAnswer,
     type ReportedCheck,
 } from './report-statistics.js';
 
@@ -66,10 +68,8 @@ test('withheld is not skipped and unreported checks are never counted', () => {
         increments.filter((i) => i.signalId === '00000000-0000-4000-8000-000000000001').every((i) => i.value === 'withheld'),
         true,
     );
-    assert.equal(
-        increments.filter((i) => i.signalId === '00000000-0000-4000-8000-000000000002').every((i) => i.value === 'skipped'),
-        true,
-    );
+    assert.equal(count(increments, 'checkStatus', 'skipped'), 1);
+    assert.equal(count(increments, 'signalFeedback', 'not-evaluated'), 1);
 });
 
 test('signal quality feedback is independent of finding status', () => {
@@ -114,4 +114,27 @@ test('every successful delivery counts as served, without requiring a report', (
         { signalId: '00000000-0000-4000-8000-000000000002', parameter: 'delivery', value: 'served', count: 1 },
     ]);
     assert.deepEqual(collectDeliveryIncrements([]), []);
+});
+
+test('retries match immutable answers exactly, including withheld and legacy NULL feedback', () => {
+    const first = { ...checked, signalFeedbackNote: null };
+    assert.equal(matchesReportedAnswer(first, { ...first }), true);
+    assert.equal(matchesReportedAnswer(first, { ...first, signalFeedback: 'withheld' }), false);
+    assert.equal(matchesReportedAnswer(first, { ...first, finding: 'not-found' }), false);
+    assert.equal(matchesReportedAnswer({ ...first, signalFeedback: null }, first), false);
+});
+
+test('reordered disclosed technology is idempotent; withheld cannot be changed', () => {
+    assert.equal(matchesReportFacet(['typescript', 'javascript'], ['javascript', 'typescript']), true);
+    assert.equal(matchesReportFacet('withheld', 'withheld'), true);
+    assert.equal(matchesReportFacet('withheld', ['typescript']), false);
+    assert.equal(matchesReportFacet(['typescript'], 'withheld'), false);
+    assert.equal(matchesReportFacet(['typescript'], ['python']), false);
+});
+
+test('historical signalFeedback NULL is not fabricated into a statistic', () => {
+    const oldReport = { ...checked, signalFeedback: null };
+    const increments = collectStatisticIncrements([oldReport]);
+    assert.equal(increments.length, 5);
+    assert.equal(increments.some(i => i.parameter === 'signalFeedback'), false);
 });
