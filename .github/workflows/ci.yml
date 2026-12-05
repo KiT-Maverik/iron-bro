@@ -158,3 +158,7 @@ jobs:
             - name: Smoke-test additive threshold migration from populated legacy database
               if: contains(github.event.pull_request.body, '<!-- ci:threshold-migration-smoke -->')
               run: bash scripts/ci/test-thresholds-upgrade.sh
+
+            - name: Smoke-test additive reporter identity migration from populated legacy database
+              if: contains(github.event.pull_request.body, '<!-- ci:reporter-identity-migration-smoke -->')
+              run: bash scripts/ci/test-reporter-identity-upgrade.sh
