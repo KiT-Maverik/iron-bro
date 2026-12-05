@@ -19,6 +19,7 @@ export const mcpApiRoutes = {
     getSignalsPremium: `${mcpApiBase}/signals/premium`,
     report: `${mcpApiBase}/report`,
     addSignal: `${mcpApiBase}/proposals`,
+    proposeSignalPublication: `${mcpApiBase}/proposals/publications`,
     submitFeedback: `${mcpApiBase}/platform-feedback`,
     getReporterProfile: `${mcpApiBase}/reporter-profile`,
     createReporterProfile: `${mcpApiBase}/reporter-profile/create`,

@@ -15,6 +15,7 @@ import {
     registerCreateWebLoginCode,
     registerGetSets,
     registerAddSignal,
+    registerProposeSignalPublication,
     registerSubmitFeedback,
     registerGetSignals,
     registerGetSignalsPremium,
@@ -51,6 +52,7 @@ const handler = createMcpHandler(
         registerGetSignalsPremium(server);
         registerReport(server);
         registerAddSignal(server);
+        registerProposeSignalPublication(server);
         registerSubmitFeedback(server);
         registerGetReporterProfile(server);
         registerCreateReporterProfile(server);
