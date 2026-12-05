@@ -16,36 +16,57 @@ if (!process.env.DATABASE_URL) throw new Error('Threshold Postgres integration r
 
 let owner: string;
 let free: string;
-const score = (threshold: number) => ({ kind: 'score' as const, metric: 'rating' as const,
-    operator: 'gte' as const, threshold });
-const served = { kind: 'statistic' as const, parameter: 'delivery' as const, value: 'served',
-    unit: 'count' as const, operator: 'gte' as const, threshold: 10 };
+const score = (threshold: number) => ({
+    kind: 'score' as const,
+    metric: 'rating' as const,
+    operator: 'gte' as const,
+    threshold,
+});
+const served = {
+    kind: 'statistic' as const,
+    parameter: 'delivery' as const,
+    value: 'served',
+    unit: 'count' as const,
+    operator: 'gte' as const,
+    threshold: 10,
+};
 
 before(async () => {
-    const users = await db.insert(Users_Table).values(
-        [0, 1].map(() => ({ authIssuer: 'threshold-policy-integration', authSubject: randomUUID() })),
-    ).returning({ id: Users_Table.id });
+    const users = await db
+        .insert(Users_Table)
+        .values([0, 1].map(() => ({ authIssuer: 'threshold-policy-integration', authSubject: randomUUID() })))
+        .returning({ id: Users_Table.id });
     owner = users[0]!.id;
     free = users[1]!.id;
     await db.insert(Subscriptions_Table).values({
-        userId: owner, provider: 'integration', providerSubscriptionId: randomUUID(),
-        status: 'active', currentPeriodEnd: new Date(Date.now() + 86_400_000),
+        userId: owner,
+        provider: 'integration',
+        providerSubscriptionId: randomUUID(),
+        status: 'active',
+        currentPeriodEnd: new Date(Date.now() + 86_400_000),
     });
 });
-after(async () => { await closeDatabaseConnection(); });
+after(async () => {
+    await closeDatabaseConnection();
+});
 
 test('Premium owner policy is persistent, isolated, CAS-atomic, clearable and owner-readable after downgrade', async () => {
     assert.deepEqual(await getThresholds({}, owner), { revision: 0, rules: [] });
     assert.deepEqual(await getThresholds({}, free), { revision: 0, rules: [] });
-    await assert.rejects(setThresholds({ expectedRevision: 0, rules: [score(-1.5)] }, free),
-        (err: unknown) => err instanceof McpHttpError && err.code === 'PREMIUM_REQUIRED');
+    await assert.rejects(
+        setThresholds({ expectedRevision: 0, rules: [score(-1.5)] }, free),
+        (err: unknown) => err instanceof McpHttpError && err.code === 'PREMIUM_REQUIRED',
+    );
     assert.deepEqual(await setThresholds({ expectedRevision: 0, rules: [served, score(-1.5)] }, owner), {
-        revision: 1, rules: [served, score(-1.5)],
+        revision: 1,
+        rules: [served, score(-1.5)],
     });
     assert.deepEqual(await getThresholds({}, free), { revision: 0, rules: [] });
     assert.equal((await getThresholds({}, owner)).rules.length, 2);
-    await assert.rejects(setThresholds({ expectedRevision: 0, rules: [] }, owner),
-        (err: unknown) => err instanceof McpHttpError && err.status === 409);
+    await assert.rejects(
+        setThresholds({ expectedRevision: 0, rules: [] }, owner),
+        (err: unknown) => err instanceof McpHttpError && err.status === 409,
+    );
     assert.equal((await getThresholds({}, owner)).revision, 1);
 
     // Only one concurrent full replacement succeeds; loser cannot delete winner rules.
@@ -54,19 +75,22 @@ test('Premium owner policy is persistent, isolated, CAS-atomic, clearable and ow
         setThresholds({ expectedRevision: 1, rules: [score(0.75)] }, owner),
     ]);
     assert.equal(outcomes.filter((x) => x.status === 'fulfilled').length, 1);
-    assert.equal(outcomes.filter((x) => x.status === 'rejected' &&
-        x.reason instanceof McpHttpError && x.reason.status === 409).length, 1);
+    assert.equal(
+        outcomes.filter((x) => x.status === 'rejected' && x.reason instanceof McpHttpError && x.reason.status === 409)
+            .length,
+        1,
+    );
     const current = await getThresholds({}, owner);
     assert.equal(current.revision, 2);
     assert.equal(current.rules.length, 1);
-    assert.deepEqual(await setThresholds({ expectedRevision: 2, rules: [] }, owner),
-        { revision: 3, rules: [] });
+    assert.deepEqual(await setThresholds({ expectedRevision: 2, rules: [] }, owner), { revision: 3, rules: [] });
     assert.deepEqual(await getThresholds({}, owner), { revision: 3, rules: [] });
 
-    await db.update(Subscriptions_Table).set({ status: 'canceled' })
-        .where(eq(Subscriptions_Table.userId, owner));
-    await assert.rejects(setThresholds({ expectedRevision: 3, rules: [served] }, owner),
-        (err: unknown) => err instanceof McpHttpError && err.code === 'PREMIUM_REQUIRED');
+    await db.update(Subscriptions_Table).set({ status: 'canceled' }).where(eq(Subscriptions_Table.userId, owner));
+    await assert.rejects(
+        setThresholds({ expectedRevision: 3, rules: [served] }, owner),
+        (err: unknown) => err instanceof McpHttpError && err.code === 'PREMIUM_REQUIRED',
+    );
     assert.deepEqual(await getThresholds({}, owner), { revision: 3, rules: [] });
 });
 
@@ -82,26 +106,35 @@ test('PostgreSQL rejects invalid bucket pairs, nullable dimensions, and nonfinit
     ];
     for (let i = 0; i < bad.length; i++) {
         const rule = bad[i]!;
-        await assert.rejects(db.insert(ThresholdRules_Table).values({
-            policyUserId: owner, position: 40 + i,
-            kind: rule.kind as 'statistic' | 'score',
-            parameter: (rule.parameter ?? null) as 'delivery' | 'finding' | 'signalFeedback' | null,
-            value: rule.value, unit: (rule.unit ?? null) as 'count' | 'percent' | null,
-            metric: 'metric' in rule ? rule.metric as 'rating' | null : null,
-            operator: 'gte', threshold: rule.threshold,
-        }));
+        await assert.rejects(
+            db.insert(ThresholdRules_Table).values({
+                policyUserId: owner,
+                position: 40 + i,
+                kind: rule.kind as 'statistic' | 'score',
+                parameter: (rule.parameter ?? null) as 'delivery' | 'finding' | 'signalFeedback' | null,
+                value: rule.value,
+                unit: (rule.unit ?? null) as 'count' | 'percent' | null,
+                metric: 'metric' in rule ? (rule.metric as 'rating' | null) : null,
+                operator: 'gte',
+                threshold: rule.threshold,
+            }),
+        );
     }
     assert.deepEqual(await getThresholds({}, owner), { revision: 3, rules: [] });
 });
 
 test('real authenticated-identity HTTP adapter preserves wire contracts, Premium authorization and 409', async () => {
-    const [user] = await db.insert(Users_Table)
+    const [user] = await db
+        .insert(Users_Table)
         .values({ authIssuer: 'threshold-http-integration', authSubject: randomUUID() })
         .returning({ id: Users_Table.id });
     assert.ok(user);
     await db.insert(Subscriptions_Table).values({
-        userId: user.id, provider: 'integration', providerSubscriptionId: randomUUID(),
-        status: 'active', currentPeriodEnd: new Date(Date.now() + 86_400_000),
+        userId: user.id,
+        provider: 'integration',
+        providerSubscriptionId: randomUUID(),
+        status: 'active',
+        currentPeriodEnd: new Date(Date.now() + 86_400_000),
     });
     // Test-only identity injection matches the existing reviewSessions HTTP integration pattern.
     // The real authentication middleware is tested separately at the route boundary.
@@ -119,42 +152,49 @@ test('real authenticated-identity HTTP adapter preserves wire contracts, Premium
     const initial = await supertest(app).post(mcpApiRoutes.getThresholds).send({});
     assert.equal(initial.status, 200);
     assert.deepEqual(GetThresholdsApi_Response_Schema.parse(initial.body), { revision: 0, rules: [] });
-    const save = await supertest(app).post(mcpApiRoutes.setThresholds)
+    const save = await supertest(app)
+        .post(mcpApiRoutes.setThresholds)
         .send({ expectedRevision: 0, rules: [served, score(-0.5)] });
     assert.equal(save.status, 200);
     assert.deepEqual(SetThresholdsApi_Response_Schema.parse(save.body), {
-        revision: 1, rules: [served, score(-0.5)],
+        revision: 1,
+        rules: [served, score(-0.5)],
     });
-    const stale = await supertest(app).post(mcpApiRoutes.setThresholds)
-        .send({ expectedRevision: 0, rules: [] });
+    const stale = await supertest(app).post(mcpApiRoutes.setThresholds).send({ expectedRevision: 0, rules: [] });
     assert.equal(stale.status, 409);
     assert.equal(stale.body.code, 'STALE_THRESHOLD_REVISION');
     const read = await supertest(app).post(mcpApiRoutes.getThresholds).send({});
     assert.deepEqual(read.body, save.body);
-    const freeWrite = await supertest(appFor(free)).post(mcpApiRoutes.setThresholds)
+    const freeWrite = await supertest(appFor(free))
+        .post(mcpApiRoutes.setThresholds)
         .send({ expectedRevision: 0, rules: [served] });
     assert.equal(freeWrite.status, 403);
     assert.equal(freeWrite.body.code, 'PREMIUM_REQUIRED');
-    const invalidPair = await supertest(app).post(mcpApiRoutes.setThresholds)
+    const invalidPair = await supertest(app)
+        .post(mcpApiRoutes.setThresholds)
         .send({ expectedRevision: 1, rules: [{ ...served, unit: 'percent' }] });
     assert.equal(invalidPair.status, 400);
     assert.equal(invalidPair.body.code, 'INVALID_ARGUMENTS');
-    const clear = await supertest(app).post(mcpApiRoutes.setThresholds)
-        .send({ expectedRevision: 1, rules: [] });
+    const clear = await supertest(app).post(mcpApiRoutes.setThresholds).send({ expectedRevision: 1, rules: [] });
     assert.equal(clear.status, 200);
     assert.deepEqual(clear.body, { revision: 2, rules: [] });
 });
 
 test('PostgreSQL rolls back the complete duplicate rule insert', async () => {
     const duplicate = {
-        policyUserId: owner, kind: 'score' as const, metric: 'rating' as const,
-        operator: 'gte' as const, threshold: -0.25,
+        policyUserId: owner,
+        kind: 'score' as const,
+        metric: 'rating' as const,
+        operator: 'gte' as const,
+        threshold: -0.25,
     };
-    await assert.rejects(db.transaction(async (tx) => {
-        await tx.insert(ThresholdRules_Table).values([
-            { ...duplicate, position: 0 },
-            { ...duplicate, position: 1 },
-        ]);
-    }));
+    await assert.rejects(
+        db.transaction(async (tx) => {
+            await tx.insert(ThresholdRules_Table).values([
+                { ...duplicate, position: 0 },
+                { ...duplicate, position: 1 },
+            ]);
+        }),
+    );
     assert.deepEqual(await getThresholds({}, owner), { revision: 3, rules: [] });
 });

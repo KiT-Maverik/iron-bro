@@ -67,7 +67,9 @@ export async function verifyDatabaseConnection() {
         );
     }
     if (!state.thresholdPolicies || !state.thresholdRules) {
-        throw new Error('Incomplete signal threshold schema: apply the additive threshold policy migration before deployment.');
+        throw new Error(
+            'Incomplete signal threshold schema: apply the additive threshold policy migration before deployment.',
+        );
     }
     if (!state.setTypeColumn || !state.setTypeCheck) {
         throw new Error(

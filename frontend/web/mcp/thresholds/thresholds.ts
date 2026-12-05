@@ -20,15 +20,29 @@ export async function handleSetThresholds(input: SetThresholds_Input, ctx?: McpI
 }
 export function registerGetThresholds(server: McpServer): void {
     const tool = MCP_TOOL_DEFINITIONS.get_thresholds;
-    server.registerTool(tool.name, {
-        title: tool.title, description: tool.description, inputSchema: tool.inputSchema,
-        outputSchema: tool.outputSchema, annotations: tool.annotations,
-    }, (input, ctx) => handleGetThresholds(input, ctx));
+    server.registerTool(
+        tool.name,
+        {
+            title: tool.title,
+            description: tool.description,
+            inputSchema: tool.inputSchema,
+            outputSchema: tool.outputSchema,
+            annotations: tool.annotations,
+        },
+        (input, ctx) => handleGetThresholds(input, ctx),
+    );
 }
 export function registerSetThresholds(server: McpServer): void {
     const tool = MCP_TOOL_DEFINITIONS.set_thresholds;
-    server.registerTool(tool.name, {
-        title: tool.title, description: tool.description, inputSchema: tool.inputSchema,
-        outputSchema: tool.outputSchema, annotations: tool.annotations,
-    }, (input, ctx) => handleSetThresholds(input, ctx));
+    server.registerTool(
+        tool.name,
+        {
+            title: tool.title,
+            description: tool.description,
+            inputSchema: tool.inputSchema,
+            outputSchema: tool.outputSchema,
+            annotations: tool.annotations,
+        },
+        (input, ctx) => handleSetThresholds(input, ctx),
+    );
 }

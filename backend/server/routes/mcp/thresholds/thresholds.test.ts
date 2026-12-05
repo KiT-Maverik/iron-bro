@@ -14,8 +14,16 @@ before(async () => {
 test('threshold endpoints refuse anonymous or forged caller IDs', async () => {
     for (const route of [mcpApiRoutes.getThresholds, mcpApiRoutes.setThresholds]) {
         assert.equal((await supertest(createApp()).post(route).send({})).status, 401);
-        assert.equal((await supertest(createApp()).post(route)
-            .set('x-ironbro-internal-key', key).set('x-ironbro-user-id', 'not-a-uuid').send({})).status, 401);
+        assert.equal(
+            (
+                await supertest(createApp())
+                    .post(route)
+                    .set('x-ironbro-internal-key', key)
+                    .set('x-ironbro-user-id', 'not-a-uuid')
+                    .send({})
+            ).status,
+            401,
+        );
     }
 });
 test('threshold endpoints reject malformed policies before database access', async () => {
@@ -25,8 +33,11 @@ test('threshold endpoints reject malformed policies before database access', asy
         { expectedRevision: 0, rules: [{ kind: 'score', metric: 'rating', operator: 'gte', threshold: '2' }] },
         { expectedRevision: 0, rules: [], extra: 1 },
     ]) {
-        const response = await supertest(createApp()).post(mcpApiRoutes.setThresholds)
-            .set('x-ironbro-internal-key', key).set('x-ironbro-user-id', userId).send(payload);
+        const response = await supertest(createApp())
+            .post(mcpApiRoutes.setThresholds)
+            .set('x-ironbro-internal-key', key)
+            .set('x-ironbro-user-id', userId)
+            .send(payload);
         assert.equal(response.status, 400);
         assert.equal(response.body.code, 'INVALID_ARGUMENTS');
     }
