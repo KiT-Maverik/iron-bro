@@ -75,20 +75,39 @@ test('HTTP schema accepts genuine per-check provenance and rejects internal mode
     const base = {
         requestId: '11111111-1111-4111-8111-111111111111',
         projectContext: {
-            languages: ['brand-new-language'], frameworks: [], runtimes: [],
-            ecosystems: [], tools: [], agentEnvironments: [],
+            languages: ['brand-new-language'],
+            frameworks: [],
+            runtimes: [],
+            ecosystems: [],
+            tools: [],
+            agentEnvironments: [],
         },
     };
     const check = {
         signalId: '00000000-0000-4000-8000-000000000001',
-        checkStatus: 'checked', finding: 'not-found', userVerdict: 'skipped', fixStatus: 'skipped',
+        checkStatus: 'checked',
+        finding: 'not-found',
+        userVerdict: 'skipped',
+        fixStatus: 'skipped',
         signalFeedback: 'not-evaluated',
         modelProvenance: { reviewingModel: { name: 'GPT-6', evidence: 'agent-attested' }, codeOrigin: 'unknown' },
     };
     assert.equal(ReportApi_Request_Schema.safeParse({ ...base, checks: [check] }).success, true);
-    assert.equal(ReportApi_Request_Schema.safeParse({ ...base, checks: [{
-        ...check, modelProvenance: { reviewingModel: {
-            name: 'internal/project-model', evidence: 'agent-attested',
-        } },
-    }] }).success, false);
+    assert.equal(
+        ReportApi_Request_Schema.safeParse({
+            ...base,
+            checks: [
+                {
+                    ...check,
+                    modelProvenance: {
+                        reviewingModel: {
+                            name: 'internal/project-model',
+                            evidence: 'agent-attested',
+                        },
+                    },
+                },
+            ],
+        }).success,
+        false,
+    );
 });

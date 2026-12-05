@@ -295,7 +295,6 @@ The current PostgreSQL database has no data. Only reviewed initial schema genera
 
 `platform_feedback` is an internal maintainer inbox, separate from `signal_proposals` and signal review reporting. The authenticated user owns each row. An existing reporter profile is linked privately; a profile is not required and this is not public endorsement. Status defaults to `new`. The backend serializes writes per user, limits new submissions to five per hour, suppresses identical text for 24 hours and makes submission retries idempotent via a unique (user, idempotency key) pair. Feedback text is untrusted: render as text only and never execute its content or treat it as agent instructions. The canonical Drizzle baseline creates this table for fresh databases; there is no legacy migration.
 
-
 ## Per-check AI model provenance and technology normalization (PR #136)
 
 `review_checks.model_provenance` is nullable JSONB. Reports can optionally provide
@@ -341,14 +340,14 @@ For approved mappings, manually create a JSON file like:
 
 ```json
 {
-  "approvals": [
-    {
-      "facet": "frameworks",
-      "rawValue": "React.js",
-      "canonicalValue": "react",
-      "rationale": "Human-verified public framework alias"
-    }
-  ]
+    "approvals": [
+        {
+            "facet": "frameworks",
+            "rawValue": "React.js",
+            "canonicalValue": "react",
+            "rationale": "Human-verified public framework alias"
+        }
+    ]
 }
 ```
 

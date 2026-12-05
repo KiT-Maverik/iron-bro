@@ -23,26 +23,40 @@ const facetColumn: Record<TechnologyFacetKey, string> = {
     agentEnvironments: 'agent_environments',
 };
 
-const Approval_Schema = z.object({
-    facet: z.enum(facets),
-    rawValue: z.string().trim().min(1).max(128),
-    canonicalValue: z.string().trim().min(1).max(128),
-    rationale: z.string().trim().min(10).max(500),
-}).strict();
-const File_Schema = z.object({
-    approvals: z.array(Approval_Schema).min(1).max(50),
-}).strict();
+const Approval_Schema = z
+    .object({
+        facet: z.enum(facets),
+        rawValue: z.string().trim().min(1).max(128),
+        canonicalValue: z.string().trim().min(1).max(128),
+        rationale: z.string().trim().min(10).max(500),
+    })
+    .strict();
+const File_Schema = z
+    .object({
+        approvals: z.array(Approval_Schema).min(1).max(50),
+    })
+    .strict();
 
 function isPublicValue(facet: Facet, value: string): boolean {
     if (facet === 'model') return PublicModelName_Schema.safeParse(value).success;
-    return value.trim() === value && value.length > 0 && value.length <= 128 &&
+    return (
+        value.trim() === value &&
+        value.length > 0 &&
+        value.length <= 128 &&
         !containsLikelyPrivateContent(value, 'technology') &&
-        !/(?:^|[\s._/-])(?:private|internal|confidential|corp|secret|client|tenant|workspace)(?=$|[\s._/-])/i.test(value) &&
-        !/^(?:withheld|unknown)$/i.test(value);
+        !/(?:^|[\s._/-])(?:private|internal|confidential|corp|secret|client|tenant|workspace)(?=$|[\s._/-])/i.test(
+            value,
+        ) &&
+        !/^(?:withheld|unknown)$/i.test(value)
+    );
 }
 
 function compareKey(value: string): string {
-    return value.normalize('NFKC').trim().toLocaleLowerCase('en-US').replace(/[\s_.-]+/g, '');
+    return value
+        .normalize('NFKC')
+        .trim()
+        .toLocaleLowerCase('en-US')
+        .replace(/[\s_.-]+/g, '');
 }
 
 async function approve(pool: Pool, file: string) {
@@ -61,13 +75,15 @@ async function approve(pool: Pool, file: string) {
     try {
         await client.query('BEGIN ISOLATION LEVEL SERIALIZABLE');
         for (const row of payload.approvals) {
-            const prior = await client.query<{canonical_value: string}>(
+            const prior = await client.query<{ canonical_value: string }>(
                 'SELECT canonical_value FROM technology_aliases WHERE facet=$1 AND raw_value=$2 FOR UPDATE',
                 [row.facet, row.rawValue],
             );
             if (prior.rows.length > 0) {
                 if (prior.rows[0]?.canonical_value !== row.canonicalValue) {
-                    throw new Error('Alias already approved with a different canonical value; stop for manual reconciliation');
+                    throw new Error(
+                        'Alias already approved with a different canonical value; stop for manual reconciliation',
+                    );
                 }
                 continue; // exact approved retry; no silent rewrite
             }
@@ -87,17 +103,17 @@ async function approve(pool: Pool, file: string) {
 }
 
 async function inspect(pool: Pool) {
-    const approved = await pool.query<{facet: Facet; raw_value: string; canonical_value: string}>(
+    const approved = await pool.query<{ facet: Facet; raw_value: string; canonical_value: string }>(
         'SELECT facet,raw_value,canonical_value FROM technology_aliases',
     );
-    const mappings = new Map(approved.rows.map((row) =>
-        [JSON.stringify([row.facet, row.raw_value]), row.canonical_value],
-    ));
+    const mappings = new Map(
+        approved.rows.map((row) => [JSON.stringify([row.facet, row.raw_value]), row.canonical_value]),
+    );
     const sections: Record<string, unknown> = {};
     for (const facet of facets) {
-        let observed: {value: string; occurrences: number}[];
+        let observed: { value: string; occurrences: number }[];
         if (facet === 'model') {
-            const results = await pool.query<{value: string; occurrences: number}>(String.raw`
+            const results = await pool.query<{ value: string; occurrences: number }>(String.raw`
                 SELECT value, count(*)::int AS occurrences FROM (
                     SELECT model_provenance->v.role->>'name' AS value
                     FROM review_checks CROSS JOIN (VALUES
@@ -109,7 +125,8 @@ async function inspect(pool: Pool) {
             observed = results.rows;
         } else {
             // Column identifiers are hardcoded; only facet JSON keys are parameterized.
-            const results = await pool.query<{value: string; occurrences: number}>(String.raw`
+            const results = await pool.query<{ value: string; occurrences: number }>(
+                String.raw`
                 SELECT value, count(*)::int AS occurrences FROM (
                     SELECT unnest(${facetColumn[facet]}) AS value FROM signals
                     UNION ALL
@@ -117,7 +134,9 @@ async function inspect(pool: Pool) {
                     FROM signal_deliveries
                     WHERE jsonb_typeof(project_context -> $1) = 'array'
                 ) raw GROUP BY value ORDER BY occurrences DESC, value
-            `, [facet]);
+            `,
+                [facet],
+            );
             observed = results.rows;
         }
         const curated = facet === 'model' ? [] : [...signalConstraints[facet].items.suggestedValues];
@@ -125,9 +144,11 @@ async function inspect(pool: Pool) {
         const candidateNames = [...new Set([...curated, ...publiclySafe.map((item) => item.value)])];
         sections[facet] = publiclySafe.map((row) => {
             const alias = mappings.get(JSON.stringify([facet, row.value]));
-            const candidates = alias ? [] : candidateNames
-                .filter((candidate) => candidate !== row.value && compareKey(candidate) === compareKey(row.value))
-                .slice(0, 5);
+            const candidates = alias
+                ? []
+                : candidateNames
+                      .filter((candidate) => candidate !== row.value && compareKey(candidate) === compareKey(row.value))
+                      .slice(0, 5);
             return {
                 value: row.value,
                 occurrences: row.occurrences,

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { signalConstraints } from '../../src/constants/signal.constraints';
 import { ReviewProjectContextPatch_Schema } from '../../src/schemas/reviewReport.schema';
+import { CheckModelProvenance_Schema } from '../../src/schemas/modelProvenance.schema';
 
 import {
     ReviewChecks_Table,
@@ -84,7 +85,10 @@ export const ReviewProfile_Schemas = fromTable('ReviewProfile', ReviewProfiles_T
     insert: { config: profileConfig.optional() },
     select: { config: profileConfig },
 });
-export const ReviewCheck_Schemas = fromTable('ReviewCheck', ReviewChecks_Table);
+export const ReviewCheck_Schemas = fromTable('ReviewCheck', ReviewChecks_Table, {
+    insert: { modelProvenance: CheckModelProvenance_Schema.nullable().optional() },
+    select: { modelProvenance: CheckModelProvenance_Schema.nullable() },
+});
 export const User_Schemas = fromTable('User', Users_Table);
 export const SignalProposal_Schemas = fromTable('SignalProposal', SignalProposals_Table, attributionOverrides);
 export const Subscription_Schemas = fromTable('Subscription', Subscriptions_Table);

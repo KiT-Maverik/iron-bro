@@ -16,7 +16,12 @@ export const PublicModelName_Schema = z
         // Provider/model identifiers are common, but file paths and private symbols are not.
         if (!/^[\p{L}\p{N}][\p{L}\p{N} ._:+-]*(?:\/[\p{L}\p{N}][\p{L}\p{N} ._:+-]*)?$/u.test(name)) return false;
         if (/^(?:unknown|withheld|none|n\/a)$/i.test(name)) return false;
-        if (/(?:^|[\s._/+-])(?:private|internal|corp|confidential|secret|customer|tenant|workspace)(?=$|[\s._/+-])/i.test(name)) return false;
+        if (
+            /(?:^|[\s._/+-])(?:private|internal|corp|confidential|secret|customer|tenant|workspace)(?=$|[\s._/+-])/i.test(
+                name,
+            )
+        )
+            return false;
         if (/(?:^|\/)(?:src|home|users|etc|config|dist|build)\//i.test(name)) return false;
         if (/\.(?:ts|tsx|js|jsx|json|env|yml|yaml|py)$/i.test(name)) return false;
         return !containsLikelyPrivateContent(name.replace('/', ' '), 'technology');

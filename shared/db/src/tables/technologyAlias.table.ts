@@ -8,9 +8,9 @@ import { check, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core
 export const TechnologyAliases_Table = pgTable(
     'technology_aliases',
     {
-        facet: text('facet', { enum: [
-            'languages', 'frameworks', 'runtimes', 'ecosystems', 'tools', 'agentEnvironments', 'model',
-        ] as const }).notNull(),
+        facet: text('facet', {
+            enum: ['languages', 'frameworks', 'runtimes', 'ecosystems', 'tools', 'agentEnvironments', 'model'] as const,
+        }).notNull(),
         rawValue: text('raw_value').notNull(),
         canonicalValue: text('canonical_value').notNull(),
         rationale: text('rationale').notNull(),
@@ -18,10 +18,12 @@ export const TechnologyAliases_Table = pgTable(
     },
     (table) => [
         primaryKey({ columns: [table.facet, table.rawValue] }),
-        check('technology_aliases_length_valid',
+        check(
+            'technology_aliases_length_valid',
             sql`length(btrim(${table.rawValue})) BETWEEN 1 AND 128
                 AND length(btrim(${table.canonicalValue})) BETWEEN 1 AND 128
-                AND length(btrim(${table.rationale})) BETWEEN 10 AND 500`),
+                AND length(btrim(${table.rationale})) BETWEEN 10 AND 500`,
+        ),
         check('technology_aliases_not_identity', sql`${table.rawValue} <> ${table.canonicalValue}`),
     ],
 );
