@@ -38,7 +38,9 @@ let fixtureSlug: string;
 
 const newSelection = (userId: string, options: Record<string, unknown> = {}) =>
     createFrozenReviewSelection(
-        { idempotencyKey: randomUUID(), setId: publicSet, ...options } as Parameters<typeof createFrozenReviewSelection>[0],
+        { idempotencyKey: randomUUID(), setId: publicSet, ...options } as Parameters<
+            typeof createFrozenReviewSelection
+        >[0],
         userId,
         true,
     );
@@ -46,48 +48,57 @@ const isCode = (code: string) => (error: unknown) => error instanceof McpHttpErr
 
 before(async () => {
     fixtureSlug = randomUUID().replaceAll('-', '');
-    const users = await db.insert(Users_Table).values(
-        [0, 1, 2].map(() => ({
-            authIssuer: 'frozen-selection-test',
-            authSubject: randomUUID(),
+    const users = await db
+        .insert(Users_Table)
+        .values(
+            [0, 1, 2].map(() => ({
+                authIssuer: 'frozen-selection-test',
+                authSubject: randomUUID(),
+            })),
+        )
+        .returning({ id: Users_Table.id });
+    [owner, another, outsider] = users.map((row) => row.id);
+    ids.users = users.map((row) => row.id);
+    await db.insert(Subscriptions_Table).values(
+        [owner, another].map((userId) => ({
+            userId,
+            provider: 'integration',
+            providerSubscriptionId: randomUUID(),
+            status: 'active' as const,
+            currentPeriodEnd: new Date(Date.now() + 86_400_000),
         })),
-    ).returning({ id: Users_Table.id });
-    [owner, another, outsider] = users.map(row => row.id);
-    ids.users = users.map(row => row.id);
-    await db.insert(Subscriptions_Table).values([owner, another].map(userId => ({
-        userId,
-        provider: 'integration',
-        providerSubscriptionId: randomUUID(),
-        status: 'active' as const,
-        currentPeriodEnd: new Date(Date.now() + 86_400_000),
-    })));
-    const sets = await db.insert(SignalSets_Table).values([
-        { slug: 'frozen-test-' + fixtureSlug, name: 'Frozen selection testing' },
-        { slug: 'empty-frozen-test-' + fixtureSlug, name: 'Empty frozen selection testing' },
-    ]).returning({ id: SignalSets_Table.id });
+    );
+    const sets = await db
+        .insert(SignalSets_Table)
+        .values([
+            { slug: 'frozen-test-' + fixtureSlug, name: 'Frozen selection testing' },
+            { slug: 'empty-frozen-test-' + fixtureSlug, name: 'Empty frozen selection testing' },
+        ])
+        .returning({ id: SignalSets_Table.id });
     publicSet = sets[0]!.id;
     emptySet = sets[1]!.id;
-    const signals = await db.insert(Signals_Table).values(
-        Array.from({ length: 64 }, (_, index) => ({
-            slug: 'frozen-review-' + fixtureSlug + '-' + index,
-            name: 'Frozen review signal ' + index,
-            summary: 'A representative engineering check with a stable catalog identity',
-            source: 'human' as const,
-            category: 'SEC' as const,
-            areas: [index % 2 === 0 ? 'backend' as const : 'frontend' as const],
-            languages: ['typescript'],
-            problem: 'A contextual code risk which must be investigated rather than assumed present',
-            consequences: 'Potential maintainability and security implications if the pattern occurs',
-            detection: 'Inspect the corresponding code and test behavioral evidence before reporting',
-            remediation: 'Apply the smallest safe fix if the owner confirms a relevant finding',
-            exceptions: 'Context, constraints and deliberate trade-offs may justify this pattern',
-            reporter: null,
-        })),
-    ).returning({ id: Signals_Table.id });
-    ids.signals = signals.map(signal => signal.id);
-    await db.insert(SignalSetMembers_Table).values(
-        ids.signals.map(signalId => ({ setId: publicSet, signalId })),
-    );
+    const signals = await db
+        .insert(Signals_Table)
+        .values(
+            Array.from({ length: 64 }, (_, index) => ({
+                slug: 'frozen-review-' + fixtureSlug + '-' + index,
+                name: 'Frozen review signal ' + index,
+                summary: 'A representative engineering check with a stable catalog identity',
+                source: 'human' as const,
+                category: 'SEC' as const,
+                areas: [index % 2 === 0 ? ('backend' as const) : ('frontend' as const)],
+                languages: ['typescript'],
+                problem: 'A contextual code risk which must be investigated rather than assumed present',
+                consequences: 'Potential maintainability and security implications if the pattern occurs',
+                detection: 'Inspect the corresponding code and test behavioral evidence before reporting',
+                remediation: 'Apply the smallest safe fix if the owner confirms a relevant finding',
+                exceptions: 'Context, constraints and deliberate trade-offs may justify this pattern',
+                reporter: null,
+            })),
+        )
+        .returning({ id: Signals_Table.id });
+    ids.signals = signals.map((signal) => signal.id);
+    await db.insert(SignalSetMembers_Table).values(ids.signals.map((signalId) => ({ setId: publicSet, signalId })));
 });
 
 after(async () => {
@@ -109,11 +120,10 @@ after(async () => {
 
 test('empty selection fails closed without creating an open session or delivery', async () => {
     const key = randomUUID();
-    await assert.rejects(
-        newSelection(owner, { idempotencyKey: key, setId: emptySet }),
-        isCode('NO_SIGNALS'),
-    );
-    const sessions = await db.select({ id: ReviewSessions_Table.id }).from(ReviewSessions_Table)
+    await assert.rejects(newSelection(owner, { idempotencyKey: key, setId: emptySet }), isCode('NO_SIGNALS'));
+    const sessions = await db
+        .select({ id: ReviewSessions_Table.id })
+        .from(ReviewSessions_Table)
         .where(and(eq(ReviewSessions_Table.userId, owner), eq(ReviewSessions_Table.creationKey, key)));
     assert.equal(sessions.length, 0);
 });
@@ -125,12 +135,16 @@ test('batchSize enum rejects invalid numeric values, fractional values, strings 
     const standard = await newSelection(owner);
     assert.equal(standard.batchSize, 10);
     assert.equal(standard.selectionCount, 64);
-    const persisted = await db.select().from(ReviewSessions_Table)
+    const persisted = await db
+        .select()
+        .from(ReviewSessions_Table)
         .where(eq(ReviewSessions_Table.id, standard.reviewSessionId));
     assert.equal(persisted[0]?.batchSize, 10);
     assert.equal(persisted[0]?.nextPosition, 0);
     assert.equal(persisted[0]?.selectionCount, 64);
-    const deliveries = await db.select().from(SignalDeliveries_Table)
+    const deliveries = await db
+        .select()
+        .from(SignalDeliveries_Table)
         .where(eq(SignalDeliveries_Table.reviewSessionId, standard.reviewSessionId));
     assert.equal(deliveries.length, 0, 'selection does not issue or obligate any signal');
     assert.equal((await listFrozenReviewSelection(standard.reviewSessionId, owner)).length, 64);
@@ -148,40 +162,66 @@ test('selectionLimit caps total population independently of batchSize; 1/10/11 a
             assert.equal(second.signalIds.length, 1);
             assert.equal(second.hasMore, false);
         }
-        await assert.rejects(issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID()),
-            isCode('REVIEW_EXHAUSTED'));
+        await assert.rejects(
+            issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID()),
+            isCode('REVIEW_EXHAUSTED'),
+        );
     }
 });
 
 test('64 immutable candidates are delivered as 20 + 20 + 20 + 4 without reissues or synthetic statistics', async () => {
     const created = await newSelection(owner, { batchSize: 20 });
-    const before = await db.select().from(SignalDeliveries_Table)
+    const before = await db
+        .select()
+        .from(SignalDeliveries_Table)
         .where(eq(SignalDeliveries_Table.reviewSessionId, created.reviewSessionId));
     assert.equal(before.length, 0);
     const snapshot = await listFrozenReviewSelection(created.reviewSessionId, owner);
-    assert.deepEqual(snapshot.map(row => row.position), Array.from({ length: 64 }, (_, i) => i));
-    assert.equal(new Set(snapshot.map(row => row.signalId)).size, 64);
+    assert.deepEqual(
+        snapshot.map((row) => row.position),
+        Array.from({ length: 64 }, (_, i) => i),
+    );
+    assert.equal(new Set(snapshot.map((row) => row.signalId)).size, 64);
     const batches = [];
     for (const expected of [20, 20, 20, 4]) {
         const next = await issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID());
         assert.equal(next.signalIds.length, expected);
         batches.push(next);
     }
-    assert.deepEqual(batches.map(batch => batch.hasMore), [true, true, true, false]);
-    assert.deepEqual(batches.flatMap(batch => batch.signalIds), snapshot.map(row => row.signalId));
-    assert.equal(new Set(batches.flatMap(batch => batch.signalIds)).size, 64);
-    const deliveries = await db.select().from(SignalDeliveries_Table)
+    assert.deepEqual(
+        batches.map((batch) => batch.hasMore),
+        [true, true, true, false],
+    );
+    assert.deepEqual(
+        batches.flatMap((batch) => batch.signalIds),
+        snapshot.map((row) => row.signalId),
+    );
+    assert.equal(new Set(batches.flatMap((batch) => batch.signalIds)).size, 64);
+    const deliveries = await db
+        .select()
+        .from(SignalDeliveries_Table)
         .where(eq(SignalDeliveries_Table.reviewSessionId, created.reviewSessionId));
     assert.equal(deliveries.length, 4);
-    const checks = await db.select().from(ReviewChecks_Table)
-        .where(inArray(ReviewChecks_Table.signalDeliveryId, batches.map(batch => batch.requestId)));
+    const checks = await db
+        .select()
+        .from(ReviewChecks_Table)
+        .where(
+            inArray(
+                ReviewChecks_Table.signalDeliveryId,
+                batches.map((batch) => batch.requestId),
+            ),
+        );
     assert.equal(checks.length, 64);
-    assert.ok(checks.every(check => check.checkStatus === 'served'));
-    const finalSession = await db.select().from(ReviewSessions_Table)
+    assert.ok(checks.every((check) => check.checkStatus === 'served'));
+    const finalSession = await db
+        .select()
+        .from(ReviewSessions_Table)
         .where(eq(ReviewSessions_Table.id, created.reviewSessionId));
     assert.equal(finalSession[0]!.nextPosition, 64);
-    await assert.rejects(issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID()),
-        isCode('REVIEW_EXHAUSTED'));
+    await assert.rejects(
+        issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID()),
+        isCode('REVIEW_EXHAUSTED'),
+    );
 });
 
 test('same-key creation and delivery retries do not duplicate snapshots or served checks', async () => {
@@ -192,11 +232,15 @@ test('same-key creation and delivery retries do not duplicate snapshots or serve
         createFrozenReviewSelection(args, owner, true),
     ]);
     assert.equal(first.reviewSessionId, replay.reviewSessionId);
-    const duplicated = await db.select().from(ReviewSessions_Table)
+    const duplicated = await db
+        .select()
+        .from(ReviewSessions_Table)
         .where(and(eq(ReviewSessions_Table.userId, owner), eq(ReviewSessions_Table.creationKey, key)));
     assert.equal(duplicated.length, 1);
-    await assert.rejects(newSelection(owner, { idempotencyKey: key, selectionLimit: 10 }),
-        isCode('IDEMPOTENCY_KEY_REUSED'));
+    await assert.rejects(
+        newSelection(owner, { idempotencyKey: key, selectionLimit: 10 }),
+        isCode('IDEMPOTENCY_KEY_REUSED'),
+    );
     const deliveryKey = randomUUID();
     const [issued, retried] = await Promise.all([
         issueFrozenReviewBatch(first.reviewSessionId, owner, deliveryKey),
@@ -204,10 +248,14 @@ test('same-key creation and delivery retries do not duplicate snapshots or serve
     ]);
     assert.equal(issued.requestId, retried.requestId);
     assert.deepEqual(issued.signalIds, retried.signalIds);
-    const deliveries = await db.select().from(SignalDeliveries_Table)
+    const deliveries = await db
+        .select()
+        .from(SignalDeliveries_Table)
         .where(eq(SignalDeliveries_Table.reviewSessionId, first.reviewSessionId));
     assert.equal(deliveries.length, 1);
-    const session = await db.select().from(ReviewSessions_Table)
+    const session = await db
+        .select()
+        .from(ReviewSessions_Table)
         .where(eq(ReviewSessions_Table.id, first.reviewSessionId));
     assert.equal(session[0]?.nextPosition, 20);
 });
@@ -221,16 +269,18 @@ test('concurrent distinct-key issuance claims disjoint position ranges', async (
     assert.equal(a.signalIds.length, 20);
     assert.equal(b.signalIds.length, 20);
     assert.equal(new Set([...a.signalIds, ...b.signalIds]).size, 40);
-    assert.deepEqual([a.nextPosition, b.nextPosition].sort((x, y) => x - y), [20, 40]);
+    assert.deepEqual(
+        [a.nextPosition, b.nextPosition].sort((x, y) => x - y),
+        [20, 40],
+    );
 });
 
 test('50-signal batches remain valid complete projections with a bounded serialization footprint', async () => {
     const created = await newSelection(owner, { batchSize: 50, selectionLimit: 50 });
     const issued = await issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID());
     assert.equal(issued.signalIds.length, 50);
-    const rows = await db.select().from(Signals_Table)
-        .where(inArray(Signals_Table.id, issued.signalIds));
-    const projection = rows.map(signal => ({
+    const rows = await db.select().from(Signals_Table).where(inArray(Signals_Table.id, issued.signalIds));
+    const projection = rows.map((signal) => ({
         id: signal.id,
         index: signal.index,
         code: signal.category + '-' + String(signal.index).padStart(3, '0'),
@@ -264,8 +314,8 @@ test('sampling modes freeze a complete unique order and retain deterministic see
         const seed = 'frozen-64-mode-' + mode;
         const a = await newSelection(owner, { sampling: { mode, seed }, selectionLimit: 64 });
         const b = await newSelection(owner, { sampling: { mode, seed }, selectionLimit: 64 });
-        const left = (await listFrozenReviewSelection(a.reviewSessionId, owner)).map(row => row.signalId);
-        const right = (await listFrozenReviewSelection(b.reviewSessionId, owner)).map(row => row.signalId);
+        const left = (await listFrozenReviewSelection(a.reviewSessionId, owner)).map((row) => row.signalId);
+        const right = (await listFrozenReviewSelection(b.reviewSessionId, owner)).map((row) => row.signalId);
         assert.equal(left.length, 64);
         assert.equal(new Set(left).size, 64);
         assert.deepEqual(left, right, mode + ' should keep a deterministic candidate order');
@@ -274,25 +324,32 @@ test('sampling modes freeze a complete unique order and retain deterministic see
 
 test('owner isolation and closed review state fail without mutating the cursor', async () => {
     const created = await newSelection(owner, { selectionLimit: 10 });
-    await assert.rejects(listFrozenReviewSelection(created.reviewSessionId, outsider),
-        isCode('REVIEW_NOT_FOUND'));
-    await assert.rejects(issueFrozenReviewBatch(created.reviewSessionId, outsider, randomUUID()),
-        isCode('REVIEW_NOT_FOUND'));
-    await db.update(ReviewSessions_Table).set({ status: 'cancelled' })
+    await assert.rejects(listFrozenReviewSelection(created.reviewSessionId, outsider), isCode('REVIEW_NOT_FOUND'));
+    await assert.rejects(
+        issueFrozenReviewBatch(created.reviewSessionId, outsider, randomUUID()),
+        isCode('REVIEW_NOT_FOUND'),
+    );
+    await db
+        .update(ReviewSessions_Table)
+        .set({ status: 'cancelled' })
         .where(eq(ReviewSessions_Table.id, created.reviewSessionId));
-    await assert.rejects(issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID()),
-        isCode('REVIEW_CLOSED'));
-    const [row] = await db.select().from(ReviewSessions_Table)
+    await assert.rejects(issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID()), isCode('REVIEW_CLOSED'));
+    const [row] = await db
+        .select()
+        .from(ReviewSessions_Table)
         .where(eq(ReviewSessions_Table.id, created.reviewSessionId));
     assert.equal(row?.nextPosition, 0);
 });
 
 test('profile, thresholds, statistics, text and membership changes cannot recalculate a frozen review', async () => {
-    const [profile] = await db.insert(ReviewProfiles_Table).values({
-        userId: another,
-        name: 'Frozen profile ' + fixtureSlug,
-        config: { setId: publicSet, projectContext: { languages: ['typescript'] } },
-    }).returning({ id: ReviewProfiles_Table.id });
+    const [profile] = await db
+        .insert(ReviewProfiles_Table)
+        .values({
+            userId: another,
+            name: 'Frozen profile ' + fixtureSlug,
+            config: { setId: publicSet, projectContext: { languages: ['typescript'] } },
+        })
+        .returning({ id: ReviewProfiles_Table.id });
     const created = await newSelection(another, {
         reviewProfileId: profile!.id,
         setId: undefined,
@@ -301,10 +358,13 @@ test('profile, thresholds, statistics, text and membership changes cannot recalc
     const frozenBefore = await listFrozenReviewSelection(created.reviewSessionId, another);
     const first = await issueFrozenReviewBatch(created.reviewSessionId, another, randomUUID());
     assert.equal(first.signalIds.length, 20);
-    await db.update(ReviewProfiles_Table).set({
-        config: { category: 'CRS', area: 'frontend' },
-        revision: 2,
-    }).where(eq(ReviewProfiles_Table.id, profile!.id));
+    await db
+        .update(ReviewProfiles_Table)
+        .set({
+            config: { category: 'CRS', area: 'frontend' },
+            revision: 2,
+        })
+        .where(eq(ReviewProfiles_Table.id, profile!.id));
     await db.insert(ThresholdPolicies_Table).values({ userId: another, revision: 1 });
     await db.insert(ThresholdRules_Table).values({
         policyUserId: another,
@@ -314,11 +374,14 @@ test('profile, thresholds, statistics, text and membership changes cannot recalc
         operator: 'gte',
         threshold: 999_999,
     });
-    await db.update(Signals_Table).set({
-        weight: 17,
-        rating: 100,
-        name: 'Catalog wording changed after snapshot',
-    }).where(eq(Signals_Table.id, ids.signals[0]!));
+    await db
+        .update(Signals_Table)
+        .set({
+            weight: 17,
+            rating: 100,
+            name: 'Catalog wording changed after snapshot',
+        })
+        .where(eq(Signals_Table.id, ids.signals[0]!));
     await db.delete(SignalSetMembers_Table).where(eq(SignalSetMembers_Table.setId, publicSet));
     const rest = [];
     for (const size of [20, 20, 4]) {
@@ -326,10 +389,15 @@ test('profile, thresholds, statistics, text and membership changes cannot recalc
         assert.equal(batch.signalIds.length, size);
         rest.push(batch);
     }
-    const all = [...first.signalIds, ...rest.flatMap(batch => batch.signalIds)];
-    assert.deepEqual(all, frozenBefore.map(row => row.signalId));
+    const all = [...first.signalIds, ...rest.flatMap((batch) => batch.signalIds)];
+    assert.deepEqual(
+        all,
+        frozenBefore.map((row) => row.signalId),
+    );
     assert.deepEqual(await listFrozenReviewSelection(created.reviewSessionId, another), frozenBefore);
-    const [session] = await db.select().from(ReviewSessions_Table)
+    const [session] = await db
+        .select()
+        .from(ReviewSessions_Table)
         .where(eq(ReviewSessions_Table.id, created.reviewSessionId));
     assert.equal(session?.selectionCount, 64);
     assert.equal(session?.nextPosition, 64);

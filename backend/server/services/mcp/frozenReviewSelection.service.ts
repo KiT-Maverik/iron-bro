@@ -72,11 +72,13 @@ async function requirePremium(tx: Transaction, userId: string): Promise<void> {
     const [subscription] = await tx
         .select({ id: Subscriptions_Table.id })
         .from(Subscriptions_Table)
-        .where(and(
-            eq(Subscriptions_Table.userId, userId),
-            eq(Subscriptions_Table.status, 'active'),
-            gt(Subscriptions_Table.currentPeriodEnd, new Date()),
-        ))
+        .where(
+            and(
+                eq(Subscriptions_Table.userId, userId),
+                eq(Subscriptions_Table.status, 'active'),
+                gt(Subscriptions_Table.currentPeriodEnd, new Date()),
+            ),
+        )
         .limit(1);
     if (!subscription) throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'Verified Premium subscription required');
 }
@@ -96,170 +98,231 @@ export async function createFrozenReviewSelection(
     const batchSize = parseBatchSize(input.batchSize);
     const selectionLimit = parseSelectionLimit(input.selectionLimit);
     const { batchSize: _batchSize, selectionLimit: _selectionLimit, idempotencyKey: _key, sampling, ...raw } = input;
-    const fingerprint = issuanceFingerprint({ queryIntent: { ...raw, batchSize, selectionLimit, sampling }, reviewSessionId: 'new', isPremium });
+    const fingerprint = issuanceFingerprint({
+        queryIntent: { ...raw, batchSize, selectionLimit, sampling },
+        reviewSessionId: 'new',
+        isPremium,
+    });
     if ('cursor' in raw) throw new McpHttpError(400, 'INVALID_CURSOR', 'Frozen selections do not accept a cursor');
     if (!raw.signalId && !raw.category && !raw.area && !raw.setId && !raw.reviewProfileId)
         throw new McpHttpError(400, 'FILTER_REQUIRED', 'Specify a category, area, set, signal, or Review Profile');
     if (sampling && !isPremium) throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'Sampling requires Premium');
-    if (sampling?.seed !== undefined && (typeof sampling.seed !== 'string' || !sampling.seed.trim() || sampling.seed.length > 128))
+    if (
+        sampling?.seed !== undefined &&
+        (typeof sampling.seed !== 'string' || !sampling.seed.trim() || sampling.seed.length > 128)
+    )
         throw new McpHttpError(400, 'INVALID_SAMPLING_SEED', 'Sampling seed must be 1–128 characters');
-    return retryConsistentSelection(() => db.transaction(async (tx) => {
-        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`review-create:${userId}:${creationKey}`}, 0))`);
-        const [existing] = await tx.select().from(ReviewSessions_Table)
-            .where(and(eq(ReviewSessions_Table.userId, userId), eq(ReviewSessions_Table.creationKey, creationKey)))
-            .limit(1);
-        if (existing) {
-            if (existing.creationFingerprint !== fingerprint)
-                throw new McpHttpError(409, 'IDEMPOTENCY_KEY_REUSED', 'Review creation key was used for a different selection');
-            return {
-                reviewSessionId: existing.id,
-                batchSize: existing.batchSize,
-                selectionCount: existing.selectionCount,
-                selectionLimit: existing.selectionLimit,
-            };
-        }
-        const [user] = await tx.select({ id: Users_Table.id }).from(Users_Table)
-            .where(eq(Users_Table.id, userId)).limit(1);
-        if (!user) throw new McpHttpError(403, 'UNKNOWN_USER', 'Account is not provisioned');
-        if (isPremium) await requirePremium(tx, userId);
-
-        let savedProfile: typeof ReviewProfiles_Table.$inferSelect | undefined;
-        if (raw.reviewProfileId) {
-            await requirePremium(tx, userId);
-            [savedProfile] = await tx.select().from(ReviewProfiles_Table)
-                .where(and(eq(ReviewProfiles_Table.id, raw.reviewProfileId), eq(ReviewProfiles_Table.userId, userId)))
-                .limit(1);
-            if (!savedProfile) throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
-        }
-        const config = savedProfile ? ReviewProfileConfig_Schema.parse(savedProfile.config) : undefined;
-        const defaults = config
-            ? ({ ...config, size: config.defaultSize } satisfies ReviewProfileFilters)
-            : undefined;
-        const { effective } = resolveSignalFilters(raw, defaults);
-        const hasStack = effective.architectureStyles?.length ||
-            Object.values(effective.projectContext ?? {}).some(value => Array.isArray(value) && value.length > 0);
-        if (!effective.signalId && !effective.category && !effective.area && !effective.setId && !(savedProfile && hasStack))
-            throw new McpHttpError(400, 'FILTER_REQUIRED', 'Review Profile has no eligible selection filters');
-
-        let privateSet = false;
-        if (effective.setId) {
-            const [curated] = await tx.select({ id: SignalSets_Table.id }).from(SignalSets_Table)
-                .where(eq(SignalSets_Table.id, effective.setId)).limit(1);
-            if (!curated) {
-                const [owned] = await tx.select({ id: PrivateSignalSets_Table.id }).from(PrivateSignalSets_Table)
-                    .where(and(eq(PrivateSignalSets_Table.id, effective.setId), eq(PrivateSignalSets_Table.userId, userId)))
+    return retryConsistentSelection(() =>
+        db.transaction(
+            async (tx) => {
+                await tx.execute(
+                    sql`SELECT pg_advisory_xact_lock(hashtextextended(${`review-create:${userId}:${creationKey}`}, 0))`,
+                );
+                const [existing] = await tx
+                    .select()
+                    .from(ReviewSessions_Table)
+                    .where(
+                        and(eq(ReviewSessions_Table.userId, userId), eq(ReviewSessions_Table.creationKey, creationKey)),
+                    )
                     .limit(1);
-                if (!owned) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
-                await requirePremium(tx, userId);
-                privateSet = true;
-            }
-        }
-        const thresholds = isPremium ? await readPremiumThresholds(tx as unknown as typeof db, userId) : undefined;
-        const predicates = [
-            ...buildSignalPredicates(effective, privateSet ? effective.setId! : null),
-            ...buildThresholdPredicates(thresholds?.rules ?? []),
-        ];
-        // Sorting once establishes immutable positions even if future catalog order changes.
-        const candidates = await tx
-            .select({
-                id: Signals_Table.id,
-                category: Signals_Table.category,
-                areas: Signals_Table.areas,
-            })
-            .from(Signals_Table)
-            .where(and(...predicates))
-            .orderBy(asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id));
-        if (candidates.length > 20000)
-            throw new McpHttpError(413, 'SELECTION_TOO_LARGE', 'Narrow the review to at most 20000 signals');
-        if (!candidates.length)
-            throw new McpHttpError(404, 'NO_SIGNALS', 'No eligible signals for this review');
+                if (existing) {
+                    if (existing.creationFingerprint !== fingerprint)
+                        throw new McpHttpError(
+                            409,
+                            'IDEMPOTENCY_KEY_REUSED',
+                            'Review creation key was used for a different selection',
+                        );
+                    return {
+                        reviewSessionId: existing.id,
+                        batchSize: existing.batchSize,
+                        selectionCount: existing.selectionCount,
+                        selectionLimit: existing.selectionLimit,
+                    };
+                }
+                const [user] = await tx
+                    .select({ id: Users_Table.id })
+                    .from(Users_Table)
+                    .where(eq(Users_Table.id, userId))
+                    .limit(1);
+                if (!user) throw new McpHttpError(403, 'UNKNOWN_USER', 'Account is not provisioned');
+                if (isPremium) await requirePremium(tx, userId);
 
-        let orderedIds = candidates.map(candidate => candidate.id);
-        let provenance: ReturnType<typeof sampleSignals> | undefined;
-        if (sampling) {
-            const history = await tx
-                .select({
-                    signalId: ReviewChecks_Table.signalId,
-                    checkStatus: ReviewChecks_Table.checkStatus,
-                    finding: ReviewChecks_Table.finding,
-                    userVerdict: ReviewChecks_Table.userVerdict,
-                    checkedAt: ReviewChecks_Table.checkedAt,
-                })
-                .from(ReviewChecks_Table)
-                .innerJoin(SignalDeliveries_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
-                .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
-                .where(and(
-                    eq(SignalDeliveries_Table.userId, userId),
-                    ...(savedProfile ? [eq(SignalDeliveries_Table.reviewProfileId, savedProfile.id)] : []),
-                    ...predicates,
-                ));
-            provenance = sampleSignals(
-                candidates,
-                history,
-                sampling.mode ?? config?.defaultMode ?? 'random',
-                candidates.length,
-                sampling.seed ?? randomBytes(16).toString('hex'),
-                new Set(),
-                Boolean(effective.category),
-            );
-            orderedIds = provenance.ids;
-        }
-        if (selectionLimit !== null) orderedIds = orderedIds.slice(0, selectionLimit);
-        const token = isPremium ? null : randomBytes(32).toString('hex');
-        const [session] = await tx
-            .insert(ReviewSessions_Table)
-            .values({
-                userId,
-                createdTier: isPremium ? 'premium' : 'free',
-                visibility: isPremium ? 'private' : 'unlisted',
-                shareTokenHash: token ? createHash('sha256').update(token).digest('hex') : null,
-                reviewProfileId: savedProfile?.id ?? null,
-                profileSnapshot: config && savedProfile ? { ...config, revision: savedProfile.revision } : null,
-                batchSize,
-                creationKey,
-                creationFingerprint: fingerprint,
-                selectionLimit,
-                selectionCount: orderedIds.length,
-                nextPosition: 0,
-                selectionSnapshot: {
-                    filters: effective,
-                    profileRevision: savedProfile?.revision ?? null,
-                    thresholds: thresholds ?? null,
-                    privateSet,
-                    sampling: provenance ?? null,
-                },
-            })
-            .returning({ id: ReviewSessions_Table.id });
-        if (!session) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not create review');
-        // Bound parameter count and avoid a huge single INSERT for large selections.
-        for (let offset = 0; offset < orderedIds.length; offset += 500) {
-            await tx.insert(ReviewSessionSignals_Table).values(
-                orderedIds.slice(offset, offset + 500).map((signalId, i) => ({
+                let savedProfile: typeof ReviewProfiles_Table.$inferSelect | undefined;
+                if (raw.reviewProfileId) {
+                    await requirePremium(tx, userId);
+                    [savedProfile] = await tx
+                        .select()
+                        .from(ReviewProfiles_Table)
+                        .where(
+                            and(
+                                eq(ReviewProfiles_Table.id, raw.reviewProfileId),
+                                eq(ReviewProfiles_Table.userId, userId),
+                            ),
+                        )
+                        .limit(1);
+                    if (!savedProfile)
+                        throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
+                }
+                const config = savedProfile ? ReviewProfileConfig_Schema.parse(savedProfile.config) : undefined;
+                const defaults = config
+                    ? ({ ...config, size: config.defaultSize } satisfies ReviewProfileFilters)
+                    : undefined;
+                const { effective } = resolveSignalFilters(raw, defaults);
+                const hasStack =
+                    effective.architectureStyles?.length ||
+                    Object.values(effective.projectContext ?? {}).some(
+                        (value) => Array.isArray(value) && value.length > 0,
+                    );
+                if (
+                    !effective.signalId &&
+                    !effective.category &&
+                    !effective.area &&
+                    !effective.setId &&
+                    !(savedProfile && hasStack)
+                )
+                    throw new McpHttpError(400, 'FILTER_REQUIRED', 'Review Profile has no eligible selection filters');
+
+                let privateSet = false;
+                if (effective.setId) {
+                    const [curated] = await tx
+                        .select({ id: SignalSets_Table.id })
+                        .from(SignalSets_Table)
+                        .where(eq(SignalSets_Table.id, effective.setId))
+                        .limit(1);
+                    if (!curated) {
+                        const [owned] = await tx
+                            .select({ id: PrivateSignalSets_Table.id })
+                            .from(PrivateSignalSets_Table)
+                            .where(
+                                and(
+                                    eq(PrivateSignalSets_Table.id, effective.setId),
+                                    eq(PrivateSignalSets_Table.userId, userId),
+                                ),
+                            )
+                            .limit(1);
+                        if (!owned) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
+                        await requirePremium(tx, userId);
+                        privateSet = true;
+                    }
+                }
+                const thresholds = isPremium
+                    ? await readPremiumThresholds(tx as unknown as typeof db, userId)
+                    : undefined;
+                const predicates = [
+                    ...buildSignalPredicates(effective, privateSet ? effective.setId! : null),
+                    ...buildThresholdPredicates(thresholds?.rules ?? []),
+                ];
+                // Sorting once establishes immutable positions even if future catalog order changes.
+                const candidates = await tx
+                    .select({
+                        id: Signals_Table.id,
+                        category: Signals_Table.category,
+                        areas: Signals_Table.areas,
+                    })
+                    .from(Signals_Table)
+                    .where(and(...predicates))
+                    .orderBy(asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id));
+                if (candidates.length > 20000)
+                    throw new McpHttpError(413, 'SELECTION_TOO_LARGE', 'Narrow the review to at most 20000 signals');
+                if (!candidates.length)
+                    throw new McpHttpError(404, 'NO_SIGNALS', 'No eligible signals for this review');
+
+                let orderedIds = candidates.map((candidate) => candidate.id);
+                let provenance: ReturnType<typeof sampleSignals> | undefined;
+                if (sampling) {
+                    const history = await tx
+                        .select({
+                            signalId: ReviewChecks_Table.signalId,
+                            checkStatus: ReviewChecks_Table.checkStatus,
+                            finding: ReviewChecks_Table.finding,
+                            userVerdict: ReviewChecks_Table.userVerdict,
+                            checkedAt: ReviewChecks_Table.checkedAt,
+                        })
+                        .from(ReviewChecks_Table)
+                        .innerJoin(
+                            SignalDeliveries_Table,
+                            eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id),
+                        )
+                        .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
+                        .where(
+                            and(
+                                eq(SignalDeliveries_Table.userId, userId),
+                                ...(savedProfile ? [eq(SignalDeliveries_Table.reviewProfileId, savedProfile.id)] : []),
+                                ...predicates,
+                            ),
+                        );
+                    provenance = sampleSignals(
+                        candidates,
+                        history,
+                        sampling.mode ?? config?.defaultMode ?? 'random',
+                        candidates.length,
+                        sampling.seed ?? randomBytes(16).toString('hex'),
+                        new Set(),
+                        Boolean(effective.category),
+                    );
+                    orderedIds = provenance.ids;
+                }
+                if (selectionLimit !== null) orderedIds = orderedIds.slice(0, selectionLimit);
+                const token = isPremium ? null : randomBytes(32).toString('hex');
+                const [session] = await tx
+                    .insert(ReviewSessions_Table)
+                    .values({
+                        userId,
+                        createdTier: isPremium ? 'premium' : 'free',
+                        visibility: isPremium ? 'private' : 'unlisted',
+                        shareTokenHash: token ? createHash('sha256').update(token).digest('hex') : null,
+                        reviewProfileId: savedProfile?.id ?? null,
+                        profileSnapshot: config && savedProfile ? { ...config, revision: savedProfile.revision } : null,
+                        batchSize,
+                        creationKey,
+                        creationFingerprint: fingerprint,
+                        selectionLimit,
+                        selectionCount: orderedIds.length,
+                        nextPosition: 0,
+                        selectionSnapshot: {
+                            filters: effective,
+                            profileRevision: savedProfile?.revision ?? null,
+                            thresholds: thresholds ?? null,
+                            privateSet,
+                            sampling: provenance ?? null,
+                        },
+                    })
+                    .returning({ id: ReviewSessions_Table.id });
+                if (!session) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not create review');
+                // Bound parameter count and avoid a huge single INSERT for large selections.
+                for (let offset = 0; offset < orderedIds.length; offset += 500) {
+                    await tx.insert(ReviewSessionSignals_Table).values(
+                        orderedIds.slice(offset, offset + 500).map((signalId, i) => ({
+                            reviewSessionId: session.id,
+                            signalId,
+                            position: offset + i,
+                        })),
+                    );
+                }
+                return {
                     reviewSessionId: session.id,
-                    signalId,
-                    position: offset + i,
-                })),
-            );
-        }
-        return {
-            reviewSessionId: session.id,
-            batchSize,
-            selectionCount: orderedIds.length,
-            selectionLimit,
-            ...(token ? { sharePath: `/reviews/share/${token}` } : {}),
-        };
-    }, { isolationLevel: 'repeatable read' }));
+                    batchSize,
+                    selectionCount: orderedIds.length,
+                    selectionLimit,
+                    ...(token ? { sharePath: `/reviews/share/${token}` } : {}),
+                };
+            },
+            { isolationLevel: 'repeatable read' },
+        ),
+    );
 }
 
-const receiptSchema = z.object({
-    requestId: z.uuid(),
-    reviewSessionId: z.uuid(),
-    signalIds: z.array(z.uuid()).max(50),
-    batchSize: ReviewBatchSize_Schema,
-    selectionCount: z.number().int().nonnegative(),
-    nextPosition: z.number().int().nonnegative(),
-    hasMore: z.boolean(),
-}).strict();
+const receiptSchema = z
+    .object({
+        requestId: z.uuid(),
+        reviewSessionId: z.uuid(),
+        signalIds: z.array(z.uuid()).max(50),
+        batchSize: ReviewBatchSize_Schema,
+        selectionCount: z.number().int().nonnegative(),
+        nextPosition: z.number().int().nonnegative(),
+        hasMore: z.boolean(),
+    })
+    .strict();
 
 /**
  * Claim a contiguous position range and issue a REAL delivery atomically.
@@ -279,115 +342,163 @@ export async function issueFrozenReviewBatch(
         isPremium: null,
         sampling: null,
     });
-    return retryConsistentSelection(() => db.transaction(async (tx) => {
-        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${userId + ':' + normalizedKey}, 0))`);
-        const [prior] = await tx.select({
-            issuanceFingerprint: SignalDeliveries_Table.issuanceFingerprint,
-            issuanceResponse: SignalDeliveries_Table.issuanceResponse,
-        }).from(SignalDeliveries_Table)
-            .where(and(eq(SignalDeliveries_Table.userId, userId),
-                eq(SignalDeliveries_Table.idempotencyKey, normalizedKey)))
-            .limit(1);
-        if (prior) {
-            if (prior.issuanceFingerprint !== fingerprint)
-                throw new McpHttpError(409, 'IDEMPOTENCY_KEY_REUSED', 'Idempotency key was used for a different request');
-            return receiptSchema.parse(prior.issuanceResponse);
-        }
-        const [session] = await tx.select().from(ReviewSessions_Table)
-            .where(and(eq(ReviewSessions_Table.id, reviewSessionId), eq(ReviewSessions_Table.userId, userId)))
-            .for('update').limit(1);
-        if (!session) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
-        if (session.status !== 'open') throw new McpHttpError(409, 'REVIEW_CLOSED', 'Review is not open');
-        if (!session.selectionSnapshot)
-            throw new McpHttpError(409, 'REVIEW_NOT_FROZEN', 'This review predates frozen selection');
-        if (session.createdTier === 'premium') await requirePremium(tx, userId);
-        if (session.createdTier === 'free') {
-            await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${'free:' + userId}, 0))`);
-            const [pending] = await tx.select({ id: SignalDeliveries_Table.id }).from(SignalDeliveries_Table)
-                .where(and(eq(SignalDeliveries_Table.userId, userId),
-                    eq(SignalDeliveries_Table.isPremium, false),
-                    eq(SignalDeliveries_Table.isReported, false)))
-                .limit(1);
-            if (pending) throw new McpHttpError(409, 'REPORT_REQUIRED', 'Report the pending Free delivery first');
-        }
-        const start = session.nextPosition;
-        if (start >= session.selectionCount)
-            throw new McpHttpError(404, 'REVIEW_EXHAUSTED', 'Every frozen signal has already been issued');
-        const end = Math.min(start + session.batchSize, session.selectionCount);
-        const rows = await tx.select({
-            signalId: ReviewSessionSignals_Table.signalId,
-            position: ReviewSessionSignals_Table.position,
-        }).from(ReviewSessionSignals_Table)
-            .where(and(
-                eq(ReviewSessionSignals_Table.reviewSessionId, session.id),
-                gte(ReviewSessionSignals_Table.position, start),
-                lt(ReviewSessionSignals_Table.position, end),
-            ))
-            .orderBy(asc(ReviewSessionSignals_Table.position));
-        if (rows.length !== end - start || rows.some((row, index) => row.position !== start + index))
-            throw new McpHttpError(500, 'SNAPSHOT_CORRUPTED', 'Frozen selection is missing a position');
-        const signalIds = rows.map(row => row.signalId);
-        const snapshot = session.selectionSnapshot;
-        const filterSnapshot = snapshot.filters as { setId?: string } | undefined;
-        const curatedSetId = snapshot.privateSet ? null : (filterSnapshot?.setId ?? null);
-        const [delivery] = await tx.insert(SignalDeliveries_Table).values({
-            userId,
-            reviewSessionId: session.id,
-            reviewProfileId: session.reviewProfileId,
-            signalSetId: curatedSetId,
-            selectionSnapshot: snapshot,
-            isPremium: session.createdTier === 'premium',
-            idempotencyKey: normalizedKey,
-            issuanceFingerprint: fingerprint,
-        }).returning({ id: SignalDeliveries_Table.id });
-        if (!delivery) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Delivery insert failed');
-        await tx.insert(ReviewChecks_Table).values(
-            signalIds.map(signalId => ({ signalDeliveryId: delivery.id, signalId })),
-        );
-        await recordReviewIssuance(tx, session.id, signalIds);
-        await tx.insert(SignalStatistics_Table).values(collectDeliveryIncrements(signalIds))
-            .onConflictDoUpdate({
-                target: [
-                    SignalStatistics_Table.signalId,
-                    SignalStatistics_Table.parameter,
-                    SignalStatistics_Table.value,
-                ],
-                set: { count: sql`${SignalStatistics_Table.count} + excluded.count` },
-            });
-        if (curatedSetId) await tx.insert(SignalSetStatistics_Table).values({
-            setId: curatedSetId,
-            deliveryCount: 1,
-        }).onConflictDoUpdate({
-            target: SignalSetStatistics_Table.setId,
-            set: { deliveryCount: sql`${SignalSetStatistics_Table.deliveryCount} + 1` },
-        });
-        await tx.update(ReviewSessions_Table).set({ nextPosition: end })
-            .where(eq(ReviewSessions_Table.id, session.id));
-        const receipt: FrozenReceipt = {
-            requestId: delivery.id,
-            reviewSessionId: session.id,
-            signalIds,
-            batchSize: session.batchSize,
-            selectionCount: session.selectionCount,
-            nextPosition: end,
-            hasMore: end < session.selectionCount,
-        };
-        await tx.update(SignalDeliveries_Table).set({ issuanceResponse: receipt })
-            .where(eq(SignalDeliveries_Table.id, delivery.id));
-        return receiptSchema.parse(receipt);
-    }, { isolationLevel: 'repeatable read' }));
+    return retryConsistentSelection(() =>
+        db.transaction(
+            async (tx) => {
+                await tx.execute(
+                    sql`SELECT pg_advisory_xact_lock(hashtextextended(${userId + ':' + normalizedKey}, 0))`,
+                );
+                const [prior] = await tx
+                    .select({
+                        issuanceFingerprint: SignalDeliveries_Table.issuanceFingerprint,
+                        issuanceResponse: SignalDeliveries_Table.issuanceResponse,
+                    })
+                    .from(SignalDeliveries_Table)
+                    .where(
+                        and(
+                            eq(SignalDeliveries_Table.userId, userId),
+                            eq(SignalDeliveries_Table.idempotencyKey, normalizedKey),
+                        ),
+                    )
+                    .limit(1);
+                if (prior) {
+                    if (prior.issuanceFingerprint !== fingerprint)
+                        throw new McpHttpError(
+                            409,
+                            'IDEMPOTENCY_KEY_REUSED',
+                            'Idempotency key was used for a different request',
+                        );
+                    return receiptSchema.parse(prior.issuanceResponse);
+                }
+                const [session] = await tx
+                    .select()
+                    .from(ReviewSessions_Table)
+                    .where(and(eq(ReviewSessions_Table.id, reviewSessionId), eq(ReviewSessions_Table.userId, userId)))
+                    .for('update')
+                    .limit(1);
+                if (!session) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
+                if (session.status !== 'open') throw new McpHttpError(409, 'REVIEW_CLOSED', 'Review is not open');
+                if (!session.selectionSnapshot)
+                    throw new McpHttpError(409, 'REVIEW_NOT_FROZEN', 'This review predates frozen selection');
+                if (session.createdTier === 'premium') await requirePremium(tx, userId);
+                if (session.createdTier === 'free') {
+                    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${'free:' + userId}, 0))`);
+                    const [pending] = await tx
+                        .select({ id: SignalDeliveries_Table.id })
+                        .from(SignalDeliveries_Table)
+                        .where(
+                            and(
+                                eq(SignalDeliveries_Table.userId, userId),
+                                eq(SignalDeliveries_Table.isPremium, false),
+                                eq(SignalDeliveries_Table.isReported, false),
+                            ),
+                        )
+                        .limit(1);
+                    if (pending)
+                        throw new McpHttpError(409, 'REPORT_REQUIRED', 'Report the pending Free delivery first');
+                }
+                const start = session.nextPosition;
+                if (start >= session.selectionCount)
+                    throw new McpHttpError(404, 'REVIEW_EXHAUSTED', 'Every frozen signal has already been issued');
+                const end = Math.min(start + session.batchSize, session.selectionCount);
+                const rows = await tx
+                    .select({
+                        signalId: ReviewSessionSignals_Table.signalId,
+                        position: ReviewSessionSignals_Table.position,
+                    })
+                    .from(ReviewSessionSignals_Table)
+                    .where(
+                        and(
+                            eq(ReviewSessionSignals_Table.reviewSessionId, session.id),
+                            gte(ReviewSessionSignals_Table.position, start),
+                            lt(ReviewSessionSignals_Table.position, end),
+                        ),
+                    )
+                    .orderBy(asc(ReviewSessionSignals_Table.position));
+                if (rows.length !== end - start || rows.some((row, index) => row.position !== start + index))
+                    throw new McpHttpError(500, 'SNAPSHOT_CORRUPTED', 'Frozen selection is missing a position');
+                const signalIds = rows.map((row) => row.signalId);
+                const snapshot = session.selectionSnapshot;
+                const filterSnapshot = snapshot.filters as { setId?: string } | undefined;
+                const curatedSetId = snapshot.privateSet ? null : (filterSnapshot?.setId ?? null);
+                const [delivery] = await tx
+                    .insert(SignalDeliveries_Table)
+                    .values({
+                        userId,
+                        reviewSessionId: session.id,
+                        reviewProfileId: session.reviewProfileId,
+                        signalSetId: curatedSetId,
+                        selectionSnapshot: snapshot,
+                        isPremium: session.createdTier === 'premium',
+                        idempotencyKey: normalizedKey,
+                        issuanceFingerprint: fingerprint,
+                    })
+                    .returning({ id: SignalDeliveries_Table.id });
+                if (!delivery) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Delivery insert failed');
+                await tx
+                    .insert(ReviewChecks_Table)
+                    .values(signalIds.map((signalId) => ({ signalDeliveryId: delivery.id, signalId })));
+                await recordReviewIssuance(tx, session.id, signalIds);
+                await tx
+                    .insert(SignalStatistics_Table)
+                    .values(collectDeliveryIncrements(signalIds))
+                    .onConflictDoUpdate({
+                        target: [
+                            SignalStatistics_Table.signalId,
+                            SignalStatistics_Table.parameter,
+                            SignalStatistics_Table.value,
+                        ],
+                        set: { count: sql`${SignalStatistics_Table.count} + excluded.count` },
+                    });
+                if (curatedSetId)
+                    await tx
+                        .insert(SignalSetStatistics_Table)
+                        .values({
+                            setId: curatedSetId,
+                            deliveryCount: 1,
+                        })
+                        .onConflictDoUpdate({
+                            target: SignalSetStatistics_Table.setId,
+                            set: { deliveryCount: sql`${SignalSetStatistics_Table.deliveryCount} + 1` },
+                        });
+                await tx
+                    .update(ReviewSessions_Table)
+                    .set({ nextPosition: end })
+                    .where(eq(ReviewSessions_Table.id, session.id));
+                const receipt: FrozenReceipt = {
+                    requestId: delivery.id,
+                    reviewSessionId: session.id,
+                    signalIds,
+                    batchSize: session.batchSize,
+                    selectionCount: session.selectionCount,
+                    nextPosition: end,
+                    hasMore: end < session.selectionCount,
+                };
+                await tx
+                    .update(SignalDeliveries_Table)
+                    .set({ issuanceResponse: receipt })
+                    .where(eq(SignalDeliveries_Table.id, delivery.id));
+                return receiptSchema.parse(receipt);
+            },
+            { isolationLevel: 'repeatable read' },
+        ),
+    );
 }
 
 /** Read the immutable IDs and positions; never recalculate active eligibility. */
 export async function listFrozenReviewSelection(reviewSessionId: string, userId: string) {
-    const [owner] = await db.select({ id: ReviewSessions_Table.id }).from(ReviewSessions_Table)
+    const [owner] = await db
+        .select({ id: ReviewSessions_Table.id })
+        .from(ReviewSessions_Table)
         .where(and(eq(ReviewSessions_Table.id, reviewSessionId), eq(ReviewSessions_Table.userId, userId)))
         .limit(1);
     if (!owner) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
-    return db.select({
-        signalId: ReviewSessionSignals_Table.signalId,
-        position: ReviewSessionSignals_Table.position,
-    }).from(ReviewSessionSignals_Table)
+    return db
+        .select({
+            signalId: ReviewSessionSignals_Table.signalId,
+            position: ReviewSessionSignals_Table.position,
+        })
+        .from(ReviewSessionSignals_Table)
         .where(eq(ReviewSessionSignals_Table.reviewSessionId, reviewSessionId))
         .orderBy(asc(ReviewSessionSignals_Table.position));
 }

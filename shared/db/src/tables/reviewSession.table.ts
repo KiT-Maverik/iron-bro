@@ -46,11 +46,23 @@ export const ReviewSessions_Table = pgTable(
     (table) => [
         index('logical_reviews_user_created_idx').on(table.userId, table.createdAt),
         uniqueIndex('logical_reviews_creation_key_uq').on(table.userId, table.creationKey),
-        check('logical_reviews_creation_fingerprint_valid', sql`(${table.creationKey} IS NULL AND ${table.creationFingerprint} IS NULL) OR (${table.creationKey} IS NOT NULL AND ${table.creationFingerprint} ~ '^[a-f0-9]{64}$')`),
+        check(
+            'logical_reviews_creation_fingerprint_valid',
+            sql`(${table.creationKey} IS NULL AND ${table.creationFingerprint} IS NULL) OR (${table.creationKey} IS NOT NULL AND ${table.creationFingerprint} ~ '^[a-f0-9]{64}$')`,
+        ),
         check('logical_reviews_batch_size_valid', sql`${table.batchSize} IN (10,20,30,40,50)`),
-        check('logical_reviews_selection_limit_valid', sql`${table.selectionLimit} IS NULL OR ${table.selectionLimit} > 0`),
-        check('logical_reviews_selection_progress_valid', sql`${table.selectionCount} >= 0 AND ${table.nextPosition} >= 0 AND ${table.nextPosition} <= ${table.selectionCount}`),
-        check('logical_reviews_selection_snapshot_object', sql`${table.selectionSnapshot} IS NULL OR jsonb_typeof(${table.selectionSnapshot}) = 'object'`),
+        check(
+            'logical_reviews_selection_limit_valid',
+            sql`${table.selectionLimit} IS NULL OR ${table.selectionLimit} > 0`,
+        ),
+        check(
+            'logical_reviews_selection_progress_valid',
+            sql`${table.selectionCount} >= 0 AND ${table.nextPosition} >= 0 AND ${table.nextPosition} <= ${table.selectionCount}`,
+        ),
+        check(
+            'logical_reviews_selection_snapshot_object',
+            sql`${table.selectionSnapshot} IS NULL OR jsonb_typeof(${table.selectionSnapshot}) = 'object'`,
+        ),
         index('logical_reviews_profile_id_idx').on(table.reviewProfileId),
         uniqueIndex('logical_reviews_share_token_hash_uq').on(table.shareTokenHash),
         check('logical_reviews_created_tier_valid', inArray(table.createdTier, ['free', 'premium']).inlineParams()),

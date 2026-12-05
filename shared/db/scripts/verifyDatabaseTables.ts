@@ -75,7 +75,9 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         )
     `);
     if (frozenConstraints.rows.length)
-        throw new Error('Incomplete frozen-review constraints: ' + frozenConstraints.rows.map(row => row.name).join(', '));
+        throw new Error(
+            'Incomplete frozen-review constraints: ' + frozenConstraints.rows.map((row) => row.name).join(', '),
+        );
 
     const thresholdConstraints = await client.query<{ name: string }>(`
         SELECT expected.name
