@@ -57,8 +57,8 @@ export function ReviewProgress({ progress }: { progress: WebReviewProgress }) {
                 {lastState}
             </p>
             <p className={styles.hint}>
-                Reported means a delivery outcome was recorded; it is not equivalent to inspected or passed.
-                Skipped and withheld outcomes remain distinct in the detailed check statistics.
+                Reported means a delivery outcome was recorded; it is not equivalent to inspected or passed. Skipped and
+                withheld outcomes remain distinct in the detailed check statistics.
             </p>
             <h3>Current batch</h3>
             <p className={styles.hint}>
