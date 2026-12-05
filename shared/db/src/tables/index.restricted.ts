@@ -34,3 +34,5 @@ export { PlatformFeedback_Table } from './platformFeedback.table';
 export { signalSetScoreAverages } from '../scoring/signalSetScoreAverages.js';
 
 export { ThresholdPolicies_Table, ThresholdRules_Table } from './thresholdPolicy.table';
+
+export { ContributionRestrictions_Table } from './contributionRestriction.table';

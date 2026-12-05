@@ -48,3 +48,5 @@ export type {
     ThresholdRule_Select,
     ThresholdRule_Insert,
 } from './thresholdPolicy.table';
+
+export type { ContributionRestriction_Select, ContributionRestriction_Insert } from './contributionRestriction.table';

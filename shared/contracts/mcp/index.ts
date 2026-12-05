@@ -138,3 +138,16 @@ export type {
 
 export { ReviewBatchSize_Schema } from './reviewBatchSize';
 export type { ReviewBatchSize } from './reviewBatchSize';
+
+export {
+    CONTRIBUTION_CAPABILITIES,
+    CONTRIBUTION_ACCESS_LABELS,
+    ContributionAccessMode_Schema,
+    ContributionCapability_Schema,
+    ContributionEntitlement_Output_Schema,
+} from './contributionEntitlement';
+export type {
+    ContributionAccessMode,
+    ContributionCapability,
+    ContributionEntitlement_Output,
+} from './contributionEntitlement';
