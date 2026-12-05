@@ -37,7 +37,7 @@ payload, version, issuer, client, or stale login fails closed.
 Without independent verification:
 
 - A direct MCP-only bearer cannot mint a security JWT.
-- Clearing, setting, or restoring `firstName`, `lastName`, or `linkedinId`
+- Clearing, setting, or restoring `firstName`, `lastName`, or `linkedinId`, or enabling public Hall of Fame visibility
   fails before any profile write.
 - Personal identity read responses redact the PII fields even for a
   valid ordinary web bearer; a verified `identity-read` action reveals them.

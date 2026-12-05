@@ -247,6 +247,9 @@ test('MCP-only web bearer cannot mint authorization or remove/restore personal i
         .send(identityUpdate);
     assert.equal(withoutProof.status, 403);
     assert.equal(withoutProof.body.code, 'HUMAN_STEP_UP_REQUIRED');
+    const publishWithoutProof = await supertest(app).patch('/api/web/reporter-profile')
+        .set('authorization', bearer).send({ showOnLeaderboard: true });
+    assert.equal(publishWithoutProof.status, 403, 'an agent must not opt human identity into public Hall of Fame');
     const identity = await db.select().from(ReporterProfiles_Table).where(eq(ReporterProfiles_Table.userId, owner));
     assert.equal(identity[0]?.firstName, 'Security');
     assert.equal(identity[0]?.lastName, 'Owner');
