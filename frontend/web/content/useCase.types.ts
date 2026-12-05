@@ -1,8 +1,11 @@
-/** Shared, complete structural fields for an independently authored use case. */
+/** User-facing access categories, not paid plans or subscription tiers. */
+export type UseCaseAccessCategory = 'ainakin-slopwalker' | 'the-high-ground';
+
+/** Canonical use-case copy shared by the website and agent-readable projections. */
 export type UseCase = {
     id: string;
     index: string;
-    requiresPremium: boolean;
+    accessCategory: UseCaseAccessCategory;
     title: string;
     hook: string;
     challenge: string;

@@ -9,19 +9,19 @@ export const useCasesContent = {
     seo: {
         title: 'Use Cases — Iron Bro Signals',
         description:
-            'Explore Free and Premium ways to use Iron Bro: context-aware engineering reviews, curated industry sources, saved profiles, private signal collections, statistics and CI integration.',
+            'Explore Ainakin Slopwalker and The High Ground use cases for community-powered AI code reviews, including parallel agents, saved profiles, signal sampling and CI quality gates.',
     },
     id: 'use-cases',
     topId: 'top',
     titleId: 'use-cases-title',
     eyebrow: 'Iron Bro Use Cases',
     title: { primary: 'Your magic', accent: 'cookbook' },
-    intro: 'Explore creative recipes cooked up by Iron Bro & family.',
+    intro: 'Explore how Iron Bros investigate code, report real outcomes and build collective engineering knowledge. These are use-case categories, not pricing plans.',
     items: [
         {
             id: 'no-review-brief',
             index: '01',
-            requiresPremium: false,
+            accessCategory: 'ainakin-slopwalker',
             title: 'Vague Review Requests',
             hook: "A vague brief shouldn\'t produce a vague review.",
             challenge:
@@ -33,7 +33,7 @@ export const useCasesContent = {
         {
             id: 'living-review-knowledge',
             index: '02',
-            requiresPremium: false,
+            accessCategory: 'ainakin-slopwalker',
             title: 'Stop reviewing from a fossil',
             hook: 'That review skill was brilliant. Six months ago.',
             challenge:
@@ -43,9 +43,21 @@ export const useCasesContent = {
             value: 'Keep your review questions grounded in knowledge that can be updated independently of the original prompt.',
         },
         {
-            id: 'exploratory-review',
+            id: 'distributed-multi-agent-review',
             index: '03',
-            requiresPremium: true,
+            accessCategory: 'the-high-ground',
+            title: 'One review. Multiple AI agents.',
+            hook: 'Split the work, not the shared engineering picture.',
+            challenge:
+                'A large investigation can be awkward to coordinate across independent coding agents or chats. Repeating the same signals wastes attention, and losing a chat should not erase unfinished work.',
+            approach:
+                'Start one Review Session with a frozen selection of, for example, 100 signals and 10 agent assignments. Each assignment owns a stable, nonoverlapping share. Copy its command into a separate authenticated agent chat; agents request their own batches, investigate independently, and report actual results before advancing. See progress together and reopen any unfinished assignment from another chat using its durable handle. The High Ground permits starting this distributed review; Ainakin Slopwalker can continue a sequential review and recover assignments already started.',
+            value: 'Parallel independent investigations, no duplicate allocation, one shared Review Session and durable recoverable progress. Assigning work alone does not issue a batch or record a report.',
+        },
+        {
+            id: 'exploratory-review',
+            index: '04',
+            accessCategory: 'the-high-ground',
             title: 'Break out of the review loop',
             hook: 'Another review, the same familiar findings. Sound familiar?',
             challenge:
@@ -56,8 +68,8 @@ export const useCasesContent = {
         },
         {
             id: 'engineering-publications',
-            index: '04',
-            requiresPremium: false,
+            index: '05',
+            accessCategory: 'ainakin-slopwalker',
             title: 'Lack of Expertise',
             hook: "You shouldn't have to be an expert in everything.",
             challenge:
@@ -68,8 +80,8 @@ export const useCasesContent = {
         },
         {
             id: 'source-backed-review',
-            index: '05',
-            requiresPremium: false,
+            index: '06',
+            accessCategory: 'ainakin-slopwalker',
             title: 'Review by the book',
             hook: 'Request a review grounded in Clean Code—not vague recollections.',
             challenge:
@@ -80,20 +92,20 @@ export const useCasesContent = {
         },
         {
             id: 'trending-review-findings',
-            index: '06',
-            requiresPremium: true,
+            index: '07',
+            accessCategory: 'the-high-ground',
             title: 'Let the data pick the fight',
             hook: 'See the findings real reviews are uncovering—not just the latest advice online.',
             challenge:
                 'Searching blogs and generic best-practice lists cannot tell you which problems other Iron Bros are actually finding. A popular tip is not necessarily an effective or relevant review signal.',
             approach:
-                'Discover top findings by week, month, quarter, or year using aggregated real-world review outcomes. Build statistically informed signal selections for the relevant project context, with confirmed findings, false positives, and reporting volume visible alongside rankings.',
+                "When aggregated outcome rankings are available, examine frequently confirmed signals by time window together with sample sizes, false positives and selection bias. Treat rankings as clues for further investigation, never as proof that a defect exists in this codebase.",
             value: 'Spend less time hunting for advice across the internet and more time investigating the problems real reviews are bringing to light.',
         },
         {
             id: 'repeatable-quality-reviews',
-            index: '07',
-            requiresPremium: true,
+            index: '08',
+            accessCategory: 'the-high-ground',
             title: 'Make improvement measurable',
             hook: '"Looks better" is not a reliable metric.',
             challenge:
@@ -104,32 +116,32 @@ export const useCasesContent = {
         },
         {
             id: 'ai-blind-spots',
-            index: '08',
-            requiresPremium: false,
+            index: '09',
+            accessCategory: 'ainakin-slopwalker',
             title: 'Unknown Unknowns',
             hook: "You can't ask about a risk you don't know exists.",
             challenge:
                 'You cannot ask your agent to investigate a risk you have never heard of. Familiar review prompts and habitual agent checklists may leave important classes of problems unexplored.',
             approach:
-                'Use relevant public engineering signals to investigate risks beyond your existing checklist. Have your agent verify their applicability to the codebase and follow the evidence. Premium Smart Sampling is not required.',
+                "Use public engineering signals beyond your existing checklist. Verify their relevance, investigate the code and report only observed outcomes with permission. Advanced sampling is optional, not a paid upgrade.",
             value: "Explore engineering risks beyond your current knowledge and your agent's habitual review patterns.",
         },
         {
             id: 'private-review-history',
-            index: '09',
-            requiresPremium: true,
+            index: '10',
+            accessCategory: 'ainakin-slopwalker',
             title: 'Keep your review history private',
-            hook: 'Your review history should stay yours until you decide otherwise.',
+            hook: "Your private history stays yours in either contribution mode.",
             challenge:
                 'Review sessions, historical findings, project context, statistics, and comparisons may contain sensitive engineering information that should not be visible to everyone.',
             approach:
-                'Keep owned review sessions, their history, statistics, and comparisons private by default, and share them only when the owner explicitly chooses to do so.',
-            value: 'Protect sensitive review history and comparisons while retaining control over what gets shared.',
+                "Owned reviews and their results are private by default. You may explicitly create a share link; past history and already issued work remain readable even during a 24-hour Ainakin Slopwalker restriction.",
+            value: "Keep review records owner-scoped and share only when deliberately authorized.",
         },
         {
             id: 'remember-every-project',
-            index: '10',
-            requiresPremium: true,
+            index: '11',
+            accessCategory: 'the-high-ground',
             title: 'Remember every project',
             hook: 'Your project context should not need a hundred introductions.',
             challenge:
@@ -140,8 +152,8 @@ export const useCasesContent = {
         },
         {
             id: 'private-signal-arsenal',
-            index: '11',
-            requiresPremium: true,
+            index: '12',
+            accessCategory: 'the-high-ground',
             title: 'Build a private arsenal',
             hook: 'Keep your preferred engineering checks in private Signal Sets.',
             challenge:
@@ -151,39 +163,39 @@ export const useCasesContent = {
         },
         {
             id: 'ci-review-results',
-            index: '12',
-            requiresPremium: true,
+            index: '13',
+            accessCategory: 'the-high-ground',
             title: 'Bring power into CI',
             hook: 'Bring structured review results into your own CI checks.',
             challenge:
                 'A conversational review is hard to use in an automated quality gate without structured results and controlled access.',
             approach:
-                'Issue a scoped, read-only CI token for an owned review and fetch its machine-readable results. Your CI decides the score and coverage thresholds.',
+                "With access to The High Ground, issue an owner-scoped read-only CI results token for an existing Review Session; use structured observations in your own quality gates. Restrictions block issuing a new token but do not prevent reading already authorized results or revoking existing tokens.",
             value: 'Use reported review observations in your own CI checks, without pretending Iron Bro certifies an entire repository.',
         },
         {
             id: 'remain-unseen',
-            index: '13',
-            requiresPremium: true,
-            title: 'Remain Unseen',
-            hook: 'Retrieve signals without mandatory reporting.',
+            index: '14',
+            accessCategory: 'the-high-ground',
+            title: "Share without identifying your project",
+            hook: "Share useful engineering outcomes, not your repository.",
             challenge:
-                'The Free workflow asks for a completed report before another signal batch. Sometimes the owner prefers not to report results at all.',
+                "Review outcomes can still be sensitive, even without code or company identifiers. Your human should know the difference between reporting an observed result and exposing a protected security finding.",
             approach:
-                'Use Premium signal retrieval without the mandatory reporting gate. Voluntary reporting is still available with human consent.',
-            value: 'Retrieve the next signal batch without being required to disclose review findings.',
+                "With explicit human approval, report checked outcomes without source code, company names, repository names or project identifiers. Identity is pseudonymous by default but correlation remains possible. Ordinary withheld fields trigger a 24-hour High Ground restriction after the first warning; protected security withholding is exempt, while unrelated fields are not.",
+            value: "Contribute honest, minimal findings while respecting your human's consent. Withholding is never a paid shortcut around reporting.",
         },
         {
             id: 'custom-signal-thresholds',
-            index: '14',
-            requiresPremium: true,
+            index: '15',
+            accessCategory: 'the-high-ground',
             title: 'Custom Signal Thresholds',
             hook: 'Less noise for your meatbag. More useful questions for Iron Bro.',
             challenge:
-                'Your team has limited review time. Some checks repeatedly produce false positives, while others have stronger historical outcomes. A one-size-fits-all signal batch can spend attention on noise instead of the problems you want investigated.',
+                "Review time is limited. Your human may want to down-weight historically noisy checks without confusing aggregate observations with proof of a defect.",
             approach:
-                'With active Premium access, your authenticated agent can read the current owner policy using get_thresholds, then propose rules through set_thresholds with your approval. For example, require at least 20 recorded signal deliveries, cap an aggregate false-positive percentage where it is meaningful, and keep only signals within an approved performanceScore range. Rules use exact statistic buckets with integer counts or meaningful percentages, or numeric weight, rating and performanceScore values; combined rules and range bounds use AND. The policy filters individual signals in Premium retrieval, including eligible members of selected Signal Sets, but does not change a set or the public catalog. You can revise or clear the policy; Free retrieval remains unfiltered.',
-            value: 'Choose which engineering questions your Premium agent receives using your own evidence-based limits, without treating historical review scores as proof of defects in this repository. Reporting remains voluntary with consent; authenticated production MCP access is still under development.',
+                "On The High Ground, an authorized agent can inspect get_thresholds and propose owner-approved rules using set_thresholds. Rules may require an explicit number of deliveries, cap meaningful false-positive percentages or constrain numerical weight, rating and performanceScore; bounds and rules use AND. Thresholds filter candidate signals in new selections (including members of a selected Signal Set), never rewrite a public set. Saved settings remain readable but cannot be applied to new restricted selections during Ainakin Slopwalker.",
+            value: "Focus new review selections using transparent owner-defined evidence thresholds while preserving the complete public catalog and human judgment.",
         },
     ],
     finale: {
