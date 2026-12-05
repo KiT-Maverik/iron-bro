@@ -12,9 +12,9 @@ const filters = { category: 'ARC' as const, area: 'backend' as const, setId: '00
 
 test('HTTP cursor round-trip preserves UUID position and filter binding, not a signal identity', () => {
     const cursor = makeListCursor(signal, filters);
-    assert.ok(cursor.startsWith('v1.'));
+    assert.ok(cursor.startsWith('v2.'));
     assert.ok(cursor.length < 4096);
-    assert.deepEqual(parseListCursor(cursor, filters), signal);
+    assert.deepEqual(parseListCursor(cursor, filters), { ...signal, rank: 0, score: null });
     assert.equal(ListSignals_Input_Schema.safeParse({ ...filters, cursor }).success, true);
     assert.equal(ListSignals_Input_Schema.parse({ ...filters, limit: 50, cursor }).limit, 8);
     assert.equal(ListSignals_Input_Schema.parse({ ...filters, limit: 24, cursor }).limit, 24);
@@ -39,7 +39,11 @@ test('HTTP cursor refuses any changed filter combination or malformed position',
 
 test('HTTP cursor allows set-only pagination, but binds that set exactly', () => {
     const cursor = makeListCursor(signal, { setId: '00000000-0000-4000-8000-000000000044' });
-    assert.deepEqual(parseListCursor(cursor, { setId: '00000000-0000-4000-8000-000000000044' }), signal);
+    assert.deepEqual(parseListCursor(cursor, { setId: '00000000-0000-4000-8000-000000000044' }), {
+        ...signal,
+        rank: 0,
+        score: null,
+    });
     assert.equal(
         ListSignals_Input_Schema.safeParse({ setId: '00000000-0000-4000-8000-000000000044', cursor }).success,
         true,
@@ -59,7 +63,7 @@ test('cursor binds every public catalog facet and never mixes pages from differe
         architectureStyles: 'microservices',
     };
     const cursor = makeListCursor(signal, selected);
-    assert.deepEqual(parseListCursor(cursor, selected), signal);
+    assert.deepEqual(parseListCursor(cursor, selected), { ...signal, rank: 0, score: null });
     assert.equal(ListSignals_Input_Schema.safeParse({ ...selected, cursor }).success, true);
     for (const field of ['languages', 'frameworks', 'tools', 'architectureStyles'] as const) {
         assert.equal(ListSignals_Input_Schema.safeParse({ ...selected, [field]: 'agnostic', cursor }).success, false);
@@ -79,4 +83,58 @@ test('numeric pages are validated without changing existing cursor semantics', (
     const cursor = makeListCursor(signal, filters);
     assert.equal(ListSignals_Input_Schema.safeParse({ ...filters, cursor, page: 2 }).success, false);
     assert.equal(ListSignals_Input_Schema.safeParse({ ...filters, cursor }).success, true);
+});
+
+test('score cursors bind every metric and direction and never serialize a suppressed score', () => {
+    for (const sortBy of ['weight', 'rating', 'performanceScore'] as const) {
+        for (const sortOrder of ['asc', 'desc'] as const) {
+            const sort = { ...filters, sortBy, sortOrder, languages: 'typescript' };
+            const scored = makeListCursor({ ...signal, sortRank: 0, sortScore: -3.75 }, sort);
+            assert.ok(scored.startsWith('v2.'));
+            assert.deepEqual(parseListCursor(scored, sort), { ...signal, rank: 0, score: -3.75 });
+            assert.equal(ListSignals_Input_Schema.safeParse({ ...sort, cursor: scored }).success, true);
+            assert.equal(
+                ListSignals_Input_Schema.safeParse({
+                    ...sort,
+                    sortOrder: sortOrder === 'asc' ? 'desc' : 'asc',
+                    cursor: scored,
+                }).success,
+                false,
+            );
+            assert.equal(
+                ListSignals_Input_Schema.safeParse({
+                    ...sort,
+                    sortBy: 'weight' === sortBy ? 'rating' : 'weight',
+                    cursor: scored,
+                }).success,
+                false,
+            );
+            assert.equal(
+                ListSignals_Input_Schema.safeParse({ ...sort, languages: 'python', cursor: scored }).success,
+                false,
+            );
+            assert.equal(ListSignals_Input_Schema.safeParse({ ...sort, cursor: scored, page: 2 }).success, false);
+
+            const suppressed = makeListCursor({ ...signal, sortRank: 1, sortScore: null }, sort);
+            assert.deepEqual(parseListCursor(suppressed, sort), { ...signal, rank: 1, score: null });
+            assert.equal(decodeURIComponent(suppressed).includes('"score":-3.75'), false);
+            assert.throws(() => makeListCursor({ ...signal, sortRank: 0, sortScore: null }, sort));
+        }
+    }
+});
+
+test('unknown public sort modes and legacy cursors are rejected explicitly', () => {
+    for (const input of [
+        { sortBy: 'severity' },
+        { sortBy: 'weight', sortOrder: 'random' },
+        { sortOrder: 'desc' },
+        { sortBy: ['weight', 'rating'] },
+        { sortBy: 'performance_score' },
+        { sortBy: 'weight', cursor: 'v1.%7B%7D' },
+    ]) {
+        assert.equal(ListSignals_Input_Schema.safeParse(input).success, false, JSON.stringify(input));
+    }
+    assert.equal(ListSignals_Input_Schema.safeParse({ sortBy: 'weight' }).success, true);
+    assert.equal(ListSignals_Input_Schema.parse({ sortBy: 'weight' }).sortOrder, 'asc');
+    assert.equal(ListSignals_Input_Schema.safeParse({ sortBy: 'rating', sortOrder: 'desc' }).success, true);
 });

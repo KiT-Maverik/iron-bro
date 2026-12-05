@@ -79,7 +79,7 @@ export function SignalFilters({
         ? !areCatalogFiltersEqual(draftFilters, baseFilters) || !areCatalogFiltersEqual(filters, baseFilters)
         : hasClearableCatalogFilters(draftFilters, filters);
 
-    function selectFilter(key: 'category' | 'area' | CatalogFacetKey, value: string) {
+    function selectFilter(key: 'category' | 'area' | 'sortBy' | 'sortOrder' | CatalogFacetKey, value: string) {
         setDraftFilters((previous) => updateCatalogDraftFilter(previous, key, value));
     }
 
@@ -203,6 +203,32 @@ export function SignalFilters({
                         {additionalFacets.map(([key, label]) => facetDropdown(key, label))}
                     </div>
                 </div>
+            </SidebarCard>
+            <SidebarCard>
+                <SidebarCardHeading>Sort signals</SidebarCardHeading>
+                <SidebarCardDivider />
+                <FilterSelect
+                    label="Sort by"
+                    value={draftFilters.sortBy ?? 'all'}
+                    options={[
+                        { value: 'all', label: 'Default order' },
+                        { value: 'weight', label: 'Weight' },
+                        { value: 'rating', label: 'Rating' },
+                        { value: 'performanceScore', label: 'Performance Score' },
+                    ]}
+                    onChange={(value) => selectFilter('sortBy', value)}
+                />
+                {draftFilters.sortBy && (
+                    <FilterSelect
+                        label="Sort direction"
+                        value={draftFilters.sortOrder ?? 'asc'}
+                        options={[
+                            { value: 'asc', label: 'Ascending' },
+                            { value: 'desc', label: 'Descending' },
+                        ]}
+                        onChange={(value) => selectFilter('sortOrder', value)}
+                    />
+                )}
             </SidebarCard>
             <div className={styles.clearCard}>
                 <button

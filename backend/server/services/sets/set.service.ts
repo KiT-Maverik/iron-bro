@@ -1,10 +1,17 @@
-import { and, asc, count, eq, inArray, sql, type SQL } from 'drizzle-orm';
-import { SignalSets_Table, SignalSetMembers_Table, Signals_Table, type SignalDatabase } from '@iron-bro/db/restricted';
+import { and, asc, count, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
+import {
+    SignalSets_Table,
+    SignalSetMembers_Table,
+    SignalDeliveries_Table,
+    Signals_Table,
+    type SignalDatabase,
+} from '@iron-bro/db/restricted';
 import { ListSignalSets_Input_Schema } from '@iron-bro/contracts/api';
 import { GetSets_Input_Schema } from '@iron-bro/contracts/mcp';
 import type { ListSignalSets_Input, ListSignalSets_Output } from '@iron-bro/contracts/api';
 import type { GetSets_Input } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
+import { MIN_PUBLIC_STATISTICS_DELIVERIES } from '../../constants/statistics.constants.js';
 import { deriveSignalSetDirectoryMetadata } from './setDirectoryMetadata.js';
 
 type SetFilters = Pick<ListSignalSets_Input, 'type' | 'category' | 'area' | 'languages' | 'frameworks'>;
@@ -42,12 +49,35 @@ function setFilterPredicates(input: SetFilters): SQL[] {
     return predicates;
 }
 
-/** Stable alphabetical pages, with coverage derived from actual membership. */
+/**
+ * Never rank sets on scores hidden by the public statistics gate.
+ * PostgreSQL evaluates the gate over distinct MCP delivery rows, not legacy
+ * set-statistics counters or catalog page views. Hidden sets are grouped
+ * last, in neutral alphabetical order, regardless of their private scores.
+ */
+function setDirectoryOrder(sortBy?: 'weight' | 'rating' | 'performanceScore', sortOrder: 'asc' | 'desc' = 'desc') {
+    const alphabetical = [asc(SignalSets_Table.name), asc(SignalSets_Table.id)];
+    if (!sortBy) return alphabetical;
+
+    const visible = sql`(
+        SELECT count(*) >= ${MIN_PUBLIC_STATISTICS_DELIVERIES}
+        FROM ${SignalDeliveries_Table}
+        WHERE ${SignalDeliveries_Table.signalSetId} = ${SignalSets_Table.id}
+    )`;
+    const publicScore = sql<number>`CASE WHEN ${visible} THEN ${SignalSets_Table[sortBy]} END`;
+    return [
+        asc(sql`CASE WHEN ${visible} THEN 0 ELSE 1 END`),
+        sortOrder === 'asc' ? asc(publicScore) : desc(publicScore),
+        ...alphabetical,
+    ];
+}
+
+/** Stable pages, with coverage derived from actual membership. */
 export async function listSignalSets(
     input: ListSignalSets_Input = {},
     database: SignalDatabase = db,
 ): Promise<ListSignalSets_Output> {
-    const { limit, page = 1, ...filters } = ListSignalSets_Input_Schema.parse(input);
+    const { limit, page = 1, sortBy, sortOrder, ...filters } = ListSignalSets_Input_Schema.parse(input);
     const predicates = setFilterPredicates(filters);
     const [sets, total] = await Promise.all([
         database
@@ -60,7 +90,7 @@ export async function listSignalSets(
             })
             .from(SignalSets_Table)
             .where(and(...predicates))
-            .orderBy(asc(SignalSets_Table.name), asc(SignalSets_Table.id))
+            .orderBy(...setDirectoryOrder(sortBy, sortOrder))
             .limit(limit)
             .offset((page - 1) * limit),
         database

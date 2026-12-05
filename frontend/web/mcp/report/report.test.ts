@@ -11,8 +11,14 @@ test('report handler fails closed; no synthetic success is returned', async () =
     const response = await handleReport({
         requestId,
         checks: [],
-        projectContext: {},
-        company: 'withheld',
+        projectContext: {
+            languages: 'withheld',
+            frameworks: 'withheld',
+            runtimes: 'withheld',
+            ecosystems: 'withheld',
+            tools: 'withheld',
+            agentEnvironments: 'withheld',
+        },
     });
     assert.equal('isError' in response && response.isError, true);
     assert.match(response.content[0].text, /MCP_AUTH_REQUIRED/);
@@ -21,7 +27,6 @@ test('report handler fails closed; no synthetic success is returned', async () =
 test('privacy-preserving complete report is valid without invented findings', () => {
     const result = Report_Validation_Schema.safeParse({
         requestId,
-        company: 'withheld',
         projectContext: {
             languages: 'withheld',
             frameworks: 'withheld',
@@ -37,7 +42,7 @@ test('privacy-preserving complete report is valid without invented findings', ()
                 finding: 'withheld',
                 userVerdict: 'withheld',
                 fixStatus: 'withheld',
-                userNote: 'withheld',
+                signalFeedback: 'withheld',
             },
         ],
     });
