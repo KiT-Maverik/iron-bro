@@ -2,15 +2,17 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { eq } from 'drizzle-orm';
-import { ContributionRestrictions_Table, Subscriptions_Table, Users_Table } from '@iron-bro/db/restricted';
+import { ContributionRestrictions_Table, ReviewSessions_Table, Subscriptions_Table, Users_Table } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
 import {
     applyAcceptedReportContribution,
     applyAcceptedRepeatedCloseContribution,
     deleteExpiredContributionRestrictions,
     getContributionEntitlement,
+    getContributionEntitlementInTransaction,
     imposeAcceptedContributionRestriction,
     requireContributionCapability,
+    withContributionCapability,
 } from './contribution.service.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 
@@ -18,6 +20,8 @@ if (!process.env.DATABASE_URL) throw new Error('Contribution policy PostgreSQL i
 
 let owner: string;
 let other: string;
+let admissionFirstUser: string;
+let restrictionFirstUser: string;
 const checked = { signalId: 'ordinary', checkStatus: 'checked', finding: 'not-found', signalFeedback: 'ok' };
 const report = (overrides: Record<string, unknown> = {}) => ({
     checks: [checked],
@@ -28,10 +32,12 @@ const report = (overrides: Record<string, unknown> = {}) => ({
 before(async () => {
     const users = await db
         .insert(Users_Table)
-        .values([0, 1].map(() => ({ authIssuer: 'contribution-policy-integration', authSubject: randomUUID() })))
+        .values([0, 1, 2, 3].map(() => ({ authIssuer: 'contribution-policy-integration', authSubject: randomUUID() })))
         .returning({ id: Users_Table.id });
     owner = users[0]!.id;
     other = users[1]!.id;
+    admissionFirstUser = users[2]!.id;
+    restrictionFirstUser = users[3]!.id;
     // A paying subscriber is NOT granted immunity from contribution restrictions.
     await db.insert(Subscriptions_Table).values({
         userId: owner,
@@ -48,6 +54,11 @@ after(async () => {
         await db.delete(Users_Table).where(eq(Users_Table.id, owner));
     }
     if (other) await db.delete(Users_Table).where(eq(Users_Table.id, other));
+    for (const userId of [admissionFirstUser, restrictionFirstUser]) {
+        if (!userId) continue;
+        await db.delete(ReviewSessions_Table).where(eq(ReviewSessions_Table.userId, userId));
+        await db.delete(Users_Table).where(eq(Users_Table.id, userId));
+    }
     await closeDatabaseConnection();
 });
 
@@ -112,12 +123,14 @@ test('accepted projectContext-only withheld triggers one atomic 24h restriction;
     assert.equal(access.capabilities['review:recover-distributed-assignment'], true);
     assert.equal(access.capabilities['review:create-distributed'], false);
     await assert.rejects(
-        requireContributionCapability(owner, 'review:create-distributed'),
+        withContributionCapability(owner, 'review:create-distributed', async () => undefined),
         (error: unknown) => error instanceof McpHttpError && error.code === 'CONTRIBUTION_RESTRICTED',
     );
-    await requireContributionCapability(owner, 'review:report-issued');
-    await requireContributionCapability(other, 'review:create-distributed');
-    const boundary = await getContributionEntitlement(owner, db, restricted);
+    await withContributionCapability(owner, 'review:report-issued', async (tx) => {
+        await requireContributionCapability(tx, owner, 'review:recover-distributed-assignment');
+    });
+    await withContributionCapability(other, 'review:create-distributed', async () => undefined);
+    const boundary = await getContributionEntitlement(owner, restricted);
     assert.equal(boundary.tier, 'the-high-ground');
     assert.equal(boundary.restrictionExpiresAt, null);
     assert.equal(boundary.capabilities['review:create-distributed'], true);
@@ -216,4 +229,79 @@ test('first close warning is non-mutating; accepted repeated close restricts exa
         .where(eq(ContributionRestrictions_Table.userId, owner));
     assert.equal(replay!.expiresAt.getTime(), first!.expiresAt.getTime());
     assert.equal((await getContributionEntitlement(owner)).tier, 'ainakin-slopwalker');
+});
+
+/**
+ * Deterministic ordering of real PostgreSQL row locks: the admission callback
+ * and restriction upsert cannot both proceed before the holder commits.
+ */
+test('concurrent restriction wins: distributed admission waits and is denied', async () => {
+    let unblockWriter!: () => void;
+    let writerLocked!: () => void;
+    const writerMayCommit = new Promise<void>((resolve) => { unblockWriter = resolve; });
+    const writerAcquired = new Promise<void>((resolve) => { writerLocked = resolve; });
+    const acceptedAt = new Date();
+    const writer = db.transaction(async (tx) => {
+        await imposeAcceptedContributionRestriction(tx, restrictionFirstUser, acceptedAt);
+        writerLocked();
+        await writerMayCommit;
+    });
+    await writerAcquired;
+    let didCreate = false;
+    const admitted = withContributionCapability(restrictionFirstUser, 'review:create-distributed', async (tx) => {
+        didCreate = true;
+        await tx.insert(ReviewSessions_Table).values({ userId: restrictionFirstUser });
+    });
+    // Admission must wait for accepted restriction transaction, not authorize
+    // from a stale free-standing entitlement read while the writer is in flight.
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    assert.equal(didCreate, false, 'admission callback must not run before writer commits');
+    unblockWriter();
+    await writer;
+    await assert.rejects(
+        admitted,
+        (error: unknown) => error instanceof McpHttpError && error.code === 'CONTRIBUTION_RESTRICTED',
+    );
+    assert.equal(didCreate, false);
+    assert.equal((await getContributionEntitlement(restrictionFirstUser)).tier, 'ainakin-slopwalker');
+});
+
+test('concurrent admission wins: distributed creation commits before restriction', async () => {
+    let finishAdmission!: () => void;
+    let admittedLocked!: () => void;
+    const admissionMayCommit = new Promise<void>((resolve) => { finishAdmission = resolve; });
+    const admissionAcquired = new Promise<void>((resolve) => { admittedLocked = resolve; });
+    const created = withContributionCapability(admissionFirstUser, 'review:create-distributed', async (tx) => {
+        const decision = await getContributionEntitlementInTransaction(tx, admissionFirstUser);
+        assert.equal(decision.tier, 'the-high-ground');
+        const [row] = await tx
+            .insert(ReviewSessions_Table)
+            .values({ userId: admissionFirstUser })
+            .returning({ id: ReviewSessions_Table.id });
+        admittedLocked();
+        await admissionMayCommit;
+        return row!.id;
+    });
+    await admissionAcquired;
+    let writerCommitted = false;
+    const writer = db.transaction(async (tx) => {
+        await imposeAcceptedContributionRestriction(tx, admissionFirstUser, new Date());
+    }).then(() => { writerCommitted = true; });
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    assert.equal(writerCommitted, false, 'restriction must wait for admitted session commit');
+    finishAdmission();
+    const sessionId = await created;
+    await writer;
+    assert.equal(writerCommitted, true);
+    const [session] = await db
+        .select({ id: ReviewSessions_Table.id })
+        .from(ReviewSessions_Table)
+        .where(eq(ReviewSessions_Table.id, sessionId));
+    assert.equal(session?.id, sessionId, 'already-created distributed review remains recoverable');
+    assert.equal((await getContributionEntitlement(admissionFirstUser)).tier, 'ainakin-slopwalker');
+    // A new distributed session is denied; the existing session survives.
+    await assert.rejects(
+        withContributionCapability(admissionFirstUser, 'review:create-distributed', async () => undefined),
+        (error: unknown) => error instanceof McpHttpError && error.code === 'CONTRIBUTION_RESTRICTED',
+    );
 });
