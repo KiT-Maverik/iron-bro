@@ -6,7 +6,7 @@ BEGIN
     FOREACH required IN ARRAY ARRAY[
         'signals','signal_category_counters','publications','signal_publications',
         'signal_proposal_publications','review_profiles','threshold_policies','threshold_rules','review_sessions','review_agent_assignments','review_session_signals',
-        'signal_deliveries','review_ci_tokens','review_checks',
+        'signal_deliveries','review_ci_tokens','review_checks','review_lifecycle_intents',
         'review_session_statistics'
     ] LOOP
         IF to_regclass(required) IS NULL THEN
