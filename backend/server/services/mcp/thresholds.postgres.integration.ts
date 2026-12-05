@@ -76,6 +76,7 @@ test('PostgreSQL rejects invalid bucket pairs, nullable dimensions, and nonfinit
         { kind: 'statistic', parameter: 'delivery', value: 'served', unit: 'percent', threshold: 5 },
         { kind: 'statistic', parameter: 'signalFeedback', value: 'not-evaluated', unit: 'percent', threshold: 5 },
         { kind: 'statistic', parameter: 'finding', value: null, unit: 'count', threshold: 1 },
+        { kind: 'score', parameter: null, value: null, unit: null, metric: null, threshold: 1 },
         { kind: 'score', parameter: null, value: null, unit: null, metric: 'rating', threshold: Infinity },
         { kind: 'score', parameter: null, value: null, unit: null, metric: 'rating', threshold: NaN },
     ];
@@ -86,7 +87,7 @@ test('PostgreSQL rejects invalid bucket pairs, nullable dimensions, and nonfinit
             kind: rule.kind as 'statistic' | 'score',
             parameter: (rule.parameter ?? null) as 'delivery' | 'finding' | 'signalFeedback' | null,
             value: rule.value, unit: (rule.unit ?? null) as 'count' | 'percent' | null,
-            metric: 'metric' in rule ? rule.metric as 'rating' : null,
+            metric: 'metric' in rule ? rule.metric as 'rating' | null : null,
             operator: 'gte', threshold: rule.threshold,
         }));
     }

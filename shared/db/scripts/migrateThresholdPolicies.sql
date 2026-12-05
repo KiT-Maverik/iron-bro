@@ -25,7 +25,7 @@ CREATE TABLE threshold_rules (
     CONSTRAINT threshold_rules_position_valid CHECK (position >= 0 AND position < 64),
     CONSTRAINT threshold_rules_operator_valid CHECK ("operator" IN ('lt','lte','eq','neq','gte','gt')),
     CONSTRAINT threshold_rules_dimensions_valid CHECK (
-        (kind = 'score' AND metric IN ('weight','rating','performanceScore')
+        (kind = 'score' AND metric IS NOT NULL AND metric IN ('weight','rating','performanceScore')
             AND parameter IS NULL AND value IS NULL AND unit IS NULL)
         OR (kind = 'statistic' AND metric IS NULL AND parameter IS NOT NULL AND value IS NOT NULL
             AND unit IS NOT NULL AND unit IN ('count','percent') AND (
