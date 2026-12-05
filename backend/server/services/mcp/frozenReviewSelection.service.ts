@@ -28,7 +28,10 @@ import { retryConsistentSelection } from './selectionSnapshot.js';
 import { issuanceFingerprint } from './issuanceIdempotency.js';
 import { collectDeliveryIncrements } from './report-statistics.js';
 import { recordReviewIssuance } from './reviewSessionStatistics.service.js';
-import { requireContributionCapability } from '../contribution/contribution.service.js';
+import {
+    getContributionEntitlementInTransaction,
+    requireContributionCapability,
+} from '../contribution/contribution.service.js';
 import {
     createReviewAgentAssignments,
     listReviewAgentAssignmentHandles,
@@ -136,7 +139,7 @@ export async function createFrozenReviewSelection(
                 // Owner-row lock precedes ALL review locks. A concurrent restriction
                 // write changes that row's MVCC version; RR aborts with 40001
                 // and retryConsistentSelection retries the entire transaction.
-                if (parallelAgents > 1) await requireContributionCapability(tx, userId, 'review:create-distributed');
+                if (parallelAgents > 1) await getContributionEntitlementInTransaction(tx, userId);
                 await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`review-owner:${userId}`}, 0))`);
                 const [existing] = await tx
                     .select()
@@ -162,6 +165,10 @@ export async function createFrozenReviewSelection(
                             : {}),
                     };
                 }
+                // An idempotent replay is recovery, not creation: don't strand an
+                // existing assignment when a restriction starts after it was made.
+                // The owner row was locked BEFORE the review/session lock above.
+                if (parallelAgents > 1) await requireContributionCapability(tx, userId, 'review:create-distributed');
                 // #132 requires at most one open logical review per owner. A single
                 // review can later own multiple distributed agent assignments (#146).
                 // Check legacy open sessions as well as newly frozen sessions.

@@ -5,6 +5,7 @@ import { and, eq, inArray } from 'drizzle-orm';
 import { McpSignal_Schema } from '@iron-bro/contracts/mcp';
 import {
     ReviewAgentAssignments_Table,
+    ContributionRestrictions_Table,
     ReviewChecks_Table,
     PrivateSignalSets_Table,
     PrivateSignalSetMembers_Table,
@@ -835,4 +836,29 @@ test('distribution validation rejects oversubscription before storing a session'
         (await db.select().from(ReviewSessions_Table).where(eq(ReviewSessions_Table.creationKey, creationKey))).length,
         0,
     );
+});
+
+test('a contribution restriction denies only NEW distributed creation; same-key recovery stays available', async () => {
+    await restoreDistributedSet();
+    const key = randomUUID();
+    const intent = { idempotencyKey: key, setId: publicSet, batchSize: 20, parallelAgents: 3 };
+    const created = await newSelection(owner, intent);
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+    await db.insert(ContributionRestrictions_Table).values({ userId: owner, expiresAt });
+    try {
+        const replay = await createFrozenReviewSelection(intent, owner, true);
+        assert.equal(replay.reviewSessionId, created.reviewSessionId);
+        assert.deepEqual(replay.assignments, created.assignments);
+        await assert.rejects(
+            createFrozenReviewSelection({ ...intent, idempotencyKey: randomUUID() }, owner, true),
+            isCode('CONTRIBUTION_RESTRICTED'),
+        );
+        const firstHandle = created.assignments![0]!.agentAssignmentId;
+        const receipt = await issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID(), firstHandle);
+        assert.equal(receipt.signalIds.length, 20, 'restriction must not obstruct already assigned investigation work');
+        assert.equal((await getPendingAssignmentChecks(created.reviewSessionId, owner, firstHandle)).length, 1);
+        assert.equal((await reportBatch(receipt, owner)).isReported, true);
+    } finally {
+        await db.delete(ContributionRestrictions_Table).where(eq(ContributionRestrictions_Table.userId, owner));
+    }
 });
