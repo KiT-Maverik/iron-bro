@@ -1,17 +1,16 @@
-import { and, asc, count, eq, gt, sql } from 'drizzle-orm';
+import { and, asc, count, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import {
     PrivateSignalSets_Table,
     ReviewProfiles_Table,
     SignalSets_Table,
     Signals_Table,
-    Subscriptions_Table,
 } from '@iron-bro/db/restricted';
 import { McpSignalQuery_Schema, ReviewProfileConfig_Schema, type McpSignalQuery } from '@iron-bro/contracts/mcp';
 import type { SearchReviewProfileSignals_Output } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
-import { requireActivePremium } from '../mcp/reviewProfile.service.js';
+import { getContributionEntitlement } from '../contribution/contribution.service.js';
 import { resolveSignalFilters, type ReviewProfileFilters } from '../mcp/resolveSignalFilters.js';
 import { createSignalPage, readSignalCursor } from '../mcp/signalCursor.js';
 import { buildSignalPredicates } from '../mcp/signalPredicates.js';
@@ -29,19 +28,18 @@ export async function listReviewProfileSignals(
     userId: string,
 ): Promise<SearchReviewProfileSignals_Output> {
     const input = McpSignalQuery_Schema.parse(raw);
+    const access = await getContributionEntitlement(userId);
     return retryConsistentSelection(() =>
         db.transaction(
             async (tx) => {
-                let premiumVerified = false;
-                const verifyPremium = async () => {
-                    if (premiumVerified) return;
-                    await requireActivePremium(userId, tx as unknown as typeof db);
-                    premiumVerified = true;
+                const verifySavedProfileAccess = () => {
+                    if (!access.capabilities['signals:use-saved-profile'])
+                        throw new McpHttpError(403, 'CONTRIBUTION_RESTRICTED', 'Saved-profile selection is temporarily restricted');
                 };
 
                 let savedProfile: typeof ReviewProfiles_Table.$inferSelect | undefined;
                 if (input.reviewProfileId) {
-                    await verifyPremium();
+                    verifySavedProfileAccess();
                     [savedProfile] = await tx
                         .select()
                         .from(ReviewProfiles_Table)
@@ -98,26 +96,12 @@ export async function listReviewProfileSignals(
                             )
                             .limit(1);
                         if (!privateSet) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
-                        await verifyPremium();
+                        verifySavedProfileAccess();
                         privateSetId = privateSet.id;
                     }
                 }
 
-                if (!premiumVerified) {
-                    const [subscription] = await tx
-                        .select({ id: Subscriptions_Table.id })
-                        .from(Subscriptions_Table)
-                        .where(
-                            and(
-                                eq(Subscriptions_Table.userId, userId),
-                                eq(Subscriptions_Table.status, 'active'),
-                                gt(Subscriptions_Table.currentPeriodEnd, new Date()),
-                            ),
-                        )
-                        .limit(1);
-                    premiumVerified = Boolean(subscription);
-                }
-                const thresholds = premiumVerified
+                const thresholds = access.capabilities['signals:use-thresholds']
                     ? await readPremiumThresholds(tx as unknown as typeof db, userId)
                     : undefined;
                 const filters = {
