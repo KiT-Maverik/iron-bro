@@ -16,7 +16,10 @@ const RESTRICTION_DURATION_MS = CONTRIBUTION_RESTRICTION_HOURS * 60 * 60 * 1000;
  * lifecycle integrations. Read/recovery and already-issued report obligations
  * remain available to both modes, including during a distributed review.
  */
-export function contributionCapabilityAllowed(mode: ContributionAccessMode, capability: ContributionCapability): boolean {
+export function contributionCapabilityAllowed(
+    mode: ContributionAccessMode,
+    capability: ContributionCapability,
+): boolean {
     return mode === 'the-high-ground' || CONTRIBUTION_CAPABILITIES[capability];
 }
 
