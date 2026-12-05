@@ -42,3 +42,10 @@ export { subscriptionConstraints } from './subscription.constraints.js';
 export { reporterProfileConstraints } from './reporterProfile.constraints.js';
 
 export { platformFeedbackConstraints } from './platformFeedback.constraints.js';
+export {
+    SIGNAL_SCORING_VERSION,
+    SIGNAL_SCORING_PRIOR,
+    SIGNAL_SCORING_POINTS,
+    scoreReportedCheck,
+    calculateSignalScores,
+} from './signalScoring.js';

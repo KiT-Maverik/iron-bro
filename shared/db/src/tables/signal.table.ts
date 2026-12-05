@@ -2,7 +2,7 @@ import type { ArchitectureStyleArray, TechnologyFacetArray } from '../constants/
 import type { SignalReporter } from '../schemas/signalAttribution.schema.js';
 
 import { inArray, sql } from 'drizzle-orm';
-import { check, index, integer, uniqueIndex, pgEnum, pgTable, text, timestamp, jsonb, uuid } from 'drizzle-orm/pg-core';
+import { check, doublePrecision, index, integer, uniqueIndex, pgEnum, pgTable, text, timestamp, jsonb, uuid } from 'drizzle-orm/pg-core';
 
 import { signalCategoryCodeValues, signalAreaValues, signalConstraints } from '../constants/signal.constraints.js';
 import { ReporterProfiles_Table } from './reporterProfile.table.js';
@@ -73,6 +73,10 @@ export const Signals_Table = pgTable(
         reporterUserId: uuid('reporter_user_id').references(() => ReporterProfiles_Table.userId, {
             onDelete: 'set null',
         }),
+        /** Rebuildable scores derived from first-time check reports. Not editorial input. */
+        weight: integer('weight').notNull().default(0),
+        rating: doublePrecision('rating').notNull().default(0),
+        performanceScore: doublePrecision('performance_score').notNull().default(0),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
         updatedAt: timestamp('updated_at', { withTimezone: true })
             .notNull()

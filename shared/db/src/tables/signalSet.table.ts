@@ -1,6 +1,6 @@
 import { inArray, sql } from 'drizzle-orm';
 import { signalSetTypeValues } from '../constants/signalSet.constraints.js';
-import { check, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { check, doublePrecision, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 
 /** Database-owned UUID identity, editorially stable unique slug. */
 export const SignalSets_Table = pgTable(
@@ -11,6 +11,10 @@ export const SignalSets_Table = pgTable(
         name: text('name').notNull(),
         description: text('description'),
         type: text('type', { enum: signalSetTypeValues }).notNull().default('other'),
+        /** Arithmetic means of the member signals, including members with no reviews. */
+        weight: doublePrecision('weight').notNull().default(0),
+        rating: doublePrecision('rating').notNull().default(0),
+        performanceScore: doublePrecision('performance_score').notNull().default(0),
     },
     (table) => [
         check('signal_sets_type_valid', inArray(table.type, [...signalSetTypeValues]).inlineParams()),
