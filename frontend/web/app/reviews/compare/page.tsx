@@ -29,7 +29,7 @@ export default async function CompareReviewsPage({
             else
                 failure =
                     response.status === 403
-                        ? 'Premium is required to compare review history.'
+                        ? 'Review comparison is temporarily unavailable; check your account access.'
                         : 'Both reviews must belong to your account.';
         }
     }
