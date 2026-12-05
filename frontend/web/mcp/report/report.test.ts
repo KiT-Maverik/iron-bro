@@ -12,8 +12,12 @@ test('report handler fails closed; no synthetic success is returned', async () =
         requestId,
         checks: [],
         projectContext: {
-            languages: 'withheld', frameworks: 'withheld', runtimes: 'withheld',
-            ecosystems: 'withheld', tools: 'withheld', agentEnvironments: 'withheld',
+            languages: 'withheld',
+            frameworks: 'withheld',
+            runtimes: 'withheld',
+            ecosystems: 'withheld',
+            tools: 'withheld',
+            agentEnvironments: 'withheld',
         },
         company: 'withheld',
     });
