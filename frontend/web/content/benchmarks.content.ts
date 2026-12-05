@@ -96,3 +96,21 @@ export const benchmarks: readonly Benchmark[] = [
 export function findBenchmark(slug: string) {
     return benchmarks.find((benchmark) => benchmark.slug === slug);
 }
+
+export type BenchmarkReport = {
+    id: string;
+    benchmarkSlug: string;
+    area: BenchmarkArea;
+    title: string;
+    description: string;
+    publishedAt: string;
+    models: readonly string[];
+};
+
+export const benchmarkReports: readonly BenchmarkReport[] = [];
+
+export function reportsForBenchmark(benchmark: Benchmark) {
+    return benchmarkReports
+        .filter((report) => report.benchmarkSlug === benchmark.slug)
+        .sort((left, right) => right.publishedAt.localeCompare(left.publishedAt));
+}
