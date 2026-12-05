@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
-import { countDistinct, inArray } from 'drizzle-orm';
+import { countDistinct, eq, inArray } from 'drizzle-orm';
 import supertest from 'supertest';
 import { apiModule, visitorRoute } from '@iron-bro/api';
 import { ListSignalSets_Output_Schema } from '@iron-bro/contracts/api';
@@ -44,7 +44,10 @@ const filters: ListSignalSets_Input = {
     frameworks: framework,
 };
 const app = createApp();
+let fixtureUserId: string | undefined;
 let fixtureSetIds: string[] = [];
+let fixtureSignalIds: string[] = [];
+let fixtureDeliveryIds: string[] = [];
 
 before(async () => {
     const [user] = await db
@@ -55,6 +58,7 @@ before(async () => {
         })
         .returning({ id: Users_Table.id });
     assert.ok(user);
+    fixtureUserId = user.id;
     const sets = await db
         .insert(SignalSets_Table)
         .values(
@@ -91,6 +95,7 @@ before(async () => {
             })),
         )
         .returning({ id: Signals_Table.id });
+    fixtureSignalIds = signals.map((signal) => signal.id);
     await db.insert(SignalSetMembers_Table).values(
         signals.map((signal, i) => ({
             setId: fixtureSetIds[i]!,
@@ -107,11 +112,62 @@ before(async () => {
             isPremium: true,
         })),
     );
-    await db.insert(SignalDeliveries_Table).values(deliveries);
+    const insertedDeliveries = await db
+        .insert(SignalDeliveries_Table)
+        .values(deliveries)
+        .returning({ id: SignalDeliveries_Table.id });
+    fixtureDeliveryIds = insertedDeliveries.map((delivery) => delivery.id);
 });
 
 after(async () => {
-    await closeDatabaseConnection();
+    try {
+        // Scope every delete to generated fixture IDs. Never truncate or reset the
+        // shared DB: repeated local Postgres test runs must not alter real catalog data.
+        // Reverse FK order: deliveries -> memberships -> signals -> sets -> user.
+        if (fixtureDeliveryIds.length) {
+            await db.delete(SignalDeliveries_Table).where(inArray(SignalDeliveries_Table.id, fixtureDeliveryIds));
+        }
+        if (fixtureSetIds.length) {
+            await db.delete(SignalSetMembers_Table).where(inArray(SignalSetMembers_Table.setId, fixtureSetIds));
+        }
+        if (fixtureSignalIds.length) {
+            await db.delete(Signals_Table).where(inArray(Signals_Table.id, fixtureSignalIds));
+        }
+        if (fixtureSetIds.length) {
+            await db.delete(SignalSets_Table).where(inArray(SignalSets_Table.id, fixtureSetIds));
+        }
+        if (fixtureUserId) {
+            await db.delete(Users_Table).where(eq(Users_Table.id, fixtureUserId));
+        }
+
+        // Teardown itself is regression-tested against real PostgreSQL: if a
+        // fixture survives, fail the suite before reporting successful cleanup.
+        if (fixtureDeliveryIds.length) {
+            const remaining = await db.select({ id: SignalDeliveries_Table.id })
+                .from(SignalDeliveries_Table).where(inArray(SignalDeliveries_Table.id, fixtureDeliveryIds));
+            assert.equal(remaining.length, 0, 'fixture MCP deliveries must be removed');
+        }
+        if (fixtureSetIds.length) {
+            const remainingMembers = await db.select({ id: SignalSetMembers_Table.setId })
+                .from(SignalSetMembers_Table).where(inArray(SignalSetMembers_Table.setId, fixtureSetIds));
+            const remainingSets = await db.select({ id: SignalSets_Table.id })
+                .from(SignalSets_Table).where(inArray(SignalSets_Table.id, fixtureSetIds));
+            assert.equal(remainingMembers.length, 0, 'fixture memberships must be removed');
+            assert.equal(remainingSets.length, 0, 'fixture public catalog sets must be removed');
+        }
+        if (fixtureSignalIds.length) {
+            const remaining = await db.select({ id: Signals_Table.id })
+                .from(Signals_Table).where(inArray(Signals_Table.id, fixtureSignalIds));
+            assert.equal(remaining.length, 0, 'fixture member signals must be removed');
+        }
+        if (fixtureUserId) {
+            const remaining = await db.select({ id: Users_Table.id })
+                .from(Users_Table).where(eq(Users_Table.id, fixtureUserId));
+            assert.equal(remaining.length, 0, 'fixture user must be removed');
+        }
+    } finally {
+        await closeDatabaseConnection();
+    }
 });
 
 async function directoryPages(input: ListSignalSets_Input) {
