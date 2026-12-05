@@ -149,9 +149,8 @@ jobs:
             - name: Install fresh-database signal index allocation triggers
               run: |
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSignalIndexAllocation.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReporterAttributionPrivacy.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
-            - name: Install reporter attribution unlink privacy triggers
-              run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReporterAttributionPrivacy.sql
             - name: Verify complete Drizzle schema and custom triggers
               run: npm run -w @iron-bro/db db:verify
             - name: Verify real-DB review lifecycle, concurrency and entitlements
