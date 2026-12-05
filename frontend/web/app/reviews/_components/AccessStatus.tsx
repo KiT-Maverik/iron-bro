@@ -1,30 +1,22 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { remainingTime } from '../_lib/accessTime';
 import { useRouter } from 'next/navigation';
 import { CONTRIBUTION_ACCESS_LABELS, type ContributionEntitlement_Output } from '@iron-bro/contracts/mcp';
 import styles from '../reviews.module.css';
-
-export function remainingTime(expiresAt: string, now: number): string {
-    const seconds = Math.max(0, Math.ceil((Date.parse(expiresAt) - now) / 1000));
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    const rest = seconds % 60;
-    return [hours, minutes, rest].map((part) => String(part).padStart(2, '0')).join(':');
-}
 
 /** Informational countdown only. The server re-evaluates every capability and mutation. */
 export function AccessStatus({ access }: { access: ContributionEntitlement_Output }) {
     const router = useRouter();
     const [now, setNow] = useState<number | null>(null);
-    const [requestedRefresh, setRequestedRefresh] = useState(false);
+    const requestedRefresh = useRef(false);
     const restricted = access.tier === 'ainakin-slopwalker';
     const expired = restricted && now !== null && access.restrictionExpiresAt !== null &&
         Date.parse(access.restrictionExpiresAt) <= now;
 
     useEffect(() => {
         const tick = () => setNow(Date.now());
-        tick();
         const timer = window.setInterval(tick, 1000);
         const checkVisibility = () => {
             if (document.visibilityState === 'visible') router.refresh();
@@ -37,11 +29,11 @@ export function AccessStatus({ access }: { access: ContributionEntitlement_Outpu
     }, [router]);
 
     useEffect(() => {
-        if (expired && !requestedRefresh) {
-            setRequestedRefresh(true);
+        if (expired && !requestedRefresh.current) {
+            requestedRefresh.current = true;
             router.refresh();
         }
-    }, [expired, requestedRefresh, router]);
+    }, [expired, router]);
 
     const advanced = [
         ['review:create-distributed', 'Distributed agent reviews'],
