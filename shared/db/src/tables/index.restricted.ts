@@ -5,6 +5,7 @@ export { Books_Table } from './book.table';
 export { SignalSetStatistics_Table } from './signalSetStatistics.table';
 export { SignalProposals_Table } from './signalProposal.table';
 export { ReviewSessions_Table } from './reviewSession.table';
+export { ReviewSessionSignals_Table } from './reviewSessionSignal.table';
 export { SignalDeliveries_Table } from './signalDelivery.table';
 export { ReviewProfiles_Table } from './reviewProfile.table';
 export { ReviewChecks_Table } from './reviewCheck.table';

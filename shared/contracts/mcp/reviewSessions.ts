@@ -1,9 +1,13 @@
 import { z } from 'zod';
 import { AppliedThresholds_Schema } from './thresholds';
+import { ReviewBatchSize_Schema } from './reviewBatchSize';
+import { McpSignal_Schema } from './common';
 import { McpSignalQuery_Schema, McpSignalDelivery_Schema, McpIdempotencyKey_Schema } from './common';
 
 export const GetReviewSignals_Input_Schema = McpSignalQuery_Schema.safeExtend({
     idempotencyKey: McpIdempotencyKey_Schema,
+    batchSize: ReviewBatchSize_Schema.optional().describe('Fixed signals per delivery; defaults to 10 when creating a review. Ignored on continuation; frozen session value is authoritative.'),
+    selectionLimit: z.number().int().positive().max(20000).optional().describe('Optional cap on the entire frozen selection, not a batch size. Only used when creating a review.'),
     reviewSessionId: z
         .union([z.literal('new'), z.uuid()])
         .describe(
@@ -12,6 +16,7 @@ export const GetReviewSignals_Input_Schema = McpSignalQuery_Schema.safeExtend({
 }).describe('Get a delivery within a durable Free or Premium review, subject to the standard Free reporting rule.');
 
 export const GetReviewSignals_Output_Schema = McpSignalDelivery_Schema.safeExtend({
+    signals: z.array(McpSignal_Schema).max(50).describe('One actual delivery of up to the frozen review batchSize, not the entire selection.'),
     thresholds: AppliedThresholds_Schema.optional().describe(
         'Present for verified Premium review batches; never for Free.',
     ),
