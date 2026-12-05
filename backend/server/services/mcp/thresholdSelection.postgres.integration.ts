@@ -128,6 +128,8 @@ test('SQL comparisons honor all operators, signed scores and AND ranges', async 
     assert.equal(await matches(id, [score('rating', 'eq', -0.5)]), true);
     assert.equal(await matches(id, [score('rating', 'neq', -0.5)]), false);
     assert.equal(await matches(id, [score('rating', 'gte', -0.49)]), false);
+    assert.equal(await matches(id, [score('weight', 'eq', -1)]), true);
+    assert.equal(await matches(id, [score('performanceScore', 'lte', -0.5)]), true);
     for (const [op, bound, want] of [
         ['lt', 2, true],
         ['lte', 1, true],
