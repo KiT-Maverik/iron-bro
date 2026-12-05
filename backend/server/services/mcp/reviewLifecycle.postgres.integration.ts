@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
-import { and, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import {
     ContributionRestrictions_Table, ReviewChecks_Table, ReviewSessions_Table,
-    SignalDeliveries_Table, SignalStatistics_Table, Signals_Table, Users_Table,
+    SignalDeliveries_Table, Signals_Table, Users_Table,
 } from '@iron-bro/db/restricted';
 import { closeDatabaseConnection, db } from '../../lib/postgres.js';
 import { createFrozenReviewSelection, issueFrozenReviewBatch } from './frozenReviewSelection.service.js';
