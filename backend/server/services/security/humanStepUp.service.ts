@@ -11,7 +11,7 @@ import { McpHttpError } from '../mcp/mcp.errors.js';
  * OIDC identity assertion from a trusted issuer, bound to this exact action.
  * These signed nonce challenges contain only opaque hashes; no PII or findings.
  */
-export type StepUpAction = 'security-grant' | 'identity-create' | 'identity-update';
+export type StepUpAction = 'security-grant' | 'identity-create' | 'identity-update' | 'identity-read';
 export interface StepUpContext {
     userId: string;
     sessionBearer: string;

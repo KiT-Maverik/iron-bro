@@ -35,6 +35,10 @@ const stepUpChallengeRequest = z.discriminatedUnion('action', [
         payload: grantRequest,
     }).strict(),
     z.object({
+        action: z.literal('identity-read'),
+        payload: z.object({}).strict(),
+    }).strict(),
+    z.object({
         action: z.literal('identity-create'),
         payload: WebReporterProfile_CreateRequest_Schema,
     }).strict(),

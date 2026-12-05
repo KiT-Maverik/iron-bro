@@ -191,7 +191,20 @@ webReviewsRouter.delete(
 // Human-only reporter identity endpoints. Never mount on /api/user or MCP auth.
 webReviewsRouter.get(
     '/api/web/reporter-profile',
-    endpoint(WebReporterProfile_GetResponse_Schema, async (req) => getOwnReporterProfileWeb(auth(req))),
+    endpoint(WebReporterProfile_GetResponse_Schema, async (req) => {
+        const proof = req.get('x-ironbro-human-stepup') || undefined;
+        if (proof) {
+            await requireHumanStepUp(proof, {
+                userId: auth(req),
+                sessionBearer: (req.get('authorization') ?? '').replace(/^Bearer /, ''),
+                action: 'identity-read',
+                payload: {},
+                identityVersion: await currentIdentityVersion(auth(req)),
+            });
+        }
+        // MCP-derived web sessions may see existence/consent flags, never names.
+        return getOwnReporterProfileWeb(auth(req), Boolean(proof));
+    }),
 );
 webReviewsRouter.post(
     '/api/web/reporter-profile',
