@@ -28,3 +28,5 @@ export { ReviewWebLoginCodes_Table, ReviewWebSessions_Table } from './reviewWebA
 export { SignalCategoryCounters_Table } from './signalCategoryCounter.table';
 
 export { PlatformFeedback_Table } from './platformFeedback.table';
+
+export { signalSetScoreAverages } from '../scoring/signalSetScoreAverages.js';

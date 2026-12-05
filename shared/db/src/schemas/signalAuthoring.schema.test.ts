@@ -58,6 +58,9 @@ describe('signal and proposal creation contracts', () => {
             { id: '00000000-0000-4000-8000-000000000001' },
             { index: 1 },
             { code: 'ARC-001' },
+            { weight: 500 },
+            { rating: 4.5 },
+            { performanceScore: 22.5 },
             { category: 'architecture' },
         ]) {
             assert.equal(
