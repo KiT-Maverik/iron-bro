@@ -55,8 +55,18 @@ export async function listReviewProfileSignals(
             effective.architectureStyles?.length ||
             Object.values(effective.projectContext ?? {}).some((value) => Array.isArray(value) && value.length),
         );
-        if (!effective.signalId && !effective.category && !effective.area && !effective.setId && !(savedProfile && hasStackFilters))
-            throw new McpHttpError(400, 'FILTER_REQUIRED', 'Choose signalId, category, area, setId or a profile with stack filters');
+        if (
+            !effective.signalId &&
+            !effective.category &&
+            !effective.area &&
+            !effective.setId &&
+            !(savedProfile && hasStackFilters)
+        )
+            throw new McpHttpError(
+                400,
+                'FILTER_REQUIRED',
+                'Choose signalId, category, area, setId or a profile with stack filters',
+            );
 
         let privateSetId: string | null = null;
         if (effective.setId) {
@@ -71,7 +81,12 @@ export async function listReviewProfileSignals(
                 const [privateSet] = await tx
                     .select({ id: PrivateSignalSets_Table.id })
                     .from(PrivateSignalSets_Table)
-                    .where(and(eq(PrivateSignalSets_Table.id, effective.setId), eq(PrivateSignalSets_Table.userId, userId)))
+                    .where(
+                        and(
+                            eq(PrivateSignalSets_Table.id, effective.setId),
+                            eq(PrivateSignalSets_Table.userId, userId),
+                        ),
+                    )
                     .limit(1);
                 if (!privateSet) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
                 await verifyPremium();
@@ -106,7 +121,10 @@ export async function listReviewProfileSignals(
             ...buildSignalPredicates(effective, privateSetId),
             ...buildThresholdPredicates(thresholds?.rules ?? []),
         ];
-        const [totals] = await tx.select({ totalMatches: count() }).from(Signals_Table).where(and(...predicates));
+        const [totals] = await tx
+            .select({ totalMatches: count() })
+            .from(Signals_Table)
+            .where(and(...predicates));
         const rows = await tx
             .select(signalSummaryProjection)
             .from(Signals_Table)
@@ -114,8 +132,10 @@ export async function listReviewProfileSignals(
                 and(
                     ...predicates,
                     ...(after
-                        ? [sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
-                             > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`]
+                        ? [
+                              sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
+                             > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`,
+                          ]
                         : []),
                 ),
             )
