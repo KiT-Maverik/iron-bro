@@ -2,11 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { eq } from 'drizzle-orm';
-import {
-    ContributionRestrictions_Table,
-    Subscriptions_Table,
-    Users_Table,
-} from '@iron-bro/db/restricted';
+import { ContributionRestrictions_Table, Subscriptions_Table, Users_Table } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
 import {
     applyAcceptedReportContribution,
@@ -71,10 +67,7 @@ test('first withheld warning and transport replay write NOTHING; accepted guarde
     // alone must never modify any account state on first attempt/replay.
     assert.equal((await getContributionEntitlement(owner)).restrictionExpiresAt, null);
     await db.transaction(async (tx) => {
-        assert.equal(
-            await applyAcceptedReportContribution(tx, owner, new Date(), report()),
-            false,
-        );
+        assert.equal(await applyAcceptedReportContribution(tx, owner, new Date(), report()), false);
         const protectedSecurity = {
             checks: [{
                 signalId: 'security',
@@ -129,7 +122,7 @@ test('accepted projectContext-only withheld triggers one atomic 24h restriction;
     assert.equal(boundary.capabilities['review:create-distributed'], true);
 });
 
-test('accepted report retry does not extend expiry; later independent event does; old retry cannot reduce', async () => {
+test('accepted report retries never extend expiry; independent events do', async () => {
     const first = new Date();
     const later = new Date(first.getTime() + 3_600_000);
     const original = await db.transaction((tx) => imposeAcceptedContributionRestriction(tx, owner, first));
@@ -195,7 +188,8 @@ test('protected result mixed with ordinary metadata is NOT blanket exempt', asyn
 });
 
 test('expired rows can be cleared safely but expiry is enforced without cleanup', async () => {
-    await db.update(ContributionRestrictions_Table)
+    await db
+        .update(ContributionRestrictions_Table)
         .set({ expiresAt: new Date(Date.now() - 1000) })
         .where(eq(ContributionRestrictions_Table.userId, owner));
     assert.equal((await getContributionEntitlement(owner)).tier, 'the-high-ground');
