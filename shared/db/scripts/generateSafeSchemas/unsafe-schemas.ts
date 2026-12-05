@@ -8,6 +8,7 @@ import {
     SignalDeliveries_Table,
     ReviewProfiles_Table,
     ThresholdPolicies_Table,
+    ContributionRestrictions_Table,
     ThresholdRules_Table,
     ReviewCiTokens_Table,
     ReviewWebLoginCodes_Table,
@@ -97,3 +98,5 @@ export const PlatformFeedback_Schemas = fromTable('PlatformFeedback', PlatformFe
 
 export const ThresholdPolicy_Schemas = fromTable('ThresholdPolicy', ThresholdPolicies_Table);
 export const ThresholdRule_Schemas = fromTable('ThresholdRule', ThresholdRules_Table);
+
+export const ContributionRestriction_Schemas = fromTable('ContributionRestriction', ContributionRestrictions_Table);
