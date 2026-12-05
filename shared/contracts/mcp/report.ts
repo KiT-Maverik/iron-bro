@@ -33,6 +33,9 @@ export const ReportCheck_Schema = z
         signalFeedback: ReviewReportItem_Schema.shape.signalFeedback.describe(
             'REQUIRED independent assessment of the SIGNAL DOCUMENT (not the code finding): ok, incorrect, incorrect-classification, incomplete, unclear, duplicate, ai-slop, not-evaluated (not assessed), or withheld (no disclosure). Never invent an opinion.',
         ),
+        modelProvenance: ReviewReportItem_Schema.shape.modelProvenance.describe(
+            'OPTIONAL evidence-bearing provenance of THIS checked signal, not the whole repository. reviewingModel is the model actually inspecting the code; generatingModel is the original code generator; fixingModel requires a confirmed fix. Use a public model name with evidence (api-metadata, repository-metadata, owner-attested or agent-attested). These are submitted claims, NOT server-verified identities. codeOrigin may be human, ai, mixed or unknown; omit unknown model identities and never infer the generator from the reviewing agent or agentEnvironments. Never send private deployment identifiers. No withheld sentinel exists for optional provenance.',
+        ),
         signalFeedbackNote: ReviewReportItem_Schema.shape.signalFeedbackNote.describe(
             'Optional private explanation (max 2000 characters) supporting signalFeedback. Must not contain code, secrets, repository paths or identifying information. Omit if no useful explanation is available.',
         ),
@@ -44,12 +47,9 @@ export const ReportCheck_Schema = z
 
 export const Report_Input_Schema = z
     .object({
-        idempotencyKey: z
-            .uuid()
-            .optional()
-            .describe(
-                'Stable transport-retry UUID. Required whenever new ordinary withheld values are proposed; repeat with a NEW UUID only after explaining the warning to the human.',
-            ),
+        idempotencyKey: z.uuid().optional().describe(
+            'Stable request retry key, mandatory for newly proposed ordinary withheld values. Use a new key only after explaining a warning to the owner.',
+        ),
         requestId: ReviewReport_Schema.shape.requestId.describe(
             'UUID from a previous signal delivery that belongs to the authenticated user; never invent it.',
         ),
@@ -64,7 +64,7 @@ export const Report_Input_Schema = z
     })
     .strict()
     .describe(
-        'Report any subset of issued checks (including zero for a technology-context-only call), with all six technology facets on EVERY call. Every submitted check has explicit signalFeedback; owner notes and feedback notes are optional. Withheld follows server warning semantics. Never send code, private project identifiers, secrets, personal information or internal tool names. Obtain consent; never invent findings. Retries are idempotent.',
+        'Report any subset of issued checks (including zero for a technology-context-only call), with all six technology facets on EVERY call. Every submitted check has explicit signalFeedback; owner notes, feedback notes and per-check model provenance are optional. Withheld follows server warning semantics. Never send code, private project identifiers, secrets, personal information or internal tool names. Obtain consent; never invent findings. Retries are idempotent.',
     );
 
 /** Canonical runtime validator enforcing DB-authored report cross-field rules. */
