@@ -1,19 +1,26 @@
 import { and, eq, gt, inArray } from 'drizzle-orm';
+import { Signals_Table, Subscriptions_Table } from '@iron-bro/db/restricted';
 import {
-    Signals_Table, Subscriptions_Table,
-} from '@iron-bro/db/restricted';
-import {
-    StartReview_Output_Schema, NextBatch_Output_Schema,
-    GetCurrentReviewSession_Output_Schema, GetPendingSignals_Output_Schema,
+    StartReview_Output_Schema,
+    NextBatch_Output_Schema,
+    GetCurrentReviewSession_Output_Schema,
+    GetPendingSignals_Output_Schema,
     ReviewProgress_Schema,
 } from '@iron-bro/contracts/mcp';
-import type { StartReview_Input, NextBatch_Input, GetPendingSignals_Input, CloseReview_Input } from '@iron-bro/contracts/mcp';
+import type {
+    StartReview_Input,
+    NextBatch_Input,
+    GetPendingSignals_Input,
+    CloseReview_Input,
+} from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { projection } from './mcp.service.js';
 import { projectSignalNested } from '../signals/signal.projection.js';
 import { startReviewLifecycle, issueFrozenReviewBatch } from './frozenReviewSelection.service.js';
 import {
-    getCurrentReviewAssignmentProgress, getPendingAssignmentChecks, getReviewAssignmentProgress,
+    getCurrentReviewAssignmentProgress,
+    getPendingAssignmentChecks,
+    getReviewAssignmentProgress,
 } from './reviewAssignments.service.js';
 import { closeReviewSession } from './reviewSession.service.js';
 import { McpHttpError } from './mcp.errors.js';
