@@ -17,6 +17,7 @@ export * from './generated/user.schema';
 export * from './generated/signalProposal.schema';
 export * from './generated/subscription.schema';
 export * from './reviewReport.schema';
+export * from './modelProvenance.schema';
 export { containsLikelyPrivateContent } from './disclosureSafety';
 export {
     SignalAttribution_Schema,
