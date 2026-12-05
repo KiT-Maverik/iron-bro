@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { eq, inArray } from 'drizzle-orm';
-import { ReporterProfiles_Table, Signals_Table, Users_Table } from '@iron-bro/db/restricted';
+import { ReporterProfiles_Table, Signals_Table, Users_Table, SignalDeliveries_Table, ReviewSessions_Table } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
 import { getPublishedSignal } from '../signals/signal.service.js';
 import { deliverFreeSignals } from '../mcp/mcp.service.js';
@@ -32,8 +32,14 @@ before(async () => {
 });
 
 after(async () => {
-    // Deleting the delivery-owning users cascades review checks before signal cleanup.
-    if (issuedReaderIds.length) await db.delete(Users_Table).where(inArray(Users_Table.id, issuedReaderIds));
+    // Review history and deliveries explicitly RESTRICT owner deletion to avoid accidental loss.
+    // The disposable test owns these rows: remove checks via delivery CASCADE, then sessions,
+    // then the test-only accounts, then the published signal.
+    if (issuedReaderIds.length) {
+        await db.delete(SignalDeliveries_Table).where(inArray(SignalDeliveries_Table.userId, issuedReaderIds));
+        await db.delete(ReviewSessions_Table).where(inArray(ReviewSessions_Table.userId, issuedReaderIds));
+        await db.delete(Users_Table).where(inArray(Users_Table.id, issuedReaderIds));
+    }
     if (signalId) await db.delete(Signals_Table).where(eq(Signals_Table.id, signalId));
     if (ownerId) await db.delete(Users_Table).where(eq(Users_Table.id, ownerId));
     await closeDatabaseConnection();
