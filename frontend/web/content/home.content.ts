@@ -397,11 +397,11 @@ export const homePageContent = {
         exposition: 'But there are stories of an Iron Bro who mastered powers far beyond ordinary code review...',
         introduction: 'They say he could...',
         featuredIds: [
-            'custom-signal-thresholds',
+            'remain-unseen',
             'remember-every-project',
             'exploratory-review',
             'private-signal-arsenal',
-            'private-review-history',
+            'custom-signal-thresholds',
             'ci-review-results',
         ],
         questionAtEnd: 'Is it possible to learn this power?',
