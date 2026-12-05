@@ -1538,3 +1538,51 @@ main > .section:last-child {
         justify-self: auto;
     }
 }
+
+/* Iron Bro 2.0: editorial story, followed immediately by real High Ground use cases. */
+.storySection {
+    padding: 88px 0 32px;
+    background: #0b1216;
+}
+.storyLines {
+    display: grid;
+    gap: 11px;
+    max-width: 760px;
+    margin-inline: auto;
+    text-align: left;
+}
+.storyLines p {
+    margin: 0;
+    padding: 0 0 11px 18px;
+    border-left: 2px solid #527552;
+    color: #c6d4ca;
+    font-size: 15px;
+    line-height: 1.7;
+}
+.storyPunchline {
+    margin: 32px auto 0 !important;
+    color: #c2fa89 !important;
+    font-weight: 800;
+    font-size: clamp(20px, 3vw, 32px) !important;
+}
+.highGroundSection {
+    padding: 30px 0 85px;
+    background: #0b1216;
+    border-bottom: 1px solid var(--border);
+    scroll-margin-top: 20px;
+}
+.flagshipCard {
+    grid-column: 1 / -1;
+    border-color: #8bb86c;
+    background: linear-gradient(140deg, #172d23, #13221d);
+}
+.flagshipCard .legendCardHeading h3 {
+    font-size: clamp(22px, 3vw, 32px);
+}
+@media (max-width: 800px) {
+    .storySection { padding-top: 52px; }
+    .highGroundSection { padding-bottom: 56px; }
+    .flagshipCard { grid-column: auto; }
+    .legendCardHeading { align-items: flex-start; flex-wrap: wrap; }
+    .legendBadge { white-space: normal; }
+}
