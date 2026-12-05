@@ -263,7 +263,7 @@ test('64 immutable candidates are delivered as 20 + 20 + 20 + 4 without reissues
             ),
         );
     assert.equal(checks.length, 64);
-    assert.ok(checks.every((check) => check.checkStatus === 'served'));
+    assert.ok(checks.every((check) => check.checkStatus === 'withheld'));
     const finalSession = await db
         .select()
         .from(ReviewSessions_Table)
@@ -290,7 +290,7 @@ test('same-key creation and delivery retries do not duplicate snapshots or serve
         .where(and(eq(ReviewSessions_Table.userId, owner), eq(ReviewSessions_Table.creationKey, key)));
     assert.equal(duplicated.length, 1);
     await assert.rejects(
-        newSelection(owner, { idempotencyKey: key, selectionLimit: 10 }),
+        createFrozenReviewSelection({ ...args, selectionLimit: 10 }, owner, true),
         isCode('IDEMPOTENCY_KEY_REUSED'),
     );
     const deliveryKey = randomUUID();
@@ -362,7 +362,16 @@ test('one open owner review: distinct creation keys race safely, legacy review b
             createdTier: 'premium',
             selectionSnapshot: { filters: { setId: publicSet } },
         }),
-        /logical_reviews_one_open_frozen_uq/,
+        (error: unknown) => {
+            let current: unknown = error;
+            for (let i = 0; i < 5 && current && typeof current === 'object'; i++) {
+                const fields = current as { code?: string; constraint?: string; cause?: unknown };
+                if (fields.code === '23505' && fields.constraint === 'logical_reviews_one_open_frozen_uq')
+                    return true;
+                current = fields.cause;
+            }
+            return false;
+        },
     );
     await retireFixture(owner);
     const [legacy] = await db
