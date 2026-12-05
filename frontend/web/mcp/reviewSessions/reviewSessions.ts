@@ -6,7 +6,7 @@ import type {
 import type { McpServer } from '@modelcontextprotocol/server';
 import { mcpToolFailure, mcpToolSuccess, requireMcpApiContext, type McpInvocationContext } from '../toolTransport';
 
-const invoke = async <T>(action: () => Promise<T>) => {
+const invoke = async <T extends Record<string, unknown>>(action: () => Promise<T>) => {
     try { return mcpToolSuccess(await action()); }
     catch (error) { return mcpToolFailure(error); }
 };
