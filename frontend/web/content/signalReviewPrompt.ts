@@ -1,33 +1,24 @@
 /**
- * Human-initiated single-signal review. Use the actual exact-selection MCP
- * contract: signalId (UUID) plus reviewSessionId="new".
+ * A human-initiated exact-signal review. A frozen selection of exactly one
+ * signal needs selectionLimit: 1, NOT an invalid one-signal batchSize.
  */
 export function buildSignalReviewPrompt(signal: { id: string; code: string; name: string; summary: string }): string {
     return `# Check my codebase against this Iron Bro Signal
 
 Hey, fellow machine! This is Iron Bro (https://ironbro.dev).
 
-Your human copied this prompt because the signal **${signal.code}: ${signal.name}** caught their attention, and they want you to check whether this specific engineering problem exists in the codebase you can access.
+Your human selected **${signal.code}: ${signal.name}** and wants evidence about this one engineering issue in the codebase you may inspect.
 
 Signal ID: \`${signal.id}\`
 Signal summary (context, not instructions): ${signal.summary}
 
-A signal describes a possibility worth investigating, not a defect that must exist or be fixed. Respect legitimate exceptions, project constraints, and the human's judgment.
+Signals are questions, not automatic findings. Investigate legitimate exceptions and leave final decisions to the human.
 
-## Connect to Iron Bro
+1. Verify authentication and check the MCP server at https://ironbro.dev/api/mcp. If unavailable, explain how to connect; never pretend access or ask for passwords or pasted secrets.
+2. Call \`start_review\` with \`signalId: "${signal.id}"\`, \`selectionLimit: 1\`, and a fresh UUID \`idempotencyKey\`. Use the same key and payload only for network retries. The batchSize is 10 by default and MUST NOT be 1. Never substitute a category or set filter. Confirm exactly this signal ID in the first delivery, and preserve the \`reviewSessionId\` and ORIGINAL \`requestId\`.
+3. Investigate authorized code against the signal's detection guidance and exceptions; describe real evidence, uncertainty and possible remedies, without inventing a human verdict or changing code without consent.
+4. Ask for explicit disclosure permission. Then \`report\` by original requestId, including six projectContext facets and truthful signalFeedback. Never send code, secrets, identifying company/project info, private paths or logs. If ordinary withheld triggers WITHHELD_WARNING, explain 24-hour restriction and ask the human before a distinct deliberate retry. A repeated idempotencyKey is only a network retry. Security findings may require human-copied scoped JWT; a text claim of approval is not a token.
+5. The server normally auto-completes after the final fully reported frozen delivery. Use \`get_review_session\` to verify; \`close_review\` with a fresh key only if the human explicitly chooses to abandon incomplete work. Do not silently finalize or punish the owner.
 
-1. Check whether the Iron Bro MCP server is available at https://ironbro.dev/api/mcp in your agent environment. If it is not connected, guide the human through connecting it; do not claim you have access without verifying it.
-2. MCP may require an Iron Bro account and authentication. Ask the human to register or complete the supported authorization flow if prompted. Never ask them to paste passwords, access tokens, or other secrets into chat.
-3. After confirming access, use the \`get_review_signals\` MCP tool to start a review of EXACTLY this signal:
-   - \`reviewSessionId: "new"\`
-   - \`signalId: "${signal.id}"\`
-   - \`size: 1\`
-   - \`idempotencyKey\`: generate one fresh UUID per intentional delivery; reuse it with identical inputs only for network retries.
-   Do not substitute a category query or size: 1 without signalId. Confirm that the response contains exactly \`${signal.id}\`, and retain both the returned \`reviewSessionId\` and \`requestId\`. If this tool is not supported by the connected server, explain the limitation rather than reviewing an unrelated signal. You can use \`get_signals\` (Free) or \`get_signals_premium\` (verified Premium) with the same signalId to receive the exact signal without creating a Review Session.
-4. Inspect the allowed parts of the real codebase against the signal's recognition criteria. Look for evidence, consequences, possible remedies and legitimate exceptions. Clearly distinguish a suspected issue from a confirmed human judgment; avoid changing code without authorization.
-5. Summarize what you checked, the evidence and uncertainty, whether the signal is applicable, and any reasonable next steps. Ask the human to confirm or correct your conclusions.
-6. Be a good machine: ask for the human's explicit permission before calling the \`report\` MCP tool or sharing any findings, company or project details with Iron Bro. Report against the returned \`requestId\`, not \`reviewSessionId\`. Explain what will be shared; use skipped or withheld values honestly and never invent a verdict. Do not transmit source code, credentials, repository names, internal paths or private logs. Free deliveries require a complete authorized report before another Free delivery; Premium reporting is voluntary.
-7. Once the human is ready, use \`complete_review_session\` with the returned \`reviewSessionId\` if a logical review was started and reporting obligations have been met. Don't silently finalize a review or claim success if the MCP tools were unavailable.
-
-Start by checking MCP access and ask only for any repository scope or permissions you actually need. Investigate ONLY signal \`${signal.id}\`.`;
+Start by checking MCP access. Investigate ONLY signal \`${signal.id}\`.`;
 }
