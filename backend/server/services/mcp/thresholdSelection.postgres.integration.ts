@@ -88,7 +88,7 @@ before(async () => {
                 source: 'human' as const,
                 category: 'ARC' as const,
                 areas: ['backend' as const],
-            languages: [index === 0 ? 'javascript' : index === 1 ? 'typescript' : 'python'],
+                languages: [index === 0 ? 'javascript' : index === 1 ? 'typescript' : 'python'],
                 problem: 'Test problem',
                 consequences: 'Test consequence',
                 detection: 'Test detection',
