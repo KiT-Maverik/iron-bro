@@ -21,5 +21,5 @@ export function containsLikelyPrivateContent(value: string, kind: 'technology' |
         /(?:\x60{3}|<\/?[a-z][^>]*>|[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069])/i,
         /\b(?:import|export|function|class|const|let|var|SELECT|INSERT|UPDATE)\b[^\n]{0,80}[{;=]/i,
         /[A-Za-z0-9_-]{48,}/,
-    ].some((pattern) => typeof pattern === 'boolean' ? pattern : pattern.test(value));
+    ].some((pattern) => (typeof pattern === 'boolean' ? pattern : pattern.test(value)));
 }

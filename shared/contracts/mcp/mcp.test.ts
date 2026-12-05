@@ -350,7 +350,7 @@ describe('MCP contract tools', () => {
             assert.equal(schema.safeParse({ ...base, projectContext: null }).success, false);
             const { projectContext: _context, ...withoutContext } = base;
             const { signalFeedback: _feedback, ...withoutFeedback } = check;
-                        assert.equal(schema.safeParse(withoutContext).success, false);
+            assert.equal(schema.safeParse(withoutContext).success, false);
             assert.equal(schema.safeParse({ ...base, checks: [withoutFeedback] }).success, false);
             for (const key of Object.keys(context)) {
                 const incomplete = { ...context } as Record<string, unknown>;

@@ -53,16 +53,28 @@ export const ReviewReportItem_Schema = z
         finding: z.enum(reviewCheckConstraints.finding.enum),
         userVerdict: z.enum(reviewCheckConstraints.userVerdict.enum),
         fixStatus: z.enum(reviewCheckConstraints.fixStatus.enum),
-        userNote: z.string().trim().min(reviewCheckConstraints.userNote.minLength)
+        userNote: z
+            .string()
+            .trim()
+            .min(reviewCheckConstraints.userNote.minLength)
             .max(reviewCheckConstraints.userNote.maxLength)
-            .refine((value) => !containsLikelyPrivateContent(value) && !/^(skipped|withheld)$/i.test(value),
-                'Omit the optional note instead of disclosing private content or placeholders').optional(),
+            .refine(
+                (value) => !containsLikelyPrivateContent(value) && !/^(skipped|withheld)$/i.test(value),
+                'Omit the optional note instead of disclosing private content or placeholders',
+            )
+            .optional(),
         /** Explicit signal-document assessment independent of code findings. */
         signalFeedback: z.enum(reviewCheckConstraints.signalFeedback.enum),
-        signalFeedbackNote: z.string().trim().min(reviewCheckConstraints.signalFeedbackNote.minLength)
+        signalFeedbackNote: z
+            .string()
+            .trim()
+            .min(reviewCheckConstraints.signalFeedbackNote.minLength)
             .max(reviewCheckConstraints.signalFeedbackNote.maxLength)
-            .refine((value) => !containsLikelyPrivateContent(value) && !/^(skipped|withheld)$/i.test(value),
-                'Omit the optional explanation instead of disclosing private content').optional(),
+            .refine(
+                (value) => !containsLikelyPrivateContent(value) && !/^(skipped|withheld)$/i.test(value),
+                'Omit the optional explanation instead of disclosing private content',
+            )
+            .optional(),
     })
     .strict()
     .superRefine((item, context) => {

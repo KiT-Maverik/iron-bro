@@ -638,14 +638,8 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
     const firstRetry = await saveReport(initial, paidUser);
     assert.equal(firstRetry.isReported, true);
     const [a, b] = await Promise.all([
-        saveReport(
-            { requestId: next.requestId, checks: [cases[1]!], projectContext: context },
-            paidUser,
-        ),
-        saveReport(
-            { requestId: next.requestId, checks: [cases[1]!], projectContext: context },
-            paidUser,
-        ),
+        saveReport({ requestId: next.requestId, checks: [cases[1]!], projectContext: context }, paidUser),
+        saveReport({ requestId: next.requestId, checks: [cases[1]!], projectContext: context }, paidUser),
     ]);
     assert.equal(a.isReported, true);
     assert.equal(b.isReported, true);

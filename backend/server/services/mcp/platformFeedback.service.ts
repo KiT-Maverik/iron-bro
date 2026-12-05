@@ -21,7 +21,11 @@ export async function submitPlatformFeedback(raw: unknown, userId: string): Prom
         throw new McpHttpError(400, 'SENSITIVE_CONTENT', 'Remove credentials or private keys before sending feedback');
     }
     if (containsLikelyPrivateContent(message)) {
-        throw new McpHttpError(400, 'SENSITIVE_CONTENT', 'Remove private identifiers, URLs, paths and code before submitting feedback');
+        throw new McpHttpError(
+            400,
+            'SENSITIVE_CONTENT',
+            'Remove private identifiers, URLs, paths and code before submitting feedback',
+        );
     }
     const messageHash = platformFeedbackHash(input.type, message);
     const now = Date.now();
