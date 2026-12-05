@@ -133,6 +133,8 @@ jobs:
         steps:
             - name: Checkout
               uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
             - name: Set up Node.js
               uses: actions/setup-node@v7
               with:
@@ -152,3 +154,7 @@ jobs:
               run: npm run -w @iron-bro/db db:verify
             - name: Verify real-DB review lifecycle, concurrency and entitlements
               run: npm run -w @iron-bro/server test:postgres
+
+            - name: Smoke-test additive threshold migration from populated legacy database
+              if: contains(github.event.pull_request.body, '<!-- ci:threshold-migration-smoke -->')
+              run: bash scripts/ci/test-thresholds-upgrade.sh
