@@ -6,6 +6,8 @@ import type { ThresholdRule } from '@iron-bro/contracts/mcp';
 import {
     SignalSets_Table,
     SignalSetMembers_Table,
+    PrivateSignalSets_Table,
+    PrivateSignalSetMembers_Table,
     SignalStatistics_Table,
     Signals_Table,
     Subscriptions_Table,
@@ -20,6 +22,7 @@ import {
 } from './mcp.service.js';
 import { listReviewProfileSignals } from '../signals/reviewProfileSignals.service.js';
 import { getThresholds, setThresholds } from './threshold.service.js';
+import { saveReviewProfile } from './reviewProfile.service.js';
 import { buildThresholdPredicates } from './thresholdSelection.js';
 import { McpHttpError } from './mcp.errors.js';
 
@@ -85,6 +88,7 @@ before(async () => {
                 source: 'human' as const,
                 category: 'ARC' as const,
                 areas: ['backend' as const],
+            languages: [index === 0 ? 'javascript' : index === 1 ? 'typescript' : 'python'],
                 problem: 'Test problem',
                 consequences: 'Test consequence',
                 detection: 'Test detection',
@@ -155,6 +159,57 @@ test('Premium issuance, review, sampling and search use eligible universe; Free 
     assert.deepEqual(await getThresholds({}, owner), { revision: 0, rules: [] });
     await setThresholds({ expectedRevision: 0, rules: [score('rating', 'gte', 1)] }, owner);
     await setThresholds({ expectedRevision: 0, rules: [score('rating', 'lte', 0)] }, another);
+    // Private-set membership and owner authorization remain intact before
+    // intersecting the saved signal rules. The set itself is never modified.
+    const [privateSet] = await db
+        .insert(PrivateSignalSets_Table)
+        .values({ userId: owner, name: 'Owner threshold private fixture' })
+        .returning({ id: PrivateSignalSets_Table.id });
+    assert.ok(privateSet);
+    await db.insert(PrivateSignalSetMembers_Table).values([
+        { setId: privateSet.id, signalId: ids[0]! },
+        { setId: privateSet.id, signalId: ids[1]! },
+    ]);
+    const privateDelivery = await deliverPremiumSignals(
+        { idempotencyKey: randomUUID(), setId: privateSet.id, size: 10 },
+        owner,
+    );
+    assert.equal(privateDelivery.pagination.totalMatches, 1);
+    assert.equal(privateDelivery.signals[0]?.id, ids[1]);
+    await assert.rejects(
+        deliverPremiumSignals({ idempotencyKey: randomUUID(), setId: privateSet.id }, another),
+        (e: unknown) => e instanceof McpHttpError && e.code === 'SIGNAL_SET_NOT_FOUND',
+    );
+
+    // An authorized Review Profile remains the source of stack defaults.
+    // Explicit matching arrays XOR-toggle them off; threshold rules still apply.
+    const profile = await saveReviewProfile(
+        {
+            name: 'Threshold selection profile',
+            config: { setId, projectContext: { languages: ['typescript'] } },
+        },
+        owner,
+    );
+    const inherited = await deliverPremiumSignals(
+        { idempotencyKey: randomUUID(), reviewProfileId: profile.profile.id, size: 10 },
+        owner,
+    );
+    assert.equal(inherited.pagination.totalMatches, 1);
+    assert.equal(inherited.signals[0]?.id, ids[1]);
+    const xor = await deliverPremiumSignals(
+        {
+            idempotencyKey: randomUUID(),
+            reviewProfileId: profile.profile.id,
+            projectContext: { languages: ['typescript'] },
+            size: 10,
+        },
+        owner,
+    );
+    assert.equal(xor.pagination.totalMatches, 2);
+    assert.equal(xor.signals.length, 2);
+    assert.equal(xor.thresholds?.revision, 1);
+    assert.ok(xor.effectiveFilters);
+
     const firstRequest = input();
     const first = await deliverPremiumSignals(firstRequest, owner);
     assert.equal(first.thresholds?.revision, 1);
