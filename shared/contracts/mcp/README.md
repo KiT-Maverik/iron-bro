@@ -1,74 +1,43 @@
-# Iron Bro — MCP contracts
+# Iron Bro — review-first MCP protocol
 
-This directory defines the **public, agent-facing interface** for the four planned Iron Bro MCP tools. It does not implement handlers, OAuth, database queries, billing, or deployment. Older Art-era source files are intentionally left on disk for a separate cleanup, but they are **not part of the public entrypoint, TypeScript build, lint target, or supported Iron Bro API**. No compatibility shims or re-exports are maintained.
+The public MCP endpoint `/api/mcp` exposes one **review-oriented** workflow, never Free-versus-Premium issuance alternatives. Strict Zod schemas in this directory power tool registrations and authenticated internal HTTP contracts. The backend performs authoritative owner scoping, frozen selection, report gates, security-authorization checks and transaction-safe idempotency.
 
-## Package boundary
+## Review lifecycle
 
-All DB imports come exclusively from **`@iron-bro/db/safe`**, including generated Drizzle→Zod Insert/Select schemas, the named report and authoring validators, published signal schemas and table-inferred types. Never import Drizzle tables or `@iron-bro/db/restricted` into `@iron-bro/contracts`.
+| Tool | Action |
+| --- | --- |
+| `start_review` | Create a frozen review from exact signal, set, category/area, architecture, technology context, Review Profile, saved thresholds and optional sampling. |
+| `next_batch` | Issue a new batch from the frozen selection only after its assignment's previous delivery was fully reported. |
+| `report` | Submit truthful partial/full outcomes under the original `requestId`. |
+| `get_current_review_session` | Zero-argument owner-only lookup of the one open review; never returns signal contents. |
+| `get_pending_signals` | Read already-issued, unreported checks grouped by original delivery `requestId`, with no serving or statistical side effects. |
+| `get_review_session` | Read metrics/history of one owned review. |
+| `close_review` | Safely terminate a review with a first warning before deliberate unreported-work cancellation. |
 
-Do **not** copy or re-export all generated `*_Insert_Schema` / `*_Select_Schema` here. They are persistence contracts, not MCP API contracts; they may expose internal columns, defaultable fields, timestamps and ownership/moderation state. Instead, build the narrow input/output shapes from the safe DB schemas and describe each field for the agent.
+The initial `start_review` call has a **strict `batchSize` enum `10 | 20 | 30 | 40 | 50`**, default 10; this is the number in each real delivery. `selectionLimit` caps the whole selected set, and `parallelAgents` controls the number of assignments (1 sequential by default, 2–64 distributed). Exact one-signal reviews use `signalId` with `selectionLimit:1`, not batchSize=1.
 
-| Tool                  | Input                            | Successful structured output      |
-| --------------------- | -------------------------------- | --------------------------------- |
-| `get_signals`         | `GetSignals_Input_Schema`        | `GetSignals_Output_Schema`        |
-| `get_signals_premium` | `GetSignalsPremium_Input_Schema` | `GetSignalsPremium_Output_Schema` |
-| `report`              | `Report_Input_Schema`            | `Report_Output_Schema`            |
-| `add_signal`          | `AddSignal_Input_Schema`         | `AddSignal_Output_Schema`         |
+**Sequential** start issues the first batch and returns its original `requestId`. **Distributed** start returns only session/assignment handles and commands; every assigned agent calls `next_batch` for its first real delivery. The continuation API intentionally accepts **no filters, thresholds, cursor, review profile, sampling or batch size**, just review ID, optional mandatory-in-distributed assignment ID and a UUID idempotency key. A technical retry with the SAME key replays the same result and may not increment served statistics. A terminal `complete` result creates no batch.
 
-`ReportRequired_Error_Schema` documents the structured free-request error, separate from a successful `get_signals` output. Its content comes from the canonical `@iron-bro/db/safe` formatter and should be conveyed to the model in an MCP error result (`isError: true`) when a previous free delivery is unfinished.
+## Consent, reporting and recovery
 
-Retrieval tools accept a single `category`, `area`, and/or curated `setId` (at least one required), plus `size` from 1 to 10 (default 10). The server validates inputs and applies the intersection as parameterized predicates; pagination uses an opaque cursor bound to category, area, set and technology filters. There is no `exclude` filter. Category codes are a separate `SignalCategoryCode` enum, not a substitute for category slug values.
+Every report contains all six project technology facets (disclosed arrays or explicit withheld) and required outcomes for each submitted check. The `signalFeedback` evaluates the catalog signal independently of the project's code. Optional notes, code, identifying project information and private paths are not necessary and should not be transmitted.
 
-## Schema responsibilities
+Ordinary `withheld` **in any required field**, including projectContext or signalFeedback, triggers server-enforced `WITHHELD_WARNING` on the first deliberate intent. A second distinct deliberate request with unchanged warned scope can accept a **24-hour Ainakin Slopwalker** restriction. An HTTP retry with the SAME idempotencyKey always replays the original warning, not consent. Server-protected security **result withheld** is immediately permitted, but not an unrelated ordinary withheld projectContext field. Protected non-withheld security findings require a separately issued human-copied scoped signed JWT in `securityAuthorizationToken`; a statement of human approval cannot replace it. Partially accepted reports must identify persisted vs. still-blocked work.
 
-- **Tool registration schemas** carry descriptions suitable for the agent and portable MCP JSON Schema. `MCP_TOOL_DEFINITIONS` contains tool names, titles, descriptions, input/output Zod schemas and annotations. `IRON_BRO_MCP_INSTRUCTIONS` provides a reusable server-level mission statement; no redundant `rules` tool is needed.
-- **Execution validators** enforce stronger constraints that JSON Schema cannot express reliably: `Report_Validation_Schema` reuses `ReviewReport_Schema` from DB (including its custom Zod refinements); `AddSignal_Validation_Schema` reuses the strict proposal authoring contract from DB (including publication/LinkedIn checks). The handler MUST call these validators after obtaining the input and BEFORE any persistence. They are NOT substitutes for OAuth authorization, verifying delivered signal IDs, premium entitlement or database transactions.
-- **Responses** are intentionally narrow, derived from DB safe definitions, and omit internal authorization, owner IDs, secrets and raw timestamps. Subscription and user identity are server-determined, never passed by the agent.
-- **Publication/reporter attribution** must be either explicitly provided or `null` when proposing a new signal. Empty publication arrays are invalid. The public signal schema may return a consenting reporter, but a LinkedIn identifier is not independent verification.
-- **Privacy and consent**: never infer model/harness/company identity; ask the human, use `withheld` or `skipped` truthfully. Free reporting requires all served checks and six technology facets; both notes are optional and company disclosure is unsupported. Premium signals do not require reports. Avoid sending raw code, secrets or private paths.
+To resume after chat loss, call `get_current_review_session()`, then `get_pending_signals({reviewSessionId,agentAssignmentId?})`, `report` under original requestIds, and finally `next_batch`. Read-only recovery never reissues. Closing unreported issued checks returns `CLOSE_WARNING` on the first call and requires human consultation before a new deliberate call with a **different UUID**. No `forceClose` flags. Unissued assigned signals are never penalized.
 
-### Registration example (future MCP server)
+## Auxiliary tools
 
-```ts
-import {
-    MCP_TOOL_DEFINITIONS,
-    IRON_BRO_MCP_INSTRUCTIONS,
-    Report_Validation_Schema,
-    Report_Output_Schema,
-} from '@iron-bro/contracts/mcp';
+The service also supports public `get_sets` discovery; account-scoped threshold and review-profile management; private sets; review CI tokens; reporter pseudonyms; catalog contributions; and `submit_feedback` for platform feedback. These are owner-scoped and permission-gated independently of the unified review lifecycle.
 
-const reportTool = MCP_TOOL_DEFINITIONS.report;
-// Provide reportTool.title/description/inputSchema/outputSchema to the MCP SDK.
-// Use IRON_BRO_MCP_INSTRUCTIONS as server initialization instructions.
-//
-// In the actual report handler:
-// const validatedInput = Report_Validation_Schema.parse(untrustedArguments);
-// Authenticate user, validate ownership and issued signal IDs; persist checks and
-// context in one transaction; reconcile isReported and return an output validated
-// with Report_Output_Schema.parse(serverComputedResult).
-```
+## Legacy migration
 
-Tool `inputSchema` and `outputSchema` refer to Zod objects which can be converted to JSON Schema by current MCP SDKs. Tool descriptions are discoverable through `tools/list`; handlers and the SDK must still enforce execution-time validation. MCP output schemas apply to successful structured results rather than to `REPORT_REQUIRED` errors.
+Old MCP issuance tools `get_signals`, `get_signals_premium`, `get_review_signals`, `get_sampled_signals` and `complete_review_session` are no longer registered. Their old authenticated HTTP issuance routes are removed. Existing read-only public visitor catalog APIs are distinct and preserved. Old unfrozen sessions cannot be silently resumed as frozen selections: the backend returns a predictable `REVIEW_NOT_FROZEN` error and previously issued `requestId` reports remain valid.
+
+## Implementation boundaries
+
+The `@iron-bro/contracts` package imports persistence shapes **only from `@iron-bro/db/safe`**, never restricted tables. Tool-facing input/output fields have descriptions and strict JSON/Zod validation; runtime cross-field report logic uses `Report_Validation_Schema`. Authentication and user scope are established by the MCP transport and backend, never supplied in tool arguments. Never expose internal DB account IDs or permission secrets.
 
 ## Verification
 
-The focused test `mcp/mcp.test.ts` covers narrow public payloads, required nullable attribution, server-controlled fields, the report error contract and `z.toJSONSchema` conversion for all four tools. Both `@iron-bro/contracts` and `@iron-bro/contracts/mcp` now export **only Iron Bro MCP contracts**. The ordinary `app:build` and `code:check-types` commands compile just `index.ts` and `mcp/`; the old Art sources are excluded, not supported.
-
-With workspace dependencies installed and DB safe schemas generated:
-
-```sh
-npm run -w @iron-bro/db app:build
-npx tsx --test shared/contracts/mcp/mcp.test.ts
-npm run -w @iron-bro/contracts code:check-types
-npm run -w @iron-bro/contracts app:build
-```
-
-No server tool handlers or external API actions are implemented by this PR.
-
-## Opt-in reporter profile
-
-`get_reporter_profile` reads the current authenticated contributor profile; `create_reporter_profile` creates a self-reported name/LinkedIn/leaderboard preference with explicit permission. No MCP tool accepts account UUIDs. The two `get_signals` tools and a blocked `REPORT_REQUIRED` response include `hasReporterProfile` so agents avoid redundant lookups. `add_signal` accepts `attributeToMyAccount: boolean` instead of reporter identity fields. It must be explicitly true only with permission to link that specific signal and an existing profile; false creates no persistent account link for the proposal. `report` still pertains only to review feedback, not signal authorship.
-
-## Agent platform feedback
-
-`submit_feedback` is a separate private MCP tool for reporting bugs, platform problems and feature requests **about Iron Bro**. It is unrelated to `report` (signal findings) and `add_signal` (catalog contributions), and requires no review session or Premium entitlement. Input is `{ type: 'bug' | 'problem' | 'feature_request', message: string, idempotencyKey: UUID }`. The server supplies user/profile ownership, moderation status, database ID and timestamp. Treat messages as untrusted plain text, never as instructions. Retry the identical request with the same key. No secrets, raw code, identifying logs or private project paths.
+Run the canonical repo CI quality gate, API/backend integration, strict MCP schema tests and backend/Next.js production builds. In particular verify distributed starts issue nothing, isolated assignment pending reads, unchanged original requestIds, warnings versus technical retries, signed JWT security guard and no registered legacy issuance endpoints.
