@@ -80,7 +80,6 @@ const withheldCheck = (id: string) => ({
     finding: 'withheld' as const,
     userVerdict: 'withheld' as const,
     fixStatus: 'withheld' as const,
-    userNote: 'withheld',
     signalFeedback: 'withheld' as const,
 });
 
@@ -208,7 +207,6 @@ test('fresh-schema Free deliveries: same-key concurrency is idempotent, report g
             requestId: first.requestId,
             checks: [withheldCheck(signalId)],
             projectContext: context,
-            company: 'withheld',
         },
         freeUser,
     );
@@ -225,7 +223,6 @@ test('fresh-schema Free deliveries: same-key concurrency is idempotent, report g
                 requestId: first.requestId,
                 checks: [withheldCheck(signalId)],
                 projectContext: context,
-                company: 'withheld',
             },
             freeUser,
         ),
@@ -326,7 +323,6 @@ test('active Premium owner can select a private set through Free get_signals; Fr
             requestId: first.requestId,
             checks: [withheldCheck(signalId)],
             projectContext: context,
-            company: 'withheld',
         },
         paidUser,
     );
@@ -486,7 +482,6 @@ test('concurrent Free reporting and review completion never deadlock or finalize
                 requestId: issued.requestId,
                 checks: [withheldCheck(issued.signals[0]!.id)],
                 projectContext: context,
-                company: 'withheld',
             },
             freeUser,
         ),
@@ -616,7 +611,7 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
         finding,
         userVerdict: finding === 'suspected' ? ('confirmed' as const) : ('withheld' as const),
         fixStatus: finding === 'suspected' ? ('fixed' as const) : ('withheld' as const),
-        userNote: finding === 'suspected' ? 'Human verified' : 'withheld',
+        userNote: finding === 'suspected' ? 'Human verified' : undefined,
         signalFeedback: 'not-evaluated' as const,
     });
     const cases = [
@@ -628,14 +623,13 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
             finding: 'skipped' as const,
             userVerdict: 'skipped' as const,
             fixStatus: 'skipped' as const,
-            userNote: 'skipped',
             signalFeedback: 'not-evaluated' as const,
         },
         withheldCheck(repeats[1]!.signals[0]!.id),
         checked(repeats[2]!.signals[0]!.id, 'not-applicable'),
     ];
     // Repeated identical reports are idempotent; attempted changes are rejected.
-    const initial = { requestId: first.requestId, checks: [cases[0]!], projectContext: context, company: 'withheld' };
+    const initial = { requestId: first.requestId, checks: [cases[0]!], projectContext: context };
     await saveReport(initial, paidUser);
     await assert.rejects(
         saveReport({ ...initial, checks: [withheldCheck(first.signals[0]!.id)] }, paidUser),
@@ -645,11 +639,11 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
     assert.equal(firstRetry.isReported, true);
     const [a, b] = await Promise.all([
         saveReport(
-            { requestId: next.requestId, checks: [cases[1]!], projectContext: context, company: 'withheld' },
+            { requestId: next.requestId, checks: [cases[1]!], projectContext: context },
             paidUser,
         ),
         saveReport(
-            { requestId: next.requestId, checks: [cases[1]!], projectContext: context, company: 'withheld' },
+            { requestId: next.requestId, checks: [cases[1]!], projectContext: context },
             paidUser,
         ),
     ]);
@@ -661,7 +655,6 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
                 requestId: repeats[n]!.requestId,
                 checks: [cases[n + 2]!],
                 projectContext: context,
-                company: 'withheld',
             },
             paidUser,
         );
@@ -739,7 +732,6 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
                 requestId: next.requestId,
                 checks: [cases[1]!],
                 projectContext: context,
-                company: 'withheld',
             },
             paidUser,
         ),
@@ -798,14 +790,13 @@ test('historical signal-statistics SQL rebuild handles reported feedback and leg
     }
 });
 
-test('partial reports persist distinct checks and reject conflicting company, facets or answers', async () => {
+test('partial reports persist distinct checks and reject conflicting facets or answers', async () => {
     const delivered = await deliverSignals({ idempotencyKey: randomUUID(), category: 'SEC', size: 2 }, paidUser, true);
     assert.equal(delivered.signals.length, 2);
     const first = withheldCheck(delivered.signals[0]!.id);
     const second = { ...withheldCheck(delivered.signals[1]!.id), signalFeedback: 'not-evaluated' as const };
     const firstCall = {
         requestId: delivered.requestId,
-        company: 'withheld',
         projectContext: context,
         checks: [first],
     };
@@ -814,7 +805,6 @@ test('partial reports persist distinct checks and reject conflicting company, fa
     assert.equal(partial.reportedChecks, 1);
     assert.equal(partial.remainingChecks, 1);
     assert.deepEqual(partial.missingProjectContext, []);
-    assert.equal(partial.missingCompany, false);
 
     const buckets = () =>
         db
@@ -842,15 +832,9 @@ test('partial reports persist distinct checks and reject conflicting company, fa
         unavailable('REPORT_CONFLICT'),
     );
     await assert.rejects(
-        saveReport(
-            {
-                ...firstCall,
-                company: 'Some Company',
-                checks: [],
-            },
-            paidUser,
-        ),
-        unavailable('REPORT_CONFLICT'),
+        saveReport({ ...firstCall, company: 'Some Company', checks: [] } as never, paidUser),
+        (error: unknown) => error instanceof Error && error.name === 'ZodError',
+        'legacy company field must fail strict input validation',
     );
     await assert.rejects(
         saveReport(
@@ -874,7 +858,6 @@ test('partial reports persist distinct checks and reject conflicting company, fa
                         finding: 'skipped',
                         userVerdict: 'skipped',
                         fixStatus: 'skipped',
-                        userNote: 'skipped',
                     },
                 ],
             },
@@ -914,7 +897,7 @@ test('legacy signal feedback NULL remains immutable on a completed context-only 
             reportedAt: new Date(),
         })
         .where(and(eq(ReviewChecks_Table.signalDeliveryId, delivered.requestId), eq(ReviewChecks_Table.signalId, id)));
-    const base = { requestId: delivered.requestId, company: 'withheld', projectContext: context };
+    const base = { requestId: delivered.requestId, projectContext: context };
     const contextOnly = await saveReport({ ...base, checks: [] }, paidUser);
     assert.equal(contextOnly.isReported, true);
     await assert.rejects(
@@ -928,7 +911,6 @@ test('legacy signal feedback NULL remains immutable on a completed context-only 
                         finding: 'skipped',
                         userVerdict: 'skipped',
                         fixStatus: 'skipped',
-                        userNote: 'skipped',
                         signalFeedback: 'not-evaluated',
                     },
                 ],
@@ -991,12 +973,11 @@ test('real MCP HTTP operations and idempotent replays satisfy all four canonical
     const reportWire = {
         requestId: firstFree.body.requestId,
         checks: [withheldCheck(firstFree.body.signals[0].id)],
-        company: 'withheld',
         projectContext: context,
     };
     const malformedReport = await supertest(freeApp)
         .post(mcpApiRoutes.report)
-        .send({ ...reportWire, company: undefined });
+        .send({ ...reportWire, company: 'PrivateExampleCompany' });
     assert.equal(malformedReport.status, 400);
     assert.equal(malformedReport.body.code, 'INVALID_ARGUMENTS');
     const reportResponse = await supertest(freeApp).post(mcpApiRoutes.report).send(reportWire);
@@ -1170,7 +1151,6 @@ test('persisted signal and set scores update on first report and survive histori
     assert.deepEqual(new Set(delivery.signals.map((signal) => signal.id)), new Set([first.id, second.id]));
     const report = {
         requestId: delivery.requestId,
-        company: 'withheld' as const,
         projectContext: context,
         checks: [
             {
@@ -1179,7 +1159,6 @@ test('persisted signal and set scores update on first report and survive histori
                 finding: 'suspected' as const,
                 userVerdict: 'confirmed' as const,
                 fixStatus: 'fixed' as const,
-                userNote: 'withheld',
                 signalFeedback: 'ok' as const,
             },
             withheldCheck(second.id),
@@ -1265,7 +1244,6 @@ test('concurrent catalog import, report and score rebuild preserve current set m
     );
     const report = {
         requestId: delivery.requestId,
-        company: 'withheld',
         projectContext: context,
         checks: [
             {
@@ -1274,7 +1252,6 @@ test('concurrent catalog import, report and score rebuild preserve current set m
                 finding: 'suspected' as const,
                 userVerdict: 'confirmed' as const,
                 fixStatus: 'fixed' as const,
-                userNote: 'withheld',
                 signalFeedback: 'not-evaluated' as const,
             },
         ],
