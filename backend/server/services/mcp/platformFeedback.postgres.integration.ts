@@ -123,6 +123,17 @@ test('sensitive feedback is rejected without persisting it or echoing raw conten
     }
 });
 
+test('public MCP names can be mentioned in platform feedback', async () => {
+    const message = 'The public get_signals tool returns an unclear warning.';
+    const accepted = await submitPlatformFeedback(payload(message), userId);
+    assert.equal(accepted.status, 'accepted');
+    const [record] = await db
+        .select({ message: PlatformFeedback_Table.message })
+        .from(PlatformFeedback_Table)
+        .where(eq(PlatformFeedback_Table.id, accepted.feedbackId));
+    assert.equal(record?.message, message);
+});
+
 test('unknown users and obvious credentials are rejected', async () => {
     await assert.rejects(
         submitPlatformFeedback(payload('A reproducible Iron Bro error occurred.'), randomUUID()),
