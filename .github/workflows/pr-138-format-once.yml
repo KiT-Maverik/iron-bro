@@ -1,0 +1,45 @@
+name: One-time format PR 138
+on:
+  push:
+    branches: [feature/iron-bro-2-f-review-lifecycle-orchestration]
+    paths: [.github/workflows/pr-138-format-once.yml]
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/iron-bro-2-f-review-lifecycle-orchestration
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Format changed source files
+        run: |
+          npx prettier --write \
+            backend/server/services/mcp/mcp.service.ts \
+            backend/server/services/mcp/reviewSession.service.ts \
+            backend/server/services/mcp/frozenReviewSelection.service.ts \
+            backend/server/services/mcp/reviewAssignments.service.ts \
+            backend/server/services/mcp/reviewLifecycleIntent.service.ts \
+            backend/server/services/mcp/ordinaryWithheld.service.ts \
+            backend/server/services/mcp/ordinaryWithheld.test.ts \
+            backend/server/services/mcp/reviewLifecycle.postgres.integration.ts \
+            backend/server/services/mcp/reviewSessions.postgres.integration.ts \
+            backend/server/services/mcp/frozenReviewSelection.postgres.integration.ts \
+            shared/db/src/tables/reviewLifecycleIntent.table.ts \
+            shared/db/src/tables/index.restricted.ts \
+            shared/contracts/mcp/report.ts
+      - name: Commit formatting to implementation branch
+        run: |
+          git config user.name "Iron Bro Formatting Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend/server/services/mcp shared/db/src/tables shared/contracts/mcp/report.ts
+          if ! git diff --cached --quiet; then
+            git commit -m "style: format PR 138 regression fixes"
+            git push origin HEAD:feature/iron-bro-2-f-review-lifecycle-orchestration
+          fi
