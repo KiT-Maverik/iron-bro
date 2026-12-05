@@ -36,6 +36,7 @@ export const homePageContent = {
             { label: 'Q&A', href: '/qa' },
             { label: 'About', href: '/about' },
         ],
+        donate: { label: 'Donate', href: '/donate' },
     },
     hero: {
         id: 'top',
