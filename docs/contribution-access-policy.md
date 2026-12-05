@@ -2,9 +2,9 @@
 
 This module is a **live authorization decision**, not a reputation score or a subscription. There are exactly two modes:
 
-| Mode | Assignment |
-| --- | --- |
-| `the-high-ground` | Default for every authenticated account, including new accounts with no reports. All capabilities allowed. |
+| Mode                 | Assignment                                                                                                                                            |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `the-high-ground`    | Default for every authenticated account, including new accounts with no reports. All capabilities allowed.                                            |
 | `ainakin-slopwalker` | 24 hours after an accepted ordinary withheld or a deliberately repeated close of pending checks. Can still complete, report and recover earlier work. |
 
 There are no points, paid overrides, quotas, probation, behavioral-history tables or permanent penalties. Subscription and donation records do **not** affect contribution entitlement. Expiry is UTC elapsed time, not a calendar day and not a scheduled-job boundary.
@@ -13,24 +13,24 @@ There are no points, paid overrides, quotas, probation, behavioral-history table
 
 The one authoritative map is `shared/contracts/mcp/contributionEntitlement.ts`; the backend policy is implemented in `backend/server/services/contribution/contributionPolicy.ts`. To avoid drift, UI, MCP G, and tools J should use the typed capability keys and read `getContributionEntitlement` for informational status. Protected writes must use the transaction-aware `requireContributionCapability(tx, userId, capability)` or `withContributionCapability(userId, capability, async tx => ...)`; never authorize a durable creation using a stand-alone status read.
 
-| Capability | Restricted user | Existing legacy behavior being replaced downstream |
-| --- | --- | --- |
-| Start/resume sequential reviews, report issued checks, read and finish reviews | Allowed | Core get/review/report lifecycle |
-| Recover already issued distributed assignments and report results | Allowed | Do not strand already-started sessions |
-| **Create** a distributed/parallel review | Denied | New High Ground advanced feature (#146) |
-| Sample signals / request premium delivery | Denied | Premium sampling/delivery |
-| Use saved review profiles or signal thresholds for new selection | Denied | Premium-only selection/filtering |
-| Read existing profiles, thresholds and private sets | Allowed | Owner read-after-downgrade behavior |
-| Create/edit profiles, thresholds and private sets | Denied | Premium-gated writes |
-| Read already-issued CI results and revoke issued tokens | Allowed | Recovery and revocation must remain possible |
-| Issue a new CI result token | Denied | Premium quality-gate issuance |
+| Capability                                                                     | Restricted user | Existing legacy behavior being replaced downstream |
+| ------------------------------------------------------------------------------ | --------------- | -------------------------------------------------- |
+| Start/resume sequential reviews, report issued checks, read and finish reviews | Allowed         | Core get/review/report lifecycle                   |
+| Recover already issued distributed assignments and report results              | Allowed         | Do not strand already-started sessions             |
+| **Create** a distributed/parallel review                                       | Denied          | New High Ground advanced feature (#146)            |
+| Sample signals / request premium delivery                                      | Denied          | Premium sampling/delivery                          |
+| Use saved review profiles or signal thresholds for new selection               | Denied          | Premium-only selection/filtering                   |
+| Read existing profiles, thresholds and private sets                            | Allowed         | Owner read-after-downgrade behavior                |
+| Create/edit profiles, thresholds and private sets                              | Denied          | Premium-gated writes                               |
+| Read already-issued CI results and revoke issued tokens                        | Allowed         | Recovery and revocation must remain possible       |
+| Issue a new CI result token                                                    | Denied          | Premium quality-gate issuance                      |
 
 A read is always **owner scoped**, regardless of mode. Existing assignment IDs, already delivered checks and trusted CI credentials do not become invalid solely because a restriction began after issuance. No new distributed assignments are created while restricted. The distributed assignment API belongs to #138/#146; its **shared owner-row admission lock** is implemented here in C.
 
 ## Persistence and deployment
 
 - Only current `contribution_restrictions(user_id, expires_at)` is stored. `user_id` references a verified internal `users.id`. Do not store original signal IDs, report contents, the security classification or any reason/history in this table.
-- Drizzle table declaration is registered in `shared/db/src/tables/index.restricted.ts`. Fresh environments can create it from the same schema through the *fresh-only* bootstrap.
+- Drizzle table declaration is registered in `shared/db/src/tables/index.restricted.ts`. Fresh environments can create it from the same schema through the _fresh-only_ bootstrap.
 - **Existing production DB:** back up and inspect the schema, then explicitly run:
 
 ```sh
