@@ -1000,8 +1000,7 @@ test('concurrent catalog import, report and score rebuild preserve current set m
         supportingPublications: null,
         reporter: null,
     };
-    const assigned = (setSlug: string) =>
-        importReviewedCatalogWithIds(db, [{ signal: authored, setSlugs: [setSlug] }]);
+    const assigned = (setSlug: string) => importReviewedCatalogWithIds(db, [{ signal: authored, setSlugs: [setSlug] }]);
     const imported = await assigned('clean-code-1e');
     const firstSetId = imported.setIds['clean-code-1e'];
     const secondSetId = imported.setIds['clean-code-2e'];
@@ -1011,7 +1010,10 @@ test('concurrent catalog import, report and score rebuild preserve current set m
         account.id,
         true,
     );
-    assert.deepEqual(delivery.signals.map((signal) => signal.id), [signalId]);
+    assert.deepEqual(
+        delivery.signals.map((signal) => signal.id),
+        [signalId],
+    );
     const report = {
         requestId: delivery.requestId,
         company: 'withheld',
@@ -1028,12 +1030,13 @@ test('concurrent catalog import, report and score rebuild preserve current set m
         ],
     };
     const getScoreRows = () =>
-        db.select({
-            id: SignalSets_Table.id,
-            weight: SignalSets_Table.weight,
-            rating: SignalSets_Table.rating,
-            score: SignalSets_Table.performanceScore,
-        })
+        db
+            .select({
+                id: SignalSets_Table.id,
+                weight: SignalSets_Table.weight,
+                rating: SignalSets_Table.rating,
+                score: SignalSets_Table.performanceScore,
+            })
             .from(SignalSets_Table)
             .where(inArray(SignalSets_Table.id, [firstSetId, secondSetId]));
     const checkMembership = async (expectedSetId: string) => {
@@ -1041,7 +1044,10 @@ test('concurrent catalog import, report and score rebuild preserve current set m
             .select({ setId: SignalSetMembers_Table.setId })
             .from(SignalSetMembers_Table)
             .where(eq(SignalSetMembers_Table.signalId, signalId));
-        assert.deepEqual(membership.map((row) => row.setId), [expectedSetId]);
+        assert.deepEqual(
+            membership.map((row) => row.setId),
+            [expectedSetId],
+        );
         const scoring = await db
             .select({
                 weight: Signals_Table.weight,
@@ -1068,7 +1074,9 @@ test('concurrent catalog import, report and score rebuild preserve current set m
     let reporting!: ReturnType<typeof saveReport>;
     let importing!: ReturnType<typeof assigned>;
     await db.transaction(async (tx) => {
-        await tx.execute(sql`SELECT pg_advisory_xact_lock(${SIGNAL_SCORING_LOCK_NAMESPACE}, ${SIGNAL_SCORING_LOCK_KEY})`);
+        await tx.execute(
+            sql`SELECT pg_advisory_xact_lock(${SIGNAL_SCORING_LOCK_NAMESPACE}, ${SIGNAL_SCORING_LOCK_KEY})`,
+        );
         reporting = saveReport(report, account.id).then((result) => {
             reportCompleted = true;
             return result;

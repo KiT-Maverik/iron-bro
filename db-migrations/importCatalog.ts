@@ -9,10 +9,7 @@ import { publicationSeeds } from './publications/index.js';
 import { SignalSets_Table } from '../shared/db/src/tables/signalSet.table.js';
 import { SignalSetMembers_Table } from '../shared/db/src/tables/signalSetMember.table.js';
 import { signalSetScoreAverages } from '../shared/db/src/scoring/signalSetScoreAverages.js';
-import {
-    SIGNAL_SCORING_LOCK_NAMESPACE,
-    SIGNAL_SCORING_LOCK_KEY,
-} from '../shared/db/src/constants/signalScoring.js';
+import { SIGNAL_SCORING_LOCK_NAMESPACE, SIGNAL_SCORING_LOCK_KEY } from '../shared/db/src/constants/signalScoring.js';
 import { SignalAuthoring_Schema } from '../shared/db/src/schemas/signalAuthoring.schema.js';
 import type { BookSeed, SignalSetSeed } from './types.js';
 import { isSignalSetSlug, signalSetSlugs, type SignalSetSlug } from './signal-sets/index.js';
@@ -157,7 +154,9 @@ export async function importReviewedCatalogWithIds(
     return db.transaction(async (tx) => {
         // Serialize membership replacement with reports and historical rebuilds.
         // Acquire before locking any set rows to prevent inverted lock ordering.
-        await tx.execute(sql`SELECT pg_advisory_xact_lock(${SIGNAL_SCORING_LOCK_NAMESPACE}, ${SIGNAL_SCORING_LOCK_KEY})`);
+        await tx.execute(
+            sql`SELECT pg_advisory_xact_lock(${SIGNAL_SCORING_LOCK_NAMESPACE}, ${SIGNAL_SCORING_LOCK_KEY})`,
+        );
         const ids = Object.create(null) as Record<SignalSetSlug, string>;
         for (const set of sets) {
             const [stored] = await tx
