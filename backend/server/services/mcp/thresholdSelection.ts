@@ -1,13 +1,6 @@
 import { eq, sql, type SQL } from 'drizzle-orm';
-import {
-    Signals_Table,
-    ThresholdPolicies_Table,
-    ThresholdRules_Table,
-} from '@iron-bro/db/restricted';
-import {
-    SetThresholds_Validation_Schema,
-    type ThresholdRule,
-} from '@iron-bro/contracts/mcp';
+import { Signals_Table, ThresholdPolicies_Table, ThresholdRules_Table } from '@iron-bro/db/restricted';
+import { SetThresholds_Validation_Schema, type ThresholdRule } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { toThresholdRule } from './threshold.service.js';
 
@@ -29,10 +22,7 @@ const policyLockKey = (userId: string) => `threshold:${userId}`;
  * nonexistent policy row). The writer acquires the exclusive matching lock.
  * No key is acquired until after the issuance idempotency receipt lookup.
  */
-export async function readPremiumThresholds(
-    executor: typeof db,
-    userId: string,
-): Promise<EffectiveThresholds> {
+export async function readPremiumThresholds(executor: typeof db, userId: string): Promise<EffectiveThresholds> {
     await executor.execute(sql`SELECT pg_advisory_xact_lock_shared(hashtextextended(${policyLockKey(userId)}, 0))`);
     const [policy] = await executor
         .select({ revision: ThresholdPolicies_Table.revision })
@@ -57,12 +47,18 @@ export async function readPremiumThresholds(
 /** No caller-supplied identifiers or SQL snippets are ever interpolated as SQL text. */
 function compare(left: SQL, operator: ThresholdRule['operator'], right: SQL): SQL {
     switch (operator) {
-        case 'lt': return sql`${left} < ${right}`;
-        case 'lte': return sql`${left} <= ${right}`;
-        case 'eq': return sql`${left} = ${right}`;
-        case 'neq': return sql`${left} <> ${right}`;
-        case 'gte': return sql`${left} >= ${right}`;
-        case 'gt': return sql`${left} > ${right}`;
+        case 'lt':
+            return sql`${left} < ${right}`;
+        case 'lte':
+            return sql`${left} <= ${right}`;
+        case 'eq':
+            return sql`${left} = ${right}`;
+        case 'neq':
+            return sql`${left} <> ${right}`;
+        case 'gte':
+            return sql`${left} >= ${right}`;
+        case 'gt':
+            return sql`${left} > ${right}`;
     }
 }
 
