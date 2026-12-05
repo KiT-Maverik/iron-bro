@@ -28,6 +28,7 @@ export const homePageContent = {
         links: [
             { label: 'Signals', href: '/signals' },
             { label: 'Sets', href: '/sets' },
+            { label: 'Benchmarks', href: '/benchmarks' },
             { label: 'Library', href: '/library' },
             { label: 'Hall of Fame', href: '/hall-of-fame' },
             { label: 'My Reviews', href: '/reviews' },
