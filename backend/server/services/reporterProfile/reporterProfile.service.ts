@@ -29,6 +29,7 @@ const ownerColumns = {
     linkedinId: ReporterProfiles_Table.linkedinId,
     showOnLeaderboard: ReporterProfiles_Table.showOnLeaderboard,
     personalIdentityConsentAt: ReporterProfiles_Table.personalIdentityConsentAt,
+    updatedAt: ReporterProfiles_Table.updatedAt,
 } as const;
 type OwnerRow = {
     displayName: string;
@@ -185,7 +186,7 @@ export async function createOwnReporterProfileWeb(raw: unknown, userId: string):
     return toOwnerResponse(created);
 }
 
-export async function updateOwnReporterProfileWeb(raw: unknown, userId: string): Promise<WebReporterProfile_Response> {
+export async function updateOwnReporterProfileWeb(raw: unknown, userId: string, verifiedIdentityVersion?: number): Promise<WebReporterProfile_Response> {
     const input = WebReporterProfile_UpdateRequest_Schema.parse(raw);
     await ensureUser(userId);
     // Row-level lock serializes acknowledgements with identity edits and visibility.
@@ -197,6 +198,8 @@ export async function updateOwnReporterProfileWeb(raw: unknown, userId: string):
             .for('update')
             .limit(1);
         if (!current) throw new McpHttpError(404, 'REPORTER_PROFILE_NOT_FOUND', 'Create a reporter profile first');
+        if (verifiedIdentityVersion !== undefined && current.updatedAt.getTime() !== verifiedIdentityVersion)
+            throw new McpHttpError(409, 'HUMAN_STEP_UP_REQUIRED', 'Identity changed since reauthentication');
 
         const desired = {
             firstName: input.firstName === undefined ? current.firstName : input.firstName,

@@ -198,12 +198,13 @@ webReviewsRouter.post(
     endpoint(WebReporterProfile_Schema, async (req) => {
         const payload = WebReporterProfile_CreateRequest_Schema.parse(req.body);
         if (['firstName', 'lastName', 'linkedinId'].some((key) => key in payload)) {
+            const identityVersion = await currentIdentityVersion(auth(req));
             await requireHumanStepUp(req.get('x-ironbro-human-stepup') || undefined, {
                 userId: auth(req),
                 sessionBearer: (req.get('authorization') ?? '').replace(/^Bearer /, ''),
                 action: 'identity-create',
                 payload,
-                identityVersion: await currentIdentityVersion(auth(req)),
+                identityVersion,
             });
         }
         return createOwnReporterProfileWeb(payload, auth(req));
@@ -213,15 +214,17 @@ webReviewsRouter.patch(
     '/api/web/reporter-profile',
     endpoint(WebReporterProfile_Schema, async (req) => {
         const payload = WebReporterProfile_UpdateRequest_Schema.parse(req.body);
+        let verifiedVersion: number | undefined;
         if (['firstName', 'lastName', 'linkedinId'].some((key) => key in payload)) {
+            verifiedVersion = await currentIdentityVersion(auth(req));
             await requireHumanStepUp(req.get('x-ironbro-human-stepup') || undefined, {
                 userId: auth(req),
                 sessionBearer: (req.get('authorization') ?? '').replace(/^Bearer /, ''),
                 action: 'identity-update',
                 payload,
-                identityVersion: await currentIdentityVersion(auth(req)),
+                identityVersion: verifiedVersion,
             });
         }
-        return updateOwnReporterProfileWeb(payload, auth(req));
+        return updateOwnReporterProfileWeb(payload, auth(req), verifiedVersion);
     }),
 );
