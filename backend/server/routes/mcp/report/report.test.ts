@@ -34,8 +34,12 @@ test('HTTP transport rejects missing required disclosure fields before database 
         checks: [],
         company: 'withheld',
         projectContext: {
-            languages: 'withheld', frameworks: 'withheld', runtimes: 'withheld',
-            ecosystems: 'withheld', tools: 'withheld', agentEnvironments: 'withheld',
+            languages: 'withheld',
+            frameworks: 'withheld',
+            runtimes: 'withheld',
+            ecosystems: 'withheld',
+            tools: 'withheld',
+            agentEnvironments: 'withheld',
         },
     };
     assert.equal(ReportApi_Request_Schema.safeParse(valid).success, true);
@@ -43,11 +47,19 @@ test('HTTP transport rejects missing required disclosure fields before database 
         { ...valid, company: undefined },
         { ...valid, projectContext: undefined },
         { ...valid, projectContext: { languages: 'withheld' } },
-        { ...valid, checks: [{
-            signalId: '00000000-0000-4000-8000-000000000001',
-            checkStatus: 'skipped', finding: 'skipped', userVerdict: 'skipped',
-            fixStatus: 'skipped', userNote: 'skipped',
-        }] },
+        {
+            ...valid,
+            checks: [
+                {
+                    signalId: '00000000-0000-4000-8000-000000000001',
+                    checkStatus: 'skipped',
+                    finding: 'skipped',
+                    userVerdict: 'skipped',
+                    fixStatus: 'skipped',
+                    userNote: 'skipped',
+                },
+            ],
+        },
     ];
     for (const input of cases) {
         const response = await supertest(createApp())
