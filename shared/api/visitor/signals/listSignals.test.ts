@@ -112,3 +112,22 @@ test('signal API client normalizes oversized and unsupported limits to eight', a
     }
     assert.ok(requests.every((url) => url.endsWith('?limit=8')));
 });
+
+test('public list serializes all score sort modes without altering baseline URLs', async () => {
+    const urls: string[] = [];
+    const fake: typeof fetch = async (url) => {
+        urls.push(String(url));
+        return Response.json({ signals: [], nextCursor: null, totalCount: 0 });
+    };
+    for (const sortBy of ['weight', 'rating', 'performanceScore'] as const) {
+        for (const sortOrder of ['asc', 'desc'] as const) {
+            await listSignals(
+                { category: 'ARC', sortBy, sortOrder, page: 3, limit: 4 },
+                { baseUrl: 'https://api.example.com', fetcher: fake },
+            );
+            assert.ok(urls.at(-1)?.includes('sortBy=' + sortBy + '&sortOrder=' + sortOrder + '&limit=4&page=3'));
+        }
+    }
+    await listSignals({}, { baseUrl: 'https://api.example.com', fetcher: fake });
+    assert.equal(urls.at(-1), 'https://api.example.com/api/visitor/signals?limit=8');
+});

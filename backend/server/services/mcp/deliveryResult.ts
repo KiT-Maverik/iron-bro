@@ -18,6 +18,7 @@ type Details = {
     reviewSessionId?: string;
     sharePath?: string;
     sampling?: GetSampledSignals_Output['sampling'];
+    thresholds?: GetSignalsPremiumApi_Response['thresholds'];
 };
 export function createDeliveryResult(kind: DeliveryKind, common: Common, details: Details): DeliveryResult {
     switch (kind) {
@@ -28,7 +29,14 @@ export function createDeliveryResult(kind: DeliveryKind, common: Common, details
         case 'premium':
             if (!details.isPremium || details.reviewSessionId || details.sampling)
                 throw new Error('Inconsistent Premium delivery variant');
-            return { kind: 'premium', value: { ...common, isPremium: true } satisfies GetSignalsPremiumApi_Response };
+            return {
+                kind: 'premium',
+                value: {
+                    ...common,
+                    isPremium: true,
+                    thresholds: details.thresholds,
+                } satisfies GetSignalsPremiumApi_Response,
+            };
         case 'review':
             if (!details.reviewSessionId || details.sampling) throw new Error('Inconsistent review delivery variant');
             return {
@@ -36,6 +44,7 @@ export function createDeliveryResult(kind: DeliveryKind, common: Common, details
                 value: {
                     ...common,
                     isPremium: details.isPremium,
+                    ...(details.isPremium && details.thresholds ? { thresholds: details.thresholds } : {}),
                     reviewSessionId: details.reviewSessionId,
                     ...(details.sharePath ? { sharePath: details.sharePath } : {}),
                 } satisfies GetReviewSignals_Output,
@@ -48,6 +57,7 @@ export function createDeliveryResult(kind: DeliveryKind, common: Common, details
                 value: {
                     ...common,
                     isPremium: true,
+                    thresholds: details.thresholds,
                     reviewSessionId: details.reviewSessionId,
                     ...(details.sharePath ? { sharePath: details.sharePath } : {}),
                     sampling: details.sampling,

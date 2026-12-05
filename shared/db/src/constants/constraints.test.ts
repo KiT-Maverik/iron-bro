@@ -63,6 +63,7 @@ describe('reusable entity constraints', () => {
                     userVerdict: status === 'checked' ? 'withheld' : status,
                     fixStatus: status === 'checked' ? 'withheld' : status,
                     userNote: status === 'checked' ? 'withheld' : status,
+                    signalFeedback: status === 'withheld' ? 'withheld' : 'not-evaluated',
                 }).success,
                 true,
             );

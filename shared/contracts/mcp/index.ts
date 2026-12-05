@@ -110,5 +110,28 @@ export type {
 export { CreateWebLoginCode_Input_Schema, CreateWebLoginCode_Output_Schema } from './webLogin';
 export type { CreateWebLoginCode_Input, CreateWebLoginCode_Output } from './webLogin';
 
+export {
+    ProposeSignalPublication_Input_Schema,
+    ProposeSignalPublication_Output_Schema,
+} from './proposeSignalPublication';
+export type { ProposeSignalPublication_Input, ProposeSignalPublication_Output } from './proposeSignalPublication';
+
 export { SubmitFeedback_Input_Schema, SubmitFeedback_Output_Schema } from './submitFeedback';
 export type { SubmitFeedback_Input, SubmitFeedback_Output } from './submitFeedback';
+
+export {
+    ThresholdRule_Schema,
+    SetThresholds_Validation_Schema,
+    AppliedThresholds_Schema,
+    GetThresholds_Input_Schema,
+    GetThresholds_Output_Schema,
+    SetThresholds_Input_Schema,
+    SetThresholds_Output_Schema,
+} from './thresholds';
+export type {
+    ThresholdRule,
+    GetThresholds_Input,
+    GetThresholds_Output,
+    SetThresholds_Input,
+    SetThresholds_Output,
+} from './thresholds';

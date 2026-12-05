@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
 import supertest from 'supertest';
 import { mcpApiRoutes } from '@iron-bro/api/mcp';
+import { ReportApi_Request_Schema } from '@iron-bro/contracts/api';
 
 const key = 'a'.repeat(64);
 let createApp: typeof createAppType;
@@ -25,4 +26,48 @@ test('report rejects malformed arguments before database work', async () => {
         .send({ requestId: 'not-a-uuid', checks: [] });
     assert.equal(response.status, 400);
     assert.equal(response.body.code, 'INVALID_ARGUMENTS');
+});
+
+test('HTTP transport rejects missing required disclosure fields before database access', async () => {
+    const valid = {
+        requestId: '11111111-1111-4111-8111-111111111111',
+        checks: [],
+        company: 'withheld',
+        projectContext: {
+            languages: 'withheld',
+            frameworks: 'withheld',
+            runtimes: 'withheld',
+            ecosystems: 'withheld',
+            tools: 'withheld',
+            agentEnvironments: 'withheld',
+        },
+    };
+    assert.equal(ReportApi_Request_Schema.safeParse(valid).success, true);
+    const cases = [
+        { ...valid, company: undefined },
+        { ...valid, projectContext: undefined },
+        { ...valid, projectContext: { languages: 'withheld' } },
+        {
+            ...valid,
+            checks: [
+                {
+                    signalId: '00000000-0000-4000-8000-000000000001',
+                    checkStatus: 'skipped',
+                    finding: 'skipped',
+                    userVerdict: 'skipped',
+                    fixStatus: 'skipped',
+                    userNote: 'skipped',
+                },
+            ],
+        },
+    ];
+    for (const input of cases) {
+        const response = await supertest(createApp())
+            .post(mcpApiRoutes.report)
+            .set('x-ironbro-internal-key', key)
+            .set('x-ironbro-user-id', '11111111-1111-4111-8111-111111111111')
+            .send(input);
+        assert.equal(response.status, 400);
+        assert.equal(response.body.code, 'INVALID_ARGUMENTS');
+    }
 });

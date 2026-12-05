@@ -1,11 +1,6 @@
 import { z } from 'zod';
 
-import {
-    ReviewReport_Schema,
-    ReviewReportItem_Schema,
-    SignalDelivery_Select_Schema,
-    reviewSessionConstraints,
-} from '@iron-bro/db/safe';
+import { ReviewReport_Schema, ReviewReportItem_Schema, SignalDelivery_Select_Schema } from '@iron-bro/db/safe';
 import type { SignalDelivery_Select } from '@iron-bro/db/safe';
 
 import { McpProjectContext_Schema, McpTechnologyFacet_Schema } from './common';
@@ -36,10 +31,10 @@ export const ReportCheck_Schema = z
             'Brief factual owner-provided note for a suspected finding; use skipped/withheld when appropriate. Never include secrets, code, paths or company-identifying information.',
         ),
         signalFeedback: ReviewReportItem_Schema.shape.signalFeedback.describe(
-            'Optional agent assessment of the SIGNAL INSTRUCTIONS, not the presence or validity of a code finding. Use ok, incorrect (factually wrong signal), incorrect-classification (wrong category or applicability), incomplete, unclear, duplicate, ai-slop, not-evaluated, or withheld. Omit if no informed assessment is available; never manufacture an opinion.',
+            'REQUIRED independent assessment of the SIGNAL DOCUMENT (not the code finding): ok, incorrect, incorrect-classification, incomplete, unclear, duplicate, ai-slop, not-evaluated (not assessed), or withheld (no disclosure). Never invent an opinion.',
         ),
         signalFeedbackNote: ReviewReportItem_Schema.shape.signalFeedbackNote.describe(
-            'Optional private explanation (max 2000 characters) supporting signalFeedback. Must not contain code, secrets, repository paths or identifying information. Omit unless signalFeedback is supplied.',
+            'Optional private explanation (max 2000 characters) supporting signalFeedback. Must not contain code, secrets, repository paths or identifying information. Omit if no useful explanation is available.',
         ),
     })
     .strict()
@@ -57,22 +52,16 @@ export const Report_Input_Schema = z
             .describe(
                 'Partial or complete list of results for previously issued checks. Empty is valid when updating company or project context.',
             ),
-        projectContext: McpProjectContext_Schema.describe(
-            'Incremental updates to the six technology facets. Every missing facet must eventually be supplied or explicitly withheld for a complete free report.',
+        projectContext: McpProjectContext_Schema.required().describe(
+            'REQUIRED on every report call: all six technology facets. Each must be a disclosed array or explicitly "withheld"; never infer undisclosed technology.',
         ),
-        company: z
-            .string()
-            .trim()
-            .min(reviewSessionConstraints.company.minLength)
-            .max(reviewSessionConstraints.company.maxLength)
-            .optional()
-            .describe(
-                'Optional in a partial call; the human may explicitly provide a company name or "withheld". Ask permission, never infer employment or corporate endorsement. A company response is required to finish a free report.',
-            ),
+        company: ReviewReport_Schema.shape.company.describe(
+            'REQUIRED on every call: human-authorized company name or explicit "withheld". Never infer employment or imply corporate endorsement.',
+        ),
     })
     .strict()
     .describe(
-        'Report verified checks and/or technology context for a previous request. Reporting improves signal usefulness statistics. Ask the human for permission; choose skipped/withheld honestly rather than manufacturing results. Repeat partial reports until complete.',
+        'Report any subset of issued checks (including zero for a context-only call), with company and all six technology facets on EVERY call. Report each check with an explicit independent signalFeedback, using not-evaluated/withheld when appropriate. Consistent retries are idempotent; conflicting changes are rejected. Free access requires all issued checks reported; Premium reporting is voluntary. Obtain consent; never invent findings.',
     );
 
 /** Canonical runtime validator enforcing DB-authored report cross-field rules. */
