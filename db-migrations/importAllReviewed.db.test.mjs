@@ -25,6 +25,10 @@ const reporterPrivacySql = readFileSync(
     new URL('../shared/db/scripts/installReporterAttributionPrivacy.sql', import.meta.url),
     'utf8',
 );
+const reviewAssignmentGuardsSql = readFileSync(
+    new URL('../shared/db/scripts/installReviewAssignmentGuards.sql', import.meta.url),
+    'utf8',
+);
 
 function generateSql() {
     const output = mkdtempSync(join(tmpdir(), 'iron-bro-full-catalog-'));
@@ -65,6 +69,7 @@ test(
                 await client.query(statement.replaceAll('"public".', '"' + temp + '".'));
             await client.query(sqlBootstrap);
             await client.query(reporterPrivacySql);
+            await client.query(reviewAssignmentGuardsSql);
             const db = drizzle(client, { schema });
             const { entries, creatorSlugs } = await loadReviewedCatalog();
             const citationCount = entries.reduce((sum, e) => sum + (e.signal.supportingPublications?.length ?? 0), 0);

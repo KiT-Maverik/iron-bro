@@ -77,19 +77,54 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
             ('logical_reviews_selection_limit_valid'),
             ('logical_reviews_selection_progress_valid'),
             ('logical_reviews_selection_snapshot_object'),
-            ('review_session_signals_position_valid')
+            ('review_session_signals_position_valid'),
+            ('review_agent_assignments_slot_valid'),
+            ('review_agent_assignments_range_valid'),
+            ('review_agent_assignments_cursor_valid'),
+            ('signal_deliveries_assignment_review_required')
         ) AS expected(name)
         WHERE NOT EXISTS (
             SELECT 1 FROM pg_catalog.pg_constraint c
             JOIN pg_catalog.pg_class t ON t.oid = c.conrelid
             WHERE t.relnamespace = current_schema()::regnamespace
-              AND t.relname IN ('review_sessions', 'review_session_signals')
+              AND t.relname IN ('review_sessions', 'review_session_signals', 'review_agent_assignments', 'signal_deliveries')
               AND c.conname = expected.name AND c.contype = 'c' AND c.convalidated
         )
     `);
     if (frozenConstraints.rows.length)
         throw new Error(
             'Incomplete frozen-review constraints: ' + frozenConstraints.rows.map((row) => row.name).join(', '),
+        );
+
+    const assignmentReadiness = await client.query<{ missing: string }>(`
+        WITH required(name, kind) AS (
+            VALUES
+                ('signal_deliveries_assignment_same_review_fk', 'f'),
+                ('review_agent_assignments_partition_before_write', 't'),
+                ('signal_deliveries_assignment_pending_uq', 'i'),
+                ('review_agent_assignments_session_slot_uq', 'i')
+        )
+        SELECT name AS missing FROM required WHERE NOT (
+            (kind = 'f' AND EXISTS (
+                SELECT 1 FROM pg_constraint c
+                JOIN pg_class t ON t.oid = c.conrelid
+                WHERE t.relnamespace = current_schema()::regnamespace
+                  AND c.conname = name AND c.convalidated
+            )) OR
+            (kind = 't' AND EXISTS (
+                SELECT 1 FROM pg_trigger tr
+                JOIN pg_class t ON t.oid = tr.tgrelid
+                WHERE t.relnamespace = current_schema()::regnamespace
+                  AND tr.tgname = name AND tr.tgenabled <> 'D'
+            )) OR
+            (kind = 'i' AND EXISTS (
+                SELECT 1 FROM pg_indexes WHERE schemaname = current_schema() AND indexname = name
+            ))
+        )
+    `);
+    if (assignmentReadiness.rows.length)
+        throw new Error(
+            'Incomplete assignment migration: ' + assignmentReadiness.rows.map((row) => row.missing).join(', '),
         );
 
     const thresholdConstraints = await client.query<{ name: string }>(`

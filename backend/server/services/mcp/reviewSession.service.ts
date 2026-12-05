@@ -1,6 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import { createHash } from 'node:crypto';
 import {
+    ReviewAgentAssignments_Table,
     ReviewChecks_Table,
     ReviewSessions_Table,
     SignalDeliveries_Table,
@@ -164,6 +165,34 @@ export async function completeReviewSession(
             throw new McpHttpError(409, 'INVALID_REVIEW_TRANSITION', 'Cancelled reviews cannot be completed');
         if (row.status === 'completed') {
             return { review: summary(row, await loadMetrics(tx, row.id)) } satisfies GetReviewSession_Output;
+        }
+        const assignments = await tx
+            .select({
+                id: ReviewAgentAssignments_Table.id,
+                endPosition: ReviewAgentAssignments_Table.endPosition,
+                nextPosition: ReviewAgentAssignments_Table.nextPosition,
+            })
+            .from(ReviewAgentAssignments_Table)
+            .where(eq(ReviewAgentAssignments_Table.reviewSessionId, row.id));
+        if (assignments.length) {
+            if (assignments.some((assignment) => assignment.nextPosition !== assignment.endPosition))
+                throw new McpHttpError(
+                    409,
+                    'ASSIGNMENTS_INCOMPLETE',
+                    'Every assignment must issue all its frozen signals',
+                );
+            const [outstanding] = await tx
+                .select({ id: SignalDeliveries_Table.id })
+                .from(SignalDeliveries_Table)
+                .where(
+                    and(
+                        eq(SignalDeliveries_Table.reviewSessionId, row.id),
+                        eq(SignalDeliveries_Table.isReported, false),
+                    ),
+                )
+                .limit(1);
+            if (outstanding)
+                throw new McpHttpError(409, 'REPORT_REQUIRED', 'Every assignment delivery must be fully reported');
         }
         await requireNoPendingFreeDelivery(tx, row.id);
         const metrics = await loadMetrics(tx, row.id);
