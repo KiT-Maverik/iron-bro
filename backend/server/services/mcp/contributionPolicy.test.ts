@@ -15,7 +15,7 @@ test('new users and expired restrictions have the High Ground by default', () =>
     assert.equal(getContributionAccessMode(undefined, now), 'the-high-ground');
     assert.equal(getContributionAccessMode(new Date('2026-12-05T12:00:00Z'), now), 'the-high-ground');
     assert.equal(getContributionAccessMode(new Date('2026-12-05T11:59:59Z'), now), 'the-high-ground');
-    assert.equal(getContributionAccessMode(new Date('2026-12-05T12:00:01Z'), now), 'anakin-slop-walker');
+    assert.equal(getContributionAccessMode(new Date('2026-12-05T12:00:01Z'), now), 'ainakin-slopwalker');
 });
 
 test('24h restriction is rolling and replaying the same event cannot extend it', () => {
@@ -54,12 +54,12 @@ const checked = {
 
 test('High Ground is default; restricted mode retains core reporting and distributed recovery', () => {
     const high = contributionCapabilitiesFor('the-high-ground');
-    const restricted = contributionCapabilitiesFor('anakin-slop-walker');
+    const restricted = contributionCapabilitiesFor('ainakin-slopwalker');
     for (const capability of Object.keys(high) as (keyof typeof high)[]) {
         assert.equal(high[capability], true);
         assert.equal(
             restricted[capability],
-            contributionCapabilityAllowed('anakin-slop-walker', capability),
+            contributionCapabilityAllowed('ainakin-slopwalker', capability),
         );
     }
     assert.equal(restricted['review:start-sequential'], true);
