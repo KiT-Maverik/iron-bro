@@ -4,6 +4,7 @@ import { describe, test } from 'node:test';
 import { z } from 'zod';
 
 import { createReportRequiredError, signalConstraints } from '@iron-bro/db/safe';
+import { ReportApi_Request_Schema } from '../api/mcp';
 
 import { AddSignal_Input_Schema, AddSignal_Validation_Schema } from './addSignal';
 import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';
@@ -322,82 +323,71 @@ describe('MCP contract tools', () => {
         );
     });
 
-    test('report accepts partial or withheld information but preserves DB cross-field validation', () => {
-        const companyOnly = {
-            requestId: pendingId,
-            company: 'withheld',
-            checks: [],
-            projectContext: {},
+    test('report requires every disclosure even for partial/zero-check calls', () => {
+        const context = {
+            languages: ['typescript'], frameworks: 'withheld', runtimes: [],
+            ecosystems: 'withheld', tools: 'withheld', agentEnvironments: 'withheld',
         };
-        assert.equal(Report_Input_Schema.safeParse(companyOnly).success, true);
-        assert.equal(Report_Validation_Schema.safeParse(companyOnly).success, true);
-
-        const inconsistent = {
-            ...companyOnly,
-            checks: [
-                {
-                    signalId: '00000000-0000-4000-8000-000000000001',
-                    checkStatus: 'skipped',
-                    finding: 'suspected',
-                    userVerdict: 'confirmed',
-                    fixStatus: 'fixed',
-                    userNote: 'claimed check',
-                },
-            ],
-        };
-        assert.equal(Report_Input_Schema.safeParse(inconsistent).success, true);
-        assert.equal(Report_Validation_Schema.safeParse(inconsistent).success, false);
-        assert.equal(Report_Input_Schema.safeParse({ ...companyOnly, userId: pendingId }).success, false);
-    });
-
-    test('report publicly exposes optional signal-quality enum and private note', () => {
         const check = {
             signalId: '00000000-0000-4000-8000-000000000001',
-            checkStatus: 'checked',
-            finding: 'not-found',
-            userVerdict: 'withheld',
-            fixStatus: 'withheld',
-            userNote: 'withheld',
+            checkStatus: 'checked', finding: 'not-found',
+            userVerdict: 'withheld', fixStatus: 'withheld', userNote: 'withheld',
+            signalFeedback: 'not-evaluated',
         };
-        const base = { requestId: pendingId, checks: [check], projectContext: {} };
-        assert.equal(Report_Input_Schema.safeParse(base).success, true);
-        const withFeedback = {
-            ...base,
-            checks: [{ ...check, signalFeedback: 'ai-slop', signalFeedbackNote: 'Unverifiable claim' }],
-        };
-        assert.equal(Report_Input_Schema.safeParse(withFeedback).success, true);
-        assert.equal(Report_Validation_Schema.safeParse(withFeedback).success, true);
-        assert.equal(
-            Report_Validation_Schema.safeParse({
-                ...base,
-                checks: [{ ...check, signalFeedback: 'incorrect-classification' }],
-            }).success,
-            true,
-        );
-        assert.equal(
-            Report_Input_Schema.safeParse({ ...base, checks: [{ ...check, signalFeedback: 'unrecognized' }] }).success,
-            false,
-        );
-        assert.equal(
-            Report_Validation_Schema.safeParse({ ...base, checks: [{ ...check, signalFeedbackNote: 'orphan note' }] })
-                .success,
-            false,
-        );
+        const base = { requestId: pendingId, company: 'withheld', checks: [check], projectContext: context };
+        for (const schema of [Report_Input_Schema, Report_Validation_Schema, ReportApi_Request_Schema]) {
+            assert.equal(schema.safeParse(base).success, true);
+            assert.equal(schema.safeParse({ ...base, checks: [] }).success, true);
+            assert.equal(schema.safeParse({ ...base, company: null }).success, false);
+            assert.equal(schema.safeParse({ ...base, projectContext: null }).success, false);
+            const { company: _company, ...withoutCompany } = base;
+            const { projectContext: _context, ...withoutContext } = base;
+            const { signalFeedback: _feedback, ...withoutFeedback } = check;
+            assert.equal(schema.safeParse(withoutCompany).success, false);
+            assert.equal(schema.safeParse(withoutContext).success, false);
+            assert.equal(schema.safeParse({ ...base, checks: [withoutFeedback] }).success, false);
+            for (const key of Object.keys(context)) {
+                const incomplete = { ...context } as Record<string, unknown>;
+                delete incomplete[key];
+                assert.equal(schema.safeParse({ ...base, projectContext: incomplete }).success, false);
+            }
+            assert.equal(schema.safeParse({ ...base, userId: pendingId }).success, false);
+        }
+        assert.equal(Report_Input_Schema.safeParse({ ...base, checks: [{ ...check, finding: 'suspected' }] }).success, true);
+        assert.equal(Report_Validation_Schema.safeParse({ ...base, checks: [{ ...check, finding: 'suspected' }] }).success, false);
+    });
+
+    test('MCP JSON Schema agrees with runtime schema: mandatory feedback, company and all six facets', () => {
+        const json = z.toJSONSchema(Report_Input_Schema, { io: 'input' });
+        assert.deepEqual(new Set(json.required), new Set(['requestId', 'checks', 'company', 'projectContext']));
+        const contextSchema = (json.properties?.projectContext as { required?: string[] });
+        assert.deepEqual(new Set(contextSchema.required), new Set([
+            'languages', 'frameworks', 'runtimes', 'ecosystems', 'tools', 'agentEnvironments',
+        ]));
         const item = z.toJSONSchema(Report_Input_Schema.shape.checks.element, { io: 'input' });
+        assert.deepEqual(new Set(item.required), new Set([
+            'signalId', 'checkStatus', 'finding', 'userVerdict', 'fixStatus', 'userNote', 'signalFeedback',
+        ]));
         const properties = item.properties as Record<string, { enum?: string[] }>;
         assert.deepEqual(properties.signalFeedback.enum, [
-            'ok',
-            'incorrect',
-            'incorrect-classification',
-            'incomplete',
-            'unclear',
-            'duplicate',
-            'ai-slop',
-            'not-evaluated',
-            'withheld',
+            'ok', 'incorrect', 'incorrect-classification', 'incomplete', 'unclear',
+            'duplicate', 'ai-slop', 'not-evaluated', 'withheld',
         ]);
-        assert.equal(item.required?.includes('signalFeedback'), false);
         assert.equal(item.required?.includes('signalFeedbackNote'), false);
+        const allRequired = {
+            requestId: pendingId, company: 'withheld', checks: [{
+                signalId: '00000000-0000-4000-8000-000000000001',
+                checkStatus: 'skipped', finding: 'skipped', userVerdict: 'skipped',
+                fixStatus: 'skipped', userNote: 'skipped', signalFeedback: 'withheld',
+                signalFeedbackNote: 'No signal-document assessment authorized',
+            }], projectContext: Object.fromEntries(
+                ['languages', 'frameworks', 'runtimes', 'ecosystems', 'tools', 'agentEnvironments']
+                    .map(key => [key, 'withheld']),
+            ),
+        };
+        assert.equal(Report_Input_Schema.safeParse(allRequired).success, true);
+        assert.equal(Report_Validation_Schema.safeParse(allRequired).success, true);
+        assert.equal(ReportApi_Request_Schema, Report_Input_Schema);
     });
 
     test('REPORT_REQUIRED error schema matches the canonical DB safe error formatter', () => {
