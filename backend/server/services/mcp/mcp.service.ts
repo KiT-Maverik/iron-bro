@@ -49,7 +49,7 @@ import {
     matchesReportedAnswer,
 } from './report-statistics.js';
 import { lockReportedScoreRows, updateReportedScores } from './signalScoring.service.js';
-import { createSignalPage, readSignalCursor } from './signalCursor.js';
+import { createSignalPage, readSignalCursor, validateSignalCursorSyntax } from './signalCursor.js';
 import { resolveSignalFilters, type ReviewProfileFilters } from './resolveSignalFilters.js';
 import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.service.js';
 import { recordReviewIssuance, recordReviewReport } from './reviewSessionStatistics.service.js';
@@ -186,6 +186,7 @@ async function issueSignals(
     }
     // Standalone legacy requests keep cursor validation before DB access.
     const standalone = input.reviewProfileId ? null : resolveSignalFilters(input);
+    validateSignalCursorSyntax(input.cursor);
     const standaloneAfter = standalone && !isPremium ? readSignalCursor(standalone.effective) : null;
     // Advisory lock serializes same-key races; the DB uniqueness index also enforces the invariant.
     const { idempotencyKey: suppliedKey, ...queryIntent } = input;
