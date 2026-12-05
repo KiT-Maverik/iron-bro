@@ -15,6 +15,7 @@ import { getReviewSignalsRouter } from '../../routes/mcp/reviewSessions/reviewSe
 import { getSampledSignalsRouter } from '../../routes/mcp/sampleSignals/sampleSignals.js';
 import { reportRouter } from '../../routes/mcp/report/report.js';
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { AddSignal_Validation_Schema, GetReviewSignals_Output_Schema } from '@iron-bro/contracts/mcp';
@@ -36,7 +37,7 @@ import {
     Publications_Table,
     SignalProposalPublications_Table,
 } from '@iron-bro/db/restricted';
-import { db, closeDatabaseConnection } from '../../lib/postgres.js';
+import { db, postgres, closeDatabaseConnection } from '../../lib/postgres.js';
 import { SIGNAL_SCORING_LOCK_NAMESPACE, SIGNAL_SCORING_LOCK_KEY } from '@iron-bro/db/safe';
 import { importReviewedCatalogWithIds } from '../../../../db-migrations/importCatalog.js';
 import { deliverSignals, proposeSignal, saveReport } from './mcp.service.js';
@@ -746,6 +747,52 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
     );
 });
 
+
+
+test('historical signal-statistics SQL rebuild handles reported feedback and legacy NULL in isolated temp tables', async () => {
+    // TEMP tables shadow production names on this one PostgreSQL connection;
+    // the exact maintenance script runs without truncating any real statistics.
+    const client = await postgres.pool.connect();
+    try {
+        await client.query(`CREATE TEMP TABLE review_checks (
+            signal_id uuid NOT NULL, check_status text NOT NULL,
+            finding text, user_verdict text, fix_status text,
+            user_note text, signal_feedback text
+        )`);
+        await client.query(`CREATE TEMP TABLE signal_statistics (
+            signal_id uuid, parameter text, value text, count bigint
+        )`);
+        const id = '00000000-0000-4000-8000-000000000001';
+        await client.query(`
+            INSERT INTO review_checks
+                (signal_id, check_status, finding, user_verdict, fix_status, user_note, signal_feedback)
+            VALUES
+                ($1, 'served', NULL, NULL, NULL, NULL, NULL),
+                ($1, 'withheld', 'withheld', 'withheld', 'withheld', 'withheld', 'withheld'),
+                ($1, 'checked', 'not-found', 'skipped', 'skipped', 'skipped', NULL)
+        `, [id]);
+        const script = readFileSync(
+            new URL('../../../../shared/db/scripts/rebuildSignalStatistics.sql', import.meta.url),
+            'utf8',
+        );
+        await client.query(script);
+        const result = await client.query<{ parameter: string; value: string; count: string }>(
+            'SELECT parameter, value, count FROM signal_statistics ORDER BY parameter, value',
+        );
+        const get = (parameter: string, value: string) =>
+            result.rows.find(row => row.parameter === parameter && row.value === value)?.count;
+        assert.equal(get('delivery', 'served'), '3');
+        assert.equal(get('checkStatus', 'checked'), '1');
+        assert.equal(get('checkStatus', 'withheld'), '1');
+        assert.equal(get('signalFeedback', 'withheld'), '1');
+        assert.equal(result.rows.filter(row => row.parameter === 'signalFeedback').length, 1,
+            'legacy NULL feedback must not become ok or not-evaluated');
+    } finally {
+        await client.query('ROLLBACK');
+        await client.query('DROP TABLE IF EXISTS signal_statistics; DROP TABLE IF EXISTS review_checks');
+        client.release();
+    }
+});
 
 test('partial reports persist distinct checks and reject conflicting company, facets or answers', async () => {
     const delivered = await deliverSignals({ idempotencyKey: randomUUID(), category: 'SEC', size: 2 }, paidUser, true);
