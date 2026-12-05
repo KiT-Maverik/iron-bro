@@ -39,19 +39,44 @@ export async function renameReview(form: FormData): Promise<void> {
     revalidatePath(`/reviews/${id}`);
     redirect(`/reviews/${id}`);
 }
+async function reviewFailureCode(response: Response): Promise<string | null> {
+    try {
+        const parsed = z.object({ code: z.string() }).passthrough().safeParse(await response.json());
+        return parsed.success ? parsed.data.code : null;
+    } catch {
+        return null;
+    }
+}
+
 export async function completeReview(form: FormData): Promise<void> {
     const id = requireOrigin(getId(form, 'id'), '/reviews');
     const response = await callMutation(`/api/web/reviews/${id}/complete`, 'POST');
-    if (!response.ok) redirect(`/reviews/${id}?error=complete`);
+    if (!response.ok) {
+        const code = await reviewFailureCode(response);
+        redirect(`/reviews/${id}?notice=${code === 'REPORT_REQUIRED' ? 'report-required' : 'complete-error'}`);
+    }
     revalidatePath(`/reviews/${id}`);
     redirect(`/reviews/${id}`);
 }
-export async function cancelReview(form: FormData): Promise<void> {
+
+/**
+ * The UUID comes from the rendered owner form and survives a transport retry.
+ * A new deliberate form submission must use a new UUID after the server warning.
+ */
+export async function requestEarlyClose(form: FormData): Promise<void> {
     const id = requireOrigin(getId(form, 'id'), '/reviews');
-    const response = await callMutation(`/api/web/reviews/${id}/cancel`, 'POST');
-    if (!response.ok) redirect(`/reviews/${id}?error=cancel`);
+    const key = getId(form, 'idempotencyKey');
+    if (!key) redirect(`/reviews/${id}?notice=invalid-close`);
+    const response = await callMutation(`/api/web/reviews/${id}/close`, 'POST', { idempotencyKey: key });
+    if (!response.ok) {
+        const code = await reviewFailureCode(response);
+        const notice = code === 'CLOSE_WARNING' ? 'close-warning' : code === 'REPORT_REQUIRED' ?
+            'report-required' : 'close-error';
+        redirect(`/reviews/${id}?notice=${notice}`);
+    }
     revalidatePath(`/reviews/${id}`);
-    redirect(`/reviews/${id}`);
+    revalidatePath('/reviews');
+    redirect(`/reviews/${id}?notice=close-result`);
 }
 export type SharingState = { sharePath: string | null; error: string | null };
 export async function changeSharing(_state: SharingState, form: FormData): Promise<SharingState> {
