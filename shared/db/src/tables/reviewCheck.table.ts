@@ -86,19 +86,18 @@ export const ReviewChecks_Table = pgTable(
                 AND ${table.finding} = ${table.checkStatus}
                 AND ${table.userVerdict} = ${table.checkStatus}
                 AND ${table.fixStatus} = ${table.checkStatus}
-                AND ${table.userNote} = ${table.checkStatus}
+                AND (${table.userNote} IS NULL OR ${table.userNote} = ${table.checkStatus})
             ) OR (
                 ${table.checkStatus} = 'checked'
                 AND ${table.finding} IN ('not-found', 'suspected', 'not-applicable')
                 AND ${table.userVerdict} IS NOT NULL
                 AND ${table.fixStatus} IS NOT NULL
-                AND ${table.userNote} IS NOT NULL
                 AND (
                     ${table.finding} = 'suspected'
                     OR (
                         ${table.userVerdict} IN ('skipped', 'withheld')
                         AND ${table.fixStatus} IN ('skipped', 'withheld')
-                        AND ${table.userNote} IN ('skipped', 'withheld')
+                        AND (${table.userNote} IS NULL OR ${table.userNote} IN ('skipped', 'withheld'))
                     )
                 )
                 AND (
