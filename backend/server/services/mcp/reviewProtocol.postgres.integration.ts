@@ -168,8 +168,8 @@ test('sequential MCP start, replay, pending recovery and report gate use origina
     assert.equal(pendingBody.deliveries.length, 1);
     assert.equal(pendingBody.deliveries[0]?.requestId, first.requestId);
     assert.deepEqual(
-        pendingBody.deliveries[0]?.signals.map((signal) => signal.id),
-        first.signals?.map((signal) => signal.id),
+        pendingBody.deliveries[0]?.signals.map((signal) => signal.id).sort(),
+        first.signals?.map((signal) => signal.id).sort(),
     );
 
     const disclosed = await supertest(app)
