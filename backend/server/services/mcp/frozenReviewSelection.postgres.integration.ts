@@ -756,6 +756,9 @@ test('10 distributed Free handles allow independent pending obligations without 
 
 test('assignment FK, frozen bounds and non-overlap are enforced by PostgreSQL', async () => {
     await restoreDistributedSet();
+    // Prior frozen-selection test installed an impossible premium threshold.
+    // Clear its disposable fixture before making a second owner's selection.
+    await db.delete(ThresholdPolicies_Table).where(eq(ThresholdPolicies_Table.userId, another));
     const a = await newSelection(owner, { parallelAgents: 2, batchSize: 10 });
     const b = await newSelection(another, { parallelAgents: 2, batchSize: 10 });
     const aId = a.assignments![0]!.agentAssignmentId;
