@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
     collectDeliveryIncrements,
@@ -137,4 +138,15 @@ test('historical signalFeedback NULL is not fabricated into a statistic', () => 
     const increments = collectStatisticIncrements([oldReport]);
     assert.equal(increments.length, 5);
     assert.equal(increments.some(i => i.parameter === 'signalFeedback'), false);
+});
+
+test('historical SQL statistic rebuild includes signal-feedback buckets and excludes NULL', () => {
+    const sql = readFileSync(
+        new URL('../../../../shared/db/scripts/rebuildSignalStatistics.sql', import.meta.url),
+        'utf8',
+    );
+    assert.match(sql, /\('signalFeedback', checks\.signal_feedback\)/);
+    assert.match(sql, /dims\.value IS NOT NULL/);
+    assert.match(sql, /checks\.check_status <> 'served'/);
+    assert.match(sql, /\('delivery', 'served'\)/);
 });
