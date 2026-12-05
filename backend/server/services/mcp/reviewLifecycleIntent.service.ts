@@ -62,11 +62,8 @@ export async function decideLifecycleWarning(
         )).orderBy(asc(ReviewLifecycleIntents_Table.createdAt))
         .for('update').limit(1);
     const now = new Date();
-    if (warned) {
-        await tx.update(ReviewLifecycleIntents_Table)
-            .set({ state: 'accepted', acceptedAt: now })
-            .where(eq(ReviewLifecycleIntents_Table.id, warned.id));
-    }
+    // Preserve original warning forever: its transport retry must replay the
+    // WARNING even if a distinct later intent was accepted.
     await tx.insert(ReviewLifecycleIntents_Table).values({
         userId: input.userId,
         reviewSessionId: input.reviewSessionId ?? null,
