@@ -31,19 +31,8 @@ export function generateMetadata(): Metadata {
 
 export default function DonatePage() {
     const paymentUrl = getDonationUrl();
-    const action = paymentUrl
-        ? {
-              href: paymentUrl,
-              label: content.action.donateLabel,
-              help: content.action.donateHelp,
-              ariaLabel: content.action.donateLabel + ' (opens in a new tab)',
-          }
-        : {
-              href: aboutContent.contact.action.href,
-              label: content.action.contactLabel,
-              help: content.action.contactHelp,
-              ariaLabel: content.action.contactAriaLabel,
-          };
+    const actionHref = paymentUrl ?? aboutContent.contact.action.href;
+    const actionAriaLabel = paymentUrl ? content.action.donateAriaLabel : content.action.contactAriaLabel;
 
     return (
         <div className={siteStyles.site}>
@@ -52,7 +41,7 @@ export default function DonatePage() {
                 <section className={styles.message} aria-labelledby={content.titleId}>
                     <div className={styles.kicker}>
                         <span className={styles.statusDot} aria-hidden="true" />
-                        {content.eyebrow}
+                        <span className={styles.kickerText}>{content.eyebrow}</span>
                     </div>
                     <h1 id={content.titleId} className={styles.title}>
                         {content.title.first}
@@ -76,17 +65,13 @@ export default function DonatePage() {
                     <div className={styles.actions}>
                         <a
                             className={styles.primary}
-                            href={action.href}
+                            href={actionHref}
                             target="_blank"
                             rel="noopener noreferrer"
-                            aria-label={action.ariaLabel}
+                            aria-label={actionAriaLabel}
+                            title={paymentUrl ? undefined : content.action.contactTitle}
                         >
-                            {action.label}
-                            <span aria-hidden="true">↗</span>
-                        </a>
-                        <p className={styles.disclosure}>{action.help}</p>
-                        <a className={styles.back} href={content.back.href}>
-                            ← {content.back.label}
+                            {content.action.donateLabel}
                         </a>
                     </div>
                 </section>
