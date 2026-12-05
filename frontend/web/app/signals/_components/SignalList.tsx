@@ -59,11 +59,7 @@ export function SignalList({
                     </div>
                 </>
             )}
-            <div
-                className={styles.paginationSlot}
-                aria-hidden={!showPagination}
-                inert={!showPagination}
-            >
+            <div className={styles.paginationSlot} aria-hidden={!showPagination} inert={!showPagination}>
                 {pagination}
             </div>
         </section>
