@@ -348,7 +348,13 @@ async function issueSignals(
         const hasStackFilter =
             effective.architectureStyles?.length ||
             Object.values(effective.projectContext ?? {}).some((value) => Array.isArray(value) && value.length > 0);
-        if (!effective.signalId && !effective.category && !effective.area && !effective.setId && !(savedProfile && hasStackFilter)) {
+        if (
+            !effective.signalId &&
+            !effective.category &&
+            !effective.area &&
+            !effective.setId &&
+            !(savedProfile && hasStackFilter)
+        ) {
             throw new McpHttpError(
                 400,
                 'FILTER_REQUIRED',

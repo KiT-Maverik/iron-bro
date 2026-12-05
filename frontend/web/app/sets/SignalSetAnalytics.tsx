@@ -53,8 +53,8 @@ export function SignalSetAnalytics({ statistics }: { statistics: Statistics }) {
             <section aria-label="Member signal review outcomes">
                 <h2 className={styles.performanceHeading}>Review outcome breakdown</h2>
                 <p className={styles.hint}>
-                    Outcome distributions cover all deliveries of member signals, including reviews started outside
-                    this set.
+                    Outcome distributions cover all deliveries of member signals, including reviews started outside this
+                    set.
                 </p>
                 <SignalPerformanceDistributions statistics={statistics.memberPerformance} />
             </section>
