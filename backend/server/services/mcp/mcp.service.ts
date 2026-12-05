@@ -1,4 +1,4 @@
-import { and, asc, count, eq, gt, inArray, sql } from 'drizzle-orm';
+import { and, asc, count, eq, gt, sql } from 'drizzle-orm';
 import { createHash, randomBytes } from 'node:crypto';
 import { supportingPublicationsProjection } from '../signals/supportingPublications.projection.js';
 import { sampleSignals, type SamplingMode } from './sampleSignals.js';
@@ -776,25 +776,11 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         if (input.checks.some((c) => !issued.has(c.signalId))) {
             throw new McpHttpError(400, 'UNKNOWN_CHECK', 'Report references a signal not issued in this review');
         }
-        // Category is fetched from the authenticated server catalog, never from
-        // agent supplied tags. H can further narrow classification and guard
-        // authorization; ordinary context/feedback remains warning-gated.
-        const trustedCategories = input.checks.length
-            ? await tx
-                  .select({ id: Signals_Table.id, category: Signals_Table.category })
-                  .from(Signals_Table)
-                  .where(
-                      inArray(
-                          Signals_Table.id,
-                          input.checks.map((c) => c.signalId),
-                      ),
-                  )
-            : [];
-        const protectedSecuritySignalIds = new Set(
-            trustedCategories.filter((s) => s.category === 'SEC').map((s) => s.id),
-        );
-        // Child H applies the signed authorization / protected-security write
-        // guard. Do not fabricate an H decision from agent-supplied metadata.
+        // A catalog SEC category alone is NOT authorization to withhold an
+        // identified security report without a contribution restriction.
+        // Child H will supply the verified, server-derived subset only AFTER
+        // checking the signed owner consent. Default-deny every exemption.
+        const protectedSecuritySignalIds = new Set<string>();
         const ordinary = classifyOrdinaryWithheld(
             input.checks,
             input.projectContext as Record<string, string | readonly string[]>,
