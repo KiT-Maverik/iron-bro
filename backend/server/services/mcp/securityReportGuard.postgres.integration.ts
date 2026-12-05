@@ -212,7 +212,7 @@ test('grant API is browser-only, owner-scoped, subset-limited, no-store, and rev
         assert.equal(JSON.stringify(wrong.body).includes(wrongId), false);
     }
     const stepUpChallenge = await supertest(app)
-        .post('/api/web/security/step-up-stepUpChallenges')
+        .post('/api/web/security/step-up-challenges')
         .set('authorization', 'Bearer ' + session.token)
         .send({ action: 'security-grant', payload: scope });
     assert.equal(stepUpChallenge.status, 200);
