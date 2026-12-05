@@ -41,7 +41,9 @@ let fixtureSlug: string;
 
 /** Fixture transition only; production reviews are never silently cancelled. */
 const retireFixture = async (userId: string) => {
-    await db.update(ReviewSessions_Table).set({ status: 'cancelled' })
+    await db
+        .update(ReviewSessions_Table)
+        .set({ status: 'cancelled' })
         .where(and(eq(ReviewSessions_Table.userId, userId), eq(ReviewSessions_Table.status, 'open')));
 };
 const newSelection = async (userId: string, options: Record<string, unknown> = {}) => {
@@ -75,12 +77,16 @@ const reportBatch = (
     receipt: Awaited<ReturnType<typeof issueFrozenReviewBatch>>,
     userId: string,
     signalIds = receipt.signalIds,
-) => saveReport({
-    requestId: receipt.requestId,
-    checks: signalIds.map(withheldCheck),
-    projectContext: withheldContext,
-    company: 'withheld',
-}, userId);
+) =>
+    saveReport(
+        {
+            requestId: receipt.requestId,
+            checks: signalIds.map(withheldCheck),
+            projectContext: withheldContext,
+            company: 'withheld',
+        },
+        userId,
+    );
 const isCode = (code: string) => (error: unknown) => error instanceof McpHttpError && error.code === code;
 
 before(async () => {
@@ -312,9 +318,10 @@ test('concurrent distinct-key Premium issuance blocks until canonical reports ar
         issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID()),
         issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID()),
     ]);
-    const successes = requests.filter((r): r is PromiseFulfilledResult<
-        Awaited<ReturnType<typeof issueFrozenReviewBatch>>
-    > => r.status === 'fulfilled');
+    const successes = requests.filter(
+        (r): r is PromiseFulfilledResult<Awaited<ReturnType<typeof issueFrozenReviewBatch>>> =>
+            r.status === 'fulfilled',
+    );
     const failures = requests.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
     assert.equal(successes.length, 1);
     assert.equal(failures.length, 1);
@@ -344,7 +351,9 @@ test('one open owner review: distinct creation keys race safely, legacy review b
     assert.equal(accepted.length, 1);
     assert.equal(rejected.length, 1);
     assert.ok(isCode('REVIEW_ALREADY_OPEN')(rejected[0]!.reason));
-    const open = await db.select({ id: ReviewSessions_Table.id }).from(ReviewSessions_Table)
+    const open = await db
+        .select({ id: ReviewSessions_Table.id })
+        .from(ReviewSessions_Table)
         .where(and(eq(ReviewSessions_Table.userId, owner), eq(ReviewSessions_Table.status, 'open')));
     assert.equal(open.length, 1);
     await assert.rejects(
@@ -356,14 +365,15 @@ test('one open owner review: distinct creation keys race safely, legacy review b
         /logical_reviews_one_open_frozen_uq/,
     );
     await retireFixture(owner);
-    const [legacy] = await db.insert(ReviewSessions_Table).values({ userId: owner })
+    const [legacy] = await db
+        .insert(ReviewSessions_Table)
+        .values({ userId: owner })
         .returning({ id: ReviewSessions_Table.id });
     await assert.rejects(
         createFrozenReviewSelection({ setId: publicSet, idempotencyKey: randomUUID() }, owner, true),
         isCode('REVIEW_ALREADY_OPEN'),
     );
-    await db.update(ReviewSessions_Table).set({ status: 'cancelled' })
-        .where(eq(ReviewSessions_Table.id, legacy!.id));
+    await db.update(ReviewSessions_Table).set({ status: 'cancelled' }).where(eq(ReviewSessions_Table.id, legacy!.id));
 });
 
 test('50-signal batches remain valid complete projections with a bounded serialization footprint', async () => {

@@ -115,9 +115,7 @@ export async function createFrozenReviewSelection(
     return retryConsistentSelection(() =>
         db.transaction(
             async (tx) => {
-                await tx.execute(
-                    sql`SELECT pg_advisory_xact_lock(hashtextextended(${`review-owner:${userId}`}, 0))`,
-                );
+                await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`review-owner:${userId}`}, 0))`);
                 const [existing] = await tx
                     .select()
                     .from(ReviewSessions_Table)
@@ -401,10 +399,12 @@ export async function issueFrozenReviewBatch(
                 const [pendingReviewDelivery] = await tx
                     .select({ id: SignalDeliveries_Table.id })
                     .from(SignalDeliveries_Table)
-                    .where(and(
-                        eq(SignalDeliveries_Table.reviewSessionId, session.id),
-                        eq(SignalDeliveries_Table.isReported, false),
-                    ))
+                    .where(
+                        and(
+                            eq(SignalDeliveries_Table.reviewSessionId, session.id),
+                            eq(SignalDeliveries_Table.isReported, false),
+                        ),
+                    )
                     .limit(1);
                 if (pendingReviewDelivery)
                     throw new McpHttpError(
