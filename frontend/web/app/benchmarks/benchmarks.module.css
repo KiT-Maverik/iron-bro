@@ -1,0 +1,85 @@
+.main {
+    padding: var(--page-content-top-gap) 0 var(--page-footer-content-gap);
+    background: radial-gradient(ellipse at 90% 0%, rgba(70, 113, 73, 0.13), transparent 44%), #090e12;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 16px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.grid > li {
+    min-width: 0;
+}
+
+.card,
+.instance {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 9px;
+    min-height: 112px;
+    height: 100%;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--panel);
+}
+
+.card {
+    text-decoration: none;
+    transition:
+        background-color 200ms ease,
+        border-color 200ms ease,
+        transform 200ms ease;
+}
+
+.card:hover,
+.card:focus-visible {
+    border-color: var(--accent);
+    background: #16221e;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.card h2,
+.instance h3 {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.2;
+    color: var(--accent);
+}
+
+.card p,
+.instance p,
+.notice {
+    color: #a8b9ac;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.card p,
+.instance p {
+    margin: 0;
+}
+
+.notice {
+    margin: 0 0 20px;
+}
+
+.sectionTitle {
+    margin: var(--page-content-gap) 0 10px;
+    font-size: 24px;
+}
+
+.back {
+    display: inline-block;
+    margin-top: 28px;
+    color: var(--accent);
+}
