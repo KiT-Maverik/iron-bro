@@ -1,37 +1,27 @@
 import { z } from 'zod';
-import { McpReporter_Schema } from './common';
+import { ReporterPersona_Schema } from './reporterPersona';
 
-/** Public fields only; the user's internal ID is resolved by trusted authentication. */
-export const ReporterProfile_Public_Schema = McpReporter_Schema.safeExtend({
-    showOnLeaderboard: z
-        .boolean()
-        .describe('Explicit choice whether this profile can appear on public Top Reporters listings.'),
-}).describe('Self-reported contributor profile; a LinkedIn identifier is not proof of verified identity.');
+/**
+ * Agent-visible fields only. A reporter persona is NOT a verified human identity,
+ * employment credential, consent to publish review results or permission to
+ * attribute future signal proposals.
+ */
+export const ReporterProfile_Agent_Schema = ReporterPersona_Schema;
+/** Compatibility alias; deliberately never includes human-only fields. */
+export const ReporterProfile_Public_Schema = ReporterProfile_Agent_Schema;
 
-export const GetReporterProfile_Input_Schema = z
-    .object({})
-    .strict()
-    .describe('Read my own reporter profile, if present.');
-export const GetReporterProfile_Output_Schema = z
-    .object({
-        exists: z.boolean().describe('Whether the authenticated account has a reporter profile.'),
-        profile: ReporterProfile_Public_Schema.nullable().describe(
-            'Profile fields when present; null otherwise. No account identifier.',
-        ),
-    })
-    .strict()
-    .describe('Own contributor profile or an explicit absence.');
+export const GetReporterProfile_Input_Schema = z.object({}).strict();
+export const GetReporterProfile_Output_Schema = z.object({
+    exists: z.boolean(),
+    profile: ReporterProfile_Agent_Schema.nullable(),
+}).strict();
 
-export const CreateReporterProfile_Input_Schema = ReporterProfile_Public_Schema.describe(
-    'Create my reporter profile after explicit permission to store the supplied personal data and leaderboard visibility preference.',
-);
-export const CreateReporterProfile_Output_Schema = ReporterProfile_Public_Schema.describe(
-    'Successfully created profile; contains no account identifier.',
-);
-
-export const UpdateReporterProfile_Input_Schema = ReporterProfile_Public_Schema.partial()
-    .strict()
-    .refine((fields) => Object.keys(fields).length > 0, 'At least one profile field must be provided');
+/** An empty request receives a randomly generated, non-identifying pseudonym. */
+export const CreateReporterProfile_Input_Schema = ReporterPersona_Schema.partial()
+    .describe('Create an optional public pseudonym and self-declared role. Never provide legal names or LinkedIn.');
+export const CreateReporterProfile_Output_Schema = ReporterProfile_Agent_Schema;
+export const UpdateReporterProfile_Input_Schema = ReporterPersona_Schema.partial()
+    .refine((fields) => Object.keys(fields).length > 0, 'At least one persona field must be provided');
 
 export type GetReporterProfile_Output = z.output<typeof GetReporterProfile_Output_Schema>;
 export type CreateReporterProfile_Input = z.input<typeof CreateReporterProfile_Input_Schema>;

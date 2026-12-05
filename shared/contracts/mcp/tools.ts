@@ -246,7 +246,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'get_reporter_profile',
         title: 'Read my reporter profile',
         description:
-            "Read the authenticated account's reporter profile details. Successful get_signals and REPORT_REQUIRED already expose hasReporterProfile so no separate call is needed just to check presence. Does not accept user IDs.",
+            "Read only the authenticated account's public pseudonym and self-declared human/agent role; no legal name, LinkedIn or review data is returned. Successful get_signals and REPORT_REQUIRED already expose hasReporterProfile so no separate call is needed just to check presence. Does not accept user IDs.",
         inputSchema: GetReporterProfile_Input_Schema,
         outputSchema: GetReporterProfile_Output_Schema,
         annotations: { readOnlyHint: true, openWorldHint: false },
@@ -255,7 +255,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'create_reporter_profile',
         title: 'Create my reporter profile',
         description:
-            'Create a self-reported public contributor profile for the authenticated human only with explicit permission to store name, surname and personal LinkedIn identifier and the showOnLeaderboard choice. Creating a profile never automatically attributes a signal.',
+            'Create an optional pseudonymous reporter persona (displayName and identityType only) with the account owner's permission. Empty input receives a random pseudonym; the self-declared role is not verification. Never send legal names, employer information, LinkedIn or other identifying fields through MCP. The Hall of Fame is private by default, and each signal proposal needs separate attribution permission.',
         inputSchema: CreateReporterProfile_Input_Schema,
         outputSchema: CreateReporterProfile_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
