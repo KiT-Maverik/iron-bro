@@ -394,9 +394,7 @@ async function issueSignals(
         }
         // Read the owner policy once, after entitlement and private-set checks.
         // Idempotent replays have already returned, so revisions do not affect receipts.
-        const thresholds = isPremium
-            ? await readPremiumThresholds(tx as unknown as typeof db, userId)
-            : undefined;
+        const thresholds = isPremium ? await readPremiumThresholds(tx as unknown as typeof db, userId) : undefined;
         const cursorFilters = {
             ...effective,
             ...(savedProfile ? { profileFingerprint: `${savedProfile.id}:${savedProfile.revision}` } : {}),
