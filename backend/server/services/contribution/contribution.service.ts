@@ -52,25 +52,44 @@ export async function getContributionEntitlement(
 }
 
 /**
- * Both entitlement admission and restriction writes acquire the SAME owner
- * row FOR UPDATE before reading/updating restriction state. This serializes
- * new sessions even when no contribution_restrictions row exists yet.
+ * Every admission and accepted restriction serializes on the owner row BEFORE
+ * review/session or restriction-specific locks. Even a new user without a
+ * contribution_restrictions row has this permanent lock target.
  *
- * Lock ordering for callers: acquire this owner lock BEFORE any review/session
- * or restriction-specific row locks in the enclosing transaction. F and #146
- * must follow this order for accepted reports/close and distributed creation.
+ * Critical MVCC invariant: restriction WRITERS must create a new MVCC version
+ * of the owner row. A REPEATABLE READ admission with an older snapshot then
+ * fails with SQLSTATE 40001 when its SELECT FOR UPDATE encounters that changed
+ * row, instead of reading a stale contribution_restrictions snapshot.
  */
-async function lockContributionOwner(tx: ContributionTransaction, verifiedUserId: string): Promise<void> {
-    const [owner] = await tx
-        .select({ id: Users_Table.id })
-        .from(Users_Table)
-        .where(eq(Users_Table.id, verifiedUserId))
-        .for('update')
-        .limit(1);
+async function lockContributionOwner(
+    tx: ContributionTransaction,
+    verifiedUserId: string,
+    forRestrictionWrite = false,
+): Promise<void> {
+    const [owner] = forRestrictionWrite
+        ? await tx
+              .update(Users_Table)
+              // No logical profile change: the non-indexed value stays equal,
+              // but PostgreSQL writes a new row version (HOT update).
+              .set({ createdAt: sql`${Users_Table.createdAt}` })
+              .where(eq(Users_Table.id, verifiedUserId))
+              .returning({ id: Users_Table.id })
+        : await tx
+              .select({ id: Users_Table.id })
+              .from(Users_Table)
+              .where(eq(Users_Table.id, verifiedUserId))
+              .for('update')
+              .limit(1);
     if (!owner) throw new McpHttpError(403, 'UNKNOWN_USER', 'MCP account is not provisioned');
 }
 
-/** Acquire and retain the owner lock until the caller's transaction commits. */
+/**
+ * Acquire and retain the owner lock until the transaction commits.
+ * At READ COMMITTED the following restriction SELECT sees the post-wait state.
+ * At REPEATABLE READ, any restriction committed after this transaction's
+ * snapshot forces PostgreSQL serialization failure (40001) on the changed
+ * owner row; the WHOLE transaction must be retried with a fresh snapshot.
+ */
 export async function getContributionEntitlementInTransaction(
     tx: ContributionTransaction,
     verifiedUserId: string,
@@ -106,8 +125,11 @@ export async function requireContributionCapability(
 
 /**
  * Safe one-shot API for #146/J: guarantees admission and the new durable
- * resource are part of the same transaction while holding the owner lock.
- * Callback code must not start a separate transaction for the guarded write.
+ * resource are part of the same READ COMMITTED transaction while holding the
+ * owner lock. Callback code must not start a separate transaction for the
+ * guarded write. #137 may use an outer REPEATABLE READ transaction with
+ * requireContributionCapability(tx, ...); PostgreSQL can fail it with 40001
+ * when the restriction wins. Retry the WHOLE RR transaction on 40001.
  */
 export async function withContributionCapability<T>(
     verifiedUserId: string,
@@ -140,8 +162,9 @@ export async function imposeAcceptedContributionRestriction(
     acceptedAt: Date,
 ): Promise<Date> {
     const expiry = extendContributionRestriction(null, acceptedAt);
-    // Shares the owner row lock with transaction-aware High Ground admissions.
-    await lockContributionOwner(tx, verifiedUserId);
+    // This write lock also bumps the owner's MVCC version so an older
+    // REPEATABLE READ admission snapshot fails instead of authorizing stale access.
+    await lockContributionOwner(tx, verifiedUserId, true);
     const [updated] = await tx
         .insert(ContributionRestrictions_Table)
         .values({ userId: verifiedUserId, expiresAt: expiry })
