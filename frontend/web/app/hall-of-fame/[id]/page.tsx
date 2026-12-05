@@ -31,9 +31,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
                         }),
                 },
             );
-            const { firstName, lastName, publishedSignalCount } = response.reporter;
-            title = `${firstName} ${lastName} — Iron Bro Hall of Fame`;
-            description = `${firstName} ${lastName} has contributed ${publishedSignalCount} published engineering review signals to Iron Bro.`;
+            const { firstName, lastName, displayName, publishedSignalCount } = response.reporter;
+            const contributor = firstName && lastName ? `${firstName} ${lastName}` : displayName;
+            title = `${contributor} — Iron Bro Hall of Fame`;
+            description = `${contributor} has contributed ${publishedSignalCount} published engineering review signals to Iron Bro.`;
         } catch (error) {
             // Non-consenting/nonexistent profiles must not be indexed from a guessed identity.
             hidden = error instanceof PublicApiError && error.status === 404;

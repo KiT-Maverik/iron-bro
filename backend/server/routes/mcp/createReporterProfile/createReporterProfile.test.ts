@@ -14,7 +14,7 @@ test('create_reporter_profile refuses unauthenticated creation', async () => {
     const res = await supertest(createApp()).post(mcpApiRoutes.createReporterProfile).send({});
     assert.equal(res.status, 401);
 });
-test('create_reporter_profile rejects missing consent preference and caller account IDs', async () => {
+test('create_reporter_profile rejects injected human identity fields and caller account IDs', async () => {
     const app = createApp();
     const headers = {
         'x-ironbro-internal-key': 'a'.repeat(64),

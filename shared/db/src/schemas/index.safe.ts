@@ -8,6 +8,8 @@ export type { PublicationInput, PublicationSeed } from './publication.schema';
 export { BookAuthoring_Schema } from './bookAuthoring.schema';
 export type { BookAuthoring } from './bookAuthoring.schema';
 export * from './generated/reviewSession.schema';
+export * from './generated/reviewSessionSignal.schema';
+export * from './generated/reviewAgentAssignment.schema';
 export * from './generated/signalDelivery.schema';
 export * from './generated/reviewProfile.schema';
 export * from './generated/reviewCheck.schema';
@@ -15,6 +17,8 @@ export * from './generated/user.schema';
 export * from './generated/signalProposal.schema';
 export * from './generated/subscription.schema';
 export * from './reviewReport.schema';
+export * from './modelProvenance.schema';
+export { containsLikelyPrivateContent } from './disclosureSafety';
 export {
     SignalAttribution_Schema,
     SignalSupportingPublication_Schema,
@@ -34,3 +38,8 @@ export * from './generated/reviewWebLoginCode.schema';
 export * from './generated/reviewWebSession.schema';
 
 export * from './generated/platformFeedback.schema';
+
+export * from './generated/thresholdPolicy.schema';
+export * from './generated/thresholdRule.schema';
+
+export * from './generated/contributionRestriction.schema';

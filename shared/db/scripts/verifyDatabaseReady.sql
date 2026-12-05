@@ -5,9 +5,9 @@ DECLARE required text;
 BEGIN
     FOREACH required IN ARRAY ARRAY[
         'signals','signal_category_counters','publications','signal_publications',
-        'signal_proposal_publications','review_profiles','review_sessions',
-        'signal_deliveries','review_ci_tokens','review_checks',
-        'review_session_statistics'
+        'signal_proposal_publications','review_profiles','threshold_policies','threshold_rules','review_sessions','review_agent_assignments','review_session_signals',
+        'signal_deliveries','review_ci_tokens','review_checks','technology_aliases',
+        'review_session_statistics','review_lifecycle_intents'
     ] LOOP
         IF to_regclass(required) IS NULL THEN
             RAISE EXCEPTION 'Incomplete Iron Bro database: missing table %', required;
@@ -25,6 +25,54 @@ BEGIN
           AND c.contype = 'c' AND c.convalidated
     ) THEN
         RAISE EXCEPTION 'Incomplete Iron Bro database: signal_sets.type must be NOT NULL with the signal_sets_type_valid CHECK constraint; apply migrateSignalSetType.sql explicitly';
+    END IF;
+    -- Report minimization must erase the old company column.
+    IF EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('signal_deliveries')
+          AND a.attname = 'company' AND a.attnum > 0 AND NOT a.attisdropped
+    ) THEN
+        RAISE EXCEPTION 'Legacy company disclosure column still present; apply migrateReportDataMinimization.sql explicitly';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('review_checks')
+          AND a.attname = 'model_provenance'
+          AND a.atttypid = 'jsonb'::regtype
+          AND a.attnum > 0 AND NOT a.attisdropped
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_constraint c
+        WHERE c.conrelid = to_regclass('review_checks')
+          AND c.conname = 'review_checks_model_provenance_object'
+          AND c.contype = 'c' AND c.convalidated
+    ) THEN
+        RAISE EXCEPTION 'Model provenance migration missing; apply migrateCheckModelProvenance.sql';
+    END IF;
+    -- Pseudonymous reporter identity migration is mandatory for the new API.
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('reporter_profiles')
+          AND a.attname = 'display_name' AND a.attnum > 0 AND NOT a.attisdropped AND a.attnotnull
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('reporter_profiles')
+          AND a.attname = 'identity_type' AND a.attnum > 0 AND NOT a.attisdropped AND a.attnotnull
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('reporter_profiles')
+          AND a.attname = 'personal_identity_consent_at' AND a.attnum > 0 AND NOT a.attisdropped
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_constraint c
+        WHERE c.conrelid = to_regclass('reporter_profiles')
+          AND c.conname = 'reporter_profiles_persona_type_valid'
+          AND c.contype = 'c' AND c.convalidated
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_constraint c
+        WHERE c.conrelid = to_regclass('reporter_profiles')
+          AND c.conname = 'reporter_profiles_display_name_length_valid'
+          AND c.contype = 'c' AND c.convalidated
+    ) THEN
+        RAISE EXCEPTION 'Incomplete reporter_profiles identity upgrade; apply migrateReporterIdentity.sql';
     END IF;
     -- Fail closed on partially migrated derived score columns.
     FOREACH required IN ARRAY ARRAY[
@@ -50,7 +98,10 @@ BEGIN
         'signals:signals_immutable_address_before_update',
         'review_sessions:review_sessions_profile_owner_before_write',
         'review_sessions:review_sessions_immutable_owner_before_update',
+        'review_agent_assignments:review_agent_assignments_partition_before_write',
         'review_profiles:review_profiles_immutable_owner_before_update',
+        'signals:signals_scrub_reporter_on_unlink',
+        'signal_proposals:signal_proposals_scrub_reporter_on_unlink',
         'signal_deliveries:signal_deliveries_owner_before_write',
         'review_ci_tokens:review_ci_tokens_owner_before_write'
     ] LOOP

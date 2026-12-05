@@ -60,7 +60,13 @@ function PublicationItems({
     );
 }
 
-function SupportingPublications({ publications }: { publications: PublicSignal['supportingPublications'] }) {
+function SupportingPublications({
+    publications,
+    signalSlug,
+}: {
+    publications: PublicSignal['supportingPublications'];
+    signalSlug: string;
+}) {
     const { books: libraryBooks, listBooks: booksQuery } = useListBooks();
     const bookSlugs = new Set(libraryBooks.map((book) => book.slug));
     const books = publications.filter((publication) => publication.type === 'book');
@@ -69,6 +75,7 @@ function SupportingPublications({ publications }: { publications: PublicSignal['
         <section className={styles.asideCard} aria-labelledby="supporting-publications-heading">
             <h2 id="supporting-publications-heading">{copy.detail.publications}</h2>
             <div className={styles.asideDivider} />
+            {books.length === 0 && articles.length === 0 && <p>No supporting sources have been linked yet.</p>}
             {books.length > 0 && (
                 <section className={styles.publicationGroup}>
                     <h3>{copy.detail.publicationGroups.books}</h3>
@@ -81,6 +88,9 @@ function SupportingPublications({ publications }: { publications: PublicSignal['
                     <PublicationItems items={articles} bookSlugs={bookSlugs} booksLoading={false} />
                 </section>
             )}
+            <Link className={styles.publicationItem} href={'/report?signal=' + encodeURIComponent(signalSlug)}>
+                Suggest a source ↗
+            </Link>
         </section>
     );
 }
@@ -221,26 +231,53 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
                                             </div>
                                         </section>
                                     ))}
-                                    {signal.reporter && (
+                                    {signal.reporterPersona ? (
                                         <section className={styles.attribute}>
                                             <h3>{copy.detail.reporter}</h3>
-                                            <a
-                                                className={styles.reporterLink}
-                                                href={
-                                                    'https://www.linkedin.com/in/' +
-                                                    encodeURIComponent(signal.reporter.linkedinId)
-                                                }
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                            >
-                                                {signal.reporter.firstName} {signal.reporter.lastName} ↗
-                                            </a>
+                                            {signal.reporterPersona.hasPublicProfile ? (
+                                                <Link
+                                                    className={styles.reporterLink}
+                                                    href={
+                                                        '/hall-of-fame/' +
+                                                        encodeURIComponent(signal.reporterPersona.publicId)
+                                                    }
+                                                >
+                                                    {signal.reporterPersona.displayName} ↗
+                                                </Link>
+                                            ) : (
+                                                <span>{signal.reporterPersona.displayName}</span>
+                                            )}
+                                            <p>
+                                                Credited for this signal ·{' '}
+                                                {signal.reporterPersona.identityType === 'meatbag'
+                                                    ? 'Meatbag'
+                                                    : 'Iron Bro'}{' '}
+                                                (self-declared)
+                                            </p>
                                         </section>
+                                    ) : (
+                                        signal.reporter && (
+                                            <section className={styles.attribute}>
+                                                <h3>{copy.detail.reporter}</h3>
+                                                <a
+                                                    className={styles.reporterLink}
+                                                    href={
+                                                        'https://www.linkedin.com/in/' +
+                                                        encodeURIComponent(signal.reporter.linkedinId)
+                                                    }
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                >
+                                                    {signal.reporter.firstName} {signal.reporter.lastName} ↗
+                                                </a>
+                                            </section>
+                                        )
                                     )}
                                 </section>
-                                {signal.supportingPublications.length > 0 && (
-                                    <SupportingPublications publications={signal.supportingPublications} />
-                                )}
+                                <SupportingPublications
+                                    publications={signal.supportingPublications}
+                                    signalSlug={signalSlug}
+                                />
                             </aside>
                         </div>
                     </>

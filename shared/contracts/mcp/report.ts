@@ -1,11 +1,6 @@
 import { z } from 'zod';
 
-import {
-    ReviewReport_Schema,
-    ReviewReportItem_Schema,
-    SignalDelivery_Select_Schema,
-    reviewSessionConstraints,
-} from '@iron-bro/db/safe';
+import { ReviewReport_Schema, ReviewReportItem_Schema, SignalDelivery_Select_Schema } from '@iron-bro/db/safe';
 import type { SignalDelivery_Select } from '@iron-bro/db/safe';
 
 import { McpProjectContext_Schema, McpTechnologyFacet_Schema } from './common';
@@ -33,13 +28,16 @@ export const ReportCheck_Schema = z
             'Disposition of a confirmed or trivial finding, or skipped/withheld. Do not claim a fix without evidence.',
         ),
         userNote: ReviewReportItem_Schema.shape.userNote.describe(
-            'Brief factual owner-provided note for a suspected finding; use skipped/withheld when appropriate. Never include secrets, code, paths or company-identifying information.',
+            'OPTIONAL short factual owner note for a suspected finding. Omit when not useful; never use skipped/withheld placeholders or include proprietary code, secrets, paths or identifiers.',
         ),
         signalFeedback: ReviewReportItem_Schema.shape.signalFeedback.describe(
-            'Optional agent assessment of the SIGNAL INSTRUCTIONS, not the presence or validity of a code finding. Use ok, incorrect (factually wrong signal), incorrect-classification (wrong category or applicability), incomplete, unclear, duplicate, ai-slop, not-evaluated, or withheld. Omit if no informed assessment is available; never manufacture an opinion.',
+            'REQUIRED independent assessment of the SIGNAL DOCUMENT (not the code finding): ok, incorrect, incorrect-classification, incomplete, unclear, duplicate, ai-slop, not-evaluated (not assessed), or withheld (no disclosure). Never invent an opinion.',
+        ),
+        modelProvenance: ReviewReportItem_Schema.shape.modelProvenance.describe(
+            'OPTIONAL evidence-bearing provenance of THIS checked signal, not the whole repository. reviewingModel is the model actually inspecting the code; generatingModel is the original code generator; fixingModel requires a confirmed fix. Use a public model name with evidence (api-metadata, repository-metadata, owner-attested or agent-attested). These are submitted claims, NOT server-verified identities. codeOrigin may be human, ai, mixed or unknown; omit unknown model identities and never infer the generator from the reviewing agent or agentEnvironments. Never send private deployment identifiers. No withheld sentinel exists for optional provenance.',
         ),
         signalFeedbackNote: ReviewReportItem_Schema.shape.signalFeedbackNote.describe(
-            'Optional private explanation (max 2000 characters) supporting signalFeedback. Must not contain code, secrets, repository paths or identifying information. Omit unless signalFeedback is supplied.',
+            'Optional private explanation (max 2000 characters) supporting signalFeedback. Must not contain code, secrets, repository paths or identifying information. Omit if no useful explanation is available.',
         ),
     })
     .strict()
@@ -49,40 +47,47 @@ export const ReportCheck_Schema = z
 
 export const Report_Input_Schema = z
     .object({
+        idempotencyKey: z
+            .uuid()
+            .optional()
+            .describe(
+                'Stable request retry key, mandatory for newly proposed ordinary withheld values. Use a new key only after explaining a warning to the owner.',
+            ),
         requestId: ReviewReport_Schema.shape.requestId.describe(
             'UUID from a previous signal delivery that belongs to the authenticated user; never invent it.',
         ),
         checks: z
             .array(ReportCheck_Schema)
             .describe(
-                'Partial or complete list of results for previously issued checks. Empty is valid when updating company or project context.',
+                'Partial or complete list of issued-check results. Empty is valid for a technology-context-only call.',
             ),
-        projectContext: McpProjectContext_Schema.describe(
-            'Incremental updates to the six technology facets. Every missing facet must eventually be supplied or explicitly withheld for a complete free report.',
-        ),
-        company: z
+        securityAuthorizationToken: z
             .string()
-            .trim()
-            .min(reviewSessionConstraints.company.minLength)
-            .max(reviewSessionConstraints.company.maxLength)
+            .min(1)
+            .max(4096)
             .optional()
             .describe(
-                'Optional in a partial call; the human may explicitly provide a company name or "withheld". Ask permission, never infer employment or corporate endorsement. A company response is required to finish a free report.',
+                'Optional one-hour JWT explicitly copied by the human from the authenticated security authorization page. Never include it in URLs or persist it in project files.',
             ),
+        projectContext: McpProjectContext_Schema.required().describe(
+            'REQUIRED on every report call: all six technology facets. Each must be a disclosed array or explicitly "withheld"; never infer undisclosed technology.',
+        ),
     })
     .strict()
     .describe(
-        'Report verified checks and/or technology context for a previous request. Reporting improves signal usefulness statistics. Ask the human for permission; choose skipped/withheld honestly rather than manufacturing results. Repeat partial reports until complete.',
+        'Report any subset of issued checks (including zero for a technology-context-only call), with all six technology facets on EVERY call. Every submitted check has explicit signalFeedback; owner notes, feedback notes and per-check model provenance are optional. Withheld follows server warning semantics. Never send code, private project identifiers, secrets, personal information or internal tool names. Obtain consent; never invent findings. Retries are idempotent.',
     );
 
 /** Canonical runtime validator enforcing DB-authored report cross-field rules. */
-export const Report_Validation_Schema = ReviewReport_Schema;
+export const Report_Validation_Schema = ReviewReport_Schema.safeExtend({
+    idempotencyKey: z.uuid().optional(),
+});
 
 export const Report_Output_Schema = z
     .object({
         requestId: SignalDelivery_Select_Schema.shape.id.describe('UUID of the updated signal delivery (requestId).'),
         isReported: SignalDelivery_Select_Schema.shape.isReported.describe(
-            'True only when all issued checks, all six technology facets and a company response (including withheld) have been recorded.',
+            'True only when all issued checks and all six technology facets have been recorded.',
         ),
         reportedChecks: z
             .number()
@@ -94,10 +99,25 @@ export const Report_Output_Schema = z
             .int()
             .nonnegative()
             .describe('Count of issued signal checks still awaiting a report.'),
+        acceptedSignalIds: z
+            .array(z.uuid())
+            .optional()
+            .describe('Submitted checks accepted or already recorded; rejected checks are excluded.'),
+        securityBlocked: z
+            .object({
+                code: z.literal('SECURITY_REPORTING_BLOCKED'),
+                requestId: z.uuid(),
+                signalIds: z.array(z.uuid()),
+                authorizationPath: z.string(),
+            })
+            .strict()
+            .optional()
+            .describe(
+                'Identified security checks blocked without a valid scoped web-issued grant. No protected results were stored.',
+            ),
         missingProjectContext: z
             .array(McpTechnologyFacet_Schema)
             .describe('Technology facets that still need an explicit value or withheld.'),
-        missingCompany: z.boolean().describe('Whether the human still needs to provide a company name or withheld.'),
     })
     .strict()
     .describe(
