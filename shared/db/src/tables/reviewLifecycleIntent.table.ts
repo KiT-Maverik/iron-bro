@@ -1,5 +1,5 @@
 import { inArray, sql } from 'drizzle-orm';
-import { check, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { check, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { Users_Table } from './user.table';
 import { ReviewSessions_Table } from './reviewSession.table';
 import { SignalDeliveries_Table } from './signalDelivery.table';
@@ -26,6 +26,8 @@ export const ReviewLifecycleIntents_Table = pgTable(
         scopeFingerprint: text('scope_fingerprint').notNull(),
         state: text('state', { enum: ['warned', 'accepted'] }).notNull(),
         affectedCount: integer('affected_count').notNull(),
+        /** Only canonical paths such as projectContext.languages or checks[UUID].signalFeedback. */
+        scopePaths: jsonb('scope_paths').$type<string[]>().notNull().default([]),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
         acceptedAt: timestamp('accepted_at', { withTimezone: true }),
     },
@@ -51,6 +53,7 @@ export const ReviewLifecycleIntents_Table = pgTable(
         check('review_lifecycle_intents_payload_hash_valid', sql`${table.payloadFingerprint} ~ '^[a-f0-9]{64}$'`),
         check('review_lifecycle_intents_scope_hash_valid', sql`${table.scopeFingerprint} ~ '^[a-f0-9]{64}$'`),
         check('review_lifecycle_intents_affected_count_valid', sql`${table.affectedCount} > 0`),
+        check('review_lifecycle_intents_scope_paths_array', sql`jsonb_typeof(${table.scopePaths}) = 'array'`),
         check(
             'review_lifecycle_intents_target_valid',
             sql`
