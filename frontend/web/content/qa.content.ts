@@ -325,6 +325,14 @@ export const qaContent = {
             question: 'Can I integrate Iron Bro with CI?',
             answer: 'CI integration is intended to expose structured review results for organization-defined quality gates, warnings or other actions. Iron Bro provides evidence; your team defines acceptable thresholds. Check current API and integration availability.',
         },
+        {
+            id: 'custom-signal-thresholds',
+            category: 'premium',
+            index: '41',
+            question: 'What do Custom Signal Thresholds actually control?',
+            answer:
+                'With an active Premium subscription, you can set an owner-approved, persistent policy for which individual signals your agent receives through Premium retrieval. An authenticated agent uses get_thresholds to inspect the policy and set_thresholds to propose, change or clear rules with your approval. Rules can check exact aggregated review-statistic buckets using integer counts (such as a minimum number of signal deliveries) or meaningful percentages (such as a cap on false-positive outcomes), and persisted numeric weight, rating or performanceScore values, including ranges. Multiple rules combine with AND. No minimum public delivery count is required to evaluate a private rule, but a rule may explicitly require one. Review Profiles supply project context and selection preferences; thresholds are an additional eligibility filter, not a replacement. If you select a Signal Set, eligible member signals are filtered, but its identity, membership, aggregate scores and public ranking do not change. The public catalogs stay complete, and Free get_signals is never silently threshold-filtered, even for Premium owners. Your rules remain saved after a downgrade but stop applying until Premium is active again. Premium reporting is voluntary and report fields may be withheld with consent; historical scores are not proof of defects in your repository, nor are thresholds CI pass/fail gates or automatic fixes. Authenticated production MCP access is still under development.',
+        },
         ...performanceMetricQuestions,
         {
             id: 'contribute-signal',
