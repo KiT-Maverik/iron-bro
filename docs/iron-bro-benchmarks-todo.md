@@ -40,6 +40,26 @@ Frontend and backend are specialization suites, not competing standards: use a s
 | Iron Bro Slop | Primitive AI-generated mistakes and susceptibility to low-quality signals |
 | Iron Bro Pack | Multi-agent orchestration and role allocation |
 | Iron Bro Shield | Secure implementation, vulnerability detection and remediation |
+| Iron Bro Refactor | Behavior-preserving improvement, migration, porting and rewriting of existing software |
+| Iron Bro Vibe | Engineering quality under vague, nontechnical user instructions |
+
+### Iron Bro Refactor
+
+- [ ] Supply identical existing applications to each model, including both poor-quality and well-engineered baselines. Reuse frozen Build artifacts and curated legacy repositories; establish baseline behavior and independently validated defect inventory first.
+- [ ] Distinguish scenario modes: in-stack refactoring (behavior-preserving internal changes), framework migration (e.g. Angular to React), language porting (e.g. TypeScript to Rust), and full rewrite/rebuild. These are technically distinct transformations grouped under the proposed Refactor product track; revisit naming only if separate types become useful.
+- [ ] Define target stack, required behavior, public contracts, data compatibility and permitted changes per scenario. Keep source/target language and framework as separate record dimensions, including migration direction.
+- [ ] Evaluate retained functionality using independent acceptance and regression tests, confirmed issues removed, new issues introduced, target-stack idiomaticity, architecture, compatibility where required, unnecessary churn and total cost. Compare source and output with applicable frozen signal sets; do not credit removal of required functionality as a quality improvement.
+- [ ] Include clean baselines to test restraint and avoid rewarding unnecessary rewrites. Compare targeted fixes (Fix) with broader transformations (Refactor) separately.
+
+### Iron Bro Vibe
+
+- [ ] Evaluate whether models compensate for a nontechnical user's lack of engineering expertise when building software from deliberately vague, natural-language requests (e.g. "Make me a nice app for managing tasks. I want to share tasks with friends. Make it look professional, keep it fast and don't make mistakes.").
+- [ ] Avoid prescribing architecture, languages, frameworks, security techniques, validation libraries, testing approaches or accessibility implementation in the baseline prompt. Record chosen stack, assumptions, tradeoffs and decisions.
+- [ ] Use paired Build/Vibe tasks with a shared user goal and common outcome rubric. Build provides explicit technical guidance; Vibe intentionally omits it. Separate differences in achievable scope from effects of guidance.
+- [ ] Define zero-guidance (single initial user request, no follow-up answers) and interactive (standardized nontechnical user simulator with fixed knowledge, preferences and response policy) protocols. Record clarification quality, number of turns, cost, and unnecessary clarification separately. Keep tool and time budgets comparable.
+- [ ] Independently evaluate functional usefulness, UX/design, accessibility, security/privacy defaults, data integrity, maintainability, test quality, reliability and deployment readiness where applicable; use frozen Iron Bro signal sets plus behavioral tests and a consistent UX rubric.
+- [ ] Distinguish explicit requirements, reasonable inferred needs, safe defaults, and genuinely ambiguous preferences. Do not penalize an equally valid implementation for failing to guess arbitrary hidden requirements; allow multiple valid designs and stacks. Evaluate whether consequential ambiguity was resolved appropriately.
+- [ ] Compare Vibe with technically guided Build, including the gap in quality, defect rates and total cost; report separate benchmark records and identify which models need the least expert supervision.
 
 ### Iron Bro Shield (Security)
 
@@ -75,7 +95,7 @@ Use community signal reputation as a distinctive source of benchmark candidates,
 
 ## Benchmark types, instances and records
 
-- [ ] Distinguish benchmark type (what is measured: Build, Hunt, Fix, Shield, Greed, Slop, Pack), benchmark instance (a versioned specialization and evaluation protocol, e.g. Build / Frontend / TypeScript / React), run (one execution under a recorded configuration), and benchmark record (a model/configuration's result for that instance over a defined sample).
+- [ ] Distinguish benchmark type (what is measured: Build, Hunt, Fix, Shield, Greed, Slop, Pack, Refactor, Vibe), benchmark instance (a versioned specialization and evaluation protocol, e.g. Build / Frontend / TypeScript / React), run (one execution under a recorded configuration), and benchmark record (a model/configuration's result for that instance over a defined sample).
 - [ ] Reuse the existing signal taxonomy (areas, categories, languages, frameworks) rather than inventing competing frontend/backend standards. Keep task selection, applicability, scoring rules and version explicit; slices with different protocols are not automatically comparable.
 - [ ] A single artifact and its validated review observations can contribute to Build / Frontend, Build / TypeScript, Build / React, Shield / Frontend, Slop / React and Greed / Frontend without regenerating it. Track provenance and avoid double-counting correlated observations in aggregates.
 - [ ] Records should identify model/version, harness/configuration, benchmark type, instance/version, dimensions, evaluation sample, quality and cost metrics, coverage and uncertainty. Derive records from immutable runs; allow recomputation with explicit scoring versions.
@@ -85,7 +105,7 @@ Use community signal reputation as a distinctive source of benchmark candidates,
 - [ ] Drift: compare model versions on frozen benchmark instances and paired tasks; identify competency-specific regressions and cost changes with uncertainty. Treat this as analytics across existing records, not a mandatory separate benchmark type.
 - [ ] Discipline: measure compliance with explicit repository instructions, architecture constraints, AGENTS.md and skills (e.g. use Zod, avoid any, respect package boundaries). Separate functional success from rule compliance; validate applicability and contradictory instructions. Consider as a Build subscore or a separate type only if justified.
 - [ ] Endurance: evolve a single project through a fixed sequence of feature requests, fixes and refactors (e.g. 10–20 tasks); measure quality trajectory, cumulative technical debt, regressions, duplication, architectural erosion, task completion and total cost. Record snapshots and distinguish fresh-context versus persistent-context agent protocols. Consider as a longitudinal Build/Pack scenario first.
-- [ ] Legacy: give models identical existing repositories (human-authored or model-authored) and change requests; assess architecture comprehension, reuse, unnecessary churn, compatibility and regression avoidance. Compare against greenfield Build separately; use authorized/licensed fixtures. Treat as a Build scenario initially.
+- [ ] Legacy: give models identical existing repositories (human-authored or model-authored) and change requests; assess architecture comprehension, reuse, unnecessary churn, compatibility and regression avoidance. Compare against greenfield Build separately; use authorized/licensed fixtures. Treat as a Build scenario for feature additions or a Refactor scenario for transformations initially.
 - [ ] Wire: potential integration specialization covering API contracts, service interactions, events, MCP and external dependencies; defer creating a separate benchmark type until it adds distinct value beyond Build/Hunt/Shield.
 
 ## Infrastructure and reproducibility
