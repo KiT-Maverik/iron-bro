@@ -73,6 +73,21 @@ Use community signal reputation as a distinctive source of benchmark candidates,
 - [ ] Measure verified fixes, preserved functionality and absence of new defects under fixed budgets.
 - [ ] Compare model combinations by author, reviewer, architect and remediation role, controlling tool access and budget. Test whether Iron Bro enables cheaper configurations to reach premium quality.
 
+## Benchmark types, instances and records
+
+- [ ] Distinguish benchmark type (what is measured: Build, Hunt, Fix, Shield, Greed, Slop, Pack), benchmark instance (a versioned specialization and evaluation protocol, e.g. Build / Frontend / TypeScript / React), run (one execution under a recorded configuration), and benchmark record (a model/configuration's result for that instance over a defined sample).
+- [ ] Reuse the existing signal taxonomy (areas, categories, languages, frameworks) rather than inventing competing frontend/backend standards. Keep task selection, applicability, scoring rules and version explicit; slices with different protocols are not automatically comparable.
+- [ ] A single artifact and its validated review observations can contribute to Build / Frontend, Build / TypeScript, Build / React, Shield / Frontend, Slop / React and Greed / Frontend without regenerating it. Track provenance and avoid double-counting correlated observations in aggregates.
+- [ ] Records should identify model/version, harness/configuration, benchmark type, instance/version, dimensions, evaluation sample, quality and cost metrics, coverage and uncertainty. Derive records from immutable runs; allow recomputation with explicit scoring versions.
+
+## Additional research ideas (not approved benchmark types)
+
+- [ ] Drift: compare model versions on frozen benchmark instances and paired tasks; identify competency-specific regressions and cost changes with uncertainty. Treat this as analytics across existing records, not a mandatory separate benchmark type.
+- [ ] Discipline: measure compliance with explicit repository instructions, architecture constraints, AGENTS.md and skills (e.g. use Zod, avoid any, respect package boundaries). Separate functional success from rule compliance; validate applicability and contradictory instructions. Consider as a Build subscore or a separate type only if justified.
+- [ ] Endurance: evolve a single project through a fixed sequence of feature requests, fixes and refactors (e.g. 10–20 tasks); measure quality trajectory, cumulative technical debt, regressions, duplication, architectural erosion, task completion and total cost. Record snapshots and distinguish fresh-context versus persistent-context agent protocols. Consider as a longitudinal Build/Pack scenario first.
+- [ ] Legacy: give models identical existing repositories (human-authored or model-authored) and change requests; assess architecture comprehension, reuse, unnecessary churn, compatibility and regression avoidance. Compare against greenfield Build separately; use authorized/licensed fixtures. Treat as a Build scenario initially.
+- [ ] Wire: potential integration specialization covering API contracts, service interactions, events, MCP and external dependencies; defer creating a separate benchmark type until it adds distinct value beyond Build/Hunt/Shield.
+
 ## Infrastructure and reproducibility
 
 - [ ] Design a separate benchmark domain (suite/task/signal snapshots, model configurations, runs, artifacts, reviews, adjudications, metrics and costs); investigate reusing Signal Sets, Review Profiles and Review Sessions without polluting production Reports/Signal Statistics.
