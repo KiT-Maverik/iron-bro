@@ -29,7 +29,7 @@ export const CONTRIBUTION_CAPABILITIES = {
 } as const;
 
 export type ContributionCapability = keyof typeof CONTRIBUTION_CAPABILITIES;
-export const ContributionAccessMode_Schema = z.enum(['the-high-ground', 'anakin-slop-walker']);
+export const ContributionAccessMode_Schema = z.enum(['the-high-ground', 'ainakin-slopwalker']);
 export const ContributionCapability_Schema = z.enum(
     Object.keys(CONTRIBUTION_CAPABILITIES) as [ContributionCapability, ...ContributionCapability[]],
 );
@@ -45,7 +45,7 @@ export const ContributionEntitlement_Output_Schema = z
 
 export const CONTRIBUTION_ACCESS_LABELS = {
     'the-high-ground': 'The High Ground',
-    'anakin-slop-walker': 'Ainakin Slopwalker',
+    'ainakin-slopwalker': 'Ainakin Slopwalker',
 } as const;
 
 export type ContributionAccessMode = z.infer<typeof ContributionAccessMode_Schema>;
