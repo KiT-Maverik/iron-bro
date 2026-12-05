@@ -2,7 +2,7 @@ import { eq, lte, sql } from 'drizzle-orm';
 import { ContributionRestrictions_Table, Users_Table } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { ContributionEntitlement_Output_Schema } from '@iron-bro/contracts/mcp';
-import type { ContributionEntitlement_Output } from '@iron-bro/contracts/mcp';
+import type { ContributionCapability, ContributionEntitlement_Output } from '@iron-bro/contracts/mcp';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 import {
     contributionCapabilitiesFor,
