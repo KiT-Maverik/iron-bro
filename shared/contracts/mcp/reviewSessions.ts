@@ -146,7 +146,7 @@ export type CompleteReviewSession_Output = z.output<typeof CompleteReviewSession
  */
 export const StartReview_Input_Schema = McpSignalQuery_Schema.omit({ cursor: true, size: true })
     .safeExtend({
-        idempotencyKey: McpIdempotencyKey_Schema,
+        idempotencyKey: McpIdempotencyKey_Schema.describe('Unique UUID for an intentional review start; reuse identical key on transport retry.'),
         batchSize: ReviewBatchSize_Schema.optional().describe(
             'One of 10, 20, 30, 40, 50; default 10. Number of checks in one issued batch.',
         ),
@@ -212,7 +212,7 @@ export const StartReview_Output_Schema = z
     .object({
         mode: z.enum(['sequential', 'distributed']).describe('The immutable review execution mode.'),
         reviewSessionId: z.uuid().describe('Created owner-scoped logical review UUID.'),
-        batchSize: ReviewBatchSize_Schema,
+        batchSize: ReviewBatchSize_Schema.describe('Frozen checks per delivery, strictly 10, 20, 30, 40 or 50.'),
         selectionCount: z.number().int().positive().describe('Frozen total checks selected for this review.'),
         requestId: z
             .uuid()
@@ -245,7 +245,7 @@ export const NextBatch_Input_Schema = z
     .object({
         reviewSessionId: z.uuid().describe('Owner-scoped immutable review UUID.'),
         agentAssignmentId: z.uuid().optional().describe('REQUIRED in distributed mode; omit for sequential.'),
-        idempotencyKey: McpIdempotencyKey_Schema,
+        idempotencyKey: McpIdempotencyKey_Schema.describe('New issuance UUID; reuse identical key for network retries only.'),
     })
     .strict()
     .describe('Issue the next frozen batch. Never repeat filters, thresholds, profile, batchSize or cursor.');
