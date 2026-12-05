@@ -255,7 +255,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'create_reporter_profile',
         title: 'Create my reporter profile',
         description:
-            'Create an optional pseudonymous reporter persona (displayName and identityType only) with the account owner's permission. Empty input receives a random pseudonym; the self-declared role is not verification. Never send legal names, employer information, LinkedIn or other identifying fields through MCP. The Hall of Fame is private by default, and each signal proposal needs separate attribution permission.',
+            'Create an optional pseudonymous reporter persona (displayName and identityType only) with explicit permission from the account owner. Empty input receives a random pseudonym; the self-declared role is not verification. Never send legal names, employer information, LinkedIn or other identifying fields through MCP. The Hall of Fame is private by default, and each signal proposal needs separate attribution permission.',
         inputSchema: CreateReporterProfile_Input_Schema,
         outputSchema: CreateReporterProfile_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
