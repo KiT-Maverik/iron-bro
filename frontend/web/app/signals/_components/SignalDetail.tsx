@@ -152,8 +152,8 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
                 promptText={buildSignalReviewPrompt(signal)}
                 promptLabels={{
                     copyButton: 'Copy prompt',
-                    noteLine1: 'Want to check this signal in your codebase?',
-                    noteLine2: 'Copy this prompt for your agent.',
+                    noteLine1: "Copy this signal's review prompt to your agent.",
+                    noteLine2: 'See if it applies to your codebase.',
                     previewTitle: 'Review your code against this signal',
                     previewDescription:
                         'Send this prompt to your coding agent to investigate this exact Iron Bro signal.',
