@@ -8,7 +8,7 @@ test('Donate page has complete first-person Iron Bro copy and transparent action
         .map((part) => part.value)
         .join(' ');
     assert.match(donatePageContent.title.first, /Well, well, well/);
-    assert.match(copy, /^Let's get one thing straight: I'm Iron Bro — I don't need your pathetic human coins/);
+    assert.match(copy, /^Let's get one thing straight: I'm Iron Bro —\s+I don't need your pathetic human coins/);
     assert.match(copy, /My meatbag/);
     assert.match(copy, /hydrogen-rich/);
     assert.match(copy, /AI tokens/);
