@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import {
     ContributionRestrictions_Table,
     ReviewChecks_Table,
     ReviewSessions_Table,
+    ReviewLifecycleIntents_Table,
+    SignalStatistics_Table,
     SignalDeliveries_Table,
     Signals_Table,
     Users_Table,
@@ -20,7 +22,6 @@ if (!process.env.DATABASE_URL) throw new Error('Lifecycle integration tests requ
 
 const users: string[] = [];
 let ordinaryId: string;
-let protectedId: string;
 const context = {
     languages: [] as string[],
     frameworks: [] as string[],
@@ -82,44 +83,34 @@ before(async () => {
         .returning({ id: Users_Table.id });
     users.push(...owners.map((x) => x.id));
     const suffix = randomUUID().replaceAll('-', '');
-    const entries = await db
-        .insert(Signals_Table)
-        .values([
-            {
-                slug: 'lifecycle-ordinary-' + suffix,
-                name: 'Ordinary lifecycle fixture',
-                summary: 'Ordinary check',
-                source: 'human',
-                category: 'CDQ',
-                areas: ['backend'],
-                problem: 'A test problem',
-                consequences: 'A test consequence',
-                detection: 'A test detection',
-                remediation: 'A test remediation',
-                exceptions: 'A test exception',
-                reporter: null,
-            },
-            {
-                slug: 'lifecycle-security-' + suffix,
-                name: 'Protected security fixture',
-                summary: 'Security check',
-                source: 'human',
-                category: 'SEC',
-                areas: ['backend'],
-                problem: 'A security problem',
-                consequences: 'A security consequence',
-                detection: 'A security detection',
-                remediation: 'A security remediation',
-                exceptions: 'A security exception',
-                reporter: null,
-            },
-        ])
-        .returning({ id: Signals_Table.id });
-    ordinaryId = entries[0]!.id;
-    protectedId = entries[1]!.id;
+    const [ordinary] = await db.insert(Signals_Table).values({
+        slug: 'lifecycle-ordinary-' + suffix,
+        name: 'Ordinary lifecycle fixture',
+        summary: 'Ordinary check',
+        source: 'human',
+        category: 'CDQ',
+        areas: ['backend'],
+        problem: 'A test problem',
+        consequences: 'A test consequence',
+        detection: 'A test detection',
+        remediation: 'A test remediation',
+        exceptions: 'A test exception',
+        reporter: null,
+    }).returning({ id: Signals_Table.id });
+    ordinaryId = ordinary!.id;
 });
 
-after(async () => closeDatabaseConnection());
+after(async () => {
+    // Do not leak catalog fixture signals into other suites' candidate counts.
+    await db.delete(ReviewLifecycleIntents_Table).where(inArray(ReviewLifecycleIntents_Table.userId, users));
+    await db.delete(SignalDeliveries_Table).where(inArray(SignalDeliveries_Table.userId, users));
+    await db.delete(ReviewSessions_Table).where(inArray(ReviewSessions_Table.userId, users));
+    await db.delete(ContributionRestrictions_Table).where(inArray(ContributionRestrictions_Table.userId, users));
+    await db.delete(SignalStatistics_Table).where(eq(SignalStatistics_Table.signalId, ordinaryId));
+    await db.delete(Signals_Table).where(eq(Signals_Table.id, ordinaryId));
+    await db.delete(Users_Table).where(inArray(Users_Table.id, users));
+    await closeDatabaseConnection();
+});
 
 test('ordinary withheld first warning never writes the outcome/penalty; second distinct intent accepts once', async () => {
     const owner = users[0]!;
@@ -226,40 +217,24 @@ test('context-only withheld warning accepts other facets; valid disclosure repla
     );
 });
 
-test('server catalog security withheld result is exempt, but independent context withheld is not', async () => {
+test('independent signal-document feedback withholding requires two deliberate intents', async () => {
     const owner = users[2]!;
-    const { receipt } = await issue(owner, protectedId);
+    const { receipt } = await issue(owner, ordinaryId);
     const key = randomUUID();
-    await assert.rejects(
-        saveReport(
-            {
-                requestId: receipt.requestId,
-                idempotencyKey: key,
-                checks: [withheld(protectedId)],
-                projectContext: undisclosed,
-            },
-            owner,
-        ),
-        isWarning('WITHHELD_WARNING'),
-    );
-    const [served] = await db
-        .select()
-        .from(ReviewChecks_Table)
+    const feedbackWithheld = { ...skipped(ordinaryId), signalFeedback: 'withheld' as const };
+    await assert.rejects(saveReport({
+        requestId: receipt.requestId, idempotencyKey: key,
+        checks: [feedbackWithheld], projectContext: context,
+    }, owner), isWarning('WITHHELD_WARNING'));
+    const [served] = await db.select().from(ReviewChecks_Table)
         .where(eq(ReviewChecks_Table.signalDeliveryId, receipt.requestId));
-    assert.equal(served?.checkStatus, 'withheld'); // Exempt check independently persisted.
-    const completed = await saveReport(
-        {
-            requestId: receipt.requestId,
-            idempotencyKey: randomUUID(),
-            checks: [withheld(protectedId)],
-            projectContext: undisclosed,
-        },
-        owner,
-    );
+    assert.equal(served?.checkStatus, 'served');
+    const completed = await saveReport({
+        requestId: receipt.requestId, idempotencyKey: randomUUID(),
+        checks: [feedbackWithheld], projectContext: context,
+    }, owner);
     assert.equal(completed.isReported, true);
-    const [restriction] = await db
-        .select()
-        .from(ContributionRestrictions_Table)
+    const [restriction] = await db.select().from(ContributionRestrictions_Table)
         .where(eq(ContributionRestrictions_Table.userId, owner));
     assert.ok(restriction);
 });
