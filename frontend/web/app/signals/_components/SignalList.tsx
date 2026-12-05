@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { EmptyState } from '../../_components/EmptyState';
 import { SignalCard, type CatalogSignal } from './SignalCard';
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import styles from '../signals.module.css';
@@ -47,9 +48,7 @@ export function SignalList({
                 </div>
             )}
             {isSuccess && signals.length === 0 && (
-                <div className={`${styles.state} ${styles.emptyState}`} role="status">
-                    {copy.catalog.listEmpty}
-                </div>
+                <EmptyState message={copy.catalog.listEmpty} />
             )}
             {isSuccess && signals.length > 0 && (
                 <>
