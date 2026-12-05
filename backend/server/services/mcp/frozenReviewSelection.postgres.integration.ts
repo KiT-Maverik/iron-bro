@@ -31,7 +31,19 @@ import {
 } from './frozenReviewSelection.service.js';
 import { getPendingAssignmentChecks, getReviewAssignmentProgress } from './reviewAssignments.service.js';
 import { completeReviewSession } from './reviewSession.service.js';
-import { saveReport } from './mcp.service.js';
+import { saveReport as persistReport } from './mcp.service.js';
+
+/** Legacy behavior assertions intentionally complete the server's two-intent
+ * protocol; the dedicated lifecycle tests assert the initial warning explicitly. */
+async function saveReport(input: Parameters<typeof persistReport>[0], userId: string) {
+    const first = { ...input, idempotencyKey: input.idempotencyKey ?? randomUUID() };
+    try {
+        return await persistReport(first, userId);
+    } catch (error) {
+        if (!(error instanceof McpHttpError) || error.code !== 'WITHHELD_WARNING') throw error;
+        return persistReport({ ...first, idempotencyKey: randomUUID() }, userId);
+    }
+}
 
 if (!process.env.DATABASE_URL) throw new Error('Frozen selection integration requires a disposable DATABASE_URL');
 
