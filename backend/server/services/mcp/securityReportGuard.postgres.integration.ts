@@ -234,6 +234,13 @@ test('MCP-only web bearer cannot mint authorization or remove/restore personal i
         .where(eq(ReporterProfiles_Table.userId, owner));
     assert.equal(identity[0]?.firstName, 'Security');
     assert.equal(identity[0]?.lastName, 'Owner');
+    const read = await supertest(app).get('/api/web/reporter-profile')
+        .set('authorization', bearer);
+    assert.equal(read.status, 200);
+    assert.equal(read.body.profile.firstName, null, 'an MCP-derived browser bearer must not disclose real names');
+    assert.equal(read.body.profile.lastName, null);
+    assert.equal(read.body.profile.hasPersonalIdentity, true);
+    assert.equal(read.body.profile.sensitiveFieldsRedacted, true);
     const blocked = await saveReport({
         requestId, checks: [checked(securityBlocked)], projectContext: context,
     }, owner);
@@ -315,6 +322,19 @@ test('human reauthentication permits precise personal identity edit; MCP-only lo
         .set('authorization', bearer).set('x-ironbro-human-stepup', proof).send(payload);
     assert.equal(accepted.status, 200);
     assert.equal(accepted.body.hasPersonalIdentity, true);
+    assert.equal(accepted.body.firstName, 'Verified');
+    const unverifiedRead = await supertest(app).get('/api/web/reporter-profile').set('authorization', bearer);
+    assert.equal(unverifiedRead.status, 200);
+    assert.equal(unverifiedRead.body.profile.firstName, null);
+    const readChallenge = await supertest(app).post('/api/web/security/step-up-challenges')
+        .set('authorization', bearer).send({ action: 'identity-read', payload: {} });
+    assert.equal(readChallenge.status, 200);
+    const verifiedRead = await supertest(app).get('/api/web/reporter-profile')
+        .set('authorization', bearer)
+        .set('x-ironbro-human-stepup', makeIdToken(readChallenge.body.nonce, humanUser.authSubject));
+    assert.equal(verifiedRead.status, 200);
+    assert.equal(verifiedRead.body.profile.firstName, 'Verified');
+    assert.equal(verifiedRead.body.profile.sensitiveFieldsRedacted, false);
     const clearWithoutProof = await supertest(app).patch('/api/web/reporter-profile')
         .set('authorization', bearer)
         .send({ firstName: null, lastName: null, linkedinId: null });
