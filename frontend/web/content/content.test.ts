@@ -247,11 +247,11 @@ test('landing cases have complete, independent copy and explicit links to their 
     );
     // Existing home/agent JSON IDs continue to refer to detailed use cases, not marketing cards.
     assert.deepEqual(homePageContent.premiumLegend.featuredIds, [
-        'custom-signal-thresholds',
+        'remain-unseen',
         'remember-every-project',
         'exploratory-review',
         'private-signal-arsenal',
-        'private-review-history',
+        'custom-signal-thresholds',
         'ci-review-results',
     ]);
     assert.deepEqual(
@@ -341,15 +341,16 @@ test('landing cases have complete, independent copy and explicit links to their 
     assert.doesNotMatch(rankings.approach, /planned/i);
     assert.equal(linkedIds.includes('trending-review-findings'), false);
 
-    assert.equal(premiumLegends[0].title, 'Tame the noise');
+    assert.equal(premiumLegends[0].title, 'Remain Unseen');
+    assert.equal(premiumLegends[4].title, 'Tame the noise');
     assert.equal(premiumLegends[1].title, 'Remember every project');
     assert.ok(premiumLegends.every((item) => item.description.trim()));
-    const privacyStory = premiumLegends.find((item) => item.id === 'landing-premium-keep-his-secrets-safe');
-    assert.ok(privacyStory);
-    assert.equal(privacyStory.useCaseId, 'private-review-history');
-    assert.equal(privacyStory.title, 'Keep his secrets safe');
-    assert.match(privacyStory.description, /review sessions, history, statistics and comparisons private/);
-    assert.match(humanById.get(privacyStory.useCaseId)?.title ?? '', /review history private/);
+    assert.equal(premiumLegends[0].id, 'landing-premium-remain-unseen');
+    assert.equal(premiumLegends[4].id, 'landing-premium-custom-signal-thresholds');
+    assert.ok(premiumLegends.every(({ useCaseId }) => useCaseId !== 'private-review-history'));
+    assert.ok(humanById.has('private-review-history'));
+    assert.equal(humanById.get('private-review-history')?.requiresPremium, true);
+    assert.equal(humanById.get('remain-unseen')?.requiresPremium, true);
     assert.equal(humanById.get('repeatable-quality-reviews')?.title, 'Make improvement measurable');
 
     assert.deepEqual(
@@ -404,12 +405,13 @@ test('Custom Signal Thresholds stay consistent in pricing, landing, detailed use
     assert.ok(featured);
     assert.equal(featured.requiresPremium, true);
     assert.equal(featured.id, 'landing-premium-custom-signal-thresholds');
-    assert.equal(homePageContent.premiumLegend.featuredIds[0], id);
+    assert.equal(homePageContent.premiumLegend.featuredIds[4], id);
     assert.ok(homePageContent.pricing.plans.premium.benefits.includes('Custom Signal Thresholds'));
     assert.ok(homePageContent.pricing.plans.free.benefits.includes('Full public signal catalog'));
     assert.ok(remainingPrivacyCase);
     assert.equal(remainingPrivacyCase.requiresPremium, true);
-    assert.ok(!new Set<string>(homePageContent.premiumLegend.featuredIds).has('remain-unseen'));
+    assert.ok(new Set<string>(homePageContent.premiumLegend.featuredIds).has('remain-unseen'));
+    assert.ok(!new Set<string>(homePageContent.premiumLegend.featuredIds).has('private-review-history'));
 
     assert.ok(answer);
     assert.equal(answer.category, 'premium');
@@ -441,6 +443,18 @@ test('Custom Signal Thresholds stay consistent in pricing, landing, detailed use
 test('Q&A questions keep stable unique IDs for page anchors and agent use', () => {
     assert.ok(qaContent.items.length > 0);
     assert.equal(new Set(qaContent.items.map((item) => item.id)).size, qaContent.items.length);
+    assert.equal(new Set(qaContent.items.map((item) => item.index)).size, qaContent.items.length);
+    assert.equal(qaContent.items.find((item) => item.id === 'custom-signal-thresholds')?.index, '44');
+    assert.deepEqual(
+        qaContent.items.slice(-5).map(({ id, index }) => [id, index]),
+        [
+            ['contribute-signal', '40'],
+            ['metric-weight', '41'],
+            ['metric-rating', '42'],
+            ['metric-performance-score', '43'],
+            ['custom-signal-thresholds', '44'],
+        ],
+    );
     for (const item of qaContent.items) {
         assert.ok(item.question.trim());
         assert.ok(item.answer.trim());
