@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { PublicSignalSummary_Schema } from './signals/common';
 import { PagePaginationQuery_Schema } from './pagination';
+import { SignalSetStatistics_Schema } from './setAnalytics';
 import { signalConstraints, signalCategoryCodeValues, signalSetTypeValues } from '@iron-bro/db/safe';
 export { signalSetTypeValues } from '@iron-bro/db/safe';
 export type { SignalSetType } from '@iron-bro/db/safe';
@@ -76,6 +77,7 @@ export const GetSignalSet_Output_Schema = SignalSetSummary_Schema.safeExtend({
             .strict(),
     ),
     signals: z.array(PublicSignalSummary_Schema),
+    statistics: SignalSetStatistics_Schema.nullable(),
 }).strict();
 
 export type GetSignalSet_Input = z.infer<typeof GetSignalSet_Input_Schema>;

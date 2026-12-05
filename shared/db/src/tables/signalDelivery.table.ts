@@ -49,7 +49,7 @@ export const SignalDeliveries_Table = pgTable(
         isPremium: boolean('is_premium').notNull().default(false),
         /** True only after every served check and context field has been reported. */
         isReported: boolean('is_reported').notNull().default(false),
-        /** Incrementally filled as reports arrive; withheld is a valid final facet value. */
+        /** Every new report call supplies all six; historical pre-report partials remain valid. */
         projectContext: jsonb('project_context')
             .$type<ReviewProjectContext>()
             .notNull()

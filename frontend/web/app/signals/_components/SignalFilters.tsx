@@ -147,7 +147,7 @@ export function SignalFilters({
                 <SidebarCard>
                     <SidebarCardHeading>Sourcebook</SidebarCardHeading>
                     <SidebarCardDivider />
-                    <nav aria-label="Source book">
+                    <nav aria-label="Source book" className={styles.sourceBookLink}>
                         <SidebarCardLink href={`/library/${encodeURIComponent(sourceBook.slug)}`}>
                             {sourceBook.title}
                         </SidebarCardLink>

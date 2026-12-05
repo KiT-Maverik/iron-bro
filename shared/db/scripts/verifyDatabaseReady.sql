@@ -5,7 +5,7 @@ DECLARE required text;
 BEGIN
     FOREACH required IN ARRAY ARRAY[
         'signals','signal_category_counters','publications','signal_publications',
-        'signal_proposal_publications','review_profiles','review_sessions',
+        'signal_proposal_publications','review_profiles','threshold_policies','threshold_rules','review_sessions',
         'signal_deliveries','review_ci_tokens','review_checks',
         'review_session_statistics'
     ] LOOP

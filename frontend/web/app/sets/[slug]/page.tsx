@@ -77,7 +77,6 @@ export default async function SetDetailsPage({ params, searchParams }: Props) {
         const listInput = { ...filters, limit: pagination.pageSize, page: pagination.page };
         await Promise.all([
             queryClient.prefetchQuery(publicQueryOptions.books(serverCatalogOptions)),
-            queryClient.prefetchQuery(publicQueryOptions.setAnalytics(setId, serverCatalogOptions)),
             queryClient.prefetchQuery(publicQueryOptions.signals(listInput, serverCatalogListOptions)),
         ]);
         detail = <HydrationBoundary state={dehydrate(queryClient)}>{detail}</HydrationBoundary>;

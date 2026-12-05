@@ -1,15 +1,20 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import type { PublicSignal } from '@iron-bro/contracts/api';
 import { useListBooks } from '@iron-bro/api-hooks/endpoints/visitor';
 import { useGetSignal } from '@iron-bro/api-hooks/endpoints/visitor/signals';
+import { PageHeader } from '../../_components/PageHeader';
+import { Tab, TabPanel } from '../../_components/TabPanel';
 import { categoryLabel, areaLabel } from '../_utils/categoryLabel';
 import { SignalStatistics } from './SignalStatistics';
 import { signalsPageContent as copy } from '../../../content/signals.content';
+import { buildSignalReviewPrompt } from '../../../content/signalReviewPrompt';
 import styles from '../signals.module.css';
 
 type Props = { signalSlug: string; backQuery?: string };
+type SignalTab = 'info' | 'performance';
 type Publication = PublicSignal['supportingPublications'][number];
 
 function PublicationItems({
@@ -81,6 +86,7 @@ function SupportingPublications({ publications }: { publications: PublicSignal['
 }
 
 export function SignalDetail({ signalSlug, backQuery }: Props) {
+    const [tab, setTab] = useState<SignalTab>('info');
     const backHref = backQuery ? '/signals?' + backQuery : '/signals';
     const { signal, getSignal: query } = useGetSignal(signalSlug);
 
@@ -133,98 +139,115 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
 
     return (
         <article className={styles.detailPage}>
-            <div className={styles.detailTopLine}>
-                <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
-                    <Link href={backHref}>{copy.detail.catalog}</Link>
-                    <span className={styles.breadcrumbSeparator} aria-hidden="true">
-                        /
-                    </span>
-                    <Link href={'/signals?category=' + encodeURIComponent(signal.category)}>
-                        {categoryLabel(signal.category)}
-                    </Link>
-                    <span className={styles.breadcrumbSeparator} aria-hidden="true">
-                        /
-                    </span>
-                    <span className={styles.breadcrumbCurrent} aria-current="page">
-                        <code>{signal.code}</code> {signal.name}
-                    </span>
-                </nav>
-                <span className={styles.detailOrigin}>
-                    {copy.detail.origin} {copy.detail.sourceLabels[signal.source]}
-                </span>
-            </div>
-            <header className={styles.detailHeader}>
-                <h1>{signal.name}</h1>
-                <p className={styles.detailSummary}>{signal.summary}</p>
-            </header>
-
-            <div className={styles.detailLayout}>
-                <div className={styles.detailSections}>
-                    {details.map(({ title, body }) => (
-                        <section className={styles.detailSection} key={title}>
-                            <h2>{title}</h2>
-                            <p>{body}</p>
-                        </section>
-                    ))}
-                </div>
-
-                <aside className={styles.detailAside}>
-                    <section className={styles.asideCard} aria-labelledby="signal-attributes-heading">
-                        <h2 id="signal-attributes-heading">{copy.detail.attributes}</h2>
-                        <div className={styles.asideDivider} />
-                        <section className={styles.attribute}>
-                            <h3>{copy.detail.category}</h3>
-                            <div className={styles.tags}>
-                                <Link href={'/signals?category=' + encodeURIComponent(signal.category)}>
-                                    {categoryLabel(signal.category)}
-                                </Link>
-                            </div>
-                        </section>
-                        <section className={styles.attribute}>
-                            <h3>{copy.detail.areas}</h3>
-                            <div className={styles.tags}>
-                                {signal.areas.map((area) => (
-                                    <Link key={area} href={'/signals?area=' + encodeURIComponent(area)}>
-                                        {areaLabel(area)}
-                                    </Link>
+            <PageHeader
+                className={styles.detailHeader}
+                title={
+                    <>
+                        <span className={styles.detailCode}>{signal.code}:</span> {signal.name}
+                    </>
+                }
+                description={signal.summary}
+                descriptionClassName={styles.detailSummary}
+                showPrompt
+                promptText={buildSignalReviewPrompt(signal)}
+                promptLabels={{
+                    copyButton: 'Copy prompt',
+                    noteLine1: 'Want to check your codebase?',
+                    noteLine2: 'Feed this signal prompt to your agent.',
+                    previewTitle: 'Review your code against this signal',
+                    previewDescription:
+                        'Send this prompt to your coding agent to investigate this exact Iron Bro signal.',
+                    promptTextLabel: 'Single-signal review prompt text',
+                }}
+            />
+            <TabPanel<SignalTab>
+                value={tab}
+                onChange={setTab}
+                ariaLabel="Signal details sections"
+                panelId="signal-detail-tab-content"
+                id="signal-detail-tabs"
+            >
+                <Tab value="info">Info</Tab>
+                <Tab value="performance">Performance</Tab>
+            </TabPanel>
+            <div
+                id="signal-detail-tab-content"
+                className={styles.signalTabContent}
+                role="tabpanel"
+                aria-labelledby={`signal-detail-tabs-tab-${tab === 'info' ? 0 : 1}`}
+                tabIndex={0}
+            >
+                {tab === 'info' ? (
+                    <>
+                        <div className={styles.detailLayout}>
+                            <div className={styles.detailSections}>
+                                {details.map(({ title, body }) => (
+                                    <section className={styles.detailSection} key={title}>
+                                        <h2>{title}</h2>
+                                        <p>{body}</p>
+                                    </section>
                                 ))}
                             </div>
-                        </section>
-                        {facets.map(({ label, values }) => (
-                            <section className={styles.attribute} key={label}>
-                                <h3>{label}</h3>
-                                <div className={styles.tags}>
-                                    {values.map((value) => (
-                                        <span key={value}>{value}</span>
+
+                            <aside className={styles.detailAside}>
+                                <section className={styles.asideCard} aria-labelledby="signal-attributes-heading">
+                                    <h2 id="signal-attributes-heading">{copy.detail.attributes}</h2>
+                                    <div className={styles.asideDivider} />
+                                    <section className={styles.attribute}>
+                                        <h3>{copy.detail.category}</h3>
+                                        <div className={styles.tags}>
+                                            <Link href={'/signals?category=' + encodeURIComponent(signal.category)}>
+                                                {categoryLabel(signal.category)}
+                                            </Link>
+                                        </div>
+                                    </section>
+                                    <section className={styles.attribute}>
+                                        <h3>{copy.detail.areas}</h3>
+                                        <div className={styles.tags}>
+                                            {signal.areas.map((area) => (
+                                                <Link key={area} href={'/signals?area=' + encodeURIComponent(area)}>
+                                                    {areaLabel(area)}
+                                                </Link>
+                                            ))}
+                                        </div>
+                                    </section>
+                                    {facets.map(({ label, values }) => (
+                                        <section className={styles.attribute} key={label}>
+                                            <h3>{label}</h3>
+                                            <div className={styles.tags}>
+                                                {values.map((value) => (
+                                                    <span key={value}>{value}</span>
+                                                ))}
+                                            </div>
+                                        </section>
                                     ))}
-                                </div>
-                            </section>
-                        ))}
-                        {signal.reporter && (
-                            <section className={styles.attribute}>
-                                <h3>{copy.detail.reporter}</h3>
-                                <a
-                                    className={styles.reporterLink}
-                                    href={
-                                        'https://www.linkedin.com/in/' + encodeURIComponent(signal.reporter.linkedinId)
-                                    }
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                >
-                                    {signal.reporter.firstName} {signal.reporter.lastName} ↗
-                                </a>
-                            </section>
-                        )}
-                    </section>
-                    {signal.supportingPublications.length > 0 && (
-                        <SupportingPublications publications={signal.supportingPublications} />
-                    )}
-                </aside>
+                                    {signal.reporter && (
+                                        <section className={styles.attribute}>
+                                            <h3>{copy.detail.reporter}</h3>
+                                            <a
+                                                className={styles.reporterLink}
+                                                href={
+                                                    'https://www.linkedin.com/in/' +
+                                                    encodeURIComponent(signal.reporter.linkedinId)
+                                                }
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >
+                                                {signal.reporter.firstName} {signal.reporter.lastName} ↗
+                                            </a>
+                                        </section>
+                                    )}
+                                </section>
+                                {signal.supportingPublications.length > 0 && (
+                                    <SupportingPublications publications={signal.supportingPublications} />
+                                )}
+                            </aside>
+                        </div>
+                    </>
+                ) : (
+                    <SignalStatistics statistics={signal.statistics} scores={signal.statistics?.scores} />
+                )}
             </div>
-            <SignalStatistics statistics={signal.statistics} />
-            <p className={styles.detailReminder}>
-                <strong>Remember:</strong> {copy.detail.reminder}
-            </p>
         </article>
     );
 }
