@@ -161,6 +161,10 @@ jobs:
               if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-c-contribution-entitlement-policy'
               run: bash scripts/ci/test-contribution-upgrade.sh
 
+            - name: Smoke-test populated report data minimization upgrade
+              if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-a-report-data-minimization'
+              run: bash scripts/ci/test-report-minimization-upgrade.sh
+
             - name: Smoke-test additive threshold migration from populated legacy database
               if: contains(github.event.pull_request.body, '<!-- ci:threshold-migration-smoke -->')
               run: bash scripts/ci/test-thresholds-upgrade.sh
