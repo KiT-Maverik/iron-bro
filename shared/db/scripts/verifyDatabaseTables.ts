@@ -121,8 +121,10 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         )
     `);
     if (missingAttributionGuards.rows.length) {
-        throw new Error('Incomplete reporter attribution unlink safeguards: ' +
-            missingAttributionGuards.rows.map(({ name }) => name).join(', '));
+        throw new Error(
+            'Incomplete reporter attribution unlink safeguards: ' +
+                missingAttributionGuards.rows.map(({ name }) => name).join(', '),
+        );
     }
 
     const invalidScores = await client.query<{ table_name: string; column_name: string }>(`
