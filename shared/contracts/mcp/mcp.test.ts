@@ -361,11 +361,17 @@ describe('MCP contract tools', () => {
             assert.equal(schema.safeParse({ ...base, userId: pendingId }).success, false);
         }
         assert.equal(
-            Report_Input_Schema.safeParse({ ...base, checks: [{ ...check, checkStatus: 'skipped', finding: 'suspected' }] }).success,
+            Report_Input_Schema.safeParse({
+                ...base,
+                checks: [{ ...check, checkStatus: 'skipped', finding: 'suspected' }],
+            }).success,
             true,
         );
         assert.equal(
-            Report_Validation_Schema.safeParse({ ...base, checks: [{ ...check, checkStatus: 'skipped', finding: 'suspected' }] }).success,
+            Report_Validation_Schema.safeParse({
+                ...base,
+                checks: [{ ...check, checkStatus: 'skipped', finding: 'suspected' }],
+            }).success,
             false,
         );
     });
