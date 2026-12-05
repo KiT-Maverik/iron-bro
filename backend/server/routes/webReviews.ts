@@ -211,8 +211,7 @@ webReviewsRouter.post(
     endpoint(WebReporterProfile_Schema, async (req) => {
         const payload = WebReporterProfile_CreateRequest_Schema.parse(req.body);
         const needsHumanStepUp =
-            ['firstName', 'lastName', 'linkedinId'].some((key) => key in payload) ||
-            payload.showOnLeaderboard === true;
+            ['firstName', 'lastName', 'linkedinId'].some((key) => key in payload) || payload.showOnLeaderboard === true;
         if (needsHumanStepUp) {
             const identityVersion = await currentIdentityVersion(auth(req));
             await requireHumanStepUp(req.get('x-ironbro-human-stepup') || undefined, {
@@ -232,8 +231,7 @@ webReviewsRouter.patch(
         const payload = WebReporterProfile_UpdateRequest_Schema.parse(req.body);
         let verifiedVersion: number | undefined;
         const needsHumanStepUp =
-            ['firstName', 'lastName', 'linkedinId'].some((key) => key in payload) ||
-            payload.showOnLeaderboard === true;
+            ['firstName', 'lastName', 'linkedinId'].some((key) => key in payload) || payload.showOnLeaderboard === true;
         if (needsHumanStepUp) {
             verifiedVersion = await currentIdentityVersion(auth(req));
             await requireHumanStepUp(req.get('x-ironbro-human-stepup') || undefined, {
