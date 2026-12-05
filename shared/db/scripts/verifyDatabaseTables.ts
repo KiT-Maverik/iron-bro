@@ -56,4 +56,33 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
                 'CHECK constraint. Apply shared/db/scripts/migrateSignalSetType.sql explicitly on existing databases.',
         );
     }
+
+    const invalidScores = await client.query<{ table_name: string; column_name: string }>(`
+        WITH expected(table_name, column_name, type_name) AS (
+            VALUES
+                ('signals', 'weight', 'integer'),
+                ('signals', 'rating', 'double precision'),
+                ('signals', 'performance_score', 'double precision'),
+                ('signal_sets', 'weight', 'double precision'),
+                ('signal_sets', 'rating', 'double precision'),
+                ('signal_sets', 'performance_score', 'double precision')
+        )
+        SELECT e.table_name, e.column_name
+        FROM expected e
+        WHERE NOT EXISTS (
+            SELECT 1 FROM pg_catalog.pg_class t
+            JOIN pg_catalog.pg_attribute a ON a.attrelid = t.oid
+            WHERE t.relnamespace = current_schema()::regnamespace
+              AND t.relname = e.table_name
+              AND a.attname = e.column_name
+              AND a.attnum > 0 AND NOT a.attisdropped AND a.attnotnull
+              AND pg_catalog.format_type(a.atttypid, a.atttypmod) = e.type_name
+        )
+    `);
+    if (invalidScores.rows.length) {
+        throw new Error(
+            'Incomplete Iron Bro database: missing or incompatible score columns: ' +
+                invalidScores.rows.map((row) => row.table_name + '.' + row.column_name).join(', '),
+        );
+    }
 }

@@ -26,6 +26,25 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'Incomplete Iron Bro database: signal_sets.type must be NOT NULL with the signal_sets_type_valid CHECK constraint; apply migrateSignalSetType.sql explicitly';
     END IF;
+    -- Fail closed on partially migrated derived score columns.
+    FOREACH required IN ARRAY ARRAY[
+        'signals:weight:integer',
+        'signals:rating:double precision',
+        'signals:performance_score:double precision',
+        'signal_sets:weight:double precision',
+        'signal_sets:rating:double precision',
+        'signal_sets:performance_score:double precision'
+    ] LOOP
+        IF NOT EXISTS (
+            SELECT 1 FROM pg_attribute a
+            WHERE a.attrelid = to_regclass(split_part(required, ':', 1))
+              AND a.attname = split_part(required, ':', 2)
+              AND a.attnum > 0 AND NOT a.attisdropped AND a.attnotnull
+              AND format_type(a.atttypid, a.atttypmod) = split_part(required, ':', 3)
+        ) THEN
+            RAISE EXCEPTION 'Incomplete Iron Bro database: missing/incompatible score column %', required;
+        END IF;
+    END LOOP;
     FOREACH required IN ARRAY ARRAY[
         'signals:signals_allocate_index_before_insert',
         'signals:signals_immutable_address_before_update',
