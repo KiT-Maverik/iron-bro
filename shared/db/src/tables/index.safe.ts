@@ -39,3 +39,5 @@ export type {
 } from './reviewWebAuth.table';
 
 export type { PlatformFeedback_Select, PlatformFeedback_Insert } from './platformFeedback.table';
+
+export type { ThresholdPolicy_Select, ThresholdPolicy_Insert, ThresholdRule_Select, ThresholdRule_Insert } from './thresholdPolicy.table';
