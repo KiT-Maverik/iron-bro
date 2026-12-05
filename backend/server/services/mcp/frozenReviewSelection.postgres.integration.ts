@@ -5,6 +5,8 @@ import { and, eq, inArray } from 'drizzle-orm';
 import { McpSignal_Schema } from '@iron-bro/contracts/mcp';
 import {
     ReviewChecks_Table,
+    PrivateSignalSets_Table,
+    PrivateSignalSetMembers_Table,
     ReviewProfiles_Table,
     ReviewSessionSignals_Table,
     ReviewSessions_Table,
@@ -107,8 +109,22 @@ after(async () => {
         await db.delete(SignalDeliveries_Table).where(inArray(SignalDeliveries_Table.userId, ids.users));
         await db.delete(ReviewSessions_Table).where(inArray(ReviewSessions_Table.userId, ids.users));
         await db.delete(ReviewProfiles_Table).where(inArray(ReviewProfiles_Table.userId, ids.users));
+        await db.delete(PrivateSignalSets_Table).where(inArray(PrivateSignalSets_Table.userId, ids.users));
         await db.delete(ThresholdPolicies_Table).where(inArray(ThresholdPolicies_Table.userId, ids.users));
-        await db.delete(SignalSetMembers_Table).where(eq(SignalSetMembers_Table.setId, publicSet));
+        await db.insert(SignalStatistics_Table).values({
+        signalId: ids.signals[0]!,
+        parameter: 'finding',
+        value: 'suspected',
+        count: 700,
+    }).onConflictDoUpdate({
+        target: [
+            SignalStatistics_Table.signalId,
+            SignalStatistics_Table.parameter,
+            SignalStatistics_Table.value,
+        ],
+        set: { count: 700 },
+    });
+    await db.delete(SignalSetMembers_Table).where(eq(SignalSetMembers_Table.setId, publicSet));
         await db.delete(SignalSets_Table).where(inArray(SignalSets_Table.id, [publicSet, emptySet]));
         await db.delete(Signals_Table).where(inArray(Signals_Table.id, ids.signals));
         await db.delete(Subscriptions_Table).where(inArray(Subscriptions_Table.userId, ids.users));
@@ -320,6 +336,37 @@ test('sampling modes freeze a complete unique order and retain deterministic see
         assert.equal(new Set(left).size, 64);
         assert.deepEqual(left, right, mode + ' should keep a deterministic candidate order');
     }
+});
+
+test('private sets are owner-scoped and Free batches preserve the report gate', async () => {
+    const [privateSet] = await db
+        .insert(PrivateSignalSets_Table)
+        .values({ userId: owner, name: 'Frozen private set ' + fixtureSlug })
+        .returning({ id: PrivateSignalSets_Table.id });
+    await db.insert(PrivateSignalSetMembers_Table).values([
+        { setId: privateSet!.id, signalId: ids.signals[0]! },
+        { setId: privateSet!.id, signalId: ids.signals[1]! },
+    ]);
+    const privateCreated = await newSelection(owner, { setId: privateSet!.id });
+    assert.equal(privateCreated.selectionCount, 2);
+    await assert.rejects(newSelection(another, { setId: privateSet!.id }), isCode('SIGNAL_SET_NOT_FOUND'));
+    await db.delete(PrivateSignalSets_Table).where(eq(PrivateSignalSets_Table.id, privateSet!.id));
+    const privateBatch = await issueFrozenReviewBatch(privateCreated.reviewSessionId, owner, randomUUID());
+    assert.equal(privateBatch.signalIds.length, 2, 'private set deletion must not recalculate frozen members');
+
+    const freeCreated = await createFrozenReviewSelection(
+        { idempotencyKey: randomUUID(), setId: publicSet, selectionLimit: 10 },
+        outsider,
+        false,
+    );
+    assert.equal(freeCreated.batchSize, 10);
+    assert.ok(freeCreated.sharePath?.startsWith('/reviews/share/'));
+    const key = randomUUID();
+    const first = await issueFrozenReviewBatch(freeCreated.reviewSessionId, outsider, key);
+    const retry = await issueFrozenReviewBatch(freeCreated.reviewSessionId, outsider, key);
+    assert.equal(retry.requestId, first.requestId);
+    await assert.rejects(issueFrozenReviewBatch(freeCreated.reviewSessionId, outsider, randomUUID()),
+        isCode('REPORT_REQUIRED'));
 });
 
 test('owner isolation and closed review state fail without mutating the cursor', async () => {
