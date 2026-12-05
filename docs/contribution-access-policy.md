@@ -11,7 +11,7 @@ There are no points, paid overrides, quotas, probation, behavioral-history table
 
 ## Canonical capability inventory
 
-The one authoritative map is `backend/server/services/contribution/contributionPolicy.ts`. To avoid drift, UI, MCP G, and tools J should use the typed capability keys and read `getContributionEntitlement` / `requireContributionCapability` on the backend; do not copy an independent premium/free matrix.
+The one authoritative map is `shared/contracts/mcp/contributionEntitlement.ts`; the backend policy is implemented in `backend/server/services/contribution/contributionPolicy.ts`. To avoid drift, UI, MCP G, and tools J should use the typed capability keys and read `getContributionEntitlement` / `requireContributionCapability` on the backend; do not copy an independent premium/free matrix.
 
 | Capability | Restricted user | Existing legacy behavior being replaced downstream |
 | --- | --- | --- |
