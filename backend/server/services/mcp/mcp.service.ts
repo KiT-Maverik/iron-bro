@@ -69,7 +69,7 @@ import {
     consentedSignalReporterPersona,
 } from '../signals/reporterAttribution.projection.js';
 
-const projection = {
+export const projection = {
     id: Signals_Table.id,
     index: Signals_Table.index,
     code: sql<string>`${Signals_Table.category} || '-' || lpad(${Signals_Table.index}::text, greatest(length(${Signals_Table.index}::text), 3), '0')`,
