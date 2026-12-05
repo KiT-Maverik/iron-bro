@@ -892,7 +892,7 @@ test('persisted signal and set scores update on first report and survive histori
         summary: 'Scoring test',
         source: 'human' as const,
         category: 'SEC' as const,
-        areas: ['backend'] as const,
+        areas: ['backend' as const],
         problem: 'Test problem',
         consequences: 'Test consequence',
         detection: 'Test detection',
