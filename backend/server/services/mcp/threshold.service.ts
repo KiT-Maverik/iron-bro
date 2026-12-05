@@ -17,7 +17,7 @@ import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { requireActivePremium } from './reviewProfile.service.js';
 
-const toRule = (row: ThresholdRule_Select): ThresholdRule =>
+export const toThresholdRule = (row: ThresholdRule_Select): ThresholdRule =>
     row.kind === 'score'
         ? {
               kind: 'score',
@@ -38,6 +38,7 @@ export async function getThresholds(_input: GetThresholds_Input, userId: string)
     // Lock the policy row while reading rules to avoid a mixed revision/rules snapshot.
     // Owner read-after-downgrade is allowed, like Review Profiles.
     return db.transaction(async (tx) => {
+        await tx.execute(sql`SELECT pg_advisory_xact_lock_shared(hashtextextended(${`threshold:${userId}`}, 0))`);
         const [policy] = await tx
             .select({ revision: ThresholdPolicies_Table.revision })
             .from(ThresholdPolicies_Table)
@@ -50,7 +51,7 @@ export async function getThresholds(_input: GetThresholds_Input, userId: string)
             .from(ThresholdRules_Table)
             .where(eq(ThresholdRules_Table.policyUserId, userId))
             .orderBy(ThresholdRules_Table.position);
-        return GetThresholds_Output_Schema.parse({ revision: policy.revision, rules: rules.map(toRule) });
+        return GetThresholds_Output_Schema.parse({ revision: policy.revision, rules: rules.map(toThresholdRule) });
     });
 }
 
@@ -58,6 +59,8 @@ export async function setThresholds(raw: SetThresholds_Input, userId: string): P
     const input = SetThresholds_Validation_Schema.parse(raw);
     return db.transaction(async (tx) => {
         await requireActivePremium(userId, tx as unknown as typeof db);
+        // Serialize with Premium selectors, including the initial no-policy revision 0.
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`threshold:${userId}`}, 0))`);
         // Insert-on-conflict and CAS UPDATE serialize first writes and later replacements.
         await tx.insert(ThresholdPolicies_Table).values({ userId }).onConflictDoNothing();
         const [updated] = await tx
