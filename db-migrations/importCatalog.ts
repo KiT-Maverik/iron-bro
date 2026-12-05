@@ -8,6 +8,8 @@ import { PublicationSeed_Schema } from '../shared/db/src/schemas/publication.sch
 import { publicationSeeds } from './publications/index.js';
 import { SignalSets_Table } from '../shared/db/src/tables/signalSet.table.js';
 import { SignalSetMembers_Table } from '../shared/db/src/tables/signalSetMember.table.js';
+import { signalSetScoreAverages } from '../shared/db/src/scoring/signalSetScoreAverages.js';
+import { SIGNAL_SCORING_LOCK_NAMESPACE, SIGNAL_SCORING_LOCK_KEY } from '../shared/db/src/constants/signalScoring.js';
 import { SignalAuthoring_Schema } from '../shared/db/src/schemas/signalAuthoring.schema.js';
 import type { BookSeed, SignalSetSeed } from './types.js';
 import { isSignalSetSlug, signalSetSlugs, type SignalSetSlug } from './signal-sets/index.js';
@@ -150,6 +152,11 @@ export async function importReviewedCatalogWithIds(
         }),
     );
     return db.transaction(async (tx) => {
+        // Serialize membership replacement with reports and historical rebuilds.
+        // Acquire before locking any set rows to prevent inverted lock ordering.
+        await tx.execute(
+            sql`SELECT pg_advisory_xact_lock(${SIGNAL_SCORING_LOCK_NAMESPACE}, ${SIGNAL_SCORING_LOCK_KEY})`,
+        );
         const ids = Object.create(null) as Record<SignalSetSlug, string>;
         for (const set of sets) {
             const [stored] = await tx
@@ -252,6 +259,9 @@ export async function importReviewedCatalogWithIds(
             signalIds.set(reviewed.signal.slug, id);
         }
         await refreshUncleBobAggregate(tx, ids);
+        // Membership is replaced in this import. Scores must reflect the new
+        // complete unique membership, including removed and unreviewed signals.
+        await tx.update(SignalSets_Table).set(signalSetScoreAverages());
         return { setIds: ids, signalIds };
     });
 }
@@ -267,6 +277,8 @@ export async function importPublishedSignal(
     raw: unknown,
     memberships: readonly string[],
 ): Promise<string> {
+    // Also protect direct uses of the exported helper.
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(${SIGNAL_SCORING_LOCK_NAMESPACE}, ${SIGNAL_SCORING_LOCK_KEY})`);
     const { supportingPublications, ...seed } = SignalAuthoring_Schema.parse(raw);
     const slugs = validateSetMemberships(memberships);
     // Serialize concurrent imports of the same slug. A failed speculative INSERT
@@ -326,6 +338,7 @@ export async function importPublishedSignal(
 
 /** Materialize the deduplicated union of all Robert C. Martin book memberships. */
 export async function refreshUncleBobAggregate(tx: CatalogTransaction, ids: ResolvedSignalSetIds): Promise<void> {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(${SIGNAL_SCORING_LOCK_NAMESPACE}, ${SIGNAL_SCORING_LOCK_KEY})`);
     const aggregate = requireSetId(ids, 'unclebob-signals');
     const sources = await tx
         .select({ setId: Books_Table.signalSetId })

@@ -23,6 +23,10 @@ export const SignalAuthoring_Schema = Signal_Insert_Schema.omit({
     createdAt: true,
     updatedAt: true,
     reporterUserId: true,
+    // Derived analytics belong exclusively to reported outcomes, never editorial seeds.
+    weight: true,
+    rating: true,
+    performanceScore: true,
 })
     .safeExtend({
         ...SignalAttribution_Schema.shape,
