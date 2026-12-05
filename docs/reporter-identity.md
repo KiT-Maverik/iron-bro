@@ -109,3 +109,19 @@ schema and should not run the legacy migration.
 #141 owns the later dedicated humorous consent/modal visuals; #134
 provides the field/data, consent semantics, web form and backend
 authorization boundary. #140 owns the protected security result guard.
+
+## Reporter credit and deletion safety
+
+Individually opted-in signal attribution is independent from profile directory
+visibility. Published signal detail and MCP issuance carry
+`reporterPersona: { displayName, identityType, publicId, hasPublicProfile }`
+for account-linked signals, without transmitting account IDs, review IDs or
+personal identity fields. `hasPublicProfile` controls whether the byline links
+to the Hall of Fame. If no reporter is linked, the field is null.
+
+The PostgreSQL `signals_scrub_reporter_on_unlink` and
+`signal_proposals_scrub_reporter_on_unlink` triggers remove legacy personal
+attribution JSON when the linked account changes or disappears. This includes
+the `ON DELETE SET NULL` update caused by deleting a contributor profile
+or the owning account. Never remove these triggers during migration; the
+startup/readiness check now fails closed when they are missing.

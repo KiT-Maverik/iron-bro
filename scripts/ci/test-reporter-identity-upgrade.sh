@@ -64,6 +64,20 @@ test "$(psql "$upgrade_url" -tAc "SELECT count(*) FROM signals s
   WHERE s.slug='reporter-upgrade-smoke' AND p.public_id='$legacy_public_id'
     AND s.reporter->>'firstName'='Ada'")" = "1"
 
+# Unlinking a credited profile MUST scrub historic PII before the FK is nulled.
+psql "$upgrade_url" -v ON_ERROR_STOP=1 <<'SQL'
+DELETE FROM reporter_profiles WHERE linkedin_id='ada-lovelace';
+DO $
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM signals WHERE slug='reporter-upgrade-smoke'
+          AND (reporter IS NOT NULL OR reporter_user_id IS NOT NULL)
+    ) THEN
+        RAISE EXCEPTION 'Reporter PII reappeared after profile deletion';
+    END IF;
+END
+$;
+SQL
 DATABASE_URL="$upgrade_url" npm run -w @iron-bro/db db:verify
 psql "$upgrade_url" -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
 echo "Passed: populated legacy identity and credited signal survived pseudonymous upgrade"

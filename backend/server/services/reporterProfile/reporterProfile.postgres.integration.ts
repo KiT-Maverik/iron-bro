@@ -5,6 +5,7 @@ import { eq } from 'drizzle-orm';
 import { ReporterProfiles_Table, Signals_Table, Users_Table } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
 import { getPublishedSignal } from '../signals/signal.service.js';
+import { deliverFreeSignals } from '../mcp/mcp.service.js';
 import { getPublicReporter } from '../reporters/reporter.service.js';
 import {
     createOwnReporterProfile,
@@ -77,12 +78,28 @@ test('pseudonymous defaults, real-database privacy boundary and human-only ackno
 
     const hidden = await getPublishedSignal({ id: signalId });
     assert.equal(hidden?.reporter, null);
+    assert.deepEqual(hidden?.reporterPersona, {
+        displayName: persona.displayName,
+        identityType: 'iron-bro',
+        publicId,
+        hasPublicProfile: false,
+    });
+    // Signal-level attribution is consented independently of Hall of Fame.
+    const [reader] = await db.insert(Users_Table)
+        .values({ authIssuer: 'reporter-privacy-reader', authSubject: randomUUID() })
+        .returning({ id: Users_Table.id });
+    assert.ok(reader);
+    const issued = await deliverFreeSignals({ signalId, idempotencyKey: randomUUID(), size: 1 }, reader.id);
+    assert.equal(issued.signals.length, 1);
+    assert.deepEqual(issued.signals[0]?.reporterPersona, hidden?.reporterPersona);
+    assert.equal(issued.signals[0]?.reporter, null);
     assert.equal(await getPublicReporter({ id: publicId }), null);
 
     const visiblePersona = await updateOwnReporterProfileWeb({ showOnLeaderboard: true }, ownerId);
     assert.equal(visiblePersona.hasPersonalIdentity, false);
     const pseudonymous = await getPublicReporter({ id: publicId });
     assert.equal(pseudonymous?.reporter.displayName, persona.displayName);
+    assert.equal((await getPublishedSignal({ id: signalId }))?.reporterPersona?.hasPublicProfile, true);
     assert.equal(pseudonymous?.reporter.firstName, null);
     assert.equal(pseudonymous?.reporter.linkedinId, null);
     assert.ok(!JSON.stringify(pseudonymous).includes(ownerId));
@@ -126,4 +143,46 @@ test('pseudonymous defaults, real-database privacy boundary and human-only ackno
         .where(eq(ReporterProfiles_Table.userId, ownerId));
     assert.equal(await hasPersistedPersonalReporterIdentity(ownerId), true);
     assert.equal((await getPublicReporter({ id: publicId }))?.reporter.firstName, null);
+
+    // P1: PostgreSQL ON DELETE SET NULL must scrub legacy PII JSON *before*
+    // the account relationship disappears, not merely hide it in the SELECT.
+    await db.delete(ReporterProfiles_Table).where(eq(ReporterProfiles_Table.userId, ownerId));
+    const [unlinked] = await db.select({
+        reporter: Signals_Table.reporter,
+        reporterUserId: Signals_Table.reporterUserId,
+    }).from(Signals_Table).where(eq(Signals_Table.id, signalId));
+    assert.equal(unlinked?.reporterUserId, null);
+    assert.equal(unlinked?.reporter, null);
+    const afterProfileDeletion = await getPublishedSignal({ id: signalId });
+    assert.equal(afterProfileDeletion?.reporter, null);
+    assert.equal(afterProfileDeletion?.reporterPersona, null);
+
+    // Fresh MCP issuance cannot retrieve the historic name or LinkedIn.
+    const [secondReader] = await db.insert(Users_Table)
+        .values({ authIssuer: 'reporter-privacy-reader', authSubject: randomUUID() })
+        .returning({ id: Users_Table.id });
+    assert.ok(secondReader);
+    const afterDeletion = await deliverFreeSignals({
+        signalId, idempotencyKey: randomUUID(), size: 1,
+    }, secondReader.id);
+    assert.equal(afterDeletion.signals.length, 1);
+    assert.equal(afterDeletion.signals[0]?.reporter, null);
+    assert.equal(afterDeletion.signals[0]?.reporterPersona, null);
+    assert.ok(!JSON.stringify(afterDeletion.signals).includes('ada-lovelace'));
+
+    // The same DB trigger covers cascade profile removal on account deletion.
+    await createOwnReporterProfile({}, ownerId);
+    await db.update(Signals_Table).set({
+        reporterUserId: ownerId,
+        reporter: { firstName: 'Ada', lastName: 'Lovelace', linkedinId: 'ada-lovelace' },
+    }).where(eq(Signals_Table.id, signalId));
+    assert.equal((await getPublishedSignal({ id: signalId }))?.reporter, null);
+    await db.delete(Users_Table).where(eq(Users_Table.id, ownerId));
+    const [accountRemoved] = await db.select({
+        reporter: Signals_Table.reporter,
+        reporterUserId: Signals_Table.reporterUserId,
+    }).from(Signals_Table).where(eq(Signals_Table.id, signalId));
+    assert.equal(accountRemoved?.reporter, null);
+    assert.equal(accountRemoved?.reporterUserId, null);
+    assert.equal((await getPublishedSignal({ id: signalId }))?.reporter, null);
 });
