@@ -6,6 +6,7 @@ import { ContributionRestrictions_Table, Subscriptions_Table, Users_Table } from
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
 import {
     applyAcceptedReportContribution,
+    applyAcceptedRepeatedCloseContribution,
     deleteExpiredContributionRestrictions,
     getContributionEntitlement,
     imposeAcceptedContributionRestriction,
@@ -196,4 +197,23 @@ test('expired rows can be cleared safely but expiry is enforced without cleanup'
     assert.equal(await deleteExpiredContributionRestrictions(), 1);
     assert.equal((await getContributionEntitlement(owner)).restrictionExpiresAt, null);
     assert.equal((await getContributionEntitlement(other)).tier, 'the-high-ground');
+});
+
+test('first close warning is non-mutating; accepted repeated close restricts exactly once', async () => {
+    // F handles first-close warning state and must not call the policy on it.
+    assert.equal((await getContributionEntitlement(owner)).tier, 'the-high-ground');
+    const acceptedAt = new Date();
+    await db.transaction((tx) => applyAcceptedRepeatedCloseContribution(tx, owner, acceptedAt));
+    const [first] = await db
+        .select({ expiresAt: ContributionRestrictions_Table.expiresAt })
+        .from(ContributionRestrictions_Table)
+        .where(eq(ContributionRestrictions_Table.userId, owner));
+    assert.equal(first!.expiresAt.getTime(), acceptedAt.getTime() + 86_400_000);
+    await db.transaction((tx) => applyAcceptedRepeatedCloseContribution(tx, owner, acceptedAt));
+    const [replay] = await db
+        .select({ expiresAt: ContributionRestrictions_Table.expiresAt })
+        .from(ContributionRestrictions_Table)
+        .where(eq(ContributionRestrictions_Table.userId, owner));
+    assert.equal(replay!.expiresAt.getTime(), first!.expiresAt.getTime());
+    assert.equal((await getContributionEntitlement(owner)).tier, 'anakin-slop-walker');
 });
