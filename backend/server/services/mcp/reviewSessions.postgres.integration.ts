@@ -158,17 +158,26 @@ test('exact signalId delivers only the selected published signal for Free, Premi
 
     const free = await deliverSignals({ signalId: otherSignalId, idempotencyKey: randomUUID() }, user.id, false);
     const validatedFree = GetSignalsApi_Response_Schema.parse(free);
-    assert.deepEqual(validatedFree.signals.map((signal) => signal.id), [otherSignalId]);
+    assert.deepEqual(
+        validatedFree.signals.map((signal) => signal.id),
+        [otherSignalId],
+    );
     assert.deepEqual(validatedFree.pagination, { totalMatches: 1, hasMore: false, nextCursor: null });
 
     const premium = await deliverSignals({ signalId, idempotencyKey: randomUUID() }, paidUser, true);
     const validatedPremium = GetSignalsPremiumApi_Response_Schema.parse(premium);
-    assert.deepEqual(validatedPremium.signals.map((signal) => signal.id), [signalId]);
+    assert.deepEqual(
+        validatedPremium.signals.map((signal) => signal.id),
+        [signalId],
+    );
     assert.equal(validatedPremium.pagination.totalMatches, 1);
 
     const intent = { signalId: otherSignalId, size: 1, idempotencyKey: randomUUID() };
     const firstReview = GetReviewSignals_Output_Schema.parse(await deliverSignals(intent, paidUser, true, 'new'));
-    assert.deepEqual(firstReview.signals.map((signal) => signal.id), [otherSignalId]);
+    assert.deepEqual(
+        firstReview.signals.map((signal) => signal.id),
+        [otherSignalId],
+    );
     assert.equal(firstReview.pagination.totalMatches, 1);
     assert.equal(firstReview.pagination.hasMore, false);
     const replay = GetReviewSignals_Output_Schema.parse(await deliverSignals(intent, paidUser, true, 'new'));

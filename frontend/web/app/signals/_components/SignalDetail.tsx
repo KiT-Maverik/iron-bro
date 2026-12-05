@@ -155,7 +155,8 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
                     noteLine1: 'Want to check your codebase?',
                     noteLine2: 'Copy this prompt for your agent.',
                     previewTitle: 'Review your code against this signal',
-                    previewDescription: 'Send this prompt to your coding agent to investigate this exact Iron Bro signal.',
+                    previewDescription:
+                        'Send this prompt to your coding agent to investigate this exact Iron Bro signal.',
                     promptTextLabel: 'Single-signal review prompt text',
                 }}
             />
