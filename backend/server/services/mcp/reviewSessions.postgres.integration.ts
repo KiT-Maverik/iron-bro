@@ -974,11 +974,12 @@ test('real MCP HTTP operations and idempotent replays satisfy all four canonical
     const premiumApp = routeApp(paidUser);
     const query = (idempotencyKey: string) => ({ idempotencyKey, category: 'SEC', size: 1 });
 
-    const freeRequest = query(randomUUID());
+    const freeRequest = { ...query(randomUUID()), size: 2 };
     const firstFree = await supertest(freeApp).post(mcpApiRoutes.getSignals).send(freeRequest);
     assert.equal(firstFree.status, 200);
     assert.deepEqual(firstFree.body, GetSignalsApi_Response_Schema.parse(firstFree.body));
     assert.equal(firstFree.body.isPremium, false);
+    assert.equal(firstFree.body.signals.length, 2);
     const replayFree = await supertest(freeApp).post(mcpApiRoutes.getSignals).send(freeRequest);
     assert.equal(replayFree.status, 200);
     assert.deepEqual(replayFree.body, firstFree.body);
@@ -1000,10 +1001,21 @@ test('real MCP HTTP operations and idempotent replays satisfy all four canonical
     assert.equal(malformedReport.body.code, 'INVALID_ARGUMENTS');
     const reportResponse = await supertest(freeApp).post(mcpApiRoutes.report).send(reportWire);
     assert.equal(reportResponse.status, 200);
-    assert.equal(ReportApi_Response_Schema.parse(reportResponse.body).isReported, true);
+    assert.equal(ReportApi_Response_Schema.parse(reportResponse.body).isReported, false);
+    assert.equal(reportResponse.body.remainingChecks, 1);
     const reportRetry = await supertest(freeApp).post(mcpApiRoutes.report).send(reportWire);
     assert.equal(reportRetry.status, 200);
     assert.deepEqual(reportRetry.body, reportResponse.body);
+    const stillBlocked = await supertest(freeApp).post(mcpApiRoutes.getSignals).send(secondFreeRequest);
+    assert.equal(stillBlocked.status, 409);
+    assert.equal(stillBlocked.body.code, 'REPORT_REQUIRED');
+    const finalReport = await supertest(freeApp).post(mcpApiRoutes.report).send({
+        ...reportWire,
+        checks: [withheldCheck(firstFree.body.signals[1].id)],
+    });
+    assert.equal(finalReport.status, 200);
+    assert.equal(ReportApi_Response_Schema.parse(finalReport.body).isReported, true);
+    assert.equal(finalReport.body.remainingChecks, 0);
     const afterReport = await supertest(freeApp).post(mcpApiRoutes.getSignals).send(secondFreeRequest);
     assert.equal(afterReport.status, 200);
 
