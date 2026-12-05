@@ -1,6 +1,8 @@
 import { eq, lte, sql } from 'drizzle-orm';
 import { ContributionRestrictions_Table, Users_Table } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
+import { ContributionEntitlement_Output_Schema } from '@iron-bro/contracts/mcp';
+import type { ContributionEntitlement_Output } from '@iron-bro/contracts/mcp';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 import {
     contributionCapabilitiesFor,
@@ -8,8 +10,6 @@ import {
     extendContributionRestriction,
     getContributionAccessMode,
     hasOrdinaryWithheld,
-    type ContributionAccessMode,
-    type ContributionCapability,
     type ValidatedContributionDisclosure,
 } from './contributionPolicy.js';
 
@@ -20,20 +20,15 @@ import {
  */
 export type ContributionTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-export interface ContributionEntitlement {
-    tier: ContributionAccessMode;
-    /** Null for no CURRENT restriction, including expired rows pending cleanup. */
-    restrictionExpiresAt: string | null;
-    capabilities: Record<ContributionCapability, boolean>;
-}
+export type ContributionEntitlement = ContributionEntitlement_Output;
 
 function entitlement(expiresAt: Date | null | undefined, now: Date): ContributionEntitlement {
     const tier = getContributionAccessMode(expiresAt, now);
-    return {
+    return ContributionEntitlement_Output_Schema.parse({
         tier,
         restrictionExpiresAt: tier === 'anakin-slop-walker' ? expiresAt!.toISOString() : null,
         capabilities: contributionCapabilitiesFor(tier),
-    };
+    });
 }
 
 /**
