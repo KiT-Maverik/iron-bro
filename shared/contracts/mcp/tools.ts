@@ -96,16 +96,16 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'get_thresholds',
         title: 'Read my signal threshold policy',
         description:
-            "Read the authenticated owner's saved signal threshold rules and revision; owner-only even after Premium expires. No user ID or raw report input. Rules combine with AND and are distinct from Signal Sets. Verified Premium issuance, sampling and owner searches enforce these rules on individual signals. Read the revision before editing.",
+            "Read the authenticated owner's saved signal threshold rules and revision; owner-only during a contribution restriction. No user ID or raw report input. Rules combine with AND and are distinct from Signal Sets. High Ground selection, sampling and owner searches apply these rules to individual signals. Read the revision before editing.",
         inputSchema: GetThresholds_Input_Schema,
         outputSchema: GetThresholds_Output_Schema,
         annotations: { readOnlyHint: true, openWorldHint: false },
     },
     set_thresholds: {
         name: 'set_thresholds',
-        title: 'Replace my Premium signal thresholds',
+        title: 'Replace my High Ground signal thresholds',
         description:
-            'Only after explicit owner approval, replace the ENTIRE account-level signal policy. Requires verified active Premium and expectedRevision from get_thresholds (0 for first save); 409 means reload, seek approval again, and never blind-retry overwriting. Statistic rules use real signal_statistics parameter/value pairs (delivery/served count-only, signalFeedback/not-evaluated count-only, withheld count-only); other percentage bounds are integers 0..100 and counts are nonnegative integers. Score rules use metric weight, rating or performanceScore with signed finite decimal bounds, no unit or fake bucket. Comparison operators lt/lte/eq/neq/gte/gt; rules combine with AND and may form gte/lte ranges on one metric. Empty [] clears settings and increments revision; the next Premium selection sees the revision and all old cursors must restart. No arbitrary userId or Signal Set thresholds. Re-read after uncertain outcomes.',
+            'Only after explicit owner approval, replace the ENTIRE account-level signal policy. Requires The High Ground capability and expectedRevision from get_thresholds (0 for first save); 409 means reload, seek approval again, and never blind-retry overwriting. Statistic rules use real signal_statistics parameter/value pairs (delivery/served count-only, signalFeedback/not-evaluated count-only, withheld count-only); other percentage bounds are integers 0..100 and counts are nonnegative integers. Score rules use metric weight, rating or performanceScore with signed finite decimal bounds, no unit or fake bucket. Comparison operators lt/lte/eq/neq/gte/gt; rules combine with AND and may form gte/lte ranges on one metric. Empty [] clears settings and increments revision; the next eligible selection sees the revision and all old cursors must restart. No arbitrary userId or Signal Set thresholds. Re-read after uncertain outcomes.',
         inputSchema: SetThresholds_Input_Schema,
         outputSchema: SetThresholds_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
@@ -114,16 +114,16 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'get_review_profiles',
         title: 'List or read private Review Profiles',
         description:
-            'Read your own saved Review Profiles. Without profileId, return compact names/IDs; with an exact profileId, return full filter defaults so the agent can apply XOR toggles correctly. Reading remains owner-private after a subscription lapse. No account ID argument.',
+            'Read your own saved Review Profiles. Without profileId, return compact names/IDs; with an exact profileId, return full filter defaults so the agent can apply XOR toggles correctly. Reading remains owner-private during a contribution restriction. No account ID argument.',
         inputSchema: GetReviewProfiles_Input_Schema,
         outputSchema: GetReviewProfiles_Output_Schema,
         annotations: { readOnlyHint: true, openWorldHint: false },
     },
     save_review_profile: {
         name: 'save_review_profile',
-        title: 'Create or update a Premium Review Profile',
+        title: 'Create or update a High Ground Review Profile',
         description:
-            'With verified active Premium, save named, partial selection defaults. To update, supply profileId and expectedRevision to prevent lost edits. Ordinary requests never mutate profiles. Inline scalar query values later replace these defaults; inline array values later XOR-toggle them per facet. Never store source code or secrets.',
+            'With The High Ground capability, save named, partial selection defaults. To update, supply profileId and expectedRevision to prevent lost edits. Ordinary requests never mutate profiles. Inline scalar query values later replace these defaults; inline array values later XOR-toggle them per facet. Never store source code or secrets.',
         inputSchema: SaveReviewProfile_Input_Schema,
         outputSchema: SaveReviewProfile_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
@@ -151,7 +151,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'get_current_review_session',
         title: 'Resume my current review',
         description:
-            'Zero-argument authenticated owner-only status; review:null if none. Returns frozen total, batchSize, issued, reported, pending, notIssued and assignment progress for distributed sessions. No signal IDs or delivery requestIds; use get_pending_signals to recover checks.',
+            'Zero-argument authenticated owner-only status; review:null if none. Returns frozen total, batchSize, issued, reported, pending checks, pendingDeliveries (including missing context), and notIssued and assignment progress for distributed sessions. No signal IDs or delivery requestIds; use get_pending_signals to recover checks.',
         inputSchema: GetCurrentReviewSession_Input_Schema,
         outputSchema: GetCurrentReviewSession_Output_Schema,
         annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
@@ -195,18 +195,18 @@ export const MCP_TOOL_DEFINITIONS = {
     },
     save_private_set: {
         name: 'save_private_set',
-        title: 'Save my Premium private signal collection',
+        title: 'Save my High Ground private signal collection',
         description:
-            'Create or replace an owner-private Premium-only set of already published signals. On update supply expectedRevision. Curated sets are unaffected and private membership remains private after downgrade. An authorized owner may select a private set by setId in start_review.',
+            'Create or replace an owner-private High Ground signal set of already published signals. On update supply expectedRevision. Curated sets are unaffected and private membership remains private after downgrade. An authorized owner may select a private set by setId in start_review.',
         inputSchema: SavePrivateSet_Input_Schema,
         outputSchema: SavePrivateSet_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
     },
     delete_private_set: {
         name: 'delete_private_set',
-        title: 'Delete my Premium private collection',
+        title: 'Delete my High Ground private collection',
         description:
-            'Delete an owned Premium private set and member links. Requires verified Premium; cannot delete curated sets or another user’s collection.',
+            'Delete an owned Premium private set and member links. Requires The High Ground contribution capability; cannot delete curated sets or another user’s collection.',
         inputSchema: DeletePrivateSet_Input_Schema,
         outputSchema: DeletePrivateSet_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },

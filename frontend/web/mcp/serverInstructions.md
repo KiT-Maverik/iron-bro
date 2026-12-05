@@ -40,7 +40,7 @@ After all issued checks AND required context for a delivery are reported, call `
 
 ### Step 5 — Recover work after chat loss
 
-Call zero-argument `get_current_review_session()`. It returns `{review:null}` if nothing is open; otherwise owner-only counts and assignment handles, NO signal IDs or requestIds. For a known review and assignment call `get_pending_signals({reviewSessionId, agentAssignmentId?})` to read still-unreported issued signals grouped by their ORIGINAL requestId. It is **strictly read-only**: no new issuance, no served counter increment. Report pending checks, then call `next_batch`. A distributed call missing agentAssignmentId produces `ASSIGNMENT_REQUIRED` without leaking anyone else's data. `get_review_session` remains for specific historical results.
+Call zero-argument `get_current_review_session()`. It returns `{review:null}` if nothing is open; otherwise owner-only counts and assignment handles, NO signal IDs or requestIds. For a known review and assignment call `get_pending_signals({reviewSessionId, agentAssignmentId?})` to read still-unreported issued signals grouped by their ORIGINAL requestId. It is **strictly read-only**: no new issuance, no served counter increment. Summary progress distinguishes pending check outcomes from pendingDeliveries (including missing required project context); zero pending check outcomes alone does NOT mean reporting is complete. Report pending checks, then call `next_batch`. A distributed call missing agentAssignmentId produces `ASSIGNMENT_REQUIRED` without leaking anyone else's data. `get_review_session` remains for specific historical results.
 
 ### Step 6 — Close safely
 
@@ -48,7 +48,7 @@ Call zero-argument `get_current_review_session()`. It returns `{review:null}` if
 
 ## Advanced capabilities
 
-`get_thresholds`/`set_thresholds` and `get_review_profiles`/`save_review_profile` manage private owner-scoped policies after required permissions. `get_private_sets`/`save_private_set`/`delete_private_set` manage owner collections; `create_review_ci_token` and `revoke_review_ci_token` manage scoped CI result credentials. Never claim a Premium label means a different issuance or reporting protocol. Use current contribution capabilities to explain what The High Ground versus Ainakin Slopwalker restricts; do not promise universal access.
+`get_thresholds`/`set_thresholds` and `get_review_profiles`/`save_review_profile` manage private owner-scoped policies after required permissions. `get_private_sets`/`save_private_set`/`delete_private_set` manage owner collections; `create_review_ci_token` and `revoke_review_ci_token` manage scoped CI result credentials. Never claim a Premium label means a different issuance or reporting protocol. New users start on The High Ground regardless of subscription. An ordinary withheld or deliberate incomplete-close restriction temporarily removes advanced capabilities, but issuing/reporting already assigned work remains possible. Describe the live contribution capability map, not retired paid subscription tiers.
 
 ## Growing the catalog
 
