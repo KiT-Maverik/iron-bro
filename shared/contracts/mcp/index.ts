@@ -138,6 +138,7 @@ export type {
 
 export {
     CONTRIBUTION_CAPABILITIES,
+    CONTRIBUTION_ACCESS_LABELS,
     ContributionAccessMode_Schema,
     ContributionCapability_Schema,
     ContributionEntitlement_Output_Schema,
