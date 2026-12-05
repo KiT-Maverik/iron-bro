@@ -8,6 +8,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import pg from 'pg';
 import { drizzle } from 'drizzle-orm/node-postgres';
+import { eq } from 'drizzle-orm';
 import * as schema from '../shared/db/src/tables/index.restricted.js';
 import { importReviewedCatalog } from './importCatalog.js';
 import { publicationSeeds } from './publications/index.js';
@@ -769,7 +770,7 @@ test(
                 // Each raw member bucket is below five, but the aggregate crosses the privacy gate.
                 await db.insert(schema.SignalStatistics_Table).values([
                     { signalId: matching, parameter: 'delivery', value: 'served', count: 4 },
-                    { signalId: universal, parameter: 'delivery', value: 'served', count: 5 },
+                    { signalId: universal, parameter: 'delivery', value: 'served', count: 4 },
                     { signalId: matching, parameter: 'finding', value: 'suspected', count: 3 },
                     { signalId: universal, parameter: 'finding', value: 'suspected', count: 4 },
                     { signalId: matching, parameter: 'userVerdict', value: 'confirmed', count: 2 },
@@ -846,7 +847,7 @@ test(
                 assert.equal(stats.confirmed, 10, 'other-set verdicts must not leak into this set');
                 assert.equal(stats.falsePositive, 10);
                 assert.equal(stats.confirmationRate, 0.5, 'twenty balanced explicit verdicts disclose a 50% rate');
-                assert.equal(stats.memberPerformance.delivery.served, 9, 'sum before suppressing each bucket');
+                assert.equal(stats.memberPerformance.delivery.served, 8, 'sum before suppressing each bucket');
                 assert.equal(stats.memberPerformance.finding.suspected, 7);
                 assert.equal(
                     stats.memberPerformance.userVerdict.confirmed,
