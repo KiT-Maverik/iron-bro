@@ -111,11 +111,11 @@ export async function deletePrivateSet(
     userId: string,
 ): Promise<DeletePrivateSet_Output> {
     return withContributionCapability(userId, 'private-set:write', async (tx) => {
-    const [deleted] = await tx
-        .delete(PrivateSignalSets_Table)
-        .where(and(eq(PrivateSignalSets_Table.id, input.setId), eq(PrivateSignalSets_Table.userId, userId)))
-        .returning({ id: PrivateSignalSets_Table.id });
-    if (!deleted) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Private signal set not found');
-    return { deleted: true as const };
+        const [deleted] = await tx
+            .delete(PrivateSignalSets_Table)
+            .where(and(eq(PrivateSignalSets_Table.id, input.setId), eq(PrivateSignalSets_Table.userId, userId)))
+            .returning({ id: PrivateSignalSets_Table.id });
+        if (!deleted) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Private signal set not found');
+        return { deleted: true as const };
     });
 }
