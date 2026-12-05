@@ -4,6 +4,7 @@ import {
     ReviewAgentAssignments_Table,
     ReviewChecks_Table,
     ReviewSessions_Table,
+    ReviewLifecycleIntents_Table,
     SignalDeliveries_Table,
     ReviewSessionStatistics_Table,
 } from '@iron-bro/db/restricted';
@@ -262,6 +263,22 @@ export async function closeReviewSession(
     userId: string,
     idempotencyKey: string,
 ): Promise<GetReviewSession_Output> {
+    // Read-only replay before the session-state check: a transport retry of
+    // the first warning cannot be treated as consent, even after later closure.
+    const [replay] = await db.select().from(ReviewLifecycleIntents_Table).where(and(
+        eq(ReviewLifecycleIntents_Table.userId, userId),
+        eq(ReviewLifecycleIntents_Table.idempotencyKey, idempotencyKey),
+    )).limit(1);
+    if (replay) {
+        if (replay.kind !== 'early-close' || replay.reviewSessionId !== reviewSessionId ||
+            replay.payloadFingerprint !== fingerprint({ reviewSessionId }))
+            throw new McpHttpError(409, 'IDEMPOTENCY_KEY_REUSED',
+                'The idempotencyKey belongs to another lifecycle intent');
+        if (replay.state === 'warned')
+            throw new McpHttpError(409, 'CLOSE_WARNING',
+                'Transport replay of the original warning, NOT human consent to close early. Report outstanding issued checks or use a NEW intentional close request after asking the owner.',
+                { reviewSessionId, pendingDeliveries: replay.affectedCount });
+    }
     const result = await db.transaction(async tx => {
         // Lock owner BEFORE review/session to keep C policy lock ordering stable.
         await getContributionEntitlementInTransaction(tx, userId);
