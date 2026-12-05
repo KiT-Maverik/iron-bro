@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { before, after, test } from 'node:test';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import type { ThresholdRule } from '@iron-bro/contracts/mcp';
 import {
     SignalSets_Table,
@@ -110,15 +110,10 @@ before(async () => {
     ]);
 });
 
+// The integration harness owns a disposable database. Delivered checks retain
+// foreign keys to fixture signals, so never delete these rows out from under them.
 after(async () => {
-    try {
-        if (setId) await db.delete(SignalSets_Table).where(eq(SignalSets_Table.id, setId));
-        if (ids.length) await db.delete(Signals_Table).where(inArray(Signals_Table.id, ids));
-        if (owner && another && free)
-            await db.delete(Users_Table).where(inArray(Users_Table.id, [owner, another, free]));
-    } finally {
-        await closeDatabaseConnection();
-    }
+    await closeDatabaseConnection();
 });
 
 test('SQL comparisons honor all operators, signed scores and AND ranges', async () => {
