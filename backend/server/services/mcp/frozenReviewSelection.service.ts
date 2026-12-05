@@ -112,7 +112,11 @@ export async function createFrozenReviewSelection(
     if (!raw.signalId && !raw.category && !raw.area && !raw.setId && !raw.reviewProfileId)
         throw new McpHttpError(400, 'FILTER_REQUIRED', 'Specify a category, area, set, signal, or Review Profile');
     if (sampling && !isPremium)
-        throw new McpHttpError(403, 'CONTRIBUTION_RESTRICTED', 'Sampling is unavailable during the 24-hour restriction');
+        throw new McpHttpError(
+            403,
+            'CONTRIBUTION_RESTRICTED',
+            'Sampling is unavailable during the 24-hour restriction',
+        );
     if (
         sampling?.seed !== undefined &&
         (typeof sampling.seed !== 'string' || !sampling.seed.trim() || sampling.seed.length > 128)

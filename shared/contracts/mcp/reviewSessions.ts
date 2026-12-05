@@ -210,7 +210,9 @@ export const ReviewProgress_Schema = z
         ),
     })
     .strict()
-    .describe('Read-only counters, including pendingDeliveries for missing mandatory project context; no signal content or delivery requestIds.');
+    .describe(
+        'Read-only counters, including pendingDeliveries for missing mandatory project context; no signal content or delivery requestIds.',
+    );
 
 export const StartReview_Output_Schema = z
     .object({
