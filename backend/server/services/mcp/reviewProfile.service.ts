@@ -10,6 +10,7 @@ import type {
 import { SaveReviewProfile_Input_Schema, ReviewProfileConfig_Schema } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
+import { withContributionCapability } from '../contribution/contribution.service.js';
 
 const toProfile = (row: ReviewProfile_Select, includeConfig: boolean) => ({
     id: row.id,
@@ -70,9 +71,9 @@ export async function saveReviewProfile(
             'Updating a profile requires its expected revision; creating one forbids a revision',
         );
     }
-    await requireActivePremium(userId);
+    return withContributionCapability(userId, 'review-profile:write', async (tx) => {
     if (!input.profileId) {
-        const [inserted] = await db
+        const [inserted] = await tx
             .insert(ReviewProfiles_Table)
             .values({
                 userId,
@@ -87,7 +88,7 @@ export async function saveReviewProfile(
         } satisfies SaveReviewProfile_Output;
     }
     // The CAS revision check is atomic and prevents accidental overwrites.
-    const [updated] = await db
+    const [updated] = await tx
         .update(ReviewProfiles_Table)
         .set({
             name: input.name,
@@ -107,7 +108,7 @@ export async function saveReviewProfile(
         return {
             profile: { ...toProfile(updated, false), config: ReviewProfileConfig_Schema.parse(updated.config) },
         } satisfies SaveReviewProfile_Output;
-    const [existing] = await db
+    const [existing] = await tx
         .select({ id: ReviewProfiles_Table.id })
         .from(ReviewProfiles_Table)
         .where(and(eq(ReviewProfiles_Table.id, input.profileId), eq(ReviewProfiles_Table.userId, userId)))
@@ -118,4 +119,5 @@ export async function saveReviewProfile(
         'STALE_PROFILE_REVISION',
         'Profile changed since it was loaded; reload and retry with the latest revision',
     );
+    });
 }
