@@ -391,8 +391,12 @@ export async function issueFrozenReviewBatch(
     agentAssignmentId?: string,
 ): Promise<FrozenReceipt> {
     const normalizedKey = z.uuid().parse(idempotencyKey).toLowerCase();
+    const parsedAssignment = agentAssignmentId === undefined ? null : z.uuid().safeParse(agentAssignmentId);
+    if (parsedAssignment && !parsedAssignment.success)
+        throw new McpHttpError(400, 'INVALID_ASSIGNMENT_ID', 'agentAssignmentId must be a UUID');
+    const normalizedAssignmentId = parsedAssignment?.data.toLowerCase();
     const fingerprint = issuanceFingerprint({
-        queryIntent: { frozenReview: true, ...(agentAssignmentId ? { agentAssignmentId } : {}) },
+        queryIntent: { frozenReview: true, ...(normalizedAssignmentId ? { agentAssignmentId: normalizedAssignmentId } : {}) },
         reviewSessionId,
         isPremium: null,
         sampling: null,
@@ -441,24 +445,24 @@ export async function issueFrozenReviewBatch(
                     .from(ReviewAgentAssignments_Table)
                     .where(eq(ReviewAgentAssignments_Table.reviewSessionId, session.id))
                     .limit(1);
-                if (anyAssignment && !agentAssignmentId)
+                if (anyAssignment && !normalizedAssignmentId)
                     throw new McpHttpError(400, 'ASSIGNMENT_REQUIRED', 'agentAssignmentId required for this review');
-                if (!anyAssignment && agentAssignmentId)
+                if (!anyAssignment && normalizedAssignmentId)
                     throw new McpHttpError(400, 'ASSIGNMENT_NOT_APPLICABLE', 'Sequential review has no assignments');
-                const [assignment] = agentAssignmentId
+                const [assignment] = normalizedAssignmentId
                     ? await tx
                           .select()
                           .from(ReviewAgentAssignments_Table)
                           .where(
                               and(
-                                  eq(ReviewAgentAssignments_Table.id, agentAssignmentId),
+                                  eq(ReviewAgentAssignments_Table.id, normalizedAssignmentId!),
                                   eq(ReviewAgentAssignments_Table.reviewSessionId, session.id),
                               ),
                           )
                           .for('update')
                           .limit(1)
                     : [];
-                if (agentAssignmentId && !assignment)
+                if (normalizedAssignmentId && !assignment)
                     throw new McpHttpError(404, 'ASSIGNMENT_NOT_FOUND', 'Assignment not found in this review');
                 // EVERY actual sequential delivery must be fully reported before
                 // advancing, regardless of subscription / High Ground entitlement.

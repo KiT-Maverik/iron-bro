@@ -645,6 +645,18 @@ test('distributed review owns 64 frozen positions, with independent 20+2 and 20+
         isCode('ASSIGNMENT_NOT_FOUND'),
     );
     await assert.rejects(
+        issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID(), 'not-a-uuid'),
+        isCode('INVALID_ASSIGNMENT_ID'),
+    );
+    const replayWithUppercaseHandle = await issueFrozenReviewBatch(
+        created.reviewSessionId,
+        owner,
+        key,
+        first!.agentAssignmentId.toUpperCase(),
+    );
+    assert.equal(replayWithUppercaseHandle.requestId, one.requestId);
+
+    await assert.rejects(
         issueFrozenReviewBatch(created.reviewSessionId, owner, key, second!.agentAssignmentId),
         isCode('IDEMPOTENCY_KEY_REUSED'),
     );
