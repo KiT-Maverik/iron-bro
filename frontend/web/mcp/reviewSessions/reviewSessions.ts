@@ -1,14 +1,28 @@
-import { startReview, nextBatch, getCurrentReviewSession, getPendingSignals, closeReview, getReviewSession } from '@iron-bro/api/mcp';
+import {
+    startReview,
+    nextBatch,
+    getCurrentReviewSession,
+    getPendingSignals,
+    closeReview,
+    getReviewSession,
+} from '@iron-bro/api/mcp';
 import { MCP_TOOL_DEFINITIONS } from '@iron-bro/contracts/mcp';
 import type {
-    StartReview_Input, NextBatch_Input, GetPendingSignals_Input, CloseReview_Input, GetReviewSession_Input,
+    StartReview_Input,
+    NextBatch_Input,
+    GetPendingSignals_Input,
+    CloseReview_Input,
+    GetReviewSession_Input,
 } from '@iron-bro/contracts/mcp';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { mcpToolFailure, mcpToolSuccess, requireMcpApiContext, type McpInvocationContext } from '../toolTransport';
 
 const invoke = async <T extends Record<string, unknown>>(action: () => Promise<T>) => {
-    try { return mcpToolSuccess(await action()); }
-    catch (error) { return mcpToolFailure(error); }
+    try {
+        return mcpToolSuccess(await action());
+    } catch (error) {
+        return mcpToolFailure(error);
+    }
 };
 
 export const handleStartReview = (input: StartReview_Input, ctx?: McpInvocationContext) =>
