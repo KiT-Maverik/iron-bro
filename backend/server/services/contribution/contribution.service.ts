@@ -136,10 +136,13 @@ export async function withContributionCapability<T>(
     capability: ContributionCapability,
     write: (tx: ContributionTransaction) => Promise<T>,
 ): Promise<T> {
-    return db.transaction(async (tx) => {
-        await requireContributionCapability(tx, verifiedUserId, capability);
-        return write(tx);
-    }, { isolationLevel: 'read committed' });
+    return db.transaction(
+        async (tx) => {
+            await requireContributionCapability(tx, verifiedUserId, capability);
+            return write(tx);
+        },
+        { isolationLevel: 'read committed' },
+    );
 }
 
 /**
