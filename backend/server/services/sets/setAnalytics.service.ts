@@ -56,15 +56,17 @@ export async function getPublicSignalSetStatistics(
     // Scores are materialized at reporting/import time; do not recalculate here.
     const scores =
         setScores ??
-        (await database
-            .select({
-                weight: SignalSets_Table.weight,
-                rating: SignalSets_Table.rating,
-                performanceScore: SignalSets_Table.performanceScore,
-            })
-            .from(SignalSets_Table)
-            .where(eq(SignalSets_Table.id, setId))
-            .limit(1))[0];
+        (
+            await database
+                .select({
+                    weight: SignalSets_Table.weight,
+                    rating: SignalSets_Table.rating,
+                    performanceScore: SignalSets_Table.performanceScore,
+                })
+                .from(SignalSets_Table)
+                .where(eq(SignalSets_Table.id, setId))
+                .limit(1)
+        )[0];
     if (!scores) throw new Error('Signal set scores not found');
 
     // Aggregate each member signal's lifetime buckets, including deliveries outside
