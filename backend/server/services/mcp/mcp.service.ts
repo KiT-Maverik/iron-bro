@@ -5,6 +5,7 @@ import { sampleSignals, type SamplingMode } from './sampleSignals.js';
 import { issuanceFingerprint, parseReplayResponse } from './issuanceIdempotency.js';
 import { buildSignalPredicates } from './signalPredicates.js';
 import { readPremiumThresholds, buildThresholdPredicates } from './thresholdSelection.js';
+import { retryConsistentSelection } from './selectionSnapshot.js';
 import {
     createReportRequiredError,
     ReviewChecks_Table,
@@ -197,7 +198,7 @@ async function issueSignals(
         isPremium,
         sampling: sampling ?? null,
     });
-    return db.transaction(async (tx) => {
+    return retryConsistentSelection(() => db.transaction(async (tx) => {
         await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`${userId}:${idempotencyKey}`}, 0))`);
         const [prior] = await tx
             .select({
@@ -616,7 +617,7 @@ async function issueSignals(
             .set({ issuanceResponse: receipt })
             .where(eq(SignalDeliveries_Table.id, session.id));
         return outbound;
-    });
+    }, { isolationLevel: 'repeatable read' }));
 }
 
 export async function saveReport(raw: ReportApi_Request, userId: string): Promise<ReportApi_Response> {

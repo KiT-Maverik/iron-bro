@@ -16,6 +16,7 @@ import { resolveSignalFilters, type ReviewProfileFilters } from '../mcp/resolveS
 import { createSignalPage, readSignalCursor } from '../mcp/signalCursor.js';
 import { buildSignalPredicates } from '../mcp/signalPredicates.js';
 import { buildThresholdPredicates, readPremiumThresholds } from '../mcp/thresholdSelection.js';
+import { retryConsistentSelection } from '../mcp/selectionSnapshot.js';
 import { signalSummaryProjection } from './signal.projection.js';
 
 /**
@@ -28,7 +29,7 @@ export async function listReviewProfileSignals(
     userId: string,
 ): Promise<SearchReviewProfileSignals_Output> {
     const input = McpSignalQuery_Schema.parse(raw);
-    return db.transaction(async (tx) => {
+    return retryConsistentSelection(() => db.transaction(async (tx) => {
         let premiumVerified = false;
         const verifyPremium = async () => {
             if (premiumVerified) return;
@@ -150,5 +151,5 @@ export async function listReviewProfileSignals(
             ...(thresholds ? { thresholds } : {}),
             ...(includeEffectiveFilters ? { effectiveFilters: expanded } : {}),
         } satisfies SearchReviewProfileSignals_Output;
-    });
+    }, { isolationLevel: 'repeatable read' }));
 }
