@@ -1,4 +1,16 @@
 import {
+    GetThresholds_Input_Schema,
+    GetThresholds_Output_Schema,
+    SetThresholds_Input_Schema,
+    SetThresholds_Output_Schema,
+} from './thresholds';
+import {
+    GetReviewProfiles_Input_Schema,
+    GetReviewProfiles_Output_Schema,
+    SaveReviewProfile_Input_Schema,
+    SaveReviewProfile_Output_Schema,
+} from './reviewProfiles';
+import {
     StartReview_Input_Schema, StartReview_Output_Schema,
     NextBatch_Input_Schema, NextBatch_Output_Schema,
     GetCurrentReviewSession_Input_Schema, GetCurrentReviewSession_Output_Schema,
