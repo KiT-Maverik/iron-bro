@@ -47,45 +47,56 @@ const app = createApp();
 let fixtureSetIds: string[] = [];
 
 before(async () => {
-    const [user] = await db.insert(Users_Table).values({
-        authIssuer: 'public-set-score-sort-integration',
-        authSubject: randomUUID(),
-    }).returning({ id: Users_Table.id });
+    const [user] = await db
+        .insert(Users_Table)
+        .values({
+            authIssuer: 'public-set-score-sort-integration',
+            authSubject: randomUUID(),
+        })
+        .returning({ id: Users_Table.id });
     assert.ok(user);
-    const sets = await db.insert(SignalSets_Table).values(
-        fixtureScores.map((score, i) => ({
-            slug: `sort-fixture-${i}-${suffix}`,
-            name: `Sort fixture ${String.fromCharCode(65 + i)} ${suffix}`,
-            type: 'dynamic' as const,
-            weight: score.weight,
-            rating: score.rating,
-            performanceScore: score.performanceScore,
-        })),
-    ).returning({ id: SignalSets_Table.id });
+    const sets = await db
+        .insert(SignalSets_Table)
+        .values(
+            fixtureScores.map((score, i) => ({
+                slug: `sort-fixture-${i}-${suffix}`,
+                name: `Sort fixture ${String.fromCharCode(65 + i)} ${suffix}`,
+                type: 'dynamic' as const,
+                weight: score.weight,
+                rating: score.rating,
+                performanceScore: score.performanceScore,
+            })),
+        )
+        .returning({ id: SignalSets_Table.id });
     fixtureSetIds = sets.map((set) => set.id);
     assert.equal(fixtureSetIds.length, fixtureScores.length);
 
-    const signals = await db.insert(Signals_Table).values(
-        fixtureScores.map((_, i) => ({
-            slug: `sort-member-${i}-${suffix}`,
-            name: `Sort member ${i} ${suffix}`,
-            summary: 'Public score order integration fixture',
-            source: 'human' as const,
-            category: 'ALY' as const,
-            areas: ['backend'],
-            languages: [language],
-            frameworks: [framework],
-            problem: 'Invalid sorting can leak review statistics',
-            consequences: 'Suppressed statistics become inferable',
-            detection: 'Check ordering before paginated public disclosure',
-            remediation: 'Order only sets meeting the public delivery gate',
-            exceptions: 'Default alphabetical listing is always allowed',
+    const signals = await db
+        .insert(Signals_Table)
+        .values(
+            fixtureScores.map((_, i) => ({
+                slug: `sort-member-${i}-${suffix}`,
+                name: `Sort member ${i} ${suffix}`,
+                summary: 'Public score order integration fixture',
+                source: 'human' as const,
+                category: 'ALY' as const,
+                areas: ['backend'],
+                languages: [language],
+                frameworks: [framework],
+                problem: 'Invalid sorting can leak review statistics',
+                consequences: 'Suppressed statistics become inferable',
+                detection: 'Check ordering before paginated public disclosure',
+                remediation: 'Order only sets meeting the public delivery gate',
+                exceptions: 'Default alphabetical listing is always allowed',
+            })),
+        )
+        .returning({ id: Signals_Table.id });
+    await db.insert(SignalSetMembers_Table).values(
+        signals.map((signal, i) => ({
+            setId: fixtureSetIds[i]!,
+            signalId: signal.id,
         })),
-    ).returning({ id: Signals_Table.id });
-    await db.insert(SignalSetMembers_Table).values(signals.map((signal, i) => ({
-        setId: fixtureSetIds[i]!,
-        signalId: signal.id,
-    })));
+    );
 
     const deliveries = fixtureScores.flatMap((score, i) =>
         Array.from({ length: score.deliveries }, () => ({
@@ -122,26 +133,33 @@ test('PostgreSQL sorts all metric/direction combinations before pagination witho
     for (const id of fixtureSetIds) assert.ok(alphabetical.all.some((set) => set.id === id));
 
     const ids = alphabetical.all.map((set) => set.id);
-    const values = await db.select({
-        id: SignalSets_Table.id,
-        weight: SignalSets_Table.weight,
-        rating: SignalSets_Table.rating,
-        performanceScore: SignalSets_Table.performanceScore,
-    }).from(SignalSets_Table).where(inArray(SignalSets_Table.id, ids));
+    const values = await db
+        .select({
+            id: SignalSets_Table.id,
+            weight: SignalSets_Table.weight,
+            rating: SignalSets_Table.rating,
+            performanceScore: SignalSets_Table.performanceScore,
+        })
+        .from(SignalSets_Table)
+        .where(inArray(SignalSets_Table.id, ids));
     const scores = new Map(values.map((row) => [row.id, row]));
-    const deliveryRows = await db.select({
-        id: SignalDeliveries_Table.signalSetId,
-        count: countDistinct(SignalDeliveries_Table.id),
-    }).from(SignalDeliveries_Table)
+    const deliveryRows = await db
+        .select({
+            id: SignalDeliveries_Table.signalSetId,
+            count: countDistinct(SignalDeliveries_Table.id),
+        })
+        .from(SignalDeliveries_Table)
         .where(inArray(SignalDeliveries_Table.signalSetId, ids))
         .groupBy(SignalDeliveries_Table.signalSetId);
     const counts = new Map(deliveryRows.map((row) => [row.id, row.count]));
     const rank = new Map(ids.map((id, index) => [id, index]));
     const visible = (id: string) => (counts.get(id) ?? 0) >= MIN_PUBLIC_STATISTICS_DELIVERIES;
 
-    assert.deepEqual(fixtureScores.map((_, i) => visible(fixtureSetIds[i]!)), [
-        true, true, true, true, true, true, false, false, false, false,
-    ], 'nine MCP issuances must remain suppressed; ten unlock ranking');
+    assert.deepEqual(
+        fixtureScores.map((_, i) => visible(fixtureSetIds[i]!)),
+        [true, true, true, true, true, true, false, false, false, false],
+        'nine MCP issuances must remain suppressed; ten unlock ranking',
+    );
 
     for (const sortBy of ['weight', 'rating', 'performanceScore'] as const) {
         for (const sortOrder of ['asc', 'desc'] as const) {
@@ -158,8 +176,14 @@ test('PostgreSQL sorts all metric/direction combinations before pagination witho
             const second = await listSignalSets({ ...options, page: 2 });
             assert.equal(first.totalCount, alphabetical.totalCount);
             assert.equal(second.totalCount, alphabetical.totalCount);
-            assert.deepEqual(first.sets.map((set) => set.id), expected.slice(0, 4));
-            assert.deepEqual(second.sets.map((set) => set.id), expected.slice(4, 8));
+            assert.deepEqual(
+                first.sets.map((set) => set.id),
+                expected.slice(0, 4),
+            );
+            assert.deepEqual(
+                second.sets.map((set) => set.id),
+                expected.slice(4, 8),
+            );
             for (const set of [...first.sets, ...second.sets]) {
                 assert.equal(Object.hasOwn(set, 'weight'), false);
                 assert.equal(Object.hasOwn(set, 'rating'), false);
@@ -168,7 +192,10 @@ test('PostgreSQL sorts all metric/direction combinations before pagination witho
         }
     }
     const neutral = await listSignalSets({ ...filters, sortOrder: 'asc', limit: 4 });
-    assert.deepEqual(neutral.sets.map((set) => set.id), ids.slice(0, 4));
+    assert.deepEqual(
+        neutral.sets.map((set) => set.id),
+        ids.slice(0, 4),
+    );
 });
 
 test('real public HTTP pagination and public response schemas preserve sorting and totalCount', async () => {
@@ -188,19 +215,27 @@ test('real public HTTP pagination and public response schemas preserve sorting a
     assert.equal(response.status, 200);
     const payload = ListSignalSets_Output_Schema.parse(response.body);
     assert.ok(payload.totalCount >= fixtureSetIds.length);
-    assert.deepEqual(payload, await listSignalSets({ ...filters, limit: 4, page: 2, sortBy: 'rating', sortOrder: 'asc' }));
+    assert.deepEqual(
+        payload,
+        await listSignalSets({ ...filters, limit: 4, page: 2, sortBy: 'rating', sortOrder: 'asc' }),
+    );
 
     const invalid = await supertest(app).get(path + '&sortBy=weight');
     assert.equal(invalid.status, 400, 'duplicate query arguments must be rejected');
     const unknown = await supertest(app).get(path.replace('sortBy=rating', 'sortBy=privateRating'));
     assert.equal(unknown.status, 400);
 
-    const deliveries = await db.select({
-        id: SignalDeliveries_Table.signalSetId,
-        count: countDistinct(SignalDeliveries_Table.id),
-    }).from(SignalDeliveries_Table)
+    const deliveries = await db
+        .select({
+            id: SignalDeliveries_Table.signalSetId,
+            count: countDistinct(SignalDeliveries_Table.id),
+        })
+        .from(SignalDeliveries_Table)
         .where(inArray(SignalDeliveries_Table.signalSetId, fixtureSetIds))
         .groupBy(SignalDeliveries_Table.signalSetId);
-    assert.deepEqual(deliveries.map((row) => row.count).sort((a, b) => a - b), [9, 10, 10, 10, 10, 10, 10]);
+    assert.deepEqual(
+        deliveries.map((row) => row.count).sort((a, b) => a - b),
+        [9, 10, 10, 10, 10, 10, 10],
+    );
     // Catalog page visits must never count as MCP delivery or unlock a suppressed set.
 });

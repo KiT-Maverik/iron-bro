@@ -48,7 +48,15 @@ export function SignalSetsList({ page, pageSize, filters }: Props) {
     const pageUrl = useCallback(
         (nextPage: number, nextPageSize: PaginationPageSize = pageSize) => {
             const params = new URLSearchParams({ page: String(nextPage), pageSize: String(nextPageSize) });
-            for (const [key, value] of Object.entries({ type, category, area, languages, frameworks, sortBy, sortOrder })) {
+            for (const [key, value] of Object.entries({
+                type,
+                category,
+                area,
+                languages,
+                frameworks,
+                sortBy,
+                sortOrder,
+            })) {
                 if (value !== undefined) params.set(key, value);
             }
             return '/sets?' + params;

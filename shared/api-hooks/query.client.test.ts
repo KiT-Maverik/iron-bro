@@ -70,9 +70,14 @@ test('set score sort, order, filters and page have distinct SSR-compatible query
     assert.notDeepEqual(key, reverse);
     assert.notDeepEqual(key, otherPage);
     assert.notDeepEqual(key, otherFilter);
-    assert.deepEqual(publicQueryOptions.sets(undefined, base).queryKey, publicQueryOptions.sets(undefined, {
-        ...base, sortOrder: 'desc',
-    }).queryKey, 'direction must not fragment the alphabetical cache');
+    assert.deepEqual(
+        publicQueryOptions.sets(undefined, base).queryKey,
+        publicQueryOptions.sets(undefined, {
+            ...base,
+            sortOrder: 'desc',
+        }).queryKey,
+        'direction must not fragment the alphabetical cache',
+    );
 
     server.setQueryData(key, { sets: [], totalCount: 41 });
     hydrate(browser, JSON.parse(JSON.stringify(dehydrate(server))) as ReturnType<typeof dehydrate>);
