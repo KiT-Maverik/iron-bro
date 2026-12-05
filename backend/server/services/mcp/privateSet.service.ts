@@ -11,7 +11,7 @@ import type {
 } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
-import { requireContributionCapability, withContributionCapability } from '../contribution/contribution.service.js';
+import { withContributionCapability } from '../contribution/contribution.service.js';
 
 type PrivateSet = typeof PrivateSignalSets_Table.$inferSelect;
 const projection = (set: PrivateSet, signalIds?: string[]) => ({
