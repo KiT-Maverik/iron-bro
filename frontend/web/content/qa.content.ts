@@ -332,7 +332,6 @@ export const qaContent = {
             question: 'Can I contribute a signal?',
             answer: 'Community contributions are intended to bring recurring engineering problems into the catalog. Describe the problem, recognition criteria, consequences and exceptions without exposing confidential project details. Check the current contribution tools and availability.',
         },
-
         ...performanceMetricQuestions,
         {
             id: 'custom-signal-thresholds',
