@@ -32,16 +32,16 @@ function entitlement(expiresAt: Date | null | undefined, now: Date): Contributio
 }
 
 /**
- * Call only with a verified internal account UUID taken from the authenticated
- * principal. No cross-user lookup, no subscription query and no history scan.
- * One joined SELECT verifies that the user exists while obtaining expiry.
+ * An informational entitlement read, suitable for UI/status. Do NOT use this
+ * non-locking read as authorization to create a High Ground-only resource.
+ * Admission must use requireContributionCapability(tx, ...) inside the SAME
+ * transaction that creates the resource, or withContributionCapability(...).
  */
 export async function getContributionEntitlement(
     verifiedUserId: string,
-    executor: typeof db = db,
     now: Date = new Date(),
 ): Promise<ContributionEntitlement> {
-    const [row] = await executor
+    const [row] = await db
         .select({ userId: Users_Table.id, expiresAt: ContributionRestrictions_Table.expiresAt })
         .from(Users_Table)
         .leftJoin(ContributionRestrictions_Table, eq(ContributionRestrictions_Table.userId, Users_Table.id))
@@ -51,13 +51,50 @@ export async function getContributionEntitlement(
     return entitlement(row.expiresAt, now);
 }
 
-/** Authoritative enforcement. Frontend flags are informational, never a bypass. */
+/**
+ * Both entitlement admission and restriction writes acquire the SAME owner
+ * row FOR UPDATE before reading/updating restriction state. This serializes
+ * new sessions even when no contribution_restrictions row exists yet.
+ *
+ * Lock ordering for callers: acquire this owner lock BEFORE any review/session
+ * or restriction-specific row locks in the enclosing transaction. F and #146
+ * must follow this order for accepted reports/close and distributed creation.
+ */
+async function lockContributionOwner(tx: ContributionTransaction, verifiedUserId: string): Promise<void> {
+    const [owner] = await tx
+        .select({ id: Users_Table.id })
+        .from(Users_Table)
+        .where(eq(Users_Table.id, verifiedUserId))
+        .for('update')
+        .limit(1);
+    if (!owner) throw new McpHttpError(403, 'UNKNOWN_USER', 'MCP account is not provisioned');
+}
+
+/** Acquire and retain the owner lock until the caller's transaction commits. */
+export async function getContributionEntitlementInTransaction(
+    tx: ContributionTransaction,
+    verifiedUserId: string,
+): Promise<ContributionEntitlement> {
+    await lockContributionOwner(tx, verifiedUserId);
+    const [row] = await tx
+        .select({ expiresAt: ContributionRestrictions_Table.expiresAt })
+        .from(ContributionRestrictions_Table)
+        .where(eq(ContributionRestrictions_Table.userId, verifiedUserId))
+        .limit(1);
+    // Evaluate time AFTER any lock wait, not at transaction start.
+    return entitlement(row?.expiresAt, new Date());
+}
+
+/**
+ * Gate a High Ground-only write inside the SAME transaction as the write.
+ * Passing a database connection without a transaction is not supported.
+ */
 export async function requireContributionCapability(
+    tx: ContributionTransaction,
     verifiedUserId: string,
     capability: ContributionCapability,
-    executor: typeof db = db,
 ): Promise<void> {
-    const decision = await getContributionEntitlement(verifiedUserId, executor);
+    const decision = await getContributionEntitlementInTransaction(tx, verifiedUserId);
     if (!contributionCapabilityAllowed(decision.tier, capability))
         throw new McpHttpError(
             403,
@@ -65,6 +102,22 @@ export async function requireContributionCapability(
             'This capability is unavailable during the 24-hour contribution restriction',
             { capability, restrictionExpiresAt: decision.restrictionExpiresAt },
         );
+}
+
+/**
+ * Safe one-shot API for #146/J: guarantees admission and the new durable
+ * resource are part of the same transaction while holding the owner lock.
+ * Callback code must not start a separate transaction for the guarded write.
+ */
+export async function withContributionCapability<T>(
+    verifiedUserId: string,
+    capability: ContributionCapability,
+    write: (tx: ContributionTransaction) => Promise<T>,
+): Promise<T> {
+    return db.transaction(async (tx) => {
+        await requireContributionCapability(tx, verifiedUserId, capability);
+        return write(tx);
+    });
 }
 
 /**
@@ -87,13 +140,8 @@ export async function imposeAcceptedContributionRestriction(
     acceptedAt: Date,
 ): Promise<Date> {
     const expiry = extendContributionRestriction(null, acceptedAt);
-    // FK is a final integrity guard, but fail clearly for unknown principals.
-    const [owner] = await tx
-        .select({ id: Users_Table.id })
-        .from(Users_Table)
-        .where(eq(Users_Table.id, verifiedUserId))
-        .limit(1);
-    if (!owner) throw new McpHttpError(403, 'UNKNOWN_USER', 'MCP account is not provisioned');
+    // Shares the owner row lock with transaction-aware High Ground admissions.
+    await lockContributionOwner(tx, verifiedUserId);
     const [updated] = await tx
         .insert(ContributionRestrictions_Table)
         .values({ userId: verifiedUserId, expiresAt: expiry })
