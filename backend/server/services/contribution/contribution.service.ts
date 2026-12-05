@@ -139,7 +139,7 @@ export async function withContributionCapability<T>(
     return db.transaction(async (tx) => {
         await requireContributionCapability(tx, verifiedUserId, capability);
         return write(tx);
-    });
+    }, { isolationLevel: 'read committed' });
 }
 
 /**
