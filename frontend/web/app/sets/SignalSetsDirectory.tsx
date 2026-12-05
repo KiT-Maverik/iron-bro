@@ -58,8 +58,8 @@ export function SignalSetsDirectory({
         frameworks: filters.frameworks,
     });
 
-    const hasActiveFilters = (['category', 'area', 'languages', 'frameworks'] as const).some(
-        (key) => Boolean(filters[key]),
+    const hasActiveFilters = (['category', 'area', 'languages', 'frameworks'] as const).some((key) =>
+        Boolean(filters[key]),
     );
     const isDirty = (['category', 'area', 'languages', 'frameworks'] as const).some(
         (key) => (draft[key] || undefined) !== filters[key],

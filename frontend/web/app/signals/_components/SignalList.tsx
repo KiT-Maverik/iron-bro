@@ -47,9 +47,7 @@ export function SignalList({
                     </button>
                 </div>
             )}
-            {isSuccess && signals.length === 0 && (
-                <EmptyState message={copy.catalog.listEmpty} />
-            )}
+            {isSuccess && signals.length === 0 && <EmptyState message={copy.catalog.listEmpty} />}
             {isSuccess && signals.length > 0 && (
                 <>
                     <div className={styles.signalList}>
