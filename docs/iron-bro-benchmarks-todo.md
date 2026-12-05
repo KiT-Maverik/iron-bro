@@ -129,6 +129,13 @@ Proposed landing headline: "Know your Iron Bro." Supporting copy: "Not all intel
 
 The initial frontend shell is available at /benchmarks and /benchmarks/[type]. It shows planned specializations and explicit empty states; no results, backend integration or actual benchmark execution are implemented. Placeholder pages are not indexed until real content is published.
 
+## Benchmark report classification and area coverage
+
+- [x] Use three-character benchmark type codes: IBB (Build), IBH (Hunt), IBF (Fix), IBS (Shield), IBG (Greed), IBL (Slop), IBP (Pack), IBR (Refactor), IBV (Vibe).
+- [x] Show all twelve planned benchmark areas on every type page: FE (Frontend), BE (Backend), AP (API), DB (Database), QA (Testing), IN (Infrastructure), MB (Mobile), DT (Desktop), LB (Libraries), CL (CLI), AI (AI Engineering), FS (Full-stack). These are benchmark presentation codes; verify mapping to the canonical signal taxonomy before backend integration.
+- [x] Compose report card titles as TYPE-AREA Report (e.g. IBB-FE Report), producing 108 unique planned report slots. Empty slots show "Not published yet." rather than a fictional publication date.
+- [ ] Display the actual report publication month and year (e.g. March 2026 as an illustrative format only) once published. Support historical report editions and model records without confusing classification code with unique report identity. Keep language/framework/model/version as separate dimensions; optionally reuse existing three-character signal category codes for quality slices.
+
 ## Infrastructure and reproducibility
 
 - [ ] Design a separate benchmark domain (suite/task/signal snapshots, model configurations, runs, artifacts, reviews, adjudications, metrics and costs); investigate reusing Signal Sets, Review Profiles and Review Sessions without polluting production Reports/Signal Statistics.
