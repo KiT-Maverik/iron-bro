@@ -188,6 +188,7 @@ export const ReviewProgress_Schema = z
         issued: z.number().int().nonnegative(),
         reported: z.number().int().nonnegative(),
         pending: z.number().int().nonnegative(),
+        pendingDeliveries: z.number().int().nonnegative(),
         notIssued: z.number().int().nonnegative(),
         assignments: z.array(
             z
@@ -199,6 +200,7 @@ export const ReviewProgress_Schema = z
                     issued: z.number().int().nonnegative(),
                     reported: z.number().int().nonnegative(),
                     pending: z.number().int().nonnegative(),
+                    pendingDeliveries: z.number().int().nonnegative(),
                     notIssued: z.number().int().nonnegative(),
                     nextBatchAvailable: z
                         .boolean()
@@ -208,7 +210,7 @@ export const ReviewProgress_Schema = z
         ),
     })
     .strict()
-    .describe('Read-only counters, no signal content or delivery requestIds.');
+    .describe('Read-only counters, including pendingDeliveries for missing mandatory project context; no signal content or delivery requestIds.');
 
 export const StartReview_Output_Schema = z
     .object({

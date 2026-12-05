@@ -1,5 +1,5 @@
-import { and, eq, gt, inArray } from 'drizzle-orm';
-import { Signals_Table, Subscriptions_Table } from '@iron-bro/db/restricted';
+import { and, eq, inArray } from 'drizzle-orm';
+import { ReviewSessions_Table, Signals_Table } from '@iron-bro/db/restricted';
 import {
     StartReview_Output_Schema,
     NextBatch_Output_Schema,
@@ -23,6 +23,7 @@ import {
     getReviewAssignmentProgress,
 } from './reviewAssignments.service.js';
 import { closeReviewSession } from './reviewSession.service.js';
+import { getContributionEntitlement } from '../contribution/contribution.service.js';
 import { McpHttpError } from './mcp.errors.js';
 
 /** Load precisely the already-issued checks. Read-only; never changes served statistics. */
@@ -50,27 +51,22 @@ async function progress(reviewSessionId: string, userId: string) {
     return projectReviewProgress(await getReviewAssignmentProgress(reviewSessionId, userId));
 }
 
-async function hasActiveSubscription(userId: string): Promise<boolean> {
-    const [subscription] = await db
-        .select({ id: Subscriptions_Table.id })
-        .from(Subscriptions_Table)
-        .where(
-            and(
-                eq(Subscriptions_Table.userId, userId),
-                eq(Subscriptions_Table.status, 'active'),
-                gt(Subscriptions_Table.currentPeriodEnd, new Date()),
-            ),
-        )
-        .limit(1);
-    return Boolean(subscription);
-}
-
 /**
  * Session creation is idempotent at the database layer. The distributed
  * starter receives ONLY opaque assignment handles, never other agents' data.
  */
 export async function startReview(input: StartReview_Input, userId: string) {
-    const { review, firstBatch } = await startReviewLifecycle(input, userId, await hasActiveSubscription(userId));
+    // Creation retries retain the original tier even after a restriction.
+    // New creation is re-authorized by the frozen-selection transaction.
+    const [prior] = await db
+        .select({ createdTier: ReviewSessions_Table.createdTier })
+        .from(ReviewSessions_Table)
+        .where(and(eq(ReviewSessions_Table.userId, userId), eq(ReviewSessions_Table.creationKey, input.idempotencyKey)))
+        .limit(1);
+    const highGround = prior
+        ? prior.createdTier === 'premium'
+        : (await getContributionEntitlement(userId)).tier === 'the-high-ground';
+    const { review, firstBatch } = await startReviewLifecycle(input, userId, highGround);
     const current = await progress(review.reviewSessionId, userId);
     const assignments =
         review.assignments?.map(({ agentAssignmentId, slot }) => ({
