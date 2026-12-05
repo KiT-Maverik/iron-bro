@@ -10,7 +10,6 @@ import type {
 import { db } from '../lib/postgres.js';
 import { McpHttpError } from './mcp/mcp.errors.js';
 import { getReviewSession, requireNoPendingFreeDelivery } from './mcp/reviewSession.service.js';
-import { requireActivePremium } from './mcp/reviewProfile.service.js';
 import { visibilityAfterShareRevocation } from './reviewVisibility.js';
 
 export async function hasActivePremium(userId: string) {
@@ -28,7 +27,7 @@ export async function hasActivePremium(userId: string) {
     return Boolean(sub);
 }
 
-/** History is Premium-only. Explicit ID detail remains owner-readable after downgrade. */
+/** Owner-scoped history is baseline access in both contribution modes. */
 export async function listReviewHistory(
     userId: string,
     input: {
@@ -37,7 +36,6 @@ export async function listReviewHistory(
         limit?: number;
     },
 ): Promise<WebReviewHistory_Output> {
-    await requireActivePremium(userId);
     const rows = await db
         .select()
         .from(ReviewSessions_Table)
@@ -132,22 +130,8 @@ export async function updateReviewSharing(
                 .where(eq(ReviewSessions_Table.id, row.id));
             return { sharing: false, sharePath: null } satisfies WebReviewSharing_Output;
         }
-        if (row.createdTier === 'premium') {
-            // Entitlement is verified on every new sharing decision; it is not
-            // inferred from the tier in which the review was originally created.
-            const [sub] = await tx
-                .select({ id: Subscriptions_Table.id })
-                .from(Subscriptions_Table)
-                .where(
-                    and(
-                        eq(Subscriptions_Table.userId, userId),
-                        eq(Subscriptions_Table.status, 'active'),
-                        gt(Subscriptions_Table.currentPeriodEnd, new Date()),
-                    ),
-                )
-                .limit(1);
-            if (!sub) throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'Premium required to share this review');
-        }
+        // Sharing is an explicit owner decision, not a paid tier privilege.
+        // Unlisted links continue to expose only the public aggregate projection.
         const token = randomBytes(32).toString('hex');
         await tx
             .update(ReviewSessions_Table)
@@ -180,7 +164,6 @@ export async function cancelReview(reviewSessionId: string, userId: string): Pro
     return getReviewDetails(reviewSessionId, userId);
 }
 export async function compareReviews(userId: string, left: string, right: string): Promise<WebReviewComparison_Output> {
-    await requireActivePremium(userId);
     const [first, second] = await Promise.all([
         getReviewSession({ reviewSessionId: left }, userId),
         getReviewSession({ reviewSessionId: right }, userId),
