@@ -59,8 +59,8 @@ export const collectDeliveryIncrements = (signalIds: ReadonlyArray<string>): Sta
  */
 type PriorAnswer = Pick<
     ReviewCheck_Select,
-    'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus' | 'userNote' | 'signalFeedback' | 'signalFeedbackNote' | 'modelProvenance'
->;
+    'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus' | 'userNote' | 'signalFeedback' | 'signalFeedbackNote'
+> & { modelProvenance?: ReviewCheck_Select['modelProvenance'] };
 
 export function matchesReportedAnswer(previous: PriorAnswer, submitted: PriorAnswer): boolean {
     return (
@@ -71,7 +71,7 @@ export function matchesReportedAnswer(previous: PriorAnswer, submitted: PriorAns
         previous.userNote === submitted.userNote &&
         previous.signalFeedback === submitted.signalFeedback &&
         previous.signalFeedbackNote === submitted.signalFeedbackNote &&
-        isDeepStrictEqual(previous.modelProvenance, submitted.modelProvenance)
+        isDeepStrictEqual(previous.modelProvenance ?? null, submitted.modelProvenance ?? null)
     );
 }
 

@@ -189,3 +189,53 @@ describe('ReviewReport_Schema minimization', () => {
         assert.equal(ReviewReport_Schema.safeParse(report([{ ...withheld, userNote: 'withheld' }])).success, false);
     });
 });
+
+describe('per-check model provenance', () => {
+    const named = (name: string) => ({ name, evidence: 'repository-metadata' });
+    test('supports heterogeneous reviewers, unknown models and new public model identifiers', () => {
+        const checks = [
+            { ...checked, modelProvenance: {
+                reviewingModel: named('OpenAI GPT-6'),
+                generatingModel: named('anthropic/claude-sonnet-4'),
+                codeOrigin: 'ai',
+            } },
+            { ...checked, signalId: '00000000-0000-4000-8000-000000000004',
+                modelProvenance: { reviewingModel: named('Another Reviewer'), codeOrigin: 'mixed' } },
+            { ...checked, signalId: '00000000-0000-4000-8000-000000000005',
+                modelProvenance: { codeOrigin: 'unknown' } },
+        ];
+        assert.equal(ReviewReport_Schema.safeParse(report(checks)).success, true);
+        assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, modelProvenance: {} }])).success, true);
+        assert.equal(ReviewReport_Schema.safeParse(report([checked])).success, true);
+    });
+    test('rejects attribution on skipped checks, invented fixes and conflicting origins', () => {
+        const invalid = [
+            { ...skipped, modelProvenance: { reviewingModel: named('GPT-6') } },
+            { ...withheld, modelProvenance: { reviewingModel: named('GPT-6') } },
+            { ...checked, modelProvenance: { fixingModel: named('GPT-6') } },
+            { ...checked, modelProvenance: { generatingModel: named('GPT-6'), codeOrigin: 'human' } },
+            { ...checked, modelProvenance: { generatingModel: named('GPT-6') } },
+            { ...checked, modelProvenance: { codeOrigin: 'withheld' } },
+            { ...checked, modelProvenance: { reviewingModel: { name: 'GPT-6' } } },
+            { ...checked, modelProvenance: { reviewingModel: { name: 'GPT-6', evidence: 'verified' } } },
+            { ...checked, modelProvenance: { reviewerId: '123' } },
+        ];
+        for (const item of invalid) assert.equal(ReviewReport_Schema.safeParse(report([item])).success, false);
+        assert.equal(ReviewReport_Schema.safeParse(report([{
+            ...checked, finding: 'suspected', userVerdict: 'confirmed', fixStatus: 'fixed',
+            modelProvenance: { fixingModel: named('GPT-6'), codeOrigin: 'human' },
+        }])).success, true);
+    });
+    test('screens internal names, paths, PII and model artifacts', () => {
+        for (const name of ['https://example.com/model', 'alice@example.com', 'my-private-model',
+            'internal/inference-v4', 'company:Acme', 'src/private.ts', 'mcp__Private__tool',
+            'sk-abcdefghijklmnopqrstuvwxyz1234', 'x'.repeat(129)]) {
+            assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked,
+                modelProvenance: { reviewingModel: named(name) },
+            }])).success, false, name);
+        }
+        assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked,
+            modelProvenance: { reviewingModel: named('new-vendor/new-model-v12') },
+        }])).success, true);
+    });
+});

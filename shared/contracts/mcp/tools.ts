@@ -237,7 +237,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'report',
         title: 'Report signal review results',
         description:
-            "Submit any subset of previously issued checks after obtaining the review owner's disposition and informed disclosure consent. EVERY call requires all six technology facets (arrays or withheld) and signalFeedback for each submitted check (not-evaluated or withheld permitted). signalFeedback assesses the signal document independently of code findings; signalFeedbackNote is optional. Never invent assessments, findings or fixes. Previously disclosed answers cannot change: matching retries are idempotent, conflicting retries return REPORT_CONFLICT. Free access unlocks only after ALL issued checks are reported; Premium reporting is optional.",
+            "Submit any subset of previously issued checks after obtaining the review owner's disposition and informed disclosure consent. EVERY call requires all six technology facets (arrays or withheld) and signalFeedback for each submitted check (not-evaluated or withheld permitted). signalFeedback assesses the signal document independently of code findings; signalFeedbackNote and per-check modelProvenance are optional. Never infer generatingModel from reviewingModel or agentEnvironments. Never invent assessments, findings or fixes. Previously disclosed answers cannot change: matching retries are idempotent, conflicting retries return REPORT_CONFLICT. Free access unlocks only after ALL issued checks are reported; Premium reporting is optional.",
         inputSchema: Report_Input_Schema,
         outputSchema: Report_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
