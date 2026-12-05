@@ -18,10 +18,9 @@ import {
     getReviewDetails,
     updateReviewDetails,
     updateReviewSharing,
-    cancelReview,
     compareReviews,
 } from '../services/webReview.service.js';
-import { completeReviewSession } from '../services/mcp/reviewSession.service.js';
+import { completeReviewSession, closeReviewSession } from '../services/mcp/reviewSession.service.js';
 import { getReviewAssignmentProgress, getCurrentReviewAssignmentProgress } from '../services/mcp/reviewAssignments.service.js';
 import { getContributionEntitlement } from '../services/contribution/contribution.service.js';
 import { listReviewProfileSignals } from '../services/signals/reviewProfileSignals.service.js';
@@ -167,10 +166,12 @@ webReviewsRouter.post(
         completeReviewSession({ reviewSessionId: uuid.parse(req.params.id) }, auth(req)),
     ),
 );
-webReviewsRouter.post(
-    '/api/web/reviews/:id/cancel',
-    endpoint(WebReviewDetail_Output_Schema, async (req) => cancelReview(uuid.parse(req.params.id), auth(req))),
-);
+const closeBody = z.object({ idempotencyKey: z.uuid() }).strict();
+const closeOwnerReview = async (req: WebAuthenticatedRequest) =>
+    closeReviewSession(uuid.parse(req.params.id), auth(req), closeBody.parse(req.body).idempotencyKey);
+webReviewsRouter.post('/api/web/reviews/:id/close', endpoint(GetReviewSession_Output_Schema, closeOwnerReview));
+// Old web path has the exact same warning gate; it cannot bypass deliberate close consent.
+webReviewsRouter.post('/api/web/reviews/:id/cancel', endpoint(GetReviewSession_Output_Schema, closeOwnerReview));
 webReviewsRouter.post(
     '/api/web/reviews/:id/share',
     endpoint(WebReviewSharing_Output_Schema, async (req) =>
