@@ -13,10 +13,13 @@ export { registerGetThresholds, registerSetThresholds } from './thresholds/thres
 export { registerGetReviewProfiles, registerSaveReviewProfile } from './reviewProfiles/reviewProfiles';
 
 export {
-    registerStartReview, registerNextBatch, registerGetCurrentReviewSession,
-    registerGetPendingSignals, registerCloseReview, registerGetReviewSession,
+    registerStartReview,
+    registerNextBatch,
+    registerGetCurrentReviewSession,
+    registerGetPendingSignals,
+    registerCloseReview,
+    registerGetReviewSession,
 } from './reviewSessions/reviewSessions';
-
 
 export { registerGetPrivateSets, registerSavePrivateSet, registerDeletePrivateSet } from './privateSets/privateSets';
 
