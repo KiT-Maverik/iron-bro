@@ -19,8 +19,12 @@ import {
 } from './reporterProfile';
 import { IRON_BRO_MCP_INSTRUCTIONS, MCP_TOOL_DEFINITIONS } from './tools';
 import {
-    GetReviewSignals_Input_Schema, StartReview_Input_Schema, NextBatch_Input_Schema,
-    GetCurrentReviewSession_Input_Schema, GetPendingSignals_Input_Schema, CloseReview_Input_Schema,
+    GetReviewSignals_Input_Schema,
+    StartReview_Input_Schema,
+    NextBatch_Input_Schema,
+    GetCurrentReviewSession_Input_Schema,
+    GetPendingSignals_Input_Schema,
+    CloseReview_Input_Schema,
 } from './reviewSessions';
 import { GetSampledSignals_Input_Schema } from './getSampledSignals';
 
@@ -490,21 +494,59 @@ describe('retry-safe issuance contracts', () => {
 });
 
 describe('review-first strict wire semantics', () => {
-
     test('frozen batch size enumeration and no repeated cursor or batch size on next', () => {
         for (const batchSize of [10, 20, 30, 40, 50])
-            assert.equal(StartReview_Input_Schema.safeParse({ category: 'SEC', idempotencyKey: deliveryKey, batchSize }).success, true);
+            assert.equal(
+                StartReview_Input_Schema.safeParse({ category: 'SEC', idempotencyKey: deliveryKey, batchSize }).success,
+                true,
+            );
         for (const batchSize of [1, 5, 11, 60, 100])
-            assert.equal(StartReview_Input_Schema.safeParse({ category: 'SEC', idempotencyKey: deliveryKey, batchSize }).success, false);
-        assert.equal(StartReview_Input_Schema.safeParse({ category: 'SEC', idempotencyKey: deliveryKey, parallelAgents: 10 }).success, true);
-        assert.equal(StartReview_Input_Schema.safeParse({ category: 'SEC', idempotencyKey: deliveryKey, parallelAgents: 65 }).success, false);
-        assert.equal(NextBatch_Input_Schema.safeParse({ reviewSessionId: pendingId, idempotencyKey: deliveryKey }).success, true);
-        assert.equal(NextBatch_Input_Schema.safeParse({ reviewSessionId: pendingId, idempotencyKey: deliveryKey, batchSize: 10 }).success, false);
-        assert.equal(NextBatch_Input_Schema.safeParse({ reviewSessionId: pendingId, idempotencyKey: deliveryKey, cursor: 'token' }).success, false);
+            assert.equal(
+                StartReview_Input_Schema.safeParse({ category: 'SEC', idempotencyKey: deliveryKey, batchSize }).success,
+                false,
+            );
+        assert.equal(
+            StartReview_Input_Schema.safeParse({ category: 'SEC', idempotencyKey: deliveryKey, parallelAgents: 10 })
+                .success,
+            true,
+        );
+        assert.equal(
+            StartReview_Input_Schema.safeParse({ category: 'SEC', idempotencyKey: deliveryKey, parallelAgents: 65 })
+                .success,
+            false,
+        );
+        assert.equal(
+            NextBatch_Input_Schema.safeParse({ reviewSessionId: pendingId, idempotencyKey: deliveryKey }).success,
+            true,
+        );
+        assert.equal(
+            NextBatch_Input_Schema.safeParse({ reviewSessionId: pendingId, idempotencyKey: deliveryKey, batchSize: 10 })
+                .success,
+            false,
+        );
+        assert.equal(
+            NextBatch_Input_Schema.safeParse({
+                reviewSessionId: pendingId,
+                idempotencyKey: deliveryKey,
+                cursor: 'token',
+            }).success,
+            false,
+        );
         assert.equal(GetCurrentReviewSession_Input_Schema.safeParse({}).success, true);
         assert.equal(GetCurrentReviewSession_Input_Schema.safeParse({ userId: pendingId }).success, false);
         assert.equal(GetPendingSignals_Input_Schema.safeParse({ reviewSessionId: pendingId }).success, true);
-        assert.equal(GetPendingSignals_Input_Schema.safeParse({ reviewSessionId: pendingId, agentAssignmentId: deliveryKey }).success, true);
-        assert.equal(CloseReview_Input_Schema.safeParse({ reviewSessionId: pendingId, idempotencyKey: deliveryKey, forceClose: true }).success, false);
+        assert.equal(
+            GetPendingSignals_Input_Schema.safeParse({ reviewSessionId: pendingId, agentAssignmentId: deliveryKey })
+                .success,
+            true,
+        );
+        assert.equal(
+            CloseReview_Input_Schema.safeParse({
+                reviewSessionId: pendingId,
+                idempotencyKey: deliveryKey,
+                forceClose: true,
+            }).success,
+            false,
+        );
     });
 });
