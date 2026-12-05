@@ -983,10 +983,23 @@ test('real MCP HTTP operations and idempotent replays satisfy all four canonical
     const blocked = await supertest(freeApp).post(mcpApiRoutes.getSignals).send(secondFreeRequest);
     assert.equal(blocked.status, 409);
     assert.equal(blocked.body.code, 'REPORT_REQUIRED');
+    // Canonical HTTP transport/replay uses an ordinary disclosed outcome; the
+    // separate lifecycle acceptance suite asserts two-intent WITHHELD_WARNING.
+    const disclosedCheck = (signalId: string) => ({
+        signalId,
+        checkStatus: 'skipped' as const,
+        finding: 'skipped' as const,
+        userVerdict: 'skipped' as const,
+        fixStatus: 'skipped' as const,
+        signalFeedback: 'not-evaluated' as const,
+    });
+    const disclosedContext = {
+        languages: [], frameworks: [], runtimes: [], ecosystems: [], tools: [], agentEnvironments: [],
+    };
     const reportWire = {
         requestId: firstFree.body.requestId,
-        checks: [withheldCheck(firstFree.body.signals[0].id)],
-        projectContext: context,
+        checks: [disclosedCheck(firstFree.body.signals[0].id)],
+        projectContext: disclosedContext,
     };
     const malformedReport = await supertest(freeApp)
         .post(mcpApiRoutes.report)
@@ -1007,7 +1020,7 @@ test('real MCP HTTP operations and idempotent replays satisfy all four canonical
         .post(mcpApiRoutes.report)
         .send({
             ...reportWire,
-            checks: [withheldCheck(firstFree.body.signals[1].id)],
+            checks: [disclosedCheck(firstFree.body.signals[1].id)],
         });
     assert.equal(finalReport.status, 200);
     assert.equal(ReportApi_Response_Schema.parse(finalReport.body).isReported, true);
