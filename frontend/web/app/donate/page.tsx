@@ -41,10 +41,7 @@ export default function DonatePage() {
                 <section className={styles.message} aria-labelledby={content.titleId}>
                     <div className={styles.kicker}>
                         <span className={styles.statusDot} aria-hidden="true" />
-                        <span className={styles.kickerText}>
-                            {content.eyebrow}
-                            <span className={styles.cursor} aria-hidden="true" />
-                        </span>
+                        <span className={styles.kickerText}>{content.eyebrow}</span>
                     </div>
                     <h1 id={content.titleId} className={styles.title}>
                         {content.title.first}
