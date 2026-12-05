@@ -173,6 +173,19 @@ export const useCasesContent = {
                 'Use Premium signal retrieval without the mandatory reporting gate. Voluntary reporting is still available with human consent.',
             value: 'Retrieve the next signal batch without being required to disclose review findings.',
         },
+        {
+            id: 'custom-signal-thresholds',
+            index: '14',
+            requiresPremium: true,
+            title: 'Custom Signal Thresholds',
+            hook: 'Less noise for your meatbag. More useful questions for Iron Bro.',
+            challenge:
+                'Your team has limited review time. Some checks repeatedly produce false positives, while others have stronger historical outcomes. A one-size-fits-all signal batch can spend attention on noise instead of the problems you want investigated.',
+            approach:
+                'With active Premium access, your authenticated agent can read the current owner policy using get_thresholds, then propose rules through set_thresholds with your approval. For example, require at least 20 recorded signal deliveries, cap an aggregate false-positive percentage where it is meaningful, and keep only signals within an approved performanceScore range. Rules use exact statistic buckets with integer counts or meaningful percentages, or numeric weight, rating and performanceScore values; combined rules and range bounds use AND. The policy filters individual signals in Premium retrieval, including eligible members of selected Signal Sets, but does not change a set or the public catalog. You can revise or clear the policy; Free retrieval remains unfiltered.',
+            value:
+                'Choose which engineering questions your Premium agent receives using your own evidence-based limits, without treating historical review scores as proof of defects in this repository. Reporting remains voluntary with consent; authenticated production MCP access is still under development.',
+        },
     ],
     finale: {
         eyebrow: 'WHAT?!',
