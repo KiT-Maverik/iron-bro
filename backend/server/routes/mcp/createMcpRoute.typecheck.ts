@@ -10,11 +10,7 @@ import {
 import { mcpApiRoutes } from '@iron-bro/api/mcp';
 import type { DeliveryResult } from '../../services/mcp/deliveryResult.js';
 import type { GetSignalsPremiumApi_Response } from '@iron-bro/contracts/api';
-import {
-    startReview,
-    nextReviewBatch,
-    getPendingReviewSignals,
-} from '../../services/mcp/reviewProtocol.service.js';
+import { startReview, nextReviewBatch, getPendingReviewSignals } from '../../services/mcp/reviewProtocol.service.js';
 import { createMcpRoute } from './createMcpRoute.js';
 
 declare const legacyPremiumResponse: GetSignalsPremiumApi_Response;
