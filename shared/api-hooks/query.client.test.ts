@@ -56,6 +56,37 @@ test('SSR dehydration and browser hydration preserve totalCount for the same cat
     browser.clear();
 });
 
+test('set score sort, order, filters and page have distinct SSR-compatible query cache keys', () => {
+    const server = createApiQueryClient();
+    const browser = createApiQueryClient();
+    const base = { limit: 4 as const, page: 2, type: 'book' as const, category: 'ARC' as const };
+    const current = { ...base, sortBy: 'performanceScore' as const, sortOrder: 'asc' as const };
+    const key = publicQueryOptions.sets(undefined, current).queryKey;
+    const otherSort = publicQueryOptions.sets(undefined, { ...current, sortBy: 'weight' }).queryKey;
+    const reverse = publicQueryOptions.sets(undefined, { ...current, sortOrder: 'desc' }).queryKey;
+    const otherPage = publicQueryOptions.sets(undefined, { ...current, page: 1 }).queryKey;
+    const otherFilter = publicQueryOptions.sets(undefined, { ...current, type: 'other' }).queryKey;
+    assert.notDeepEqual(key, otherSort);
+    assert.notDeepEqual(key, reverse);
+    assert.notDeepEqual(key, otherPage);
+    assert.notDeepEqual(key, otherFilter);
+    assert.deepEqual(
+        publicQueryOptions.sets(undefined, base).queryKey,
+        publicQueryOptions.sets(undefined, {
+            ...base,
+            sortOrder: 'desc',
+        }).queryKey,
+        'direction must not fragment the alphabetical cache',
+    );
+
+    server.setQueryData(key, { sets: [], totalCount: 41 });
+    hydrate(browser, JSON.parse(JSON.stringify(dehydrate(server))) as ReturnType<typeof dehydrate>);
+    assert.deepEqual(browser.getQueryData(key), { sets: [], totalCount: 41 });
+    assert.equal(browser.getQueryData(reverse), undefined);
+    server.clear();
+    browser.clear();
+});
+
 test('public query cache and SSR hydration separate score metric and direction', () => {
     const natural = publicQueryOptions.signals({ category: 'ARC', page: 2, limit: 8 }).queryKey;
     const weightAsc = publicQueryOptions.signals({ category: 'ARC', page: 2, limit: 8, sortBy: 'weight' }).queryKey;

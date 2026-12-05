@@ -41,6 +41,8 @@ export default async function SetsPage({ searchParams }: Props) {
         area: typeof params.area === 'string' ? params.area : undefined,
         languages: typeof params.languages === 'string' ? params.languages : undefined,
         frameworks: typeof params.frameworks === 'string' ? params.frameworks : undefined,
+        sortBy: typeof params.sortBy === 'string' ? params.sortBy : undefined,
+        sortOrder: typeof params.sortOrder === 'string' ? params.sortOrder : undefined,
     });
     const parsed = selected.success ? selected.data : ListSignalSets_Input_Schema.parse({ limit: pageSize, page });
     const filters: SignalSetDirectoryFilters = {
@@ -49,6 +51,8 @@ export default async function SetsPage({ searchParams }: Props) {
         area: parsed.area,
         languages: parsed.languages,
         frameworks: parsed.frameworks,
+        sortBy: parsed.sortBy,
+        sortOrder: parsed.sortOrder,
     };
 
     let listing = <SignalSetsList page={page} pageSize={pageSize} filters={filters} />;
