@@ -22,31 +22,33 @@ export default function AboutPage() {
         <div className={styles.site}>
             <SiteHeader />
 
-            <main id={content.topId}>
+            <main id={content.topId} className={aboutStyles.aboutMain}>
                 <section
                     className={[styles.section, aboutStyles.introduction].join(' ')}
                     id={content.id}
                     aria-labelledby={content.titleId}
                 >
-                    <div className={[styles.container, aboutStyles.introGrid].join(' ')}>
-                        <div>
-                            <div className={styles.kicker}>{content.eyebrow}</div>
-                            <h1 className={aboutStyles.heading} id={content.titleId}>
-                                {content.title.primary}
-                                <span>{content.title.accent}</span>
-                            </h1>
+                    <div className={styles.container}>
+                        <div className={styles.kicker}>
+                            <span className={aboutStyles.kickerText}>{content.eyebrow}</span>
+                        </div>
+                        <h1 className={aboutStyles.heading} id={content.titleId}>
+                            <span>{content.title.primary}</span>
+                            <span>{content.title.accent}</span>
+                        </h1>
+                        <div className={aboutStyles.introGrid}>
                             <div className={aboutStyles.paragraphs}>
                                 {content.introduction.map((paragraph) => (
                                     <p key={paragraph}>{paragraph}</p>
                                 ))}
                             </div>
+                            <aside className={aboutStyles.experience} aria-label={content.experience.label}>
+                                <span className={aboutStyles.experienceEyebrow}>{content.experience.eyebrow}</span>
+                                <strong>{content.experience.value}</strong>
+                                <span className={aboutStyles.experienceLabel}>{content.experience.label}</span>
+                                <p>{content.experience.focus}</p>
+                            </aside>
                         </div>
-                        <aside className={aboutStyles.experience} aria-label={content.experience.label}>
-                            <span className={aboutStyles.experienceEyebrow}>{content.experience.eyebrow}</span>
-                            <strong>{content.experience.value}</strong>
-                            <span className={aboutStyles.experienceLabel}>{content.experience.label}</span>
-                            <p>{content.experience.focus}</p>
-                        </aside>
                     </div>
                 </section>
 
