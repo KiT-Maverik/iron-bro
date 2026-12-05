@@ -40,7 +40,7 @@ import {
 import { db, postgres, closeDatabaseConnection } from '../../lib/postgres.js';
 import { SIGNAL_SCORING_LOCK_NAMESPACE, SIGNAL_SCORING_LOCK_KEY } from '@iron-bro/db/safe';
 import { importReviewedCatalogWithIds } from '../../../../db-migrations/importCatalog.js';
-import { deliverSignals, proposeSignal, saveReport } from './mcp.service.js';
+import { deliverSignals, proposeSignal, saveReport as persistReport } from './mcp.service.js';
 import {
     calculateReviewMetrics,
     completeReviewSession,
@@ -54,6 +54,18 @@ import { getPrivateSets, savePrivateSet } from './privateSet.service.js';
 import { updateReviewSharing, getReviewDetails } from '../webReview.service.js';
 import { rebuildSignalScores } from './signalScoring.service.js';
 import { McpHttpError } from './mcp.errors.js';
+
+/** Legacy behavior assertions intentionally complete the server's two-intent
+ * protocol; the dedicated lifecycle tests assert the initial warning explicitly. */
+async function saveReport(input: Parameters<typeof persistReport>[0], userId: string) {
+    const first = { ...input, idempotencyKey: input.idempotencyKey ?? randomUUID() };
+    try {
+        return await persistReport(first, userId);
+    } catch (error) {
+        if (!(error instanceof McpHttpError) || error.code !== 'WITHHELD_WARNING') throw error;
+        return persistReport({ ...first, idempotencyKey: randomUUID() }, userId);
+    }
+}
 
 if (!process.env.DATABASE_URL) throw new Error('Postgres integration tests require DATABASE_URL');
 
