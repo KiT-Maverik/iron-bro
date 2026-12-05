@@ -118,7 +118,8 @@ export default async function ProfilesPage({
                 </p>
                 {!canEdit ? (
                     <p className={styles.warning}>
-                        Editing Review Profiles requires The High Ground. Saved profiles remain readable during the 24-hour Ainakin Slopwalker restriction.
+                        Editing Review Profiles requires The High Ground. Saved profiles remain readable during the
+                        24-hour Ainakin Slopwalker restriction.
                     </p>
                 ) : (
                     <form action={saveReviewProfile} className={styles.form}>
