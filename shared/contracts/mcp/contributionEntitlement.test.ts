@@ -8,7 +8,7 @@ import {
 } from './contributionEntitlement.js';
 
 test('shared entitlement contract has exhaustive and strict server-defined capabilities', () => {
-    assert.equal(CONTRIBUTION_ACCESS_LABELS['anakin-slop-walker'], 'Ainakin Slopwalker');
+    assert.equal(CONTRIBUTION_ACCESS_LABELS['ainakin-slopwalker'], 'Ainakin Slopwalker');
     const capabilities = Object.fromEntries(
         Object.keys(CONTRIBUTION_CAPABILITIES).map((capability) => [capability, true]),
     );
@@ -23,7 +23,7 @@ test('shared entitlement contract has exhaustive and strict server-defined capab
     assert.equal(ContributionCapability_Schema.parse('review:create-distributed'), 'review:create-distributed');
     assert.throws(() =>
         ContributionEntitlement_Output_Schema.parse({
-            tier: 'anakin-slop-walker',
+            tier: 'ainakin-slopwalker',
             restrictionExpiresAt: '2026-12-06T12:00:00.000Z',
             capabilities: { 'review:report-issued': true },
         }),
