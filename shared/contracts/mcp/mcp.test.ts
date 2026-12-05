@@ -57,6 +57,7 @@ describe('MCP contract tools', () => {
             'get_private_sets',
             'get_reporter_profile',
             'get_review_profiles',
+            'get_thresholds',
             'get_review_session',
             'get_review_signals',
             'get_sampled_signals',
@@ -67,6 +68,7 @@ describe('MCP contract tools', () => {
             'revoke_review_ci_token',
             'save_private_set',
             'save_review_profile',
+            'set_thresholds',
             'submit_feedback',
         ]);
         for (const tool of Object.values(MCP_TOOL_DEFINITIONS)) {

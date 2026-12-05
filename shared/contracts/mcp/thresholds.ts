@@ -66,7 +66,9 @@ export const SetThresholds_Validation_Schema = SetThresholds_Input_Schema.superR
                 ctx.addIssue({ code: 'custom', path: ['rules', index, 'threshold'], message: 'Percent must be 0..100' });
             }
         }
-        const signature = JSON.stringify(rule);
+        const signature = rule.kind === 'statistic'
+            ? JSON.stringify([rule.kind, rule.parameter, rule.value, rule.unit, rule.operator, rule.threshold])
+            : JSON.stringify([rule.kind, rule.metric, rule.operator, rule.threshold]);
         if (seen.has(signature)) ctx.addIssue({ code: 'custom', path: ['rules', index], message: 'Duplicate identical rule' });
         seen.add(signature);
     });

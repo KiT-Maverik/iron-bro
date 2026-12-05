@@ -36,7 +36,7 @@ export const ThresholdRules_Table = pgTable(
         check('threshold_rules_operator_valid', sql.raw('"operator" IN (\'lt\',\'lte\',\'eq\',\'neq\',\'gte\',\'gt\')')),
         check('threshold_rules_dimensions_valid', sql.raw(
             "(kind = 'score' AND metric IN ('weight','rating','performanceScore') AND parameter IS NULL AND value IS NULL AND unit IS NULL) OR " +
-            "(kind = 'statistic' AND metric IS NULL AND unit IN ('count','percent') AND (" +
+            "(kind = 'statistic' AND metric IS NULL AND parameter IS NOT NULL AND value IS NOT NULL AND unit IS NOT NULL AND unit IN ('count','percent') AND (" +
             "(parameter = 'delivery' AND value = 'served') OR " +
             "(parameter = 'checkStatus' AND value IN ('checked','skipped','withheld')) OR " +
             "(parameter = 'finding' AND value IN ('not-found','suspected','not-applicable','skipped','withheld')) OR " +
