@@ -3,6 +3,7 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
+    justify-content: center;
     gap: 8px;
     min-width: 0;
 }
@@ -84,6 +85,7 @@
 @media (max-width: 960px) {
     .controls {
         flex: 0 1 auto;
+        align-self: center;
         width: min(300px, 100%);
     }
 }

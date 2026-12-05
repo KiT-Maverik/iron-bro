@@ -1099,3 +1099,59 @@ test('concurrent catalog import, report and score rebuild preserve current set m
     await Promise.all([assigned('clean-code-1e'), rebuildSignalScores(db)]);
     await checkMembership(firstSetId);
 });
+
+test('exact signalId delivers only the selected published signal for Free, Premium and a logical review', async () => {
+    // Other tests deliberately change the shared users' subscription state.
+    // Dedicated fixture accounts make this exact-selection test independent.
+    const [freeOwner, premiumOwner] = await db
+        .insert(Users_Table)
+        .values([
+            { authIssuer: 'single-signal-integration', authSubject: randomUUID() },
+            { authIssuer: 'single-signal-integration', authSubject: randomUUID() },
+        ])
+        .returning({ id: Users_Table.id });
+    assert.ok(freeOwner && premiumOwner);
+    await db.insert(Subscriptions_Table).values({
+        userId: premiumOwner.id,
+        provider: 'integration',
+        providerSubscriptionId: randomUUID(),
+        status: 'active',
+        currentPeriodEnd: new Date(Date.now() + 86_400_000),
+    });
+
+    const free = await deliverSignals({ signalId: otherSignalId, idempotencyKey: randomUUID() }, freeOwner.id, false);
+    const validatedFree = GetSignalsApi_Response_Schema.parse(free);
+    assert.deepEqual(
+        validatedFree.signals.map((signal) => signal.id),
+        [otherSignalId],
+    );
+    assert.deepEqual(validatedFree.pagination, { totalMatches: 1, hasMore: false, nextCursor: null });
+
+    const premium = await deliverSignals({ signalId, idempotencyKey: randomUUID() }, premiumOwner.id, true);
+    const validatedPremium = GetSignalsPremiumApi_Response_Schema.parse(premium);
+    assert.deepEqual(
+        validatedPremium.signals.map((signal) => signal.id),
+        [signalId],
+    );
+    assert.equal(validatedPremium.pagination.totalMatches, 1);
+
+    const intent = { signalId: otherSignalId, size: 1, idempotencyKey: randomUUID() };
+    const firstReview = GetReviewSignals_Output_Schema.parse(
+        await deliverSignals(intent, premiumOwner.id, true, 'new'),
+    );
+    assert.deepEqual(
+        firstReview.signals.map((signal) => signal.id),
+        [otherSignalId],
+    );
+    assert.equal(firstReview.pagination.totalMatches, 1);
+    assert.equal(firstReview.pagination.hasMore, false);
+    const replay = GetReviewSignals_Output_Schema.parse(await deliverSignals(intent, premiumOwner.id, true, 'new'));
+    assert.equal(replay.requestId, firstReview.requestId);
+    assert.equal(replay.reviewSessionId, firstReview.reviewSessionId);
+
+    const [check] = await db
+        .select({ signalId: ReviewChecks_Table.signalId })
+        .from(ReviewChecks_Table)
+        .where(eq(ReviewChecks_Table.signalDeliveryId, firstReview.requestId));
+    assert.equal(check?.signalId, otherSignalId, 'the review must contain exactly the requested signal');
+});

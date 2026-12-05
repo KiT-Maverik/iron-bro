@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { EmptyState } from '../../_components/EmptyState';
 import { SignalCard, type CatalogSignal } from './SignalCard';
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import styles from '../signals.module.css';
@@ -46,11 +47,7 @@ export function SignalList({
                     </button>
                 </div>
             )}
-            {isSuccess && signals.length === 0 && (
-                <div className={styles.state} role="status">
-                    {copy.catalog.listEmpty}
-                </div>
-            )}
+            {isSuccess && signals.length === 0 && <EmptyState message={copy.catalog.listEmpty} />}
             {isSuccess && signals.length > 0 && (
                 <>
                     <div className={styles.signalList}>
@@ -60,11 +57,7 @@ export function SignalList({
                     </div>
                 </>
             )}
-            <div
-                className={styles.paginationSlot}
-                aria-hidden={!showPagination}
-                inert={!showPagination}
-            >
+            <div className={styles.paginationSlot} aria-hidden={!showPagination} inert={!showPagination}>
                 {pagination}
             </div>
         </section>

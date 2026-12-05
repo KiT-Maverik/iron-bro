@@ -122,6 +122,22 @@ test('both tool output contracts require metadata and reject inconsistent types'
     assert.equal(premiumSchema.safeParse({ totalMatches: 27, hasMore: 'yes', nextCursor: null }).success, false);
 });
 
+test('exact-signal cursors are tied to signalId without changing legacy general-query hashes', () => {
+    const firstId = '00000000-0000-4000-8000-000000000101';
+    const secondId = '00000000-0000-4000-8000-000000000102';
+    const exact = GetSignals_Input_Schema.parse({
+        signalId: firstId,
+        idempotencyKey: '11111111-1111-4111-8111-111111111111',
+    });
+    assert.notEqual(signalFilterHash(exact), signalFilterHash({ ...exact, signalId: secondId }));
+    const cursor = makeSignalCursor(exact, position(1));
+    assert.deepEqual(readSignalCursor({ ...exact, cursor }), position(1));
+    assert.throws(
+        () => readSignalCursor({ ...exact, signalId: secondId, cursor }),
+        (error: unknown) => error instanceof McpHttpError && error.code === 'INVALID_CURSOR',
+    );
+});
+
 test('set-only cursors can be paginated and cannot switch sets', () => {
     const request = GetSignals_Input_Schema.parse({
         setId: '00000000-0000-4000-8000-000000000044',

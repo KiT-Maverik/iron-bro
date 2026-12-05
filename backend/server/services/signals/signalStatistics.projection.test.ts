@@ -5,7 +5,6 @@ import { organizeSignalStatistics } from './signalStatistics.projection.js';
 test('groups aggregate buckets under their categorical parameter and value', () => {
     assert.deepEqual(
         organizeSignalStatistics({
-            available: true,
             buckets: [
                 { parameter: 'delivery', value: 'served', count: 48 },
                 { parameter: 'checkStatus', value: 'checked', count: 25 },
@@ -17,7 +16,6 @@ test('groups aggregate buckets under their categorical parameter and value', () 
             ],
         }),
         {
-            available: true,
             delivery: { served: 48 },
             checkStatus: { checked: 25, withheld: 12 },
             finding: { 'not-found': 14 },
@@ -30,27 +28,18 @@ test('groups aggregate buckets under their categorical parameter and value', () 
 });
 
 test('suppressed statistics are empty and do not manufacture zeros', () => {
-    const view = organizeSignalStatistics({
-        available: false,
-        buckets: [{ parameter: 'delivery', value: 'served', count: 4 }],
-    });
-    assert.deepEqual(view.delivery, {});
-    assert.deepEqual(view.finding, {});
-    assert.deepEqual(view.signalFeedback, {});
-    assert.equal(view.available, false);
-    assert.equal(Object.hasOwn(view.delivery, 'served'), false);
+    const view = organizeSignalStatistics({ buckets: null });
+    assert.equal(view, null);
 });
 
 test('unknown categorization and raw note values are rejected', () => {
     assert.throws(() =>
         organizeSignalStatistics({
-            available: true,
             buckets: [{ parameter: 'userNote', value: 'private user note', count: 100 }],
         }),
     );
     assert.throws(() =>
         organizeSignalStatistics({
-            available: true,
             buckets: [{ parameter: 'signalFeedback', value: 'untrusted', count: 1 }],
         }),
     );

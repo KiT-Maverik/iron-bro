@@ -35,10 +35,9 @@ export default async function QaPage({ searchParams }: PageProps) {
                 <section className={qaStyles.container} id={qaContent.id} aria-label="Questions and Answers">
                     <PageHeader
                         className={qaStyles.pageHeader}
-                        breadcrumbs={[{ text: 'Iron Bro', href: '/' }, { text: 'Questions and Answers' }]}
                         title={
                             <>
-                                {qaContent.title.primary}{' '}<span>{qaContent.title.accent}</span>
+                                {qaContent.title.primary} <span>{qaContent.title.accent}</span>
                             </>
                         }
                         description={
@@ -64,7 +63,9 @@ export default async function QaPage({ searchParams }: PageProps) {
                                 <SidebarCardHeading>Categories</SidebarCardHeading>
                                 <SidebarCardDivider />
                                 <nav className={qaStyles.categoryLinks} aria-label="Question categories">
-                                    <SidebarCardLink href="/qa" active={!selected}>All questions</SidebarCardLink>
+                                    <SidebarCardLink href="/qa" active={!selected}>
+                                        All questions
+                                    </SidebarCardLink>
                                     {qaContent.categories.map((category) => (
                                         <SidebarCardLink
                                             key={category.id}
@@ -78,20 +79,30 @@ export default async function QaPage({ searchParams }: PageProps) {
                             </SidebarCard>
                         </aside>
                         <div className={qaStyles.results}>
-                            {qaContent.categories.filter((category) => !selected || category.id === selected.id).map((category) => (
-                                <section key={category.id} aria-labelledby={`category-${category.id}`} className={qaStyles.group}>
-                                    <h2 id={`category-${category.id}`}>{category.label}</h2>
-                                    {items.filter((item) => item.category === category.id).map((item) => (
-                                        <details className={qaStyles.item} id={item.id} key={item.id}>
-                                            <summary>
-                                                <span>{item.question}</span>
-                                                <span className={qaStyles.indicator} aria-hidden="true" />
-                                            </summary>
-                                            <div className={qaStyles.answer}><p>{item.answer}</p></div>
-                                        </details>
-                                    ))}
-                                </section>
-                            ))}
+                            {qaContent.categories
+                                .filter((category) => !selected || category.id === selected.id)
+                                .map((category) => (
+                                    <section
+                                        key={category.id}
+                                        aria-labelledby={`category-${category.id}`}
+                                        className={qaStyles.group}
+                                    >
+                                        <h2 id={`category-${category.id}`}>{category.label}</h2>
+                                        {items
+                                            .filter((item) => item.category === category.id)
+                                            .map((item) => (
+                                                <details className={qaStyles.item} id={item.id} key={item.id}>
+                                                    <summary>
+                                                        <span>{item.question}</span>
+                                                        <span className={qaStyles.indicator} aria-hidden="true" />
+                                                    </summary>
+                                                    <div className={qaStyles.answer}>
+                                                        <p>{item.answer}</p>
+                                                    </div>
+                                                </details>
+                                            ))}
+                                    </section>
+                                ))}
                         </div>
                     </div>
                 </section>

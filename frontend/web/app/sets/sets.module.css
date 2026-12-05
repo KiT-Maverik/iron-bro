@@ -62,22 +62,19 @@
     padding-top: 15px;
 }
 
-/* Show only one line per facet. All chips stay accessible by horizontal scrolling. */
+/* Wrap category and area chips onto additional lines without horizontal scrolling. */
 .facetTags {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 6px;
     min-width: 0;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(194, 250, 137, 0.35) transparent;
 }
 
 .tag {
     display: inline-flex;
     align-items: center;
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    max-width: 100%;
     padding: 5px 8px;
     border: 1px solid rgba(194, 250, 137, 0.23);
     border-radius: 4px;
@@ -88,7 +85,7 @@
         Menlo,
         Consolas,
         monospace;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 }
 
 /* Sidebar type controls share the selected-state visual language of SidebarCard links. */

@@ -13,6 +13,7 @@ export const buildSignalPredicates = (input: McpSignalQuery, privateSetId: strin
             items.map((value) => sql`${value}`),
             sql`, `,
         )}]::text[]`;
+    if (input.signalId) result.push(eq(Signals_Table.id, input.signalId));
     if (input.category) result.push(eq(Signals_Table.category, input.category));
     if (input.area) result.push(sql`${input.area} = ANY(${Signals_Table.areas})`);
     if (input.setId) {
