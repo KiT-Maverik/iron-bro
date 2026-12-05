@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { signalConstraints } from '@iron-bro/db/safe';
-import { WebMe_Output_Schema, SearchReviewProfileSignals_Output_Schema } from '@iron-bro/contracts/api';
+import { WebAccess_Output_Schema, SearchReviewProfileSignals_Output_Schema } from '@iron-bro/contracts/api';
 import { GetReviewProfiles_Output_Schema } from '@iron-bro/contracts/mcp';
 import { ReviewShell } from '../_components/ReviewShell';
 import { reviewWebFetch, parseReviewWebResponse } from '../_lib/api';
@@ -22,7 +22,7 @@ export default async function ProfilesPage({
     const params = profileId ? `?profileId=${encodeURIComponent(profileId)}` : '';
     const [response, me] = await Promise.all([
         reviewWebFetch(`/api/web/profiles${params}`),
-        reviewWebFetch('/api/web/me'),
+        reviewWebFetch('/api/web/access'),
     ]);
     if (response.status === 401) redirect('/reviews/login');
     if (!response.ok)
@@ -34,12 +34,14 @@ export default async function ProfilesPage({
             </ReviewShell>
         );
     const { profiles } = await parseReviewWebResponse(response, GetReviewProfiles_Output_Schema);
-    const { premium } = me.ok ? await parseReviewWebResponse(me, WebMe_Output_Schema) : { premium: false };
+    const access = me.ok ? await parseReviewWebResponse(me, WebAccess_Output_Schema) : null;
+    const canEdit = access?.capabilities['review-profile:write'] === true;
+    const canPreview = access?.capabilities['signals:use-saved-profile'] === true;
     const selected = profileId ? profiles[0] : undefined;
     const config = selected?.config;
     // Read-only HTTP index: a profile preview never issues a delivery or consumes a Free slot.
     const previewResponse =
-        selected && premium
+        selected && canPreview
             ? await reviewWebFetch('/api/web/signals/search', {
                   method: 'POST',
                   headers: { 'content-type': 'application/json' },
@@ -54,7 +56,7 @@ export default async function ProfilesPage({
         <ReviewShell title="Review Profiles" subtitle="Reusable private defaults for signal selection.">
             {error && (
                 <p role="alert" className={styles.error}>
-                    Could not save profile. Check field values, uniqueness and Premium entitlement.
+                    Could not save profile. Check field values, ownership, revision and current contribution access.
                 </p>
             )}
             <section className={styles.panel}>
@@ -114,9 +116,9 @@ export default async function ProfilesPage({
                     defaults, while array values XOR-toggle stored values. To keep a stored array entry, omit it from
                     the inline request.
                 </p>
-                {!premium ? (
+                {!canEdit ? (
                     <p className={styles.warning}>
-                        Profile changes require Premium. Saved profiles remain readable after a subscription lapse.
+                        Editing Review Profiles requires The High Ground. Saved profiles remain readable during the 24-hour Ainakin Slopwalker restriction.
                     </p>
                 ) : (
                     <form action={saveReviewProfile} className={styles.form}>
