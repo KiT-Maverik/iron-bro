@@ -194,12 +194,32 @@ export const createWebLoginCode = (input: CreateWebLoginCodeApi_Request, context
     );
 
 export const startReview = (input: StartReviewApi_Request, context: McpApiContext) =>
-    postMcpApi(context, mcpApiRoutes.startReview, StartReviewApi_Request_Schema.parse(input), StartReviewApi_Response_Schema);
+    postMcpApi(
+        context,
+        mcpApiRoutes.startReview,
+        StartReviewApi_Request_Schema.parse(input),
+        StartReviewApi_Response_Schema,
+    );
 export const nextBatch = (input: NextBatchApi_Request, context: McpApiContext) =>
     postMcpApi(context, mcpApiRoutes.nextBatch, NextBatchApi_Request_Schema.parse(input), NextBatchApi_Response_Schema);
 export const getCurrentReviewSession = (context: McpApiContext) =>
-    postMcpApi(context, mcpApiRoutes.getCurrentReviewSession, GetCurrentReviewSessionApi_Request_Schema.parse({}), GetCurrentReviewSessionApi_Response_Schema);
+    postMcpApi(
+        context,
+        mcpApiRoutes.getCurrentReviewSession,
+        GetCurrentReviewSessionApi_Request_Schema.parse({}),
+        GetCurrentReviewSessionApi_Response_Schema,
+    );
 export const getPendingSignals = (input: GetPendingSignalsApi_Request, context: McpApiContext) =>
-    postMcpApi(context, mcpApiRoutes.getPendingSignals, GetPendingSignalsApi_Request_Schema.parse(input), GetPendingSignalsApi_Response_Schema);
+    postMcpApi(
+        context,
+        mcpApiRoutes.getPendingSignals,
+        GetPendingSignalsApi_Request_Schema.parse(input),
+        GetPendingSignalsApi_Response_Schema,
+    );
 export const closeReview = (input: CloseReviewApi_Request, context: McpApiContext) =>
-    postMcpApi(context, mcpApiRoutes.closeReview, CloseReviewApi_Request_Schema.parse(input), CloseReviewApi_Response_Schema);
+    postMcpApi(
+        context,
+        mcpApiRoutes.closeReview,
+        CloseReviewApi_Request_Schema.parse(input),
+        CloseReviewApi_Response_Schema,
+    );
