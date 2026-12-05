@@ -41,7 +41,12 @@ import type { AddSignalApi_Request, GetSignalsApi_Request, ReportApi_Request } f
 import { AddSignal_Validation_Schema, Report_Validation_Schema, type McpSignalQuery } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
-import { collectDeliveryIncrements, collectStatisticIncrements, matchesReportFacet, matchesReportedAnswer } from './report-statistics.js';
+import {
+    collectDeliveryIncrements,
+    collectStatisticIncrements,
+    matchesReportFacet,
+    matchesReportedAnswer,
+} from './report-statistics.js';
 import { lockReportedScoreRows, updateReportedScores } from './signalScoring.service.js';
 import { createSignalPage, readSignalCursor } from './signalCursor.js';
 import { resolveSignalFilters, type ReviewProfileFilters } from './resolveSignalFilters.js';
@@ -640,7 +645,11 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         // Reject contradictory retries before any mutation. Each delivery is locked above,
         // so concurrent identical submissions are safe; divergent submissions return 409.
         if (session.company !== null && session.company !== input.company) {
-            throw new McpHttpError(409, 'REPORT_CONFLICT', 'Company response is already recorded and cannot be changed');
+            throw new McpHttpError(
+                409,
+                'REPORT_CONFLICT',
+                'Company response is already recorded and cannot be changed',
+            );
         }
         for (const facet of technologyFacetKeys) {
             const previous = session.projectContext[facet];
@@ -654,16 +663,22 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             // First submitted response wins. A legacy NULL signalFeedback is immutable,
             // never silently converted to 'ok', 'not-evaluated' or another fabricated rating.
             if (previous.checkStatus !== 'served') {
-                if (!matchesReportedAnswer(previous, {
-                    checkStatus: check.checkStatus,
-                    finding: check.finding,
-                    userVerdict: check.userVerdict,
-                    fixStatus: check.fixStatus,
-                    userNote: check.userNote,
-                    signalFeedback: check.signalFeedback,
-                    signalFeedbackNote: check.signalFeedbackNote ?? null,
-                })) {
-                    throw new McpHttpError(409, 'REPORT_CONFLICT', 'Signal response was previously recorded with different values');
+                if (
+                    !matchesReportedAnswer(previous, {
+                        checkStatus: check.checkStatus,
+                        finding: check.finding,
+                        userVerdict: check.userVerdict,
+                        fixStatus: check.fixStatus,
+                        userNote: check.userNote,
+                        signalFeedback: check.signalFeedback,
+                        signalFeedbackNote: check.signalFeedbackNote ?? null,
+                    })
+                ) {
+                    throw new McpHttpError(
+                        409,
+                        'REPORT_CONFLICT',
+                        'Signal response was previously recorded with different values',
+                    );
                 }
                 continue;
             }
