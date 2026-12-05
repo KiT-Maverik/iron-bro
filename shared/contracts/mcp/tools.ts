@@ -151,7 +151,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'get_current_review_session',
         title: 'Resume my current review',
         description:
-            'Zero-argument authenticated owner-only status; review:null if none. Returns frozen total, batchSize, issued, reported, pending checks, pendingDeliveries (including missing context), and notIssued and assignment progress for distributed sessions. No signal IDs or delivery requestIds; use get_pending_signals to recover checks.',
+            'Zero-argument authenticated owner-only status; review:null if none. Returns frozen total, batchSize, issued, reported, pending checks, pendingDeliveries (including missing context), notIssued and assignment progress for distributed sessions. No signal IDs or delivery requestIds; use get_pending_signals to recover checks.',
         inputSchema: GetCurrentReviewSession_Input_Schema,
         outputSchema: GetCurrentReviewSession_Output_Schema,
         annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
@@ -206,7 +206,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'delete_private_set',
         title: 'Delete my High Ground private collection',
         description:
-            'Delete an owned Premium private set and member links. Requires The High Ground contribution capability; cannot delete curated sets or another user’s collection.',
+            'Delete an owned High Ground private set and member links. Requires The High Ground contribution capability; cannot delete curated sets or another user’s collection.',
         inputSchema: DeletePrivateSet_Input_Schema,
         outputSchema: DeletePrivateSet_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },

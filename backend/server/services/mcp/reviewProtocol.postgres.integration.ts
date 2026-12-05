@@ -19,6 +19,7 @@ import {
     SignalSetMembers_Table,
     Subscriptions_Table,
     SignalDeliveries_Table,
+    ReviewSessions_Table,
     ContributionRestrictions_Table,
 } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
@@ -303,4 +304,67 @@ test('ten agent distributed start issues nothing and assignment-scoped reads nev
         .where(eq(ContributionRestrictions_Table.userId, paidUser))
         .limit(1);
     assert.equal(penalty, undefined, 'unused assignments cannot impose a contribution penalty');
+});
+
+test('High Ground creation and restriction-safe recovery work without any paid subscription', async () => {
+    const [owner] = await db
+        .insert(Users_Table)
+        .values({ authIssuer: 'review-first-high-ground', authSubject: randomUUID() })
+        .returning({ id: Users_Table.id });
+    assert.ok(owner);
+    const app = appFor(owner.id);
+    const request = { setId, selectionLimit: 12, batchSize: 10, idempotencyKey: randomUUID() };
+    const started = await supertest(app).post(mcpApiRoutes.startReview).send(request);
+    assert.equal(started.status, 200, JSON.stringify(started.body));
+    const first = StartReviewApi_Response_Schema.parse(started.body);
+    assert.equal(first.mode, 'sequential');
+    assert.equal(first.signals?.length, 10);
+    assert.equal(first.progress.pendingDeliveries, 1);
+    const [session] = await db
+        .select({ createdTier: ReviewSessions_Table.createdTier })
+        .from(ReviewSessions_Table)
+        .where(eq(ReviewSessions_Table.id, first.reviewSessionId));
+    assert.equal(session?.createdTier, 'premium', 'a new account has High Ground capabilities without billing');
+
+    await db.insert(ContributionRestrictions_Table).values({
+        userId: owner.id,
+        expiresAt: new Date(Date.now() + 86_400_000),
+    });
+    const replay = await supertest(app).post(mcpApiRoutes.startReview).send(request);
+    assert.equal(replay.status, 200, JSON.stringify(replay.body));
+    assert.equal(replay.body.requestId, first.requestId, 'creation retry survives subsequent restriction');
+    const initialNext = await supertest(app).post(mcpApiRoutes.nextBatch).send({
+        reviewSessionId: first.reviewSessionId,
+        idempotencyKey: randomUUID(),
+    });
+    assert.equal(initialNext.status, 409);
+    assert.equal(initialNext.body.code, 'REPORT_REQUIRED');
+
+    const firstReport = await supertest(app).post(mcpApiRoutes.report).send({
+        requestId: first.requestId,
+        projectContext: context,
+        checks: first.signals!.map(({ id }) => skipped(id)),
+    });
+    assert.equal(firstReport.status, 200, JSON.stringify(firstReport.body));
+    const next = await supertest(app).post(mcpApiRoutes.nextBatch).send({
+        reviewSessionId: first.reviewSessionId,
+        idempotencyKey: randomUUID(),
+    });
+    assert.equal(next.status, 200, JSON.stringify(next.body));
+    const second = NextBatchApi_Response_Schema.parse(next.body);
+    assert.equal(second.status, 'delivery');
+    assert.equal(second.signals.length, 2);
+    assert.equal(second.progress.pendingDeliveries, 1);
+    const secondReport = await supertest(app).post(mcpApiRoutes.report).send({
+        requestId: second.requestId,
+        projectContext: context,
+        checks: second.signals.map(({ id }) => skipped(id)),
+    });
+    assert.equal(secondReport.status, 200, JSON.stringify(secondReport.body));
+    const terminal = await supertest(app).post(mcpApiRoutes.nextBatch).send({
+        reviewSessionId: first.reviewSessionId,
+        idempotencyKey: randomUUID(),
+    });
+    assert.equal(terminal.status, 200, JSON.stringify(terminal.body));
+    assert.equal(terminal.body.status, 'complete');
 });
