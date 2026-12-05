@@ -12,7 +12,12 @@ import {
     Users_Table,
 } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
-import { deliverFreeSignals, deliverPremiumSignals, deliverReviewSignals, deliverSampledSignals } from './mcp.service.js';
+import {
+    deliverFreeSignals,
+    deliverPremiumSignals,
+    deliverReviewSignals,
+    deliverSampledSignals,
+} from './mcp.service.js';
 import { listReviewProfileSignals } from '../signals/reviewProfileSignals.service.js';
 import { getThresholds, setThresholds } from './threshold.service.js';
 import { buildThresholdPredicates } from './thresholdSelection.js';
@@ -26,8 +31,11 @@ let free: string;
 let setId: string;
 let ids: string[] = [];
 
-const score = (metric: 'weight' | 'rating' | 'performanceScore', operator: ThresholdRule['operator'], threshold: number): ThresholdRule =>
-    ({ kind: 'score', metric, operator, threshold });
+const score = (
+    metric: 'weight' | 'rating' | 'performanceScore',
+    operator: ThresholdRule['operator'],
+    threshold: number,
+): ThresholdRule => ({ kind: 'score', metric, operator, threshold });
 const bucket = (
     parameter: 'delivery' | 'finding' | 'signalFeedback',
     value: string,
@@ -50,39 +58,45 @@ before(async () => {
         .values([0, 1, 2].map(() => ({ authIssuer: 'threshold-selection-integration', authSubject: randomUUID() })))
         .returning({ id: Users_Table.id });
     [owner, another, free] = users.map((row) => row.id);
-    await db.insert(Subscriptions_Table).values([owner, another].map((userId) => ({
-        userId,
-        provider: 'integration',
-        providerSubscriptionId: randomUUID(),
-        status: 'active' as const,
-        currentPeriodEnd: new Date(Date.now() + 86_400_000),
-    })));
+    await db.insert(Subscriptions_Table).values(
+        [owner, another].map((userId) => ({
+            userId,
+            provider: 'integration',
+            providerSubscriptionId: randomUUID(),
+            status: 'active' as const,
+            currentPeriodEnd: new Date(Date.now() + 86_400_000),
+        })),
+    );
 
     const suffix = randomUUID().replaceAll('-', '');
-    const [set] = await db.insert(SignalSets_Table)
+    const [set] = await db
+        .insert(SignalSets_Table)
         .values({ slug: 'threshold-selection-' + suffix, name: 'Threshold selection fixture' })
         .returning({ id: SignalSets_Table.id });
     if (!set) throw new Error('Missing set fixture');
     setId = set.id;
-    const rows = await db.insert(Signals_Table).values(
-        [-0.5, 1.25, 2.5].map((rating, index) => ({
-            slug: `threshold-selection-${suffix}-${index}`,
-            name: `Threshold signal ${index}`,
-            summary: 'Private threshold test signal',
-            source: 'human' as const,
-            category: 'ARC' as const,
-            areas: ['backend' as const],
-            problem: 'Test problem',
-            consequences: 'Test consequence',
-            detection: 'Test detection',
-            remediation: 'Test remediation',
-            exceptions: 'Test exceptions',
-            reporter: null,
-            weight: index - 1,
-            rating,
-            performanceScore: rating,
-        })),
-    ).returning({ id: Signals_Table.id });
+    const rows = await db
+        .insert(Signals_Table)
+        .values(
+            [-0.5, 1.25, 2.5].map((rating, index) => ({
+                slug: `threshold-selection-${suffix}-${index}`,
+                name: `Threshold signal ${index}`,
+                summary: 'Private threshold test signal',
+                source: 'human' as const,
+                category: 'ARC' as const,
+                areas: ['backend' as const],
+                problem: 'Test problem',
+                consequences: 'Test consequence',
+                detection: 'Test detection',
+                remediation: 'Test remediation',
+                exceptions: 'Test exceptions',
+                reporter: null,
+                weight: index - 1,
+                rating,
+                performanceScore: rating,
+            })),
+        )
+        .returning({ id: Signals_Table.id });
     ids = rows.map((row) => row.id);
     await db.insert(SignalSetMembers_Table).values(ids.map((signalId) => ({ setId, signalId })));
     await db.insert(SignalStatistics_Table).values([
@@ -100,7 +114,8 @@ after(async () => {
     try {
         if (setId) await db.delete(SignalSets_Table).where(eq(SignalSets_Table.id, setId));
         if (ids.length) await db.delete(Signals_Table).where(inArray(Signals_Table.id, ids));
-        if (owner && another && free) await db.delete(Users_Table).where(inArray(Users_Table.id, [owner, another, free]));
+        if (owner && another && free)
+            await db.delete(Users_Table).where(inArray(Users_Table.id, [owner, another, free]));
     } finally {
         await closeDatabaseConnection();
     }
@@ -115,13 +130,20 @@ test('SQL comparisons honor all operators, signed scores and AND ranges', async 
     assert.equal(await matches(id, [score('rating', 'neq', -0.5)]), false);
     assert.equal(await matches(id, [score('rating', 'gte', -0.49)]), false);
     for (const [op, bound, want] of [
-        ['lt', 2, true], ['lte', 1, true], ['eq', 1, true],
-        ['neq', 1, false], ['gte', 1, true], ['gt', 1, false],
+        ['lt', 2, true],
+        ['lte', 1, true],
+        ['eq', 1, true],
+        ['neq', 1, false],
+        ['gte', 1, true],
+        ['gt', 1, false],
     ] as const) {
         assert.equal(await matches(id, [bucket('finding', 'not-found', 'count', op, bound)]), want, op);
     }
     assert.equal(await matches(id, [bucket('delivery', 'served', 'count', 'eq', 0)]), true);
-    assert.equal(await matches(id, [bucket('finding', 'not-found', 'count', 'gte', 1), score('rating', 'lt', -0.5)]), false);
+    assert.equal(
+        await matches(id, [bucket('finding', 'not-found', 'count', 'gte', 1), score('rating', 'lt', -0.5)]),
+        false,
+    );
 });
 
 test('percent denominator excludes withheld and not-evaluated; 1/3 beats 33% without rounding', async () => {
@@ -172,18 +194,32 @@ test('Premium issuance, review, sampling and search use eligible universe; Free 
         assert.equal(batch.thresholds?.revision, 1, mode);
     }
 
-    const [servedBefore] = await db.select({ count: SignalStatistics_Table.count })
+    const [servedBefore] = await db
+        .select({ count: SignalStatistics_Table.count })
         .from(SignalStatistics_Table)
-        .where(and(eq(SignalStatistics_Table.signalId, first.signals[0]!.id),
-                   eq(SignalStatistics_Table.parameter, 'delivery'),
-                   eq(SignalStatistics_Table.value, 'served')));
+        .where(
+            and(
+                eq(SignalStatistics_Table.signalId, first.signals[0]!.id),
+                eq(SignalStatistics_Table.parameter, 'delivery'),
+                eq(SignalStatistics_Table.value, 'served'),
+            ),
+        );
     await setThresholds({ expectedRevision: 1, rules: [score('rating', 'lte', 0)] }, owner);
-    assert.deepEqual(await deliverPremiumSignals(firstRequest, owner), first, 'original replay survives policy revision');
-    const [servedAfter] = await db.select({ count: SignalStatistics_Table.count })
+    assert.deepEqual(
+        await deliverPremiumSignals(firstRequest, owner),
+        first,
+        'original replay survives policy revision',
+    );
+    const [servedAfter] = await db
+        .select({ count: SignalStatistics_Table.count })
         .from(SignalStatistics_Table)
-        .where(and(eq(SignalStatistics_Table.signalId, first.signals[0]!.id),
-                   eq(SignalStatistics_Table.parameter, 'delivery'),
-                   eq(SignalStatistics_Table.value, 'served')));
+        .where(
+            and(
+                eq(SignalStatistics_Table.signalId, first.signals[0]!.id),
+                eq(SignalStatistics_Table.parameter, 'delivery'),
+                eq(SignalStatistics_Table.value, 'served'),
+            ),
+        );
     assert.equal(servedBefore?.count, servedAfter?.count, 'no double-count on replay');
 
     await assert.rejects(
