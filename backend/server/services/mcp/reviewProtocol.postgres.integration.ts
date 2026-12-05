@@ -1,0 +1,271 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { after, before, test } from 'node:test';
+import express from 'express';
+import supertest from 'supertest';
+import { eq } from 'drizzle-orm';
+import { mcpApiBase, mcpApiRoutes } from '@iron-bro/api/mcp';
+import {
+    StartReviewApi_Response_Schema,
+    NextBatchApi_Response_Schema,
+    GetCurrentReviewSessionApi_Response_Schema,
+    GetPendingSignalsApi_Response_Schema,
+    ReportApi_Response_Schema,
+} from '@iron-bro/contracts/api';
+import {
+    Users_Table,
+    Signals_Table,
+    SignalSets_Table,
+    SignalSetMembers_Table,
+    Subscriptions_Table,
+    SignalDeliveries_Table,
+    ContributionRestrictions_Table,
+} from '@iron-bro/db/restricted';
+import { db, closeDatabaseConnection } from '../../lib/postgres.js';
+import {
+    startReviewRouter,
+    nextBatchRouter,
+    getCurrentReviewSessionRouter,
+    getPendingSignalsRouter,
+    closeReviewRouter,
+    getReviewSessionRouter,
+} from '../../routes/mcp/reviewSessions/reviewSessions.js';
+import { reportRouter } from '../../routes/mcp/report/report.js';
+
+if (!process.env.DATABASE_URL) throw new Error('Postgres integration tests require DATABASE_URL');
+
+let freeUser: string;
+let paidUser: string;
+let setId: string;
+
+const context = {
+    languages: [],
+    frameworks: [],
+    runtimes: [],
+    ecosystems: [],
+    tools: [],
+    agentEnvironments: [],
+};
+
+const skipped = (signalId: string) => ({
+    signalId,
+    checkStatus: 'skipped',
+    finding: 'skipped',
+    userVerdict: 'skipped',
+    fixStatus: 'skipped',
+    signalFeedback: 'not-evaluated',
+});
+
+function appFor(userId: string) {
+    const app = express();
+    app.use(express.json());
+    // Test-only verified identity injection; production authenticateMcp is
+    // separately enforced at the backend router boundary.
+    app.use(mcpApiBase, (req, _res, next) => {
+        Object.assign(req, { mcpUserId: userId });
+        next();
+    });
+    app.use(
+        mcpApiBase,
+        startReviewRouter,
+        nextBatchRouter,
+        getCurrentReviewSessionRouter,
+        getPendingSignalsRouter,
+        closeReviewRouter,
+        getReviewSessionRouter,
+        reportRouter,
+    );
+    return app;
+}
+
+before(async () => {
+    const users = await db.insert(Users_Table).values([
+        { authIssuer: 'review-first-integration', authSubject: randomUUID() },
+        { authIssuer: 'review-first-integration', authSubject: randomUUID() },
+    ]).returning({ id: Users_Table.id });
+    [freeUser, paidUser] = users.map(({ id }) => id);
+    await db.insert(Subscriptions_Table).values({
+        userId: paidUser,
+        provider: 'review-first-integration',
+        providerSubscriptionId: randomUUID(),
+        status: 'active',
+        currentPeriodEnd: new Date(Date.now() + 86_400_000),
+    });
+    const signals = await db.insert(Signals_Table).values(
+        Array.from({ length: 12 }, (_, i) => ({
+            slug: `mcp-protocol-integration-${i}-${randomUUID()}`,
+            name: `Review protocol test signal ${i}`,
+            summary: 'A narrow integration fixture for review-first issuance',
+            source: 'human' as const,
+            category: 'CDQ' as const,
+            areas: ['backend'] as const,
+            languages: ['typescript'],
+            problem: 'Verify an integration-only problem',
+            consequences: 'Test consequences',
+            detection: 'Inspect this test fixture',
+            remediation: 'No production changes required',
+            exceptions: 'Only a protocol fixture',
+            reporter: null,
+        })),
+    ).returning({ id: Signals_Table.id });
+    const [set] = await db.insert(SignalSets_Table).values({
+        slug: `mcp-protocol-${randomUUID()}`,
+        name: 'Review-first integration collection',
+        type: 'dynamic',
+    }).returning({ id: SignalSets_Table.id });
+    setId = set!.id;
+    await db.insert(SignalSetMembers_Table).values(
+        signals.map(({ id }) => ({ setId, signalId: id })),
+    );
+});
+
+after(async () => {
+    await closeDatabaseConnection();
+});
+
+test('sequential MCP start, replay, pending recovery and report gate use original request IDs', async () => {
+    const app = appFor(freeUser);
+    const request = { setId, selectionLimit: 2, batchSize: 10, idempotencyKey: randomUUID() };
+    const invalid = await supertest(app).post(mcpApiRoutes.startReview).send({ ...request, batchSize: 1 });
+    assert.equal(invalid.status, 400);
+    const created = await supertest(app).post(mcpApiRoutes.startReview).send(request);
+    assert.equal(created.status, 200, JSON.stringify(created.body));
+    const first = StartReviewApi_Response_Schema.parse(created.body);
+    assert.equal(first.mode, 'sequential');
+    assert.equal(first.signals?.length, 2);
+    assert.ok(first.requestId);
+    assert.equal(first.assignments.length, 0);
+    assert.equal(first.progress.total, 2);
+    assert.equal(first.progress.issued, 2);
+    const replay = await supertest(app).post(mcpApiRoutes.startReview).send(request);
+    assert.equal(replay.status, 200);
+    assert.equal(replay.body.requestId, first.requestId);
+    assert.equal(replay.body.reviewSessionId, first.reviewSessionId);
+
+    const summary = await supertest(app).post(mcpApiRoutes.getCurrentReviewSession).send({});
+    assert.equal(summary.status, 200);
+    assert.equal(GetCurrentReviewSessionApi_Response_Schema.parse(summary.body).review?.issued, 2);
+    assert.equal(JSON.stringify(summary.body).includes(first.requestId!), false);
+
+    const nextIntent = { reviewSessionId: first.reviewSessionId, idempotencyKey: randomUUID() };
+    const blocked = await supertest(app).post(mcpApiRoutes.nextBatch).send(nextIntent);
+    assert.equal(blocked.status, 409);
+    assert.equal(blocked.body.code, 'REPORT_REQUIRED');
+    const pending = await supertest(app).post(mcpApiRoutes.getPendingSignals).send({
+        reviewSessionId: first.reviewSessionId,
+    });
+    assert.equal(pending.status, 200);
+    const pendingBody = GetPendingSignalsApi_Response_Schema.parse(pending.body);
+    assert.equal(pendingBody.deliveries.length, 1);
+    assert.equal(pendingBody.deliveries[0]?.requestId, first.requestId);
+    assert.deepEqual(
+        pendingBody.deliveries[0]?.signals.map((signal) => signal.id),
+        first.signals?.map((signal) => signal.id),
+    );
+
+    const disclosed = await supertest(app).post(mcpApiRoutes.report).send({
+        requestId: first.requestId,
+        projectContext: context,
+        checks: first.signals!.map(({ id }) => skipped(id)),
+    });
+    assert.equal(disclosed.status, 200, JSON.stringify(disclosed.body));
+    assert.equal(ReportApi_Response_Schema.parse(disclosed.body).isReported, true);
+    const completed = await supertest(app).post(mcpApiRoutes.nextBatch).send(nextIntent);
+    assert.equal(completed.status, 200, JSON.stringify(completed.body));
+    assert.equal(NextBatchApi_Response_Schema.parse(completed.body).status, 'complete');
+    assert.deepEqual(completed.body.signals, []);
+    const now = await supertest(app).post(mcpApiRoutes.getCurrentReviewSession).send({});
+    assert.deepEqual(GetCurrentReviewSessionApi_Response_Schema.parse(now.body), { review: null });
+});
+
+test('ten agent distributed start issues nothing and assignment-scoped reads never cross an owner', async () => {
+    const app = appFor(paidUser);
+    const stranger = appFor(freeUser);
+    const request = {
+        setId, selectionLimit: 10, batchSize: 10, parallelAgents: 10, idempotencyKey: randomUUID(),
+    };
+    const created = await supertest(app).post(mcpApiRoutes.startReview).send(request);
+    assert.equal(created.status, 200, JSON.stringify(created.body));
+    const first = StartReviewApi_Response_Schema.parse(created.body);
+    assert.equal(first.mode, 'distributed');
+    assert.equal(first.assignments.length, 10);
+    assert.equal(first.progress.total, 10);
+    assert.equal(first.progress.issued, 0);
+    assert.equal(first.requestId, undefined);
+    assert.equal(first.signals, undefined);
+    assert.equal(first.progress.assignments.every((assignment) =>
+        assignment.status === 'not_started' && assignment.nextBatchAvailable), true);
+    for (const handle of first.assignments) {
+        assert.ok(handle.command.includes(first.reviewSessionId));
+        assert.ok(handle.command.includes(handle.agentAssignmentId));
+        assert.equal(handle.command.includes('Bearer '), false);
+    }
+    assert.equal(JSON.stringify(first.progress).includes('"signalId"'), false);
+    assert.equal(JSON.stringify(first.progress).includes('"requestId"'), false);
+
+    const [zero] = await db.select({ count: SignalDeliveries_Table.id }).from(SignalDeliveries_Table)
+        .where(eq(SignalDeliveries_Table.reviewSessionId, first.reviewSessionId)).limit(1);
+    assert.equal(zero, undefined, 'distributed start must not serve any check');
+    const replay = await supertest(app).post(mcpApiRoutes.startReview).send(request);
+    assert.equal(replay.status, 200);
+    assert.deepEqual(replay.body.assignments, first.assignments);
+
+    const missingScope = await supertest(app).post(mcpApiRoutes.getPendingSignals).send({
+        reviewSessionId: first.reviewSessionId,
+    });
+    assert.equal(missingScope.status, 400);
+    assert.equal(missingScope.body.code, 'ASSIGNMENT_REQUIRED');
+    const foreign = await supertest(stranger).post(mcpApiRoutes.getPendingSignals).send({
+        reviewSessionId: first.reviewSessionId,
+        agentAssignmentId: first.assignments[0]!.agentAssignmentId,
+    });
+    assert.equal(foreign.status, 404);
+
+    const assignment = first.assignments[0]!.agentAssignmentId;
+    const nextIntent = { reviewSessionId: first.reviewSessionId, agentAssignmentId: assignment,
+        idempotencyKey: randomUUID() };
+    const issued = await supertest(app).post(mcpApiRoutes.nextBatch).send(nextIntent);
+    assert.equal(issued.status, 200, JSON.stringify(issued.body));
+    const delivery = NextBatchApi_Response_Schema.parse(issued.body);
+    assert.equal(delivery.status, 'delivery');
+    assert.equal(delivery.signals.length, 1);
+    assert.ok(delivery.requestId);
+    const repeated = await supertest(app).post(mcpApiRoutes.nextBatch).send(nextIntent);
+    assert.equal(repeated.status, 200);
+    assert.equal(repeated.body.requestId, delivery.requestId);
+
+    const pending = await supertest(app).post(mcpApiRoutes.getPendingSignals).send({
+        reviewSessionId: first.reviewSessionId,
+        agentAssignmentId: assignment,
+    });
+    assert.equal(pending.status, 200);
+    const recovered = GetPendingSignalsApi_Response_Schema.parse(pending.body);
+    assert.equal(recovered.deliveries[0]?.requestId, delivery.requestId);
+    assert.equal(recovered.deliveries[0]?.signals[0]?.id, delivery.signals[0]?.id);
+    const other = await supertest(app).post(mcpApiRoutes.getPendingSignals).send({
+        reviewSessionId: first.reviewSessionId,
+        agentAssignmentId: first.assignments[1]!.agentAssignmentId,
+    });
+    assert.equal(other.status, 200);
+    assert.deepEqual(other.body.deliveries, []);
+
+    const reported = await supertest(app).post(mcpApiRoutes.report).send({
+        requestId: delivery.requestId, projectContext: context,
+        checks: [skipped(delivery.signals[0]!.id)],
+    });
+    assert.equal(reported.status, 200);
+    const terminal = await supertest(app).post(mcpApiRoutes.nextBatch).send({
+        ...nextIntent, idempotencyKey: randomUUID(),
+    });
+    assert.equal(terminal.status, 200);
+    assert.equal(terminal.body.status, 'complete');
+
+    const closed = await supertest(app).post(mcpApiRoutes.closeReview).send({
+        reviewSessionId: first.reviewSessionId, idempotencyKey: randomUUID(),
+    });
+    assert.equal(closed.status, 200, JSON.stringify(closed.body));
+    assert.equal(closed.body.review.status, 'cancelled');
+    const [penalty] = await db.select().from(ContributionRestrictions_Table)
+        .where(eq(ContributionRestrictions_Table.userId, paidUser)).limit(1);
+    assert.equal(penalty, undefined, 'unused assignments cannot impose a contribution penalty');
+});
