@@ -401,7 +401,7 @@ test('Custom Signal Thresholds stay consistent in pricing, landing, detailed use
     assert.match(detailed.approach, /20 recorded signal deliveries/);
     assert.match(detailed.approach, /meaningful/);
     assert.match(detailed.approach, /AND/);
-    assert.match(detailed.value, /not.*proof of defects/);
+    assert.match(detailed.value, /without treating historical review scores as proof of defects/);
     assert.ok(featured);
     assert.equal(featured.requiresPremium, true);
     assert.equal(featured.id, 'landing-premium-custom-signal-thresholds');
@@ -410,7 +410,7 @@ test('Custom Signal Thresholds stay consistent in pricing, landing, detailed use
     assert.ok(homePageContent.pricing.plans.free.benefits.includes('Full public signal catalog'));
     assert.ok(remainingPrivacyCase);
     assert.equal(remainingPrivacyCase.requiresPremium, true);
-    assert.ok(!homePageContent.premiumLegend.featuredIds.includes('remain-unseen'));
+    assert.ok(!new Set<string>(homePageContent.premiumLegend.featuredIds).has('remain-unseen'));
 
     assert.ok(answer);
     assert.equal(answer.category, 'premium');
