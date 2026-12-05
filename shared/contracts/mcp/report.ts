@@ -52,6 +52,9 @@ export const Report_Input_Schema = z
             .describe(
                 'Partial or complete list of issued-check results. Empty is valid for a technology-context-only call.',
             ),
+        securityAuthorizationToken: z.string().min(1).max(4096).optional().describe(
+            'Optional one-hour JWT explicitly copied by the human from the authenticated security authorization page. Never include it in URLs or persist it in project files.',
+        ),
         projectContext: McpProjectContext_Schema.required().describe(
             'REQUIRED on every report call: all six technology facets. Each must be a disclosed array or explicitly "withheld"; never infer undisclosed technology.',
         ),
@@ -80,6 +83,13 @@ export const Report_Output_Schema = z
             .int()
             .nonnegative()
             .describe('Count of issued signal checks still awaiting a report.'),
+        acceptedSignalIds: z.array(z.uuid()).optional().describe('Submitted checks accepted or already recorded; rejected checks are excluded.'),
+        securityBlocked: z.object({
+            code: z.literal('SECURITY_REPORTING_BLOCKED'),
+            requestId: z.uuid(),
+            signalIds: z.array(z.uuid()),
+            authorizationPath: z.string(),
+        }).strict().optional().describe('Identified security checks blocked without a valid scoped web-issued grant. No protected results were stored.'),
         missingProjectContext: z
             .array(McpTechnologyFacet_Schema)
             .describe('Technology facets that still need an explicit value or withheld.'),

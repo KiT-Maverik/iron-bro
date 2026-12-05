@@ -149,6 +149,8 @@ export const ReviewReport_Schema = z
         requestId: z.uuid(),
         checks: z.array(ReviewReportItem_Schema),
         projectContext: ReviewProjectContextReport_Schema,
+        /** Opaque stateless capability; never persisted in a report row. */
+        securityAuthorizationToken: z.string().min(1).max(4096).optional(),
     })
     .strict()
     .superRefine((report, context) => {
