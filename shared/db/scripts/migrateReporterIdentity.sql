@@ -33,7 +33,9 @@ DO $$ BEGIN
         ALTER TABLE reporter_profiles ADD CONSTRAINT reporter_profiles_display_name_length_valid
         CHECK (length(btrim(display_name)) BETWEEN 2 AND 64);
     END IF;
-END $$;
+END $;
+-- Mandatory PII scrubbing before any on-delete SET NULL unlink.
+\ir installReporterAttributionPrivacy.sql
 COMMIT;
 
 -- Check privately that existing profiles retained all 3 personal columns,

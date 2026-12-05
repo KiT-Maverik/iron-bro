@@ -77,6 +77,8 @@ BEGIN
         'review_sessions:review_sessions_profile_owner_before_write',
         'review_sessions:review_sessions_immutable_owner_before_update',
         'review_profiles:review_profiles_immutable_owner_before_update',
+        'signals:signals_scrub_reporter_on_unlink',
+        'signal_proposals:signal_proposals_scrub_reporter_on_unlink',
         'signal_deliveries:signal_deliveries_owner_before_write',
         'review_ci_tokens:review_ci_tokens_owner_before_write'
     ] LOOP

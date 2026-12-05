@@ -106,6 +106,25 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         );
     }
 
+    const missingAttributionGuards = await client.query<{ name: string }>(`
+        SELECT required.name FROM (VALUES
+            ('signals', 'signals_scrub_reporter_on_unlink'),
+            ('signal_proposals', 'signal_proposals_scrub_reporter_on_unlink')
+        ) AS required(table_name, name)
+        WHERE NOT EXISTS (
+            SELECT 1 FROM pg_catalog.pg_trigger tr
+            JOIN pg_catalog.pg_class tbl ON tbl.oid = tr.tgrelid
+            WHERE tbl.relnamespace = current_schema()::regnamespace
+              AND tbl.relname = required.table_name
+              AND tr.tgname = required.name
+              AND tr.tgenabled <> 'D' AND NOT tr.tgisinternal
+        )
+    `);
+    if (missingAttributionGuards.rows.length) {
+        throw new Error('Incomplete reporter attribution unlink safeguards: ' +
+            missingAttributionGuards.rows.map(({ name }) => name).join(', '));
+    }
+
     const invalidScores = await client.query<{ table_name: string; column_name: string }>(`
         WITH expected(table_name, column_name, type_name) AS (
             VALUES
