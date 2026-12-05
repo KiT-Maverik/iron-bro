@@ -1136,7 +1136,9 @@ test('exact signalId delivers only the selected published signal for Free, Premi
     assert.equal(validatedPremium.pagination.totalMatches, 1);
 
     const intent = { signalId: otherSignalId, size: 1, idempotencyKey: randomUUID() };
-    const firstReview = GetReviewSignals_Output_Schema.parse(await deliverSignals(intent, premiumOwner.id, true, 'new'));
+    const firstReview = GetReviewSignals_Output_Schema.parse(
+        await deliverSignals(intent, premiumOwner.id, true, 'new'),
+    );
     assert.deepEqual(
         firstReview.signals.map((signal) => signal.id),
         [otherSignalId],
