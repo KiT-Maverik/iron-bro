@@ -14,7 +14,7 @@ import { containsLikelyPrivateContent } from './disclosureSafety.js';
 export const ReviewReportFacet_Schema = z.union([
     // This shared facet schema is also serialized by the DB safe-schema
     // generator for review profiles. Runtime-only privacy checks belong below.
-    z.array(z.string().trim().min(1).max(128)).max(32),
+    z.array(z.string().min(1).max(128)).max(32),
     z.literal(reportDisclosureValue),
 ]);
 
@@ -34,7 +34,7 @@ export const ReviewProjectContextReport_Schema = ReviewProjectContextPatch_Schem
             const values = projectContext[key];
             if (!Array.isArray(values)) continue;
             for (const [index, name] of values.entries()) {
-                if (containsLikelyPrivateContent(name, 'technology')) {
+                if (name.trim().length === 0 || containsLikelyPrivateContent(name, 'technology')) {
                     context.addIssue({
                         code: 'custom',
                         path: [key, index],
