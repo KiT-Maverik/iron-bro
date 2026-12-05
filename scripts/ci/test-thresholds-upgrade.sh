@@ -13,8 +13,7 @@ fi
 # the integration branch, or the integration PR itself targeting develop.
 # Never run against an arbitrary branch, even with CI environment variables.
 case "${GITHUB_BASE_REF}:${GITHUB_HEAD_REF:-}" in
-  "integration/issue-121-premium-thresholds:feature/121-thresholds-foundation" | \\
-  "develop:integration/issue-121-premium-thresholds") ;;
+  "integration/issue-121-premium-thresholds:feature/121-thresholds-foundation" | "develop:integration/issue-121-premium-thresholds") ;;
   *) echo "Unexpected PR base/head for threshold upgrade smoke" >&2; exit 1 ;;
 esac
 upgrade_url='postgres://postgres:postgres@localhost:5432/iron_bro_threshold_upgrade'
