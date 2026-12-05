@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { ContributionRestrictions_Table, ReviewSessions_Table, Subscriptions_Table, Users_Table } from '@iron-bro/db/restricted';
-import { db, closeDatabaseConnection } from '../../lib/postgres.js';
+import { db, postgres, closeDatabaseConnection } from '../../lib/postgres.js';
 import {
     applyAcceptedReportContribution,
     applyAcceptedRepeatedCloseContribution,
@@ -235,6 +235,24 @@ test('first close warning is non-mutating; accepted repeated close restricts exa
  * Deterministic ordering of real PostgreSQL row locks: the admission callback
  * and restriction upsert cannot both proceed before the holder commits.
  */
+/** Observe actual PostgreSQL lock waiting instead of relying on timing sleeps. */
+async function waitForBlockedBackend(pid: number): Promise<void> {
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+        const { rows } = await postgres.pool.query<{ blocked: boolean }>(
+            "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE pid = $1 AND wait_event_type = 'Lock') AS blocked",
+            [pid],
+        );
+        if (rows[0]?.blocked) return;
+        await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    throw new Error(`Backend ${pid} did not block on PostgreSQL owner-row lock`);
+}
+
+async function postgresBackendPid(tx: Parameters<Parameters<typeof db.transaction>[0]>[0]): Promise<number> {
+    const result = await tx.execute(sql`SELECT pg_backend_pid() AS pid`);
+    return (result.rows[0] as { pid: number }).pid;
+}
+
 test('concurrent restriction wins: distributed admission waits and is denied', async () => {
     let unblockWriter!: () => void;
     let writerLocked!: () => void;
@@ -248,15 +266,21 @@ test('concurrent restriction wins: distributed admission waits and is denied', a
     });
     await writerAcquired;
     let didCreate = false;
-    const admitted = withContributionCapability(restrictionFirstUser, 'review:create-distributed', async (tx) => {
+    let notifyWaiter!: (pid: number) => void;
+    const waiterPid = new Promise<number>((resolve) => { notifyWaiter = resolve; });
+    const admitted = db.transaction(async (tx) => {
+        notifyWaiter(await postgresBackendPid(tx));
+        await requireContributionCapability(tx, restrictionFirstUser, 'review:create-distributed');
         didCreate = true;
         await tx.insert(ReviewSessions_Table).values({ userId: restrictionFirstUser });
     });
-    // Admission must wait for accepted restriction transaction, not authorize
-    // from a stale free-standing entitlement read while the writer is in flight.
-    await new Promise((resolve) => setTimeout(resolve, 40));
-    assert.equal(didCreate, false, 'admission callback must not run before writer commits');
-    unblockWriter();
+    // This must observe the actual waiting row-lock in a second DB connection.
+    try {
+        await waitForBlockedBackend(await waiterPid);
+        assert.equal(didCreate, false, 'admission must wait for restriction transaction');
+    } finally {
+        unblockWriter();
+    }
     await writer;
     await assert.rejects(
         admitted,
@@ -284,12 +308,18 @@ test('concurrent admission wins: distributed creation commits before restriction
     });
     await admissionAcquired;
     let writerCommitted = false;
+    let notifyWriter!: (pid: number) => void;
+    const writerPid = new Promise<number>((resolve) => { notifyWriter = resolve; });
     const writer = db.transaction(async (tx) => {
+        notifyWriter(await postgresBackendPid(tx));
         await imposeAcceptedContributionRestriction(tx, admissionFirstUser, new Date());
     }).then(() => { writerCommitted = true; });
-    await new Promise((resolve) => setTimeout(resolve, 40));
-    assert.equal(writerCommitted, false, 'restriction must wait for admitted session commit');
-    finishAdmission();
+    try {
+        await waitForBlockedBackend(await writerPid);
+        assert.equal(writerCommitted, false, 'restriction must wait for admitted session commit');
+    } finally {
+        finishAdmission();
+    }
     const sessionId = await created;
     await writer;
     assert.equal(writerCommitted, true);
