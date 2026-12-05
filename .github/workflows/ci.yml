@@ -157,6 +157,12 @@ jobs:
             - name: Verify real-DB review lifecycle, concurrency and entitlements
               run: npm run -w @iron-bro/server test:postgres
 
+            - name: Smoke-test populated contribution restriction upgrade
+              if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-c-contribution-entitlement-policy'
+              run: bash scripts/ci/test-contribution-upgrade.sh
+
+            - name: Smoke-test additive threshold migration from populated legacy database
+
             - name: Smoke-test additive threshold migration from populated legacy database
               if: contains(github.event.pull_request.body, '<!-- ci:threshold-migration-smoke -->')
               run: bash scripts/ci/test-thresholds-upgrade.sh
