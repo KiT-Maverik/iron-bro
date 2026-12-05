@@ -13,9 +13,11 @@ import type { PublicReviewSummary_Output } from '@iron-bro/contracts/api';
 import type { GetReviewSession_Input, CompleteReviewSession_Input } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
-import { getContributionEntitlementInTransaction, applyAcceptedRepeatedCloseContribution } from '../contribution/contribution.service.js';
+import {
+    getContributionEntitlementInTransaction,
+    applyAcceptedRepeatedCloseContribution,
+} from '../contribution/contribution.service.js';
 import { decideLifecycleWarning, fingerprint } from './reviewLifecycleIntent.service.js';
-
 
 type ReviewRecord = typeof ReviewSessions_Table.$inferSelect;
 type Metrics = ReturnType<typeof calculateReviewMetrics>;
@@ -127,24 +129,37 @@ export async function autoCompleteFrozenReview(
     tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
     reviewSessionId: string,
 ): Promise<boolean> {
-    const [session] = await tx.select().from(ReviewSessions_Table)
-        .where(eq(ReviewSessions_Table.id, reviewSessionId)).limit(1);
+    const [session] = await tx
+        .select()
+        .from(ReviewSessions_Table)
+        .where(eq(ReviewSessions_Table.id, reviewSessionId))
+        .limit(1);
     if (!session || session.status !== 'open' || !session.selectionSnapshot) return false;
-    const assignments = await tx.select({
-        nextPosition: ReviewAgentAssignments_Table.nextPosition,
-        endPosition: ReviewAgentAssignments_Table.endPosition,
-    }).from(ReviewAgentAssignments_Table)
+    const assignments = await tx
+        .select({
+            nextPosition: ReviewAgentAssignments_Table.nextPosition,
+            endPosition: ReviewAgentAssignments_Table.endPosition,
+        })
+        .from(ReviewAgentAssignments_Table)
         .where(eq(ReviewAgentAssignments_Table.reviewSessionId, reviewSessionId));
     const exhausted = assignments.length
-        ? assignments.every(a => a.nextPosition === a.endPosition)
+        ? assignments.every((a) => a.nextPosition === a.endPosition)
         : session.nextPosition === session.selectionCount;
     if (!exhausted) return false;
-    const [outstanding] = await tx.select({id: SignalDeliveries_Table.id})
+    const [outstanding] = await tx
+        .select({ id: SignalDeliveries_Table.id })
         .from(SignalDeliveries_Table)
-        .where(and(eq(SignalDeliveries_Table.reviewSessionId, reviewSessionId),
-                   eq(SignalDeliveries_Table.isReported, false))).limit(1);
+        .where(
+            and(
+                eq(SignalDeliveries_Table.reviewSessionId, reviewSessionId),
+                eq(SignalDeliveries_Table.isReported, false),
+            ),
+        )
+        .limit(1);
     if (outstanding) return false;
-    await tx.update(ReviewSessions_Table).set({status: 'completed', completedAt: new Date()})
+    await tx
+        .update(ReviewSessions_Table)
+        .set({ status: 'completed', completedAt: new Date() })
         .where(and(eq(ReviewSessions_Table.id, reviewSessionId), eq(ReviewSessions_Table.status, 'open')));
     return true;
 }
@@ -248,7 +263,6 @@ export async function completeReviewSession(
     });
 }
 
-
 /**
  * Intent-scoped, owner-authorized early close. The first deliberate attempt
  * with issued unreported work only records a WARNING. A different UUID intent
@@ -265,91 +279,141 @@ export async function closeReviewSession(
 ): Promise<GetReviewSession_Output> {
     // Read-only replay before the session-state check: a transport retry of
     // the first warning cannot be treated as consent, even after later closure.
-    const [replay] = await db.select().from(ReviewLifecycleIntents_Table).where(and(
-        eq(ReviewLifecycleIntents_Table.userId, userId),
-        eq(ReviewLifecycleIntents_Table.idempotencyKey, idempotencyKey),
-    )).limit(1);
+    const [replay] = await db
+        .select()
+        .from(ReviewLifecycleIntents_Table)
+        .where(
+            and(
+                eq(ReviewLifecycleIntents_Table.userId, userId),
+                eq(ReviewLifecycleIntents_Table.idempotencyKey, idempotencyKey),
+            ),
+        )
+        .limit(1);
     if (replay) {
-        if (replay.kind !== 'early-close' || replay.reviewSessionId !== reviewSessionId ||
-            replay.payloadFingerprint !== fingerprint({ reviewSessionId }))
-            throw new McpHttpError(409, 'IDEMPOTENCY_KEY_REUSED',
-                'The idempotencyKey belongs to another lifecycle intent');
+        if (
+            replay.kind !== 'early-close' ||
+            replay.reviewSessionId !== reviewSessionId ||
+            replay.payloadFingerprint !== fingerprint({ reviewSessionId })
+        )
+            throw new McpHttpError(
+                409,
+                'IDEMPOTENCY_KEY_REUSED',
+                'The idempotencyKey belongs to another lifecycle intent',
+            );
         if (replay.state === 'warned')
-            throw new McpHttpError(409, 'CLOSE_WARNING',
+            throw new McpHttpError(
+                409,
+                'CLOSE_WARNING',
                 'Transport replay of the original warning, NOT human consent to close early. Report outstanding issued checks or use a NEW intentional close request after asking the owner.',
-                { reviewSessionId, pendingDeliveries: replay.affectedCount });
+                { reviewSessionId, pendingDeliveries: replay.affectedCount },
+            );
     }
-    const result = await db.transaction(async tx => {
-        // Lock owner BEFORE review/session to keep C policy lock ordering stable.
-        await getContributionEntitlementInTransaction(tx, userId);
-        const [row] = await tx.select().from(ReviewSessions_Table)
-            .where(and(eq(ReviewSessions_Table.id, reviewSessionId), eq(ReviewSessions_Table.userId, userId)))
-            .for('update').limit(1);
-        if (!row) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
-        if (row.status !== 'open')
-            return { review: summary(row, await loadMetrics(tx, row.id)) };
-        const incomplete = await tx.select({
-            requestId: SignalDeliveries_Table.id,
-        }).from(SignalDeliveries_Table).where(and(
-            eq(SignalDeliveries_Table.reviewSessionId, row.id),
-            eq(SignalDeliveries_Table.isReported, false),
-        ));
-        if (!incomplete.length) {
-            // A clean EARLY close with unissued frozen positions is not a
-            // completed-review certification. All delivered reports remain valid.
-            const assignments = await tx.select({
-                nextPosition: ReviewAgentAssignments_Table.nextPosition,
-                endPosition: ReviewAgentAssignments_Table.endPosition,
-            }).from(ReviewAgentAssignments_Table)
-                .where(eq(ReviewAgentAssignments_Table.reviewSessionId, row.id));
-            const exhausted = row.selectionSnapshot
-                ? assignments.length
-                    ? assignments.every(a => a.nextPosition === a.endPosition)
-                    : row.nextPosition === row.selectionCount
-                : true;
-            const [closed] = await tx.update(ReviewSessions_Table).set({
-                status: exhausted ? 'completed' : 'cancelled',
-                completedAt: exhausted ? new Date() : null,
-            }).where(eq(ReviewSessions_Table.id, row.id)).returning();
+    const result = await db.transaction(
+        async (tx) => {
+            // Lock owner BEFORE review/session to keep C policy lock ordering stable.
+            await getContributionEntitlementInTransaction(tx, userId);
+            const [row] = await tx
+                .select()
+                .from(ReviewSessions_Table)
+                .where(and(eq(ReviewSessions_Table.id, reviewSessionId), eq(ReviewSessions_Table.userId, userId)))
+                .for('update')
+                .limit(1);
+            if (!row) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
+            if (row.status !== 'open') return { review: summary(row, await loadMetrics(tx, row.id)) };
+            const incomplete = await tx
+                .select({
+                    requestId: SignalDeliveries_Table.id,
+                })
+                .from(SignalDeliveries_Table)
+                .where(
+                    and(
+                        eq(SignalDeliveries_Table.reviewSessionId, row.id),
+                        eq(SignalDeliveries_Table.isReported, false),
+                    ),
+                );
+            if (!incomplete.length) {
+                // A clean EARLY close with unissued frozen positions is not a
+                // completed-review certification. All delivered reports remain valid.
+                const assignments = await tx
+                    .select({
+                        nextPosition: ReviewAgentAssignments_Table.nextPosition,
+                        endPosition: ReviewAgentAssignments_Table.endPosition,
+                    })
+                    .from(ReviewAgentAssignments_Table)
+                    .where(eq(ReviewAgentAssignments_Table.reviewSessionId, row.id));
+                const exhausted = row.selectionSnapshot
+                    ? assignments.length
+                        ? assignments.every((a) => a.nextPosition === a.endPosition)
+                        : row.nextPosition === row.selectionCount
+                    : true;
+                const [closed] = await tx
+                    .update(ReviewSessions_Table)
+                    .set({
+                        status: exhausted ? 'completed' : 'cancelled',
+                        completedAt: exhausted ? new Date() : null,
+                    })
+                    .where(eq(ReviewSessions_Table.id, row.id))
+                    .returning();
+                return { review: summary(closed!, await loadMetrics(tx, row.id)) };
+            }
+            const requestIds = incomplete.map((d) => d.requestId).sort();
+            const pending = await tx
+                .select({
+                    requestId: SignalDeliveries_Table.id,
+                    signalId: ReviewChecks_Table.signalId,
+                })
+                .from(ReviewChecks_Table)
+                .innerJoin(SignalDeliveries_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
+                .where(
+                    and(
+                        eq(SignalDeliveries_Table.reviewSessionId, row.id),
+                        eq(ReviewChecks_Table.checkStatus, 'served'),
+                    ),
+                );
+            const signalIds = [...new Set(pending.map((p) => p.signalId))].sort();
+            const scopeFingerprint = fingerprint({ requestIds, signalIds });
+            const decision = await decideLifecycleWarning(tx, {
+                userId,
+                idempotencyKey,
+                reviewSessionId: row.id,
+                kind: 'early-close',
+                payloadFingerprint: fingerprint({ reviewSessionId: row.id }),
+                scopeFingerprint,
+                affectedCount: incomplete.length,
+            });
+            if (decision === 'warn' || decision === 'replay-warning') {
+                return {
+                    warning: {
+                        reviewSessionId: row.id,
+                        pendingDeliveries: requestIds,
+                        signalIds,
+                        pendingChecks: pending.length,
+                    },
+                };
+            }
+            if (decision === 'accept') {
+                const acceptedAt = new Date();
+                await applyAcceptedRepeatedCloseContribution(tx, userId, acceptedAt);
+            }
+            const [closed] = await tx
+                .update(ReviewSessions_Table)
+                .set({
+                    status: 'cancelled',
+                    completedAt: null,
+                })
+                .where(eq(ReviewSessions_Table.id, row.id))
+                .returning();
             return { review: summary(closed!, await loadMetrics(tx, row.id)) };
-        }
-        const requestIds = incomplete.map(d => d.requestId).sort();
-        const pending = await tx.select({
-            requestId: SignalDeliveries_Table.id,
-            signalId: ReviewChecks_Table.signalId,
-        }).from(ReviewChecks_Table)
-            .innerJoin(SignalDeliveries_Table,
-                eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
-            .where(and(eq(SignalDeliveries_Table.reviewSessionId, row.id),
-                       eq(ReviewChecks_Table.checkStatus, 'served')));
-        const signalIds = [...new Set(pending.map(p => p.signalId))].sort();
-        const scopeFingerprint = fingerprint({ requestIds, signalIds });
-        const decision = await decideLifecycleWarning(tx, {
-            userId,
-            idempotencyKey,
-            reviewSessionId: row.id,
-            kind: 'early-close',
-            payloadFingerprint: fingerprint({ reviewSessionId: row.id }),
-            scopeFingerprint,
-            affectedCount: incomplete.length,
-        });
-        if (decision === 'warn' || decision === 'replay-warning') {
-            return { warning: { reviewSessionId: row.id, pendingDeliveries: requestIds,
-                signalIds, pendingChecks: pending.length } };
-        }
-        if (decision === 'accept') {
-            const acceptedAt = new Date();
-            await applyAcceptedRepeatedCloseContribution(tx, userId, acceptedAt);
-        }
-        const [closed] = await tx.update(ReviewSessions_Table).set({
-            status: 'cancelled', completedAt: null,
-        }).where(eq(ReviewSessions_Table.id, row.id)).returning();
-        return { review: summary(closed!, await loadMetrics(tx, row.id)) };
-    }, { isolationLevel: 'read committed' });
+        },
+        { isolationLevel: 'read committed' },
+    );
     if ('warning' in result) {
-        throw new McpHttpError(409, 'CLOSE_WARNING',
+        throw new McpHttpError(
+            409,
+            'CLOSE_WARNING',
             "Don't do it, bro. Reporting outstanding issued checks avoids a 24-hour loss of The High Ground. Ask your meatbag before repeating close_review with a NEW intent key; no forceClose flag.",
-            result.warning);
+            result.warning,
+        );
     }
     return result as GetReviewSession_Output;
 }

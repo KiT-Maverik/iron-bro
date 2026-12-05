@@ -440,12 +440,14 @@ export async function issueFrozenReviewBatch(
                     .limit(1);
                 if (!session) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
                 if (session.status !== 'open')
-                    throw new McpHttpError(409,
+                    throw new McpHttpError(
+                        409,
                         session.status === 'completed' ? 'REVIEW_COMPLETED' : 'REVIEW_CLOSED',
                         session.status === 'completed'
                             ? 'This review is completed; no further signals will be issued'
                             : 'This review was closed; start a new review to continue',
-                        { reviewSessionId: session.id, status: session.status });
+                        { reviewSessionId: session.id, status: session.status },
+                    );
                 if (!session.selectionSnapshot)
                     throw new McpHttpError(409, 'REVIEW_NOT_FROZEN', 'This review predates frozen selection');
                 if (session.createdTier === 'premium') await requirePremium(tx, userId);
@@ -490,20 +492,36 @@ export async function issueFrozenReviewBatch(
                     )
                     .limit(1);
                 if (pendingReviewDelivery) {
-                    const unresolved = await tx.select({ signalId: ReviewChecks_Table.signalId })
+                    const unresolved = await tx
+                        .select({ signalId: ReviewChecks_Table.signalId })
                         .from(ReviewChecks_Table)
-                        .where(and(eq(ReviewChecks_Table.signalDeliveryId, pendingReviewDelivery.id),
-                                   eq(ReviewChecks_Table.checkStatus, 'served')));
-                    const [pendingContext] = await tx.select({ projectContext: SignalDeliveries_Table.projectContext })
-                        .from(SignalDeliveries_Table).where(eq(SignalDeliveries_Table.id, pendingReviewDelivery.id));
+                        .where(
+                            and(
+                                eq(ReviewChecks_Table.signalDeliveryId, pendingReviewDelivery.id),
+                                eq(ReviewChecks_Table.checkStatus, 'served'),
+                            ),
+                        );
+                    const [pendingContext] = await tx
+                        .select({ projectContext: SignalDeliveries_Table.projectContext })
+                        .from(SignalDeliveries_Table)
+                        .where(eq(SignalDeliveries_Table.id, pendingReviewDelivery.id));
                     throw new McpHttpError(
-                        409, 'REPORT_REQUIRED',
+                        409,
+                        'REPORT_REQUIRED',
                         `Report the previous delivery ${pendingReviewDelivery.id} before requesting the next batch`,
-                        { requestId: pendingReviewDelivery.id,
-                          outstandingCount: unresolved.length,
-                          signalIds: unresolved.map(c => c.signalId),
-                          missingProjectContext: ['languages','frameworks','runtimes','ecosystems','tools','agentEnvironments']
-                            .filter(k => !(k in (pendingContext?.projectContext ?? {}))) },
+                        {
+                            requestId: pendingReviewDelivery.id,
+                            outstandingCount: unresolved.length,
+                            signalIds: unresolved.map((c) => c.signalId),
+                            missingProjectContext: [
+                                'languages',
+                                'frameworks',
+                                'runtimes',
+                                'ecosystems',
+                                'tools',
+                                'agentEnvironments',
+                            ].filter((k) => !(k in (pendingContext?.projectContext ?? {}))),
+                        },
                     );
                 }
                 if (session.createdTier === 'free' && !assignment) {
@@ -525,10 +543,14 @@ export async function issueFrozenReviewBatch(
                 const start = assignment ? assignment.nextPosition : session.nextPosition;
                 const rangeEnd = assignment ? assignment.endPosition : session.selectionCount;
                 if (start >= rangeEnd)
-                    throw new McpHttpError(409, assignment ? 'ASSIGNMENT_COMPLETE' : 'REVIEW_EXHAUSTED',
-                        assignment ? 'This assignment has finished issuing all frozen checks; other assignments may still be active'
-                                   : 'All frozen checks have been issued; report the final delivery to complete the review',
-                        { reviewSessionId: session.id, status: 'issued', agentAssignmentId: assignment?.id ?? null });
+                    throw new McpHttpError(
+                        409,
+                        assignment ? 'ASSIGNMENT_COMPLETE' : 'REVIEW_EXHAUSTED',
+                        assignment
+                            ? 'This assignment has finished issuing all frozen checks; other assignments may still be active'
+                            : 'All frozen checks have been issued; report the final delivery to complete the review',
+                        { reviewSessionId: session.id, status: 'issued', agentAssignmentId: assignment?.id ?? null },
+                    );
                 const end = Math.min(start + session.batchSize, rangeEnd);
                 const rows = await tx
                     .select({
