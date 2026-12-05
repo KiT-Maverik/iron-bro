@@ -51,6 +51,11 @@ export const ThresholdPolicy_Schema = z
         rules: z.array(ThresholdRule_Schema).max(64).describe('Exact persisted AND rules; [] clears all restrictions.'),
     })
     .strict();
+/** Attached only to verified Premium selections. Optional on wire for legacy receipts. */
+export const AppliedThresholds_Schema = ThresholdPolicy_Schema.safeExtend({
+    applied: z.boolean().describe('True when nonempty saved AND rules restricted the eligible signal universe.'),
+}).strict();
+
 export const GetThresholds_Output_Schema = ThresholdPolicy_Schema.describe(
     'Owner-visible saved rules even after Premium expiry; no per-signal statistics or private reports.',
 );
@@ -125,6 +130,7 @@ export const SetThresholds_Validation_Schema = SetThresholds_Input_Schema.superR
     });
 });
 export type ThresholdRule = z.output<typeof ThresholdRule_Schema>;
+export type AppliedThresholds = z.output<typeof AppliedThresholds_Schema>;
 export type GetThresholds_Input = z.input<typeof GetThresholds_Input_Schema>;
 export type GetThresholds_Output = z.output<typeof GetThresholds_Output_Schema>;
 export type SetThresholds_Input = z.input<typeof SetThresholds_Input_Schema>;

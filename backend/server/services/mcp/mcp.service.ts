@@ -4,6 +4,7 @@ import { supportingPublicationsProjection } from '../signals/supportingPublicati
 import { sampleSignals, type SamplingMode } from './sampleSignals.js';
 import { issuanceFingerprint, parseReplayResponse } from './issuanceIdempotency.js';
 import { buildSignalPredicates } from './signalPredicates.js';
+import { readPremiumThresholds, buildThresholdPredicates } from './thresholdSelection.js';
 import {
     createReportRequiredError,
     ReviewChecks_Table,
@@ -48,7 +49,7 @@ import {
     matchesReportedAnswer,
 } from './report-statistics.js';
 import { lockReportedScoreRows, updateReportedScores } from './signalScoring.service.js';
-import { createSignalPage, readSignalCursor } from './signalCursor.js';
+import { createSignalPage, readSignalCursor, validateSignalCursorSyntax } from './signalCursor.js';
 import { resolveSignalFilters, type ReviewProfileFilters } from './resolveSignalFilters.js';
 import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.service.js';
 import { recordReviewIssuance, recordReviewReport } from './reviewSessionStatistics.service.js';
@@ -185,7 +186,8 @@ async function issueSignals(
     }
     // Standalone legacy requests keep cursor validation before DB access.
     const standalone = input.reviewProfileId ? null : resolveSignalFilters(input);
-    const standaloneAfter = standalone ? readSignalCursor(standalone.effective) : null;
+    validateSignalCursorSyntax(input.cursor);
+    const standaloneAfter = standalone && !isPremium ? readSignalCursor(standalone.effective) : null;
     // Advisory lock serializes same-key races; the DB uniqueness index also enforces the invariant.
     const { idempotencyKey: suppliedKey, ...queryIntent } = input;
     const idempotencyKey = suppliedKey.toLowerCase();
@@ -366,12 +368,6 @@ async function issueSignals(
                 'Choose signalId, category, area, setId or an authorized profile with stack filters',
             );
         }
-        const cursorFilters = {
-            ...effective,
-            ...(savedProfile ? { profileFingerprint: `${savedProfile.id}:${savedProfile.revision}` } : {}),
-        };
-        const after = savedProfile ? readSignalCursor(cursorFilters) : standaloneAfter;
-
         let privateSetId: string | null = null;
         if (effective.setId) {
             const [curated] = await tx
@@ -397,7 +393,19 @@ async function issueSignals(
                 privateSetId = owned.id;
             }
         }
-        const predicates = buildSignalPredicates(effective, privateSetId);
+        // Read the owner policy once, after entitlement and private-set checks.
+        // Idempotent replays have already returned, so revisions do not affect receipts.
+        const thresholds = isPremium ? await readPremiumThresholds(tx as unknown as typeof db, userId) : undefined;
+        const cursorFilters = {
+            ...effective,
+            ...(savedProfile ? { profileFingerprint: `${savedProfile.id}:${savedProfile.revision}` } : {}),
+            ...(thresholds ? { thresholdPolicyFingerprint: `${userId}:${thresholds.revision}` } : {}),
+        };
+        const after = isPremium || savedProfile ? readSignalCursor(cursorFilters) : standaloneAfter;
+        const predicates = [
+            ...buildSignalPredicates(effective, privateSetId),
+            ...buildThresholdPredicates(thresholds?.rules ?? []),
+        ];
         // Exact matching count ignores the cursor. It is a live count, not a frozen catalog snapshot.
         const [totals] = await tx
             .select({ totalMatches: count() })
@@ -447,10 +455,12 @@ async function issueSignals(
                 })
                 .from(ReviewChecks_Table)
                 .innerJoin(SignalDeliveries_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
+                .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
                 .where(
                     and(
                         eq(SignalDeliveries_Table.userId, userId),
                         ...(savedProfile ? [eq(SignalDeliveries_Table.reviewProfileId, savedProfile.id)] : []),
+                        ...predicates,
                     ),
                 );
             const issued = logicalReview
@@ -461,7 +471,8 @@ async function issueSignals(
                           SignalDeliveries_Table,
                           eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id),
                       )
-                      .where(eq(SignalDeliveries_Table.reviewSessionId, logicalReview.id))
+                      .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
+                      .where(and(eq(SignalDeliveries_Table.reviewSessionId, logicalReview.id), ...predicates))
                 : [];
             const requestedMode = sampling.mode ?? storedConfig?.defaultMode ?? 'random';
             samplingMetadata = sampleSignals(
@@ -526,6 +537,7 @@ async function issueSignals(
                 selectionSnapshot: {
                     filters: effective,
                     profileRevision: savedProfile?.revision ?? null,
+                    thresholdPolicyRevision: thresholds?.revision ?? null,
                     ...(samplingMetadata ? { sampling: samplingMetadata } : {}),
                 },
             })
@@ -568,6 +580,7 @@ async function issueSignals(
         // Carry the correlated contract tag through both fresh issuance and persisted replay.
         const outbound = createDeliveryResult(kind, common, {
             isPremium,
+            thresholds,
             reviewSessionId: logicalReview?.id,
             sharePath,
             ...(samplingMetadata
