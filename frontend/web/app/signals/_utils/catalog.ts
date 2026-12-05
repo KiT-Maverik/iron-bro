@@ -6,7 +6,7 @@ import {
     DEFAULT_PAGE_SIZE,
     catalogFacetKeys,
 } from '@iron-bro/contracts/api';
-import type { CatalogFacetKey, ListSignals_Input, PaginationPageSize } from '@iron-bro/contracts/api';
+import type { CatalogFacetKey, CatalogSortBy, ListSignals_Input, PaginationPageSize } from '@iron-bro/contracts/api';
 import { validCategory, validArea } from './categories';
 
 /** Keep the initial server prefetch in lockstep with the client catalog pagination. */
@@ -51,12 +51,16 @@ export function resolveCatalogFilters(params: CatalogSearchParams): CatalogFilte
             facets[key] = value.trim();
         }
     }
+    const sortByCandidate = ListSignals_Input_Schema.shape.sortBy.safeParse(params.sortBy);
+    const sortBy: CatalogSortBy | undefined =
+        typeof params.sortBy === 'string' && sortByCandidate.success ? sortByCandidate.data : undefined;
     return {
         // An explicit category=all prevents the implicit AIE fallback.
         ...(category ? { category } : params.category === 'all' || setId || area ? {} : { category: 'AIE' as const }),
         ...(area ? { area } : {}),
         ...(setId ? { setId } : {}),
         ...facets,
+        ...(sortBy ? { sortBy, ...(params.sortOrder === 'desc' ? { sortOrder: 'desc' as const } : {}) } : {}),
     };
 }
 
@@ -74,6 +78,10 @@ export function catalogSearchQuery(
     for (const key of catalogFacetKeys) {
         if (filters[key]) query.set(key, filters[key]);
     }
+    if (filters.sortBy) {
+        query.set('sortBy', filters.sortBy);
+        if (filters.sortOrder === 'desc') query.set('sortOrder', 'desc');
+    }
     if (pagination) {
         query.set('page', String(pagination.page));
         query.set('pageSize', String(pagination.pageSize));
@@ -83,7 +91,9 @@ export function catalogSearchQuery(
 
 /** A default AIE category is an actual constraint: Clear removes it as well. */
 export function hasActiveCatalogFilters(filters: CatalogFilters): boolean {
-    return Boolean(filters.category || filters.area || filters.setId || catalogFacetKeys.some((key) => filters[key]));
+    return Boolean(
+        filters.category || filters.area || filters.setId || filters.sortBy || catalogFacetKeys.some((key) => filters[key]),
+    );
 }
 
 /** Any selected category (including the initial AIE category) is an active, clearable filter. */
@@ -94,10 +104,25 @@ export function hasClearableCatalogFilters(draft: CatalogFilters, applied: Catal
 /** Editing a filter is local form state. Navigation happens only when applying. */
 export function updateCatalogDraftFilter(
     draft: CatalogFilters,
-    key: 'category' | 'area' | CatalogFacetKey,
+    key: 'category' | 'area' | 'sortBy' | 'sortOrder' | CatalogFacetKey,
     value: string,
 ): CatalogFilters {
     const next = { ...draft };
+    if (key === 'sortBy') {
+        if (value === 'all') {
+            delete next.sortBy;
+            delete next.sortOrder;
+        } else if (ListSignals_Input_Schema.shape.sortBy.safeParse(value).success) {
+            next.sortBy = value as CatalogSortBy;
+        }
+        return next;
+    }
+    if (key === 'sortOrder') {
+        if (!next.sortBy) return next;
+        if (value === 'asc') delete next.sortOrder;
+        else if (value === 'desc') next.sortOrder = 'desc';
+        return next;
+    }
     if (value === 'all') {
         delete next[key];
     } else if (key === 'category') {
