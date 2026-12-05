@@ -66,7 +66,6 @@ const withheldCheck = (signalId: string) => ({
     finding: 'withheld' as const,
     userVerdict: 'withheld' as const,
     fixStatus: 'withheld' as const,
-    userNote: 'withheld',
     signalFeedback: 'withheld' as const,
 });
 const withheldContext = {
@@ -87,7 +86,6 @@ const reportBatch = (
             requestId: receipt.requestId,
             checks: signalIds.map(withheldCheck),
             projectContext: withheldContext,
-            company: 'withheld',
         },
         userId,
     );

@@ -31,6 +31,19 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         throw new Error(`Incomplete Iron Bro database: missing Drizzle tables: ${missing.join(', ')}`);
     }
 
+    const legacyCompany = await client.query<{ exists: boolean }>(`
+        SELECT EXISTS (
+            SELECT 1 FROM pg_catalog.pg_attribute a
+            JOIN pg_catalog.pg_class t ON t.oid = a.attrelid
+            WHERE t.relnamespace = current_schema()::regnamespace
+              AND t.relname = 'signal_deliveries' AND a.attname = 'company'
+              AND a.attnum > 0 AND NOT a.attisdropped
+        ) AS exists
+    `);
+    if (legacyCompany.rows[0]?.exists) {
+        throw new Error('Legacy company column is not allowed; apply migrateReportDataMinimization.sql');
+    }
+
     const signalSetType = await client.query<{ valid_column: boolean; valid_check: boolean }>(`
         SELECT
             EXISTS (
