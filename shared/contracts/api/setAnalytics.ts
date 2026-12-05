@@ -8,7 +8,6 @@ export const SignalSetStatistics_Schema = z
         setDeliveries: z.number().int().nonnegative(),
         /** Aggregated lifetime performance of all signals belonging to the set. */
         memberPerformance: SignalStatistics_Schema,
-        setPageRequests: z.number().int().nonnegative().nullable(),
         issuedChecks: z.number().int().nonnegative(),
         checked: z.number().int().nonnegative().nullable(),
         suspected: z.number().int().nonnegative().nullable(),

@@ -168,7 +168,7 @@ test(
     {
         skip: !connectionString,
     },
-    async () => {
+    async (t) => {
         const client = new pg.Client({ connectionString });
         const tempSchema = 'catalog_import_test_' + randomUUID().replaceAll('-', '');
         await client.connect();
@@ -749,6 +749,116 @@ test(
             assert.equal(typeOnly.totalCount, 7, 'set type filtering includes empty and mismatching sets');
             assert.equal((await listAllSignalSets({ type: 'dynamic' }, db)).sets.length, 7);
             assert.equal((await listSignalSets({ type: 'book', limit: 4 }, db)).totalCount, 21);
+
+            // Verify the production set analytics SQL against the isolated fresh PostgreSQL schema.
+            // Page reads must not affect deliveries; one issuance can contain multiple checks.
+            await t.test('set analytics counts MCP issuances, aggregates member buckets and suppresses private data', async () => {
+                const { listPublishedSignals } = await import('../backend/server/services/signals/signal.service.js');
+                const { getPublicSignalSetStatistics } =
+                    await import('../backend/server/services/sets/setAnalytics.service.js');
+                const setId = fixtures[1]!.id;
+                await db.insert(schema.SignalSetMembers_Table).values({ setId, signalId: universal });
+                const catalog = await listPublishedSignals({ setId, limit: 4 }, db);
+                assert.equal(catalog.totalCount, 2);
+                const pageCounts = await db
+                    .select()
+                    .from(schema.SignalSetStatistics_Table)
+                    .where(eq(schema.SignalSetStatistics_Table.setId, setId));
+                assert.equal(pageCounts.length, 0, 'browsing must never increment the legacy set delivery counter');
+
+                // Each raw member bucket is below five, but the aggregate crosses the privacy gate.
+                await db.insert(schema.SignalStatistics_Table).values([
+                    { signalId: matching, parameter: 'delivery', value: 'served', count: 4 },
+                    { signalId: universal, parameter: 'delivery', value: 'served', count: 5 },
+                    { signalId: matching, parameter: 'finding', value: 'suspected', count: 3 },
+                    { signalId: universal, parameter: 'finding', value: 'suspected', count: 4 },
+                    { signalId: matching, parameter: 'userVerdict', value: 'confirmed', count: 2 },
+                    { signalId: universal, parameter: 'userVerdict', value: 'confirmed', count: 2 },
+                ]);
+                const [owner] = await db
+                    .insert(schema.Users_Table)
+                    .values({ authIssuer: 'set-analytics-integration', authSubject: randomUUID() })
+                    .returning({ id: schema.Users_Table.id });
+                assert.ok(owner);
+                const issue = async (selectedSetId: string) => {
+                    const [row] = await db
+                        .insert(schema.SignalDeliveries_Table)
+                        .values({
+                            userId: owner.id,
+                            signalSetId: selectedSetId,
+                            idempotencyKey: randomUUID(),
+                            issuanceFingerprint: 'a'.repeat(64),
+                            isPremium: true,
+                        })
+                        .returning({ id: schema.SignalDeliveries_Table.id });
+                    assert.ok(row);
+                    return row.id;
+                };
+                const addChecks = async (id: string) =>
+                    db.insert(schema.ReviewChecks_Table).values([
+                        {
+                            signalDeliveryId: id,
+                            signalId: matching,
+                            checkStatus: 'checked',
+                            finding: 'suspected',
+                            userVerdict: 'confirmed',
+                            fixStatus: 'fixed',
+                            userNote: 'withheld',
+                            checkedAt: new Date(),
+                            reportedAt: new Date(),
+                        },
+                        {
+                            signalDeliveryId: id,
+                            signalId: universal,
+                            checkStatus: 'checked',
+                            finding: 'suspected',
+                            userVerdict: 'false-positive',
+                            fixStatus: 'withheld',
+                            userNote: 'withheld',
+                            checkedAt: new Date(),
+                            reportedAt: new Date(),
+                        },
+                    ]);
+                for (let index = 0; index < 9; index += 1) await addChecks(await issue(setId));
+                assert.equal(await getPublicSignalSetStatistics(setId, db), null, 'nine deliveries are private');
+
+                // A tenth distinct issuance unlocks statistics; it contributes two checks,
+                // so issuedChecks must not accidentally be used as the disclosure gate.
+                await addChecks(await issue(setId));
+                const otherSetDelivery = await issue(fixtures[2]!.id);
+                await db.insert(schema.ReviewChecks_Table).values({
+                    signalDeliveryId: otherSetDelivery,
+                    signalId: universal,
+                    checkStatus: 'checked',
+                    finding: 'suspected',
+                    userVerdict: 'confirmed',
+                    fixStatus: 'fixed',
+                    userNote: 'withheld',
+                    checkedAt: new Date(),
+                    reportedAt: new Date(),
+                });
+                const stats = await getPublicSignalSetStatistics(setId, db);
+                assert.ok(stats);
+                assert.equal(stats.setDeliveries, 10, 'delivery count is distinct from check count');
+                assert.equal(stats.issuedChecks, 20, 'all member checks count once each');
+                assert.equal(stats.checked, 20);
+                assert.equal(stats.suspected, 20);
+                assert.equal(stats.confirmed, 10, 'other-set verdicts must not leak into this set');
+                assert.equal(stats.falsePositive, 10);
+                assert.equal(stats.confirmationRate, 0.5, 'twenty balanced explicit verdicts disclose a 50% rate');
+                assert.equal(stats.memberPerformance.delivery.served, 9, 'sum before suppressing each bucket');
+                assert.equal(stats.memberPerformance.finding.suspected, 7);
+                assert.equal(
+                    stats.memberPerformance.userVerdict.confirmed,
+                    undefined,
+                    'aggregated buckets below five are suppressed, not rendered as zero',
+                );
+                const pageCountsAfter = await db
+                    .select()
+                    .from(schema.SignalSetStatistics_Table)
+                    .where(eq(schema.SignalSetStatistics_Table.setId, setId));
+                assert.equal(pageCountsAfter.length, 0, 'SQL projection does not use the legacy mixed counter');
+            });
         } finally {
             await client.query('ROLLBACK').catch(() => undefined);
             await client.query('SET search_path TO public').catch(() => undefined);

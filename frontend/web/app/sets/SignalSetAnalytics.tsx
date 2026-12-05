@@ -16,7 +16,6 @@ export function SignalSetAnalytics({ statistics }: { statistics: Statistics }) {
 
     const entries = [
         { label: 'Set MCP deliveries', value: fmt(statistics.setDeliveries) },
-        { label: 'Set page requests', value: fmt(statistics.setPageRequests) },
         { label: 'Signal checks issued through this set', value: fmt(statistics.issuedChecks) },
         { label: 'Checks completed', value: fmt(statistics.checked) },
         { label: 'Suspected findings', value: fmt(statistics.suspected) },

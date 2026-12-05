@@ -1,11 +1,10 @@
 import { and, asc, count, eq, sql, type SQL } from 'drizzle-orm';
 import { catalogFacetKeys } from '@iron-bro/contracts/api';
 import {
+    type SignalDatabase,
     Signals_Table,
     SignalStatistics_Table,
-    SignalSets_Table,
     SignalSetMembers_Table,
-    SignalSetStatistics_Table,
 } from '@iron-bro/db/restricted';
 import {
     GetSignal_Input_Schema,
@@ -29,7 +28,10 @@ import {
 import { signalPublicProjection, signalSummaryProjection, projectSignalNested } from './signal.projection.js';
 import { organizeSignalStatistics } from './signalStatistics.projection.js';
 
-export async function listPublishedSignals(raw: ListSignals_Input): Promise<PublicCatalogListSignals_Output> {
+export async function listPublishedSignals(
+    raw: ListSignals_Input,
+    database: SignalDatabase = db,
+): Promise<PublicCatalogListSignals_Output> {
     const input = ListSignals_Input_Schema.parse(raw);
     const predicates: SQL[] = [];
     if (input.category) predicates.push(eq(Signals_Table.category, input.category));
@@ -61,8 +63,8 @@ export async function listPublishedSignals(raw: ListSignals_Input): Promise<Publ
     }
 
     // Count the full filtered set (not only records after the current cursor).
-    // Keep count, page retrieval and optional per-set statistics update atomic.
-    return db.transaction(async (tx) => {
+    // Catalog reads must not count as signal set deliveries.
+    return database.transaction(async (tx) => {
         const [countRow] = await tx
             .select({ totalCount: count() })
             .from(Signals_Table)
@@ -82,24 +84,6 @@ export async function listPublishedSignals(raw: ListSignals_Input): Promise<Publ
             totalCount: countRow?.totalCount ?? 0,
             nextCursor: more && signals.length ? makeListCursor(signals[signals.length - 1]!, input) : null,
         } satisfies PublicCatalogListSignals_Output;
-        if (input.setId) {
-            // Unknown public set IDs still return an empty list, not an FK error.
-            const [set] = await tx
-                .select({ id: SignalSets_Table.id })
-                .from(SignalSets_Table)
-                .where(eq(SignalSets_Table.id, input.setId))
-                .limit(1);
-            if (set) {
-                // Every page request counts independently, even an empty final page.
-                await tx
-                    .insert(SignalSetStatistics_Table)
-                    .values({ setId: input.setId, deliveryCount: 1 })
-                    .onConflictDoUpdate({
-                        target: SignalSetStatistics_Table.setId,
-                        set: { deliveryCount: sql`${SignalSetStatistics_Table.deliveryCount} + 1` },
-                    });
-            }
-        }
         return result;
     });
 }

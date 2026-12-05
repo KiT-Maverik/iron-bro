@@ -17,7 +17,6 @@ const previewSetStatistics = {
         userNote: { provided: 65, withheld: 19 },
         signalFeedback: { ok: 241, incomplete: 33 },
     },
-    setPageRequests: 156,
     issuedChecks: 240,
     checked: 170,
     suspected: 55,

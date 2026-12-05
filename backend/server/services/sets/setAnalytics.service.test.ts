@@ -19,7 +19,6 @@ test('public set statistics are nullable as a whole, with individually suppresse
             userNote: {},
             signalFeedback: {},
         },
-        setPageRequests: null,
         issuedChecks: 30,
         checked: 14,
         suspected: 8,
