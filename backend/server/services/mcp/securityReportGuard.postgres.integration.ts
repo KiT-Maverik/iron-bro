@@ -10,7 +10,7 @@ import {
 import { closeDatabaseConnection, db } from '../../lib/postgres.js';
 import { createApp } from '../../app.js';
 import { saveReport } from './mcp.service.js';
-import { createSecurityGrant, getEligibleSecurityGrantSignals } from '../security/securityGrant.service.js';
+import { createSecurityGrant } from '../security/securityGrant.service.js';
 import { issueWebLoginCode, exchangeWebLoginCode } from '../webReviewAuth.service.js';
 import { issueSecurityGrant, verifySecurityGrant } from '../security/securityReportJwt.js';
 

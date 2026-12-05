@@ -11,7 +11,7 @@ import { issueSecurityGrant } from './securityReportJwt.js';
 import { hasPersonalIdentity, SECURITY_SIGNAL_CATEGORY } from './securityReportPolicy.js';
 
 async function scopedSecurityChecks(
-    executor: typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0],
+    executor: Parameters<Parameters<typeof db.transaction>[0]>[0],
     requestId: string,
 ) {
     return executor.select({
@@ -39,7 +39,7 @@ export async function getEligibleSecurityGrantSignals(requestId: string, userId:
         linkedinId: ReporterProfiles_Table.linkedinId,
     }).from(ReporterProfiles_Table).where(eq(ReporterProfiles_Table.userId, userId)).limit(1);
     if (!hasPersonalIdentity(profile)) throw new McpHttpError(409, 'PERSONAL_IDENTITY_REQUIRED', 'No personal identity is attached');
-    const signals = await scopedSecurityChecks(db, requestId);
+    const signals = await db.transaction(async (tx) => scopedSecurityChecks(tx, requestId));
     return { requestId, signals: signals.map(({ signalId, name, summary }) => ({ signalId, name, summary })) };
 }
 
