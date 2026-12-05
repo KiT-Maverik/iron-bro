@@ -93,10 +93,16 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         )
         SELECT name AS missing FROM required WHERE NOT (
             (kind = 'f' AND EXISTS (
-                SELECT 1 FROM pg_constraint WHERE conname = name AND convalidated
+                SELECT 1 FROM pg_constraint c
+                JOIN pg_class t ON t.oid = c.conrelid
+                WHERE t.relnamespace = current_schema()::regnamespace
+                  AND c.conname = name AND c.convalidated
             )) OR
             (kind = 't' AND EXISTS (
-                SELECT 1 FROM pg_trigger WHERE tgname = name AND tgenabled <> 'D'
+                SELECT 1 FROM pg_trigger tr
+                JOIN pg_class t ON t.oid = tr.tgrelid
+                WHERE t.relnamespace = current_schema()::regnamespace
+                  AND tr.tgname = name AND tr.tgenabled <> 'D'
             )) OR
             (kind = 'i' AND EXISTS (
                 SELECT 1 FROM pg_indexes WHERE schemaname = current_schema() AND indexname = name
