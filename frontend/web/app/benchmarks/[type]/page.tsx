@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { benchmarkAreas, benchmarks, findBenchmark } from '../../../content/benchmarks.content';
+import { benchmarkAreas, benchmarkReportCode, benchmarks, findBenchmark } from '../../../content/benchmarks.content';
 import { PageHeader } from '../../_components/PageHeader';
 import styles from '../benchmarks.module.css';
 
@@ -35,11 +35,12 @@ export default async function BenchmarkPage({ params }: Props) {
                 </h2>
                 <p className={styles.notice}>Planned benchmark instances. No model results are available yet.</p>
                 <ul className={styles.grid}>
-                    {benchmark.areas.map((area) => (
+                    {(Object.keys(benchmarkAreas) as (keyof typeof benchmarkAreas)[]).map((area) => (
                         <li key={area}>
                             <article className={styles.instance}>
-                                <h3>{benchmarkAreas[area]}</h3>
-                                <p>Results not available yet.</p>
+                                <h3>{benchmarkReportCode(benchmark, area)} Report</h3>
+                                <p>{benchmarkAreas[area]}</p>
+                                <p>Not published yet.</p>
                             </article>
                         </li>
                     ))}
