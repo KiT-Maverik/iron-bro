@@ -1,4 +1,9 @@
-import { GetThresholds_Input_Schema, GetThresholds_Output_Schema, SetThresholds_Input_Schema, SetThresholds_Output_Schema } from './thresholds';
+import {
+    GetThresholds_Input_Schema,
+    GetThresholds_Output_Schema,
+    SetThresholds_Input_Schema,
+    SetThresholds_Output_Schema,
+} from './thresholds';
 import {
     GetReviewProfiles_Input_Schema,
     GetReviewProfiles_Output_Schema,

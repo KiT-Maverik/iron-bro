@@ -118,9 +118,19 @@ export const createReporterProfile = (input: CreateReporterProfileApi_Request, c
     );
 
 export const getThresholds = (input: GetThresholdsApi_Request, context: McpApiContext) =>
-    postMcpApi(context, mcpApiRoutes.getThresholds, GetThresholdsApi_Request_Schema.parse(input), GetThresholdsApi_Response_Schema);
+    postMcpApi(
+        context,
+        mcpApiRoutes.getThresholds,
+        GetThresholdsApi_Request_Schema.parse(input),
+        GetThresholdsApi_Response_Schema,
+    );
 export const setThresholds = (input: SetThresholdsApi_Request, context: McpApiContext) =>
-    postMcpApi(context, mcpApiRoutes.setThresholds, SetThresholdsApi_Request_Schema.parse(input), SetThresholdsApi_Response_Schema);
+    postMcpApi(
+        context,
+        mcpApiRoutes.setThresholds,
+        SetThresholdsApi_Request_Schema.parse(input),
+        SetThresholdsApi_Response_Schema,
+    );
 
 export const getReviewProfiles = (input: GetReviewProfilesApi_Request, context: McpApiContext) =>
     postMcpApi(

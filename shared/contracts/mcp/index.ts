@@ -113,5 +113,18 @@ export type { CreateWebLoginCode_Input, CreateWebLoginCode_Output } from './webL
 export { SubmitFeedback_Input_Schema, SubmitFeedback_Output_Schema } from './submitFeedback';
 export type { SubmitFeedback_Input, SubmitFeedback_Output } from './submitFeedback';
 
-export { ThresholdRule_Schema, SetThresholds_Validation_Schema, GetThresholds_Input_Schema, GetThresholds_Output_Schema, SetThresholds_Input_Schema, SetThresholds_Output_Schema } from './thresholds';
-export type { ThresholdRule, GetThresholds_Input, GetThresholds_Output, SetThresholds_Input, SetThresholds_Output } from './thresholds';
+export {
+    ThresholdRule_Schema,
+    SetThresholds_Validation_Schema,
+    GetThresholds_Input_Schema,
+    GetThresholds_Output_Schema,
+    SetThresholds_Input_Schema,
+    SetThresholds_Output_Schema,
+} from './thresholds';
+export type {
+    ThresholdRule,
+    GetThresholds_Input,
+    GetThresholds_Output,
+    SetThresholds_Input,
+    SetThresholds_Output,
+} from './thresholds';

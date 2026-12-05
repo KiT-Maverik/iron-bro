@@ -4,10 +4,15 @@ import { z } from 'zod';
 import { MCP_TOOL_DEFINITIONS } from './tools';
 import { GetThresholds_Input_Schema, SetThresholds_Input_Schema, SetThresholds_Validation_Schema } from './thresholds';
 
-const bucket = (parameter: string, value: string, unit: string, threshold: number) =>
-    ({ kind: 'statistic', parameter, value, unit, operator: 'gte', threshold });
-const score = (metric: string, operator: string, threshold: number) =>
-    ({ kind: 'score', metric, operator, threshold });
+const bucket = (parameter: string, value: string, unit: string, threshold: number) => ({
+    kind: 'statistic',
+    parameter,
+    value,
+    unit,
+    operator: 'gte',
+    threshold,
+});
+const score = (metric: string, operator: string, threshold: number) => ({ kind: 'score', metric, operator, threshold });
 
 describe('account-level threshold policy', () => {
     test('published MCP tool schemas are representable as JSON Schema', () => {
@@ -16,7 +21,10 @@ describe('account-level threshold policy', () => {
             assert.equal(z.toJSONSchema(tool.inputSchema, { io: 'input' }).type, 'object');
             assert.equal(z.toJSONSchema(tool.outputSchema, { io: 'output' }).type, 'object');
         }
-        assert.equal(GetThresholds_Input_Schema.safeParse({ userId: '11111111-1111-4111-8111-111111111111' }).success, false);
+        assert.equal(
+            GetThresholds_Input_Schema.safeParse({ userId: '11111111-1111-4111-8111-111111111111' }).success,
+            false,
+        );
         assert.equal(GetThresholds_Input_Schema.safeParse({}).success, true);
     });
     test('valid comparison ranges, signed scores and empty clears', () => {
@@ -48,18 +56,30 @@ describe('account-level threshold policy', () => {
             { ...score('rating', 'gte', 1), unit: 'percent' },
         ];
         for (const rule of invalid)
-            assert.equal(SetThresholds_Validation_Schema.safeParse({ expectedRevision: 0, rules: [rule] }).success,
-                false, JSON.stringify(rule));
+            assert.equal(
+                SetThresholds_Validation_Schema.safeParse({ expectedRevision: 0, rules: [rule] }).success,
+                false,
+                JSON.stringify(rule),
+            );
     });
     test('reject duplicate identical rules, invalid revisions, unknown keys and excessive payloads', () => {
         const rule = score('weight', 'gte', 2);
-        assert.equal(SetThresholds_Validation_Schema.safeParse({ expectedRevision: 0, rules: [rule, rule] }).success,
-            false);
+        assert.equal(
+            SetThresholds_Validation_Schema.safeParse({ expectedRevision: 0, rules: [rule, rule] }).success,
+            false,
+        );
         assert.equal(SetThresholds_Validation_Schema.safeParse({ expectedRevision: -1, rules: [] }).success, false);
-        assert.equal(SetThresholds_Validation_Schema.safeParse({ expectedRevision: 0, rules: [], userId: 'foreign' })
-            .success, false);
-        assert.equal(SetThresholds_Validation_Schema.safeParse({ expectedRevision: 0,
-            rules: Array.from({ length: 65 }, (_, n) => score('rating', 'gte', n)) }).success, false);
+        assert.equal(
+            SetThresholds_Validation_Schema.safeParse({ expectedRevision: 0, rules: [], userId: 'foreign' }).success,
+            false,
+        );
+        assert.equal(
+            SetThresholds_Validation_Schema.safeParse({
+                expectedRevision: 0,
+                rules: Array.from({ length: 65 }, (_, n) => score('rating', 'gte', n)),
+            }).success,
+            false,
+        );
         assert.equal(SetThresholds_Input_Schema.safeParse({ expectedRevision: 0, rules: [rule] }).success, true);
     });
 });
