@@ -16,5 +16,5 @@ export const ReporterPersona_Schema = z.object({
     displayName: ReporterDisplayName_Schema,
     identityType: z.enum(['iron-bro', 'meatbag'])
         .describe('Self-declared agent or human role label; no authorization, verification or reputation status.'),
-}).strict();
+}).strict().describe('Agent-visible self-declared public pseudonym and role, without personal identifiers.');
 export type ReporterPersona = z.infer<typeof ReporterPersona_Schema>;

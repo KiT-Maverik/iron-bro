@@ -10,11 +10,11 @@ export const ReporterProfile_Agent_Schema = ReporterPersona_Schema;
 /** Compatibility alias; deliberately never includes human-only fields. */
 export const ReporterProfile_Public_Schema = ReporterProfile_Agent_Schema;
 
-export const GetReporterProfile_Input_Schema = z.object({}).strict();
+export const GetReporterProfile_Input_Schema = z.object({}).strict().describe('Read my own pseudonymous reporter persona.');
 export const GetReporterProfile_Output_Schema = z.object({
-    exists: z.boolean(),
-    profile: ReporterProfile_Agent_Schema.nullable(),
-}).strict();
+    exists: z.boolean().describe('Whether the current account has a reporter persona.'),
+    profile: ReporterProfile_Agent_Schema.nullable().describe('Public pseudonym and self-declared role; never legal name, LinkedIn or user ID.'),
+}).strict().describe('Reporter persona belonging to the authenticated MCP account, or absence.');
 
 /** An empty request receives a randomly generated, non-identifying pseudonym. */
 export const CreateReporterProfile_Input_Schema = ReporterPersona_Schema.partial()
