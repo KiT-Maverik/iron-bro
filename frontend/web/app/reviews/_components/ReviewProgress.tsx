@@ -45,6 +45,18 @@ export function ReviewProgress({ progress }: { progress: WebReviewProgress }) {
                 <strong>{progress.status === 'completed' ? 'Completed' : progress.status === 'cancelled' ? 'Early closed' : 'In progress'}:</strong>{' '}
                 {lastState}
             </p>
+            <p className={styles.hint}>
+                Reported means a delivery outcome was recorded; it is not equivalent to inspected or passed.
+                Skipped and withheld outcomes remain distinct in the detailed check statistics.
+            </p>
+            <h3>Current batch</h3>
+            <p className={styles.hint}>
+                {progress.status !== 'open' ? 'No active batch; this review is closed.' :
+                    isDistributed ? 'Each assignment advances through its own report-gated batches; see each agent below.' :
+                        progress.pending > 0 ? `${progress.pending} issued checks are still waiting for their report.` :
+                            progress.notIssued > 0 ? 'The next sequential batch can now be requested.' :
+                                'All selected positions were issued; the final report is required.'}
+            </p>
             <p className={styles.hint}>Batch size: {progress.batchSize} checks per delivery, not per agent&apos;s total share.</p>
             {isDistributed && (
                 <>
