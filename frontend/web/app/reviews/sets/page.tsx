@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ReviewShell } from '../_components/ReviewShell';
-import { WebMe_Output_Schema } from '@iron-bro/contracts/api';
+import { WebAccess_Output_Schema } from '@iron-bro/contracts/api';
 import { GetPrivateSets_Output_Schema } from '@iron-bro/contracts/mcp';
 import { reviewWebFetch, parseReviewWebResponse } from '../_lib/api';
 import { savePrivateSet, deletePrivateSet } from '../actions';
@@ -18,7 +18,7 @@ export default async function PrivateSetsPage({
     const { setId, error } = await searchParams;
     const [response, me] = await Promise.all([
         reviewWebFetch(`/api/web/private-sets${setId ? `?setId=${encodeURIComponent(setId)}` : ''}`),
-        reviewWebFetch('/api/web/me'),
+        reviewWebFetch('/api/web/access'),
     ]);
     if (response.status === 401) redirect('/reviews/login');
     if (!response.ok)
@@ -30,7 +30,8 @@ export default async function PrivateSetsPage({
             </ReviewShell>
         );
     const { sets } = await parseReviewWebResponse(response, GetPrivateSets_Output_Schema);
-    const { premium } = me.ok ? await parseReviewWebResponse(me, WebMe_Output_Schema) : { premium: false };
+    const access = me.ok ? await parseReviewWebResponse(me, WebAccess_Output_Schema) : null;
+    const canEdit = access?.capabilities['private-set:write'] === true;
     const selected = setId ? sets[0] : undefined;
     return (
         <ReviewShell
@@ -39,13 +40,13 @@ export default async function PrivateSetsPage({
         >
             {error && (
                 <p role="alert" className={styles.error}>
-                    Operation failed. Check signal IDs, duplicates, revision and Premium entitlement.
+                    Operation failed. Check signal IDs, duplicates, revision and current contribution access.
                 </p>
             )}
             <section className={styles.panel}>
                 <h2>Your sets</h2>
                 <p className={styles.hint}>
-                    Private sets are never part of the public get_sets directory. They remain private when Premium ends.
+                    Private sets stay owner-only and never appear in the public sets directory. They stay readable in both contribution modes.
                 </p>
                 {sets.length === 0 && <p>No private sets saved.</p>}
                 <div className={styles.grid}>
@@ -68,10 +69,10 @@ export default async function PrivateSetsPage({
             </section>
             <section className={styles.panel}>
                 <h2>{selected ? 'Edit private set' : 'Create private set'}</h2>
-                {!premium ? (
+                {!canEdit ? (
                     <p className={styles.warning}>
-                        Premium is required to create or modify private sets. Your existing sets remain available for
-                        owner-only reading.
+                        The High Ground is required to create or modify private sets. Your saved sets remain available for
+                        owner-only reading during a 24-hour restriction.
                     </p>
                 ) : (
                     <form action={savePrivateSet} className={styles.form}>
@@ -95,14 +96,14 @@ export default async function PrivateSetsPage({
                         </label>
                         <p className={styles.hint}>
                             Saving replaces the complete set membership. Only existing published signal IDs are
-                            accepted. The set ID is usable with Premium get_signals.
+                            accepted. The set ID can be selected in an authorized High Ground review.
                         </p>
                         <button type="submit" className={styles.button}>
                             {selected ? 'Save revision' : 'Create set'}
                         </button>
                     </form>
                 )}
-                {selected && premium && (
+                {selected && canEdit && (
                     <form action={deletePrivateSet}>
                         <input type="hidden" name="setId" value={selected.id} />
                         <button type="submit" className={`${styles.button} ${styles.secondary}`}>
