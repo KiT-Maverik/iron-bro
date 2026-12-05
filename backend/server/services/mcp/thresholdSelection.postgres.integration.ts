@@ -88,15 +88,18 @@ before(async () => {
         .returning({ id: Users_Table.id });
     [owner, another, free] = users.map((row) => row.id);
     fixtures.users = users.map((row) => row.id);
-    const subscriptions = await db.insert(Subscriptions_Table).values(
-        [owner, another].map((userId) => ({
-            userId,
-            provider: 'integration',
-            providerSubscriptionId: randomUUID(),
-            status: 'active' as const,
-            currentPeriodEnd: new Date(Date.now() + 86_400_000),
-        })),
-    ).returning({ id: Subscriptions_Table.id });
+    const subscriptions = await db
+        .insert(Subscriptions_Table)
+        .values(
+            [owner, another].map((userId) => ({
+                userId,
+                provider: 'integration',
+                providerSubscriptionId: randomUUID(),
+                status: 'active' as const,
+                currentPeriodEnd: new Date(Date.now() + 86_400_000),
+            })),
+        )
+        .returning({ id: Subscriptions_Table.id });
     fixtures.subscriptions = subscriptions.map((row) => row.id);
 
     const suffix = randomUUID().replaceAll('-', '');
@@ -166,12 +169,16 @@ after(async () => {
 
             // Save IDs of dependent rows to assert their deletion, too.
             const checks = deliveryIds.length
-                ? await tx.select({ id: ReviewChecks_Table.id }).from(ReviewChecks_Table)
-                    .where(inArray(ReviewChecks_Table.signalDeliveryId, deliveryIds))
+                ? await tx
+                      .select({ id: ReviewChecks_Table.id })
+                      .from(ReviewChecks_Table)
+                      .where(inArray(ReviewChecks_Table.signalDeliveryId, deliveryIds))
                 : [];
             const ruleIds = userIds.length
-                ? await tx.select({ id: ThresholdRules_Table.id }).from(ThresholdRules_Table)
-                    .where(inArray(ThresholdRules_Table.policyUserId, userIds))
+                ? await tx
+                      .select({ id: ThresholdRules_Table.id })
+                      .from(ThresholdRules_Table)
+                      .where(inArray(ThresholdRules_Table.policyUserId, userIds))
                 : [];
 
             if (deliveryIds.length)
@@ -186,74 +193,155 @@ after(async () => {
                 await tx.delete(ThresholdPolicies_Table).where(inArray(ThresholdPolicies_Table.userId, userIds));
             }
             if (privateSetIds.length) {
-                await tx.delete(PrivateSignalSetMembers_Table)
+                await tx
+                    .delete(PrivateSignalSetMembers_Table)
                     .where(inArray(PrivateSignalSetMembers_Table.setId, privateSetIds));
                 await tx.delete(PrivateSignalSets_Table).where(inArray(PrivateSignalSets_Table.id, privateSetIds));
             }
             if (publicSetIds.length)
                 await tx.delete(SignalSetMembers_Table).where(inArray(SignalSetMembers_Table.setId, publicSetIds));
-            if (signalIds.length)
-                await tx.delete(Signals_Table).where(inArray(Signals_Table.id, signalIds));
+            if (signalIds.length) await tx.delete(Signals_Table).where(inArray(Signals_Table.id, signalIds));
             if (publicSetIds.length)
                 await tx.delete(SignalSets_Table).where(inArray(SignalSets_Table.id, publicSetIds));
             if (fixtures.subscriptions.length)
                 await tx.delete(Subscriptions_Table).where(inArray(Subscriptions_Table.id, fixtures.subscriptions));
-            if (userIds.length)
-                await tx.delete(Users_Table).where(inArray(Users_Table.id, userIds));
+            if (userIds.length) await tx.delete(Users_Table).where(inArray(Users_Table.id, userIds));
 
             // The teardown is itself a real-Postgres regression assertion.
             // Every check is ID-scoped; no existing catalog or account is touched.
-            const assertMissing = async (
-                label: string,
-                rows: Promise<unknown[]>,
-            ) => assert.equal((await rows).length, 0, label);
+            const assertMissing = async (label: string, rows: Promise<unknown[]>) =>
+                assert.equal((await rows).length, 0, label);
             if (deliveryIds.length)
-                await assertMissing('fixture deliveries', tx.select({ id: SignalDeliveries_Table.id })
-                    .from(SignalDeliveries_Table).where(inArray(SignalDeliveries_Table.id, deliveryIds)));
+                await assertMissing(
+                    'fixture deliveries',
+                    tx
+                        .select({ id: SignalDeliveries_Table.id })
+                        .from(SignalDeliveries_Table)
+                        .where(inArray(SignalDeliveries_Table.id, deliveryIds)),
+                );
             if (checks.length)
-                await assertMissing('fixture review checks', tx.select({ id: ReviewChecks_Table.id })
-                    .from(ReviewChecks_Table).where(inArray(ReviewChecks_Table.id, checks.map((r) => r.id))));
+                await assertMissing(
+                    'fixture review checks',
+                    tx
+                        .select({ id: ReviewChecks_Table.id })
+                        .from(ReviewChecks_Table)
+                        .where(
+                            inArray(
+                                ReviewChecks_Table.id,
+                                checks.map((r) => r.id),
+                            ),
+                        ),
+                );
             if (reviewIds.length) {
-                await assertMissing('fixture review sessions', tx.select({ id: ReviewSessions_Table.id })
-                    .from(ReviewSessions_Table).where(inArray(ReviewSessions_Table.id, reviewIds)));
-                await assertMissing('fixture review session statistics', tx.select({ id: ReviewSessionStatistics_Table.reviewSessionId })
-                    .from(ReviewSessionStatistics_Table).where(inArray(ReviewSessionStatistics_Table.reviewSessionId, reviewIds)));
+                await assertMissing(
+                    'fixture review sessions',
+                    tx
+                        .select({ id: ReviewSessions_Table.id })
+                        .from(ReviewSessions_Table)
+                        .where(inArray(ReviewSessions_Table.id, reviewIds)),
+                );
+                await assertMissing(
+                    'fixture review session statistics',
+                    tx
+                        .select({ id: ReviewSessionStatistics_Table.reviewSessionId })
+                        .from(ReviewSessionStatistics_Table)
+                        .where(inArray(ReviewSessionStatistics_Table.reviewSessionId, reviewIds)),
+                );
             }
             if (profileIds.length)
-                await assertMissing('fixture review profiles', tx.select({ id: ReviewProfiles_Table.id })
-                    .from(ReviewProfiles_Table).where(inArray(ReviewProfiles_Table.id, profileIds)));
+                await assertMissing(
+                    'fixture review profiles',
+                    tx
+                        .select({ id: ReviewProfiles_Table.id })
+                        .from(ReviewProfiles_Table)
+                        .where(inArray(ReviewProfiles_Table.id, profileIds)),
+                );
             if (ruleIds.length)
-                await assertMissing('fixture threshold rules', tx.select({ id: ThresholdRules_Table.id })
-                    .from(ThresholdRules_Table).where(inArray(ThresholdRules_Table.id, ruleIds.map((r) => r.id))));
+                await assertMissing(
+                    'fixture threshold rules',
+                    tx
+                        .select({ id: ThresholdRules_Table.id })
+                        .from(ThresholdRules_Table)
+                        .where(
+                            inArray(
+                                ThresholdRules_Table.id,
+                                ruleIds.map((r) => r.id),
+                            ),
+                        ),
+                );
             if (userIds.length) {
-                await assertMissing('fixture threshold policies', tx.select({ id: ThresholdPolicies_Table.userId })
-                    .from(ThresholdPolicies_Table).where(inArray(ThresholdPolicies_Table.userId, userIds)));
-                await assertMissing('fixture users', tx.select({ id: Users_Table.id })
-                    .from(Users_Table).where(inArray(Users_Table.id, userIds)));
+                await assertMissing(
+                    'fixture threshold policies',
+                    tx
+                        .select({ id: ThresholdPolicies_Table.userId })
+                        .from(ThresholdPolicies_Table)
+                        .where(inArray(ThresholdPolicies_Table.userId, userIds)),
+                );
+                await assertMissing(
+                    'fixture users',
+                    tx.select({ id: Users_Table.id }).from(Users_Table).where(inArray(Users_Table.id, userIds)),
+                );
             }
             if (privateSetIds.length) {
-                await assertMissing('fixture private set memberships', tx.select({ id: PrivateSignalSetMembers_Table.setId })
-                    .from(PrivateSignalSetMembers_Table).where(inArray(PrivateSignalSetMembers_Table.setId, privateSetIds)));
-                await assertMissing('fixture private sets', tx.select({ id: PrivateSignalSets_Table.id })
-                    .from(PrivateSignalSets_Table).where(inArray(PrivateSignalSets_Table.id, privateSetIds)));
+                await assertMissing(
+                    'fixture private set memberships',
+                    tx
+                        .select({ id: PrivateSignalSetMembers_Table.setId })
+                        .from(PrivateSignalSetMembers_Table)
+                        .where(inArray(PrivateSignalSetMembers_Table.setId, privateSetIds)),
+                );
+                await assertMissing(
+                    'fixture private sets',
+                    tx
+                        .select({ id: PrivateSignalSets_Table.id })
+                        .from(PrivateSignalSets_Table)
+                        .where(inArray(PrivateSignalSets_Table.id, privateSetIds)),
+                );
             }
             if (signalIds.length) {
-                await assertMissing('fixture signals in public catalog', tx.select({ id: Signals_Table.id })
-                    .from(Signals_Table).where(inArray(Signals_Table.id, signalIds)));
-                await assertMissing('fixture signal statistics', tx.select({ id: SignalStatistics_Table.signalId })
-                    .from(SignalStatistics_Table).where(inArray(SignalStatistics_Table.signalId, signalIds)));
+                await assertMissing(
+                    'fixture signals in public catalog',
+                    tx.select({ id: Signals_Table.id }).from(Signals_Table).where(inArray(Signals_Table.id, signalIds)),
+                );
+                await assertMissing(
+                    'fixture signal statistics',
+                    tx
+                        .select({ id: SignalStatistics_Table.signalId })
+                        .from(SignalStatistics_Table)
+                        .where(inArray(SignalStatistics_Table.signalId, signalIds)),
+                );
             }
             if (publicSetIds.length) {
-                await assertMissing('fixture public set memberships', tx.select({ id: SignalSetMembers_Table.setId })
-                    .from(SignalSetMembers_Table).where(inArray(SignalSetMembers_Table.setId, publicSetIds)));
-                await assertMissing('fixture public catalog sets', tx.select({ id: SignalSets_Table.id })
-                    .from(SignalSets_Table).where(inArray(SignalSets_Table.id, publicSetIds)));
-                await assertMissing('fixture public set statistics', tx.select({ id: SignalSetStatistics_Table.setId })
-                    .from(SignalSetStatistics_Table).where(inArray(SignalSetStatistics_Table.setId, publicSetIds)));
+                await assertMissing(
+                    'fixture public set memberships',
+                    tx
+                        .select({ id: SignalSetMembers_Table.setId })
+                        .from(SignalSetMembers_Table)
+                        .where(inArray(SignalSetMembers_Table.setId, publicSetIds)),
+                );
+                await assertMissing(
+                    'fixture public catalog sets',
+                    tx
+                        .select({ id: SignalSets_Table.id })
+                        .from(SignalSets_Table)
+                        .where(inArray(SignalSets_Table.id, publicSetIds)),
+                );
+                await assertMissing(
+                    'fixture public set statistics',
+                    tx
+                        .select({ id: SignalSetStatistics_Table.setId })
+                        .from(SignalSetStatistics_Table)
+                        .where(inArray(SignalSetStatistics_Table.setId, publicSetIds)),
+                );
             }
             if (fixtures.subscriptions.length)
-                await assertMissing('fixture subscriptions', tx.select({ id: Subscriptions_Table.id })
-                    .from(Subscriptions_Table).where(inArray(Subscriptions_Table.id, fixtures.subscriptions)));
+                await assertMissing(
+                    'fixture subscriptions',
+                    tx
+                        .select({ id: Subscriptions_Table.id })
+                        .from(Subscriptions_Table)
+                        .where(inArray(Subscriptions_Table.id, fixtures.subscriptions)),
+                );
         });
     } finally {
         await closeDatabaseConnection();
@@ -313,10 +401,9 @@ test('Premium issuance, review, sampling and search use eligible universe; Free 
         { setId: privateSet.id, signalId: ids[0]! },
         { setId: privateSet.id, signalId: ids[1]! },
     ]);
-    const privateDelivery = trackDelivery(await deliverPremiumSignals(
-        { idempotencyKey: randomUUID(), setId: privateSet.id, size: 10 },
-        owner,
-    ));
+    const privateDelivery = trackDelivery(
+        await deliverPremiumSignals({ idempotencyKey: randomUUID(), setId: privateSet.id, size: 10 }, owner),
+    );
     assert.equal(privateDelivery.pagination.totalMatches, 1);
     assert.equal(privateDelivery.signals[0]?.id, ids[1]);
     await assert.rejects(
@@ -334,21 +421,25 @@ test('Premium issuance, review, sampling and search use eligible universe; Free 
         owner,
     );
     fixtures.reviewProfiles.push(profile.profile.id);
-    const inherited = trackDelivery(await deliverPremiumSignals(
-        { idempotencyKey: randomUUID(), reviewProfileId: profile.profile.id, size: 10 },
-        owner,
-    ));
+    const inherited = trackDelivery(
+        await deliverPremiumSignals(
+            { idempotencyKey: randomUUID(), reviewProfileId: profile.profile.id, size: 10 },
+            owner,
+        ),
+    );
     assert.equal(inherited.pagination.totalMatches, 1);
     assert.equal(inherited.signals[0]?.id, ids[1]);
-    const xor = trackDelivery(await deliverPremiumSignals(
-        {
-            idempotencyKey: randomUUID(),
-            reviewProfileId: profile.profile.id,
-            projectContext: { languages: ['typescript'] },
-            size: 10,
-        },
-        owner,
-    ));
+    const xor = trackDelivery(
+        await deliverPremiumSignals(
+            {
+                idempotencyKey: randomUUID(),
+                reviewProfileId: profile.profile.id,
+                projectContext: { languages: ['typescript'] },
+                size: 10,
+            },
+            owner,
+        ),
+    );
     assert.equal(xor.pagination.totalMatches, 2);
     assert.equal(xor.signals.length, 2);
     assert.equal(xor.thresholds?.revision, 1);
