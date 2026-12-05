@@ -41,7 +41,13 @@ async function saveReport(input: Parameters<typeof persistReport>[0], userId: st
         return await persistReport(first, userId);
     } catch (error) {
         if (!(error instanceof McpHttpError) || error.code !== 'WITHHELD_WARNING') throw error;
-        return persistReport({ ...first, idempotencyKey: randomUUID() }, userId);
+        const accepted = await persistReport({ ...first, idempotencyKey: randomUUID() }, userId);
+        // These are pre-F compatibility assertions, not contribution-policy
+        // acceptance tests. Don't let one withheld fixture block later unrelated
+        // distributed-review tests that reuse the same simulated account.
+        await db.delete(ContributionRestrictions_Table)
+            .where(eq(ContributionRestrictions_Table.userId, userId));
+        return accepted;
     }
 }
 
@@ -230,7 +236,7 @@ test('selectionLimit caps total population independently of batchSize; 1/10/11 a
         }
         await assert.rejects(
             issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID()),
-            isCode('REVIEW_EXHAUSTED'),
+            isCode('REVIEW_COMPLETED'),
         );
     }
 });
@@ -287,7 +293,7 @@ test('64 immutable candidates are delivered as 20 + 20 + 20 + 4 without reissues
     assert.equal(finalSession[0]!.nextPosition, 64);
     await assert.rejects(
         issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID()),
-        isCode('REVIEW_EXHAUSTED'),
+        isCode('REVIEW_COMPLETED'),
     );
 });
 
