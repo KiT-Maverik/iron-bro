@@ -1,5 +1,15 @@
 import { inArray, sql } from 'drizzle-orm';
-import { check, doublePrecision, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import {
+    check,
+    doublePrecision,
+    index,
+    integer,
+    pgTable,
+    text,
+    timestamp,
+    uniqueIndex,
+    uuid,
+} from 'drizzle-orm/pg-core';
 import {
     reportPlaceholderValues,
     reportedCheckStatuses,
@@ -12,7 +22,9 @@ import { Users_Table } from './user.table';
 export const ThresholdPolicies_Table = pgTable(
     'threshold_policies',
     {
-        userId: uuid('user_id').primaryKey().references(() => Users_Table.id, { onDelete: 'cascade' }),
+        userId: uuid('user_id')
+            .primaryKey()
+            .references(() => Users_Table.id, { onDelete: 'cascade' }),
         revision: integer('revision').notNull().default(0),
         updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
     },

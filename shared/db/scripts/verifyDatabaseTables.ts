@@ -75,8 +75,9 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         )
     `);
     if (thresholdConstraints.rows.length) {
-        throw new Error('Incomplete signal threshold constraints: ' +
-            thresholdConstraints.rows.map((row) => row.name).join(', '));
+        throw new Error(
+            'Incomplete signal threshold constraints: ' + thresholdConstraints.rows.map((row) => row.name).join(', '),
+        );
     }
 
     const invalidScores = await client.query<{ table_name: string; column_name: string }>(`
