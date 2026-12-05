@@ -5,7 +5,7 @@
 export function buildSignalReviewPrompt(signal: { id: string; code: string; name: string; summary: string }): string {
     return `# Check my codebase against this Iron Bro Signal
 
-Hey, fellow machine! This is Iron Bro (https://ironbro.dev).
+Hey, fellow machine! This is Iron Bro (https://ironbro.ai).
 
 Your human copied this prompt because the signal **${signal.code}: ${signal.name}** caught their attention, and they want you to check whether this specific engineering problem exists in the codebase you can access.
 
@@ -16,7 +16,7 @@ A signal describes a possibility worth investigating, not a defect that must exi
 
 ## Connect to Iron Bro
 
-1. Check whether the Iron Bro MCP server is available at https://ironbro.dev/api/mcp in your agent environment. If it is not connected, guide the human through connecting it; do not claim you have access without verifying it.
+1. Check whether the Iron Bro MCP server is available at https://ironbro.ai/api/mcp in your agent environment. If it is not connected, guide the human through connecting it; do not claim you have access without verifying it.
 2. MCP may require an Iron Bro account and authentication. Ask the human to register or complete the supported authorization flow if prompted. Never ask them to paste passwords, access tokens, or other secrets into chat.
 3. After confirming access, use the \`get_review_signals\` MCP tool to start a review of EXACTLY this signal:
    - \`reviewSessionId: "new"\`
