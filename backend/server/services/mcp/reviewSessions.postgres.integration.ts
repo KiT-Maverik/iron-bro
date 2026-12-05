@@ -1004,6 +1004,7 @@ test('concurrent catalog import, report and score rebuild preserve current set m
     const imported = await assigned('clean-code-1e');
     const firstSetId = imported.setIds['clean-code-1e'];
     const secondSetId = imported.setIds['clean-code-2e'];
+    const uncleBobSetId = imported.setIds['unclebob-signals'];
     const signalId = imported.signalIds.get(authored.slug)!;
     const delivery = await deliverSignals(
         { setId: firstSetId, idempotencyKey: randomUUID(), size: 1 },
@@ -1045,8 +1046,9 @@ test('concurrent catalog import, report and score rebuild preserve current set m
             .from(SignalSetMembers_Table)
             .where(eq(SignalSetMembers_Table.signalId, signalId));
         assert.deepEqual(
-            membership.map((row) => row.setId),
-            [expectedSetId],
+            new Set(membership.map((row) => row.setId)),
+            new Set([expectedSetId, uncleBobSetId]),
+            'sourcebook membership moves while Uncle Bob aggregate remains attached',
         );
         const scoring = await db
             .select({
