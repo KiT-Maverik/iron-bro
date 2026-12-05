@@ -366,8 +366,7 @@ test('one open owner review: distinct creation keys race safely, legacy review b
             let current: unknown = error;
             for (let i = 0; i < 5 && current && typeof current === 'object'; i++) {
                 const fields = current as { code?: string; constraint?: string; cause?: unknown };
-                if (fields.code === '23505' && fields.constraint === 'logical_reviews_one_open_frozen_uq')
-                    return true;
+                if (fields.code === '23505' && fields.constraint === 'logical_reviews_one_open_frozen_uq') return true;
                 current = fields.cause;
             }
             return false;
