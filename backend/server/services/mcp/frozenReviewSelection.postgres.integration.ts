@@ -427,11 +427,7 @@ test('profile, thresholds, statistics, text and membership changes cannot recalc
             count: 700,
         })
         .onConflictDoUpdate({
-            target: [
-                SignalStatistics_Table.signalId,
-                SignalStatistics_Table.parameter,
-                SignalStatistics_Table.value,
-            ],
+            target: [SignalStatistics_Table.signalId, SignalStatistics_Table.parameter, SignalStatistics_Table.value],
             set: { count: 700 },
         });
     await db.delete(SignalSetMembers_Table).where(eq(SignalSetMembers_Table.setId, publicSet));
