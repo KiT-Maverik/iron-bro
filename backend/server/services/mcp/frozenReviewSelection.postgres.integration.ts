@@ -4,6 +4,7 @@ import { after, before, test } from 'node:test';
 import { and, eq, inArray } from 'drizzle-orm';
 import { McpSignal_Schema } from '@iron-bro/contracts/mcp';
 import {
+    ReviewAgentAssignments_Table,
     ReviewChecks_Table,
     PrivateSignalSets_Table,
     PrivateSignalSetMembers_Table,
@@ -27,6 +28,11 @@ import {
     issueFrozenReviewBatch,
     listFrozenReviewSelection,
 } from './frozenReviewSelection.service.js';
+import {
+    getPendingAssignmentChecks,
+    getReviewAssignmentProgress,
+} from './reviewAssignments.service.js';
+import { completeReviewSession } from './reviewSession.service.js';
 import { saveReport } from './mcp.service.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Frozen selection integration requires a disposable DATABASE_URL');
@@ -559,4 +565,208 @@ test('profile, thresholds, statistics, text and membership changes cannot recalc
     assert.equal(session?.nextPosition, 64);
     assert.equal(session?.batchSize, 20);
     assert.equal(session?.selectionSnapshot?.profileRevision, 1);
+});
+
+
+test('distributed review owns 64 frozen positions, with independent 20+2 and 20+1 deliveries', async () => {
+    const created = await newSelection(owner, { parallelAgents: 3, batchSize: 20 });
+    assert.equal(created.selectionCount, 64);
+    assert.deepEqual(created.assignments?.map((item) => item.endPosition - item.startPosition), [22, 21, 21]);
+    assert.deepEqual(created.assignments?.map((item) => item.startPosition), [0, 22, 43]);
+    const [first, second, third] = created.assignments!;
+    const snapshots = await listFrozenReviewSelection(created.reviewSessionId, owner);
+    assert.equal(snapshots.length, 64);
+    const initial = await getReviewAssignmentProgress(created.reviewSessionId, owner);
+    assert.equal(initial.issued, 0);
+    assert.equal(initial.pending, 0);
+    assert.equal(initial.notIssued, 64);
+    assert.equal(initial.assignments.length, 3);
+    assert.ok(initial.assignments.every((item) => item.status === 'not_started' && item.canIssueNext));
+    assert.equal(
+        (await db.select().from(SignalDeliveries_Table)
+            .where(eq(SignalDeliveries_Table.reviewSessionId, created.reviewSessionId))).length,
+        0,
+        'creating assignments is not issuance and must not create debt',
+    );
+    await assert.rejects(
+        issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID()),
+        isCode('ASSIGNMENT_REQUIRED'),
+    );
+    const key = randomUUID();
+    const [one, replay] = await Promise.all([
+        issueFrozenReviewBatch(created.reviewSessionId, owner, key, first!.agentAssignmentId),
+        issueFrozenReviewBatch(created.reviewSessionId, owner, key, first!.agentAssignmentId),
+    ]);
+    assert.equal(one.requestId, replay.requestId);
+    assert.deepEqual(one.signalIds, replay.signalIds);
+    assert.equal(one.signalIds.length, 20);
+    assert.equal(one.agentAssignmentId, first!.agentAssignmentId);
+    const outstanding = await getPendingAssignmentChecks(created.reviewSessionId, owner, first!.agentAssignmentId);
+    assert.equal(outstanding.length, 1);
+    assert.equal(outstanding[0]?.requestId, one.requestId);
+    assert.equal(outstanding[0]?.checks.length, 20);
+    assert.deepEqual(
+        await getPendingAssignmentChecks(created.reviewSessionId, owner, first!.agentAssignmentId),
+        outstanding,
+        'recovery/read must never create a new delivery',
+    );
+    await assert.rejects(
+        issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID(), first!.agentAssignmentId),
+        isCode('REPORT_REQUIRED'),
+    );
+
+    // A different assignment can progress while first still has unreported work.
+    const two = await issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID(), second!.agentAssignmentId);
+    assert.equal(two.signalIds.length, 20);
+    assert.equal(two.agentAssignmentId, second!.agentAssignmentId);
+    assert.equal(new Set([...one.signalIds, ...two.signalIds]).size, 40);
+    await assert.rejects(
+        getPendingAssignmentChecks(created.reviewSessionId, another, first!.agentAssignmentId),
+        isCode('REVIEW_NOT_FOUND'),
+    );
+    await assert.rejects(
+        issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID(), randomUUID()),
+        isCode('ASSIGNMENT_NOT_FOUND'),
+    );
+    await assert.rejects(
+        issueFrozenReviewBatch(created.reviewSessionId, owner, key, second!.agentAssignmentId),
+        isCode('IDEMPOTENCY_KEY_REUSED'),
+    );
+    assert.equal((await reportBatch(one, owner)).isReported, true);
+    const oneLast = await issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID(), first!.agentAssignmentId);
+    assert.equal(oneLast.signalIds.length, 2);
+    assert.equal(oneLast.hasMore, false);
+    assert.equal((await reportBatch(oneLast, owner)).isReported, true);
+    assert.equal((await reportBatch(two, owner)).isReported, true);
+    const twoLast = await issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID(), second!.agentAssignmentId);
+    assert.equal(twoLast.signalIds.length, 1);
+    assert.equal((await reportBatch(twoLast, owner)).isReported, true);
+    const thirdFirst = await issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID(), third!.agentAssignmentId);
+    assert.equal(thirdFirst.signalIds.length, 20);
+    assert.equal((await reportBatch(thirdFirst, owner)).isReported, true);
+    const thirdLast = await issueFrozenReviewBatch(created.reviewSessionId, owner, randomUUID(), third!.agentAssignmentId);
+    assert.equal(thirdLast.signalIds.length, 1);
+    assert.equal((await reportBatch(thirdLast, owner)).isReported, true);
+
+    const all = [...one.signalIds, ...oneLast.signalIds, ...two.signalIds, ...twoLast.signalIds,
+        ...thirdFirst.signalIds, ...thirdLast.signalIds];
+    assert.equal(all.length, 64);
+    assert.equal(new Set(all).size, 64);
+    assert.deepEqual(all.slice(0, 22), snapshots.slice(0, 22).map((row) => row.signalId));
+    const final = await getReviewAssignmentProgress(created.reviewSessionId, owner);
+    assert.equal(final.issued, 64);
+    assert.equal(final.reported, 64);
+    assert.equal(final.notIssued, 0);
+    assert.equal(final.pending, 0);
+    assert.ok(final.assignments.every((item) => item.status === 'completed'));
+    const rows = await db.select().from(SignalDeliveries_Table)
+        .where(eq(SignalDeliveries_Table.reviewSessionId, created.reviewSessionId));
+    assert.equal(rows.length, 6, 'same-key replay must not create a second delivery');
+    assert.equal((await completeReviewSession({ reviewSessionId: created.reviewSessionId }, owner)).review.status, 'completed');
+});
+
+test('10 distributed Free handles allow independent pending obligations without global Free gate', async () => {
+    await retireFixture(outsider);
+    const created = await createFrozenReviewSelection(
+        { idempotencyKey: randomUUID(), setId: publicSet, parallelAgents: 10, batchSize: 10 },
+        outsider,
+        false,
+    );
+    const assignments = created.assignments!;
+    assert.equal(assignments.length, 10);
+    assert.deepEqual(assignments.map((a) => a.endPosition - a.startPosition), [7, 7, 7, 7, 6, 6, 6, 6, 6, 6]);
+    await assert.rejects(
+        completeReviewSession({ reviewSessionId: created.reviewSessionId }, outsider),
+        isCode('ASSIGNMENTS_INCOMPLETE'),
+    );
+    const [left, right] = await Promise.all([
+        issueFrozenReviewBatch(created.reviewSessionId, outsider, randomUUID(), assignments[0]!.agentAssignmentId),
+        issueFrozenReviewBatch(created.reviewSessionId, outsider, randomUUID(), assignments[1]!.agentAssignmentId),
+    ]);
+    assert.equal(left.signalIds.length, 7);
+    assert.equal(right.signalIds.length, 7);
+    const running = await getReviewAssignmentProgress(created.reviewSessionId, outsider);
+    assert.equal(running.issued, 14);
+    assert.equal(running.pending, 14);
+    assert.equal(running.notIssued, 50);
+    assert.equal(running.assignments[2]?.status, 'not_started');
+    assert.equal(running.assignments[0]?.canIssueNext, false);
+    assert.equal(running.assignments[2]?.canIssueNext, true);
+    assert.deepEqual((await getPendingAssignmentChecks(created.reviewSessionId, outsider, assignments[2]!.agentAssignmentId)), []);
+    await assert.rejects(
+        completeReviewSession({ reviewSessionId: created.reviewSessionId }, outsider),
+        isCode('ASSIGNMENTS_INCOMPLETE'),
+    );
+});
+
+test('assignment FK, frozen bounds and non-overlap are enforced by PostgreSQL', async () => {
+    const a = await newSelection(owner, { parallelAgents: 2, batchSize: 10 });
+    const b = await newSelection(another, { parallelAgents: 2, batchSize: 10 });
+    const aId = a.assignments![0]!.agentAssignmentId;
+    const bId = b.assignments![0]!.agentAssignmentId;
+    await assert.rejects(
+        db.insert(ReviewAgentAssignments_Table).values({
+            reviewSessionId: a.reviewSessionId,
+            slot: 3,
+            startPosition: 1,
+            endPosition: 4,
+            nextPosition: 1,
+        }),
+        'overlap is denied even for a direct SQL caller',
+    );
+    await assert.rejects(
+        db.insert(ReviewAgentAssignments_Table).values({
+            reviewSessionId: a.reviewSessionId,
+            slot: 3,
+            startPosition: 64,
+            endPosition: 65,
+            nextPosition: 64,
+        }),
+        'out-of-selection assignment is denied',
+    );
+    await assert.rejects(
+        db.insert(SignalDeliveries_Table).values({
+            userId: owner,
+            reviewSessionId: a.reviewSessionId,
+            agentAssignmentId: bId,
+            idempotencyKey: randomUUID(),
+            issuanceFingerprint: '0'.repeat(64),
+            isPremium: true,
+        }),
+        'composite session+assignment FK rejects a foreign review handle',
+    );
+    await assert.rejects(
+        db.insert(ReviewAgentAssignments_Table).values({
+            reviewSessionId: b.reviewSessionId,
+            slot: 3,
+            startPosition: 0,
+            endPosition: 3,
+            nextPosition: 0,
+        }),
+    );
+    const key = randomUUID();
+    const outcomes = await Promise.allSettled([
+        issueFrozenReviewBatch(a.reviewSessionId, owner, key, aId),
+        issueFrozenReviewBatch(a.reviewSessionId, owner, randomUUID(), aId),
+    ]);
+    assert.equal(outcomes.filter((result) => result.status === 'fulfilled').length, 1);
+    assert.equal(outcomes.filter((result) => result.status === 'rejected').length, 1);
+    const [assignment] = await db.select().from(ReviewAgentAssignments_Table)
+        .where(eq(ReviewAgentAssignments_Table.id, aId));
+    assert.equal(assignment?.nextPosition, 10);
+    const checks = await db.select({ id: ReviewChecks_Table.id })
+        .from(ReviewChecks_Table)
+        .innerJoin(SignalDeliveries_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
+        .where(eq(SignalDeliveries_Table.agentAssignmentId, aId));
+    assert.equal(checks.length, 10, 'competing distinct issuance keys cannot duplicate positions');
+});
+
+test('distribution validation rejects oversubscription before storing a session', async () => {
+    const creationKey = randomUUID();
+    await assert.rejects(
+        newSelection(owner, { idempotencyKey: creationKey, parallelAgents: 2, selectionLimit: 1 }),
+        isCode('ASSIGNMENT_OVERSUBSCRIBED'),
+    );
+    assert.equal((await db.select().from(ReviewSessions_Table)
+        .where(eq(ReviewSessions_Table.creationKey, creationKey))).length, 0);
 });
