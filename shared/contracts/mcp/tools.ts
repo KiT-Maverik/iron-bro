@@ -207,7 +207,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'report',
         title: 'Report signal review results',
         description:
-            'Submit partial or complete, consented feedback on previously delivered signals after inspection, presentation to the review owner and their disposition; never invent the owner verdict. Optionally evaluate the quality of the signal instructions themselves using signalFeedback and signalFeedbackNote, separately from checkStatus/finding/userVerdict. Accurate confirmations, false positives, skipped and withheld outcomes all improve catalog statistics. Do not guess your model/harness, fabricate findings or disclose secrets. Continue until all checks, six context facets and company answer are recorded for a free review.',
+            'Submit any subset of previously issued checks after obtaining the review owner\'s disposition and informed disclosure consent. EVERY call requires company (actual name or withheld), all six technology facets (arrays or withheld), and signalFeedback for each submitted check (not-evaluated or withheld permitted). signalFeedback assesses the signal document independently of code findings; signalFeedbackNote is optional. Never invent assessments, findings or fixes. Previously disclosed answers cannot change: matching retries are idempotent, conflicting retries return REPORT_CONFLICT. Free access unlocks only after ALL issued checks are reported; Premium reporting is optional.',
         inputSchema: Report_Input_Schema,
         outputSchema: Report_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
