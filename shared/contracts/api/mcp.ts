@@ -26,6 +26,16 @@ import {
     GetReviewProfiles_Output_Schema,
     SaveReviewProfile_Input_Schema,
     SaveReviewProfile_Output_Schema,
+    StartReview_Input_Schema,
+    StartReview_Output_Schema,
+    NextBatch_Input_Schema,
+    NextBatch_Output_Schema,
+    GetCurrentReviewSession_Input_Schema,
+    GetCurrentReviewSession_Output_Schema,
+    GetPendingSignals_Input_Schema,
+    GetPendingSignals_Output_Schema,
+    CloseReview_Input_Schema,
+    CloseReview_Output_Schema,
     GetReviewSignals_Input_Schema,
     GetReviewSignals_Output_Schema,
     GetReviewSession_Input_Schema,
@@ -132,3 +142,19 @@ export type RevokeReviewCiTokenApi_Request = z.input<typeof RevokeReviewCiTokenA
 export const CreateWebLoginCodeApi_Request_Schema = CreateWebLoginCode_Input_Schema;
 export const CreateWebLoginCodeApi_Response_Schema = CreateWebLoginCode_Output_Schema;
 export type CreateWebLoginCodeApi_Request = z.input<typeof CreateWebLoginCodeApi_Request_Schema>;
+
+export const StartReviewApi_Request_Schema = StartReview_Input_Schema;
+export const StartReviewApi_Response_Schema = StartReview_Output_Schema;
+export const NextBatchApi_Request_Schema = NextBatch_Input_Schema;
+export const NextBatchApi_Response_Schema = NextBatch_Output_Schema;
+export const GetCurrentReviewSessionApi_Request_Schema = GetCurrentReviewSession_Input_Schema;
+export const GetCurrentReviewSessionApi_Response_Schema = GetCurrentReviewSession_Output_Schema;
+export const GetPendingSignalsApi_Request_Schema = GetPendingSignals_Input_Schema;
+export const GetPendingSignalsApi_Response_Schema = GetPendingSignals_Output_Schema;
+export const CloseReviewApi_Request_Schema = CloseReview_Input_Schema;
+export const CloseReviewApi_Response_Schema = CloseReview_Output_Schema;
+export type StartReviewApi_Request = z.input<typeof StartReviewApi_Request_Schema>;
+export type NextBatchApi_Request = z.input<typeof NextBatchApi_Request_Schema>;
+export type GetCurrentReviewSessionApi_Request = z.input<typeof GetCurrentReviewSessionApi_Request_Schema>;
+export type GetPendingSignalsApi_Request = z.input<typeof GetPendingSignalsApi_Request_Schema>;
+export type CloseReviewApi_Request = z.input<typeof CloseReviewApi_Request_Schema>;
