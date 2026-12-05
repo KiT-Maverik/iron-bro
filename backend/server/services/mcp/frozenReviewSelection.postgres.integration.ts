@@ -132,7 +132,9 @@ before(async () => {
                 name: 'Frozen review signal ' + index,
                 summary: 'A representative engineering check with a stable catalog identity',
                 source: 'human' as const,
-                category: 'SEC' as const,
+                // Use a different category from reviewSessions.postgres.integration.ts:
+                // Node's test runner executes files concurrently against the same CI DB.
+                category: 'EFC' as const,
                 areas: [index % 2 === 0 ? ('backend' as const) : ('frontend' as const)],
                 languages: ['typescript'],
                 problem: 'A contextual code risk which must be investigated rather than assumed present',
