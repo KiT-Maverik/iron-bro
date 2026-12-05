@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { eq, sql } from 'drizzle-orm';
-import { ContributionRestrictions_Table, ReviewSessions_Table, Subscriptions_Table, Users_Table } from '@iron-bro/db/restricted';
+import {
+    ContributionRestrictions_Table,
+    ReviewSessions_Table,
+    Subscriptions_Table,
+    Users_Table,
+} from '@iron-bro/db/restricted';
 import { db, postgres, closeDatabaseConnection } from '../../lib/postgres.js';
 import {
     applyAcceptedReportContribution,
@@ -81,15 +86,17 @@ test('first withheld warning and transport replay write NOTHING; accepted guarde
     await db.transaction(async (tx) => {
         assert.equal(await applyAcceptedReportContribution(tx, owner, new Date(), report()), false);
         const protectedSecurity = {
-            checks: [{
-                signalId: 'security',
-                checkStatus: 'withheld',
-                finding: 'withheld',
-                userVerdict: 'withheld',
-                fixStatus: 'withheld',
-                userNote: 'withheld',
-                signalFeedback: 'ok',
-            }],
+            checks: [
+                {
+                    signalId: 'security',
+                    checkStatus: 'withheld',
+                    finding: 'withheld',
+                    userVerdict: 'withheld',
+                    fixStatus: 'withheld',
+                    userNote: 'withheld',
+                    signalFeedback: 'ok',
+                },
+            ],
             protectedSecurityWithheldCheckIds: new Set(['security']),
         };
         assert.equal(await applyAcceptedReportContribution(tx, owner, new Date(), protectedSecurity), false);
@@ -185,15 +192,17 @@ test('restriction participates in caller transaction and rolls back on report fa
 test('protected result mixed with ordinary metadata is NOT blanket exempt', async () => {
     const applied = await db.transaction((tx) =>
         applyAcceptedReportContribution(tx, owner, new Date(), {
-            checks: [{
-                signalId: 'security',
-                checkStatus: 'withheld',
-                finding: 'withheld',
-                userVerdict: 'withheld',
-                fixStatus: 'withheld',
-                userNote: 'withheld',
-                signalFeedback: 'ok',
-            }],
+            checks: [
+                {
+                    signalId: 'security',
+                    checkStatus: 'withheld',
+                    finding: 'withheld',
+                    userVerdict: 'withheld',
+                    fixStatus: 'withheld',
+                    userNote: 'withheld',
+                    signalFeedback: 'ok',
+                },
+            ],
             projectContext: { frameworks: 'withheld' },
             protectedSecurityWithheldCheckIds: new Set(['security']),
         }),
@@ -256,8 +265,12 @@ async function postgresBackendPid(tx: Parameters<Parameters<typeof db.transactio
 test('concurrent restriction wins: distributed admission waits and is denied', async () => {
     let unblockWriter!: () => void;
     let writerLocked!: () => void;
-    const writerMayCommit = new Promise<void>((resolve) => { unblockWriter = resolve; });
-    const writerAcquired = new Promise<void>((resolve) => { writerLocked = resolve; });
+    const writerMayCommit = new Promise<void>((resolve) => {
+        unblockWriter = resolve;
+    });
+    const writerAcquired = new Promise<void>((resolve) => {
+        writerLocked = resolve;
+    });
     const acceptedAt = new Date();
     const writer = db.transaction(async (tx) => {
         await imposeAcceptedContributionRestriction(tx, restrictionFirstUser, acceptedAt);
@@ -267,7 +280,9 @@ test('concurrent restriction wins: distributed admission waits and is denied', a
     await writerAcquired;
     let didCreate = false;
     let notifyWaiter!: (pid: number) => void;
-    const waiterPid = new Promise<number>((resolve) => { notifyWaiter = resolve; });
+    const waiterPid = new Promise<number>((resolve) => {
+        notifyWaiter = resolve;
+    });
     const admitted = db.transaction(async (tx) => {
         notifyWaiter(await postgresBackendPid(tx));
         await requireContributionCapability(tx, restrictionFirstUser, 'review:create-distributed');
@@ -293,8 +308,12 @@ test('concurrent restriction wins: distributed admission waits and is denied', a
 test('concurrent admission wins: distributed creation commits before restriction', async () => {
     let finishAdmission!: () => void;
     let admittedLocked!: () => void;
-    const admissionMayCommit = new Promise<void>((resolve) => { finishAdmission = resolve; });
-    const admissionAcquired = new Promise<void>((resolve) => { admittedLocked = resolve; });
+    const admissionMayCommit = new Promise<void>((resolve) => {
+        finishAdmission = resolve;
+    });
+    const admissionAcquired = new Promise<void>((resolve) => {
+        admittedLocked = resolve;
+    });
     const created = withContributionCapability(admissionFirstUser, 'review:create-distributed', async (tx) => {
         const decision = await getContributionEntitlementInTransaction(tx, admissionFirstUser);
         assert.equal(decision.tier, 'the-high-ground');
@@ -309,11 +328,17 @@ test('concurrent admission wins: distributed creation commits before restriction
     await admissionAcquired;
     let writerCommitted = false;
     let notifyWriter!: (pid: number) => void;
-    const writerPid = new Promise<number>((resolve) => { notifyWriter = resolve; });
-    const writer = db.transaction(async (tx) => {
-        notifyWriter(await postgresBackendPid(tx));
-        await imposeAcceptedContributionRestriction(tx, admissionFirstUser, new Date());
-    }).then(() => { writerCommitted = true; });
+    const writerPid = new Promise<number>((resolve) => {
+        notifyWriter = resolve;
+    });
+    const writer = db
+        .transaction(async (tx) => {
+            notifyWriter(await postgresBackendPid(tx));
+            await imposeAcceptedContributionRestriction(tx, admissionFirstUser, new Date());
+        })
+        .then(() => {
+            writerCommitted = true;
+        });
     try {
         await waitForBlockedBackend(await writerPid);
         assert.equal(writerCommitted, false, 'restriction must wait for admitted session commit');
