@@ -26,7 +26,13 @@ test('reporter classifications share a single enum definition with review snapsh
         assert.equal(new Set(values).size, values.length);
     }
     assert.equal(ReporterProfiles_Table.githubUsername.notNull, false);
-    assert.equal(ReporterProfiles_Table.linkedinId.notNull, true);
+    assert.equal(ReporterProfiles_Table.linkedinId.notNull, false);
+    assert.equal(ReporterProfiles_Table.firstName.notNull, false);
+    assert.equal(ReporterProfiles_Table.lastName.notNull, false);
+    assert.equal(ReporterProfiles_Table.displayName.notNull, true);
+    assert.equal(ReporterProfiles_Table.identityType.notNull, true);
+    assert.deepEqual(ReporterProfiles_Table.identityType.enumValues, ['meatbag', 'iron-bro']);
+    assert.equal(ReporterProfiles_Table.personalIdentityConsentAt.notNull, false);
     assert.equal(ReporterProfiles_Table.linkedinId.name, 'linkedin_id');
 });
 

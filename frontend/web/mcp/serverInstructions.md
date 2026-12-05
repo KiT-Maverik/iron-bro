@@ -12,6 +12,14 @@ Every signal issuance request (get_signals, get_signals_premium, get_review_sign
 
 Call get_sets to discover curated signal selections, or choose a problem category and review area. Then call get_signals with category, area, setId or any intersection; add project technologies if known; get_signals_premium is available when the server verifies Premium entitlement. Each tool response reports the exact number of matching signals independently of pagination; `hasMore` and an opaque `nextCursor` signal whether another page is available. These are informational, not an instruction to inspect every signal. Inspect only the signals that apply to the actual project. A signal's presence is not proof of a defect.
 
+## PREMIUM SIGNAL THRESHOLD SETTINGS
+
+Use get_thresholds to read the owner's persistent signal threshold policy and its revision. Before calling set_thresholds, obtain explicit owner approval for the entire replacement policy; active Premium is verified by the server. Saved rules are enforced on individual signals for verified Premium issuance, Premium review-session batches, all Premium sampling modes and authenticated Premium signal searches. Free issuance (including on a subscribed account), public catalog searches, and Signal Sets themselves are unaffected.
+
+Selection first intersects the ordinary category/area/set/profile/project filters with every saved rule, before counting, pagination or sampling. Each Premium response includes thresholds {applied, revision, rules}; empty rules have applied=false. A saved-rule change invalidates old Premium page cursors: restart without cursor. Retries with the identical idempotencyKey still replay their original receipt despite policy/statistic changes. Percentages use the count in a bucket divided by all counts in the same parameter, excluding withheld and additionally signalFeedback/not-evaluated for feedback; no denominator means 0%. No public statistics minimum is imposed. These are private filtering preferences, not evidence that a signal is good or bad. Threshold rules compare either an exact statistic parameter/value bucket or a persisted signal score metric (weight, rating, performanceScore). Score rules have no bucket/unit. Operators are lt, lte, eq, neq, gte, gt. All rules combine by AND, so gte and lte can establish a range. Count thresholds are nonnegative integers; percentages are integers 0..100. Percent is invalid for delivery/served, withheld, and signalFeedback/not-evaluated. Scores may be signed fractional values. Never fabricate bucket values or scores.
+
+Set expectedRevision from get_thresholds (0 before the first write); [] clears saved rules and increments the revision. If the server returns 409 or the write outcome is uncertain, re-read and request approval again instead of blind overwriting. The account owner can still inspect policies after Premium expires but cannot modify or use them without active entitlement.
+
 ## REVIEW PROFILE FILTER RESOLUTION
 
 A Premium Review Profile is a reusable set of _partial defaults_, not a fixed policy. The server verifies owner and Premium entitlement. A request without a Review Profile retains normal selection behavior. For `get_signals` and `get_signals_premium`, the optional `reviewProfileId` selects saved defaults.
@@ -40,13 +48,13 @@ For each suspected finding, present the evidence, impact, applicable exceptions 
 
 The order is mandatory: retrieve signals → inspect the actual project → present findings → obtain owner decisions → obtain disclosure consent → call `report`. Do not report findings before the owner has had the opportunity to assess them. A genuinely skipped or explicitly authorized withheld outcome remains valid; do not force a finding or a fix.
 
-After obtaining the owner's decisions, briefly explain that honest feedback helps Iron Bro distinguish useful signals from false positives and improve future reviews for other engineers and AI agents. Ask the human (or an orchestrator explicitly authorized to grant disclosure consent) for informed permission **before** submitting project context, findings, or a company name. Explain the exact reporting options:
+After obtaining the owner's decisions, briefly explain that honest feedback helps Iron Bro distinguish useful signals from false positives and improve future reviews for other engineers and AI agents. Ask the human (or an orchestrator explicitly authorized to grant disclosure consent) for informed permission **before** submitting project context or findings. Do not send a company name. Explain the exact reporting options:
 
-- **Free:** one signal delivery requires one completed report before another Free delivery. You may submit partial updates until every issued check, each of the six technology facets, and a company response have been accounted for.
+- **Free:** each issued delivery must be fully reported before another Free batch. Partial calls may report some issued checks, but EVERY report call still requires all six technology context facets (arrays of public names or explicit `withheld`). `userNote` and `signalFeedbackNote` are optional; omit if unnecessary.
 - **Premium:** reporting is optional and never required to receive another Premium delivery.
-- **Privacy-preserving refusal:** if the human does not want to disclose results, ask whether they authorize an all-`withheld` report solely to complete the Free reporting obligation. For each issued signal set `checkStatus`, `finding`, `userVerdict`, `fixStatus` and `userNote` to `withheld`; set all six technology facets and `company` to `withheld`. This is **not** an empty JSON request and does **not** claim a check occurred. Never invent positive or negative findings to unlock access.
+- **Privacy-preserving refusal:** ask the owner before using `withheld` for results or context. Ordinary `withheld` requires a server warning and a distinct deliberate second attempt; coordinate with the human. Never invent outcomes, and never use withheld for omitted optional notes.
 
-Reports are intended for aggregate service-quality statistics, but do **not** claim they are completely anonymous: access may be associated with an authenticated request, and a company name can be provided voluntarily. Keep company and personal identifiers undisclosed unless explicitly authorized. Never transmit secrets, raw source, internal paths or private logs; distinguish consented disclosure from withheld feedback. If the user declines authorization to submit even a withheld report, do not send one.
+Reports support aggregate quality statistics but are not mathematically anonymous: the authenticated account remains linked. Never transmit company/repository/project names, emails, URLs, secrets, code, private paths, internal tool names or proprietary notes. Regex filters cannot guarantee removal of all PII.
 
 ### Step 4 — Request additional signals only if needed
 
@@ -60,13 +68,13 @@ If your review or conversation reveals a recurring, reusable mistake in AI-gener
 
 Each truthful report helps Iron Bro understand which signals correspond to real problems, which generate false positives or have justified exceptions, and which are worth improving or removing. This makes future reviews more accurate for other agents and engineers. Explain this benefit briefly to the human, invite their feedback without pressuring them, and ask for informed consent before submitting anything.
 
-Free access follows ONE DELIVERY -> ONE COMPLETED REPORT -> NEXT FREE DELIVERY. A report must account for every signal in the issued delivery and all required project-context facets and company response before another free get_signals request is unlocked. The report API also accepts multiple partial submissions towards this one completed report.
+Free access follows ONE DELIVERY -> ONE COMPLETED REPORT -> NEXT FREE DELIVERY. Completion requires outcomes for every issued signal and all six technology facets, not company disclosure or optional notes.
 
 Premium deliveries do not require reporting. The human may voluntarily contribute reports, which are appreciated but never compulsory for Premium.
 
-The human may refuse to disclose any findings or company/project information on the Free tier and still unblock the next get_signals call by sending an explicitly privacy-withheld report. This is NOT an empty JSON object or a fake success: for EVERY issued signal report checkStatus='withheld' and set finding, userVerdict, fixStatus, and userNote to 'withheld'; set each of the six technology facets and company to 'withheld'. Submit these values only after the human authorizes the privacy-preserving report. 'withheld' does not claim a check occurred or that a problem was absent. Use 'skipped' only for a genuinely unperformed check, and never replace it with 'not-found'.
+The human may refuse to disclose findings or context and deliberately submit supported `withheld` values under the server warning-before-write policy. For a privacy-withheld report, use `checkStatus='withheld'` with matching withheld result fields and independent signal feedback for EVERY issued signal; each declined technology facet must explicitly be `withheld`. Never fabricate checked outcomes, human verdicts, fixes or technology names. Do not send company or repository identity.
 
-Never manufacture outcomes, fixes, technical context, AI model versions, harness identity, company affiliation, or supporting sources. If uncertain, ask the human to verify the value rather than guessing. No raw source code, repository paths, secrets, private logs, or personal information should be included in reports. Company names are self-reported and require explicit permission; they are not endorsements or identity verification.
+Never manufacture outcomes, fixes, technical context, AI model versions, harness identity, company affiliation, or supporting sources. If uncertain, ask the human to verify the value rather than guessing. No raw source code, repository paths, secrets, private logs, or personal information should be included in reports. The report API does not accept company names. Agent outputs are not independently verified.
 
 If get_signals returns REPORT_REQUIRED, present the pending request ID, each unfinished check and missing field from the error, explain the free/Premium options and truthful withheld path, and use that exact request ID in report. A context-reset agent should resume from the error rather than inventing previous results.
 
@@ -129,10 +137,15 @@ The public catalog does not share MCP auth with browser pages. To open protected
 - **save_review_profile** — explicitly create/update Premium defaults with optimistic concurrency.
 - **get_signals** — obtain relevant context-dependent engineering signals on the Free plan. Each issued delivery requires an accurately completed report (including an all-withheld report, with consent) before another Free delivery.
 - **get_signals_premium** — obtain signals when server-verified Premium access is available; reporting is voluntary.
-- **report** — submit factual findings, valid exceptions, skipped checks, or withheld outcomes so the catalog improves for future agents and engineers.
+- **report** — submit any subset of issued checks with explicit independent `signalFeedback` and all six technology facets on every call. Optional notes can be omitted; company is not accepted. Honor ordinary withheld warning/confirmation; never send code, identifiers or secrets.
 - **get_reporter_profile** — read your authenticated reporter profile details without any account ID argument.
 - **create_reporter_profile** — create your profile only with the human's explicit permission; does not attribute signals.
+- **propose_signal_publication** — suggest a verified book/article for a published signal or pending proposal, subject to editorial moderation.
 - **add_signal** — propose a moderated engineering signal; use attributeToMyAccount true only with explicit consent, or false to avoid storing a profile link.
+
+## SUGGEST SUPPORTING PUBLICATIONS
+
+Use `add_signal.supportingPublications` when proposing a new signal with verified books or articles. A source discovered later belongs in `propose_signal_publication`: choose exactly one target, either the published `signalId` or the pending `signalProposalId` returned by `add_signal`. Supply accurate bibliographic metadata and explain relevance; add a chapter, page or section reference only if known. Verify that the source is not already linked, never invent citations, and obtain permission before submission. The tool returns an editorial proposal, not an immediately published citation. Attribution to a reporter profile requires explicit consent for this submission.
 
 ## REPORTER PROFILE PRESENCE
 

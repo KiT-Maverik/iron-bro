@@ -103,19 +103,18 @@ export const landingUseCasesContent = {
             description: 'He assembled his favorite published engineering checks into private Signal Sets.',
         },
         {
-            id: 'landing-premium-keep-his-secrets-safe',
-            useCaseId: 'private-review-history',
-            index: '09',
+            id: 'landing-premium-custom-signal-thresholds',
+            useCaseId: 'custom-signal-thresholds',
+            index: '14',
             requiresPremium: true,
-            title: 'Keep his secrets safe',
-            hook: 'Your review history should stay yours until you decide otherwise.',
+            title: 'Tame the noise',
+            hook: 'Even Iron Bro should know which fights are worth picking.',
             challenge:
-                'Review sessions, historical findings, project context, statistics, and comparisons may contain sensitive engineering information that should not be visible to everyone.',
+                'Repeatedly noisy checks consume review time, even when the team knows which historical outcomes matter most.',
             approach:
-                'Keep owned review sessions, their history, statistics, and comparisons private by default, and share them only when the owner explicitly chooses to do so.',
-            value: 'Protect sensitive review history and comparisons while retaining control over what gets shared.',
-            description:
-                'He kept review sessions, history, statistics and comparisons private, unless he chose to share.',
+                'With active Premium, set owner-approved delivery thresholds using aggregated signal statistics or persisted scores. The rules narrow individual signals in Premium batches, including signals selected from a Signal Set; they never redefine the set.',
+            value: 'Give your agent a tighter review selection without hiding anything from the Free public catalog.',
+            description: 'He made Iron Bro follow his rules: fewer noisy signals, more time for the real fights.',
         },
         {
             id: 'landing-premium-ci-review-results',
