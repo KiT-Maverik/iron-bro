@@ -11,12 +11,16 @@ export const webSecurityGrantRouter = Router();
  * GET mutation: cross-site form submissions cannot mint a token.
  */
 webSecurityGrantRouter.use('/api/web/security', requireWebSession);
-const grantRequest = z.object({
-    requestId: z.uuid(),
-    signalIds: z.array(z.uuid()).min(1).max(100),
-}).strict().refine((input) => new Set(input.signalIds).size === input.signalIds.length);
+const grantRequest = z
+    .object({
+        requestId: z.uuid(),
+        signalIds: z.array(z.uuid()).min(1).max(100),
+    })
+    .strict()
+    .refine((input) => new Set(input.signalIds).size === input.signalIds.length);
 
-const endpoint = (operation: (req: WebAuthenticatedRequest) => Promise<unknown>) =>
+const endpoint =
+    (operation: (req: WebAuthenticatedRequest) => Promise<unknown>) =>
     async (req: WebAuthenticatedRequest, res: Response) => {
         res.set('Cache-Control', 'private, no-store');
         res.set('Pragma', 'no-cache');
@@ -26,8 +30,10 @@ const endpoint = (operation: (req: WebAuthenticatedRequest) => Promise<unknown>)
         try {
             res.json(await operation(req));
         } catch (error) {
-            if (error instanceof z.ZodError) res.status(400).json({ code: 'INVALID_ARGUMENTS', message: 'Invalid authorization scope' });
-            else if (error instanceof McpHttpError) res.status(error.status).json({ code: error.code, message: error.message });
+            if (error instanceof z.ZodError)
+                res.status(400).json({ code: 'INVALID_ARGUMENTS', message: 'Invalid authorization scope' });
+            else if (error instanceof McpHttpError)
+                res.status(error.status).json({ code: error.code, message: error.message });
             else {
                 // Never log request headers, body, JWTs, SQL parameters or error objects.
                 console.error('Security grant service unavailable');
@@ -36,10 +42,14 @@ const endpoint = (operation: (req: WebAuthenticatedRequest) => Promise<unknown>)
         }
     };
 
-webSecurityGrantRouter.get('/api/web/security/authorizations/:requestId',
-    endpoint((req) => getEligibleSecurityGrantSignals(z.uuid().parse(req.params.requestId), req.webUserId!)));
-webSecurityGrantRouter.post('/api/web/security/authorizations',
+webSecurityGrantRouter.get(
+    '/api/web/security/authorizations/:requestId',
+    endpoint((req) => getEligibleSecurityGrantSignals(z.uuid().parse(req.params.requestId), req.webUserId!)),
+);
+webSecurityGrantRouter.post(
+    '/api/web/security/authorizations',
     endpoint((req) => {
         const { requestId, signalIds } = grantRequest.parse(req.body);
         return createSecurityGrant(requestId, signalIds, req.webUserId!);
-    }));
+    }),
+);

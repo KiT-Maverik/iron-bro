@@ -71,7 +71,8 @@ test('forged, modified, untrusted-alg, unknown-key, malformed, and duplicate sig
         corrupt({ ...header, alg: 'none' }) + '.' + body + '.' + signature,
         corrupt({ ...header, kid: 'untrusted' }) + '.' + body + '.' + signature,
         head + '.' + body + '.' + Buffer.from('x').toString('base64url'),
-    ]) assert.equal(verifySecurityGrant(token, now), null);
+    ])
+        assert.equal(verifySecurityGrant(token, now), null);
     process.env.IRON_BRO_SECURITY_JWT_KEYS = JSON.stringify({ new: newKey });
     assert.equal(verifySecurityGrant(issued, now), null, 'retiring a key revokes all of its grants');
     assert.throws(() => issueSecurityGrant(base, now), /unavailable/);
@@ -83,8 +84,12 @@ test('trusted per-result security withholding cannot exempt unrelated ordinary w
     assert.equal(hasPersonalIdentity({ firstName: ' Alice ', lastName: null, linkedinId: null }), true);
     assert.equal(hasPersonalIdentity({ firstName: null, lastName: null, linkedinId: 'someone' }), true);
     const protectedCheck = {
-        signalId, checkStatus: 'withheld', finding: 'withheld',
-        userVerdict: 'withheld', fixStatus: 'withheld', signalFeedback: 'not-evaluated',
+        signalId,
+        checkStatus: 'withheld',
+        finding: 'withheld',
+        userVerdict: 'withheld',
+        fixStatus: 'withheld',
+        signalFeedback: 'not-evaluated',
     };
     assert.equal(isProtectedSecurityWithheld('SEC', protectedCheck), true);
     assert.equal(isProtectedSecurityWithheld('ALY', protectedCheck), false);
@@ -92,35 +97,66 @@ test('trusted per-result security withholding cannot exempt unrelated ordinary w
     assert.equal(isSafeProtectedSecurityWithheld({ ...protectedCheck, userNote: 'secret' }), false);
     assert.equal(isSafeProtectedSecurityWithheld({ ...protectedCheck, signalFeedbackNote: 'secret' }), false);
     const exempt = new Set([signalId]);
-    assert.equal(hasOrdinaryWithheld({ checks: [protectedCheck], projectContext: {}, protectedSecurityWithheldCheckIds: exempt }), false);
-    assert.equal(hasOrdinaryWithheld({
-        checks: [protectedCheck], projectContext: { languages: 'withheld' },
-        protectedSecurityWithheldCheckIds: exempt,
-    }), true, 'technology facet withheld in same call is still warned/restricted');
-    assert.equal(hasOrdinaryWithheld({
-        checks: [{ ...protectedCheck, signalFeedback: 'withheld' }],
-        projectContext: {}, protectedSecurityWithheldCheckIds: exempt,
-    }), true, 'independent feedback withheld does not bypass the gate');
+    assert.equal(
+        hasOrdinaryWithheld({
+            checks: [protectedCheck],
+            projectContext: {},
+            protectedSecurityWithheldCheckIds: exempt,
+        }),
+        false,
+    );
+    assert.equal(
+        hasOrdinaryWithheld({
+            checks: [protectedCheck],
+            projectContext: { languages: 'withheld' },
+            protectedSecurityWithheldCheckIds: exempt,
+        }),
+        true,
+        'technology facet withheld in same call is still warned/restricted',
+    );
+    assert.equal(
+        hasOrdinaryWithheld({
+            checks: [{ ...protectedCheck, signalFeedback: 'withheld' }],
+            projectContext: {},
+            protectedSecurityWithheldCheckIds: exempt,
+        }),
+        true,
+        'independent feedback withheld does not bypass the gate',
+    );
 });
 
 test('report JSON contract and canonical validator accept JWT but not arbitrary security bypass flags', () => {
     const report = {
-        requestId, checks: [],
+        requestId,
+        checks: [],
         projectContext: {
-            languages: [], frameworks: [], runtimes: [], ecosystems: [], tools: [], agentEnvironments: [],
+            languages: [],
+            frameworks: [],
+            runtimes: [],
+            ecosystems: [],
+            tools: [],
+            agentEnvironments: [],
         },
         securityAuthorizationToken: 'opaque-value',
     };
     assert.equal(Report_Input_Schema.safeParse(report).success, true);
     assert.equal(ReviewReport_Schema.safeParse(report).success, true);
     assert.equal(ReviewReport_Schema.safeParse({ ...report, securityOverride: true }).success, false);
-    assert.equal(Report_Output_Schema.safeParse({
-        requestId, reportedChecks: 1, remainingChecks: 1, isReported: false,
-        missingProjectContext: [], acceptedSignalIds: [otherSignalId],
-        securityBlocked: {
-            code: 'SECURITY_REPORTING_BLOCKED', requestId,
-            signalIds: [signalId],
-            authorizationPath: '/reviews/security-authorization?requestId=' + requestId,
-        },
-    }).success, true);
+    assert.equal(
+        Report_Output_Schema.safeParse({
+            requestId,
+            reportedChecks: 1,
+            remainingChecks: 1,
+            isReported: false,
+            missingProjectContext: [],
+            acceptedSignalIds: [otherSignalId],
+            securityBlocked: {
+                code: 'SECURITY_REPORTING_BLOCKED',
+                requestId,
+                signalIds: [signalId],
+                authorizationPath: '/reviews/security-authorization?requestId=' + requestId,
+            },
+        }).success,
+        true,
+    );
 });

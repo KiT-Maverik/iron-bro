@@ -10,23 +10,27 @@ import { z } from 'zod';
 const ISSUER = 'iron-bro';
 const AUDIENCE = 'iron-bro:security-report';
 export const SECURITY_GRANT_TTL_SECONDS = 60 * 60;
-const headerSchema = z.object({
-    alg: z.literal('HS256'),
-    typ: z.literal('JWT'),
-    kid: z.string().regex(/^[a-zA-Z0-9_-]{1,40}$/),
-}).strict();
-const claimSchema = z.object({
-    v: z.literal(1),
-    iss: z.literal(ISSUER),
-    aud: z.literal(AUDIENCE),
-    sub: z.uuid(),
-    requestId: z.uuid(),
-    signalIds: z.array(z.uuid()).min(1).max(100),
-    /** Profile revision prevents grants surviving a change of identity settings. */
-    identityVersion: z.number().int().nonnegative(),
-    iat: z.number().int().positive(),
-    exp: z.number().int().positive(),
-}).strict();
+const headerSchema = z
+    .object({
+        alg: z.literal('HS256'),
+        typ: z.literal('JWT'),
+        kid: z.string().regex(/^[a-zA-Z0-9_-]{1,40}$/),
+    })
+    .strict();
+const claimSchema = z
+    .object({
+        v: z.literal(1),
+        iss: z.literal(ISSUER),
+        aud: z.literal(AUDIENCE),
+        sub: z.uuid(),
+        requestId: z.uuid(),
+        signalIds: z.array(z.uuid()).min(1).max(100),
+        /** Profile revision prevents grants surviving a change of identity settings. */
+        identityVersion: z.number().int().nonnegative(),
+        iat: z.number().int().positive(),
+        exp: z.number().int().positive(),
+    })
+    .strict();
 export type SecurityGrantClaims = z.infer<typeof claimSchema>;
 
 function keyRing(): Record<string, Buffer> {
@@ -54,12 +58,15 @@ function keyRing(): Record<string, Buffer> {
 }
 const mac = (data: string, key: Buffer) => createHmac('sha256', key).update(data, 'utf8').digest();
 
-export function issueSecurityGrant(scope: {
-    userId: string;
-    requestId: string;
-    signalIds: string[];
-    identityVersion: number;
-}, now = Date.now()): { token: string; expiresAt: string } {
+export function issueSecurityGrant(
+    scope: {
+        userId: string;
+        requestId: string;
+        signalIds: string[];
+        identityVersion: number;
+    },
+    now = Date.now(),
+): { token: string; expiresAt: string } {
     const kid = process.env.IRON_BRO_SECURITY_JWT_ACTIVE_KID ?? '';
     const key = keyRing()[kid];
     if (!key) throw new Error('Security grant signing is unavailable');
@@ -107,7 +114,8 @@ export function verifySecurityGrant(token: string | undefined, now = Date.now())
             claims.exp <= seconds ||
             claims.exp - claims.iat !== SECURITY_GRANT_TTL_SECONDS ||
             new Set(claims.signalIds).size !== claims.signalIds.length
-        ) return null;
+        )
+            return null;
         return claims;
     } catch {
         return null;

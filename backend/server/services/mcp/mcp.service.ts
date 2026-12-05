@@ -703,17 +703,24 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         // Security category and personal identity must be derived from trusted DB rows,
         // never inferred from an agent's declaration. The whole classification is read
         // before any report, statistics, or delivery-context mutation.
-        const [identity] = await tx.select({
-            firstName: ReporterProfiles_Table.firstName,
-            lastName: ReporterProfiles_Table.lastName,
-            linkedinId: ReporterProfiles_Table.linkedinId,
-            updatedAt: ReporterProfiles_Table.updatedAt,
-        }).from(ReporterProfiles_Table).where(eq(ReporterProfiles_Table.userId, userId)).for('share').limit(1);
+        const [identity] = await tx
+            .select({
+                firstName: ReporterProfiles_Table.firstName,
+                lastName: ReporterProfiles_Table.lastName,
+                linkedinId: ReporterProfiles_Table.linkedinId,
+                updatedAt: ReporterProfiles_Table.updatedAt,
+            })
+            .from(ReporterProfiles_Table)
+            .where(eq(ReporterProfiles_Table.userId, userId))
+            .for('share')
+            .limit(1);
         const isIdentified = hasPersonalIdentity(identity);
-        const issuedCategories = await tx.select({
-            signalId: ReviewChecks_Table.signalId,
-            category: Signals_Table.category,
-        }).from(ReviewChecks_Table)
+        const issuedCategories = await tx
+            .select({
+                signalId: ReviewChecks_Table.signalId,
+                category: Signals_Table.category,
+            })
+            .from(ReviewChecks_Table)
             .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
             .where(eq(ReviewChecks_Table.signalDeliveryId, session.id));
         const categories = new Map(issuedCategories.map((item) => [item.signalId, item.category]));
@@ -724,22 +731,32 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         // withholding and projectContext facets remain ordinary disclosures.
         for (const check of input.checks) {
             if (protectedWithheldIds.has(check.signalId) && !isSafeProtectedSecurityWithheld(check)) {
-                throw new McpHttpError(400, 'INVALID_ARGUMENTS', 'Protected security withheld cannot contain result notes');
+                throw new McpHttpError(
+                    400,
+                    'INVALID_ARGUMENTS',
+                    'Protected security withheld cannot contain result notes',
+                );
             }
         }
         const capability = verifySecurityGrant(input.securityAuthorizationToken);
-        const scopedGrant = isIdentified && identity && capability &&
+        const scopedGrant =
+            isIdentified &&
+            identity &&
+            capability &&
             capability.sub === userId &&
             capability.requestId === session.id &&
             capability.identityVersion === identity.updatedAt.getTime()
-            ? new Set(capability.signalIds) : new Set<string>();
+                ? new Set(capability.signalIds)
+                : new Set<string>();
         const blockedSignalIds = input.checks
-            .filter((check) =>
-                isIdentified &&
-                categories.get(check.signalId) === SECURITY_SIGNAL_CATEGORY &&
-                issued.get(check.signalId)?.checkStatus === 'served' &&
-                check.checkStatus !== 'withheld' &&
-                !scopedGrant.has(check.signalId))
+            .filter(
+                (check) =>
+                    isIdentified &&
+                    categories.get(check.signalId) === SECURITY_SIGNAL_CATEGORY &&
+                    issued.get(check.signalId)?.checkStatus === 'served' &&
+                    check.checkStatus !== 'withheld' &&
+                    !scopedGrant.has(check.signalId),
+            )
             .map((check) => check.signalId);
         const blockedSet = new Set(blockedSignalIds);
         const acceptedChecks = input.checks.filter((check) => !blockedSet.has(check.signalId));
@@ -860,14 +877,16 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             reportedChecks,
             remainingChecks: statuses.length - reportedChecks,
             acceptedSignalIds: acceptedChecks.map((check) => check.signalId),
-            ...(blockedSignalIds.length ? {
-                securityBlocked: {
-                    code: 'SECURITY_REPORTING_BLOCKED' as const,
-                    requestId: session.id,
-                    signalIds: blockedSignalIds,
-                    authorizationPath: securityAuthorizationPath(session.id),
-                },
-            } : {}),
+            ...(blockedSignalIds.length
+                ? {
+                      securityBlocked: {
+                          code: 'SECURITY_REPORTING_BLOCKED' as const,
+                          requestId: session.id,
+                          signalIds: blockedSignalIds,
+                          authorizationPath: securityAuthorizationPath(session.id),
+                      },
+                  }
+                : {}),
             missingProjectContext: technologyFacetKeys.filter((k) => !(k in updated.projectContext)),
         } satisfies ReportApi_Response;
     });
