@@ -27,6 +27,7 @@ let owner: string;
 let other: string;
 let admissionFirstUser: string;
 let restrictionFirstUser: string;
+let repeatableReadUser: string;
 const checked = { signalId: 'ordinary', checkStatus: 'checked', finding: 'not-found', signalFeedback: 'ok' };
 const report = (overrides: Record<string, unknown> = {}) => ({
     checks: [checked],
@@ -37,12 +38,13 @@ const report = (overrides: Record<string, unknown> = {}) => ({
 before(async () => {
     const users = await db
         .insert(Users_Table)
-        .values([0, 1, 2, 3].map(() => ({ authIssuer: 'contribution-policy-integration', authSubject: randomUUID() })))
+        .values([0, 1, 2, 3, 4].map(() => ({ authIssuer: 'contribution-policy-integration', authSubject: randomUUID() })))
         .returning({ id: Users_Table.id });
     owner = users[0]!.id;
     other = users[1]!.id;
     admissionFirstUser = users[2]!.id;
     restrictionFirstUser = users[3]!.id;
+    repeatableReadUser = users[4]!.id;
     // A paying subscriber is NOT granted immunity from contribution restrictions.
     await db.insert(Subscriptions_Table).values({
         userId: owner,
@@ -59,7 +61,7 @@ after(async () => {
         await db.delete(Users_Table).where(eq(Users_Table.id, owner));
     }
     if (other) await db.delete(Users_Table).where(eq(Users_Table.id, other));
-    for (const userId of [admissionFirstUser, restrictionFirstUser]) {
+    for (const userId of [admissionFirstUser, restrictionFirstUser, repeatableReadUser]) {
         if (!userId) continue;
         await db.delete(ReviewSessions_Table).where(eq(ReviewSessions_Table.userId, userId));
         await db.delete(Users_Table).where(eq(Users_Table.id, userId));
@@ -357,6 +359,82 @@ test('concurrent admission wins: distributed creation commits before restriction
     // A new distributed session is denied; the existing session survives.
     await assert.rejects(
         withContributionCapability(admissionFirstUser, 'review:create-distributed', async () => undefined),
+        (error: unknown) => error instanceof McpHttpError && error.code === 'CONTRIBUTION_RESTRICTED',
+    );
+});
+
+test('REPEATABLE READ stale snapshot fails 40001 after restriction wins owner lock', async () => {
+    let reportSnapshot!: (pid: number) => void;
+    let continueAdmission!: () => void;
+    let reportWriterLocked!: () => void;
+    let commitWriter!: () => void;
+    const snapshotReady = new Promise<number>((resolve) => {
+        reportSnapshot = resolve;
+    });
+    const startAdmission = new Promise<void>((resolve) => {
+        continueAdmission = resolve;
+    });
+    const writerLocked = new Promise<void>((resolve) => {
+        reportWriterLocked = resolve;
+    });
+    const writerMayCommit = new Promise<void>((resolve) => {
+        commitWriter = resolve;
+    });
+    let didCreate = false;
+    // #137's frozen-selection transaction may establish its RR snapshot
+    // BEFORE a concurrent accepted-withheld report writes the restriction.
+    const admission = db.transaction(
+        async (tx) => {
+            const pid = await postgresBackendPid(tx);
+            const [ownerRow] = await tx
+                .select({ id: Users_Table.id })
+                .from(Users_Table)
+                .where(eq(Users_Table.id, repeatableReadUser))
+                .limit(1);
+            assert.equal(ownerRow?.id, repeatableReadUser);
+            reportSnapshot(pid);
+            await startAdmission;
+            await requireContributionCapability(tx, repeatableReadUser, 'review:create-distributed');
+            didCreate = true;
+            await tx.insert(ReviewSessions_Table).values({ userId: repeatableReadUser });
+        },
+        { isolationLevel: 'repeatable read' },
+    );
+    const admissionPid = await snapshotReady;
+    const acceptedAt = new Date();
+    const writer = db.transaction(async (tx) => {
+        await imposeAcceptedContributionRestriction(tx, repeatableReadUser, acceptedAt);
+        reportWriterLocked();
+        await writerMayCommit;
+    });
+    await writerLocked;
+    // The admission now waits on the same owner row, but must NOT continue
+    // with its earlier RR snapshot when the writer commits.
+    continueAdmission();
+    try {
+        await waitForBlockedBackend(admissionPid);
+        assert.equal(didCreate, false);
+    } finally {
+        commitWriter();
+    }
+    await writer;
+    await assert.rejects(
+        admission,
+        (error: unknown) => {
+            const failure = error as { code?: string; cause?: { code?: string } };
+            return failure.code === '40001' || failure.cause?.code === '40001';
+        },
+        'stale RR snapshot must abort with PostgreSQL serialization failure',
+    );
+    assert.equal(didCreate, false);
+    assert.equal((await getContributionEntitlement(repeatableReadUser)).tier, 'ainakin-slopwalker');
+    // Retry the WHOLE frozen-selection transaction with a fresh snapshot:
+    // normal policy denial rather than accidentally creating a session.
+    await assert.rejects(
+        db.transaction(
+            async (tx) => requireContributionCapability(tx, repeatableReadUser, 'review:create-distributed'),
+            { isolationLevel: 'repeatable read' },
+        ),
         (error: unknown) => error instanceof McpHttpError && error.code === 'CONTRIBUTION_RESTRICTED',
     );
 });
