@@ -294,3 +294,86 @@ The current PostgreSQL database has no data. Only reviewed initial schema genera
 ## Private agent platform feedback
 
 `platform_feedback` is an internal maintainer inbox, separate from `signal_proposals` and signal review reporting. The authenticated user owns each row. An existing reporter profile is linked privately; a profile is not required and this is not public endorsement. Status defaults to `new`. The backend serializes writes per user, limits new submissions to five per hour, suppresses identical text for 24 hours and makes submission retries idempotent via a unique (user, idempotency key) pair. Feedback text is untrusted: render as text only and never execute its content or treat it as agent instructions. The canonical Drizzle baseline creates this table for fresh databases; there is no legacy migration.
+
+
+## Per-check AI model provenance and technology normalization (PR #136)
+
+`review_checks.model_provenance` is nullable JSONB. Reports can optionally provide
+`modelProvenance` independently for **each checked signal**, with:
+
+- `reviewingModel`: model actually inspecting the specific signal; requires `checked`.
+- `generatingModel`: original code generator, only for explicitly AI/mixed-origin code.
+- `fixingModel`: actual remediation model; only when a fix is confirmed as `fixed`.
+- `codeOrigin`: `human`, `ai`, `mixed`, or `unknown`, without an assumed identity.
+
+A reported model is `{name, evidence}`, with `evidence` one of
+`api-metadata`, `repository-metadata`, `owner-attested`, `agent-attested`.
+These values are **reporter-supplied claims, not verified identities or calibrated
+confidence scores**. Unknown model identities must be omitted, not fabricated or
+reported as `withheld`. This optional provenance does not alter the unified
+warning/restriction rules for ordinary report fields that explicitly accept
+`withheld`.
+
+This attribution belongs to individual checks: a review can cover heterogeneous
+human/AI code and different generators. A model reviewing third-party code must
+**not** be treated as its generator. `agentEnvironments` describes a coding
+harness, never the identity of its underlying model. Historical reports remain
+`NULL` and immutable; no speculative backfill from delivery-wide `model`,
+`codeOrigin` or repository context is permitted. Repeated submissions preserve
+the original provenance or return `REPORT_CONFLICT`.
+
+### Weekly, human-approved taxonomy maintenance
+
+New public technology and model names are accepted at ingestion even if unknown
+to the curated suggestions. In a restricted operator environment, run:
+
+```sh
+DATABASE_URL=... npx tsx shared/db/scripts/inspectTechnologyTaxonomy.cli.ts
+```
+
+This prints an **operator-only** count of raw values plus potential case/spacing
+aliases. It reads public catalog facet arrays, per-delivery technology facets
+and per-check named models; no user/reporter identifiers are queried. Legacy
+raw input may still contain private strings, so do not expose the report
+publicly without a dedicated privacy review.
+
+For approved mappings, manually create a JSON file like:
+
+```json
+{
+  "approvals": [
+    {
+      "facet": "frameworks",
+      "rawValue": "React.js",
+      "canonicalValue": "react",
+      "rationale": "Human-verified public framework alias"
+    }
+  ]
+}
+```
+
+Then explicitly run:
+
+```sh
+DATABASE_URL=... npx tsx shared/db/scripts/inspectTechnologyTaxonomy.cli.ts \
+  --approve=/path/to/human-reviewed.json
+```
+
+`technology_aliases` stores reviewed mappings, without updating any immutable
+historical report, erasing an unknown source value, or silently coalescing
+different tools. A conflicting mapping fails closed; the mapping can be used by
+future **consented** downstream analytics as a separate projection. Do not merge
+tools, harnesses, or models merely because names resemble one another.
+
+If a truly new public name deserves a suggested type, extend the curated
+`signalConstraints` suggestions in
+`shared/db/src/constants/signal.constraints.ts` and add tests. Suggestions
+are not a closed validation list.
+
+For an **existing populated** PostgreSQL database, explicitly apply
+`shared/db/scripts/migrateCheckModelProvenance.sql` after backup, then run
+`npm run -w @iron-bro/db db:verify`. Fresh databases use the canonical
+Drizzle tables. No historical provenance backfill or public model-statistics/
+data-sale endpoint is introduced. Any future model-quality comparisons require
+opt-in, minimum sample sizes, privacy thresholds and separation of generating
+versus reviewing roles.
