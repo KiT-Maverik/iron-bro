@@ -78,6 +78,7 @@ const withheldCheck = (id: string) => ({
     userVerdict: 'withheld' as const,
     fixStatus: 'withheld' as const,
     userNote: 'withheld',
+    signalFeedback: 'withheld' as const,
 });
 
 before(async () => {
@@ -220,7 +221,8 @@ test('fresh-schema Free deliveries: same-key concurrency is idempotent, report g
             {
                 requestId: first.requestId,
                 checks: [withheldCheck(signalId)],
-                projectContext: {},
+                projectContext: context,
+                company: 'withheld',
             },
             freeUser,
         ),
@@ -612,6 +614,7 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
         userVerdict: finding === 'suspected' ? ('confirmed' as const) : ('withheld' as const),
         fixStatus: finding === 'suspected' ? ('fixed' as const) : ('withheld' as const),
         userNote: finding === 'suspected' ? 'Human verified' : 'withheld',
+        signalFeedback: 'not-evaluated' as const,
     });
     const cases = [
         checked(first.signals[0]!.id, 'not-found'),
@@ -623,21 +626,19 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
             userVerdict: 'skipped' as const,
             fixStatus: 'skipped' as const,
             userNote: 'skipped',
+            signalFeedback: 'not-evaluated' as const,
         },
         withheldCheck(repeats[1]!.signals[0]!.id),
         checked(repeats[2]!.signals[0]!.id, 'not-applicable'),
     ];
-    // First write wins even for conflicting retries; later context disclosure is still allowed.
-    await saveReport({ requestId: first.requestId, checks: [cases[0]!], projectContext: {} }, paidUser);
-    const firstRetry = await saveReport(
-        {
-            requestId: first.requestId,
-            checks: [withheldCheck(first.signals[0]!.id)],
-            projectContext: context,
-            company: 'withheld',
-        },
-        paidUser,
+    // Repeated identical reports are idempotent; attempted changes are rejected.
+    const initial = { requestId: first.requestId, checks: [cases[0]!], projectContext: context, company: 'withheld' };
+    await saveReport(initial, paidUser);
+    await assert.rejects(
+        saveReport({ ...initial, checks: [withheldCheck(first.signals[0]!.id)] }, paidUser),
+        unavailable('REPORT_CONFLICT'),
     );
+    const firstRetry = await saveReport(initial, paidUser);
     assert.equal(firstRetry.isReported, true);
     const [a, b] = await Promise.all([
         saveReport(
@@ -735,6 +736,7 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
                 requestId: next.requestId,
                 checks: [cases[1]!],
                 projectContext: context,
+                company: 'withheld',
             },
             paidUser,
         ),
@@ -933,6 +935,7 @@ test('persisted signal and set scores update on first report and survive histori
                 userVerdict: 'confirmed' as const,
                 fixStatus: 'fixed' as const,
                 userNote: 'withheld',
+                signalFeedback: 'ok' as const,
             },
             withheldCheck(second.id),
         ],
@@ -1027,6 +1030,7 @@ test('concurrent catalog import, report and score rebuild preserve current set m
                 userVerdict: 'confirmed' as const,
                 fixStatus: 'fixed' as const,
                 userNote: 'withheld',
+                signalFeedback: 'not-evaluated' as const,
             },
         ],
     };
