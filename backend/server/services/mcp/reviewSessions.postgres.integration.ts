@@ -357,7 +357,7 @@ test('profiles enforce owner isolation, revision CAS and XOR filters in real SQL
             },
             stranger,
         ),
-        unavailable('PREMIUM_REQUIRED'),
+        unavailable('SIGNAL_SET_NOT_FOUND'),
     );
     const first = GetReviewSignals_Output_Schema.parse(
         await deliverSignals(

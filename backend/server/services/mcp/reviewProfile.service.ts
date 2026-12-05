@@ -10,6 +10,7 @@ import type {
 import { SaveReviewProfile_Input_Schema, ReviewProfileConfig_Schema } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
+import { withContributionCapability } from '../contribution/contribution.service.js';
 
 const toProfile = (row: ReviewProfile_Select, includeConfig: boolean) => ({
     id: row.id,
@@ -70,52 +71,53 @@ export async function saveReviewProfile(
             'Updating a profile requires its expected revision; creating one forbids a revision',
         );
     }
-    await requireActivePremium(userId);
-    if (!input.profileId) {
-        const [inserted] = await db
-            .insert(ReviewProfiles_Table)
-            .values({
-                userId,
+    return withContributionCapability(userId, 'review-profile:write', async (tx) => {
+        if (!input.profileId) {
+            const [inserted] = await tx
+                .insert(ReviewProfiles_Table)
+                .values({
+                    userId,
+                    name: input.name,
+                    description: input.description ?? null,
+                    config: input.config,
+                })
+                .returning();
+            if (!inserted) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Review Profile was not saved');
+            return {
+                profile: { ...toProfile(inserted, false), config: ReviewProfileConfig_Schema.parse(inserted.config) },
+            } satisfies SaveReviewProfile_Output;
+        }
+        // The CAS revision check is atomic and prevents accidental overwrites.
+        const [updated] = await tx
+            .update(ReviewProfiles_Table)
+            .set({
                 name: input.name,
                 description: input.description ?? null,
                 config: input.config,
+                revision: sql`${ReviewProfiles_Table.revision} + 1`,
             })
+            .where(
+                and(
+                    eq(ReviewProfiles_Table.id, input.profileId),
+                    eq(ReviewProfiles_Table.userId, userId),
+                    eq(ReviewProfiles_Table.revision, input.expectedRevision!),
+                ),
+            )
             .returning();
-        if (!inserted) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Review Profile was not saved');
-        return {
-            profile: { ...toProfile(inserted, false), config: ReviewProfileConfig_Schema.parse(inserted.config) },
-        } satisfies SaveReviewProfile_Output;
-    }
-    // The CAS revision check is atomic and prevents accidental overwrites.
-    const [updated] = await db
-        .update(ReviewProfiles_Table)
-        .set({
-            name: input.name,
-            description: input.description ?? null,
-            config: input.config,
-            revision: sql`${ReviewProfiles_Table.revision} + 1`,
-        })
-        .where(
-            and(
-                eq(ReviewProfiles_Table.id, input.profileId),
-                eq(ReviewProfiles_Table.userId, userId),
-                eq(ReviewProfiles_Table.revision, input.expectedRevision!),
-            ),
-        )
-        .returning();
-    if (updated)
-        return {
-            profile: { ...toProfile(updated, false), config: ReviewProfileConfig_Schema.parse(updated.config) },
-        } satisfies SaveReviewProfile_Output;
-    const [existing] = await db
-        .select({ id: ReviewProfiles_Table.id })
-        .from(ReviewProfiles_Table)
-        .where(and(eq(ReviewProfiles_Table.id, input.profileId), eq(ReviewProfiles_Table.userId, userId)))
-        .limit(1);
-    if (!existing) throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
-    throw new McpHttpError(
-        409,
-        'STALE_PROFILE_REVISION',
-        'Profile changed since it was loaded; reload and retry with the latest revision',
-    );
+        if (updated)
+            return {
+                profile: { ...toProfile(updated, false), config: ReviewProfileConfig_Schema.parse(updated.config) },
+            } satisfies SaveReviewProfile_Output;
+        const [existing] = await tx
+            .select({ id: ReviewProfiles_Table.id })
+            .from(ReviewProfiles_Table)
+            .where(and(eq(ReviewProfiles_Table.id, input.profileId), eq(ReviewProfiles_Table.userId, userId)))
+            .limit(1);
+        if (!existing) throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
+        throw new McpHttpError(
+            409,
+            'STALE_PROFILE_REVISION',
+            'Profile changed since it was loaded; reload and retry with the latest revision',
+        );
+    });
 }

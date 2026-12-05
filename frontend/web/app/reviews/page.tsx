@@ -1,65 +1,76 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import {
+    WebAccess_Output_Schema,
+    WebCurrentReviewProgress_Output_Schema,
+    WebReviewHistory_Output_Schema,
+} from '@iron-bro/contracts/api';
 import { ReviewShell } from './_components/ReviewShell';
-import { WebMe_Output_Schema, WebReviewHistory_Output_Schema } from '@iron-bro/contracts/api';
+import { AccessStatus } from './_components/AccessStatus';
+import { ReviewProgress } from './_components/ReviewProgress';
 import { reviewWebFetch, parseReviewWebResponse } from './_lib/api';
-import { ratio } from './_lib/types';
 import styles from './reviews.module.css';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Review history — Iron Bro', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'My Reviews — Iron Bro', robots: { index: false, follow: false } };
 
 export default async function ReviewHistoryPage() {
-    const me = await reviewWebFetch('/api/web/me');
-    if (me.status === 401) redirect('/reviews/login');
-    if (!me.ok)
-        return (
-            <ReviewShell title="Review history">
-                <p role="alert" className={styles.error}>
-                    Review account information is currently unavailable.
-                </p>
-            </ReviewShell>
-        );
-    const { premium } = await parseReviewWebResponse(me, WebMe_Output_Schema);
-    if (!premium)
-        return (
-            <ReviewShell title="Review dashboard">
-                <section className={styles.panel}>
-                    <h2>Premium history</h2>
-                    <p className={styles.hint}>
-                        Account-wide review history is available with an active Premium subscription. Private reviews,
-                        profiles and collections remain private after your subscription ends. You can still open an
-                        individual review by its known ID.
-                    </p>
-                </section>
-            </ReviewShell>
-        );
-    const response = await reviewWebFetch('/api/web/reviews?limit=50');
-    if (!response.ok)
-        return (
-            <ReviewShell title="Review history">
-                <p role="alert" className={styles.error}>
-                    Could not load review history.
-                </p>
-            </ReviewShell>
-        );
-    const { reviews } = await parseReviewWebResponse(response, WebReviewHistory_Output_Schema);
+    const [accessResponse, historyResponse, currentResponse] = await Promise.all([
+        reviewWebFetch('/api/web/access'),
+        reviewWebFetch('/api/web/reviews?limit=50'),
+        reviewWebFetch('/api/web/reviews/current/progress'),
+    ]);
+    if ([accessResponse, historyResponse, currentResponse].some((response) => response.status === 401))
+        redirect('/reviews/login');
+
+    const access = accessResponse.ok ? await parseReviewWebResponse(accessResponse, WebAccess_Output_Schema) : null;
+    const history = historyResponse.ok
+        ? await parseReviewWebResponse(historyResponse, WebReviewHistory_Output_Schema)
+        : null;
+    const current = currentResponse.ok
+        ? await parseReviewWebResponse(currentResponse, WebCurrentReviewProgress_Output_Schema)
+        : null;
+
     return (
-        <ReviewShell title="Your reviews" subtitle="Your private history and observed code-review outcomes.">
-            <section className={styles.panel}>
-                <h2>Recent reviews</h2>
-                <p className={styles.hint}>
-                    These scores describe only reported checks from each selected scope; they do not certify repository
-                    quality.
+        <ReviewShell title="My Reviews" subtitle="Your private, owner-scoped review activity and contribution access.">
+            {access ? (
+                <AccessStatus access={access} />
+            ) : (
+                <p role="alert" className={styles.error}>
+                    Current access could not be verified. Advanced actions are unavailable until it can be refreshed.
                 </p>
-                {reviews.length === 0 ? (
+            )}
+            {current?.review ? (
+                <ReviewProgress progress={current.review} />
+            ) : current ? (
+                <section className={styles.panel}>
+                    <h2>Current review</h2>
+                    <p>No open review. Start a review with an authenticated Iron Bro agent.</p>
+                </section>
+            ) : (
+                <p role="alert" className={styles.error}>
+                    Current review progress is temporarily unavailable.
+                </p>
+            )}
+            <section className={styles.panel}>
+                <h2>Review history</h2>
+                <p className={styles.hint}>
+                    These are observations within the selected review scope, not a quality certification. Issued,
+                    reported, pending, and still-unissued selections are different measurements. Your history remains
+                    private and accessible in both contribution modes.
+                </p>
+                {!history ? (
+                    <p role="alert" className={styles.error}>
+                        Could not load review history.
+                    </p>
+                ) : history.reviews.length === 0 ? (
                     <p>
-                        No saved logical reviews yet. Start with <code>get_review_signals</code> in Iron Bro MCP.
+                        No saved reviews yet. Start with <code>start_review</code> in authenticated Iron Bro MCP.
                     </p>
                 ) : (
                     <div className={styles.grid}>
-                        {reviews.map((review) => (
+                        {history.reviews.map((review) => (
                             <Link
                                 href={`/reviews/${review.reviewSessionId}`}
                                 className={styles.item}
@@ -67,11 +78,18 @@ export default async function ReviewHistoryPage() {
                             >
                                 <strong>{review.name ?? `Review ${review.reviewSessionId.slice(0, 8)}`}</strong>
                                 <span>
-                                    {review.status} · {review.visibility} · {review.createdTier}
+                                    {review.status === 'cancelled'
+                                        ? 'Closed early'
+                                        : review.status === 'completed'
+                                          ? 'Completed'
+                                          : 'Open'}
+                                    {' · '}
+                                    {review.visibility}
                                 </span>
-                                <p>Observed score: {review.score === null ? 'Unavailable' : `${review.score}%`}</p>
+                                <p>Observed pass rate: {review.score === null ? 'Unavailable' : `${review.score}%`}</p>
                                 <small>
-                                    {review.checked}/{review.issuedChecks} inspected · {ratio(review.coverage)} coverage
+                                    {review.checked} inspected · {review.pending} awaiting reports ·{' '}
+                                    {review.issuedChecks} issued
                                 </small>
                             </Link>
                         ))}

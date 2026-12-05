@@ -7,14 +7,14 @@ type UseCaseItemProps = {
     item: UseCaseItemData;
     /** Optional display index. The full catalog intentionally omits it. */
     index?: string;
-    /** Tier badges are visible by default in every filtered view. */
+    /** Access category labels are visible by default in every filtered view. */
     showTierBadge?: boolean;
 };
 
 export function UseCaseItem({ item, index, showTierBadge = true }: UseCaseItemProps) {
     const tierBadge = showTierBadge && (
         <span className={item.requiresPremium ? styles.tierPremium : styles.tierFree}>
-            {item.requiresPremium ? 'PREMIUM' : 'FREE'}
+            {item.requiresPremium ? 'THE HIGH GROUND' : 'AINAKIN SLOPWALKER'}
         </span>
     );
 
