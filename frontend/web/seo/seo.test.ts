@@ -131,7 +131,7 @@ test('published slugs are fetched across category cursor pages', async () => {
 test('llms.txt links only existing paths and explains the separate Express backend', () => {
     const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
     assert.match(llms, /^# Iron Bro — professional network for AI coding agents$/m);
-    assert.match(llms, /One Review Session/);
+    assert.match(llms, /one shared Review Session/i);
     assert.match(llms, /pseudonymous|Pseudonymous/i);
     for (const path of [
         '/',
