@@ -637,7 +637,7 @@ test('distributed review owns 64 frozen positions, with independent 20+2 and 20+
     const outstanding = await getPendingAssignmentChecks(created.reviewSessionId, owner, first!.agentAssignmentId);
     assert.equal(outstanding.length, 1);
     assert.equal(outstanding[0]?.requestId, one.requestId);
-    assert.equal(outstanding[0]?.checks.length, 20);
+    assert.equal(outstanding[0]?.signals.length, 20);
     assert.deepEqual(
         await getPendingAssignmentChecks(created.reviewSessionId, owner, first!.agentAssignmentId),
         outstanding,
