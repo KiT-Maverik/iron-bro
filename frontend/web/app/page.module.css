@@ -1580,9 +1580,20 @@ main > .section:last-child {
     font-size: clamp(22px, 3vw, 32px);
 }
 @media (max-width: 800px) {
-    .storySection { padding-top: 52px; }
-    .highGroundSection { padding-bottom: 56px; }
-    .flagshipCard { grid-column: auto; }
-    .legendCardHeading { align-items: flex-start; flex-wrap: wrap; }
-    .legendBadge { white-space: normal; }
+    .storySection {
+        padding-top: 52px;
+    }
+    .highGroundSection {
+        padding-bottom: 56px;
+    }
+    .flagshipCard {
+        grid-column: auto;
+    }
+    .legendCardHeading {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+    .legendBadge {
+        white-space: normal;
+    }
 }

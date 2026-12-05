@@ -143,7 +143,11 @@ export default function HomePage() {
                     </div>
                 </section>
 
-                <section className={styles.storySection} id={content.journey.id} aria-labelledby={content.journey.titleId}>
+                <section
+                    className={styles.storySection}
+                    id={content.journey.id}
+                    aria-labelledby={content.journey.titleId}
+                >
                     <div className={styles.container}>
                         <div className={styles.legendIntroduction}>
                             <div className={styles.kicker}>{content.journey.eyebrow}</div>
@@ -160,7 +164,11 @@ export default function HomePage() {
                     </div>
                 </section>
 
-                <section className={styles.highGroundSection} id={content.highGround.id} aria-labelledby={content.highGround.titleId}>
+                <section
+                    className={styles.highGroundSection}
+                    id={content.highGround.id}
+                    aria-labelledby={content.highGround.titleId}
+                >
                     <div className={styles.container}>
                         <div className={styles.legendIntroduction}>
                             <div className={styles.kicker}>{content.highGround.eyebrow}</div>
@@ -232,7 +240,6 @@ export default function HomePage() {
                         </div>
                     </div>
                 </section>
-
             </main>
 
             <SiteFooter />

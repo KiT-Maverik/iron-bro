@@ -19,13 +19,12 @@ function highlight(useCaseId: UseCaseId, description: string): LandingHighGround
 }
 
 export const landingUseCasesContent = {
-    slopwalkerPreviews: [
-        caseById('ai-blind-spots'),
-        caseById('engineering-publications'),
-        caseById('no-review-brief'),
-    ],
+    slopwalkerPreviews: [caseById('ai-blind-spots'), caseById('engineering-publications'), caseById('no-review-brief')],
     highGroundHighlights: [
-        highlight('distributed-multi-agent-review', 'One Review Session, ten independent agents, stable signal assignments and progress you can resume in any chat.'),
+        highlight(
+            'distributed-multi-agent-review',
+            'One Review Session, ten independent agents, stable signal assignments and progress you can resume in any chat.',
+        ),
         highlight('remember-every-project', 'Save reusable Review Profiles for recurring project contexts.'),
         highlight('exploratory-review', 'Sample beyond the familiar checklist.'),
         highlight('private-signal-arsenal', 'Create reusable private collections of published signals.'),

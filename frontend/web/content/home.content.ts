@@ -307,9 +307,18 @@ export const homePageContent = {
             tools: [
                 { name: 'get_sets', description: 'Discover curated signal sets without starting a review' },
                 { name: 'start_review', description: 'Freeze a signal selection and start one Review Session' },
-                { name: 'next_batch', description: 'Issue the next report-gated delivery for one session or assignment' },
-                { name: 'get_current_review_session', description: 'Recover the current review and assignment handles' },
-                { name: 'get_pending_signals', description: 'Read already issued work with original request IDs; never reissue' },
+                {
+                    name: 'next_batch',
+                    description: 'Issue the next report-gated delivery for one session or assignment',
+                },
+                {
+                    name: 'get_current_review_session',
+                    description: 'Recover the current review and assignment handles',
+                },
+                {
+                    name: 'get_pending_signals',
+                    description: 'Read already issued work with original request IDs; never reissue',
+                },
                 { name: 'report', description: 'Share human-approved observed outcomes, or explicitly withhold' },
                 { name: 'close_review', description: 'Close a review with an explicit first-close warning' },
                 { name: 'submit_feedback', description: 'Send private platform feedback without project secrets' },

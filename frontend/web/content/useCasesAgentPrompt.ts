@@ -7,7 +7,10 @@ import { useCasesContent } from './useCases.content';
 export function buildUseCasesAgentPrompt(): string {
     const cases = useCasesContent.items
         .map(
-            (item, index) => `### ${index + 1}. ${item.title} (${item.accessCategory === 'the-high-ground' ? 'The High Ground' : 'Ainakin Slopwalker'})
+            (
+                item,
+                index,
+            ) => `### ${index + 1}. ${item.title} (${item.accessCategory === 'the-high-ground' ? 'The High Ground' : 'Ainakin Slopwalker'})
 ID: ${item.id}
 The hook: ${item.hook}
 The problem: ${item.challenge}

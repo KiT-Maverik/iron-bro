@@ -237,6 +237,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 @media (max-width: 800px) {
-    .flagshipCase { grid-column: auto; }
-    .flagshipCase .details { grid-template-columns: 1fr; }
+    .flagshipCase {
+        grid-column: auto;
+    }
+    .flagshipCase .details {
+        grid-template-columns: 1fr;
+    }
 }

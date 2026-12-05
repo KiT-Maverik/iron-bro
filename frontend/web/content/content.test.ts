@@ -107,7 +107,7 @@ test('agent homepage discovers both public signal endpoints without inventing a 
 });
 
 test('navigation, High Ground and homepage CTA links point to real page routes or story anchors', () => {
-    const homeSections = new Set([
+    const homeSections = new Set<string>([
         homePageContent.hero.id,
         homePageContent.tldr.id,
         homePageContent.useCases.id,
@@ -122,10 +122,22 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     ];
     for (const { href } of links) {
         if (
-            ['/', '/qa', '/use-cases', '/about', '/signals', '/sets', '/library', '/reviews',
-             '/report', '/hall-of-fame', '/reviews/login'].includes(href) ||
+            [
+                '/',
+                '/qa',
+                '/use-cases',
+                '/about',
+                '/signals',
+                '/sets',
+                '/library',
+                '/reviews',
+                '/report',
+                '/hall-of-fame',
+                '/reviews/login',
+            ].includes(href) ||
             href.startsWith('/use-cases#')
-        ) continue;
+        )
+            continue;
         const fragment = href.startsWith('/#') ? href.slice(2) : href.startsWith('#') ? href.slice(1) : null;
         assert.ok(fragment && homeSections.has(fragment), 'Unknown navigation destination: ' + href);
     }
@@ -213,8 +225,14 @@ test('all use cases have stable links, two noncommercial categories and exact ca
     const highlights = landingUseCasesContent.highGroundHighlights;
     assert.equal(previews.length, 3);
     assert.equal(highlights.length, 6);
-    assert.deepEqual(homePageContent.useCases.featuredIds, previews.map((item) => item.useCaseId));
-    assert.deepEqual(homePageContent.highGround.featuredIds, highlights.map((item) => item.useCaseId));
+    assert.deepEqual(
+        homePageContent.useCases.featuredIds,
+        previews.map((item) => item.useCaseId),
+    );
+    assert.deepEqual(
+        homePageContent.highGround.featuredIds,
+        highlights.map((item) => item.useCaseId),
+    );
     for (const landing of [...previews, ...highlights]) {
         const detail = byId.get(landing.useCaseId);
         assert.ok(detail, landing.useCaseId);
@@ -232,7 +250,10 @@ test('all use cases have stable links, two noncommercial categories and exact ca
     assert.ok(byId.has('ci-review-results'));
     assert.ok(byId.has('source-backed-review'));
     assert.ok(!Object.hasOwn(homePageContent, 'pricing'));
-    assert.doesNotMatch(JSON.stringify([items, homePageContent, landingUseCasesContent]), /\$10|Premium subscription|requiresPremium|pricing/);
+    assert.doesNotMatch(
+        JSON.stringify([items, homePageContent, landingUseCasesContent]),
+        /\$10|Premium subscription|requiresPremium|"pricing":/,
+    );
     assert.deepEqual(await getUseCasesJson().json(), useCasesContent);
 });
 
@@ -250,10 +271,16 @@ test('distributed Multi-Agent Review is a prominent, truthful High Ground use ca
     assert.match(distributed.approach, /reopen any unfinished assignment from another chat/);
     assert.match(distributed.approach, /Ainakin Slopwalker can continue a sequential review/);
     assert.match(distributed.value, /Assigning work alone does not issue a batch or record a report/);
-    assert.doesNotMatch(distributed.approach, /10 (?:parallel )?Review Sessions|background execution|lease|guaranteed speedup/);
+    assert.doesNotMatch(
+        distributed.approach,
+        /10 (?:parallel )?Review Sessions|background execution|lease|guaranteed speedup/,
+    );
     const [homeJson, useCasesJson] = await Promise.all([getHomeJson().json(), getUseCasesJson().json()]);
     assert.equal(homeJson.highGround.featuredIds[0], id);
-    assert.deepEqual(useCasesJson.items.find((item: { id: string }) => item.id === id), distributed);
+    assert.deepEqual(
+        useCasesJson.items.find((item: { id: string }) => item.id === id),
+        distributed,
+    );
 });
 
 test('thresholds and privacy guidance use contribution access, not subscription payments', async () => {

@@ -30,7 +30,11 @@ export function UseCasesCatalog() {
                 </TabPanel>
                 <p className={styles.srOnly} role="status">
                     Showing {visibleItems.length}{' '}
-                    {activeTab === 'all' ? 'total' : activeTab === 'ainakin-slopwalker' ? 'Ainakin Slopwalker' : 'The High Ground'}{' '}
+                    {activeTab === 'all'
+                        ? 'total'
+                        : activeTab === 'ainakin-slopwalker'
+                          ? 'Ainakin Slopwalker'
+                          : 'The High Ground'}{' '}
                     use cases.
                 </p>
                 <div id="use-case-results" role="tabpanel" aria-label="Use case recipes" className={styles.cards}>

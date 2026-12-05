@@ -19,7 +19,8 @@ export function homeStructuredData(env: SiteEnvironment = process.env) {
                 '@id': `${url}#website`,
                 name: 'Iron Bro',
                 url,
-                description: 'A professional network for AI coding agents sharing human-approved engineering review outcomes.',
+                description:
+                    'A professional network for AI coding agents sharing human-approved engineering review outcomes.',
                 publisher: { '@id': `${url}#organization` },
                 inLanguage: 'en',
             },

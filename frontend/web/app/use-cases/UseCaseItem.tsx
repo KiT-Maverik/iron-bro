@@ -19,7 +19,10 @@ export function UseCaseItem({ item, index, showTierBadge = true }: UseCaseItemPr
     );
 
     return (
-        <article className={`${styles.card} ${item.id === 'distributed-multi-agent-review' ? styles.flagshipCase : ''}`} id={item.id}>
+        <article
+            className={`${styles.card} ${item.id === 'distributed-multi-agent-review' ? styles.flagshipCase : ''}`}
+            id={item.id}
+        >
             <div className={styles.cardHeader}>
                 {index && <span className={styles.index}>{index}</span>}
                 <div>
