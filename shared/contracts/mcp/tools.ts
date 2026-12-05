@@ -30,7 +30,10 @@ import {
 import { CreateWebLoginCode_Input_Schema, CreateWebLoginCode_Output_Schema } from './webLogin';
 import { AddSignal_Input_Schema, AddSignal_Output_Schema } from './addSignal';
 import { SubmitFeedback_Input_Schema, SubmitFeedback_Output_Schema } from './submitFeedback';
-import { ProposeSignalPublication_Input_Schema, ProposeSignalPublication_Output_Schema } from './proposeSignalPublication';
+import {
+    ProposeSignalPublication_Input_Schema,
+    ProposeSignalPublication_Output_Schema,
+} from './proposeSignalPublication';
 import { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
 import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';
 import { GetSignalsPremium_Input_Schema, GetSignalsPremium_Output_Schema } from './getSignalsPremium';
@@ -235,7 +238,8 @@ export const MCP_TOOL_DEFINITIONS = {
     propose_signal_publication: {
         name: 'propose_signal_publication',
         title: 'Suggest a supporting book or article for a signal',
-        description: 'Propose a verified bibliographic source for an existing published signal (signalId UUID) OR a pending add_signal proposal (signalProposalId UUID). Supply exactly one target, source details, evidence-based relevance, optional accurate chapter/section/pages locator, a fresh retry idempotencyKey and explicit per-proposal attribution consent. Never fabricate a citation; check existing publications to avoid duplication. Queues for moderation; does NOT immediately update the signal. For sources known when creating a new signal, use add_signal supportingPublications instead. No review session or Premium required.',
+        description:
+            'Propose a verified bibliographic source for an existing published signal (signalId UUID) OR a pending add_signal proposal (signalProposalId UUID). Supply exactly one target, source details, evidence-based relevance, optional accurate chapter/section/pages locator, a fresh retry idempotencyKey and explicit per-proposal attribution consent. Never fabricate a citation; check existing publications to avoid duplication. Queues for moderation; does NOT immediately update the signal. For sources known when creating a new signal, use add_signal supportingPublications instead. No review session or Premium required.',
         inputSchema: ProposeSignalPublication_Input_Schema,
         outputSchema: ProposeSignalPublication_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },

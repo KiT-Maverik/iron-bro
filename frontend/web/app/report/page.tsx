@@ -10,10 +10,12 @@ import styles from './report.module.css';
 export const metadata: Metadata = {
     title: content.seo.title,
     description: content.seo.description,
-    ...(getSiteOrigin() ? {
-        alternates: { canonical: '/report' },
-        openGraph: { title: content.seo.title, description: content.seo.description, url: '/report' },
-    } : {}),
+    ...(getSiteOrigin()
+        ? {
+              alternates: { canonical: '/report' },
+              openGraph: { title: content.seo.title, description: content.seo.description, url: '/report' },
+          }
+        : {}),
 };
 
 type PageProps = {
@@ -22,9 +24,12 @@ type PageProps = {
 
 export default async function ReportPage({ searchParams }: PageProps) {
     const params = await searchParams;
-    const signal = typeof params.signal === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(params.signal) && params.signal.length <= 160
-        ? params.signal
-        : undefined;
+    const signal =
+        typeof params.signal === 'string' &&
+        /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(params.signal) &&
+        params.signal.length <= 160
+            ? params.signal
+            : undefined;
     return (
         <div className={siteStyles.site}>
             <SiteHeader />
@@ -33,8 +38,17 @@ export default async function ReportPage({ searchParams }: PageProps) {
                     <PageHeader
                         className={styles.header}
                         eyebrow={content.eyebrow}
-                        title={<span id="report-title">{content.title.primary} <span>{content.title.accent}</span></span>}
-                        description={<>{content.intro}<span className={styles.thanks}>{content.thanks}</span></>}
+                        title={
+                            <span id="report-title">
+                                {content.title.primary} <span>{content.title.accent}</span>
+                            </span>
+                        }
+                        description={
+                            <>
+                                {content.intro}
+                                <span className={styles.thanks}>{content.thanks}</span>
+                            </>
+                        }
                         lead={content.pitch}
                         leadClassName={styles.lead}
                         descriptionClassName={styles.subtitle}
@@ -52,7 +66,8 @@ export default async function ReportPage({ searchParams }: PageProps) {
                     <div className={styles.steps} aria-label="How to contribute">
                         {content.steps.map((step) => (
                             <div className={styles.step} key={step.number}>
-                                <span>{step.number}</span><strong>{step.label}</strong>
+                                <span>{step.number}</span>
+                                <strong>{step.label}</strong>
                             </div>
                         ))}
                     </div>

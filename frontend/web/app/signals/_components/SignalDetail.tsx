@@ -60,7 +60,13 @@ function PublicationItems({
     );
 }
 
-function SupportingPublications({ publications, signalSlug }: { publications: PublicSignal['supportingPublications']; signalSlug: string }) {
+function SupportingPublications({
+    publications,
+    signalSlug,
+}: {
+    publications: PublicSignal['supportingPublications'];
+    signalSlug: string;
+}) {
     const { books: libraryBooks, listBooks: booksQuery } = useListBooks();
     const bookSlugs = new Set(libraryBooks.map((book) => book.slug));
     const books = publications.filter((publication) => publication.type === 'book');
@@ -242,7 +248,10 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
                                         </section>
                                     )}
                                 </section>
-                                <SupportingPublications publications={signal.supportingPublications} signalSlug={signalSlug} />
+                                <SupportingPublications
+                                    publications={signal.supportingPublications}
+                                    signalSlug={signalSlug}
+                                />
                             </aside>
                         </div>
                     </>

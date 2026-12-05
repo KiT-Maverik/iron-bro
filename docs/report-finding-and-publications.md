@@ -5,6 +5,7 @@ The public /report page copies a voice-friendly prompt. Existing PageHeader/Copy
 ## Citation targets and moderation
 
 propose_signal_publication requires exactly one of:
+
 - signalId: UUID of an existing published signal
 - signalProposalId: UUID returned by add_signal for a currently pending signal proposal
 

@@ -99,8 +99,12 @@ export const submitFeedback = (input: SubmitFeedbackApi_Request, context: McpApi
 export const addSignal = (input: AddSignalApi_Request, context: McpApiContext) =>
     postMcpApi(context, mcpApiRoutes.addSignal, AddSignalApi_Request_Schema.parse(input), AddSignalApi_Response_Schema);
 export const proposeSignalPublication = (input: ProposeSignalPublicationApi_Request, context: McpApiContext) =>
-    postMcpApi(context, mcpApiRoutes.proposeSignalPublication,
-        ProposeSignalPublicationApi_Request_Schema.parse(input), ProposeSignalPublicationApi_Response_Schema);
+    postMcpApi(
+        context,
+        mcpApiRoutes.proposeSignalPublication,
+        ProposeSignalPublicationApi_Request_Schema.parse(input),
+        ProposeSignalPublicationApi_Response_Schema,
+    );
 
 export const getReporterProfile = (context: McpApiContext) =>
     postMcpApi(

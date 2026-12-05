@@ -57,7 +57,11 @@
 }
 .step span {
     color: var(--accent);
-    font: 700 0.85rem ui-monospace, Menlo, Consolas, monospace;
+    font:
+        700 0.85rem ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
 }
 .step strong {
     font-size: 0.9rem;
@@ -91,9 +95,16 @@
     overflow-wrap: anywhere;
 }
 @media (max-width: 800px) {
-    .steps, .cards { grid-template-columns: 1fr; }
-    .steps { margin-bottom: 44px; }
+    .steps,
+    .cards {
+        grid-template-columns: 1fr;
+    }
+    .steps {
+        margin-bottom: 44px;
+    }
 }
 @media (max-width: 620px) {
-    .main { padding-inline: 20px; }
+    .main {
+        padding-inline: 20px;
+    }
 }
