@@ -1,5 +1,16 @@
 import { inArray, sql } from 'drizzle-orm';
-import { boolean, check, index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import {
+    boolean,
+    check,
+    foreignKey,
+    index,
+    jsonb,
+    pgTable,
+    text,
+    timestamp,
+    uniqueIndex,
+    uuid,
+} from 'drizzle-orm/pg-core';
 
 import { reporterProfileConstraints } from '../constants/reporterProfile.constraints.js';
 import { reviewSessionConstraints } from '../constants/reviewSession.constraints.js';
@@ -10,6 +21,7 @@ import type { TechnologyFacetArray, TechnologyFacetKey } from '../constants/sign
 import { Users_Table } from './user.table';
 import { SignalSets_Table } from './signalSet.table';
 import { ReviewSessions_Table } from './reviewSession.table';
+import { ReviewAgentAssignments_Table } from './reviewAgentAssignment.table';
 import { ReviewProfiles_Table } from './reviewProfile.table';
 
 /** Each technology facet accepts suggested values and arbitrary new strings. */
@@ -33,6 +45,8 @@ export const SignalDeliveries_Table = pgTable(
             .notNull()
             .references(() => Users_Table.id, { onDelete: 'restrict' }),
         reviewSessionId: uuid('review_session_id').references(() => ReviewSessions_Table.id, { onDelete: 'set null' }),
+        /** Null for legacy and sequential deliveries. Never use as a bearer capability. */
+        agentAssignmentId: uuid('agent_assignment_id'),
         reviewProfileId: uuid('review_profile_id').references(() => ReviewProfiles_Table.id, { onDelete: 'set null' }),
         selectionSnapshot: jsonb('selection_snapshot').$type<Record<string, unknown>>(),
         /** Unique per account across all issuance tools, supplied by the caller. */
@@ -49,13 +63,11 @@ export const SignalDeliveries_Table = pgTable(
         isPremium: boolean('is_premium').notNull().default(false),
         /** True only after every served check and context field has been reported. */
         isReported: boolean('is_reported').notNull().default(false),
-        /** Incrementally filled as reports arrive; withheld is a valid final facet value. */
+        /** Every new report call supplies all six; historical pre-report partials remain valid. */
         projectContext: jsonb('project_context')
             .$type<ReviewProjectContext>()
             .notNull()
             .default(sql`'{}'::jsonb`),
-        /** Self-reported organization name, 'withheld', or null until supplied. Never verified. */
-        company: text('company'),
         agent: text('agent'),
         executionPlatform: text('execution_platform'),
         provider: text('provider'),
@@ -94,18 +106,29 @@ export const SignalDeliveries_Table = pgTable(
         ),
         index('signal_deliveries_user_id_idx').on(table.userId),
         index('signal_deliveries_review_session_idx').on(table.reviewSessionId),
+        index('signal_deliveries_assignment_idx').on(table.agentAssignmentId),
+        uniqueIndex('signal_deliveries_assignment_pending_uq')
+            .on(table.agentAssignmentId)
+            .where(sql`${table.agentAssignmentId} IS NOT NULL AND ${table.isReported} = false`),
+        foreignKey({
+            name: 'signal_deliveries_assignment_same_review_fk',
+            columns: [table.reviewSessionId, table.agentAssignmentId],
+            foreignColumns: [ReviewAgentAssignments_Table.reviewSessionId, ReviewAgentAssignments_Table.id],
+        }).onDelete('restrict'),
+        check(
+            'signal_deliveries_assignment_review_required',
+            sql`${table.agentAssignmentId} IS NULL OR ${table.reviewSessionId} IS NOT NULL`,
+        ),
         index('signal_deliveries_signal_set_id_idx').on(table.signalSetId),
         /** A free account may hold only one pending delivery; premium deliveries do not block. */
         uniqueIndex('signal_deliveries_user_pending_free_uq')
             .on(table.userId)
-            .where(sql`${table.isPremium} = false AND ${table.isReported} = false`),
+            .where(
+                sql`${table.isPremium} = false AND ${table.isReported} = false AND ${table.agentAssignmentId} IS NULL`,
+            ),
         check(
             'signal_deliveries_reported_at_consistent',
             sql`(${table.isReported} = (${table.reportedAt} IS NOT NULL))`,
-        ),
-        check(
-            'signal_deliveries_company_valid',
-            sql`${table.company} IS NULL OR (length(btrim(${table.company})) BETWEEN 1 AND 200)`,
         ),
         check('signal_deliveries_project_context_object', sql`jsonb_typeof(${table.projectContext}) = 'object'`),
         check(

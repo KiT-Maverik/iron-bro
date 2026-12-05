@@ -1,6 +1,7 @@
 .main {
     min-height: 75vh;
-    padding: 58px 0 0;
+    min-width: 0;
+    padding: var(--page-content-top-gap) 0 var(--page-footer-content-gap);
     background: #090e12;
     color: #edf3ec;
 }
@@ -178,4 +179,197 @@
     .panel {
         padding: 16px;
     }
+}
+
+.accessHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.accessHeader > div {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+.countdown {
+    font-variant-numeric: tabular-nums;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    color: #c2fa89;
+    white-space: nowrap;
+}
+.capabilities {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 8px 20px;
+    margin: 0 0 18px;
+    padding-left: 20px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+.assignmentGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 14px;
+    min-width: 0;
+}
+.assignmentCard {
+    min-width: 0;
+    padding: 18px;
+    background: #0a1215;
+    border: 1px solid #405145;
+    border-radius: 8px;
+}
+.assignmentCard h4 {
+    margin: 0 0 10px;
+    color: #edf3ec;
+    overflow-wrap: anywhere;
+}
+.assignmentPrompt {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 14px;
+    font-size: 13px;
+}
+.assignmentPrompt label {
+    color: #c2fa89;
+}
+.assignmentPrompt textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 110px;
+    padding: 10px;
+    color: #edf3ec;
+    background: #11191e;
+    border: 1px solid #58745b;
+    border-radius: 5px;
+    resize: vertical;
+    overflow-wrap: anywhere;
+    font: inherit;
+    line-height: 1.6;
+}
+.assignmentPrompt textarea:focus-visible,
+.assignmentPrompt button:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 3px;
+}
+@media (max-width: 600px) {
+    .accessHeader > .button,
+    .assignmentPrompt > .button {
+        width: 100%;
+    }
+    .assignmentCard {
+        padding: 14px;
+    }
+    .stats {
+        gap: 16px;
+    }
+}
+
+/* Independent human consent: native dialog provides focus trapping and Escape. */
+.consentDialog {
+    color: #edf3ec;
+    background: #10191c;
+    border: 1px solid #8dad81;
+    box-shadow: 0 24px 80px #000c;
+    border-radius: 12px;
+    width: min(92vw, 600px);
+    max-height: min(85dvh, 740px);
+    overflow: auto;
+    padding: clamp(18px, 4vw, 32px);
+}
+.consentDialog::backdrop {
+    background: #000c;
+    backdrop-filter: blur(5px);
+}
+.consentDialog h2 {
+    color: #c2fa89;
+    font-size: clamp(24px, 4vw, 36px);
+    margin: 0 0 16px;
+}
+.consentDialog p {
+    line-height: 1.65;
+}
+.consentDialog .actions {
+    margin-top: 22px;
+}
+.consentDialog .button {
+    white-space: normal;
+    text-align: center;
+}
+.hoodedRobot {
+    width: min(220px, 60vw);
+    margin: 0 auto 18px;
+    color: #c2fa89;
+}
+.hoodedRobot svg {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 0 7px #81da6180);
+}
+.identityField {
+    display: grid;
+    gap: 8px;
+    margin-block: 14px;
+}
+.identityField label:last-child,
+.selectionItem {
+    font-size: 13px;
+    color: #c9d9ca;
+    line-height: 1.5;
+}
+.selectionList {
+    display: grid;
+    gap: 8px;
+    max-height: min(50vh, 480px);
+    overflow-y: auto;
+}
+.selectionItem {
+    display: flex;
+    align-items: start;
+    gap: 12px;
+    border: 1px solid #394e40;
+    border-radius: 8px;
+    padding: 14px;
+    cursor: pointer;
+}
+.selectionItem:focus-within,
+.selectionItem:hover {
+    border-color: #c2fa89;
+}
+.selectionItem input {
+    margin-top: 5px;
+    accent-color: #c2fa89;
+    min-width: 18px;
+    min-height: 18px;
+}
+.selectionItem strong,
+.selectionItem small {
+    display: block;
+}
+.selectionItem small {
+    word-break: break-all;
+    color: #b8c9bb;
+    margin-top: 6px;
+}
+.button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+@media (prefers-reduced-motion: reduce) {
+    .consentDialog,
+    .consentDialog::backdrop {
+        animation: none;
+        transition: none;
+    }
+}
+
+.field input[type='checkbox'] {
+    width: auto;
+    padding: 0;
+    margin: 0 8px 0 0;
+    accent-color: #c2fa89;
 }

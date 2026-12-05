@@ -208,3 +208,21 @@
         padding: 26px 22px;
     }
 }
+
+/* Access categories are longer than the retired pricing badges. */
+.tierFree,
+.tierPremium {
+    white-space: normal;
+    text-align: center;
+    max-width: 165px;
+}
+@media (max-width: 600px) {
+    .cardHeader {
+        flex-direction: column;
+        gap: 14px;
+    }
+    .cardHeader > .tierFree,
+    .cardHeader > .tierPremium {
+        margin-left: 0;
+    }
+}

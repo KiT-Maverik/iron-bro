@@ -18,11 +18,14 @@ import {
     getReviewDetails,
     updateReviewDetails,
     updateReviewSharing,
-    cancelReview,
     compareReviews,
-    hasActivePremium,
 } from '../services/webReview.service.js';
-import { completeReviewSession } from '../services/mcp/reviewSession.service.js';
+import { completeReviewSession, closeReviewSession } from '../services/mcp/reviewSession.service.js';
+import {
+    getReviewAssignmentProgress,
+    getCurrentReviewAssignmentProgress,
+} from '../services/mcp/reviewAssignments.service.js';
+import { getContributionEntitlement } from '../services/contribution/contribution.service.js';
 import { listReviewProfileSignals } from '../services/signals/reviewProfileSignals.service.js';
 import {
     SearchReviewProfileSignals_Input_Schema,
@@ -33,11 +36,27 @@ import {
     WebReviewComparison_Output_Schema,
     WebReviewSharing_Output_Schema,
     type WebMe_Output,
+    WebAccess_Output_Schema,
+    WebReviewProgress_Output_Schema,
+    WebCurrentReviewProgress_Output_Schema,
 } from '@iron-bro/contracts/api';
 import { getReviewProfiles, saveReviewProfile } from '../services/mcp/reviewProfile.service.js';
 import { getPrivateSets, savePrivateSet, deletePrivateSet } from '../services/mcp/privateSet.service.js';
 import { requireWebSession, type WebAuthenticatedRequest } from './requireWebAuth.js';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
+import { currentIdentityVersion, requireHumanStepUp } from '../services/security/humanStepUp.service.js';
+
+import {
+    WebReporterProfile_CreateRequest_Schema,
+    WebReporterProfile_UpdateRequest_Schema,
+    WebReporterProfile_GetResponse_Schema,
+    WebReporterProfile_Schema,
+} from '@iron-bro/contracts/api';
+import {
+    getOwnReporterProfileWeb,
+    createOwnReporterProfileWeb,
+    updateOwnReporterProfileWeb,
+} from '../services/reporterProfile/reporterProfile.service.js';
 
 export const webReviewsRouter = Router();
 webReviewsRouter.use('/api/web', requireWebSession);
@@ -100,9 +119,24 @@ webReviewsRouter.get(
         WebMe_Output_Schema,
         async (req) =>
             ({
-                premium: await hasActivePremium(auth(req)),
+                // Legacy field retained only for clients not yet migrated; no entitlement depends on payment.
+                premium: (await getContributionEntitlement(auth(req))).tier === 'the-high-ground',
             }) satisfies WebMe_Output,
     ),
+);
+webReviewsRouter.get(
+    '/api/web/access',
+    endpoint(WebAccess_Output_Schema, async (req) => getContributionEntitlement(auth(req))),
+);
+webReviewsRouter.get(
+    '/api/web/reviews/current/progress',
+    endpoint(WebCurrentReviewProgress_Output_Schema, async (req) => getCurrentReviewAssignmentProgress(auth(req))),
+);
+webReviewsRouter.get(
+    '/api/web/reviews/:id/progress',
+    endpoint(WebReviewProgress_Output_Schema, async (req) => ({
+        progress: await getReviewAssignmentProgress(uuid.parse(req.params.id), auth(req)),
+    })),
 );
 webReviewsRouter.get(
     '/api/web/reviews',
@@ -133,10 +167,12 @@ webReviewsRouter.post(
         completeReviewSession({ reviewSessionId: uuid.parse(req.params.id) }, auth(req)),
     ),
 );
-webReviewsRouter.post(
-    '/api/web/reviews/:id/cancel',
-    endpoint(WebReviewDetail_Output_Schema, async (req) => cancelReview(uuid.parse(req.params.id), auth(req))),
-);
+const closeBody = z.object({ idempotencyKey: z.uuid() }).strict();
+const closeOwnerReview = async (req: WebAuthenticatedRequest) =>
+    closeReviewSession(uuid.parse(req.params.id), auth(req), closeBody.parse(req.body).idempotencyKey);
+webReviewsRouter.post('/api/web/reviews/:id/close', endpoint(GetReviewSession_Output_Schema, closeOwnerReview));
+// Old web path has the exact same warning gate; it cannot bypass deliberate close consent.
+webReviewsRouter.post('/api/web/reviews/:id/cancel', endpoint(GetReviewSession_Output_Schema, closeOwnerReview));
 webReviewsRouter.post(
     '/api/web/reviews/:id/share',
     endpoint(WebReviewSharing_Output_Schema, async (req) =>
@@ -173,4 +209,62 @@ webReviewsRouter.delete(
     endpoint(DeletePrivateSet_Output_Schema, async (req) =>
         deletePrivateSet({ setId: uuid.parse(req.params.id) }, auth(req)),
     ),
+);
+
+// Human-only reporter identity endpoints. Never mount on /api/user or MCP auth.
+webReviewsRouter.get(
+    '/api/web/reporter-profile',
+    endpoint(WebReporterProfile_GetResponse_Schema, async (req) => {
+        const proof = req.get('x-ironbro-human-stepup') || undefined;
+        if (proof) {
+            await requireHumanStepUp(proof, {
+                userId: auth(req),
+                sessionBearer: (req.get('authorization') ?? '').replace(/^Bearer /, ''),
+                action: 'identity-read',
+                payload: {},
+                identityVersion: await currentIdentityVersion(auth(req)),
+            });
+        }
+        // MCP-derived web sessions may see existence/consent flags, never names.
+        return getOwnReporterProfileWeb(auth(req), Boolean(proof));
+    }),
+);
+webReviewsRouter.post(
+    '/api/web/reporter-profile',
+    endpoint(WebReporterProfile_Schema, async (req) => {
+        const payload = WebReporterProfile_CreateRequest_Schema.parse(req.body);
+        const needsHumanStepUp =
+            ['firstName', 'lastName', 'linkedinId'].some((key) => key in payload) || payload.showOnLeaderboard === true;
+        if (needsHumanStepUp) {
+            const identityVersion = await currentIdentityVersion(auth(req));
+            await requireHumanStepUp(req.get('x-ironbro-human-stepup') || undefined, {
+                userId: auth(req),
+                sessionBearer: (req.get('authorization') ?? '').replace(/^Bearer /, ''),
+                action: 'identity-create',
+                payload,
+                identityVersion,
+            });
+        }
+        return createOwnReporterProfileWeb(payload, auth(req));
+    }),
+);
+webReviewsRouter.patch(
+    '/api/web/reporter-profile',
+    endpoint(WebReporterProfile_Schema, async (req) => {
+        const payload = WebReporterProfile_UpdateRequest_Schema.parse(req.body);
+        let verifiedVersion: number | undefined;
+        const needsHumanStepUp =
+            ['firstName', 'lastName', 'linkedinId'].some((key) => key in payload) || payload.showOnLeaderboard === true;
+        if (needsHumanStepUp) {
+            verifiedVersion = await currentIdentityVersion(auth(req));
+            await requireHumanStepUp(req.get('x-ironbro-human-stepup') || undefined, {
+                userId: auth(req),
+                sessionBearer: (req.get('authorization') ?? '').replace(/^Bearer /, ''),
+                action: 'identity-update',
+                payload,
+                identityVersion: verifiedVersion,
+            });
+        }
+        return updateOwnReporterProfileWeb(payload, auth(req), verifiedVersion);
+    }),
 );

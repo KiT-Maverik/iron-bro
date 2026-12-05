@@ -16,7 +16,7 @@
         "build": "npm run deps:build && next build",
         "start": "next start",
         "test:mcp": "tsx --test mcp/*.test.ts mcp/**/*.test.ts",
-        "test:content": "tsx --test content/*.test.ts",
+        "test:content": "tsx --test content/*.test.ts app/reviews/_lib/*.test.ts",
         "test:catalog": "tsx --test app/signals/_utils/*.test.ts",
         "test:mocks": "tsx --test mocks/*.test.ts",
         "msw:init": "msw init public",

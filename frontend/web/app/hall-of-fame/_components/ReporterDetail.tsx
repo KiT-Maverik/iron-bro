@@ -22,7 +22,17 @@ export function ReporterDetail({ reporterId }: { reporterId: string }) {
         limit: PAGE_SIZE,
         offset,
     });
-    const name = reporter ? `${reporter.firstName} ${reporter.lastName}` : '';
+    const name = reporter
+        ? reporter.firstName && reporter.lastName
+            ? `${reporter.firstName} ${reporter.lastName}`
+            : reporter.displayName
+        : '';
+    const initials = name
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0] ?? '')
+        .join('')
+        .toUpperCase();
 
     return (
         <article className={styles.detail}>
@@ -60,18 +70,23 @@ export function ReporterDetail({ reporterId }: { reporterId: string }) {
                         <span className={styles.eyebrow}>{copy.profile.eyebrow}</span>
                         <div className={styles.profileIdentity}>
                             <div className={styles.largeAvatar} aria-hidden="true">
-                                {reporter.firstName[0]?.toUpperCase()}
-                                {reporter.lastName[0]?.toUpperCase()}
+                                {initials}
                             </div>
                             <div className={styles.profileTitle}>
                                 <h1>{name}</h1>
-                                <a
-                                    href={`https://www.linkedin.com/in/${encodeURIComponent(reporter.linkedinId)}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                >
-                                    LinkedIn profile <span aria-hidden="true">↗</span>
-                                </a>
+                                {reporter.linkedinId ? (
+                                    <a
+                                        href={`https://www.linkedin.com/in/${encodeURIComponent(reporter.linkedinId)}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        LinkedIn profile <span aria-hidden="true">↗</span>
+                                    </a>
+                                ) : (
+                                    <span>
+                                        {reporter.identityType === 'iron-bro' ? 'Iron Bro' : 'Meatbag'} · self-declared
+                                    </span>
+                                )}
                             </div>
                             <div className={styles.profileTotal}>
                                 <strong>{reporter.publishedSignalCount}</strong>

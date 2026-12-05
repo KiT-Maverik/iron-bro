@@ -1,4 +1,8 @@
 import {
+    GetThresholdsApi_Request_Schema,
+    GetThresholdsApi_Response_Schema,
+    SetThresholdsApi_Request_Schema,
+    SetThresholdsApi_Response_Schema,
     GetReviewProfilesApi_Request_Schema,
     GetReviewProfilesApi_Response_Schema,
     SaveReviewProfileApi_Request_Schema,
@@ -33,6 +37,8 @@ import {
     ReportApi_Response_Schema,
     AddSignalApi_Request_Schema,
     AddSignalApi_Response_Schema,
+    ProposeSignalPublicationApi_Request_Schema,
+    ProposeSignalPublicationApi_Response_Schema,
     SubmitFeedbackApi_Request_Schema,
     SubmitFeedbackApi_Response_Schema,
     GetReporterProfileApi_Request_Schema,
@@ -41,6 +47,8 @@ import {
     CreateReporterProfileApi_Response_Schema,
 } from '@iron-bro/contracts/api';
 import type {
+    GetThresholdsApi_Request,
+    SetThresholdsApi_Request,
     GetReviewProfilesApi_Request,
     SaveReviewProfileApi_Request,
     GetReviewSignalsApi_Request,
@@ -58,6 +66,7 @@ import type {
     GetSignalsPremiumApi_Request,
     ReportApi_Request,
     AddSignalApi_Request,
+    ProposeSignalPublicationApi_Request,
     SubmitFeedbackApi_Request,
     GetReporterProfileApi_Request,
     CreateReporterProfileApi_Request,
@@ -95,6 +104,13 @@ export const submitFeedback = (input: SubmitFeedbackApi_Request, context: McpApi
     );
 export const addSignal = (input: AddSignalApi_Request, context: McpApiContext) =>
     postMcpApi(context, mcpApiRoutes.addSignal, AddSignalApi_Request_Schema.parse(input), AddSignalApi_Response_Schema);
+export const proposeSignalPublication = (input: ProposeSignalPublicationApi_Request, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.proposeSignalPublication,
+        ProposeSignalPublicationApi_Request_Schema.parse(input),
+        ProposeSignalPublicationApi_Response_Schema,
+    );
 
 export const getReporterProfile = (context: McpApiContext) =>
     postMcpApi(
@@ -109,6 +125,21 @@ export const createReporterProfile = (input: CreateReporterProfileApi_Request, c
         mcpApiRoutes.createReporterProfile,
         CreateReporterProfileApi_Request_Schema.parse(input),
         CreateReporterProfileApi_Response_Schema,
+    );
+
+export const getThresholds = (input: GetThresholdsApi_Request, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.getThresholds,
+        GetThresholdsApi_Request_Schema.parse(input),
+        GetThresholdsApi_Response_Schema,
+    );
+export const setThresholds = (input: SetThresholdsApi_Request, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.setThresholds,
+        SetThresholdsApi_Request_Schema.parse(input),
+        SetThresholdsApi_Response_Schema,
     );
 
 export const getReviewProfiles = (input: GetReviewProfilesApi_Request, context: McpApiContext) =>
