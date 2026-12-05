@@ -13,6 +13,7 @@ CREATE TABLE review_lifecycle_intents (
     scope_fingerprint text NOT NULL,
     state text NOT NULL,
     affected_count integer NOT NULL,
+    scope_paths jsonb NOT NULL DEFAULT '[]'::jsonb,
     created_at timestamptz NOT NULL DEFAULT now(),
     accepted_at timestamptz,
     CONSTRAINT review_lifecycle_intents_kind_valid CHECK (kind IN ('ordinary-withheld','early-close')),
@@ -20,6 +21,7 @@ CREATE TABLE review_lifecycle_intents (
     CONSTRAINT review_lifecycle_intents_payload_hash_valid CHECK (payload_fingerprint ~ '^[a-f0-9]{64}$'),
     CONSTRAINT review_lifecycle_intents_scope_hash_valid CHECK (scope_fingerprint ~ '^[a-f0-9]{64}$'),
     CONSTRAINT review_lifecycle_intents_affected_count_valid CHECK (affected_count > 0),
+    CONSTRAINT review_lifecycle_intents_scope_paths_array CHECK (jsonb_typeof(scope_paths) = 'array'),
     CONSTRAINT review_lifecycle_intents_target_valid CHECK (
         (kind = 'ordinary-withheld' AND signal_delivery_id IS NOT NULL) OR
         (kind = 'early-close' AND review_session_id IS NOT NULL AND signal_delivery_id IS NULL)
