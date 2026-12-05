@@ -566,7 +566,8 @@ test('profile, thresholds, statistics, text and membership changes cannot recalc
 
 /** Previous frozen-selection regression deliberately removed this set's membership. */
 const restoreDistributedSet = async () => {
-    await db.insert(SignalSetMembers_Table)
+    await db
+        .insert(SignalSetMembers_Table)
         .values(ids.signals.map((signalId) => ({ setId: publicSet, signalId })))
         .onConflictDoNothing();
 };
