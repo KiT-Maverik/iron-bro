@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
+import { deflateRawSync, inflateRawSync } from 'node:zlib';
 import { z } from 'zod';
 
 export const FLOW_COOKIE = 'ironbro_stepup_flow';
@@ -48,7 +49,12 @@ export const challengeFor = (verifier: string) => createHash('sha256').update(ve
 export function sealFlow(flow: StepUpFlow): string {
     const iv = randomBytes(12);
     const cipher = createCipheriv('aes-256-gcm', secret(), iv);
-    const ciphertext = Buffer.concat([cipher.update(JSON.stringify(flowSchema.parse(flow)), 'utf8'), cipher.final()]);
+    // Up to 100 UUIDs can be selected for one security grant. Raw JSON would
+    // exceed browsers' ~4 KB per-cookie limit after authenticated encryption.
+    // Compress only this short-lived, server-validated flow before AES-GCM.
+    const raw = Buffer.from(JSON.stringify(flowSchema.parse(flow)), 'utf8');
+    if (raw.length > 16_384) throw new Error('Step-up flow too large');
+    const ciphertext = Buffer.concat([cipher.update(deflateRawSync(raw)), cipher.final()]);
     return [iv, cipher.getAuthTag(), ciphertext].map((part) => part.toString('base64url')).join('.');
 }
 
@@ -62,7 +68,10 @@ export function openFlow(encoded: string | undefined, now = Date.now()): StepUpF
         if (iv!.length !== 12 || tag!.length !== 16 || !ciphertext!.length) return null;
         const decipher = createDecipheriv('aes-256-gcm', secret(), iv!);
         decipher.setAuthTag(tag!);
-        const plain = Buffer.concat([decipher.update(ciphertext!), decipher.final()]).toString('utf8');
+        const compressed = Buffer.concat([decipher.update(ciphertext!), decipher.final()]);
+        // A forged cookie cannot be decompressed without first passing GCM
+        // authentication. Bound output to prevent decompression bombs.
+        const plain = inflateRawSync(compressed, { maxOutputLength: 16_384 }).toString('utf8');
         const result = flowSchema.safeParse(JSON.parse(plain));
         if (!result.success) return null;
         if (result.data.createdAt > now + 5000 || now - result.data.createdAt >= FLOW_SECONDS * 1000) return null;
