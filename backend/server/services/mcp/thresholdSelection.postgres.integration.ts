@@ -351,31 +351,51 @@ after(async () => {
 test('repeatable-read count and page see one eligibility snapshot despite concurrent bucket update', async () => {
     const signalId = ids[0]!;
     const rule = bucket('finding', 'not-found', 'count', 'gte', 1);
-    const original = await db.select({ count: SignalStatistics_Table.count })
+    const original = await db
+        .select({ count: SignalStatistics_Table.count })
         .from(SignalStatistics_Table)
-        .where(and(eq(SignalStatistics_Table.signalId, signalId), eq(SignalStatistics_Table.parameter, 'finding'), eq(SignalStatistics_Table.value, 'not-found')));
-    assert.ok(original.length, 'fixture has a finding count');
-    try {
-        await db.transaction(async (tx) => {
-            const predicate = and(eq(Signals_Table.id, signalId), ...buildThresholdPredicates([rule]));
-            const before = await tx.select({ id: Signals_Table.id }).from(Signals_Table).where(predicate);
-            assert.equal(before.length, 1);
-            // A separate connection commits after the selection transaction acquired
-            // its repeatable-read snapshot but before its subsequent page query.
-            await db.update(SignalStatistics_Table).set({ count: 0 }).where(and(
+        .where(
+            and(
                 eq(SignalStatistics_Table.signalId, signalId),
                 eq(SignalStatistics_Table.parameter, 'finding'),
                 eq(SignalStatistics_Table.value, 'not-found'),
-            ));
-            const page = await tx.select({ id: Signals_Table.id }).from(Signals_Table).where(predicate);
-            assert.deepEqual(page, before, 'COUNT and page must share one MVCC snapshot');
-        }, { isolationLevel: 'repeatable read' });
+            ),
+        );
+    assert.ok(original.length, 'fixture has a finding count');
+    try {
+        await db.transaction(
+            async (tx) => {
+                const predicate = and(eq(Signals_Table.id, signalId), ...buildThresholdPredicates([rule]));
+                const before = await tx.select({ id: Signals_Table.id }).from(Signals_Table).where(predicate);
+                assert.equal(before.length, 1);
+                // A separate connection commits after the selection transaction acquired
+                // its repeatable-read snapshot but before its subsequent page query.
+                await db
+                    .update(SignalStatistics_Table)
+                    .set({ count: 0 })
+                    .where(
+                        and(
+                            eq(SignalStatistics_Table.signalId, signalId),
+                            eq(SignalStatistics_Table.parameter, 'finding'),
+                            eq(SignalStatistics_Table.value, 'not-found'),
+                        ),
+                    );
+                const page = await tx.select({ id: Signals_Table.id }).from(Signals_Table).where(predicate);
+                assert.deepEqual(page, before, 'COUNT and page must share one MVCC snapshot');
+            },
+            { isolationLevel: 'repeatable read' },
+        );
     } finally {
-        await db.update(SignalStatistics_Table).set({ count: original[0]!.count }).where(and(
-            eq(SignalStatistics_Table.signalId, signalId),
-            eq(SignalStatistics_Table.parameter, 'finding'),
-            eq(SignalStatistics_Table.value, 'not-found'),
-        ));
+        await db
+            .update(SignalStatistics_Table)
+            .set({ count: original[0]!.count })
+            .where(
+                and(
+                    eq(SignalStatistics_Table.signalId, signalId),
+                    eq(SignalStatistics_Table.parameter, 'finding'),
+                    eq(SignalStatistics_Table.value, 'not-found'),
+                ),
+            );
     }
 });
 
