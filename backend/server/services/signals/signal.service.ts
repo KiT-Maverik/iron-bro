@@ -92,10 +92,29 @@ export async function getPublishedSignal(raw: GetSignal_Input): Promise<GetSigna
     const { id } = GetSignal_Input_Schema.parse(raw);
     const identifier = SignalId_Input_Schema.safeParse({ id });
     const condition = identifier.success ? eq(Signals_Table.id, identifier.data.id) : eq(Signals_Table.slug, id);
-    const [signal] = await db.select(signalPublicProjection).from(Signals_Table).where(condition).limit(1);
+    const [signal] = await db
+        .select({
+            ...signalPublicProjection,
+            scoreWeight: Signals_Table.weight,
+            scoreRating: Signals_Table.rating,
+            scorePerformance: Signals_Table.performanceScore,
+        })
+        .from(Signals_Table)
+        .where(condition)
+        .limit(1);
     if (!signal) return null;
+    const { scoreWeight, scoreRating, scorePerformance, ...publicSignal } = signal;
     const statistics = organizeSignalStatistics(await loadPublicSignalStatisticBuckets(signal.id));
-    return { ...projectSignalNested(signal), statistics } satisfies GetSignal_Output;
+    return {
+        ...projectSignalNested(publicSignal),
+        // Scores share the existing public statistics gate.
+        statistics: statistics
+            ? {
+                  ...statistics,
+                  scores: { weight: scoreWeight, rating: scoreRating, performanceScore: scorePerformance },
+              }
+            : null,
+    } satisfies GetSignal_Output;
 }
 
 // Suppressed buckets are unknown, not zeros; no per-user data is exposed.

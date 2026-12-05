@@ -4,9 +4,10 @@ import {
     SignalDeliveries_Table,
     SignalSetMembers_Table,
     SignalStatistics_Table,
+    SignalSets_Table,
 } from '@iron-bro/db/restricted';
 import type { SignalDatabase } from '@iron-bro/db/restricted';
-import type { SignalSetStatistics } from '@iron-bro/contracts/api';
+import type { PerformanceScores, SignalSetStatistics } from '@iron-bro/contracts/api';
 import {
     MIN_PUBLIC_STATISTICS_BUCKET_COUNT,
     MIN_PUBLIC_STATISTICS_DELIVERIES,
@@ -19,6 +20,7 @@ import { organizeSignalStatistics } from '../signals/signalStatistics.projection
 export async function getPublicSignalSetStatistics(
     setId: string,
     database: SignalDatabase = db,
+    setScores?: PerformanceScores,
 ): Promise<SignalSetStatistics | null> {
     const [aggregate] = await database
         .select({
@@ -51,6 +53,20 @@ export async function getPublicSignalSetStatistics(
     };
     if (totals.deliveries < MIN_PUBLIC_STATISTICS_DELIVERIES) return null;
 
+    // Scores are materialized at reporting/import time; do not recalculate here.
+    const scores =
+        setScores ??
+        (await database
+            .select({
+                weight: SignalSets_Table.weight,
+                rating: SignalSets_Table.rating,
+                performanceScore: SignalSets_Table.performanceScore,
+            })
+            .from(SignalSets_Table)
+            .where(eq(SignalSets_Table.id, setId))
+            .limit(1))[0];
+    if (!scores) throw new Error('Signal set scores not found');
+
     // Aggregate each member signal's lifetime buckets, including deliveries outside
     // this set. Join on membership once so each signal contributes at most once.
     const memberRows = await database
@@ -81,6 +97,7 @@ export async function getPublicSignalSetStatistics(
     return {
         setDeliveries: totals.deliveries,
         memberPerformance,
+        scores,
         issuedChecks: totals.issuedChecks,
         checked: expose(totals.checked),
         suspected: expose(totals.suspected),

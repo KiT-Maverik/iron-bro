@@ -19,6 +19,7 @@ test('public set statistics are nullable as a whole, with individually suppresse
             userNote: {},
             signalFeedback: {},
         },
+        scores: { weight: -2.5, rating: -0.125, performanceScore: -0.2 },
         issuedChecks: 30,
         checked: 14,
         suspected: 8,
@@ -30,6 +31,7 @@ test('public set statistics are nullable as a whole, with individually suppresse
     assert.equal(SignalSetStatistics_Schema.nullable().parse(null), null);
     assert.equal(SignalSetStatistics_Schema.safeParse({ ...statistics, available: false }).success, false);
     assert.equal(SignalSetStatistics_Schema.safeParse({ ...statistics, confirmed: -1 }).success, false);
+    assert.equal(SignalSetStatistics_Schema.safeParse({ ...statistics, scores: { ...statistics.scores, rating: NaN } }).success, false);
 });
 
 test('public delivery and privacy thresholds are defined centrally', () => {

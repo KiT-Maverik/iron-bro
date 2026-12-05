@@ -21,7 +21,11 @@ export async function getSignalSet(identifier: string): Promise<GetSignalSet_Out
         .where(eq(SignalSetMembers_Table.setId, set.id))
         .orderBy(asc(Signals_Table.name), asc(Signals_Table.id));
     const { areas, categories } = deriveSignalSetCoverage(signals);
-    const statistics = await getPublicSignalSetStatistics(set.id);
+    const statistics = await getPublicSignalSetStatistics(set.id, db, {
+        weight: set.weight,
+        rating: set.rating,
+        performanceScore: set.performanceScore,
+    });
     return {
         id: set.id,
         slug: set.slug,
