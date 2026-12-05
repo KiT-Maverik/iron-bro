@@ -47,7 +47,7 @@ export function SignalList({
                 </div>
             )}
             {isSuccess && signals.length === 0 && (
-                <div className={styles.state} role="status">
+                <div className={`${styles.state} ${styles.emptyState}`} role="status">
                     {copy.catalog.listEmpty}
                 </div>
             )}

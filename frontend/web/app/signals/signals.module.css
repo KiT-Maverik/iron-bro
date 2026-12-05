@@ -399,6 +399,15 @@
     line-height: 1.8;
     color: #b5c6b9;
 }
+.emptyState {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    min-height: 160px;
+    margin: 0;
+    text-align: center;
+}
+
 .state strong,
 .state h1 {
     display: block;

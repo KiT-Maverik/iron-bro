@@ -80,13 +80,13 @@ export function SignalSetsList({ page, pageSize, filters }: Props) {
     const hasActiveFilters = Object.values(filters).some((value) => value !== undefined);
     if (!sets.length)
         return (
-            <p className={styles.state} role="status">
+            <div className={`${styles.state} ${styles.emptyState}`} role="status">
                 {totalCount
                     ? 'No signal sets on this page.'
                     : hasActiveFilters
                       ? 'No signal sets match these filters.'
                       : 'No curated sets have been published yet.'}
-            </p>
+            </div>
         );
 
     return (
