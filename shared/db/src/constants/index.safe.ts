@@ -44,6 +44,8 @@ export { reporterProfileConstraints } from './reporterProfile.constraints.js';
 export { platformFeedbackConstraints } from './platformFeedback.constraints.js';
 export {
     SIGNAL_SCORING_VERSION,
+    SIGNAL_SCORING_LOCK_NAMESPACE,
+    SIGNAL_SCORING_LOCK_KEY,
     SIGNAL_SCORING_PRIOR,
     SIGNAL_SCORING_POINTS,
     scoreReportedCheck,

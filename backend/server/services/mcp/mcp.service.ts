@@ -23,7 +23,12 @@ import {
     SignalSetStatistics_Table,
     syncReviewReportedState,
 } from '@iron-bro/db/restricted';
-import { PublicationInput_Schema, technologyFacetKeys } from '@iron-bro/db/safe';
+import {
+    PublicationInput_Schema,
+    technologyFacetKeys,
+    SIGNAL_SCORING_LOCK_NAMESPACE,
+    SIGNAL_SCORING_LOCK_KEY,
+} from '@iron-bro/db/safe';
 import { z } from 'zod';
 import type {
     AddSignalApi_Response,
@@ -593,6 +598,8 @@ async function issueSignals(
 export async function saveReport(raw: ReportApi_Request, userId: string): Promise<ReportApi_Response> {
     const input = Report_Validation_Schema.parse(raw);
     return db.transaction(async (tx) => {
+        // Shared lock first: imports and rebuilds use the same transaction-wide ordering.
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(${SIGNAL_SCORING_LOCK_NAMESPACE}, ${SIGNAL_SCORING_LOCK_KEY})`);
         // Match the lock order used by completeReviewSession/cancelReview:
         // logical review row first, then delivery. Otherwise simultaneous report
         // and finalize can deadlock (delivery -> review vs review -> delivery).

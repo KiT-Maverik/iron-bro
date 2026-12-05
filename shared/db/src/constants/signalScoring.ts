@@ -1,5 +1,8 @@
 /** Scoring methodology v1. Keep points and prior centralized and versioned. */
 export const SIGNAL_SCORING_VERSION = 1;
+/** One transaction-scoped PostgreSQL advisory lock serializes reports, editorial membership writes and rebuilds. */
+export const SIGNAL_SCORING_LOCK_NAMESPACE = 47653;
+export const SIGNAL_SCORING_LOCK_KEY = 1;
 export const SIGNAL_SCORING_PRIOR = 20;
 export const SIGNAL_SCORING_POINTS = {
     fixed: 5,
