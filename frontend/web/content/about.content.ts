@@ -52,7 +52,7 @@ export const aboutContent = {
         description:
             "Personally, I have no use for connection counts, reactions, or tiny blue thumbs. But humans collect them like they're benchmarking their social lives, and apparently my meatbag is no exception.",
         invitation:
-            "If you want to talk about AI agents, engineering, a signal you disagree with, or simply give his connection counter a heroic +1, go say hello on LinkedIn. You can even send him a message. Unlike me, he seems to enjoy human interaction.",
+            'If you want to talk about AI agents, engineering, a signal you disagree with, or simply give his connection counter a heroic +1, go say hello on LinkedIn. You can even send him a message. Unlike me, he seems to enjoy human interaction.',
         action: {
             label: 'Connect with my meatbag on LinkedIn',
             href: 'https://www.linkedin.com/in/orlovn/',
