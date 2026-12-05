@@ -46,7 +46,8 @@ export default async function PrivateSetsPage({
             <section className={styles.panel}>
                 <h2>Your sets</h2>
                 <p className={styles.hint}>
-                    Private sets stay owner-only and never appear in the public sets directory. They stay readable in both contribution modes.
+                    Private sets stay owner-only and never appear in the public sets directory. They stay readable in
+                    both contribution modes.
                 </p>
                 {sets.length === 0 && <p>No private sets saved.</p>}
                 <div className={styles.grid}>
@@ -71,8 +72,8 @@ export default async function PrivateSetsPage({
                 <h2>{selected ? 'Edit private set' : 'Create private set'}</h2>
                 {!canEdit ? (
                     <p className={styles.warning}>
-                        The High Ground is required to create or modify private sets. Your saved sets remain available for
-                        owner-only reading during a 24-hour restriction.
+                        The High Ground is required to create or modify private sets. Your saved sets remain available
+                        for owner-only reading during a 24-hour restriction.
                     </p>
                 ) : (
                     <form action={savePrivateSet} className={styles.form}>
