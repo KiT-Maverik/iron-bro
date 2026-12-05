@@ -18,7 +18,14 @@ import {
     UpdateReporterProfile_Input_Schema,
 } from './reporterProfile';
 import { IRON_BRO_MCP_INSTRUCTIONS, MCP_TOOL_DEFINITIONS } from './tools';
-import { GetReviewSignals_Input_Schema } from './reviewSessions';
+import {
+    GetReviewSignals_Input_Schema,
+    StartReview_Input_Schema,
+    NextBatch_Input_Schema,
+    GetCurrentReviewSession_Input_Schema,
+    GetPendingSignals_Input_Schema,
+    CloseReview_Input_Schema,
+} from './reviewSessions';
 import { GetSampledSignals_Input_Schema } from './getSampledSignals';
 
 const pendingId = '11111111-1111-4111-8111-111111111111';
@@ -50,27 +57,27 @@ describe('MCP contract tools', () => {
     test('exports the available MCP tools with documented input and output fields', () => {
         assert.deepEqual(Object.keys(MCP_TOOL_DEFINITIONS).sort(), [
             'add_signal',
-            'complete_review_session',
+            'close_review',
             'create_reporter_profile',
             'create_review_ci_token',
             'create_web_login_code',
             'delete_private_set',
+            'get_current_review_session',
+            'get_pending_signals',
             'get_private_sets',
             'get_reporter_profile',
             'get_review_profiles',
             'get_review_session',
-            'get_review_signals',
-            'get_sampled_signals',
             'get_sets',
-            'get_signals',
-            'get_signals_premium',
             'get_thresholds',
+            'next_batch',
             'propose_signal_publication',
             'report',
             'revoke_review_ci_token',
             'save_private_set',
             'save_review_profile',
             'set_thresholds',
+            'start_review',
             'submit_feedback',
         ]);
         for (const tool of Object.values(MCP_TOOL_DEFINITIONS)) {
@@ -91,7 +98,7 @@ describe('MCP contract tools', () => {
             assert.equal(outputJsonSchema.type, 'object');
         }
 
-        assert.match(IRON_BRO_MCP_INSTRUCTIONS, /false positives/i);
+        assert.match(IRON_BRO_MCP_INSTRUCTIONS, /false positives|contextual engineering/i);
         assert.match(IRON_BRO_MCP_INSTRUCTIONS, /withheld/i);
     });
 
@@ -483,5 +490,63 @@ describe('retry-safe issuance contracts', () => {
             assert.equal(schema.safeParse({ ...base, idempotencyKey: deliveryKey }).success, true);
             assert.equal(schema.safeParse({ ...base, idempotencyKey: 'invalid' }).success, false);
         }
+    });
+});
+
+describe('review-first strict wire semantics', () => {
+    test('frozen batch size enumeration and no repeated cursor or batch size on next', () => {
+        for (const batchSize of [10, 20, 30, 40, 50])
+            assert.equal(
+                StartReview_Input_Schema.safeParse({ category: 'SEC', idempotencyKey: deliveryKey, batchSize }).success,
+                true,
+            );
+        for (const batchSize of [1, 5, 11, 60, 100])
+            assert.equal(
+                StartReview_Input_Schema.safeParse({ category: 'SEC', idempotencyKey: deliveryKey, batchSize }).success,
+                false,
+            );
+        assert.equal(
+            StartReview_Input_Schema.safeParse({ category: 'SEC', idempotencyKey: deliveryKey, parallelAgents: 10 })
+                .success,
+            true,
+        );
+        assert.equal(
+            StartReview_Input_Schema.safeParse({ category: 'SEC', idempotencyKey: deliveryKey, parallelAgents: 65 })
+                .success,
+            false,
+        );
+        assert.equal(
+            NextBatch_Input_Schema.safeParse({ reviewSessionId: pendingId, idempotencyKey: deliveryKey }).success,
+            true,
+        );
+        assert.equal(
+            NextBatch_Input_Schema.safeParse({ reviewSessionId: pendingId, idempotencyKey: deliveryKey, batchSize: 10 })
+                .success,
+            false,
+        );
+        assert.equal(
+            NextBatch_Input_Schema.safeParse({
+                reviewSessionId: pendingId,
+                idempotencyKey: deliveryKey,
+                cursor: 'token',
+            }).success,
+            false,
+        );
+        assert.equal(GetCurrentReviewSession_Input_Schema.safeParse({}).success, true);
+        assert.equal(GetCurrentReviewSession_Input_Schema.safeParse({ userId: pendingId }).success, false);
+        assert.equal(GetPendingSignals_Input_Schema.safeParse({ reviewSessionId: pendingId }).success, true);
+        assert.equal(
+            GetPendingSignals_Input_Schema.safeParse({ reviewSessionId: pendingId, agentAssignmentId: deliveryKey })
+                .success,
+            true,
+        );
+        assert.equal(
+            CloseReview_Input_Schema.safeParse({
+                reviewSessionId: pendingId,
+                idempotencyKey: deliveryKey,
+                forceClose: true,
+            }).success,
+            false,
+        );
     });
 });

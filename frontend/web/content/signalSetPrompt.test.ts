@@ -11,10 +11,10 @@ test('signal set prompt identifies the exact set and real Iron Bro MCP tools', (
     assert.match(prompt, /https:\/\/ironbro\.dev\/api\/mcp/);
     assert.match(prompt, /Clean Code/);
     assert.match(prompt, new RegExp(id, 'g'));
-    assert.match(prompt, /get_signals/);
-    assert.match(prompt, /get_signals_premium/);
+    assert.match(prompt, /start_review/);
+    assert.match(prompt, /next_batch/);
     assert.match(prompt, /idempotencyKey/);
-    assert.match(prompt, /pagination\.nextCursor/);
+    assert.match(prompt, /get_pending_signals/);
     assert.match(prompt, /explicit permission before calling/);
     assert.match(prompt, /report/);
     assert.match(prompt, /authentication/);

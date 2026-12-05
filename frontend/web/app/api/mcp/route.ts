@@ -5,10 +5,12 @@ import {
     registerSetThresholds,
     registerGetReviewProfiles,
     registerSaveReviewProfile,
-    registerGetReviewSignals,
+    registerStartReview,
+    registerNextBatch,
+    registerGetCurrentReviewSession,
+    registerGetPendingSignals,
+    registerCloseReview,
     registerGetReviewSession,
-    registerCompleteReviewSession,
-    registerGetSampledSignals,
     registerGetPrivateSets,
     registerSavePrivateSet,
     registerDeletePrivateSet,
@@ -19,8 +21,6 @@ import {
     registerAddSignal,
     registerProposeSignalPublication,
     registerSubmitFeedback,
-    registerGetSignals,
-    registerGetSignalsPremium,
     registerReport,
     registerGetReporterProfile,
     registerCreateReporterProfile,
@@ -41,10 +41,12 @@ const handler = createMcpHandler(
         registerSetThresholds(server);
         registerGetReviewProfiles(server);
         registerSaveReviewProfile(server);
-        registerGetReviewSignals(server);
+        registerStartReview(server);
+        registerNextBatch(server);
+        registerGetCurrentReviewSession(server);
+        registerGetPendingSignals(server);
+        registerCloseReview(server);
         registerGetReviewSession(server);
-        registerCompleteReviewSession(server);
-        registerGetSampledSignals(server);
         registerGetPrivateSets(server);
         registerSavePrivateSet(server);
         registerDeletePrivateSet(server);
@@ -52,8 +54,6 @@ const handler = createMcpHandler(
         registerRevokeReviewCiToken(server);
         registerCreateWebLoginCode(server);
         registerGetSets(server);
-        registerGetSignals(server);
-        registerGetSignalsPremium(server);
         registerReport(server);
         registerAddSignal(server);
         registerProposeSignalPublication(server);

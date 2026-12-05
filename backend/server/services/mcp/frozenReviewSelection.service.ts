@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, gte, lt, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, lt, sql } from 'drizzle-orm';
 import { createHash, randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import {
@@ -13,7 +13,6 @@ import {
     SignalSets_Table,
     SignalStatistics_Table,
     Signals_Table,
-    Subscriptions_Table,
     Users_Table,
 } from '@iron-bro/db/restricted';
 import type { McpSignalQuery } from '@iron-bro/contracts/mcp';
@@ -81,21 +80,6 @@ function parseSelectionLimit(value: unknown): number | null {
     return result.data;
 }
 
-async function requirePremium(tx: Transaction, userId: string): Promise<void> {
-    const [subscription] = await tx
-        .select({ id: Subscriptions_Table.id })
-        .from(Subscriptions_Table)
-        .where(
-            and(
-                eq(Subscriptions_Table.userId, userId),
-                eq(Subscriptions_Table.status, 'active'),
-                gt(Subscriptions_Table.currentPeriodEnd, new Date()),
-            ),
-        )
-        .limit(1);
-    if (!subscription) throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'Verified Premium subscription required');
-}
-
 /**
  * Build an immutable ordered selection under one REPEATABLE READ MVCC snapshot.
  * There is deliberately NO signal delivery, check, or served-statistic write here:
@@ -127,7 +111,12 @@ export async function createFrozenReviewSelection(
     if ('cursor' in raw) throw new McpHttpError(400, 'INVALID_CURSOR', 'Frozen selections do not accept a cursor');
     if (!raw.signalId && !raw.category && !raw.area && !raw.setId && !raw.reviewProfileId)
         throw new McpHttpError(400, 'FILTER_REQUIRED', 'Specify a category, area, set, signal, or Review Profile');
-    if (sampling && !isPremium) throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'Sampling requires Premium');
+    if (sampling && !isPremium)
+        throw new McpHttpError(
+            403,
+            'CONTRIBUTION_RESTRICTED',
+            'Sampling is unavailable during the 24-hour restriction',
+        );
     if (
         sampling?.seed !== undefined &&
         (typeof sampling.seed !== 'string' || !sampling.seed.trim() || sampling.seed.length > 128)
@@ -189,11 +178,12 @@ export async function createFrozenReviewSelection(
                     .where(eq(Users_Table.id, userId))
                     .limit(1);
                 if (!user) throw new McpHttpError(403, 'UNKNOWN_USER', 'Account is not provisioned');
-                if (isPremium) await requirePremium(tx, userId);
+                if (isPremium) await requireContributionCapability(tx, userId, 'signals:premium-delivery');
+                if (sampling) await requireContributionCapability(tx, userId, 'review:sample-signals');
 
                 let savedProfile: typeof ReviewProfiles_Table.$inferSelect | undefined;
                 if (raw.reviewProfileId) {
-                    await requirePremium(tx, userId);
+                    await requireContributionCapability(tx, userId, 'signals:use-saved-profile');
                     [savedProfile] = await tx
                         .select()
                         .from(ReviewProfiles_Table)
@@ -245,7 +235,7 @@ export async function createFrozenReviewSelection(
                             )
                             .limit(1);
                         if (!owned) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
-                        await requirePremium(tx, userId);
+                        await requireContributionCapability(tx, userId, 'signals:use-saved-profile');
                         privateSet = true;
                     }
                 }
@@ -450,7 +440,7 @@ export async function issueFrozenReviewBatch(
                     );
                 if (!session.selectionSnapshot)
                     throw new McpHttpError(409, 'REVIEW_NOT_FROZEN', 'This review predates frozen selection');
-                if (session.createdTier === 'premium') await requirePremium(tx, userId);
+                // Existing work remains resumable during a later contribution restriction.
                 const [anyAssignment] = await tx
                     .select({ id: ReviewAgentAssignments_Table.id })
                     .from(ReviewAgentAssignments_Table)

@@ -1,47 +1,46 @@
-import type {
-    GetSignalsApi_Response,
-    GetSignalsPremiumApi_Response,
-    WebReviewHistory_Output,
-    WebReviewDetail_Output,
-} from '@iron-bro/contracts/api';
+import type { WebReviewHistory_Output, WebReviewDetail_Output } from '@iron-bro/contracts/api';
 import {
-    GetSignalsApi_Request_Schema,
-    GetSignalsApi_Response_Schema,
-    GetSampledSignalsApi_Request_Schema,
-    GetSampledSignalsApi_Response_Schema,
+    StartReviewApi_Request_Schema,
+    StartReviewApi_Response_Schema,
+    NextBatchApi_Request_Schema,
+    NextBatchApi_Response_Schema,
+    GetPendingSignalsApi_Request_Schema,
+    GetPendingSignalsApi_Response_Schema,
 } from '@iron-bro/contracts/api';
 import { mcpApiRoutes } from '@iron-bro/api/mcp';
 import type { DeliveryResult } from '../../services/mcp/deliveryResult.js';
-import type { deliverFreeSignals } from '../../services/mcp/mcp.service.js';
-import { deliverPremiumSignals, deliverReviewSignals } from '../../services/mcp/mcp.service.js';
+import type { GetSignalsPremiumApi_Response } from '@iron-bro/contracts/api';
+import { startReview, nextReviewBatch, getPendingReviewSignals } from '../../services/mcp/reviewProtocol.service.js';
 import { createMcpRoute } from './createMcpRoute.js';
 
-declare const premiumResponse: GetSignalsPremiumApi_Response;
+declare const legacyPremiumResponse: GetSignalsPremiumApi_Response;
 declare const reviewDetail: WebReviewDetail_Output;
 
-// @ts-expect-error Premium responses must not be tagged as Free deliveries.
-const mismatchedTag: DeliveryResult = { kind: 'free', value: premiumResponse };
+// @ts-expect-error Legacy Premium deliveries must never masquerade as Free deliveries.
+const mismatchedLegacyTag: DeliveryResult = { kind: 'free', value: legacyPremiumResponse };
 
-// @ts-expect-error A review detail response is not a review history response.
+// @ts-expect-error A specific review detail cannot be returned as review history.
 const mismatchedBrowserContract: WebReviewHistory_Output = reviewDetail;
 
-// @ts-expect-error A Premium operation must never implement the Free MCP endpoint.
-const invalidFreeOperation: (
-    input: Parameters<typeof deliverFreeSignals>[0],
-    userId: string,
-) => Promise<GetSignalsApi_Response> = deliverPremiumSignals;
-
-createMcpRoute(mcpApiRoutes.getSignals, GetSignalsApi_Request_Schema, GetSignalsApi_Response_Schema, (input, userId) =>
-    // @ts-expect-error The adapter rejects the wrong Free operation return type.
-    deliverPremiumSignals(input, userId),
+// Compile-time proof that start/next/pending use the NEW strict HTTP schemas.
+// No obsolete getSignals/getSampledSignals route keys survive.
+const start = createMcpRoute(
+    mcpApiRoutes.startReview,
+    StartReviewApi_Request_Schema,
+    StartReviewApi_Response_Schema,
+    startReview,
+);
+const next = createMcpRoute(
+    mcpApiRoutes.nextBatch,
+    NextBatchApi_Request_Schema,
+    NextBatchApi_Response_Schema,
+    nextReviewBatch,
+);
+const pending = createMcpRoute(
+    mcpApiRoutes.getPendingSignals,
+    GetPendingSignalsApi_Request_Schema,
+    GetPendingSignalsApi_Response_Schema,
+    getPendingReviewSignals,
 );
 
-createMcpRoute(
-    mcpApiRoutes.getSampledSignals,
-    GetSampledSignalsApi_Request_Schema,
-    GetSampledSignalsApi_Response_Schema,
-    // @ts-expect-error Regular review lacks sampled provenance and cannot serve this endpoint.
-    (input, userId) => deliverReviewSignals(input, userId, true, input.reviewSessionId),
-);
-
-void [mismatchedTag, mismatchedBrowserContract, invalidFreeOperation];
+void [start, next, pending, mismatchedLegacyTag, mismatchedBrowserContract];
