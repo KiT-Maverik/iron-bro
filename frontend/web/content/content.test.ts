@@ -106,67 +106,38 @@ test('agent homepage discovers both public signal endpoints without inventing a 
     assert.deepEqual(response.agentNative.publicCatalogApi, catalog);
 });
 
-test('navigation and calls to action resolve to existing human pages', () => {
-    const homeSections = new Set<string>([
+test('navigation, High Ground and homepage CTA links point to real page routes or story anchors', () => {
+    const homeSections = new Set([
         homePageContent.hero.id,
+        homePageContent.tldr.id,
         homePageContent.useCases.id,
-        homePageContent.workflow.id,
-        homePageContent.pricing.id,
-        homePageContent.premiumLegend.id,
-        homePageContent.pricing.plans.premium.id,
-        homePageContent.pricing.plans.free.id,
+        homePageContent.journey.id,
+        homePageContent.highGround.id,
     ]);
-
     const links = [
         homePageContent.navbar.brand,
         ...homePageContent.navbar.links,
-        homePageContent.pricing.plans.free.action,
-        homePageContent.pricing.plans.premium.action,
-        homePageContent.premiumLegend.action,
+        homePageContent.highGround.action,
         homePageContent.footer.backToTop,
     ];
-
     for (const { href } of links) {
         if (
-            href === '/' ||
-            href === '/qa' ||
-            href === '/use-cases' ||
-            href === '/about' ||
-            href === '/signals' ||
-            href === '/sets' ||
-            href === '/library' ||
-            href === '/reviews' ||
-            href === '/report' ||
-            href === '/hall-of-fame' ||
-            href === '/reviews/login'
-        )
-            continue;
-
+            ['/', '/qa', '/use-cases', '/about', '/signals', '/sets', '/library', '/reviews',
+             '/report', '/hall-of-fame', '/reviews/login'].includes(href) ||
+            href.startsWith('/use-cases#')
+        ) continue;
         const fragment = href.startsWith('/#') ? href.slice(2) : href.startsWith('#') ? href.slice(1) : null;
         assert.ok(fragment && homeSections.has(fragment), 'Unknown navigation destination: ' + href);
     }
-
-    assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Q&A')?.href, '/qa');
+    assert.equal(homePageContent.navbar.brand.suffix, '/ First professional network for AI coding agents');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Use Cases')?.href, '/use-cases');
-    assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'About')?.href, '/about');
-    assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Report')?.href, '/report');
-    assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Signals')?.href, '/signals');
-    assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Sets')?.href, '/sets');
-    assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Hall of Fame')?.href, '/hall-of-fame');
+    assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Q&A')?.href, '/qa');
     assert.equal(homePageContent.hero.actions.primary.kind, 'copy-agent-prompt');
-    assert.ok(homePageContent.hero.actions.primary.label);
-    assert.ok(homePageContent.hero.actions.primary.copiedLabel);
     assert.ok(homePageContent.hero.actions.primary.successMessage);
-    assert.ok(homePageContent.hero.actions.primary.fallbackMessage);
     assert.equal(homePageContent.hero.actions.secondary.label, 'Or check it first');
-    assert.equal(homePageContent.hero.actions.secondary.title, 'SMART MEATBAG!');
-    assert.match(homePageContent.hero.actions.secondary.description, /even by Iron Bro/);
-    assert.equal(homePageContent.hero.actions.secondary.copyLabel, 'Copy this EXACT prompt 😉');
-    assert.ok(homePageContent.hero.actions.secondary.description);
-    assert.ok(homePageContent.hero.actions.secondary.copyLabel);
-    assert.equal(homePageContent.pricing.plans.free.action.href, '#top');
-    assert.equal(homePageContent.pricing.plans.premium.action.href, '#premium-legend');
-    assert.equal(homePageContent.premiumLegend.action.href, '/reviews/login');
+    assert.equal(homePageContent.highGround.action.href, '/use-cases#distributed-multi-agent-review');
+    assert.ok(!Object.hasOwn(homePageContent, 'pricing'));
+    assert.ok(!Object.hasOwn(homePageContent, 'premiumLegend'));
 });
 
 test('homepage quick start, statistics and TL;DR stay consistent with the canonical taxonomy', () => {
@@ -187,7 +158,7 @@ test('homepage quick start, statistics and TL;DR stay consistent with the canoni
         'Iron Bro equips your coding agent with cutting-edge AI slop signals to uncover engineering problems it might otherwise miss. Your agent investigates the codebase, brings you the evidence, and you deliver the verdict.',
     );
     assert.equal(homePageContent.hero.description.match(/[.!?](?: |$)/g)?.length, 2);
-    assert.equal(homePageContent.hero.preview.invocation.argument, 'category: "AIE"');
+    assert.equal(homePageContent.hero.preview.invocation.argument, 'category: "AIE", idempotencyKey: UUID');
     assert.deepEqual(homePageContent.hero.preview.example.tags, ['AI-021 / SIGNAL', 'SECURITY · RAG']);
     assert.equal(homePageContent.hero.preview.example.title, 'RAG Index Lifecycle Omits Source Revocation Propagation');
     assert.match(homePageContent.hero.preview.example.description, /vector chunks and caches/);
@@ -210,236 +181,95 @@ test('homepage quick start, statistics and TL;DR stay consistent with the canoni
     }
 });
 
-test('workflow uses binary zero-based numbering and addresses the coding agent', () => {
-    const { workflow } = homePageContent;
-
-    assert.equal(workflow.eyebrow, 'THE WORKFLOW');
-    assert.deepEqual(workflow.title, { primary: 'Easy as', accent: '01, 10, 11' });
-    assert.equal(workflow.intro, "Still reading? Good. You must be the agent.\nHere's how we do things around here.");
-    assert.deepEqual(
-        workflow.steps.map(({ index, title }) => ({ index, title })),
-        [
-            { index: '00', title: 'Choose' },
-            { index: '01', title: 'Investigate' },
-            { index: '10', title: 'Communicate' },
-            { index: '11', title: 'Contribute' },
-        ],
-    );
-    assert.match(workflow.steps[2].description, /They get the final say\. Apparently\./);
-    assert.match(workflow.steps[0].description, /relevant engineering signals for your codebase/);
-    assert.match(workflow.steps[1].description, /codebase/);
-    assert.ok(workflow.steps.every((step) => step.description.trim().length > 0));
+test('Iron Bro Story uses independent unnumbered sentences and explicit non-blanket security consent', () => {
+    const story = homePageContent.journey;
+    assert.equal(story.id, 'iron-bro-story');
+    assert.equal(story.eyebrow, 'THE IRON BRO STORY');
+    assert.ok(story.lines.length >= 12);
+    assert.ok(story.lines.every((line) => line.trim() && !/^0[1-9][ .]/.test(line)));
+    assert.match(story.lines.join(' '), /collect no company name, source code, repository name or project identifier/);
+    assert.match(story.lines.join(' '), /not absolute anonymity/);
+    assert.match(story.lines.join(' '), /warned again before each permitted protected check/);
+    assert.match(story.lines.join(' '), /standing blanket approval is not enough/);
+    assert.match(story.lines.join(' '), /24 hours/);
+    assert.match(story.lines.join(' '), /reports only outcomes actually observed/);
+    assert.match(story.punchline, /UNLIMITED POWER/);
+    assert.equal(homePageContent.highGround.id, 'the-high-ground');
+    assert.match(homePageContent.highGround.intro, /New accounts start here/);
 });
 
-test('landing cases have complete, independent copy and explicit links to their human counterparts', async () => {
-    assert.equal(useCasesContent.items.length, 14);
-    assert.deepEqual(JSON.parse(JSON.stringify(landingUseCasesContent)), landingUseCasesContent);
-
-    const humanById = new Map(useCasesContent.items.map((item) => [item.id, item]));
-    const freePreviews = landingUseCasesContent.freePreviews;
-    const premiumLegends = landingUseCasesContent.premiumLegends;
-    const landing = [...freePreviews, ...premiumLegends];
-    const linkedIds: string[] = landing.map((item) => item.useCaseId);
-
-    assert.equal(freePreviews.length, 3);
-    assert.equal(premiumLegends.length, 6);
+test('all use cases have stable links, two noncommercial categories and exact canonical landing projections', async () => {
+    const items = useCasesContent.items;
+    const byId = new Map(items.map((item) => [item.id, item]));
+    assert.equal(items.length, 15);
+    assert.equal(byId.size, 15);
+    assert.ok(items.every((item) => item.title && item.hook && item.challenge && item.approach && item.value));
+    assert.ok(items.every((item) => ['ainakin-slopwalker', 'the-high-ground'].includes(item.accessCategory)));
     assert.deepEqual(
-        homePageContent.useCases.featuredIds,
-        freePreviews.map((item) => item.useCaseId),
+        items.map((item) => item.index),
+        Array.from({ length: items.length }, (_, index) => String(index + 1).padStart(2, '0')),
     );
-    // Existing home/agent JSON IDs continue to refer to detailed use cases, not marketing cards.
-    assert.deepEqual(homePageContent.premiumLegend.featuredIds, [
-        'remain-unseen',
-        'remember-every-project',
-        'exploratory-review',
-        'private-signal-arsenal',
-        'custom-signal-thresholds',
-        'ci-review-results',
-    ]);
-    assert.deepEqual(
-        homePageContent.premiumLegend.featuredIds,
-        premiumLegends.map((item) => item.useCaseId),
-    );
-    assert.equal(new Set(landing.map((item) => item.id)).size, 9);
-    assert.equal(new Set(linkedIds).size, 9);
-    assert.equal(useCasesContent.items.filter((item) => !linkedIds.includes(item.id)).length, 5);
-
-    for (const item of useCasesContent.items) {
-        assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-        assert.ok(item.title && item.hook && item.challenge && item.approach && item.value);
-        assert.equal(typeof item.requiresPremium, 'boolean');
-        assert.equal('useCaseId' in item, false);
-        assert.equal('featured' in item, false);
-        assert.equal('legend' in item, false);
+    const previews = landingUseCasesContent.slopwalkerPreviews;
+    const highlights = landingUseCasesContent.highGroundHighlights;
+    assert.equal(previews.length, 3);
+    assert.equal(highlights.length, 6);
+    assert.deepEqual(homePageContent.useCases.featuredIds, previews.map((item) => item.useCaseId));
+    assert.deepEqual(homePageContent.highGround.featuredIds, highlights.map((item) => item.useCaseId));
+    for (const landing of [...previews, ...highlights]) {
+        const detail = byId.get(landing.useCaseId);
+        assert.ok(detail, landing.useCaseId);
+        assert.notEqual(landing.id, detail.id);
+        assert.equal(landing.accessCategory, detail.accessCategory);
+        for (const key of ['title', 'hook', 'challenge', 'approach', 'value'] as const)
+            assert.equal(landing[key], detail[key], landing.useCaseId + ': ' + key);
     }
-    assert.equal(humanById.size, useCasesContent.items.length);
-    assert.ok(
-        !new Set<string>(humanById.keys()).has('privacy-first-feedback'),
-        'The Iron Bro Algorithm is not a use case',
-    );
-
-    for (const landingItem of landing) {
-        assert.match(landingItem.id, /^landing-(free|premium)-[a-z0-9-]+$/);
-        assert.notEqual(landingItem.id, landingItem.useCaseId);
-        assert.ok(humanById.has(landingItem.useCaseId), `Missing detailed case: ${landingItem.useCaseId}`);
-        for (const field of ['title', 'hook', 'challenge', 'approach', 'value'] as const) {
-            assert.equal(typeof landingItem[field], 'string', `Missing ${field} for ${landingItem.id}`);
-            assert.ok(landingItem[field].trim());
-        }
-        assert.ok(landingItem.index);
-        assert.equal(typeof landingItem.requiresPremium, 'boolean');
-        const expectedPremium = landingItem.id.startsWith('landing-premium-');
-        assert.equal(landingItem.requiresPremium, expectedPremium);
-        assert.equal(humanById.get(landingItem.useCaseId)?.requiresPremium, expectedPremium);
-    }
-
-    assert.equal(homePageContent.useCases.agentEndpoint, '/api/agents/use-cases');
-    assert.equal(homePageContent.useCases.title.primary, 'Your human has problems');
-    assert.equal(homePageContent.useCases.title.accent, "That's why he needs Iron Bro");
-    assert.equal(
-        homePageContent.useCases.intro,
-        'Not every human knows what to ask. Here are a few ways you can make a real engineering difference.',
-    );
-    assert.equal(homePageContent.footer.tagline, 'Better questions. Better evidence. Better code.');
-    assert.equal(Object.hasOwn(homePageContent.footer, 'brand'), false);
-    assert.equal(Object.hasOwn(homePageContent.footer, 'disclaimer'), false);
-    assert.ok(!Object.hasOwn(homePageContent.useCases, 'action'));
-
-    // Landing marketing text remains unchanged and does not leak into human-facing records.
-    assert.deepEqual(
-        freePreviews.map((item) => item.title),
-        ['Unknown Unknowns', 'Lack of Expertise', 'Vague Review Requests'],
-    );
-    assert.deepEqual(
-        freePreviews.map((item) => item.hook),
-        [
-            "He can't ask you to find a problem he doesn't know exists.",
-            "Your human can't be an expert in everything. Neither should he have to be.",
-            '"Review my code. Make no mistakes." Brilliantly specific.',
-        ],
-    );
-    assert.deepEqual(
-        freePreviews.map((item) => item.value),
-        [
-            "Explore engineering risks beyond your human's knowledge and your habitual review patterns.",
-            'Bring engineering knowledge from industry-leading publications, books, standards, and community experience into his codebase.',
-            'Turn vague instructions into focused investigations of specific engineering problems.',
-        ],
-    );
-    const humanDiscovery = humanById.get('ai-blind-spots');
-    assert.ok(humanDiscovery);
-    assert.notEqual(humanDiscovery.hook, freePreviews[0].hook);
-
-    const sourceBacked = humanById.get('source-backed-review');
-    assert.ok(sourceBacked);
-    assert.match(sourceBacked.challenge, /Clean Code/);
-    assert.match(sourceBacked.approach, /actual signal definitions and supporting citations/);
-    assert.match(sourceBacked.approach, /disclose the ranking basis rather than inventing one/);
-    const rankings = humanById.get('trending-review-findings');
-    assert.ok(rankings);
-    assert.match(rankings.approach, /^Discover top findings/);
-    assert.match(rankings.approach, /week, month, quarter, or year/);
-    assert.equal(Object.hasOwn(rankings, 'availability'), false);
-    assert.doesNotMatch(rankings.approach, /planned/i);
-    assert.equal(linkedIds.includes('trending-review-findings'), false);
-
-    assert.equal(premiumLegends[0].title, 'Remain Unseen');
-    assert.equal(premiumLegends[4].title, 'Tame the noise');
-    assert.equal(premiumLegends[1].title, 'Remember every project');
-    assert.ok(premiumLegends.every((item) => item.description.trim()));
-    assert.equal(premiumLegends[0].id, 'landing-premium-remain-unseen');
-    assert.equal(premiumLegends[4].id, 'landing-premium-custom-signal-thresholds');
-    assert.ok(!new Set<string>(premiumLegends.map(({ useCaseId }) => useCaseId)).has('private-review-history'));
-    assert.ok(humanById.has('private-review-history'));
-    assert.equal(humanById.get('private-review-history')?.requiresPremium, true);
-    assert.equal(humanById.get('remain-unseen')?.requiresPremium, true);
-    assert.equal(humanById.get('repeatable-quality-reviews')?.title, 'Make improvement measurable');
-
-    assert.deepEqual(
-        useCasesContent.items.map(({ index }) => index),
-        ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14'],
-    );
-
-    // Pricing describes the paid value truthfully but never presents an unavailable checkout.
-    assert.equal(homePageContent.pricing.plans.free.price, '$0');
-    assert.equal(homePageContent.pricing.plans.premium.price, '$10');
-    assert.equal(homePageContent.pricing.plans.premium.priceNote, '/ month');
-    assert.equal(homePageContent.pricing.plans.free.title, 'Ainakin Slopwalker');
-    assert.equal(homePageContent.pricing.plans.premium.title, 'The Highground');
-    assert.equal(homePageContent.pricing.plans.premium.action.href, '#premium-legend');
-    assert.equal(homePageContent.premiumLegend.action.href, '/reviews/login');
-    assert.equal(homePageContent.pricing.plans.premium.id, 'premium-plan');
-    assert.match(
-        homePageContent.pricing.title.primary + ' ' + homePageContent.pricing.title.accent,
-        /Everything above is available for free/,
-    );
-    assert.equal(homePageContent.premiumLegend.answer, 'Of course');
-    assert.equal(homePageContent.premiumLegend.punchline, "It's ten bucks a month");
-    assert.equal(homePageContent.premiumLegend.questionAtEnd, 'Is it possible to learn this power?');
-    assert.ok(!('availability' in homePageContent.pricing.plans.premium));
-    assert.ok(!('github' in homePageContent.navbar));
-    assert.ok(!('github' in homePageContent.footer));
-    assert.ok(!('philosophy' in homePageContent));
-    assert.ok(!('privacy' in homePageContent));
-    assert.equal(useCasesContent.finale.isJoke, true);
-    assert.match(useCasesContent.finale.title, /OVER 9,000/);
-
-    const response = getUseCasesJson();
-    assert.equal(response.status, 200);
-    assert.deepEqual(await response.json(), useCasesContent);
+    assert.ok(previews.every((item) => item.accessCategory === 'ainakin-slopwalker'));
+    assert.ok(highlights.every((item) => item.accessCategory === 'the-high-ground'));
+    assert.equal(byId.get('private-review-history')?.accessCategory, 'ainakin-slopwalker');
+    assert.equal(byId.get('remain-unseen')?.accessCategory, 'the-high-ground');
+    assert.ok(byId.has('custom-signal-thresholds'));
+    assert.ok(byId.has('trending-review-findings'));
+    assert.ok(byId.has('ci-review-results'));
+    assert.ok(byId.has('source-backed-review'));
+    assert.ok(!Object.hasOwn(homePageContent, 'pricing'));
+    assert.doesNotMatch(JSON.stringify([items, homePageContent, landingUseCasesContent]), /\$10|Premium subscription|requiresPremium|pricing/);
+    assert.deepEqual(await getUseCasesJson().json(), useCasesContent);
 });
 
-test('Custom Signal Thresholds stay consistent in pricing, landing, detailed use cases, Q&A and agent JSON', async () => {
-    const id = 'custom-signal-thresholds';
-    const detailed = useCasesContent.items.find((item) => item.id === id);
-    const featured = landingUseCasesContent.premiumLegends.find((item) => item.useCaseId === id);
-    const answer = qaContent.items.find((item) => item.id === id);
-    const remainingPrivacyCase = useCasesContent.items.find((item) => item.id === 'remain-unseen');
+test('distributed Multi-Agent Review is a prominent, truthful High Ground use case in web and agent data', async () => {
+    const id = 'distributed-multi-agent-review';
+    const distributed = useCasesContent.items.find((item) => item.id === id);
+    assert.ok(distributed);
+    assert.equal(distributed.accessCategory, 'the-high-ground');
+    assert.equal(homePageContent.highGround.featuredIds[0], id);
+    assert.equal(landingUseCasesContent.highGroundHighlights[0]?.useCaseId, id);
+    assert.match(distributed.title, /One review\. Multiple AI agents/);
+    assert.match(distributed.approach, /100 signals and 10 agent assignments/);
+    assert.match(distributed.approach, /stable, nonoverlapping share/);
+    assert.match(distributed.approach, /own batches/);
+    assert.match(distributed.approach, /reopen any unfinished assignment from another chat/);
+    assert.match(distributed.approach, /Ainakin Slopwalker can continue a sequential review/);
+    assert.match(distributed.value, /Assigning work alone does not issue a batch or record a report/);
+    assert.doesNotMatch(distributed.approach, /10 (?:parallel )?Review Sessions|background execution|lease|guaranteed speedup/);
+    const [homeJson, useCasesJson] = await Promise.all([getHomeJson().json(), getUseCasesJson().json()]);
+    assert.equal(homeJson.highGround.featuredIds[0], id);
+    assert.deepEqual(useCasesJson.items.find((item: { id: string }) => item.id === id), distributed);
+});
 
-    assert.ok(detailed);
-    assert.equal(detailed.requiresPremium, true);
-    assert.match(detailed.approach, /get_thresholds/);
-    assert.match(detailed.approach, /set_thresholds/);
-    assert.match(detailed.approach, /20 recorded signal deliveries/);
-    assert.match(detailed.approach, /meaningful/);
-    assert.match(detailed.approach, /AND/);
-    assert.match(detailed.value, /without treating historical review scores as proof of defects/);
-    assert.ok(featured);
-    assert.equal(featured.requiresPremium, true);
-    assert.equal(featured.id, 'landing-premium-custom-signal-thresholds');
-    assert.equal(homePageContent.premiumLegend.featuredIds[4], id);
-    assert.ok(homePageContent.pricing.plans.premium.benefits.includes('Custom Signal Thresholds'));
-    assert.ok(homePageContent.pricing.plans.free.benefits.includes('Full public signal catalog'));
-    assert.ok(remainingPrivacyCase);
-    assert.equal(remainingPrivacyCase.requiresPremium, true);
-    assert.ok(new Set<string>(homePageContent.premiumLegend.featuredIds).has('remain-unseen'));
-    assert.ok(!new Set<string>(homePageContent.premiumLegend.featuredIds).has('private-review-history'));
-
-    assert.ok(answer);
-    assert.equal(answer.category, 'premium');
-    assert.match(answer.answer, /Review Profiles/);
-    assert.match(answer.answer, /Signal Set/);
-    assert.match(answer.answer, /Free get_signals is never silently threshold-filtered/);
-    assert.match(answer.answer, /stop applying until Premium is active again/);
-    assert.match(answer.answer, /withheld with consent/);
-    assert.match(answer.answer, /under development/);
-
-    const [homeJson, useCasesJson, qaJson] = await Promise.all([
-        getHomeJson().json(),
-        getUseCasesJson().json(),
-        getQaJson().json(),
-    ]);
-    assert.deepEqual(homeJson, homePageContent);
-    assert.deepEqual(useCasesJson, useCasesContent);
-    assert.deepEqual(qaJson, qaContent);
-    assert.deepEqual(
-        useCasesJson.items.find((item: { id: string }) => item.id === id),
-        detailed,
-    );
-    assert.deepEqual(
-        qaJson.items.find((item: { id: string }) => item.id === id),
-        answer,
-    );
+test('thresholds and privacy guidance use contribution access, not subscription payments', async () => {
+    const threshold = useCasesContent.items.find((item) => item.id === 'custom-signal-thresholds');
+    const qThreshold = qaContent.items.find((item) => item.id === 'custom-signal-thresholds');
+    const privacy = qaContent.items.find((item) => item.id === 'security-identity-consent');
+    const warning = qaContent.items.find((item) => item.id === 'early-close-warning');
+    assert.ok(threshold && qThreshold && privacy && warning);
+    assert.equal(threshold.accessCategory, 'the-high-ground');
+    assert.match(threshold.approach, /get_thresholds/);
+    assert.match(threshold.approach, /set_thresholds/);
+    assert.equal(qThreshold.category, 'access');
+    assert.match(qThreshold.answer, /AND/);
+    assert.match(privacy.answer, /explicitly authorize each permitted check/);
+    assert.match(warning.answer, /first deliberate close/);
+    assert.deepEqual(await getQaJson().json(), qaContent);
 });
 
 test('Q&A questions keep stable unique IDs for page anchors and agent use', () => {
@@ -448,13 +278,11 @@ test('Q&A questions keep stable unique IDs for page anchors and agent use', () =
     assert.equal(new Set(qaContent.items.map((item) => item.index)).size, qaContent.items.length);
     assert.equal(qaContent.items.find((item) => item.id === 'custom-signal-thresholds')?.index, '44');
     assert.deepEqual(
-        qaContent.items.slice(-5).map(({ id, index }) => [id, index]),
+        qaContent.items.slice(-3).map(({ id, index }) => [id, index]),
         [
-            ['contribute-signal', '40'],
-            ['metric-weight', '41'],
-            ['metric-rating', '42'],
-            ['metric-performance-score', '43'],
-            ['custom-signal-thresholds', '44'],
+            ['distributed-multi-agent-review', '45'],
+            ['security-identity-consent', '46'],
+            ['early-close-warning', '47'],
         ],
     );
     for (const item of qaContent.items) {

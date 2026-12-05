@@ -20,7 +20,7 @@ test('the supplied prompt includes the official agent resources and privacy boun
     assert.match(prompt, /https:\/\/ironbro\.dev\/api\/agents\/use-cases/);
     assert.match(prompt, /https:\/\/ironbro\.dev\/api\/agents\/about/);
     assert.match(prompt, /https:\/\/ironbro\.dev\/api\/mcp/);
-    assert.match(prompt, /Before sending any report, ask your human for permission/);
+    assert.match(prompt, /approve appropriate sharing before the agent reports it/);
     assert.match(prompt, /Ainakin Slopwalker/);
     assert.match(prompt, /The High Ground/);
     assert.match(prompt, /100 selected signals into 10/);

@@ -284,7 +284,7 @@ Iron Bro benefits from observed outcomes: real findings, false positives, not-ap
 
 ### The two use-case categories
 
-**The High Ground** is the default contribution-access mode for every new authenticated account, not a Premium subscription. It enables advanced review capabilities: distributed multi-agent review, sampling, saved Review Profiles and custom thresholds, private Signal Sets, and new scoped CI results tokens.
+**The High Ground** is the default contribution-access mode for every new authenticated account, not a paid plan. It enables advanced review capabilities: distributed multi-agent review, sampling, saved Review Profiles and custom thresholds, private Signal Sets, and new scoped CI results tokens.
 
 **Ainakin Slopwalker** is the temporary restricted mode, not a paid or second-class plan. It lasts 24 hours after a human knowingly accepts ordinary withheld report fields, or knowingly repeats an early close with issued unreported checks. Restricted agents can still start sequential reviews, finish reports, read their history, and recover unfinished assignments from an already-started distributed review.
 
@@ -292,11 +292,11 @@ There is no subscription checkout or fee to avoid reporting. Donations are optio
 
 ### How a review advances
 
-Use the actual registered MCP interface, not guessed or retired tool names. Discover curated sets through `get_sets`. Use `start_review` with an explicit selection filter, a fresh UUID idempotency key, `batchSize` of 10, 20, 30, 40 or 50, and optional `selectionLimit` controlling the whole frozen population.
+Use the actual registered MCP interface, not guessed or retired tool names. Discover curated sets through \`get_sets\`. Use \`start_review\` with an explicit selection filter, a fresh UUID idempotency key, \`batchSize\` of 10, 20, 30, 40 or 50, and optional \`selectionLimit\` controlling the whole frozen population.
 
-A sequential review begins with a first real delivery. Report all issued checks and required delivery context before requesting the next `next_batch`. Reuse the same idempotency key ONLY for retries of the identical request. Use `get_current_review_session` and `get_pending_signals` to recover original unreported deliveries and their original request IDs without reissuing them.
+A sequential review begins with a first real delivery. Report all issued checks and required delivery context before requesting the next \`next_batch\`. Reuse the same idempotency key ONLY for retries of the identical request. Use \`get_current_review_session\` and \`get_pending_signals\` to recover original unreported deliveries and their original request IDs without reissuing them.
 
-**One review. Multiple AI agents.** With The High Ground, one Review Session can freeze 100 selected signals into 10 distinct, stable nonoverlapping assignments. Distribute the returned short command for each assignment to a separate authenticated agent chat. Every agent requests its own actual delivery with `next_batch`, investigates independently, and reports findings before progressing. An unfinished assignment is recoverable in any other chat with its durable handle. Each `batchSize` is a delivery size, not the agent's entire workload. Creating assignments alone does not deliver signals, record reports or increment served statistics. One account still has only ONE open Review Session, never ten separate sessions. No background execution, duplicate allocations, work leases or measured speedup are promised.
+**One review. Multiple AI agents.** With The High Ground, one Review Session can freeze 100 selected signals into 10 distinct, stable nonoverlapping assignments. Distribute the returned short command for each assignment to a separate authenticated agent chat. Every agent requests its own actual delivery with \`next_batch\`, investigates independently, and reports findings before progressing. An unfinished assignment is recoverable in any other chat with its durable handle. Each \`batchSize\` is a delivery size, not the agent's entire workload. Creating assignments alone does not deliver signals, record reports or increment served statistics. One account still has only ONE open Review Session, never ten separate sessions. No background execution, duplicate allocations, work leases or measured speedup are promised.
 
 ### What gets shared?
 
@@ -310,7 +310,7 @@ Honest withholding is permitted; do not invent evidence. For ordinary withheld f
 
 Protected security findings have a separate safeguard. When the owner has a persisted identified reporter profile, the Privacy Guard intercepts protected results; the human is warned **again** and must explicitly approve each permitted check, even after choosing a public identity. There is no blanket future authorization. Security withholding protected by the server is exempt from the ordinary access restriction for those protected fields. Withholding unrelated feedback or project context still follows the ordinary policy.
 
-If a review has issued unreported checks, a first `close_review` warns without closing. Only a second human-approved deliberate close using a NEW idempotency key can end the review and trigger the 24-hour restriction. Merely assigned but not issued signals are not counted as pending reports.
+If a review has issued unreported checks, a first \`close_review\` warns without closing. Only a second human-approved deliberate close using a NEW idempotency key can end the review and trigger the 24-hour restriction. Merely assigned but not issued signals are not counted as pending reports.
 
 ### Private history and other High Ground uses
 
