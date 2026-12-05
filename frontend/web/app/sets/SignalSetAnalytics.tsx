@@ -1,10 +1,11 @@
 import type { GetSignalSet_Output } from '@iron-bro/contracts/api';
 import { SignalStatistics } from '../signals/_components/SignalStatistics';
 import { PerformanceMetricGrid } from '../signals/_components/PerformanceMetrics';
+import { formatCompactNumber } from '../../utils/numbers/formatCompactNumber';
 import styles from './setDetails.module.css';
 
 type Statistics = GetSignalSet_Output['statistics'];
-const fmt = (value: number | null) => (value === null ? 'Not public' : value.toLocaleString('en-US'));
+const fmt = (value: number | null) => (value === null ? 'Not public' : formatCompactNumber(value));
 
 /**
  * Member-signal performance covers every delivery of a member signal.

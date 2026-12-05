@@ -3,6 +3,7 @@ import type { PerformanceScores, SignalStatistics as Statistics } from '@iron-br
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import { PerformanceDistribution, PerformanceHero } from './PerformanceWidgets';
 import { PerformanceScoreMetrics } from './PerformanceMetrics';
+import { formatCompactNumber } from '../../../utils/numbers/formatCompactNumber';
 import styles from '../signals.module.css';
 
 type Group = 'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus';
@@ -40,7 +41,7 @@ export function SignalStatistics({
                         value={
                             statistics.delivery.served === undefined
                                 ? content.suppressed
-                                : statistics.delivery.served.toLocaleString('en-US')
+                                : formatCompactNumber(statistics.delivery.served)
                         }
                     />
                     {scores && (

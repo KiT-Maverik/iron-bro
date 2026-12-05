@@ -1,4 +1,6 @@
 import { signalsPageContent as copy } from '../../../content/signals.content';
+import { formatCompactNumber } from '../../../utils/numbers/formatCompactNumber';
+import { formatGroupedNumber } from '../../../utils/numbers/formatGroupedNumber';
 import styles from '../signals.module.css';
 
 /** The same presentational widgets render individual and aggregated signal counts. */
@@ -11,7 +13,7 @@ export function PerformanceHero({ label, value }: { label: string; value: string
     );
 }
 
-const countLabel = (count: number) => count.toLocaleString('en-US');
+const countLabel = formatCompactNumber;
 const valueLabel = (value: string) =>
     copy.detail.statistics.valueLabels[value as keyof typeof copy.detail.statistics.valueLabels] ??
     value.replaceAll('-', ' ');
@@ -37,7 +39,7 @@ export function PerformanceDistribution({
                             <div className={styles.statisticsRow} key={value}>
                                 <div className={styles.statisticsRowLabel}>
                                     <span>{valueLabel(value)}</span>
-                                    <strong>{countLabel(count)}</strong>
+                                    <strong title={formatGroupedNumber(count)}>{countLabel(count)}</strong>
                                 </div>
                                 <div className={styles.statisticsTrack} aria-hidden="true">
                                     <span style={{ width: `${(count / largest) * 100}%` }} />
