@@ -396,7 +396,10 @@ export async function issueFrozenReviewBatch(
         throw new McpHttpError(400, 'INVALID_ASSIGNMENT_ID', 'agentAssignmentId must be a UUID');
     const normalizedAssignmentId = parsedAssignment?.data.toLowerCase();
     const fingerprint = issuanceFingerprint({
-        queryIntent: { frozenReview: true, ...(normalizedAssignmentId ? { agentAssignmentId: normalizedAssignmentId } : {}) },
+        queryIntent: {
+            frozenReview: true,
+            ...(normalizedAssignmentId ? { agentAssignmentId: normalizedAssignmentId } : {}),
+        },
         reviewSessionId,
         isPremium: null,
         sampling: null,
