@@ -698,17 +698,12 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                     {
                         requestId: input.requestId,
                         affectedCount: replay.affectedCount,
-                        signalIds: input.checks
-                            .filter((check) =>
-                                [
-                                    check.checkStatus,
-                                    check.finding,
-                                    check.userVerdict,
-                                    check.fixStatus,
-                                    check.signalFeedback,
-                                ].includes('withheld'),
-                            )
-                            .map((check) => check.signalId),
+                        // Path identities are server-derived metadata stored with
+                        // the original intent; never recalculate against the
+                        // changed post-acceptance DB snapshot.
+                        fieldPaths: replay.scopePaths,
+                        signalIds: [...new Set(replay.scopePaths
+                            .flatMap(path => /^checks\[([0-9a-f-]{36})\]\./.exec(path)?.[1] ?? []))],
                     },
                 );
             }
@@ -811,6 +806,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                 }),
                 scopeFingerprint: fingerprint({ requestId: session.id, fieldPaths: ordinary.fieldPaths }),
                 affectedCount: ordinaryCount,
+                scopePaths: ordinary.fieldPaths,
             });
         }
         const acceptOrdinary = decision === 'accept';
@@ -840,6 +836,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                         userNote: check.userNote ?? null,
                         signalFeedback: check.signalFeedback,
                         signalFeedbackNote: check.signalFeedbackNote ?? null,
+                        modelProvenance: check.modelProvenance ?? null,
                     })
                 ) {
                     throw new McpHttpError(
@@ -861,6 +858,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                     userNote: check.userNote ?? null,
                     signalFeedback: check.signalFeedback,
                     signalFeedbackNote: check.signalFeedbackNote ?? null,
+                    modelProvenance: check.modelProvenance ?? null,
                     checkedAt: check.checkStatus === 'checked' ? new Date() : null,
                     reportedAt: new Date(),
                 })
@@ -878,6 +876,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                 ...check,
                 userNote: check.userNote ?? null,
                 signalFeedbackNote: check.signalFeedbackNote ?? null,
+                modelProvenance: check.modelProvenance ?? null,
             });
         }
 
