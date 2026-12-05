@@ -88,7 +88,7 @@ describe('ReviewReport_Schema minimization', () => {
 
     test('preserves open-ended public technology names with server-side size caps', () => {
         assert.equal(
-            ReviewReport_Schema.safeParse(report([], { ...projectContext, tools: ['brand-new-tool'] })).success,
+            ReviewReport_Schema.safeParse(report([], { ...projectContext, tools: ['brand-new-tool', '@tanstack/react-query'] })).success,
             true,
         );
         assert.equal(ReviewReport_Schema.safeParse(report([], { ...projectContext, unknown: [] })).success, false);

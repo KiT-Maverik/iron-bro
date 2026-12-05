@@ -101,6 +101,28 @@ test('concurrent submissions are serialized and limited to five new reports per 
     assert.equal(rows.length, 5);
 });
 
+test('sensitive feedback is rejected without persisting it or echoing raw content', async () => {
+    for (const sensitive of [
+        'The tool output includes alice@example.com, which is private.',
+        'The tool unexpectedly displayed src/private/secret-file.ts.',
+        'The error leaked a direct https://private.example.test/secret link.',
+        'The model returned mcp__Internal__get_token in an internal trace.',
+    ]) {
+        await assert.rejects(
+            submitPlatformFeedback(payload(sensitive), userId),
+            (error: unknown) =>
+                error instanceof McpHttpError &&
+                error.code === 'SENSITIVE_CONTENT' &&
+                !error.message.includes(sensitive),
+        );
+        const matching = await db
+            .select({ id: PlatformFeedback_Table.id })
+            .from(PlatformFeedback_Table)
+            .where(eq(PlatformFeedback_Table.message, sensitive));
+        assert.equal(matching.length, 0);
+    }
+});
+
 test('unknown users and obvious credentials are rejected', async () => {
     await assert.rejects(
         submitPlatformFeedback(payload('A reproducible Iron Bro error occurred.'), randomUUID()),

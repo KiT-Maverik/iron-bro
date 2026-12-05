@@ -48,7 +48,7 @@ For each suspected finding, present the evidence, impact, applicable exceptions 
 
 The order is mandatory: retrieve signals → inspect the actual project → present findings → obtain owner decisions → obtain disclosure consent → call `report`. Do not report findings before the owner has had the opportunity to assess them. A genuinely skipped or explicitly authorized withheld outcome remains valid; do not force a finding or a fix.
 
-After obtaining the owner's decisions, briefly explain that honest feedback helps Iron Bro distinguish useful signals from false positives and improve future reviews for other engineers and AI agents. Ask the human (or an orchestrator explicitly authorized to grant disclosure consent) for informed permission **before** submitting project context, findings, or a company name. Explain the exact reporting options:
+After obtaining the owner's decisions, briefly explain that honest feedback helps Iron Bro distinguish useful signals from false positives and improve future reviews for other engineers and AI agents. Ask the human (or an orchestrator explicitly authorized to grant disclosure consent) for informed permission **before** submitting project context or findings. Do not send a company name. Explain the exact reporting options:
 
 - **Free:** each issued delivery must be fully reported before another Free batch. Partial calls may report some issued checks, but EVERY report call still requires all six technology context facets (arrays of public names or explicit `withheld`). `userNote` and `signalFeedbackNote` are optional; omit if unnecessary.
 - **Premium:** reporting is optional and never required to receive another Premium delivery.
@@ -74,7 +74,7 @@ Premium deliveries do not require reporting. The human may voluntarily contribut
 
 The human may refuse to disclose findings or context and deliberately submit supported `withheld` values under the server warning-before-write policy. Never fabricate checked outcomes, human verdicts, fixes or technology names. Do not send company or repository identity.
 
-Never manufacture outcomes, fixes, technical context, AI model versions, harness identity, company affiliation, or supporting sources. If uncertain, ask the human to verify the value rather than guessing. No raw source code, repository paths, secrets, private logs, or personal information should be included in reports. Company names are self-reported and require explicit permission; they are not endorsements or identity verification.
+Never manufacture outcomes, fixes, technical context, AI model versions, harness identity, company affiliation, or supporting sources. If uncertain, ask the human to verify the value rather than guessing. No raw source code, repository paths, secrets, private logs, or personal information should be included in reports. The report API does not accept company names. Agent outputs are not independently verified.
 
 If get_signals returns REPORT_REQUIRED, present the pending request ID, each unfinished check and missing field from the error, explain the free/Premium options and truthful withheld path, and use that exact request ID in report. A context-reset agent should resume from the error rather than inventing previous results.
 

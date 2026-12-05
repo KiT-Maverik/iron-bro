@@ -12,7 +12,7 @@ import { containsLikelyPrivateContent } from './disclosureSafety.js';
  */
 /** Bound free-text facets to prevent oversized report and signal-filter payloads. */
 export const ReviewReportFacet_Schema = z.union([
-    z.array(z.string().trim().min(1).max(128).refine((value) => !containsLikelyPrivateContent(value), 'Use public technology names only')).max(32),
+    z.array(z.string().trim().min(1).max(128).refine((value) => !containsLikelyPrivateContent(value, 'technology'), 'Use public technology names only')).max(32),
     z.literal(reportDisclosureValue),
 ]);
 
