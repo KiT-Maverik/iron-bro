@@ -1,7 +1,8 @@
-import type { SignalStatistics as Statistics } from '@iron-bro/contracts/api';
+import type { PerformanceScores, SignalStatistics as Statistics } from '@iron-bro/contracts/api';
 
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import { PerformanceDistribution, PerformanceHero } from './PerformanceWidgets';
+import { PerformanceScoreMetrics } from './PerformanceMetrics';
 import styles from '../signals.module.css';
 
 type Group = 'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus';
@@ -17,10 +18,12 @@ export function SignalStatistics({
     statistics,
     deliveredLabel = copy.detail.statistics.delivered,
     ariaLabel = 'Signal performance',
+    scores,
 }: {
     statistics: Statistics | null;
     deliveredLabel?: string;
     ariaLabel?: string;
+    scores?: PerformanceScores;
 }) {
     const content = copy.detail.statistics;
 
@@ -40,6 +43,11 @@ export function SignalStatistics({
                                 : statistics.delivery.served.toLocaleString('en-US')
                         }
                     />
+                    {scores && (
+                        <div className={styles.statisticsScoreMetrics}>
+                            <PerformanceScoreMetrics scores={scores} />
+                        </div>
+                    )}
                     <div className={styles.statisticsGrid}>
                         {groups.map(({ key, title }) => {
                             // Suppressed buckets are unknown, never zeros.

@@ -228,7 +228,7 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
                         </div>
                     </>
                 ) : (
-                    <SignalStatistics statistics={signal.statistics} />
+                    <SignalStatistics statistics={signal.statistics} scores={signal.statistics?.scores} />
                 )}
             </div>
         </article>

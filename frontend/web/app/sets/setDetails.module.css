@@ -77,36 +77,6 @@
     margin: 0 0 18px;
 }
 
-.summaryMetrics {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-}
-
-.summaryMetric {
-    display: grid;
-    gap: 12px;
-    padding: 20px;
-    border: 1px solid rgba(211, 230, 216, 0.16);
-    border-radius: 9px;
-    background: #121c1e;
-}
-
-.summaryMetric span {
-    color: #a7b9ab;
-    font-size: 12px;
-}
-
-.summaryMetric strong {
-    color: #c2fa89;
-    font:
-        750 30px/1.2 ui-monospace,
-        Menlo,
-        Consolas,
-        monospace;
-    font-variant-numeric: tabular-nums;
-}
-
 .statsGrid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -175,7 +145,4 @@
         grid-template-columns: 1fr;
     }
 
-    .summaryMetrics {
-        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-    }
 }

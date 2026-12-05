@@ -1,5 +1,6 @@
 import type { GetSignalSet_Output } from '@iron-bro/contracts/api';
 import { SignalStatistics } from '../signals/_components/SignalStatistics';
+import { PerformanceMetricGrid } from '../signals/_components/PerformanceMetrics';
 import styles from './setDetails.module.css';
 
 type Statistics = GetSignalSet_Output['statistics'];
@@ -36,10 +37,11 @@ export function SignalSetAnalytics({ statistics }: { statistics: Statistics }) {
                 <h2 className={styles.performanceHeading}>Member signal performance</h2>
                 <p className={styles.hint}>
                     Aggregated across all deliveries of the signals in this set, including reviews started outside this
-                    set.
+                    set. Scores are arithmetic means across all current members, including unreviewed signals.
                 </p>
                 <SignalStatistics
                     statistics={statistics.memberPerformance}
+                    scores={statistics.scores}
                     deliveredLabel="Member signal deliveries"
                     ariaLabel="Aggregate member signal performance"
                 />
@@ -49,14 +51,7 @@ export function SignalSetAnalytics({ statistics }: { statistics: Statistics }) {
                 <p className={styles.hint}>
                     Review outcomes below count only checks issued by MCP requests explicitly selecting this set.
                 </p>
-                <div className={styles.summaryMetrics}>
-                    {entries.map(({ label, value }) => (
-                        <div className={styles.summaryMetric} key={label}>
-                            <span>{label}</span>
-                            <strong>{value}</strong>
-                        </div>
-                    ))}
-                </div>
+                <PerformanceMetricGrid entries={entries} />
             </section>
         </div>
     );

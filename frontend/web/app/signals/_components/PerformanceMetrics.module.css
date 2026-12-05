@@ -1,0 +1,39 @@
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.metric {
+    display: grid;
+    align-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid rgba(211, 230, 216, 0.16);
+    border-radius: 9px;
+    background: #121c1e;
+}
+
+.metric span {
+    color: #a7b9ab;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.metric strong {
+    color: #c2fa89;
+    font:
+        750 30px/1.2 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+    .grid {
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    }
+}
