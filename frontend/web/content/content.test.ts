@@ -136,6 +136,7 @@ test('navigation and calls to action resolve to existing human pages', () => {
             href === '/sets' ||
             href === '/library' ||
             href === '/reviews' ||
+            href === '/report' ||
             href === '/hall-of-fame' ||
             href === '/reviews/login'
         )
@@ -148,6 +149,7 @@ test('navigation and calls to action resolve to existing human pages', () => {
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Q&A')?.href, '/qa');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Use Cases')?.href, '/use-cases');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'About')?.href, '/about');
+    assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Report')?.href, '/report');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Signals')?.href, '/signals');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Sets')?.href, '/sets');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Hall of Fame')?.href, '/hall-of-fame');
@@ -230,7 +232,7 @@ test('workflow uses binary zero-based numbering and addresses the coding agent',
 });
 
 test('landing cases have complete, independent copy and explicit links to their human counterparts', async () => {
-    assert.equal(useCasesContent.items.length, 13);
+    assert.equal(useCasesContent.items.length, 14);
     assert.deepEqual(JSON.parse(JSON.stringify(landingUseCasesContent)), landingUseCasesContent);
 
     const humanById = new Map(useCasesContent.items.map((item) => [item.id, item]));
@@ -251,7 +253,7 @@ test('landing cases have complete, independent copy and explicit links to their 
         'remember-every-project',
         'exploratory-review',
         'private-signal-arsenal',
-        'private-review-history',
+        'custom-signal-thresholds',
         'ci-review-results',
     ]);
     assert.deepEqual(
@@ -260,7 +262,7 @@ test('landing cases have complete, independent copy and explicit links to their 
     );
     assert.equal(new Set(landing.map((item) => item.id)).size, 9);
     assert.equal(new Set(linkedIds).size, 9);
-    assert.equal(useCasesContent.items.filter((item) => !linkedIds.includes(item.id)).length, 4);
+    assert.equal(useCasesContent.items.filter((item) => !linkedIds.includes(item.id)).length, 5);
 
     for (const item of useCasesContent.items) {
         assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -342,19 +344,20 @@ test('landing cases have complete, independent copy and explicit links to their 
     assert.equal(linkedIds.includes('trending-review-findings'), false);
 
     assert.equal(premiumLegends[0].title, 'Remain Unseen');
+    assert.equal(premiumLegends[4].title, 'Tame the noise');
     assert.equal(premiumLegends[1].title, 'Remember every project');
     assert.ok(premiumLegends.every((item) => item.description.trim()));
-    const privacyStory = premiumLegends.find((item) => item.id === 'landing-premium-keep-his-secrets-safe');
-    assert.ok(privacyStory);
-    assert.equal(privacyStory.useCaseId, 'private-review-history');
-    assert.equal(privacyStory.title, 'Keep his secrets safe');
-    assert.match(privacyStory.description, /review sessions, history, statistics and comparisons private/);
-    assert.match(humanById.get(privacyStory.useCaseId)?.title ?? '', /review history private/);
+    assert.equal(premiumLegends[0].id, 'landing-premium-remain-unseen');
+    assert.equal(premiumLegends[4].id, 'landing-premium-custom-signal-thresholds');
+    assert.ok(!new Set<string>(premiumLegends.map(({ useCaseId }) => useCaseId)).has('private-review-history'));
+    assert.ok(humanById.has('private-review-history'));
+    assert.equal(humanById.get('private-review-history')?.requiresPremium, true);
+    assert.equal(humanById.get('remain-unseen')?.requiresPremium, true);
     assert.equal(humanById.get('repeatable-quality-reviews')?.title, 'Make improvement measurable');
 
     assert.deepEqual(
         useCasesContent.items.map(({ index }) => index),
-        ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13'],
+        ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14'],
     );
 
     // Pricing describes the paid value truthfully but never presents an unavailable checkout.
@@ -386,9 +389,74 @@ test('landing cases have complete, independent copy and explicit links to their 
     assert.deepEqual(await response.json(), useCasesContent);
 });
 
+test('Custom Signal Thresholds stay consistent in pricing, landing, detailed use cases, Q&A and agent JSON', async () => {
+    const id = 'custom-signal-thresholds';
+    const detailed = useCasesContent.items.find((item) => item.id === id);
+    const featured = landingUseCasesContent.premiumLegends.find((item) => item.useCaseId === id);
+    const answer = qaContent.items.find((item) => item.id === id);
+    const remainingPrivacyCase = useCasesContent.items.find((item) => item.id === 'remain-unseen');
+
+    assert.ok(detailed);
+    assert.equal(detailed.requiresPremium, true);
+    assert.match(detailed.approach, /get_thresholds/);
+    assert.match(detailed.approach, /set_thresholds/);
+    assert.match(detailed.approach, /20 recorded signal deliveries/);
+    assert.match(detailed.approach, /meaningful/);
+    assert.match(detailed.approach, /AND/);
+    assert.match(detailed.value, /without treating historical review scores as proof of defects/);
+    assert.ok(featured);
+    assert.equal(featured.requiresPremium, true);
+    assert.equal(featured.id, 'landing-premium-custom-signal-thresholds');
+    assert.equal(homePageContent.premiumLegend.featuredIds[4], id);
+    assert.ok(homePageContent.pricing.plans.premium.benefits.includes('Custom Signal Thresholds'));
+    assert.ok(homePageContent.pricing.plans.free.benefits.includes('Full public signal catalog'));
+    assert.ok(remainingPrivacyCase);
+    assert.equal(remainingPrivacyCase.requiresPremium, true);
+    assert.ok(new Set<string>(homePageContent.premiumLegend.featuredIds).has('remain-unseen'));
+    assert.ok(!new Set<string>(homePageContent.premiumLegend.featuredIds).has('private-review-history'));
+
+    assert.ok(answer);
+    assert.equal(answer.category, 'premium');
+    assert.match(answer.answer, /Review Profiles/);
+    assert.match(answer.answer, /Signal Set/);
+    assert.match(answer.answer, /Free get_signals is never silently threshold-filtered/);
+    assert.match(answer.answer, /stop applying until Premium is active again/);
+    assert.match(answer.answer, /withheld with consent/);
+    assert.match(answer.answer, /under development/);
+
+    const [homeJson, useCasesJson, qaJson] = await Promise.all([
+        getHomeJson().json(),
+        getUseCasesJson().json(),
+        getQaJson().json(),
+    ]);
+    assert.deepEqual(homeJson, homePageContent);
+    assert.deepEqual(useCasesJson, useCasesContent);
+    assert.deepEqual(qaJson, qaContent);
+    assert.deepEqual(
+        useCasesJson.items.find((item: { id: string }) => item.id === id),
+        detailed,
+    );
+    assert.deepEqual(
+        qaJson.items.find((item: { id: string }) => item.id === id),
+        answer,
+    );
+});
+
 test('Q&A questions keep stable unique IDs for page anchors and agent use', () => {
     assert.ok(qaContent.items.length > 0);
     assert.equal(new Set(qaContent.items.map((item) => item.id)).size, qaContent.items.length);
+    assert.equal(new Set(qaContent.items.map((item) => item.index)).size, qaContent.items.length);
+    assert.equal(qaContent.items.find((item) => item.id === 'custom-signal-thresholds')?.index, '44');
+    assert.deepEqual(
+        qaContent.items.slice(-5).map(({ id, index }) => [id, index]),
+        [
+            ['contribute-signal', '40'],
+            ['metric-weight', '41'],
+            ['metric-rating', '42'],
+            ['metric-performance-score', '43'],
+            ['custom-signal-thresholds', '44'],
+        ],
+    );
     for (const item of qaContent.items) {
         assert.ok(item.question.trim());
         assert.ok(item.answer.trim());

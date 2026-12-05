@@ -26,7 +26,7 @@ export const ReviewChecks_Table = pgTable(
         humanValidation: text('human_validation', { enum: reviewCheckConstraints.humanValidation.enum }),
         /** Free text is private and is never used as a statistic dimension. */
         userNote: text('user_note'),
-        /** Optional agent-authored evaluation of the delivered signal, not of the reviewed code. */
+        /** Mandatory in new MCP reports; nullable for served checks and immutable historical reports. */
         signalFeedback: text('signal_feedback', { enum: reviewCheckConstraints.signalFeedback.enum }),
         /** Private explanation of the signal-quality evaluation; never aggregated as raw text. */
         signalFeedbackNote: text('signal_feedback_note'),
@@ -86,19 +86,18 @@ export const ReviewChecks_Table = pgTable(
                 AND ${table.finding} = ${table.checkStatus}
                 AND ${table.userVerdict} = ${table.checkStatus}
                 AND ${table.fixStatus} = ${table.checkStatus}
-                AND ${table.userNote} = ${table.checkStatus}
+                AND (${table.userNote} IS NULL OR ${table.userNote} = ${table.checkStatus})
             ) OR (
                 ${table.checkStatus} = 'checked'
                 AND ${table.finding} IN ('not-found', 'suspected', 'not-applicable')
                 AND ${table.userVerdict} IS NOT NULL
                 AND ${table.fixStatus} IS NOT NULL
-                AND ${table.userNote} IS NOT NULL
                 AND (
                     ${table.finding} = 'suspected'
                     OR (
                         ${table.userVerdict} IN ('skipped', 'withheld')
                         AND ${table.fixStatus} IN ('skipped', 'withheld')
-                        AND ${table.userNote} IN ('skipped', 'withheld')
+                        AND (${table.userNote} IS NULL OR ${table.userNote} IN ('skipped', 'withheld'))
                     )
                 )
                 AND (

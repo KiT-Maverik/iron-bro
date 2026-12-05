@@ -129,3 +129,22 @@ export async function deletePrivateSet(form: FormData): Promise<void> {
     revalidatePath('/reviews/sets');
     redirect('/reviews/sets');
 }
+
+/** Human-only mutation via the HttpOnly browser session; not available to MCP. */
+export async function saveReporterIdentity(form: FormData): Promise<void> {
+    const exists = text(form, 'exists') === 'true';
+    const body = {
+        displayName: text(form, 'displayName'),
+        identityType: text(form, 'identityType'),
+        firstName: optional(text(form, 'firstName')) ?? null,
+        lastName: optional(text(form, 'lastName')) ?? null,
+        linkedinId: optional(text(form, 'linkedinId')) ?? null,
+        showOnLeaderboard: form.get('showOnLeaderboard') === 'on',
+        ...(form.get('consentToPersonalAttribution') === 'on' ? { consentToPersonalAttribution: true } : {}),
+    };
+    const response = await callMutation('/api/web/reporter-profile', exists ? 'PATCH' : 'POST', body);
+    if (!response.ok) redirect(`/reviews/reporter?error=${response.status === 403 ? 'consent' : 'save'}`);
+    revalidatePath('/reviews/reporter');
+    revalidatePath('/hall-of-fame');
+    redirect('/reviews/reporter?updated=1');
+}

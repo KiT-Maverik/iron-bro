@@ -5,8 +5,13 @@ import { ReviewProjectContextPatch_Schema } from '../../src/schemas/reviewReport
 import {
     ReviewChecks_Table,
     ReviewSessions_Table,
+    ReviewSessionSignals_Table,
+    ReviewAgentAssignments_Table,
     SignalDeliveries_Table,
     ReviewProfiles_Table,
+    ThresholdPolicies_Table,
+    ContributionRestrictions_Table,
+    ThresholdRules_Table,
     ReviewCiTokens_Table,
     ReviewWebLoginCodes_Table,
     ReviewWebSessions_Table,
@@ -59,11 +64,14 @@ export const SignalSet_Schemas = fromTable('SignalSet', SignalSets_Table);
 export const Book_Schemas = fromTable('Book', Books_Table);
 export const Publication_Schemas = fromTable('Publication', Publications_Table);
 export const ReviewSessionStatistic_Schemas = fromTable('ReviewSessionStatistic', ReviewSessionStatistics_Table);
+export const ReviewSessionSignal_Schemas = fromTable('ReviewSessionSignal', ReviewSessionSignals_Table);
+export const ReviewAgentAssignment_Schemas = fromTable('ReviewAgentAssignment', ReviewAgentAssignments_Table);
 export const ReviewSession_Schemas = fromTable('ReviewSession', ReviewSessions_Table, {
     insert: {
         profileSnapshot: objectSnapshot.nullable().optional(),
+        selectionSnapshot: objectSnapshot.nullable().optional(),
     },
-    select: { profileSnapshot: objectSnapshot.nullable() },
+    select: { profileSnapshot: objectSnapshot.nullable(), selectionSnapshot: objectSnapshot.nullable() },
 });
 export const SignalDelivery_Schemas = fromTable('SignalDelivery', SignalDeliveries_Table, {
     insert: {
@@ -92,3 +100,8 @@ export const ReviewWebLoginCode_Schemas = fromTable('ReviewWebLoginCode', Review
 export const ReviewWebSession_Schemas = fromTable('ReviewWebSession', ReviewWebSessions_Table);
 
 export const PlatformFeedback_Schemas = fromTable('PlatformFeedback', PlatformFeedback_Table);
+
+export const ThresholdPolicy_Schemas = fromTable('ThresholdPolicy', ThresholdPolicies_Table);
+export const ThresholdRule_Schemas = fromTable('ThresholdRule', ThresholdRules_Table);
+
+export const ContributionRestriction_Schemas = fromTable('ContributionRestriction', ContributionRestrictions_Table);

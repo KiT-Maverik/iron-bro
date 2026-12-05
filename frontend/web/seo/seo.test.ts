@@ -165,6 +165,8 @@ test('sitemap traverses every public reporter without gaps with the enum-defined
         return Response.json({
             reporters: page.map((id) => ({
                 id,
+                displayName: 'Meatbag Tester',
+                identityType: 'meatbag',
                 firstName: 'Test',
                 lastName: 'Contributor',
                 linkedinId: 'test-contributor',

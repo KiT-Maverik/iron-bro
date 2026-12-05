@@ -12,6 +12,8 @@ CROSS JOIN LATERAL (VALUES
     ('finding', checks.finding),
     ('userVerdict', checks.user_verdict),
     ('fixStatus', checks.fix_status),
+    -- Historical reported checks may have NULL feedback: do not invent a rating.
+    ('signalFeedback', checks.signal_feedback),
     ('userNote', CASE
         WHEN checks.user_note IN ('skipped', 'withheld') THEN checks.user_note
         WHEN checks.user_note IS NOT NULL THEN 'provided'

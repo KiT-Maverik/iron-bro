@@ -29,6 +29,8 @@ export const publicQueryOptions = {
                 pagination.area ?? null,
                 pagination.languages ?? null,
                 pagination.frameworks ?? null,
+                pagination.sortBy ?? null,
+                pagination.sortBy ? (pagination.sortOrder ?? 'desc') : null,
             ] as const,
             queryFn: () => listSignalSets(options, pagination),
         };
@@ -55,6 +57,8 @@ export const publicQueryOptions = {
                 normalized.area,
                 normalized,
                 normalized.page ?? null,
+                normalized.sortBy,
+                normalized.sortOrder,
             ),
             queryFn: () => listSignals(normalized, options),
         };
