@@ -110,7 +110,7 @@ Use community signal reputation as a distinctive source of benchmark candidates,
 
 ## Public benchmarks landing page — UI concept
 
-- [ ] Present the benchmark types as compact cards with the abbreviated brand prefix IB, a short title, and exactly one memorable, provocative question. Avoid dense technical descriptions at the landing-page level; link each card to its methodology, specialization filters and model records.
+- [x] Present the benchmark types as compact cards with the abbreviated brand prefix IB, a short title, and exactly one memorable, provocative question. Avoid dense technical descriptions at the landing-page level; link each card to its type page with planned specializations. Methodology, filters and model records remain future work.
 - [ ] Explore the existing Iron Bro visual identity (dark surfaces, neon green accents, simple icons), responsive grid and accessible keyboard/focus/contrast behavior. The following copy is proposed, not final.
 
 | Card title | Question |
@@ -126,6 +126,8 @@ Use community signal reputation as a distinctive source of benchmark candidates,
 | IB Vibe | Can it read your mind? |
 
 Proposed landing headline: "Know your Iron Bro." Supporting copy: "Not all intelligence is created equal." Prefer "Is it worth it?" over "Is it cheap?" for Greed, because the benchmark measures value relative to quality rather than absolute price. Keep playful copy distinct from actual measured claims.
+
+The initial frontend shell is available at /benchmarks and /benchmarks/[type]. It shows planned specializations and explicit empty states; no results, backend integration or actual benchmark execution are implemented. Placeholder pages are not indexed until real content is published.
 
 ## Infrastructure and reproducibility
 
