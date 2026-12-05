@@ -14,8 +14,8 @@ export function ReviewProgress({ progress }: { progress: WebReviewProgress }) {
                 : progress.pendingDeliveries > 0
                   ? 'An issued delivery still needs mandatory project context before it can advance.'
                   : progress.notIssued > 0
-                  ? 'Next batch available for the eligible assignment or sequential review.'
-                  : 'Waiting for the final report to complete the review.';
+                    ? 'Next batch available for the eligible assignment or sequential review.'
+                    : 'Waiting for the final report to complete the review.';
 
     return (
         <section className={styles.panel} aria-labelledby="review-progress-title">
@@ -74,8 +74,8 @@ export function ReviewProgress({ progress }: { progress: WebReviewProgress }) {
                         : progress.pendingDeliveries > 0
                           ? 'An issued delivery still requires mandatory technology context.'
                           : progress.notIssued > 0
-                          ? 'The next sequential batch can now be requested.'
-                          : 'All selected positions were issued; the final report is required.'}
+                            ? 'The next sequential batch can now be requested.'
+                            : 'All selected positions were issued; the final report is required.'}
             </p>
             <p className={styles.hint}>
                 Batch size: {progress.batchSize} checks per delivery, not per agent&apos;s total share.
