@@ -266,20 +266,41 @@ describe('MCP contract tools', () => {
         assert.equal(CreateReporterProfile_Input_Schema.safeParse(persona).success, true);
         assert.equal(GetReporterProfile_Output_Schema.safeParse({ exists: true, profile: persona }).success, true);
         assert.equal(GetReporterProfile_Output_Schema.safeParse({ exists: false, profile: null }).success, true);
-        for (const forbidden of ['firstName', 'lastName', 'linkedinId', 'linkedinUrl', 'showOnLeaderboard',
-            'userId', 'reporterUserId', 'personalIdentityConsentAt']) {
-            assert.equal(CreateReporterProfile_Input_Schema.safeParse({ ...persona, [forbidden]: 'private' }).success,
-                false, forbidden);
-            assert.equal(GetReporterProfile_Output_Schema.safeParse({
-                exists: true, profile: { ...persona, [forbidden]: 'private' },
-            }).success, false, forbidden);
-            assert.equal(UpdateReporterProfile_Input_Schema.safeParse({ [forbidden]: 'private' }).success, false,
-                forbidden);
+        for (const forbidden of [
+            'firstName',
+            'lastName',
+            'linkedinId',
+            'linkedinUrl',
+            'showOnLeaderboard',
+            'userId',
+            'reporterUserId',
+            'personalIdentityConsentAt',
+        ]) {
+            assert.equal(
+                CreateReporterProfile_Input_Schema.safeParse({ ...persona, [forbidden]: 'private' }).success,
+                false,
+                forbidden,
+            );
+            assert.equal(
+                GetReporterProfile_Output_Schema.safeParse({
+                    exists: true,
+                    profile: { ...persona, [forbidden]: 'private' },
+                }).success,
+                false,
+                forbidden,
+            );
+            assert.equal(
+                UpdateReporterProfile_Input_Schema.safeParse({ [forbidden]: 'private' }).success,
+                false,
+                forbidden,
+            );
         }
         assert.equal(UpdateReporterProfile_Input_Schema.safeParse({}).success, false);
         assert.equal(UpdateReporterProfile_Input_Schema.safeParse({ displayName: 'Meatbag Two' }).success, true);
-        assert.equal(UpdateReporterProfile_Input_Schema.safeParse({ identityType: 'real-human-verified' }).success,
-            false);
+        assert.equal(
+            UpdateReporterProfile_Input_Schema.safeParse({ identityType: 'real-human-verified' }).success,
+            false,
+        );
     });
 
     test('get_signals always reports profile presence on both successful tiers', () => {

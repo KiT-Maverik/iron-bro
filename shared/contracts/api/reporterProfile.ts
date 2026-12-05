@@ -30,32 +30,41 @@ const webFields = {
     linkedinId: SignalReporter_Schema.shape.linkedinId.nullable(),
     showOnLeaderboard: z.boolean(),
 };
-export const WebReporterProfile_Schema = z.object({
-    ...webFields,
-    hasPersonalIdentity: z.boolean().describe('Server-derived from persisted names/LinkedIn, never user-selected.'),
-    hasAcknowledgedIdentityRisk: z.boolean(),
-}).strict();
+export const WebReporterProfile_Schema = z
+    .object({
+        ...webFields,
+        hasPersonalIdentity: z.boolean().describe('Server-derived from persisted names/LinkedIn, never user-selected.'),
+        hasAcknowledgedIdentityRisk: z.boolean(),
+    })
+    .strict();
 
-const webWrite = z.object({
-    displayName: webFields.displayName.optional(),
-    identityType: webFields.identityType.optional(),
-    firstName: webFields.firstName.optional(),
-    lastName: webFields.lastName.optional(),
-    linkedinId: webFields.linkedinId.optional(),
-    showOnLeaderboard: webFields.showOnLeaderboard.optional(),
-    consentToPersonalAttribution: z.literal(true).optional().describe(
-        'Specific acknowledgement: revealing personal identity can make historical and future findings attributable to you or an employer. No additional features are unlocked.',
-    ),
-}).strict();
+const webWrite = z
+    .object({
+        displayName: webFields.displayName.optional(),
+        identityType: webFields.identityType.optional(),
+        firstName: webFields.firstName.optional(),
+        lastName: webFields.lastName.optional(),
+        linkedinId: webFields.linkedinId.optional(),
+        showOnLeaderboard: webFields.showOnLeaderboard.optional(),
+        consentToPersonalAttribution: z
+            .literal(true)
+            .optional()
+            .describe(
+                'Specific acknowledgement: revealing personal identity can make historical and future findings attributable to you or an employer. No additional features are unlocked.',
+            ),
+    })
+    .strict();
 export const WebReporterProfile_CreateRequest_Schema = webWrite;
 export const WebReporterProfile_UpdateRequest_Schema = webWrite.refine(
     (value) => Object.keys(value).some((key) => key !== 'consentToPersonalAttribution'),
     'Supply at least one profile field',
 );
-export const WebReporterProfile_GetResponse_Schema = z.object({
-    exists: z.boolean(),
-    profile: WebReporterProfile_Schema.nullable(),
-}).strict();
+export const WebReporterProfile_GetResponse_Schema = z
+    .object({
+        exists: z.boolean(),
+        profile: WebReporterProfile_Schema.nullable(),
+    })
+    .strict();
 
 export type WebReporterProfile_CreateRequest = z.input<typeof WebReporterProfile_CreateRequest_Schema>;
 export type WebReporterProfile_UpdateRequest = z.input<typeof WebReporterProfile_UpdateRequest_Schema>;

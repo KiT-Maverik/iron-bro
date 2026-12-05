@@ -14,13 +14,7 @@ test('agent persona schema accepts pseudonyms and the two explicit identity type
 });
 
 test('agent persona schema refuses obvious personal identifiers and injected identity fields', () => {
-    for (const displayName of [
-        'john@example.com',
-        'https://linkedin.com/in/user',
-        '@realname',
-        '1234567890',
-        'a',
-    ]) {
+    for (const displayName of ['john@example.com', 'https://linkedin.com/in/user', '@realname', '1234567890', 'a']) {
         assert.equal(ReporterPersona_Schema.safeParse({ displayName, identityType: 'iron-bro' }).success, false);
     }
     assert.equal(
@@ -38,7 +32,11 @@ test('agent persona schema refuses obvious personal identifiers and injected ide
 
 test('server-side reporter validation detects separated phone-like numeric identifiers', async () => {
     const { ReporterPersona_Validation_Schema } = await import('./reporterPersona');
-    assert.equal(ReporterPersona_Validation_Schema.safeParse({
-        displayName: '12 34 56 78', identityType: 'meatbag',
-    }).success, false);
+    assert.equal(
+        ReporterPersona_Validation_Schema.safeParse({
+            displayName: '12 34 56 78',
+            identityType: 'meatbag',
+        }).success,
+        false,
+    );
 });

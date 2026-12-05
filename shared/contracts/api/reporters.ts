@@ -17,20 +17,26 @@ export const PublicReporter_Schema = ReporterPersona_Schema.safeExtend({
     publishedSignalCount: z.number().int().nonnegative(),
 });
 export const ListReporters_Input_Schema = OffsetPaginationQuery_Schema;
-export const ListReporters_Output_Schema = z.object({
-    reporters: z.array(PublicReporter_Schema).max(Math.max(...PAGINATION_PAGE_SIZES)),
-    total: z.number().int().nonnegative(),
-    hasMore: z.boolean(),
-}).strict();
-export const GetReporter_Input_Schema = z.object({
-    id: z.uuid(),
-    ...OffsetPaginationQuery_Schema.shape,
-}).strict();
-export const GetReporter_Output_Schema = z.object({
-    reporter: PublicReporter_Schema,
-    signals: z.array(PublicSignalSummary_Schema).max(Math.max(...PAGINATION_PAGE_SIZES)),
-    hasMore: z.boolean(),
-}).strict();
+export const ListReporters_Output_Schema = z
+    .object({
+        reporters: z.array(PublicReporter_Schema).max(Math.max(...PAGINATION_PAGE_SIZES)),
+        total: z.number().int().nonnegative(),
+        hasMore: z.boolean(),
+    })
+    .strict();
+export const GetReporter_Input_Schema = z
+    .object({
+        id: z.uuid(),
+        ...OffsetPaginationQuery_Schema.shape,
+    })
+    .strict();
+export const GetReporter_Output_Schema = z
+    .object({
+        reporter: PublicReporter_Schema,
+        signals: z.array(PublicSignalSummary_Schema).max(Math.max(...PAGINATION_PAGE_SIZES)),
+        hasMore: z.boolean(),
+    })
+    .strict();
 
 export type PublicReporter = z.output<typeof PublicReporter_Schema>;
 export type ListReporters_Input = z.input<typeof ListReporters_Input_Schema>;
