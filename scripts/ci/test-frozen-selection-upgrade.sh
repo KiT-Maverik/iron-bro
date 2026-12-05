@@ -58,7 +58,7 @@ SELECT 'column|' || table_name || '|' || column_name || '|' || data_type || '|' 
        is_nullable || '|' || COALESCE(column_default, '')
 FROM information_schema.columns
 WHERE table_schema='public' AND table_name IN ('review_sessions', 'review_session_signals')
-ORDER BY table_name, ordinal_position;
+ORDER BY table_name, column_name;
 SELECT 'constraint|' || t.relname || '|' || c.conname || '|' || pg_get_constraintdef(c.oid)
 FROM pg_constraint c
 JOIN pg_class t ON t.oid = c.conrelid
