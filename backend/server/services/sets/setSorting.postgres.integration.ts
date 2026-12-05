@@ -143,26 +143,36 @@ after(async () => {
         // Teardown itself is regression-tested against real PostgreSQL: if a
         // fixture survives, fail the suite before reporting successful cleanup.
         if (fixtureDeliveryIds.length) {
-            const remaining = await db.select({ id: SignalDeliveries_Table.id })
-                .from(SignalDeliveries_Table).where(inArray(SignalDeliveries_Table.id, fixtureDeliveryIds));
+            const remaining = await db
+                .select({ id: SignalDeliveries_Table.id })
+                .from(SignalDeliveries_Table)
+                .where(inArray(SignalDeliveries_Table.id, fixtureDeliveryIds));
             assert.equal(remaining.length, 0, 'fixture MCP deliveries must be removed');
         }
         if (fixtureSetIds.length) {
-            const remainingMembers = await db.select({ id: SignalSetMembers_Table.setId })
-                .from(SignalSetMembers_Table).where(inArray(SignalSetMembers_Table.setId, fixtureSetIds));
-            const remainingSets = await db.select({ id: SignalSets_Table.id })
-                .from(SignalSets_Table).where(inArray(SignalSets_Table.id, fixtureSetIds));
+            const remainingMembers = await db
+                .select({ id: SignalSetMembers_Table.setId })
+                .from(SignalSetMembers_Table)
+                .where(inArray(SignalSetMembers_Table.setId, fixtureSetIds));
+            const remainingSets = await db
+                .select({ id: SignalSets_Table.id })
+                .from(SignalSets_Table)
+                .where(inArray(SignalSets_Table.id, fixtureSetIds));
             assert.equal(remainingMembers.length, 0, 'fixture memberships must be removed');
             assert.equal(remainingSets.length, 0, 'fixture public catalog sets must be removed');
         }
         if (fixtureSignalIds.length) {
-            const remaining = await db.select({ id: Signals_Table.id })
-                .from(Signals_Table).where(inArray(Signals_Table.id, fixtureSignalIds));
+            const remaining = await db
+                .select({ id: Signals_Table.id })
+                .from(Signals_Table)
+                .where(inArray(Signals_Table.id, fixtureSignalIds));
             assert.equal(remaining.length, 0, 'fixture member signals must be removed');
         }
         if (fixtureUserId) {
-            const remaining = await db.select({ id: Users_Table.id })
-                .from(Users_Table).where(eq(Users_Table.id, fixtureUserId));
+            const remaining = await db
+                .select({ id: Users_Table.id })
+                .from(Users_Table)
+                .where(eq(Users_Table.id, fixtureUserId));
             assert.equal(remaining.length, 0, 'fixture user must be removed');
         }
     } finally {
