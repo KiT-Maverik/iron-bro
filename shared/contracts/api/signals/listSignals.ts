@@ -28,10 +28,18 @@ export const catalogFacetOptions = {
     agentEnvironments: signalConstraints.agentEnvironments.items.suggestedValues,
 } as const;
 
+/** Public score sorting is independent of Premium thresholds. */
+export const catalogSortFields = ['weight', 'rating', 'performanceScore'] as const;
+export const catalogSortOrders = ['asc', 'desc'] as const;
+export type CatalogSortBy = (typeof catalogSortFields)[number];
+export type CatalogSortOrder = (typeof catalogSortOrders)[number];
+
 type CursorFilters = Partial<Record<CatalogFacetKey, string>> & {
     category?: (typeof signalCategoryCodeValues)[number];
     area?: (typeof signalConstraints.areas.items.enum)[number];
     setId?: string;
+    sortBy?: CatalogSortBy;
+    sortOrder?: CatalogSortOrder;
 };
 
 const CursorPosition_Schema = z
@@ -39,36 +47,42 @@ const CursorPosition_Schema = z
         category: z.enum(signalCategoryCodeValues),
         index: z.number().int().min(1).max(2147483647),
         id: z.uuid(),
+        /** Zero means public score, one means suppressed and ordered only by identity. */
+        rank: z.number().int().min(0).max(1),
+        score: z.number().finite().nullable(),
     })
     .strict();
 
 const CursorPayload_Schema = z
     .object({
-        v: z.literal(1),
+        v: z.literal(2),
         after: CursorPosition_Schema,
+        sortBy: z.enum(catalogSortFields).nullable(),
+        sortOrder: z.enum(catalogSortOrders),
         filters: z
             .object({
                 category: z.enum(signalCategoryCodeValues).nullable(),
                 area: z.enum(signalConstraints.areas.items.enum).nullable(),
                 setId: z.uuid().nullable(),
-                architectureStyles: z.string().nullable().optional(),
-                languages: z.string().nullable().optional(),
-                frameworks: z.string().nullable().optional(),
-                runtimes: z.string().nullable().optional(),
-                ecosystems: z.string().nullable().optional(),
-                tools: z.string().nullable().optional(),
-                agentEnvironments: z.string().nullable().optional(),
+                architectureStyles: z.string().nullable(),
+                languages: z.string().nullable(),
+                frameworks: z.string().nullable(),
+                runtimes: z.string().nullable(),
+                ecosystems: z.string().nullable(),
+                tools: z.string().nullable(),
+                agentEnvironments: z.string().nullable(),
             })
             .strict(),
     })
     .strict();
 
 function readCursorPayload(cursor: string) {
-    if (!cursor.startsWith('v1.')) throw new Error('Unsupported signal cursor version');
+    // v1 carried only natural positions and cannot safely resume a scored query.
+    if (!cursor.startsWith('v2.')) throw new Error('Unsupported signal cursor version');
     return CursorPayload_Schema.parse(JSON.parse(decodeURIComponent(cursor.slice(3))));
 }
 
-/** A cursor binds the last position to the category, area and set selection. */
+/** Opaque token binds every public facet, sort mode and last visible position. */
 export const SignalListCursor_Schema = z
     .string()
     .min(4)
@@ -86,13 +100,23 @@ export const SignalListCursor_Schema = z
     );
 
 export function makeListCursor(
-    row: { category: (typeof signalCategoryCodeValues)[number]; index: number; id: string },
+    row: {
+        category: (typeof signalCategoryCodeValues)[number];
+        index: number;
+        id: string;
+        sortRank?: number;
+        sortScore?: number | null;
+    },
     filters: CursorFilters,
 ): string {
-    // Fresh server-constructed cursor is statically checked; persisted/untrusted cursors are parsed on read.
-    const payload = {
-        v: 1,
-        after: { category: row.category, index: row.index, id: row.id },
+    const sortBy = filters.sortBy ?? null;
+    const rank = sortBy ? row.sortRank : 0;
+    const score = sortBy && rank === 0 ? row.sortScore : null;
+    const payload = CursorPayload_Schema.parse({
+        v: 2,
+        after: { category: row.category, index: row.index, id: row.id, rank, score },
+        sortBy,
+        sortOrder: filters.sortOrder ?? 'asc',
         filters: {
             category: filters.category ?? null,
             area: filters.area ?? null,
@@ -105,19 +129,30 @@ export function makeListCursor(
             tools: filters.tools ?? null,
             agentEnvironments: filters.agentEnvironments ?? null,
         },
-    } satisfies z.output<typeof CursorPayload_Schema>;
-    return 'v1.' + encodeURIComponent(JSON.stringify(payload));
+    });
+    if (sortBy && (payload.after.rank === 0) !== (payload.after.score !== null)) {
+        throw new Error('Invalid score cursor position');
+    }
+    return 'v2.' + encodeURIComponent(JSON.stringify(payload));
 }
 
 export function parseListCursor(cursor: string, filters: CursorFilters) {
-    const { after, filters: original } = readCursorPayload(SignalListCursor_Schema.parse(cursor));
+    const { after, filters: original, sortBy, sortOrder } = readCursorPayload(SignalListCursor_Schema.parse(cursor));
     if (
+        sortBy !== (filters.sortBy ?? null) ||
+        sortOrder !== (filters.sortOrder ?? 'asc') ||
         original.category !== (filters.category ?? null) ||
         original.area !== (filters.area ?? null) ||
         original.setId !== (filters.setId ?? null) ||
-        catalogFacetKeys.some((key) => (original[key] ?? null) !== (filters[key] ?? null))
+        catalogFacetKeys.some((key) => original[key] !== (filters[key] ?? null))
     ) {
-        throw new Error('Signal cursor filters do not match this request');
+        throw new Error('Signal cursor filters or sorting do not match this request');
+    }
+    if (
+        (sortBy && (after.rank === 0) !== (after.score !== null)) ||
+        (!sortBy && (after.rank !== 0 || after.score !== null))
+    ) {
+        throw new Error('Invalid signal cursor sort position');
     }
     return after;
 }
@@ -134,11 +169,16 @@ export const ListSignals_Input_Schema = z
         ecosystems: z.string().trim().min(1).max(128).optional(),
         tools: z.string().trim().min(1).max(128).optional(),
         agentEnvironments: z.string().trim().min(1).max(128).optional(),
+        sortBy: z.enum(catalogSortFields).optional(),
+        sortOrder: z.enum(catalogSortOrders).default('asc'),
         ...PagePaginationQuery_Schema.shape,
         cursor: SignalListCursor_Schema.optional(),
     })
     .strict()
     .superRefine((value, ctx) => {
+        if (!value.sortBy && value.sortOrder !== 'asc') {
+            ctx.addIssue({ code: 'custom', message: 'Sort order requires a sort field', path: ['sortOrder'] });
+        }
         if (value.cursor && value.page !== undefined) {
             ctx.addIssue({ code: 'custom', message: 'Page and cursor cannot be combined', path: ['page'] });
         }

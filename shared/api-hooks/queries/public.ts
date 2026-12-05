@@ -57,6 +57,8 @@ export const publicQueryOptions = {
                 normalized.area,
                 normalized,
                 normalized.page ?? null,
+                normalized.sortBy,
+                normalized.sortOrder,
             ),
             queryFn: () => listSignals(normalized, options),
         };

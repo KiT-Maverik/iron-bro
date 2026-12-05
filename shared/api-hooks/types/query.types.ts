@@ -12,6 +12,8 @@ export const signalQueryKeys = {
         area?: ListSignals_Input['area'],
         facets: Partial<Record<CatalogFacetKey, string>> = {},
         page: number | null = null,
+        sortBy: ListSignals_Input['sortBy'] = undefined,
+        sortOrder: ListSignals_Input['sortOrder'] = 'asc',
     ) =>
         [
             'listSignals',
@@ -21,6 +23,8 @@ export const signalQueryKeys = {
             limit,
             cursor,
             page,
+            sortBy ?? null,
+            sortBy ? (sortOrder ?? 'asc') : null,
             ...catalogFacetKeys.map((key) => facets[key] ?? null),
         ] as const,
     detail: (id: GetSignal_Input['id'] | undefined) => ['getSignal', id] as const,
