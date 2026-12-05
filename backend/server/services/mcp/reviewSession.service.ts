@@ -235,20 +235,27 @@ export async function completeReviewSession(
                     'ASSIGNMENTS_INCOMPLETE',
                     'Every assignment must issue all its frozen signals',
                 );
-            const [outstanding] = await tx
-                .select({ id: SignalDeliveries_Table.id })
-                .from(SignalDeliveries_Table)
-                .where(
-                    and(
-                        eq(SignalDeliveries_Table.reviewSessionId, row.id),
-                        eq(SignalDeliveries_Table.isReported, false),
-                    ),
-                )
-                .limit(1);
-            if (outstanding)
-                throw new McpHttpError(409, 'REPORT_REQUIRED', 'Every assignment delivery must be fully reported');
         }
-        await requireNoPendingFreeDelivery(tx, row.id);
+        // This is a certification boundary, unlike deliberate early cancellation:
+        // ALL issued deliveries must be fully reported (including the six context
+        // facets) in Premium, Free, sequential, distributed and legacy sessions.
+        const [outstanding] = await tx
+            .select({ id: SignalDeliveries_Table.id })
+            .from(SignalDeliveries_Table)
+            .where(
+                and(
+                    eq(SignalDeliveries_Table.reviewSessionId, row.id),
+                    eq(SignalDeliveries_Table.isReported, false),
+                ),
+            )
+            .limit(1);
+        if (outstanding)
+            throw new McpHttpError(
+                409,
+                'REPORT_REQUIRED',
+                'Every issued delivery must be fully reported before this review can be completed',
+                { requestId: outstanding.id },
+            );
         const metrics = await loadMetrics(tx, row.id);
         const [finished] = await tx
             .update(ReviewSessions_Table)
