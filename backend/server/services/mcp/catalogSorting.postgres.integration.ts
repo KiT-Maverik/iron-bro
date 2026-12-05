@@ -80,7 +80,13 @@ before(async () => {
 after(async () => {
     try {
         if (setId) await db.delete(SignalSets_Table).where(eq(SignalSets_Table.id, setId));
-        if (fixtures.length) await db.delete(Signals_Table).where(inArray(Signals_Table.id, fixtures.map((f) => f.id)));
+        if (fixtures.length)
+            await db.delete(Signals_Table).where(
+                inArray(
+                    Signals_Table.id,
+                    fixtures.map((f) => f.id),
+                ),
+            );
     } finally {
         await closeDatabaseConnection();
     }
@@ -155,12 +161,27 @@ test('legacy natural ordering, exact set/facet totals, and disclosure threshold 
         [...fixtures].sort((a, b) => a.index - b.index).map((s) => s.id),
     );
 
-    const filtered = await listPublishedSignals({ setId, area: 'frontend', languages: 'typescript', sortBy: 'rating', limit: 24 });
+    const filtered = await listPublishedSignals({
+        setId,
+        area: 'frontend',
+        languages: 'typescript',
+        sortBy: 'rating',
+        limit: 24,
+    });
     assert.equal(filtered.totalCount, fixtures.filter((f) => f.ordinal % 2 === 1).length);
     assert.equal(filtered.signals.length, filtered.totalCount);
     const ascending = await listPublishedSignals({ setId, sortBy: 'weight', sortOrder: 'asc', limit: 24 });
     const descending = await listPublishedSignals({ setId, sortBy: 'weight', sortOrder: 'desc', limit: 24 });
-    const suppressed = [...fixtures].filter((f) => !f.published).sort((a, b) => a.index - b.index).map((f) => f.id);
-    assert.deepEqual(ascending.signals.slice(-suppressed.length).map((s) => s.id), suppressed);
-    assert.deepEqual(descending.signals.slice(-suppressed.length).map((s) => s.id), suppressed);
+    const suppressed = [...fixtures]
+        .filter((f) => !f.published)
+        .sort((a, b) => a.index - b.index)
+        .map((f) => f.id);
+    assert.deepEqual(
+        ascending.signals.slice(-suppressed.length).map((s) => s.id),
+        suppressed,
+    );
+    assert.deepEqual(
+        descending.signals.slice(-suppressed.length).map((s) => s.id),
+        suppressed,
+    );
 });

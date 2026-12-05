@@ -72,9 +72,7 @@ export async function listPublishedSignals(
           AND ${SignalStatistics_Table.value} = 'served'
           AND ${SignalStatistics_Table.count} >= ${MIN_PUBLIC_STATISTICS_DELIVERIES}
     )`;
-    const rank = input.sortBy
-        ? sql<number>`CASE WHEN ${published} THEN 0 ELSE 1 END`
-        : sql<number>`0`;
+    const rank = input.sortBy ? sql<number>`CASE WHEN ${published} THEN 0 ELSE 1 END` : sql<number>`0`;
     const score = input.sortBy
         ? sql<number | null>`CASE WHEN ${published} THEN ${scoreColumn} ELSE NULL END`
         : sql<number | null>`NULL::double precision`;

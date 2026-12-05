@@ -196,11 +196,17 @@ test('score sort URL state round-trips through reload, browser navigation and em
     const query = catalogSearchQuery(selected, true, { page: 3, pageSize: 12 });
     assert.equal(query, 'category=all&languages=typescript&sortBy=performanceScore&sortOrder=desc&page=3&pageSize=12');
     assert.deepEqual(resolveCatalogFilters(Object.fromEntries(new URLSearchParams(query))), selected);
-    assert.deepEqual(resolveCatalogPagination(Object.fromEntries(new URLSearchParams(query))), { page: 3, pageSize: 12 });
+    assert.deepEqual(resolveCatalogPagination(Object.fromEntries(new URLSearchParams(query))), {
+        page: 3,
+        pageSize: 12,
+    });
 
     const revised = updateCatalogDraftFilter(selected, 'sortOrder', 'asc');
     assert.equal(revised.sortOrder, undefined);
-    assert.equal(appliedCatalogUrl(revised, 12), '/signals?category=all&languages=typescript&sortBy=performanceScore&page=1&pageSize=12');
+    assert.equal(
+        appliedCatalogUrl(revised, 12),
+        '/signals?category=all&languages=typescript&sortBy=performanceScore&page=1&pageSize=12',
+    );
     const changedMetric = updateCatalogDraftFilter(revised, 'sortBy', 'weight');
     assert.equal(changedMetric.sortBy, 'weight');
     assert.equal(areCatalogFiltersEqual(revised, changedMetric), false);

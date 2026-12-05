@@ -39,7 +39,11 @@ test('HTTP cursor refuses any changed filter combination or malformed position',
 
 test('HTTP cursor allows set-only pagination, but binds that set exactly', () => {
     const cursor = makeListCursor(signal, { setId: '00000000-0000-4000-8000-000000000044' });
-    assert.deepEqual(parseListCursor(cursor, { setId: '00000000-0000-4000-8000-000000000044' }), { ...signal, rank: 0, score: null });
+    assert.deepEqual(parseListCursor(cursor, { setId: '00000000-0000-4000-8000-000000000044' }), {
+        ...signal,
+        rank: 0,
+        score: null,
+    });
     assert.equal(
         ListSignals_Input_Schema.safeParse({ setId: '00000000-0000-4000-8000-000000000044', cursor }).success,
         true,
@@ -90,11 +94,25 @@ test('score cursors bind every metric and direction and never serialize a suppre
             assert.deepEqual(parseListCursor(scored, sort), { ...signal, rank: 0, score: -3.75 });
             assert.equal(ListSignals_Input_Schema.safeParse({ ...sort, cursor: scored }).success, true);
             assert.equal(
-                ListSignals_Input_Schema.safeParse({ ...sort, sortOrder: sortOrder === 'asc' ? 'desc' : 'asc', cursor: scored }).success,
+                ListSignals_Input_Schema.safeParse({
+                    ...sort,
+                    sortOrder: sortOrder === 'asc' ? 'desc' : 'asc',
+                    cursor: scored,
+                }).success,
                 false,
             );
-            assert.equal(ListSignals_Input_Schema.safeParse({ ...sort, sortBy: 'weight' === sortBy ? 'rating' : 'weight', cursor: scored }).success, false);
-            assert.equal(ListSignals_Input_Schema.safeParse({ ...sort, languages: 'python', cursor: scored }).success, false);
+            assert.equal(
+                ListSignals_Input_Schema.safeParse({
+                    ...sort,
+                    sortBy: 'weight' === sortBy ? 'rating' : 'weight',
+                    cursor: scored,
+                }).success,
+                false,
+            );
+            assert.equal(
+                ListSignals_Input_Schema.safeParse({ ...sort, languages: 'python', cursor: scored }).success,
+                false,
+            );
             assert.equal(ListSignals_Input_Schema.safeParse({ ...sort, cursor: scored, page: 2 }).success, false);
 
             const suppressed = makeListCursor({ ...signal, sortRank: 1, sortScore: null }, sort);

@@ -24,7 +24,7 @@ export const signalQueryKeys = {
             cursor,
             page,
             sortBy ?? null,
-            sortBy ? sortOrder ?? 'asc' : null,
+            sortBy ? (sortOrder ?? 'asc') : null,
             ...catalogFacetKeys.map((key) => facets[key] ?? null),
         ] as const,
     detail: (id: GetSignal_Input['id'] | undefined) => ['getSignal', id] as const,

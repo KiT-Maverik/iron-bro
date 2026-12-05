@@ -59,12 +59,21 @@ test('SSR dehydration and browser hydration preserve totalCount for the same cat
 test('public query cache and SSR hydration separate score metric and direction', () => {
     const natural = publicQueryOptions.signals({ category: 'ARC', page: 2, limit: 8 }).queryKey;
     const weightAsc = publicQueryOptions.signals({ category: 'ARC', page: 2, limit: 8, sortBy: 'weight' }).queryKey;
-    const weightDesc = publicQueryOptions.signals({ category: 'ARC', page: 2, limit: 8, sortBy: 'weight', sortOrder: 'desc' }).queryKey;
+    const weightDesc = publicQueryOptions.signals({
+        category: 'ARC',
+        page: 2,
+        limit: 8,
+        sortBy: 'weight',
+        sortOrder: 'desc',
+    }).queryKey;
     const ratingAsc = publicQueryOptions.signals({ category: 'ARC', page: 2, limit: 8, sortBy: 'rating' }).queryKey;
     assert.notDeepEqual(natural, weightAsc);
     assert.notDeepEqual(weightAsc, weightDesc);
     assert.notDeepEqual(weightAsc, ratingAsc);
-    assert.deepEqual(weightAsc, publicQueryOptions.signals({ category: 'ARC', page: 2, limit: 8, sortBy: 'weight', sortOrder: 'asc' }).queryKey);
+    assert.deepEqual(
+        weightAsc,
+        publicQueryOptions.signals({ category: 'ARC', page: 2, limit: 8, sortBy: 'weight', sortOrder: 'asc' }).queryKey,
+    );
     const server = createApiQueryClient();
     const browser = createApiQueryClient();
     server.setQueryData<ListSignals_Output>(weightDesc, { signals: [], nextCursor: null, totalCount: 13 });
