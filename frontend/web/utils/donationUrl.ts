@@ -3,8 +3,8 @@
  * configures an approved external payment destination.
  * Never invent a provider or silently forward visitors to an unsafe URL.
  */
-export function getDonationUrl(env: Partial<Pick<NodeJS.ProcessEnv, 'DONATE_URL'>> = process.env): string | null {
-    const configured = env.DONATE_URL?.trim();
+export function getDonationUrl(destination: string | undefined = process.env.DONATE_URL): string | null {
+    const configured = destination?.trim();
     if (!configured) return null;
 
     try {
