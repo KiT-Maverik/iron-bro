@@ -340,11 +340,13 @@ test('High Ground creation and restriction-safe recovery work without any paid s
     assert.equal(initialNext.status, 409);
     assert.equal(initialNext.body.code, 'REPORT_REQUIRED');
 
-    const firstReport = await supertest(app).post(mcpApiRoutes.report).send({
-        requestId: first.requestId,
-        projectContext: context,
-        checks: first.signals!.map(({ id }) => skipped(id)),
-    });
+    const firstReport = await supertest(app)
+        .post(mcpApiRoutes.report)
+        .send({
+            requestId: first.requestId,
+            projectContext: context,
+            checks: first.signals!.map(({ id }) => skipped(id)),
+        });
     assert.equal(firstReport.status, 200, JSON.stringify(firstReport.body));
     const next = await supertest(app).post(mcpApiRoutes.nextBatch).send({
         reviewSessionId: first.reviewSessionId,
@@ -355,11 +357,13 @@ test('High Ground creation and restriction-safe recovery work without any paid s
     assert.equal(second.status, 'delivery');
     assert.equal(second.signals.length, 2);
     assert.equal(second.progress.pendingDeliveries, 1);
-    const secondReport = await supertest(app).post(mcpApiRoutes.report).send({
-        requestId: second.requestId,
-        projectContext: context,
-        checks: second.signals.map(({ id }) => skipped(id)),
-    });
+    const secondReport = await supertest(app)
+        .post(mcpApiRoutes.report)
+        .send({
+            requestId: second.requestId,
+            projectContext: context,
+            checks: second.signals.map(({ id }) => skipped(id)),
+        });
     assert.equal(secondReport.status, 200, JSON.stringify(secondReport.body));
     const terminal = await supertest(app).post(mcpApiRoutes.nextBatch).send({
         reviewSessionId: first.reviewSessionId,
