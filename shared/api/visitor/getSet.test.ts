@@ -17,6 +17,7 @@ test('set detail requests use a stable ID and reject unknown output', async () =
                 categories: [],
                 areas: [],
                 signals: [],
+                statistics: null,
             }),
             { status: 200 },
         );

@@ -235,6 +235,12 @@ export const McpSignalQuery_Schema = z
             .describe(
                 'Optional scalar review area. Explicit value REPLACES Review Profile area; combines with category and setId.',
             ),
+        signalId: z
+            .uuid()
+            .optional()
+            .describe(
+                'Exact published signal UUID for a single-signal review, including a new get_review_signals session. Returns only this signal; other provided filters must match it.',
+            ),
         setId: z
             .uuid()
             .optional()
@@ -248,7 +254,7 @@ export const McpSignalQuery_Schema = z
             .max(512)
             .optional()
             .describe(
-                'Opaque nextCursor from the previous get_signals result. Use it with the SAME category, area, setId, architectureStyles and projectContext; omit for the first page. Do not construct or change cursor values.',
+                'Opaque nextCursor from the previous get_signals result. Use it with the SAME signalId, category, area, setId, architectureStyles and projectContext; omit for the first page. Do not construct or change cursor values.',
             ),
         projectContext: McpProjectContext_Schema.optional().describe(
             'Project stack facets XOR-toggle the matching saved Review Profile facet (values in both are removed); omitted facets inherit, [] is no-op, and withheld explicitly overrides. Supplying projectContext plus reviewProfileId is the ONLY case that returns effectiveFilters.',
@@ -295,7 +301,7 @@ export const McpSignalDelivery_Schema = z
                     .int()
                     .nonnegative()
                     .describe(
-                        'Exact count of published signals matching the set/category and technology filters, independent of cursor.',
+                        'Exact count of signals matching signalId/set/category and technology filters, independent of cursor.',
                     ),
                 hasMore: z.boolean().describe('Whether a next page currently exists for the same filters.'),
                 nextCursor: z

@@ -12,6 +12,8 @@ export const mcpApiRoutes = {
     getReviewSignals: `${mcpApiBase}/reviews/signals`,
     getReviewSession: `${mcpApiBase}/reviews/status`,
     completeReviewSession: `${mcpApiBase}/reviews/complete`,
+    getThresholds: `${mcpApiBase}/thresholds`,
+    setThresholds: `${mcpApiBase}/thresholds/save`,
     getReviewProfiles: `${mcpApiBase}/review-profiles`,
     saveReviewProfile: `${mcpApiBase}/review-profiles/save`,
     getSets: `${mcpApiBase}/sets`,

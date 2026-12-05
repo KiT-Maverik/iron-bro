@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useListSignalSets } from '@iron-bro/api-hooks/endpoints/visitor';
 import type { PaginationPageSize } from '@iron-bro/contracts/api';
 import type { SignalSetDirectoryFilters } from './setTypes';
+import { EmptyState } from '../_components/EmptyState';
 import { SignalPagination } from '../signals/_components/SignalPagination';
 import { categoryLabel, areaLabel } from '../signals/_utils/categoryLabel';
 import styles from '../signals/signals.module.css';
@@ -80,13 +81,15 @@ export function SignalSetsList({ page, pageSize, filters }: Props) {
     const hasActiveFilters = Object.values(filters).some((value) => value !== undefined);
     if (!sets.length)
         return (
-            <p className={styles.state} role="status">
-                {totalCount
-                    ? 'No signal sets on this page.'
-                    : hasActiveFilters
-                      ? 'No signal sets match these filters.'
-                      : 'No curated sets have been published yet.'}
-            </p>
+            <EmptyState
+                message={
+                    totalCount
+                        ? 'No signal sets on this page.'
+                        : hasActiveFilters
+                          ? 'No signal sets match these filters.'
+                          : 'No curated sets have been published yet.'
+                }
+            />
         );
 
     return (

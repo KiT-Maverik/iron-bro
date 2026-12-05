@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { PublicSignal_Schema, SignalId_Input_Schema } from './common';
 import { SignalStatistics_Schema } from './statistics';
+import { PerformanceScores_Schema } from '../performanceScores';
 
 /** Accept UUID deep links during migration and canonical public slugs going forward. */
 export const GetSignal_Input_Schema = z
@@ -17,7 +18,7 @@ export const GetSignal_Input_Schema = z
     .strict();
 
 export const GetSignal_Output_Schema = PublicSignal_Schema.safeExtend({
-    statistics: SignalStatistics_Schema,
+    statistics: SignalStatistics_Schema.safeExtend({ scores: PerformanceScores_Schema }).nullable(),
 });
 
 export type GetSignal_Input = z.input<typeof GetSignal_Input_Schema>;

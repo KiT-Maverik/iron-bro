@@ -1,11 +1,10 @@
 import { and, asc, count, eq, sql, type SQL } from 'drizzle-orm';
 import { catalogFacetKeys } from '@iron-bro/contracts/api';
 import {
+    type SignalDatabase,
     Signals_Table,
     SignalStatistics_Table,
-    SignalSets_Table,
     SignalSetMembers_Table,
-    SignalSetStatistics_Table,
 } from '@iron-bro/db/restricted';
 import {
     GetSignal_Input_Schema,
@@ -22,10 +21,17 @@ import type {
     PublicCatalogListSignals_Output,
 } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
+import {
+    MIN_PUBLIC_STATISTICS_DELIVERIES,
+    MIN_PUBLIC_STATISTICS_BUCKET_COUNT,
+} from '../../constants/statistics.constants.js';
 import { signalPublicProjection, signalSummaryProjection, projectSignalNested } from './signal.projection.js';
 import { organizeSignalStatistics } from './signalStatistics.projection.js';
 
-export async function listPublishedSignals(raw: ListSignals_Input): Promise<PublicCatalogListSignals_Output> {
+export async function listPublishedSignals(
+    raw: ListSignals_Input,
+    database: SignalDatabase = db,
+): Promise<PublicCatalogListSignals_Output> {
     const input = ListSignals_Input_Schema.parse(raw);
     const predicates: SQL[] = [];
     if (input.category) predicates.push(eq(Signals_Table.category, input.category));
@@ -57,8 +63,8 @@ export async function listPublishedSignals(raw: ListSignals_Input): Promise<Publ
     }
 
     // Count the full filtered set (not only records after the current cursor).
-    // Keep count, page retrieval and optional per-set statistics update atomic.
-    return db.transaction(async (tx) => {
+    // Catalog reads must not count as signal set deliveries.
+    return database.transaction(async (tx) => {
         const [countRow] = await tx
             .select({ totalCount: count() })
             .from(Signals_Table)
@@ -78,45 +84,48 @@ export async function listPublishedSignals(raw: ListSignals_Input): Promise<Publ
             totalCount: countRow?.totalCount ?? 0,
             nextCursor: more && signals.length ? makeListCursor(signals[signals.length - 1]!, input) : null,
         } satisfies PublicCatalogListSignals_Output;
-        if (input.setId) {
-            // Unknown public set IDs still return an empty list, not an FK error.
-            const [set] = await tx
-                .select({ id: SignalSets_Table.id })
-                .from(SignalSets_Table)
-                .where(eq(SignalSets_Table.id, input.setId))
-                .limit(1);
-            if (set) {
-                // Every page request counts independently, even an empty final page.
-                await tx
-                    .insert(SignalSetStatistics_Table)
-                    .values({ setId: input.setId, deliveryCount: 1 })
-                    .onConflictDoUpdate({
-                        target: SignalSetStatistics_Table.setId,
-                        set: { deliveryCount: sql`${SignalSetStatistics_Table.deliveryCount} + 1` },
-                    });
-            }
-        }
         return result;
     });
 }
 
-export async function getPublishedSignal(raw: GetSignal_Input): Promise<GetSignal_Output | null> {
+export async function getPublishedSignal(
+    raw: GetSignal_Input,
+    database: SignalDatabase = db,
+): Promise<GetSignal_Output | null> {
     const { id } = GetSignal_Input_Schema.parse(raw);
     const identifier = SignalId_Input_Schema.safeParse({ id });
     const condition = identifier.success ? eq(Signals_Table.id, identifier.data.id) : eq(Signals_Table.slug, id);
-    const [signal] = await db.select(signalPublicProjection).from(Signals_Table).where(condition).limit(1);
+    const [signal] = await database
+        .select({
+            ...signalPublicProjection,
+            scoreWeight: Signals_Table.weight,
+            scoreRating: Signals_Table.rating,
+            scorePerformance: Signals_Table.performanceScore,
+        })
+        .from(Signals_Table)
+        .where(condition)
+        .limit(1);
     if (!signal) return null;
-    const statistics = organizeSignalStatistics(await loadPublicSignalStatisticBuckets(signal.id));
-    return { ...projectSignalNested(signal), statistics } satisfies GetSignal_Output;
+    const { scoreWeight, scoreRating, scorePerformance, ...publicSignal } = signal;
+    const statistics = organizeSignalStatistics(await loadPublicSignalStatisticBuckets(signal.id, database));
+    return {
+        ...projectSignalNested(publicSignal),
+        // Scores share the existing public statistics gate.
+        statistics: statistics
+            ? {
+                  ...statistics,
+                  scores: { weight: scoreWeight, rating: scoreRating, performanceScore: scorePerformance },
+              }
+            : null,
+    } satisfies GetSignal_Output;
 }
 
-// Minimum global reporting volume and bucket frequency for public read access.
-// Suppressed buckets are *unknown*, not zeros; no per-user data is exposed.
-const MIN_PUBLIC_DELIVERIES = 10;
-const MIN_PUBLIC_BUCKET_COUNT = 5;
-
-async function loadPublicSignalStatisticBuckets(id: string): Promise<GetSignalStatistics_Output> {
-    const rows = await db
+// Suppressed buckets are unknown, not zeros; no per-user data is exposed.
+async function loadPublicSignalStatisticBuckets(
+    id: string,
+    database: SignalDatabase = db,
+): Promise<GetSignalStatistics_Output> {
+    const rows = await database
         .select({
             parameter: SignalStatistics_Table.parameter,
             value: SignalStatistics_Table.value,
@@ -130,8 +139,10 @@ async function loadPublicSignalStatisticBuckets(id: string): Promise<GetSignalSt
         .reduce((count, row) => count + row.count, 0);
     return {
         signalId: id,
-        available: total >= MIN_PUBLIC_DELIVERIES,
-        buckets: total >= MIN_PUBLIC_DELIVERIES ? rows.filter((row) => row.count >= MIN_PUBLIC_BUCKET_COUNT) : [],
+        buckets:
+            total >= MIN_PUBLIC_STATISTICS_DELIVERIES
+                ? rows.filter((row) => row.count >= MIN_PUBLIC_STATISTICS_BUCKET_COUNT)
+                : null,
     } satisfies GetSignalStatistics_Output;
 }
 

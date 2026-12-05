@@ -9,7 +9,6 @@ import { listSignalsRouter, getSignalRouter, statisticsRouter } from './routes/v
 import { mcpRouter } from './routes/mcp/index.js';
 import { listSetsRouter } from './routes/visitor/sets/listSets.js';
 import { getSetRouter } from './routes/visitor/sets/getSet.js';
-import { setAnalyticsRouter } from './routes/visitor/sets/setAnalytics.js';
 import { booksRouter } from './routes/visitor/books/books.js';
 import { listReportersRouter, getReporterRouter } from './routes/visitor/reporters/index.js';
 import { reporterProfileRouter } from './routes/user/reporterProfile.js';
@@ -30,7 +29,6 @@ export const createApp = () => {
         getReporterRouter,
         listSetsRouter,
         getSetRouter,
-        setAnalyticsRouter,
         booksRouter,
     );
     app.use(shareReviewRouter);

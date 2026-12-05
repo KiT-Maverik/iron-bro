@@ -13,6 +13,13 @@ const profile = {
     size: 4,
 };
 
+test('exact signalId is retained through filter resolution and does not require profile defaults', () => {
+    const signalId = '00000000-0000-4000-8000-000000000123';
+    const parsed = McpSignalQuery_Schema.parse({ signalId });
+    assert.equal(resolveSignalFilters(parsed).effective.signalId, signalId);
+    assert.equal(resolveSignalFilters(parsed, profile).effective.signalId, signalId);
+});
+
 test('array XOR deduplicates, removes overlap, retains distinct values and sorts', () => {
     assert.deepEqual(xorFilterValues(['a', 'b', 'b'], ['b', 'c', 'c']), ['a', 'c']);
     assert.deepEqual(xorFilterValues(['react'], ['react']), []);

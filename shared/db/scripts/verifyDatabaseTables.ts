@@ -57,6 +57,29 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         );
     }
 
+    const thresholdConstraints = await client.query<{ name: string }>(`
+        SELECT expected.name
+        FROM (VALUES
+            ('threshold_policies_revision_valid'),
+            ('threshold_rules_position_valid'),
+            ('threshold_rules_operator_valid'),
+            ('threshold_rules_dimensions_valid'),
+            ('threshold_rules_numeric_valid')
+        ) AS expected(name)
+        WHERE NOT EXISTS (
+            SELECT 1 FROM pg_catalog.pg_constraint c
+            JOIN pg_catalog.pg_class t ON t.oid = c.conrelid
+            WHERE t.relnamespace = current_schema()::regnamespace
+              AND t.relname IN ('threshold_policies', 'threshold_rules')
+              AND c.conname = expected.name AND c.contype = 'c' AND c.convalidated
+        )
+    `);
+    if (thresholdConstraints.rows.length) {
+        throw new Error(
+            'Incomplete signal threshold constraints: ' + thresholdConstraints.rows.map((row) => row.name).join(', '),
+        );
+    }
+
     const invalidScores = await client.query<{ table_name: string; column_name: string }>(`
         WITH expected(table_name, column_name, type_name) AS (
             VALUES

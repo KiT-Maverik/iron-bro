@@ -8,6 +8,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import pg from 'pg';
 import { drizzle } from 'drizzle-orm/node-postgres';
+import { and, eq } from 'drizzle-orm';
 import * as schema from '../shared/db/src/tables/index.restricted.js';
 import { importReviewedCatalog } from './importCatalog.js';
 import { publicationSeeds } from './publications/index.js';
@@ -168,7 +169,7 @@ test(
     {
         skip: !connectionString,
     },
-    async () => {
+    async (t) => {
         const client = new pg.Client({ connectionString });
         const tempSchema = 'catalog_import_test_' + randomUUID().replaceAll('-', '');
         await client.connect();
@@ -749,6 +750,157 @@ test(
             assert.equal(typeOnly.totalCount, 7, 'set type filtering includes empty and mismatching sets');
             assert.equal((await listAllSignalSets({ type: 'dynamic' }, db)).sets.length, 7);
             assert.equal((await listSignalSets({ type: 'book', limit: 4 }, db)).totalCount, 21);
+
+            // Verify the production set analytics SQL against the isolated fresh PostgreSQL schema.
+            // Page reads must not affect deliveries; one issuance can contain multiple checks.
+            await t.test(
+                'set analytics counts MCP issuances, aggregates member buckets and suppresses private data',
+                async () => {
+                    const { listPublishedSignals } =
+                        await import('../backend/server/services/signals/signal.service.js');
+                    const { getPublicSignalSetStatistics } =
+                        await import('../backend/server/services/sets/setAnalytics.service.js');
+                    const setId = fixtures[1]!.id;
+                    const setScores = { weight: 3.5, rating: 0.125, performanceScore: 0.289 };
+                    await db
+                        .update(schema.SignalSets_Table)
+                        .set(setScores)
+                        .where(eq(schema.SignalSets_Table.id, setId));
+                    await db.insert(schema.SignalSetMembers_Table).values({ setId, signalId: universal });
+                    const catalog = await listPublishedSignals({ setId, limit: 4 }, db);
+                    assert.equal(catalog.totalCount, 2);
+                    const pageCounts = await db
+                        .select()
+                        .from(schema.SignalSetStatistics_Table)
+                        .where(eq(schema.SignalSetStatistics_Table.setId, setId));
+                    assert.equal(pageCounts.length, 0, 'browsing must never increment the legacy set delivery counter');
+
+                    // Each raw member bucket is below five, but the aggregate crosses the privacy gate.
+                    await db.insert(schema.SignalStatistics_Table).values([
+                        { signalId: matching, parameter: 'delivery', value: 'served', count: 4 },
+                        { signalId: universal, parameter: 'delivery', value: 'served', count: 4 },
+                        { signalId: matching, parameter: 'finding', value: 'suspected', count: 3 },
+                        { signalId: universal, parameter: 'finding', value: 'suspected', count: 4 },
+                        { signalId: matching, parameter: 'userVerdict', value: 'confirmed', count: 2 },
+                        { signalId: universal, parameter: 'userVerdict', value: 'confirmed', count: 2 },
+                    ]);
+                    const [owner] = await db
+                        .insert(schema.Users_Table)
+                        .values({ authIssuer: 'set-analytics-integration', authSubject: randomUUID() })
+                        .returning({ id: schema.Users_Table.id });
+                    assert.ok(owner);
+                    const issue = async (selectedSetId: string) => {
+                        const [row] = await db
+                            .insert(schema.SignalDeliveries_Table)
+                            .values({
+                                userId: owner.id,
+                                signalSetId: selectedSetId,
+                                idempotencyKey: randomUUID(),
+                                issuanceFingerprint: 'a'.repeat(64),
+                                isPremium: true,
+                            })
+                            .returning({ id: schema.SignalDeliveries_Table.id });
+                        assert.ok(row);
+                        return row.id;
+                    };
+                    const addChecks = async (id: string) =>
+                        db.insert(schema.ReviewChecks_Table).values([
+                            {
+                                signalDeliveryId: id,
+                                signalId: matching,
+                                checkStatus: 'checked',
+                                finding: 'suspected',
+                                userVerdict: 'confirmed',
+                                fixStatus: 'fixed',
+                                userNote: 'withheld',
+                                checkedAt: new Date(),
+                                reportedAt: new Date(),
+                            },
+                            {
+                                signalDeliveryId: id,
+                                signalId: universal,
+                                checkStatus: 'checked',
+                                finding: 'suspected',
+                                userVerdict: 'false-positive',
+                                fixStatus: 'withheld',
+                                userNote: 'withheld',
+                                checkedAt: new Date(),
+                                reportedAt: new Date(),
+                            },
+                        ]);
+                    for (let index = 0; index < 9; index += 1) await addChecks(await issue(setId));
+                    assert.equal(await getPublicSignalSetStatistics(setId, db), null, 'nine deliveries are private');
+
+                    // A tenth distinct issuance unlocks statistics even with only 18 checks.
+                    // The confirmation rate stays hidden until there are twenty decisions.
+                    const tenthDelivery = await issue(setId);
+                    const beforeRate = await getPublicSignalSetStatistics(setId, db);
+                    assert.ok(beforeRate);
+                    assert.equal(beforeRate.setDeliveries, 10);
+                    assert.equal(beforeRate.issuedChecks, 18);
+                    assert.equal(beforeRate.confirmationRate, null, 'fewer than twenty verdicts suppresses the rate');
+                    await addChecks(tenthDelivery);
+                    const otherSetDelivery = await issue(fixtures[2]!.id);
+                    await db.insert(schema.ReviewChecks_Table).values({
+                        signalDeliveryId: otherSetDelivery,
+                        signalId: universal,
+                        checkStatus: 'checked',
+                        finding: 'suspected',
+                        userVerdict: 'confirmed',
+                        fixStatus: 'fixed',
+                        userNote: 'withheld',
+                        checkedAt: new Date(),
+                        reportedAt: new Date(),
+                    });
+                    const stats = await getPublicSignalSetStatistics(setId, db);
+                    assert.ok(stats);
+                    assert.equal(stats.setDeliveries, 10, 'delivery count is distinct from check count');
+                    assert.deepEqual(stats.scores, setScores, 'API reads persisted set averages without recomputing');
+                    assert.equal(stats.issuedChecks, 20, 'all member checks count once each');
+                    assert.equal(stats.checked, 20);
+                    assert.equal(stats.suspected, 20);
+                    assert.equal(stats.confirmed, 10, 'other-set verdicts must not leak into this set');
+                    assert.equal(stats.falsePositive, 10);
+                    assert.equal(stats.confirmationRate, 0.5, 'twenty balanced explicit verdicts disclose a 50% rate');
+                    assert.equal(stats.memberPerformance.delivery.served, 8, 'sum before suppressing each bucket');
+                    assert.equal(stats.memberPerformance.finding.suspected, 7);
+                    assert.equal(
+                        stats.memberPerformance.userVerdict.confirmed,
+                        undefined,
+                        'aggregated buckets below five are suppressed, not rendered as zero',
+                    );
+                    const pageCountsAfter = await db
+                        .select()
+                        .from(schema.SignalSetStatistics_Table)
+                        .where(eq(schema.SignalSetStatistics_Table.setId, setId));
+                    assert.equal(pageCountsAfter.length, 0, 'SQL projection does not use the legacy mixed counter');
+
+                    // A signal with too few MCP deliveries must not expose its persisted scores.
+                    const { getPublishedSignal } = await import('../backend/server/services/signals/signal.service.js');
+                    const sparse = await getPublishedSignal({ id: universal }, db);
+                    assert.equal(sparse?.statistics, null);
+                    const signalScores = { weight: -7, rating: -0.21, performanceScore: -0.49 };
+                    await db
+                        .update(schema.Signals_Table)
+                        .set(signalScores)
+                        .where(eq(schema.Signals_Table.id, matching));
+                    await db
+                        .update(schema.SignalStatistics_Table)
+                        .set({ count: 12 })
+                        .where(
+                            and(
+                                eq(schema.SignalStatistics_Table.signalId, matching),
+                                eq(schema.SignalStatistics_Table.parameter, 'delivery'),
+                                eq(schema.SignalStatistics_Table.value, 'served'),
+                            ),
+                        );
+                    const signalDetail = await getPublishedSignal({ id: matching }, db);
+                    assert.deepEqual(signalDetail?.statistics?.scores, signalScores);
+                    assert.equal(signalDetail?.statistics?.delivery.served, 12);
+                    assert.equal(Object.hasOwn(signalDetail ?? {}, 'scoreWeight'), false);
+                    assert.equal(Object.hasOwn(signalDetail ?? {}, 'scoreRating'), false);
+                },
+            );
         } finally {
             await client.query('ROLLBACK').catch(() => undefined);
             await client.query('SET search_path TO public').catch(() => undefined);
