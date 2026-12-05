@@ -564,7 +564,15 @@ test('profile, thresholds, statistics, text and membership changes cannot recalc
     assert.equal(session?.selectionSnapshot?.profileRevision, 1);
 });
 
+/** Previous frozen-selection regression deliberately removed this set's membership. */
+const restoreDistributedSet = async () => {
+    await db.insert(SignalSetMembers_Table)
+        .values(ids.signals.map((signalId) => ({ setId: publicSet, signalId })))
+        .onConflictDoNothing();
+};
+
 test('distributed review owns 64 frozen positions, with independent 20+2 and 20+1 deliveries', async () => {
+    await restoreDistributedSet();
     const created = await newSelection(owner, { parallelAgents: 3, batchSize: 20 });
     assert.equal(created.selectionCount, 64);
     assert.deepEqual(
@@ -706,6 +714,7 @@ test('distributed review owns 64 frozen positions, with independent 20+2 and 20+
 });
 
 test('10 distributed Free handles allow independent pending obligations without global Free gate', async () => {
+    await restoreDistributedSet();
     await retireFixture(outsider);
     const created = await createFrozenReviewSelection(
         { idempotencyKey: randomUUID(), setId: publicSet, parallelAgents: 10, batchSize: 10 },
@@ -746,6 +755,7 @@ test('10 distributed Free handles allow independent pending obligations without 
 });
 
 test('assignment FK, frozen bounds and non-overlap are enforced by PostgreSQL', async () => {
+    await restoreDistributedSet();
     const a = await newSelection(owner, { parallelAgents: 2, batchSize: 10 });
     const b = await newSelection(another, { parallelAgents: 2, batchSize: 10 });
     const aId = a.assignments![0]!.agentAssignmentId;
@@ -811,6 +821,7 @@ test('assignment FK, frozen bounds and non-overlap are enforced by PostgreSQL', 
 });
 
 test('distribution validation rejects oversubscription before storing a session', async () => {
+    await restoreDistributedSet();
     const creationKey = randomUUID();
     await assert.rejects(
         newSelection(owner, { idempotencyKey: creationKey, parallelAgents: 2, selectionLimit: 1 }),
