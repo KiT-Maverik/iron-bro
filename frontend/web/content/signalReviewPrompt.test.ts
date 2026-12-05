@@ -21,7 +21,7 @@ test('single-signal prompt uses the exact published ID and real review-session M
     assert.match(prompt, /requestId/);
     assert.match(prompt, /idempotencyKey/);
     assert.match(prompt, /get_review_session/);
-    assert.match(prompt, /explicit permission/);
+    assert.match(prompt, /explicit disclosure permission/);
     assert.match(prompt, /withheld/);
     assert.match(prompt, /authentication/);
     assert.match(prompt, /Missing authorization checks/);
