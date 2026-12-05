@@ -1,4 +1,8 @@
 import {
+    GetThresholdsApi_Request_Schema,
+    GetThresholdsApi_Response_Schema,
+    SetThresholdsApi_Request_Schema,
+    SetThresholdsApi_Response_Schema,
     GetReviewProfilesApi_Request_Schema,
     GetReviewProfilesApi_Response_Schema,
     SaveReviewProfileApi_Request_Schema,
@@ -41,6 +45,8 @@ import {
     CreateReporterProfileApi_Response_Schema,
 } from '@iron-bro/contracts/api';
 import type {
+    GetThresholdsApi_Request,
+    SetThresholdsApi_Request,
     GetReviewProfilesApi_Request,
     SaveReviewProfileApi_Request,
     GetReviewSignalsApi_Request,
@@ -110,6 +116,11 @@ export const createReporterProfile = (input: CreateReporterProfileApi_Request, c
         CreateReporterProfileApi_Request_Schema.parse(input),
         CreateReporterProfileApi_Response_Schema,
     );
+
+export const getThresholds = (input: GetThresholdsApi_Request, context: McpApiContext) =>
+    postMcpApi(context, mcpApiRoutes.getThresholds, GetThresholdsApi_Request_Schema.parse(input), GetThresholdsApi_Response_Schema);
+export const setThresholds = (input: SetThresholdsApi_Request, context: McpApiContext) =>
+    postMcpApi(context, mcpApiRoutes.setThresholds, SetThresholdsApi_Request_Schema.parse(input), SetThresholdsApi_Response_Schema);
 
 export const getReviewProfiles = (input: GetReviewProfilesApi_Request, context: McpApiContext) =>
     postMcpApi(

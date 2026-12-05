@@ -16,6 +16,10 @@ import {
     GetReporterProfile_Output_Schema,
     CreateReporterProfile_Input_Schema,
     CreateReporterProfile_Output_Schema,
+    GetThresholds_Input_Schema,
+    GetThresholds_Output_Schema,
+    SetThresholds_Input_Schema,
+    SetThresholds_Output_Schema,
     GetReviewProfiles_Input_Schema,
     GetReviewProfiles_Output_Schema,
     SaveReviewProfile_Input_Schema,
@@ -73,6 +77,13 @@ export const CreateReporterProfileApi_Request_Schema = CreateReporterProfile_Inp
 export const CreateReporterProfileApi_Response_Schema = CreateReporterProfile_Output_Schema;
 export type GetReporterProfileApi_Request = z.input<typeof GetReporterProfileApi_Request_Schema>;
 export type CreateReporterProfileApi_Request = z.input<typeof CreateReporterProfileApi_Request_Schema>;
+
+export const GetThresholdsApi_Request_Schema = GetThresholds_Input_Schema;
+export const GetThresholdsApi_Response_Schema = GetThresholds_Output_Schema;
+export const SetThresholdsApi_Request_Schema = SetThresholds_Input_Schema;
+export const SetThresholdsApi_Response_Schema = SetThresholds_Output_Schema;
+export type GetThresholdsApi_Request = z.input<typeof GetThresholdsApi_Request_Schema>;
+export type SetThresholdsApi_Request = z.input<typeof SetThresholdsApi_Request_Schema>;
 
 export const GetReviewProfilesApi_Request_Schema = GetReviewProfiles_Input_Schema;
 export const GetReviewProfilesApi_Response_Schema = GetReviewProfiles_Output_Schema;
