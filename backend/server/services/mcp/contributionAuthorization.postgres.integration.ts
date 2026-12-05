@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
-import { and, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import {
-    ContributionRestrictions_Table,
     ReviewCiTokens_Table,
     ReviewSessions_Table,
     Subscriptions_Table,
