@@ -10,7 +10,9 @@ export const GetSignalsPremium_Input_Schema = McpSignalQuery_Schema.safeExtend({
 );
 
 export const GetSignalsPremium_Output_Schema = McpSignalDelivery_Schema.safeExtend({
-    thresholds: AppliedThresholds_Schema.optional().describe('Effective Premium owner policy; absent only on legacy persisted receipts.'),
+    thresholds: AppliedThresholds_Schema.optional().describe(
+        'Effective Premium owner policy; absent only on legacy persisted receipts.',
+    ),
     isPremium: z
         .literal(true)
         .describe(
