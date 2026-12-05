@@ -41,7 +41,12 @@ import type { AddSignalApi_Request, GetSignalsApi_Request, ReportApi_Request } f
 import { AddSignal_Validation_Schema, Report_Validation_Schema, type McpSignalQuery } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
-import { collectDeliveryIncrements, collectStatisticIncrements, selectUnreportedChecks } from './report-statistics.js';
+import {
+    collectDeliveryIncrements,
+    collectStatisticIncrements,
+    matchesReportFacet,
+    matchesReportedAnswer,
+} from './report-statistics.js';
 import { lockReportedScoreRows, updateReportedScores } from './signalScoring.service.js';
 import { createSignalPage, readSignalCursor } from './signalCursor.js';
 import { resolveSignalFilters, type ReviewProfileFilters } from './resolveSignalFilters.js';
@@ -637,12 +642,46 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         if (input.checks.some((c) => !issued.has(c.signalId))) {
             throw new McpHttpError(400, 'UNKNOWN_CHECK', 'Report references a signal not issued in this review');
         }
+        // Reject contradictory retries before any mutation. Each delivery is locked above,
+        // so concurrent identical submissions are safe; divergent submissions return 409.
+        if (session.company !== null && session.company !== input.company) {
+            throw new McpHttpError(
+                409,
+                'REPORT_CONFLICT',
+                'Company response is already recorded and cannot be changed',
+            );
+        }
+        for (const facet of technologyFacetKeys) {
+            const previous = session.projectContext[facet];
+            if (previous !== undefined && !matchesReportFacet(previous, input.projectContext[facet])) {
+                throw new McpHttpError(409, 'REPORT_CONFLICT', `Previously disclosed ${facet} cannot be changed`);
+            }
+        }
         const newlyReported = [];
         for (const check of input.checks) {
             const previous = issued.get(check.signalId)!;
-            // First submitted answer wins, even if a later payload differs. A later call may
-            // only report previously served checks that the agent initially omitted.
-            if (previous.checkStatus !== 'served') continue;
+            // First submitted response wins. A legacy NULL signalFeedback is immutable,
+            // never silently converted to 'ok', 'not-evaluated' or another fabricated rating.
+            if (previous.checkStatus !== 'served') {
+                if (
+                    !matchesReportedAnswer(previous, {
+                        checkStatus: check.checkStatus,
+                        finding: check.finding,
+                        userVerdict: check.userVerdict,
+                        fixStatus: check.fixStatus,
+                        userNote: check.userNote,
+                        signalFeedback: check.signalFeedback,
+                        signalFeedbackNote: check.signalFeedbackNote ?? null,
+                    })
+                ) {
+                    throw new McpHttpError(
+                        409,
+                        'REPORT_CONFLICT',
+                        'Signal response was previously recorded with different values',
+                    );
+                }
+                continue;
+            }
 
             await tx
                 .update(ReviewChecks_Table)
@@ -696,7 +735,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             .update(SignalDeliveries_Table)
             .set({
                 projectContext: { ...input.projectContext, ...session.projectContext },
-                company: session.company ?? input.company ?? null,
+                company: session.company ?? input.company,
             })
             .where(eq(SignalDeliveries_Table.id, session.id));
         await syncReviewReportedState(tx, session.id);
