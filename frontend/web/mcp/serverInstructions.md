@@ -12,6 +12,14 @@ Every signal issuance request (get_signals, get_signals_premium, get_review_sign
 
 Call get_sets to discover curated signal selections, or choose a problem category and review area. Then call get_signals with category, area, setId or any intersection; add project technologies if known; get_signals_premium is available when the server verifies Premium entitlement. Each tool response reports the exact number of matching signals independently of pagination; `hasMore` and an opaque `nextCursor` signal whether another page is available. These are informational, not an instruction to inspect every signal. Inspect only the signals that apply to the actual project. A signal's presence is not proof of a defect.
 
+## PREMIUM SIGNAL THRESHOLD SETTINGS
+
+Use get_thresholds to read the owner's persistent signal threshold policy and its revision. Before calling set_thresholds, obtain explicit owner approval for the entire replacement policy; active Premium is verified by the server. This foundation stores policies but does not yet change signal issuance. Signal Sets and Free retrieval are unaffected.
+
+Threshold rules compare either an exact statistic parameter/value bucket or a persisted signal score metric (weight, rating, performanceScore). Score rules have no bucket/unit. Operators are lt, lte, eq, neq, gte, gt. All rules combine by AND, so gte and lte can establish a range. Count thresholds are nonnegative integers; percentages are integers 0..100. Percent is invalid for delivery/served, withheld, and signalFeedback/not-evaluated. Scores may be signed fractional values. Never fabricate bucket values or scores.
+
+Set expectedRevision from get_thresholds (0 before the first write); [] clears saved rules and increments the revision. If the server returns 409 or the write outcome is uncertain, re-read and request approval again instead of blind overwriting. The account owner can still inspect policies after Premium expires but cannot modify or use them without active entitlement.
+
 ## REVIEW PROFILE FILTER RESOLUTION
 
 A Premium Review Profile is a reusable set of _partial defaults_, not a fixed policy. The server verifies owner and Premium entitlement. A request without a Review Profile retains normal selection behavior. For `get_signals` and `get_signals_premium`, the optional `reviewProfileId` selects saved defaults.
