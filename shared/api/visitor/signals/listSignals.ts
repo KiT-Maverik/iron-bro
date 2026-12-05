@@ -12,6 +12,10 @@ export const listSignals = (input: ListSignals_Input, options?: PublicApiOptions
     if (params.area) query.set('area', params.area);
     if (params.setId) query.set('setId', params.setId);
     for (const key of catalogFacetKeys) if (params[key]) query.set(key, params[key]);
+    if (params.sortBy) {
+        query.set('sortBy', params.sortBy);
+        query.set('sortOrder', params.sortOrder);
+    }
     query.set('limit', String(params.limit));
     if (params.cursor) query.set('cursor', params.cursor);
     if (params.page !== undefined) query.set('page', String(params.page));

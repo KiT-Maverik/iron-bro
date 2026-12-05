@@ -1,4 +1,4 @@
-import { and, asc, count, eq, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, sql, type SQL } from 'drizzle-orm';
 import { catalogFacetKeys } from '@iron-bro/contracts/api';
 import {
     type SignalDatabase,
@@ -28,6 +28,10 @@ import {
 import { signalPublicProjection, signalSummaryProjection, projectSignalNested } from './signal.projection.js';
 import { organizeSignalStatistics } from './signalStatistics.projection.js';
 
+/**
+ * Read-only public catalog. SQL orders the full result before LIMIT/OFFSET.
+ * Suppressed scores always follow publishable scores, sorted by natural identity.
+ */
 export async function listPublishedSignals(
     raw: ListSignals_Input,
     database: SignalDatabase = db,
@@ -40,8 +44,6 @@ export async function listPublishedSignals(
         const selected = input[key];
         if (!selected) continue;
         const column = Signals_Table[key];
-        // Universal applicability complements technology-specific selection.
-        // Selecting "agnostic" itself is exact, never an "all" filter.
         const match = sql`${selected} = ANY(${column})`;
         predicates.push(
             (key === 'architectureStyles' || key === 'languages' || key === 'frameworks') && selected !== 'agnostic'
@@ -55,37 +57,91 @@ export async function listPublishedSignals(
     WHERE ${SignalSetMembers_Table.signalId} = ${Signals_Table.id}
     AND ${SignalSetMembers_Table.setId} = ${input.setId}::uuid
   )`);
+
+    const scoreColumn =
+        input.sortBy === 'weight'
+            ? Signals_Table.weight
+            : input.sortBy === 'rating'
+              ? Signals_Table.rating
+              : Signals_Table.performanceScore;
+    // Match the detail endpoint's delivery gate, not the hidden raw score.
+    const published = sql`EXISTS (
+        SELECT 1 FROM ${SignalStatistics_Table}
+        WHERE ${SignalStatistics_Table.signalId} = ${Signals_Table.id}
+          AND ${SignalStatistics_Table.parameter} = 'delivery'
+          AND ${SignalStatistics_Table.value} = 'served'
+          AND ${SignalStatistics_Table.count} >= ${MIN_PUBLIC_STATISTICS_DELIVERIES}
+    )`;
+    const rank = input.sortBy
+        ? sql<number>`CASE WHEN ${published} THEN 0 ELSE 1 END`
+        : sql<number>`0`;
+    const score = input.sortBy
+        ? sql<number | null>`CASE WHEN ${published} THEN ${scoreColumn} ELSE NULL END`
+        : sql<number | null>`NULL::double precision`;
+    const tieAfter = (after: { category: string; index: number; id: string }) =>
+        sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
+            > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`;
+
     const cursorPredicates: SQL[] = [];
     if (input.cursor) {
         const after = parseListCursor(input.cursor, input);
-        cursorPredicates.push(sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
-            > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`);
+        if (!input.sortBy) {
+            cursorPredicates.push(tieAfter(after));
+        } else if (after.rank === 1) {
+            cursorPredicates.push(sql`${rank} = 1 AND ${tieAfter(after)}`);
+        } else {
+            const scoreAfter =
+                input.sortOrder === 'desc' ? sql`${score} < ${after.score}` : sql`${score} > ${after.score}`;
+            cursorPredicates.push(sql`(
+                ${rank} > ${after.rank}
+                OR (${rank} = ${after.rank} AND (
+                    ${scoreAfter}
+                    OR (${score} = ${after.score} AND ${tieAfter(after)})
+                ))
+            )`);
+        }
     }
 
-    // Count the full filtered set (not only records after the current cursor).
-    // Catalog reads must not count as signal set deliveries.
-    return database.transaction(async (tx) => {
-        const [countRow] = await tx
-            .select({ totalCount: count() })
-            .from(Signals_Table)
-            .where(and(...predicates));
-        // Fetch one extra row for a stable, deterministic cursor.
-        const rows = await tx
-            .select(signalSummaryProjection)
-            .from(Signals_Table)
-            .where(and(...predicates, ...cursorPredicates))
-            .orderBy(asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id))
-            .limit(input.limit + 1)
-            .offset(input.page ? (input.page - 1) * input.limit : 0);
-        const more = rows.length > input.limit;
-        const signals = rows.slice(0, input.limit);
-        const result = {
-            signals,
-            totalCount: countRow?.totalCount ?? 0,
-            nextCursor: more && signals.length ? makeListCursor(signals[signals.length - 1]!, input) : null,
-        } satisfies PublicCatalogListSignals_Output;
-        return result;
-    });
+    const ordering: SQL[] = input.sortBy
+        ? [
+              asc(rank),
+              input.sortOrder === 'desc' ? desc(score) : asc(score),
+              asc(Signals_Table.category),
+              asc(Signals_Table.index),
+              asc(Signals_Table.id),
+          ]
+        : [asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id)];
+
+    // Count and page use one repeatable-read snapshot; future HTTP requests may
+    // observe changed scores as feedback is ingested (live pagination limitation).
+    return database.transaction(
+        async (tx) => {
+            const [countRow] = await tx
+                .select({ totalCount: count() })
+                .from(Signals_Table)
+                .where(and(...predicates));
+            const rows = await tx
+                .select({ ...signalSummaryProjection, sortRank: rank, sortScore: score })
+                .from(Signals_Table)
+                .where(and(...predicates, ...cursorPredicates))
+                .orderBy(...ordering)
+                .limit(input.limit + 1)
+                .offset(input.page ? (input.page - 1) * input.limit : 0);
+            const hasMore = rows.length > input.limit;
+            const pageRows = rows.slice(0, input.limit);
+            const signals = pageRows.map(({ sortRank: _rank, sortScore: _score, ...signal }) => {
+                void _rank;
+                void _score;
+                return signal;
+            });
+            return {
+                signals,
+                totalCount: countRow?.totalCount ?? 0,
+                nextCursor: hasMore && pageRows.length ? makeListCursor(pageRows[pageRows.length - 1]!, input) : null,
+            } satisfies PublicCatalogListSignals_Output;
+        },
+        { isolationLevel: 'repeatable read', readOnly: true },
+    );
 }
 
 export async function getPublishedSignal(
