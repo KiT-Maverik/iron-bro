@@ -42,40 +42,46 @@ after(async () => {
 });
 
 test('192/3 freeze with batchSize 20: one 64-signal agent gets 20+20+20+4; other agents stay unissued', async () => {
-    const [owner] = await db.insert(Users_Table).values({
-        authIssuer: 'review-finalization-192', authSubject: randomUUID(),
-    }).returning({ id: Users_Table.id });
+    const [owner] = await db
+        .insert(Users_Table)
+        .values({
+            authIssuer: 'review-finalization-192',
+            authSubject: randomUUID(),
+        })
+        .returning({ id: Users_Table.id });
     assert.ok(owner);
-    const signals = await db.insert(Signals_Table).values(
-        Array.from({ length: 192 }, (_, i) => ({
-            slug: `finalization-192-${i}-${randomUUID()}`,
-            name: `Finalization test signal ${i}`,
-            summary: 'An isolated distributed review acceptance fixture',
-            source: 'human' as const,
-            category: 'CDQ' as const,
-            areas: ['backend'] as const,
-            languages: ['typescript'],
-            problem: 'Exercise exact-once assignment delivery',
-            consequences: 'Test only',
-            detection: 'An automated test',
-            remediation: 'No action',
-            exceptions: 'Integration-only fixture',
-            reporter: null,
-        })),
-    ).returning({ id: Signals_Table.id });
-    const [set] = await db.insert(SignalSets_Table).values({
-        slug: `finalization-192-${randomUUID()}`,
-        name: 'Finalization 192/3 review fixture',
-        type: 'dynamic',
-    }).returning({ id: SignalSets_Table.id });
+    const signals = await db
+        .insert(Signals_Table)
+        .values(
+            Array.from({ length: 192 }, (_, i) => ({
+                slug: `finalization-192-${i}-${randomUUID()}`,
+                name: `Finalization test signal ${i}`,
+                summary: 'An isolated distributed review acceptance fixture',
+                source: 'human' as const,
+                category: 'CDQ' as const,
+                areas: ['backend'] as const,
+                languages: ['typescript'],
+                problem: 'Exercise exact-once assignment delivery',
+                consequences: 'Test only',
+                detection: 'An automated test',
+                remediation: 'No action',
+                exceptions: 'Integration-only fixture',
+                reporter: null,
+            })),
+        )
+        .returning({ id: Signals_Table.id });
+    const [set] = await db
+        .insert(SignalSets_Table)
+        .values({
+            slug: `finalization-192-${randomUUID()}`,
+            name: 'Finalization 192/3 review fixture',
+            type: 'dynamic',
+        })
+        .returning({ id: SignalSets_Table.id });
     assert.ok(set);
-    await db.insert(SignalSetMembers_Table).values(
-        signals.map((signal) => ({ setId: set.id, signalId: signal.id })),
-    );
-    const send = (path: string, data: unknown) => supertest(app).post(path)
-        .set('x-ironbro-internal-key', key)
-        .set('x-ironbro-user-id', owner.id)
-        .send(data);
+    await db.insert(SignalSetMembers_Table).values(signals.map((signal) => ({ setId: set.id, signalId: signal.id })));
+    const send = (path: string, data: unknown) =>
+        supertest(app).post(path).set('x-ironbro-internal-key', key).set('x-ironbro-user-id', owner.id).send(data);
     const start = await send(mcpApiRoutes.startReview, {
         setId: set.id,
         selectionLimit: 192,
@@ -90,9 +96,11 @@ test('192/3 freeze with batchSize 20: one 64-signal agent gets 20+20+20+4; other
     assert.equal(start.body.assignments.length, 3);
     const session = start.body.reviewSessionId as string;
     const assignments = start.body.assignments as Array<{ agentAssignmentId: string }>;
-    const pendingCount = () => db.select({ id: SignalDeliveries_Table.id })
-        .from(SignalDeliveries_Table)
-        .where(eq(SignalDeliveries_Table.reviewSessionId, session));
+    const pendingCount = () =>
+        db
+            .select({ id: SignalDeliveries_Table.id })
+            .from(SignalDeliveries_Table)
+            .where(eq(SignalDeliveries_Table.reviewSessionId, session));
     assert.equal((await pendingCount()).length, 0);
 
     const assigned = assignments[0]!.agentAssignmentId;
@@ -114,19 +122,22 @@ test('192/3 freeze with batchSize 20: one 64-signal agent gets 20+20+20+4; other
         assert.equal(retry.status, 200);
         assert.equal(retry.body.requestId, requestId, 'same key replays original receipt');
         const pending = await send(mcpApiRoutes.getPendingSignals, {
-            reviewSessionId: session, agentAssignmentId: assigned,
+            reviewSessionId: session,
+            agentAssignmentId: assigned,
         });
         assert.equal(pending.status, 200);
         assert.equal(pending.body.deliveries[0]?.requestId, requestId, 'new chat recovers original requestId');
         const blocked = await send(mcpApiRoutes.nextBatch, {
-            ...intent, idempotencyKey: randomUUID(),
+            ...intent,
+            idempotencyKey: randomUUID(),
         });
         assert.equal(blocked.status, 409);
         assert.equal(blocked.body.code, 'REPORT_REQUIRED');
 
         if (index === 0) {
             const unissued = await send(mcpApiRoutes.getPendingSignals, {
-                reviewSessionId: session, agentAssignmentId: assignments[1]!.agentAssignmentId,
+                reviewSessionId: session,
+                agentAssignmentId: assignments[1]!.agentAssignmentId,
             });
             assert.equal(unissued.status, 200);
             assert.deepEqual(unissued.body.deliveries, [], 'independent assignment cannot see issued work');
@@ -143,7 +154,9 @@ test('192/3 freeze with batchSize 20: one 64-signal agent gets 20+20+20+4; other
     assert.equal(emitted.size, 64);
     assert.equal((await pendingCount()).length, 4);
     const complete = await send(mcpApiRoutes.nextBatch, {
-        reviewSessionId: session, agentAssignmentId: assigned, idempotencyKey: randomUUID(),
+        reviewSessionId: session,
+        agentAssignmentId: assigned,
+        idempotencyKey: randomUUID(),
     });
     assert.equal(complete.status, 200);
     assert.equal(complete.body.status, 'complete');
@@ -154,11 +167,14 @@ test('192/3 freeze with batchSize 20: one 64-signal agent gets 20+20+20+4; other
     assert.equal(JSON.stringify(current.body).includes('requestId'), false);
 
     const close = await send(mcpApiRoutes.closeReview, {
-        reviewSessionId: session, idempotencyKey: randomUUID(),
+        reviewSessionId: session,
+        idempotencyKey: randomUUID(),
     });
     assert.equal(close.status, 200, JSON.stringify(close.body));
     assert.equal(close.body.review.status, 'cancelled', 'unissued assignments are not artificial completed checks');
-    const restriction = await db.select().from(ContributionRestrictions_Table)
+    const restriction = await db
+        .select()
+        .from(ContributionRestrictions_Table)
         .where(eq(ContributionRestrictions_Table.userId, owner.id));
     assert.equal(restriction.length, 0, 'no restriction for frozen work never issued');
 });
