@@ -3,11 +3,11 @@ import { z } from 'zod';
 import { technologyFacetKeys } from '@iron-bro/db/safe';
 import type { ReportRequiredError } from '@iron-bro/db/safe';
 
-/** A blocked free request is an MCP tool error, not a successful signal delivery. */
+/** Historical error projection retained for compatibility; v2 next_batch is report-gated. */
 export const ReportRequired_Error_Schema = z
     .object({
-        code: z.literal('REPORT_REQUIRED').describe('Stable error code for a pending free review.'),
-        message: z.string().describe('Human-friendly reason the free get_signals call is blocked.'),
+        code: z.literal('REPORT_REQUIRED').describe('Stable error code for a previously issued delivery awaiting its report.'),
+        message: z.string().describe('Human-friendly reason the review cannot issue the next batch.'),
         agentInstructions: z
             .string()
             .describe('Instructions to explain reporting, privacy choices and next actions to the agent.'),
@@ -50,7 +50,7 @@ export const ReportRequired_Error_Schema = z
     })
     .strict()
     .describe(
-        'Machine-readable recovery information returned when get_signals cannot issue another free delivery. Show the missing work to the human, request permission, and use skipped or withheld when appropriate.',
+        'Compatibility projection of pending report work. In v2, recover the original requestId through get_pending_signals; never call a retired issuance tool or fabricate an outcome.',
     );
 
 export const ReportRequiredDatabaseProjection: z.ZodType<ReportRequiredError> = ReportRequired_Error_Schema;
