@@ -17,7 +17,7 @@
 | [`agent-instance-roles-assigned-to-shared-blueprint`](candidates/agent-instance-roles-assigned-to-shared-blueprint.ts) | Entra Agent ID: distinct Agent Identity grants and per-agent token subject. |
 | [`agent-token-sidecar-exposed-beyond-local-trust-boundary`](candidates/agent-token-sidecar-exposed-beyond-local-trust-boundary.ts) | Entra Agent ID sidecar references: local-only transport and unauthenticated app-token endpoint. |
 | [`production-credential-chain-can-select-developer-identity`](candidates/production-credential-chain-can-select-developer-identity.ts) | Azure Identity and skill creator: restrict DefaultAzureCredential in production. |
-| [`agent-sdk-skill-uses-unverified-api-contract`](candidates/agent-sdk-skill-uses-unverified-api-contract.ts) | Skill creator: verify SDK signature against installed version/current documentation. |
+| [`agent-skill-uses-incompatible-sdk-api`](candidates/agent-skill-uses-incompatible-sdk-api.ts) | Skill creator: verify SDK signature against installed version/current documentation. |
 | [`agent-health-verdict-ignores-telemetry-coverage-gaps`](candidates/agent-health-verdict-ignores-telemetry-coverage-gaps.ts) | Observability health: freshness, sampling, scope, trace correlation and missing surfaces. |
 | [`cosmos-document-replacement-lacks-concurrency-guard`](candidates/cosmos-document-replacement-lacks-concurrency-guard.ts) | Cosmos TS SDK: ETags and optimistic concurrency for version-dependent writes. |
 | [`agent-evaluation-artifacts-contain-unredacted-sensitive-data`](candidates/agent-evaluation-artifacts-contain-unredacted-sensitive-data.ts) | M365 evaluator guardrails: do not expose raw prompts, retrieved data and sensitive logs. |
@@ -56,3 +56,11 @@ If formatting changes are required, run Prettier only over `new skills/microsoft
 - No fixed mandated 10-scenario evaluation count; MCP evaluation adequacy depends on actual tool behavior.
 - No generic SDK how-to, Azure authentication bootstrap tutorial, portal click-through or copied Microsoft license/source tree.
 - No claims based on names or frontmatter of the 195 inventory-only SKILL files. Complete those reviews before signing off the source as exhausted.
+
+## Compliance audit against studio/skills/writing-signal/SKILL.md (2026-12-06)
+
+Second pass reviewed the entire authored text of each of the 16 candidates against the standalone, applicability, evidence, false-positive, consequence, remediation, taxonomy and attribution checks. It corrected an important problem-vs-process distinction: `agent-skill-uses-incompatible-sdk-api` now requires an independently reproducible package-version API incompatibility, not just an unverified reference. The MCP task-evaluation candidate now asks for observable, task-level coverage rather than a specific preferred testing framework. Detection of side-effect tool execution is provider-neutral rather than requiring the Copilot SDK specifically.
+
+Previously overstated technology/architecture facets were removed when the failure mechanism applies across languages, agent hosts or architecture styles. In particular, Microsoft 365 evaluation artifacts are not exclusive to GitHub Copilot, Cosmos DB optimistic concurrency is not TypeScript-only, and security/observability problems are not inherently microservices-only. A GitHub Copilot facet remains for the explicitly Copilot SDK BYOK token-lifetime problem.
+
+**Important outstanding issues (not waived by this audit):** 195 inventoried skills lack full content review; compiler/schema and repository-format checks are not yet run; independent editorial approval and cross-source/catalog deduplication remain pending. This audit does not upgrade the source coverage or acceptance status.

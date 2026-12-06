@@ -30,5 +30,30 @@
     "typescriptCompile": "not-run-no-connected-local-checkout",
     "runtimeSchema": "not-run-no-connected-local-checkout"
   },
-  "notes": "Authoritative source SHA used; 16 independent editorial proposals, no registration/import/merge. Inventory-only files must be reviewed before declaring complete source coverage."
+  "notes": "Authoritative source SHA used; 16 independent editorial proposals, no registration/import/merge. Inventory-only files must be reviewed before declaring complete source coverage.",
+  "authoringAudit": {
+    "date": "2026-12-06",
+    "status": "candidate-text-reviewed-and-corrected",
+    "checks": [
+      "standalone",
+      "scope",
+      "causal-consequences",
+      "detection",
+      "exceptions",
+      "remediation",
+      "taxonomy",
+      "publication-provenance"
+    ],
+    "fixes": [
+      "replaced process-only SDK candidate with verifiable incompatibility",
+      "corrected unjustified technology facets",
+      "improved MCP agent-task evaluation criteria",
+      "made side-effect permission test host-agnostic"
+    ],
+    "remaining": [
+      "195 skill bodies not reviewed",
+      "compiler/schema unavailable",
+      "integration dedup pending"
+    ]
+  }
 }

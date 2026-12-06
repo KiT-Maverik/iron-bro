@@ -9,7 +9,7 @@ import candidate7 from './long-running-agent-session-lacks-context-window-contro
 import candidate8 from './agent-instance-roles-assigned-to-shared-blueprint.js';
 import candidate9 from './agent-token-sidecar-exposed-beyond-local-trust-boundary.js';
 import candidate10 from './production-credential-chain-can-select-developer-identity.js';
-import candidate11 from './agent-sdk-skill-uses-unverified-api-contract.js';
+import candidate11 from './agent-skill-uses-incompatible-sdk-api.js';
 import candidate12 from './agent-health-verdict-ignores-telemetry-coverage-gaps.js';
 import candidate13 from './cosmos-document-replacement-lacks-concurrency-guard.js';
 import candidate14 from './agent-evaluation-artifacts-contain-unredacted-sensitive-data.js';

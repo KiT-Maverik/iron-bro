@@ -14,7 +14,7 @@ const candidate = {
     runtimes: [],
     ecosystems: [],
     tools: [],
-    agentEnvironments: ["github-copilot"],
+    agentEnvironments: [],
     problem: "Realistic agent evaluations may include prompt text, user data, retrieved documents, generated answers and tool traces. Persisting raw datasets or result bundles to a shared repository, public CI artifact or unsecured storage makes evaluation output an alternative exfiltration path unrelated to the app's normal access controls.",
     consequences: "Reviewers, CI log readers or artifact consumers may obtain secrets or sensitive user/tenant data. Retention and replication can outlive the original evaluation run.",
     detection: "Inspect eval input files, generated .evals results, debug logs, CI upload steps, ignore rules, retention policies and access controls. Scan representative synthetic output for tokens, sensitive document snippets and personally identifying content; verify whether redaction occurs before logging, upload and pull request attachment.",

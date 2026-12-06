@@ -8,7 +8,7 @@ const candidate = {
     source: "ai",
     category: "SEC",
     areas: ["infrastructure","agent-workflows"],
-    architectureStyles: ["microservices"],
+    architectureStyles: [],
     languages: [],
     frameworks: [],
     runtimes: [],

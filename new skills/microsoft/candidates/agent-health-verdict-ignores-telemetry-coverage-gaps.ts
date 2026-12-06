@@ -8,7 +8,7 @@ const candidate = {
     source: "ai",
     category: "OBS",
     areas: ["model-integration","infrastructure"],
-    architectureStyles: ["microservices"],
+    architectureStyles: [],
     languages: [],
     frameworks: [],
     runtimes: [],
