@@ -447,9 +447,8 @@ test('signed MCP security report remains blocked until separate verified human O
         integration: randomBytes(32).toString('base64url'),
     });
     process.env.IRON_BRO_SECURITY_JWT_ACTIVE_KID = 'integration';
-    const { issueWebLoginCode, exchangeWebLoginCode } = await import(
-        '../../backend/server/services/webReviewAuth.service.js'
-    );
+    const { issueWebLoginCode, exchangeWebLoginCode } =
+        await import('../../backend/server/services/webReviewAuth.service.js');
     const { issueSecurityGrant } = await import('../../backend/server/services/security/securityReportJwt.js');
     const loginCode = await issueWebLoginCode({}, identity.id);
     const session = await exchangeWebLoginCode(loginCode.code);
@@ -476,9 +475,7 @@ test('signed MCP security report remains blocked until separate verified human O
     assert.equal(challenge.body.maxAge, 0);
     const signHumanProof = (signedSubject: string) => {
         const now = Math.floor(Date.now() / 1000);
-        const header = Buffer.from(JSON.stringify({ alg: 'RS256', kid: 'e2e', typ: 'JWT' })).toString(
-            'base64url',
-        );
+        const header = Buffer.from(JSON.stringify({ alg: 'RS256', kid: 'e2e', typ: 'JWT' })).toString('base64url');
         const claims = Buffer.from(
             JSON.stringify({
                 iss: issuer,
@@ -490,11 +487,9 @@ test('signed MCP security report remains blocked until separate verified human O
                 exp: now + 180,
             }),
         ).toString('base64url');
-        return `${header}.${claims}.${sign(
-            'RSA-SHA256',
-            Buffer.from(`${header}.${claims}`),
-            privateKey,
-        ).toString('base64url')}`;
+        return `${header}.${claims}.${sign('RSA-SHA256', Buffer.from(`${header}.${claims}`), privateKey).toString(
+            'base64url',
+        )}`;
     };
     const forgedOwner = await supertest(app)
         .post('/api/web/security/authorizations')
@@ -515,9 +510,16 @@ test('signed MCP security report remains blocked until separate verified human O
     assert.equal(grant.split('.').length, 3);
     const signingKey = issueSecurityGrant;
     for (const incompatible of [
-        signingKey({ userId: randomUUID(), requestId: started.requestId, signalIds: [securitySignal.id], identityVersion: 0 }).token,
-        signingKey({ userId: identity.id, requestId: randomUUID(), signalIds: [securitySignal.id], identityVersion: 0 }).token,
-        signingKey({ userId: identity.id, requestId: started.requestId, signalIds: [randomUUID()], identityVersion: 0 }).token,
+        signingKey({
+            userId: randomUUID(),
+            requestId: started.requestId,
+            signalIds: [securitySignal.id],
+            identityVersion: 0,
+        }).token,
+        signingKey({ userId: identity.id, requestId: randomUUID(), signalIds: [securitySignal.id], identityVersion: 0 })
+            .token,
+        signingKey({ userId: identity.id, requestId: started.requestId, signalIds: [randomUUID()], identityVersion: 0 })
+            .token,
     ]) {
         const blocked = outcome(
             await rpc(
