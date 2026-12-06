@@ -1,7 +1,7 @@
 {
   "slug": "hidden-mandatory-agent-instructions",
   "name": "Hidden Mandatory Agent Instructions",
-  "summary": "Rules needed by every execution are buried behind optional references.",
+  "summary": "A requirement that should govern an agent's applicable workflow exists only in optional reference material with no reliable invocation path.",
   "source": "ai",
   "category": "AIE",
   "areas": [
@@ -15,10 +15,10 @@
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "A mandatory step or invariant lives only in material reached conditionally, with no reliable pointer requiring the agent to read it.",
-  "consequences": "Required checks are silently skipped depending on what the agent happens to read.",
-  "detection": "Follow the normal execution path and identify critical rules in optional docs; inspect whether the parent points to the target in all applicable branches.",
-  "recommendations": "Inline non-negotiable essentials or strengthen required pointer conditions so the document cannot be skipped.",
-  "exceptions": "Detailed branch-specific guidance legitimately belongs in conditional references when the entry point correctly routes to it.",
+  "problem": "A mandatory approval, validation or ordering constraint is documented in a lazily loaded skill reference or subdocument, but the agent's entry point does not make retrieval obligatory for every invocation where the constraint applies. The control therefore depends on incidental browsing rather than an explicit workflow gate.",
+  "consequences": "An agent may skip required tests, approvals or security checks on routes that never load the hidden rule, creating inconsistent results or unauthorized behavior even while the documentation appears complete. The effect depends on whether another reliable mechanism already enforces the invariant.",
+  "detection": "Choose a rule claimed to be mandatory, identify the applicable tasks and follow the actual host instruction-loading path for each. Check whether the root skill or controlling workflow requires the relevant file before the affected action, and verify in representative executions that the constraint is present and followed. Exclude intentionally optional advice and references already enforced by independent runtime controls.",
+  "recommendations": "Mandatory constraints may need to reside in the always-applicable entry point or be tied to explicit, testable retrieval gates at the relevant branch. Keep detailed optional examples in references, but preserve a visible path to non-negotiable obligations and verify the host's actual loading behavior.",
+  "exceptions": "Branch-specific rules can correctly live in conditional references when the entry point deterministically selects that branch. An independent enforcement hook can also make a documentary duplication unnecessary.",
   "reporter": null
 }

@@ -1,7 +1,7 @@
 {
   "slug": "agent-documentation-sprawl",
   "name": "Agent Documentation Sprawl",
-  "summary": "Agent-facing documents are too long to use reliably even if individual rules are relevant.",
+  "summary": "An agent's entry-point instructions bury task-critical steps among large amounts of conditionally relevant material, making the required execution path difficult to find.",
   "source": "ai",
   "category": "AIE",
   "areas": [
@@ -15,10 +15,10 @@
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "A monolithic skill or steering file mixes many branches and references so the core executable steps are hard to locate.",
-  "consequences": "Agent attention spreads thinly and future edits increase maintenance burden.",
-  "detection": "Review document size relative to its task branches; check whether conditional material buries current steps or makes route selection ambiguous.",
-  "recommendations": "Disclose branch-specific reference material behind explicit links and split workflows only along genuine invocation or sequence boundaries.",
-  "exceptions": "A long flat reference document can be appropriate when all rules are peers and needed together.",
+  "problem": "A skill or steering document interleaves unrelated workflows, examples and optional background without a reliable route to the specific steps needed for an invocation. The risk is loss of discoverability for applicable requirements, not document length by itself: essential checks can be pushed out of the material actually read or become disconnected from the branch that requires them.",
+  "consequences": "If task-critical steps remain buried, an agent may miss validations, use the wrong branch or omit context needed for a safe result. Reviewers may receive inconsistent outputs for equivalent requests, while maintainers must update repeated navigation cues without confidence that the changes reach execution.",
+  "detection": "Select representative tasks for the skill and trace the entry-point instructions through conditional branches and linked references. Identify the exact steps each task requires; verify whether they can be located at the point of use and are actually followed in a controlled run. Distinguish unreadable routing from a long but well-indexed reference whose relevant sections are reliably retrieved.",
+  "recommendations": "A concise entry-point decision path and discoverable task-scoped references may improve reliability. Keep genuinely unconditional requirements visible, retain sufficient local context for each branch, and evaluate any split against retrieval behavior and maintenance overhead rather than maximizing the number of files.",
+  "exceptions": "Long instructions can be justified when each section is needed together, the host can reliably retrieve them, or the workflow is inherently sequential. Length or token count alone is not evidence of an engineering defect.",
   "reporter": null
 }
