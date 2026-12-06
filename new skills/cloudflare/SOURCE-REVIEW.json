@@ -1,0 +1,28 @@
+{
+  "repository": "cloudflare/skills",
+  "url": "https://github.com/cloudflare/skills",
+  "defaultBranch": "main",
+  "observedHeadSha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0",
+  "analysisDate": "2026-12-06",
+  "stage": "candidates-prepared-awaiting-editorial-review",
+  "treeEntryCount": 347,
+  "sourceFileCount": 258,
+  "skillFilesFound": 24,
+  "skillsInspected": 24,
+  "referenceFilesInspected": 15,
+  "sourceSkillCoverage": "24/24 SKILL.md files examined; linked references selectively reviewed",
+  "candidateCount": 26,
+  "publicationCount": 13,
+  "repositoryLicense": "Apache-2.0",
+  "licenseEvidence": [
+    "LICENSE",
+    "repository metadata identifies Apache-2.0",
+    "no nested LICENSE or NOTICE files in pinned tree"
+  ],
+  "licenseCaveats": "Source is interpreted independently; third-party links to external product documentation are not relicensed by the repository. No upstream source tree or excerpts are committed.",
+  "editorialReview": "awaiting-integration-review",
+  "crossSourceDeduplication": "not-started",
+  "notes": "26 draft candidates only; no production catalog registration, database writes, semantic deduplication against other PRs, or integration acceptance."
+}
