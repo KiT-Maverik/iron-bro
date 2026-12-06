@@ -7,6 +7,7 @@ import { createReportRequiredError, signalConstraints } from '@iron-bro/db/safe'
 import { ReportApi_Request_Schema } from '../api/mcp';
 
 import { AddSignal_Input_Schema, AddSignal_Validation_Schema } from './addSignal';
+import { McpSignal_Schema } from './common';
 import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';
 import { GetSignalsPremium_Input_Schema, GetSignalsPremium_Output_Schema } from './getSignalsPremium';
 import { Report_Input_Schema, Report_Validation_Schema } from './report';
@@ -222,6 +223,10 @@ describe('MCP contract tools', () => {
     });
 
     test('add_signal requires explicit attribution decisions and rejects moderation fields', () => {
+        assert.equal(Object.hasOwn(McpSignal_Schema.shape, 'recommendation'), true);
+        assert.equal(Object.hasOwn(McpSignal_Schema.shape, 'remediation'), false);
+        assert.equal(Object.hasOwn(AddSignal_Input_Schema.shape, 'recommendation'), true);
+        assert.equal(Object.hasOwn(AddSignal_Input_Schema.shape, 'remediation'), false);
         const valid = { ...proposedSignal };
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, category: undefined }).success, false);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, category: 'frontend' }).success, false);
