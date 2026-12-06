@@ -14,7 +14,7 @@
   "rootContextFilesInspected": 3,
   "upstreamTreeEntries": 74,
   "upstreamBlobs": 61,
-  "candidateCount": 40,
+  "candidateCount": 41,
   "supportingPublicationCount": 2,
   "license": {
     "repository": "MIT",
@@ -26,11 +26,18 @@
   "editorialReview": "awaiting-integration-review-not-accepted",
   "crossSourceDeduplication": "not-started-child-scope-excludes-comparison",
   "validation": {
-    "structuralFieldCheck": "passed-40-candidates",
-    "slugs": "unique",
-    "publicationReferences": "resolved-to-two-staged-pinned-skill-publications",
-    "compiler": "not-run-no-checked-out-repository-dependencies",
+    "structuralFieldCheck": "passed-41-candidates-via-diff-parse",
+    "slugFormatAndUniqueness": "passed",
+    "allFacetsAndArchitectureStylesPresent": "passed",
+    "emptyOrCrossCuttingAreas": "passed",
+    "reporterAndSource": "passed",
+    "provenanceCommitAndPathsPresent": "passed",
+    "summariesDistinctFromProblem": "passed",
+    "publicationReferences": "resolved-to-two-pinned-SKILL-documents",
+    "candidateRegistry": "all-41-candidates-staged",
+    "compiler": "not-executed-no-local-monorepo-checkout",
+    "runtimeZodSchema": "not-executed-no-local-monorepo-dependencies",
     "githubActions": "not-confirmed"
   },
-  "notes": "Source-only independent editorial interpretation. No database registration or imports. See SOURCE-COVERAGE.md and REVIEW.md."
+  "notes": "Content self-review: corrected boilerplate summaries; split compound money/time candidate into two independent problems; narrowed RLS UPDATE to source-supported scope. No child-source semantic dedup against published catalog. Typecheck/schema validation instructions added."
 }

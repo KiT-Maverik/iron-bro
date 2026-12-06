@@ -3,7 +3,7 @@
 - **Repository:** [supabase/agent-skills](https://github.com/supabase/agent-skills); verified default branch `main`.
 - **Analyzed Git commit:** `c9be0e931b7930f7d02126d04774d904c381e7d7` (GitHub commit timestamp 2026-10-02T12:34:48Z; observed/reviewed 2026-12-06). This is a fixed snapshot, not a moving HEAD.
 - **Tree inventory:** 74 Git tree entries (61 blobs); full recursive tree listing was accessible, not truncated.
-- **Reviewed:** 2 full `SKILL.md` documents; 31 PostgreSQL rule references; 7 auxiliary skill/reference/release files; 3 root context files. All 2 skill manifests and 31 rule references were accessible. Candidates: 40.
+- **Reviewed:** 2 full `SKILL.md` documents; 31 PostgreSQL rule references; 7 auxiliary skill/reference/release files; 3 root context files. All 2 skill manifests and 31 rule references were accessible. Candidates: 41.
 - **License:** repository `LICENSE` is MIT (copyright Supabase 2026); the PostgreSQL skill explicitly declares `license: MIT`, the Supabase skill inherits repository-level licensing. No per-file license overrides were found in these inspected skill/reference files. Do not assume third-party linked docs have the same license. Candidate text is independent, not copied source prose.
 - **Out of scope:** binary assets, CI/release configuration and scripts in the upstream repository are not skills or engineering-problem evidence. The two shipped skill directories were exhaustively inventoried; feedback workflows and editorial templates are labeled rather than silently discarded.
 
@@ -36,7 +36,7 @@
 | `postgres/references/query-missing-indexes.md` | Signal-producing | Candidate evidence for `foreign-key-lookup-unindexed-during-parent-deletion`, `frequent-selective-query-without-usable-index` |
 | `postgres/references/query-partial-indexes.md` | Signal-producing | Candidate evidence for `full-index-bloated-by-irrelevant-rows` |
 | `postgres/references/schema-constraints.md` | Context-only | Context-only: focuses on invalid ADD CONSTRAINT IF NOT EXISTS syntax/idempotent migration technique, not a distinct recurring engineering problem |
-| `postgres/references/schema-data-types.md` | Signal-producing | Candidate evidence for `database-money-or-time-model-loses-meaning` |
+| `postgres/references/schema-data-types.md` | Signal-producing | Candidate evidence for `absolute-instants-stored-as-local-timestamps`, `monetary-values-stored-without-exact-decimal-semantics` |
 | `postgres/references/schema-foreign-key-indexes.md` | Signal-producing | Candidate evidence for `foreign-key-lookup-unindexed-during-parent-deletion` |
 | `postgres/references/schema-lowercase-identifiers.md` | Signal-producing | Candidate evidence for `quoted-schema-identifiers-mismatch-application-sql` |
 | `postgres/references/schema-partitioning.md` | Signal-producing | Candidate evidence for `large-retention-table-deletion-causes-operational-spikes` |
