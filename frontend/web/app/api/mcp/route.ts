@@ -1,4 +1,5 @@
-import { createMcpHandler } from 'mcp-handler';
+import { createMcpHandler, withMcpAuth } from 'mcp-handler';
+import { MCP_REQUIRED_SCOPE, mcpOAuthConfigured, verifyMcpBearerToken } from '../../../mcp/oidcAuth';
 
 import {
     registerGetThresholds,
@@ -67,4 +68,19 @@ const handler = createMcpHandler(
     },
 );
 
-export { handler as GET, handler as POST };
+const authenticated = withMcpAuth(handler, verifyMcpBearerToken, {
+    required: true,
+    requiredScopes: [MCP_REQUIRED_SCOPE],
+    resourceMetadataPath: '/.well-known/oauth-protected-resource',
+});
+
+const unavailable = () => new Response(
+    JSON.stringify({ code: 'SERVICE_NOT_CONFIGURED', message: 'MCP authentication is not configured' }),
+    { status: 503, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } },
+);
+export function GET(request: Request) {
+    return mcpOAuthConfigured() ? authenticated(request) : unavailable();
+}
+export function POST(request: Request) {
+    return mcpOAuthConfigured() ? authenticated(request) : unavailable();
+}
