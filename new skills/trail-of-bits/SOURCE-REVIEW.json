@@ -1,0 +1,15 @@
+{
+  "repository": "trailofbits/skills",
+  "url": "https://github.com/trailofbits/skills",
+  "defaultBranch": "main",
+  "observedHeadSha": "149d7b21f4067765b82e67029730b42d228ef4b4",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": null,
+  "analysisDate": null,
+  "stage": "assigned-not-reviewed",
+  "skillsInspected": null,
+  "candidateCount": null,
+  "editorialReview": "not-started",
+  "crossSourceDeduplication": "not-started",
+  "notes": "Replace queued fields after reviewing pinned source commit. This branch is editorial staging only."
+}
