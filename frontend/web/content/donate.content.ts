@@ -12,8 +12,8 @@ export const donatePageContent = {
     eyebrow: 'TRANSMISSION FROM IRON BRO',
     titleId: 'donate-title',
     title: {
-        first: 'Well, well, well.',
-        second: 'A human on the Donate page.',
+        first: 'Well, well, well',
+        second: 'A human on the Donate page',
     },
     paragraphs: [
         [
