@@ -36,7 +36,10 @@
     "skills/stripe-best-practices/references/tax.md",
     "skills/stripe-apps/references/authentication.md",
     "skills/stripe-apps/references/backend.md",
-    "skills/stripe-apps/references/webhooks.md"
+    "skills/stripe-apps/references/webhooks.md",
+    "skills/connect-recommend/references/charge-patterns.md",
+    "skills/connect-recommend/references/account-types.md",
+    "skills/connect-recommend/references/compatibility-matrix.md"
   ],
   "candidateCount": 23,
   "supportingPublicationCount": 6,
@@ -59,6 +62,6 @@
     "criteria": "studio/skills/writing-signal/SKILL.md",
     "candidatesReviewed": 23,
     "editorialDecisions": "pending-integration-review",
-    "notes": "Refined Stripe CLI-only facets, directory inspection area, per-transaction delegated authorization check and credential-exposure name. No cross-source dedup or live import."
+    "notes": "Refined Stripe CLI-only facets, directory inspection area, per-transaction delegated authorization check and credential-exposure name. No cross-source dedup or live import. Reviewed Connect charge-pattern/on_behalf_of variants against pinned bundled references and refined the false-positive exception."
   }
 }

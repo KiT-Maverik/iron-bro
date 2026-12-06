@@ -32,8 +32,11 @@ The disposition of each row applies to its canonical `skills/<name>/SKILL.md` an
 - [`skills/stripe-apps/references/authentication.md`](https://github.com/stripe/ai/blob/6a71a48307fbae89b1b8dc414c2e040a9e633606/skills/stripe-apps/references/authentication.md)
 - [`skills/stripe-apps/references/backend.md`](https://github.com/stripe/ai/blob/6a71a48307fbae89b1b8dc414c2e040a9e633606/skills/stripe-apps/references/backend.md)
 - [`skills/stripe-apps/references/webhooks.md`](https://github.com/stripe/ai/blob/6a71a48307fbae89b1b8dc414c2e040a9e633606/skills/stripe-apps/references/webhooks.md)
+- [`skills/connect-recommend/references/charge-patterns.md`](https://github.com/stripe/ai/blob/6a71a48307fbae89b1b8dc414c2e040a9e633606/skills/connect-recommend/references/charge-patterns.md)
+- [`skills/connect-recommend/references/account-types.md`](https://github.com/stripe/ai/blob/6a71a48307fbae89b1b8dc414c2e040a9e633606/skills/connect-recommend/references/account-types.md)
+- [`skills/connect-recommend/references/compatibility-matrix.md`](https://github.com/stripe/ai/blob/6a71a48307fbae89b1b8dc414c2e040a9e633606/skills/connect-recommend/references/compatibility-matrix.md)
 
-The other 22 canonical reference Markdown files were **inventoried by tree path but not individually read in full**; they are not claimed as reviewed evidence. The skills for Connect recommendation, Metronome, payment, Directory and planning were read from their own version-pinned `SKILL.md` files; links to externally hosted Metronome skill instructions were **not** followed and are not represented as independent cited originals.
+The other 19 canonical reference Markdown files were **inventoried by tree path but not individually read in full**; they are not claimed as reviewed evidence. The skills for Connect recommendation, Metronome, payment, Directory and planning were read from their own version-pinned `SKILL.md` files; links to externally hosted Metronome skill instructions were **not** followed and are not represented as independent cited originals.
 
 ## Licensing and boundary
 

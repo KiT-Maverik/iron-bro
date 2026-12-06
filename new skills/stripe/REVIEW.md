@@ -88,6 +88,8 @@ This is **author-side quality control**, not the integration reviewer's acceptan
 - For money-sending agents, removed the Stripe CLI-only facet because the defect also applies to equivalent payment APIs and MCP tools, and explicitly required checking enforceable standing authorization before reporting an absent per-transaction approval.
 - Renamed the credential-exposure candidate to encompass both unrestricted secret keys (`sk_`) and restricted API keys (`rk_`).
 
+Advanced destination-charge `on_behalf_of` variants can make the connected account the merchant of record although the charge sits on the platform. The Connect merchant-of-record candidate now documents this exception and requires confirming actual API/account behavior. 
+
 **Source-internal caution:** The pinned source texts are not fully uniform about Connect Express/dashboard/liability combinations: `skills/connect-recommend/SKILL.md` and `skills/stripe-best-practices/references/connect.md` describe some configurations differently. Do not derive a universal forbidden/required account pairing from one document. Verify supported capabilities and Stripe API/account version for the target project; none of these source-local candidates declares every Express combination invalid.
 
 **Remaining verification boundary:** the available connected GitHub file interface allows authored-record structure and source-path checks, not a workspace TypeScript compiler, package resolution or Zod execution. No claim of full typecheck or runtime schema-pass is made. The integration reviewer must still perform cross-source/catalog dedup and decide NEW / DUPLICATE / ENRICH / REJECT / HOLD.
