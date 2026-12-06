@@ -31,7 +31,7 @@ export default function CharityPage() {
                     <div className={shared.container}>
                         <PageHeader
                             className={styles.heroHeader}
-                            breadcrumbs={[{ text: 'Iron Bro', href: '/' }, { text: 'For Meatbag Bros' }]}
+                            breadcrumbs={[{ text: 'Iron Bro', href: '/' }, { text: 'Build for Good' }]}
                             title={
                                 <>
                                     {content.title.primary} <span>{content.title.accent}</span>
@@ -68,7 +68,7 @@ export default function CharityPage() {
                         <ul className={styles.priorityGrid}>
                             {content.priority.examples.map((example, index) => (
                                 <li key={example.label} className={styles.priorityCard}>
-                                    <span className={styles.cardIndex}>0{index + 1} / IMPACT</span>
+                                    <span className={styles.cardIndex}>0{index + 1} / OPEN TO</span>
                                     <h3>{example.label}</h3>
                                     <p>{example.detail}</p>
                                 </li>
