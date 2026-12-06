@@ -55,6 +55,14 @@
     "canonicalSignalField": "recommendations",
     "liveDatabaseQueried": false,
     "executedTypeScript": false,
-    "executedZod": false
+    "executedZod": false,
+    "operatorReadme": "tools/db-curator/handoffs/trail-of-bits/README.md",
+    "operatorManifest": "tools/db-curator/handoffs/trail-of-bits/manifest.json",
+    "provisionalOperations": 57,
+    "approvedOperations": 0,
+    "sourceRelativeCandidateCount": 21,
+    "duplicatesResolved": 1,
+    "databaseReviewDelegated": true,
+    "status": "provisional-source-reviewed"
   }
 }

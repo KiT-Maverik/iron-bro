@@ -1,0 +1,30 @@
+{
+  "slug": "fuzz-harness-does-not-reach-deeper-parser",
+  "name": "Fuzz Harness Does Not Reach Deeper Parser",
+  "summary": "A security fuzzer consumes random bytes but almost always exits before reaching the parser or state transitions it is meant to exercise.",
+  "source": "ai",
+  "category": "TST",
+  "problem": "APIs requiring structured data, initialization, magic bytes or checksums can reject almost every unconstrained input. High iteration counts and no crashes then reveal little about deeper code. The problem is insufficient target reachability, not the existence of strict validation.",
+  "consequences": "Security-relevant branches can stay untested while a green fuzz campaign suggests misleading coverage.",
+  "detection": "Inspect harness setup and instrumentation coverage, trace known-good corpus seeds through the intended entry point, and find where random inputs stop. Distinguish unreachable production paths from missed valid branches.",
+  "recommendations": "Seed valid structured samples, add grammar-aware input or dictionaries and reset state deterministically. Keep any fuzz-only validation bypass strictly out of production and verify increased meaningful coverage.",
+  "exceptions": "A dedicated harness intentionally testing early input validation alone is legitimate when deeper paths are covered elsewhere.",
+  "areas": [
+    "tests"
+  ],
+  "architectureStyles": [],
+  "languages": [
+    "c",
+    "cpp",
+    "rust"
+  ],
+  "frameworks": [],
+  "runtimes": [],
+  "ecosystems": [],
+  "tools": [
+    "libfuzzer",
+    "cargo-fuzz"
+  ],
+  "agentEnvironments": [],
+  "reporter": null
+}
