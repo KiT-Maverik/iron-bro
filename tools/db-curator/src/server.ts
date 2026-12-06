@@ -18,12 +18,21 @@ const inputSchema = (apply: boolean) => ({
     additionalProperties: false,
 });
 const tools = [
-    { name: 'list_pending_changes', description: 'List queued JSON operations in explicitly selected tables.',
-        inputSchema: inputSchema(false) },
-    { name: 'preview_changes', description: 'Read-only validation, diff, dependency check and deterministic plan ID.',
-        inputSchema: inputSchema(false) },
-    { name: 'apply_changes', description: 'Apply exactly the previewed plan in one PostgreSQL transaction; no delete or drop tools.',
-        inputSchema: inputSchema(true) },
+    {
+        name: 'list_pending_changes',
+        description: 'List queued JSON operations in explicitly selected tables.',
+        inputSchema: inputSchema(false),
+    },
+    {
+        name: 'preview_changes',
+        description: 'Read-only validation, diff, dependency check and deterministic plan ID.',
+        inputSchema: inputSchema(false),
+    },
+    {
+        name: 'apply_changes',
+        description: 'Apply exactly the previewed plan in one PostgreSQL transaction; no delete or drop tools.',
+        inputSchema: inputSchema(true),
+    },
 ];
 
 function reply(id: string | number | null, result: unknown) {
@@ -34,8 +43,11 @@ function rpcError(id: string | number | null, code: number, message: string) {
 }
 
 async function handle(line: string): Promise<void> {
-    let message: { id?: string | number | null; method?: string;
-        params?: { name?: string; arguments?: unknown; protocolVersion?: string } };
+    let message: {
+        id?: string | number | null;
+        method?: string;
+        params?: { name?: string; arguments?: unknown; protocolVersion?: string };
+    };
     try {
         if (line.length > 1024 * 1024) throw new Error('Request exceeds 1 MiB');
         message = JSON.parse(line);
@@ -82,7 +94,9 @@ async function handle(line: string): Promise<void> {
 const input = createInterface({ input: process.stdin, crlfDelay: Infinity });
 let processing = Promise.resolve();
 input.on('line', (line) => {
-    processing = processing.then(() => handle(line)).catch((error: unknown) => {
-        process.stderr.write('DB Curator: ' + String(error) + '\n');
-    });
+    processing = processing
+        .then(() => handle(line))
+        .catch((error: unknown) => {
+            process.stderr.write('DB Curator: ' + String(error) + '\n');
+        });
 });

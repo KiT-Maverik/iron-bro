@@ -5,10 +5,17 @@ import { parseChange, TABLES, PHASES } from './schema.js';
 import { digest, type PendingChange } from './queue.js';
 import type { PoolClient } from 'pg';
 
-function file(table: PendingChange['table'], operation: PendingChange['operation'],
-    key: string, data: Record<string, unknown>): PendingChange {
+function file(
+    table: PendingChange['table'],
+    operation: PendingChange['operation'],
+    key: string,
+    data: Record<string, unknown>,
+): PendingChange {
     return {
-        table, operation, key, data,
+        table,
+        operation,
+        key,
+        data,
         relativePath: [table, operation, key + '.json'].join('/'),
         path: '/test/' + key + '.json',
         digest: digest(JSON.stringify(data)),
@@ -19,13 +26,28 @@ function fakeDb(records: Record<string, Record<string, unknown>>) {
     const client = {
         query: async (sql: string, params?: unknown[]) => {
             calls.push(sql);
-            if (sql.includes('pg_roles')) return { rows: [{
-                rolsuper: false, rolcreatedb: false, rolcreaterole: false, can_create: false,
-            }] };
-            if (sql.includes("'public.signal_category_counters'")) return { rows: [{ can_insert: false, can_update: false }] };
-            if (sql.includes('FROM pg_class')) return { rows: TABLES.map((name) => ({
-                name, can_delete: false, can_truncate: false, can_own: false,
-            })) };
+            if (sql.includes('pg_roles'))
+                return {
+                    rows: [
+                        {
+                            rolsuper: false,
+                            rolcreatedb: false,
+                            rolcreaterole: false,
+                            can_create: false,
+                        },
+                    ],
+                };
+            if (sql.includes("'public.signal_category_counters'"))
+                return { rows: [{ can_insert: false, can_update: false }] };
+            if (sql.includes('FROM pg_class'))
+                return {
+                    rows: TABLES.map((name) => ({
+                        name,
+                        can_delete: false,
+                        can_truncate: false,
+                        can_own: false,
+                    })),
+                };
             if (sql.includes('FROM "signals" WHERE category')) {
                 const key = String(params?.[0]) + '-' + String(params?.[1]);
                 return { rows: records[key] ? [records[key]] : [] };
@@ -42,8 +64,7 @@ test('local-only connection and privileged credentials are refused', async () =>
     assert.throws(() => validateLocalConnectionUrl(undefined), /DB_CURATOR_DATABASE_URL/);
     assert.throws(() => validateLocalConnectionUrl('postgres://localhost/prod_catalog'), /production/);
     assert.throws(() => validateLocalConnectionUrl('postgres://db.example.org/iron_bro'), /loopback/);
-    assert.equal(validateLocalConnectionUrl('postgres://localhost/iron_bro', 'test'),
-        'postgres://localhost/iron_bro');
+    assert.equal(validateLocalConnectionUrl('postgres://localhost/iron_bro', 'test'), 'postgres://localhost/iron_bro');
     const fake = fakeDb({});
     await assertRestrictedRole(fake.client);
     const privileged = { query: async () => ({ rows: [{ rolsuper: true }] }) } as unknown as PoolClient;
@@ -67,11 +88,15 @@ test('dependency phases put signal sets before books and associations', () => {
 test('preview resolves pending and existing references without writing', async () => {
     const set = file('signal_sets', 'insert', 'new-set', { slug: 'new-set', name: 'New Set' });
     const member = file('signal_set_members', 'insert', 'member-1', {
-        setSlug: 'new-set', signalSlug: 'existing-signal',
+        setSlug: 'new-set',
+        signalSlug: 'existing-signal',
     });
-    const { client, calls } = fakeDb({ 'signals:existing-signal': {
-        id: 'signal-uuid', slug: 'existing-signal',
-    } });
+    const { client, calls } = fakeDb({
+        'signals:existing-signal': {
+            id: 'signal-uuid',
+            slug: 'existing-signal',
+        },
+    });
     const plan = await buildPlan(client, [set, member], ['signal_sets', 'signal_set_members']);
     assert.equal(plan.preview.counts.insert, 2);
     assert.equal(plan.changes[1].references?.setSlug, '@pending:signal_sets:new-set');
@@ -91,11 +116,11 @@ test('preview resolves signal public code and detects stale updates', async () =
 
 test('unknown association reference is rejected before apply', async () => {
     const change = file('signal_publications', 'insert', 'missing', {
-        signalSlug: 'missing', publicationSlug: 'another-missing',
+        signalSlug: 'missing',
+        publicationSlug: 'another-missing',
     });
     await assert.rejects(buildPlan(fakeDb({}).client, [change], ['signal_publications']), /Missing reference/);
 });
-
 
 test('duplicate update targeting the same UUID by slug and signal code is rejected', async () => {
     const byCode = file('signals', 'update', 'CDQ-220', { name: 'Name one' });

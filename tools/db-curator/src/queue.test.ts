@@ -10,12 +10,19 @@ test('queue loads allowlisted insert/update JSON files in dependency order', asy
     try {
         await mkdir(join(root, 'signal_sets', 'insert'), { recursive: true });
         await mkdir(join(root, 'signal_set_members', 'insert'), { recursive: true });
-        await writeFile(join(root, 'signal_sets', 'insert', 'set-a.json'),
-            JSON.stringify({ slug: 'set-a', name: 'Set A' }));
-        await writeFile(join(root, 'signal_set_members', 'insert', 'a.json'),
-            JSON.stringify({ setSlug: 'set-a', signalSlug: 'existing-signal' }));
+        await writeFile(
+            join(root, 'signal_sets', 'insert', 'set-a.json'),
+            JSON.stringify({ slug: 'set-a', name: 'Set A' }),
+        );
+        await writeFile(
+            join(root, 'signal_set_members', 'insert', 'a.json'),
+            JSON.stringify({ setSlug: 'set-a', signalSlug: 'existing-signal' }),
+        );
         const files = await readPending(['signal_set_members', 'signal_sets'], root);
-        assert.deepEqual(files.map((file) => file.table), ['signal_sets', 'signal_set_members']);
+        assert.deepEqual(
+            files.map((file) => file.table),
+            ['signal_sets', 'signal_set_members'],
+        );
     } finally {
         await rm(root, { recursive: true, force: true });
     }

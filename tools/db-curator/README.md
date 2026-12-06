@@ -13,19 +13,21 @@ publish it to npm, deploy it, or include it in the production build.
 5. Start with `npm run -w @iron-bro/db-curator start`.
 
 Example agent config (stdio command and environment):
+
 ```json
 {
-  "mcpServers": {
-    "iron-bro-db-curator": {
-      "command": "npm",
-      "args": ["run", "-w", "@iron-bro/db-curator", "start"],
-      "env": {
-        "DB_CURATOR_DATABASE_URL": "postgresql://iron_bro_curator:PASSWORD@127.0.0.1:5432/iron_bro"
-      }
+    "mcpServers": {
+        "iron-bro-db-curator": {
+            "command": "npm",
+            "args": ["run", "-w", "@iron-bro/db-curator", "start"],
+            "env": {
+                "DB_CURATOR_DATABASE_URL": "postgresql://iron_bro_curator:PASSWORD@127.0.0.1:5432/iron_bro"
+            }
+        }
     }
-  }
 }
 ```
+
 Prefer a local environment or secret manager over saving passwords in repo files.
 
 ## Queue layout
@@ -54,16 +56,19 @@ pending/
 ```
 
 `signals/update/CDQ-220.json`:
+
 ```json
 { "name": "A more descriptive signal name" }
 ```
 
 `signal_sets/insert/new-set.json`:
+
 ```json
 { "slug": "new-set", "name": "New Set" }
 ```
 
 `signal_set_members/insert/add-one.json`:
+
 ```json
 { "setSlug": "new-set", "signalSlug": "existing-signal" }
 ```

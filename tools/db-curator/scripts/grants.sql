@@ -61,7 +61,7 @@ GRANT INSERT (signal_id, publication_id) ON signal_publications TO iron_bro_cura
 -- The function owner must be a trusted administrator and public must not be
 -- writable by the curator role (verified at MCP startup).
 ALTER FUNCTION public.signals_allocate_index() SECURITY DEFINER;
-ALTER FUNCTION public.signals_allocate_index() SET search_path = pg_catalog, public;
+ALTER FUNCTION public.signals_allocate_index() SET search_path = pg_catalog, public, pg_temp;
 REVOKE ALL ON FUNCTION public.signals_allocate_index() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.signals_allocate_index() TO iron_bro_curator;
 
