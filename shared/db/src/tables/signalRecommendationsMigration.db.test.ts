@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import pg from 'pg';
 
-const migrationSql = readFileSync(new URL('../../scripts/migrateSignalRecommendation.sql', import.meta.url), 'utf8');
+const migrationSql = readFileSync(new URL('../../scripts/migrateSignalRecommendations.sql', import.meta.url), 'utf8');
 const connectionString = process.env.IRON_BRO_TEST_DATABASE_URL;
 
 test('signal recommendations rename uses two transactional SQL column renames', () => {

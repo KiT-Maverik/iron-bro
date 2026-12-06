@@ -308,7 +308,7 @@ test(
  * both tables, apply the forward migration, then confirm values and constraints.
  */
 test(
-    'populated real Drizzle schema: both recommendation column renames are lossless',
+    'populated real Drizzle schema: both recommendations column renames are lossless',
     { skip: !connectionString },
     async () =>
         withSchema(async (db, schema) => {
@@ -332,7 +332,7 @@ test(
             );
             const ids = [published.rows[0]!.id, proposed.rows[0]!.id];
             await db.query(
-                readFileSync(new URL('../../scripts/migrateSignalRecommendation.sql', import.meta.url), 'utf8'),
+                readFileSync(new URL('../../scripts/migrateSignalRecommendations.sql', import.meta.url), 'utf8'),
             );
             for (const [table, id] of [['signals', ids[0]], ['signal_proposals', ids[1]]] as const) {
                 const columns = await db.query<{ column_name: string; is_nullable: string }>(
