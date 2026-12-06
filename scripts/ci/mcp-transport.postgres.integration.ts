@@ -273,6 +273,61 @@ test('signed OAuth -> real MCP -> Express -> PostgreSQL: owner isolation, report
     assert.equal(historic.review.status, 'completed');
     assert.equal(historic.review.issuedChecks, 2);
     assert.equal(historic.review.pending, 0);
+
+    // The same signed MCP/Next/Express/Postgres path must accept an exact
+    // non-sorted, deduplicated list and report its real delivery atomically.
+    const explicitKey = randomUUID();
+    const explicitInput = {
+        signalIds: [signals[1]!.id, signals[0]!.id, signals[1]!.id],
+        batchSize: 10,
+        idempotencyKey: explicitKey,
+    };
+    const explicitCall = await rpc('tools/call', { name: 'start_review', arguments: explicitInput }, alpha);
+    assert.equal(explicitCall.status, 200);
+    const explicitStarted = outcome(explicitCall);
+    assert.equal(explicitStarted.selectionCount, 2);
+    assert.deepEqual(
+        explicitStarted.signals.map((signal: { id: string }) => signal.id),
+        [signals[1]!.id, signals[0]!.id],
+    );
+    assert.ok(explicitStarted.requestId);
+    const explicitReplay = outcome(
+        await rpc(
+            'tools/call',
+            {
+                name: 'start_review',
+                arguments: { ...explicitInput, signalIds: [signals[1]!.id, signals[0]!.id] },
+            },
+            alpha,
+        ),
+    );
+    assert.equal(explicitReplay.reviewSessionId, explicitStarted.reviewSessionId);
+    assert.equal(explicitReplay.requestId, explicitStarted.requestId);
+
+    const explicitReported = outcome(
+        await rpc(
+            'tools/call',
+            {
+                name: 'report',
+                arguments: {
+                    requestId: explicitStarted.requestId,
+                    projectContext: context,
+                    checks: explicitStarted.signals.map(({ id }: { id: string }) => skipped(id)),
+                },
+            },
+            alpha,
+        ),
+    );
+    assert.equal(explicitReported.isReported, true);
+    const explicitStatus = outcome(
+        await rpc(
+            'tools/call',
+            { name: 'get_review_session', arguments: { reviewSessionId: explicitStarted.reviewSessionId } },
+            alpha,
+        ),
+    );
+    assert.equal(explicitStatus.review.status, 'completed');
+    assert.equal(explicitStatus.review.issuedChecks, 2);
 });
 
 test('signed MCP report: withheld warning is non-writing, identical retry cannot consent, distinct intent restricts once', async () => {

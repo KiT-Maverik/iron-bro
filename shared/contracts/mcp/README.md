@@ -4,17 +4,17 @@ The public MCP endpoint `/api/mcp` exposes one **review-oriented** workflow, nev
 
 ## Review lifecycle
 
-| Tool                         | Action                                                                                                                                                  |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `start_review`               | Create a frozen review from exact signal, set, category/area, architecture, technology context, Review Profile, saved thresholds and optional sampling. |
-| `next_batch`                 | Issue a new batch from the frozen selection only after its assignment's previous delivery was fully reported.                                           |
-| `report`                     | Submit truthful partial/full outcomes under the original `requestId`.                                                                                   |
-| `get_current_review_session` | Zero-argument owner-only lookup of the one open review; never returns signal contents.                                                                  |
-| `get_pending_signals`        | Read already-issued, unreported checks grouped by original delivery `requestId`, with no serving or statistical side effects.                           |
-| `get_review_session`         | Read metrics/history of one owned review.                                                                                                               |
-| `close_review`               | Safely terminate a review with a first warning before deliberate unreported-work cancellation.                                                          |
+| Tool                         | Action                                                                                                                                                                             |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `start_review`               | Create a frozen review from a single signalId, ordered exact signalIds[], a set, category/area, architecture, technology context, Review Profile, thresholds or optional sampling. |
+| `next_batch`                 | Issue a new batch from the frozen selection only after its assignment's previous delivery was fully reported.                                                                      |
+| `report`                     | Submit truthful partial/full outcomes under the original `requestId`.                                                                                                              |
+| `get_current_review_session` | Zero-argument owner-only lookup of the one open review; never returns signal contents.                                                                                             |
+| `get_pending_signals`        | Read already-issued, unreported checks grouped by original delivery `requestId`, with no serving or statistical side effects.                                                      |
+| `get_review_session`         | Read metrics/history of one owned review.                                                                                                                                          |
+| `close_review`               | Safely terminate a review with a first warning before deliberate unreported-work cancellation.                                                                                     |
 
-The initial `start_review` call has a **strict `batchSize` enum `10 | 20 | 30 | 40 | 50`**, default 10; this is the number in each real delivery. `selectionLimit` caps the whole selected set, and `parallelAgents` controls the number of assignments (1 sequential by default, 2–64 distributed). Exact one-signal reviews use `signalId` with `selectionLimit:1`, not batchSize=1.
+The initial `start_review` call has a **strict `batchSize` enum `10 | 20 | 30 | 40 | 50`**, default 10; this is the number in each real delivery. `selectionLimit` caps the whole selected set, and `parallelAgents` controls the number of assignments (1 sequential by default, 2–64 distributed). Exact one-signal reviews use `signalId` or `signalIds: [id]`, not batchSize=1. With `signalIds` (1–100 input UUIDs before deduplication), every distinct ID must be an eligible published signal under all supplied filters and policies, or creation fails atomically. Duplicates preserve first-occurrence order; sampling is incompatible, and selectionLimit may not truncate the list. Legacy `signalId` remains supported; it cannot be combined with `signalIds`. No new DB schema or migration is needed because `review_session_signals` already stores ordered membership.
 
 **Sequential** start issues the first batch and returns its original `requestId`. **Distributed** start returns only session/assignment handles and commands; every assigned agent calls `next_batch` for its first real delivery. The continuation API intentionally accepts **no filters, thresholds, cursor, review profile, sampling or batch size**, just review ID, optional mandatory-in-distributed assignment ID and a UUID idempotency key. A technical retry with the SAME key replays the same result and may not increment served statistics. A terminal `complete` result creates no batch.
 
