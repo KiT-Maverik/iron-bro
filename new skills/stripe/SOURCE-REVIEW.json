@@ -1,0 +1,15 @@
+{
+  "repository": "stripe/ai",
+  "url": "https://github.com/stripe/ai",
+  "defaultBranch": "main",
+  "observedHeadSha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": null,
+  "analysisDate": null,
+  "stage": "assigned-not-reviewed",
+  "skillsInspected": null,
+  "candidateCount": null,
+  "editorialReview": "not-started",
+  "crossSourceDeduplication": "not-started",
+  "notes": "Replace queued fields after reviewing pinned source commit. This branch is editorial staging only."
+}
