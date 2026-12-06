@@ -190,7 +190,9 @@ test('100 frozen signals / 10 independent agents: concurrent delivery, isolation
         })
         .returning({ id: Users_Table.id });
     assert.ok(owner);
-    const descendingIds = Array.from({ length: 100 }, () => randomUUID()).sort().reverse();
+    const descendingIds = Array.from({ length: 100 }, () => randomUUID())
+        .sort()
+        .reverse();
     const signals = await db
         .insert(Signals_Table)
         .values(
