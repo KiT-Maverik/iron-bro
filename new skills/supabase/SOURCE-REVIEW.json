@@ -4,12 +4,33 @@
   "defaultBranch": "main",
   "observedHeadSha": "c9be0e931b7930f7d02126d04774d904c381e7d7",
   "observedAt": "2026-12-06",
-  "analysisSnapshotSha": null,
-  "analysisDate": null,
-  "stage": "assigned-not-reviewed",
-  "skillsInspected": null,
-  "candidateCount": null,
-  "editorialReview": "not-started",
-  "crossSourceDeduplication": "not-started",
-  "notes": "Replace queued fields after reviewing pinned source commit. This branch is editorial staging only."
+  "analysisSnapshotSha": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+  "analysisDate": "2026-12-06",
+  "upstreamCommitDate": "2026-10-02T12:34:48Z",
+  "stage": "candidates-prepared-awaiting-integration-review",
+  "skillsInspected": 2,
+  "postgresReferenceRulesInspected": 31,
+  "auxiliarySkillFilesInspected": 7,
+  "rootContextFilesInspected": 3,
+  "upstreamTreeEntries": 74,
+  "upstreamBlobs": 61,
+  "candidateCount": 40,
+  "supportingPublicationCount": 2,
+  "license": {
+    "repository": "MIT",
+    "postgresSkillDeclared": "MIT",
+    "perFileOverridesFound": false,
+    "linkedExternalDocsNotReviewedForLicense": true
+  },
+  "coverageStatus": "all-two-skill-manifests-and-31-postgres-rule-references-reviewed",
+  "editorialReview": "awaiting-integration-review-not-accepted",
+  "crossSourceDeduplication": "not-started-child-scope-excludes-comparison",
+  "validation": {
+    "structuralFieldCheck": "passed-40-candidates",
+    "slugs": "unique",
+    "publicationReferences": "resolved-to-two-staged-pinned-skill-publications",
+    "compiler": "not-run-no-checked-out-repository-dependencies",
+    "githubActions": "not-confirmed"
+  },
+  "notes": "Source-only independent editorial interpretation. No database registration or imports. See SOURCE-COVERAGE.md and REVIEW.md."
 }

@@ -19,14 +19,14 @@ const candidate = {
   detection: "Enumerate exposed schemas, tables and grants for anon/authenticated roles. Check relrowsecurity in pg_class and active policies in pg_policies, then exercise the REST API as two separate test principals with deliberately distinct records; verify the role has actual table access before reporting.",
   remediation: "Enable RLS on genuinely client-accessible tables; create least-privilege SELECT/INSERT/UPDATE/DELETE policies matching ownership or membership and test positive and negative access. Revoke Data API grants or move purely server-side tables to an unexposed schema where appropriate; test migrations against existing queries.",
   exceptions: "Private schemas unreachable to public API roles, internal-only tables whose permissions are deliberately restricted, and tables designed to expose identical public records may have different controls. Do not infer exposure from schema name alone.",
-  supportingPublications: ["supabase-agent-skill-core"],
+  supportingPublications: ["supabase-agent-skill-core","supabase-agent-skill-postgres-best-practices"],
   reporter: null,
 } satisfies PublishedSignalSeed;
 
 export const provenance = {
   repository: 'supabase/agent-skills',
   commit: 'c9be0e931b7930f7d02126d04774d904c381e7d7',
-  sourcePaths: ['skills/supabase/SKILL.md'],
+  sourcePaths: ["skills/supabase/SKILL.md","skills/supabase-postgres-best-practices/SKILL.md","skills/supabase-postgres-best-practices/references/security-rls-basics.md"],
   status: 'awaiting-editorial-review',
 } as const;
 
