@@ -74,12 +74,18 @@ test('local-only connection and privileged credentials are refused', async () =>
         assert.throws(() => validateLocalConnectionUrl('postgres://localhost/iron_bro?' + query, 'test'), /parameters/);
     }
     assert.throws(() => validateLocalConnectionUrl('postgres://db.example.org/prod', 'test'), /explicitly opt in/i);
-    assert.throws(() => validateLocalConnectionUrl('postgres://localhost/iron_bro', 'production'), /explicitly opt in/i);
+    assert.throws(
+        () => validateLocalConnectionUrl('postgres://localhost/iron_bro', 'production'),
+        /explicitly opt in/i,
+    );
     assert.equal(
         validateLocalConnectionUrl('postgres://db.example.org/prod?sslmode=require', 'production', '1'),
         'postgres://db.example.org/prod?sslmode=require',
     );
-    assert.throws(() => validateLocalConnectionUrl('postgres://db.example.org/prod?host=localhost', 'test', '1'), /parameters/);
+    assert.throws(
+        () => validateLocalConnectionUrl('postgres://db.example.org/prod?host=localhost', 'test', '1'),
+        /parameters/,
+    );
 
     const fake = fakeDb({});
     await assertRestrictedRole(fake.client);

@@ -84,9 +84,9 @@ export function validateLocalConnectionUrl(
     if (
         [...url.searchParams.keys()].some((key) => key !== 'sslmode') ||
         url.searchParams.getAll('sslmode').length > 1 ||
-        (url.searchParams.has('sslmode') &&
-            !['require', 'verify-full'].includes(url.searchParams.get('sslmode') ?? ''))
-    ) throw new Error('Connection URL parameters may only contain sslmode=require or sslmode=verify-full');
+        (url.searchParams.has('sslmode') && !['require', 'verify-full'].includes(url.searchParams.get('sslmode') ?? ''))
+    )
+        throw new Error('Connection URL parameters may only contain sslmode=require or sslmode=verify-full');
 
     const localHost = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
     const databaseName = decodeURIComponent(url.pathname);
@@ -174,10 +174,10 @@ async function getRow(client: QueryClient, table: TableName, key: string): Promi
     if (table === 'signals' && /^[A-Z]{3}-[1-9][0-9]*$/.test(key)) {
         const [category, number] = key.split('-');
         if (!Number.isSafeInteger(Number(number))) throw new Error('Signal code outside safe range');
-        const result = await client.query('SELECT ' + columns + ' FROM "signals" WHERE category = $1 AND "index" = $2', [
-            category,
-            Number(number),
-        ]);
+        const result = await client.query(
+            'SELECT ' + columns + ' FROM "signals" WHERE category = $1 AND "index" = $2',
+            [category, Number(number)],
+        );
         return result.rows[0] as Row | undefined;
     }
     const result = await client.query('SELECT ' + columns + ' FROM ' + quoted(table) + ' WHERE slug = $1', [key]);
@@ -355,7 +355,13 @@ async function executeChange(
         const names = entries.map(([name]) => quoted(name)).join(', ');
         const placeholders = entries.map((_, index) => '$' + (index + 1)).join(', ');
         const result = await client.query(
-            'INSERT INTO ' + quoted(file.table) + ' (' + names + ') VALUES (' + placeholders + ') RETURNING ' +
+            'INSERT INTO ' +
+                quoted(file.table) +
+                ' (' +
+                names +
+                ') VALUES (' +
+                placeholders +
+                ') RETURNING ' +
                 (SLUG_TABLES.has(file.table) ? 'id, slug' : '1 AS affected'),
             entries.map(([, value]) => value),
         );

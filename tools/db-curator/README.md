@@ -52,7 +52,6 @@ against any existing database, apply and verify the separately reviewed
 project's deployment procedure. The curator **never** runs schema migrations.
 Back up production data and coordinate application cutover before any migration.
 
-
 Example agent config (stdio command and environment):
 
 ```json

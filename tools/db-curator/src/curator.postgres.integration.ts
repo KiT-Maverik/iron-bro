@@ -27,7 +27,6 @@ test(
         if (new URL(databaseUrl).pathname !== '/iron_bro_test')
             throw new Error('DB Curator integration tests may run only against the disposable iron_bro_test database');
 
-
         const admin = new Pool({ connectionString: databaseUrl, max: 1 });
         const suffix = randomUUID().slice(0, 12);
         const signalSlug = 'curator-e2e-signal-' + suffix;
@@ -92,7 +91,10 @@ test(
                     (error: unknown) => (error as { code?: string }).code === '42501',
                 );
                 await assert.rejects(
-                    client.query('INSERT INTO users (auth_issuer, auth_subject) VALUES ($1, $2)', ['forbidden', suffix]),
+                    client.query('INSERT INTO users (auth_issuer, auth_subject) VALUES ($1, $2)', [
+                        'forbidden',
+                        suffix,
+                    ]),
                     (error: unknown) => (error as { code?: string }).code === '42501',
                 );
             } finally {
@@ -101,7 +103,9 @@ test(
             }
 
             await pending('signal_sets', 'insert', setSlug, {
-                slug: setSlug, name: 'Curator test set', type: 'other',
+                slug: setSlug,
+                name: 'Curator test set',
+                type: 'other',
             });
             await pending('signals', 'insert', signalSlug, {
                 slug: signalSlug,
@@ -117,7 +121,8 @@ test(
                 exceptions: 'Not applicable to all codebases',
             });
             await pending('signal_set_members', 'insert', 'e2e-link-' + suffix, {
-                setSlug, signalSlug,
+                setSlug,
+                signalSlug,
             });
             const selection = { tables: ['signals', 'signal_sets', 'signal_set_members'] };
             const initial = await previewChanges(selection);
@@ -128,20 +133,22 @@ test(
             assert.equal(committed.completed.length, 3);
             const audit = JSON.parse(await readFile(join(AUDIT_ROOT, committed.planId + '.json'), 'utf8'));
             assert.equal(audit.planId, committed.planId);
-            for (const file of committed.completed)
-                await assert.rejects(access(join(PENDING_ROOT, file.file)));
+            for (const file of committed.completed) await assert.rejects(access(join(PENDING_ROOT, file.file)));
 
             const rows = await admin.query<{
                 id: string;
                 set_id: string;
                 index: number;
                 recommendations: string;
-            }>(`
+            }>(
+                `
                 SELECT s.id, m.set_id, s."index", s.recommendations
                 FROM signals s
                 JOIN signal_set_members m ON m.signal_id = s.id
                 WHERE s.slug = $1
-            `, [signalSlug]);
+            `,
+                [signalSlug],
+            );
             assert.equal(rows.rows.length, 1);
             const signalId = rows.rows[0].id;
             const setId = rows.rows[0].set_id;
@@ -157,10 +164,7 @@ test(
             const updateSelection = { tables: ['signals'] };
             const before = await previewChanges(updateSelection);
             await admin.query('UPDATE signals SET name = $1 WHERE id = $2', ['Externally changed', signalId]);
-            await assert.rejects(
-                applyChanges({ ...updateSelection, planId: before.planId }),
-                /STALE_PLAN/,
-            );
+            await assert.rejects(applyChanges({ ...updateSelection, planId: before.planId }), /STALE_PLAN/);
             const after = await previewChanges(updateSelection);
             assert.notEqual(after.planId, before.planId);
             const update = await applyChanges({ ...updateSelection, planId: after.planId });
@@ -171,7 +175,8 @@ test(
             // A database uniqueness failure after an earlier staged INSERT must
             // abort the entire apply transaction, without removing queue files.
             await pending('signal_sets', 'insert', conflictSetSlug, {
-                slug: conflictSetSlug, name: 'Should be rolled back',
+                slug: conflictSetSlug,
+                name: 'Should be rolled back',
             });
             const conflictFile = await pending('publications', 'insert', conflictPublicationSlug, {
                 slug: conflictPublicationSlug,
@@ -255,23 +260,26 @@ test(
             }
             assert.ok(setId, 'new relation must resolve both DB-generated UUIDs');
         } finally {
-            for (const path of paths)
-                await rm(path, { force: true }).catch(() => undefined);
-            await admin.query(
-                'DELETE FROM signal_publications WHERE signal_id IN (SELECT id FROM signals WHERE slug = $1)',
-                [signalSlug],
-            ).catch(() => undefined);
-            await admin.query(
-                'DELETE FROM signal_set_members WHERE signal_id IN (SELECT id FROM signals WHERE slug = $1)',
-                [signalSlug],
-            ).catch(() => undefined);
+            for (const path of paths) await rm(path, { force: true }).catch(() => undefined);
+            await admin
+                .query('DELETE FROM signal_publications WHERE signal_id IN (SELECT id FROM signals WHERE slug = $1)', [
+                    signalSlug,
+                ])
+                .catch(() => undefined);
+            await admin
+                .query('DELETE FROM signal_set_members WHERE signal_id IN (SELECT id FROM signals WHERE slug = $1)', [
+                    signalSlug,
+                ])
+                .catch(() => undefined);
             await admin.query('DELETE FROM signals WHERE slug = $1', [signalSlug]).catch(() => undefined);
-            await admin.query('DELETE FROM signal_sets WHERE slug = ANY($1::text[])', [
-                [setSlug, conflictSetSlug],
-            ]).catch(() => undefined);
-            await admin.query('DELETE FROM publications WHERE slug = ANY($1::text[])', [
-                [publicationSlug, conflictPublicationSlug],
-            ]).catch(() => undefined);
+            await admin
+                .query('DELETE FROM signal_sets WHERE slug = ANY($1::text[])', [[setSlug, conflictSetSlug]])
+                .catch(() => undefined);
+            await admin
+                .query('DELETE FROM publications WHERE slug = ANY($1::text[])', [
+                    [publicationSlug, conflictPublicationSlug],
+                ])
+                .catch(() => undefined);
             if (userId) await admin.query('DELETE FROM users WHERE id = $1', [userId]).catch(() => undefined);
             await admin.end();
         }
