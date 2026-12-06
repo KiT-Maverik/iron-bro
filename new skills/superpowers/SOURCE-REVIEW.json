@@ -4,12 +4,30 @@
   "defaultBranch": "main",
   "observedHeadSha": "22f0b463e7a5e579904dd6211a520321035526f7",
   "observedAt": "2026-12-06",
-  "analysisSnapshotSha": null,
-  "analysisDate": null,
-  "stage": "assigned-not-reviewed",
-  "skillsInspected": null,
-  "candidateCount": null,
+  "analysisSnapshotSha": "22f0b463e7a5e579904dd6211a520321035526f7",
+  "analysisDate": "2026-12-06",
+  "stage": "candidate-extraction-complete-awaiting-integration-review",
   "editorialReview": "not-started",
   "crossSourceDeduplication": "not-started",
-  "notes": "Replace queued fields after reviewing pinned source commit. This branch is editorial staging only."
+  "snapshotFiles": 236,
+  "skillEntryFilesEnumerated": 15,
+  "skillsInspected": 15,
+  "additionalSkillFilesEnumerated": 65,
+  "supportingDocumentsInspected": 12,
+  "candidateCount": 15,
+  "publicationCount": 11,
+  "sourceCoverage": "SOURCE-COVERAGE.md",
+  "license": {
+    "spdx": "MIT",
+    "licensePath": "LICENSE",
+    "notes": "No separate license files in pinned tree; independent editorial interpretation, no upstream source copies."
+  },
+  "validation": {
+    "localStaticCheck": "candidate/publication slug and URL uniqueness; citation resolution checked during authoring",
+    "typescript": "not-run-no-local-repository-checkout",
+    "runtimeSchema": "not-run-no-local-repository-checkout",
+    "tests": "not-run-no-local-repository-checkout",
+    "ci": "pending"
+  },
+  "notes": "Draft candidate staging only. No code quality findings have been accepted or cross-source deduplicated."
 }
