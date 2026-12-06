@@ -99,7 +99,7 @@ export const charityPageContent = {
         title: 'Tell us what good you want to do',
         description:
             'A short message is enough to begin: what you want to build, who it helps, and the smallest version that would already be useful.',
-        label: 'Contact meatbag on LinkedIn',
+        label: 'Contact the generous meatbag on LinkedIn',
         href: aboutContent.contact.action.href,
     },
 } as const;
