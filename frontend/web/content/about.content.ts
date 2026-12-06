@@ -25,7 +25,7 @@ export const aboutContent = {
         eyebrow: 'HUMAN UNIT / LEGACY HARDWARE',
         value: '20 years',
         label: 'of software engineering. Still carbon-based.',
-        focus: 'Runs on calories. Spends AI tokens. Remains suspiciously enthusiastic.',
+        focus: 'Runs on calories.\nSpends AI tokens.\nRemains suspiciously enthusiastic.',
     },
     project: {
         id: 'the-project',

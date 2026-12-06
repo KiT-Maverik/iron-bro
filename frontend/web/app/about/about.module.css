@@ -48,7 +48,7 @@ main.aboutMain > .contact:last-child {
 
 .introGrid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(240px, 280px);
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 330px);
     align-items: start;
     gap: clamp(24px, 4vw, 56px);
 }
@@ -63,6 +63,8 @@ main.aboutMain > .contact:last-child {
     font-size: 15px;
     line-height: 1.95;
     margin: 0 0 20px;
+    text-align: justify;
+    hyphens: auto;
 }
 
 .experience {
@@ -71,8 +73,8 @@ main.aboutMain > .contact:last-child {
     align-items: center;
     justify-self: end;
     width: 100%;
-    max-width: 280px;
-    padding: 24px 20px;
+    max-width: 330px;
+    padding: 24px 18px;
     border: 1px solid #456448;
     border-radius: 10px;
     background: linear-gradient(145deg, rgba(194, 250, 137, 0.09), transparent 58%), #111c1e;
@@ -86,9 +88,8 @@ main.aboutMain > .contact:last-child {
         Menlo,
         Consolas,
         monospace;
-    letter-spacing: 0.12em;
-    max-width: 175px;
-    text-wrap: balance;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
 }
 
 .experience strong {
@@ -100,11 +101,10 @@ main.aboutMain > .contact:last-child {
 
 .experienceLabel {
     color: #d5e3d3;
-    font-size: 13px;
+    font-size: clamp(10px, calc(1vw + 6px), 13px);
     line-height: 1.6;
-    max-width: 210px;
     margin-top: 9px;
-    text-wrap: balance;
+    white-space: nowrap;
 }
 
 .experience p {
@@ -115,7 +115,7 @@ main.aboutMain > .contact:last-child {
     font-size: 13px;
     color: #9fafaa;
     line-height: 1.7;
-    text-wrap: balance;
+    white-space: pre-line;
 }
 
 .storyGrid {
@@ -150,18 +150,20 @@ main.aboutMain > .contact:last-child {
     margin-top: 20px;
 }
 
-@media (max-width: 800px) {
-    .introGrid,
-    .storyGrid {
-        grid-template-columns: 1fr;
-    }
-
+@media (max-width: 960px) {
     .introGrid {
+        grid-template-columns: 1fr;
         gap: 38px;
     }
 
     .experience {
         justify-self: center;
+    }
+}
+
+@media (max-width: 800px) {
+    .storyGrid {
+        grid-template-columns: 1fr;
     }
 }
 

@@ -478,6 +478,13 @@ test('About page is narrated by Iron Bro about his creator and keeps genuine eng
     assert.match(aboutContent.introduction[0], /I'm Iron Bro/);
     assert.match(aboutContent.introduction[0], /He built me/);
     assert.match(aboutContent.experience.value, /20 years/);
+    assert.equal(aboutContent.experience.eyebrow, 'HUMAN UNIT / LEGACY HARDWARE');
+    assert.equal(aboutContent.experience.label, 'of software engineering. Still carbon-based.');
+    assert.deepEqual(aboutContent.experience.focus.split('\n'), [
+        'Runs on calories.',
+        'Spends AI tokens.',
+        'Remains suspiciously enthusiastic.',
+    ]);
     assert.ok(aboutContent.introduction.some((paragraph) => paragraph.includes('AI')));
     assert.ok(aboutContent.project.paragraphs.some((paragraph) => paragraph.includes('engineering signals')));
     assert.match(aboutContent.project.paragraphs[2], /final call to the human/);
