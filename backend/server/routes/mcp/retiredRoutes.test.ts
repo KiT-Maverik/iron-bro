@@ -15,7 +15,8 @@ test('retired issuance and completion HTTP routes are not registered even with a
         '/api/mcp/reviews/complete',
     ];
     for (const path of obsolete) {
-        const response = await supertest(app).post(path)
+        const response = await supertest(app)
+            .post(path)
             .set('x-ironbro-internal-key', process.env.IRON_BRO_INTERNAL_API_KEY!)
             .set('x-ironbro-user-id', '11111111-1111-4111-8111-111111111111')
             .send({});
