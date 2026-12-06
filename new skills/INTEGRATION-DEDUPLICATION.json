@@ -1085,6 +1085,42 @@
     [
       "bug-fix-patches-symptom-without-locating-fault-origin",
       "unreproduced-regression-fix"
+    ],
+    [
+      "side-effecting-agent-tools-are-not-retry-safe",
+      "consumer-replays-non-idempotent-side-effects"
+    ],
+    [
+      "side-effecting-agent-tools-are-not-retry-safe",
+      "non-atomic-idempotency-key-claim"
+    ],
+    [
+      "critical-images-oversized-for-display",
+      "large-above-fold-images-without-layout-reservation"
+    ],
+    [
+      "large-above-fold-images-without-layout-reservation",
+      "asynchronous-content-inserts-cause-layout-jumps"
+    ],
+    [
+      "keyboard-focus-obscured-by-sticky-ui",
+      "persistent-bars-cover-scrollable-actions"
+    ],
+    [
+      "interactive-controls-without-accessible-names",
+      "form-purpose-visible-only-as-placeholder"
+    ],
+    [
+      "inconsistent-domain-vocabulary",
+      "overloaded-domain-terminology"
+    ],
+    [
+      "leaky-module-boundary",
+      "unenforced-package-boundaries"
+    ],
+    [
+      "agent-queue-retry-exhaustion-loses-required-work",
+      "transient-event-failure-is-acknowledged"
     ]
   ],
   "liveDatabaseChecked": false,
@@ -1121,5 +1157,168 @@
       "supabase": 33
     },
     "latestReason": "PR #194 removed three semantically redundant Matt Pocock candidates after comparing full source-corpus records and enriching established canonicals."
-  }
+  },
+  "intentionallyDistinctEvidence": [
+    {
+      "firstSlug": "overbroad-skill-trigger-routes-unrelated-tasks",
+      "secondSlug": "weak-skill-invocation-trigger",
+      "decision": "KEEP_DISTINCT_IN_GIT_CORPUS",
+      "reason": "Overbroad discovery causes false-positive skill activation for unrelated requests; weak trigger descriptions cause missed activation for valid requests. Different negative/positive routing tests and remedies.",
+      "sourceMaterialComparison": "Candidate problem/inspection text compared; current Git candidates only",
+      "dbComparison": "NOT_RUN"
+    },
+    {
+      "firstSlug": "browser-agent-acts-on-stale-element-snapshot",
+      "secondSlug": "browser-test-selectors-invented-without-rendered-state-check",
+      "decision": "KEEP_DISTINCT_IN_GIT_CORPUS",
+      "reason": "A once-correct ephemeral snapshot reference is reused after DOM change versus a locator guessed or used without ever establishing correspondence to the rendered target. A test can exhibit either defect without the other.",
+      "sourceMaterialComparison": "Candidate problem/inspection text compared; current Git candidates only",
+      "dbComparison": "NOT_RUN"
+    },
+    {
+      "firstSlug": "critical-images-oversized-for-display",
+      "secondSlug": "full-resolution-images-downloaded-for-small-list-cells",
+      "decision": "KEEP_DISTINCT_IN_GIT_CORPUS",
+      "reason": "Web above-fold transfer/decoding with LCP impact differs from mobile React Native feed cell overfetch, multiplied decoded image memory and scroll jank. The web case was specifically narrowed to exclude missing layout reservation.",
+      "sourceMaterialComparison": "Candidate problem/inspection text compared; current Git candidates only",
+      "dbComparison": "NOT_RUN"
+    },
+    {
+      "firstSlug": "unbounded-list-endpoint",
+      "secondSlug": "mcp-collection-tool-has-no-bounded-continuation",
+      "decision": "KEEP_DISTINCT_IN_GIT_CORPUS",
+      "reason": "A general API/ORM materializes unbounded data in request memory; an MCP tool may already cap pages but omit a reliable cursor/continuation so agents cannot traverse all records.",
+      "sourceMaterialComparison": "Candidate problem/inspection text compared; current Git candidates only",
+      "dbComparison": "NOT_RUN"
+    },
+    {
+      "firstSlug": "ci-quality-gates-silenced-by-test-skips",
+      "secondSlug": "missing-automated-quality-guardrails",
+      "decision": "KEEP_DISTINCT_IN_GIT_CORPUS",
+      "reason": "A currently failing gate is disabled/softened without justification versus a required deterministic gate never wired into executable checks. Different evidence and operational failure.",
+      "sourceMaterialComparison": "Candidate problem/inspection text compared; current Git candidates only",
+      "dbComparison": "NOT_RUN"
+    },
+    {
+      "firstSlug": "privileged-ai-agent-reviews-untrusted-pr-head",
+      "secondSlug": "agent-executes-instructions-from-untrusted-observations",
+      "decision": "KEEP_DISTINCT_IN_GIT_CORPUS",
+      "reason": "The first is the privileged CI/PR-head trust boundary with execution credentials and fork-controlled code; the latter is a broader model prompt-injection trust transition when arbitrary lower-trust observations are promoted to instructions. Distinct specific threat surfaces.",
+      "sourceMaterialComparison": "Candidate problem/inspection text compared; current Git candidates only",
+      "dbComparison": "NOT_RUN"
+    },
+    {
+      "firstSlug": "security-fix-tested-only-against-original-payload",
+      "secondSlug": "unreproduced-regression-fix",
+      "decision": "KEEP_DISTINCT_IN_GIT_CORPUS",
+      "reason": "One known malicious payload is blocked without variants of its exploit class; a bug-fix lacks a reliable reproduction of the original failure. A security test may reproduce original payload and still miss variants.",
+      "sourceMaterialComparison": "Candidate problem/inspection text compared; current Git candidates only",
+      "dbComparison": "NOT_RUN"
+    },
+    {
+      "firstSlug": "ai-output-passed-to-shell-evaluation",
+      "secondSlug": "mcp-tool-forwards-unvalidated-external-arguments",
+      "decision": "KEEP_DISTINCT_IN_GIT_CORPUS",
+      "reason": "Model-generated text reaches a shell evaluation sink versus MCP privileged APIs consuming unvalidated paths/URLs/identifiers. The shell-specific dangerous sink and MCP authorization/input boundary are independently testable.",
+      "sourceMaterialComparison": "Candidate problem/inspection text compared; current Git candidates only",
+      "dbComparison": "NOT_RUN"
+    },
+    {
+      "firstSlug": "agent-completion-claims-lack-current-verification-evidence",
+      "secondSlug": "vague-agent-completion-criteria",
+      "decision": "KEEP_DISTINCT_IN_GIT_CORPUS",
+      "reason": "A completion claim cites stale or absent evidence even when criteria might be precise; a workflow has no observable criteria to establish when it can stop, even if current checks ran.",
+      "sourceMaterialComparison": "Candidate problem/inspection text compared; current Git candidates only",
+      "dbComparison": "NOT_RUN"
+    },
+    {
+      "firstSlug": "test-scope-mismatch-conceals-regressions-outside-target-file",
+      "secondSlug": "agent-completion-claims-lack-current-verification-evidence",
+      "decision": "KEEP_DISTINCT_IN_GIT_CORPUS",
+      "reason": "Targeted tests run successfully but omit affected integration scope versus an agent claims verification without fresh evidence from the current revision. Fresh but insufficient tests and stale but broad tests are distinct.",
+      "sourceMaterialComparison": "Candidate problem/inspection text compared; current Git candidates only",
+      "dbComparison": "NOT_RUN"
+    },
+    {
+      "firstSlug": "bug-fix-patches-symptom-without-locating-fault-origin",
+      "secondSlug": "unreproduced-regression-fix",
+      "decision": "KEEP_DISTINCT_IN_GIT_CORPUS",
+      "reason": "A patch treats downstream symptoms while leaving upstream root cause versus absence of a test that reproduces the original defect; either problem can occur with or without the other.",
+      "sourceMaterialComparison": "Candidate problem/inspection text compared; current Git candidates only",
+      "dbComparison": "NOT_RUN"
+    },
+    {
+      "firstSlug": "side-effecting-agent-tools-are-not-retry-safe",
+      "secondSlug": "consumer-replays-non-idempotent-side-effects",
+      "decision": "KEEP_DISTINCT_IN_GIT_CORPUS",
+      "reason": "An agent-exposed write RPC handles uncertain host retry and intent identity; an at-least-once queue or durable workflow replays an external committed operation after redelivery. Same general reliability principle but different independently testable execution/acknowledgement mechanisms and controls.",
+      "sourceMaterialComparison": "Candidate problem/inspection text compared; current Git candidates only",
+      "dbComparison": "NOT_RUN"
+    },
+    {
+      "firstSlug": "side-effecting-agent-tools-are-not-retry-safe",
+      "secondSlug": "non-atomic-idempotency-key-claim",
+      "decision": "KEEP_DISTINCT_IN_GIT_CORPUS",
+      "reason": "A tool protocol/caller lacks safe retry/reconciliation behavior; an application transaction incorrectly assumes a read-before-write reserves uniqueness under concurrent claims. Atomicity is one possible implementation constraint but not the same complete failure mode.",
+      "sourceMaterialComparison": "Candidate problem/inspection text compared; current Git candidates only",
+      "dbComparison": "NOT_RUN"
+    },
+    {
+      "firstSlug": "critical-images-oversized-for-display",
+      "secondSlug": "large-above-fold-images-without-layout-reservation",
+      "decision": "KEEP_DISTINCT_IN_GIT_CORPUS",
+      "reason": "Image transfer/decoding exceeds rendered need and affects loading time, versus geometry not reserved before image bytes arrive and causes layout movement. Both can occur independently.",
+      "sourceMaterialComparison": "Candidate problem/inspection text compared; current Git candidates only",
+      "dbComparison": "NOT_RUN"
+    },
+    {
+      "firstSlug": "large-above-fold-images-without-layout-reservation",
+      "secondSlug": "asynchronous-content-inserts-cause-layout-jumps",
+      "decision": "KEEP_DISTINCT_IN_GIT_CORPUS",
+      "reason": "Image-specific layout reservation is a particular source of shifts, but the generic signal covers embeds, dynamic sections, font swaps, and third-party slots; retained separately pending assessment of broader category versus specialized image inspection.",
+      "sourceMaterialComparison": "Candidate problem/inspection text compared; current Git candidates only",
+      "dbComparison": "NOT_RUN"
+    },
+    {
+      "firstSlug": "keyboard-focus-obscured-by-sticky-ui",
+      "secondSlug": "persistent-bars-cover-scrollable-actions",
+      "decision": "KEEP_DISTINCT_IN_GIT_CORPUS",
+      "reason": "Keyboard-focused element can be visually occluded by sticky chrome despite scrolling versus fixed bars physically cover end-of-content/action reachability even with mouse/touch. Different test contexts.",
+      "sourceMaterialComparison": "Candidate problem/inspection text compared; current Git candidates only",
+      "dbComparison": "NOT_RUN"
+    },
+    {
+      "firstSlug": "interactive-controls-without-accessible-names",
+      "secondSlug": "form-purpose-visible-only-as-placeholder",
+      "decision": "KEEP_DISTINCT_IN_GIT_CORPUS",
+      "reason": "A control's programmatic accessible name is missing or unstable, whereas a placeholder-only field can have a programmatic name yet lose persistent visible labeling and autofill context. Both require separate accessibility checks.",
+      "sourceMaterialComparison": "Candidate problem/inspection text compared; current Git candidates only",
+      "dbComparison": "NOT_RUN"
+    },
+    {
+      "firstSlug": "inconsistent-domain-vocabulary",
+      "secondSlug": "overloaded-domain-terminology",
+      "decision": "KEEP_DISTINCT_IN_GIT_CORPUS",
+      "reason": "Many different names referring to one domain concept versus one shared word ambiguously naming multiple distinct concepts; inverse mappings.",
+      "sourceMaterialComparison": "Candidate problem/inspection text compared; current Git candidates only",
+      "dbComparison": "NOT_RUN"
+    },
+    {
+      "firstSlug": "leaky-module-boundary",
+      "secondSlug": "unenforced-package-boundaries",
+      "decision": "KEEP_DISTINCT_IN_GIT_CORPUS",
+      "reason": "Observed reliance on private implementation state/deep imports versus a missing executable enforcement of declared package rules; a project may have enforcement gaps without a documented breach and vice versa.",
+      "sourceMaterialComparison": "Candidate problem/inspection text compared; current Git candidates only",
+      "dbComparison": "NOT_RUN"
+    },
+    {
+      "firstSlug": "agent-queue-retry-exhaustion-loses-required-work",
+      "secondSlug": "transient-event-failure-is-acknowledged",
+      "decision": "KEEP_DISTINCT_IN_GIT_CORPUS",
+      "reason": "A required work item becomes unrecoverable only after legitimate bounded retry exhaustion, versus a consumer incorrectly acknowledges a retryable failure as success before permitted retry. Different failure boundary.",
+      "sourceMaterialComparison": "Candidate problem/inspection text compared; current Git candidates only",
+      "dbComparison": "NOT_RUN"
+    }
+  ],
+  "lastAuditNote": "PR #194 recorded 3 additional confirmed in-source aliases and 20 explanatory distinct-mechanism comparisons; previous dedup ledger remains the only global alias map, not a PostgreSQL uniqueness claim."
 }
