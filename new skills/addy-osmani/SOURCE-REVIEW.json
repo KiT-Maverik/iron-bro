@@ -7,11 +7,11 @@
   "analysisSnapshotSha": "57d90c8b288b6d87787e6451f24af6e095ef4488",
   "analysisDate": "2026-12-06",
   "sourceCommitDate": "2026-12-03T05:46:18Z",
-  "stage": "candidates-prepared-awaiting-integration-review",
+  "stage": "reviewed-for-integration-with-provisional-db-curator-handoff",
   "skillsInspected": 26,
   "candidateCount": 24,
-  "editorialReview": "reviewed against canonical Studio SR-001–SR-014, including all 24 standalone investigation records",
-  "crossSourceDeduplication": "Compared against all 118 candidate signals in latest integration parent (46 Matt Pocock, 18 Anthropic, 14 OpenAI, 40 Vercel); live PostgreSQL review delegated to local DB Curator agent.",
+  "editorialReview": "Source compliance review completed for 24 candidates; 118 source-candidate comparisons and 19 potential overlapping candidates documented. Live canonical PostgreSQL review delegated.",
+  "crossSourceDeduplication": "118 candidate slugs and summaries compared; selected comparable full problem/detection records reviewed; canonical DB matching delegated.",
   "sourceTree": {
     "entries": 441,
     "truncated": false
@@ -36,7 +36,10 @@
     "uniquePinnedPublicationUrls": true,
     "publicationSlugReferences": "checked structurally",
     "typescriptCompiler": "not-run-no-local-checkout",
-    "zodRuntimeSchema": "not-run-no-local-checkout"
+    "zodRuntimeSchema": "not-run-no-local-checkout",
+    "canonicalRecommendationsOnAllCandidates": true,
+    "provisionalJsonStructuralChecks": "passed (24 signals + 18 publications + 42 links = 84 files)",
+    "runtimeZod": "not-run-no-workspace-dependencies"
   },
   "notes": "Source-staging only; no catalog dedup, source registry updates, live database import or global migrations. Human/integration reviewer still required.",
   "analysisTimestampUtc": "2026-12-06T13:56:43.739Z",
@@ -56,5 +59,6 @@
     "operatorRoot": "tools/db-curator/handoffs/addy-osmani/"
   },
   "observedHeadAtCompletionSha": "57d90c8b288b6d87787e6451f24af6e095ef4488",
-  "observedHeadAtCompletionAt": "2026-12-06"
+  "observedHeadAtCompletionAt": "2026-12-06",
+  "databaseImport": "not performed"
 }

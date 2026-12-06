@@ -56,9 +56,9 @@ Branch naming, preferred commit size, code line-count thresholds, generic 'write
 - The 24 candidate files were locally constructed and structurally checked for all mandatory editorial fields, category and areas, all six technology facet arrays, source `ai`, reporter `null`, provenance commit and publication slug resolution; 24 unique candidate slugs, 18 unique source publication URLs.
 - Each standalone candidate was reviewed against the following questions: where to look, when applicable, how to verify a real failure, what makes it a false positive, why inaction matters, how to fix and verify it. The table records its primary concrete investigation. An integration reviewer should still independently inspect the text and original source before acceptance.
 - **TypeScript compiler, actual Zod parse, full build and tests:** not executed in this session. GitHub connector provides contents and writes but no checked-out project/dependency runtime. Structural checks are not equivalent to `tsc` or a Zod parse. Integration should run `npm run catalog:check-types` and applicable source/publication integrity checks before merging.
-- **Cross-source and published-catalog duplicate review was intentionally NOT performed** in this parallel source PR. Integration reviewer must decide NEW, DUPLICATE, ENRICH, REJECT or HOLD for each candidate, reconcile source metadata and merge only after that process.
+- **Initial extraction did not run cross-source deduplication.** The integration reviewer subsequently compared all 24 with the 118 existing source candidates and documented graded matches in the DB Curator handoff. Live PostgreSQL matching is assigned to a separate agent. The source PR can be integrated without database writes under the owner's current workflow.
 
-**Editorial status:** prepared for integration review, not approved and not imported.
+**Editorial status:** integration source review completed; all 24 candidates remain provisional awaiting separate canonical PostgreSQL deduplication. No database imports.
 
 ## Editorial integration addendum (2026-12-06)
 
