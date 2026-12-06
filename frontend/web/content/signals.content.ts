@@ -27,8 +27,8 @@ export const signalsPageContent = {
         catalog: 'Signal Catalog',
         sourceLabels: { human: 'Human', ai: 'AI' },
         loading: 'Loading signal…',
-        error: "This signal couldn't be loaded.",
-        notFound: "We couldn't find this published signal.",
+        error: "This signal couldn't be loaded",
+        notFound: "We couldn't find this published signal",
         retry: 'Retry request',
         fields: {
             description: 'Description',

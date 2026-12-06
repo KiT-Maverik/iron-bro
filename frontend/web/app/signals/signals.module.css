@@ -1009,13 +1009,10 @@
     }
 }
 
-/* Signal detail: content-first layout and inline code identity. */
+/* Signal detail: content-first layout. */
 .detailHeader {
     max-width: none;
     margin-bottom: 32px;
-}
-.detailCode {
-    color: #c2fa89;
 }
 .signalTabContent {
     margin-top: 32px;
@@ -1083,6 +1080,10 @@
     text-transform: uppercase;
     letter-spacing: 0.09em;
     margin: 0 0 10px;
+}
+/* Center only the Books and Articles subgroup headings. */
+.publicationGroup > h3 {
+    text-align: center;
 }
 .reporterLink {
     font-size: 12px;

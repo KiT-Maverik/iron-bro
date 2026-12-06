@@ -10,7 +10,7 @@ export const hallOfFameContent = {
     hero: {
         eyebrow: 'IRON BRO / COMMUNITY',
         title: 'Hall of',
-        highlight: 'Fame.',
+        highlight: 'Fame',
         lead: 'The pseudonyms behind the signals.',
         description:
             'Discover contributors who chose to share their work. Rankings reflect published signals, not submissions or review reports.',
@@ -38,8 +38,8 @@ export const hallOfFameContent = {
         signalsTitle: 'Signals contributed',
         signalsSubtitle: 'Published engineering review signals attributed to this contributor.',
         loading: 'Loading reporter profile…',
-        notFound: 'This public reporter profile is unavailable.',
-        error: 'Could not load this reporter profile.',
+        notFound: 'This public reporter profile is unavailable',
+        error: 'Could not load this reporter profile',
         empty: 'No published signals found on this page.',
         retry: 'Try again',
         privacy:

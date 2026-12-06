@@ -9,7 +9,12 @@ import { categoryLabel, areaLabel } from '../signals/_utils/categoryLabel';
 import { FiltersCard, type FilterFieldConfig } from '../signals/_components/FiltersCard';
 import type { FilterOption } from '../signals/_components/FilterSelect';
 import { SortCard } from '../signals/_components/SortCard';
-import { SidebarCard, SidebarCardDivider, SidebarCardHeading } from '../_components/SidebarCard';
+import {
+    SidebarCard,
+    SidebarCardDivider,
+    SidebarCardFilterOption,
+    SidebarCardHeading,
+} from '../_components/SidebarCard';
 import {
     SIGNAL_SET_TYPES,
     type SignalSetType,
@@ -59,7 +64,7 @@ export function SignalSetsDirectory({
 }) {
     const router = useRouter();
     const [isSortApplying, startSortTransition] = useTransition();
-    const [selectedType, setSelectedType] = useState<SignalSetType | null>(filters.type ?? null);
+    const selectedType = filters.type ?? null;
     const [selectedSortBy, setSelectedSortBy] = useState<SignalSetSortBy>(filters.sortBy ?? 'weight');
     const [selectedSortOrder, setSelectedSortOrder] = useState<SignalSetSortOrder>(filters.sortOrder ?? 'desc');
     const hasSortChanges =
@@ -150,32 +155,13 @@ export function SignalSetsDirectory({
                         {SIGNAL_SET_TYPES.map((option) => {
                             const selected = selectedType === option.value;
                             return (
-                                <button
+                                <SidebarCardFilterOption
                                     key={option.value}
-                                    type="button"
-                                    className={setStyles.typeOption}
-                                    aria-pressed={selected}
-                                    onClick={() => {
-                                        const next = selected ? null : option.value;
-                                        setSelectedType(next);
-                                        navigate(next, appliedFacets);
-                                    }}
+                                    active={selected}
+                                    onClick={() => navigate(selected ? null : option.value, appliedFacets)}
                                 >
-                                    <span>{option.label}</span>
-                                    {selected && (
-                                        <span className={setStyles.deselectIcon} aria-hidden="true">
-                                            <svg viewBox="0 0 24 24" focusable="false">
-                                                <path
-                                                    d="M18 6 6 18M6 6l12 12"
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    strokeLinecap="round"
-                                                    strokeWidth="2"
-                                                />
-                                            </svg>
-                                        </span>
-                                    )}
-                                </button>
+                                    {option.label}
+                                </SidebarCardFilterOption>
                             );
                         })}
                     </div>

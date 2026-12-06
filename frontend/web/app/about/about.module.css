@@ -12,18 +12,6 @@ main.aboutMain > .contact:last-child {
     background: radial-gradient(ellipse at 80% 10%, rgba(72, 116, 72, 0.15), transparent 55%), #090e12;
 }
 
-.kickerText::after {
-    content: '_';
-    margin-left: 0.3em;
-    animation: blink-cursor 1.1s steps(1, end) infinite;
-}
-
-@keyframes blink-cursor {
-    50% {
-        opacity: 0;
-    }
-}
-
 .heading {
     font-size: clamp(24px, 5vw, 72px);
     line-height: 1.06;
