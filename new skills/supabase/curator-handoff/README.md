@@ -1,0 +1,7 @@
+# Supabase — reviewed DB Curator handoff
+
+Pinned original source: [supabase/agent-skills@c9be0e931b7930f7d02126d04774d904c381e7d7](https://github.com/supabase/agent-skills/tree/c9be0e931b7930f7d02126d04774d904c381e7d7). Two primary skills and 31 PostgreSQL rule references examined; repository MIT. Of **41** extracted hypotheses, **33 NEW**, **2 DUPLICATE**, **6 ENRICH** (including a consolidated internal stale-JWT canonical). Eight redundant TS candidate files removed, plus one misnamed primary-key candidate renamed to `random-primary-keys-degrade-write-heavy-index-locality`.
+
+Reviewed source-local JSON staging consists of **75 operations**: 33 signal inserts, 2 pinned publication inserts, 40 signal–publication relation inserts. Existing canonical Sentry, Addy Osmani and Cloudflare TS seeds and their already tracked pending inserts are updated, not duplicated. `supabase-agent-skills` and `company-supabase` remain unapproved set proposals for 38 canonical membership targets; no unregistered set or membership insert is staged.
+
+No PostgreSQL inspection or write, migration, local MCP pending queue copy, preview or apply was performed. The local DB Curator must independently reconcile live catalog duplicates and source records before any operations are applied. TypeScript compile and runtime Zod validation need a checked-out monorepo with installed dependencies; this GitHub review performed static checks only.

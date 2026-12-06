@@ -12,7 +12,7 @@ const candidate = {
   "problem": "When multiple contracts are active for one customer, unfiltered usage can be eligible for rating under more than one contract. The filter's group_key and group_values must correspond to the event/metric attributes used to separate workloads or agreements.",
   "consequences": "Identical usage may be charged on multiple invoices or contracts, causing billing disputes and inflated revenue recognition.",
   "detection": "Find customers with concurrent contract periods, inspect each contract's usage_filter, and trace the billable metric's defined group keys or SQL properties to emitted usage events. Compare a representative event against each active contract's filter and inspect rated invoice lines. Do not infer duplication from simultaneous contracts alone; verify actual overlapping eligibility.",
-  "remediation": "Design a stable contract-routing attribute in the metering pipeline, configure mutually appropriate usage_filter predicates on contracts, and validate the field exists on all relevant events. Test overlapping contract periods with events that belong to each contract and confirm exactly the intended contract rates each event.",
+  "recommendations": "Design a stable contract-routing attribute in the metering pipeline, configure mutually appropriate usage_filter predicates on contracts, and validate the field exists on all relevant events. Test overlapping contract periods with events that belong to each contract and confirm exactly the intended contract rates each event.",
   "exceptions": "Only one active contract or deliberately disjoint products/usage definitions may make an extra filter unnecessary. Shared commitment designs can intentionally aggregate usage; verify the commercial arrangement before changing allocation.",
   "source": "ai",
   "architectureStyles": [],
@@ -34,7 +34,7 @@ export const provenance = {
   "sourcePaths": [
     "skills/metronome/SKILL.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "integration-reviewed"
 } as const;
 
 export default candidate;

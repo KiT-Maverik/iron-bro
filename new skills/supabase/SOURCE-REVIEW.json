@@ -1,0 +1,60 @@
+{
+  "repository": "supabase/agent-skills",
+  "url": "https://github.com/supabase/agent-skills",
+  "defaultBranch": "main",
+  "observedHeadSha": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+  "analysisDate": "2026-12-06",
+  "upstreamCommitDate": "2026-10-02T12:34:48Z",
+  "stage": "integration-reviewed-source-handoff-prepared",
+  "skillsInspected": 2,
+  "postgresReferenceRulesInspected": 31,
+  "auxiliarySkillFilesInspected": 7,
+  "rootContextFilesInspected": 3,
+  "upstreamTreeEntries": 74,
+  "upstreamBlobs": 61,
+  "candidateCount": 33,
+  "supportingPublicationCount": 2,
+  "license": {
+    "repository": "MIT",
+    "postgresSkillDeclared": "MIT",
+    "perFileOverridesFound": false,
+    "linkedExternalDocsNotReviewedForLicense": true
+  },
+  "coverageStatus": "all-two-skill-manifests-and-31-postgres-rule-references-reviewed",
+  "editorialReview": "completed-for-all-41-extracted-hypotheses",
+  "crossSourceDeduplication": "completed-against-integrated-GitHub-corpus",
+  "validation": {
+    "structuralFieldCheck": "passed-static-current-33-candidates-and-75-pending-JSON",
+    "slugFormatAndUniqueness": "passed",
+    "allFacetsAndArchitectureStylesPresent": "passed",
+    "emptyOrCrossCuttingAreas": "passed",
+    "reporterAndSource": "passed",
+    "provenanceCommitAndPathsPresent": "passed",
+    "summariesDistinctFromProblem": "passed",
+    "publicationReferences": "resolved-to-two-pinned-SKILL-documents",
+    "candidateRegistry": "33-active-candidates-with-complete-import-index",
+    "compiler": "not-run-no-local-monorepo-dependencies",
+    "runtimeZodSchema": "not-run-no-local-monorepo-checkout",
+    "githubActions": "no-check-runs-at-review-time-not-a-pass",
+    "typescript": "not-run-no-local-monorepo-checkout",
+    "runtimeSchema": "not-run-no-local-monorepo-dependencies"
+  },
+  "notes": "Content self-review: corrected boilerplate summaries; split compound money/time candidate into two independent problems; narrowed RLS UPDATE to source-supported scope. No child-source semantic dedup against published catalog. Typecheck/schema validation instructions added. Current integration review removed 8 redundant candidates, redirected publication associations and normalized recommendations. Comparison against integrated GitHub candidate files only, not PostgreSQL or other unmerged PRs. Source completion HEAD equals pinned analyzed SHA; two set proposals remain unregistered without staged memberships.",
+  "status": "reviewed-not-published-or-imported",
+  "originalCandidateCount": 41,
+  "completionHeadSha": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+  "completionHeadObservedAt": "2026-12-06",
+  "integrationDecisionCounts": {
+    "NEW": 33,
+    "DUPLICATE": 2,
+    "ENRICH": 6,
+    "REJECT": 0,
+    "HOLD": 0
+  },
+  "unregisteredSetProposals": [
+    "supabase-agent-skills",
+    "company-supabase"
+  ]
+}

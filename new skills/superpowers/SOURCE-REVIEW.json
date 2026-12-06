@@ -1,0 +1,146 @@
+{
+  "repository": "obra/superpowers",
+  "url": "https://github.com/obra/superpowers",
+  "defaultBranch": "main",
+  "observedHeadSha": "22f0b463e7a5e579904dd6211a520321035526f7",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": "22f0b463e7a5e579904dd6211a520321035526f7",
+  "analysisDate": "2026-12-06",
+  "stage": "source-review-complete-canonical-db-pending",
+  "editorialReview": "Seven source-unique candidate investigations remain; eight original source candidates merged into six canonical signals already in integration. No live PostgreSQL check.",
+  "crossSourceDeduplication": "Compared every original 15 Superpowers hypothesis with 155 prior known integration candidate mechanisms; eight same-problem duplicates removed and citations assigned to six retained signals.",
+  "snapshotFiles": 236,
+  "skillEntryFilesEnumerated": 15,
+  "skillsInspected": 15,
+  "additionalSkillFilesEnumerated": 65,
+  "supportingDocumentsInspected": 12,
+  "candidateCount": 7,
+  "publicationCount": 11,
+  "sourceCoverage": "SOURCE-COVERAGE.md",
+  "license": {
+    "spdx": "MIT",
+    "licensePath": "LICENSE",
+    "notes": "No separate license files in pinned tree; independent editorial interpretation, no upstream source copies."
+  },
+  "validation": {
+    "localStaticCheck": "PASS on 2026-12-06 at commit 44014135507eae35cd0b9d33ec8d645909b5ee48: fetched all 15 candidate TS objects plus 11 publication records and checked required fields, slug and filename identity, categories/areas, seven array fields, provenance paths against all 236 entries in the pinned source tree, publications resolve and refer to pinned original SKILL.md files, no duplicate slugs/URLs, ESM registry imports, no DB-owned fields. Zero violations. This is NOT an actual TypeScript compiler or Zod schema pass.",
+    "typescript": "not-run-no-local-repository-checkout",
+    "runtimeSchema": "not-run-no-local-repository-checkout",
+    "tests": "not-run-no-local-repository-checkout",
+    "ci": "pending: no check runs were observed for prior head; verify again for the final head"
+  },
+  "notes": "Draft candidate staging only. No code quality findings have been accepted or cross-source deduplicated.",
+  "editorialSelfAudit": {
+    "date": "2026-12-06",
+    "status": "author-review-complete-awaiting-independent-integration-review",
+    "revisions": [
+      "Separated handoff interface contract from plan acceptance-criteria problem",
+      "Removed irrelevant agent-workflows area from mocking signal",
+      "Changed broadly applicable root-cause signal areas to exclusive cross-cutting",
+      "Clarified bounded condition polling as false positive in timing signal",
+      "Added pinned reference evidence pointers for all 15 candidates in REVIEW.md"
+    ],
+    "independentAgentEvaluation": "not-run",
+    "crossSourceDeduplication": "not-started"
+  },
+  "originalExtractedCandidateCount": 15,
+  "status": "source-candidates-reviewed-for-integration-DB-pending",
+  "observedHeadAtCompletion": "22f0b463e7a5e579904dd6211a520321035526f7",
+  "headCheckedAtCompletion": "2026-12-06",
+  "integrationReview": {
+    "priorIntegrationCandidateCount": 155,
+    "originalSourceCandidates": 15,
+    "newSourceCandidates": 7,
+    "removedDuplicateCandidates": 8,
+    "distinctCanonicalTargets": 6,
+    "proposedCommunitySet": "superpowers-agent-engineering",
+    "canonicalRecommendationsKey": true,
+    "sourceDuplicateAliases": [
+      {
+        "oldSlug": "agent-skills-deployed-without-behavioral-validation",
+        "canonicalGroup": "anthropic",
+        "canonicalSlug": "agent-skill-changed-without-representative-execution-tests",
+        "publicationSlugs": [
+          "superpowers-skill-writing-skills"
+        ]
+      },
+      {
+        "oldSlug": "agent-task-handoff-omits-required-interface-contracts",
+        "canonicalGroup": "metapokok",
+        "canonicalSlug": "lossy-agent-handoff",
+        "publicationSlugs": [
+          "superpowers-skill-writing-plans",
+          "superpowers-skill-subagent-driven-development"
+        ]
+      },
+      {
+        "oldSlug": "agent-work-resumption-lacks-durable-task-checkpoints",
+        "canonicalGroup": "metapokok",
+        "canonicalSlug": "lossy-agent-handoff",
+        "publicationSlugs": [
+          "superpowers-skill-subagent-driven-development",
+          "superpowers-skill-executing-plans"
+        ]
+      },
+      {
+        "oldSlug": "implementation-plans-describe-steps-without-verifiable-results",
+        "canonicalGroup": "metapokok",
+        "canonicalSlug": "vague-agent-completion-criteria",
+        "publicationSlugs": [
+          "superpowers-skill-writing-plans"
+        ]
+      },
+      {
+        "oldSlug": "mocked-dependencies-hide-required-side-effects",
+        "canonicalGroup": "metapokok",
+        "canonicalSlug": "internal-collaborator-mocking",
+        "publicationSlugs": [
+          "superpowers-skill-test-driven-development"
+        ]
+      },
+      {
+        "oldSlug": "test-assertions-observe-mocks-instead-of-system-behavior",
+        "canonicalGroup": "metapokok",
+        "canonicalSlug": "internal-collaborator-mocking",
+        "publicationSlugs": [
+          "superpowers-skill-test-driven-development"
+        ]
+      },
+      {
+        "oldSlug": "test-expected-values-recomputed-from-production-logic",
+        "canonicalGroup": "metapokok",
+        "canonicalSlug": "non-independent-test-oracle",
+        "publicationSlugs": [
+          "superpowers-skill-test-driven-development"
+        ]
+      },
+      {
+        "oldSlug": "unsafe-fallback-path-propagates-to-mutating-command",
+        "canonicalGroup": "addy-osmani",
+        "canonicalSlug": "destructive-operation-uses-untrusted-target-path",
+        "publicationSlugs": [
+          "superpowers-skill-systematic-debugging"
+        ]
+      }
+    ],
+    "liveDatabaseQueried": false,
+    "activeMcpQueuePopulated": false,
+    "typeScriptExecuted": false,
+    "zodExecuted": false,
+    "sourceRelativeCandidates": 7,
+    "canonicalTargets": [
+      "agent-skill-changed-without-representative-execution-tests",
+      "lossy-agent-handoff",
+      "vague-agent-completion-criteria",
+      "internal-collaborator-mocking",
+      "non-independent-test-oracle",
+      "destructive-operation-uses-untrusted-target-path"
+    ],
+    "provisionalJsonOperationCount": 38,
+    "approvedOperations": 0,
+    "appliedOperations": 0,
+    "operatorManifest": "tools/db-curator/handoffs/superpowers/manifest.json",
+    "operatorInstructions": "tools/db-curator/handoffs/superpowers/README.md",
+    "dbCuratorHandoffStatus": "provisional-not-in-active-queue"
+  }
+}

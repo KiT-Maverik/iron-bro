@@ -12,7 +12,7 @@ const candidate = {
   "problem": "For destination and certain separate-charge flows, disputes and refunds debit the platform while the connected recipient may already have received funds. Transfer reversal is not universally automatic; assuming refund or dispute creation always recovers the recipient share leaves the platform exposed.",
   "consequences": "Without a recovery path, the platform may absorb both the returned customer amount and an unrecovered seller payout. Failed reversals can leave unresolved negative balances or inconsistent merchant statements.",
   "detection": "Inspect charge pattern, liability settings, refund/dispute handlers, reverse_transfer choices and transfer-reversal records. For a paid destination charge and a separate transfer, exercise a partial refund and a dispute; trace whether the platform actually recovers the intended amount, including failed reversal scenarios. Verify the contractual party that should bear each loss.",
-  "remediation": "Define loss-allocation policy, add explicit transfer reversal or seller-debt recovery for affected flows where permitted, and persist reconciliation states and retry/manual-review paths. Test refunds, disputes, insufficient connected balances and partial recovery; confirm the platform and merchant ledgers reconcile to Stripe.",
+  "recommendations": "Define loss-allocation policy, add explicit transfer reversal or seller-debt recovery for affected flows where permitted, and persist reconciliation states and retry/manual-review paths. Test refunds, disputes, insufficient connected balances and partial recovery; confirm the platform and merchant ledgers reconcile to Stripe.",
   "exceptions": "If the platform intentionally absorbs loss as merchant of record, or the transfer has not yet occurred, a reversal may be unnecessary. Do not reverse transfers automatically without checking legal and product rules.",
   "source": "ai",
   "architectureStyles": [],
@@ -34,7 +34,7 @@ export const provenance = {
   "sourcePaths": [
     "skills/connect-recommend/SKILL.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "integration-reviewed"
 } as const;
 
 export default candidate;

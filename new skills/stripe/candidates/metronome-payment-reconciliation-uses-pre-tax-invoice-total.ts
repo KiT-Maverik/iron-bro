@@ -12,7 +12,7 @@ const candidate = {
   "problem": "Metronome sends usage line items to Stripe, while Stripe may add tax during finalization and apply rounding differences. Metronome's computed total can therefore differ from the payment amount on the actual issued Stripe invoice even when both systems are behaving correctly.",
   "consequences": "Valid paid invoices can be incorrectly marked short-paid or overpaid, triggering false dunning, customer disputes or manual adjustment entries.",
   "detection": "Trace the sync process from Metronome invoice to finalized Stripe invoice, tax provider completion, payment event and reconciliation job. Find which total is used as the expected collected amount and check representative taxed and untaxed invoices and rounding scenarios.",
-  "remediation": "Use the finalized Stripe invoice amount and payment state as the settlement reconciliation source, recording Metronome's total only for upstream usage validation. Wait for tax calculation before finalization, store both invoice identifiers and document expected differences. Test taxed, zero-tax and fractional-rounding examples.",
+  "recommendations": "Use the finalized Stripe invoice amount and payment state as the settlement reconciliation source, recording Metronome's total only for upstream usage validation. Wait for tax calculation before finalization, store both invoice identifiers and document expected differences. Test taxed, zero-tax and fractional-rounding examples.",
   "exceptions": "If Stripe is not the invoicing/collection provider, reconcile against the actual billing provider's final receivable. A pre-tax comparison remains useful for verifying usage line items, but not for asserting cash settlement.",
   "source": "ai",
   "architectureStyles": [],
@@ -34,7 +34,7 @@ export const provenance = {
   "sourcePaths": [
     "skills/metronome/SKILL.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "integration-reviewed"
 } as const;
 
 export default candidate;

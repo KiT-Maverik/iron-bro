@@ -12,7 +12,7 @@ const candidate = {
   "problem": "Stripe's pending line-item state is mutable during invoice construction. Concurrent sync jobs for the same customer can race when associating new line items with invoices, even though invoices for different customers can be processed independently.",
   "consequences": "Line items may be attributed to the wrong invoice, duplicated or missed, leading to incorrect billing totals and hard-to-reproduce reconciliation failures.",
   "detection": "Inspect queue partitioning, concurrency limits, retry scheduling and the sequence that creates Stripe invoice items and finalizes invoices. Correlate logs by Stripe customer ID; run two simultaneous invoice sync jobs for one customer in a sandbox and verify per-invoice line items and totals.",
-  "remediation": "Serialize invoice sync work by Stripe customer ID using a durable queue partition, transaction-safe lock or equivalent single-flight mechanism. Keep idempotent invoice/job identifiers and recover safely after worker crashes. Test parallel invoices for one customer and independent customers to confirm correctness without globally serializing billing.",
+  "recommendations": "Serialize invoice sync work by Stripe customer ID using a durable queue partition, transaction-safe lock or equivalent single-flight mechanism. Keep idempotent invoice/job identifiers and recover safely after worker crashes. Test parallel invoices for one customer and independent customers to confirm correctness without globally serializing billing.",
   "exceptions": "Sequential processing is not needed for unrelated customers or integrations that do not use shared pending invoice items.",
   "source": "ai",
   "architectureStyles": [],
@@ -34,7 +34,7 @@ export const provenance = {
   "sourcePaths": [
     "skills/metronome/SKILL.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "integration-reviewed"
 } as const;
 
 export default candidate;

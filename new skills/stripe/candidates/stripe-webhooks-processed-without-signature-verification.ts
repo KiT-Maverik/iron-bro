@@ -12,7 +12,7 @@ const candidate = {
   "problem": "Event type and JSON fields are client-controlled until the Stripe signature is verified against the raw HTTP body with the correct endpoint signing secret. A public endpoint may accept a fabricated payment_succeeded or customer update event if it trusts the body or request headers without verification.",
   "consequences": "An attacker may forge entitlement grants, ledger changes, or downstream jobs. Even when separate authorization checks limit the harm, fake events can trigger cost and inconsistent state.",
   "detection": "Find publicly reachable Stripe webhook handlers and the first business-state write or queued side effect. Trace whether signature verification using the raw body, Stripe-Signature header, and endpoint-specific signing secret occurs before any processing. Test a valid signed fixture, an altered body, a missing or invalid signature, and a different endpoint secret; verify only authenticated events are accepted.",
-  "remediation": "Use the official Stripe SDK webhook event construction/verification on unmodified request bytes before deserialization-driven actions. Store signing secrets outside source control, configure separate test/live endpoint secrets, reject failed verification and add regression tests for tampered payloads and correct delivery.",
+  "recommendations": "Use the official Stripe SDK webhook event construction/verification on unmodified request bytes before deserialization-driven actions. Store signing secrets outside source control, configure separate test/live endpoint secrets, reject failed verification and add regression tests for tampered payloads and correct delivery.",
   "exceptions": "An endpoint that cannot change state and only records untrusted samples is lower risk, but must still be identified as unauthenticated. Stripe CLI forwarding uses its own test signing secret rather than the production endpoint secret.",
   "architectureStyles": [
     "event-driven"
@@ -40,7 +40,7 @@ export const provenance = {
     "skills/stripe-apps/SKILL.md",
     "skills/stripe-apps/references/webhooks.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "integration-reviewed"
 } as const;
 
 export default candidate;

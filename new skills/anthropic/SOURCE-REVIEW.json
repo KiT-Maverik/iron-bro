@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "repository": "anthropics/skills",
+  "url": "https://github.com/anthropics/skills",
+  "defaultBranch": "main",
+  "observedHeadSha": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+  "analysisDate": "2026-12-06",
+  "stage": "candidate-extraction-completed",
+  "editorialReview": "Source-level dedup complete: 18 original extraction proposals -> 17 unique local candidates, plus 1 source contributions merged into earlier canonical files. Live PostgreSQL review delegated.",
+  "crossSourceDeduplication": "Matt Pocock parent candidates and repository historical API-001 checked; live database dedup delegated to local agent",
+  "sourceInventory": {
+    "treeEntries": 566,
+    "skillFiles": 20,
+    "skillsInspected": 20,
+    "adjacentLicenseFiles": 18,
+    "perSkillApache2Licenses": 18,
+    "skillsWithoutAdjacentLicense": [
+      "skills/doc-coauthoring/SKILL.md",
+      "template/SKILL.md"
+    ],
+    "relevantReferenceFilesReviewed": 17
+  },
+  "candidateCount": 17,
+  "publicationCount": 11,
+  "sourceScope": "SKILL.md inventory complete; supporting references selected by relevance, no claim of exhaustive binary/code-resource review",
+  "validation": {
+    "uniqueCandidateSlugs": true,
+    "uniquePublicationUrls": true,
+    "publicationReferencesResolved": true,
+    "fullTypeScriptBuild": "not-run-remote-github-workspace-no-dependency-installation",
+    "recommendationsKeyMigratedOnAllCandidates": true,
+    "canonicalDatabaseDeduplication": "blocked-local-db-curator-not-connected",
+    "schemaRuntimeValidation": "not-run-no-working-checkout-or-dependencies"
+  },
+  "notes": "18 candidates extracted and source/parent-reviewed. 83 provisional JSON operations staged outside real MCP pending queue; none approved or applied to PostgreSQL. DB canonical deduplication delegated to another local agent. Per-document license caveats preserved.",
+  "analysisCompletedAtUtc": "2026-12-06T13:53:18Z",
+  "complianceAudit": {
+    "date": "2026-12-06",
+    "authoringSkill": "studio/skills/writing-signal/SKILL.md",
+    "sourceEvidenceMatrixEntries": 18,
+    "invalidSetTypeFixed": true,
+    "referencePublicationCoverageRepaired": true,
+    "sourceSpecificTechnologyFacetsReviewed": true,
+    "fullIndependentAgentExecution": "not-run",
+    "catalogDeduplication": "pending-integration"
+  },
+  "integrationReview": {
+    "date": "2026-12-06",
+    "parentPr": 160,
+    "childPr": 162,
+    "decisionCounts": {
+      "NEW": 0,
+      "DUPLICATE": 0,
+      "ENRICH": 0,
+      "REJECT": 0,
+      "HOLD": 18
+    },
+    "stagedJsonOperations": 0,
+    "canonicalCompanySet": "company-anthropic",
+    "status": "provisional-handoff-prepared-awaiting-db-curator-review",
+    "provisionalJsonOperations": 83,
+    "provisionalJsonRoot": "tools/db-curator/handoffs/anthropic/pending/",
+    "dbReviewDelegated": true,
+    "operatorNotes": "tools/db-curator/handoffs/anthropic/README.md",
+    "editorialStatus": "source-cross-PR-duplicates-merged",
+    "sourceRemainingUnique": 17,
+    "duplicatesRemovedInIntegration": 1,
+    "sourceSetMembershipsPreserved": true,
+    "liveDatabaseChecked": false
+  },
+  "sourceExtractionCandidateCount": 18,
+  "integrationUniqueCandidates": 17,
+  "integrationDuplicatesResolved": [
+    {
+      "sourceSlug": "agent-skill-description-omits-invocation-context",
+      "canonicalSlug": "weak-skill-invocation-trigger",
+      "canonicalSource": "metapokok"
+    }
+  ],
+  "integrationDedupRegistry": "new skills/INTEGRATION-DEDUPLICATION.json"
+}

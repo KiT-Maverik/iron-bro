@@ -1,0 +1,838 @@
+{
+  "schemaVersion": 1,
+  "status": "SOURCE_LEVEL_DEDUP_DONE_DATABASE_REVIEW_DELEGATED",
+  "sourceRepository": "obra/superpowers",
+  "analysisSnapshotSha": "22f0b463e7a5e579904dd6211a520321035526f7",
+  "sourcePr": 167,
+  "comparedIntegrationPr": 160,
+  "comparedIntegrationHead": "cf392863fcc3218f6e326d5345836730cd9b47b7",
+  "comparedExistingCandidateCount": 155,
+  "comparedExistingCandidateIndex": [
+    {
+      "slug": "agent-executes-instructions-from-untrusted-observations",
+      "source": "addy-osmani"
+    },
+    {
+      "slug": "alerts-ignore-user-visible-service-failures",
+      "source": "addy-osmani"
+    },
+    {
+      "slug": "breaking-api-change-without-consumer-migration",
+      "source": "addy-osmani"
+    },
+    {
+      "slug": "ci-quality-gates-silenced-by-test-skips",
+      "source": "addy-osmani"
+    },
+    {
+      "slug": "critical-images-oversized-for-display",
+      "source": "addy-osmani"
+    },
+    {
+      "slug": "destructive-operation-uses-untrusted-target-path",
+      "source": "addy-osmani"
+    },
+    {
+      "slug": "dynamic-ui-status-not-announced",
+      "source": "addy-osmani"
+    },
+    {
+      "slug": "framework-api-incompatible-with-installed-version",
+      "source": "addy-osmani"
+    },
+    {
+      "slug": "inconsistent-api-error-shapes",
+      "source": "addy-osmani"
+    },
+    {
+      "slug": "missing-empty-and-error-state-feedback",
+      "source": "addy-osmani"
+    },
+    {
+      "slug": "n-plus-one-queries-in-list-rendering",
+      "source": "addy-osmani"
+    },
+    {
+      "slug": "non-atomic-idempotency-key-claim",
+      "source": "addy-osmani"
+    },
+    {
+      "slug": "production-deployment-has-no-workable-rollback",
+      "source": "addy-osmani"
+    },
+    {
+      "slug": "production-requests-lack-cross-service-correlation",
+      "source": "addy-osmani"
+    },
+    {
+      "slug": "react-updates-rerender-unrelated-subtrees",
+      "source": "addy-osmani"
+    },
+    {
+      "slug": "refactor-leaves-unreachable-implementation",
+      "source": "addy-osmani"
+    },
+    {
+      "slug": "third-party-response-bypasses-runtime-validation",
+      "source": "addy-osmani"
+    },
+    {
+      "slug": "unbounded-list-endpoint",
+      "source": "addy-osmani"
+    },
+    {
+      "slug": "user-controlled-server-fetch-accepts-internal-addresses",
+      "source": "addy-osmani"
+    },
+    {
+      "slug": "agent-evaluation-assertions-do-not-discriminate-failure",
+      "source": "anthropic"
+    },
+    {
+      "slug": "agent-loop-treats-interrupted-generation-as-success",
+      "source": "anthropic"
+    },
+    {
+      "slug": "agent-privileged-actions-bypass-trusted-approval-hooks",
+      "source": "anthropic"
+    },
+    {
+      "slug": "agent-prompt-prefix-changes-on-every-turn",
+      "source": "anthropic"
+    },
+    {
+      "slug": "agent-skill-benchmark-lacks-comparable-baseline",
+      "source": "anthropic"
+    },
+    {
+      "slug": "agent-skill-changed-without-representative-execution-tests",
+      "source": "anthropic"
+    },
+    {
+      "slug": "agent-skill-references-required-but-not-discoverable",
+      "source": "anthropic"
+    },
+    {
+      "slug": "browser-test-selectors-invented-without-rendered-state-check",
+      "source": "anthropic"
+    },
+    {
+      "slug": "mcp-collection-tool-has-no-bounded-continuation",
+      "source": "anthropic"
+    },
+    {
+      "slug": "mcp-http-handler-reuses-stateful-server-across-requests",
+      "source": "anthropic"
+    },
+    {
+      "slug": "mcp-response-truncation-breaks-page-boundaries",
+      "source": "anthropic"
+    },
+    {
+      "slug": "mcp-structured-output-disagrees-with-declared-schema",
+      "source": "anthropic"
+    },
+    {
+      "slug": "mcp-tool-annotations-conflict-with-side-effects",
+      "source": "anthropic"
+    },
+    {
+      "slug": "mcp-tool-description-misrepresents-contract",
+      "source": "anthropic"
+    },
+    {
+      "slug": "mcp-tool-forwards-unvalidated-external-arguments",
+      "source": "anthropic"
+    },
+    {
+      "slug": "streamed-agent-tool-input-executes-before-complete-validation",
+      "source": "anthropic"
+    },
+    {
+      "slug": "technical-document-assumes-undocumented-reader-context",
+      "source": "anthropic"
+    },
+    {
+      "slug": "agent-documentation-sprawl",
+      "source": "metapokok"
+    },
+    {
+      "slug": "caller-owned-module-complexity",
+      "source": "metapokok"
+    },
+    {
+      "slug": "domain-documentation-implementation-drift",
+      "source": "metapokok"
+    },
+    {
+      "slug": "duplicated-agent-instructions",
+      "source": "metapokok"
+    },
+    {
+      "slug": "excessive-always-loaded-context",
+      "source": "metapokok"
+    },
+    {
+      "slug": "excessive-module-fragmentation",
+      "source": "metapokok"
+    },
+    {
+      "slug": "hidden-interface-preconditions",
+      "source": "metapokok"
+    },
+    {
+      "slug": "hidden-mandatory-agent-instructions",
+      "source": "metapokok"
+    },
+    {
+      "slug": "horizontal-slice-test-suite",
+      "source": "metapokok"
+    },
+    {
+      "slug": "hypothetical-extension-point",
+      "source": "metapokok"
+    },
+    {
+      "slug": "implementation-coupled-test",
+      "source": "metapokok"
+    },
+    {
+      "slug": "implementation-polluted-domain-glossary",
+      "source": "metapokok"
+    },
+    {
+      "slug": "implicit-invocation-order",
+      "source": "metapokok"
+    },
+    {
+      "slug": "inconsistent-domain-vocabulary",
+      "source": "metapokok"
+    },
+    {
+      "slug": "internal-collaborator-mocking",
+      "source": "metapokok"
+    },
+    {
+      "slug": "internally-constructed-dependencies",
+      "source": "metapokok"
+    },
+    {
+      "slug": "leaky-module-boundary",
+      "source": "metapokok"
+    },
+    {
+      "slug": "lossy-agent-handoff",
+      "source": "metapokok"
+    },
+    {
+      "slug": "mismatched-skill-invocation-mode",
+      "source": "metapokok"
+    },
+    {
+      "slug": "missing-architectural-decision-rationale",
+      "source": "metapokok"
+    },
+    {
+      "slug": "missing-automated-quality-guardrails",
+      "source": "metapokok"
+    },
+    {
+      "slug": "negative-only-agent-steering",
+      "source": "metapokok"
+    },
+    {
+      "slug": "no-op-agent-instructions",
+      "source": "metapokok"
+    },
+    {
+      "slug": "non-exhaustive-agent-completion-criteria",
+      "source": "metapokok"
+    },
+    {
+      "slug": "non-independent-test-oracle",
+      "source": "metapokok"
+    },
+    {
+      "slug": "orphaned-agent-context-pointer",
+      "source": "metapokok"
+    },
+    {
+      "slug": "overloaded-domain-terminology",
+      "source": "metapokok"
+    },
+    {
+      "slug": "partial-requirement-implementation",
+      "source": "metapokok"
+    },
+    {
+      "slug": "pass-through-abstraction",
+      "source": "metapokok"
+    },
+    {
+      "slug": "private-implementation-testing",
+      "source": "metapokok"
+    },
+    {
+      "slug": "project-convention-violation",
+      "source": "metapokok"
+    },
+    {
+      "slug": "redundant-environment-documentation",
+      "source": "metapokok"
+    },
+    {
+      "slug": "scattered-agent-instructions",
+      "source": "metapokok"
+    },
+    {
+      "slug": "shallow-module",
+      "source": "metapokok"
+    },
+    {
+      "slug": "specification-implementation-mismatch",
+      "source": "metapokok"
+    },
+    {
+      "slug": "stale-agent-instructions",
+      "source": "metapokok"
+    },
+    {
+      "slug": "tautological-test",
+      "source": "metapokok"
+    },
+    {
+      "slug": "test-verification-side-channel",
+      "source": "metapokok"
+    },
+    {
+      "slug": "testability-only-extraction",
+      "source": "metapokok"
+    },
+    {
+      "slug": "unenforced-package-boundaries",
+      "source": "metapokok"
+    },
+    {
+      "slug": "unreproduced-regression-fix",
+      "source": "metapokok"
+    },
+    {
+      "slug": "unrequested-functionality",
+      "source": "metapokok"
+    },
+    {
+      "slug": "untested-module-composition",
+      "source": "metapokok"
+    },
+    {
+      "slug": "unversioned-agent-knowledge",
+      "source": "metapokok"
+    },
+    {
+      "slug": "vague-agent-completion-criteria",
+      "source": "metapokok"
+    },
+    {
+      "slug": "weak-skill-invocation-trigger",
+      "source": "metapokok"
+    },
+    {
+      "slug": "agent-platform-migration-silently-drops-behavior",
+      "source": "openai"
+    },
+    {
+      "slug": "browser-agent-acts-on-stale-element-snapshot",
+      "source": "openai"
+    },
+    {
+      "slug": "browser-qa-signoff-skips-visible-state-coverage",
+      "source": "openai"
+    },
+    {
+      "slug": "ci-fix-proposed-without-failing-job-evidence",
+      "source": "openai"
+    },
+    {
+      "slug": "cli-exposes-credentials-in-arguments-logs-or-fixtures",
+      "source": "openai"
+    },
+    {
+      "slug": "cli-json-contract-breaks-on-error-paths",
+      "source": "openai"
+    },
+    {
+      "slug": "critical-widget-state-exists-only-in-client-memory",
+      "source": "openai"
+    },
+    {
+      "slug": "deployment-binds-loopback-instead-of-platform-interface",
+      "source": "openai"
+    },
+    {
+      "slug": "installed-cli-depends-on-source-repository-directory",
+      "source": "openai"
+    },
+    {
+      "slug": "overbroad-skill-trigger-routes-unrelated-tasks",
+      "source": "openai"
+    },
+    {
+      "slug": "security-threat-model-omits-runtime-trust-boundary",
+      "source": "openai"
+    },
+    {
+      "slug": "sensitive-code-has-no-current-knowledgeable-owner",
+      "source": "openai"
+    },
+    {
+      "slug": "side-effecting-agent-tools-are-not-retry-safe",
+      "source": "openai"
+    },
+    {
+      "slug": "ai-output-passed-to-shell-evaluation",
+      "source": "trail-of-bits"
+    },
+    {
+      "slug": "algorand-logic-signature-allows-unexpected-rekey",
+      "source": "trail-of-bits"
+    },
+    {
+      "slug": "algorand-payment-unchecked-close-remainder",
+      "source": "trail-of-bits"
+    },
+    {
+      "slug": "compiler-removes-sensitive-memory-wipe",
+      "source": "trail-of-bits"
+    },
+    {
+      "slug": "cosmos-consensus-logic-has-nondeterministic-iteration",
+      "source": "trail-of-bits"
+    },
+    {
+      "slug": "cryptographic-timing-depends-on-secret",
+      "source": "trail-of-bits"
+    },
+    {
+      "slug": "dependency-install-hooks-run-with-excess-build-privilege",
+      "source": "trail-of-bits"
+    },
+    {
+      "slug": "fee-charging-token-credited-at-nominal-amount",
+      "source": "trail-of-bits"
+    },
+    {
+      "slug": "fuzz-harness-does-not-reach-deeper-parser",
+      "source": "trail-of-bits"
+    },
+    {
+      "slug": "privileged-ai-agent-reviews-untrusted-pr-head",
+      "source": "trail-of-bits"
+    },
+    {
+      "slug": "secret-copies-bypass-zeroization-lifecycle",
+      "source": "trail-of-bits"
+    },
+    {
+      "slug": "security-config-invalid-value-disables-protection",
+      "source": "trail-of-bits"
+    },
+    {
+      "slug": "security-fix-tested-only-against-original-payload",
+      "source": "trail-of-bits"
+    },
+    {
+      "slug": "solana-cpi-target-is-not-authenticated",
+      "source": "trail-of-bits"
+    },
+    {
+      "slug": "solana-role-pda-accepts-unverified-bump",
+      "source": "trail-of-bits"
+    },
+    {
+      "slug": "starknet-l1-handler-does-not-validate-origin",
+      "source": "trail-of-bits"
+    },
+    {
+      "slug": "substrate-variable-work-is-undercharged",
+      "source": "trail-of-bits"
+    },
+    {
+      "slug": "token-verifier-trusts-attacker-selected-algorithm",
+      "source": "trail-of-bits"
+    },
+    {
+      "slug": "ton-forwarded-value-not-covered-by-message",
+      "source": "trail-of-bits"
+    },
+    {
+      "slug": "ton-jetton-notification-accepts-fake-wallet",
+      "source": "trail-of-bits"
+    },
+    {
+      "slug": "wildcard-ai-action-actor-authorization",
+      "source": "trail-of-bits"
+    },
+    {
+      "slug": "boolean-prop-combinations-create-ambiguous-ui-modes",
+      "source": "vercel"
+    },
+    {
+      "slug": "browser-storage-data-without-schema-boundary",
+      "source": "vercel"
+    },
+    {
+      "slug": "browser-storage-unavailability-crashes-ui",
+      "source": "vercel"
+    },
+    {
+      "slug": "clickable-nonsemantic-element-without-keyboard-operation",
+      "source": "vercel"
+    },
+    {
+      "slug": "derived-react-value-replicated-in-effect-state",
+      "source": "vercel"
+    },
+    {
+      "slug": "duplicate-view-transition-name-mounted-simultaneously",
+      "source": "vercel"
+    },
+    {
+      "slug": "edge-route-imports-node-only-or-heavy-dependencies",
+      "source": "vercel"
+    },
+    {
+      "slug": "full-resolution-images-downloaded-for-small-list-cells",
+      "source": "vercel"
+    },
+    {
+      "slug": "function-region-misaligned-with-latency-critical-data",
+      "source": "vercel"
+    },
+    {
+      "slug": "high-volume-invalid-routes-invoke-server-functions",
+      "source": "vercel"
+    },
+    {
+      "slug": "independent-async-work-executed-sequentially",
+      "source": "vercel"
+    },
+    {
+      "slug": "interactive-controls-without-accessible-names",
+      "source": "vercel"
+    },
+    {
+      "slug": "interface-animation-ignores-reduced-motion",
+      "source": "vercel"
+    },
+    {
+      "slug": "keyboard-focus-indicator-removed-without-replacement",
+      "source": "vercel"
+    },
+    {
+      "slug": "keyboard-focus-obscured-by-sticky-ui",
+      "source": "vercel"
+    },
+    {
+      "slug": "large-above-fold-images-without-layout-reservation",
+      "source": "vercel"
+    },
+    {
+      "slug": "large-barrel-import-pulls-unneeded-modules",
+      "source": "vercel"
+    },
+    {
+      "slug": "layout-recalculation-on-every-animation-frame",
+      "source": "vercel"
+    },
+    {
+      "slug": "middleware-intercepts-irrelevant-static-requests",
+      "source": "vercel"
+    },
+    {
+      "slug": "multiple-native-module-versions-in-one-app-bundle",
+      "source": "vercel"
+    },
+    {
+      "slug": "native-dependency-missing-from-app-manifest",
+      "source": "vercel"
+    },
+    {
+      "slug": "nested-component-definition-remounts-on-parent-update",
+      "source": "vercel"
+    },
+    {
+      "slug": "nonboolean-falsy-expression-leaks-into-jsx",
+      "source": "vercel"
+    },
+    {
+      "slug": "nonvirtualized-large-react-native-feed",
+      "source": "vercel"
+    },
+    {
+      "slug": "optional-heavy-ui-loaded-on-first-render",
+      "source": "vercel"
+    },
+    {
+      "slug": "raw-text-rendered-outside-react-native-text",
+      "source": "vercel"
+    },
+    {
+      "slug": "repeated-global-listeners-from-reusable-hooks",
+      "source": "vercel"
+    },
+    {
+      "slug": "request-scoped-data-held-in-server-module-state",
+      "source": "vercel"
+    },
+    {
+      "slug": "sensitive-browser-storage-retains-unneeded-user-data",
+      "source": "vercel"
+    },
+    {
+      "slug": "server-action-mutation-without-object-authorization",
+      "source": "vercel"
+    },
+    {
+      "slug": "shareable-ui-state-kept-only-in-local-memory",
+      "source": "vercel"
+    },
+    {
+      "slug": "sibling-views-maintain-divergent-copies-of-shared-state",
+      "source": "vercel"
+    },
+    {
+      "slug": "unnecessary-dynamic-rendering-of-public-page",
+      "source": "vercel"
+    },
+    {
+      "slug": "unneeded-server-data-serialized-to-client",
+      "source": "vercel"
+    },
+    {
+      "slug": "unsaved-form-state-lost-on-navigation",
+      "source": "vercel"
+    },
+    {
+      "slug": "unused-branch-blocked-by-eager-async-call",
+      "source": "vercel"
+    },
+    {
+      "slug": "user-specific-response-served-through-shared-cache",
+      "source": "vercel"
+    },
+    {
+      "slug": "view-transition-update-not-triggered-as-transition",
+      "source": "vercel"
+    },
+    {
+      "slug": "volatile-render-values-amplify-cache-regeneration",
+      "source": "vercel"
+    }
+  ],
+  "originalSourceCandidates": 15,
+  "retainedUniqueSourceCandidates": 7,
+  "sourceDuplicatesRemoved": 8,
+  "canonicalTargetsReused": [
+    "agent-skill-changed-without-representative-execution-tests",
+    "lossy-agent-handoff",
+    "vague-agent-completion-criteria",
+    "internal-collaborator-mocking",
+    "non-independent-test-oracle",
+    "destructive-operation-uses-untrusted-target-path"
+  ],
+  "integrationAliases": [
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "agent-skills-deployed-without-behavioral-validation",
+      "canonicalGroup": "anthropic",
+      "canonicalSlug": "agent-skill-changed-without-representative-execution-tests",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-writing-skills"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "agent-task-handoff-omits-required-interface-contracts",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "lossy-agent-handoff",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-writing-plans",
+        "superpowers-skill-subagent-driven-development"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "agent-work-resumption-lacks-durable-task-checkpoints",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "lossy-agent-handoff",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-subagent-driven-development",
+        "superpowers-skill-executing-plans"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "implementation-plans-describe-steps-without-verifiable-results",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "vague-agent-completion-criteria",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-writing-plans"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "mocked-dependencies-hide-required-side-effects",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "internal-collaborator-mocking",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-test-driven-development"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "test-assertions-observe-mocks-instead-of-system-behavior",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "internal-collaborator-mocking",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-test-driven-development"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "test-expected-values-recomputed-from-production-logic",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "non-independent-test-oracle",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-test-driven-development"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "unsafe-fallback-path-propagates-to-mutating-command",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "destructive-operation-uses-untrusted-target-path",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-systematic-debugging"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    }
+  ],
+  "proposedCommunitySet": {
+    "slug": "superpowers-agent-engineering",
+    "type": "community",
+    "registered": false,
+    "approved": false,
+    "canonicalMemberCount": 13
+  },
+  "counts": {
+    "signals_insert": 7,
+    "publications_insert": 11,
+    "signal_publications_insert": 20,
+    "signal_set_members_insert": 0,
+    "signal_sets_insert": 0,
+    "total": 38
+  },
+  "decisions": [
+    {
+      "candidateSlug": "agent-completion-claims-lack-current-verification-evidence",
+      "decision": "UNIQUE_RELATIVE_TO_SOURCE_INTEGRATION_DB_PENDING",
+      "canonicalSlug": "agent-completion-claims-lack-current-verification-evidence",
+      "sourcePublicationSlugs": [
+        "superpowers-skill-verification-before-completion",
+        "superpowers-skill-test-driven-development"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/superpowers/pending/signals/insert/agent-completion-claims-lack-current-verification-evidence.json",
+      "proposedSourceSetSlug": "superpowers-agent-engineering",
+      "setRegistered": false
+    },
+    {
+      "candidateSlug": "asynchronous-tests-synchronize-with-arbitrary-delays",
+      "decision": "UNIQUE_RELATIVE_TO_SOURCE_INTEGRATION_DB_PENDING",
+      "canonicalSlug": "asynchronous-tests-synchronize-with-arbitrary-delays",
+      "sourcePublicationSlugs": [
+        "superpowers-skill-systematic-debugging"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/superpowers/pending/signals/insert/asynchronous-tests-synchronize-with-arbitrary-delays.json",
+      "proposedSourceSetSlug": "superpowers-agent-engineering",
+      "setRegistered": false
+    },
+    {
+      "candidateSlug": "bug-fix-patches-symptom-without-locating-fault-origin",
+      "decision": "UNIQUE_RELATIVE_TO_SOURCE_INTEGRATION_DB_PENDING",
+      "canonicalSlug": "bug-fix-patches-symptom-without-locating-fault-origin",
+      "sourcePublicationSlugs": [
+        "superpowers-skill-systematic-debugging"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/superpowers/pending/signals/insert/bug-fix-patches-symptom-without-locating-fault-origin.json",
+      "proposedSourceSetSlug": "superpowers-agent-engineering",
+      "setRegistered": false
+    },
+    {
+      "candidateSlug": "code-review-suggestions-applied-without-contract-verification",
+      "decision": "UNIQUE_RELATIVE_TO_SOURCE_INTEGRATION_DB_PENDING",
+      "canonicalSlug": "code-review-suggestions-applied-without-contract-verification",
+      "sourcePublicationSlugs": [
+        "superpowers-skill-receiving-code-review",
+        "superpowers-skill-requesting-code-review"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/superpowers/pending/signals/insert/code-review-suggestions-applied-without-contract-verification.json",
+      "proposedSourceSetSlug": "superpowers-agent-engineering",
+      "setRegistered": false
+    },
+    {
+      "candidateSlug": "parallel-agents-mutate-the-same-unisolated-workspace",
+      "decision": "UNIQUE_RELATIVE_TO_SOURCE_INTEGRATION_DB_PENDING",
+      "canonicalSlug": "parallel-agents-mutate-the-same-unisolated-workspace",
+      "sourcePublicationSlugs": [
+        "superpowers-skill-dispatching-parallel-agents",
+        "superpowers-skill-using-git-worktrees",
+        "superpowers-skill-subagent-driven-development"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/superpowers/pending/signals/insert/parallel-agents-mutate-the-same-unisolated-workspace.json",
+      "proposedSourceSetSlug": "superpowers-agent-engineering",
+      "setRegistered": false
+    },
+    {
+      "candidateSlug": "test-fixtures-omit-contract-required-fields",
+      "decision": "UNIQUE_RELATIVE_TO_SOURCE_INTEGRATION_DB_PENDING",
+      "canonicalSlug": "test-fixtures-omit-contract-required-fields",
+      "sourcePublicationSlugs": [
+        "superpowers-skill-test-driven-development"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/superpowers/pending/signals/insert/test-fixtures-omit-contract-required-fields.json",
+      "proposedSourceSetSlug": "superpowers-agent-engineering",
+      "setRegistered": false
+    },
+    {
+      "candidateSlug": "test-scope-mismatch-conceals-regressions-outside-target-file",
+      "decision": "UNIQUE_RELATIVE_TO_SOURCE_INTEGRATION_DB_PENDING",
+      "canonicalSlug": "test-scope-mismatch-conceals-regressions-outside-target-file",
+      "sourcePublicationSlugs": [
+        "superpowers-skill-test-driven-development",
+        "superpowers-skill-verification-before-completion"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/superpowers/pending/signals/insert/test-scope-mismatch-conceals-regressions-outside-target-file.json",
+      "proposedSourceSetSlug": "superpowers-agent-engineering",
+      "setRegistered": false
+    }
+  ],
+  "liveDatabaseQueried": false,
+  "activeMcpQueuePopulated": false,
+  "approvedOperations": 0,
+  "appliedOperations": 0
+}

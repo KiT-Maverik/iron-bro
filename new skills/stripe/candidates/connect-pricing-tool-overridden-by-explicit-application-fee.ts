@@ -12,7 +12,7 @@ const candidate = {
   "problem": "Platform Pricing Tool determines the platform fee according to Dashboard rules. An explicit per-payment application fee overrides those pricing rules, potentially bypassing fee recovery or tier-dependent pricing that finance expects to apply.",
   "consequences": "The actual platform margin can differ from configured pricing, leading to under-collection, surprise merchant economics, or reconciliation discrepancies.",
   "detection": "Inspect the connected platform's relevant pricing configuration and the creation paths for direct or destination charges. Identify whether application_fee_amount is supplied conditionally, and reconcile an example transaction's charged amount, Stripe fees, fee collected and expected margin. Confirm which mechanism the business intentionally selected before reporting.",
-  "remediation": "Choose a single fee authority per flow: apply Dashboard pricing rules without an explicit amount when those rules should govern, or explicitly compute fees in code when the pricing tool is not used. Test representative payment amounts and currencies and compare Stripe fee records with the platform's expected margin.",
+  "recommendations": "Choose a single fee authority per flow: apply Dashboard pricing rules without an explicit amount when those rules should govern, or explicitly compute fees in code when the pricing tool is not used. Test representative payment amounts and currencies and compare Stripe fee records with the platform's expected margin.",
   "exceptions": "Explicit application_fee_amount is valid when the platform deliberately controls fee calculation instead of using Dashboard pricing rules. Separate charges and transfers require a different transfer-retention mechanism.",
   "source": "ai",
   "architectureStyles": [],
@@ -34,7 +34,7 @@ export const provenance = {
   "sourcePaths": [
     "skills/connect-recommend/SKILL.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "integration-reviewed"
 } as const;
 
 export default candidate;

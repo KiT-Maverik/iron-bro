@@ -18,7 +18,7 @@ const candidate = {
     problem: "Rules merely request default behavior in generic terms, such as 'be thorough', and provide no distinct constraint or trigger.",
     consequences: "Context is spent on guidance that adds no practical control.",
     detection: "Identify vague directives and compare representative executions with and without them; look for observable behavior differences.",
-    remediation: "Remove ineffective directives or replace them with sharper, observable procedures and completion gates.",
+    recommendations: "Remove ineffective directives or replace them with sharper, observable procedures and completion gates.",
     exceptions: "A directive that looks obvious to a human may still affect a particular model; judge by behavior rather than style alone.",
     supportingPublications: ["matt-pocock-skill-writing-for-agents","matt-pocock-skill-retro"],
     reporter: null,

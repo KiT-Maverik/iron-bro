@@ -1,0 +1,7 @@
+# Sentry reviewed DB Curator handoff
+
+Source: getsentry/skills@a582c51ee29d0f35e6ac321340796f77d43da733. All 31 original SKILL.md files were screened (18 relevant references inspected, additional references not all read). Of 20 extracted independent hypotheses, **11 NEW**, **3 DUPLICATE**, and **6 ENRICH** after comparison to the current integration #160 GitHub candidates. Nine redundant source TS files were physically deleted; provenance and citation associations point to existing canonical slugs. Eight canonical seeds and their tracked existing inserts were updated, without creating duplicate signals/update operations against unconfirmed DB rows.
+
+40 version-controlled source-local JSON operations: 11 signal inserts, 8 publication inserts and 21 publication associations. No set membership or new set operation is staged because `company-sentry` and `sentry-engineering-skill-signals` are unregistered proposals; the decision manifest preserves 19 distinct canonical membership targets for subsequent approval.
+
+**No PostgreSQL queries, migrations or writes, local MCP queue copy, preview or apply.** The separate local DB Curator must resolve real published catalog duplicates, existing publication identities and the actual DB schema before choosing operations. Original source material carries Apache-2.0 plus some OWASP-derived CC BY-SA 4.0 references; content here is original independently worded investigation guidance, not copied upstream prose. Full tsc/Zod runtime validation was unavailable in the GitHub-only editing environment.

@@ -12,7 +12,7 @@ const candidate = {
   "problem": "Charge risk outcomes can arrive after a successful invoice and are not conveyed by subscription lifecycle webhooks alone. Without mapping charge events back through Stripe's version-appropriate resources to the affected subscription, the application cannot reliably reconcile money and entitlements.",
   "consequences": "Refunded charges may remain booked as revenue, fraud warnings can be missed, and disputed subscriptions may continue receiving benefits without a business decision about access.",
   "detection": "Inspect subscribed webhook types and downstream handlers for charge.refunded, charge.dispute.created and radar.early_fraud_warning.created. For each supported charge/invoice version, establish whether the relevant subscription is located through resource relationships and whether a recorded incident reaches an owner, state transition or reconciliation queue. Reproduce an affected charge and verify the expected response.",
-  "remediation": "Subscribe only to actionable risk events, validate their signatures, resolve the affected subscription via Stripe object relationships, and implement product-appropriate notifications, reconciliation or entitlement review. Test a refund and dispute against a subscription invoice and verify traceability, deduplication and correct accounting.",
+  "recommendations": "Subscribe only to actionable risk events, validate their signatures, resolve the affected subscription via Stripe object relationships, and implement product-appropriate notifications, reconciliation or entitlement review. Test a refund and dispute against a subscription invoice and verify traceability, deduplication and correct accounting.",
   "exceptions": "An integration whose subscriptions never create exposed charges or which delegates risk events to an explicitly verified external service may not need application-specific handlers; document the actual compensating control.",
   "architectureStyles": [
     "event-driven"
@@ -37,7 +37,7 @@ export const provenance = {
     "skills/stripe-best-practices/SKILL.md",
     "skills/stripe-best-practices/references/billing.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "integration-reviewed"
 } as const;
 
 export default candidate;

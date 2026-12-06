@@ -12,7 +12,7 @@ const candidate = {
   "problem": "Public platform-key Stripe Apps can receive Connect-style event fanout from installed accounts. The event.account identifier determines the merchant context; omitting it or trusting an unrelated user-provided account ID can route reads or writes under the wrong tenant.",
   "consequences": "An event may update the wrong merchant's records, leak data across tenants, or act on the platform's own account rather than the installer.",
   "detection": "Inspect webhook configuration, signed event parsing, tenant lookup, persistence keys, and subsequent Stripe SDK calls. Verify that the authenticated event.account is used to identify a known installation and the stripeAccount option scopes merchant operations. Test events from two installed accounts with overlapping local object identifiers and a deauthorized account.",
-  "remediation": "After verifying the event signature, bind each event to its authenticated Stripe merchant account and validate installation status before modifying tenant state or acting on behalf of that account. Scope API calls and queries consistently, reject unknown or deauthorized merchants, and add cross-tenant regression tests.",
+  "recommendations": "After verifying the event signature, bind each event to its authenticated Stripe merchant account and validate installation status before modifying tenant state or acting on behalf of that account. Scope API calls and queries consistently, reject unknown or deauthorized merchants, and add cross-tenant regression tests.",
   "exceptions": "Private single-account apps with no connected-account fanout may not need event.account routing. Restricted-key apps have per-merchant webhook arrangements and should follow their actual authentication model.",
   "architectureStyles": [
     "event-driven"
@@ -38,7 +38,7 @@ export const provenance = {
     "skills/stripe-apps/references/webhooks.md",
     "skills/stripe-apps/references/authentication.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "integration-reviewed"
 } as const;
 
 export default candidate;

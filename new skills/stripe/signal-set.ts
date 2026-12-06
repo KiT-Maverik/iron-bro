@@ -11,4 +11,14 @@ export const stripeIntegrationSignalsDraft = {
   sourceRepository: 'stripe/ai',
   sourceCommit: '6a71a48307fbae89b1b8dc414c2e040a9e633606',
   candidateSlugs,
+  canonicalSlugs: [...new Set([...candidateSlugs, 'agent-executes-instructions-from-untrusted-observations', 'agent-privileged-actions-bypass-trusted-approval-hooks', 'management-token-unnecessarily-broad', 'worker-credentials-embedded-in-source-or-public-configuration', 'consumer-replays-non-idempotent-side-effects'])],
+} as const;
+
+/** Existing registered Stripe company set; these slugs are curator handoff associations only. */
+export const stripeCompanyMembership = {
+  setSlug: 'company-stripe',
+  sourceRepository: 'stripe/ai',
+  sourceCommit: '6a71a48307fbae89b1b8dc414c2e040a9e633606',
+  canonicalSlugs: stripeIntegrationSignalsDraft.canonicalSlugs,
+  editorialStatus: 'integration-reviewed',
 } as const;
