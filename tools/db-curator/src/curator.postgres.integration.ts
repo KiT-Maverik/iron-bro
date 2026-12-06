@@ -23,6 +23,10 @@ test(
     async () => {
         if (!databaseUrl || !curatorUrl || !accessAdminUrl)
             throw new Error('DB Curator E2E requires DATABASE_URL and both restricted role URLs');
+        // Never run this destructive fixture suite against an arbitrarily named DB.
+        if (new URL(databaseUrl).pathname !== '/iron_bro_test')
+            throw new Error('DB Curator integration tests may run only against the disposable iron_bro_test database');
+
 
         const admin = new Pool({ connectionString: databaseUrl, max: 1 });
         const suffix = randomUUID().slice(0, 12);
@@ -186,7 +190,7 @@ test(
                 [conflictSetSlug],
             );
             assert.equal(absent.rows[0].count, '0', 'earlier INSERT must be rolled back');
-            await access(conflictFile, 'r');
+            await access(conflictFile);
             await rm(join(PENDING_ROOT, 'signal_sets', 'insert', conflictSetSlug + '.json'), { force: true });
             await rm(conflictFile, { force: true });
 
