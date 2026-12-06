@@ -1,7 +1,7 @@
 {
   "slug": "partial-requirement-implementation",
   "name": "Partial Requirement Implementation",
-  "summary": "Implemented code satisfies only part of a stated requirement.",
+  "summary": "An implemented change covers only part of a current authoritative requirement while presenting the requested behavior as complete.",
   "source": "ai",
   "category": "CRS",
   "areas": [
@@ -14,10 +14,10 @@
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "The proposed change provides some feature behavior but omits required cases, interfaces or acceptance criteria from an available spec.",
-  "consequences": "The feature is marked complete despite missing promised behavior.",
-  "detection": "Compare each specific requirement and acceptance criterion to the diff, behavior and tests; record only demonstrable gaps.",
-  "recommendations": "Complete the missing requirements or explicitly negotiate a revised, narrowed scope.",
-  "exceptions": "Cannot assess this without a valid specification; aspirational notes are not hard acceptance requirements.",
+  "problem": "A task with identifiable acceptance criteria requires particular cases, interfaces, states or operating conditions, but the change implements only a subset and no authorized scope revision explains the omission. The risk is missing required coverage, not simply a different solution strategy or a speculative unstated expectation.",
+  "consequences": "If an omitted requirement is still relied upon, users or downstream services can encounter missing states, unsupported edge cases or unusable workflows after the feature is declared shipped. A false completion report can also delay detection because the known gap is absent from the acceptance record.",
+  "detection": "Locate the current approved specification or request and enumerate its independently testable outcomes. Trace each to a user-visible behavior, API contract, configuration path or test in the actual diff; reproduce at least one omitted scenario or show a missing required branch. Check staged/phased delivery decisions, superseding clarifications and explicit exclusions before calling the omission a defect.",
+  "recommendations": "Preserve a traceable requirement-to-evidence map and discuss completing the missing scenarios versus explicitly narrowing delivery scope with the authorized owner. Contract-level tests or demonstrations may help make accepted behavior distinguishable from unimplemented promises.",
+  "exceptions": "A deliberately phased release, superseded requirement or optional idea does not constitute incomplete implementation when the agreed current scope is explicit. Without an authoritative spec or accepted user intent, absence of a guessed feature is not this problem.",
   "reporter": null
 }
