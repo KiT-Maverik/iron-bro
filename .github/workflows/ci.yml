@@ -110,8 +110,13 @@ jobs:
 
     postgres-integration:
         name: Review DB integration
-        # Only on explicit full-quality PR requests; no permanent DB or migration.
-        if: github.event_name == 'pull_request' && contains(github.event.pull_request.body, '<!-- ci:production-quality -->')
+        # Full-quality PRs plus post-merge develop/master: never production DB.
+        # The populated pre-v2 upgrade gate must survive #154 -> #132 -> develop/master.
+        if: >-
+            (github.event_name == 'pull_request' &&
+             contains(github.event.pull_request.body, '<!-- ci:production-quality -->')) ||
+            (github.event_name == 'push' &&
+             (github.ref_name == 'develop' || github.ref_name == 'master'))
         runs-on: ubuntu-latest
         timeout-minutes: 20
         services:
@@ -156,7 +161,8 @@ jobs:
             - name: Verify complete Drizzle schema and custom triggers
               run: npm run -w @iron-bro/db db:verify
             - name: Forward-upgrade populated pre-v2 Iron Bro data to v2 (disposable database)
-              if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-m-finalization-production-readiness'
+              # Always when this production-quality PostgreSQL job runs, including
+              # the parent integration PR and both protected-branch push builds.
               run: bash scripts/ci/test-finalization-populated-upgrade.sh
 
             - name: Verify real-DB review lifecycle, concurrency and entitlements
