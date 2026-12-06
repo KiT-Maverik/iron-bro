@@ -1682,16 +1682,51 @@
       "originalSlug": "caller-owned-module-complexity",
       "canonicalSlug": "caller-owned-module-complexity",
       "canonicalPath": "new skills/metapokok/candidates/caller-owned-module-complexity.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "Concrete domain orchestration and invariant enforcement repeated among callers, unlike a shallow intermediary whose interface merely forwards calls.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_REWRITTEN_WITH_DISTINCT_MECHANISM",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_GIT_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "ARC",
+      "areas": [
+        "repository"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/codebase-design/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherSupportingReferences": "Tracked, pinned and path-checked; editorial provenance remains subject to final all-source pass",
+        "license": "MIT; pinned root LICENSE checked"
+      },
+      "editorialReview": "Full canonical fields evaluated against pinned source; independent applicability and false-positive controls described; no live PostgreSQL lookup",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      }
     },
     {
       "sourceGroup": "metapokok",
@@ -1788,16 +1823,51 @@
       "originalSlug": "excessive-module-fragmentation",
       "canonicalSlug": "excessive-module-fragmentation",
       "canonicalPath": "new skills/metapokok/candidates/excessive-module-fragmentation.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "Cohesive logic dispersed among tightly coupled modules, independently investigable from one shallow API surface.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_REWRITTEN_WITH_DISTINCT_MECHANISM",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_GIT_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "MNT",
+      "areas": [
+        "repository"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/improve-codebase-architecture/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherSupportingReferences": "Tracked, pinned and path-checked; editorial provenance remains subject to final all-source pass",
+        "license": "MIT; pinned root LICENSE checked"
+      },
+      "editorialReview": "Full canonical fields evaluated against pinned source; independent applicability and false-positive controls described; no live PostgreSQL lookup",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      }
     },
     {
       "sourceGroup": "metapokok",
@@ -2001,16 +2071,52 @@
       "originalSlug": "inconsistent-domain-vocabulary",
       "canonicalSlug": "inconsistent-domain-vocabulary",
       "canonicalPath": "new skills/metapokok/candidates/inconsistent-domain-vocabulary.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "Many names refer to one business concept; contracts and glossary mappings can contradict while bounded-context translations remain legitimate.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_REWRITTEN_WITH_DISTINCT_MECHANISM",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_GIT_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "MNT",
+      "areas": [
+        "repository",
+        "documentation"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/domain-modeling/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherSupportingReferences": "Tracked, pinned and path-checked; editorial provenance remains subject to final all-source pass",
+        "license": "MIT; pinned root LICENSE checked"
+      },
+      "editorialReview": "Full canonical fields evaluated against pinned source; independent applicability and false-positive controls described; no live PostgreSQL lookup",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      }
     },
     {
       "sourceGroup": "metapokok",
@@ -2086,16 +2192,52 @@
       "originalSlug": "mismatched-skill-invocation-mode",
       "canonicalSlug": "mismatched-skill-invocation-mode",
       "canonicalPath": "new skills/metapokok/candidates/mismatched-skill-invocation-mode.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "Manual-only and model-discoverable mode configuration is incompatible with intended invocation policy; distinct from bad wording of a valid trigger.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_REWRITTEN_WITH_DISTINCT_MECHANISM",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_GIT_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "AIE",
+      "areas": [
+        "agent-skills",
+        "agent-context"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL-MECHANICS.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherSupportingReferences": "Tracked, pinned and path-checked; editorial provenance remains subject to final all-source pass",
+        "license": "MIT; pinned root LICENSE checked"
+      },
+      "editorialReview": "Full canonical fields evaluated against pinned source; independent applicability and false-positive controls described; no live PostgreSQL lookup",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      }
     },
     {
       "sourceGroup": "metapokok",
@@ -2247,16 +2389,52 @@
       "originalSlug": "non-exhaustive-agent-completion-criteria",
       "canonicalSlug": "non-exhaustive-agent-completion-criteria",
       "canonicalPath": "new skills/metapokok/candidates/non-exhaustive-agent-completion-criteria.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "Completion predicate permits partial coverage despite a bounded exhaustive requirement; differs from inherently vague or non-measurable criteria.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_REWRITTEN_WITH_DISTINCT_MECHANISM",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_GIT_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "AIE",
+      "areas": [
+        "agent-workflows",
+        "agent-skills"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherSupportingReferences": "Tracked, pinned and path-checked; editorial provenance remains subject to final all-source pass",
+        "license": "MIT; pinned root LICENSE checked"
+      },
+      "editorialReview": "Full canonical fields evaluated against pinned source; independent applicability and false-positive controls described; no live PostgreSQL lookup",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      }
     },
     {
       "sourceGroup": "metapokok",
@@ -2318,16 +2496,52 @@
       "originalSlug": "orphaned-agent-context-pointer",
       "canonicalSlug": "orphaned-agent-context-pointer",
       "canonicalPath": "new skills/metapokok/candidates/orphaned-agent-context-pointer.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "A required pointer resolves to no accessible resource; differs from an existing document whose model trigger fails to activate.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_REWRITTEN_WITH_DISTINCT_MECHANISM",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_GIT_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "AIE",
+      "areas": [
+        "documentation",
+        "agent-context"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherSupportingReferences": "Tracked, pinned and path-checked; editorial provenance remains subject to final all-source pass",
+        "license": "MIT; pinned root LICENSE checked"
+      },
+      "editorialReview": "Full canonical fields evaluated against pinned source; independent applicability and false-positive controls described; no live PostgreSQL lookup",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      }
     },
     {
       "sourceGroup": "metapokok",
@@ -2335,16 +2549,52 @@
       "originalSlug": "overloaded-domain-terminology",
       "canonicalSlug": "overloaded-domain-terminology",
       "canonicalPath": "new skills/metapokok/candidates/overloaded-domain-terminology.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "One word denotes distinct business concepts; the inverse mapping of inconsistent vocabulary, with separate ambiguity evidence.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_REWRITTEN_WITH_DISTINCT_MECHANISM",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_GIT_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "MNT",
+      "areas": [
+        "documentation",
+        "repository"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/domain-modeling/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherSupportingReferences": "Tracked, pinned and path-checked; editorial provenance remains subject to final all-source pass",
+        "license": "MIT; pinned root LICENSE checked"
+      },
+      "editorialReview": "Full canonical fields evaluated against pinned source; independent applicability and false-positive controls described; no live PostgreSQL lookup",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      }
     },
     {
       "sourceGroup": "metapokok",
@@ -2498,16 +2748,52 @@
       "originalSlug": "redundant-environment-documentation",
       "canonicalSlug": "redundant-environment-documentation",
       "canonicalPath": "new skills/metapokok/candidates/redundant-environment-documentation.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "Mutable project configuration is duplicated into agent steering without useful additional context and can drift from actual executable truth.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_REWRITTEN_WITH_DISTINCT_MECHANISM",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_GIT_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "AIE",
+      "areas": [
+        "documentation",
+        "agent-context"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherSupportingReferences": "Tracked, pinned and path-checked; editorial provenance remains subject to final all-source pass",
+        "license": "MIT; pinned root LICENSE checked"
+      },
+      "editorialReview": "Full canonical fields evaluated against pinned source; independent applicability and false-positive controls described; no live PostgreSQL lookup",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      }
     },
     {
       "sourceGroup": "metapokok",
@@ -6206,12 +6492,12 @@
   ],
   "corpusActiveCount": 328,
   "newDedupAliases": 5,
-  "reviewedCount": 19,
+  "reviewedCount": 27,
   "outcomeCounts": {
-    "KEEP": 14,
-    "DUPLICATE": 5,
-    "HOLD": 314
+    "HOLD": 306,
+    "KEEP": 22,
+    "DUPLICATE": 5
   },
   "sourceManifest": "new skills/FINAL-CORPUS-SOURCE-VERIFICATION.json",
-  "independentReviewsLimitedTo": "14 Matt Pocock KEEP, 5 confirmed Matt Pocock duplicate merges, 314 remaining HOLD"
+  "independentReviewsLimitedTo": "22 Matt Pocock KEEP, five confirmed Matt Pocock aliases, 306 original candidate HOLD entries pending independent review and source evidence"
 }
