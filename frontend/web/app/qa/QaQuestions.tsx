@@ -25,15 +25,13 @@ export function QaQuestions({ selectedCategoryId }: { selectedCategoryId?: strin
             {qaContent.categories
                 .filter((category) => !selectedCategoryId || category.id === selectedCategoryId)
                 .map((category) => (
-                    <section
-                        key={category.id}
-                        aria-labelledby={`category-${category.id}`}
-                        className={styles.group}
-                    >
+                    <section key={category.id} aria-labelledby={`category-${category.id}`} className={styles.group}>
                         <h2 id={`category-${category.id}`}>{category.label}</h2>
                         {qaContent.items
                             .filter((item) => item.category === category.id)
-                            .map((item) => <QaQuestion key={item.id} item={item} />)}
+                            .map((item) => (
+                                <QaQuestion key={item.id} item={item} />
+                            ))}
                     </section>
                 ))}
         </div>
