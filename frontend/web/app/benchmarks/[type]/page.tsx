@@ -1,7 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { benchmarkAreas, benchmarkReportCode, benchmarks, findBenchmark, reportsForBenchmark } from '../../../content/benchmarks.content';
+import {
+    benchmarkAreas,
+    benchmarkReportCode,
+    benchmarkReportHref,
+    benchmarks,
+    findBenchmark,
+    reportsForBenchmark,
+} from '../../../content/benchmarks.content';
 import { PageHeader } from '../../_components/PageHeader';
 import styles from '../benchmarks.module.css';
 
@@ -31,7 +38,7 @@ export default async function BenchmarkPage({ params }: Props) {
 
     return (
         <>
-            <PageHeader title={`IB ${benchmark.name}`} description={benchmark.description} />
+            <PageHeader className={styles.pageHeader} title={`IB ${benchmark.name}`} description={benchmark.description} />
             <section aria-labelledby="reports-heading">
                 <h2 className={styles.sectionTitle} id="reports-heading">
                     Reports
@@ -42,7 +49,9 @@ export default async function BenchmarkPage({ params }: Props) {
                             <article className={styles.instance}>
                                 <div className={styles.reportHeading}>
                                     <h3>
-                                        {report.title} | {benchmarkAreas[report.area]}
+                                        <Link href={benchmarkReportHref(benchmark, report.id)}>
+                                            {report.title} | {benchmarkAreas[report.area]}
+                                        </Link>
                                     </h3>
                                     <code>{benchmarkReportCode(benchmark, report.area)}</code>
                                 </div>
@@ -61,7 +70,11 @@ export default async function BenchmarkPage({ params }: Props) {
                             <li key={area}>
                                 <article className={styles.instance}>
                                     <div className={styles.reportHeading}>
-                                        <h3>Upcoming Report | {benchmarkAreas[area]}</h3>
+                                        <h3>
+                                            <Link href={benchmarkReportHref(benchmark, benchmarkReportCode(benchmark, area))}>
+                                                Upcoming Report | {benchmarkAreas[area]}
+                                            </Link>
+                                        </h3>
                                         <code>{benchmarkReportCode(benchmark, area)}</code>
                                     </div>
                                     <p>
