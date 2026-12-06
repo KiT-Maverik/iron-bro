@@ -17,7 +17,7 @@ import {
 } from '../_utils/catalog';
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import { FilterSelect, type FilterOption } from './FilterSelect';
-import { SortControls } from './SortControls';
+import { SortCard } from './SortCard';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading, SidebarCardLink } from '../../_components/SidebarCard';
 import styles from '../signals.module.css';
 
@@ -207,16 +207,12 @@ export function SignalFilters({
                     </div>
                 </div>
             </SidebarCard>
-            <SidebarCard>
-                <SidebarCardHeading>Sort signals</SidebarCardHeading>
-                <SidebarCardDivider />
-                <SortControls
-                    sortBy={draftFilters.sortBy ?? 'weight'}
-                    sortOrder={draftFilters.sortOrder ?? 'desc'}
-                    onSortByChange={(value) => selectFilter('sortBy', value)}
-                    onSortOrderChange={(value) => selectFilter('sortOrder', value)}
-                />
-            </SidebarCard>
+            <SortCard
+                sortBy={draftFilters.sortBy ?? 'weight'}
+                sortOrder={draftFilters.sortOrder ?? 'desc'}
+                onSortByChange={(value) => selectFilter('sortBy', value)}
+                onSortOrderChange={(value) => selectFilter('sortOrder', value)}
+            />
             <div className={styles.clearCard}>
                 <button
                     type="button"

@@ -7,7 +7,7 @@ import { catalogFacetOptions } from '@iron-bro/contracts/api';
 import { signalAreas, signalCategories } from '../signals/_utils/categories';
 import { categoryLabel, areaLabel } from '../signals/_utils/categoryLabel';
 import { FilterSelect, type FilterOption } from '../signals/_components/FilterSelect';
-import { SortControls } from '../signals/_components/SortControls';
+import { SortCard } from '../signals/_components/SortCard';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading } from '../_components/SidebarCard';
 import {
     SIGNAL_SET_TYPES,
@@ -198,25 +198,23 @@ export function SignalSetsDirectory({
                         </button>
                     </div>
                 </SidebarCard>
-                <SidebarCard>
-                    <SidebarCardHeading>Sort</SidebarCardHeading>
-                    <SidebarCardDivider />
-                    <SortControls
-                        sortBy={selectedSortBy}
-                        sortOrder={selectedSortOrder}
-                        onSortByChange={(value) => {
-                            setSelectedSortBy(value);
-                            navigate(selectedType, appliedFacets, value);
-                        }}
-                        onSortOrderChange={(value) => {
-                            setSelectedSortOrder(value);
-                            navigate(selectedType, appliedFacets, selectedSortBy, value);
-                        }}
-                    />
-                    <p className={setStyles.sortHint}>
-                        Sets without publicly available statistics appear last, alphabetically.
-                    </p>
-                </SidebarCard>
+                <SortCard
+                    sortBy={selectedSortBy}
+                    sortOrder={selectedSortOrder}
+                    onSortByChange={(value) => {
+                        setSelectedSortBy(value);
+                        navigate(selectedType, appliedFacets, value);
+                    }}
+                    onSortOrderChange={(value) => {
+                        setSelectedSortOrder(value);
+                        navigate(selectedType, appliedFacets, selectedSortBy, value);
+                    }}
+                    hint={
+                        <p className={setStyles.sortHint}>
+                            Sets without publicly available statistics appear last, alphabetically.
+                        </p>
+                    }
+                />
             </aside>
             <div className={styles.results}>{children}</div>
         </div>
