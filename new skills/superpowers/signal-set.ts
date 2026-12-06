@@ -10,5 +10,5 @@ export const superpowersDraftSet = {
     editorialStatus: 'candidate',
     sourceRepository: 'obra/superpowers',
     sourceCommit: '22f0b463e7a5e579904dd6211a520321035526f7',
-    candidateSlugs,
+    candidateSlugs: [...new Set([...candidateSlugs, "agent-skill-changed-without-representative-execution-tests", "lossy-agent-handoff", "vague-agent-completion-criteria", "internal-collaborator-mocking", "non-independent-test-oracle", "destructive-operation-uses-untrusted-target-path"])],
 } as const;

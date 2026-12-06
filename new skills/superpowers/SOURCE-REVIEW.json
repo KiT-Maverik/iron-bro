@@ -6,15 +6,15 @@
   "observedAt": "2026-12-06",
   "analysisSnapshotSha": "22f0b463e7a5e579904dd6211a520321035526f7",
   "analysisDate": "2026-12-06",
-  "stage": "candidate-extraction-complete-awaiting-integration-review",
-  "editorialReview": "not-started",
-  "crossSourceDeduplication": "not-started",
+  "stage": "source-review-complete-canonical-db-pending",
+  "editorialReview": "Seven source-unique candidate investigations remain; eight original source candidates merged into six canonical signals already in integration. No live PostgreSQL check.",
+  "crossSourceDeduplication": "Compared every original 15 Superpowers hypothesis with 155 prior known integration candidate mechanisms; eight same-problem duplicates removed and citations assigned to six retained signals.",
   "snapshotFiles": 236,
   "skillEntryFilesEnumerated": 15,
   "skillsInspected": 15,
   "additionalSkillFilesEnumerated": 65,
   "supportingDocumentsInspected": 12,
-  "candidateCount": 15,
+  "candidateCount": 7,
   "publicationCount": 11,
   "sourceCoverage": "SOURCE-COVERAGE.md",
   "license": {
@@ -42,5 +42,90 @@
     ],
     "independentAgentEvaluation": "not-run",
     "crossSourceDeduplication": "not-started"
+  },
+  "originalExtractedCandidateCount": 15,
+  "status": "source-candidates-reviewed-for-integration-DB-pending",
+  "observedHeadAtCompletion": "22f0b463e7a5e579904dd6211a520321035526f7",
+  "headCheckedAtCompletion": "2026-12-06",
+  "integrationReview": {
+    "priorIntegrationCandidateCount": 155,
+    "originalSourceCandidates": 15,
+    "newSourceCandidates": 7,
+    "removedDuplicateCandidates": 8,
+    "distinctCanonicalTargets": 6,
+    "proposedCommunitySet": "superpowers-agent-engineering",
+    "canonicalRecommendationsKey": true,
+    "sourceDuplicateAliases": [
+      {
+        "oldSlug": "agent-skills-deployed-without-behavioral-validation",
+        "canonicalGroup": "anthropic",
+        "canonicalSlug": "agent-skill-changed-without-representative-execution-tests",
+        "publicationSlugs": [
+          "superpowers-skill-writing-skills"
+        ]
+      },
+      {
+        "oldSlug": "agent-task-handoff-omits-required-interface-contracts",
+        "canonicalGroup": "metapokok",
+        "canonicalSlug": "lossy-agent-handoff",
+        "publicationSlugs": [
+          "superpowers-skill-writing-plans",
+          "superpowers-skill-subagent-driven-development"
+        ]
+      },
+      {
+        "oldSlug": "agent-work-resumption-lacks-durable-task-checkpoints",
+        "canonicalGroup": "metapokok",
+        "canonicalSlug": "lossy-agent-handoff",
+        "publicationSlugs": [
+          "superpowers-skill-subagent-driven-development",
+          "superpowers-skill-executing-plans"
+        ]
+      },
+      {
+        "oldSlug": "implementation-plans-describe-steps-without-verifiable-results",
+        "canonicalGroup": "metapokok",
+        "canonicalSlug": "vague-agent-completion-criteria",
+        "publicationSlugs": [
+          "superpowers-skill-writing-plans"
+        ]
+      },
+      {
+        "oldSlug": "mocked-dependencies-hide-required-side-effects",
+        "canonicalGroup": "metapokok",
+        "canonicalSlug": "internal-collaborator-mocking",
+        "publicationSlugs": [
+          "superpowers-skill-test-driven-development"
+        ]
+      },
+      {
+        "oldSlug": "test-assertions-observe-mocks-instead-of-system-behavior",
+        "canonicalGroup": "metapokok",
+        "canonicalSlug": "internal-collaborator-mocking",
+        "publicationSlugs": [
+          "superpowers-skill-test-driven-development"
+        ]
+      },
+      {
+        "oldSlug": "test-expected-values-recomputed-from-production-logic",
+        "canonicalGroup": "metapokok",
+        "canonicalSlug": "non-independent-test-oracle",
+        "publicationSlugs": [
+          "superpowers-skill-test-driven-development"
+        ]
+      },
+      {
+        "oldSlug": "unsafe-fallback-path-propagates-to-mutating-command",
+        "canonicalGroup": "addy-osmani",
+        "canonicalSlug": "destructive-operation-uses-untrusted-target-path",
+        "publicationSlugs": [
+          "superpowers-skill-systematic-debugging"
+        ]
+      }
+    ],
+    "liveDatabaseQueried": false,
+    "activeMcpQueuePopulated": false,
+    "typeScriptExecuted": false,
+    "zodExecuted": false
   }
 }

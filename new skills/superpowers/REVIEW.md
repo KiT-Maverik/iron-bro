@@ -1,10 +1,10 @@
 # Editorial handoff — Superpowers candidate extraction
 
-**Status:** 15 draft candidates, **0 editorially accepted**, **0 imported**, **0 cross-source/catalog deduplication decisions**. Source: `obra/superpowers` at `22f0b463e7a5e579904dd6211a520321035526f7`. Every candidate is an independently worded engineering failure hypothesis, not a claim that Superpowers itself has the defect.
+**Status:** 15 originally extracted ideas → **7 source-unique candidate files** + **8 deduplicated into six prior canonical signals**. No PostgreSQL import. Source: `obra/superpowers` at `22f0b463e7a5e579904dd6211a520321035526f7`. Every candidate is an independently worded engineering failure hypothesis, not a claim that Superpowers itself has the defect.
 
 ## Evidence and standalone review
 
-Each record was inspected against the writing-signal checklist: problem condition and applicability, inspectable detection with false-positive gate, causal conditional consequences, scoped remediation with verification, explicit exceptions, all required typed metadata and pinned provenance. This is an **author self-review**, not a substituted runtime-agent evaluation. An independent agent should still pressure-test the records during integration. The repository MIT copyright notice identifies a rightsholder but does not verify authorship of every individual skill, so publication authors are intentionally omitted.
+Each record was inspected against the writing-signal checklist: problem condition and applicability, inspectable detection with false-positive gate, causal conditional consequences, contextual recommendations and potential verification, explicit exceptions, all required typed metadata and pinned provenance. This is an **author self-review**, not a substituted runtime-agent evaluation. An independent agent should still pressure-test the records during integration. The repository MIT copyright notice identifies a rightsholder but does not verify authorship of every individual skill, so publication authors are intentionally omitted.
 
 | Candidate | Observable failure and supported source | Self-review notes |
 |---|---|---|
@@ -61,7 +61,27 @@ Brainstorming meetings, mandatory wording formulas, reviewer politeness conventi
 
 ## Validation status
 
-- Static structural check (2026-12-06, against files fetched from PR head using GitHub connector): parsed all 15 candidate records and provenance objects and 11 publication records; validated required fields, valid categories/areas, slug/path alignment, six technology facet arrays and architectureStyles, source/reporter, publication resolution, exact pinned URLs and ESM index imports. **0 violations**. This is not a TypeScript compiler or Zod schema execution. All 15 standalone/false-positive/causal-remediation reviews are manual editorial checks, not executed agent evaluations. A subsequent audit against the current writing-signal contract narrowed the handoff candidate to interfaces only, removed an unrelated agent-workflows area from the mocked-dependency test signal, made the generic root-cause signal cross-cutting, and explicitly excluded bounded polling as a false positive.
+- Static structural check (2026-12-06, against files fetched from PR head using GitHub connector): parsed all 15 candidate records and provenance objects and 11 publication records; validated required fields, valid categories/areas, slug/path alignment, six technology facet arrays and architectureStyles, source/reporter, publication resolution, exact pinned URLs and ESM index imports. **0 violations**. This is not a TypeScript compiler or Zod schema execution. All 15 standalone/false-positive/causal-recommendations reviews are manual editorial checks, not executed agent evaluations. A subsequent audit against the current writing-signal contract narrowed the handoff candidate to interfaces only, removed an unrelated agent-workflows area from the mocked-dependency test signal, made the generic root-cause signal cross-cutting, and explicitly excluded bounded polling as a false positive.
 - Package TypeScript typecheck, runtime schema parse, and full repository tests: **not executed by author**. This session's GitHub connector does not provide an executable repository checkout and the local runtime cannot retrieve GitHub files over the network. Independent CI is required; do not treat these as passed.
 - No source text was copied into this branch. No global registries, shared authoring skills, migrations, published signals, DB tables, or other source folders were modified.
 - **Integration reviewer must** compare candidate semantics against Matt Pocock candidates, already merged source candidates, and published Iron Bro signals using a compact catalog index and targeted detail fetches; decide **NEW / DUPLICATE / ENRICH / REJECT / HOLD** for each candidate before parent integration. This author did not undertake that cross-source comparison.
+
+## Integration review (2026-12-06): eight resolved duplicates
+
+All 15 original candidates compared with **155** previous integrated source candidates, considering problem mechanisms, applicability, detection and exceptions — not title alone. The original evidence table above is a **historical extraction index**; the following eight TS files and index imports were removed. Publications are transferred to canonical source files, and `signal-set.ts` preserves source membership through canonical slugs. PostgreSQL is out of this review's scope.
+
+| Removed candidate | Canonical action |
+| --- | --- |
+| `agent-skills-deployed-without-behavioral-validation` | **DUPLICATE** → `agent-skill-changed-without-representative-execution-tests` (anthropic); publication(s): `superpowers-skill-writing-skills` |
+| `agent-task-handoff-omits-required-interface-contracts` | **DUPLICATE** → `lossy-agent-handoff` (metapokok); publication(s): `superpowers-skill-writing-plans`, `superpowers-skill-subagent-driven-development` |
+| `agent-work-resumption-lacks-durable-task-checkpoints` | **DUPLICATE** → `lossy-agent-handoff` (metapokok); publication(s): `superpowers-skill-subagent-driven-development`, `superpowers-skill-executing-plans` |
+| `implementation-plans-describe-steps-without-verifiable-results` | **DUPLICATE** → `vague-agent-completion-criteria` (metapokok); publication(s): `superpowers-skill-writing-plans` |
+| `mocked-dependencies-hide-required-side-effects` | **DUPLICATE** → `internal-collaborator-mocking` (metapokok); publication(s): `superpowers-skill-test-driven-development` |
+| `test-assertions-observe-mocks-instead-of-system-behavior` | **DUPLICATE** → `internal-collaborator-mocking` (metapokok); publication(s): `superpowers-skill-test-driven-development` |
+| `test-expected-values-recomputed-from-production-logic` | **DUPLICATE** → `non-independent-test-oracle` (metapokok); publication(s): `superpowers-skill-test-driven-development` |
+| `unsafe-fallback-path-propagates-to-mutating-command` | **DUPLICATE** → `destructive-operation-uses-untrusted-target-path` (addy-osmani); publication(s): `superpowers-skill-systematic-debugging` |
+
+The remaining seven records investigate separate mechanisms: stale completion claims without evidence, time sleeps replacing readiness, downstream symptom patching, blind application of reviewer advice, parallel agents sharing a writable workspace, API fixture contract omissions and too-narrow regression verification. The review kept these separate from neighboring generic testing and handoff issues where the trigger/evidence differs. All seven use canonical `recommendations`, not historical `remediation`.
+
+**Proposed source test set:** `superpowers-agent-engineering`, type `community`, unregistered; 7 new + six earlier canonical members. **No** new set or membership DB operations are staged until approved. Publication URLs remain pinned to `22f0b463e7a5e579904dd6211a520321035526f7` and independently written. Strict JSON proposals are outside the active MCP queue, under `tools/db-curator/handoffs/superpowers/pending/`. Execution of full TS/Zod tests unavailable here; static structure can be audited without claiming CI passed.
+
