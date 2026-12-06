@@ -10,9 +10,9 @@
     "skillFileCount": 11,
     "skillsInspected": 11,
     "referenceFileCount": 65,
-    "referenceFilesInspectedInDepth": 24,
-    "candidateCount": 23,
-    "publicationCount": 7,
+    "referenceFilesInspectedInDepth": 25,
+    "candidateCount": 25,
+    "publicationCount": 8,
     "license": {
         "repository": "MIT",
         "allSkillFrontmatter": "MIT",
@@ -24,5 +24,6 @@
     "crossSourceDeduplication": "not-started",
     "acceptedCandidateCount": null,
     "rejectedCandidateCount": null,
-    "notes": "Pinned upstream inspected; no cross-source/catalog dedup attempted, no DB import, no live registry changes, no editorial acceptance claimed. TypeScript project checks unavailable in this connector-only environment; see REVIEW.md."
+    "notes": "All 11 pinned skills inspected, all 65 reference files screened, 25 reference files inspected in depth. Editorial acceptance and cross-source/catalog deduplication remain pending. No DB imports or live registry changes. TypeScript/schema project commands unavailable in this connector-only environment; see REVIEW.md.",
+    "referenceFilesScreened": 65
 }
