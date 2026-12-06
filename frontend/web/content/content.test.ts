@@ -198,7 +198,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
                 '/qa',
                 '/donate',
                 '/use-cases',
-                '/charity',
+                '/build-for-good',
                 '/about',
                 '/signals',
                 '/sets',
@@ -219,7 +219,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     assert.deepEqual(homePageContent.navbar.donate, { label: 'Donate', href: '/donate' });
     assert.deepEqual(
         homePageContent.navbar.links.map(({ href }) => href),
-        ['/signals', '/sets', '/benchmarks', '/use-cases', '/charity'],
+        ['/signals', '/sets', '/benchmarks', '/use-cases', '/build-for-good'],
     );
     assert.deepEqual(
         homePageContent.footer.links.map(({ href }) => href),
@@ -254,20 +254,22 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     assert.ok(!Object.hasOwn(homePageContent, 'premiumLegend'));
 });
 
-test('Charity page offers a genuinely free, bounded MVP with explicit benchmark consent', () => {
-    assert.equal(homePageContent.navbar.links.at(-1)?.href, '/charity');
-    assert.match(charityPageContent.seo.title, /Charity/);
-    assert.match(charityPageContent.intro, /for free/);
-    assert.match(charityPageContent.priority.description, /community initiatives/);
-    assert.match(charityPageContent.priority.description, /small businesses/);
+test('Build for Good welcomes funded businesses with a free MVP and optional paid follow-up', () => {
+    assert.equal(homePageContent.navbar.links.at(-1)?.href, '/build-for-good');
+    assert.match(charityPageContent.seo.title, /Build for Good/);
+    assert.match(charityPageContent.intro, /without a development fee/);
+    assert.match(charityPageContent.priority.description, /business/);
+    assert.match(charityPageContent.priority.description, /funding/);
     assert.match(charityPageContent.process.steps[2].description, /engineering signals/);
-    assert.match(charityPageContent.process.steps[2].description, /model tokens/);
-    assert.match(charityPageContent.process.steps[3].description, /source code/);
-    assert.match(charityPageContent.boundaries.intro, /not an unlimited agency retainer/);
-    assert.match(charityPageContent.boundaries.items[1].description, /hosting/);
-    assert.match(charityPageContent.boundaries.items[2].description, /not a commitment/);
-    assert.match(charityPageContent.consent.description, /before starting/);
-    assert.equal(charityPageContent.contact.label, 'Contact the generous meatbag on LinkedIn');
+    assert.match(charityPageContent.process.steps[2].description, /Benchmark/);
+    assert.match(charityPageContent.process.steps[3].description, /Take your code/);
+    assert.match(charityPageContent.process.steps[3].description, /paid conversation/);
+    assert.match(charityPageContent.boundaries.items[0].description, /no development fee/);
+    assert.match(charityPageContent.boundaries.items[0].description, /Hosting/);
+    assert.match(charityPageContent.boundaries.items[1].description, /no obligation/);
+    assert.match(charityPageContent.boundaries.items[2].description, /does not guarantee/);
+    assert.match(charityPageContent.consent.description, /explicit permission/);
+    assert.equal(charityPageContent.contact.label, 'Pitch my meatbag on LinkedIn');
     assert.equal(charityPageContent.contact.href, aboutContent.contact.action.href);
 });
 

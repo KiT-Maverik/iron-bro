@@ -31,7 +31,7 @@ export const homePageContent = {
             { label: 'Sets', href: '/sets' },
             { label: 'Benchmarks', href: '/benchmarks' },
             { label: 'Use Cases', href: '/use-cases' },
-            { label: 'Build for Good', href: '/charity' },
+            { label: 'Build for Good', href: '/build-for-good' },
         ],
         donate: { label: 'Donate', href: '/donate' },
     },
