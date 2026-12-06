@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, lstat, open, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, lstat, open, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { PoolClient } from 'pg';
@@ -7,11 +7,14 @@ import { connect } from './curator.js';
 import {
     INDEX_COLUMNS,
     INDEX_TABLES,
+    indexNameForConfig,
+    parseIndexName,
     compactValue,
     fieldsToExport,
     parseIndexConfig,
-    selectedIndexTables,
+    selectedIndexNames,
     type IndexConfig,
+    type IndexName,
     type IndexTable,
 } from './indexes.schema.js';
 
@@ -27,21 +30,46 @@ async function requireRealDirectory(path: string): Promise<void> {
     if (!stat.isDirectory() || stat.isSymbolicLink()) throw new Error('Unsafe directory: ' + path);
 }
 
-export async function readIndexConfig<T extends IndexTable>(table: T, configDir = CONFIG_DIR): Promise<IndexConfig<T>> {
+/**
+ * Read a named profile from an allowlisted table__profile filename.
+ * The name in the JSON must agree with the filename to prevent accidental reuse.
+ */
+export async function readIndexConfig(index: IndexName, configDir = CONFIG_DIR): Promise<IndexConfig> {
+    const { table, name } = parseIndexName(index);
     await requireRealDirectory(configDir);
-    const path = join(configDir, table + '.json');
+    const path = join(configDir, index + '.json');
     const stat = await lstat(path);
     if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 16 * 1024)
         throw new Error('Unsafe index config: ' + path);
     const raw = await readFile(path, 'utf8');
     try {
-        return parseIndexConfig(table, JSON.parse(raw));
+        return parseIndexConfig(table, name, JSON.parse(raw));
     } catch (error) {
         throw new Error(path + ': ' + (error instanceof Error ? error.message : String(error)));
     }
 }
 
+/** Discover every checked-in profile; fail closed on unknown files or symlinks. */
+export async function listIndexProfiles(configDir = CONFIG_DIR): Promise<IndexName[]> {
+    await requireRealDirectory(configDir);
+    const entries = (await readdir(configDir)).filter((filename) => filename !== '.gitkeep').sort();
+    const indexes: IndexName[] = [];
+    for (const filename of entries) {
+        if (!filename.endsWith('.json'))
+            throw new Error('Unexpected index config file: ' + filename);
+        const index = parseIndexName(filename.slice(0, -'.json'.length)).index;
+        const path = join(configDir, filename);
+        const stat = await lstat(path);
+        if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 16 * 1024)
+            throw new Error('Unsafe index config: ' + filename);
+        indexes.push(index);
+    }
+    if (indexes.length === 0) throw new Error('No index profiles configured');
+    return indexes;
+}
+
 export interface IndexExportSummary {
+    index: IndexName;
     table: IndexTable;
     file: string;
     manifest: string;
@@ -80,10 +108,12 @@ export async function generateIndex<T extends IndexTable>(
         ' NULLS LAST' +
         (config.orderBy !== 'id' ? ', "id" ASC' : '') +
         ' LIMIT $1 OFFSET $2';
-    const tmp = join(outputDir, '.' + table + '.' + process.pid + '.tmp');
-    const output = join(outputDir, table + '.jsonl');
-    const manifestPath = join(outputDir, table + '.manifest.json');
-    const metadataTemp = join(outputDir, '.' + table + '.' + process.pid + '.manifest.tmp');
+    const index = indexNameForConfig(config);
+    if (config.table !== table) throw new Error('Index config does not match selected table');
+    const tmp = join(outputDir, '.' + index + '.' + process.pid + '.tmp');
+    const output = join(outputDir, index + '.jsonl');
+    const manifestPath = join(outputDir, index + '.manifest.json');
+    const metadataTemp = join(outputDir, '.' + index + '.' + process.pid + '.manifest.tmp');
     const checksum = createHash('sha256');
 
     let exported = 0;
@@ -134,7 +164,9 @@ export async function generateIndex<T extends IndexTable>(
         const sha256 = checksum.digest('hex');
         const metadata = {
             version: 1,
+            index,
             table,
+            name: config.name,
             fields,
             orderBy: config.orderBy,
             order: config.order,
@@ -151,6 +183,7 @@ export async function generateIndex<T extends IndexTable>(
         await rename(tmp, output);
         await rename(metadataTemp, manifestPath);
         return {
+            index,
             table,
             file: output,
             manifest: manifestPath,
@@ -174,17 +207,20 @@ export async function generateIndex<T extends IndexTable>(
 }
 
 /**
- * One MCP tool, configurable individually per table.
- * "all" is explicit; no private tables and no generated content in MCP reply.
+ * One MCP tool for any number of named profiles. 'all' is an explicit selection
+ * of all configured profiles; no private tables or row content in the MCP reply.
  */
 export async function generateIndexes(input: unknown) {
-    const tables = selectedIndexTables(input);
-    // Validate all configurations before connecting or writing any output.
-    const configs = await Promise.all(tables.map((table) => readIndexConfig(table)));
+    const requested = selectedIndexNames(input);
+    const indexes = requested === 'all' ? await listIndexProfiles() : requested;
+    // Validate every config first; only then connect to the database.
+    const configs = await Promise.all(indexes.map((index) => readIndexConfig(index)));
     const { pool, client } = await connect();
     try {
         const results: IndexExportSummary[] = [];
-        for (let i = 0; i < tables.length; i++) results.push(await generateIndex(client, tables[i], configs[i]));
+        for (let i = 0; i < indexes.length; i++) {
+            results.push(await generateIndex(client, configs[i].table, configs[i]));
+        }
         return { generated: results, availableTables: [...INDEX_TABLES] };
     } finally {
         client.release();

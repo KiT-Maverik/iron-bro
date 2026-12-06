@@ -1,0 +1,15 @@
+{
+    "table": "books",
+    "name": "compact",
+    "fields": [
+        "slug",
+        "title",
+        "authors",
+        "publicationYear"
+    ],
+    "orderBy": "title",
+    "order": "asc",
+    "maxRows": null,
+    "maxTextChars": 200,
+    "maxArrayItems": 10
+}

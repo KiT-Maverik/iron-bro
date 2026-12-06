@@ -1,9 +1,0 @@
-{
-    "table": "publications",
-    "fields": ["slug", "title", "type", "year", "authors"],
-    "orderBy": "title",
-    "order": "asc",
-    "maxRows": null,
-    "maxTextChars": 240,
-    "maxArrayItems": 8
-}

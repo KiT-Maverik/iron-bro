@@ -1,9 +1,0 @@
-{
-    "table": "signals",
-    "fields": ["slug", "name", "category", "index", "areas", "summary"],
-    "orderBy": "name",
-    "order": "asc",
-    "maxRows": null,
-    "maxTextChars": 220,
-    "maxArrayItems": 12
-}

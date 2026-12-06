@@ -1,7 +1,6 @@
 import { createInterface } from 'node:readline';
 import { applyChanges, listPending, previewChanges } from './curator.js';
 import { generateIndexes } from './indexes.js';
-import { INDEX_TABLES } from './indexes.schema.js';
 import { applyRelationshipChanges, listRelationshipChanges, previewRelationshipChanges } from './relationships.js';
 import { TABLES } from './schema.js';
 
@@ -40,23 +39,27 @@ const tools = [
     {
         name: 'generate_indexes',
         description:
-            'Generate compact read-only JSONL indexes on disk using per-table typed JSON configs. No row payload in MCP response.',
+            'Generate one or more named read-only catalog JSONL indexes from table__profile configs. Use indexes=all for every profile; returns file paths and metadata, not rows.',
         inputSchema: {
             type: 'object',
             properties: {
-                tables: {
+                indexes: {
                     oneOf: [
                         { type: 'string', const: 'all' },
                         {
                             type: 'array',
                             minItems: 1,
+                            maxItems: 200,
                             uniqueItems: true,
-                            items: { type: 'string', enum: [...INDEX_TABLES] },
+                            items: {
+                                type: 'string',
+                                pattern: '^[a-z][a-z0-9_]*__[a-z][a-z0-9-]*$',
+                            },
                         },
                     ],
                 },
             },
-            required: ['tables'],
+            required: ['indexes'],
             additionalProperties: false,
         },
     },

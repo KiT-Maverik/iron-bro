@@ -164,84 +164,101 @@ tables. Primary entity rows are not deletable by this tool.
 
 ## Local catalog indexes (agent discovery and deduplication)
 
-Use **one** read-only MCP tool, `generate_indexes`, with a table selector.
-Index generation exports **compact files for agent inspection**, not PostgreSQL
-`CREATE INDEX` statements, and never writes to catalog tables.
+One read-only MCP tool, `generate_indexes`, generates **any number of named
+indexes per table**. An index is a compact local JSONL export for agent
+discovery, not a PostgreSQL `CREATE INDEX` statement. No catalog rows are
+returned in the MCP response.
 
-```json
-{ "tables": "all" }
+Use `table__profile` names. Every profile is a separate checked-in JSON
+configuration in `tools/db-curator/index-configs/`:
+
+```text
+index-configs/
+  signals__compact.json
+  signals__deduplication.json
+  signals__detailed.json
+  signal_sets__compact.json
+  publications__compact.json
+  books__compact.json
 ```
 
-Or generate only selected entity indexes:
+Generate all configured profiles in a single call:
 
 ```json
-{ "tables": ["signals", "publications"] }
+{ "indexes": "all" }
 ```
 
-Each entity table has its own checked-in JSON configuration in
-`tools/db-curator/index-configs/<table>.json`. For example,
-`index-configs/signals.json`:
+Or generate only selected profiles; other generated files remain untouched:
+
+```json
+{ "indexes": ["signals__compact", "signals__deduplication", "books__compact"] }
+```
+
+Example `index-configs/signals__compact.json`:
 
 ```json
 {
     "table": "signals",
+    "name": "compact",
     "fields": ["slug", "name", "category", "index", "areas", "summary"],
     "orderBy": "name",
     "order": "asc",
     "maxRows": null,
-    "maxTextChars": 220,
+    "maxTextChars": 160,
     "maxArrayItems": 12
 }
 ```
 
+The `table` and `name` fields must match the filename **exactly**. The name
+must use lowercase letters, digits or hyphens; the table must be in the
+catalog allowlist. Profile filenames are not generated from optional
+parameters such as `size` or `columns`; names express the intended use.
+
 Rules:
 
-- **`id` is always included** as the first field, and cannot be removed or
-  redundantly specified in `fields`.
-- `fields` and `orderBy` must be columns explicitly allowlisted for that
-  individual table. Unknown fields, duplicates, other tables, and SQL expressions
-  are rejected by Zod plus registry validation.
-- `order` is `asc` or `desc`; UUID `id` is a deterministic tie-breaker.
-- `maxRows: null` exports **all rows**. Positive numbers cap the export;
-  the manifest always records the full number of database rows.
-- `maxTextChars` truncates each string value; `maxArrayItems` limits the
-  number of array entries. Full source data stays in PostgreSQL.
-- Only catalog entities with their own UUID are supported at first:
-  `signals`, `signal_sets`, `publications`, `books`.
-  Association tables do not have their own ID, so they are excluded from
-  `generate_indexes`; they remain addressable via their pair of foreign keys.
-- Private reporter data, account data, statistics, and feedback are excluded
-  from the export registry.
+- **`id` is always included** as the first field and cannot be disabled or
+  redundantly listed in `fields`.
+- `fields` and `orderBy` must match the specific table's allowlisted columns.
+  Unknown columns, duplicate fields and SQL expressions fail validation.
+- `order` is `asc` or `desc`; UUID `id` is the deterministic tie-breaker.
+- `maxRows: null` exports **all records**. A positive number limits the export;
+  the manifest records the total DB row count and whether it was truncated.
+- `maxTextChars` truncates each string field, while `maxArrayItems` limits array
+  values. These limits do not modify the database.
+- For corpus deduplication, prefer `maxRows: null` so the agent does not miss
+  possible duplicates; use compact fields or split the resulting file
+  into smaller reading batches instead.
+- Supported catalog tables: `signals`, `signal_sets`, `publications`, `books`.
+  Association tables have compound keys, not an entity UUID, and are excluded.
+- Private reporter, account, feedback and analytics data are never exported.
 
-Output is placed in `tools/db-curator/generated/`, ignored by Git:
+Each profile writes its own pair of files in the Git-ignored
+`tools/db-curator/generated/` directory:
 
 ```text
 generated/
-  signals.jsonl
-  signals.manifest.json
-  signal_sets.jsonl
-  signal_sets.manifest.json
-  publications.jsonl
-  publications.manifest.json
-  books.jsonl
-  books.manifest.json
+  signals__compact.jsonl
+  signals__compact.manifest.json
+  signals__deduplication.jsonl
+  signals__deduplication.manifest.json
+  signals__detailed.jsonl
+  signals__detailed.manifest.json
+  books__compact.jsonl
+  books__compact.manifest.json
+  ...
 ```
 
-Each `.jsonl` line is one compact entity with its UUID; it is not a single
-giant JSON array. The manifest records the exact exported fields, row count,
-truncation flag, sort mode, checksum and generation time.
+Each JSONL line is one compact entity containing its UUID. The manifest
+contains the profile name, field selection, row count, sort mode, checksum
+and generation timestamp. Only filenames and metadata are returned through
+MCP. Generated profiles do not overwrite one another. Regenerating the same
+profile replaces only its own output files; stale files from old profile
+names are not automatically deleted.
 
-The MCP tool returns only filenames, row counts and metadata, **not all entity
-records in the conversation**. For deduplication, have the agent inspect a
-relevant index first, narrow candidates, then fetch full records selectively
-through an appropriate read-only path.
-
-Database access is snapshot-consistent (`REPEATABLE READ READ ONLY`) and
-the exporter pages through rows, so even large catalogues are not loaded into
-memory or MCP output all at once. It uses the same local-only curator connection
-and permissions as other tools. Regenerate indexes after DB changes; the
-exporter does not automatically track mutations.
-
+The exporter uses a read-only `REPEATABLE READ` transaction and pages through
+the catalog without loading all records into MCP context. It reuses the
+existing local-only PostgreSQL connection. Regenerate after DB mutations;
+the files are snapshots, not live indexes.
 ## Security boundaries
 
 A loopback URL check is **not sufficient** to establish that a tunneled database

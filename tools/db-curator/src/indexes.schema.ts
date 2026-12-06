@@ -60,9 +60,14 @@ export const INDEX_COLUMNS = {
 export const INDEX_TABLES = ['signals', 'signal_sets', 'publications', 'books'] as const;
 export type IndexTable = (typeof INDEX_TABLES)[number];
 export type IndexField<T extends IndexTable> = T extends IndexTable ? keyof (typeof INDEX_COLUMNS)[T] & string : never;
+export type IndexName = `${IndexTable}__${string}`;
+const profileNameSchema = z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/, 'Invalid index profile name');
+const indexNameSchema = z.string().regex(/^[a-z][a-z0-9_]*__[a-z][a-z0-9-]*$/, 'Use table__profile');
+
 
 export type IndexConfig<T extends IndexTable = IndexTable> = {
     table: T;
+    name: string;
     fields: readonly IndexField<T>[];
     orderBy: IndexField<T>;
     order: 'asc' | 'desc';
@@ -74,6 +79,7 @@ export type IndexConfig<T extends IndexTable = IndexTable> = {
 const configSchema = z
     .object({
         table: z.enum(INDEX_TABLES),
+        name: profileNameSchema,
         fields: z.array(z.string().min(1)).min(1).max(20),
         orderBy: z.string().min(1),
         order: z.enum(['asc', 'desc']),
@@ -85,19 +91,42 @@ const configSchema = z
 
 export const indexSelectionSchema = z
     .object({
-        tables: z.union([z.literal('all'), z.array(z.enum(INDEX_TABLES)).min(1).max(INDEX_TABLES.length)]),
+        indexes: z.union([
+            z.literal('all'),
+            z.array(indexNameSchema).min(1).max(200).refine(
+                (names) => new Set(names).size === names.length,
+                'Index names must be unique',
+            ),
+        ]),
     })
     .strict();
 
-export function selectedIndexTables(input: unknown): IndexTable[] {
-    const { tables } = indexSelectionSchema.parse(input);
-    return tables === 'all' ? [...INDEX_TABLES] : [...new Set(tables)];
+/** Validate every requested identifier before constructing any filesystem path. */
+export function parseIndexName(value: string): { index: IndexName; table: IndexTable; name: string } {
+    indexNameSchema.parse(value);
+    const [table, name] = value.split('__');
+    if (!(INDEX_TABLES as readonly string[]).includes(table) || !name)
+        throw new Error('Unsupported index name: ' + value);
+    profileNameSchema.parse(name);
+    return { index: value as IndexName, table: table as IndexTable, name };
+}
+
+export function selectedIndexNames(input: unknown): 'all' | IndexName[] {
+    const parsed = indexSelectionSchema.parse(input);
+    if (parsed.indexes === 'all') return 'all';
+    return parsed.indexes.map((value) => parseIndexName(value).index);
+}
+
+export function indexNameForConfig(config: IndexConfig): IndexName {
+    return `${config.table}__${config.name}` as IndexName;
 }
 
 /** Validate that all identifiers map to known columns for exactly this table. */
-export function parseIndexConfig<T extends IndexTable>(table: T, raw: unknown): IndexConfig<T> {
+export function parseIndexConfig<T extends IndexTable>(table: T, name: string, raw: unknown): IndexConfig<T> {
     const parsed = configSchema.parse(raw);
-    if (parsed.table !== table) throw new Error(table + ': config.table must match the configuration filename');
+    profileNameSchema.parse(name);
+    if (parsed.table !== table || parsed.name !== name)
+        throw new Error(table + '__' + name + ': config table/name must match the filename');
     const columns = INDEX_COLUMNS[table] as Record<string, string>;
     if (parsed.fields.includes('id'))
         throw new Error(table + ': id is mandatory and automatically included; omit it from fields');
@@ -109,6 +138,7 @@ export function parseIndexConfig<T extends IndexTable>(table: T, raw: unknown): 
     }
     return {
         table,
+        name,
         fields: parsed.fields as IndexField<T>[],
         orderBy: parsed.orderBy as IndexField<T>,
         order: parsed.order,
