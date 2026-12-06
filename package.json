@@ -4,7 +4,8 @@
     "workspaces": [
         "frontend/*",
         "backend/*",
-        "shared/*"
+        "shared/*",
+        "tools/*"
     ],
     "scripts": {
         "app:build": "npm run app:build:dependencies && npm run -w @iron-bro/server app:build && npm run -w @iron-bro/web app:build",
@@ -34,7 +35,8 @@
         "test": "node scripts/ci/run-tests.mjs",
         "ci:validate": "node scripts/ci/validate-workspaces.mjs",
         "ci:format:check": "node scripts/ci/check-format.mjs",
-        "catalog:check-types": "tsc --noEmit -p db-migrations/tsconfig.json"
+        "catalog:check-types": "tsc --noEmit -p db-migrations/tsconfig.json",
+        "db:curator": "npm run -w @iron-bro/db-curator start"
     },
     "devDependencies": {
         "eslint-plugin-import": "^2.32.0",

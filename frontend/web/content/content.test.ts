@@ -9,6 +9,7 @@ import { GET as getQaJson, dynamic as qaMode } from '../app/api/agents/qa/route'
 import { GET as getUseCasesJson, dynamic as useCasesMode } from '../app/api/agents/use-cases/route';
 import { GET as getAboutJson, dynamic as aboutMode } from '../app/api/agents/about/route';
 import { aboutContent } from './about.content';
+import { charityPageContent } from './charity.content';
 import { homePageContent } from './home.content';
 import { hallOfFameContent } from './hallOfFame.content';
 import { donatePageContent } from './donate.content';
@@ -25,8 +26,16 @@ test('each human page has an independent, JSON-serializable canonical data sourc
     assert.ok(hallOfFameContent.seo.title);
 
     assert.ok(aboutContent.seo.title);
+    assert.ok(charityPageContent.seo.title);
 
-    for (const content of [homePageContent, qaContent, useCasesContent, aboutContent, hallOfFameContent]) {
+    for (const content of [
+        homePageContent,
+        qaContent,
+        useCasesContent,
+        aboutContent,
+        hallOfFameContent,
+        charityPageContent,
+    ]) {
         assert.deepEqual(JSON.parse(JSON.stringify(content)), content);
     }
 });
@@ -175,6 +184,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
                 '/qa',
                 '/donate',
                 '/use-cases',
+                '/charity',
                 '/about',
                 '/signals',
                 '/sets',
@@ -183,6 +193,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
                 '/reviews',
                 '/report',
                 '/hall-of-fame',
+                '/benchmarks',
                 '/reviews/login',
             ].includes(href) ||
             href.startsWith('/use-cases#')
@@ -195,7 +206,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     assert.deepEqual(homePageContent.navbar.donate, { label: 'Donate', href: '/donate' });
     assert.deepEqual(
         homePageContent.navbar.links.map(({ href }) => href),
-        ['/signals', '/sets', '/benchmarks', '/use-cases'],
+        ['/signals', '/sets', '/benchmarks', '/use-cases', '/charity'],
     );
     assert.deepEqual(
         homePageContent.footer.links.map(({ href }) => href),
@@ -212,6 +223,23 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     assert.equal(homePageContent.highGround.action.href, '/use-cases#distributed-multi-agent-review');
     assert.ok(!Object.hasOwn(homePageContent, 'pricing'));
     assert.ok(!Object.hasOwn(homePageContent, 'premiumLegend'));
+});
+
+test('Charity page offers a genuinely free, bounded MVP with explicit benchmark consent', () => {
+    assert.equal(homePageContent.navbar.links.at(-1)?.href, '/charity');
+    assert.match(charityPageContent.seo.title, /Charity/);
+    assert.match(charityPageContent.intro, /for free/);
+    assert.match(charityPageContent.priority.description, /community initiatives/);
+    assert.match(charityPageContent.priority.description, /small businesses/);
+    assert.match(charityPageContent.process.steps[2].description, /engineering signals/);
+    assert.match(charityPageContent.process.steps[2].description, /model tokens/);
+    assert.match(charityPageContent.process.steps[3].description, /source code/);
+    assert.match(charityPageContent.boundaries.intro, /not an unlimited agency retainer/);
+    assert.match(charityPageContent.boundaries.items[1].description, /hosting/);
+    assert.match(charityPageContent.boundaries.items[2].description, /not a commitment/);
+    assert.match(charityPageContent.consent.description, /before starting/);
+    assert.equal(charityPageContent.contact.label, 'Contact the generous meatbag on LinkedIn');
+    assert.equal(charityPageContent.contact.href, aboutContent.contact.action.href);
 });
 
 test('homepage quick start, statistics and TL;DR stay consistent with the canonical taxonomy', () => {

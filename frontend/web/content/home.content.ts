@@ -30,6 +30,7 @@ export const homePageContent = {
             { label: 'Sets', href: '/sets' },
             { label: 'Benchmarks', href: '/benchmarks' },
             { label: 'Use Cases', href: '/use-cases' },
+            { label: 'Charity', href: '/charity' },
         ],
         donate: { label: 'Donate', href: '/donate' },
     },
