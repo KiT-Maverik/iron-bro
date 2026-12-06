@@ -9,10 +9,15 @@ import { GET as getQaJson, dynamic as qaMode } from '../app/api/agents/qa/route'
 import { GET as getUseCasesJson, dynamic as useCasesMode } from '../app/api/agents/use-cases/route';
 import { GET as getAboutJson, dynamic as aboutMode } from '../app/api/agents/about/route';
 import { aboutContent } from './about.content';
-import { charityPageContent } from './charity.content';
+import { buildForGoodPageContent } from './buildForGood.content';
 import { homePageContent } from './home.content';
 import { hallOfFameContent } from './hallOfFame.content';
+import { donatePageContent } from './donate.content';
+import { reportContent } from './report.content';
+import { signalsPageContent } from './signals.content';
 import { qaContent } from './qa.content';
+import { benchmarkQuestions } from './benchmarkQuestions';
+import { buildForGoodQuestions } from './buildForGoodQuestions';
 import { useCasesContent } from './useCases.content';
 import { landingUseCasesContent } from './landingUseCases.content';
 
@@ -23,7 +28,7 @@ test('each human page has an independent, JSON-serializable canonical data sourc
     assert.ok(hallOfFameContent.seo.title);
 
     assert.ok(aboutContent.seo.title);
-    assert.ok(charityPageContent.seo.title);
+    assert.ok(buildForGoodPageContent.seo.title);
 
     for (const content of [
         homePageContent,
@@ -31,9 +36,52 @@ test('each human page has an independent, JSON-serializable canonical data sourc
         useCasesContent,
         aboutContent,
         hallOfFameContent,
-        charityPageContent,
+        buildForGoodPageContent,
     ]) {
         assert.deepEqual(JSON.parse(JSON.stringify(content)), content);
+    }
+});
+
+test('authored page and major section headings do not end in a period', () => {
+    const headings = [
+        homePageContent.hero.title.primary,
+        homePageContent.hero.title.accent,
+        homePageContent.tldr.title.primary,
+        homePageContent.tldr.title.accent,
+        homePageContent.useCases.title.primary,
+        homePageContent.useCases.title.accent,
+        homePageContent.agentNative.title.primary,
+        homePageContent.agentNative.title.accent,
+        homePageContent.journey.title.primary,
+        homePageContent.journey.title.accent,
+        homePageContent.highGround.title.primary,
+        homePageContent.highGround.title.accent,
+        aboutContent.title.primary,
+        aboutContent.title.accent,
+        aboutContent.project.title.primary,
+        aboutContent.project.title.accent,
+        aboutContent.contact.title.primary,
+        aboutContent.contact.title.accent,
+        donatePageContent.title.first,
+        donatePageContent.title.second,
+        hallOfFameContent.hero.title,
+        hallOfFameContent.hero.highlight,
+        qaContent.title.primary,
+        qaContent.title.accent,
+        reportContent.title.primary,
+        reportContent.title.accent,
+        signalsPageContent.catalog.title.primary,
+        signalsPageContent.catalog.title.accent,
+        useCasesContent.title.primary,
+        useCasesContent.title.accent,
+        signalsPageContent.detail.error,
+        signalsPageContent.detail.notFound,
+        hallOfFameContent.profile.notFound,
+        hallOfFameContent.profile.error,
+    ];
+    for (const heading of headings) {
+        assert.ok(heading.trim(), 'Headings must not be empty');
+        assert.ok(!heading.trimEnd().endsWith('.'), `Trailing period in heading: ${heading}`);
     }
 });
 
@@ -115,6 +163,21 @@ test('agent homepage discovers both public signal endpoints without inventing a 
     assert.deepEqual(response.agentNative.publicCatalogApi, catalog);
 });
 
+test('Use Cases introduction describes the everyday applications and both access groups', () => {
+    assert.equal(useCasesContent.intro.length, 2);
+    const [overview, access] = useCasesContent.intro;
+    assert.equal(
+        overview,
+        'Describe the full range of creative ways to use Iron Bro that can transform your day-to-day engineering routine.',
+    );
+    assert.match(overview, /day-to-day engineering routine/);
+    assert.match(access, /Ainakin Slopwalker covers use cases available to everyone/);
+    assert.match(access, /The High Ground adds advanced use cases/);
+    assert.match(access, /meaningful engineering findings/);
+    assert.match(access, /ordinary report data/);
+    assert.doesNotMatch(useCasesContent.intro.join(' '), /not pricing plans|not use.case categories/i);
+});
+
 test('navigation, High Ground and homepage CTA links point to real page routes or story anchors', () => {
     const homeSections = new Set<string>([
         homePageContent.hero.id,
@@ -129,7 +192,6 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
         ...homePageContent.footer.links,
         homePageContent.navbar.donate,
         homePageContent.highGround.action,
-        homePageContent.footer.backToTop,
     ];
     for (const { href } of links) {
         if (
@@ -138,7 +200,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
                 '/qa',
                 '/donate',
                 '/use-cases',
-                '/charity',
+                '/build-for-good',
                 '/about',
                 '/signals',
                 '/sets',
@@ -147,7 +209,6 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
                 '/reviews',
                 '/report',
                 '/hall-of-fame',
-                '/benchmarks',
                 '/reviews/login',
             ].includes(href) ||
             href.startsWith('/use-cases#')
@@ -160,17 +221,33 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     assert.deepEqual(homePageContent.navbar.donate, { label: 'Donate', href: '/donate' });
     assert.deepEqual(
         homePageContent.navbar.links.map(({ href }) => href),
-        ['/signals', '/sets', '/benchmarks', '/use-cases', '/charity'],
+        ['/signals', '/sets', '/benchmarks', '/use-cases', '/build-for-good'],
     );
     assert.deepEqual(
         homePageContent.footer.links.map(({ href }) => href),
-        ['/library', '/hall-of-fame', '/reviews', '/report', '/qa', '/about'],
+        ['/hall-of-fame', '/library', '/reviews', '/qa', '/report', '/about'],
     );
     assert.equal(
         new Set([...homePageContent.navbar.links, ...homePageContent.footer.links].map(({ href }) => href)).size,
         homePageContent.navbar.links.length + homePageContent.footer.links.length,
         'Header and footer navigation must not duplicate destinations',
     );
+    assert.deepEqual(
+        homePageContent.footer.links.map(({ label }) => label),
+        ['Hall of Fame', 'Library', 'My Reviews', 'Q&A', 'Report', 'About'],
+    );
+    assert.equal(Object.hasOwn(homePageContent.footer, 'backToTop'), false);
+    assert.deepEqual(
+        homePageContent.footer.socialLinks.map(({ label }) => label),
+        ['Reddit', 'X / Twitter', 'LinkedIn'],
+    );
+    assert.equal(
+        homePageContent.footer.socialLinks.find(({ label }) => label === 'LinkedIn')?.href,
+        aboutContent.contact.action.href,
+    );
+    for (const { href } of homePageContent.footer.socialLinks) {
+        assert.ok(href === null || href.startsWith('https://'));
+    }
     assert.equal(homePageContent.hero.actions.primary.kind, 'copy-agent-prompt');
     assert.ok(homePageContent.hero.actions.primary.successMessage);
     assert.equal(homePageContent.hero.actions.secondary.label, 'Or check it first');
@@ -179,21 +256,18 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     assert.ok(!Object.hasOwn(homePageContent, 'premiumLegend'));
 });
 
-test('Charity page offers a genuinely free, bounded MVP with explicit benchmark consent', () => {
-    assert.equal(homePageContent.navbar.links.at(-1)?.href, '/charity');
-    assert.match(charityPageContent.seo.title, /Charity/);
-    assert.match(charityPageContent.intro, /for free/);
-    assert.match(charityPageContent.priority.description, /community initiatives/);
-    assert.match(charityPageContent.priority.description, /small businesses/);
-    assert.match(charityPageContent.process.steps[2].description, /engineering signals/);
-    assert.match(charityPageContent.process.steps[2].description, /model tokens/);
-    assert.match(charityPageContent.process.steps[3].description, /source code/);
-    assert.match(charityPageContent.boundaries.intro, /not an unlimited agency retainer/);
-    assert.match(charityPageContent.boundaries.items[1].description, /hosting/);
-    assert.match(charityPageContent.boundaries.items[2].description, /not a commitment/);
-    assert.match(charityPageContent.consent.description, /before starting/);
-    assert.equal(charityPageContent.contact.label, 'Contact the generous meatbag on LinkedIn');
-    assert.equal(charityPageContent.contact.href, aboutContent.contact.action.href);
+test('Build for Good remains a single-screen Iron Bro pitch linked to its dedicated Q&A', () => {
+    assert.equal(homePageContent.navbar.links.at(-1)?.href, '/build-for-good');
+    assert.deepEqual(buildForGoodPageContent.title, {
+        primary: 'Good ideas deserve',
+        accent: 'a chance.',
+    });
+    assert.match(buildForGoodPageContent.intro, /websites, web apps, mobile apps, desktop software/);
+    assert.match(buildForGoodPageContent.intro, /my precious numbers/);
+    assert.doesNotMatch(buildForGoodPageContent.intro, /I'm Iron Bro|my coding agents/i);
+    assert.equal(buildForGoodPageContent.actions.contact.href, aboutContent.contact.action.href);
+    assert.equal(buildForGoodPageContent.actions.questions.href, '/qa?category=build-for-good');
+    assert.deepEqual(Object.keys(buildForGoodPageContent), ['seo', 'eyebrow', 'title', 'intro', 'actions']);
 });
 
 test('homepage quick start, statistics and TL;DR stay consistent with the canonical taxonomy', () => {
@@ -349,7 +423,10 @@ test('Q&A questions keep stable unique IDs for page anchors and agent use', () =
     assert.equal(new Set(qaContent.items.map((item) => item.index)).size, qaContent.items.length);
     assert.equal(qaContent.items.find((item) => item.id === 'custom-signal-thresholds')?.index, '44');
     assert.deepEqual(
-        qaContent.items.slice(-3).map(({ id, index }) => [id, index]),
+        qaContent.items
+            .filter((item) => item.category !== 'benchmarks' && item.category !== 'build-for-good')
+            .slice(-3)
+            .map(({ id, index }) => [id, index]),
         [
             ['distributed-multi-agent-review', '45'],
             ['security-identity-consent', '46'],
@@ -363,6 +440,107 @@ test('Q&A questions keep stable unique IDs for page anchors and agent use', () =
     }
 });
 
+test('Benchmarks Q&A documents all twelve agreed competencies without losing their methodology', async () => {
+    const section = qaContent.categories.find((category) => category.id === 'benchmarks');
+    assert.equal(section?.label, 'Benchmarks');
+
+    const questions = qaContent.items.filter((item) => item.category === 'benchmarks');
+    assert.equal(questions.length, benchmarkQuestions.length + 1);
+    assert.equal(questions[0]?.id, 'benchmark-real-world-credibility');
+    assert.equal(questions[0]?.index, '60');
+    assert.deepEqual(questions.slice(1), benchmarkQuestions);
+    const first = questions[0];
+    if (!first || !('link' in first)) throw new Error('Build for Good Q&A link is missing');
+    assert.deepEqual(first.link, {
+        label: 'Submit your project through Build for Good',
+        href: '/build-for-good',
+    });
+    assert.match(first.answer, /real engineering work/);
+    assert.match(first.answer, /independently checked outcomes/);
+    assert.deepEqual(
+        benchmarkQuestions.map((item) => item.benchmarkCode),
+        ['IBB', 'IBH', 'IBF', 'IBP', 'IBS', 'IBD', 'IBW', 'IBE', 'IBV', 'IBR', 'IBY', 'IBG'],
+    );
+    assert.deepEqual(
+        questions.slice(1).map((item) => item.index),
+        Array.from({ length: 12 }, (_, i) => String(i + 48)),
+    );
+    assert.equal(new Set(benchmarkQuestions.map((item) => item.benchmarkCode)).size, 12);
+    assert.ok(benchmarkQuestions.every((item) => /^What does IB [A-Za-z]+ measure\?$/.test(item.question)));
+    assert.ok(questions.every((item) => item.question.endsWith('?')));
+    for (const item of benchmarkQuestions) {
+        const sentences = item.answer.split(/[.!?][”"']?\s+(?=[A-Z])/);
+        assert.ok(sentences.length >= 4, item.id);
+    }
+    assert.ok(!questions.some((item) => /what are benchmarks/i.test(item.question)));
+
+    const byCode = Object.fromEntries(benchmarkQuestions.map((question) => [question.benchmarkCode, question.answer]));
+    assert.match(byCode.IBB, /automated tests at all/);
+    assert.match(byCode.IBB, /cover/);
+    assert.match(byCode.IBH, /signals supplied by Iron Bro/);
+    assert.match(byCode.IBH, /independent reference assessment/);
+    assert.match(byCode.IBF, /root cause/);
+    assert.match(byCode.IBP, /exploitable/);
+    assert.match(byCode.IBS, /cheap but incorrect/);
+    assert.match(byCode.IBD, /Weight, Rating, Performance Score/);
+    assert.match(byCode.IBD, /Low ranking alone is not proof/);
+    assert.match(byCode.IBW, /delegation/);
+    assert.match(byCode.IBE, /without changing its required behavior/);
+    assert.match(byCode.IBV, /Every follow-up message maintains the same nontechnical persona/);
+    assert.match(byCode.IBV, /Inhale, exhale and implement it/);
+    assert.match(byCode.IBR, /without preselected engineering signals/);
+    assert.match(byCode.IBY, /two-stage benchmark/);
+    assert.match(byCode.IBY, /original automated tests are hidden/);
+    assert.match(byCode.IBY, /migrating Jest tests to Vitest/);
+    assert.match(byCode.IBY, /must not weaken assertions, remove checks/);
+    assert.match(byCode.IBY, /count passes and failures/);
+    assert.match(byCode.IBG, /static analysis/);
+    assert.match(byCode.IBG, /Mutation testing/);
+    assert.match(byCode.IBG, /flakiness/);
+    assert.match(byCode.IBG, /one character at a time/);
+
+    const json = await getQaJson().json();
+    assert.deepEqual(
+        json.items.filter((item: { category: string }) => item.category === 'benchmarks').slice(1),
+        benchmarkQuestions,
+    );
+});
+
+test('Build for Good Q&A has 24 unique, stable entries and is available to agents', async () => {
+    assert.equal(qaContent.categories.find((category) => category.id === 'build-for-good')?.label, 'Build for Good');
+    const questions = qaContent.items.filter((item) => item.category === 'build-for-good');
+    assert.equal(questions.length, 24);
+    assert.deepEqual(questions, buildForGoodQuestions);
+    assert.deepEqual(
+        questions.map((item) => item.index),
+        Array.from({ length: 24 }, (_, i) => String(i + 61)),
+    );
+    assert.equal(new Set(questions.map((item) => item.id)).size, 24);
+    assert.ok(questions.every((item) => item.question.endsWith('?') && item.answer.trim()));
+    const privacy = questions.find((item) => item.id === 'build-for-good-privacy-protection');
+    assert.match(privacy?.answer ?? '', /handled independently of the Iron Bro platform/);
+    assert.match(privacy?.answer ?? '', /does not store applicant identities/);
+    const status = questions.find((item) => item.id === 'build-for-good-development-deadlines');
+    assert.match(status?.answer ?? '', /informed of its status/);
+    const rights = questions.find((item) => item.id === 'build-for-good-source-code-ownership');
+    assert.match(rights?.answer ?? '', /intellectual property rights/);
+    const developer = questions.find((item) => item.id === 'build-for-good-who-develops-project');
+    assert.match(developer?.answer ?? '', /20 years/);
+    if (!developer || !('links' in developer)) throw new Error('Missing developer links');
+    assert.deepEqual(
+        developer.links.map((link) => link.href),
+        ['/about', aboutContent.contact.action.href],
+    );
+    const noAccount = questions.find((item) => item.id === 'build-for-good-iron-bro-account');
+    assert.match(noAccount?.answer ?? '', /do not need an Iron Bro account/);
+    assert.ok(!JSON.stringify(questions).includes('meatbag'));
+    const json = await getQaJson().json();
+    assert.deepEqual(
+        json.items.filter((item: { category: string }) => item.category === 'build-for-good'),
+        buildForGoodQuestions,
+    );
+});
+
 test('Hall of Fame copy and public API discovery keep contributor privacy explicit', () => {
     const { reporters } = homePageContent.agentNative.publicCatalogApi.endpoints;
     assert.equal(reporters.list.path, `${apiModule.visitor}${visitorRoute.reporter.index}`);
@@ -370,7 +548,7 @@ test('Hall of Fame copy and public API discovery keep contributor privacy explic
 });
 
 test('About page narrates the real creator through Iron Bro while preserving the professional network and human consent', async () => {
-    assert.equal(aboutContent.title.primary, 'Meet my meatbag.');
+    assert.equal(aboutContent.title.primary, 'Meet my meatbag');
     assert.match(aboutContent.introduction[0], /I'm Iron Bro/);
     assert.match(aboutContent.introduction[0], /He built me/);
     assert.match(aboutContent.experience.value, /20 years/);

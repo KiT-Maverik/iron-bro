@@ -33,3 +33,43 @@ export function SidebarCardLink({
         </Link>
     );
 }
+
+/** One consistent, toggleable sidebar filter item for URL navigation and client-side controls. */
+type SidebarCardFilterOptionProps =
+    | { children: ReactNode; active: boolean; href: string; onClick?: never }
+    | { children: ReactNode; active: boolean; onClick: () => void; href?: never };
+
+export function SidebarCardFilterOption(props: SidebarCardFilterOptionProps) {
+    const { children, active } = props;
+    // Keep the icon mounted to avoid a second entrance animation during route transitions.
+    const content = (
+        <>
+            <span className={styles.filterOptionLabel}>{children}</span>
+            <span className={styles.deselectIcon} aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                    <path
+                        d="M18 6 6 18M6 6l12 12"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeWidth="2"
+                    />
+                </svg>
+            </span>
+        </>
+    );
+
+    if (props.href !== undefined) {
+        return (
+            <Link href={props.href} className={styles.filterOption} aria-current={active ? 'true' : undefined}>
+                {content}
+            </Link>
+        );
+    }
+
+    return (
+        <button type="button" className={styles.filterOption} aria-pressed={active} onClick={props.onClick}>
+            {content}
+        </button>
+    );
+}

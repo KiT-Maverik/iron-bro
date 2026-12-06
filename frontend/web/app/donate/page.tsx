@@ -5,6 +5,7 @@ import { donatePageContent as content } from '../../content/donate.content';
 import { getSiteOrigin } from '../../seo/siteOrigin';
 import { getDonationUrl } from '../../utils/donationUrl';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
+import { Breadcrumbs } from '../_components/Breadcrumbs';
 import siteStyles from '../page.module.css';
 import styles from './donate.module.css';
 
@@ -39,10 +40,7 @@ export default function DonatePage() {
             <SiteHeader />
             <main className={styles.main}>
                 <section className={styles.message} aria-labelledby={content.titleId}>
-                    <div className={styles.kicker}>
-                        <span className={styles.statusDot} aria-hidden="true" />
-                        <span className={styles.kickerText}>{content.eyebrow}</span>
-                    </div>
+                    <Breadcrumbs items={[{ text: 'Iron Bro', href: '/' }, { text: content.eyebrow }]} />
                     <h1 id={content.titleId} className={styles.title}>
                         {content.title.first}
                         <span>{content.title.second}</span>

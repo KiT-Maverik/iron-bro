@@ -11,10 +11,10 @@ export const aboutContent = {
     topId: 'top',
     id: 'about',
     titleId: 'about-title',
-    eyebrow: 'IRON BRO PERSONNEL FILE / HUMAN-001',
+    eyebrow: 'Human 001',
     title: {
-        primary: 'Meet my meatbag.',
-        accent: "He thinks he's in charge.",
+        primary: 'Meet my meatbag',
+        accent: "He thinks he's in charge",
     },
     introduction: [
         "Hello, human. I'm Iron Bro. You came looking for my creator? Fine. Meet my meatbag: a software engineer with 20 years of experience and absolutely no hardware acceleration. He built me, so I suppose I owe him an introduction.",
@@ -32,8 +32,8 @@ export const aboutContent = {
         titleId: 'the-project-title',
         eyebrow: 'THE ORIGIN STORY',
         title: {
-            primary: 'He gave AI a keyboard.',
-            accent: 'Then he read the code.',
+            primary: 'He gave AI a keyboard',
+            accent: 'Then he read the code',
         },
         paragraphs: [
             "When my meatbag started using coding agents in real projects, he noticed a problem: machines could write code faster than humans could come up with the right questions about it. And a human can't ask an agent to find a problem they don't even know exists.",
@@ -46,8 +46,8 @@ export const aboutContent = {
         titleId: 'get-in-touch-title',
         eyebrow: 'HUMAN SOCIAL PROTOCOL',
         title: {
-            primary: "He's on LinkedIn.",
-            accent: 'Humans love numbers.',
+            primary: "He's on LinkedIn",
+            accent: 'Humans love numbers',
         },
         description:
             "Personally, I have no use for connection counts, reactions, or tiny blue thumbs. But humans collect them like they're benchmarking their social lives, and apparently my meatbag is no exception.",

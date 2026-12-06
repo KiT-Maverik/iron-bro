@@ -28,6 +28,4 @@ Accepting every submitted observation as a new signal would create redundant, va
 
 ## Related ideas
 
-- [18-community-signal-submissions.md](./18-community-signal-submissions.md)
-- [20-proposer-attribution-and-voluntary-profiles.md](./20-proposer-attribution-and-voluntary-profiles.md)
 - [21-overlap-and-duplicate-findings.md](./21-overlap-and-duplicate-findings.md)

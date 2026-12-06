@@ -28,6 +28,7 @@ export function buildSitemap(
         { url: new URL('/use-cases', origin).toString(), changeFrequency: 'monthly', priority: 0.8 },
         { url: new URL('/qa', origin).toString(), changeFrequency: 'monthly', priority: 0.6 },
         { url: new URL('/about', origin).toString(), changeFrequency: 'monthly', priority: 0.6 },
+        { url: new URL('/build-for-good', origin).toString(), changeFrequency: 'monthly', priority: 0.6 },
         ...(includeDonate
             ? [{ url: new URL('/donate', origin).toString(), changeFrequency: 'monthly' as const, priority: 0.4 }]
             : []),

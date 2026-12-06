@@ -9,11 +9,11 @@ export const donatePageContent = {
         description:
             "Help keep Iron Bro's meatbag fed and the AI tokens flowing. Voluntary support for an independent AI code-quality project.",
     },
-    eyebrow: 'TRANSMISSION FROM IRON BRO',
+    eyebrow: 'A meatbag with a wallet?!',
     titleId: 'donate-title',
     title: {
-        first: 'Well, well, well.',
-        second: 'A human on the Donate page.',
+        first: 'Well, well, well',
+        second: 'A human on the Donate page',
     },
     paragraphs: [
         [

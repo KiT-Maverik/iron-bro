@@ -3,6 +3,28 @@
     background: radial-gradient(ellipse at 90% 0%, rgba(70, 113, 73, 0.13), transparent 44%), #090e12;
 }
 
+/* The shared PageHeader supplies semantics and spacing; match the site's headline typography. */
+.pageHeader h1 {
+    margin: 0 0 16px;
+    font-size: clamp(38px, 5.5vw, 74px);
+    line-height: 1.04;
+    letter-spacing: -0.075em;
+    font-weight: 760;
+    overflow-wrap: anywhere;
+}
+
+.pageHeader h1 span {
+    color: var(--accent);
+}
+
+.pageHeader p {
+    max-width: 800px;
+    margin: 0;
+    color: #b5c4b7;
+    font-size: 16px;
+    line-height: 1.8;
+}
+
 .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
@@ -17,7 +39,7 @@
 }
 
 .card,
-.instance {
+.reportCard {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -49,7 +71,7 @@
 }
 
 .card h2,
-.instance h3 {
+.reportCard h3 {
     margin: 0;
     font-size: 22px;
     line-height: 1.2;
@@ -57,31 +79,20 @@
 }
 
 .card p,
-.instance p,
-.notice {
+.reportCard p {
     color: #a8b9ac;
     font-size: 14px;
     line-height: 1.6;
 }
 
 .card p,
-.instance p {
+.reportCard p {
     margin: 0;
 }
 
-.notice {
-    margin: 0 0 20px;
-}
-
 .sectionTitle {
-    margin: var(--page-content-gap) 0 10px;
+    margin: 0 0 16px;
     font-size: 24px;
-}
-
-.back {
-    display: inline-block;
-    margin-top: 28px;
-    color: var(--accent);
 }
 
 .reportList {
@@ -92,10 +103,39 @@
     padding: 0;
 }
 
-.reportList .instance {
+.reportList > li {
+    min-width: 0;
+}
+
+.reportCard {
     align-items: stretch;
     justify-content: flex-start;
     padding: 24px;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        border-color 280ms cubic-bezier(0.22, 0.7, 0.2, 1),
+        background-color 280ms cubic-bezier(0.22, 0.7, 0.2, 1),
+        transform 280ms cubic-bezier(0.22, 0.7, 0.2, 1),
+        box-shadow 280ms cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+
+.reportCard:hover {
+    background: #16221e;
+    border-color: #719466;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    transform: translateY(-2px);
+}
+
+.reportCard:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 3px;
+}
+
+.reportCard:hover h3,
+.reportCard:focus-visible h3 {
+    color: var(--accent);
 }
 
 .reportHeading {
@@ -108,6 +148,7 @@
 
 .reportHeading h3 {
     color: #edf3ec;
+    transition: color 240ms cubic-bezier(0.22, 0.7, 0.2, 1);
 }
 
 .reportHeading code {
@@ -118,7 +159,7 @@
     white-space: nowrap;
 }
 
-.instance .reportStatus {
+.reportCard .reportStatus {
     font-size: 12px;
 }
 
@@ -139,4 +180,50 @@
     padding: 5px 9px;
     font-size: 12px;
     overflow-wrap: anywhere;
+}
+
+/* Report details keep the same editorial hierarchy as individual signals. */
+.reportPage {
+    max-width: 1120px;
+    margin-inline: auto;
+}
+
+.reportTabContent {
+    min-height: 220px;
+    padding: 28px 0;
+    color: #a8b9ac;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.reportTabContent:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 4px;
+}
+
+.reportTabContent p {
+    margin: 0;
+}
+
+.documentLink {
+    display: inline-block;
+    color: var(--accent);
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.documentLink:hover {
+    color: #edf3ec;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reportCard,
+    .reportHeading h3 {
+        transition: none;
+    }
+
+    .reportCard:hover {
+        transform: none;
+    }
 }
