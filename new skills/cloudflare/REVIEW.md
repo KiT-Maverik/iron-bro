@@ -31,7 +31,7 @@ All records in this folder are **draft** self-contained investigation hints, not
 | [`feature-flag-update-replaces-unrelated-targeting-rules`](candidates/feature-flag-update-replaces-unrelated-targeting-rules.ts) | Flagship: rollout/split/--rule operations replace existing rules rather than patching. |
 | [`preview-worker-writes-to-production-binding`](candidates/preview-worker-writes-to-production-binding.ts) | Wrangler and app bootstrap: Preview/local bindings can point at production/remote resources. |
 | [`agent-queue-retry-exhaustion-loses-required-work`](candidates/agent-queue-retry-exhaustion-loses-required-work.ts) | Agents SDK queue-retries reference: no built-in DLQ after retry exhaustion. |
-| [`sandbox-worker-package-and-image-on-incompatible-sdk-lines`](candidates/sandbox-worker-package-and-image-on-incompatible-sdk-lines.ts) | Sandbox stable/next/migration: package line must agree with container image. |
+| [`sandbox-worker-package-and-image-on-incompatible-lines`](candidates/sandbox-worker-package-and-image-on-incompatible-lines.ts) | Sandbox stable/next/migration: package line must agree with container image. |
 
 ## Internal overlap assessment
 

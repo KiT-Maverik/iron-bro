@@ -25,7 +25,7 @@ import candidate21 from './feature-flag-server-token-exposed-in-browser-sdk.js';
 import candidate22 from './feature-flag-update-replaces-unrelated-targeting-rules.js';
 import candidate23 from './preview-worker-writes-to-production-binding.js';
 import candidate24 from './agent-queue-retry-exhaustion-loses-required-work.js';
-import candidate25 from './sandbox-worker-package-and-image-on-incompatible-sdk-lines.js';
+import candidate25 from './sandbox-worker-package-and-image-on-incompatible-lines.js';
 
 /** Draft candidate registry only; deliberately not imported by the live catalog. */
 export const candidates = [
