@@ -1,0 +1,15 @@
+{
+  "repository": "google/skills",
+  "url": "https://github.com/google/skills",
+  "defaultBranch": "main",
+  "observedHeadSha": "7507b18716900c8487958108079091f1fd7d86c2",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": null,
+  "analysisDate": null,
+  "stage": "assigned-not-reviewed",
+  "skillsInspected": null,
+  "candidateCount": null,
+  "editorialReview": "not-started",
+  "crossSourceDeduplication": "not-started",
+  "notes": "Replace queued fields after reviewing pinned source commit. This branch is editorial staging only."
+}
