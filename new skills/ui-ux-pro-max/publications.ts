@@ -11,7 +11,7 @@ export const uiUxProMaxPublications = [
   {
     slug: 'ui-ux-pro-max-skill-ui-styling',
     type: 'article',
-    title: 'UI/UX Pro Max Skill — UI Styling',
+    title: 'UI Styling Skill (bundled with UI/UX Pro Max)',
     url: 'https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/10c940056cce709c05df020b40e7113d62b3a30e/.claude/skills/ui-styling/SKILL.md',
   },
 ] as const satisfies readonly PublicationSeed[];

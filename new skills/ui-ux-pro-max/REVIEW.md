@@ -69,3 +69,5 @@ Reviewed all 24 complete candidate records against the actual `studio/skills/wri
 - Added `api` to duplicate-submission areas because that signal explicitly requires verifying server mutation/idempotency behavior.
 
 None of these changes assigns integration decisions or claims catalog deduplication. Actual `tsc` and Zod runtime execution remain pending in a dependency-installed checkout; structural revalidation after edits is recorded separately.
+
+Additional naming precision: clarified asynchronous content/CLS, touch-target and authentication titles; renamed the supporting UI Styling publication to match its own skill identity rather than implying it is the primary UI/UX Pro Max skill.

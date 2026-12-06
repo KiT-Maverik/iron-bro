@@ -34,5 +34,22 @@
     "semanticDedup": "integration-reviewer-only",
     "repositoryCI": "No check runs reported by GitHub for commit 836ac1b3a6721ef924f2d1896ca09822bb7fa735 at inspection"
   },
-  "notes": "This metadata records extraction work only. No editorial acceptance, canonical catalog comparison or database import is asserted."
+  "notes": "This metadata records extraction work only. No editorial acceptance, canonical catalog comparison or database import is asserted.",
+  "authoringContractAudit": {
+    "contract": "studio/skills/writing-signal/SKILL.md",
+    "integrationPR": 160,
+    "auditedOn": "2026-12-06",
+    "candidatesAudited": 24,
+    "status": "source-scope-conformance-reviewed-not-editorially-accepted",
+    "changes": [
+      "Corrected reduced-motion problem slug and registry import",
+      "Removed unrelated cognitive-authentication problem from password paste/autofill finding",
+      "Restricted form-error signal to error-field association",
+      "Removed unnecessary cross-skill reference in chip signal",
+      "Clarified browser IME handling and web/native dialog focus",
+      "Included API inspection surface for duplicate-submit endpoint",
+      "Refined ambiguous problem names and source-publication title"
+    ],
+    "caveat": "Runtime TypeScript/Zod checks require a dependency-installed checkout; semantic dedup and acceptance belong exclusively to integration reviewer."
+  }
 }
