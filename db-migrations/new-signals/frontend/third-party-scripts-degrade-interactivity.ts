@@ -23,7 +23,7 @@ const signal = {
         'Core controls feel unresponsive, page startup and interaction metrics regress, and unreliable third-party endpoints can delay user-critical content. Added script weight can be disproportionately costly on slow devices and networks.',
     detection:
         'Profile representative routes under realistic network/CPU conditions; attribute long tasks, request contention, downloaded/parsed bytes, and interaction delay to specific third-party origins or execution contexts. Compare with the dependency disabled or deferred and document the difference. Inspect script placement, async/defer, dynamic import, consent gating, lazy loading, and iframe isolation. Distinguish primary application CPU work (Main Thread Blocked by UI Work), loading of critical LCP resources (FE-PF-002), and genuinely required synchronous integrations. Do not infer slowness solely from script count.',
-    remediation:
+    recommendation:
         'Remove unneeded scripts, defer or asynchronously load noncritical integrations, delay feature widgets until relevant user intent, isolate costly embeds where practical, and budget third-party performance against user-critical interaction paths. Preserve analytics/consent correctness, security controls, and required functionality; measure before and after. Avoid delaying essential authentication, payment, or compliance flows without reviewing their dependency contract.',
     exceptions:
         'Some third-party code is critical for a workflow or legally required, and optimized async integrations may have negligible measured cost. A dependency should not be flagged just because it is external.',
