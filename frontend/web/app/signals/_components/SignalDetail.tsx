@@ -151,6 +151,14 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
         <article className={styles.detailPage}>
             <PageHeader
                 className={styles.detailHeader}
+                breadcrumbs={[
+                    { text: copy.detail.catalog, href: backHref },
+                    {
+                        text: categoryLabel(signal.category),
+                        href: '/signals?category=' + encodeURIComponent(signal.category),
+                    },
+                    { text: `${signal.code}: ${signal.name}` },
+                ]}
                 title={
                     <>
                         <span className={styles.detailCode}>{signal.code}:</span> {signal.name}

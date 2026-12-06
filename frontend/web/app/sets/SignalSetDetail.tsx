@@ -55,6 +55,11 @@ export function SignalSetDetail({
         <article className={styles.page}>
             <PageHeader
                 className={styles.header}
+                breadcrumbs={[
+                    { text: 'Iron Bro', href: '/' },
+                    { text: 'Signal Sets', href: '/sets' },
+                    { text: set.name },
+                ]}
                 title={set.name}
                 description={description}
                 showPrompt
