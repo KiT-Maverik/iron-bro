@@ -93,7 +93,6 @@ export default function AboutPage() {
                             rel="noopener noreferrer"
                         >
                             {content.contact.action.label}
-                            <span aria-hidden="true">↗</span>
                         </a>
                     </div>
                 </section>
