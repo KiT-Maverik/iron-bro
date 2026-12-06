@@ -301,3 +301,71 @@ test(
             assert.equal((await db.query('SELECT * FROM signal_sets')).rowCount, 2);
         }),
 );
+
+/**
+ * Migration smoke test on the REAL Drizzle baseline rather than synthetic tables:
+ * simulate the deployed legacy column names on an isolated full schema, populate
+ * both tables, apply the forward migration, then confirm values and constraints.
+ */
+test(
+    'populated real Drizzle schema: both recommendation column renames are lossless',
+    { skip: !connectionString },
+    async () =>
+        withSchema(async (db, schema) => {
+            await db.query(bootstrapSql);
+            // The current Drizzle baseline has the new shape. Recreate the exact
+            // legacy column names without changing any other schema objects.
+            await db.query('ALTER TABLE signals RENAME COLUMN recommendations TO remediation');
+            await db.query('ALTER TABLE signal_proposals RENAME COLUMN recommendations TO remediation');
+            const original = 'Verbatim original content: ① do not rewrite 🛠';
+            const published = await db.query<{ id: string }>(
+                'INSERT INTO signals(slug,name,summary,source,category,areas,problem,consequences,detection,remediation,exceptions) ' +
+                    "VALUES ('migration-test-signal','Migration test signal','Summary','human','ARC'," +
+                    "ARRAY['backend']::signal_area[],'Problem','Consequence','Detection',$1,'Exception') RETURNING id",
+                [original],
+            );
+            const proposed = await db.query<{ id: string }>(
+                'INSERT INTO signal_proposals(name,summary,source,category,areas,problem,consequences,detection,remediation,exceptions) ' +
+                    "VALUES ('Migration test proposal','Summary','human','ARC'," +
+                    "ARRAY['backend']::signal_area[],'Problem','Consequence','Detection',$1,'Exception') RETURNING id",
+                [original],
+            );
+            const ids = [published.rows[0]!.id, proposed.rows[0]!.id];
+            await db.query(
+                readFileSync(new URL('../../scripts/migrateSignalRecommendation.sql', import.meta.url), 'utf8'),
+            );
+            for (const [table, id] of [['signals', ids[0]], ['signal_proposals', ids[1]]] as const) {
+                const columns = await db.query<{ column_name: string; is_nullable: string }>(
+                    'SELECT column_name, is_nullable FROM information_schema.columns ' +
+                        'WHERE table_schema=$1 AND table_name=$2 AND column_name IN ($3,$4)',
+                    [schema, table, 'recommendations', 'remediation'],
+                );
+                assert.deepEqual(columns.rows, [{ column_name: 'recommendations', is_nullable: 'NO' }]);
+                const previous = await db.query<{ recommendations: string }>(
+                    'SELECT recommendations FROM ' + table + ' WHERE id=$1',
+                    [id],
+                );
+                assert.equal(previous.rows[0]!.recommendations, original);
+                await db.query('UPDATE ' + table + ' SET recommendations=$1 WHERE id=$2', [
+                    original + ' updated',
+                    id,
+                ]);
+                const updated = await db.query<{ recommendations: string }>(
+                    'SELECT recommendations FROM ' + table + ' WHERE id=$1',
+                    [id],
+                );
+                assert.equal(updated.rows[0]!.recommendations, original + ' updated');
+                await assert.rejects(
+                    db.query('UPDATE ' + table + ' SET recommendations=NULL WHERE id=$1', [id]),
+                    /null value|not-null constraint/i,
+                );
+                await assert.rejects(
+                    db.query('SELECT remediation FROM ' + table + ' WHERE id=$1', [id]),
+                    /column.*remediation.*does not exist/i,
+                );
+            }
+            // The normal current-schema insert flow must work after migration.
+            const inserted = await db.query<{ id: string }>(publishSql, ['SEC']);
+            assert.ok(inserted.rows[0]!.id);
+        }),
+);
