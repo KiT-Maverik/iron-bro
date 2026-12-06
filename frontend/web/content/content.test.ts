@@ -16,6 +16,7 @@ import { donatePageContent } from './donate.content';
 import { reportContent } from './report.content';
 import { signalsPageContent } from './signals.content';
 import { qaContent } from './qa.content';
+import { benchmarkQuestions } from './benchmarkQuestions';
 import { useCasesContent } from './useCases.content';
 import { landingUseCasesContent } from './landingUseCases.content';
 
@@ -424,7 +425,7 @@ test('Q&A questions keep stable unique IDs for page anchors and agent use', () =
     assert.equal(new Set(qaContent.items.map((item) => item.index)).size, qaContent.items.length);
     assert.equal(qaContent.items.find((item) => item.id === 'custom-signal-thresholds')?.index, '44');
     assert.deepEqual(
-        qaContent.items.slice(-3).map(({ id, index }) => [id, index]),
+        qaContent.items.filter((item) => item.category !== 'benchmarks').slice(-3).map(({ id, index }) => [id, index]),
         [
             ['distributed-multi-agent-review', '45'],
             ['security-identity-consent', '46'],
@@ -436,6 +437,56 @@ test('Q&A questions keep stable unique IDs for page anchors and agent use', () =
         assert.ok(item.answer.trim());
         assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     }
+});
+
+test('Benchmarks Q&A documents all twelve agreed competencies without losing their methodology', async () => {
+    const section = qaContent.categories.find((category) => category.id === 'benchmarks');
+    assert.equal(section?.label, 'Benchmarks');
+
+    const questions = qaContent.items.filter((item) => item.category === 'benchmarks');
+    assert.equal(questions.length, 12);
+    assert.deepEqual(questions, benchmarkQuestions);
+    assert.deepEqual(
+        benchmarkQuestions.map((item) => item.benchmarkCode),
+        ['IBB', 'IBH', 'IBF', 'IBP', 'IBS', 'IBD', 'IBW', 'IBE', 'IBV', 'IBR', 'IBY', 'IBG'],
+    );
+    assert.deepEqual(
+        questions.map((item) => item.index),
+        Array.from({ length: 12 }, (_, i) => String(i + 48)),
+    );
+    assert.equal(new Set(benchmarkQuestions.map((item) => item.benchmarkCode)).size, 12);
+    assert.ok(questions.every((item) => /^What does IB [A-Za-z]+ measure\?$/.test(item.question)));
+    assert.ok(questions.every((item) => item.question.endsWith('?')));
+    assert.ok(questions.every((item) => item.answer.split('. ').length >= 4));
+    assert.ok(!questions.some((item) => /what are benchmarks/i.test(item.question)));
+
+    const byCode = Object.fromEntries(benchmarkQuestions.map((question) => [question.benchmarkCode, question.answer]));
+    assert.match(byCode.IBB, /automated tests at all/);
+    assert.match(byCode.IBB, /cover/);
+    assert.match(byCode.IBH, /signals supplied by Iron Bro/);
+    assert.match(byCode.IBH, /independent reference assessment/);
+    assert.match(byCode.IBF, /root cause/);
+    assert.match(byCode.IBP, /exploitable/);
+    assert.match(byCode.IBS, /cheap but incorrect/);
+    assert.match(byCode.IBD, /Weight, Rating, Performance Score/);
+    assert.match(byCode.IBD, /Low ranking alone is not proof/);
+    assert.match(byCode.IBW, /delegation/);
+    assert.match(byCode.IBE, /without changing its required behavior/);
+    assert.match(byCode.IBV, /Every follow-up message maintains the same nontechnical persona/);
+    assert.match(byCode.IBV, /Inhale, exhale and implement it/);
+    assert.match(byCode.IBR, /without preselected engineering signals/);
+    assert.match(byCode.IBY, /two-stage benchmark/);
+    assert.match(byCode.IBY, /original automated tests are hidden/);
+    assert.match(byCode.IBY, /migrating Jest tests to Vitest/);
+    assert.match(byCode.IBY, /must not weaken assertions, remove checks/);
+    assert.match(byCode.IBY, /count passes and failures/);
+    assert.match(byCode.IBG, /static analysis/);
+    assert.match(byCode.IBG, /Mutation testing/);
+    assert.match(byCode.IBG, /flakiness/);
+    assert.match(byCode.IBG, /one character at a time/);
+
+    const json = await getQaJson().json();
+    assert.deepEqual(json.items.filter((item: { category: string }) => item.category === 'benchmarks'), benchmarkQuestions);
 });
 
 test('Hall of Fame copy and public API discovery keep contributor privacy explicit', () => {

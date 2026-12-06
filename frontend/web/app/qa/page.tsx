@@ -3,6 +3,8 @@ import { qaContent } from '../../content/qa.content';
 import { buildQaAgentPrompt } from '../../content/qaAgentPrompt';
 import { getSiteOrigin } from '../../seo/siteOrigin';
 import { PageHeader } from '../_components/PageHeader';
+import { QaQuestion } from './_components/QaQuestion';
+import { QaSection } from './_components/QaSection';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading, SidebarCardLink } from '../_components/SidebarCard';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
 import styles from '../page.module.css';
@@ -83,26 +85,18 @@ export default async function QaPage({ searchParams }: PageProps) {
                             {qaContent.categories
                                 .filter((category) => !selected || category.id === selected.id)
                                 .map((category) => (
-                                    <section
-                                        key={category.id}
-                                        aria-labelledby={`category-${category.id}`}
-                                        className={qaStyles.group}
-                                    >
-                                        <h2 id={`category-${category.id}`}>{category.label}</h2>
+                                    <QaSection key={category.id} id={category.id} title={category.label}>
                                         {items
                                             .filter((item) => item.category === category.id)
                                             .map((item) => (
-                                                <details className={qaStyles.item} id={item.id} key={item.id}>
-                                                    <summary>
-                                                        <span>{item.question}</span>
-                                                        <span className={qaStyles.indicator} aria-hidden="true" />
-                                                    </summary>
-                                                    <div className={qaStyles.answer}>
-                                                        <p>{item.answer}</p>
-                                                    </div>
-                                                </details>
+                                                <QaQuestion
+                                                    key={item.id}
+                                                    id={item.id}
+                                                    question={item.question}
+                                                    answer={item.answer}
+                                                />
                                             ))}
-                                    </section>
+                                    </QaSection>
                                 ))}
                         </div>
                     </div>
