@@ -255,24 +255,18 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     assert.ok(!Object.hasOwn(homePageContent, 'premiumLegend'));
 });
 
-test('Build for Good speaks as Iron Bro and supports websites, mobile and desktop projects', () => {
+test('Build for Good remains a single-screen Iron Bro pitch linked to its dedicated Q&A', () => {
     assert.equal(homePageContent.navbar.links.at(-1)?.href, '/build-for-good');
-    assert.match(buildForGoodPageContent.intro, /websites, web apps, mobile apps and desktop software/);
-    assert.match(buildForGoodPageContent.priority.description, /charities, educational projects and community initiatives/);
-    assert.match(buildForGoodPageContent.priority.description, /don't need a budget/);
-    assert.equal(buildForGoodPageContent.priority.examples[2].label, 'Charities & good causes');
-    assert.equal(buildForGoodPageContent.promise.badge, 'SELECTED PROJECTS / FREE BUILD');
-    assert.equal(Object.hasOwn(buildForGoodPageContent.promise, 'note'), false);
-    assert.equal(Object.hasOwn(buildForGoodPageContent, 'boundaries'), false);
-    assert.equal(Object.hasOwn(buildForGoodPageContent, 'consent'), false);
-    assert.match(buildForGoodPageContent.mission.paragraphs[1], /I choose a project I want to build/);
-    assert.match(buildForGoodPageContent.process.steps[0].description, /requirements come from you/);
-    assert.match(buildForGoodPageContent.process.steps[2].description, /real engineering work for benchmarks/);
-    assert.match(buildForGoodPageContent.process.steps[3].description, /free work ends/);
-    assert.match(buildForGoodPageContent.process.steps[3].description, /separate paid arrangement/);
-    assert.doesNotMatch(JSON.stringify(buildForGoodPageContent), /my (?:coding )?agents|I bring the robots/i);
-    assert.equal(buildForGoodPageContent.contact.label, 'Pitch my meatbag on LinkedIn');
-    assert.equal(buildForGoodPageContent.contact.href, aboutContent.contact.action.href);
+    assert.deepEqual(buildForGoodPageContent.title, {
+        primary: 'Good ideas deserve',
+        accent: 'a chance.',
+    });
+    assert.match(buildForGoodPageContent.intro, /websites, web apps, mobile apps, desktop software/);
+    assert.match(buildForGoodPageContent.intro, /my precious numbers/);
+    assert.doesNotMatch(buildForGoodPageContent.intro, /I'm Iron Bro|my coding agents/i);
+    assert.equal(buildForGoodPageContent.actions.contact.href, aboutContent.contact.action.href);
+    assert.equal(buildForGoodPageContent.actions.questions.href, '/qa?category=build-for-good');
+    assert.deepEqual(Object.keys(buildForGoodPageContent), ['seo', 'eyebrow', 'title', 'intro', 'actions']);
 });
 
 test('homepage quick start, statistics and TL;DR stay consistent with the canonical taxonomy', () => {

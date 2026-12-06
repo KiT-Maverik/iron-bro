@@ -31,7 +31,7 @@ export default function BuildForGoodPage() {
                     <div className={shared.container}>
                         <PageHeader
                             className={styles.heroHeader}
-                            breadcrumbs={[{ text: 'Iron Bro', href: '/' }, { text: 'Build for Good' }]}
+                            eyebrow={content.eyebrow}
                             title={
                                 <>
                                     {content.title.primary} <span>{content.title.accent}</span>
@@ -39,74 +39,19 @@ export default function BuildForGoodPage() {
                             }
                             description={content.intro}
                         />
-                        <div className={styles.promise}>
-                            <span className={styles.promiseBadge}>{content.promise.badge}</span>
-                        </div>
-                    </div>
-                </section>
-
-                <section className={styles.missionSection} aria-labelledby="build-for-good-mission-heading">
-                    <div className={[shared.container, styles.missionLayout].join(' ')}>
-                        <div>
-                            <p className={styles.eyebrow}>{content.mission.eyebrow}</p>
-                            <h2 id="build-for-good-mission-heading">{content.mission.title}</h2>
-                        </div>
-                        <div className={styles.prose}>
-                            {content.mission.paragraphs.map((paragraph) => (
-                                <p key={paragraph}>{paragraph}</p>
-                            ))}
-                        </div>
-                    </div>
-                </section>
-
-                <section className={styles.prioritySection} aria-labelledby="build-for-good-priority-heading">
-                    <div className={shared.container}>
-                        <p className={styles.eyebrow}>{content.priority.eyebrow}</p>
-                        <h2 id="build-for-good-priority-heading">{content.priority.title}</h2>
-                        <p className={styles.sectionLead}>{content.priority.description}</p>
-                        <ul className={styles.priorityGrid}>
-                            {content.priority.examples.map((example, index) => (
-                                <li key={example.label} className={styles.priorityCard}>
-                                    <span className={styles.cardIndex}>0{index + 1} / OPEN TO</span>
-                                    <h3>{example.label}</h3>
-                                    <p>{example.detail}</p>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                </section>
-
-                <section className={styles.processSection} aria-labelledby="build-for-good-process-heading">
-                    <div className={shared.container}>
-                        <p className={styles.eyebrow}>{content.process.eyebrow}</p>
-                        <h2 id="build-for-good-process-heading">{content.process.title}</h2>
-                        <ol className={styles.stepGrid}>
-                            {content.process.steps.map((step) => (
-                                <li key={step.number} className={styles.step}>
-                                    <span className={styles.stepNumber}>{step.number}</span>
-                                    <div>
-                                        <h3>{step.title}</h3>
-                                        <p>{step.description}</p>
-                                    </div>
-                                </li>
-                            ))}
-                        </ol>
-                    </div>
-                </section>
-
-                <section className={styles.contactSection} aria-labelledby="build-for-good-contact-heading">
-                    <div className={[shared.container, styles.contactInner].join(' ')}>
-                        <p className={styles.eyebrow}>{content.contact.eyebrow}</p>
-                        <h2 id="build-for-good-contact-heading">{content.contact.title}</h2>
-                        <p>{content.contact.description}</p>
-                        <a
-                            className={styles.contactButton}
-                            href={content.contact.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            {content.contact.label}
-                        </a>
+                        <nav className={styles.actions} aria-label="Build for Good next steps">
+                            <a
+                                className={styles.contactButton}
+                                href={content.actions.contact.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                {content.actions.contact.label}
+                            </a>
+                            <a className={styles.questionsButton} href={content.actions.questions.href}>
+                                {content.actions.questions.label}
+                            </a>
+                        </nav>
                     </div>
                 </section>
             </main>
