@@ -1,11 +1,3 @@
-import { createHash } from 'node:crypto';
-import type { DeliveryKind, DeliveryResult } from './deliveryResult.js';
-import {
-    GetSignalsApi_Response_Schema,
-    GetSignalsPremiumApi_Response_Schema,
-    GetReviewSignalsApi_Response_Schema,
-    GetSampledSignalsApi_Response_Schema,
-} from '@iron-bro/contracts/api';
 
 function canonical(value: unknown): unknown {
     if (Array.isArray(value)) return value.map(canonical);
@@ -26,16 +18,3 @@ export function issuanceFingerprint(intent: unknown): string {
         .digest('hex');
 }
 
-/** Persisted JSON is untrusted; validate exactly the schema associated with the requested variant. */
-export function parseReplayResponse(receipt: unknown, kind: DeliveryKind): DeliveryResult {
-    switch (kind) {
-        case 'free':
-            return { kind: 'free', value: GetSignalsApi_Response_Schema.parse(receipt) };
-        case 'premium':
-            return { kind: 'premium', value: GetSignalsPremiumApi_Response_Schema.parse(receipt) };
-        case 'review':
-            return { kind: 'review', value: GetReviewSignalsApi_Response_Schema.parse(receipt) };
-        case 'sampled':
-            return { kind: 'sampled', value: GetSampledSignalsApi_Response_Schema.parse(receipt) };
-    }
-}
