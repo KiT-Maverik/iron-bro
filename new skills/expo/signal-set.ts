@@ -1,0 +1,31 @@
+/** Draft only. This does not register or import any signals. */
+export const proposedSignalSet = {
+  slug: 'expo-mobile-engineering-failure-modes',
+  name: 'Expo & React Native Engineering Failure Modes',
+  type: 'prebuilt',
+  candidateSlugs: [
+  "eas-build-archive-includes-gitignored-secrets",
+  "release-workflow-runs-unreviewed-code-with-signing-credentials",
+  "ota-update-targets-incompatible-native-runtime",
+  "ota-channel-points-to-an-unintended-release-branch",
+  "public-expo-environment-variable-contains-server-secret",
+  "persisted-auth-state-redirects-before-hydration",
+  "failed-mobile-save-discards-unsaved-input",
+  "obsolete-network-response-overwrites-current-screen-data",
+  "loading-state-is-mistaken-for-empty-results",
+  "platform-specific-expo-ui-import-crashes-shared-screen",
+  "unbounded-expo-ui-list-renders-every-record",
+  "native-route-depends-on-web-only-loader",
+  "static-export-exposes-per-user-web-loader-data",
+  "expo-modules-migration-blocks-js-thread",
+  "expo-module-renaming-breaks-autolinking",
+  "brownfield-react-native-feature-depends-on-metro-in-release",
+  "ported-native-screen-uses-relative-web-api-url",
+  "gesture-animation-triggers-react-renders-every-frame",
+  "native-interactive-control-lacks-accessible-name-or-state",
+  "auth-token-stored-in-unprotected-mobile-key-value-storage",
+  "keyboard-obscures-mobile-form-primary-action",
+  "mobile-qa-runs-against-a-stale-release-binary"
+],
+  status: 'unregistered-awaiting-integration-review',
+} as const;

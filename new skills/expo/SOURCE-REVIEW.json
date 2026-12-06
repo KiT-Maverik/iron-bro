@@ -4,12 +4,23 @@
   "defaultBranch": "main",
   "observedHeadSha": "1223b9b2e3e2081f6728369472601990515d9c58",
   "observedAt": "2026-12-06",
-  "analysisSnapshotSha": null,
-  "analysisDate": null,
-  "stage": "assigned-not-reviewed",
-  "skillsInspected": null,
-  "candidateCount": null,
-  "editorialReview": "not-started",
+  "analysisSnapshotSha": "1223b9b2e3e2081f6728369472601990515d9c58",
+  "analysisDate": "2026-12-06",
+  "stage": "candidate-extraction-completed-not-integrated",
+  "sourceInventory": {
+    "skillFilesDiscovered": 25,
+    "skillFilesInspected": 25,
+    "referenceMarkdownDiscovered": 78,
+    "referenceMarkdownInspected": 14,
+    "licenseFilesDiscovered": 3,
+    "skillFilesInaccessible": 0
+  },
+  "skillsInspected": 25,
+  "candidateCount": 22,
+  "publicationCount": 13,
+  "license": "MIT at root and plugins/expo; expo-animation MIT with separate Emil Kowalski attribution; experimental source inherits root MIT subject to verification",
+  "editorialReview": "pending-independent-integration-review",
   "crossSourceDeduplication": "not-started",
-  "notes": "Replace queued fields after reviewing pinned source commit. This branch is editorial staging only."
+  "status": "source-reviewed-candidates-proposed-not-accepted",
+  "notes": "All 25 skill entrypoints screened; 14 relevant references inspected; other 64 reference documents inventoried only. No upstream copies or database import."
 }
