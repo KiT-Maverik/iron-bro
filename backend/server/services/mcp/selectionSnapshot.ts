@@ -39,3 +39,35 @@ export async function retryConsistentSelection<T>(operation: () => Promise<T>): 
         }
     }
 }
+
+/**
+ * Retry the ENTIRE report transaction when PostgreSQL aborts a concurrent
+ * writer. Every failed attempt has rolled back, so the next attempt rechecks
+ * report state, ownership, first-write-wins and withholding consent with a
+ * fresh MVCC snapshot. Never retry business errors or partial statements.
+ *
+ * Ten parallel assignments can all contend for the same aggregate buckets:
+ * bounded jitter/backoff prevents a synchronized retry storm.
+ */
+export async function retrySerializableReport<T>(operation: () => Promise<T>): Promise<T> {
+    const maxAttempts = 12;
+    for (let attempt = 0; ; attempt++) {
+        try {
+            return await operation();
+        } catch (error) {
+            let current: unknown = error;
+            let transient = false;
+            for (let depth = 0; depth < 6 && current && typeof current === 'object'; depth++) {
+                const fields = current as { code?: unknown; cause?: unknown };
+                if (fields.code === '40001' || fields.code === '40P01') {
+                    transient = true;
+                    break;
+                }
+                current = fields.cause;
+            }
+            if (!transient || attempt + 1 >= maxAttempts) throw error;
+            const backoff = Math.min(240, 8 * 2 ** Math.min(attempt, 5));
+            await new Promise<void>((resolve) => setTimeout(resolve, backoff + Math.floor(Math.random() * 12)));
+        }
+    }
+}
