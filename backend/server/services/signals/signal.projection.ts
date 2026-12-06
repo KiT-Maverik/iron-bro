@@ -26,7 +26,7 @@ export const signalPublicProjection = {
     problem: Signals_Table.problem,
     consequences: Signals_Table.consequences,
     detection: Signals_Table.detection,
-    recommendation: Signals_Table.recommendation,
+    recommendations: Signals_Table.recommendations,
     exceptions: Signals_Table.exceptions,
     supportingPublications: supportingPublicationsProjection,
     reporter: consentAwareSignalReporter,
