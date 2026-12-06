@@ -115,6 +115,35 @@
     transform: rotate(0);
 }
 
+.answerLinks {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 20px;
+    row-gap: 10px;
+    padding-bottom: 20px;
+}
+
+.answerLink {
+    display: inline-block;
+    color: var(--accent);
+    font-weight: 600;
+    line-height: 1.5;
+    text-underline-offset: 3px;
+}
+
+.answerLink:hover {
+    text-decoration-thickness: 2px;
+}
+
+.answerLink:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+
+.answer:has(.answerLink) p {
+    padding-bottom: 10px;
+}
+
 .answer p {
     margin: 0;
     padding: 0 0 20px;
