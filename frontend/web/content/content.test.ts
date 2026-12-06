@@ -110,7 +110,7 @@ test('agent homepage discovers both public signal endpoints without inventing a 
 test('Use Cases introduction describes the everyday applications and both access groups', () => {
     assert.equal(useCasesContent.intro.length, 2);
     const [overview, access] = useCasesContent.intro;
-    assert.match(overview, /creative ways to use Iron Bro/);
+    assert.equal(overview, 'Describe the full range of creative ways to use Iron Bro that can transform your day-to-day engineering routine.');
     assert.match(overview, /day-to-day engineering routine/);
     assert.match(access, /Ainakin Slopwalker covers use cases available to everyone/);
     assert.match(access, /The High Ground adds advanced use cases/);
@@ -179,15 +179,11 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     assert.equal(Object.hasOwn(homePageContent.footer, 'backToTop'), false);
     assert.deepEqual(
         homePageContent.footer.socialLinks.map(({ label }) => label),
-        ['Reddit', 'X / Twitter', 'LinkedIn', 'GitHub', 'Discord'],
+        ['Reddit', 'X / Twitter', 'LinkedIn'],
     );
     assert.equal(
         homePageContent.footer.socialLinks.find(({ label }) => label === 'LinkedIn')?.href,
         aboutContent.contact.action.href,
-    );
-    assert.equal(
-        homePageContent.footer.socialLinks.find(({ label }) => label === 'GitHub')?.href,
-        'https://github.com/KiT-Maverik/iron-bro',
     );
     for (const { href } of homePageContent.footer.socialLinks) {
         assert.ok(href === null || href.startsWith('https://'));
