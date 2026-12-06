@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Track upstream Git commit snapshots used for Iron Bro agent-skill source reviews. Source HEAD and analysis snapshot are distinct fields.",
+  "sources": [
+    {
+      "repository": "mattpocock/skills",
+      "repositoryUrl": "https://github.com/mattpocock/skills",
+      "defaultBranch": "main",
+      "lastHeadCheckedAt": "2026-12-06",
+      "lastObservedHeadSha": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+      "analysisSnapshotSha": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+      "analysisSnapshotDate": "2026-12-06",
+      "skillsInspected": 40,
+      "candidateSignals": 46,
+      "stage": "candidates-extracted",
+      "editorialReview": "pending",
+      "existingCatalogDeduplication": "not-started",
+      "pullRequest": "https://github.com/KiT-Maverik/iron-bro/pull/160",
+      "notes": "Pinned upstream commit used for candidate extraction. Editorial validation and catalog deduplication are separate pending stages. Source-skill copies must be removed from PR #160 before merge; retain pinned URLs for future enrichment."
+    }
+  ]
+}
