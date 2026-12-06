@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { benchmarkAreas, benchmarkReportCode, benchmarks, findBenchmark } from './benchmarks.content';
+import {
+    benchmarkAreas,
+    benchmarkReportCode,
+    benchmarkReportHref,
+    benchmarks,
+    findBenchmark,
+    resolveBenchmarkReport,
+} from './benchmarks.content';
 
 test('benchmark routes and classification codes are unique', () => {
     assert.equal(benchmarks.length, 9);
@@ -24,4 +31,25 @@ test('all benchmark types cover all twelve areas with unique report codes', () =
     assert.equal(new Set(codes).size, codes.length);
     assert.ok(codes.includes('IBB-FE'));
     assert.ok(codes.includes('IBL-AI'));
+});
+
+test('all upcoming benchmark reports resolve to an individual detail URL without publishing fake results', () => {
+    for (const benchmark of benchmarks) {
+        for (const [area, name] of Object.entries(benchmarkAreas)) {
+            const code = benchmarkReportCode(benchmark, area as keyof typeof benchmarkAreas);
+            const href = benchmarkReportHref(benchmark, code);
+            const report = resolveBenchmarkReport(benchmark, code);
+            assert.equal(href, `/benchmarks/${benchmark.slug}/${code}`);
+            assert.ok(report);
+            assert.equal(report.code, code);
+            assert.equal(report.area, area);
+            assert.equal(report.title, `Upcoming Report | ${name}`);
+            assert.equal(report.published, false);
+            assert.equal(report.reportMarkdownUrl, undefined);
+            assert.equal(report.protocolMarkdownUrl, undefined);
+        }
+        assert.equal(resolveBenchmarkReport(benchmark, 'UNKNOWN'), undefined);
+        assert.equal(resolveBenchmarkReport(benchmark, 'IBB-NO'), undefined);
+        assert.equal(resolveBenchmarkReport(benchmark, '../IBB-FE'), undefined);
+    }
 });
