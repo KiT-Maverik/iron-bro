@@ -1,12 +1,15 @@
-# Microsoft agent-skill signal candidates
+# Microsoft agent-skill signal candidates — reviewed
 
-Editorial staging for [Iron Bro PR #169](https://github.com/KiT-Maverik/iron-bro/pull/169). Source: [microsoft/skills pinned at `47eb3888eb42aef074fcb617931bf6e5934e45d9`](https://github.com/microsoft/skills/tree/47eb3888eb42aef074fcb617931bf6e5934e45d9).
+Editorial staging for [Iron Bro PR #169](https://github.com/KiT-Maverik/iron-bro/pull/169). Original source: [microsoft/skills at pinned commit `47eb3888eb42aef074fcb617931bf6e5934e45d9`](https://github.com/microsoft/skills/tree/47eb3888eb42aef074fcb617931bf6e5934e45d9).
 
-- [SOURCE-COVERAGE.md](SOURCE-COVERAGE.md): reproducible 215-file source inventory and honest coverage limitations.
-- [SOURCE-REVIEW.json](SOURCE-REVIEW.json): structured snapshot, licensing, validation and status.
-- [REVIEW.md](REVIEW.md): 16 candidate evidence mappings, overlaps, exceptions and checks.
-- [publications.ts](publications.ts): eight source metadata records with canonical slugs and immutable SKILL URLs.
-- [candidates/](candidates/): one problem per TypeScript file, type checked by declaration but not compiled here.
-- [signal-set.ts](signal-set.ts): proposed Big Tech set, not registered.
+**Integration result:** 16 source candidates reviewed; 12 active NEW candidates, 1 DUPLICATE removed, 3 ENRICH candidates merged into existing canonical signals. Canonical GitHub-corpus dedup is complete; live PostgreSQL dedup belongs to the local DB Curator agent.
 
-**Not published:** cross-source semantic deduplication, acceptance, TypeScript compiler, full-source coverage, live registry and database import remain separate responsibilities. Do not merge this draft source PR without integration review.
+- [SOURCE-COVERAGE.md](SOURCE-COVERAGE.md): reproducible 215-skill source inventory and explicitly incomplete content coverage (195 inventory-only).
+- [SOURCE-REVIEW.json](SOURCE-REVIEW.json): source snapshot, licensing evidence, editorial status and validation limitations.
+- [REVIEW.md](REVIEW.md): all 16 original candidate evidence mappings and final canonical decisions.
+- [publications.ts](publications.ts): eight pinned source publication records.
+- [candidates/](candidates/): 12 independently investigable TypeScript signal seeds using `recommendations`.
+- [signal-set.ts](signal-set.ts): reviewed company-microsoft membership proposals against the **existing** canonical company set, not a new registry insertion.
+- [curator-handoff/](curator-handoff/): decision manifest plus 52 validated-shape, source-local JSON staging operations. This is not the local MCP queue.
+
+No PostgreSQL mutations, local pending transfers, MCP preview or apply were performed. The TypeScript compiler and runtime Zod validation were unavailable without a cloned checkout and dependencies; static queue/relationship checks were performed. The source extraction was focused, not an exhaustive audit of the 215 upstream skills.
