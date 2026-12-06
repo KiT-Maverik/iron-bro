@@ -221,7 +221,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     assert.deepEqual(homePageContent.navbar.donate, { label: 'Donate', href: '/donate' });
     assert.deepEqual(
         homePageContent.navbar.links.map(({ href }) => href),
-        ['/signals', '/sets', '/benchmarks', '/use-cases', '/charity'],
+        ['/signals', '/sets', '/benchmarks', '/use-cases', '/build-for-good'],
     );
     assert.deepEqual(
         homePageContent.footer.links.map(({ href }) => href),
