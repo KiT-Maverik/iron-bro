@@ -11,7 +11,15 @@ import { generateKeyPairSync, randomUUID, sign } from 'node:crypto';
 import { after, test } from 'node:test';
 import supertest from 'supertest';
 import { eq } from 'drizzle-orm';
-import { Users_Table, Signals_Table, SignalSets_Table, SignalSetMembers_Table } from '@iron-bro/db/restricted';
+import {
+    Users_Table,
+    Signals_Table,
+    SignalSets_Table,
+    SignalSetMembers_Table,
+    ReviewChecks_Table,
+    SignalDeliveries_Table,
+    ContributionRestrictions_Table,
+} from '@iron-bro/db/restricted';
 
 if (!process.env.DATABASE_URL || process.env.CI !== 'true') {
     throw new Error('Real MCP E2E must run only against a disposable CI PostgreSQL database');
@@ -264,4 +272,94 @@ test('signed OAuth -> real MCP -> Express -> PostgreSQL: owner isolation, report
     assert.equal(historic.review.status, 'completed');
     assert.equal(historic.review.issuedChecks, 2);
     assert.equal(historic.review.pending, 0);
+});
+
+test('signed MCP report: withheld warning is non-writing, identical retry cannot consent, distinct intent restricts once', async () => {
+    const token = bearer('consent-owner-' + randomUUID());
+    assert.equal((await rpc('tools/list', {}, token)).status, 200);
+    const owner = await db
+        .select({ id: Users_Table.id })
+        .from(Users_Table)
+        .where(eq(Users_Table.authIssuer, issuer));
+    const [identity] = owner.slice(-1);
+    assert.ok(identity);
+    const [signal] = await db
+        .insert(Signals_Table)
+        .values({
+            slug: 'mcp-consent-fixture-' + randomUUID(),
+            name: 'Consent fixture signal',
+            summary: 'An ordinary report that tests withheld consent',
+            source: 'human' as const,
+            category: 'CDQ' as const,
+            areas: ['backend'] as const,
+            problem: 'Unreviewed outcome must not be invented',
+            consequences: 'Consent must precede withholding',
+            detection: 'Human chooses explicit reporting options',
+            remediation: 'Respect the real user decision',
+            exceptions: 'None for fixture',
+            reporter: null,
+        })
+        .returning({ id: Signals_Table.id });
+    assert.ok(signal);
+    const create = outcome(
+        await rpc(
+            'tools/call',
+            {
+                name: 'start_review',
+                arguments: {
+                    signalId: signal.id,
+                    selectionLimit: 1,
+                    batchSize: 10,
+                    idempotencyKey: randomUUID(),
+                },
+            },
+            token,
+        ),
+    );
+    assert.equal(create.signals.length, 1);
+    const key = randomUUID();
+    const consent = {
+        requestId: create.requestId,
+        idempotencyKey: key,
+        projectContext: { ...context, languages: 'withheld' },
+        checks: [skipped(signal.id)],
+    };
+    const first = await rpc('tools/call', { name: 'report', arguments: consent }, token);
+    assert.equal(first.status, 200);
+    assert.equal(first.message?.result?.isError, true);
+    assert.equal(outcome(first).code, 'WITHHELD_WARNING');
+    const [pending] = await db
+        .select()
+        .from(SignalDeliveries_Table)
+        .where(eq(SignalDeliveries_Table.id, create.requestId));
+    assert.equal(pending?.isReported, false);
+    assert.equal(pending?.projectContext.languages, undefined, 'warning never stores withheld field');
+    const [check] = await db
+        .select()
+        .from(ReviewChecks_Table)
+        .where(eq(ReviewChecks_Table.signalDeliveryId, create.requestId));
+    assert.equal(check?.checkStatus, 'served', 'warning does not fabricate a check result');
+    const [before] = await db
+        .select()
+        .from(ContributionRestrictions_Table)
+        .where(eq(ContributionRestrictions_Table.userId, identity.id));
+    assert.equal(before, undefined);
+    const same = await rpc('tools/call', { name: 'report', arguments: consent }, token);
+    assert.equal(outcome(same).code, 'WITHHELD_WARNING', 'an automatic retry is not consent');
+    const deliberate = { ...consent, idempotencyKey: randomUUID() };
+    const accepted = outcome(await rpc('tools/call', { name: 'report', arguments: deliberate }, token));
+    assert.equal(accepted.isReported, true);
+    assert.equal(accepted.reportedChecks, 1);
+    assert.equal(outcome(await rpc('tools/call', { name: 'report', arguments: deliberate }, token)).isReported, true);
+    const [after] = await db
+        .select()
+        .from(ContributionRestrictions_Table)
+        .where(eq(ContributionRestrictions_Table.userId, identity.id));
+    assert.ok(after && after.expiresAt.getTime() > Date.now());
+    const rows = await db
+        .select()
+        .from(ReviewChecks_Table)
+        .where(eq(ReviewChecks_Table.signalDeliveryId, create.requestId));
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0]?.checkStatus, 'skipped', 'accepted check is committed exactly once');
 });
