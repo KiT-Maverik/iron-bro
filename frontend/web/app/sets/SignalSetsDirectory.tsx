@@ -1,12 +1,14 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState, useTransition, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import type { PaginationPageSize } from '@iron-bro/contracts/api';
 import { catalogFacetOptions } from '@iron-bro/contracts/api';
 import { signalAreas, signalCategories } from '../signals/_utils/categories';
 import { categoryLabel, areaLabel } from '../signals/_utils/categoryLabel';
-import { FilterSelect, type FilterOption } from '../signals/_components/FilterSelect';
+import { FiltersCard, type FilterFieldConfig } from '../signals/_components/FiltersCard';
+import type { FilterOption } from '../signals/_components/FilterSelect';
+import { SortCard } from '../signals/_components/SortCard';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading } from '../_components/SidebarCard';
 import {
     SIGNAL_SET_TYPES,
@@ -56,9 +58,12 @@ export function SignalSetsDirectory({
     pageSize: PaginationPageSize;
 }) {
     const router = useRouter();
+    const [isSortApplying, startSortTransition] = useTransition();
     const [selectedType, setSelectedType] = useState<SignalSetType | null>(filters.type ?? null);
-    const [selectedSortBy, setSelectedSortBy] = useState<SignalSetSortBy | 'name'>(filters.sortBy ?? 'name');
+    const [selectedSortBy, setSelectedSortBy] = useState<SignalSetSortBy>(filters.sortBy ?? 'weight');
     const [selectedSortOrder, setSelectedSortOrder] = useState<SignalSetSortOrder>(filters.sortOrder ?? 'desc');
+    const hasSortChanges =
+        selectedSortBy !== (filters.sortBy ?? 'weight') || selectedSortOrder !== (filters.sortOrder ?? 'desc');
     const [draft, setDraft] = useState<FacetDraft>({
         category: filters.category,
         area: filters.area,
@@ -83,14 +88,14 @@ export function SignalSetsDirectory({
     function navigate(
         type: SignalSetType | null,
         facets: FacetDraft,
-        sortBy: SignalSetSortBy | 'name' = selectedSortBy,
-        sortOrder: SignalSetSortOrder = selectedSortOrder,
+        sortBy: SignalSetSortBy = filters.sortBy ?? 'weight',
+        sortOrder: SignalSetSortOrder = filters.sortOrder ?? 'desc',
     ) {
         const params = new URLSearchParams({ page: '1', pageSize: String(pageSize) });
         if (type) params.set('type', type);
-        if (sortBy !== 'name') {
+        if (sortBy !== 'weight' || sortOrder !== 'desc') {
             params.set('sortBy', sortBy);
-            params.set('sortOrder', sortOrder);
+            if (sortOrder !== 'desc') params.set('sortOrder', sortOrder);
         }
         for (const key of ['category', 'area', 'languages', 'frameworks'] as const) {
             if (facets[key]) params.set(key, facets[key]);
@@ -101,6 +106,39 @@ export function SignalSetsDirectory({
     function selectFacet(key: FilterKey, value: string) {
         setDraft((current) => ({ ...current, [key]: value === 'all' ? undefined : value }));
     }
+
+    const fields: FilterFieldConfig<FilterKey>[] = [
+        {
+            queryKey: 'category',
+            label: 'Category',
+            value: draft.category ?? 'all',
+            options: [
+                { value: 'all', label: 'All categories' },
+                ...signalCategories.map((value) => ({ value, label: categoryLabel(value) })),
+            ],
+        },
+        {
+            queryKey: 'area',
+            label: 'Review area',
+            value: draft.area ?? 'all',
+            options: [
+                { value: 'all', label: 'All areas' },
+                ...signalAreas.map((value) => ({ value, label: areaLabel(value) })),
+            ],
+        },
+        {
+            queryKey: 'languages',
+            label: 'Language',
+            value: draft.languages ?? 'all',
+            options: technologyOptions('languages'),
+        },
+        {
+            queryKey: 'frameworks',
+            label: 'Framework',
+            value: draft.frameworks ?? 'all',
+            options: technologyOptions('frameworks'),
+        },
+    ];
 
     return (
         <div className={styles.catalogLayout}>
@@ -120,7 +158,7 @@ export function SignalSetsDirectory({
                                     onClick={() => {
                                         const next = selected ? null : option.value;
                                         setSelectedType(next);
-                                        navigate(next, draft);
+                                        navigate(next, appliedFacets);
                                     }}
                                 >
                                     <span>{option.label}</span>
@@ -142,100 +180,29 @@ export function SignalSetsDirectory({
                         })}
                     </div>
                 </SidebarCard>
-                <SidebarCard>
-                    <SidebarCardHeading>Filters</SidebarCardHeading>
-                    <SidebarCardDivider />
-                    <FilterSelect
-                        label="Category"
-                        value={draft.category ?? 'all'}
-                        options={[
-                            { value: 'all', label: 'All categories' },
-                            ...signalCategories.map((value) => ({ value, label: categoryLabel(value) })),
-                        ]}
-                        onChange={(value) => selectFacet('category', value)}
-                    />
-                    <FilterSelect
-                        label="Review area"
-                        value={draft.area ?? 'all'}
-                        options={[
-                            { value: 'all', label: 'All areas' },
-                            ...signalAreas.map((value) => ({ value, label: areaLabel(value) })),
-                        ]}
-                        onChange={(value) => selectFacet('area', value)}
-                    />
-                    <FilterSelect
-                        label="Language"
-                        value={draft.languages ?? 'all'}
-                        options={technologyOptions('languages')}
-                        onChange={(value) => selectFacet('languages', value)}
-                    />
-                    <FilterSelect
-                        label="Framework"
-                        value={draft.frameworks ?? 'all'}
-                        options={technologyOptions('frameworks')}
-                        onChange={(value) => selectFacet('frameworks', value)}
-                    />
-                    <div className={setStyles.filterActions}>
-                        <button
-                            type="button"
-                            className={styles.applyFilters}
-                            disabled={!isDirty}
-                            onClick={() => navigate(selectedType, draft)}
-                        >
-                            Apply filters
-                        </button>
-                        <button
-                            type="button"
-                            className={styles.clearFilters}
-                            disabled={!hasActiveFilters && !isDirty}
-                            onClick={() => {
-                                setDraft({});
-                                navigate(selectedType, {});
-                            }}
-                        >
-                            Clear filters
-                        </button>
-                    </div>
-                </SidebarCard>
-                <SidebarCard>
-                    <SidebarCardHeading>Sort</SidebarCardHeading>
-                    <SidebarCardDivider />
-                    <FilterSelect
-                        label="Sort by"
-                        value={selectedSortBy}
-                        options={[
-                            { value: 'name', label: 'Name (alphabetical)' },
-                            { value: 'weight', label: 'Weight' },
-                            { value: 'rating', label: 'Rating' },
-                            { value: 'performanceScore', label: 'Performance Score' },
-                        ]}
-                        onChange={(value) => {
-                            const next = value as SignalSetSortBy | 'name';
-                            setSelectedSortBy(next);
-                            navigate(selectedType, appliedFacets, next);
-                        }}
-                    />
-                    {selectedSortBy !== 'name' && (
-                        <>
-                            <FilterSelect
-                                label="Direction"
-                                value={selectedSortOrder}
-                                options={[
-                                    { value: 'desc', label: 'High to low' },
-                                    { value: 'asc', label: 'Low to high' },
-                                ]}
-                                onChange={(value) => {
-                                    const next = value as SignalSetSortOrder;
-                                    setSelectedSortOrder(next);
-                                    navigate(selectedType, appliedFacets, selectedSortBy, next);
-                                }}
-                            />
-                            <p className={setStyles.sortHint}>
-                                Sets without publicly available statistics appear last, alphabetically.
-                            </p>
-                        </>
-                    )}
-                </SidebarCard>
+                <SortCard
+                    sortBy={selectedSortBy}
+                    sortOrder={selectedSortOrder}
+                    onSortByChange={setSelectedSortBy}
+                    onSortOrderChange={setSelectedSortOrder}
+                    onApply={() =>
+                        startSortTransition(() =>
+                            navigate(selectedType, appliedFacets, selectedSortBy, selectedSortOrder),
+                        )
+                    }
+                    applyDisabled={!hasSortChanges || isSortApplying}
+                />
+                <FiltersCard
+                    fields={fields}
+                    onFieldChange={selectFacet}
+                    onApply={() => navigate(selectedType, draft)}
+                    onClear={() => {
+                        setDraft({});
+                        navigate(selectedType, {});
+                    }}
+                    applyDisabled={!isDirty}
+                    clearDisabled={!hasActiveFilters && !isDirty}
+                />
             </aside>
             <div className={styles.results}>{children}</div>
         </div>

@@ -1,6 +1,7 @@
 import type { GetSignalSet_Output } from '@iron-bro/contracts/api';
 
 import { areaLabel, categoryLabel } from '../signals/_utils/categoryLabel';
+import { PerformanceMetricGrid } from '../signals/_components/PerformanceMetrics';
 import { facetCounts, type Count } from './signalSetStats.utils';
 import styles from './setDetails.module.css';
 
@@ -61,20 +62,13 @@ export function SignalSetStats({ set }: { set: GetSignalSet_Output }) {
     const total = set.signalCount;
     return (
         <div className={styles.stats}>
-            <div className={styles.summaryMetrics}>
-                <div className={styles.summaryMetric}>
-                    <span>Published signals</span>
-                    <strong>{total.toLocaleString('en-US')}</strong>
-                </div>
-                <div className={styles.summaryMetric}>
-                    <span>Categories</span>
-                    <strong>{set.categories.length.toLocaleString('en-US')}</strong>
-                </div>
-                <div className={styles.summaryMetric}>
-                    <span>Review areas</span>
-                    <strong>{set.areas.length.toLocaleString('en-US')}</strong>
-                </div>
-            </div>
+            <PerformanceMetricGrid
+                entries={[
+                    { label: 'Published signals', value: total.toLocaleString('en-US') },
+                    { label: 'Categories', value: set.categories.length.toLocaleString('en-US') },
+                    { label: 'Review areas', value: set.areas.length.toLocaleString('en-US') },
+                ]}
+            />
             <div className={styles.statsGrid}>
                 <Distribution
                     title="Categories"

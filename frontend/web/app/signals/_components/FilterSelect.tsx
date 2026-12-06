@@ -7,13 +7,14 @@ type FilterSelectProps = {
     value: string;
     options: readonly FilterOption[];
     onChange: (value: string) => void;
+    hideLabel?: boolean;
 };
 
 /** Native select semantics with a custom themed chevron. */
-export function FilterSelect({ label, value, options, onChange }: FilterSelectProps) {
+export function FilterSelect({ label, value, options, onChange, hideLabel = false }: FilterSelectProps) {
     return (
         <label className={styles.filterField}>
-            <span>{label}</span>
+            <span className={hideLabel ? styles.visuallyHidden : undefined}>{label}</span>
             <span className={styles.selectShell}>
                 <select value={value} onChange={(event) => onChange(event.target.value)}>
                     {options.map((option) => (
