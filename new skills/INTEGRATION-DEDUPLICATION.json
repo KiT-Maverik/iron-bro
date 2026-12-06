@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "status": "CROSS_SOURCE_DEDUP_PERFORMED",
   "integrationPr": 160,
-  "initialCandidateCount": 362,
-  "deletedDuplicateFiles": 65,
-  "uniqueCandidateCount": 297,
+  "initialCandidateCount": 383,
+  "deletedDuplicateFiles": 70,
+  "uniqueCandidateCount": 313,
   "bySource": {
     "metapokok": 46,
     "anthropic": 17,
@@ -18,9 +18,10 @@
     "github-copilot": 9,
     "cloudflare": 21,
     "expo": 15,
-    "sentry": 11,
-    "supabase": 33,
-    "prisma": 20
+    "sentry": 10,
+    "supabase": 32,
+    "prisma": 20,
+    "stripe": 18
   },
   "scope": "Known source candidates only; PostgreSQL explicitly not queried",
   "aliases": [
@@ -865,6 +866,67 @@
       "retainedSetMembership": "company-prisma",
       "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
       "reason": "Nested include graph fan-out is a specific case of unbounded ORM list materialization and response serialization."
+    },
+    {
+      "sourceGroup": "stripe",
+      "removedSlug": "directory-tool-output-overrides-agent-safety-boundaries",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "agent-executes-instructions-from-untrusted-observations",
+      "mergedPublicationSlugs": [
+        "stripe-skill-stripe-directory"
+      ],
+      "retainedSetMembership": "company-stripe",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Stripe Directory response instructions are untrusted tool observations; the same promotion of low-trust text into agent authority as the canonical prompt-injection signal."
+    },
+    {
+      "sourceGroup": "stripe",
+      "removedSlug": "payment-agent-executes-transfer-without-explicit-approval",
+      "canonicalGroup": "anthropic",
+      "canonicalSlug": "agent-privileged-actions-bypass-trusted-approval-hooks",
+      "mergedPublicationSlugs": [
+        "stripe-skill-stripe-pay",
+        "stripe-skill-stripe-directory"
+      ],
+      "retainedSetMembership": "company-stripe",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "A money-sending agent path without enforceable, operation-bound authorization is the same missing trusted execution approval boundary."
+    },
+    {
+      "sourceGroup": "stripe",
+      "removedSlug": "stripe-api-credentials-have-excessive-privileges",
+      "canonicalGroup": "supabase",
+      "canonicalSlug": "management-token-unnecessarily-broad",
+      "mergedPublicationSlugs": [
+        "stripe-skill-stripe-best-practices"
+      ],
+      "retainedSetMembership": "company-stripe",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Both expose an overly privileged third-party service credential where a narrower API key/token suffices for the workload."
+    },
+    {
+      "sourceGroup": "stripe",
+      "removedSlug": "stripe-api-keys-exposed-to-untrusted-code",
+      "canonicalGroup": "cloudflare",
+      "canonicalSlug": "worker-credentials-embedded-in-source-or-public-configuration",
+      "mergedPublicationSlugs": [
+        "stripe-skill-stripe-best-practices"
+      ],
+      "retainedSetMembership": "company-stripe",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Stripe sk_/rk_ keys in public source/client artifacts are the same server-secret exposure across a trust boundary."
+    },
+    {
+      "sourceGroup": "stripe",
+      "removedSlug": "metronome-usage-retries-generate-new-transaction-ids",
+      "canonicalGroup": "google",
+      "canonicalSlug": "consumer-replays-non-idempotent-side-effects",
+      "mergedPublicationSlugs": [
+        "stripe-skill-metronome"
+      ],
+      "retainedSetMembership": "company-stripe",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Regenerating a usage transaction ID during retries defeats the stable intent identity required to avoid duplicate downstream effects."
     }
   ],
   "intentionallyDistinct": [
@@ -916,12 +978,28 @@
   "liveDatabaseChecked": false,
   "activeQueuePopulated": false,
   "lastIntegration": {
-    "pr": 174,
-    "source": "supabase/agent-skills",
-    "originalSourceCandidates": 41,
-    "uniqueNewCandidates": 33,
-    "aliasesResolved": 8,
-    "canonicalTargets": 6,
-    "analyzedSha": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    "pr": 176,
+    "source": "stripe/ai",
+    "originalSourceCandidates": 23,
+    "uniqueNewCandidates": 18,
+    "aliasesResolved": 5,
+    "canonicalTargets": 5,
+    "analyzedSha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+    "parentHeadAtReview": "d4c874c362ede3652374e8abc2c3f375910cd7ff"
+  },
+  "sourceCountReconciliation": {
+    "oldRecordedUnique": 297,
+    "actualGitHubActiveBeforeStripe": 295,
+    "adjustedGroups": {
+      "sentry": {
+        "prior": 11,
+        "actual": 10
+      },
+      "supabase": {
+        "prior": 33,
+        "actual": 32
+      }
+    },
+    "reason": "Prior ledger group counts disagreed with the current actual GitHub candidate files, so live file counts replaced stale source totals; does not involve PostgreSQL."
   }
 }
