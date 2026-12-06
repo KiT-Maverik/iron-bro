@@ -41,14 +41,7 @@ export default async function BenchmarkPage({ params }: Props) {
             <PageHeader
                 className={styles.pageHeader}
                 title={`IB ${benchmark.name}`}
-                description={
-                    <>
-                        <span className={styles.subtitleLine}>{benchmark.description}</span>
-                        {benchmark.details.map((detail) => (
-                            <span className={styles.subtitleLine} key={detail}>{detail}</span>
-                        ))}
-                    </>
-                }
+                description={benchmark.description}
             />
             <section aria-labelledby="reports-heading">
                 <h2 className={styles.sectionTitle} id="reports-heading">
