@@ -5,7 +5,7 @@ import { sampleSignals, type SamplingMode } from './sampleSignals.js';
 import { issuanceFingerprint, parseReplayResponse } from './issuanceIdempotency.js';
 import { buildSignalPredicates } from './signalPredicates.js';
 import { readPremiumThresholds, buildThresholdPredicates } from './thresholdSelection.js';
-import { retryConsistentSelection } from './selectionSnapshot.js';
+import { retryConsistentSelection, retryReportTransaction } from './selectionSnapshot.js';
 import {
     createReportRequiredError,
     ReviewChecks_Table,
@@ -741,7 +741,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             } satisfies ReportApi_Response;
         }
     }
-    const result = await db.transaction(async (tx) => {
+    const result = await retryReportTransaction(async (tx) => {
         // Owner-row lock MUST precede every review/session lock: C's restriction
         // writer and distributed admission use this stable global lock order.
         await getContributionEntitlementInTransaction(tx, userId);
