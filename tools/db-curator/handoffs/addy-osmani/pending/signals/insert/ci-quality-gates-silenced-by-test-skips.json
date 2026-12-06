@@ -1,17 +1,18 @@
 {
   "slug": "ci-quality-gates-silenced-by-test-skips",
-  "name": "Failing CI Made Green by Weakening the Checks",
-  "summary": "A build failure disappears because tests, assertions or enforced thresholds were disabled instead of addressing the regression.",
+  "name": "Quality Gate Made Green by Weakening the Checks",
+  "summary": "A failing CI or AI evaluation gate is made to pass by disabling checks, lowering thresholds, removing failing cases or changing expected results without a justified requirement change.",
   "source": "ai",
   "category": "TST",
-  "problem": "Contributors or code agents may add .skip, remove a failing assertion, introduce type/lint suppressions or alter CI exit handling until the status is green. The guard no longer checks the failure it was meant to prevent.",
-  "consequences": "Faulty changes can merge while successful checks provide false assurance. Repeated bypasses cause quality thresholds to drift, including around security and data correctness.",
-  "detection": "Diff CI config, test files and constraints against the merge base. Look for skip directives, missing tests, weakened assertions, changed thresholds, new suppressions and jobs that no longer fail. Recreate the original check when feasible and review exception approvals.",
-  "recommendations": "Restore the check and repair the implementation or test; if genuinely blocked, record an owned time-limited quarantine with alternative coverage. Add a diff-aware anti-bypass guard and prove an intentional negative fixture fails.",
-  "exceptions": "Approved temporary quarantines for infrastructure outages or flaky tests can be legitimate if tracked, constrained and replaced. A documented policy reset differs from silently weakening an agreed gate.",
+  "problem": "A contributor or agent can silence failures by skipping tests, removing assertions, introducing type/lint suppressions, altering CI exit handling, lowering AI-evaluation thresholds or deleting difficult evaluation cases. A passing result then reflects weaker evidence, not corrected behavior, unless a revised criterion was independently justified.",
+  "consequences": "If a guardrail is weakened without addressing the underlying defect, faulty code or regressed agent behavior may be released while the gate appears green. AI evaluation results can conceal safety, tool-selection or task-completion failures; untracked rubric changes also destroy comparisons against historical baselines.",
+  "detection": "Compare CI config, tests, AI evaluation datasets, scoring rubrics, thresholds and expected outputs against the previous approved baseline. Inspect new skips, missing cases, deleted assertions, relaxed pass scores, suppressions and jobs ignoring failures. Reproduce representative original failures where feasible, inspect agent traces, and determine whether changes were independently reviewed and evidence-backed.",
+  "recommendations": "Prefer preserving or versioning the original baseline while investigating the failed behavior. If a metric bug, mislabeled ground truth, proven infrastructure flakiness or approved requirement change justifies an exception, retain the rationale and alternative coverage. Diff-aware anti-bypass checks and stable-threshold comparisons can help identify apparent improvements caused only by a weaker gate.",
+  "exceptions": "Evidence-backed acceptance-criteria changes, corrected mislabeled cases and documented temporary flaky-test quarantines can justify adjusted gates if the previous criteria remain traceable. Deliberately lighter draft CI is not evidence of hiding a production acceptance requirement.",
   "areas": [
     "ci-cd",
-    "tests"
+    "tests",
+    "model-integration"
   ],
   "architectureStyles": [],
   "languages": [],

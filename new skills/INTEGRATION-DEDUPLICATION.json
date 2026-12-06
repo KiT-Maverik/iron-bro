@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "status": "CROSS_SOURCE_DEDUP_PERFORMED",
   "integrationPr": 160,
-  "initialCandidateCount": 179,
-  "deletedDuplicateFiles": 17,
-  "uniqueCandidateCount": 162,
+  "initialCandidateCount": 194,
+  "deletedDuplicateFiles": 18,
+  "uniqueCandidateCount": 176,
   "bySource": {
     "metapokok": 46,
     "anthropic": 17,
@@ -12,7 +12,8 @@
     "vercel": 39,
     "addy-osmani": 19,
     "trail-of-bits": 21,
-    "superpowers": 7
+    "superpowers": 7,
+    "google": 14
   },
   "scope": "Known source candidates only; PostgreSQL explicitly not queried",
   "aliases": [
@@ -209,6 +210,17 @@
       ],
       "retainedSetMembership": "superpowers-agent-engineering",
       "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "google",
+      "removedSlug": "evaluation-quality-gate-weakened-to-mask-regressions",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "ci-quality-gates-silenced-by-test-skips",
+      "mergedPublicationSlugs": [
+        "google-skills-agent-platform-eval-flywheel"
+      ],
+      "retainedSetMembership": "company-google",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
     }
   ],
   "intentionallyDistinct": [
@@ -260,12 +272,12 @@
   "liveDatabaseChecked": false,
   "activeQueuePopulated": false,
   "lastIntegration": {
-    "pr": 167,
-    "source": "obra/superpowers",
+    "pr": 168,
+    "source": "google/skills",
     "originalSourceCandidates": 15,
-    "uniqueNewCandidates": 7,
-    "aliasesResolved": 8,
-    "canonicalTargets": 6,
-    "analyzedSha": "22f0b463e7a5e579904dd6211a520321035526f7"
+    "uniqueNewCandidates": 14,
+    "aliasesResolved": 1,
+    "canonicalTargets": 1,
+    "analyzedSha": "7507b18716900c8487958108079091f1fd7d86c2"
   }
 }
