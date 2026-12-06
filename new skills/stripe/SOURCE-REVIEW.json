@@ -4,12 +4,54 @@
   "defaultBranch": "main",
   "observedHeadSha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
   "observedAt": "2026-12-06",
-  "analysisSnapshotSha": null,
-  "analysisDate": null,
-  "stage": "assigned-not-reviewed",
-  "skillsInspected": null,
-  "candidateCount": null,
+  "analysisSnapshotSha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+  "analysisDate": "2026-12-06",
+  "stage": "candidates-prepared-awaiting-integration-review",
   "editorialReview": "not-started",
   "crossSourceDeduplication": "not-started",
-  "notes": "Replace queued fields after reviewing pinned source commit. This branch is editorial staging only."
+  "sourceTreeEntries": 526,
+  "sourceTreeTruncated": false,
+  "totalSkillFiles": 77,
+  "uniqueCanonicalSkills": 11,
+  "identicalProviderCopies": 66,
+  "canonicalReferenceFiles": 30,
+  "canonicalSkillsInspected": [
+    "connect-recommend",
+    "connect-required-verification-information",
+    "metronome",
+    "stripe-apps",
+    "stripe-best-practices",
+    "stripe-bfcm-dashboard",
+    "stripe-directory",
+    "stripe-docs",
+    "stripe-implementation-planner",
+    "stripe-pay",
+    "stripe-projects"
+  ],
+  "referenceFilesInspected": [
+    "skills/stripe-best-practices/references/security.md",
+    "skills/stripe-best-practices/references/payments.md",
+    "skills/stripe-best-practices/references/billing.md",
+    "skills/stripe-best-practices/references/connect.md",
+    "skills/stripe-best-practices/references/tax.md",
+    "skills/stripe-apps/references/authentication.md",
+    "skills/stripe-apps/references/backend.md",
+    "skills/stripe-apps/references/webhooks.md"
+  ],
+  "candidateCount": 23,
+  "supportingPublicationCount": 6,
+  "license": {
+    "root": "MIT",
+    "additional": "providers/gemini/plugin/LICENSE: MIT",
+    "caveat": "External Metronome skill content and docs were not licensed or reviewed by this assessment."
+  },
+  "validation": {
+    "structuralContract": "passed",
+    "slugUniqueness": "passed",
+    "publicationResolution": "passed",
+    "sourcePathResolution": "passed",
+    "typescriptCompiler": "not-run-no-checkout",
+    "zodRuntime": "not-run-no-checkout"
+  },
+  "notes": "Unregistered candidates only; no editorial acceptance, cross-source dedup, live registry changes or database writes."
 }
