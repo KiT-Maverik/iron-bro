@@ -1,3 +1,5 @@
+import { db } from '../../lib/postgres.js';
+
 /**
  * Keep COUNT, candidate selection and the returned page on one MVCC snapshot.
  * Issuance also writes deliveries/statistics; PostgreSQL may abort a concurrent
@@ -70,4 +72,11 @@ export async function retrySerializableReport<T>(operation: () => Promise<T>): P
             await new Promise<void>((resolve) => setTimeout(resolve, backoff + Math.floor(Math.random() * 12)));
         }
     }
+}
+
+/** Keep a report's complete canonical writes and all retries in ONE atomic DB transaction per attempt. */
+export function retryReportTransaction<T>(
+    operation: (tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) => Promise<T>,
+): Promise<T> {
+    return retrySerializableReport(() => db.transaction(operation));
 }
