@@ -154,7 +154,10 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
                 breadcrumbs={[
                     { text: 'Iron Bro', href: '/' },
                     { text: 'Signals', href: '/signals' },
-                    { text: categoryLabel(signal.category) },
+                    {
+                        text: categoryLabel(signal.category),
+                        href: '/signals?category=' + encodeURIComponent(signal.category),
+                    },
                     { text: signal.code },
                 ]}
                 title={signal.name}

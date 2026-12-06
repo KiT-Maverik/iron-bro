@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { aboutContent as content } from '../../content/about.content';
 import { getSiteOrigin } from '../../seo/siteOrigin';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
+import { Breadcrumbs } from '../_components/Breadcrumbs';
 import styles from '../page.module.css';
 import aboutStyles from './about.module.css';
 
@@ -30,7 +31,13 @@ export default function AboutPage() {
                 >
                     <div className={styles.container}>
                         <div className={styles.kicker}>
-                            <span className={aboutStyles.kickerText}>{content.eyebrow}</span>
+                            <Breadcrumbs
+                                items={[
+                                    { text: 'Iron Bro', href: '/' },
+                                    { text: 'Personal' },
+                                    { text: content.eyebrow },
+                                ]}
+                            />
                         </div>
                         <h1 className={aboutStyles.heading} id={content.titleId}>
                             <span>{content.title.primary}</span>

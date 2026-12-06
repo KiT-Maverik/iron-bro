@@ -25,7 +25,7 @@ export default function HallOfFamePage() {
                 <div className={siteStyles.container}>
                     <PageHeader
                         className={styles.hero}
-                        eyebrow={copy.hero.eyebrow}
+                        breadcrumbs={[{ text: 'Iron Bro', href: '/' }, { text: 'Community' }]}
                         title={
                             <>
                                 {copy.hero.title} <span>{copy.hero.highlight}</span>

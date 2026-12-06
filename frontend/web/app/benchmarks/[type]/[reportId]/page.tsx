@@ -35,11 +35,13 @@ export default async function BenchmarkReportPage({ params }: Props) {
         <article className={styles.reportPage}>
             <PageHeader
                 className={styles.pageHeader}
-                title={
-                    <>
-                        <span className={styles.reportCode}>{report.code}:</span> {report.title}
-                    </>
-                }
+                breadcrumbs={[
+                    { text: 'Iron Bro', href: '/' },
+                    { text: 'Benchmarks', href: '/benchmarks' },
+                    { text: benchmark.code, href: `/benchmarks/${benchmark.slug}` },
+                    { text: report.code },
+                ]}
+                title={report.title}
                 description={report.description}
             />
             <BenchmarkReportTabs

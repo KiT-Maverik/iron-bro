@@ -31,7 +31,7 @@ export default function CharityPage() {
                     <div className={shared.container}>
                         <PageHeader
                             className={styles.heroHeader}
-                            eyebrow={content.eyebrow}
+                            breadcrumbs={[{ text: 'Iron Bro', href: '/' }, { text: 'For Meatbag Bros' }]}
                             title={
                                 <>
                                     {content.title.primary} <span>{content.title.accent}</span>
