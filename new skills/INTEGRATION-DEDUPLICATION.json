@@ -3,10 +3,10 @@
   "status": "CROSS_SOURCE_DEDUP_PERFORMED",
   "integrationPr": 160,
   "initialCandidateCount": 409,
-  "deletedDuplicateFiles": 79,
-  "uniqueCandidateCount": 330,
+  "deletedDuplicateFiles": 80,
+  "uniqueCandidateCount": 329,
   "bySource": {
-    "metapokok": 43,
+    "metapokok": 42,
     "anthropic": 17,
     "openai": 13,
     "vercel": 39,
@@ -1039,6 +1039,18 @@
       "retainedSetMembership": "matt-pocock-skills (unregistered proposal)",
       "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
       "reason": "Both describe an abstraction that fails to hide complexity or provide a useful boundary; pure delegation is a common manifestation of a shallow module, not a separate independently supported failure mechanism. The canonical was enriched with call-tracing and legitimate boundary exceptions."
+    },
+    {
+      "sourceGroup": "metapokok",
+      "removedSlug": "implicit-invocation-order",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "hidden-interface-preconditions",
+      "mergedPublicationSlugs": [
+        "matt-pocock-skill-codebase-design"
+      ],
+      "retainedSetMembership": "matt-pocock-skills (unregistered proposal)",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "An undocumented required call sequence is a temporal subtype of the canonical's undocumented public-interface preconditions. Both require the same caller-visible contract and controlled invalid-state/ordering investigation; merged into the established earlier canonical."
     }
   ],
   "intentionallyDistinct": [
@@ -1149,14 +1161,14 @@
       }
     },
     "reason": "Prior ledger group counts disagreed with the current actual GitHub candidate files, so live file counts replaced stale source totals; does not involve PostgreSQL.",
-    "currentAuditObservedActive": 330,
-    "currentAuditObservedRemovedAliases": 79,
+    "currentAuditObservedActive": 329,
+    "currentAuditObservedRemovedAliases": 80,
     "currentAuditReconciledOriginal": 409,
     "latestCurrentCounts": {
       "sentry": 11,
       "supabase": 33
     },
-    "latestReason": "PR #194 removed three semantically redundant Matt Pocock candidates after comparing full source-corpus records and enriching established canonicals."
+    "latestReason": "PR #194 independently merged 4 same-mechanism Matt Pocock candidates into established canonicals and retained all source associations."
   },
   "intentionallyDistinctEvidence": [
     {

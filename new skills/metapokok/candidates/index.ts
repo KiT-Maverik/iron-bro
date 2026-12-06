@@ -12,7 +12,6 @@ import candidate8 from './horizontal-slice-test-suite.js';
 import candidate9 from './hypothetical-extension-point.js';
 import candidate10 from './implementation-coupled-test.js';
 import candidate11 from './implementation-polluted-domain-glossary.js';
-import candidate12 from './implicit-invocation-order.js';
 import candidate13 from './inconsistent-domain-vocabulary.js';
 import candidate14 from './internal-collaborator-mocking.js';
 import candidate15 from './internally-constructed-dependencies.js';
@@ -58,7 +57,7 @@ export const candidates = [
     candidate9,
     candidate10,
     candidate11,
-    candidate12,
+
     candidate13,
     candidate14,
     candidate15,

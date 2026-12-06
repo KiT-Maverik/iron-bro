@@ -1980,18 +1980,20 @@
       "sourceGroup": "metapokok",
       "originalPath": "new skills/metapokok/candidates/implicit-invocation-order.ts",
       "originalSlug": "implicit-invocation-order",
-      "canonicalSlug": "implicit-invocation-order",
-      "canonicalPath": "new skills/metapokok/candidates/implicit-invocation-order.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "canonicalSlug": "hidden-interface-preconditions",
+      "canonicalPath": "new skills/metapokok/candidates/hidden-interface-preconditions.ts",
+      "outcome": "DUPLICATE",
+      "reason": "An undocumented required call sequence is a temporal subtype of the canonical's undocumented public-interface preconditions. Both require the same caller-visible contract and controlled invalid-state/ordering investigation; merged into the established earlier canonical.",
       "mechanicalChecks": {
-        "candidateFilePresent": true,
-        "proposedSignalInsertPresent": true
+        "candidateFilePresentAtBaseline": true,
+        "proposedSignalInsertPresentAtBaseline": true,
+        "removedFromActiveCorpus": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "COMPARED_FULL_TEXT_WITH_CANONICAL_AND_PINNED_SOURCE",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "CONFIRMED_EQUIVALENT_WITHIN_SOURCE",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "sourcePreservation": "Original source Matt Pocock codebase-design retained on canonical; candidate index and proposed operations remapped"
     },
     {
       "sourceGroup": "metapokok",
@@ -6200,14 +6202,14 @@
       "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
     }
   ],
-  "corpusActiveCount": 330,
-  "newDedupAliases": 3,
-  "reviewedCount": 17,
+  "corpusActiveCount": 329,
+  "newDedupAliases": 4,
+  "reviewedCount": 18,
   "outcomeCounts": {
-    "HOLD": 316,
+    "HOLD": 315,
     "KEEP": 14,
-    "DUPLICATE": 3
+    "DUPLICATE": 4
   },
   "sourceManifest": "new skills/FINAL-CORPUS-SOURCE-VERIFICATION.json",
-  "independentReviewsLimitedTo": "14 Matt Pocock canonicals with full primary pinned-source and SR-001..014 content review; remaining 316 active candidates are HOLD pending independent source/content checks; 3 original candidates merged"
+  "independentReviewsLimitedTo": "14 Matt Pocock KEEP with reviewed pinned primary sources, 4 confirmed same-mechanism Matt Pocock DUPLICATE outcomes; 315 active entries HOLD"
 }
