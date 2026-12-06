@@ -1,14 +1,63 @@
 import type { SignalSetType } from '../../shared/db/src/constants/signalSet.constraints.js';
-import { candidateSlugs } from './candidates/index.js';
 
-/** Editorial proposal only; no live set registration or database IDs. */
+/** Verified source-specific proposal; unregistered until explicitly approved. */
 export const supabaseProposedSignalSet = {
   slug: 'supabase-agent-skills',
   name: 'Supabase — Database and Application Guardrails',
-  description: 'Candidate checks derived from the pinned Supabase Agent Skills source. Independently interpreted; not Supabase endorsement or an imported production set.',
+  description: 'Independent problems interpreted from Supabase-authored agent skills, retaining their original source references.',
   type: 'other' satisfies SignalSetType,
-  editorialStatus: 'candidate' as const,
+  editorialStatus: 'reviewed-proposal-not-approved',
   sourceRepository: 'supabase/agent-skills',
   sourceCommit: 'c9be0e931b7930f7d02126d04774d904c381e7d7',
-  candidateSlugs,
+  canonicalSlugs: [
+  "absolute-instants-stored-as-local-timestamps",
+  "anonymous-account-mistaken-for-verified-user",
+  "app-database-role-granted-unnecessary-privileges",
+  "bulk-operation-performs-individual-database-writes",
+  "frequent-query-missing-matching-index",
+  "data-api-table-missing-role-grant",
+  "database-connections-scale-with-each-request",
+  "definer-view-bypasses-table-rls",
+  "revoked-permission-remains-in-jwt",
+  "exposed-table-without-row-level-security",
+  "external-io-performed-while-holding-db-lock",
+  "foreign-key-lookup-unindexed-during-parent-deletion",
+  "full-index-bloated-by-irrelevant-rows",
+  "heap-fetch-heavy-query-with-uncovered-index",
+  "idle-in-transaction-sessions-retain-locks",
+  "large-retention-table-deletion-causes-operational-spikes",
+  "management-token-unnecessarily-broad",
+  "monetary-values-stored-without-exact-decimal-semantics",
+  "multirow-transaction-lock-order-inconsistency",
+  "named-prepared-statements-assume-sticky-session",
+  "parallel-job-workers-block-on-first-queued-row",
+  "n-plus-one-queries-in-list-rendering",
+  "planner-statistics-stale-after-data-distribution-change",
+  "quoted-schema-identifiers-mismatch-application-sql",
+  "rls-policy-repeats-stable-identity-work-per-row",
+  "rls-update-row-invisible-to-user",
+  "role-only-row-access-policy",
+  "schema-change-skips-project-migration-source",
+  "security-definer-function-exposes-privileged-operation",
+  "non-atomic-idempotency-key-claim",
+  "random-primary-keys-degrade-write-heavy-index-locality",
+  "storage-overwrite-policy-missing-required-permissions",
+  "substring-scans-used-for-token-search",
+  "worker-credentials-embedded-in-source-or-public-configuration",
+  "unattributed-production-database-query-cost",
+  "unbounded-offset-pagination-degrades-on-deep-pages",
+  "update-policy-permits-row-owner-reassignment",
+  "user-editable-jwt-claim-controls-access"
+],
+} as const;
+
+/** Corporate publication attribution proposal; no matching registered company set exists. */
+export const supabaseCompanySetProposal = {
+  slug: 'company-supabase',
+  name: 'Supabase',
+  type: 'other' satisfies SignalSetType,
+  editorialStatus: 'reviewed-proposal-not-approved',
+  sourceRepository: 'supabase/agent-skills',
+  sourceCommit: 'c9be0e931b7930f7d02126d04774d904c381e7d7',
+  canonicalSlugs: supabaseProposedSignalSet.canonicalSlugs,
 } as const;

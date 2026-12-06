@@ -33,7 +33,7 @@ for (const item of candidates) {
   assert.equal(c.source, 'ai');
   assert.equal(c.reporter, null);
   assert.ok(c.summary.length >= 50 && !c.summary.endsWith('..'));
-  for (const field of ['problem','consequences','detection','remediation','exceptions'] as const) {
+  for (const field of ['problem','consequences','detection','recommendations','exceptions'] as const) {
     assert.ok(c[field].length >= 70, `${c.slug}: weak ${field}`);
   }
   for (const source of c.supportingPublications ?? []) {

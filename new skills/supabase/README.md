@@ -1,19 +1,16 @@
-# Supabase Agent Skills — candidate extraction
+# Supabase Agent Skills — integration-reviewed candidates
 
-Editorial staging for [PR #174](https://github.com/KiT-Maverik/iron-bro/pull/174). Source is [supabase/agent-skills at pinned commit c9be0e931b7930f7d02126d04774d904c381e7d7](https://github.com/supabase/agent-skills/tree/c9be0e931b7930f7d02126d04774d904c381e7d7), not moving `main`.
+Original [supabase/agent-skills@c9be0e931b7930f7d02126d04774d904c381e7d7](https://github.com/supabase/agent-skills/tree/c9be0e931b7930f7d02126d04774d904c381e7d7), MIT. Two primary SKILL.md files, 31 PostgreSQL rule references and 7 auxiliary files inspected; third-party linked pages not fully audited.
 
-- `candidates/` — 41 independent, typed, unregistered proposed Iron Bro signal seeds.
-- `publications.ts` — two typed records pointing to pinned upstream `SKILL.md` files.
-- `signal-set.ts` — draft, unregistered thematic set.
-- `SOURCE-COVERAGE.md` — full two-skill and 31-reference inventory, license, included and excluded guidance.
-- `REVIEW.md` — per-candidate evidence, internal overlaps, verification and integration handoff.
-- `SOURCE-REVIEW.json` — machine-readable snapshot/status: not an approval.
+From **41 original hypotheses**, **33 active NEW signals**, **2 DUPLICATE**, **6 ENRICH**; eight duplicate TS files removed and one misnamed random-primary-key candidate renamed. See `REVIEW.md` for all original candidates, decisions and canonical destinations.
 
-Nothing in this folder is wired into migrations, production catalog imports or any runtime code. Integration reviewer must selectively deduplicate and approve candidates before use.
+- `candidates/`: 33 self-contained TypeScript seeds with current `recommendations` field.
+- `publications.ts`: two pinned Supabase publications with verified publisher attribution.
+- `SOURCE-REVIEW.json` and `SOURCE-COVERAGE.md`: snapshot, provenance, licensing and source coverage.
+- `signal-set.ts`: `supabase-agent-skills` and `company-supabase` **unregistered** set proposals, with 38 canonical membership proposals but no queued set inserts.
+- `curator-handoff/`: 75 source-local JSON operations and per-original-candidate manifest. These are not in the operator's local MCP queue.
 
-## Reproducible validation (from repository root)
-
-The existing `npm run catalog:check-types` only covers `db-migrations/` and `shared/db/`; it does **not** include this editorial source folder. After checking out this PR and installing dependencies:
+Run these checks in a dependency-installed checkout (not run in this GitHub-only environment):
 
 ```bash
 npm ci --no-audit --no-fund
@@ -22,4 +19,4 @@ npm exec -- tsc --noEmit -p 'new skills/supabase/tsconfig.json'
 npm exec -- tsx 'new skills/supabase/validate-candidates.ts'
 ```
 
-The scoped TypeScript check covers all 41 staged candidate files, publication metadata, and validator. The second command parses each candidate with the real `SignalAuthoring_Schema` and every publication with `PublicationSeed_Schema`, checks distinct slugs and URLs, source metadata and registry completeness. These commands are documented for the integration reviewer; they were **not executed** in the connector-only editing session.
+No production DB writes, local pending copy or preview occurred. Integration PR #160 remains open.

@@ -60,3 +60,7 @@
 The upstream examples are teaching aids, not automated proof of a defect. Several numeric performance claims and broad prescriptions in reference frontmatter are not repeated as guarantees. In particular, SQL index selection depends on query distribution and plans, RLS UPDATE may inherit its USING condition as WITH CHECK when omitted, transaction poolers can support prepared statements depending on configuration, and full-text search does not preserve arbitrary substring semantics. These caveats are reflected in the candidate detection/exception sections.
 
 This document records **extraction coverage only**, not editorial acceptance or catalog deduplication.
+
+## Integration review update
+
+All 41 original source hypotheses have been compared with already integrated GitHub candidates. This review reclassifies 8 as source/corpus duplicates and leaves 33 active. The source inspection scope remains **2 of 2 SKILL.md files, 31 PostgreSQL rule references and 7 auxiliary files**, with no claim to inspect every linked external document. Upstream `main` at completion was c9be0e931b7930f7d02126d04774d904c381e7d7. Renamed original candidate `sequential-id-policy-hurts-write-heavy-index-locality` to `random-primary-keys-degrade-write-heavy-index-locality` because the problem is random B-tree key locality, not use of sequential IDs. Original source-reference evidence and filenames in the historical table are preserved as extraction provenance, not as live candidate filenames.
