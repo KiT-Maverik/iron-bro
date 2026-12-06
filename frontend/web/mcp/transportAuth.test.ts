@@ -80,11 +80,19 @@ async function rpc(method: string, params: unknown, bearer?: string) {
         }),
     );
     const text = await response.text();
-    const events = text.startsWith('data:')
-        ? text
-              .split('\n')
-              .filter((line) => line.startsWith('data: '))
-              .map((line) => JSON.parse(line.slice(6)))
+    const frames = text
+        .split(/\r?\n/)
+        .filter((line) => line.trimStart().startsWith('data:'))
+        .map((line) => {
+            try {
+                return JSON.parse(line.trimStart().slice(5).trim());
+            } catch {
+                return null;
+            }
+        })
+        .filter((event) => event !== null);
+    const events = frames.length
+        ? frames
         : (() => {
               try {
                   return [JSON.parse(text)];
@@ -92,7 +100,7 @@ async function rpc(method: string, params: unknown, bearer?: string) {
                   return [];
               }
           })();
-    return { status: response.status, events, text };
+        return { status: response.status, events, text };
 }
 
 test('MCP HTTP rejects absent, malformed and insufficient-scope authorization before dispatch', async () => {
