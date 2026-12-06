@@ -126,6 +126,21 @@
     "liveDatabaseQueried": false,
     "activeMcpQueuePopulated": false,
     "typeScriptExecuted": false,
-    "zodExecuted": false
+    "zodExecuted": false,
+    "sourceRelativeCandidates": 7,
+    "canonicalTargets": [
+      "agent-skill-changed-without-representative-execution-tests",
+      "lossy-agent-handoff",
+      "vague-agent-completion-criteria",
+      "internal-collaborator-mocking",
+      "non-independent-test-oracle",
+      "destructive-operation-uses-untrusted-target-path"
+    ],
+    "provisionalJsonOperationCount": 38,
+    "approvedOperations": 0,
+    "appliedOperations": 0,
+    "operatorManifest": "tools/db-curator/handoffs/superpowers/manifest.json",
+    "operatorInstructions": "tools/db-curator/handoffs/superpowers/README.md",
+    "dbCuratorHandoffStatus": "provisional-not-in-active-queue"
   }
 }
