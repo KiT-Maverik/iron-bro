@@ -3,7 +3,7 @@
 - Repository: https://github.com/expo/skills
 - Actual inspected commit: `1223b9b2e3e2081f6728369472601990515d9c58` (default branch `main`; pinned tree verified, not a moving HEAD)
 - Review date: 2026-12-06; original observed HEAD: `1223b9b2e3e2081f6728369472601990515d9c58`
-- Tree inventory: **25 SKILL.md** (23 standard + 2 experimental), **78 Markdown references**, **3 license files**. All 25 SKILL.md read for topical screening; 14 relevant reference/recipe documents inspected (listed below). Other 64 references were discovered but **not fully read**. No inaccessible SKILL.md among the 25.
+- Tree inventory: **25 SKILL.md** (23 standard + 2 experimental), **78 Markdown references**, **3 license files**. All 25 SKILL.md read for topical screening; 13 of the 78 Markdown references plus 1 independent animation recipe inspected (listed below). Other 65 reference Markdown files were discovered but **not fully read**. No inaccessible SKILL.md among the 25.
 - Copyright and license: repository root and `plugins/expo/LICENSE` are MIT (650 Industries/Expo); `plugins/expo/skills/expo-animation/LICENSE` is MIT with distinct author credit (Emil Kowalski). Experiments have no additional discovered LICENSE in their subtrees and appear covered by repository root MIT; confirm this treatment if distributing upstream text. This PR contains original interpretations, not copies of source skill text.
 - Scope: source-local candidate generation only; catalog and other PR comparison intentionally deferred to integration reviewer.
 
@@ -35,7 +35,7 @@
 | [expo-mascot](https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo-experiments/skills/expo-mascot/SKILL.md) | Not applicable | ignored as candidate source: art/Rive mascot generation workflow, no evidence of independent code-quality failure |
 | [expo-migrate-module](https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo-experiments/skills/expo-migrate-module/SKILL.md) | Evidence-producing | candidate source: experimental macro/JS threading and autolinking migration |
 
-## Additional reference files inspected
+## Additional reference and recipe files inspected
 - [plugins/expo/skills/expo-data-fetching/references/offline-and-cancellation.md](https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-data-fetching/references/offline-and-cancellation.md)
 - [plugins/expo/skills/expo-data-fetching/references/expo-router-loaders.md](https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-data-fetching/references/expo-router-loaders.md)
 - [plugins/expo/skills/expo-web-to-native/references/false-friends.md](https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-web-to-native/references/false-friends.md)
@@ -53,4 +53,4 @@
 
 ## Coverage limits
 
-The source tree also contains examples, CI scripts, plugin configuration, a git submodule and image assets. These were inventoried at the path/tree level but not audited as independent SKILL.md documents. The 64 other reference Markdown documents were not exhaustively examined, so this review makes no claim to exhaustive reference-level coverage or to comprehensive Expo defect coverage. SDK-specific requirements and experimental APIs can change after this pinned snapshot.
+The source tree also contains examples, CI scripts, plugin configuration, a git submodule and image assets. These were inventoried at the path/tree level but not audited as independent SKILL.md documents. The 65 other reference Markdown documents were not exhaustively examined, so this review makes no claim to exhaustive reference-level coverage or to comprehensive Expo defect coverage. SDK-specific requirements and experimental APIs can change after this pinned snapshot.

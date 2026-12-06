@@ -4,7 +4,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   "slug": "ota-update-targets-incompatible-native-runtime",
   "name": "OTA Update Targets an Incompatible Native Runtime",
-  "summary": "An over-the-air JavaScript update assumes native modules or configuration that the installed mobile binary does not provide.",
+  "summary": "An OTA update is allowed to load on an installed mobile binary whose native runtime cannot provide APIs used by the new JavaScript bundle.",
   "source": "ai",
   "category": "RLB",
   "areas": [
@@ -25,11 +25,11 @@ const candidate = {
     "eas-cli"
   ],
   "agentEnvironments": [],
-  "problem": "EAS Update ships JS and assets, not native binaries. Changing an SDK, adding a native module, or changing a native config plugin can make a new JS bundle depend on APIs missing from existing installations. If runtime-version boundaries are incorrectly shared or bypassed, incompatible code can be distributed or mistakenly treated as a viable OTA fix.",
-  "consequences": "Affected installed apps may fail on startup or encounter unavailable native APIs; conversely a correctly fingerprinted runtime mismatch may silently prevent the update from reaching users, leaving the intended fix unapplied.",
-  "detection": "Compare changes since the installed build against native dependencies, app config, config plugins and SDK version. Inspect runtimeVersion policy, platform, EAS build metadata and the candidate update. Use the project's current Expo status/OTA compatibility check and verify an actual release build; a deliberate runtime mismatch that safely blocks delivery is not a crash defect.",
-  "remediation": "Produce and distribute a new native build for changes requiring new native capabilities. Preserve a compatibility-safe runtime-version policy and publish OTA bundles only to matching platforms/runtimes. Verify update selection and launch on representative installed builds instead of disabling compatibility safeguards.",
-  "exceptions": "JS-only changes supported by the installed native runtime and updates demonstrably blocked from incompatible builds are legitimate. A new build may be intentionally required before rollout.",
+  "problem": "EAS Update can deliver JavaScript and assets, but cannot install native modules or change native configuration in an already installed binary. If a project reuses the same runtimeVersion across incompatible native builds, or incorrectly overrides compatibility controls, an update using new native APIs can be offered to an older installation.",
+  "consequences": "The incompatible JavaScript bundle may crash or fail when calling absent native APIs, leaving affected installations with a broken screen or startup. A correctly enforced runtime mismatch prevents this failure and is not itself a defect.",
+  "detection": "Compare the actual native dependency, config-plugin and SDK changes against the binaries installed in the target channel. Inspect app config runtimeVersion policy, EAS build metadata, update platform and runtime version, and the channel mapping. Check whether the incompatible bundle can actually be selected by an older build; a safely rejected or filtered update is not a confirmed defect. Test on a representative older release binary.",
+  "remediation": "Ship a new native binary for changed native capabilities, and enforce a runtimeVersion policy that separates incompatible native implementations (for example, a correctly configured fingerprint policy). Publish only to compatible builds, preserve anti-bricking checks, and test OTA selection and launch across older and new release builds before production rollout.",
+  "exceptions": "A JavaScript-only update that uses existing native capabilities is compatible. An update excluded from older builds by a correct runtimeVersion boundary is safe even though those users require a new native release to receive the feature.",
   "supportingPublications": [
     "expo-skill-update"
   ],

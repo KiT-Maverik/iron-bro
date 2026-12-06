@@ -46,7 +46,11 @@ export const provenance = {
     "plugins/expo/skills/expo-web-to-native/SKILL.md",
     "plugins/expo/skills/expo-data-fetching/SKILL.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "awaiting-editorial-review",
+  "supportingReferencePaths": [
+    "plugins/expo/skills/expo-native-ui/references/storage.md",
+    "plugins/expo/skills/expo-web-to-native/references/false-friends.md"
+  ]
 } as const;
 
 export default candidate;

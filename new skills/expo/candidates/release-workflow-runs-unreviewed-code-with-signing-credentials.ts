@@ -11,13 +11,8 @@ const candidate = {
     "ci-cd"
   ],
   "architectureStyles": [],
-  "languages": [
-    "typescript",
-    "javascript"
-  ],
-  "frameworks": [
-    "react-native"
-  ],
+  "languages": [],
+  "frameworks": [],
   "runtimes": [],
   "ecosystems": [],
   "tools": [
@@ -44,7 +39,10 @@ export const provenance = {
     "plugins/expo/skills/eas-app-stores/SKILL.md",
     "plugins/expo/skills/eas-workflows/SKILL.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "awaiting-editorial-review",
+  "supportingReferencePaths": [
+    "plugins/expo/skills/eas-app-stores/references/workflows.md"
+  ]
 } as const;
 
 export default candidate;

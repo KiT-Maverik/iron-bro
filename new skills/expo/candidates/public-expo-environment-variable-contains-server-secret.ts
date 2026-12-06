@@ -19,9 +19,7 @@ const candidate = {
   "frameworks": [
     "react-native"
   ],
-  "runtimes": [
-    "browser"
-  ],
+  "runtimes": [],
   "ecosystems": [],
   "tools": [
     "eas-cli"

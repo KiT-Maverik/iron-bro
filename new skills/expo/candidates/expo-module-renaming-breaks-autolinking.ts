@@ -43,7 +43,10 @@ export const provenance = {
   "sourcePaths": [
     "plugins/expo-experiments/skills/expo-migrate-module/SKILL.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "awaiting-editorial-review",
+  "supportingReferencePaths": [
+    "plugins/expo-experiments/skills/expo-migrate-module/references/compatibility.md"
+  ]
 } as const;
 
 export default candidate;

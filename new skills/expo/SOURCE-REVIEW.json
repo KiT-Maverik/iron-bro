@@ -11,9 +11,11 @@
     "skillFilesDiscovered": 25,
     "skillFilesInspected": 25,
     "referenceMarkdownDiscovered": 78,
-    "referenceMarkdownInspected": 14,
+    "referenceMarkdownInspected": 13,
     "licenseFilesDiscovered": 3,
-    "skillFilesInaccessible": 0
+    "skillFilesInaccessible": 0,
+    "additionalRecipeFilesInspected": 1,
+    "referenceMarkdownNotFullyRead": 65
   },
   "skillsInspected": 25,
   "candidateCount": 22,
@@ -22,5 +24,6 @@
   "editorialReview": "pending-independent-integration-review",
   "crossSourceDeduplication": "not-started",
   "status": "source-reviewed-candidates-proposed-not-accepted",
-  "notes": "All 25 skill entrypoints screened; 14 relevant references inspected; other 64 reference documents inventoried only. No upstream copies or database import."
+  "notes": "All 25 skill entrypoints screened; 13 of 78 reference Markdown files and 1 standalone animation recipe inspected; other 65 reference Markdown files inventoried only. Source-specific self-review was corrected for one-problem-per-signal, safe runtime mismatches, provenance and taxonomy. No upstream copies or database import.",
+  "lastExtractionCommitAt": "2026-12-06T14:04:22Z"
 }

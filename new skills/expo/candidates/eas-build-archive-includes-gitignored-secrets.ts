@@ -12,13 +12,8 @@ const candidate = {
     "mobile"
   ],
   "architectureStyles": [],
-  "languages": [
-    "typescript",
-    "javascript"
-  ],
-  "frameworks": [
-    "react-native"
-  ],
+  "languages": [],
+  "frameworks": [],
   "runtimes": [],
   "ecosystems": [],
   "tools": [

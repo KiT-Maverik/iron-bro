@@ -42,7 +42,10 @@ export const provenance = {
   "sourcePaths": [
     "plugins/expo/skills/expo-animation/SKILL.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "awaiting-editorial-review",
+  "supportingReferencePaths": [
+    "plugins/expo/skills/expo-animation/RECIPES.md"
+  ]
 } as const;
 
 export default candidate;

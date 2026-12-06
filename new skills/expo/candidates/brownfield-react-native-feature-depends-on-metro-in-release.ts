@@ -39,7 +39,10 @@ export const provenance = {
   "sourcePaths": [
     "plugins/expo/skills/expo-brownfield/SKILL.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "awaiting-editorial-review",
+  "supportingReferencePaths": [
+    "plugins/expo/skills/expo-brownfield/references/comparison.md"
+  ]
 } as const;
 
 export default candidate;

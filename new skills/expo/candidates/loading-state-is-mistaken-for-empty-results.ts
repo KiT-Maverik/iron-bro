@@ -4,7 +4,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   "slug": "loading-state-is-mistaken-for-empty-results",
   "name": "Loading State Is Mistaken for Empty Results",
-  "summary": "A data screen displays a terminal empty state or removes cached content while its first request or background refresh is still unresolved.",
+  "summary": "A network-backed screen displays 'no results' while its initial request is pending or has failed because it treats unknown data as a successfully loaded empty collection.",
   "source": "ai",
   "category": "UXP",
   "areas": [
@@ -23,11 +23,11 @@ const candidate = {
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "An empty array, undefined query data, failed fetch and successful zero-item response are different states. Treating them all as 'no results' may briefly show misleading copy on slow networks or replace usable cached content with a spinner when a refresh fails.",
-  "consequences": "Users see flicker and contradictory messages, cannot act on existing data during refresh, or are directed to create data that already exists.",
-  "detection": "Inspect query/status predicates and list empty-state rendering. Simulate first load, real zero-item success, slow refresh with cached records, offline pause and error. Verify that empty UI appears only after a successful resolution with no items; do not report an intentional skeleton during first load.",
-  "remediation": "Model loading, error, empty and content separately, preserve stale content on background refresh when safe, and display a non-blocking retry affordance on refresh failure. Use list empty components for a genuinely resolved empty result, then test all four states.",
-  "exceptions": "A product may intentionally hide stale data for privacy or financial correctness; in that case use an explicit loading/error screen rather than representing the state as empty.",
+  "problem": "A screen may initialize data to [] or coerce undefined query results to [], then render its empty state whenever length is zero. This collapses three distinct conditions—request unresolved, request failed and successful zero-item response—into the same UI outcome. A screen may therefore claim that nothing exists without having received an authoritative empty result.",
+  "consequences": "Users can see misleading empty-state instructions or briefly believe records have vanished; on a failed request they may never receive a visible error or retry action and cannot distinguish failure from a true absence of data.",
+  "detection": "Inspect initial state, status predicates and ListEmptyComponent conditions for network-backed lists. Throttle an initial fetch, return a successful empty response and simulate HTTP/offline failure. Check whether the empty message appears only after a successful zero-item response. Do not flag a synchronously known empty local collection or a correctly gated empty state.",
+  "remediation": "Keep loading, failure and successful empty results distinct in query or component state. Render an initial placeholder while unresolved, a recoverable error with retry on failure, and an empty state only for successful zero-item data. Verify those three paths plus a normal populated response using slow/offline network simulations.",
+  "exceptions": "A truly local, synchronously initialized empty list needs no network loading gate. Products that deliberately suppress stale records for confidentiality may do so, but should not misrepresent an unresolved or failed fetch as a successful empty result.",
   "supportingPublications": [
     "expo-skill-fetching",
     "expo-skill-design"

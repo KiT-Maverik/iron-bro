@@ -40,7 +40,10 @@ export const provenance = {
   "sourcePaths": [
     "plugins/expo/skills/expo-data-fetching/SKILL.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "awaiting-editorial-review",
+  "supportingReferencePaths": [
+    "plugins/expo/skills/expo-data-fetching/references/offline-and-cancellation.md"
+  ]
 } as const;
 
 export default candidate;

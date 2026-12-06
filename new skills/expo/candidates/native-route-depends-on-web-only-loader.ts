@@ -17,6 +17,7 @@ const candidate = {
     "javascript"
   ],
   "frameworks": [
+    "expo-router",
     "react-native"
   ],
   "runtimes": [],
@@ -40,7 +41,10 @@ export const provenance = {
   "sourcePaths": [
     "plugins/expo/skills/expo-data-fetching/SKILL.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "awaiting-editorial-review",
+  "supportingReferencePaths": [
+    "plugins/expo/skills/expo-data-fetching/references/expo-router-loaders.md"
+  ]
 } as const;
 
 export default candidate;
