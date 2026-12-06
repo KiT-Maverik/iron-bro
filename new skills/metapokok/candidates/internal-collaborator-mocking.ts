@@ -17,10 +17,10 @@ const candidate = {
     agentEnvironments: [],
     problem: "Mocking of internal classes or functions replaces the behavior meant to be verified, so assertions mostly prove a pre-arranged call choreography.",
     consequences: "Mock expectations become coupled to topology while bugs in real collaboration remain hidden.",
-    detection: "Inspect what each mock replaces; ask whether a real in-process module could run and whether the remaining assertions check a useful result.",
-    remediation: "Use real internal collaborators; substitute true external systems, clocks, filesystem boundaries, or other justified seams.",
+    detection: "Compare the feature's observable contract with test assertions. Identify mocks of ordinary internal collaborators and call-count assertions that replace proof of output, persisted state or an external effect. Where safe, change returned behavior to see whether the suite catches it; do not confuse legitimate external-adapter interaction contracts with private call choreography. Inspect high-level mocked dependencies for lost state writes, events, registrations and initialization side effects required by the real behavior; test whether the fixture exercises a path that cannot happen in production.",
+    recommendations: "Use real internal collaborators; substitute true external systems, clocks, filesystem boundaries, or other justified seams.",
     exceptions: "Heavy integrations or expensive side effects can justify test doubles when the replaced boundary is explicit and the trade-off is documented.",
-    supportingPublications: ["matt-pocock-skill-tdd"],
+    supportingPublications: ["matt-pocock-skill-tdd", "addy-osmani-agent-skill-test-driven-development", "addy-osmani-agent-skill-code-review-and-quality", "superpowers-skill-test-driven-development"],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

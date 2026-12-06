@@ -9,7 +9,6 @@ import candidate8 from './database-write-and-event-publish-can-diverge.js';
 import candidate9 from './consumer-replays-non-idempotent-side-effects.js';
 import candidate10 from './transient-event-failure-is-acknowledged.js';
 import candidate11 from './agent-tool-egress-not-governed-by-authorization-policy.js';
-import candidate12 from './evaluation-quality-gate-weakened-to-mask-regressions.js';
 import candidate13 from './integration-reports-success-while-steps-fail.js';
 import candidate14 from './dpop-private-key-exportable-in-client-code.js';
 import candidate15 from './dpop-nonce-challenge-retries-with-stale-proof.js';
@@ -27,7 +26,6 @@ export const googleSkillCandidates = [
   candidate9, // consumer-replays-non-idempotent-side-effects
   candidate10, // transient-event-failure-is-acknowledged
   candidate11, // agent-tool-egress-not-governed-by-authorization-policy
-  candidate12, // evaluation-quality-gate-weakened-to-mask-regressions
   candidate13, // integration-reports-success-while-steps-fail
   candidate14, // dpop-private-key-exportable-in-client-code
   candidate15, // dpop-nonce-challenge-retries-with-stale-proof

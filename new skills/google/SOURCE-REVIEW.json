@@ -13,14 +13,14 @@
   "candidateProducingSkills": 9,
   "contextScreenedSkills": 15,
   "inventoryOnlySkills": 209,
-  "candidateCount": 15,
+  "candidateCount": 14,
   "publicationCount": 9,
   "license": {
     "repository": "Apache-2.0 (root LICENSE)",
     "individualFileExceptions": "No additional LICENSE/NOTICE/COPYING paths in pinned tree; selected frontmatter noted; third-party linked material not reviewed"
   },
-  "editorialReview": "not-started",
-  "crossSourceDeduplication": "not-started",
+  "editorialReview": "completed",
+  "crossSourceDeduplication": "completed-against-integrated-GitHub-corpus",
   "coverageComplete": false,
   "notes": "Focused extraction only. 209 SKILL.md files remain inventory-only and need body/reference review before calling the source fully covered. No candidate is accepted or imported.",
   "studioContractAudit": {
@@ -38,6 +38,21 @@
     "fullProjectTypeScript": "not-run-no-cloned-dependency-tree",
     "fullRuntimeZod": "not-run-no-cloned-dependency-tree",
     "fullSourceCoverage": "incomplete",
-    "crossSourceSemanticDeduplication": "pending-integration-reviewer"
+    "crossSourceSemanticDeduplication": "completed-against-integrated-GitHub-corpus"
+  },
+  "originalCandidateCount": 15,
+  "integrationResult": {
+    "NEW": 14,
+    "DUPLICATE": 0,
+    "ENRICH": 1,
+    "REJECT": 0,
+    "HOLD": 0,
+    "removedCandidates": [
+      "evaluation-quality-gate-weakened-to-mask-regressions"
+    ],
+    "canonicalTargets": [
+      "ci-quality-gates-silenced-by-test-skips"
+    ],
+    "liveDatabaseChecked": false
   }
 }

@@ -18,7 +18,7 @@ const candidate = {
     problem: "A monolithic skill or steering file mixes many branches and references so the core executable steps are hard to locate.",
     consequences: "Agent attention spreads thinly and future edits increase maintenance burden.",
     detection: "Review document size relative to its task branches; check whether conditional material buries current steps or makes route selection ambiguous.",
-    remediation: "Disclose branch-specific reference material behind explicit links and split workflows only along genuine invocation or sequence boundaries.",
+    recommendations: "Disclose branch-specific reference material behind explicit links and split workflows only along genuine invocation or sequence boundaries.",
     exceptions: "A long flat reference document can be appropriate when all rules are peers and needed together.",
     supportingPublications: ["matt-pocock-skill-writing-for-agents"],
     reporter: null,

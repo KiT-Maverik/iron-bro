@@ -18,7 +18,7 @@ const candidate = {
     problem: "The proposed change provides some feature behavior but omits required cases, interfaces or acceptance criteria from an available spec.",
     consequences: "The feature is marked complete despite missing promised behavior.",
     detection: "Compare each specific requirement and acceptance criterion to the diff, behavior and tests; record only demonstrable gaps.",
-    remediation: "Complete the missing requirements or explicitly negotiate a revised, narrowed scope.",
+    recommendations: "Complete the missing requirements or explicitly negotiate a revised, narrowed scope.",
     exceptions: "Cannot assess this without a valid specification; aspirational notes are not hard acceptance requirements.",
     supportingPublications: ["matt-pocock-skill-code-review"],
     reporter: null,

@@ -1,6 +1,6 @@
 # Google source candidates — handoff
 
-Source: `google/skills`, `main` commit `7507b18716900c8487958108079091f1fd7d86c2`. 15 independent draft signal candidates from 9 source skills; 9 unique source publication URLs. This is **not** cross-source semantic dedup or permission to import. See `SOURCE-COVERAGE.md` for exhaustive path inventory and the incomplete source-review caveat.
+Source: `google/skills`, `main` commit `7507b18716900c8487958108079091f1fd7d86c2`. 15 extracted signal candidates from 9 source skills (14 active after integration review); 9 unique source publication URLs. This is **not** cross-source semantic dedup or permission to import. See `SOURCE-COVERAGE.md` for exhaustive path inventory and the incomplete source-review caveat.
 
 ## Candidate / evidence map
 
@@ -40,7 +40,7 @@ Performed in the connected authoring operation: unique candidate slug check (15)
 
 ## Integration decisions
 
-Every candidate remains **HOLD (pending integration review)** until independently compared by the integration reviewer against the Matt Pocock source, previously integrated sources and published Iron Bro catalog using compact indexes and targeted lookup. No full-catalog scan was performed. The reviewer must assign NEW / DUPLICATE / ENRICH / REJECT / HOLD and record canonical targets before any child PR merge. Source inventory is still incomplete, so an editorial decision is not implied by any candidate's presence.
+All 15 candidates have completed integration-GitHub-corpus decisions; local PostgreSQL matching is delegated, not an editorial HOLD.
 
 ## Studio writing-signal contract audit (2026-12-06)
 
@@ -72,3 +72,27 @@ I re-read `studio/skills/writing-signal/SKILL.md` from integration PR #160 befor
 - Publication slugs now encode the complete skill name; publication titles use human-readable source descriptions; every source URL remains pinned to the verified commit SHA.
 
 **Remaining contractual gap:** complete source-body/reference review is not achieved: 209 upstream `SKILL.md` bodies remain inventoried rather than reviewed. Neither full TypeScript build nor the runtime Zod schema tests ran in a project checkout. The 15 candidates pass this manual standalone/structural audit but must not be treated as a fully source-reviewed, CI-verified or catalog-deduplicated signal set.
+
+## Completed integration review — 2026-12-06
+
+Compared all 15 extracted candidates with other Google candidates and the current integrated Matt Pocock, Anthropic, OpenAI, Vercel, Addy Osmani, Trail of Bits and Superpowers candidates. Unmerged child PRs and PostgreSQL were not checked.
+
+| Candidate | Decision | Canonical slug | Basis |
+| --- | --- | --- | --- |
+| `agent-tool-egress-not-governed-by-authorization-policy` | NEW | `agent-tool-egress-not-governed-by-authorization-policy` | Distinct failure mechanism |
+| `api-gateway-backend-remains-publicly-accessible` | NEW | `api-gateway-backend-remains-publicly-accessible` | Distinct failure mechanism |
+| `api-key-used-as-end-user-authentication` | NEW | `api-key-used-as-end-user-authentication` | Distinct failure mechanism |
+| `consumer-replays-non-idempotent-side-effects` | NEW | `consumer-replays-non-idempotent-side-effects` | Distinct failure mechanism |
+| `database-write-and-event-publish-can-diverge` | NEW | `database-write-and-event-publish-can-diverge` | Distinct failure mechanism |
+| `dpop-nonce-challenge-retries-with-stale-proof` | NEW | `dpop-nonce-challenge-retries-with-stale-proof` | Distinct failure mechanism |
+| `dpop-private-key-exportable-in-client-code` | NEW | `dpop-private-key-exportable-in-client-code` | Distinct failure mechanism |
+| `evaluation-quality-gate-weakened-to-mask-regressions` | ENRICH | `ci-quality-gates-silenced-by-test-skips` | Evaluation rubric/gate weakening merged into existing quality-gate record |
+| `integration-reports-success-while-steps-fail` | NEW | `integration-reports-success-while-steps-fail` | Distinct failure mechanism |
+| `operation-backend-path-translation-silently-changes-routing` | NEW | `operation-backend-path-translation-silently-changes-routing` | Distinct failure mechanism |
+| `operation-security-override-disables-quota-tracking` | NEW | `operation-security-override-disables-quota-tracking` | Distinct failure mechanism |
+| `quota-metric-renamed-before-old-gateways-retire` | NEW | `quota-metric-renamed-before-old-gateways-retire` | Distinct failure mechanism |
+| `statefulset-counted-ready-without-readiness-probes` | NEW | `statefulset-counted-ready-without-readiness-probes` | Distinct failure mechanism |
+| `statefulset-not-covered-by-effective-disruption-budget` | NEW | `statefulset-not-covered-by-effective-disruption-budget` | Distinct failure mechanism |
+| `transient-event-failure-is-acknowledged` | NEW | `transient-event-failure-is-acknowledged` | Distinct failure mechanism |
+
+The evaluation candidate is removed, and the canonical `new skills/addy-osmani/candidates/ci-quality-gates-silenced-by-test-skips.ts` and its tracked insert incorporate AI-evaluation details and Google publication attribution. Its company-google membership is in Google's own handoff. Other close but distinct mechanisms include broker redelivery vs API idempotency claims, agent egress authorization vs approval hooks, PDB matching vs readiness, and broker acknowledgment vs workflow completion. All 9 publications use exact pinned URLs. See `curator-handoff/manifest.json` for operation paths, `SOURCE-COVERAGE.md` for partial source review. TypeScript/Zod execution not performed in GitHub-only runtime; the local curator and DB remain untouched.
