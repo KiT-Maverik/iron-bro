@@ -43,7 +43,7 @@ function fakeDb(records: Record<string, Record<string, unknown>>) {
                 return {
                     rows: TABLES.map((name) => ({
                         name,
-                        can_delete: name === 'signal_set_members' || name === 'signal_publications',
+                        can_delete: false,
                         can_truncate: false,
                         can_own: false,
                     })),

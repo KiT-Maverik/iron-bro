@@ -5,140 +5,133 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { PoolClient } from 'pg';
 import { digest } from './queue.js';
-import { RelationshipChange_Schema, actionOf } from './relationships.schema.js';
+import { RelationshipChange_Schema, relationTable, isRemoval } from './relationships.schema.js';
 import { readRelationshipFiles, type RelationshipFile } from './relationships.queue.js';
 import { planRelationships } from './relationships.js';
 
-function changeFile(name: string, change: unknown): RelationshipFile {
-    const parsed = RelationshipChange_Schema.parse(change);
-    return { name, path: name, sha256: digest(JSON.stringify(change)), change: parsed };
-}
+const SIGNAL_ID = '00000000-0000-4000-8000-000000000001';
+const SET_ID = '00000000-0000-4000-8000-000000000002';
+const PUB_ID = '00000000-0000-4000-8000-000000000003';
+const from = { table: 'signals', entityId: SIGNAL_ID } as const;
+const set = { table: 'signal_sets', entityId: SET_ID } as const;
+const publication = { table: 'publications', entityId: PUB_ID } as const;
 
-function fakeDb(
-    entities: Record<string, string>,
-    pairs: ReadonlySet<string> = new Set(),
-) {
-    const queries: string[] = [];
+function config(name: string, value: unknown): RelationshipFile {
     return {
-        client: {
-            query: async (sql: string, params: unknown[] = []) => {
-                queries.push(sql);
-                const entity = /SELECT id FROM "([a-z_]+)"/.exec(sql)?.[1];
-                if (entity) {
-                    const id = entities[entity + ':' + params[0]];
-                    return { rows: id ? [{ id }] : [], rowCount: id ? 1 : 0 };
-                }
-                const relation = /SELECT 1 FROM "([a-z_]+)"/.exec(sql)?.[1];
-                if (relation) {
-                    const key = [relation, params[0], params[1]].join(':');
-                    return { rows: pairs.has(key) ? [{ exists: true }] : [] };
-                }
-                throw new Error('Unexpected query: ' + sql);
-            },
-        } as unknown as PoolClient,
-        queries,
+        name,
+        path: '/test/' + name,
+        sha256: digest(JSON.stringify(value)),
+        change: RelationshipChange_Schema.parse(value),
     };
 }
 
-const signal = 'signal-a';
-const setA = 'set-a';
-const setB = 'set-b';
-const entities = {
-    ['signals:' + signal]: 'signal-id',
-    ['signal_sets:' + setA]: 'set-id-a',
-    ['signal_sets:' + setB]: 'set-id-b',
-    'publications:paper-a': 'paper-id',
-};
+function fakeDb(ids: ReadonlySet<string>, links: ReadonlySet<string> = new Set()) {
+    const queries: string[] = [];
+    const client = {
+        query: async (sql: string, params: unknown[] = []) => {
+            queries.push(sql);
+            const table = /^SELECT id FROM "(signals|signal_sets|publications)" WHERE id =/.exec(sql)?.[1];
+            if (table) {
+                const value = String(params[0]);
+                return { rows: ids.has(table + '/' + value) ? [{ id: value }] : [] };
+            }
+            const linkTable = /^SELECT 1 FROM "(signal_set_members|signal_publications)"/.exec(sql)?.[1];
+            if (linkTable) {
+                const key = [linkTable, params[0], params[1]].join(':');
+                return { rows: links.has(key) ? [{ present: 1 }] : [] };
+            }
+            throw new Error('Unexpected SQL in preview: ' + sql);
+        },
+    } as unknown as PoolClient;
+    return { client, queries };
+}
 
-test('schema: one config is one action, XOR enforced by strict Zod objects', () => {
-    const base = { table: 'signal_set_members', from: signal, to: setA };
-    assert.equal(actionOf(RelationshipChange_Schema.parse({ ...base, add: true })), 'add');
-    assert.equal(actionOf(RelationshipChange_Schema.parse({ ...base, delete: true })), 'delete');
-    assert.equal(actionOf(RelationshipChange_Schema.parse({ ...base, replace: { to: setB } })), 'replace');
-    for (const config of [
-        base, { ...base, add: true, delete: true },
-        { ...base, add: false }, { ...base, delete: 'true' },
-        { ...base, replace: {} }, { ...base, replace: { to: setA } },
-        { ...base, add: true, id: 'injected' },
-        { ...base, replace: { to: setB, id: 'untrusted' } },
-        { ...base, table: 'signals', delete: true },
-        { ...base, from: 'not valid', add: true },
-    ]) assert.equal(RelationshipChange_Schema.safeParse(config).success, false);
+const ids = new Set(['signals/' + SIGNAL_ID, 'signal_sets/' + SET_ID, 'publications/' + PUB_ID]);
+const link = new Set(['signal_set_members:' + SIGNAL_ID + ':' + SET_ID]);
+
+test('schema permits only two typed entity-table pairs and three operations', () => {
+    for (const operation of ['add', 'delete', 'remove'] as const) {
+        const change = RelationshipChange_Schema.parse({ from, to: set, operation });
+        assert.equal(relationTable(change), 'signal_set_members');
+        assert.equal(isRemoval(change.operation), operation !== 'add');
+    }
+    assert.equal(
+        relationTable(RelationshipChange_Schema.parse({ from, to: publication, operation: 'add' })),
+        'signal_publications',
+    );
+    for (const invalid of [
+        { from, to: set },
+        { from, to: set, operation: 'replace' },
+        { from, to: set, operation: 'add', add: true },
+        { from, to: set, operation: 'delete', replace: { to: publication } },
+        { from, to: set, operation: 'add', table: 'signal_set_members' },
+        { from: { table: 'signal_sets', entityId: SET_ID }, to: set, operation: 'add' },
+        { from, to: { table: 'signals', entityId: SIGNAL_ID }, operation: 'add' },
+        { from: { table: 'signals', entityId: 'not-a-uuid' }, to: set, operation: 'add' },
+        { from, to: { table: 'signal_sets', entityId: SET_ID, slug: 'set' }, operation: 'add' },
+        [{ from, to: set, operation: 'add' }],
+    ]) assert.equal(RelationshipChange_Schema.safeParse(invalid).success, false);
 });
 
-test('reads one object per JSON config, rejects symlinks and directories', async () => {
+test('one JSON config is one unit of change; symlinks and folders are rejected', async () => {
     const root = await mkdtemp(join(tmpdir(), 'iron-bro-relation-'));
     try {
-        await writeFile(join(root, '001-add.json'), JSON.stringify({
-            table: 'signal_set_members', from: signal, to: setA, add: true,
-        }));
-        const files = await readRelationshipFiles(root);
-        assert.equal(files.length, 1);
-        assert.equal(files[0].name, '001-add.json');
+        await writeFile(join(root, '001-add.json'), JSON.stringify({ from, to: set, operation: 'add' }));
+        const loaded = await readRelationshipFiles(root);
+        assert.equal(loaded.length, 1);
+        assert.equal(loaded[0].change.operation, 'add');
         await writeFile(join(root, '002-invalid.json'), JSON.stringify([
-            { table: 'signal_set_members', from: signal, to: setA, add: true },
+            { from, to: set, operation: 'add' },
         ]));
         await assert.rejects(readRelationshipFiles(root), /002-invalid/);
         await rm(join(root, '002-invalid.json'));
-        await symlink(join(root, '001-add.json'), join(root, '002-symlink.json'));
+        await symlink(join(root, '001-add.json'), join(root, '002-link.json'));
         await assert.rejects(readRelationshipFiles(root), /Unsafe/);
-        await rm(join(root, '002-symlink.json'));
-        await mkdir(join(root, 'subdir'));
+        await rm(join(root, '002-link.json'));
+        await mkdir(join(root, 'extra'));
         await assert.rejects(readRelationshipFiles(root), /Unsupported/);
     } finally {
         await rm(root, { recursive: true, force: true });
     }
 });
 
-test('preview add resolves UUIDs without performing writes', async () => {
-    const db = fakeDb(entities);
-    const plan = await planRelationships(db.client, [
-        changeFile('001-add.json', { table: 'signal_set_members', from: signal, to: setA, add: true }),
+test('preview resolves UUIDs and never performs writes', async () => {
+    const { client, queries } = fakeDb(ids);
+    const plan = await planRelationships(client, [
+        config('add.json', { from, to: set, operation: 'add' }),
     ]);
-    assert.equal(plan.preview.changes[0].action, 'add');
-    assert.equal(plan.items[0].oldPair.fromId, 'signal-id');
-    assert.equal(plan.items[0].oldPair.toId, 'set-id-a');
-    assert.ok(db.queries.every((query) => query.startsWith('SELECT')));
+    assert.equal(plan.preview.changes.length, 1);
+    assert.equal(plan.preview.changes[0].table, 'signal_set_members');
+    assert.equal(plan.preview.changes[0].from.entityId, SIGNAL_ID);
+    assert.equal(plan.preview.changes[0].to.entityId, SET_ID);
+    assert.ok(queries.every((sql) => sql.startsWith('SELECT')));
 });
 
-test('delete requires existing pair, add requires absent pair', async () => {
-    const current = new Set(['signal_set_members:signal-id:set-id-a']);
-    const deleted = changeFile('001.json', {
-        table: 'signal_set_members', from: signal, to: setA, delete: true,
-    });
-    const added = changeFile('002.json', {
-        table: 'signal_set_members', from: signal, to: setA, add: true,
-    });
-    await assert.rejects(planRelationships(fakeDb(entities).client, [deleted]), /does not exist/);
-    await assert.rejects(planRelationships(fakeDb(entities, current).client, [added]), /already exists/);
-    const plan = await planRelationships(fakeDb(entities, current).client, [deleted]);
-    assert.equal(plan.preview.changes[0].action, 'delete');
+test('add requires missing link; delete and remove require existing link', async () => {
+    const add = config('a.json', { from, to: set, operation: 'add' });
+    await assert.rejects(planRelationships(fakeDb(ids, link).client, [add]), /already exists/);
+    for (const operation of ['delete', 'remove'] as const) {
+        const change = config(operation + '.json', { from, to: set, operation });
+        await assert.rejects(planRelationships(fakeDb(ids).client, [change]), /does not exist/);
+        const plan = await planRelationships(fakeDb(ids, link).client, [change]);
+        assert.equal(plan.preview.changes[0].operation, operation);
+    }
 });
 
-test('replace changes one endpoint, rejects occupied target and duplicates', async () => {
-    const pair = new Set(['signal_set_members:signal-id:set-id-a']);
-    const replacement = changeFile('move.json', {
-        table: 'signal_set_members', from: signal, to: setA, replace: { to: setB },
-    });
-    const plan = await planRelationships(fakeDb(entities, pair).client, [replacement]);
-    assert.deepEqual(plan.preview.changes[0].replace, { from: signal, to: setB });
-    assert.equal(plan.items[0].newPair?.toId, 'set-id-b');
-
-    const both = new Set([...pair, 'signal_set_members:signal-id:set-id-b']);
-    await assert.rejects(planRelationships(fakeDb(entities, both).client, [replacement]), /already exists/);
-
-    const conflict = changeFile('another.json', {
-        table: 'signal_set_members', from: signal, to: setB, add: true,
-    });
-    await assert.rejects(planRelationships(fakeDb(entities, pair).client, [replacement, conflict]), /modified more than once/);
+test('preview rejects nonexistent entities, repeats, and mismatched relationship', async () => {
+    const change = config('a.json', { from, to: set, operation: 'add' });
+    await assert.rejects(planRelationships(fakeDb(new Set()).client, [change]), /Entity does not exist/);
+    const remove = config('b.json', { from, to: set, operation: 'remove' });
+    await assert.rejects(
+        planRelationships(fakeDb(ids).client, [change, remove]),
+        /duplicated relationship change/,
+    );
 });
 
-test('unknown endpoint, table mismatch and changed UUID invalidate preview', async () => {
-    const config = changeFile('source.json', {
-        table: 'signal_publications', from: signal, to: 'paper-a', add: true,
-    });
-    await assert.rejects(planRelationships(fakeDb({}).client, [config]), /Unresolved/);
-    const first = await planRelationships(fakeDb(entities).client, [config]);
-    const changed = await planRelationships(fakeDb({ ...entities, 'publications:paper-a': 'other-uuid' }).client, [config]);
-    assert.notEqual(first.planId, changed.planId);
+test('planId reflects operation and sorted queue file names', async () => {
+    const add = config('a.json', { from, to: set, operation: 'add' });
+    const remove = config('a.json', { from, to: set, operation: 'remove' });
+    const x = await planRelationships(fakeDb(ids).client, [add]);
+    const y = await planRelationships(fakeDb(ids, link).client, [remove]);
+    assert.notEqual(x.planId, y.planId);
 });

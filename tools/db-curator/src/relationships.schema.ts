@@ -1,62 +1,49 @@
 import { z } from 'zod';
-import { slug } from './schema.js';
-
-/** Only these junction tables support add/replace/delete. No arbitrary SQL or table names. */
-export const RELATIONSHIP_TABLES = ['signal_set_members', 'signal_publications'] as const;
-export type RelationshipTable = (typeof RELATIONSHIP_TABLES)[number];
 
 /**
- * A relationship always points FROM a signal (slug) TO a set/publication (slug).
- * Existing pair lives in top-level from/to; replace describes the new pair.
+ * Only two real junction tables are supported:
+ *   signals -> signal_sets    = signal_set_members
+ *   signals -> publications   = signal_publications
+ *
+ * Entity identity is always the UUID. No arbitrary table names or slugs.
  */
-const endpoints = z.object({
-    table: z.enum(RELATIONSHIP_TABLES),
-    from: slug,
-    to: slug,
-});
-const replacement = z.union([
-    z.object({ from: slug, to: slug.optional() }).strict(),
-    z.object({ from: slug.optional(), to: slug }).strict(),
+export const RelationshipOperation_Schema = z.enum(['add', 'delete', 'remove']);
+export type RelationshipOperation = z.infer<typeof RelationshipOperation_Schema>;
+
+export const FromEntity_Schema = z.object({
+    table: z.literal('signals'),
+    entityId: z.uuid(),
+}).strict();
+
+export const ToSignalSet_Schema = z.object({
+    table: z.literal('signal_sets'),
+    entityId: z.uuid(),
+}).strict();
+
+export const ToPublication_Schema = z.object({
+    table: z.literal('publications'),
+    entityId: z.uuid(),
+}).strict();
+
+export const RelationshipChange_Schema = z.union([
+    z.object({
+        from: FromEntity_Schema,
+        to: ToSignalSet_Schema,
+        operation: RelationshipOperation_Schema,
+    }).strict(),
+    z.object({
+        from: FromEntity_Schema,
+        to: ToPublication_Schema,
+        operation: RelationshipOperation_Schema,
+    }).strict(),
 ]);
 
-export const RelationshipChange_Schema = z
-    .union([
-        endpoints.extend({ add: z.literal(true) }).strict(),
-        endpoints.extend({ delete: z.literal(true) }).strict(),
-        endpoints.extend({ replace: replacement }).strict(),
-    ])
-    .refine(
-        (change) => {
-            if (!('replace' in change)) return true;
-            const nextFrom = change.replace.from ?? change.from;
-            const nextTo = change.replace.to ?? change.to;
-            return nextFrom !== change.from || nextTo !== change.to;
-        },
-        'Replacement must change at least one endpoint',
-    );
+export type RelationshipChange = z.infer<typeof RelationshipChange_Schema>;
+export type RelationshipTable = 'signal_set_members' | 'signal_publications';
 
-/**
- * Structural TypeScript XOR: unlike Zod's inferred union, it prevents combined
- * operations even during compile-time object assignments. Zod enforces the
- * same rule for JSON at the MCP boundary.
- */
-type Replacement = { from: string; to?: string } | { from?: string; to: string };
-type RelationshipEndpoints = { table: RelationshipTable; from: string; to: string };
-export type RelationshipChange = RelationshipEndpoints &
-    (
-        | { add: true; replace?: never; delete?: never }
-        | { delete: true; replace?: never; add?: never }
-        | { replace: Replacement; add?: never; delete?: never }
-    );
-export type RelationshipAction = 'add' | 'replace' | 'delete';
+export type EntityRef = RelationshipChange['from'] | RelationshipChange['to'];
 
-export function actionOf(change: RelationshipChange): RelationshipAction {
-    if ('add' in change) return 'add';
-    if ('delete' in change) return 'delete';
-    return 'replace';
-}
-
-/** SQL names are exclusively constants; neither agent input nor config controls identifiers. */
+/** Table and foreign-key column names originate only from this constant. */
 export const RELATIONSHIP_TABLE_MAP = {
     signal_set_members: {
         fromTable: 'signals',
@@ -70,7 +57,13 @@ export const RELATIONSHIP_TABLE_MAP = {
         fromColumn: 'signal_id',
         toColumn: 'publication_id',
     },
-} as const satisfies Record<
-    RelationshipTable,
-    { fromTable: 'signals'; toTable: 'signal_sets' | 'publications'; fromColumn: 'signal_id'; toColumn: string }
->;
+} as const;
+
+export function relationTable(change: RelationshipChange): RelationshipTable {
+    return change.to.table === 'signal_sets' ? 'signal_set_members' : 'signal_publications';
+}
+
+/** delete and remove are intentional aliases: both unlink, neither deletes an entity. */
+export function isRemoval(operation: RelationshipOperation): boolean {
+    return operation === 'delete' || operation === 'remove';
+}

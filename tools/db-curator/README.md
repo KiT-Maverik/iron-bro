@@ -96,78 +96,76 @@ with `cleanupErrors`; resolve these manually, never blindly replay the operation
 The server implements JSON-RPC MCP via newline-delimited stdio messages without
 network listeners, arbitrary SQL tools, or destructive operations.
 
-## Relationship changes (one JSON file = one change)
+## Relationship changes (one JSON file = one mutation)
 
-Place strict JSON objects in `tools/db-curator/relationships/*.json` (not inside the
-`pending` entity queue). Each file must have `table`, `from`, `to` and
-**exactly one** of `add`, `delete` or `replace`. Arrays of changes and unknown
-properties are rejected. These are data files, not executable TypeScript.
+Create one strictly validated JSON object per file in `tools/db-curator/relationships/`.
+No arbitrary SQL or executable TypeScript is accepted.
 
-The only permitted tables are `signal_set_members` and `signal_publications`.
-For both, `from` is the **signal slug**. `to` is a **signal set slug**
-or a **publication slug**, depending on the table. The database resolves UUIDs
-internally; no IDs or SQL identifiers may be supplied by the agent.
+The **exact** relationship contract is:
 
-`relationships/001-add.json` (add a signal to a set):
+```typescript
+type RelationshipChange = {
+    from: { table: 'signals'; entityId: string };
+    to: { table: 'signal_sets' | 'publications'; entityId: string };
+    operation: 'add' | 'delete' | 'remove';
+};
+```
+
+Every `entityId` must be a real PostgreSQL UUID (not a slug).
+The server checks that both UUIDs exist in the specified entity tables.
+The junction table is **inferred from `from.table` and `to.table`**:
+
+- `signals` -> `signal_sets`: `signal_set_members`.
+- `signals` -> `publications`: `signal_publications`.
+
+Other table pairs and extra fields are rejected by Zod. Each file performs
+exactly one operation. `delete` and `remove` are aliases that **unlink a pair**
+from its junction table; neither operation deletes a signal, set, or publication.
+Replacing a relation is not part of this version of the three-value enum.
+
+Add a relation in `relationships/001-add.json`:
 
 ```json
 {
-    "table": "signal_set_members",
-    "from": "existing-signal",
-    "to": "my-set",
-    "add": true
+    "from": { "table": "signals", "entityId": "00000000-0000-4000-8000-000000000001" },
+    "to": { "table": "signal_sets", "entityId": "00000000-0000-4000-8000-000000000002" },
+    "operation": "add"
 }
 ```
 
-`relationships/002-replace.json` (move an existing signal-publication link):
+Unlink in `relationships/002-remove.json`:
 
 ```json
 {
-    "table": "signal_publications",
-    "from": "existing-signal",
-    "to": "old-article",
-    "replace": { "to": "new-article" }
+    "from": { "table": "signals", "entityId": "00000000-0000-4000-8000-000000000001" },
+    "to": { "table": "signal_sets", "entityId": "00000000-0000-4000-8000-000000000002" },
+    "operation": "remove"
 }
 ```
 
-`relationships/003-delete.json` (remove a link; entities remain intact):
+Relationship MCP tools:
 
-```json
-{
-    "table": "signal_set_members",
-    "from": "existing-signal",
-    "to": "obsolete-set",
-    "delete": true
-}
-```
+- `list_relationship_changes({})` — inventory of queued files.
+- `preview_relationship_changes({})` — read-only verification of entities,
+  current link state and potential duplicates, returning an approval `planId`.
+- `apply_relationship_changes({ "planId": "<preview planId>" })` — atomically
+  apply the exact previewed set of changes within a PostgreSQL `SERIALIZABLE`
+  transaction, using parameterized SQL against only the two junction tables.
 
-For `replace`, the top-level `from/to` identify the **old, existing link**.
-The `replace` object gives a new `from`, `to`, or both. An empty/no-op
-replacement is rejected. `add` requires an absent link; `delete` and
-`replace` require an existing link; `replace` also requires a free destination.
-A single batch cannot modify the same link twice.
+If a selected relation already exists, `add` is rejected. `delete` and `remove`
+require an existing relation. The entire transaction rolls back if any file
+fails validation, if the plan changed, or if a database query fails.
+After commit, a dedicated audit file is written and matching pending files
+are removed. Cleanup failures are reported separately and must be resolved
+without blindly replaying the operation.
 
-MCP workflow: `list_relationship_changes({})`,
-`preview_relationship_changes({})`,
-`apply_relationship_changes({ "planId": "<exact preview.planId>" })`.
-Preview never writes to the DB. Apply revalidates the plan under a
-`SERIALIZABLE` transaction, atomically deletes/inserts only allowed link rows,
-and writes a dedicated audit record after commit. The transaction rolls back
-on missing references, conflicts, stale plans, or any SQL failure.
-Configs are removed from the queue only after successful commit. If post-commit
-cleanup fails, resolve it manually rather than replaying the operation.
-
-The TypeScript union and Zod contract live in
-`src/relationships.schema.ts` (including compile-time XOR tests). SQL grants
-permit `DELETE` **only** on those two junction tables; there is never an
-entity deletion tool. Changes to `books.signal_set_id` or other foreign-key
-relationships are outside this allowlist.
-
+The PostgreSQL curator role is granted `DELETE` **only** on those two junction
+tables. Primary entity rows are not deletable by this tool.
 ## Security boundaries
 
 A loopback URL check is **not sufficient** to establish that a tunneled database
 is not production. Configure local DB credentials with column-limited grants, including DELETE limited to the two junction tables,
-network isolation and no administrative/DDL permissions. An agent with unrestricted
+network isolation, limited DELETE on junction tables only, and no administrative/DDL permissions. An agent with unrestricted
 shell access or the ability to modify this package/configuration can bypass MCP
 policy. Run such agents in a sandbox where the curator's credentials and source
 are not writable or readable by that agent.

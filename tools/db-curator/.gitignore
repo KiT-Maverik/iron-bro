@@ -3,5 +3,3 @@ pending/*
 audit/*
 !audit/.gitkeep
 .env
-relationships/*
-!relationships/.gitkeep
