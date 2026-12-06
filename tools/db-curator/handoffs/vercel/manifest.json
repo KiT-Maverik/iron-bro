@@ -329,11 +329,11 @@
     "type": "big-tech"
   },
   "counts": {
-    "signals_insert": 40,
+    "signals_insert": 39,
     "publications_insert": 7,
     "signal_publications_insert": 42,
     "signal_set_members_insert": 40,
-    "total": 129
+    "total": 128
   },
   "candidates": [
     {
@@ -412,28 +412,6 @@
         }
       ],
       "reviewNote": null
-    },
-    {
-      "candidateSlug": "deployment-token-exposed-in-command-arguments",
-      "decision": "HOLD_DB_REVIEW",
-      "canonicalSignalSlug": null,
-      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/deployment-token-exposed-in-command-arguments.json",
-      "supportingPublicationSlugs": [
-        "vercel-agent-skill-vercel-cli-with-tokens"
-      ],
-      "proposedSetSlugs": [
-        "company-vercel"
-      ],
-      "possibleMatches": [
-        {
-          "scope": "integrated",
-          "slug": "cli-exposes-credentials-in-arguments-logs-or-fixtures",
-          "source": "openai",
-          "confidence": "high",
-          "reason": "Vercel token-in-argv is a narrow instance of existing OpenAI CLI exposure mechanism (arguments, logs, fixtures). Prefer one canonical signal with Vercel source association."
-        }
-      ],
-      "reviewNote": "High-confidence integration-parent duplicate; DO NOT copy proposed insert until current canonical database reconciliation."
     },
     {
       "candidateSlug": "derived-react-value-replicated-in-effect-state",
@@ -1029,5 +1007,21 @@
       ],
       "reviewNote": null
     }
-  ]
+  ],
+  "resolvedIntegrationDuplicates": [
+    {
+      "sourceGroup": "vercel",
+      "removedSlug": "deployment-token-exposed-in-command-arguments",
+      "canonicalGroup": "openai",
+      "canonicalSlug": "cli-exposes-credentials-in-arguments-logs-or-fixtures",
+      "mergedPublicationSlugs": [
+        "vercel-agent-skill-vercel-cli-with-tokens"
+      ],
+      "retainedSetMembership": "company-vercel",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    }
+  ],
+  "currentUniqueSourceCandidateCount": 39,
+  "liveCatalogVerification": "DELEGATED_TO_SEPARATE_LOCAL_AGENT; no PostgreSQL reads or writes by integration reviewer",
+  "integratedAliasRegistry": "new skills/INTEGRATION-DEDUPLICATION.json"
 }

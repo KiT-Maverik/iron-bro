@@ -15,11 +15,11 @@
     "existing": true
   },
   "counts": {
-    "signals_insert": 14,
+    "signals_insert": 13,
     "publications_insert": 10,
     "signal_publications_insert": 14,
     "signal_set_members_insert": 14,
-    "total": 52
+    "total": 51
   },
   "candidates": [
     {
@@ -182,32 +182,6 @@
       ]
     },
     {
-      "candidateSlug": "mcp-tool-metadata-misrepresents-side-effects",
-      "decision": "HOLD_DB_REVIEW",
-      "canonicalSignalSlug": null,
-      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/mcp-tool-metadata-misrepresents-side-effects.json",
-      "publicationSlugs": [
-        "openai-skill-chatgpt-apps"
-      ],
-      "proposedSetSlugs": [
-        "company-openai"
-      ],
-      "potentialMatches": [
-        {
-          "source": "Anthropic PR #162",
-          "slug": "mcp-tool-annotations-conflict-with-side-effects",
-          "confidence": "high",
-          "reason": "Same metadata that advertises read safety while write handlers mutate; likely duplicate."
-        },
-        {
-          "source": "Anthropic PR #162",
-          "slug": "mcp-tool-description-misrepresents-contract",
-          "confidence": "medium",
-          "reason": "Broader tool-description contract mismatch may subsume side-effect claims."
-        }
-      ]
-    },
-    {
       "candidateSlug": "overbroad-skill-trigger-routes-unrelated-tasks",
       "decision": "HOLD_DB_REVIEW",
       "canonicalSignalSlug": null,
@@ -227,7 +201,7 @@
         },
         {
           "source": "Anthropic PR #162",
-          "slug": "agent-skill-description-omits-invocation-context",
+          "slug": "weak-skill-invocation-trigger",
           "confidence": "medium",
           "reason": "Compare advertised scope and trigger behavior, not phrasing only."
         },
@@ -285,5 +259,21 @@
         }
       ]
     }
-  ]
+  ],
+  "resolvedIntegrationDuplicates": [
+    {
+      "sourceGroup": "openai",
+      "removedSlug": "mcp-tool-metadata-misrepresents-side-effects",
+      "canonicalGroup": "anthropic",
+      "canonicalSlug": "mcp-tool-annotations-conflict-with-side-effects",
+      "mergedPublicationSlugs": [
+        "openai-skill-chatgpt-apps"
+      ],
+      "retainedSetMembership": "company-openai",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    }
+  ],
+  "currentUniqueSourceCandidateCount": 13,
+  "liveCatalogVerification": "DELEGATED_TO_SEPARATE_LOCAL_AGENT; no PostgreSQL reads or writes by integration reviewer",
+  "integratedAliasRegistry": "new skills/INTEGRATION-DEDUPLICATION.json"
 }

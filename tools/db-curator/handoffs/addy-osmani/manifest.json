@@ -491,12 +491,12 @@
     "setOrMembershipInsertsStaged": false
   },
   "counts": {
-    "signals_insert": 24,
+    "signals_insert": 19,
     "publications_insert": 18,
     "signal_publications_insert": 42,
     "signal_set_members_insert": 0,
     "signal_sets_insert": 0,
-    "total": 84
+    "total": 79
   },
   "candidates": [
     {
@@ -517,26 +517,6 @@
           "source": "candidates",
           "confidence": "low",
           "reason": "Different failure mechanisms: prompt injection versus host authorization bypass."
-        }
-      ]
-    },
-    {
-      "candidateSlug": "agent-session-resumed-with-stale-task-state",
-      "decision": "HOLD_DB_REVIEW",
-      "canonicalSignalSlug": null,
-      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/agent-session-resumed-with-stale-task-state.json",
-      "publicationSlugs": [
-        "addy-osmani-agent-skill-context-engineering",
-        "addy-osmani-agent-skill-incremental-implementation"
-      ],
-      "proposedLegendSetSlug": "legend-addy-osmani",
-      "legendSetRegistered": false,
-      "possibleMatches": [
-        {
-          "slug": "lossy-agent-handoff",
-          "source": "candidates",
-          "confidence": "high",
-          "reason": "Missing reliable handoff state causes unsafe agent continuation."
         }
       ]
     },
@@ -570,26 +550,6 @@
           "source": "candidates",
           "confidence": "low",
           "reason": "Breaking provider/client compatibility differs from internal spec drift."
-        }
-      ]
-    },
-    {
-      "candidateSlug": "bug-fix-omits-failing-reproduction",
-      "decision": "HOLD_DB_REVIEW",
-      "canonicalSignalSlug": null,
-      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/bug-fix-omits-failing-reproduction.json",
-      "publicationSlugs": [
-        "addy-osmani-agent-skill-debugging-and-error-recovery",
-        "addy-osmani-agent-skill-test-driven-development"
-      ],
-      "proposedLegendSetSlug": "legend-addy-osmani",
-      "legendSetRegistered": false,
-      "possibleMatches": [
-        {
-          "slug": "unreproduced-regression-fix",
-          "source": "candidates",
-          "confidence": "high",
-          "reason": "Same reproducible regression-verification defect."
         }
       ]
     },
@@ -659,26 +619,6 @@
       ]
     },
     {
-      "candidateSlug": "documented-quality-bar-not-executed-in-ci",
-      "decision": "HOLD_DB_REVIEW",
-      "canonicalSignalSlug": null,
-      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/documented-quality-bar-not-executed-in-ci.json",
-      "publicationSlugs": [
-        "addy-osmani-agent-skill-constraint-driven-development",
-        "addy-osmani-agent-skill-ci-cd-and-automation"
-      ],
-      "proposedLegendSetSlug": "legend-addy-osmani",
-      "legendSetRegistered": false,
-      "possibleMatches": [
-        {
-          "slug": "missing-automated-quality-guardrails",
-          "source": "candidates",
-          "confidence": "high",
-          "reason": "Documented check is absent from mandatory executable workflow."
-        }
-      ]
-    },
-    {
       "candidateSlug": "dynamic-ui-status-not-announced",
       "decision": "HOLD_DB_REVIEW",
       "canonicalSignalSlug": null,
@@ -734,32 +674,6 @@
           "source": "candidates",
           "confidence": "low",
           "reason": "Related protocol failure shape; API and CLI consumer contracts differ."
-        }
-      ]
-    },
-    {
-      "candidateSlug": "interactive-controls-not-keyboard-operable",
-      "decision": "HOLD_DB_REVIEW",
-      "canonicalSignalSlug": null,
-      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/interactive-controls-not-keyboard-operable.json",
-      "publicationSlugs": [
-        "addy-osmani-agent-skill-accessibility-engineering",
-        "addy-osmani-agent-skill-frontend-ui-engineering"
-      ],
-      "proposedLegendSetSlug": "legend-addy-osmani",
-      "legendSetRegistered": false,
-      "possibleMatches": [
-        {
-          "slug": "clickable-nonsemantic-element-without-keyboard-operation",
-          "source": "candidates",
-          "confidence": "high",
-          "reason": "Direct overlap for click-only nonsemantic controls; Addy signal may also cover composite widgets."
-        },
-        {
-          "slug": "keyboard-focus-indicator-removed-without-replacement",
-          "source": "candidates",
-          "confidence": "low",
-          "reason": "Focus visibility is separately investigable."
         }
       ]
     },
@@ -872,38 +786,6 @@
       ]
     },
     {
-      "candidateSlug": "tests-assert-mock-calls-instead-of-outcomes",
-      "decision": "HOLD_DB_REVIEW",
-      "canonicalSignalSlug": null,
-      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/tests-assert-mock-calls-instead-of-outcomes.json",
-      "publicationSlugs": [
-        "addy-osmani-agent-skill-test-driven-development",
-        "addy-osmani-agent-skill-code-review-and-quality"
-      ],
-      "proposedLegendSetSlug": "legend-addy-osmani",
-      "legendSetRegistered": false,
-      "possibleMatches": [
-        {
-          "slug": "internal-collaborator-mocking",
-          "source": "candidates",
-          "confidence": "high",
-          "reason": "Mock call choreography substitutes for behavioral verification."
-        },
-        {
-          "slug": "implementation-coupled-test",
-          "source": "candidates",
-          "confidence": "medium",
-          "reason": "Implementation-coupled test fragility overlaps."
-        },
-        {
-          "slug": "test-verification-side-channel",
-          "source": "candidates",
-          "confidence": "medium",
-          "reason": "Internal evidence does not prove public outcome."
-        }
-      ]
-    },
-    {
       "candidateSlug": "third-party-response-bypasses-runtime-validation",
       "decision": "HOLD_DB_REVIEW",
       "canonicalSignalSlug": null,
@@ -968,5 +850,70 @@
         }
       ]
     }
-  ]
+  ],
+  "resolvedIntegrationDuplicates": [
+    {
+      "sourceGroup": "addy-osmani",
+      "removedSlug": "bug-fix-omits-failing-reproduction",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "unreproduced-regression-fix",
+      "mergedPublicationSlugs": [
+        "addy-osmani-agent-skill-debugging-and-error-recovery",
+        "addy-osmani-agent-skill-test-driven-development"
+      ],
+      "retainedSetMembership": "legend-addy-osmani",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "addy-osmani",
+      "removedSlug": "agent-session-resumed-with-stale-task-state",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "lossy-agent-handoff",
+      "mergedPublicationSlugs": [
+        "addy-osmani-agent-skill-context-engineering",
+        "addy-osmani-agent-skill-incremental-implementation"
+      ],
+      "retainedSetMembership": "legend-addy-osmani",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "addy-osmani",
+      "removedSlug": "tests-assert-mock-calls-instead-of-outcomes",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "internal-collaborator-mocking",
+      "mergedPublicationSlugs": [
+        "addy-osmani-agent-skill-test-driven-development",
+        "addy-osmani-agent-skill-code-review-and-quality"
+      ],
+      "retainedSetMembership": "legend-addy-osmani",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "addy-osmani",
+      "removedSlug": "documented-quality-bar-not-executed-in-ci",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "missing-automated-quality-guardrails",
+      "mergedPublicationSlugs": [
+        "addy-osmani-agent-skill-constraint-driven-development",
+        "addy-osmani-agent-skill-ci-cd-and-automation"
+      ],
+      "retainedSetMembership": "legend-addy-osmani",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "addy-osmani",
+      "removedSlug": "interactive-controls-not-keyboard-operable",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "clickable-nonsemantic-element-without-keyboard-operation",
+      "mergedPublicationSlugs": [
+        "addy-osmani-agent-skill-accessibility-engineering",
+        "addy-osmani-agent-skill-frontend-ui-engineering"
+      ],
+      "retainedSetMembership": "legend-addy-osmani",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    }
+  ],
+  "currentUniqueSourceCandidateCount": 19,
+  "liveCatalogVerification": "DELEGATED_TO_SEPARATE_LOCAL_AGENT; no PostgreSQL reads or writes by integration reviewer",
+  "integratedAliasRegistry": "new skills/INTEGRATION-DEDUPLICATION.json"
 }

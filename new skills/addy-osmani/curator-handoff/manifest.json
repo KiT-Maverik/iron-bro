@@ -6,12 +6,12 @@
   "operatorReadme": "tools/db-curator/handoffs/addy-osmani/README.md",
   "pendingProposalRoot": "tools/db-curator/handoffs/addy-osmani/pending/",
   "counts": {
-    "signals_insert": 24,
+    "signals_insert": 19,
     "publications_insert": 18,
     "signal_publications_insert": 42,
     "signal_set_members_insert": 0,
     "signal_sets_insert": 0,
-    "total": 84
+    "total": 79
   },
   "approvedOperations": 0,
   "appliedDatabaseOperations": 0,
@@ -29,19 +29,6 @@
       ],
       "proposedLegendSlug": "legend-addy-osmani",
       "provisionalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/agent-executes-instructions-from-untrusted-observations.json"
-    },
-    {
-      "candidateSlug": "agent-session-resumed-with-stale-task-state",
-      "decision": "HOLD",
-      "possibleCanonicalSlugs": [
-        "lossy-agent-handoff"
-      ],
-      "publicationSlugs": [
-        "addy-osmani-agent-skill-context-engineering",
-        "addy-osmani-agent-skill-incremental-implementation"
-      ],
-      "proposedLegendSlug": "legend-addy-osmani",
-      "provisionalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/agent-session-resumed-with-stale-task-state.json"
     },
     {
       "candidateSlug": "alerts-ignore-user-visible-service-failures",
@@ -66,19 +53,6 @@
       ],
       "proposedLegendSlug": "legend-addy-osmani",
       "provisionalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/breaking-api-change-without-consumer-migration.json"
-    },
-    {
-      "candidateSlug": "bug-fix-omits-failing-reproduction",
-      "decision": "HOLD",
-      "possibleCanonicalSlugs": [
-        "unreproduced-regression-fix"
-      ],
-      "publicationSlugs": [
-        "addy-osmani-agent-skill-debugging-and-error-recovery",
-        "addy-osmani-agent-skill-test-driven-development"
-      ],
-      "proposedLegendSlug": "legend-addy-osmani",
-      "provisionalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/bug-fix-omits-failing-reproduction.json"
     },
     {
       "candidateSlug": "ci-quality-gates-silenced-by-test-skips",
@@ -120,19 +94,6 @@
       "provisionalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/destructive-operation-uses-untrusted-target-path.json"
     },
     {
-      "candidateSlug": "documented-quality-bar-not-executed-in-ci",
-      "decision": "HOLD",
-      "possibleCanonicalSlugs": [
-        "missing-automated-quality-guardrails"
-      ],
-      "publicationSlugs": [
-        "addy-osmani-agent-skill-constraint-driven-development",
-        "addy-osmani-agent-skill-ci-cd-and-automation"
-      ],
-      "proposedLegendSlug": "legend-addy-osmani",
-      "provisionalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/documented-quality-bar-not-executed-in-ci.json"
-    },
-    {
       "candidateSlug": "dynamic-ui-status-not-announced",
       "decision": "HOLD",
       "possibleCanonicalSlugs": [
@@ -169,20 +130,6 @@
       ],
       "proposedLegendSlug": "legend-addy-osmani",
       "provisionalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/inconsistent-api-error-shapes.json"
-    },
-    {
-      "candidateSlug": "interactive-controls-not-keyboard-operable",
-      "decision": "HOLD",
-      "possibleCanonicalSlugs": [
-        "clickable-nonsemantic-element-without-keyboard-operation",
-        "keyboard-focus-indicator-removed-without-replacement"
-      ],
-      "publicationSlugs": [
-        "addy-osmani-agent-skill-accessibility-engineering",
-        "addy-osmani-agent-skill-frontend-ui-engineering"
-      ],
-      "proposedLegendSlug": "legend-addy-osmani",
-      "provisionalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/interactive-controls-not-keyboard-operable.json"
     },
     {
       "candidateSlug": "missing-empty-and-error-state-feedback",
@@ -264,21 +211,6 @@
       "provisionalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/refactor-leaves-unreachable-implementation.json"
     },
     {
-      "candidateSlug": "tests-assert-mock-calls-instead-of-outcomes",
-      "decision": "HOLD",
-      "possibleCanonicalSlugs": [
-        "internal-collaborator-mocking",
-        "implementation-coupled-test",
-        "test-verification-side-channel"
-      ],
-      "publicationSlugs": [
-        "addy-osmani-agent-skill-test-driven-development",
-        "addy-osmani-agent-skill-code-review-and-quality"
-      ],
-      "proposedLegendSlug": "legend-addy-osmani",
-      "provisionalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/tests-assert-mock-calls-instead-of-outcomes.json"
-    },
-    {
       "candidateSlug": "third-party-response-bypasses-runtime-validation",
       "decision": "HOLD",
       "possibleCanonicalSlugs": [
@@ -317,5 +249,69 @@
       "proposedLegendSlug": "legend-addy-osmani",
       "provisionalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/user-controlled-server-fetch-accepts-internal-addresses.json"
     }
-  ]
+  ],
+  "resolvedIntegrationDuplicates": [
+    {
+      "sourceGroup": "addy-osmani",
+      "removedSlug": "bug-fix-omits-failing-reproduction",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "unreproduced-regression-fix",
+      "mergedPublicationSlugs": [
+        "addy-osmani-agent-skill-debugging-and-error-recovery",
+        "addy-osmani-agent-skill-test-driven-development"
+      ],
+      "retainedSetMembership": "legend-addy-osmani",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "addy-osmani",
+      "removedSlug": "agent-session-resumed-with-stale-task-state",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "lossy-agent-handoff",
+      "mergedPublicationSlugs": [
+        "addy-osmani-agent-skill-context-engineering",
+        "addy-osmani-agent-skill-incremental-implementation"
+      ],
+      "retainedSetMembership": "legend-addy-osmani",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "addy-osmani",
+      "removedSlug": "tests-assert-mock-calls-instead-of-outcomes",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "internal-collaborator-mocking",
+      "mergedPublicationSlugs": [
+        "addy-osmani-agent-skill-test-driven-development",
+        "addy-osmani-agent-skill-code-review-and-quality"
+      ],
+      "retainedSetMembership": "legend-addy-osmani",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "addy-osmani",
+      "removedSlug": "documented-quality-bar-not-executed-in-ci",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "missing-automated-quality-guardrails",
+      "mergedPublicationSlugs": [
+        "addy-osmani-agent-skill-constraint-driven-development",
+        "addy-osmani-agent-skill-ci-cd-and-automation"
+      ],
+      "retainedSetMembership": "legend-addy-osmani",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "addy-osmani",
+      "removedSlug": "interactive-controls-not-keyboard-operable",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "clickable-nonsemantic-element-without-keyboard-operation",
+      "mergedPublicationSlugs": [
+        "addy-osmani-agent-skill-accessibility-engineering",
+        "addy-osmani-agent-skill-frontend-ui-engineering"
+      ],
+      "retainedSetMembership": "legend-addy-osmani",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    }
+  ],
+  "activeUniqueSourceCandidateCount": 19,
+  "integratedAliasRegistry": "new skills/INTEGRATION-DEDUPLICATION.json"
 }

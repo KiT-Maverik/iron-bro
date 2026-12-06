@@ -11,11 +11,11 @@
   "activePendingQueuePopulated": false,
   "operatorMustReviewBeforeCopy": true,
   "counts": {
-    "signals_insert": 18,
+    "signals_insert": 17,
     "publications_insert": 11,
     "signal_publications_insert": 36,
     "signal_set_members_insert": 18,
-    "total": 83
+    "total": 82
   },
   "candidateDecisions": [
     {
@@ -104,23 +104,6 @@
       ],
       "companySetSlug": "company-anthropic",
       "possibleMatches": []
-    },
-    {
-      "slug": "agent-skill-description-omits-invocation-context",
-      "status": "HOLD_DB_REVIEW",
-      "proposedOperation": "signals/insert/agent-skill-description-omits-invocation-context.json",
-      "supportingPublicationSlugs": [
-        "anthropic-skill-creator"
-      ],
-      "companySetSlug": "company-anthropic",
-      "possibleMatches": [
-        {
-          "origin": "Matt Pocock candidate",
-          "slug": "weak-skill-invocation-trigger",
-          "confidence": "high",
-          "reason": "Both target a missing trigger description in skill discovery."
-        }
-      ]
     },
     {
       "slug": "agent-skill-references-required-but-not-discoverable",
@@ -263,5 +246,21 @@
       "companySetSlug": "company-anthropic",
       "possibleMatches": []
     }
-  ]
+  ],
+  "resolvedIntegrationDuplicates": [
+    {
+      "sourceGroup": "anthropic",
+      "removedSlug": "agent-skill-description-omits-invocation-context",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "weak-skill-invocation-trigger",
+      "mergedPublicationSlugs": [
+        "anthropic-skill-creator"
+      ],
+      "retainedSetMembership": "company-anthropic",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    }
+  ],
+  "currentUniqueSourceCandidateCount": 17,
+  "liveCatalogVerification": "DELEGATED_TO_SEPARATE_LOCAL_AGENT; no PostgreSQL reads or writes by integration reviewer",
+  "integratedAliasRegistry": "new skills/INTEGRATION-DEDUPLICATION.json"
 }

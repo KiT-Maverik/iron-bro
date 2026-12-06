@@ -5,11 +5,11 @@
   "operatorManifest": "tools/db-curator/handoffs/vercel/manifest.json",
   "provisionalOperationRoot": "tools/db-curator/handoffs/vercel/pending/",
   "provisionalCounts": {
-    "signals_insert": 40,
+    "signals_insert": 39,
     "publications_insert": 7,
     "signal_publications_insert": 42,
     "signal_set_members_insert": 40,
-    "total": 129
+    "total": 128
   },
   "approvedJsonOperations": 0,
   "databaseAppliedOperations": 0,
@@ -67,20 +67,6 @@
         "company-vercel"
       ],
       "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/clickable-nonsemantic-element-without-keyboard-operation.json"
-    },
-    {
-      "candidateSlug": "deployment-token-exposed-in-command-arguments",
-      "decision": "HOLD",
-      "suggestedMatches": [
-        "cli-exposes-credentials-in-arguments-logs-or-fixtures"
-      ],
-      "sourcePublicationSlugs": [
-        "vercel-agent-skill-vercel-cli-with-tokens"
-      ],
-      "proposedSetSlugs": [
-        "company-vercel"
-      ],
-      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/deployment-token-exposed-in-command-arguments.json"
     },
     {
       "candidateSlug": "derived-react-value-replicated-in-effect-state",
@@ -531,5 +517,27 @@
       ],
       "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/volatile-render-values-amplify-cache-regeneration.json"
     }
-  ]
+  ],
+  "resolvedIntegrationDuplicates": [
+    {
+      "sourceGroup": "vercel",
+      "removedSlug": "deployment-token-exposed-in-command-arguments",
+      "canonicalGroup": "openai",
+      "canonicalSlug": "cli-exposes-credentials-in-arguments-logs-or-fixtures",
+      "mergedPublicationSlugs": [
+        "vercel-agent-skill-vercel-cli-with-tokens"
+      ],
+      "retainedSetMembership": "company-vercel",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    }
+  ],
+  "activeUniqueSourceCandidateCount": 39,
+  "counts": {
+    "signals_insert": 39,
+    "publications_insert": 7,
+    "signal_publications_insert": 42,
+    "signal_set_members_insert": 40,
+    "total": 128
+  },
+  "integratedAliasRegistry": "new skills/INTEGRATION-DEDUPLICATION.json"
 }

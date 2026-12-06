@@ -4,13 +4,13 @@
   "repository": "anthropics/skills",
   "analysisSnapshotSha": "c82f95bc9d46711013adb11f692bcd915f559ce0",
   "reviewedAt": "2026-12-06",
-  "reviewedCandidateCount": 18,
+  "reviewedCandidateCount": 17,
   "decisionCounts": {
     "NEW": 0,
     "DUPLICATE": 0,
     "ENRICH": 0,
     "REJECT": 0,
-    "HOLD": 18
+    "HOLD": 17
   },
   "catalogVerification": {
     "localDbCuratorAvailable": false,
@@ -24,24 +24,6 @@
   "stagingStatus": "83-provisional-operations-staged-for-other-agent; none-approved-for-DB",
   "companySetProposalSlug": "company-anthropic",
   "candidates": [
-    {
-      "candidateSlug": "agent-skill-description-omits-invocation-context",
-      "decision": "HOLD",
-      "canonicalSignalSlug": null,
-      "potentialMatches": [
-        "weak-skill-invocation-trigger"
-      ],
-      "reason": "Potential insert payload prepared for separate local curator agent; canonical PostgreSQL uniqueness and approved NEW/DUPLICATE/ENRICH/REJECT decision are still pending.",
-      "selectedPublicationSlugs": [],
-      "proposedSetSlugs": [
-        "company-anthropic"
-      ],
-      "operationPaths": [],
-      "proposedOperationPath": "tools/db-curator/handoffs/anthropic/pending/signals/insert/agent-skill-description-omits-invocation-context.json",
-      "sourcePublicationSlugs": [
-        "anthropic-skill-creator"
-      ]
-    },
     {
       "candidateSlug": "agent-skill-references-required-but-not-discoverable",
       "decision": "HOLD",
@@ -345,12 +327,34 @@
   ],
   "proposedOperationRoot": "tools/db-curator/handoffs/anthropic/pending/",
   "proposedOperationCounts": {
-    "signals_insert": 18,
+    "signals_insert": 17,
     "publications_insert": 11,
     "signal_publications_insert": 36,
     "signal_set_members_insert": 18,
-    "total": 83
+    "total": 82
   },
   "officialOperatorManifest": "tools/db-curator/handoffs/anthropic/manifest.json",
-  "officialOperatorInstructions": "tools/db-curator/handoffs/anthropic/README.md"
+  "officialOperatorInstructions": "tools/db-curator/handoffs/anthropic/README.md",
+  "resolvedIntegrationDuplicates": [
+    {
+      "sourceGroup": "anthropic",
+      "removedSlug": "agent-skill-description-omits-invocation-context",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "weak-skill-invocation-trigger",
+      "mergedPublicationSlugs": [
+        "anthropic-skill-creator"
+      ],
+      "retainedSetMembership": "company-anthropic",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    }
+  ],
+  "activeUniqueSourceCandidateCount": 17,
+  "counts": {
+    "signals_insert": 17,
+    "publications_insert": 11,
+    "signal_publications_insert": 36,
+    "signal_set_members_insert": 18,
+    "total": 82
+  },
+  "integratedAliasRegistry": "new skills/INTEGRATION-DEDUPLICATION.json"
 }
