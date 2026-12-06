@@ -25,7 +25,7 @@ This existing entrypoint is preserved because active source-extraction child PRs
 1. Read the assigned PR and the exact pinned upstream source/linked materials. Record source coverage, licensing, analyzed SHA, and both default-branch HEAD snapshots (start/completion) truthfully; follow the external-source skill.
 2. Identify independently investigable engineering problems; discard pure how-to instructions without an engineering problem. The number of candidates is not a goal.
 3. Create one `PublishedSignalSeed`-typed TypeScript file per candidate with valid category/areas and all applicable technology facets. Add separately typed `PublicationSeed` records with version-pinned source URLs. For books, preserve chapter/section provenance in staging metadata.
-4. Write standalone signal fields per the canonical requirements. Keep source provenance outside signal prose; never embed mutable IDs of other signals.
+4. Write standalone signal fields per the canonical requirements. Keep source provenance outside signal prose; never embed mutable IDs of other signals. For a verified company/employee-associated source, draft company-set memberships for derived candidates; for an independently influential author, propose a separate unregistered Legends set backed by evidence. Follow `processing-external-sources` section 5.
 5. Review every candidate for content completeness, source fidelity, independent language and valid typing. Run available checks; do not claim unexecuted checks passed.
 6. Stage only inside the assigned source folder, preserving current per-PR isolation; **no catalog import, DB writes, merge, or cross-source deduplication**. Hand off to the integration reviewer.
 

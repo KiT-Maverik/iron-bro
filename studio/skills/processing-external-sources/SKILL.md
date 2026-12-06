@@ -92,16 +92,56 @@ On a subsequent revisit compare **latest HEAD vs the last genuinely analyzed sna
 - Per-source record: `new skills/<source-key>/SOURCE-REVIEW.json` — authoritatively records that agent's inspected snapshot and completion HEAD.
 - Long-term source registry: `new skills/repository-reviews.json` from [registry PR #161](https://github.com/KiT-Maverik/iron-bro/pull/161) once integrated. **Only the integration reviewer updates this shared file serially**; source agents do not change it from parallel branches. If registry PR #161 has not merged, hand off the record rather than duplicating files.
 
-## 5. Delivery and migration boundary
+## 5. Corporate and influential-author attribution: source associations and Signal Sets
+
+Whenever an external source can be **verifiably associated with an organization or a recognized expert**, preserve that relationship **while extracting candidates**, not just when publishing. Association means provenance of the cited engineering idea, **not** a claim that the company has the defect or endorses Iron Bro.
+
+### 5.1 Verify the source's relationship
+
+- **Official company source:** company-owned repository, corporate engineering blog, official skill/manual or company-issued publication. Record identity, ownership evidence URL, and relationship kind `official-company-source`.
+- **Employee-authored source:** independently authored article/repository/skill by an identifiable person **verified to have worked at the organization at the time of authorship/publication**. Record author, organization, original publication and evidence for the employment/time relationship under `employee-authored`. Associate such material with the organization's set without falsely presenting individual views as corporate policy or endorsement.
+- **Community or mirror:** identify the actual original author/owner of a contributed skill, not merely the corporate repository that collected it. A third-party contribution in an official host is not automatically corporate guidance.
+- **Unknown affiliation:** do not infer a company from a username, popularity, ambiguous profile, modern employer for old writing, or vague association. Record an unresolved affiliation, but **do not manufacture confirmed organization relationships**.
+- Multiple verified company connections can be recorded when supported, with distinct evidence and context. An author's employer is never automatically their Iron Bro `reporter`.
+
+Keep relationship kind, proof URLs and notes in *source-scoped editorial metadata*, such as `SOURCE-ATTRIBUTION.json`, `SOURCE-REVIEW.json` or `REVIEW.md`; do not invent new fields in `PublicationSeed` or embed transient attribution assertions into standalone signal prose.
+
+### 5.2 Add the source's signals to the correct organization test set
+
+For **each candidate genuinely derived from a verified company/employee-associated source**, prepare **both**:
+
+1. `supportingPublications` pointing to the exact cited publication (`PublicationSeed` slug with pinned URL for GitHub skills);
+2. A **draft membership relation** from the candidate's slug to the associated company's canonical Signal Set slug. These are separate links. A signal may legitimately belong to multiple sets.
+
+Look up `db-migrations/signal-sets/index.ts` and `db-migrations/setTypeAssignments.ts` **before proposing a set**. Existing slugs include `company-anthropic`, `company-openai`, `company-google`, `company-microsoft`, `company-github`, `company-cloudflare`, `company-prisma`, `company-stripe`, `company-vercel`. Use the real set type (`ai-providers`, `big-tech`, `faang`, etc.), **not** a nonexistent `company` enum type. Consult `shared/db/src/constants/signalSet.constraints.ts` for allowed types, and `shared/db/src/tables/signalSetMember.table.ts` for the relationship model.
+
+- **Set already exists:** reuse the canonical slug. Record `candidateSlug -> proposedSetSlugs[]` in a source-local typed membership manifest, optionally in candidate `ReviewedSignalSeed` staging `setSlugs` when validated; *do not edit global set registries*.
+- **Set does not exist:** stage a **new unregistered test-set proposal**, including stable proposed slug, organization/name, description, valid existing set type, attribution evidence and exact candidate membership. The integration reviewer decides whether to register `SignalSetSeed`, set slug and type centrally. No guessed DB UUID or actual set creation on parallel source branches.
+- **After deduplication:** when candidate duplicates or enriches an existing canonical signal, attach its supporting publication **and its justified company-set membership to the canonical signal**; do not create a duplicate signal for the attribution.
+
+### 5.3 Industry expert / Legends group
+
+If an author is **independently recognized as an influential engineering expert**, **propose** a separate Signal Set of type `legend` (existing Legends group convention). Do **not** automatically register or publish it.
+
+Document a verifiable basis for influence relevant to the engineering subject (widely influential technical publications, substantial open-source leadership, documented industry recognition, etc.). A company role, high star count or personal popularity **alone is insufficient**. Save proposed identity/slug/name/description, evidence and source-derived candidate slugs. A verified influential employee can have candidates proposed for **both** the company's set and their Legends set; neither cancels the other.
+
+### 5.4 Required source-local manifest and integration boundary
+
+When company or expert associations are present, supply a reviewable `signal-set-memberships.ts` and/or `SOURCE-ATTRIBUTION.json` describing verified source identity and relationship, attribution evidence URL, each candidate slug and cited publication slugs, proposed canonical organization set slugs, proposed new organization/Legends sets with type and justification, and any unresolved questions. Proposed relationships are not imported until editorial acceptance.
+
+Candidate source agents **do not mutate** `db-migrations/signal-sets/index.ts`, `setTypeAssignments.ts`, `signal_set_members`, existing catalog signals, or the DB. The integration reviewer applies reviewed memberships to *canonical accepted signals*, creating any new sets only with appropriate centrally registered typed seeds.
+
+## 6. Delivery and migration boundary
 
 For each assigned source produce:
 - `publications.ts` with typed `PublicationSeed` records and full **verified** metadata, with uniqueness reconciled by publication slug and canonical URL.
 - Independently written candidate signals satisfying the *current* `PublishedSignalSeed` contract, **only when the source describes an actual investigable engineering problem**. They are hypotheses, not commands to fix.
 - Source coverage/evidence mapping, licensing notes, verified chapter/section where relevant, and the provenance/HEAD review record.
+- Verified company/employee provenance and draft company/Legends Signal Set membership manifests (or an explicit justified absence of attribution) as described in section 5.
 - Actual schema/typecheck results, including any blockers. Do not claim validation succeeded without executing it.
 
 **Do not write to PostgreSQL, register source candidates in the live importer, modify global publication registries or auto-import signals merely because typed files exist.** Integration reviewer performs semantic dedup and source/publication reconciliation before an explicitly authorized import. If a candidate duplicates an existing signal, attach the new publication to the existing canonical signal during integration; don't publish a second copy.
 
-## 6. Copyright and truthful reporting
+## 7. Copyright and truthful reporting
 
 The right to describe a general engineering problem does **not** automatically grant the right to reproduce protected wording, code samples, figures, diagrams or a copyrighted selection/arrangement of text. Source URLs and attribution are necessary provenance, **not blanket permission to copy**. Determine rights case by case, avoid verbatim text by default, and keep excerpts as brief and justified as law/licence permits. Don't claim authors endorsed Iron Bro or that only one specific implementation is correct.
