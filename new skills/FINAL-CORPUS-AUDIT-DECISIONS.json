@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "PARTIAL_INDEPENDENT_EDITORIAL_DECISIONS_RECORDED",
+  "status": "PARTIAL_INDEPENDENT_EDITORIAL_REVIEWS_WITH_DOCUMENTED_HOLDS",
   "baselineHead": "d96728d2675551870759ecee92822fe97a6df18a",
   "recordCount": 333,
   "scope": "Git candidate corpus only; no live PostgreSQL, no upstream independent content verification",
@@ -1627,16 +1627,54 @@
       "originalSlug": "agent-documentation-sprawl",
       "canonicalSlug": "agent-documentation-sprawl",
       "canonicalPath": "new skills/metapokok/candidates/agent-documentation-sprawl.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "A branch-loaded steering document hides necessary execution steps behind unrelated material. Verified as a distinct discoverability/routing failure rather than token length or duplication.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_CORRECTED_WHERE_NEEDED",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_SOURCE_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "AIE",
+      "areas": [
+        "documentation",
+        "agent-context"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherMateriallySupportingSourceLinks": "See publication references; path validated separately",
+        "license": "MIT; upstream Matt Pocock root LICENSE checked",
+        "copiedSourceExpression": false
+      },
+      "editorialReview": "Full canonical problem/detection/exceptions/consequences/recommendations compared against primary pinned source; scope, negative controls and category/facets reviewed; source corpus uniqueness assessed; live PostgreSQL not checked",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      },
+      "publicationSlugsSource": "Tracked TS supportingPublications is editorial canonical; source-local queue links reviewed separately"
     },
     {
       "sourceGroup": "metapokok",
@@ -1678,16 +1716,54 @@
       "originalSlug": "duplicated-agent-instructions",
       "canonicalSlug": "duplicated-agent-instructions",
       "canonicalPath": "new skills/metapokok/candidates/duplicated-agent-instructions.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "Two independently maintained authoritative copies of the same rule can diverge and yield conflicting effective instructions. Distinct from scattering parts of one rule.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_CORRECTED_WHERE_NEEDED",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_SOURCE_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "AIE",
+      "areas": [
+        "documentation",
+        "agent-context"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherMateriallySupportingSourceLinks": "See publication references; path validated separately",
+        "license": "MIT; upstream Matt Pocock root LICENSE checked",
+        "copiedSourceExpression": false
+      },
+      "editorialReview": "Full canonical problem/detection/exceptions/consequences/recommendations compared against primary pinned source; scope, negative controls and category/facets reviewed; source corpus uniqueness assessed; live PostgreSQL not checked",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      },
+      "publicationSlugsSource": "Tracked TS supportingPublications is editorial canonical; source-local queue links reviewed separately"
     },
     {
       "sourceGroup": "metapokok",
@@ -1746,16 +1822,54 @@
       "originalSlug": "hidden-mandatory-agent-instructions",
       "canonicalSlug": "hidden-mandatory-agent-instructions",
       "canonicalPath": "new skills/metapokok/candidates/hidden-mandatory-agent-instructions.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "Mandatory rules behind optional references without a reliable retrieval gate can be silently skipped. Distinct from long instruction documents and weak general skill triggers.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_CORRECTED_WHERE_NEEDED",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_SOURCE_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "AIE",
+      "areas": [
+        "agent-context",
+        "documentation"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherMateriallySupportingSourceLinks": "See publication references; path validated separately",
+        "license": "MIT; upstream Matt Pocock root LICENSE checked",
+        "copiedSourceExpression": false
+      },
+      "editorialReview": "Full canonical problem/detection/exceptions/consequences/recommendations compared against primary pinned source; scope, negative controls and category/facets reviewed; source corpus uniqueness assessed; live PostgreSQL not checked",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      },
+      "publicationSlugsSource": "Tracked TS supportingPublications is editorial canonical; source-local queue links reviewed separately"
     },
     {
       "sourceGroup": "metapokok",
@@ -1797,16 +1911,53 @@
       "originalSlug": "implementation-coupled-test",
       "canonicalSlug": "implementation-coupled-test",
       "canonicalPath": "new skills/metapokok/candidates/implementation-coupled-test.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "Tests assert internal structure/private paths rather than a durable public contract; canonical now includes formerly separate private-method testing manifestation.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_CORRECTED_WHERE_NEEDED",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_SOURCE_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "TST",
+      "areas": [
+        "tests"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/tdd/tests.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherMateriallySupportingSourceLinks": "See publication references; path validated separately",
+        "license": "MIT; upstream Matt Pocock root LICENSE checked",
+        "copiedSourceExpression": false
+      },
+      "editorialReview": "Full canonical problem/detection/exceptions/consequences/recommendations compared against primary pinned source; scope, negative controls and category/facets reviewed; source corpus uniqueness assessed; live PostgreSQL not checked",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      },
+      "publicationSlugsSource": "Tracked TS supportingPublications is editorial canonical; source-local queue links reviewed separately"
     },
     {
       "sourceGroup": "metapokok",
@@ -1984,16 +2135,54 @@
       "originalSlug": "negative-only-agent-steering",
       "canonicalSlug": "negative-only-agent-steering",
       "canonicalPath": "new skills/metapokok/candidates/negative-only-agent-steering.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "A forbidden action lacks an actionable alternative at the actual decision point, with explicit exception for valid hard safety prohibitions.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_CORRECTED_WHERE_NEEDED",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_SOURCE_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "AIE",
+      "areas": [
+        "prompts",
+        "agent-context"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherMateriallySupportingSourceLinks": "See publication references; path validated separately",
+        "license": "MIT; upstream Matt Pocock root LICENSE checked",
+        "copiedSourceExpression": false
+      },
+      "editorialReview": "Full canonical problem/detection/exceptions/consequences/recommendations compared against primary pinned source; scope, negative controls and category/facets reviewed; source corpus uniqueness assessed; live PostgreSQL not checked",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      },
+      "publicationSlugsSource": "Tracked TS supportingPublications is editorial canonical; source-local queue links reviewed separately"
     },
     {
       "sourceGroup": "metapokok",
@@ -2001,16 +2190,54 @@
       "originalSlug": "no-op-agent-instructions",
       "canonicalSlug": "no-op-agent-instructions",
       "canonicalPath": "new skills/metapokok/candidates/no-op-agent-instructions.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "Context-consuming directives fail to change model behavior in representative comparisons; not a claim that generic wording alone is invalid.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_CORRECTED_WHERE_NEEDED",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_SOURCE_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "AIE",
+      "areas": [
+        "agent-context",
+        "agent-skills"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherMateriallySupportingSourceLinks": "See publication references; path validated separately",
+        "license": "MIT; upstream Matt Pocock root LICENSE checked",
+        "copiedSourceExpression": false
+      },
+      "editorialReview": "Full canonical problem/detection/exceptions/consequences/recommendations compared against primary pinned source; scope, negative controls and category/facets reviewed; source corpus uniqueness assessed; live PostgreSQL not checked",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      },
+      "publicationSlugsSource": "Tracked TS supportingPublications is editorial canonical; source-local queue links reviewed separately"
     },
     {
       "sourceGroup": "metapokok",
@@ -2035,16 +2262,53 @@
       "originalSlug": "non-independent-test-oracle",
       "canonicalSlug": "non-independent-test-oracle",
       "canonicalPath": "new skills/metapokok/candidates/non-independent-test-oracle.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "A test oracle reuses implementation output or the same behavior-defining algorithm and can agree with a defect; canonical now subsumes tautological tests.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_CORRECTED_WHERE_NEEDED",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_SOURCE_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "TST",
+      "areas": [
+        "tests"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/tdd/tests.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherMateriallySupportingSourceLinks": "See publication references; path validated separately",
+        "license": "MIT; upstream Matt Pocock root LICENSE checked",
+        "copiedSourceExpression": false
+      },
+      "editorialReview": "Full canonical problem/detection/exceptions/consequences/recommendations compared against primary pinned source; scope, negative controls and category/facets reviewed; source corpus uniqueness assessed; live PostgreSQL not checked",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      },
+      "publicationSlugsSource": "Tracked TS supportingPublications is editorial canonical; source-local queue links reviewed separately"
     },
     {
       "sourceGroup": "metapokok",
@@ -2086,16 +2350,53 @@
       "originalSlug": "partial-requirement-implementation",
       "canonicalSlug": "partial-requirement-implementation",
       "canonicalPath": "new skills/metapokok/candidates/partial-requirement-implementation.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "A change omits a specific still-binding acceptance condition; distinct from contradictory implementation semantics.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_CORRECTED_WHERE_NEEDED",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_SOURCE_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "CRS",
+      "areas": [
+        "repository"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/code-review/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherMateriallySupportingSourceLinks": "See publication references; path validated separately",
+        "license": "MIT; upstream Matt Pocock root LICENSE checked",
+        "copiedSourceExpression": false
+      },
+      "editorialReview": "Full canonical problem/detection/exceptions/consequences/recommendations compared against primary pinned source; scope, negative controls and category/facets reviewed; source corpus uniqueness assessed; live PostgreSQL not checked",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      },
+      "publicationSlugsSource": "Tracked TS supportingPublications is editorial canonical; source-local queue links reviewed separately"
     },
     {
       "sourceGroup": "metapokok",
@@ -2141,16 +2442,53 @@
       "originalSlug": "project-convention-violation",
       "canonicalSlug": "project-convention-violation",
       "canonicalPath": "new skills/metapokok/candidates/project-convention-violation.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "Code contradicts a current project-specific standard with actual scope and rationale; ungrounded personal style preference excluded.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_CORRECTED_WHERE_NEEDED",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_SOURCE_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "CDQ",
+      "areas": [
+        "repository"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/code-review/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherMateriallySupportingSourceLinks": "See publication references; path validated separately",
+        "license": "MIT; upstream Matt Pocock root LICENSE checked",
+        "copiedSourceExpression": false
+      },
+      "editorialReview": "Full canonical problem/detection/exceptions/consequences/recommendations compared against primary pinned source; scope, negative controls and category/facets reviewed; source corpus uniqueness assessed; live PostgreSQL not checked",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      },
+      "publicationSlugsSource": "Tracked TS supportingPublications is editorial canonical; source-local queue links reviewed separately"
     },
     {
       "sourceGroup": "metapokok",
@@ -2175,16 +2513,54 @@
       "originalSlug": "scattered-agent-instructions",
       "canonicalSlug": "scattered-agent-instructions",
       "canonicalPath": "new skills/metapokok/candidates/scattered-agent-instructions.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "A single decision's prerequisite, rule and caveat appear in separate unreliable locations; distinct from independently duplicated complete rules.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_CORRECTED_WHERE_NEEDED",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_SOURCE_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "AIE",
+      "areas": [
+        "documentation",
+        "agent-context"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherMateriallySupportingSourceLinks": "See publication references; path validated separately",
+        "license": "MIT; upstream Matt Pocock root LICENSE checked",
+        "copiedSourceExpression": false
+      },
+      "editorialReview": "Full canonical problem/detection/exceptions/consequences/recommendations compared against primary pinned source; scope, negative controls and category/facets reviewed; source corpus uniqueness assessed; live PostgreSQL not checked",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      },
+      "publicationSlugsSource": "Tracked TS supportingPublications is editorial canonical; source-local queue links reviewed separately"
     },
     {
       "sourceGroup": "metapokok",
@@ -2192,16 +2568,53 @@
       "originalSlug": "shallow-module",
       "canonicalSlug": "shallow-module",
       "canonicalPath": "new skills/metapokok/candidates/shallow-module.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "Module interface exposes or forwards implementation-level complexity without encapsulation; confirmed delegation is a subset, legitimate adapters excepted.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_CORRECTED_WHERE_NEEDED",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_SOURCE_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "ARC",
+      "areas": [
+        "repository"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/codebase-design/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherMateriallySupportingSourceLinks": "See publication references; path validated separately",
+        "license": "MIT; upstream Matt Pocock root LICENSE checked",
+        "copiedSourceExpression": false
+      },
+      "editorialReview": "Full canonical problem/detection/exceptions/consequences/recommendations compared against primary pinned source; scope, negative controls and category/facets reviewed; source corpus uniqueness assessed; live PostgreSQL not checked",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      },
+      "publicationSlugsSource": "Tracked TS supportingPublications is editorial canonical; source-local queue links reviewed separately"
     },
     {
       "sourceGroup": "metapokok",
@@ -2330,16 +2743,53 @@
       "originalSlug": "unrequested-functionality",
       "canonicalSlug": "unrequested-functionality",
       "canonicalPath": "new skills/metapokok/candidates/unrequested-functionality.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "Change adds independent product behavior without a user-authorized requirement or necessary prerequisite; separates scope creep from implementation decisions.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_CORRECTED_WHERE_NEEDED",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_SOURCE_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "MNT",
+      "areas": [
+        "repository"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/code-review/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherMateriallySupportingSourceLinks": "See publication references; path validated separately",
+        "license": "MIT; upstream Matt Pocock root LICENSE checked",
+        "copiedSourceExpression": false
+      },
+      "editorialReview": "Full canonical problem/detection/exceptions/consequences/recommendations compared against primary pinned source; scope, negative controls and category/facets reviewed; source corpus uniqueness assessed; live PostgreSQL not checked",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      },
+      "publicationSlugsSource": "Tracked TS supportingPublications is editorial canonical; source-local queue links reviewed separately"
     },
     {
       "sourceGroup": "metapokok",
@@ -2381,16 +2831,54 @@
       "originalSlug": "vague-agent-completion-criteria",
       "canonicalSlug": "vague-agent-completion-criteria",
       "canonicalPath": "new skills/metapokok/candidates/vague-agent-completion-criteria.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "Required outcomes lack observable completion evidence so an agent can end prematurely; separately testable from insufficient breadth of stated criteria.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_CORRECTED_WHERE_NEEDED",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_SOURCE_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "AIE",
+      "areas": [
+        "agent-workflows",
+        "agent-skills"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherMateriallySupportingSourceLinks": "See publication references; path validated separately",
+        "license": "MIT; upstream Matt Pocock root LICENSE checked",
+        "copiedSourceExpression": false
+      },
+      "editorialReview": "Full canonical problem/detection/exceptions/consequences/recommendations compared against primary pinned source; scope, negative controls and category/facets reviewed; source corpus uniqueness assessed; live PostgreSQL not checked",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      },
+      "publicationSlugsSource": "Tracked TS supportingPublications is editorial canonical; source-local queue links reviewed separately"
     },
     {
       "sourceGroup": "metapokok",
@@ -2398,16 +2886,54 @@
       "originalSlug": "weak-skill-invocation-trigger",
       "canonicalSlug": "weak-skill-invocation-trigger",
       "canonicalPath": "new skills/metapokok/candidates/weak-skill-invocation-trigger.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "Model-discoverable skill metadata omits trigger branches causing reproducible missed invocation; distinguish false-positive trigger coverage and explicit user invocation.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "REVIEWED_AND_CORRECTED_WHERE_NEEDED",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NO_KNOWN_IDENTICAL_MECHANISM_IN_SOURCE_CORPUS",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "category": "AIE",
+      "areas": [
+        "agent-skills",
+        "agent-context"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "otherMateriallySupportingSourceLinks": "See publication references; path validated separately",
+        "license": "MIT; upstream Matt Pocock root LICENSE checked",
+        "copiedSourceExpression": false
+      },
+      "editorialReview": "Full canonical problem/detection/exceptions/consequences/recommendations compared against primary pinned source; scope, negative controls and category/facets reviewed; source corpus uniqueness assessed; live PostgreSQL not checked",
+      "srChecks": {
+        "SR-001": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-002": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-003": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-004": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-005": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-006": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-007": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-008": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-009": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-010": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-011": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-012": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-013": "REVIEWED_CONTENT_AND_METADATA",
+        "SR-014": "REVIEWED_CONTENT_AND_METADATA"
+      },
+      "publicationSlugsSource": "Tracked TS supportingPublications is editorial canonical; source-local queue links reviewed separately"
     },
     {
       "sourceGroup": "microsoft",
@@ -5675,5 +6201,13 @@
     }
   ],
   "corpusActiveCount": 330,
-  "newDedupAliases": 3
+  "newDedupAliases": 3,
+  "reviewedCount": 17,
+  "outcomeCounts": {
+    "HOLD": 316,
+    "KEEP": 14,
+    "DUPLICATE": 3
+  },
+  "sourceManifest": "new skills/FINAL-CORPUS-SOURCE-VERIFICATION.json",
+  "independentReviewsLimitedTo": "14 Matt Pocock canonicals with full primary pinned-source and SR-001..014 content review; remaining 316 active candidates are HOLD pending independent source/content checks; 3 original candidates merged"
 }
