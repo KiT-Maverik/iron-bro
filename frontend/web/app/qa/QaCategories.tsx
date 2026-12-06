@@ -1,5 +1,10 @@
 import { qaContent } from '../../content/qa.content';
-import { SidebarCard, SidebarCardDivider, SidebarCardFilterOption, SidebarCardHeading } from '../_components/SidebarCard';
+import {
+    SidebarCard,
+    SidebarCardDivider,
+    SidebarCardFilterOption,
+    SidebarCardHeading,
+} from '../_components/SidebarCard';
 import styles from './qa.module.css';
 
 /** URL-backed category navigation: clicking the current category clears the filter. */
