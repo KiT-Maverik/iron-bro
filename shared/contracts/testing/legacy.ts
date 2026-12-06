@@ -3,15 +3,9 @@
  * Production code MUST NOT import this module. The no-legacy CI guard enforces it.
  * Delete once historical assertions have been ported to review-first operations.
  */
-export {
-    GetSignals_Input_Schema,
-    GetSignals_Output_Schema,
-} from '../mcp/getSignals';
+export { GetSignals_Input_Schema, GetSignals_Output_Schema } from '../mcp/getSignals';
 export type { GetSignals_Input, GetSignals_Output } from '../mcp/getSignals';
-export {
-    GetSignalsPremium_Input_Schema,
-    GetSignalsPremium_Output_Schema,
-} from '../mcp/getSignalsPremium';
+export { GetSignalsPremium_Input_Schema, GetSignalsPremium_Output_Schema } from '../mcp/getSignalsPremium';
 export type { GetSignalsPremium_Input, GetSignalsPremium_Output } from '../mcp/getSignalsPremium';
 export {
     GetReviewSignals_Input_Schema,
@@ -25,10 +19,7 @@ export type {
     CompleteReviewSession_Input,
     CompleteReviewSession_Output,
 } from '../mcp/reviewSessions';
-export {
-    GetSampledSignals_Input_Schema,
-    GetSampledSignals_Output_Schema,
-} from '../mcp/getSampledSignals';
+export { GetSampledSignals_Input_Schema, GetSampledSignals_Output_Schema } from '../mcp/getSampledSignals';
 export type { GetSampledSignals_Input, GetSampledSignals_Output } from '../mcp/getSampledSignals';
 export {
     GetSignalsApi_Request_Schema,
