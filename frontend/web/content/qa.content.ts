@@ -2,8 +2,9 @@
  * Canonical questions and answers. This is UI-independent so the same data can
  * be rendered on the Q&A page or served directly to agents as JSON.
  */
-import { benchmarks, benchmarkReports } from './benchmarks.content';
 import { performanceMetricQuestions } from './performanceMetricQuestions';
+import { benchmarkQuestions } from './benchmarkQuestions';
+import { benchmarkReports } from './benchmarks.content';
 
 export const qaContent = {
     seo: {
@@ -32,12 +33,12 @@ export const qaContent = {
             label: 'Engineering & credibility',
         },
         {
-            id: 'benchmarks',
-            label: 'Benchmarks',
-        },
-        {
             id: 'metrics',
             label: 'Performance metrics',
+        },
+        {
+            id: 'benchmarks',
+            label: 'Benchmarks',
         },
         {
             id: 'workflow',
@@ -57,32 +58,6 @@ export const qaContent = {
         },
     ],
     items: [
-        {
-            id: 'benchmark-real-world-credibility',
-            category: 'benchmarks',
-            index: '48',
-            question: 'Why should I trust Iron Bro benchmarks?',
-            answer:
-                "Iron Bro benchmarks aim to test coding agents against real engineering work, not just hand-picked toy prompts. Build for Good invites businesses and funded mission-driven teams to propose scoped MVPs, giving agent evaluations authentic requirements, constraints and user needs. Real projects make the tests more relevant, but credibility also requires clear evaluation protocols, independent checks, comparable runs and honest reporting of failures and limitations. " +
-                (benchmarkReports.length === 0
-                    ? 'No benchmark reports have been published yet.'
-                    : 'Explore the published reports and their evaluation methods before drawing conclusions.'),
-            link: {
-                label: 'Submit a real project through Build for Good',
-                href: '/build-for-good',
-            },
-        },
-        ...benchmarks.map((benchmark, offset) => ({
-            id: `benchmark-${benchmark.slug}`,
-            category: 'benchmarks',
-            index: String(49 + offset),
-            question: `What does the ${benchmark.name} benchmark measure?`,
-            answer: `${benchmark.question} ${benchmark.description}`,
-            link: {
-                label: `Explore ${benchmark.name} benchmarks`,
-                href: `/benchmarks/${benchmark.slug}`,
-            },
-        })),
         {
             id: 'signals-vs-antipatterns',
             category: 'product',
@@ -392,5 +367,21 @@ export const qaContent = {
             question: 'What happens if I close a review before reporting all issued work?',
             answer: 'The first deliberate close with unreported issued checks returns a warning and does not close the review. The human can report pending work, recover it in another chat, or knowingly make a second deliberate close with a new idempotency key. That second accepted close may restrict The High Ground for 24 hours. A transport retry is not fresh consent, and signals merely assigned but not delivered are never counted as pending reports.',
         },
+        {
+            id: 'benchmark-real-world-credibility',
+            category: 'benchmarks',
+            index: '60',
+            question: 'Why should I trust Iron Bro benchmarks?',
+            answer:
+                'Iron Bro benchmarks are designed around real engineering work, not just synthetic toy prompts. Through Build for Good, businesses and sustainably funded mission-driven teams can propose real MVP projects, with actual users, requirements, constraints and trade-offs. That makes the evaluation tasks more relevant, but real projects alone do not guarantee reliable results: credible benchmarks also require documented evaluation protocols, independently checked outcomes, comparable runs and transparent limitations. ' +
+                (benchmarkReports.length === 0
+                    ? 'No benchmark reports have been published yet.'
+                    : 'Check the published reports and protocols to judge how well they support any claims.'),
+            link: {
+                label: 'Submit your project through Build for Good',
+                href: '/build-for-good',
+            },
+        },
+        ...benchmarkQuestions,
     ],
 } as const;

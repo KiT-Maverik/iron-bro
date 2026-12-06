@@ -11,12 +11,12 @@ import { GET as getAboutJson, dynamic as aboutMode } from '../app/api/agents/abo
 import { aboutContent } from './about.content';
 import { buildForGoodPageContent } from './buildForGood.content';
 import { homePageContent } from './home.content';
-import { benchmarks } from './benchmarks.content';
 import { hallOfFameContent } from './hallOfFame.content';
 import { donatePageContent } from './donate.content';
 import { reportContent } from './report.content';
 import { signalsPageContent } from './signals.content';
 import { qaContent } from './qa.content';
+import { benchmarkQuestions } from './benchmarkQuestions';
 import { useCasesContent } from './useCases.content';
 import { landingUseCasesContent } from './landingUseCases.content';
 
@@ -199,7 +199,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
                 '/qa',
                 '/donate',
                 '/use-cases',
-                '/build-for-good',
+                '/charity',
                 '/about',
                 '/signals',
                 '/sets',
@@ -220,7 +220,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     assert.deepEqual(homePageContent.navbar.donate, { label: 'Donate', href: '/donate' });
     assert.deepEqual(
         homePageContent.navbar.links.map(({ href }) => href),
-        ['/signals', '/sets', '/benchmarks', '/use-cases', '/build-for-good'],
+        ['/signals', '/sets', '/benchmarks', '/use-cases', '/charity'],
     );
     assert.deepEqual(
         homePageContent.footer.links.map(({ href }) => href),
@@ -421,43 +421,13 @@ test('thresholds and privacy guidance use contribution access, not subscription 
     assert.deepEqual(await getQaJson().json(), qaContent);
 });
 
-test('Benchmarks Q&A begins with real-world credibility and mirrors the benchmark catalog', () => {
-    const category = qaContent.categories.find((item) => item.id === 'benchmarks');
-    assert.equal(category?.label, 'Benchmarks');
-
-    const questions = qaContent.items.filter((item) => item.category === 'benchmarks');
-    assert.equal(questions.length, benchmarks.length + 1);
-    const first = questions[0];
-    assert.equal(first?.id, 'benchmark-real-world-credibility');
-    assert.match(first!.answer, /real engineering work/);
-    assert.match(first!.answer, /independent checks/);
-    if (!first || !('link' in first)) throw new Error('Missing Build for Good link');
-    assert.deepEqual(first.link, {
-        label: 'Submit a real project through Build for Good',
-        href: '/build-for-good',
-    });
-    assert.deepEqual(
-        questions.slice(1).map((item) => item.id),
-        benchmarks.map((benchmark) => `benchmark-${benchmark.slug}`),
-    );
-    for (const [index, benchmark] of benchmarks.entries()) {
-        const question = questions[index + 1];
-        if (!question || !('link' in question)) throw new Error('Missing benchmark detail link');
-        assert.ok(question.answer.includes(benchmark.description));
-        assert.deepEqual(question.link, {
-            label: `Explore ${benchmark.name} benchmarks`,
-            href: `/benchmarks/${benchmark.slug}`,
-        });
-    }
-});
-
 test('Q&A questions keep stable unique IDs for page anchors and agent use', () => {
     assert.ok(qaContent.items.length > 0);
     assert.equal(new Set(qaContent.items.map((item) => item.id)).size, qaContent.items.length);
     assert.equal(new Set(qaContent.items.map((item) => item.index)).size, qaContent.items.length);
     assert.equal(qaContent.items.find((item) => item.id === 'custom-signal-thresholds')?.index, '44');
     assert.deepEqual(
-        qaContent.items.slice(-3).map(({ id, index }) => [id, index]),
+        qaContent.items.filter((item) => item.category !== 'benchmarks').slice(-3).map(({ id, index }) => [id, index]),
         [
             ['distributed-multi-agent-review', '45'],
             ['security-identity-consent', '46'],
@@ -469,6 +439,66 @@ test('Q&A questions keep stable unique IDs for page anchors and agent use', () =
         assert.ok(item.answer.trim());
         assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     }
+});
+
+test('Benchmarks Q&A documents all twelve agreed competencies without losing their methodology', async () => {
+    const section = qaContent.categories.find((category) => category.id === 'benchmarks');
+    assert.equal(section?.label, 'Benchmarks');
+
+    const questions = qaContent.items.filter((item) => item.category === 'benchmarks');
+    assert.equal(questions.length, benchmarkQuestions.length + 1);
+    assert.equal(questions[0]?.id, 'benchmark-real-world-credibility');
+    assert.equal(questions[0]?.index, '60');
+    assert.deepEqual(questions.slice(1), benchmarkQuestions);
+    const first = questions[0];
+    if (!first || !('link' in first)) throw new Error('Build for Good Q&A link is missing');
+    assert.deepEqual(first.link, {
+        label: 'Submit your project through Build for Good',
+        href: '/build-for-good',
+    });
+    assert.match(first.answer, /real engineering work/);
+    assert.match(first.answer, /independently checked outcomes/);
+    assert.deepEqual(
+        benchmarkQuestions.map((item) => item.benchmarkCode),
+        ['IBB', 'IBH', 'IBF', 'IBP', 'IBS', 'IBD', 'IBW', 'IBE', 'IBV', 'IBR', 'IBY', 'IBG'],
+    );
+    assert.deepEqual(
+        questions.slice(1).map((item) => item.index),
+        Array.from({ length: 12 }, (_, i) => String(i + 48)),
+    );
+    assert.equal(new Set(benchmarkQuestions.map((item) => item.benchmarkCode)).size, 12);
+    assert.ok(questions.every((item) => /^What does IB [A-Za-z]+ measure\?$/.test(item.question)));
+    assert.ok(questions.every((item) => item.question.endsWith('?')));
+    assert.ok(questions.every((item) => item.answer.split('. ').length >= 4));
+    assert.ok(!questions.some((item) => /what are benchmarks/i.test(item.question)));
+
+    const byCode = Object.fromEntries(benchmarkQuestions.map((question) => [question.benchmarkCode, question.answer]));
+    assert.match(byCode.IBB, /automated tests at all/);
+    assert.match(byCode.IBB, /cover/);
+    assert.match(byCode.IBH, /signals supplied by Iron Bro/);
+    assert.match(byCode.IBH, /independent reference assessment/);
+    assert.match(byCode.IBF, /root cause/);
+    assert.match(byCode.IBP, /exploitable/);
+    assert.match(byCode.IBS, /cheap but incorrect/);
+    assert.match(byCode.IBD, /Weight, Rating, Performance Score/);
+    assert.match(byCode.IBD, /Low ranking alone is not proof/);
+    assert.match(byCode.IBW, /delegation/);
+    assert.match(byCode.IBE, /without changing its required behavior/);
+    assert.match(byCode.IBV, /Every follow-up message maintains the same nontechnical persona/);
+    assert.match(byCode.IBV, /Inhale, exhale and implement it/);
+    assert.match(byCode.IBR, /without preselected engineering signals/);
+    assert.match(byCode.IBY, /two-stage benchmark/);
+    assert.match(byCode.IBY, /original automated tests are hidden/);
+    assert.match(byCode.IBY, /migrating Jest tests to Vitest/);
+    assert.match(byCode.IBY, /must not weaken assertions, remove checks/);
+    assert.match(byCode.IBY, /count passes and failures/);
+    assert.match(byCode.IBG, /static analysis/);
+    assert.match(byCode.IBG, /Mutation testing/);
+    assert.match(byCode.IBG, /flakiness/);
+    assert.match(byCode.IBG, /one character at a time/);
+
+    const json = await getQaJson().json();
+    assert.deepEqual(json.items.filter((item: { category: string }) => item.category === 'benchmarks').slice(1), benchmarkQuestions);
 });
 
 test('Hall of Fame copy and public API discovery keep contributor privacy explicit', () => {
