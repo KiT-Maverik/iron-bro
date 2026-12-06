@@ -131,6 +131,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
                 '/about',
                 '/signals',
                 '/sets',
+                '/benchmarks',
                 '/library',
                 '/reviews',
                 '/report',
