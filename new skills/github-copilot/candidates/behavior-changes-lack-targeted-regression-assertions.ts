@@ -20,7 +20,7 @@ const candidate = {
   "problem": "Line coverage can be green when assertions only check a mock invocation or component render. A missing output or security-boundary assertion means the test will not fail for a plausible regression.",
   "consequences": "Behavior can silently regress while CI remains green, particularly in error handling, authorization and serialized contracts.",
   "detection": "Derive expected behavior from the PR or contract, follow the exact changed path through tests, and identify assertions proving the relevant observable output. Demonstrate a harmless mutation the current test fails to catch. Do not require end-to-end tests where focused tests prove the contract.",
-  "remediation": "Add the smallest test asserting the input/output or negative boundary, including meaningful failure cases. Verify it fails against the old or intentionally broken behavior and passes after the fix.",
+  "recommendations": "A focused behavioral assertion or contract test can exercise the changed input/output or negative security boundary rather than merely the path's execution. Choose the smallest effective test level and consider a controlled mutation showing that the test detects the intended failure.",
   "exceptions": "Low-risk internal refactors or invariants already proved by reliable generated/contract tests may not warrant another redundant test.",
   "supportingPublications": [
     "awesome-copilot-test"
@@ -34,7 +34,7 @@ export const provenance = {
   "sourcePaths": [
     "skills/test-gap-audit/SKILL.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "integration-reviewed"
 } as const;
 
 export default candidate;

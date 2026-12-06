@@ -20,7 +20,7 @@ const candidate = {
   "problem": "Agents sometimes execute generated scripts inside the same privileged environment as their controller. Syntax validation, prompt filters or restricted interpreter globals do not isolate operating-system effects. The relevant failure is a reachable execution sink with insufficient runtime boundaries.",
   "consequences": "Unexpected code may modify workspace state, access credentials or contact remote systems; adversarial context can increase its likelihood.",
   "detection": "Follow generated text into eval, subprocess, shell or plugin execution. Identify the running identity, mounts, network access, secrets and resource limits. In a disposable runner try harmless prohibited reads and connections. Do not report fixed reviewed scripts merely because the application uses an interpreter.",
-  "remediation": "Move model-generated code to a separate sandboxed process/container or stronger runtime with minimal mounts, limited network, no ambient secrets and CPU/time limits. Prefer structured tool arguments to shell composition. Verify the isolation with negative tests.",
+  "recommendations": "Isolation choices include a separate sandboxed runtime, least-privileged process or container with limited mounts, network access, ambient secrets and resource budgets. Structured tool interfaces may reduce unnecessary interpreter exposure. Evaluate the actual host trust model and verify isolation using harmless denied operations.",
   "exceptions": "Fixed scripts with independently controlled arguments and already isolated execution environments are not instances of this problem.",
   "supportingPublications": [
     "awesome-copilot-owasp"
@@ -34,7 +34,7 @@ export const provenance = {
   "sourcePaths": [
     "skills/agent-owasp-compliance/SKILL.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "integration-reviewed"
 } as const;
 
 export default candidate;

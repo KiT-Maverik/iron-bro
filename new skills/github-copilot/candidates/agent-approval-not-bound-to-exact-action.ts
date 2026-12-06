@@ -20,7 +20,7 @@ const candidate = {
   "problem": "If approval records capture only a narrative summary instead of an exact operation, resource, parameter set, identity and validity window, the executor may honor an approval for a different effect. Resumed sessions and retries can also replay stale approval records.",
   "consequences": "An approved read or limited write can become an unauthorized deployment, disclosure or destructive operation while appearing approved to the user.",
   "detection": "Trace approval creation through the final tool handler. Compare all security-relevant values, including target, flags, execution count and expiry. Safely test substitution of a target, force option and replayed approval. Verify the trusted execution layer rejects the mismatch.",
-  "remediation": "Bind approval to a canonical action digest, principal, audience, nonce, expiry and permitted use count; consume it atomically at the executor. Make the same action visible to the reviewer. Add tests for changed parameters, retries and replay.",
+  "recommendations": "Possible safeguards include binding a trusted approval to an exact operation, principal, resolved arguments, target, validity window and use count. Atomic consumption or replay-resistant authorization may matter for mutating work; controlled substitution and resume tests can show whether this boundary is effective.",
   "exceptions": "Explicit standing grants may be appropriate if their scope is clear and independently enforced. Low-risk read-only actions may not require human approval.",
   "supportingPublications": [
     "awesome-copilot-approve",
@@ -37,7 +37,7 @@ export const provenance = {
     "skills/agent-architecture/SKILL.md",
     "skills/agent-architecture/references/validation-loop.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "integration-reviewed"
 } as const;
 
 export default candidate;

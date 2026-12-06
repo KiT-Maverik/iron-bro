@@ -21,7 +21,7 @@ const candidate = {
   "problem": "Expressions in run or github-script bodies are replaced before their interpreter runs. PR titles, branch names, issue bodies and comments can therefore become executable syntax rather than inert data.",
   "consequences": "An external contributor may execute commands in a workflow context; severity depends on trigger, runner access and token/secrets available.",
   "detection": "Search .github/workflows for event-derived expressions inside run or github-script. Trace who controls each field and inspect token scopes. Verify with an inert crafted issue title in a test workflow. Expressions placed solely into env values are not inherently this issue.",
-  "remediation": "Pass external text via env or structured inputs, then quote shell variables safely; read process.env in github-script. Add a malicious-input regression fixture and minimize workflow permissions.",
+  "recommendations": "Options include passing untrusted event data through structured inputs or environment variables instead of injecting it into script source, with appropriate shell quoting and narrow workflow privileges. Controlled malicious-input fixtures can test that data remains inert.",
   "exceptions": "Trusted constant expressions and custom actions that correctly treat their inputs as data do not establish an injection path.",
   "supportingPublications": [
     "awesome-copilot-ci"
@@ -36,7 +36,7 @@ export const provenance = {
     "skills/github-actions-hardening/SKILL.md",
     "skills/github-actions-hardening/references/injection.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "integration-reviewed"
 } as const;
 
 export default candidate;

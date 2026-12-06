@@ -20,7 +20,7 @@ const candidate = {
   "problem": "Mocked LLM responses are useful for component tests but make an advertised end-to-end quality evaluation tautological: they bypass actual generation, prompt assembly behavior and variability.",
   "consequences": "Prompt and retrieval regressions can pass a mocked evaluation while failing in real operation.",
   "detection": "Examine evaluation entrypoints and model adapters. Verify whether real model calls and production-like context assembly occur for the reported quality scores; inspect traces and scored outputs. Separate deterministic unit tests from claimed end-to-end evaluation runs.",
-  "remediation": "Maintain deterministic component tests but add a distinct real-model evaluation with versioned datasets, measured outcomes, controlled external data and run metadata. Exercise the application's routing and context assembly and verify scores from actual model output.",
+  "recommendations": "Deterministic mocks remain useful for component and offline tests, but a separate real-model evaluation may be needed before claiming end-to-end LLM quality. Consider versioned datasets, actual model traces, production-like context assembly and independent expected outcomes to distinguish the two evidence levels.",
   "exceptions": "Offline CI, budget or confidentiality may justify fully mocked tests, provided they are not described as evidence of live model quality.",
   "supportingPublications": [
     "awesome-copilot-eval"
@@ -34,7 +34,7 @@ export const provenance = {
   "sourcePaths": [
     "skills/eval-driven-dev/SKILL.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "integration-reviewed"
 } as const;
 
 export default candidate;

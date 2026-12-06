@@ -22,7 +22,7 @@ const candidate = {
   "problem": "A workflow_run or promotion job may download caches or archives built from fork-controlled code, then execute them with write credentials or release privileges. A successful producer build does not confer trust.",
   "consequences": "An attacker can change the artifact payload, poison a cache or create archive path traversal that reaches protected files or secrets.",
   "detection": "Trace artifact producers and consumers across triggers. Determine whether an untrusted run can choose or replace the bytes later executed, and whether archive paths are validated. Test inert altered artifacts in a sandbox. Treat purely parsed bounded data differently from executable input.",
-  "remediation": "Rebuild from a reviewed commit under a trusted job, use verified provenance/digests and never execute PR-supplied scripts or caches in a privileged context. Validate archive paths and test rejection of wrong-run artifacts.",
+  "recommendations": "A trust-preserving boundary may rebuild source from an approved commit in the privileged job or verify a producer artifact's exact provenance and digest without executing untrusted bytes. Secret-free validation, least-privileged release credentials and archive-path checks can reduce exposure; test a harmless substituted artifact.",
   "exceptions": "Non-executable, strictly parsed outputs and independently verified trusted-origin artifacts may cross the boundary safely.",
   "supportingPublications": [
     "awesome-copilot-ci"
@@ -37,7 +37,7 @@ export const provenance = {
     "skills/github-actions-hardening/SKILL.md",
     "skills/github-actions-hardening/references/supply-chain.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "integration-reviewed"
 } as const;
 
 export default candidate;

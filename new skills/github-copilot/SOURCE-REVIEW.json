@@ -10,12 +10,26 @@
   "skillsInPinnedTree": 488,
   "skillsInspected": 14,
   "skillsNotContentReviewed": 474,
-  "candidateCount": 18,
+  "candidateCount": 9,
   "publicationCount": 14,
-  "editorialReview": "not-started",
-  "crossSourceDeduplication": "not-started",
+  "editorialReview": "completed-for-extracted-18",
+  "crossSourceDeduplication": "completed-against-integrated-GitHub-corpus",
   "licenseNotes": "Root MIT license verified. 14 cited skill frontmatter blocks assessed: agent-architecture, docs-sync-audit, test-gap-audit and eval-driven-dev explicitly declare MIT; agent-architecture also has individual MIT LICENSE.txt. Ten cited files have no frontmatter license declaration, so root-license scope/contributor attribution still requires editorial confirmation. No source text copied.",
   "notes": "488 SKILL.md paths inventoried: 14 candidate-source files examined for evidence, 21 other files only previewed, 453 filenames only. This is a partial source review; no unreviewed skill was accepted or rejected.",
   "skillsPreviewed": 21,
-  "skillsInventoriedOnly": 453
+  "skillsInventoriedOnly": 453,
+  "originalCandidateCount": 18,
+  "integrationReviewDate": "2026-12-06",
+  "integrationDisposition": {
+    "NEW": 9,
+    "DUPLICATE": 3,
+    "ENRICH": 6,
+    "REJECT": 0,
+    "HOLD": 0
+  },
+  "catalogDbChecked": false,
+  "companyGitHubAttribution": "not_assumed_for_community_contributions",
+  "communitySetApproval": "pending",
+  "schemaValidation": "structural-shape-and-relations-checked-without-runtime-zod",
+  "typescriptCompile": "not-run-no-cloned-dependencies"
 }
