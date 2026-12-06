@@ -84,9 +84,9 @@ Advisory locks are optional coordination, not intrinsically mandatory; schema co
 
 ## Verification and unfinished integration work
 
-- **Completed without executing project code:** inspected source-scoped PR diff and validated 41 typed candidate object shapes, unique filename-matching slugs, required content fields, categories, areas, six facets plus architectureStyles, `source: 'ai'`, `reporter: null`, pinned provenance, no stale IDs, and all publication slug references against the two unique version-pinned SKILL URLs.
+- **Completed without executing project code:** inspected source-scoped PR diff and validated 41 original typed candidate object shapes during extraction; the current post-integration inventory consists of 33 active TS seeds and 75 source-local JSON operations, unique filename-matching slugs, required content fields, categories, areas, six facets plus architectureStyles, `source: 'ai'`, `reporter: null`, pinned provenance, no stale IDs, and all publication slug references against the two unique version-pinned SKILL URLs.
 - **Not executed:** `npm exec -- tsc --noEmit -p 'new skills/supabase/tsconfig.json'` and `npm exec -- tsx 'new skills/supabase/validate-candidates.ts'`; no local checkout with the repo's dependencies is available in this connector session. The existing `npm run catalog:check-types` does not include new skills, so it is not a substitute. Do not call compiler or schema validation passed until these commands run.
-- **Not performed:** cross-source/catalog semantic deduplication, which only the integration reviewer may perform. Classify each as NEW/DUPLICATE/ENRICH/REJECT/HOLD before any production import. Do not merge this child yet.
+- **At extraction time:** cross-source/catalog semantic deduplication was not performed by the source author. The **completed integration review below** documents current GitHub-corpus reconciliation; live PostgreSQL comparison remains with DB Curator.. Classify each as NEW/DUPLICATE/ENRICH/REJECT/HOLD before any production import. Do not merge this child yet.
 - **No unsafe changes:** no database writes, migrations, global registries, published signals, source copies, or files outside `new skills/supabase/`.
 
 ## Completed integration review — 2026-12-06
