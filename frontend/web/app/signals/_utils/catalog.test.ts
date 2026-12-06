@@ -265,7 +265,7 @@ test('weight DESC is the implicit catalog default, including after Clear', () =>
     assert.deepEqual(updateCatalogDraftFilter(byRating, 'sortBy', 'all'), defaultSort);
 });
 
-test('Filters Apply and Sort Apply never commit each other\'s pending edits', () => {
+test("Filters Apply and Sort Apply never commit each other's pending edits", () => {
     const applied = resolveCatalogFilters({
         category: 'ARC',
         languages: 'typescript',

@@ -19,14 +19,7 @@ const sortFields = [
 ] as const;
 
 /** One sorting sidebar card for Signals, Signal Sets, and an individual Signal Set. */
-export function SortCard({
-    sortBy,
-    sortOrder,
-    onSortByChange,
-    onSortOrderChange,
-    onApply,
-    applyDisabled,
-}: Props) {
+export function SortCard({ sortBy, sortOrder, onSortByChange, onSortOrderChange, onApply, applyDisabled }: Props) {
     const nextDirection = sortOrder === 'asc' ? 'desc' : 'asc';
     const directionLabel = sortOrder === 'asc' ? 'ascending' : 'descending';
     const nextDirectionLabel = nextDirection === 'asc' ? 'ascending' : 'descending';
