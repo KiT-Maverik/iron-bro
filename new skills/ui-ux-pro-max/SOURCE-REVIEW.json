@@ -29,9 +29,10 @@
     "redistribution": "No upstream source text, skills, scripts, fonts or data files vendored into this PR; candidates are independently written with pinned source URLs"
   },
   "tests": {
-    "tsc": "not-run: repository checkout and installed dependencies are unavailable in the execution environment; db-migrations/tsconfig.json does not include new skills folder",
-    "structural": "pending-connector-validation",
-    "semanticDedup": "integration-reviewer-only"
+    "tsc": "NOT RUN: connected GitHub API provided no checkout/installed dependencies; neither local TypeScript compiler nor Zod parse available. Candidate-specific tsconfig.json committed for local execution.",
+    "structural": "PASS (2026-12-06): connector-assisted checks over 24 candidate files in four groups; all required fields present, 24 unique slugs, 24 ESM imports, 2 distinct pinned publication URLs, valid publication-slug references, source/provenance SHA and AI/null attribution, no out-of-scope changed paths",
+    "semanticDedup": "integration-reviewer-only",
+    "repositoryCI": "No check runs reported by GitHub for commit 836ac1b3a6721ef924f2d1896ca09822bb7fa735 at inspection"
   },
   "notes": "This metadata records extraction work only. No editorial acceptance, canonical catalog comparison or database import is asserted."
 }
