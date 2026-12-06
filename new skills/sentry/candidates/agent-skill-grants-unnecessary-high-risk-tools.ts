@@ -15,11 +15,7 @@ const candidate = {
     "detection": "Inspect the skill's declared allowed-tools, agent host allowlists, approval mode, scripts, referenced tools and actual execution logs. Map each permission to a necessary operation and determine whether the host enforces it or permits escalation. Look for self-modifying allowlist directions, privileged command helpers and externally sourced scripts. Exclude malicious-pattern examples that are only quoted as data.",
     "remediation": "Constrain the skill and runtime to read-only tools by default, grant explicit write or shell access only for justified tasks and paths, and add confirmation for irreversible actions. Review bundled scripts/dependency entrypoints and test a harmless adversarial instruction to ensure it cannot invoke prohibited tools.",
     "exceptions": "A trusted automation skill that genuinely deploys or edits files may require privileged tools if narrowly scoped, reviewed and authorized. A descriptive allowed-tools field that is ignored by the host should be assessed alongside the actual enforcement controls.",
-    "agentEnvironments": [
-        "claude-code",
-        "codex",
-        "cursor"
-    ],
+    "agentEnvironments": [],
     "source": "ai",
     "architectureStyles": [],
     "languages": [],

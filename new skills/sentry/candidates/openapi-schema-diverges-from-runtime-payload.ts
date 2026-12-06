@@ -11,21 +11,14 @@ const candidate = {
         "documentation"
     ],
     "summary": "An endpoint's published OpenAPI response or parameter schema differs from what its implementation actually accepts or returns, including absent-versus-null field behavior.",
-    "problem": "A manually declared TypedDict, serializer or method decorator may drift from a handler's conditional responses. Optional keys differ from always-present nullable keys, and re-declaring a shared response type can produce incompatible representations. Generated clients may trust a contract that runtime traffic violates.",
+    "problem": "A hand-maintained OpenAPI schema, generated schema annotation or shared response type can drift from the route handler's real response branches or accepted parameters. Common contract differences include absent versus null fields, conditionally emitted fields and incorrect requiredness or response codes. A generated SDK may trust the published API contract even when the implementation violates it; TypedDict and DRF serializers are examples, not prerequisites.",
     "consequences": "Clients generated from the spec may reject valid responses, dereference missing fields, send incorrect parameters or conceal integration failures until production deployment.",
-    "detection": "Find the route's actual view and all response branches, serializers, conditional query parameters, response codes and generated OpenAPI. Compare required/optional/nullability and field types against real runtime outputs or contract fixtures; confirm drift by exercising representative cases rather than reading declarations alone. Check upstream proxied service schemas where applicable.",
+    "detection": "Find the route implementation, request validation, response serialization and every meaningful success/error branch; compare them with the exported OpenAPI operation. Check path/query/body types, required versus nullable fields, conditional branches and response codes. Exercise representative contract fixtures or sample requests (including optional parameters); when an upstream service owns a proxied payload, check its authoritative schema. Confirm actual divergence, not merely differing type declarations.",
     "remediation": "Make the schema match observed and intended behavior, reuse a canonical response type, and correct conditional key semantics with explicit optional fields. Where implementation is wrong, adjust runtime behavior instead and coordinate compatibility changes. Regenerate the spec/client, run schema validation and add contract tests covering conditional outputs.",
     "exceptions": "Intentional backward-compatible additional fields or non-public experimental endpoints with explicitly partial schema may require a staged contract; assess documented guarantees before reporting. An endpoint with validated dynamic dictionaries may not admit a useful narrow type.",
-    "languages": [
-        "python"
-    ],
-    "frameworks": [
-        "django"
-    ],
-    "tools": [
-        "openapi",
-        "drf-spectacular"
-    ],
+    "languages": [],
+    "frameworks": [],
+    "tools": [],
     "source": "ai",
     "architectureStyles": [],
     "runtimes": [],

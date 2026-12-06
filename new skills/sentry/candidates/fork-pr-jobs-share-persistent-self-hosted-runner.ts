@@ -13,11 +13,10 @@ const candidate = {
     "problem": "A persistent runner used for pull_request jobs can be modified by fork-controlled build scripts. Credential files, background processes, machine-level tools and local network reachability may remain available between jobs. A job-level token with read-only scopes does not erase runner persistence or lateral movement risks.",
     "consequences": "A contributor may access prior cached credentials, install a backdoor for a later release job, poison tool caches or reach internal network services exposed to the runner host.",
     "detection": "Read runner labels, runner group policy, event triggers and fork approval settings in .github/workflows and infrastructure configuration. Determine whether fork-authored code can execute on the same durable host as trusted jobs, what workspace cleanup happens and which internal networks/secrets are available. Do not infer shared persistence from a generic label when runners are truly ephemeral and isolated.",
-    "remediation": "Use isolated GitHub-hosted workers or disposable self-hosted VMs/containers that are destroyed after each untrusted job; separate trusted and untrusted runner groups and remove internal network access. Test the fork-PR assignment policy and verify no runner state is reused across trust levels.",
+    "remediation": "Run untrusted fork jobs on isolated GitHub-hosted workers or truly disposable self-hosted runners, ideally separate VMs recreated for each job. A container destroyed after a run is not isolation if the persistent host, Docker socket, privileged mounts or internal network remains accessible. Separate trusted and untrusted runner groups, remove sensitive network paths, and verify fork-job assignment and host cleanup in the actual runner infrastructure.",
     "exceptions": "Dedicated ephemeral runners recreated per job with no privileged host or sensitive network exposure may adequately isolate fork workloads. Protected-branch-only jobs are not this specific external-fork risk.",
     "tools": [
-        "github-actions",
-        "docker"
+        "github-actions"
     ],
     "source": "ai",
     "architectureStyles": [],

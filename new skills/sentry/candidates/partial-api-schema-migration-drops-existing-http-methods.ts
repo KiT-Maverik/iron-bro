@@ -22,12 +22,13 @@ const candidate = {
         "django"
     ],
     "tools": [
-        "openapi",
         "drf-spectacular"
     ],
     "source": "ai",
     "architectureStyles": [],
-    "runtimes": [],
+    "runtimes": [
+        "python"
+    ],
     "ecosystems": [],
     "agentEnvironments": [],
     "supportingPublications": [

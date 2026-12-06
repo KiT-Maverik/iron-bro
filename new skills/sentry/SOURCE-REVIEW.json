@@ -34,7 +34,8 @@
     "duplicatePublicationSlugs": "none",
     "duplicatePublicationUrls": "none",
     "typescript": "not-run-no-checkout-network-DNS-blocked",
-    "runtimeSchema": "not-run-no-checkout"
+    "runtimeSchema": "not-run-no-checkout",
+    "studioCompliance": "audited-all-20-seeds-and-revised-editorial-evidence-facets-and-remediation; not compiler validation"
   },
   "editorialReview": "not-started",
   "crossSourceDeduplication": "not-started",

@@ -19,11 +19,7 @@ const candidate = {
     "tools": [
         "github-actions"
     ],
-    "agentEnvironments": [
-        "claude-code",
-        "github-copilot",
-        "codex"
-    ],
+    "agentEnvironments": [],
     "source": "ai",
     "architectureStyles": [],
     "languages": [],

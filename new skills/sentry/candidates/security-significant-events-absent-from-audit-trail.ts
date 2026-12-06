@@ -16,9 +16,7 @@ const candidate = {
     "remediation": "Emit structured, appropriately minimized security events at authoritative operation boundaries; include stable correlation fields and successes/failures where required. Protect log integrity, transport, retention and reader access, and alert on designated high-risk events. Add integration tests proving authorized and denied paths create the intended audit record without sensitive payloads.",
     "exceptions": "Products with no such audited actions or explicitly accepted alternative authoritative audit sources may not need additional application logs. Do not invent regulatory requirements or log all user activity without necessity.",
     "languages": [],
-    "tools": [
-        "sentry"
-    ],
+    "tools": [],
     "source": "ai",
     "architectureStyles": [],
     "frameworks": [],

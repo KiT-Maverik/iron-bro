@@ -12,19 +12,14 @@ const candidate = {
     "summary": "A frequent query filters or sorts a large table with no useful index for its actual predicates and ordering, producing costly scans or sorts.",
     "problem": "Index presence is a query-plan property, not a yes/no search for a column name. Multi-column indexes depend on leading columns, selectivity, sort order and database statistics. A simple primary-key lookup or a small table may not benefit from a new index.",
     "consequences": "As data grows, query CPU, disk reads and tail latency can rise; repeated slow scans can reduce throughput for unrelated requests sharing the database.",
-    "detection": "Identify the specific hot ORM query and its generated SQL, table cardinality, filter distribution, sort, join and existing index definitions. Inspect a representative EXPLAIN ANALYZE in a safe environment, looking for slow scans/sorts and actual versus estimated rows. Verify that the query is important enough to justify index maintenance cost.",
+    "detection": "Identify a frequently executed, materially slow relational query (including SQL emitted by an ORM); inspect its predicates, ORDER BY, joins, row counts, selectivity and current indexes. Use representative query-plan evidence such as EXPLAIN/EXPLAIN ANALYZE in a safe environment to establish the actual scan or sort bottleneck, taking database-specific planner behavior into account. A missing index on a named column alone is insufficient evidence.",
     "remediation": "Add a targeted single or composite index aligned with observed predicates and ordering, deploy using the database's safe online/concurrent approach when available, then compare plans and latency. Record additional write/storage overhead and test migrations on realistic data.",
     "exceptions": "Small tables, low-frequency administrative queries, selective preexisting indexes or planners legitimately choosing scans are not automatically defects. Avoid redundant indexes and speculative indexing without plan evidence.",
     "languages": [
-        "python",
         "sql"
     ],
-    "frameworks": [
-        "django"
-    ],
-    "runtimes": [
-        "python"
-    ],
+    "frameworks": [],
+    "runtimes": [],
     "source": "ai",
     "architectureStyles": [],
     "ecosystems": [],
