@@ -19,12 +19,13 @@ const candidate = {
   "agentEnvironments": [],
   "problem": "Lazy ORM relations, Django SerializerMethodField, GraphQL resolvers or nested UI requests can query owners, counts or permissions once per row in a collection. Each extra round trip can compound even when the individual query is indexed. Bulk write loops are a separate failure mechanism; this signal concerns reads and relationship loading.",
   "consequences": "Latency and DB connection pressure can rise with the number of items, potentially exhausting pools under concurrent traffic. Remote API rate limits may also be consumed disproportionately.",
-  "detection": "Trace the list/queryset to serialization and related-property access, including select_related/prefetch_related and request-scoped caches. Compare query/HTTP call counts with small and large result sizes and inspect repeated statements differing only by row ID. Check whether the data is already eagerly loaded or batched and whether small fixed collections justify simpler code.",
-  "recommendations": "For actual high-cardinality dependent reads, consider select_related, prefetch_related, batching, a scoped data loader or bounded projections appropriate to the data model. Verify generated queries, memory use and actual latency after changes; avoid blindly joining expensive independent collections.",
+  "detection": "Trace the list load through ORM lazy relations, PostgREST or API calls, GraphQL resolvers and query serialization. Compare actual SQL/API round trips for 1, 10 and 100 items, watching repeated dependent reads differing by parent ID. Check prefetch/select_related, request-scoped data loading or equivalent batch paths, and realistic result sizes; do not report a deliberately small fixed collection.",
+  "recommendations": "Where the dependent reads are proven expensive, batching, eager loading/select_related/prefetch_related, joins or an appropriate scoped loader can bound the number of round trips. Confirm query-plan, memory and response correctness with representative collections rather than optimizing solely by source pattern.",
   "exceptions": "On small constrained collections, individual cached or indexed lookups can outperform expensive joins. Choose based on actual query plans and trace data rather than superficial source patterns.",
   "supportingPublications": [
     "addy-osmani-agent-skill-performance-optimization",
-    "getsentry-skill-django-perf-review"
+    "getsentry-skill-django-perf-review",
+    "supabase-agent-skill-postgres-best-practices"
   ],
   "reporter": null
 } satisfies PublishedSignalSeed;
