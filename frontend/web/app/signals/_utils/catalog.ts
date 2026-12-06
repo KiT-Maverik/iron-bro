@@ -159,6 +159,32 @@ export function areCatalogFiltersEqual(left: CatalogFilters, right: CatalogFilte
     return catalogSearchQuery(left, true) === catalogSearchQuery(right, true);
 }
 
+/** Compare facet selections without considering pending sort changes. */
+export function catalogFacetSelection(filters: CatalogFilters): CatalogFilters {
+    const { sortBy: _sortBy, sortOrder: _sortOrder, ...facets } = filters;
+    void _sortBy;
+    void _sortOrder;
+    return facets;
+}
+
+/** Applying Filters must preserve the currently applied (not drafted) sort. */
+export function applyCatalogFacetDraft(draft: CatalogFilters, applied: CatalogFilters): CatalogFilters {
+    return {
+        ...draft,
+        sortBy: applied.sortBy ?? DEFAULT_SORT_BY,
+        sortOrder: applied.sortOrder ?? DEFAULT_SORT_ORDER,
+    };
+}
+
+/** Applying Sort must preserve the currently applied (not drafted) facets. */
+export function applyCatalogSortDraft(draft: CatalogFilters, applied: CatalogFilters): CatalogFilters {
+    return {
+        ...applied,
+        sortBy: draft.sortBy ?? DEFAULT_SORT_BY,
+        sortOrder: draft.sortOrder ?? DEFAULT_SORT_ORDER,
+    };
+}
+
 /** Applying a cleared draft must not silently restore the server's AIE default. */
 export function appliedCatalogUrl(filters: CatalogFilters, pageSize?: CatalogPageSize, basePath = '/signals'): string {
     return basePath + '?' + catalogSearchQuery(filters, true, pageSize ? { page: 1, pageSize } : undefined);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState, useTransition, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import type { PaginationPageSize } from '@iron-bro/contracts/api';
 import { catalogFacetOptions } from '@iron-bro/contracts/api';
@@ -57,9 +57,12 @@ export function SignalSetsDirectory({
     pageSize: PaginationPageSize;
 }) {
     const router = useRouter();
+    const [isSortApplying, startSortTransition] = useTransition();
     const [selectedType, setSelectedType] = useState<SignalSetType | null>(filters.type ?? null);
     const [selectedSortBy, setSelectedSortBy] = useState<SignalSetSortBy>(filters.sortBy ?? 'weight');
     const [selectedSortOrder, setSelectedSortOrder] = useState<SignalSetSortOrder>(filters.sortOrder ?? 'desc');
+    const hasSortChanges =
+        selectedSortBy !== (filters.sortBy ?? 'weight') || selectedSortOrder !== (filters.sortOrder ?? 'desc');
     const [draft, setDraft] = useState<FacetDraft>({
         category: filters.category,
         area: filters.area,
@@ -84,8 +87,8 @@ export function SignalSetsDirectory({
     function navigate(
         type: SignalSetType | null,
         facets: FacetDraft,
-        sortBy: SignalSetSortBy = selectedSortBy,
-        sortOrder: SignalSetSortOrder = selectedSortOrder,
+        sortBy: SignalSetSortBy = filters.sortBy ?? 'weight',
+        sortOrder: SignalSetSortOrder = filters.sortOrder ?? 'desc',
     ) {
         const params = new URLSearchParams({ page: '1', pageSize: String(pageSize) });
         if (type) params.set('type', type);
@@ -183,7 +186,7 @@ export function SignalSetsDirectory({
                             disabled={!isDirty}
                             onClick={() => navigate(selectedType, draft)}
                         >
-                            Apply filters
+                            Apply
                         </button>
                         <button
                             type="button"
@@ -194,26 +197,19 @@ export function SignalSetsDirectory({
                                 navigate(selectedType, {});
                             }}
                         >
-                            Clear filters
+                            Clear
                         </button>
                     </div>
                 </SidebarCard>
                 <SortCard
                     sortBy={selectedSortBy}
                     sortOrder={selectedSortOrder}
-                    onSortByChange={(value) => {
-                        setSelectedSortBy(value);
-                        navigate(selectedType, appliedFacets, value);
-                    }}
-                    onSortOrderChange={(value) => {
-                        setSelectedSortOrder(value);
-                        navigate(selectedType, appliedFacets, selectedSortBy, value);
-                    }}
-                    hint={
-                        <p className={setStyles.sortHint}>
-                            Sets without publicly available statistics appear last, alphabetically.
-                        </p>
+                    onSortByChange={setSelectedSortBy}
+                    onSortOrderChange={setSelectedSortOrder}
+                    onApply={() =>
+                        startSortTransition(() => navigate(selectedType, appliedFacets, selectedSortBy, selectedSortOrder))
                     }
+                    applyDisabled={!hasSortChanges || isSortApplying}
                 />
             </aside>
             <div className={styles.results}>{children}</div>

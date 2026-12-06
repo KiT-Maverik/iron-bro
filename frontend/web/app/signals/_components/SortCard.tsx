@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { CatalogSortBy, CatalogSortOrder } from '@iron-bro/contracts/api';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading } from '../../_components/SidebarCard';
 import { FilterSelect } from './FilterSelect';
@@ -9,7 +8,8 @@ type Props = {
     sortOrder: CatalogSortOrder;
     onSortByChange: (value: CatalogSortBy) => void;
     onSortOrderChange: (value: CatalogSortOrder) => void;
-    hint?: ReactNode;
+    onApply: () => void;
+    applyDisabled: boolean;
 };
 
 const sortFields = [
@@ -19,7 +19,14 @@ const sortFields = [
 ] as const;
 
 /** One sorting sidebar card for Signals, Signal Sets, and an individual Signal Set. */
-export function SortCard({ sortBy, sortOrder, onSortByChange, onSortOrderChange, hint }: Props) {
+export function SortCard({
+    sortBy,
+    sortOrder,
+    onSortByChange,
+    onSortOrderChange,
+    onApply,
+    applyDisabled,
+}: Props) {
     const nextDirection = sortOrder === 'asc' ? 'desc' : 'asc';
     const directionLabel = sortOrder === 'asc' ? 'ascending' : 'descending';
     const nextDirectionLabel = nextDirection === 'asc' ? 'ascending' : 'descending';
@@ -50,7 +57,11 @@ export function SortCard({ sortBy, sortOrder, onSortByChange, onSortOrderChange,
                     </span>
                 </button>
             </div>
-            {hint}
+            <div className={styles.sortActions}>
+                <button type="button" className={styles.applyFilters} disabled={applyDisabled} onClick={onApply}>
+                    Apply
+                </button>
+            </div>
         </SidebarCard>
     );
 }

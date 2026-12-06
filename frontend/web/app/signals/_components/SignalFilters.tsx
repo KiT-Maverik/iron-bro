@@ -10,7 +10,9 @@ import type { SignalCategory } from '../_utils/categories';
 import { categoryLabel, areaLabel } from '../_utils/categoryLabel';
 import type { CatalogFilters, CatalogPageSize } from '../_utils/catalog';
 import {
-    hasClearableCatalogFilters,
+    catalogFacetSelection,
+    applyCatalogFacetDraft,
+    applyCatalogSortDraft,
     areCatalogFiltersEqual,
     updateCatalogDraftFilter,
     appliedCatalogUrl,
@@ -73,34 +75,45 @@ export function SignalFilters({
     const [draftFilters, setDraftFilters] = useState<CatalogFilters>(filters);
     const [isApplying, startApplyTransition] = useTransition();
     const [showMore, setShowMore] = useState(additionalFacets.some(([key]) => Boolean(filters[key])));
-    const hasDraftChanges = !areCatalogFiltersEqual(draftFilters, filters);
-    // A set's identity is not a clearable filter: Clear restores just that set.
-    const baseFilters: CatalogFilters = fixedSetId
-        ? { setId: fixedSetId, sortBy: 'weight', sortOrder: 'desc' }
-        : { sortBy: 'weight', sortOrder: 'desc' };
-    const canClearFilters = fixedSetId
-        ? !areCatalogFiltersEqual(draftFilters, baseFilters) || !areCatalogFiltersEqual(filters, baseFilters)
-        : hasClearableCatalogFilters(draftFilters, filters);
+    const hasFacetDraftChanges = !areCatalogFiltersEqual(catalogFacetSelection(draftFilters), catalogFacetSelection(filters));
+    const hasSortDraftChanges =
+        (draftFilters.sortBy ?? 'weight') !== (filters.sortBy ?? 'weight') ||
+        (draftFilters.sortOrder ?? 'desc') !== (filters.sortOrder ?? 'desc');
+    // The set identity is not clearable, and Clear must preserve the applied sorting.
+    const baseFacets: CatalogFilters = fixedSetId ? { setId: fixedSetId } : {};
+    const canClearFilters =
+        !areCatalogFiltersEqual(catalogFacetSelection(draftFilters), baseFacets) ||
+        !areCatalogFiltersEqual(catalogFacetSelection(filters), baseFacets);
 
     function selectFilter(key: 'category' | 'area' | 'sortBy' | 'sortOrder' | CatalogFacetKey, value: string) {
         setDraftFilters((previous) => updateCatalogDraftFilter(previous, key, value));
     }
 
     function applyFilters() {
-        if (!hasDraftChanges || isApplying) return;
+        if (!hasFacetDraftChanges || isApplying) return;
         startApplyTransition(() => {
-            const nextFilters = fixedSetId ? { ...draftFilters, setId: fixedSetId } : draftFilters;
+            const nextFilters = applyCatalogFacetDraft(
+                fixedSetId ? { ...draftFilters, setId: fixedSetId } : draftFilters,
+                filters,
+            );
             router.push(appliedCatalogUrl(nextFilters, pageSize, basePath));
         });
     }
 
     function clearFilters() {
         if (!canClearFilters || isApplying) return;
-        setDraftFilters(baseFilters);
-        // Clearing scoped filters must not drop the fixed signal-set membership.
-        if (areCatalogFiltersEqual(filters, baseFilters)) return;
+        const cleared = applyCatalogFacetDraft(baseFacets, filters);
+        setDraftFilters((previous) => applyCatalogSortDraft(previous, cleared));
+        if (areCatalogFiltersEqual(filters, cleared)) return;
         startApplyTransition(() => {
-            router.push(appliedCatalogUrl(baseFilters, pageSize, basePath));
+            router.push(appliedCatalogUrl(cleared, pageSize, basePath));
+        });
+    }
+
+    function applySort() {
+        if (!hasSortDraftChanges || isApplying) return;
+        startApplyTransition(() => {
+            router.push(appliedCatalogUrl(applyCatalogSortDraft(draftFilters, filters), pageSize, basePath));
         });
     }
 
@@ -212,15 +225,17 @@ export function SignalFilters({
                 sortOrder={draftFilters.sortOrder ?? 'desc'}
                 onSortByChange={(value) => selectFilter('sortBy', value)}
                 onSortOrderChange={(value) => selectFilter('sortOrder', value)}
+                onApply={applySort}
+                applyDisabled={!hasSortDraftChanges || isApplying}
             />
             <div className={styles.clearCard}>
                 <button
                     type="button"
                     className={styles.applyFilters}
-                    disabled={!hasDraftChanges || isApplying}
+                    disabled={!hasFacetDraftChanges || isApplying}
                     onClick={applyFilters}
                 >
-                    {isApplying ? 'Applying…' : 'Apply filters'}
+                    {isApplying ? 'Applying…' : 'Apply'}
                 </button>
                 <button
                     type="button"
@@ -228,7 +243,7 @@ export function SignalFilters({
                     disabled={!canClearFilters || isApplying}
                     onClick={clearFilters}
                 >
-                    Clear filters
+                    Clear
                 </button>
             </div>
         </aside>

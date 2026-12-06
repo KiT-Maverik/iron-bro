@@ -9,6 +9,9 @@ import {
     hasActiveCatalogFilters,
     hasClearableCatalogFilters,
     areCatalogFiltersEqual,
+    catalogFacetSelection,
+    applyCatalogFacetDraft,
+    applyCatalogSortDraft,
     updateCatalogDraftFilter,
     appliedCatalogUrl,
 } from './catalog';
@@ -260,4 +263,54 @@ test('weight DESC is the implicit catalog default, including after Clear', () =>
         sortOrder: 'desc',
     });
     assert.deepEqual(updateCatalogDraftFilter(byRating, 'sortBy', 'all'), defaultSort);
+});
+
+test('Filters Apply and Sort Apply never commit each other\'s pending edits', () => {
+    const applied = resolveCatalogFilters({
+        category: 'ARC',
+        languages: 'typescript',
+        sortBy: 'rating',
+        sortOrder: 'asc',
+    });
+    const changed = updateCatalogDraftFilter(
+        updateCatalogDraftFilter(applied, 'frameworks', 'react'),
+        'sortBy',
+        'performanceScore',
+    );
+    assert.equal(areCatalogFiltersEqual(changed, applied), false);
+    assert.equal(areCatalogFiltersEqual(catalogFacetSelection(changed), catalogFacetSelection(applied)), false);
+
+    const afterFilterApply = applyCatalogFacetDraft(changed, applied);
+    assert.deepEqual(afterFilterApply, {
+        category: 'ARC',
+        languages: 'typescript',
+        frameworks: 'react',
+        sortBy: 'rating',
+        sortOrder: 'asc',
+    });
+    assert.equal(
+        appliedCatalogUrl(afterFilterApply),
+        '/signals?category=ARC&languages=typescript&frameworks=react&sortBy=rating&sortOrder=asc',
+    );
+
+    const afterSortApply = applyCatalogSortDraft(changed, applied);
+    assert.deepEqual(afterSortApply, {
+        category: 'ARC',
+        languages: 'typescript',
+        sortBy: 'performanceScore',
+        sortOrder: 'asc',
+    });
+    assert.equal(
+        appliedCatalogUrl(afterSortApply),
+        '/signals?category=ARC&languages=typescript&sortBy=performanceScore&sortOrder=asc',
+    );
+
+    const setId = '00000000-0000-4000-8000-000000000044';
+    const scoped = { ...applied, setId };
+    const scopedSort = applyCatalogSortDraft({ ...changed, setId }, scoped);
+    assert.equal(scopedSort.setId, setId);
+    assert.equal(scopedSort.frameworks, undefined);
+    const clearedFacets = applyCatalogFacetDraft({ setId }, scoped);
+    assert.deepEqual(clearedFacets, { setId, sortBy: 'rating', sortOrder: 'asc' });
+    assert.equal(areCatalogFiltersEqual(catalogFacetSelection(clearedFacets), { setId }), true);
 });
