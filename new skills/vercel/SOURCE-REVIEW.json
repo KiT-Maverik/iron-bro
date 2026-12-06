@@ -29,6 +29,12 @@
     "existingCompanySetType": "big-tech",
     "approvedDbOperations": 0,
     "liveDatabaseQueried": false,
-    "status": "provisional-handoff"
+    "status": "local-db-curator-handoff-staged",
+    "operatorReadme": "tools/db-curator/handoffs/vercel/README.md",
+    "operatorManifest": "tools/db-curator/handoffs/vercel/manifest.json",
+    "comparisonBaseline": 78,
+    "provisionalJsonOperations": 129,
+    "approvedJsonOperations": 0,
+    "dbReviewDelegated": true
   }
 }
