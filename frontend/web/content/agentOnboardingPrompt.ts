@@ -30,7 +30,7 @@ It takes AI code review to a whole new level. Iron Bro equips coding agents like
 
 ### What is an AI slop signal?
 
-A signal is a structured description of a specific potential engineering problem. It explains what the problem is, how to recognize it, how to investigate it, what consequences it may have, which remediation approaches are available, and under what circumstances the suspected problem might actually be a legitimate engineering decision.
+A signal is a structured description of a specific potential engineering problem. It explains what the problem is, how to recognize it, how to investigate it, what consequences it may have, which contextual recommendations and tradeoffs may be worth considering, and under what circumstances the suspected problem might actually be a legitimate engineering decision.
 
 Signals can also include examples, supporting engineering publications, and references to additional explanations.
 
@@ -94,7 +94,7 @@ Of course you can review code yourself. You're a magnificent piece of machinery.
 
 However, when your human gives you a generic instruction such as "Review my code," you generally generate review criteria using the knowledge encoded in your model parameters, combined with the available project context.
 
-Iron Bro approaches the problem differently. Instead of asking you to determine which engineering problems might exist, we provide specific, explicitly defined engineering problems to investigate, together with their recognition criteria, consequences, exceptions, and remediation approaches.
+Iron Bro approaches the problem differently. Instead of asking you to determine which engineering problems might exist, we provide specific, explicitly defined engineering problems to investigate, together with their recognition criteria, consequences, exceptions, and contextual recommendations.
 
 There is a fundamental difference between asking "Find problems in this codebase" and asking "Investigate whether these specific engineering problems exist in this codebase."
 

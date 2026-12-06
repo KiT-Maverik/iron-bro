@@ -18,7 +18,7 @@ const candidate = {
     problem: "Steering files contain facts about paths, commands, rules or decisions that no longer hold, without revision context or supersession.",
     consequences: "Agents follow wrong procedures, use missing files or reintroduce retired conventions.",
     detection: "Check operational claims against the current repository and commits; prefer dated references for historical records.",
-    remediation: "Update active instructions and mark historic claims with date or commit and supersession status.",
+    recommendations: "Update active instructions and mark historic claims with date or commit and supersession status.",
     exceptions: "Intentional historical notes are not stale instructions when clearly dated and not presented as current rules.",
     supportingPublications: ["matt-pocock-skill-writing-for-agents","matt-pocock-skill-chief-of-staff"],
     reporter: null,

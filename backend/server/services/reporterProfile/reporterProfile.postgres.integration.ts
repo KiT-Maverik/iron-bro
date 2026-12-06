@@ -90,7 +90,7 @@ test('pseudonymous defaults, real-database privacy boundary and human-only ackno
             problem: 'A signal retains old public author metadata.',
             consequences: 'Identity could leak without public projection filtering.',
             detection: 'Inspect the catalog response when owner has not acknowledged.',
-            remediation: 'Redact the linked JSON snapshot until acknowledgement.',
+            recommendations: 'Redact the linked JSON snapshot until acknowledgement.',
             exceptions: 'Unlinked editorial author metadata is independent.',
             reporter: { firstName: 'Ada', lastName: 'Lovelace', linkedinId: 'ada-lovelace' },
             reporterUserId: ownerId,

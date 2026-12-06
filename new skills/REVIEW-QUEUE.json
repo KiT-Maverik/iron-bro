@@ -16,7 +16,10 @@
       "observedAt": "2026-12-06",
       "analysisSnapshotSha": null,
       "status": "queued",
-      "candidateCount": null
+      "candidateCount": null,
+      "assignedPullRequest": 162,
+      "assignedPullRequestUrl": "https://github.com/KiT-Maverik/iron-bro/pull/162",
+      "assignedBranch": "feat/skills-anthropic-candidates"
     },
     {
       "priority": 2,
@@ -28,7 +31,10 @@
       "observedAt": "2026-12-06",
       "analysisSnapshotSha": null,
       "status": "queued",
-      "candidateCount": null
+      "candidateCount": null,
+      "assignedPullRequest": 163,
+      "assignedPullRequestUrl": "https://github.com/KiT-Maverik/iron-bro/pull/163",
+      "assignedBranch": "feat/skills-openai-candidates"
     },
     {
       "priority": 3,
@@ -40,7 +46,10 @@
       "observedAt": "2026-12-06",
       "analysisSnapshotSha": null,
       "status": "queued",
-      "candidateCount": null
+      "candidateCount": null,
+      "assignedPullRequest": 164,
+      "assignedPullRequestUrl": "https://github.com/KiT-Maverik/iron-bro/pull/164",
+      "assignedBranch": "feat/skills-vercel-candidates"
     },
     {
       "priority": 4,
@@ -52,7 +61,10 @@
       "observedAt": "2026-12-06",
       "analysisSnapshotSha": null,
       "status": "queued",
-      "candidateCount": null
+      "candidateCount": null,
+      "assignedPullRequest": 165,
+      "assignedPullRequestUrl": "https://github.com/KiT-Maverik/iron-bro/pull/165",
+      "assignedBranch": "feat/skills-addy-osmani-candidates"
     },
     {
       "priority": 5,
@@ -64,7 +76,10 @@
       "observedAt": "2026-12-06",
       "analysisSnapshotSha": null,
       "status": "queued",
-      "candidateCount": null
+      "candidateCount": null,
+      "assignedPullRequest": 166,
+      "assignedPullRequestUrl": "https://github.com/KiT-Maverik/iron-bro/pull/166",
+      "assignedBranch": "feat/skills-trail-of-bits-candidates"
     },
     {
       "priority": 6,
@@ -76,7 +91,10 @@
       "observedAt": "2026-12-06",
       "analysisSnapshotSha": null,
       "status": "queued",
-      "candidateCount": null
+      "candidateCount": null,
+      "assignedPullRequest": 167,
+      "assignedPullRequestUrl": "https://github.com/KiT-Maverik/iron-bro/pull/167",
+      "assignedBranch": "feat/skills-superpowers-candidates"
     },
     {
       "priority": 7,
@@ -88,7 +106,10 @@
       "observedAt": "2026-12-06",
       "analysisSnapshotSha": null,
       "status": "queued",
-      "candidateCount": null
+      "candidateCount": null,
+      "assignedPullRequest": 168,
+      "assignedPullRequestUrl": "https://github.com/KiT-Maverik/iron-bro/pull/168",
+      "assignedBranch": "feat/skills-google-candidates"
     },
     {
       "priority": 8,
@@ -100,7 +121,10 @@
       "observedAt": "2026-12-06",
       "analysisSnapshotSha": null,
       "status": "queued",
-      "candidateCount": null
+      "candidateCount": null,
+      "assignedPullRequest": 169,
+      "assignedPullRequestUrl": "https://github.com/KiT-Maverik/iron-bro/pull/169",
+      "assignedBranch": "feat/skills-microsoft-candidates"
     },
     {
       "priority": 9,
@@ -112,7 +136,10 @@
       "observedAt": "2026-12-06",
       "analysisSnapshotSha": null,
       "status": "queued",
-      "candidateCount": null
+      "candidateCount": null,
+      "assignedPullRequest": 170,
+      "assignedPullRequestUrl": "https://github.com/KiT-Maverik/iron-bro/pull/170",
+      "assignedBranch": "feat/skills-github-copilot-candidates"
     },
     {
       "priority": 10,
@@ -124,7 +151,10 @@
       "observedAt": "2026-12-06",
       "analysisSnapshotSha": null,
       "status": "queued",
-      "candidateCount": null
+      "candidateCount": null,
+      "assignedPullRequest": 171,
+      "assignedPullRequestUrl": "https://github.com/KiT-Maverik/iron-bro/pull/171",
+      "assignedBranch": "feat/skills-cloudflare-candidates"
     },
     {
       "priority": 11,
@@ -136,7 +166,10 @@
       "observedAt": "2026-12-06",
       "analysisSnapshotSha": null,
       "status": "queued",
-      "candidateCount": null
+      "candidateCount": null,
+      "assignedPullRequest": 172,
+      "assignedPullRequestUrl": "https://github.com/KiT-Maverik/iron-bro/pull/172",
+      "assignedBranch": "feat/skills-expo-candidates"
     },
     {
       "priority": 12,
@@ -148,7 +181,10 @@
       "observedAt": "2026-12-06",
       "analysisSnapshotSha": null,
       "status": "queued",
-      "candidateCount": null
+      "candidateCount": null,
+      "assignedPullRequest": 173,
+      "assignedPullRequestUrl": "https://github.com/KiT-Maverik/iron-bro/pull/173",
+      "assignedBranch": "feat/skills-sentry-candidates"
     },
     {
       "priority": 13,
@@ -160,7 +196,10 @@
       "observedAt": "2026-12-06",
       "analysisSnapshotSha": null,
       "status": "queued",
-      "candidateCount": null
+      "candidateCount": null,
+      "assignedPullRequest": 174,
+      "assignedPullRequestUrl": "https://github.com/KiT-Maverik/iron-bro/pull/174",
+      "assignedBranch": "feat/skills-supabase-candidates"
     },
     {
       "priority": 14,
@@ -172,7 +211,10 @@
       "observedAt": "2026-12-06",
       "analysisSnapshotSha": null,
       "status": "queued",
-      "candidateCount": null
+      "candidateCount": null,
+      "assignedPullRequest": 175,
+      "assignedPullRequestUrl": "https://github.com/KiT-Maverik/iron-bro/pull/175",
+      "assignedBranch": "feat/skills-prisma-candidates"
     },
     {
       "priority": 15,
@@ -184,7 +226,10 @@
       "observedAt": "2026-12-06",
       "analysisSnapshotSha": null,
       "status": "queued",
-      "candidateCount": null
+      "candidateCount": null,
+      "assignedPullRequest": 176,
+      "assignedPullRequestUrl": "https://github.com/KiT-Maverik/iron-bro/pull/176",
+      "assignedBranch": "feat/skills-stripe-candidates"
     },
     {
       "priority": 16,
@@ -196,7 +241,10 @@
       "observedAt": "2026-12-06",
       "analysisSnapshotSha": null,
       "status": "queued",
-      "candidateCount": null
+      "candidateCount": null,
+      "assignedPullRequest": 177,
+      "assignedPullRequestUrl": "https://github.com/KiT-Maverik/iron-bro/pull/177",
+      "assignedBranch": "feat/skills-ui-ux-pro-max-candidates"
     }
   ]
 }
