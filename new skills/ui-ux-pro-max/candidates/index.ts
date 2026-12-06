@@ -11,7 +11,7 @@ import candidate8 from './form-errors-disconnected-from-invalid-fields.js';
 import candidate9 from './ime-confirmation-accidentally-submits-form.js';
 import candidate10 from './status-meaning-conveyed-by-color-alone.js';
 import candidate11 from './theme-foreground-background-contrast-failure.js';
-import candidate12 from './essential-motion-ignores-reduced-motion-setting.js';
+import candidate12 from './nonessential-motion-ignores-reduced-motion-setting.js';
 import candidate13 from './long-content-breaks-responsive-layout.js';
 import candidate14 from './persistent-bars-cover-scrollable-actions.js';
 import candidate15 from './charts-without-accessible-data-equivalent.js';

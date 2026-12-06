@@ -7,7 +7,7 @@ const candidate = {
   summary: "A slow form action provides no pending state or repeat-submission guard, allowing the same transaction to be triggered more than once.",
   source: 'ai',
   category: "RLB",
-  areas: ["frontend","mobile"],
+  areas: ["frontend","mobile","api"],
   architectureStyles: [],
   languages: [],
   frameworks: [],

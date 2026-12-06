@@ -27,7 +27,7 @@ const candidate = {
 export const provenance = {
   repository: 'nextlevelbuilder/ui-ux-pro-max-skill',
   commit: '10c940056cce709c05df020b40e7113d62b3a30e',
-  sourcePaths: [".claude/skills/ui-ux-pro-max/SKILL.md",".claude/skills/ui-ux-pro-max/references/quick-reference.md",".claude/skills/ui-styling/references/tailwind-responsive.md"],
+  sourcePaths: [".claude/skills/ui-ux-pro-max/SKILL.md",".claude/skills/ui-ux-pro-max/references/quick-reference.md"],
   status: 'awaiting-editorial-review',
 } as const;
 

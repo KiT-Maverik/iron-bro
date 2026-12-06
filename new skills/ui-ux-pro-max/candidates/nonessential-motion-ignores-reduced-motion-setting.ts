@@ -2,8 +2,8 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
 /** Candidate only; not registered for import. */
 const candidate = {
-  slug: "essential-motion-ignores-reduced-motion-setting",
-  name: "Interface Motion Ignores Reduced-Motion Preference",
+  slug: "nonessential-motion-ignores-reduced-motion-setting",
+  name: "Nonessential Interface Motion Ignores Reduced-Motion Preference",
   summary: "Nonessential parallax, autoplay motion or large transitions continue unabated despite the user's reduced-motion accessibility setting.",
   source: 'ai',
   category: "ALY",

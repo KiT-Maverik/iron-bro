@@ -19,7 +19,7 @@
 | `ime-confirmation-accidentally-submits-form` | Forms / ime-composition-enter; docs/ime-composition.md | Enter shortcut submits active composition |
 | `status-meaning-conveyed-by-color-alone` | Accessibility / color-not-only; charts | State needs non-color cue |
 | `theme-foreground-background-contrast-failure` | Accessibility / color-contrast; pro theme contrast | Measured contrast failure on composed surface |
-| `essential-motion-ignores-reduced-motion-setting` | Accessibility / reduced-motion; animation | Nonessential motion persists in reduced mode |
+| `nonessential-motion-ignores-reduced-motion-setting` | Accessibility / reduced-motion; animation | Nonessential motion persists in reduced mode |
 | `long-content-breaks-responsive-layout` | Layout / horizontal-scroll; Typography / long-token-wrapping | Unbreakable token forces overflow |
 | `persistent-bars-cover-scrollable-actions` | Layout / fixed-element-offset; native safe area | Last scroll row or touch action hidden |
 | `charts-without-accessible-data-equivalent` | Charts / data-table / screen-reader-summary | Data is visually encoded without text equivalence |
@@ -56,3 +56,16 @@ For every draft, a standalone reader can identify the affected files/flows, dist
 Suggested author-side checks in a checkout: `npm exec -- tsc --noEmit -p 'new skills/ui-ux-pro-max/tsconfig.json'` and `node 'new skills/ui-ux-pro-max/validate.mjs'`; run repository formatting/CI as applicable. Final reviewer must perform selective canonical-signal dedup and assign NEW / DUPLICATE / ENRICH / REJECT / HOLD per candidate before any import or integration.
 
 **Checks actually performed (2026-12-06):** Four connector-assisted validation batches inspected the complete text of all **24** candidate files. All passed field-presence, `satisfies PublishedSignalSeed` declaration, `source: 'ai'`, `reporter: null`, committed provenance SHA and in-scope publication-slug checks; the source registry has **24 distinct** ESM candidate imports and there are **2 unique** pinned publication URLs. The PR diff contains **32 files**, all under `new skills/ui-ux-pro-max/`. These are source-shape/provenance checks, **not** a TypeScript or Zod execution. GitHub reported no check runs at the inspected commit; a local checkout is still needed to execute the provided compiler and validator commands.
+
+## Follow-up authoring-contract audit (2026-12-06)
+
+Reviewed all 24 complete candidate records against the actual `studio/skills/writing-signal/SKILL.md` in integration PR #160, including standalone applicability, causal consequences, explicit detection evidence, false-positive exceptions, bounded remediation, title/slug precision, category/areas, facets and bibliography. The following edits address substantive inconsistencies instead of merely checking field presence:
+
+- Renamed the reduced-motion candidate slug/file and name to **nonessential** motion (the original `essential-motion` slug contradicted its scope). Updated the isolated ESM registry and this mapping.
+- Narrowed the authentication candidate to blocked paste/autofill and removed a separate cognitive-challenge mechanism.
+- Narrowed the form-error candidate to error-to-field discoverability, leaving stale error state and value retention to separate failure mechanisms.
+- Removed the incidental `ui-styling` Tailwind reference from the chip signal provenance because the main skill's specific chip rules already provide the direct evidence and no second publication was claimed.
+- Made the IME remediation event-order, default-cancellation, repeat-key, modifier and verification instructions explicit; differentiated native accessibility focus from DOM focus in the modal signal.
+- Added `api` to duplicate-submission areas because that signal explicitly requires verifying server mutation/idempotency behavior.
+
+None of these changes assigns integration decisions or claims catalog deduplication. Actual `tsc` and Zod runtime execution remain pending in a dependency-installed checkout; structural revalidation after edits is recorded separately.
