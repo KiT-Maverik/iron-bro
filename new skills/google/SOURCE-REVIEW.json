@@ -4,12 +4,23 @@
   "defaultBranch": "main",
   "observedHeadSha": "7507b18716900c8487958108079091f1fd7d86c2",
   "observedAt": "2026-12-06",
-  "analysisSnapshotSha": null,
-  "analysisDate": null,
-  "stage": "assigned-not-reviewed",
-  "skillsInspected": null,
-  "candidateCount": null,
+  "analysisSnapshotSha": "7507b18716900c8487958108079091f1fd7d86c2",
+  "analysisDate": "2026-12-06",
+  "stage": "focused-candidates-prepared-partial-source-coverage",
+  "treeEntries": 2373,
+  "skillFilesInventoried": 233,
+  "skillsInspected": 24,
+  "candidateProducingSkills": 9,
+  "contextScreenedSkills": 15,
+  "inventoryOnlySkills": 209,
+  "candidateCount": 15,
+  "publicationCount": 9,
+  "license": {
+    "repository": "Apache-2.0 (root LICENSE)",
+    "individualFileExceptions": "No additional LICENSE/NOTICE/COPYING paths in pinned tree; selected frontmatter noted; third-party linked material not reviewed"
+  },
   "editorialReview": "not-started",
   "crossSourceDeduplication": "not-started",
-  "notes": "Replace queued fields after reviewing pinned source commit. This branch is editorial staging only."
+  "coverageComplete": false,
+  "notes": "Focused extraction only. 210 SKILL.md files remain inventory-only and need body/reference review before calling the source fully covered. No candidate is accepted or imported."
 }
