@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "sourceKey": "google",
+  "repository": "google/skills",
+  "analysisSnapshotSha": "7507b18716900c8487958108079091f1fd7d86c2",
+  "reviewedAt": "2026-12-06",
+  "reviewedCandidateCount": 15,
+  "activeCandidateCount": 14,
+  "decisionCounts": {
+    "NEW": 14,
+    "DUPLICATE": 0,
+    "ENRICH": 1,
+    "REJECT": 0,
+    "HOLD": 0
+  },
+  "catalogScope": "Integrated GitHub candidates only; PostgreSQL delegated",
+  "DB_CURATOR_CHECK": [],
+  "localQueuePopulated": false,
+  "previewExecuted": false,
+  "databaseChanged": false,
+  "candidates": [
+    {
+      "candidateSlug": "agent-tool-egress-not-governed-by-authorization-policy",
+      "decision": "NEW",
+      "canonicalSignalSlug": "agent-tool-egress-not-governed-by-authorization-policy",
+      "reason": "No semantic duplicate in integrated GitHub candidate corpus; one independently testable failure mode.",
+      "sourcePublicationSlugs": [
+        "google-skills-google-cloud-solution-multi-agent-security"
+      ],
+      "proposedSetSlugs": [
+        "company-google"
+      ],
+      "operationPaths": [
+        "signals/insert/agent-tool-egress-not-governed-by-authorization-policy.json",
+        "signal_publications/insert/agent-tool-egress-not-governed-by-authorization-policy--google-skills-google-cloud-solution-multi-agent-security.json",
+        "signal_set_members/insert/agent-tool-egress-not-governed-by-authorization-policy--company-google.json"
+      ],
+      "sourceCommit": "7507b18716900c8487958108079091f1fd7d86c2"
+    },
+    {
+      "candidateSlug": "api-gateway-backend-remains-publicly-accessible",
+      "decision": "NEW",
+      "canonicalSignalSlug": "api-gateway-backend-remains-publicly-accessible",
+      "reason": "No semantic duplicate in integrated GitHub candidate corpus; one independently testable failure mode.",
+      "sourcePublicationSlugs": [
+        "google-skills-api-gateway-backend-security-and-rate-limiting"
+      ],
+      "proposedSetSlugs": [
+        "company-google"
+      ],
+      "operationPaths": [
+        "signals/insert/api-gateway-backend-remains-publicly-accessible.json",
+        "signal_publications/insert/api-gateway-backend-remains-publicly-accessible--google-skills-api-gateway-backend-security-and-rate-limiting.json",
+        "signal_set_members/insert/api-gateway-backend-remains-publicly-accessible--company-google.json"
+      ],
+      "sourceCommit": "7507b18716900c8487958108079091f1fd7d86c2"
+    },
+    {
+      "candidateSlug": "api-key-used-as-end-user-authentication",
+      "decision": "NEW",
+      "canonicalSignalSlug": "api-key-used-as-end-user-authentication",
+      "reason": "No semantic duplicate in integrated GitHub candidate corpus; one independently testable failure mode.",
+      "sourcePublicationSlugs": [
+        "google-skills-api-gateway-backend-security-and-rate-limiting"
+      ],
+      "proposedSetSlugs": [
+        "company-google"
+      ],
+      "operationPaths": [
+        "signals/insert/api-key-used-as-end-user-authentication.json",
+        "signal_publications/insert/api-key-used-as-end-user-authentication--google-skills-api-gateway-backend-security-and-rate-limiting.json",
+        "signal_set_members/insert/api-key-used-as-end-user-authentication--company-google.json"
+      ],
+      "sourceCommit": "7507b18716900c8487958108079091f1fd7d86c2"
+    },
+    {
+      "candidateSlug": "consumer-replays-non-idempotent-side-effects",
+      "decision": "NEW",
+      "canonicalSignalSlug": "consumer-replays-non-idempotent-side-effects",
+      "reason": "No semantic duplicate in integrated GitHub candidate corpus; one independently testable failure mode.",
+      "sourcePublicationSlugs": [
+        "google-skills-google-cloud-solution-event-driven-decoupling"
+      ],
+      "proposedSetSlugs": [
+        "company-google"
+      ],
+      "operationPaths": [
+        "signals/insert/consumer-replays-non-idempotent-side-effects.json",
+        "signal_publications/insert/consumer-replays-non-idempotent-side-effects--google-skills-google-cloud-solution-event-driven-decoupling.json",
+        "signal_set_members/insert/consumer-replays-non-idempotent-side-effects--company-google.json"
+      ],
+      "sourceCommit": "7507b18716900c8487958108079091f1fd7d86c2"
+    },
+    {
+      "candidateSlug": "database-write-and-event-publish-can-diverge",
+      "decision": "NEW",
+      "canonicalSignalSlug": "database-write-and-event-publish-can-diverge",
+      "reason": "No semantic duplicate in integrated GitHub candidate corpus; one independently testable failure mode.",
+      "sourcePublicationSlugs": [
+        "google-skills-google-cloud-solution-event-driven-decoupling"
+      ],
+      "proposedSetSlugs": [
+        "company-google"
+      ],
+      "operationPaths": [
+        "signals/insert/database-write-and-event-publish-can-diverge.json",
+        "signal_publications/insert/database-write-and-event-publish-can-diverge--google-skills-google-cloud-solution-event-driven-decoupling.json",
+        "signal_set_members/insert/database-write-and-event-publish-can-diverge--company-google.json"
+      ],
+      "sourceCommit": "7507b18716900c8487958108079091f1fd7d86c2"
+    },
+    {
+      "candidateSlug": "dpop-nonce-challenge-retries-with-stale-proof",
+      "decision": "NEW",
+      "canonicalSignalSlug": "dpop-nonce-challenge-retries-with-stale-proof",
+      "reason": "No semantic duplicate in integrated GitHub candidate corpus; one independently testable failure mode.",
+      "sourcePublicationSlugs": [
+        "google-skills-dpop-adoption"
+      ],
+      "proposedSetSlugs": [
+        "company-google"
+      ],
+      "operationPaths": [
+        "signals/insert/dpop-nonce-challenge-retries-with-stale-proof.json",
+        "signal_publications/insert/dpop-nonce-challenge-retries-with-stale-proof--google-skills-dpop-adoption.json",
+        "signal_set_members/insert/dpop-nonce-challenge-retries-with-stale-proof--company-google.json"
+      ],
+      "sourceCommit": "7507b18716900c8487958108079091f1fd7d86c2"
+    },
+    {
+      "candidateSlug": "dpop-private-key-exportable-in-client-code",
+      "decision": "NEW",
+      "canonicalSignalSlug": "dpop-private-key-exportable-in-client-code",
+      "reason": "No semantic duplicate in integrated GitHub candidate corpus; one independently testable failure mode.",
+      "sourcePublicationSlugs": [
+        "google-skills-dpop-adoption"
+      ],
+      "proposedSetSlugs": [
+        "company-google"
+      ],
+      "operationPaths": [
+        "signals/insert/dpop-private-key-exportable-in-client-code.json",
+        "signal_publications/insert/dpop-private-key-exportable-in-client-code--google-skills-dpop-adoption.json",
+        "signal_set_members/insert/dpop-private-key-exportable-in-client-code--company-google.json"
+      ],
+      "sourceCommit": "7507b18716900c8487958108079091f1fd7d86c2"
+    },
+    {
+      "candidateSlug": "evaluation-quality-gate-weakened-to-mask-regressions",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "ci-quality-gates-silenced-by-test-skips",
+      "reason": "Same quality gate weakening mechanism as existing CI check bypass, with additional AI-eval rubric and dataset evidence consolidated into canonical record.",
+      "sourcePublicationSlugs": [
+        "google-skills-agent-platform-eval-flywheel"
+      ],
+      "proposedSetSlugs": [
+        "company-google"
+      ],
+      "operationPaths": [
+        "signal_publications/insert/ci-quality-gates-silenced-by-test-skips--google-skills-agent-platform-eval-flywheel.json",
+        "signal_set_members/insert/ci-quality-gates-silenced-by-test-skips--company-google.json"
+      ],
+      "sourceCommit": "7507b18716900c8487958108079091f1fd7d86c2"
+    },
+    {
+      "candidateSlug": "integration-reports-success-while-steps-fail",
+      "decision": "NEW",
+      "canonicalSignalSlug": "integration-reports-success-while-steps-fail",
+      "reason": "No semantic duplicate in integrated GitHub candidate corpus; one independently testable failure mode.",
+      "sourcePublicationSlugs": [
+        "google-skills-application-integration-troubleshooting"
+      ],
+      "proposedSetSlugs": [
+        "company-google"
+      ],
+      "operationPaths": [
+        "signals/insert/integration-reports-success-while-steps-fail.json",
+        "signal_publications/insert/integration-reports-success-while-steps-fail--google-skills-application-integration-troubleshooting.json",
+        "signal_set_members/insert/integration-reports-success-while-steps-fail--company-google.json"
+      ],
+      "sourceCommit": "7507b18716900c8487958108079091f1fd7d86c2"
+    },
+    {
+      "candidateSlug": "operation-backend-path-translation-silently-changes-routing",
+      "decision": "NEW",
+      "canonicalSignalSlug": "operation-backend-path-translation-silently-changes-routing",
+      "reason": "No semantic duplicate in integrated GitHub candidate corpus; one independently testable failure mode.",
+      "sourcePublicationSlugs": [
+        "google-skills-api-gateway-openapi-spec-authoring"
+      ],
+      "proposedSetSlugs": [
+        "company-google"
+      ],
+      "operationPaths": [
+        "signals/insert/operation-backend-path-translation-silently-changes-routing.json",
+        "signal_publications/insert/operation-backend-path-translation-silently-changes-routing--google-skills-api-gateway-openapi-spec-authoring.json",
+        "signal_set_members/insert/operation-backend-path-translation-silently-changes-routing--company-google.json"
+      ],
+      "sourceCommit": "7507b18716900c8487958108079091f1fd7d86c2"
+    },
+    {
+      "candidateSlug": "operation-security-override-disables-quota-tracking",
+      "decision": "NEW",
+      "canonicalSignalSlug": "operation-security-override-disables-quota-tracking",
+      "reason": "No semantic duplicate in integrated GitHub candidate corpus; one independently testable failure mode.",
+      "sourcePublicationSlugs": [
+        "google-skills-api-gateway-backend-security-and-rate-limiting",
+        "google-skills-api-gateway-openapi-spec-authoring"
+      ],
+      "proposedSetSlugs": [
+        "company-google"
+      ],
+      "operationPaths": [
+        "signals/insert/operation-security-override-disables-quota-tracking.json",
+        "signal_publications/insert/operation-security-override-disables-quota-tracking--google-skills-api-gateway-backend-security-and-rate-limiting.json",
+        "signal_publications/insert/operation-security-override-disables-quota-tracking--google-skills-api-gateway-openapi-spec-authoring.json",
+        "signal_set_members/insert/operation-security-override-disables-quota-tracking--company-google.json"
+      ],
+      "sourceCommit": "7507b18716900c8487958108079091f1fd7d86c2"
+    },
+    {
+      "candidateSlug": "quota-metric-renamed-before-old-gateways-retire",
+      "decision": "NEW",
+      "canonicalSignalSlug": "quota-metric-renamed-before-old-gateways-retire",
+      "reason": "No semantic duplicate in integrated GitHub candidate corpus; one independently testable failure mode.",
+      "sourcePublicationSlugs": [
+        "google-skills-api-gateway-backend-security-and-rate-limiting"
+      ],
+      "proposedSetSlugs": [
+        "company-google"
+      ],
+      "operationPaths": [
+        "signals/insert/quota-metric-renamed-before-old-gateways-retire.json",
+        "signal_publications/insert/quota-metric-renamed-before-old-gateways-retire--google-skills-api-gateway-backend-security-and-rate-limiting.json",
+        "signal_set_members/insert/quota-metric-renamed-before-old-gateways-retire--company-google.json"
+      ],
+      "sourceCommit": "7507b18716900c8487958108079091f1fd7d86c2"
+    },
+    {
+      "candidateSlug": "statefulset-counted-ready-without-readiness-probes",
+      "decision": "NEW",
+      "canonicalSignalSlug": "statefulset-counted-ready-without-readiness-probes",
+      "reason": "No semantic duplicate in integrated GitHub candidate corpus; one independently testable failure mode.",
+      "sourcePublicationSlugs": [
+        "google-skills-gke-statefulset-without-probes"
+      ],
+      "proposedSetSlugs": [
+        "company-google"
+      ],
+      "operationPaths": [
+        "signals/insert/statefulset-counted-ready-without-readiness-probes.json",
+        "signal_publications/insert/statefulset-counted-ready-without-readiness-probes--google-skills-gke-statefulset-without-probes.json",
+        "signal_set_members/insert/statefulset-counted-ready-without-readiness-probes--company-google.json"
+      ],
+      "sourceCommit": "7507b18716900c8487958108079091f1fd7d86c2"
+    },
+    {
+      "candidateSlug": "statefulset-not-covered-by-effective-disruption-budget",
+      "decision": "NEW",
+      "canonicalSignalSlug": "statefulset-not-covered-by-effective-disruption-budget",
+      "reason": "No semantic duplicate in integrated GitHub candidate corpus; one independently testable failure mode.",
+      "sourcePublicationSlugs": [
+        "google-skills-gke-unprotected-statefulset"
+      ],
+      "proposedSetSlugs": [
+        "company-google"
+      ],
+      "operationPaths": [
+        "signals/insert/statefulset-not-covered-by-effective-disruption-budget.json",
+        "signal_publications/insert/statefulset-not-covered-by-effective-disruption-budget--google-skills-gke-unprotected-statefulset.json",
+        "signal_set_members/insert/statefulset-not-covered-by-effective-disruption-budget--company-google.json"
+      ],
+      "sourceCommit": "7507b18716900c8487958108079091f1fd7d86c2"
+    },
+    {
+      "candidateSlug": "transient-event-failure-is-acknowledged",
+      "decision": "NEW",
+      "canonicalSignalSlug": "transient-event-failure-is-acknowledged",
+      "reason": "No semantic duplicate in integrated GitHub candidate corpus; one independently testable failure mode.",
+      "sourcePublicationSlugs": [
+        "google-skills-google-cloud-solution-event-driven-decoupling"
+      ],
+      "proposedSetSlugs": [
+        "company-google"
+      ],
+      "operationPaths": [
+        "signals/insert/transient-event-failure-is-acknowledged.json",
+        "signal_publications/insert/transient-event-failure-is-acknowledged--google-skills-google-cloud-solution-event-driven-decoupling.json",
+        "signal_set_members/insert/transient-event-failure-is-acknowledged--company-google.json"
+      ],
+      "sourceCommit": "7507b18716900c8487958108079091f1fd7d86c2"
+    }
+  ],
+  "operationCounts": {
+    "signalsInsert": 14,
+    "publicationsInsert": 9,
+    "signalPublicationsInsert": 16,
+    "signalSetMembersInsert": 15,
+    "total": 54
+  }
+}

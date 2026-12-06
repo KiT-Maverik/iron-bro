@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "status": "SOURCE_DUPLICATES_REMOVED_DB_REVIEW_PENDING",
+  "operatorRoot": "tools/db-curator/handoffs/superpowers/",
+  "operatorManifest": "tools/db-curator/handoffs/superpowers/manifest.json",
+  "operatorInstructions": "tools/db-curator/handoffs/superpowers/README.md",
+  "provisionalOperationsRoot": "tools/db-curator/handoffs/superpowers/pending/",
+  "counts": {
+    "signals_insert": 7,
+    "publications_insert": 11,
+    "signal_publications_insert": 20,
+    "signal_set_members_insert": 0,
+    "signal_sets_insert": 0,
+    "total": 38
+  },
+  "sourceUniqueCandidates": 7,
+  "canonicalTargets": [
+    "agent-skill-changed-without-representative-execution-tests",
+    "lossy-agent-handoff",
+    "vague-agent-completion-criteria",
+    "internal-collaborator-mocking",
+    "non-independent-test-oracle",
+    "destructive-operation-uses-untrusted-target-path"
+  ],
+  "duplicateResolutions": [
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "agent-skills-deployed-without-behavioral-validation",
+      "canonicalGroup": "anthropic",
+      "canonicalSlug": "agent-skill-changed-without-representative-execution-tests",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-writing-skills"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "agent-task-handoff-omits-required-interface-contracts",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "lossy-agent-handoff",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-writing-plans",
+        "superpowers-skill-subagent-driven-development"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "agent-work-resumption-lacks-durable-task-checkpoints",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "lossy-agent-handoff",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-subagent-driven-development",
+        "superpowers-skill-executing-plans"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "implementation-plans-describe-steps-without-verifiable-results",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "vague-agent-completion-criteria",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-writing-plans"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "mocked-dependencies-hide-required-side-effects",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "internal-collaborator-mocking",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-test-driven-development"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "test-assertions-observe-mocks-instead-of-system-behavior",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "internal-collaborator-mocking",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-test-driven-development"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "test-expected-values-recomputed-from-production-logic",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "non-independent-test-oracle",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-test-driven-development"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "unsafe-fallback-path-propagates-to-mutating-command",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "destructive-operation-uses-untrusted-target-path",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-systematic-debugging"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    }
+  ],
+  "approvedOperations": 0,
+  "appliedOperations": 0,
+  "liveDatabaseQueried": false
+}

@@ -166,7 +166,7 @@ const newSignal = (slug: string) => ({
     problem: 'An identifiable engineering issue',
     consequences: 'A concrete adverse outcome',
     detection: 'Inspect a known behavior',
-    remediation: 'Use a validated corrective action',
+    recommendations: 'Use a validated corrective action',
     exceptions: 'This pattern is appropriate in context',
     supportingPublications: null,
     reporter: null,
@@ -401,7 +401,7 @@ test(
             const [laterProposal] = (
                 await client.query<{ id: string }>(
                     'INSERT INTO signal_proposals (name,summary,source,category,areas,problem,' +
-                        'consequences,detection,remediation,exceptions) VALUES (' +
+                        'consequences,detection,recommendations,exceptions) VALUES (' +
                         "'Later citing proposal','Source reuse','human','ARC','{backend}'," +
                         "'Problem','Consequence','Detection','Remediation','Exception') RETURNING id",
                 )
@@ -669,7 +669,7 @@ test(
                         problem: 'Test independent membership facets',
                         consequences: 'Incorrect filtered sets',
                         detection: 'Execute the correlated EXISTS',
-                        remediation: 'Require same-signal intersection',
+                        recommendations: 'Require same-signal intersection',
                         exceptions: 'No exception for fixture',
                         reporter: null,
                     })

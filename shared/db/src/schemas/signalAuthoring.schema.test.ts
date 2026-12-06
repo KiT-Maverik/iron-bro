@@ -42,7 +42,7 @@ describe('signal and proposal creation contracts', () => {
             problem: 'Oversized log output',
             consequences: 'Review becomes difficult',
             detection: 'Inspect CI logs',
-            remediation: 'Reduce unnecessary output',
+            recommendations: 'Reduce unnecessary output',
             exceptions: 'Verbose diagnostics while debugging',
         };
         assert.equal(SignalAuthoring_Schema.safeParse(base).success, false);

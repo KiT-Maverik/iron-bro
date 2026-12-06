@@ -18,7 +18,7 @@ const candidate = {
     problem: "Terms such as 'account', 'user' or 'session' are used across distinct concepts without disambiguation or documented context.",
     consequences: "Specifications, interfaces and reviews silently refer to different things under one name.",
     detection: "List concrete scenarios and compare identifiers, invariants and life cycles behind the shared word.",
-    remediation: "Separate distinct concepts with clear names and glossary definitions, and propagate names to relevant contracts.",
+    recommendations: "Separate distinct concepts with clear names and glossary definitions, and propagate names to relevant contracts.",
     exceptions: "Well-established contextual shorthand is fine when the boundary makes meaning unambiguous.",
     supportingPublications: ["matt-pocock-skill-domain-modeling"],
     reporter: null,

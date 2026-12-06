@@ -9,7 +9,7 @@ const candidate = {
     problem: 'An interactive Prisma transaction supplies a scoped tx client. Calling the outer prisma client, an unrelated raw database connection, or a helper that ignores tx for a related write bypasses the unit of work. A thrown error then rolls back only operations on the scoped transaction.',
     consequences: 'Partial order, payment, inventory or relationship updates can persist after the logical operation fails. Retrying may duplicate side effects or leave states that the business workflow assumed were all-or-nothing.',
     detection: 'Trace an operation with multiple dependent mutations from its entrypoint through helpers and repositories. Identify which client/connection executes each write, and test a controlled failure after an earlier mutation to see whether every dependent change rolls back. Do not flag deliberately independent writes, outbox dispatches or well-defined sagas merely because they are not in one SQL transaction.',
-    remediation: 'Pass the transaction-scoped client through participating data-access functions, or use supported nested writes/transaction APIs for the same database. Keep external side effects outside the SQL transaction and coordinate them with an outbox or compensating workflow as needed. Inject failure in integration tests and confirm atomic rollback plus safe retry behavior.',
+    recommendations: 'Pass the transaction-scoped client through participating data-access functions, or use supported nested writes/transaction APIs for the same database. Keep external side effects outside the SQL transaction and coordinate them with an outbox or compensating workflow as needed. Inject failure in integration tests and confirm atomic rollback plus safe retry behavior.',
     exceptions: 'Independent audit events or cross-service actions may have intentionally separate durability guarantees. A documented saga with compensations can be correct; require evidence that the workflow promises atomicity for the affected writes.',
     source: 'ai',
     architectureStyles: [],
@@ -31,7 +31,7 @@ export const provenance = {
         'prisma-client-api/references/transactions.md',
         'prisma-client-api/references/raw-queries.md',
     ],
-    status: 'awaiting-editorial-review',
+    status: 'integration-reviewed',
 } as const;
 
 export default candidate;

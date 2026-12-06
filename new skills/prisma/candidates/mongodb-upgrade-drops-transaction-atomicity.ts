@@ -9,7 +9,7 @@ const candidate = {
     problem: "Prisma 8's MongoDB client at the pinned source snapshot does not expose the v6 $transaction method. Multi-document operations must use MongoDB driver sessions; every transactional call must receive the same session on a replica set. Porting only the individual CRUD calls can make code run while losing the original atomicity.",
     consequences: 'If a later write fails, earlier writes may persist and violate cross-document business invariants. Retried workflows can amplify partial updates even if the schema and ordinary query tests appear correct.',
     detection: 'Inventory all v6 $transaction sites and dependent multi-document writes. Follow replacements into the Prisma 8 client and raw Mongo driver; verify startSession/withTransaction, explicit session propagation to every operation and endSession cleanup. Inject a mid-sequence failure against a replica set and compare rollback behavior before and after. Exclude workflows that never required multi-document atomicity.',
-    remediation: 'Retain v6 where the needed transaction equivalent is unavailable, or implement the supported MongoDB driver session flow using the same underlying MongoClient, passing the session through every participating call. Cover rollback, retry and session cleanup with integration tests before cutover.',
+    recommendations: 'Retain v6 where the needed transaction equivalent is unavailable, or implement the supported MongoDB driver session flow using the same underlying MongoClient, passing the session through every participating call. Cover rollback, retry and session cleanup with integration tests before cutover.',
     exceptions: 'Independent single-document atomic writes, or intentionally eventual-consistent workflows, do not require this fix. This is version- and provider-specific: confirm the installed MongoDB client API rather than generalizing the pinned snapshot to future releases.',
     source: 'ai',
     architectureStyles: [],
@@ -31,7 +31,7 @@ export const provenance = {
         'prisma-mongodb-upgrade/references/client-api-mapping.md',
         'prisma-mongodb-upgrade/references/verify-cutover-checklist.md',
     ],
-    status: 'awaiting-editorial-review',
+    status: 'integration-reviewed',
 } as const;
 
 export default candidate;

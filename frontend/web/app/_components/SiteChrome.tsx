@@ -39,9 +39,16 @@ export function SiteFooter() {
                         {footer.copyrightPrefix} {new Date().getFullYear()} {footer.copyrightName}
                     </span>
                     <span className={styles.footerTagline}>{footer.tagline}</span>
-                    <a href={footer.backToTop.href}>
-                        {footer.backToTop.label} <span aria-hidden="true">↑</span>
-                    </a>
+                    <nav className={styles.footerLinks} aria-label="Footer navigation">
+                        {footer.links.map((link) => (
+                            <a href={link.href} key={link.href}>
+                                {link.label}
+                            </a>
+                        ))}
+                        <a href={footer.backToTop.href}>
+                            {footer.backToTop.label} <span aria-hidden="true">↑</span>
+                        </a>
+                    </nav>
                 </div>
             </div>
         </footer>

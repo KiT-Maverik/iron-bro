@@ -18,7 +18,7 @@ const candidate = {
     problem: "Correct use of a function or module requires undocumented state, configuration, invariant, or environmental assumptions not expressed or validated by its interface.",
     consequences: "Misuse becomes easy; behavior fails far from the missing prerequisite and each caller must rediscover constraints.",
     detection: "Inspect callers for repeated preparatory steps, defensive comments, and undocumented setup; simulate reasonable usage consistent with the declared contract.",
-    remediation: "Make preconditions explicit in types, documentation or validation; simplify the interface so unnecessary prerequisites disappear.",
+    recommendations: "Make preconditions explicit in types, documentation or validation; simplify the interface so unnecessary prerequisites disappear.",
     exceptions: "Internal invariants invisible to callers are not an issue; a prerequisite may be documented outside a signature if that is the established public contract.",
     supportingPublications: ["matt-pocock-skill-codebase-design"],
     reporter: null,

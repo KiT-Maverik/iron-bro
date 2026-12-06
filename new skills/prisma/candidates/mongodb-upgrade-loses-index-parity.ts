@@ -9,7 +9,7 @@ const candidate = {
     problem: 'Prisma v6 MongoDB workflows use db push to maintain indexes, while the Prisma 8 contract and migration flow declare and manage indexes differently. A mechanical translation can omit uniqueness or filter-relevant indexes even when the ORM code compiles and returns expected data on small fixtures.',
     consequences: 'Missing unique indexes permit duplicate values and missing lookup indexes can degrade query latency as collections grow. A mistaken migration may also attempt to drop or recreate indexes at a dangerous point in cutover.',
     detection: 'Enumerate actual collection indexes (including unique, compound and partial definitions) before the upgrade, inspect old Prisma schema directives and the proposed Prisma 8 contract/migration plan, then compare names, key order and options. Rehearse migration on a copy with realistic documents and re-query indexes after db verify; do not flag intentional, reviewed index changes.',
-    remediation: 'Carry forward every required index/constraint in the new contract, review the generated migration and stage it against a copy, and run database verification and workload-specific query checks before switching writes. Document intentional index changes and monitor uniqueness/performance after rollout.',
+    recommendations: 'Carry forward every required index/constraint in the new contract, review the generated migration and stage it against a copy, and run database verification and workload-specific query checks before switching writes. Document intentional index changes and monitor uniqueness/performance after rollout.',
     exceptions: 'A documented index redesign with equivalent integrity and acceptable query plans is legitimate. New empty collections may have no historical indexes to preserve; prove the actual discrepancy before reporting.',
     source: 'ai',
     architectureStyles: [],
@@ -32,7 +32,7 @@ export const provenance = {
         'prisma-mongodb-upgrade/references/migrations-mapping.md',
         'prisma-mongodb-upgrade/references/verify-cutover-checklist.md',
     ],
-    status: 'awaiting-editorial-review',
+    status: 'integration-reviewed',
 } as const;
 
 export default candidate;
