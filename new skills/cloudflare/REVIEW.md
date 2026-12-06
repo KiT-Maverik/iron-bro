@@ -8,7 +8,7 @@ The 26 extracted investigation hypotheses have completed GitHub integration-corp
 | --- | --- |
 | [`unbounded-response-buffering-in-workers`](candidates/unbounded-response-buffering-in-workers.ts) | Workers runtime-patterns: body buffering can exhaust isolate memory; identify unbounded size. |
 | [`untracked-asynchronous-work-after-worker-response`](candidates/untracked-asynchronous-work-after-worker-response.ts) | Workers runtime-patterns: dropped Promises can outlive invocation without waitUntil. |
-| [`request-data-stored-in-reused-worker-module-state`](../../vercel/candidates/request-scoped-data-held-in-server-module-state.ts) | Workers runtime-patterns: isolates reused across requests, global request state crosses invocation boundary. |
+| [`request-data-stored-in-reused-worker-module-state`](../vercel/candidates/request-scoped-data-held-in-server-module-state.ts) | Workers runtime-patterns: isolates reused across requests, global request state crosses invocation boundary. |
 | [`worker-bindings-diverge-from-deployment-configuration`](candidates/worker-bindings-diverge-from-deployment-configuration.ts) | Workers configuration and Wrangler: names/types/resource IDs must match target environment. |
 | [`worker-credentials-embedded-in-source-or-public-configuration`](candidates/worker-credentials-embedded-in-source-or-public-configuration.ts) | Workers configuration and app bootstrap: private credentials must not be in committed vars or browser output. |
 | [`worker-failure-silently-bypassed-to-origin`](candidates/worker-failure-silently-bypassed-to-origin.ts) | Workers runtime-patterns: passThroughOnException bypasses Worker on failure. |
@@ -19,9 +19,9 @@ The 26 extracted investigation hypotheses have completed GitHub integration-corp
 | [`durable-object-alarm-overwritten-by-independent-job`](candidates/durable-object-alarm-overwritten-by-independent-job.ts) | Durable Objects core: one alarm per instance; later setAlarm replaces prior wakeup. |
 | [`eventually-consistent-kv-used-for-immediate-revocation`](candidates/eventually-consistent-kv-used-for-immediate-revocation.ts) | KV gotchas and patterns: stale/negative caching incompatible with instant security revocation. |
 | [`non-atomic-kv-read-modify-write`](candidates/non-atomic-kv-read-modify-write.ts) | KV gotchas and patterns: check-then-create or read-modify-write lacks atomic update. |
-| [`queue-consumer-repeats-non-idempotent-side-effects`](../../google/candidates/consumer-replays-non-idempotent-side-effects.ts) | Queues gotchas/patterns: at-least-once delivery can replay committed side effects. |
-| [`queue-consumer-acknowledges-failed-message`](../../google/candidates/transient-event-failure-is-acknowledged.ts) | Queues gotchas: per-message acknowledgement/retry semantics and catch-and-return failure. |
-| [`workflow-retry-repeats-non-idempotent-operation`](../../google/candidates/consumer-replays-non-idempotent-side-effects.ts) | Workflows gotchas/patterns: step retries can reapply an earlier committed operation. |
+| [`queue-consumer-repeats-non-idempotent-side-effects`](../google/candidates/consumer-replays-non-idempotent-side-effects.ts) | Queues gotchas/patterns: at-least-once delivery can replay committed side effects. |
+| [`queue-consumer-acknowledges-failed-message`](../google/candidates/transient-event-failure-is-acknowledged.ts) | Queues gotchas: per-message acknowledgement/retry semantics and catch-and-return failure. |
+| [`workflow-retry-repeats-non-idempotent-operation`](../google/candidates/consumer-replays-non-idempotent-side-effects.ts) | Workflows gotchas/patterns: step retries can reapply an earlier committed operation. |
 | [`hyperdrive-cached-query-used-as-fresh-authorization`](candidates/hyperdrive-cached-query-used-as-fresh-authorization.ts) | Hyperdrive gotchas/patterns: writes do not purge cached query results. |
 | [`gateway-forward-policy-targets-worker-without-middleware-entrypoint`](candidates/gateway-forward-policy-targets-worker-without-middleware-entrypoint.ts) | Gateway Workers: named GatewayMiddleware extends WorkerEntrypoint, default fetch is insufficient. |
 | [`gateway-continuation-used-to-reroute-request`](candidates/gateway-continuation-used-to-reroute-request.ts) | Gateway Workers: next() always forwards to original destination; fetch() is independent. |
