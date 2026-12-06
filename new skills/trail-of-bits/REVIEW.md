@@ -1,6 +1,6 @@
 # Trail of Bits candidate review
 
-Repository `trailofbits/skills`; source branch `main`; analyzed commit `149d7b21f4067765b82e67029730b42d228ef4b4` (2026-12-06). Root CC BY-SA 4.0; signals are independently drafted. 99 SKILL.md inventoried, 37 read, 62 not individually reviewed. Editorial status: **pending**; no catalog dedup, import or reviewer acceptance.
+Repository `trailofbits/skills`; source branch `main`; analyzed commit `149d7b21f4067765b82e67029730b42d228ef4b4` (2026-12-06). Root CC BY-SA 4.0; signals are independently drafted. 99 SKILL.md inventoried and screened; 14 candidate-producing source skills received detailed extraction review with 10 directly relevant reference files. Editorial status: **pending**; no catalog dedup, import or reviewer acceptance.
 
 ## Candidate-to-original-skill evidence
 
@@ -31,7 +31,7 @@ Repository `trailofbits/skills`; source branch `main`; analyzed commit `149d7b21
 
 ## Independence and overlap notes
 
-The CI agent findings describe four different mechanisms: privileged fork checkout, untrusted prompt ingestion, execution of model output, and public actor authorization. Each requires different detection and remediation; an open actor allowlist alone does not prove prompt injection. Crypto timing differs from compiler-removed zeroization and uncleared copies. Algorand rekeying differs from account closure; Solana CPI identity differs from PDA role authentication; TON forged token notifications differ from excess outgoing TON amounts. General recommendations from scanned source workflow skills (for example tool invocation and audit report layout) are not separately published as defects.
+The CI agent findings describe four different mechanisms: privileged fork checkout, untrusted prompt ingestion, execution of model output, and public actor authorization. Each requires different detection and remediation; an open actor allowlist alone does not prove prompt injection. Crypto timing differs from compiler-removed zeroization and uncleared copies. Algorand rekeying differs from account closure; Solana CPI identity differs from PDA role authentication; TON forged token notifications differ from excess outgoing TON amounts. General recommendations from screened source workflow skills (for example tool invocation, CVSS scoring, YARA authoring and audit report layout) are not separately published as defects. Dimensional-analysis and specification-compliance issues were screened but intentionally left for targeted editorial work rather than asserted to be security vulnerabilities here.
 
 ## Candidate self-review
 
@@ -39,4 +39,4 @@ Each record contains the scope, observable mechanism, conditional causal impact,
 
 ## Validation and open issues
 
-Authoring-time checks passed for unique candidate slugs, direct pinned SKILL.md URLs with unique publication slugs, required fields, valid category/area selections, and publication reference resolution. `npm run catalog:check-types` and runtime schema validation were **not run** because this connected GitHub workflow lacks a full repository checkout and installed dependencies. Full build/format and TypeScript checks remain required before merge. The source tree contains additional specialty security skills not individually opened; do not claim exhaustive source coverage or all possible candidates have been found. Licensing should be reviewed if any proposed independent interpretation is later adapted into source-derived text.
+Authoring-time checks passed for unique candidate slugs, direct pinned SKILL.md URLs with unique publication slugs, required fields, valid category/area selections, and publication reference resolution. `npm run catalog:check-types` and runtime schema validation were **not run** because this connected GitHub workflow lacks a full repository checkout and installed dependencies. Full build/format and TypeScript checks remain required before merge. Every SKILL.md was screened at the pinned commit, but supporting non-SKILL resources outside selected candidate areas were not exhaustively analyzed; do not claim every possible candidate has been found. Licensing should be reviewed if any proposed independent interpretation is later adapted into source-derived text.

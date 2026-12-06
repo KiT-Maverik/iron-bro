@@ -13,12 +13,13 @@
     "treeTruncated": false,
     "totalEntries": 2419,
     "skillFiles": 99,
-    "skillsInspected": 37,
-    "skillsNotIndividuallyReviewed": 62,
+    "skillsInspected": 99,
+    "skillsNotIndividuallyReviewed": 0,
     "candidateSourceSkills": 14,
     "additionalReferenceFilesOpened": 10,
     "rootLicense": "CC BY-SA 4.0",
-    "separateNamedLicenseFiles": 0
+    "separateNamedLicenseFiles": 0,
+    "skillsScreenedContextOnly": 85
   },
   "candidateCount": 22,
   "publicationCount": 14,
@@ -32,5 +33,5 @@
     "typescript": "not-run: no checked-out iron-bro workspace and dependencies in execution environment",
     "runtimeSchema": "not-run: same environment blocker"
   },
-  "notes": "Coverage list distinguishes individually read files from tree-only inventory. Cross-source and published-catalog deduplication intentionally not performed."
+  "notes": "Every one of the 99 SKILL.md files at the pinned snapshot was screened, with 14 candidate-producing sources examined more deeply alongside 10 directly related references. No source skills or snippets copied. Cross-source and published-catalog semantic deduplication intentionally not performed."
 }
