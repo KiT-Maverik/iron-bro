@@ -21,6 +21,19 @@ A source can support zero, one, or many signal candidates. Never equate a source
 3. Determine applicable copyright/licensing terms, including per-file terms and attribution requirements. Create **independent descriptions of engineering ideas**, not copied, translated, or closely paraphrased original expressive text. Default to no verbatim quotations; use a quotation only with a case-specific legal/licence justification.
 4. Record the source-to-candidate evidence mapping and citation locations outside signal prose. Don't misrepresent an author's statements as independent empirical validation.
 
+### Supplement insufficient consequences with targeted external research
+
+When the original source identifies a defensible engineering problem but does **not** explain its plausible consequences well enough for a self-contained signal, the author **may research additional external materials** before finalizing `consequences`. Do not weaken the content merely because the upstream article or skill is terse. Search deliberately for the missing causal mechanism, failure scenarios, boundaries of applicability, credible examples, or evidence of impact.
+
+1. Start with the original source's actual claims. Formulate **what is still unknown** about the consequences of leaving the problem unresolved. Use targeted searches, authoritative technical documentation, standards, reliable primary research and high-quality engineering explanations where available. Broader browsing is permitted, not mandatory.
+2. **Verify** that a supplemental source addresses the **same underlying engineering mechanism** rather than a superficially related issue. Cross-check important or contested claims. Do not transfer a source's numbers, incident outcomes or certainty to unrelated projects. When support is weak, state the risk as conditional or leave an unsupported consequence out.
+3. Enrich `consequences` with original, self-contained text explaining **what could go wrong if the issue remains unresolved, why, and in what context**. Use examples as clarification, not copied original prose. Avoid speculative chains, invented measurements, exaggerated severity, minimum paragraph lengths and padding.
+4. **Keep research notes separate from the signal's curated bibliography.** Record a brief list of consulted URLs and what they clarified in source-scoped provenance/research notes if useful for auditability. This is **not** an instruction to create one `PublicationSeed` or `supportingPublications` entry per opened page.
+5. Include in `supportingPublications` only **material sources**: the original source(s) genuinely underlying the signal and any additional article/book/standard that directly and meaningfully supports a distinct, important claim retained in the published signal. Reuse a canonical publication slug where one exists. A supplementary source relied on for a non-obvious factual or empirical claim should be traceable through a supporting publication (or remain in explicit unresolved review notes until verified); do not omit important evidence merely to reduce the count. Sources consulted only to orient the writer, confirm commonplace background, or repeat already supported claims need **not** be promoted into `supportingPublications`.
+6. **No citation quotas:** reading twenty relevant articles does not mean citing twenty publications. A few strong, nonredundant sources may suffice; sometimes a single original publication is enough. Conversely, retain multiple citations when each adds essential independent support. Count sources by their evidentiary contribution, not by pages visited.
+
+Additional research **does not change who authored the original source**, the original repository's reviewed SHA, or its verified corporate/Legends attribution. Do not automatically assign company-set membership based on supplemental background reading.
+
 ## 2. Create a typed publication record for an article or online skill
 
 Inspect the **current schema** rather than assuming all fields exist:
@@ -53,6 +66,8 @@ export const sourcePublications = [
 Adjust relative paths to the actual file. Validate with `PublicationSeed_Schema`; typechecking alone is not a full runtime validation. A `supportingPublications` field on a published signal holds **publication slugs**, not inline article metadata. If the article already exists as a canonical publication, **reuse that slug** rather than create another seed with the same `(type, URL)`. Draft records belong in a source-scoped `publications.ts` until editorial integration.
 
 A live article may change without notice: keep the accessed/reviewed date, source section/heading and, when defensibly obtainable, exact version or content digest **in separate source-review metadata**, not unsupported `PublicationSeed` fields. Do not mislabel access date as publication year.
+
+**Publication selection rule:** source processing may consult far more material than the final bibliography contains. Create typed publication seeds for sources actually selected as direct support for a candidate, not automatically for every background search result. Keep optional research logs outside the published signal. Do not drop a source that is necessary to substantiate a distinctive factual claim.
 
 ## 3. Books, chapters and standards
 
