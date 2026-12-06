@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, lt, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, lt, sql } from 'drizzle-orm';
 import { createHash, randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import {
@@ -39,6 +39,8 @@ import {
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type FrozenInput = Omit<McpSignalQuery, 'cursor'> & {
+    /** Optional exact caller-ordered catalog selection, distinct from scalar signalId. */
+    signalIds?: string[];
     idempotencyKey: string;
     batchSize?: number;
     selectionLimit?: number;
@@ -80,6 +82,15 @@ function parseSelectionLimit(value: unknown): number | null {
     return result.data;
 }
 
+/** Normalize explicit IDs once, before hashing or SQL; preserve first-occurrence order. */
+function normalizeExplicitSignalIds(value: unknown): string[] | undefined {
+    if (value === undefined) return undefined;
+    const result = z.array(z.uuid()).min(1).max(20000).safeParse(value);
+    if (!result.success)
+        throw new McpHttpError(400, 'INVALID_FILTERS', 'signalIds must contain 1–20000 valid catalog UUIDs');
+    return [...new Set(result.data.map((id) => id.toLowerCase()))];
+}
+
 /**
  * Build an immutable ordered selection under one REPEATABLE READ MVCC snapshot.
  * There is deliberately NO signal delivery, check, or served-statistic write here:
@@ -95,22 +106,39 @@ export async function createFrozenReviewSelection(
     const batchSize = parseBatchSize(input.batchSize);
     const selectionLimit = parseSelectionLimit(input.selectionLimit);
     const parallelAgents = parseParallelAgents(input.parallelAgents);
+    const explicitSignalIds = normalizeExplicitSignalIds(input.signalIds);
     const {
         batchSize: _batchSize,
         selectionLimit: _selectionLimit,
         parallelAgents: _agents,
         idempotencyKey: _key,
+        signalIds: _signalIds,
         sampling,
         ...raw
     } = input;
+    if (raw.signalId !== undefined && explicitSignalIds !== undefined)
+        throw new McpHttpError(400, 'INVALID_FILTERS', 'Choose signalId or signalIds, never both');
+    if (explicitSignalIds && sampling)
+        throw new McpHttpError(400, 'INVALID_FILTERS', 'Exact signalIds cannot be combined with sampling');
+    if (explicitSignalIds && selectionLimit !== null && selectionLimit < explicitSignalIds.length)
+        throw new McpHttpError(400, 'INVALID_SELECTION_LIMIT', 'selectionLimit cannot truncate explicit signalIds');
+    // Keep historical scalar fingerprints byte-for-byte stable. Only new list
+    // intents include signalIds; deduplicated lists replay under the same key.
     const fingerprint = issuanceFingerprint({
-        queryIntent: { ...raw, batchSize, selectionLimit, sampling, ...(parallelAgents > 1 ? { parallelAgents } : {}) },
+        queryIntent: {
+            ...raw,
+            ...(explicitSignalIds ? { signalIds: explicitSignalIds } : {}),
+            batchSize,
+            selectionLimit,
+            sampling,
+            ...(parallelAgents > 1 ? { parallelAgents } : {}),
+        },
         reviewSessionId: 'new',
         isPremium,
     });
     if ('cursor' in raw) throw new McpHttpError(400, 'INVALID_CURSOR', 'Frozen selections do not accept a cursor');
-    if (!raw.signalId && !raw.category && !raw.area && !raw.setId && !raw.reviewProfileId)
-        throw new McpHttpError(400, 'FILTER_REQUIRED', 'Specify a category, area, set, signal, or Review Profile');
+    if (!explicitSignalIds && !raw.signalId && !raw.category && !raw.area && !raw.setId && !raw.reviewProfileId)
+        throw new McpHttpError(400, 'FILTER_REQUIRED', 'Specify a category, area, set, signal, signalIds, or Review Profile');
     if (sampling && !isPremium)
         throw new McpHttpError(
             403,
@@ -208,6 +236,7 @@ export async function createFrozenReviewSelection(
                         (value) => Array.isArray(value) && value.length > 0,
                     );
                 if (
+                    !explicitSignalIds &&
                     !effective.signalId &&
                     !effective.category &&
                     !effective.area &&
@@ -246,57 +275,80 @@ export async function createFrozenReviewSelection(
                     ...buildSignalPredicates(effective, privateSet ? effective.setId! : null),
                     ...buildThresholdPredicates(thresholds?.rules ?? []),
                 ];
-                // Sorting once establishes immutable positions even if future catalog order changes.
-                const candidates = await tx
-                    .select({
-                        id: Signals_Table.id,
-                        category: Signals_Table.category,
-                        areas: Signals_Table.areas,
-                    })
-                    .from(Signals_Table)
-                    .where(and(...predicates))
-                    .orderBy(asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id));
-                if (candidates.length > 20000)
-                    throw new McpHttpError(413, 'SELECTION_TOO_LARGE', 'Narrow the review to at most 20000 signals');
-                if (!candidates.length)
-                    throw new McpHttpError(404, 'NO_SIGNALS', 'No eligible signals for this review');
-
-                let orderedIds = candidates.map((candidate) => candidate.id);
+                let orderedIds: string[];
                 let provenance: ReturnType<typeof sampleSignals> | undefined;
-                if (sampling) {
-                    const history = await tx
-                        .select({
-                            signalId: ReviewChecks_Table.signalId,
-                            checkStatus: ReviewChecks_Table.checkStatus,
-                            finding: ReviewChecks_Table.finding,
-                            userVerdict: ReviewChecks_Table.userVerdict,
-                            checkedAt: ReviewChecks_Table.checkedAt,
-                        })
-                        .from(ReviewChecks_Table)
-                        .innerJoin(
-                            SignalDeliveries_Table,
-                            eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id),
-                        )
-                        .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
-                        .where(
-                            and(
-                                eq(SignalDeliveries_Table.userId, userId),
-                                ...(savedProfile ? [eq(SignalDeliveries_Table.reviewProfileId, savedProfile.id)] : []),
-                                ...predicates,
-                            ),
+                if (explicitSignalIds) {
+                    // Validate ALL IDs under the same owner/policy/MVCC snapshot.
+                    // Fixed-size parameterized chunks bound SQL size and avoid the
+                    // PostgreSQL parameter limit, including for 20k-ID requests.
+                    const eligibleIds = new Set<string>();
+                    for (let offset = 0; offset < explicitSignalIds.length; offset += 500) {
+                        const chunk = explicitSignalIds.slice(offset, offset + 500);
+                        const matches = await tx
+                            .select({ id: Signals_Table.id })
+                            .from(Signals_Table)
+                            .where(and(...predicates, inArray(Signals_Table.id, chunk)));
+                        for (const match of matches) eligibleIds.add(match.id);
+                    }
+                    if (eligibleIds.size !== explicitSignalIds.length)
+                        throw new McpHttpError(
+                            400,
+                            'SIGNALS_NOT_ELIGIBLE',
+                            'One or more selected signals are unavailable or incompatible with review filters',
                         );
-                    provenance = sampleSignals(
-                        candidates,
-                        history,
-                        sampling.mode ?? config?.defaultMode ?? 'random',
-                        candidates.length,
-                        sampling.seed ?? randomBytes(16).toString('hex'),
-                        new Set(),
-                        Boolean(effective.category),
-                    );
-                    orderedIds = provenance.ids;
+                    orderedIds = explicitSignalIds;
+                } else {
+                    // Generic discovery preserves its original category/index order.
+                    const candidates = await tx
+                        .select({
+                            id: Signals_Table.id,
+                            category: Signals_Table.category,
+                            areas: Signals_Table.areas,
+                        })
+                        .from(Signals_Table)
+                        .where(and(...predicates))
+                        .orderBy(asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id));
+                    if (candidates.length > 20000)
+                        throw new McpHttpError(413, 'SELECTION_TOO_LARGE', 'Narrow the review to at most 20000 signals');
+                    if (!candidates.length)
+                        throw new McpHttpError(404, 'NO_SIGNALS', 'No eligible signals for this review');
+
+                    orderedIds = candidates.map((candidate) => candidate.id);
+                    if (sampling) {
+                        const history = await tx
+                            .select({
+                                signalId: ReviewChecks_Table.signalId,
+                                checkStatus: ReviewChecks_Table.checkStatus,
+                                finding: ReviewChecks_Table.finding,
+                                userVerdict: ReviewChecks_Table.userVerdict,
+                                checkedAt: ReviewChecks_Table.checkedAt,
+                            })
+                            .from(ReviewChecks_Table)
+                            .innerJoin(
+                                SignalDeliveries_Table,
+                                eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id),
+                            )
+                            .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
+                            .where(
+                                and(
+                                    eq(SignalDeliveries_Table.userId, userId),
+                                    ...(savedProfile ? [eq(SignalDeliveries_Table.reviewProfileId, savedProfile.id)] : []),
+                                    ...predicates,
+                                ),
+                            );
+                        provenance = sampleSignals(
+                            candidates,
+                            history,
+                            sampling.mode ?? config?.defaultMode ?? 'random',
+                            candidates.length,
+                            sampling.seed ?? randomBytes(16).toString('hex'),
+                            new Set(),
+                            Boolean(effective.category),
+                        );
+                        orderedIds = provenance.ids;
+                    }
+                    if (selectionLimit !== null) orderedIds = orderedIds.slice(0, selectionLimit);
                 }
-                if (selectionLimit !== null) orderedIds = orderedIds.slice(0, selectionLimit);
                 if (parallelAgents > orderedIds.length)
                     throw new McpHttpError(400, 'ASSIGNMENT_OVERSUBSCRIBED', 'More assignments than frozen signals');
                 const token = isPremium ? null : randomBytes(32).toString('hex');

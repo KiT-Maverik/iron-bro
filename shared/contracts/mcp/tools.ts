@@ -61,7 +61,7 @@ import {
  */
 export const IRON_BRO_MCP_INSTRUCTIONS = [
     'Iron Bro supplies contextual engineering review signals, not automatic verdicts; beware false positives. Investigate the code and exceptions; never fabricate findings, owner verdicts or fixes.',
-    'Use get_sets for curated discovery and start_review to freeze an exact signal, category/area, set, profile, architecture, technology context and optional sampling. batchSize MUST be exactly 10, 20, 30, 40 or 50; selectionLimit caps the whole frozen selection, not one batch.',
+    'Use get_sets for discovery and start_review to freeze a single signalId, an exact caller-ordered signalIds[] list, a set, category/area, profile or technology selection. Never combine signalIds with signalId or sampling. All explicit IDs must match every supplied filter; duplicates are removed without changing first-occurrence order. batchSize MUST be exactly 10, 20, 30, 40 or 50; selectionLimit caps the whole frozen selection, not one batch.',
     'Sequential start_review returns the first real delivery. Distributed start_review with parallelAgents 2–64 gives assignment handles and copyable commands but issues NO signals; each agent calls next_batch with its own agentAssignmentId for first delivery. Assignment IDs are not bearer secrets.',
     'Report issued checks with their original requestId, real check outcomes and independent signalFeedback plus all six projectContext facets. Ask the human for informed disclosure consent. Do not send source code, secrets, project identities, private paths or personally identifying data; never assume a generated-model identity.',
     'Ordinary withheld in ANY required projectContext or check field triggers WITHHELD_WARNING on first deliberate report intent. Explain 24-hour Ainakin Slopwalker consequences and ask the owner whether to proceed. A second distinct idempotencyKey with unchanged warned scope is deliberate; the SAME key on transport retry replays the warning, NEVER consent.',
@@ -133,7 +133,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'start_review',
         title: 'Start an Iron Bro review',
         description:
-            'Freeze an owner-scoped selection once. Input: exact signalId, setId, category/area, profile, architecture/technology and optional sampling. Strict batchSize 10|20|30|40|50 (default 10); selectionLimit caps total signals. parallelAgents default 1 returns first sequential delivery with requestId; 2–64 distributed returns assignment IDs and commands ONLY, with NO initial signals. New idempotencyKey for each deliberate start; reuse identical key+input on transport retry.',
+            'Freeze one owner-scoped selection: signalIds:[UUID,...] selects 1–20000 exact published signals in caller order (deduplicated), or use legacy signalId:UUID for one signal; never combine both. All requested IDs must satisfy any supplied category/area/set/profile/technology/threshold filters or the whole start fails. signalIds cannot be sampled or silently truncated by selectionLimit. Alternatively select by set/category/area/profile and optionally sample. Strict batchSize 10|20|30|40|50 (default 10) even for a singleton. parallelAgents default 1 issues the first delivery; 2–64 returns assignments ONLY. Reuse identical idempotencyKey and canonical input on transport retry.',
         inputSchema: StartReview_Input_Schema,
         outputSchema: StartReview_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },

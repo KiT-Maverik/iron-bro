@@ -183,6 +183,128 @@ after(async () => {
     }
 });
 
+test('explicit signalIds freeze caller order, deduplicate, and permit a singleton without a set', async () => {
+    const [a, b, c] = ids.signals;
+    const result = await newSelection(owner, {
+        setId: undefined,
+        signalIds: [c, a, c, b],
+        batchSize: 10,
+    });
+    assert.equal(result.selectionCount, 3);
+    const frozen = await listFrozenReviewSelection(result.reviewSessionId, owner);
+    assert.deepEqual(frozen.map((row) => row.signalId), [c, a, b]);
+    assert.deepEqual(frozen.map((row) => row.position), [0, 1, 2]);
+    const receipt = await issueFrozenReviewBatch(result.reviewSessionId, owner, randomUUID());
+    assert.deepEqual(receipt.signalIds, [c, a, b]);
+    await reportBatch(receipt, owner);
+
+    const singleton = await newSelection(owner, { setId: undefined, signalIds: [a], batchSize: 10 });
+    assert.equal(singleton.selectionCount, 1);
+    const only = await issueFrozenReviewBatch(singleton.reviewSessionId, owner, randomUUID());
+    assert.deepEqual(only.signalIds, [a]);
+    assert.equal(only.hasMore, false);
+    await reportBatch(only, owner);
+});
+
+test('explicit 11 and 51 signal lists retain order across real report-gated batches', async () => {
+    for (const [size, batchSize, expected] of [
+        [11, 10, [10, 1]],
+        [51, 20, [20, 20, 11]],
+    ] as const) {
+        const selected = [...ids.signals.slice(0, size)].reverse();
+        const result = await newSelection(owner, { setId: undefined, signalIds: selected, batchSize });
+        const issued: string[] = [];
+        for (const length of expected) {
+            const receipt = await issueFrozenReviewBatch(result.reviewSessionId, owner, randomUUID());
+            assert.equal(receipt.signalIds.length, length);
+            issued.push(...receipt.signalIds);
+            await reportBatch(receipt, owner);
+        }
+        assert.deepEqual(issued, selected);
+        await assert.rejects(issueFrozenReviewBatch(result.reviewSessionId, owner, randomUUID()), isCode('REVIEW_COMPLETED'));
+    }
+});
+
+test('explicit selection rejects any missing or filter-mismatched member without side effects', async () => {
+    for (const input of [
+        { signalIds: [ids.signals[0], randomUUID()] },
+        { signalIds: [ids.signals[0], ids.signals[1]], area: 'frontend' },
+        { signalIds: [ids.signals[0]], setId: emptySet },
+    ]) {
+        const key = randomUUID();
+        await assert.rejects(
+            newSelection(owner, { setId: undefined, ...input, idempotencyKey: key }),
+            isCode('SIGNALS_NOT_ELIGIBLE'),
+        );
+        const sessions = await db
+            .select({ id: ReviewSessions_Table.id })
+            .from(ReviewSessions_Table)
+            .where(and(eq(ReviewSessions_Table.userId, owner), eq(ReviewSessions_Table.creationKey, key)));
+        assert.equal(sessions.length, 0);
+        const deliveries = await db
+            .select({ id: SignalDeliveries_Table.id })
+            .from(SignalDeliveries_Table)
+            .where(eq(SignalDeliveries_Table.idempotencyKey, key));
+        assert.equal(deliveries.length, 0);
+    }
+});
+
+test('explicit list disallows sampling, scalar coexistence and silent selectionLimit truncation', async () => {
+    const pairs = [
+        [{ signalIds: [ids.signals[0]], signalId: ids.signals[1] }, 'INVALID_FILTERS'],
+        [{ signalIds: [ids.signals[0]], sampling: { mode: 'random' } }, 'INVALID_FILTERS'],
+        [{ signalIds: [ids.signals[0], ids.signals[1]], selectionLimit: 1 }, 'INVALID_SELECTION_LIMIT'],
+        [{ signalIds: [] }, 'INVALID_FILTERS'],
+        [{ signalIds: [randomUUID(), 'invalid'] }, 'INVALID_FILTERS'],
+    ] as const;
+    for (const [options, code] of pairs)
+        await assert.rejects(newSelection(owner, { setId: undefined, ...options }), isCode(code));
+});
+
+test('explicit idempotency uses canonical first-occurrence order without changing scalar replay', async () => {
+    await retireFixture(owner);
+    const [a, b] = ids.signals;
+    const key = randomUUID();
+    const first = await createFrozenReviewSelection({ signalIds: [a, b, a], idempotencyKey: key }, owner, true);
+    const replay = await createFrozenReviewSelection({ signalIds: [a, b], idempotencyKey: key }, owner, true);
+    assert.equal(replay.reviewSessionId, first.reviewSessionId);
+    await assert.rejects(
+        createFrozenReviewSelection({ signalIds: [b, a], idempotencyKey: key }, owner, true),
+        isCode('IDEMPOTENCY_KEY_REUSED'),
+    );
+    await assert.rejects(
+        createFrozenReviewSelection({ signalIds: [a, b], area: 'backend', idempotencyKey: key }, owner, true),
+        isCode('IDEMPOTENCY_KEY_REUSED'),
+    );
+    const snapshot = await listFrozenReviewSelection(first.reviewSessionId, owner);
+    assert.deepEqual(snapshot.map((item) => item.signalId), [a, b]);
+    const scalarKey = randomUUID();
+    await retireFixture(owner);
+    const scalar = await createFrozenReviewSelection({ signalId: a, idempotencyKey: scalarKey }, owner, true);
+    const scalarReplay = await createFrozenReviewSelection({ signalId: a, idempotencyKey: scalarKey }, owner, true);
+    assert.equal(scalarReplay.reviewSessionId, scalar.reviewSessionId);
+});
+
+test('distributed explicit selection partitions exactly the caller ordered unique population', async () => {
+    const selected = [...ids.signals.slice(0, 12)].reverse();
+    const result = await newSelection(owner, { setId: undefined, signalIds: selected, parallelAgents: 3 });
+    assert.equal(result.selectionCount, 12);
+    assert.equal(result.assignments?.length, 3);
+    const deliveriesBefore = await db
+        .select({ id: SignalDeliveries_Table.id })
+        .from(SignalDeliveries_Table)
+        .where(eq(SignalDeliveries_Table.reviewSessionId, result.reviewSessionId));
+    assert.equal(deliveriesBefore.length, 0, 'distributed creation issues zero checks');
+    const assigned: string[] = [];
+    for (const assignment of result.assignments ?? []) {
+        const batch = await issueFrozenReviewBatch(
+            result.reviewSessionId, owner, randomUUID(), assignment.agentAssignmentId,
+        );
+        assigned.push(...batch.signalIds);
+    }
+    assert.deepEqual(assigned, selected);
+});
+
 test('empty selection fails closed without creating an open session or delivery', async () => {
     const key = randomUUID();
     await assert.rejects(newSelection(owner, { idempotencyKey: key, setId: emptySet }), isCode('NO_SIGNALS'));
