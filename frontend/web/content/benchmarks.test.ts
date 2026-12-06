@@ -10,7 +10,7 @@ import {
 } from './benchmarks.content';
 
 test('benchmark routes and classification codes are unique', () => {
-    assert.equal(benchmarks.length, 9);
+    assert.equal(benchmarks.length, 12);
     assert.equal(new Set(benchmarks.map((benchmark) => benchmark.slug)).size, benchmarks.length);
     assert.equal(new Set(benchmarks.map((benchmark) => benchmark.code)).size, benchmarks.length);
     for (const benchmark of benchmarks) {
@@ -20,6 +20,29 @@ test('benchmark routes and classification codes are unique', () => {
         assert.ok(benchmark.question.endsWith('?'));
     }
     assert.equal(findBenchmark('unknown'), undefined);
+    assert.deepEqual(
+        benchmarks.map(({ name, code }) => [name, code]),
+        [
+            ['Builds', 'IBB'],
+            ['Hunts', 'IBH'],
+            ['Fixes', 'IBF'],
+            ['Protects', 'IBP'],
+            ['Squeezes', 'IBS'],
+            ['Derps', 'IBD'],
+            ['Wrangles', 'IBW'],
+            ['Evolves', 'IBE'],
+            ['Vibes', 'IBV'],
+            ['Roasts', 'IBR'],
+            ['Yeets', 'IBY'],
+            ['Grills', 'IBG'],
+        ],
+    );
+    for (const benchmark of benchmarks) {
+        assert.equal(benchmark.details.length, 2, benchmark.name);
+        assert.ok(benchmark.description.length >= 60, benchmark.name);
+        assert.ok(benchmark.details.every((detail) => detail.length >= 60), benchmark.name);
+        assert.ok(!benchmark.description.endsWith('..'), benchmark.name);
+    }
 });
 
 test('all benchmark types cover all twelve areas with unique report codes', () => {
@@ -27,10 +50,12 @@ test('all benchmark types cover all twelve areas with unique report codes', () =
     assert.equal(areas.length, 12);
     for (const area of areas) assert.match(area, /^[A-Z]{2}$/);
     const codes = benchmarks.flatMap((benchmark) => areas.map((area) => benchmarkReportCode(benchmark, area)));
-    assert.equal(codes.length, 108);
+    assert.equal(codes.length, 144);
     assert.equal(new Set(codes).size, codes.length);
     assert.ok(codes.includes('IBB-FE'));
-    assert.ok(codes.includes('IBL-AI'));
+    assert.ok(codes.includes('IBD-AI'));
+    assert.ok(codes.includes('IBG-QA'));
+    assert.ok(codes.includes('IBY-FE'));
 });
 
 test('all upcoming benchmark reports resolve to an individual detail URL without publishing fake results', () => {
@@ -51,5 +76,31 @@ test('all upcoming benchmark reports resolve to an individual detail URL without
         assert.equal(resolveBenchmarkReport(benchmark, 'UNKNOWN'), undefined);
         assert.equal(resolveBenchmarkReport(benchmark, 'IBB-NO'), undefined);
         assert.equal(resolveBenchmarkReport(benchmark, '../IBB-FE'), undefined);
+    }
+});
+
+test('old bookmarked report codes resolve to new unique canonical codes', () => {
+    const legacy = [
+        ['shield', 'IBS', 'IBP'],
+        ['greed', 'IBG', 'IBS'],
+        ['slop', 'IBL', 'IBD'],
+        ['pack', 'IBP', 'IBW'],
+        ['refactor', 'IBR', 'IBE'],
+    ] as const;
+
+    for (const [slug, oldPrefix, newPrefix] of legacy) {
+        const benchmark = findBenchmark(slug);
+        assert.ok(benchmark);
+        assert.equal(benchmark.legacyCode, oldPrefix);
+        assert.equal(benchmark.code, newPrefix);
+        for (const area of Object.keys(benchmarkAreas)) {
+            const oldId = `${oldPrefix}-${area}`;
+            const resolved = resolveBenchmarkReport(benchmark, oldId);
+            assert.ok(resolved);
+            assert.equal(resolved.published, false);
+            assert.equal(resolved.code, `${newPrefix}-${area}`);
+            assert.equal(resolved.id, resolved.code);
+            assert.equal(benchmarkReportHref(benchmark, resolved.code), `/benchmarks/${slug}/${newPrefix}-${area}`);
+        }
     }
 });
