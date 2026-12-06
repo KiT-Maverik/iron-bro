@@ -106,11 +106,13 @@ test('agent homepage discovers both public signal endpoints without inventing a 
     assert.deepEqual(response.agentNative.publicCatalogApi, catalog);
 });
 
-
 test('Use Cases introduction describes the everyday applications and both access groups', () => {
     assert.equal(useCasesContent.intro.length, 2);
     const [overview, access] = useCasesContent.intro;
-    assert.equal(overview, 'Describe the full range of creative ways to use Iron Bro that can transform your day-to-day engineering routine.');
+    assert.equal(
+        overview,
+        'Describe the full range of creative ways to use Iron Bro that can transform your day-to-day engineering routine.',
+    );
     assert.match(overview, /day-to-day engineering routine/);
     assert.match(access, /Ainakin Slopwalker covers use cases available to everyone/);
     assert.match(access, /The High Ground adds advanced use cases/);
