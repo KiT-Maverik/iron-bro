@@ -24,7 +24,7 @@ import {
     ReviewCiResults_Output_Schema,
 } from '@iron-bro/contracts/api';
 import { GetReviewProfiles_Output_Schema, GetPrivateSets_Output_Schema } from '@iron-bro/contracts/mcp';
-import { deliverReviewSignals } from './mcp.service.js';
+import { deliverReviewSignals } from './legacyIssuance.test.js';
 import { issueReviewCiToken } from './ciReviewToken.service.js';
 import { issueWebLoginCode } from '../webReviewAuth.service.js';
 import {
