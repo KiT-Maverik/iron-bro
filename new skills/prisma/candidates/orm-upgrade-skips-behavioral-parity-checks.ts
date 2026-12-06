@@ -4,7 +4,7 @@ const candidate = {
     slug: 'orm-upgrade-skips-behavioral-parity-checks',
     name: 'ORM Major Upgrade Ships Without Query Behavior Parity Checks',
     summary: 'A major Prisma ORM upgrade is judged complete because it typechecks even though queries, runtime values or untyped templates have not been compared against pre-upgrade behavior.',
-    category: 'CRS',
+    category: 'TST',
     areas: ['backend', 'database', 'tests'],
     problem: 'Major ORM migrations can change query result shape, timestamps, enum representation, collection names and transaction semantics. Generated TypeScript may compile while JavaScript templates or runtime-only paths continue assuming the old shapes; passing a brand-new self-authored smoke test does not establish the existing behavior was preserved.',
     consequences: 'Users may see missing values or incorrect sorting, dates and aggregates, and writes may differ from prior behavior. Production-only failures are more likely when untyped templates, timezone settings or representative data are absent from validation.',

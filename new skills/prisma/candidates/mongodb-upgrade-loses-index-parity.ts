@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
     slug: 'mongodb-upgrade-loses-index-parity',
     name: 'MongoDB Upgrade Contract Omits Existing Indexes or Constraints',
-    summary: 'A MongoDB Prisma upgrade changes the schema contract or migration approach without checking that existing unique and lookup indexes retain equivalent definitions.',
+    summary: 'A MongoDB ORM upgrade omits existing unique or query-critical indexes from its new contract or migration plan without a reviewed equivalent, changing database integrity or query performance.',
     category: 'RLB',
     areas: ['database'],
     problem: 'Prisma v6 MongoDB workflows use db push to maintain indexes, while the Prisma 8 contract and migration flow declare and manage indexes differently. A mechanical translation can omit uniqueness or filter-relevant indexes even when the ORM code compiles and returns expected data on small fixtures.',
