@@ -12,4 +12,5 @@ Pinned source: [anthropics/skills @ c82f95bc9d46711013adb11f692bcd915f559ce0](ht
 
 Nothing here imports into the database or assigns a DB ID.
 - `SOURCE-ATTRIBUTION.json` — verified official-source attribution and candidate company memberships.
-- `curator-handoff/manifest.json` — 18 HOLD decisions and dedup blockers; no speculative pending inserts.
+- `curator-handoff/manifest.json` — 18 HOLD decisions, suspected matches, and pointers to provisional MCP JSON handoff.
+- `tools/db-curator/handoffs/anthropic/` — 83 review-first JSON operation drafts and DB Curator agent instructions (not the live MCP queue).

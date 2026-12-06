@@ -1,5 +1,9 @@
-# Anthropic DB Curator handoff — canonical dedup blocked
+# Anthropic DB Curator — handoff index
 
-All 18 `PublishedSignalSeed` source files are editorial inputs only. The tracked [manifest](./manifest.json) records **18 HOLD** outcomes. No `pending/` JSON is staged because the live canonical signal, publication and relationship records could not be checked. Existing `company-anthropic` memberships are only proposed.
+The source of truth for editorial explanations is in `../candidates/*.ts`. The versioned, **provisional**, schema-shaped DB Curator operations are now in [`tools/db-curator/handoffs/anthropic/pending/`](../../../tools/db-curator/handoffs/anthropic/pending/). There are **83 proposed JSON operations**; zero are approved for copying into the real ignored MCP queue until the other agent completes live DB deduplication.
 
-Next: use the **local** DB Curator in read-only mode to generate `signals__deduplication`, inspect plausible matches with `get_entity`, reconcile publications and sets, finalize the manifest, stage **approved-only** strict operations in `pending/`, copy them to the operator's ignored queue without overwrites, then run `list_pending_changes` and `preview_changes`. `apply_changes` still requires separate explicit database authorization. Merge only after all HOLD and required CI checks are resolved.
+[Operator instructions](../../../tools/db-curator/handoffs/anthropic/README.md) · [Operator candidate manifest](../../../tools/db-curator/handoffs/anthropic/manifest.json) · [Source editorial manifest](./manifest.json)
+
+Five candidates have explicit parent/historical-seed overlap notes. All 18 still require a PostgreSQL canonical lookup before deciding NEW/DUPLICATE/ENRICH/REJECT. The local agent must remap publication and company-set associations on duplicates and remove repeated inserts/links. No new signal sets are proposed: use `company-anthropic`.
+
+These JSON files are portable input **drafts**, not a record of `preview_changes` or `apply_changes`. Production database mutations require separate owner authorization.

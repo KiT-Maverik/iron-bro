@@ -17,11 +17,11 @@
     "liveSignalsIndexChecked": false,
     "livePublicationsVerified": false,
     "liveSetMembershipsVerified": false,
-    "sourceComparison": "46 latest parent Matt Pocock candidates; historical seed API-001",
+    "sourceComparison": "46 Matt Pocock parent candidates (all names; selected full records) and historical API-001; actual DB review delegated",
     "reason": "No read-only connection to canonical PostgreSQL. No unverified NEW/ENRICH/DUPLICATE classifications."
   },
   "pendingOperations": [],
-  "stagingStatus": "no-approved-operations",
+  "stagingStatus": "83-provisional-operations-staged-for-other-agent; none-approved-for-DB",
   "companySetProposalSlug": "company-anthropic",
   "candidates": [
     {
@@ -31,12 +31,16 @@
       "potentialMatches": [
         "weak-skill-invocation-trigger"
       ],
-      "reason": "Potential underlying mechanism overlap in parent or historical seed; inspect current canonical record before resolving duplicate/enrichment/novelty.",
+      "reason": "Potential insert payload prepared for separate local curator agent; canonical PostgreSQL uniqueness and approved NEW/DUPLICATE/ENRICH/REJECT decision are still pending.",
       "selectedPublicationSlugs": [],
       "proposedSetSlugs": [
         "company-anthropic"
       ],
-      "operationPaths": []
+      "operationPaths": [],
+      "proposedOperationPath": "tools/db-curator/handoffs/anthropic/pending/signals/insert/agent-skill-description-omits-invocation-context.json",
+      "sourcePublicationSlugs": [
+        "anthropic-skill-creator"
+      ]
     },
     {
       "candidateSlug": "agent-skill-references-required-but-not-discoverable",
@@ -46,36 +50,49 @@
         "hidden-mandatory-agent-instructions",
         "orphaned-agent-context-pointer"
       ],
-      "reason": "Potential underlying mechanism overlap in parent or historical seed; inspect current canonical record before resolving duplicate/enrichment/novelty.",
+      "reason": "Potential insert payload prepared for separate local curator agent; canonical PostgreSQL uniqueness and approved NEW/DUPLICATE/ENRICH/REJECT decision are still pending.",
       "selectedPublicationSlugs": [],
       "proposedSetSlugs": [
         "company-anthropic"
       ],
-      "operationPaths": []
+      "operationPaths": [],
+      "proposedOperationPath": "tools/db-curator/handoffs/anthropic/pending/signals/insert/agent-skill-references-required-but-not-discoverable.json",
+      "sourcePublicationSlugs": [
+        "anthropic-skill-creator"
+      ]
     },
     {
       "candidateSlug": "agent-skill-changed-without-representative-execution-tests",
       "decision": "HOLD",
       "canonicalSignalSlug": null,
       "potentialMatches": [],
-      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "reason": "Potential insert payload prepared for separate local curator agent; canonical PostgreSQL uniqueness and approved NEW/DUPLICATE/ENRICH/REJECT decision are still pending.",
       "selectedPublicationSlugs": [],
       "proposedSetSlugs": [
         "company-anthropic"
       ],
-      "operationPaths": []
+      "operationPaths": [],
+      "proposedOperationPath": "tools/db-curator/handoffs/anthropic/pending/signals/insert/agent-skill-changed-without-representative-execution-tests.json",
+      "sourcePublicationSlugs": [
+        "anthropic-skill-creator",
+        "anthropic-skill-creator-evaluation-schemas"
+      ]
     },
     {
       "candidateSlug": "agent-skill-benchmark-lacks-comparable-baseline",
       "decision": "HOLD",
       "canonicalSignalSlug": null,
       "potentialMatches": [],
-      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "reason": "Potential insert payload prepared for separate local curator agent; canonical PostgreSQL uniqueness and approved NEW/DUPLICATE/ENRICH/REJECT decision are still pending.",
       "selectedPublicationSlugs": [],
       "proposedSetSlugs": [
         "company-anthropic"
       ],
-      "operationPaths": []
+      "operationPaths": [],
+      "proposedOperationPath": "tools/db-curator/handoffs/anthropic/pending/signals/insert/agent-skill-benchmark-lacks-comparable-baseline.json",
+      "sourcePublicationSlugs": [
+        "anthropic-skill-creator"
+      ]
     },
     {
       "candidateSlug": "agent-evaluation-assertions-do-not-discriminate-failure",
@@ -85,24 +102,35 @@
         "tautological-test",
         "non-independent-test-oracle"
       ],
-      "reason": "Potential underlying mechanism overlap in parent or historical seed; inspect current canonical record before resolving duplicate/enrichment/novelty.",
+      "reason": "Potential insert payload prepared for separate local curator agent; canonical PostgreSQL uniqueness and approved NEW/DUPLICATE/ENRICH/REJECT decision are still pending.",
       "selectedPublicationSlugs": [],
       "proposedSetSlugs": [
         "company-anthropic"
       ],
-      "operationPaths": []
+      "operationPaths": [],
+      "proposedOperationPath": "tools/db-curator/handoffs/anthropic/pending/signals/insert/agent-evaluation-assertions-do-not-discriminate-failure.json",
+      "sourcePublicationSlugs": [
+        "anthropic-skill-creator",
+        "anthropic-skill-creator-evaluation-schemas"
+      ]
     },
     {
       "candidateSlug": "mcp-tool-description-misrepresents-contract",
       "decision": "HOLD",
       "canonicalSignalSlug": null,
       "potentialMatches": [],
-      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "reason": "Potential insert payload prepared for separate local curator agent; canonical PostgreSQL uniqueness and approved NEW/DUPLICATE/ENRICH/REJECT decision are still pending.",
       "selectedPublicationSlugs": [],
       "proposedSetSlugs": [
         "company-anthropic"
       ],
-      "operationPaths": []
+      "operationPaths": [],
+      "proposedOperationPath": "tools/db-curator/handoffs/anthropic/pending/signals/insert/mcp-tool-description-misrepresents-contract.json",
+      "sourcePublicationSlugs": [
+        "anthropic-mcp-builder",
+        "anthropic-mcp-builder-best-practices",
+        "anthropic-mcp-builder-typescript-v2"
+      ]
     },
     {
       "candidateSlug": "mcp-collection-tool-has-no-bounded-continuation",
@@ -111,144 +139,218 @@
       "potentialMatches": [
         "unbounded-collection-api-response"
       ],
-      "reason": "Potential underlying mechanism overlap in parent or historical seed; inspect current canonical record before resolving duplicate/enrichment/novelty.",
+      "reason": "Potential insert payload prepared for separate local curator agent; canonical PostgreSQL uniqueness and approved NEW/DUPLICATE/ENRICH/REJECT decision are still pending.",
       "selectedPublicationSlugs": [],
       "proposedSetSlugs": [
         "company-anthropic"
       ],
-      "operationPaths": []
+      "operationPaths": [],
+      "proposedOperationPath": "tools/db-curator/handoffs/anthropic/pending/signals/insert/mcp-collection-tool-has-no-bounded-continuation.json",
+      "sourcePublicationSlugs": [
+        "anthropic-mcp-builder",
+        "anthropic-mcp-builder-best-practices"
+      ]
     },
     {
       "candidateSlug": "mcp-response-truncation-breaks-page-boundaries",
       "decision": "HOLD",
       "canonicalSignalSlug": null,
       "potentialMatches": [],
-      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "reason": "Potential insert payload prepared for separate local curator agent; canonical PostgreSQL uniqueness and approved NEW/DUPLICATE/ENRICH/REJECT decision are still pending.",
       "selectedPublicationSlugs": [],
       "proposedSetSlugs": [
         "company-anthropic"
       ],
-      "operationPaths": []
+      "operationPaths": [],
+      "proposedOperationPath": "tools/db-curator/handoffs/anthropic/pending/signals/insert/mcp-response-truncation-breaks-page-boundaries.json",
+      "sourcePublicationSlugs": [
+        "anthropic-mcp-builder",
+        "anthropic-mcp-builder-typescript-v2"
+      ]
     },
     {
       "candidateSlug": "mcp-tool-annotations-conflict-with-side-effects",
       "decision": "HOLD",
       "canonicalSignalSlug": null,
       "potentialMatches": [],
-      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "reason": "Potential insert payload prepared for separate local curator agent; canonical PostgreSQL uniqueness and approved NEW/DUPLICATE/ENRICH/REJECT decision are still pending.",
       "selectedPublicationSlugs": [],
       "proposedSetSlugs": [
         "company-anthropic"
       ],
-      "operationPaths": []
+      "operationPaths": [],
+      "proposedOperationPath": "tools/db-curator/handoffs/anthropic/pending/signals/insert/mcp-tool-annotations-conflict-with-side-effects.json",
+      "sourcePublicationSlugs": [
+        "anthropic-mcp-builder",
+        "anthropic-mcp-builder-best-practices",
+        "anthropic-mcp-builder-typescript-v2"
+      ]
     },
     {
       "candidateSlug": "mcp-tool-forwards-unvalidated-external-arguments",
       "decision": "HOLD",
       "canonicalSignalSlug": null,
       "potentialMatches": [],
-      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "reason": "Potential insert payload prepared for separate local curator agent; canonical PostgreSQL uniqueness and approved NEW/DUPLICATE/ENRICH/REJECT decision are still pending.",
       "selectedPublicationSlugs": [],
       "proposedSetSlugs": [
         "company-anthropic"
       ],
-      "operationPaths": []
+      "operationPaths": [],
+      "proposedOperationPath": "tools/db-curator/handoffs/anthropic/pending/signals/insert/mcp-tool-forwards-unvalidated-external-arguments.json",
+      "sourcePublicationSlugs": [
+        "anthropic-mcp-builder",
+        "anthropic-mcp-builder-best-practices",
+        "anthropic-mcp-builder-typescript-v2"
+      ]
     },
     {
       "candidateSlug": "mcp-http-handler-reuses-stateful-server-across-requests",
       "decision": "HOLD",
       "canonicalSignalSlug": null,
       "potentialMatches": [],
-      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "reason": "Potential insert payload prepared for separate local curator agent; canonical PostgreSQL uniqueness and approved NEW/DUPLICATE/ENRICH/REJECT decision are still pending.",
       "selectedPublicationSlugs": [],
       "proposedSetSlugs": [
         "company-anthropic"
       ],
-      "operationPaths": []
+      "operationPaths": [],
+      "proposedOperationPath": "tools/db-curator/handoffs/anthropic/pending/signals/insert/mcp-http-handler-reuses-stateful-server-across-requests.json",
+      "sourcePublicationSlugs": [
+        "anthropic-mcp-builder",
+        "anthropic-mcp-builder-typescript-v2"
+      ]
     },
     {
       "candidateSlug": "mcp-structured-output-disagrees-with-declared-schema",
       "decision": "HOLD",
       "canonicalSignalSlug": null,
       "potentialMatches": [],
-      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "reason": "Potential insert payload prepared for separate local curator agent; canonical PostgreSQL uniqueness and approved NEW/DUPLICATE/ENRICH/REJECT decision are still pending.",
       "selectedPublicationSlugs": [],
       "proposedSetSlugs": [
         "company-anthropic"
       ],
-      "operationPaths": []
+      "operationPaths": [],
+      "proposedOperationPath": "tools/db-curator/handoffs/anthropic/pending/signals/insert/mcp-structured-output-disagrees-with-declared-schema.json",
+      "sourcePublicationSlugs": [
+        "anthropic-mcp-builder",
+        "anthropic-mcp-builder-typescript-v2"
+      ]
     },
     {
       "candidateSlug": "streamed-agent-tool-input-executes-before-complete-validation",
       "decision": "HOLD",
       "canonicalSignalSlug": null,
       "potentialMatches": [],
-      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "reason": "Potential insert payload prepared for separate local curator agent; canonical PostgreSQL uniqueness and approved NEW/DUPLICATE/ENRICH/REJECT decision are still pending.",
       "selectedPublicationSlugs": [],
       "proposedSetSlugs": [
         "company-anthropic"
       ],
-      "operationPaths": []
+      "operationPaths": [],
+      "proposedOperationPath": "tools/db-curator/handoffs/anthropic/pending/signals/insert/streamed-agent-tool-input-executes-before-complete-validation.json",
+      "sourcePublicationSlugs": [
+        "anthropic-claude-api",
+        "anthropic-claude-api-tool-use"
+      ]
     },
     {
       "candidateSlug": "agent-loop-treats-interrupted-generation-as-success",
       "decision": "HOLD",
       "canonicalSignalSlug": null,
-      "potentialMatches": [],
-      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "potentialMatches": [
+        "non-exhaustive-agent-completion-criteria"
+      ],
+      "reason": "Potential insert payload prepared for separate local curator agent; canonical PostgreSQL uniqueness and approved NEW/DUPLICATE/ENRICH/REJECT decision are still pending.",
       "selectedPublicationSlugs": [],
       "proposedSetSlugs": [
         "company-anthropic"
       ],
-      "operationPaths": []
+      "operationPaths": [],
+      "proposedOperationPath": "tools/db-curator/handoffs/anthropic/pending/signals/insert/agent-loop-treats-interrupted-generation-as-success.json",
+      "sourcePublicationSlugs": [
+        "anthropic-claude-api",
+        "anthropic-claude-api-tool-use"
+      ]
     },
     {
       "candidateSlug": "agent-privileged-actions-bypass-trusted-approval-hooks",
       "decision": "HOLD",
       "canonicalSignalSlug": null,
       "potentialMatches": [],
-      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "reason": "Potential insert payload prepared for separate local curator agent; canonical PostgreSQL uniqueness and approved NEW/DUPLICATE/ENRICH/REJECT decision are still pending.",
       "selectedPublicationSlugs": [],
       "proposedSetSlugs": [
         "company-anthropic"
       ],
-      "operationPaths": []
+      "operationPaths": [],
+      "proposedOperationPath": "tools/db-curator/handoffs/anthropic/pending/signals/insert/agent-privileged-actions-bypass-trusted-approval-hooks.json",
+      "sourcePublicationSlugs": [
+        "anthropic-claude-api",
+        "anthropic-claude-api-agent-design",
+        "anthropic-claude-api-tool-use"
+      ]
     },
     {
       "candidateSlug": "agent-prompt-prefix-changes-on-every-turn",
       "decision": "HOLD",
       "canonicalSignalSlug": null,
       "potentialMatches": [],
-      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "reason": "Potential insert payload prepared for separate local curator agent; canonical PostgreSQL uniqueness and approved NEW/DUPLICATE/ENRICH/REJECT decision are still pending.",
       "selectedPublicationSlugs": [],
       "proposedSetSlugs": [
         "company-anthropic"
       ],
-      "operationPaths": []
+      "operationPaths": [],
+      "proposedOperationPath": "tools/db-curator/handoffs/anthropic/pending/signals/insert/agent-prompt-prefix-changes-on-every-turn.json",
+      "sourcePublicationSlugs": [
+        "anthropic-claude-api",
+        "anthropic-claude-api-prompt-caching",
+        "anthropic-claude-api-agent-design"
+      ]
     },
     {
       "candidateSlug": "browser-test-selectors-invented-without-rendered-state-check",
       "decision": "HOLD",
       "canonicalSignalSlug": null,
       "potentialMatches": [],
-      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "reason": "Potential insert payload prepared for separate local curator agent; canonical PostgreSQL uniqueness and approved NEW/DUPLICATE/ENRICH/REJECT decision are still pending.",
       "selectedPublicationSlugs": [],
       "proposedSetSlugs": [
         "company-anthropic"
       ],
-      "operationPaths": []
+      "operationPaths": [],
+      "proposedOperationPath": "tools/db-curator/handoffs/anthropic/pending/signals/insert/browser-test-selectors-invented-without-rendered-state-check.json",
+      "sourcePublicationSlugs": [
+        "anthropic-webapp-testing"
+      ]
     },
     {
       "candidateSlug": "technical-document-assumes-undocumented-reader-context",
       "decision": "HOLD",
       "canonicalSignalSlug": null,
       "potentialMatches": [],
-      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "reason": "Potential insert payload prepared for separate local curator agent; canonical PostgreSQL uniqueness and approved NEW/DUPLICATE/ENRICH/REJECT decision are still pending.",
       "selectedPublicationSlugs": [],
       "proposedSetSlugs": [
         "company-anthropic"
       ],
-      "operationPaths": []
+      "operationPaths": [],
+      "proposedOperationPath": "tools/db-curator/handoffs/anthropic/pending/signals/insert/technical-document-assumes-undocumented-reader-context.json",
+      "sourcePublicationSlugs": [
+        "anthropic-doc-coauthoring"
+      ]
     }
-  ]
+  ],
+  "proposedOperationRoot": "tools/db-curator/handoffs/anthropic/pending/",
+  "proposedOperationCounts": {
+    "signals_insert": 18,
+    "publications_insert": 11,
+    "signal_publications_insert": 36,
+    "signal_set_members_insert": 18,
+    "total": 83
+  },
+  "officialOperatorManifest": "tools/db-curator/handoffs/anthropic/manifest.json",
+  "officialOperatorInstructions": "tools/db-curator/handoffs/anthropic/README.md"
 }

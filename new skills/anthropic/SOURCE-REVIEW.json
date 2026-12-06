@@ -9,7 +9,7 @@
   "analysisDate": "2026-12-06",
   "stage": "candidate-extraction-completed",
   "editorialReview": "content-reviewed-pending-canonical-deduplication",
-  "crossSourceDeduplication": "parent-candidates-and-select-historical-seeds-compared; live PostgreSQL catalog unavailable",
+  "crossSourceDeduplication": "Matt Pocock parent candidates and repository historical API-001 checked; live database dedup delegated to local agent",
   "sourceInventory": {
     "treeEntries": 566,
     "skillFiles": 20,
@@ -34,7 +34,7 @@
     "canonicalDatabaseDeduplication": "blocked-local-db-curator-not-connected",
     "schemaRuntimeValidation": "not-run-no-working-checkout-or-dependencies"
   },
-  "notes": "Candidate staging only; none editorially accepted. No cross-source/catalog dedup, database imports, license assumption for unlicensed skill files, or live registries touched.",
+  "notes": "18 candidates extracted and source/parent-reviewed. 83 provisional JSON operations staged outside real MCP pending queue; none approved or applied to PostgreSQL. DB canonical deduplication delegated to another local agent. Per-document license caveats preserved.",
   "analysisCompletedAtUtc": "2026-12-06T13:53:18Z",
   "complianceAudit": {
     "date": "2026-12-06",
@@ -59,6 +59,10 @@
     },
     "stagedJsonOperations": 0,
     "canonicalCompanySet": "company-anthropic",
-    "status": "blocked-before-merge"
+    "status": "provisional-handoff-prepared-awaiting-db-curator-review",
+    "provisionalJsonOperations": 83,
+    "provisionalJsonRoot": "tools/db-curator/handoffs/anthropic/pending/",
+    "dbReviewDelegated": true,
+    "operatorNotes": "tools/db-curator/handoffs/anthropic/README.md"
   }
 }
