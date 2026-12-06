@@ -9,7 +9,7 @@ export const useCasesContent = {
     seo: {
         title: 'Use Cases — Iron Bro Signals',
         description:
-            'Discover the full range of practical and creative Iron Bro use cases that can reshape daily engineering workflows, from code reviews to multi-agent collaboration.',
+            'Describe the full range of creative ways to use Iron Bro that can transform your day-to-day engineering routine.',
     },
     id: 'use-cases',
     topId: 'top',
@@ -17,7 +17,7 @@ export const useCasesContent = {
     eyebrow: 'Iron Bro Use Cases',
     title: { primary: 'Your magic', accent: 'cookbook' },
     intro: [
-        'Discover the full range of creative ways to use Iron Bro, from more focused code reviews to workflows that can transform your day-to-day engineering routine.',
+        'Describe the full range of creative ways to use Iron Bro that can transform your day-to-day engineering routine.',
         'Ainakin Slopwalker covers use cases available to everyone. The High Ground adds advanced use cases for people who share meaningful engineering findings instead of deliberately withholding ordinary report data.',
     ],
     items: [
