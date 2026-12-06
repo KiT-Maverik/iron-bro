@@ -14,7 +14,7 @@ export type BookSeed = Omit<Book_Insert, 'id' | 'signalSetId' | 'createdAt' | 'u
 /** Published editorial seed: no client/agent generated identity, index, code or timestamps. */
 type PublishedSignalSeedBase = Omit<
     Signal_Insert,
-    'id' | 'index' | 'reporterUserId' | 'createdAt' | 'updatedAt' | 'reporter' | 'recommendation'
+    'id' | 'index' | 'reporterUserId' | 'createdAt' | 'updatedAt' | 'reporter' | 'recommendations'
 > & {
     /** Explicit editorial choice; source slugs are resolved to DB UUIDs in the importer. */
     supportingPublications: string[] | null;
@@ -25,8 +25,8 @@ type PublishedSignalSeedBase = Omit<
 /**
  * Transition-only support for the trusted historical TypeScript catalog.
  * Never expose the legacy name through database, HTTP, MCP or new authoring contracts.
- * New authored seeds must use recommendation; removal of the old corpus removes this branch.
+ * New authored seeds must use recommendations; removal of the old corpus removes this branch.
  */
 export type PublishedSignalSeed =
-    | (PublishedSignalSeedBase & { recommendation: Signal_Insert['recommendation']; remediation?: never })
-    | (PublishedSignalSeedBase & { remediation: Signal_Insert['recommendation']; recommendation?: never });
+    | (PublishedSignalSeedBase & { recommendations: Signal_Insert['recommendations']; remediation?: never })
+    | (PublishedSignalSeedBase & { remediation: Signal_Insert['recommendations']; recommendations?: never });

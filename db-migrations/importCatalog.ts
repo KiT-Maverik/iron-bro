@@ -62,14 +62,14 @@ export type ReviewedSignalSeed = {
  * upsert behavior across separate imports. Validate BEFORE the transaction:
  * otherwise a second source document silently overwrites content and links.
  */
-/** Normalize only trusted historical catalog seeds; public authoring remains strictly recommendation-only. */
+/** Normalize only trusted historical catalog seeds; public authoring remains strictly recommendations-only. */
 export function normalizeTrustedSignalSeed(raw: unknown): unknown {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
     const fields = raw as Record<string, unknown>;
     if (!Object.hasOwn(fields, 'remediation')) return raw;
-    if (Object.hasOwn(fields, 'recommendation')) throw new Error('Ambiguous signal seed: both recommendation and remediation');
+    if (Object.hasOwn(fields, 'recommendations')) throw new Error('Ambiguous signal seed: both recommendations and remediation');
     const { remediation, ...rest } = fields;
-    return { ...rest, recommendation: remediation };
+    return { ...rest, recommendations: remediation };
 }
 
 export function validateReviewedSignalBatch(reviewedSignals: readonly ReviewedSignalSeed[]) {

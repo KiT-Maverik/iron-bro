@@ -151,8 +151,8 @@ async function run(): Promise<void> {
             }
             withCreatorNotes++;
         }
-        for (const key of ['problem', 'consequences', 'detection', 'recommendation', 'exceptions'] as const) {
-            const original = annotations[key === 'recommendation' ? 'remediation' : key];
+        for (const key of ['problem', 'consequences', 'detection', 'recommendations', 'exceptions'] as const) {
+            const original = annotations[key === 'recommendations' ? 'remediation' : key];
             const published = signal[key];
             assert.ok(published && published.length >= 24, `${path}: insufficient ${key}`);
             if (original && original.length > 100) {
