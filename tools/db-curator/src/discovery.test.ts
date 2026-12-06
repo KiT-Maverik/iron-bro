@@ -51,7 +51,11 @@ async function discoverFromStdio(entrypoint: string, extraEnv: Record<string, st
             jsonrpc: '2.0',
             id: 1,
             method: 'initialize',
-            params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'contract-test', version: '1.0.0' } },
+            params: {
+                protocolVersion: '2025-06-18',
+                capabilities: {},
+                clientInfo: { name: 'contract-test', version: '1.0.0' },
+            },
         }) +
             '\n' +
             JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) +
@@ -79,25 +83,27 @@ async function discoverFromStdio(entrypoint: string, extraEnv: Record<string, st
     }
 }
 
-test('catalog MCP tools/list over stdio advertises valid MCP 2025-06-18 object-root schemas', { timeout: 15_000 }, async () => {
-    const tools = await discoverFromStdio('./server.ts');
-    assert.equal(tools.length, 8);
-    for (const tool of tools) Mcp2025ToolSchema.parse(tool);
+test(
+    'catalog MCP tools/list over stdio advertises valid MCP 2025-06-18 object-root schemas',
+    { timeout: 15_000 },
+    async () => {
+        const tools = await discoverFromStdio('./server.ts');
+        assert.equal(tools.length, 8);
+        for (const tool of tools) Mcp2025ToolSchema.parse(tool);
 
-    const query = tools
-        .map((tool) => Mcp2025ToolSchema.parse(tool))
-        .find((tool) => tool.name === 'query_entities');
-    assert.ok(query);
-    assert.equal(query.inputSchema.type, 'object');
-    const alternatives = query.inputSchema.oneOf;
-    assert.ok(Array.isArray(alternatives));
-    assert.deepEqual(
-        (alternatives as Array<{ properties: { mode: { const: string } } }>)
-            .map((variant) => variant.properties.mode.const)
-            .sort(),
-        ['generate', 'page'],
-    );
-});
+        const query = tools.map((tool) => Mcp2025ToolSchema.parse(tool)).find((tool) => tool.name === 'query_entities');
+        assert.ok(query);
+        assert.equal(query.inputSchema.type, 'object');
+        const alternatives = query.inputSchema.oneOf;
+        assert.ok(Array.isArray(alternatives));
+        assert.deepEqual(
+            (alternatives as Array<{ properties: { mode: { const: string } } }>)
+                .map((variant) => variant.properties.mode.const)
+                .sort(),
+            ['generate', 'page'],
+        );
+    },
+);
 
 test('isolated access-admin MCP tools/list also conforms to MCP 2025-06-18', { timeout: 15_000 }, async () => {
     const tools = await discoverFromStdio('./accessAdminServer.ts', {
