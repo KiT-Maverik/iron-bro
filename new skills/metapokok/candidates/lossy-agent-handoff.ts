@@ -18,7 +18,7 @@ const candidate = {
     problem: "State is carried only in an expiring conversation or copied vaguely into a summary, without links to specifications, current branches, unresolved questions and authoritative artifacts.",
     consequences: "Agents repeat discovery, contradict prior decisions, or continue from obsolete code state.",
     detection: "Inspect the handoff and subsequent work; identify decisions or dependencies the next agent cannot reconstruct without guessing.",
-    remediation: "Record concise goal and remaining decisions with links to durable artifacts; timestamp transient facts and revalidate live state.",
+    recommendations: "Record concise goal and remaining decisions with links to durable artifacts; timestamp transient facts and revalidate live state.",
     exceptions: "A short stateless task needs little handoff; do not duplicate a specification already linked and accessible.",
     supportingPublications: ["matt-pocock-skill-handoff","matt-pocock-skill-chief-of-staff"],
     reporter: null,

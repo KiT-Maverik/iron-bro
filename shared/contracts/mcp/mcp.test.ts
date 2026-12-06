@@ -7,6 +7,7 @@ import { createReportRequiredError, signalConstraints } from '@iron-bro/db/safe'
 import { ReportApi_Request_Schema } from '../api/mcp';
 
 import { AddSignal_Input_Schema, AddSignal_Validation_Schema } from './addSignal';
+import { McpSignal_Schema } from './common';
 import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';
 import { GetSignalsPremium_Input_Schema, GetSignalsPremium_Output_Schema } from './getSignalsPremium';
 import { Report_Input_Schema, Report_Validation_Schema } from './report';
@@ -47,7 +48,7 @@ const proposedSignal = {
     problem: 'Huge CI output obscures failures.',
     consequences: 'Agents lose context and time.',
     detection: 'Check CI job log sizes.',
-    remediation: 'Reduce repetitive log output.',
+    recommendations: 'Reduce repetitive log output.',
     exceptions: 'Short-lived debug sessions.',
     supportingPublications: null,
     attributeToMyAccount: false,
@@ -222,6 +223,10 @@ describe('MCP contract tools', () => {
     });
 
     test('add_signal requires explicit attribution decisions and rejects moderation fields', () => {
+        assert.equal(Object.hasOwn(McpSignal_Schema.shape, 'recommendations'), true);
+        assert.equal(Object.hasOwn(McpSignal_Schema.shape, 'remediation'), false);
+        assert.equal(Object.hasOwn(AddSignal_Input_Schema.shape, 'recommendations'), true);
+        assert.equal(Object.hasOwn(AddSignal_Input_Schema.shape, 'remediation'), false);
         const valid = { ...proposedSignal };
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, category: undefined }).success, false);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, category: 'frontend' }).success, false);
@@ -229,6 +234,11 @@ describe('MCP contract tools', () => {
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, areas: ['does-not-exist'] }).success, false);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, categories: ['ci'] }).success, false);
         assert.equal(AddSignal_Input_Schema.safeParse(valid).success, true);
+        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, recommendations: undefined }).success, false);
+        assert.equal(
+            AddSignal_Input_Schema.safeParse({ ...valid, recommendations: undefined, remediation: 'legacy' }).success,
+            false,
+        );
         assert.equal(AddSignal_Validation_Schema.safeParse(valid).success, true);
         assert.equal(
             AddSignal_Validation_Schema.safeParse({ ...valid, areas: ['cross-cutting', 'ci-cd'] }).success,
