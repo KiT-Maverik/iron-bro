@@ -3,10 +3,10 @@
   "status": "CROSS_SOURCE_DEDUP_PERFORMED",
   "integrationPr": 160,
   "initialCandidateCount": 409,
-  "deletedDuplicateFiles": 76,
-  "uniqueCandidateCount": 333,
+  "deletedDuplicateFiles": 78,
+  "uniqueCandidateCount": 331,
   "bySource": {
-    "metapokok": 46,
+    "metapokok": 44,
     "anthropic": 17,
     "openai": 13,
     "vercel": 39,
@@ -1003,6 +1003,30 @@
       "retainedSetMembership": "ui-ux-pro-max-interface-quality (unregistered proposal)",
       "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
       "reason": "Closing or navigating away from a dirty form/editor discards unpersisted work without clear confirmation or recovery."
+    },
+    {
+      "sourceGroup": "metapokok",
+      "removedSlug": "tautological-test",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "non-independent-test-oracle",
+      "mergedPublicationSlugs": [
+        "matt-pocock-skill-tdd"
+      ],
+      "retainedSetMembership": "matt-pocock-skills (unregistered proposal)",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Both test whether expected results are independent of production behavior; a self-comparison or deriving expectations from observed outputs is a special case of the same circular test oracle. The canonical is enriched to cover both cases."
+    },
+    {
+      "sourceGroup": "metapokok",
+      "removedSlug": "private-implementation-testing",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "implementation-coupled-test",
+      "mergedPublicationSlugs": [
+        "matt-pocock-skill-tdd"
+      ],
+      "retainedSetMembership": "matt-pocock-skills (unregistered proposal)",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Directly calling private implementation helpers is a concrete manifestation of assertions coupled to noncontractual internals; both fail for the same structural change without a public behavioral change. The canonical now covers private-access and bypassed-invariant evidence."
     }
   ],
   "intentionallyDistinct": [
@@ -1077,13 +1101,13 @@
       }
     },
     "reason": "Prior ledger group counts disagreed with the current actual GitHub candidate files, so live file counts replaced stale source totals; does not involve PostgreSQL.",
-    "currentAuditObservedActive": 333,
-    "currentAuditObservedRemovedAliases": 76,
+    "currentAuditObservedActive": 331,
+    "currentAuditObservedRemovedAliases": 78,
     "currentAuditReconciledOriginal": 409,
     "latestCurrentCounts": {
       "sentry": 11,
       "supabase": 33
     },
-    "latestReason": "PR #194 verified the existing audit branch's candidate paths and candidate/index.ts for Sentry and Supabase. Two additional active candidates (frequent-query-missing-matching-index, heap-fetch-heavy-query-with-uncovered-index) are now present and referenced. Prior 331/407 are historical snapshots, not current Git file counts. 409 = 333 active + 76 removed alias records; a full editorial audit is separate and remains pending."
+    "latestReason": "PR #194 full-candidate review merged two Matt Pocock overlaps into earlier canonicals; updated source index, staged insert/link drafts, original-candidate decision map and source review without PostgreSQL writes."
   }
 }

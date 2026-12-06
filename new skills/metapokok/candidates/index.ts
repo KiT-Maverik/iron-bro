@@ -29,14 +29,12 @@ import candidate25 from './orphaned-agent-context-pointer.js';
 import candidate26 from './overloaded-domain-terminology.js';
 import candidate27 from './partial-requirement-implementation.js';
 import candidate28 from './pass-through-abstraction.js';
-import candidate29 from './private-implementation-testing.js';
 import candidate30 from './project-convention-violation.js';
 import candidate31 from './redundant-environment-documentation.js';
 import candidate32 from './scattered-agent-instructions.js';
 import candidate33 from './shallow-module.js';
 import candidate34 from './specification-implementation-mismatch.js';
 import candidate35 from './stale-agent-instructions.js';
-import candidate36 from './tautological-test.js';
 import candidate37 from './test-verification-side-channel.js';
 import candidate38 from './testability-only-extraction.js';
 import candidate39 from './unenforced-package-boundaries.js';
@@ -78,14 +76,14 @@ export const candidates = [
     candidate26,
     candidate27,
     candidate28,
-    candidate29,
+
     candidate30,
     candidate31,
     candidate32,
     candidate33,
     candidate34,
     candidate35,
-    candidate36,
+
     candidate37,
     candidate38,
     candidate39,

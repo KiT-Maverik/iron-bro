@@ -1,6 +1,6 @@
-# Editorial review protocol — do NOT deduplicate against Iron Bro yet
+# Matt Pocock candidate editorial record — source-corpus review in progress
 
-Review the 46 proposals in [candidates/](candidates/) one by one against their pinned `provenance.sourcePaths`. Review decisions should be recorded here or in a follow-up PR; **do not change published signal records or import data in this stage**.
+Review the 44 active proposals in [candidates/](candidates/) one by one against their pinned `provenance.sourcePaths`. Review decisions should be recorded here or in a follow-up PR; **do not change published signal records or import data in this stage**.
 
 For each candidate, check:
 
@@ -15,9 +15,9 @@ For each candidate, check:
 
 ## Candidate overlap to inspect during editorial review
 
-- `tautological-test` and `non-independent-test-oracle`: one may be a subtype of the other.
+- Resolved: `tautological-test` merged into `non-independent-test-oracle` (circular test oracle, including output-as-expected-value).
 - `shallow-module`, `pass-through-abstraction`, `hypothetical-extension-point`: distinguish low leverage, redundant indirection and speculative variation.
-- `implementation-coupled-test`, `private-implementation-testing`, `internal-collaborator-mocking`, `test-verification-side-channel`: distinguish observation point from the coupling mechanism.
+- Resolved: `private-implementation-testing` merged into `implementation-coupled-test` (private structure is one manifestation of implementation coupling). `internal-collaborator-mocking` and `test-verification-side-channel` remain separately investigable.
 - `scattered-agent-instructions`, `duplicated-agent-instructions`, `agent-documentation-sprawl`: separate fragmentation, duplication and document volume.
 - `weak-skill-invocation-trigger`, `mismatched-skill-invocation-mode`, `orphaned-agent-context-pointer`: distinguish bad trigger wording, routing policy and broken reachability.
 - `partial-requirement-implementation` versus `specification-implementation-mismatch`: missing scope versus contradictory behavior.
@@ -38,3 +38,7 @@ Each candidate now satisfies the exact existing `PublishedSignalSeed` type, with
 ## Merge blocker
 
 - [ ] Remove all original `source-skills/` files from the branch before merging. Keep their pinned source URLs and source commit in the signal and publication records, so they can be consulted for future signal enrichment.
+
+## PR #194 corrections
+
+Two redundant active Matt Pocock candidates were removed following full-record mechanism comparison: `tautological-test` → `non-independent-test-oracle` and `private-implementation-testing` → `implementation-coupled-test`. Both canonical records were expanded to preserve relevant detection, acceptable cases, consequences and recommendations. The original single source publication and proposed Legends membership remain attached to the surviving source set, with no database writes. Full pinned-source and remaining corpus review is still required.

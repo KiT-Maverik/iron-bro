@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "PRELIMINARY_INVENTORY_NOT_INDEPENDENT_EDITORIAL_AUDIT",
+  "status": "PARTIAL_INDEPENDENT_EDITORIAL_DECISIONS_RECORDED",
   "baselineHead": "d96728d2675551870759ecee92822fe97a6df18a",
   "recordCount": 333,
   "scope": "Git candidate corpus only; no live PostgreSQL, no upstream independent content verification",
@@ -2118,18 +2118,20 @@
       "sourceGroup": "metapokok",
       "originalPath": "new skills/metapokok/candidates/private-implementation-testing.ts",
       "originalSlug": "private-implementation-testing",
-      "canonicalSlug": "private-implementation-testing",
-      "canonicalPath": "new skills/metapokok/candidates/private-implementation-testing.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "canonicalSlug": "implementation-coupled-test",
+      "canonicalPath": "new skills/metapokok/candidates/implementation-coupled-test.ts",
+      "outcome": "DUPLICATE",
+      "reason": "Directly calling private implementation helpers is a concrete manifestation of assertions coupled to noncontractual internals; both fail for the same structural change without a public behavioral change. The canonical now covers private-access and bypassed-invariant evidence.",
       "mechanicalChecks": {
-        "candidateFilePresent": true,
-        "proposedSignalInsertPresent": true
+        "candidateFilePresentAtBaseline": true,
+        "proposedSignalInsertPresentAtBaseline": true,
+        "removedFromActiveCorpus": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "COMPARED_FULL_TEXT_WITH_CANONICAL",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "CONFIRMED_EQUIVALENT_WITHIN_SOURCE",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "sourcePreservation": "Original matt-pocock-skill-tdd remains in canonical supportingPublications and source set"
     },
     {
       "sourceGroup": "metapokok",
@@ -2237,18 +2239,20 @@
       "sourceGroup": "metapokok",
       "originalPath": "new skills/metapokok/candidates/tautological-test.ts",
       "originalSlug": "tautological-test",
-      "canonicalSlug": "tautological-test",
-      "canonicalPath": "new skills/metapokok/candidates/tautological-test.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "canonicalSlug": "non-independent-test-oracle",
+      "canonicalPath": "new skills/metapokok/candidates/non-independent-test-oracle.ts",
+      "outcome": "DUPLICATE",
+      "reason": "Both test whether expected results are independent of production behavior; a self-comparison or deriving expectations from observed outputs is a special case of the same circular test oracle. The canonical is enriched to cover both cases.",
       "mechanicalChecks": {
-        "candidateFilePresent": true,
-        "proposedSignalInsertPresent": true
+        "candidateFilePresentAtBaseline": true,
+        "proposedSignalInsertPresentAtBaseline": true,
+        "removedFromActiveCorpus": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "COMPARED_FULL_TEXT_WITH_CANONICAL",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "CONFIRMED_EQUIVALENT_WITHIN_SOURCE",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "sourcePreservation": "Original matt-pocock-skill-tdd remains in canonical supportingPublications and source set"
     },
     {
       "sourceGroup": "metapokok",
@@ -5667,5 +5671,7 @@
       "crossSourceSemanticReview": "NOT_RUN",
       "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
     }
-  ]
+  ],
+  "corpusActiveCount": 331,
+  "newDedupAliases": 2
 }
