@@ -91,6 +91,14 @@ export async function assertRestrictedRole(client: QueryClient): Promise<void> {
     if (permissions.rows.length !== TABLES.length ||
         permissions.rows.some((row) => row.can_delete || row.can_truncate || row.can_own))
         throw new Error('DB Curator role must not own, DELETE or TRUNCATE catalog tables');
+    const counters = await client.query<{ can_insert: boolean; can_update: boolean }>(`
+        SELECT
+            has_table_privilege(current_user, 'public.signal_category_counters', 'INSERT') AS can_insert,
+            has_table_privilege(current_user, 'public.signal_category_counters', 'UPDATE') AS can_update
+    `);
+    if (!counters.rows[0] || counters.rows[0].can_insert || counters.rows[0].can_update)
+        throw new Error('DB Curator role must not directly modify the signal index allocator');
+
 }
 
 async function getRow(client: QueryClient, table: TableName, key: string): Promise<Row | undefined> {
@@ -356,112 +364,6 @@ export async function applyChanges(input: unknown) {
             planId, committedAt: new Date().toISOString(), completed,
             files: files.map((file) => ({ file: file.relativePath, sha256: file.digest })),
         }, null, 2) + '\n', { flag: 'wx' });
-        for (const file of files) {
-            try {
-                const stat = await lstat(file.path);
-                if (!stat.isFile() || stat.isSymbolicLink() ||
-                    digest(await readFile(file.path, 'utf8')) !== file.digest)
-                    throw new Error('Pending file changed after commit');
-                await unlink(file.path);
-            } catch (error) {
-                cleanupErrors.push(file.relativePath + ': ' + displayError(error));
-            }
-        }
-    } catch (error) {
-        cleanupErrors.push('Audit/cleanup failed: ' + displayError(error));
-    }
-    return { applied: committed, planId, completed, cleanupErrors };
-}
- + (entries.length + 1) + ' RETURNING id',
-        [...entries.map(([, value]) => value), existingId],
-    );
-    if (result.rowCount !== 1) throw new Error('Update target disappeared: ' + file.relativePath);
-    return { file: file.relativePath, id: existingId };
-}
-
-async function connect(): Promise<{ pool: Pool; client: PoolClient }> {
-    const connectionString = validateLocalConnectionUrl(process.env.DB_CURATOR_DATABASE_URL);
-    const pool = new Pool({
-        connectionString, max: 1,
-        connectionTimeoutMillis: 5000, statement_timeout: 10000,
-        application_name: 'iron_bro_local_db_curator',
-    });
-    try {
-        const client = await pool.connect();
-        try {
-            await assertRestrictedRole(client);
-            return { pool, client };
-        } catch (error) {
-            client.release();
-            throw error;
-        }
-    } catch (error) {
-        await pool.end();
-        throw error;
-    }
-}
-
-export async function listPending(selection: unknown) {
-    const { tables } = selectionSchema.parse(selection);
-    return (await readPending(tablesFromSelection(tables))).map((change) => ({
-        file: change.relativePath, table: change.table, operation: change.operation,
-        digest: change.digest,
-    }));
-}
-
-export async function previewChanges(selection: unknown) {
-    const { tables } = selectionSchema.parse(selection);
-    const selected = tablesFromSelection(tables);
-    const files = await readPending(selected);
-    const { pool, client } = await connect();
-    try {
-        const plan = await buildPlan(client, files, selected);
-        return plan.preview;
-    } finally {
-        client.release();
-        await pool.end();
-    }
-}
-
-export async function applyChanges(input: unknown) {
-    const { tables, planId } = applySchema.parse(input);
-    const selected = tablesFromSelection(tables);
-    const files = await readPending(selected);
-    if (!files.length) throw new Error('No selected pending changes to apply');
-    const { pool, client } = await connect();
-    const completed: { file: string; id?: string }[] = [];
-    let committed = false;
-    try {
-        await client.query('BEGIN');
-        try {
-            await client.query('SELECT pg_advisory_xact_lock(19061, 22001)');
-            const plan = await buildPlan(client, files, selected, true);
-            if (plan.planId !== planId) throw new Error('STALE_PLAN: preview again before applying');
-            const ids = new Map<string, string>();
-            for (const phase of PHASES) for (const table of phase) {
-                for (const item of plan.changes.filter((entry) => entry.file.table === table)) {
-                    completed.push(await executeChange(client, item, ids));
-                }
-            }
-            await assertFilesUnchanged(files);
-            await client.query('COMMIT');
-            committed = true;
-        } catch (error) {
-            await client.query('ROLLBACK');
-            throw error;
-        }
-    } finally {
-        client.release();
-        await pool.end();
-    }
-    // PostgreSQL commit precedes local file cleanup. Never report a successful commit as failed.
-    const cleanupErrors: string[] = [];
-    try {
-        await mkdir(AUDIT_ROOT, { recursive: true });
-        await writeFile(join(AUDIT_ROOT, planId + '.json'), JSON.stringify({
-            planId, committedAt: new Date().toISOString(), completed,
-            files: files.map((file) => ({ file: file.relativePath, sha256: file.digest })),
-        }, null, 2) + '\\n', { flag: 'wx' });
         for (const file of files) {
             try {
                 const stat = await lstat(file.path);

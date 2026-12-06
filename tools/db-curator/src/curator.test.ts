@@ -22,6 +22,7 @@ function fakeDb(records: Record<string, Record<string, unknown>>) {
             if (sql.includes('pg_roles')) return { rows: [{
                 rolsuper: false, rolcreatedb: false, rolcreaterole: false, can_create: false,
             }] };
+            if (sql.includes("'public.signal_category_counters'")) return { rows: [{ can_insert: false, can_update: false }] };
             if (sql.includes('FROM pg_class')) return { rows: TABLES.map((name) => ({
                 name, can_delete: false, can_truncate: false, can_own: false,
             })) };

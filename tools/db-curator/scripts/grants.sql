@@ -56,10 +56,14 @@ GRANT UPDATE (
 GRANT INSERT (set_id, signal_id) ON signal_set_members TO iron_bro_curator;
 GRANT INSERT (signal_id, publication_id) ON signal_publications TO iron_bro_curator;
 
--- Existing signals_allocate_index() trigger is SECURITY INVOKER and performs
--- INSERT ... ON CONFLICT UPDATE ... RETURNING on this counter.
--- No direct MCP tool exposes this table, but the role has its SQL privileges.
-GRANT SELECT, INSERT, UPDATE ON signal_category_counters TO iron_bro_curator;
+-- The trigger allocator is SECURITY INVOKER in the default schema. Harden it for
+-- local curator use so the curator role NEVER receives direct counter DML privileges.
+-- The function owner must be a trusted administrator and public must not be
+-- writable by the curator role (verified at MCP startup).
+ALTER FUNCTION public.signals_allocate_index() SECURITY DEFINER;
+ALTER FUNCTION public.signals_allocate_index() SET search_path = pg_catalog, public;
+REVOKE ALL ON FUNCTION public.signals_allocate_index() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.signals_allocate_index() TO iron_bro_curator;
 
--- No DELETE, TRUNCATE, table/schema ownership, or schema CREATE grants.
--- Assign a password interactively afterwards: psql ... then \password iron_bro_curator
+-- No DELETE, TRUNCATE, direct counter DML, table ownership, or schema CREATE grants.
+-- Assign a password interactively afterwards: psql ... then \\password iron_bro_curator

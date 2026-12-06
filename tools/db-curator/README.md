@@ -7,14 +7,9 @@ publish it to npm, deploy it, or include it in the production build.
 ## Setup
 
 1. Build the existing DB package using `npm run -w @iron-bro/db app:build`.
-2. On your disposable local DB, run \`psql -d iron_bro -f tools/db-curator/scripts/grants.sql\` as an administrator, then set a password interactively with \`\\password iron_bro_curator\` in psql. This setup uses a privilege-limited role; the existing signal index allocator trigger also requires access to its internal counter table.\n3. Provide the **dedicated, non-owner PostgreSQL login** in
-   `DB_CURATOR_DATABASE_URL=postgresql://iron_bro_curator:...@127.0.0.1:5432/iron_bro`.
-   The `DATABASE_URL` environment variable is intentionally ignored.
-4. Grant that role SELECT on supported tables, INSERT on allowed catalog columns,
-   UPDATE only on explicitly editable columns, and USAGE on the public schema.
-   Do not grant table ownership, schema CREATE, DELETE, TRUNCATE, admin roles,
-   or access to production. The tool checks these critical restrictions at runtime.
-   Configure the column grants and credential rotation with your local DBA/setup scripts.
+2. On a disposable local DB, run `psql -d iron_bro -f tools/db-curator/scripts/grants.sql` as an administrator. Then set the new role's password interactively using `\\password iron_bro_curator` inside psql. The script hardens the existing signal index allocator with a fixed search path and SECURITY DEFINER, so the curator role does not need direct counter-table write access.
+3. Supply a **dedicated, non-owner PostgreSQL login** as `DB_CURATOR_DATABASE_URL=postgresql://iron_bro_curator:...@127.0.0.1:5432/iron_bro`. The ordinary `DATABASE_URL` environment variable is deliberately ignored.
+4. Keep the role limited to SELECT on catalog tables, column-specific INSERT/UPDATE, schema USAGE, and no table ownership, schema CREATE, DELETE, TRUNCATE, or admin role. The server checks these restrictions at runtime.
 5. Start with `npm run -w @iron-bro/db-curator start`.
 
 Example agent config (stdio command and environment):
