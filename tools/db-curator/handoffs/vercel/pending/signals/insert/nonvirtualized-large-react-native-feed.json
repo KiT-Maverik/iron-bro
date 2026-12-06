@@ -1,7 +1,7 @@
 {
   "slug": "nonvirtualized-large-react-native-feed",
-  "name": "Nonvirtualized Large React Native Feed",
-  "summary": "A growing React Native feed renders every row inside a ScrollView rather than mounting only rows near the viewport.",
+  "name": "Large React Native List Eagerly Mounts Every Row",
+  "summary": "An unbounded React Native feed or native grouped list eagerly mounts every item instead of virtualizing records near the viewport.",
   "source": "ai",
   "category": "PRF",
   "areas": [
@@ -19,10 +19,10 @@
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "Mapping unbounded or large datasets into ScrollView mounts offscreen components and images eagerly. As results accumulate, initial layout, memory usage and scroll responsiveness degrade.",
-  "consequences": "Long feeds can exhibit jank, slow startup, memory pressure or crashes on lower-end devices. Switching to a virtualizer may require addressing item keys, layout measurement and nested scrolling.",
-  "detection": "Inspect list rendering and expected row counts, and profile initial mount and scrolling with representative datasets on target devices. Verify the list is not intentionally short/fixed and that virtualization is not already provided upstream.",
-  "recommendations": "Use a supported virtualized list such as FlatList, FlashList or LegendList with stable keys and appropriate item sizing; keep non-row surrounding content in headers/footers. Test variable-height rows, accessibility, scrolling and memory.",
-  "exceptions": "A fixed handful of simple children, nonrecyclable custom layout, or tiny settings section may not benefit; benchmark before replacing an uncomplicated ScrollView.",
+  "problem": "Rendering a growing data set through ScrollView with mapped children or through @expo/ui List (a grouped native list intended for small fixed sets, not a virtualizer) mounts offscreen rows eagerly. With large or unknown-length data this increases React/native creation, memory and layout work; the issue is actual nonvirtualized rendering at scale.",
+  "consequences": "Feeds may mount slowly, stutter while scrolling or exhaust memory on constrained devices; a correct virtualized alternative may require stable keys and layout handling.",
+  "detection": "Inspect ScrollView map loops, @expo/ui List with server-driven rows and other nonvirtualized containers. Establish likely worst-case row count, profile initial mount, memory and scroll on a supported release device, and verify the list is not intentionally short or already virtualized.",
+  "recommendations": "For long or growing collections, a virtualized FlatList, FlashList or comparable native list can bound mounted rows. Preserve stable item keys and appropriate headers/sections, and verify scrolling, accessibility and memory on actual devices; retain grouped native List for small settings menus.",
+  "exceptions": "Short bounded settings panels, simple fixed layouts or deliberately nonvirtualizable content can legitimately mount every item when realistic performance is acceptable.",
   "reporter": null
 }

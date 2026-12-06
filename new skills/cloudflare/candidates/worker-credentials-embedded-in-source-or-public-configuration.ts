@@ -2,37 +2,37 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
 const candidate = {
   "slug": "worker-credentials-embedded-in-source-or-public-configuration",
-  "name": "Privileged Worker Credentials Exposed in Public Source or Client Bundles",
-  "summary": "A nonpublic Worker/service credential, including a privileged Flagship SDK API token, appears in committed source, public configuration or downloadable browser JavaScript.",
+  "name": "Privileged Server Credentials Embedded in Public Source or Client Bundles",
+  "summary": "Restricted server credentials appear in committed configuration or public web/mobile client assets, including Expo public environment variables.",
   "source": "ai",
   "category": "SEC",
   "areas": [
     "backend",
+    "frontend",
+    "mobile",
     "infrastructure",
     "ci-cd"
   ],
-  "architectureStyles": [
-    "serverless"
-  ],
+  "architectureStyles": [],
   "languages": [],
   "frameworks": [],
-  "runtimes": [
-    "cloudflare-workers"
-  ],
+  "runtimes": [],
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "Worker credentials placed in committed code, public Wrangler variables or frontend assets can be retrieved from repository history or browser bundles. In particular, a Flagship SDK provider that accepts a server-authorized API token must not be bundled into client JavaScript; a Worker binding or trusted server provider can keep it private. Exposure becomes a defect when the token actually grants restricted access, not merely when a public feature-flag SDK is present.",
-  "consequences": "Anyone retrieving the token may exercise its effective Evaluate, Read or Write permissions against Flagship or other downstream services, inspect protected targeting details or alter rules if authorization permits. Removing current source literals does not invalidate previously leaked credentials.",
-  "detection": "Inspect Worker source, Wrangler configuration, Flagship SDK provider imports/initialization, frontend/server entrypoints, generated browser bundles and network requests for actual secret material. Determine the token's effective permissions and whether it is intended for public use without displaying live values. Verify secret bindings and CI/runtime configuration independently; do not report leakage based only on a variable or provider name.",
-  "exceptions": "Public site keys, intentionally disclosed low-privilege identifiers, explicit public-client credentials and inert test fixtures do not meet the private-secret exposure hypothesis; validate permissions before reporting.",
+  "problem": "Secrets in public source, distributable JavaScript or mobile app bundles cannot remain private. Cloudflare Worker/Flagship tokens can be exposed through browser-bundled server providers, while Expo EXPO_PUBLIC_ variables are inlined into client JavaScript at build time even when their .env file is untracked. The problem is a truly private credential with meaningful privileges becoming visible, not a publishable identifier.",
+  "consequences": "Anyone with access to the bundle or source history could reuse exposed credentials to access or mutate services, inspect protected flag configuration or consume paid resources according to the token's scope; removing the literal does not revoke earlier exposure.",
+  "detection": "Inspect public source/configuration, Worker secret bindings, Flagship SDK provider initialization, Expo EXPO_PUBLIC_ references and emitted browser/mobile assets for credential exposure. Verify a suspected value's real permissions without printing secrets. Distinguish documented public-client keys, runtime-only secrets and dummy fixture values.",
+  "exceptions": "Public sitekeys, scoped publishable client IDs, harmless fixture values and credentials genuinely confined to protected runtime secret bindings are not instances of this exposure.",
   "supportingPublications": [
     "cloudflare-skill-workers-best-practices",
     "cloudflare-skill-cloudflare-app-bootstrap",
-    "cloudflare-skill-flagship"
+    "cloudflare-skill-flagship",
+    "expo-skill-fetching",
+    "expo-skill-hosting"
   ],
   "reporter": null,
-  "recommendations": "Consider private Worker/runtime secret bindings and server-side evaluation, limiting browser clients to authorized flag results. Review any permitted public-client credentials against their true scope. When a privileged token was exposed, rotate/revoke it, remove literals from public artifacts, and test that built client bundles no longer contain it."
+  "recommendations": "Consider trusted server-side secret stores and authenticated backend access to privileged operations. Keep Expo server tokens out of EXPO_PUBLIC_ values and avoid embedding Worker server-provider credentials into browser code; verify production artifacts and rotate any private token confirmed exposed."
 } satisfies PublishedSignalSeed;
 
 export const provenance = {
