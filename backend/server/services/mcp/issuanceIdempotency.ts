@@ -17,4 +17,3 @@ export function issuanceFingerprint(intent: unknown): string {
         .update(JSON.stringify(canonical(intent)))
         .digest('hex');
 }
-
