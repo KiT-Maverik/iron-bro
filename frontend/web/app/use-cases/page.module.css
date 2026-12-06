@@ -19,6 +19,12 @@
     font-size: 17px;
     line-height: 1.85;
 }
+.heroDescriptionLine {
+    display: block;
+}
+.heroDescriptionLine + .heroDescriptionLine {
+    margin-top: 10px;
+}
 .collection {
     min-width: 0;
 }

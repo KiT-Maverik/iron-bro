@@ -34,21 +34,36 @@ export function SiteFooter() {
     return (
         <footer className={styles.footer}>
             <div className={styles.container}>
-                <div className={styles.footerEnd}>
-                    <span>
-                        {footer.copyrightPrefix} {new Date().getFullYear()} {footer.copyrightName}
-                    </span>
-                    <span className={styles.footerTagline}>{footer.tagline}</span>
+                <div className={styles.footerMain}>
                     <nav className={styles.footerLinks} aria-label="Footer navigation">
                         {footer.links.map((link) => (
                             <a href={link.href} key={link.href}>
                                 {link.label}
                             </a>
                         ))}
-                        <a href={footer.backToTop.href}>
-                            {footer.backToTop.label} <span aria-hidden="true">↑</span>
-                        </a>
                     </nav>
+                    <span className={styles.footerTagline}>{footer.tagline}</span>
+                    <nav className={styles.footerSocials} aria-label="Social profiles">
+                        {footer.socialLinks.map((link) =>
+                            link.href ? (
+                                <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">
+                                    {link.label}
+                                </a>
+                            ) : (
+                                <span
+                                    key={link.label}
+                                    className={styles.socialPlaceholder}
+                                    title="Coming soon"
+                                    aria-label={`${link.label} (coming soon)`}
+                                >
+                                    {link.label}
+                                </span>
+                            ),
+                        )}
+                    </nav>
+                </div>
+                <div className={styles.footerCopyright}>
+                    {footer.copyrightPrefix} {new Date().getFullYear()} {footer.copyrightName}
                 </div>
             </div>
         </footer>

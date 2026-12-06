@@ -1286,24 +1286,38 @@ main > .section:last-child {
     background: #111a1d;
     border-top: 1px solid var(--border);
 }
-.footerEnd {
-    min-height: 84px;
-    padding: 24px 0;
+.footerMain {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    gap: 20px;
-    align-items: start;
-    font-size: 11px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: 24px;
+    min-height: 160px;
+    padding: 32px 0;
     color: #83958b;
+    font-size: 11px;
+}
+.footerLinks {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(3, auto);
+    grid-template-columns: repeat(2, max-content);
+    justify-content: start;
+    align-items: center;
+    gap: 12px 28px;
 }
 .footerTagline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100%;
     color: #b4c6b9;
     text-align: center;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.01em;
+    line-height: 1.6;
 }
-.footerLinks {
+.footerSocials {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -1311,16 +1325,29 @@ main > .section:last-child {
     gap: 12px;
     text-align: right;
 }
-.footerLinks a {
+.footerLinks a,
+.footerSocials a {
     color: inherit;
     text-decoration: none;
 }
-.footerLinks a:focus-visible {
+.footerLinks a:focus-visible,
+.footerSocials a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
 }
+.socialPlaceholder {
+    opacity: 0.58;
+    cursor: default;
+}
 .footer a:hover {
     color: var(--accent);
+}
+.footerCopyright {
+    border-top: 1px solid var(--border);
+    padding: 19px 0 23px;
+    color: #83958b;
+    font-size: 11px;
+    text-align: center;
 }
 @media (max-width: 1250px) {
     .brandMuted {
@@ -1478,16 +1505,25 @@ main > .section:last-child {
     .faqLayout {
         gap: 35px;
     }
-    .footerEnd {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        gap: 16px;
+    .footerMain {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        gap: 27px;
     }
     .footerLinks {
-        align-items: center;
-        justify-self: auto;
+        justify-content: center;
+        justify-self: center;
+        text-align: left;
+    }
+    .footerTagline {
+        min-height: 0;
+    }
+    .footerSocials {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        justify-self: center;
+        gap: 12px 22px;
         text-align: center;
     }
 }
