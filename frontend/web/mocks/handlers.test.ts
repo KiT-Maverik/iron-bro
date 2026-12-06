@@ -84,7 +84,12 @@ test('development mocks paginate weight DESC without fabricating scores', async 
         .filter((item) => item.category === 'ARC')
         .sort((a, b) => a.index - b.index)
         .map((item) => item.id);
-    const filters = { category: 'ARC' as const, limit: 8 as const, sortBy: 'weight' as const, sortOrder: 'desc' as const };
+    const filters = {
+        category: 'ARC' as const,
+        limit: 8 as const,
+        sortBy: 'weight' as const,
+        sortOrder: 'desc' as const,
+    };
 
     const first = await listSignals(filters, options);
     assert.ok(first.nextCursor);
