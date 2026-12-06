@@ -1,6 +1,6 @@
 # Editorial handoff — Sentry Skills candidates
 
-**Status: prepared for integration review, not approved or imported.** Source: `getsentry/skills` at `a582c51ee29d0f35e6ac321340796f77d43da733`, screened **2026-12-06**. Scope is strictly `new skills/sentry/`.
+**Status: integration-GitHub-corpus review completed; 11 active NEW signals, 3 DUPLICATE and 6 ENRICH mappings. Database publication/import not performed.** Source: `getsentry/skills` at `a582c51ee29d0f35e6ac321340796f77d43da733`, screened **2026-12-06**. Scope is strictly `new skills/sentry/`.
 
 ## Candidate evidence and self-containment
 
@@ -42,7 +42,7 @@ Each row states the specific upstream failure mechanism and the project evidence
 
 - General Sentry-branded writing, slides, issue linking, branch commits, personal review queues and SRED paperwork do not independently support code-defect signals.
 - Pure advice such as “do security review” or “write better prompts” was not converted into a signal. A source can produce zero from its guidance; the table in `SOURCE-COVERAGE.md` records skipped and context-only skills.
-- Whether any candidate is NEW versus DUPLICATE/ENRICH/REJECT/HOLD against Matt Pocock and the published Iron Bro catalog is **unknown** and deliberately reserved for the integration reviewer. No cross-source or catalog deduplication was performed.
+- The integration reviewer has now compared all 20 source candidates against already-integrated GitHub source records; PostgreSQL catalog matching remains a separate local-curator task.
 - The source's README says production SDK setup/debugging lives in a different repository (`getsentry/sentry-for-ai`); instrumentation setup gaps unsupported by this pinned source were not invented.
 - Some source reference files contain third-party OWASP-derived material; the editorial explanations and verification steps here are independently worded, but the associated licensing caveats need to remain visible.
 
@@ -59,3 +59,36 @@ Each row states the specific upstream failure mechanism and the project evidence
 2. Candidate slug uniqueness **20/20**; publication-slug uniqueness **8/8**; pinned original source-URL uniqueness **8/8**; all candidate `supportingPublications` slugs resolve within `publications.ts`. Internal duplication was reviewed by failure mechanism above.
 3. All created/updated files remain inside `new skills/sentry/`; no live source registry, database migration or import was touched.
 4. **TypeScript compiler and runtime Zod checks were not run locally:** the execution container has no mounted Iron Bro checkout and direct `git ls-remote https://github.com/...` failed with DNS resolution error `Could not resolve host: github.com`. GitHub connector reads/writes are available. This is a verified environmental blocker, **not** a pass result. Run `npm run catalog:check-types` and the appropriate schema verifier in a checkout/CI before editorial acceptance.
+
+## Completed source integration review — 2026-12-06
+
+All 20 source candidates were compared internally and against previously integrated sources in PR #160 (Matt Pocock, Anthropic, OpenAI, Vercel, Addy Osmani, Trail of Bits, Superpowers, Google, Microsoft, Awesome Copilot, Cloudflare, Expo). Unmerged child PRs and PostgreSQL were not scanned. The canonical field in authored files and JSON is `recommendations`, not `remediation`.
+
+| Original source candidate | Decision | Canonical slug | Reason |
+| --- | --- | --- | --- |
+| `agent-skill-grants-unnecessary-high-risk-tools` | NEW | `agent-skill-grants-unnecessary-high-risk-tools` | Independent engineering failure mechanism after comparison with integrated GitHub candidates. |
+| `attacker-controlled-github-event-injected-into-shell-script` | DUPLICATE | `github-actions-untrusted-event-data-in-shell-script` | Same attacker-controlled GitHub event expression embedded in interpreter script before parsing; source citation added to canonical. |
+| `bulk-operation-performs-individual-database-writes` | NEW | `bulk-operation-performs-individual-database-writes` | Independent engineering failure mechanism after comparison with integrated GitHub candidates. |
+| `ci-ai-agent-treats-fork-controlled-instructions-as-trusted` | ENRICH | `privileged-ai-agent-reviews-untrusted-pr-head` | Same lower-trust PR instruction content promoted to authority in privileged AI CI analysis; canonical broadened beyond pull_request_target checkout. |
+| `ci-secret-file-included-in-uploaded-artifacts` | ENRICH | `eas-build-archive-includes-gitignored-secrets` | Same private credential file escapes intended boundary through uploaded build/CI artifact; canonical now includes workflow-created files and artifact upload patterns. |
+| `credential-bearing-object-serialized-into-telemetry` | NEW | `credential-bearing-object-serialized-into-telemetry` | Independent engineering failure mechanism after comparison with integrated GitHub candidates. |
+| `error-triage-automation-suppresses-unverified-real-failures` | NEW | `error-triage-automation-suppresses-unverified-real-failures` | Independent engineering failure mechanism after comparison with integrated GitHub candidates. |
+| `fork-pr-jobs-share-persistent-self-hosted-runner` | NEW | `fork-pr-jobs-share-persistent-self-hosted-runner` | Independent engineering failure mechanism after comparison with integrated GitHub candidates. |
+| `frequent-query-missing-matching-index` | NEW | `frequent-query-missing-matching-index` | Independent engineering failure mechanism after comparison with integrated GitHub candidates. |
+| `object-identifier-lookup-bypasses-authorization` | ENRICH | `server-action-mutation-without-object-authorization` | Same missing action-specific object authorization on resolved client-supplied resource ID; canonical now covers DRF detail, read and bulk access alongside Server Actions. |
+| `openapi-schema-diverges-from-runtime-payload` | NEW | `openapi-schema-diverges-from-runtime-payload` | Independent engineering failure mechanism after comparison with integrated GitHub candidates. |
+| `orm-relations-loaded-once-per-result-row` | ENRICH | `n-plus-one-queries-in-list-rendering` | Same dependent read per result item; canonical now mentions Django lazy ORM relationship loading and request-level query tracing. |
+| `partial-api-schema-migration-drops-existing-http-methods` | NEW | `partial-api-schema-migration-drops-existing-http-methods` | Independent engineering failure mechanism after comparison with integrated GitHub candidates. |
+| `privileged-ci-executes-untrusted-pull-request-code` | DUPLICATE | `privileged-ci-executes-untrusted-build-artifacts` | Same unreviewed executable code crosses into credential-bearing CI; canonical already covers direct source execution and release artifacts. |
+| `privileged-workflow-depends-on-mutable-third-party-action` | NEW | `privileged-workflow-depends-on-mutable-third-party-action` | Independent engineering failure mechanism after comparison with integrated GitHub candidates. |
+| `public-pr-comment-can-trigger-privileged-ci-command` | ENRICH | `wildcard-ai-action-actor-authorization` | Same public commenter reaches sensitive GitHub automation without actor authorization; canonical now includes non-AI slash commands and actor checks. |
+| `security-significant-events-absent-from-audit-trail` | NEW | `security-significant-events-absent-from-audit-trail` | Independent engineering failure mechanism after comparison with integrated GitHub candidates. |
+| `tenant-unscoped-list-endpoint-exposes-other-organizations` | NEW | `tenant-unscoped-list-endpoint-exposes-other-organizations` | Independent engineering failure mechanism after comparison with integrated GitHub candidates. |
+| `unbounded-orm-query-materialized-in-request` | ENRICH | `unbounded-list-endpoint` | Same unbounded collection evaluation and response resource consumption; canonical now includes lazy ORM queryset materialization and streaming. |
+| `untrusted-ci-artifact-fed-into-privileged-release` | DUPLICATE | `privileged-ci-executes-untrusted-build-artifacts` | Same lower-trust artifact enters privileged release/execution path without trusted provenance; publication link already shared with earlier CI duplicate. |
+
+The nine removed TS files have no inserts. Eight earlier canonical TypeScript signals and their corresponding tracked insert JSON were updated where necessary to retain original supporting publications and genuinely new details. Three source candidates only needed citation transfer; six added meaningful scoped investigation evidence. No unsupported DB UPDATE was prepared.
+
+Kept distinct: credential-bearing object serialization to telemetry versus mere secret-bearing CI file upload; ORM per-row **writes** versus N+1 dependent **reads**; per-tenant list authorization versus object-ID authorization for individual operations; OpenAPI runtime payload contract drift versus loss of HTTP methods in a drf-spectacular/legacy schema assembly; mutable third-party actions in privileged CI versus mutable MCP launcher packages; error-triage suppression versus absent service-journey alerts.
+
+Sentry is the verified publisher of eight pinned SKILL.md publications. Neither `company-sentry` nor `sentry-engineering-skill-signals` has a pre-existing approved DB set registration; both are only editorial proposals, and membership operations must wait until approval. The source's 31 primary skills were all screened and 18 supporting references read; other reference materials were not exhaustively inspected. Compiler and runtime schema verification were not executed without a local checkout; structure and links were checked. PostgreSQL was untouched.

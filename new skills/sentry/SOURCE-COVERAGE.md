@@ -53,3 +53,7 @@
 ## Additional files accounted for
 
 The pinned tree also includes optional `SPEC.md`, `SOURCES.md`, `references/`, `scripts/`, `evals/`, `agents/`, and marketplace files; they are support/implementation assets, not additional canonical `SKILL.md` entries. Relevant inspected references are enumerated above. No SKILL.md in another directory was found in the recursive tree.
+
+## Integration review boundary
+
+All 31 upstream canonical SKILL.md entrypoints were screened; 18 relevant reference files were inspected, with further linked references and scripts not exhaustively covered. The analyzed pinned SHA and observed completion-time main HEAD both equal `a582c51ee29d0f35e6ac321340796f77d43da733`. The sequential integration review matched the 20 extracted candidates against the merged GitHub integration corpus but did not inspect unmerged child PRs or the PostgreSQL catalog.
