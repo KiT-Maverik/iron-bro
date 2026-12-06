@@ -38,11 +38,17 @@ test('benchmark routes and classification codes are unique', () => {
         ],
     );
     for (const benchmark of benchmarks) {
-        assert.equal(benchmark.details.length, 2, benchmark.name);
-        assert.ok(benchmark.description.length >= 60, benchmark.name);
-        assert.ok(benchmark.details.every((detail) => detail.length >= 60), benchmark.name);
+        assert.equal(typeof benchmark.description, 'string', benchmark.name);
+        assert.equal(Object.hasOwn(benchmark, 'details'), false, benchmark.name);
+        assert.ok(benchmark.description.length >= 90, benchmark.name);
+        assert.ok(!benchmark.description.includes('\\n'), benchmark.name);
         assert.ok(!benchmark.description.endsWith('..'), benchmark.name);
+        const sentences = benchmark.description.split(/\\.\\s+(?=[A-Z])/);
+        assert.ok(sentences.length >= 2 && sentences.length <= 3, benchmark.name);
     }
+    assert.doesNotMatch(findBenchmark('hunt')!.description, /matched scenarios|IB Roasts/i);
+    assert.doesNotMatch(findBenchmark('roast')!.description, /matched|IB Hunts/i);
+    assert.doesNotMatch(findBenchmark('shield')!.description, /covers threats such as|authorization flaws/i);
 });
 
 test('all benchmark types cover all twelve areas with unique report codes', () => {
