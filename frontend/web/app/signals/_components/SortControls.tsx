@@ -18,6 +18,8 @@ const sortFields = [
 /** Reused by the Signals catalog, Signal Sets directory, and an individual set's catalog. */
 export function SortControls({ sortBy, sortOrder, onSortByChange, onSortOrderChange }: Props) {
     const nextDirection = sortOrder === 'asc' ? 'desc' : 'asc';
+    const directionLabel = sortOrder === 'asc' ? 'ascending' : 'descending';
+    const nextDirectionLabel = nextDirection === 'asc' ? 'ascending' : 'descending';
 
     return (
         <div className={styles.sortControls} role="group" aria-label="Sort results">
@@ -33,7 +35,7 @@ export function SortControls({ sortBy, sortOrder, onSortByChange, onSortOrderCha
             <button
                 type="button"
                 className={styles.sortDirectionButton}
-                aria-label={`Sort direction: ${sortOrder === 'asc' ? 'ascending' : 'descending'}. Switch to ${nextDirection === 'asc' ? 'ascending' : 'descending'}`}
+                aria-label={`Sort direction: ${directionLabel}. Switch to ${nextDirectionLabel}`}
                 onClick={() => onSortOrderChange(nextDirection)}
             >
                 {sortOrder.toUpperCase()}

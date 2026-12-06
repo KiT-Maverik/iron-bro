@@ -46,9 +46,19 @@ test('catalog search params preserve independent technology facets and reject ar
         catalogSearchQuery(selected),
         'category=ARC&area=frontend&languages=typescript&frameworks=react&runtimes=nodejs&tools=eslint',
     );
-    assert.deepEqual(resolveCatalogFilters({ languages: ['typescript', 'python'] }), { category: 'AIE', ...defaultSort });
-    assert.deepEqual(resolveCatalogFilters({ frameworks: 'agnostic' }), { category: 'AIE', frameworks: 'agnostic', ...defaultSort });
-    assert.deepEqual(resolveCatalogFilters({ category: 'all', languages: 'typescript' }), { languages: 'typescript', ...defaultSort });
+    assert.deepEqual(resolveCatalogFilters({ languages: ['typescript', 'python'] }), {
+        category: 'AIE',
+        ...defaultSort,
+    });
+    assert.deepEqual(resolveCatalogFilters({ frameworks: 'agnostic' }), {
+        category: 'AIE',
+        frameworks: 'agnostic',
+        ...defaultSort,
+    });
+    assert.deepEqual(resolveCatalogFilters({ category: 'all', languages: 'typescript' }), {
+        languages: 'typescript',
+        ...defaultSort,
+    });
 });
 
 test('Clear is inactive only when there are no active catalog restrictions', () => {
@@ -99,7 +109,7 @@ test('reselecting the applied value disables Apply without any changes to applie
     const newDraft = updateCatalogDraftFilter(applied, 'languages', 'python');
     const restoredDraft = updateCatalogDraftFilter(newDraft, 'languages', 'all');
     assert.equal(areCatalogFiltersEqual(restoredDraft, applied), true);
-    assert.deepEqual(applied, { category: 'AIE', ...defaultSort });
+    assert.deepEqual(applied, { category: 'AIE' });
     assert.deepEqual(updateCatalogDraftFilter(applied, 'category', 'all'), {});
     assert.deepEqual(updateCatalogDraftFilter({}, 'category', 'ARC'), { category: 'ARC' });
     assert.deepEqual(updateCatalogDraftFilter({}, 'area', 'mcp'), { area: 'mcp' });

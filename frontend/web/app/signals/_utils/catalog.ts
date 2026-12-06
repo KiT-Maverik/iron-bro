@@ -6,7 +6,13 @@ import {
     DEFAULT_PAGE_SIZE,
     catalogFacetKeys,
 } from '@iron-bro/contracts/api';
-import type { CatalogFacetKey, CatalogSortBy, CatalogSortOrder, ListSignals_Input, PaginationPageSize } from '@iron-bro/contracts/api';
+import type {
+    CatalogFacetKey,
+    CatalogSortBy,
+    CatalogSortOrder,
+    ListSignals_Input,
+    PaginationPageSize,
+} from '@iron-bro/contracts/api';
 import { validCategory, validArea } from './categories';
 
 /** Keep the initial server prefetch in lockstep with the client catalog pagination. */
