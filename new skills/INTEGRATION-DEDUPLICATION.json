@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "status": "CROSS_SOURCE_DEDUP_PERFORMED",
   "integrationPr": 160,
-  "initialCandidateCount": 194,
-  "deletedDuplicateFiles": 18,
-  "uniqueCandidateCount": 176,
+  "initialCandidateCount": 210,
+  "deletedDuplicateFiles": 22,
+  "uniqueCandidateCount": 188,
   "bySource": {
     "metapokok": 46,
     "anthropic": 17,
@@ -13,7 +13,8 @@
     "addy-osmani": 19,
     "trail-of-bits": 21,
     "superpowers": 7,
-    "google": 14
+    "google": 14,
+    "microsoft": 12
   },
   "scope": "Known source candidates only; PostgreSQL explicitly not queried",
   "aliases": [
@@ -221,6 +222,51 @@
       ],
       "retainedSetMembership": "company-google",
       "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "microsoft",
+      "removedSlug": "agent-side-effect-tools-execute-without-permission-gate",
+      "canonicalGroup": "anthropic",
+      "canonicalSlug": "agent-privileged-actions-bypass-trusted-approval-hooks",
+      "mergedPublicationSlugs": [
+        "microsoft-skill-copilot-sdk",
+        "microsoft-skill-mcp-builder"
+      ],
+      "retainedSetMembership": "company-microsoft",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "microsoft",
+      "removedSlug": "agent-skill-uses-incompatible-sdk-api",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "framework-api-incompatible-with-installed-version",
+      "mergedPublicationSlugs": [
+        "microsoft-skill-skill-creator"
+      ],
+      "retainedSetMembership": "company-microsoft",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "microsoft",
+      "removedSlug": "mcp-list-tool-ignores-requested-page-boundaries",
+      "canonicalGroup": "anthropic",
+      "canonicalSlug": "mcp-collection-tool-has-no-bounded-continuation",
+      "mergedPublicationSlugs": [
+        "microsoft-skill-mcp-builder"
+      ],
+      "retainedSetMembership": "company-microsoft",
+      "status": "DUPLICATE_REMOVED_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "microsoft",
+      "removedSlug": "mcp-tool-annotations-used-as-access-control",
+      "canonicalGroup": "anthropic",
+      "canonicalSlug": "agent-privileged-actions-bypass-trusted-approval-hooks",
+      "mergedPublicationSlugs": [
+        "microsoft-skill-mcp-builder"
+      ],
+      "retainedSetMembership": "company-microsoft",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
     }
   ],
   "intentionallyDistinct": [
@@ -272,12 +318,12 @@
   "liveDatabaseChecked": false,
   "activeQueuePopulated": false,
   "lastIntegration": {
-    "pr": 168,
-    "source": "google/skills",
-    "originalSourceCandidates": 15,
-    "uniqueNewCandidates": 14,
-    "aliasesResolved": 1,
-    "canonicalTargets": 1,
-    "analyzedSha": "7507b18716900c8487958108079091f1fd7d86c2"
+    "pr": 169,
+    "source": "microsoft/skills",
+    "originalSourceCandidates": 16,
+    "uniqueNewCandidates": 12,
+    "aliasesResolved": 4,
+    "canonicalTargets": 3,
+    "analyzedSha": "47eb3888eb42aef074fcb617931bf6e5934e45d9"
   }
 }

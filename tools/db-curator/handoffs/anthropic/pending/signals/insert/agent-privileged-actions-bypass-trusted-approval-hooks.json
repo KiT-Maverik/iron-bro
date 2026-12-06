@@ -1,12 +1,13 @@
 {
   "slug": "agent-privileged-actions-bypass-trusted-approval-hooks",
-  "name": "Agent Privileged Actions Bypass Trusted Approval Hooks",
-  "summary": "An agent can perform irreversible or externally visible actions through a generic execution tool that bypasses the host's action-specific approval and authorization controls.",
+  "name": "Privileged Agent Tool Actions Bypass Trusted Authorization",
+  "summary": "An agent or MCP client can perform privileged tool actions through an execution path lacking trusted authorization, relying on advisory annotations or bypassing operation-specific approval hooks.",
   "source": "ai",
   "category": "SEC",
   "areas": [
     "agent-workflows",
-    "tooling"
+    "tooling",
+    "mcp"
   ],
   "architectureStyles": [],
   "languages": [],
@@ -15,10 +16,10 @@
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "A broad shell or unrestricted HTTP tool can express both safe reads and destructive writes. If a product relies on a separate confirmation UI or allowlist for a dedicated send/delete/deploy tool but the generic tool can achieve the same effect, the policy is not enforced at the actual execution boundary. LLM instructions to seek permission are not a substitute for host-side gating.",
-  "consequences": "The agent may send messages, modify production data or trigger deployments without the intended approval, whether from a mistake or untrusted instructions in retrieved content. Audit records may fail to capture which protected action occurred.",
-  "detection": "Enumerate sensitive side-effecting operations and all tools/capabilities the agent can invoke. For each protected action, trace both dedicated and generic shell/network/file routes and inspect trusted authorization/confirmation checks. In a sandbox, attempt to perform the same action through an alternate route and confirm it is rejected or intercepted before execution.",
-  "recommendations": "Move protected actions behind server/host-enforced policy checks, sandbox or restrict generic tools so bypass routes cannot reach the privileged resource, and use typed action tools for auditable approvals. Verify denied attempts do not change state and approved attempts produce a durable audit trail. Preserve legitimately needed general-purpose access only within authorized scope.",
-  "exceptions": "A fully user-authorized, isolated development sandbox may intentionally grant broad shell access. Do not require confirmation for every harmless local command; scope restrictions to meaningful privilege and side effects.",
+  "problem": "Privileged shell, network and MCP tools may be available without trusted per-operation authorization, or a generic executor may reach the same sensitive resource around a dedicated approval hook. MCP descriptions and annotations are advisory, not access-control enforcement. A model instruction, client confirmation UI or tool allowlist on only one route cannot establish which actions a direct or alternative tool caller is allowed to perform.",
+  "consequences": "A reachable unauthorized route may allow prompt-influenced tool calls to disclose private data, alter files, send messages or trigger deployments without the intended permission. The host may also miss meaningful audit details when direct MCP calls bypass its visible approval path.",
+  "detection": "Enumerate sensitive operations and every dedicated, generic shell/network and direct MCP invocation path. Trace the actual executing principal, host permission hooks, server authorization, tool metadata and resolved arguments. In a sandbox, attempt a forbidden action through each route, including resumed sessions or subagents, and verify rejection occurs before its side effect.",
+  "recommendations": "Relevant approaches include trusted host/server authorization on the executable operation boundary, narrow permissions for generic tools, and approval decisions bound to principal, action and resolved arguments where appropriate. Tool annotations can inform user experience but cannot replace enforcement; denial and audit tests should cover alternate routes.",
+  "exceptions": "An intentionally unattended agent can use a preapproved, enforceable service policy rather than prompting a user for every action. An isolated disposable workspace may explicitly permit broad shell access. Harmless read-only operations do not automatically require interactive confirmation.",
   "reporter": null
 }
