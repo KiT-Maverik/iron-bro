@@ -78,5 +78,5 @@ export async function retrySerializableReport<T>(operation: () => Promise<T>): P
 export function retryReportTransaction<T>(
     operation: (tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) => Promise<T>,
 ): Promise<T> {
-    return retrySerializableReport(() => db.transaction(operation));
+    return retrySerializableReport(() => db.transaction(operation, { isolationLevel: 'read committed' }));
 }
