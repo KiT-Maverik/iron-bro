@@ -126,8 +126,18 @@ export function SignalSetsDirectory({
                 ...signalAreas.map((value) => ({ value, label: areaLabel(value) })),
             ],
         },
-        { queryKey: 'languages', label: 'Language', value: draft.languages ?? 'all', options: technologyOptions('languages') },
-        { queryKey: 'frameworks', label: 'Framework', value: draft.frameworks ?? 'all', options: technologyOptions('frameworks') },
+        {
+            queryKey: 'languages',
+            label: 'Language',
+            value: draft.languages ?? 'all',
+            options: technologyOptions('languages'),
+        },
+        {
+            queryKey: 'frameworks',
+            label: 'Framework',
+            value: draft.frameworks ?? 'all',
+            options: technologyOptions('frameworks'),
+        },
     ];
 
     return (
