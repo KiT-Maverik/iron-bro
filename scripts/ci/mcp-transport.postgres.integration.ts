@@ -275,13 +275,13 @@ test('signed OAuth -> real MCP -> Express -> PostgreSQL: owner isolation, report
 });
 
 test('signed MCP report: withheld warning is non-writing, identical retry cannot consent, distinct intent restricts once', async () => {
-    const token = bearer('consent-owner-' + randomUUID());
+    const subject = 'consent-owner-' + randomUUID();
+    const token = bearer(subject);
     assert.equal((await rpc('tools/list', {}, token)).status, 200);
-    const owner = await db
+    const [identity] = await db
         .select({ id: Users_Table.id })
         .from(Users_Table)
-        .where(eq(Users_Table.authIssuer, issuer));
-    const [identity] = owner.slice(-1);
+        .where(eq(Users_Table.authSubject, subject));
     assert.ok(identity);
     const [signal] = await db
         .insert(Signals_Table)
