@@ -1,0 +1,609 @@
+{
+  "schemaVersion": 1,
+  "source": "prisma/skills",
+  "analyzedSha": "8bc720f16102b3acce16e789c027f19b26492e87",
+  "integrationHead": "190f89413fd2d8104a67d84ad08f0dafced00a6a",
+  "reviewedCandidates": 25,
+  "totals": {
+    "NEW": 20,
+    "DUPLICATE": 0,
+    "ENRICH": 5,
+    "REJECT": 0,
+    "HOLD": 0
+  },
+  "decisions": [
+    {
+      "candidateSlug": "compute-background-job-relies-on-idle-process",
+      "decision": "NEW",
+      "canonicalSignalSlug": "compute-background-job-relies-on-idle-process",
+      "canonicalGroup": "prisma",
+      "reason": "Independent failure mechanism within verified integration GitHub corpus; no live PostgreSQL comparison.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-compute"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/compute-background-job-relies-on-idle-process.ts"
+      },
+      "operations": [
+        "signals/insert/compute-background-job-relies-on-idle-process.json",
+        "signal_publications/insert/compute-background-job-relies-on-idle-process--prisma-skill-prisma-compute.json",
+        "signal_set_members/insert/compute-background-job-relies-on-idle-process--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "compute-deploy-implicitly-targets-production",
+      "decision": "NEW",
+      "canonicalSignalSlug": "compute-deploy-implicitly-targets-production",
+      "canonicalGroup": "prisma",
+      "reason": "Independent failure mechanism within verified integration GitHub corpus; no live PostgreSQL comparison.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-compute"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/compute-deploy-implicitly-targets-production.ts"
+      },
+      "operations": [
+        "signals/insert/compute-deploy-implicitly-targets-production.json",
+        "signal_publications/insert/compute-deploy-implicitly-targets-production--prisma-skill-prisma-compute.json",
+        "signal_set_members/insert/compute-deploy-implicitly-targets-production--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "compute-deploy-uses-stale-build-output",
+      "decision": "NEW",
+      "canonicalSignalSlug": "compute-deploy-uses-stale-build-output",
+      "canonicalGroup": "prisma",
+      "reason": "Independent failure mechanism within verified integration GitHub corpus; no live PostgreSQL comparison.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-compute"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/compute-deploy-uses-stale-build-output.ts"
+      },
+      "operations": [
+        "signals/insert/compute-deploy-uses-stale-build-output.json",
+        "signal_publications/insert/compute-deploy-uses-stale-build-output--prisma-skill-prisma-compute.json",
+        "signal_set_members/insert/compute-deploy-uses-stale-build-output--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "compute-handler-exceeds-first-byte-deadline",
+      "decision": "NEW",
+      "canonicalSignalSlug": "compute-handler-exceeds-first-byte-deadline",
+      "canonicalGroup": "prisma",
+      "reason": "Independent failure mechanism within verified integration GitHub corpus; no live PostgreSQL comparison.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-compute"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/compute-handler-exceeds-first-byte-deadline.ts"
+      },
+      "operations": [
+        "signals/insert/compute-handler-exceeds-first-byte-deadline.json",
+        "signal_publications/insert/compute-handler-exceeds-first-byte-deadline--prisma-skill-prisma-compute.json",
+        "signal_set_members/insert/compute-handler-exceeds-first-byte-deadline--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "dependent-database-writes-escape-transaction",
+      "decision": "NEW",
+      "canonicalSignalSlug": "dependent-database-writes-escape-transaction",
+      "canonicalGroup": "prisma",
+      "reason": "Independent failure mechanism within verified integration GitHub corpus; no live PostgreSQL comparison.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-client-api"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/dependent-database-writes-escape-transaction.ts"
+      },
+      "operations": [
+        "signals/insert/dependent-database-writes-escape-transaction.json",
+        "signal_publications/insert/dependent-database-writes-escape-transaction--prisma-skill-prisma-client-api.json",
+        "signal_set_members/insert/dependent-database-writes-escape-transaction--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "destructive-prisma-command-without-confirmed-target",
+      "decision": "NEW",
+      "canonicalSignalSlug": "destructive-prisma-command-without-confirmed-target",
+      "canonicalGroup": "prisma",
+      "reason": "Independent failure mechanism within verified integration GitHub corpus; no live PostgreSQL comparison.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-cli"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/destructive-prisma-command-without-confirmed-target.ts"
+      },
+      "operations": [
+        "signals/insert/destructive-prisma-command-without-confirmed-target.json",
+        "signal_publications/insert/destructive-prisma-command-without-confirmed-target--prisma-skill-prisma-cli.json",
+        "signal_set_members/insert/destructive-prisma-command-without-confirmed-target--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "interactive-transaction-held-open-across-slow-work",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "external-io-performed-while-holding-db-lock",
+      "canonicalGroup": "supabase",
+      "reason": "Same extended lock/connection lifetime caused by awaiting slow non-database work; Prisma adds interactive-transaction detection.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-client-api"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/interactive-transaction-held-open-across-slow-work.ts"
+      },
+      "operations": [
+        "signal_publications/insert/external-io-performed-while-holding-db-lock--prisma-skill-prisma-client-api.json",
+        "signal_set_members/insert/external-io-performed-while-holding-db-lock--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "migration-history-marked-applied-without-reconciliation",
+      "decision": "NEW",
+      "canonicalSignalSlug": "migration-history-marked-applied-without-reconciliation",
+      "canonicalGroup": "prisma",
+      "reason": "Independent failure mechanism within verified integration GitHub corpus; no live PostgreSQL comparison.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-cli"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/migration-history-marked-applied-without-reconciliation.ts"
+      },
+      "operations": [
+        "signals/insert/migration-history-marked-applied-without-reconciliation.json",
+        "signal_publications/insert/migration-history-marked-applied-without-reconciliation--prisma-skill-prisma-cli.json",
+        "signal_set_members/insert/migration-history-marked-applied-without-reconciliation--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "migration-shadow-database-not-isolated",
+      "decision": "NEW",
+      "canonicalSignalSlug": "migration-shadow-database-not-isolated",
+      "canonicalGroup": "prisma",
+      "reason": "Independent failure mechanism within verified integration GitHub corpus; no live PostgreSQL comparison.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-driver-adapter-implementation"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/migration-shadow-database-not-isolated.ts"
+      },
+      "operations": [
+        "signals/insert/migration-shadow-database-not-isolated.json",
+        "signal_publications/insert/migration-shadow-database-not-isolated--prisma-skill-prisma-driver-adapter-implementation.json",
+        "signal_set_members/insert/migration-shadow-database-not-isolated--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "mongodb-upgrade-drops-transaction-atomicity",
+      "decision": "NEW",
+      "canonicalSignalSlug": "mongodb-upgrade-drops-transaction-atomicity",
+      "canonicalGroup": "prisma",
+      "reason": "Independent failure mechanism within verified integration GitHub corpus; no live PostgreSQL comparison.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-mongodb-upgrade"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/mongodb-upgrade-drops-transaction-atomicity.ts"
+      },
+      "operations": [
+        "signals/insert/mongodb-upgrade-drops-transaction-atomicity.json",
+        "signal_publications/insert/mongodb-upgrade-drops-transaction-atomicity--prisma-skill-prisma-mongodb-upgrade.json",
+        "signal_set_members/insert/mongodb-upgrade-drops-transaction-atomicity--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "mongodb-upgrade-loses-index-parity",
+      "decision": "NEW",
+      "canonicalSignalSlug": "mongodb-upgrade-loses-index-parity",
+      "canonicalGroup": "prisma",
+      "reason": "Independent failure mechanism within verified integration GitHub corpus; no live PostgreSQL comparison.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-mongodb-upgrade"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/mongodb-upgrade-loses-index-parity.ts"
+      },
+      "operations": [
+        "signals/insert/mongodb-upgrade-loses-index-parity.json",
+        "signal_publications/insert/mongodb-upgrade-loses-index-parity--prisma-skill-prisma-mongodb-upgrade.json",
+        "signal_set_members/insert/mongodb-upgrade-loses-index-parity--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "orm-upgrade-skips-behavioral-parity-checks",
+      "decision": "NEW",
+      "canonicalSignalSlug": "orm-upgrade-skips-behavioral-parity-checks",
+      "canonicalGroup": "prisma",
+      "reason": "Independent failure mechanism within verified integration GitHub corpus; no live PostgreSQL comparison.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-postgres-upgrade",
+        "prisma-skill-prisma-mongodb-upgrade"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/orm-upgrade-skips-behavioral-parity-checks.ts"
+      },
+      "operations": [
+        "signals/insert/orm-upgrade-skips-behavioral-parity-checks.json",
+        "signal_publications/insert/orm-upgrade-skips-behavioral-parity-checks--prisma-skill-prisma-postgres-upgrade.json",
+        "signal_publications/insert/orm-upgrade-skips-behavioral-parity-checks--prisma-skill-prisma-mongodb-upgrade.json",
+        "signal_set_members/insert/orm-upgrade-skips-behavioral-parity-checks--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "postgres-upgrade-without-migration-baseline",
+      "decision": "NEW",
+      "canonicalSignalSlug": "postgres-upgrade-without-migration-baseline",
+      "canonicalGroup": "prisma",
+      "reason": "Independent failure mechanism within verified integration GitHub corpus; no live PostgreSQL comparison.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-postgres-upgrade"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/postgres-upgrade-without-migration-baseline.ts"
+      },
+      "operations": [
+        "signals/insert/postgres-upgrade-without-migration-baseline.json",
+        "signal_publications/insert/postgres-upgrade-without-migration-baseline--prisma-skill-prisma-postgres-upgrade.json",
+        "signal_set_members/insert/postgres-upgrade-without-migration-baseline--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "preview-environment-reuses-production-database",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "preview-worker-writes-to-production-binding",
+      "canonicalGroup": "cloudflare",
+      "reason": "Nonproduction deployment retains access to writable production resources in violation of the intended environment trust boundary; Prisma adds Vercel Marketplace context.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-postgres-setup"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/preview-environment-reuses-production-database.ts"
+      },
+      "operations": [
+        "signal_publications/insert/preview-worker-writes-to-production-binding--prisma-skill-prisma-postgres-setup.json",
+        "signal_set_members/insert/preview-worker-writes-to-production-binding--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "prisma-client-created-per-request",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "database-connections-scale-with-each-request",
+      "canonicalGroup": "supabase",
+      "reason": "Repeated PrismaClient/adapter instantiation multiplies connection pools, the same resource exhaustion mechanism as the canonical signal.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-client-api"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/prisma-client-created-per-request.ts"
+      },
+      "operations": [
+        "signal_publications/insert/database-connections-scale-with-each-request--prisma-skill-prisma-client-api.json",
+        "signal_set_members/insert/database-connections-scale-with-each-request--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "prisma-compute-provisioning-removal-destroys-resource",
+      "decision": "NEW",
+      "canonicalSignalSlug": "prisma-compute-provisioning-removal-destroys-resource",
+      "canonicalGroup": "prisma",
+      "reason": "Independent failure mechanism within verified integration GitHub corpus; no live PostgreSQL comparison.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-compute"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/prisma-compute-provisioning-removal-destroys-resource.ts"
+      },
+      "operations": [
+        "signals/insert/prisma-compute-provisioning-removal-destroys-resource.json",
+        "signal_publications/insert/prisma-compute-provisioning-removal-destroys-resource--prisma-skill-prisma-compute.json",
+        "signal_set_members/insert/prisma-compute-provisioning-removal-destroys-resource--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "prisma-v7-upgrade-misses-explicit-environment-loading",
+      "decision": "NEW",
+      "canonicalSignalSlug": "prisma-v7-upgrade-misses-explicit-environment-loading",
+      "canonicalGroup": "prisma",
+      "reason": "Independent failure mechanism within verified integration GitHub corpus; no live PostgreSQL comparison.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-upgrade-v7"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/prisma-v7-upgrade-misses-explicit-environment-loading.ts"
+      },
+      "operations": [
+        "signals/insert/prisma-v7-upgrade-misses-explicit-environment-loading.json",
+        "signal_publications/insert/prisma-v7-upgrade-misses-explicit-environment-loading--prisma-skill-prisma-upgrade-v7.json",
+        "signal_set_members/insert/prisma-v7-upgrade-misses-explicit-environment-loading--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "sql-adapter-erases-original-driver-errors",
+      "decision": "NEW",
+      "canonicalSignalSlug": "sql-adapter-erases-original-driver-errors",
+      "canonicalGroup": "prisma",
+      "reason": "Independent failure mechanism within verified integration GitHub corpus; no live PostgreSQL comparison.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-driver-adapter-implementation"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/sql-adapter-erases-original-driver-errors.ts"
+      },
+      "operations": [
+        "signals/insert/sql-adapter-erases-original-driver-errors.json",
+        "signal_publications/insert/sql-adapter-erases-original-driver-errors--prisma-skill-prisma-driver-adapter-implementation.json",
+        "signal_set_members/insert/sql-adapter-erases-original-driver-errors--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "sql-adapter-reissues-commit-or-rollback",
+      "decision": "NEW",
+      "canonicalSignalSlug": "sql-adapter-reissues-commit-or-rollback",
+      "canonicalGroup": "prisma",
+      "reason": "Independent failure mechanism within verified integration GitHub corpus; no live PostgreSQL comparison.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-driver-adapter-implementation"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/sql-adapter-reissues-commit-or-rollback.ts"
+      },
+      "operations": [
+        "signals/insert/sql-adapter-reissues-commit-or-rollback.json",
+        "signal_publications/insert/sql-adapter-reissues-commit-or-rollback--prisma-skill-prisma-driver-adapter-implementation.json",
+        "signal_set_members/insert/sql-adapter-reissues-commit-or-rollback--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "sql-adapter-result-mapping-loses-type-information",
+      "decision": "NEW",
+      "canonicalSignalSlug": "sql-adapter-result-mapping-loses-type-information",
+      "canonicalGroup": "prisma",
+      "reason": "Independent failure mechanism within verified integration GitHub corpus; no live PostgreSQL comparison.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-driver-adapter-implementation"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/sql-adapter-result-mapping-loses-type-information.ts"
+      },
+      "operations": [
+        "signals/insert/sql-adapter-result-mapping-loses-type-information.json",
+        "signal_publications/insert/sql-adapter-result-mapping-loses-type-information--prisma-skill-prisma-driver-adapter-implementation.json",
+        "signal_set_members/insert/sql-adapter-result-mapping-loses-type-information--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "sql-adapter-splits-migration-script-by-semicolons",
+      "decision": "NEW",
+      "canonicalSignalSlug": "sql-adapter-splits-migration-script-by-semicolons",
+      "canonicalGroup": "prisma",
+      "reason": "Independent failure mechanism within verified integration GitHub corpus; no live PostgreSQL comparison.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-driver-adapter-implementation"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/sql-adapter-splits-migration-script-by-semicolons.ts"
+      },
+      "operations": [
+        "signals/insert/sql-adapter-splits-migration-script-by-semicolons.json",
+        "signal_publications/insert/sql-adapter-splits-migration-script-by-semicolons--prisma-skill-prisma-driver-adapter-implementation.json",
+        "signal_set_members/insert/sql-adapter-splits-migration-script-by-semicolons--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "sql-adapter-transactions-share-a-connection",
+      "decision": "NEW",
+      "canonicalSignalSlug": "sql-adapter-transactions-share-a-connection",
+      "canonicalGroup": "prisma",
+      "reason": "Independent failure mechanism within verified integration GitHub corpus; no live PostgreSQL comparison.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-driver-adapter-implementation"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/sql-adapter-transactions-share-a-connection.ts"
+      },
+      "operations": [
+        "signals/insert/sql-adapter-transactions-share-a-connection.json",
+        "signal_publications/insert/sql-adapter-transactions-share-a-connection--prisma-skill-prisma-driver-adapter-implementation.json",
+        "signal_set_members/insert/sql-adapter-transactions-share-a-connection--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "unbounded-nested-relational-query",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "unbounded-list-endpoint",
+      "canonicalGroup": "addy-osmani",
+      "reason": "Nested include graph fan-out is a specific case of unbounded ORM list materialization and response serialization.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-client-api"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/unbounded-nested-relational-query.ts"
+      },
+      "operations": [
+        "signal_publications/insert/unbounded-list-endpoint--prisma-skill-prisma-client-api.json",
+        "signal_set_members/insert/unbounded-list-endpoint--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "untracked-production-schema-push",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "schema-change-skips-project-migration-source",
+      "canonicalGroup": "supabase",
+      "reason": "Prisma db push on a migration-managed SQL environment is an untracked schema change missing from the authoritative migration source.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-cli"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/untracked-production-schema-push.ts"
+      },
+      "operations": [
+        "signal_publications/insert/schema-change-skips-project-migration-source--prisma-skill-prisma-cli.json",
+        "signal_set_members/insert/schema-change-skips-project-migration-source--company-prisma.json"
+      ]
+    },
+    {
+      "candidateSlug": "untrusted-input-interpolated-into-raw-sql",
+      "decision": "NEW",
+      "canonicalSignalSlug": "untrusted-input-interpolated-into-raw-sql",
+      "canonicalGroup": "prisma",
+      "reason": "Independent failure mechanism within verified integration GitHub corpus; no live PostgreSQL comparison.",
+      "selectedPublicationSlugs": [
+        "prisma-skill-prisma-client-api"
+      ],
+      "proposedSetSlugs": [
+        "company-prisma",
+        "prisma-agent-skills"
+      ],
+      "provenance": {
+        "sha": "8bc720f16102b3acce16e789c027f19b26492e87",
+        "sourcePath": "candidates/untrusted-input-interpolated-into-raw-sql.ts"
+      },
+      "operations": [
+        "signals/insert/untrusted-input-interpolated-into-raw-sql.json",
+        "signal_publications/insert/untrusted-input-interpolated-into-raw-sql--prisma-skill-prisma-client-api.json",
+        "signal_set_members/insert/untrusted-input-interpolated-into-raw-sql--company-prisma.json"
+      ]
+    }
+  ],
+  "DB_CURATOR_CHECK": [
+    {
+      "candidateSlug": "untrusted-input-interpolated-into-raw-sql",
+      "possibleCanonicalSlug": null,
+      "reason": "SQL injection is a common catalog problem; could already exist in the unseen live catalog.",
+      "action": "Compare SQL-taint mechanics with PostgreSQL signal index."
+    },
+    {
+      "candidateSlug": "dependent-database-writes-escape-transaction",
+      "possibleCanonicalSlug": null,
+      "reason": "Generic transaction-boundary bug may be in existing DB even though missing from integration candidates.",
+      "action": "Inspect live records for rollback boundary and transaction client bypass."
+    },
+    {
+      "candidateSlug": "preview-environment-reuses-production-database",
+      "possibleCanonicalSlug": "preview-worker-writes-to-production-binding",
+      "reason": "The accepted canonical is GitHub staging; publication or canonical may also exist in DB.",
+      "action": "Resolve canonical slug in live DB before deciding whether to use the staged insert."
+    }
+  ],
+  "dbStatus": "GitHub staging only; local MCP and PostgreSQL unchanged"
+}

@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "status": "CROSS_SOURCE_DEDUP_PERFORMED",
   "integrationPr": 160,
-  "initialCandidateCount": 337,
-  "deletedDuplicateFiles": 60,
-  "uniqueCandidateCount": 277,
+  "initialCandidateCount": 362,
+  "deletedDuplicateFiles": 65,
+  "uniqueCandidateCount": 297,
   "bySource": {
     "metapokok": 46,
     "anthropic": 17,
@@ -19,7 +19,8 @@
     "cloudflare": 21,
     "expo": 15,
     "sentry": 11,
-    "supabase": 33
+    "supabase": 33,
+    "prisma": 20
   },
   "scope": "Known source candidates only; PostgreSQL explicitly not queried",
   "aliases": [
@@ -804,6 +805,66 @@
         "company-supabase"
       ],
       "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "prisma",
+      "removedSlug": "interactive-transaction-held-open-across-slow-work",
+      "canonicalGroup": "supabase",
+      "canonicalSlug": "external-io-performed-while-holding-db-lock",
+      "mergedPublicationSlugs": [
+        "prisma-skill-prisma-client-api"
+      ],
+      "retainedSetMembership": "company-prisma",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Same extended lock/connection lifetime caused by awaiting slow non-database work; Prisma adds interactive-transaction detection."
+    },
+    {
+      "sourceGroup": "prisma",
+      "removedSlug": "prisma-client-created-per-request",
+      "canonicalGroup": "supabase",
+      "canonicalSlug": "database-connections-scale-with-each-request",
+      "mergedPublicationSlugs": [
+        "prisma-skill-prisma-client-api"
+      ],
+      "retainedSetMembership": "company-prisma",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Repeated PrismaClient/adapter instantiation multiplies connection pools, the same resource exhaustion mechanism as the canonical signal."
+    },
+    {
+      "sourceGroup": "prisma",
+      "removedSlug": "untracked-production-schema-push",
+      "canonicalGroup": "supabase",
+      "canonicalSlug": "schema-change-skips-project-migration-source",
+      "mergedPublicationSlugs": [
+        "prisma-skill-prisma-cli"
+      ],
+      "retainedSetMembership": "company-prisma",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Prisma db push on a migration-managed SQL environment is an untracked schema change missing from the authoritative migration source."
+    },
+    {
+      "sourceGroup": "prisma",
+      "removedSlug": "preview-environment-reuses-production-database",
+      "canonicalGroup": "cloudflare",
+      "canonicalSlug": "preview-worker-writes-to-production-binding",
+      "mergedPublicationSlugs": [
+        "prisma-skill-prisma-postgres-setup"
+      ],
+      "retainedSetMembership": "company-prisma",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Nonproduction deployment retains access to writable production resources in violation of the intended environment trust boundary; Prisma adds Vercel Marketplace context."
+    },
+    {
+      "sourceGroup": "prisma",
+      "removedSlug": "unbounded-nested-relational-query",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "unbounded-list-endpoint",
+      "mergedPublicationSlugs": [
+        "prisma-skill-prisma-client-api"
+      ],
+      "retainedSetMembership": "company-prisma",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Nested include graph fan-out is a specific case of unbounded ORM list materialization and response serialization."
     }
   ],
   "intentionallyDistinct": [

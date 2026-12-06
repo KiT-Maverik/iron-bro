@@ -2,8 +2,8 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
 const candidate = {
   "slug": "external-io-performed-while-holding-db-lock",
-  "name": "Remote API Call Runs While a Database Row Lock Is Held",
-  "summary": "An external request runs while a database transaction holds hot row locks, tying concurrent write latency to an unpredictable network dependency.",
+  "name": "Slow Non-Database Work Prolongs Database Transaction Locks",
+  "summary": "A SQL transaction retains connection and row locks during external I/O or substantial unrelated work, tying concurrency to unpredictable non-database latency.",
   "source": "ai",
   "category": "RLB",
   "areas": [
@@ -12,21 +12,25 @@ const candidate = {
   ],
   "architectureStyles": [],
   "languages": [
-    "sql"
+    "sql",
+    "typescript",
+    "javascript"
   ],
   "frameworks": [],
   "runtimes": [],
   "ecosystems": [],
   "tools": [
-    "postgresql"
+    "postgresql",
+    "prisma"
   ],
   "agentEnvironments": [],
   "problem": "An application begins a database transaction and locks a hot record, then performs network I/O or long non-database work before commit. The lock lifetime is tied to unpredictable external latency rather than to the minimal atomic database change.",
   "consequences": "Concurrent writers queue behind the transaction, causing cascading timeouts, deadlocks or degraded throughput when an external provider slows down.",
-  "detection": "Inspect transaction boundaries around SELECT FOR UPDATE/UPDATE and awaited HTTP calls, timers or job execution. Correlate pg_locks wait times and tracing spans to the external call; verify that the protected invariant would still hold if I/O moved outside.",
-  "exceptions": "A brief local computation inside a transaction can be reasonable. Moving I/O outside cannot blindly break transaction safety; design an appropriate state machine if cross-system atomicity is impossible.",
+  "detection": "Inspect transaction boundaries around SELECT FOR UPDATE/UPDATE and awaited HTTP calls, timers or job execution. Correlate pg_locks wait times and tracing spans to the external call; verify that the protected invariant would still hold if I/O moved outside. For Prisma interactive $transaction callbacks, inspect awaited calls, sleeps, heavy computations and transaction timeout or maxWait settings. Correlate transaction duration with pool and lock waits.",
+  "exceptions": "A brief local computation inside a transaction can be reasonable. Moving I/O outside cannot blindly break transaction safety; design an appropriate state machine if cross-system atomicity is impossible. Bounded calculations required to preserve transactional invariants may be appropriately kept inside the transaction.",
   "supportingPublications": [
-    "supabase-agent-skill-postgres-best-practices"
+    "supabase-agent-skill-postgres-best-practices",
+    "prisma-skill-prisma-client-api"
   ],
   "reporter": null,
   "recommendations": "Call external services before taking locks where safe; then use short, conditional and idempotent database writes. For multi-step payment workflows, model explicit pending/final states with outbox or compensating operations rather than holding a transaction open; concurrency-test against duplicate or conflicting outcomes."
