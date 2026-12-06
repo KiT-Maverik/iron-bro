@@ -1,7 +1,7 @@
 {
   "slug": "excessive-module-fragmentation",
   "name": "Excessive Module Fragmentation",
-  "summary": "One cohesive behavior is scattered across many tiny modules.",
+  "summary": "One cohesive operation is divided among so many tightly coupled helper modules that understanding or changing it requires repeated cross-file navigation without independent boundaries.",
   "source": "ai",
   "category": "MNT",
   "areas": [
@@ -14,10 +14,10 @@
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "Understanding or changing one domain operation requires repeatedly jumping among small wrappers, helpers and files whose separation does not correspond to stable responsibilities.",
-  "consequences": "Changes and bug fixes spread across call chains; navigation and verification costs increase, especially for coding agents.",
-  "detection": "Follow a real operation from the caller to its result. Record hops needed to establish invariants, control flow, and error behavior; evaluate whether independent modules earn their boundaries.",
-  "recommendations": "Group cohesive behavior behind a deeper module with one usable interface; keep internal helpers private as needed.",
-  "exceptions": "A genuinely independent domain boundary or substitutable dependency justifies a separate module even if the implementation is small.",
+  "problem": "Related logic, state and failure handling are spread across tiny modules that mostly depend on each other and have no stable independent contract. A developer or agent must reconstruct the entire call graph to understand one operation; splitting has not isolated actual sources of variation or reusable responsibilities. The problem is excessive coupling and dispersed decisions, not the number of files itself.",
+  "consequences": "When tightly coupled fragments must change together, seemingly local requirements cause scattered edits, integration regressions and repeated navigation for reviewers. New developers or agents can overlook a dependency or a second location where the same invariant is enforced.",
+  "detection": "Trace one representative operation through its entry point, state transitions, validation and error handling. Identify the files where a single domain invariant must be understood or modified and inspect whether the divisions correspond to reusable stable seams or merely pass dependencies along. Compare the cost of following and testing the operation with the benefit of each separation, avoiding line-count heuristics.",
+  "recommendations": "Consider concentrating cohesive behavior behind a smaller public surface while retaining private helpers where they aid local reasoning. Evaluate actual dependency direction, testability and legitimate deployment boundaries before combining files; deeper modules are an option, not a mandatory rewrite.",
+  "exceptions": "Small independently owned modules, pure functions with genuine reuse, separate deployment or security boundaries and stable extension interfaces can be valid despite their size. A long call chain is not problematic when each component hides meaningful complexity.",
   "reporter": null
 }
