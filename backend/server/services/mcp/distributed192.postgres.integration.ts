@@ -178,3 +178,100 @@ test('192/3 freeze with batchSize 20: one 64-signal agent gets 20+20+20+4; other
         .where(eq(ContributionRestrictions_Table.userId, owner.id));
     assert.equal(restriction.length, 0, 'no restriction for frozen work never issued');
 });
+
+
+test('100 frozen signals / 10 independent agents: concurrent delivery, isolation, exact-once reporting and recovery', async () => {
+    const [owner] = await db.insert(Users_Table).values({
+        authIssuer: 'review-finalization-100',
+        authSubject: randomUUID(),
+    }).returning({ id: Users_Table.id });
+    assert.ok(owner);
+    const signals = await db.insert(Signals_Table).values(
+        Array.from({ length: 100 }, (_, i) => ({
+            slug: `finalization-100-${i}-${randomUUID()}`,
+            name: `Ten-agent acceptance signal ${i}`,
+            summary: 'Independent assignment isolation integration fixture',
+            source: 'human' as const,
+            category: 'CDQ' as const,
+            areas: ['backend'] as const,
+            languages: ['typescript'],
+            problem: 'Guard against duplicate or cross-agent signal delivery',
+            consequences: 'Test only',
+            detection: 'PostgreSQL protocol integration',
+            remediation: 'No action',
+            exceptions: 'Integration-only fixture',
+            reporter: null,
+        })),
+    ).returning({ id: Signals_Table.id });
+    const [set] = await db.insert(SignalSets_Table).values({
+        slug: `finalization-100-${randomUUID()}`,
+        name: 'Finalization ten-agent fixture',
+        type: 'dynamic',
+    }).returning({ id: SignalSets_Table.id });
+    assert.ok(set);
+    await db.insert(SignalSetMembers_Table).values(signals.map(({ id }) => ({ setId: set.id, signalId: id })));
+    const send = (path: string, body: unknown) =>
+        supertest(app).post(path).set('x-ironbro-internal-key', key)
+            .set('x-ironbro-user-id', owner.id).send(body);
+    const started = await send(mcpApiRoutes.startReview, {
+        setId: set.id, selectionLimit: 100, batchSize: 10,
+        parallelAgents: 10, idempotencyKey: randomUUID(),
+    });
+    assert.equal(started.status, 200, JSON.stringify(started.body));
+    assert.equal(started.body.progress.issued, 0, 'start must not issue even one signal');
+    assert.equal(started.body.assignments.length, 10);
+    const reviewSessionId = started.body.reviewSessionId as string;
+    const assignments = started.body.assignments as Array<{ agentAssignmentId: string }>;
+    assert.equal(new Set(assignments.map((a) => a.agentAssignmentId)).size, 10);
+    assert.equal((await db.select({ id: SignalDeliveries_Table.id })
+        .from(SignalDeliveries_Table)
+        .where(eq(SignalDeliveries_Table.reviewSessionId, reviewSessionId))).length, 0);
+
+    // Simulate ten independent authenticated chats acting at the same time.
+    const intents = assignments.map(({ agentAssignmentId }) => ({
+        reviewSessionId, agentAssignmentId, idempotencyKey: randomUUID(),
+    }));
+    const deliveries = await Promise.all(intents.map((intent) => send(mcpApiRoutes.nextBatch, intent)));
+    const globallyIssued = new Set<string>();
+    const receipts = new Set<string>();
+    for (let i = 0; i < deliveries.length; i++) {
+        const delivery = deliveries[i]!;
+        assert.equal(delivery.status, 200, JSON.stringify(delivery.body));
+        assert.equal(delivery.body.status, 'delivery');
+        assert.equal(delivery.body.signals.length, 10);
+        assert.equal(receipts.has(delivery.body.requestId), false, 'original request IDs must be distinct');
+        receipts.add(delivery.body.requestId);
+        for (const { id } of delivery.body.signals as Array<{ id: string }>) {
+            assert.equal(globallyIssued.has(id), false, 'an issued signal belongs to one agent only');
+            globallyIssued.add(id);
+        }
+        const pending = await send(mcpApiRoutes.getPendingSignals, {
+            reviewSessionId, agentAssignmentId: assignments[i]!.agentAssignmentId,
+        });
+        assert.equal(pending.status, 200);
+        assert.equal(pending.body.deliveries.length, 1);
+        assert.equal(pending.body.deliveries[0]?.requestId, delivery.body.requestId);
+        const replay = await send(mcpApiRoutes.nextBatch, intents[i]!);
+        assert.equal(replay.status, 200);
+        assert.equal(replay.body.requestId, delivery.body.requestId);
+    }
+    assert.equal(globallyIssued.size, 100);
+    const reports = await Promise.all(deliveries.map((delivery) => send(mcpApiRoutes.report, {
+        requestId: delivery.body.requestId,
+        projectContext: context,
+        checks: (delivery.body.signals as Array<{ id: string }>).map(({ id }) => skipped(id)),
+    })));
+    for (const report of reports) {
+        assert.equal(report.status, 200, JSON.stringify(report.body));
+        assert.equal(report.body.isReported, true);
+    }
+    const persisted = await db.select({ id: SignalDeliveries_Table.id })
+        .from(SignalDeliveries_Table)
+        .where(eq(SignalDeliveries_Table.reviewSessionId, reviewSessionId));
+    assert.equal(persisted.length, 10, 'one durable delivery per independent assignment');
+    const session = await send(mcpApiRoutes.getCurrentReviewSession, {});
+    assert.equal(session.status, 200);
+    assert.equal(session.body.review.issued, 100);
+    assert.equal(session.body.review.notIssued, 0);
+    assert.equal(JSON.stringify(session.body).includes('requestId'), false);
+});
