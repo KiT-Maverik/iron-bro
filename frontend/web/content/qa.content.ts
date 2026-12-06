@@ -373,7 +373,7 @@ export const qaContent = {
             index: '60',
             question: 'Why should I trust Iron Bro benchmarks?',
             answer:
-                'Iron Bro benchmarks are designed around real engineering work, not just synthetic toy prompts. Through Build for Good, businesses and sustainably funded mission-driven teams can propose real MVP projects, with actual users, requirements, constraints and trade-offs. That makes the evaluation tasks more relevant, but real projects alone do not guarantee reliable results: credible benchmarks also require documented evaluation protocols, independently checked outcomes, comparable runs and transparent limitations. ' +
+                'Iron Bro benchmarks are designed around real engineering work, not just synthetic toy prompts. Through Build for Good, businesses, charities and community groups can propose real MVP projects with actual users, requirements, constraints and trade-offs. Projects selected for a free build participate in Iron Bro benchmarks. Real projects make evaluation tasks more relevant, but reliability still requires documented protocols, independently checked outcomes, comparable runs and transparent limitations. ' +
                 (benchmarkReports.length === 0
                     ? 'No benchmark reports have been published yet.'
                     : 'Check the published reports and protocols to judge how well they support any claims.'),

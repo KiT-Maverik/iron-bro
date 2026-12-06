@@ -127,7 +127,6 @@ export default function BuildForGoodPage() {
                             rel="noopener noreferrer"
                         >
                             {content.contact.label}
-                            <span aria-hidden="true">↗</span>
                         </a>
                     </div>
                 </section>
