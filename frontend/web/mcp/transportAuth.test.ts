@@ -100,7 +100,7 @@ async function rpc(method: string, params: unknown, bearer?: string) {
                   return [];
               }
           })();
-        return { status: response.status, events, text };
+    return { status: response.status, events, text };
 }
 
 test('MCP HTTP rejects absent, malformed and insufficient-scope authorization before dispatch', async () => {
