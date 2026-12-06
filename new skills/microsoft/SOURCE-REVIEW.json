@@ -1,0 +1,59 @@
+{
+  "repository": "microsoft/skills",
+  "url": "https://github.com/microsoft/skills",
+  "defaultBranch": "main",
+  "observedHeadSha": "47eb3888eb42aef074fcb617931bf6e5934e45d9",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": "47eb3888eb42aef074fcb617931bf6e5934e45d9",
+  "analysisDate": "2026-12-06",
+  "analyzedTreeSha": "47eb3888eb42aef074fcb617931bf6e5934e45d9",
+  "recursiveTreeTruncated": false,
+  "sourceBlobCount": 2830,
+  "sourceSkillCount": 215,
+  "skillsEvidenceReviewed": 8,
+  "skillsContextSampled": 12,
+  "skillsInventoryOnly": 195,
+  "supportingReferenceCount": 6,
+  "licenseFilesChecked": 10,
+  "licenseStatus": "MIT for all located LICENSE files; individual uninspected skill metadata and external content not fully audited",
+  "stage": "candidates-prepared-partial-source-coverage",
+  "coverageComplete": false,
+  "candidateCount": 16,
+  "publicationCount": 8,
+  "editorialReview": "awaiting-editorial-review-not-accepted",
+  "crossSourceDeduplication": "not-started",
+  "validation": {
+    "candidateSlugUniqueness": "passed-in-memory",
+    "publicationSlugUniqueness": "passed-in-memory",
+    "publicationUrlUniqueness": "passed-in-memory",
+    "candidatePublicationResolution": "passed-in-memory",
+    "typescriptCompile": "not-run-no-connected-local-checkout",
+    "runtimeSchema": "not-run-no-connected-local-checkout"
+  },
+  "notes": "Authoritative source SHA used; 16 independent editorial proposals, no registration/import/merge. Inventory-only files must be reviewed before declaring complete source coverage.",
+  "authoringAudit": {
+    "date": "2026-12-06",
+    "status": "candidate-text-reviewed-and-corrected",
+    "checks": [
+      "standalone",
+      "scope",
+      "causal-consequences",
+      "detection",
+      "exceptions",
+      "remediation",
+      "taxonomy",
+      "publication-provenance"
+    ],
+    "fixes": [
+      "replaced process-only SDK candidate with verifiable incompatibility",
+      "corrected unjustified technology facets",
+      "improved MCP agent-task evaluation criteria",
+      "made side-effect permission test host-agnostic"
+    ],
+    "remaining": [
+      "195 skill bodies not reviewed",
+      "compiler/schema unavailable",
+      "integration dedup pending"
+    ]
+  }
+}
