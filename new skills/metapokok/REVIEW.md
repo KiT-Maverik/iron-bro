@@ -1,0 +1,32 @@
+# Editorial review protocol — do NOT deduplicate against Iron Bro yet
+
+Review the 46 proposals in [candidates/](candidates/) one by one against their pinned `provenance.sourcePaths`. Review decisions should be recorded here or in a follow-up PR; **do not change published signal records or import data in this stage**.
+
+For each candidate, check:
+
+- [ ] Evidence: identify a specific statement or worked example in the referenced upstream file; distinguish direct source principle from our inference.
+- [ ] Problem focus: can an agent detect a concrete bad state in a repository, tests, agent instructions or a relevant diff? A process suggestion alone is not a defect.
+- [ ] Detection: specify what artifacts to inspect and what evidence is needed; don't claim a defect from stylistic preference or file absence alone.
+- [ ] False positives: document valid exceptions, especially public/private seams, mocking, architecture trade-offs, absent specs, external constraints and model-dependent prompting claims.
+- [ ] Granularity: separate distinct failure mechanisms while noting overlapping candidates **within this extraction**. External catalog matching is deferred.
+- [ ] Metadata: verify category, areas, generalized applicability; use empty technology facets only when unclassified, not as a claim of universal applicability.
+- [ ] Attribution: source links resolve to the pinned SHA; no unsupported statements of Matt Pocock's endorsement.
+- [ ] Outcome: `accept` / `revise` / `reject`, with a short evidence-backed rationale.
+
+## Candidate overlap to inspect during editorial review
+
+- `tautological-test` and `non-independent-test-oracle`: one may be a subtype of the other.
+- `shallow-module`, `pass-through-abstraction`, `hypothetical-extension-point`: distinguish low leverage, redundant indirection and speculative variation.
+- `implementation-coupled-test`, `private-implementation-testing`, `internal-collaborator-mocking`, `test-verification-side-channel`: distinguish observation point from the coupling mechanism.
+- `scattered-agent-instructions`, `duplicated-agent-instructions`, `agent-documentation-sprawl`: separate fragmentation, duplication and document volume.
+- `weak-skill-invocation-trigger`, `mismatched-skill-invocation-mode`, `orphaned-agent-context-pointer`: distinguish bad trigger wording, routing policy and broken reachability.
+- `partial-requirement-implementation` versus `specification-implementation-mismatch`: missing scope versus contradictory behavior.
+- `leaky-module-boundary` versus `unenforced-package-boundaries`: observed dependency violation versus missing enforcement; consider merging if evidence is the same.
+
+## Known Fowler baseline
+
+The upstream [code-review skill](source-skills/skills/engineering/code-review/SKILL.md) includes 12 Fowler smells: Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, and Refused Bequest. They are **not** added as 12 new candidate seeds here. Consider later whether the upstream repo provides useful supporting provenance for existing Iron Bro signals, only in the owner-authorized dedup/import stage.
+
+## Never do in this PR
+
+Do not scan the published catalog, assign DB UUIDs, invent `CATEGORY-NNN` codes, create reporter attributions, seed a live test set, perform DB migrations, or add these files to the trusted `db-migrations` registries.
