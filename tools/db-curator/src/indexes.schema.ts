@@ -117,7 +117,7 @@ export function selectedIndexNames(input: unknown): 'all' | IndexName[] {
     return parsed.indexes.map((value) => parseIndexName(value).index);
 }
 
-export function indexNameForConfig(config: IndexConfig): IndexName {
+export function indexNameForConfig<T extends IndexTable>(config: IndexConfig<T>): IndexName {
     return `${config.table}__${config.name}` as IndexName;
 }
 
