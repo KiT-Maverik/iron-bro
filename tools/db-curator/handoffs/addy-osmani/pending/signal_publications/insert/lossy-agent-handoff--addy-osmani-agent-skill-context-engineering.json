@@ -1,4 +1,4 @@
 {
-  "signalSlug": "agent-session-resumed-with-stale-task-state",
+  "signalSlug": "lossy-agent-handoff",
   "publicationSlug": "addy-osmani-agent-skill-context-engineering"
 }

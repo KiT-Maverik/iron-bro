@@ -1,4 +1,4 @@
 {
-  "signalSlug": "bug-fix-omits-failing-reproduction",
+  "signalSlug": "unreproduced-regression-fix",
   "publicationSlug": "addy-osmani-agent-skill-debugging-and-error-recovery"
 }
