@@ -125,7 +125,9 @@ before(async () => {
     });
     // UUID order is deliberately the reverse of category/index selection order.
     // A test comparing sorted arrays would fail to detect the original regression.
-    const descendingIds = Array.from({ length: 12 }, () => randomUUID()).sort().reverse();
+    const descendingIds = Array.from({ length: 12 }, () => randomUUID())
+        .sort()
+        .reverse();
     const signals = await db
         .insert(Signals_Table)
         .values(
@@ -210,7 +212,11 @@ test('sequential MCP start, replay, pending recovery and report gate use origina
         issuedIds,
         'pending recovery must preserve the original issued order without sorting either array',
     );
-    assert.deepEqual(await recoverySnapshot(first.reviewSessionId), beforeRecovery, 'recovery must not mutate delivery, served check, or statistics rows');
+    assert.deepEqual(
+        await recoverySnapshot(first.reviewSessionId),
+        beforeRecovery,
+        'recovery must not mutate delivery, served check, or statistics rows',
+    );
 
     const disclosed = await supertest(app)
         .post(mcpApiRoutes.report)
@@ -412,7 +418,6 @@ test('High Ground creation and restriction-safe recovery work without any paid s
     assert.equal(terminal.body.status, 'complete');
 });
 
-
 test('pre-v2 pending deliveries without frozen positions recover with a stable timestamp fallback', async () => {
     const [owner] = await db
         .insert(Users_Table)
@@ -446,14 +451,18 @@ test('pre-v2 pending deliveries without frozen positions recover with a stable t
         })),
     );
     const beforeRecovery = await recoverySnapshot(review.id);
-    const send = () => supertest(appFor(owner.id)).post(mcpApiRoutes.getPendingSignals).send({ reviewSessionId: review.id });
+    const send = () =>
+        supertest(appFor(owner.id)).post(mcpApiRoutes.getPendingSignals).send({ reviewSessionId: review.id });
     for (let attempt = 0; attempt < 2; attempt++) {
         const response = await send();
         assert.equal(response.status, 200, JSON.stringify(response.body));
         const recovered = GetPendingSignalsApi_Response_Schema.parse(response.body);
         assert.equal(recovered.deliveries.length, 1);
         assert.equal(recovered.deliveries[0]?.requestId, delivery.id);
-        assert.deepEqual(recovered.deliveries[0]?.signals.map((signal) => signal.id), expected);
+        assert.deepEqual(
+            recovered.deliveries[0]?.signals.map((signal) => signal.id),
+            expected,
+        );
     }
     assert.deepEqual(await recoverySnapshot(review.id), beforeRecovery, 'legacy recovery is read-only');
 });
