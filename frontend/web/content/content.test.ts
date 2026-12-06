@@ -137,6 +137,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
                 '/reviews',
                 '/report',
                 '/hall-of-fame',
+                '/benchmarks',
                 '/reviews/login',
             ].includes(href) ||
             href.startsWith('/use-cases#')
