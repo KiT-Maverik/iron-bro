@@ -27,9 +27,7 @@ test('start-review selector conflicts return typed INVALID_FILTERS without reach
         assert.equal(response.status, 400);
         assert.equal(response.body.code, 'INVALID_FILTERS');
     }
-    const malformed = await supertest(app)
-        .post(mcpApiRoutes.startReview)
-        .send({ idempotencyKey: key, signalIds: [] });
+    const malformed = await supertest(app).post(mcpApiRoutes.startReview).send({ idempotencyKey: key, signalIds: [] });
     assert.equal(malformed.status, 400);
     assert.equal(malformed.body.code, 'INVALID_ARGUMENTS');
 });

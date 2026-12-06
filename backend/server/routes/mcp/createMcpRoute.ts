@@ -28,8 +28,7 @@ export function createMcpRoute<S extends z.ZodType, O extends z.ZodType>(
                     fullPath === mcpApiRoutes.startReview &&
                     error.issues.some(
                         (issue) =>
-                            issue.code === 'custom' &&
-                            (issue.path[0] === 'signalIds' || issue.path[0] === 'sampling'),
+                            issue.code === 'custom' && (issue.path[0] === 'signalIds' || issue.path[0] === 'sampling'),
                     );
                 res.status(400).json({
                     code: invalidFilters ? 'INVALID_FILTERS' : 'INVALID_ARGUMENTS',
