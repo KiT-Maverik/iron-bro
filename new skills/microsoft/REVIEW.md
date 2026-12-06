@@ -1,0 +1,58 @@
+# Microsoft Skills — candidate editorial review (draft)
+
+**Status:** 16 self-contained investigation proposals prepared; **not accepted or deduplicated** against existing Iron Bro signals or any other PR. See [source inventory](SOURCE-COVERAGE.md). Exact upstream snapshot: `47eb3888eb42aef074fcb617931bf6e5934e45d9`.
+
+## Candidate-to-evidence map
+
+| Candidate | Why this is supported by inspected source |
+| --- | --- |
+| [`remote-mcp-server-accepts-unscoped-access-tokens`](candidates/remote-mcp-server-accepts-unscoped-access-tokens.ts) | MCP best practices: validate tokens intended for server; authorization must reach individual resources. |
+| [`mcp-tool-annotations-used-as-access-control`](candidates/mcp-tool-annotations-used-as-access-control.ts) | MCP best practices: annotations are hints, not security guarantees. |
+| [`mcp-list-tool-ignores-requested-page-boundaries`](candidates/mcp-list-tool-ignores-requested-page-boundaries.ts) | MCP best practices: honor limit, include has_more/next cursor/total count. |
+| [`mcp-errors-omit-actionable-recovery-context`](candidates/mcp-errors-omit-actionable-recovery-context.ts) | MCP builder and reference: actionable agent error messages without internal error disclosure. |
+| [`mcp-implementation-untested-through-agent-tool-use`](candidates/mcp-implementation-untested-through-agent-tool-use.ts) | MCP evaluation guide: multi-tool, verifiable, stable read-only task scenarios. |
+| [`agent-side-effect-tools-execute-without-permission-gate`](candidates/agent-side-effect-tools-execute-without-permission-gate.ts) | Copilot SDK: onPermissionRequest and onPreToolUse approval decisions; MCP approval guidance. |
+| [`static-byok-access-token-expires-without-session-renewal`](candidates/static-byok-access-token-expires-without-session-renewal.ts) | Copilot SDK: Azure BYOK bearer token expiry is not auto-refreshed between sessions. |
+| [`long-running-agent-session-lacks-context-window-controls`](candidates/long-running-agent-session-lacks-context-window-controls.ts) | Copilot SDK: persistent/infinite sessions and auto-compaction thresholds. |
+| [`agent-instance-roles-assigned-to-shared-blueprint`](candidates/agent-instance-roles-assigned-to-shared-blueprint.ts) | Entra Agent ID: distinct Agent Identity grants and per-agent token subject. |
+| [`agent-token-sidecar-exposed-beyond-local-trust-boundary`](candidates/agent-token-sidecar-exposed-beyond-local-trust-boundary.ts) | Entra Agent ID sidecar references: local-only transport and unauthenticated app-token endpoint. |
+| [`production-credential-chain-can-select-developer-identity`](candidates/production-credential-chain-can-select-developer-identity.ts) | Azure Identity and skill creator: restrict DefaultAzureCredential in production. |
+| [`agent-sdk-skill-uses-unverified-api-contract`](candidates/agent-sdk-skill-uses-unverified-api-contract.ts) | Skill creator: verify SDK signature against installed version/current documentation. |
+| [`agent-health-verdict-ignores-telemetry-coverage-gaps`](candidates/agent-health-verdict-ignores-telemetry-coverage-gaps.ts) | Observability health: freshness, sampling, scope, trace correlation and missing surfaces. |
+| [`cosmos-document-replacement-lacks-concurrency-guard`](candidates/cosmos-document-replacement-lacks-concurrency-guard.ts) | Cosmos TS SDK: ETags and optimistic concurrency for version-dependent writes. |
+| [`agent-evaluation-artifacts-contain-unredacted-sensitive-data`](candidates/agent-evaluation-artifacts-contain-unredacted-sensitive-data.ts) | M365 evaluator guardrails: do not expose raw prompts, retrieved data and sensitive logs. |
+| [`agent-workflow-handoff-expands-authorized-investigation-scope`](candidates/agent-workflow-handoff-expands-authorized-investigation-scope.ts) | Observability health: handoff must preserve user scope, refusals and call budgets. |
+
+Each record contains a problem-oriented title and slug, summary, causal mechanism and consequences, inspection/detection protocol, scoped remediation with verification, and real exceptions/false-positive tests. Individual `provenance.sourcePaths` point to precise pinned source filenames, including reference files when needed. `supportingPublications` use canonical-format slugs from `publications.ts`, each with a pinned **SKILL.md** URL. No reporter is attributed and no DB UUID, generated code or published signal registry is changed.
+
+## Internal overlap requiring editorial attention
+
+- `remote-mcp-server-accepts-unscoped-access-tokens` checks **server authentication/authorization**; `mcp-tool-annotations-used-as-access-control` checks **trust in descriptive metadata**; `agent-side-effect-tools-execute-without-permission-gate` checks **host-side permission before executing a tool**. If a real implementation has one common root cause, integrate as one canonical signal instead of three overlapping warnings.
+- `mcp-list-tool-ignores-requested-page-boundaries` concerns data envelope/control; `long-running-agent-session-lacks-context-window-controls` concerns persistent session lifecycle. Large results can exacerbate the latter but a system can exhibit either independently.
+- `agent-instance-roles-assigned-to-shared-blueprint` is identity/permission mapping; `agent-token-sidecar-exposed-beyond-local-trust-boundary` is token-broker network exposure. Both are Entra-specific and should not be generalised without evidence.
+- `production-credential-chain-can-select-developer-identity` differs from `static-byok-access-token-expires-without-session-renewal`: which principal is selected versus renewing an already valid principal's token.
+- `agent-health-verdict-ignores-telemetry-coverage-gaps` and `agent-workflow-handoff-expands-authorized-investigation-scope` cite the same operational skill but concern evidential truthfulness versus authorization scope, respectively.
+
+## Verification and QA performed
+
+- Static in-memory checks when assembling files: **16 distinct candidate slugs**, **8 distinct publication slugs and pinned URLs**, every candidate publication reference resolves to one of the eight typed publication seeds, and each candidate has all required plain-text investigation fields and six technology facets.
+- Every candidate is authored with `satisfies PublishedSignalSeed`; publication metadata is authored with `satisfies readonly PublicationSeed[]`. **TypeScript compiler and runtime schema validation have not been executed**, because the connected GitHub editor does not furnish a local checkout with project dependencies. These are declarations, not proof of compiler success.
+- The upstream `SKILL.md` files and six cited references were fetched at the exact pinned SHA. Source completeness is only 8 evidence-reviewed skills + 12 context-sampled skills out of 215; no exhaustive evidence audit is claimed.
+- Per-candidate standalone/false-positive review was performed on the authored text. The final owner/editorial review should independently challenge the quality and source grounding of every case.
+
+## Pending verification commands (local integration checkout)
+
+```sh
+npm install
+npm run catalog:check-types
+npm run code:format:check
+```
+
+If formatting changes are required, run Prettier only over `new skills/microsoft/`; never modify adjacent source folders. A final integration review should run source URL checks, publication referential validation, exact source passage verification and compact-index deduplication before accepting candidates. No database import or child-branch merge is authorized here.
+
+## Deferred and rejected ideas
+
+- No blanket signal for absence of a specific Azure reliability SKU, zone setting or multi-region deployment without an SLO and contextual failure evidence.
+- No fixed mandated 10-scenario evaluation count; MCP evaluation adequacy depends on actual tool behavior.
+- No generic SDK how-to, Azure authentication bootstrap tutorial, portal click-through or copied Microsoft license/source tree.
+- No claims based on names or frontmatter of the 195 inventory-only SKILL files. Complete those reviews before signing off the source as exhausted.
