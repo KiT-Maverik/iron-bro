@@ -1,0 +1,24 @@
+{
+  "slug": "missing-automated-quality-guardrails",
+  "name": "Missing Automated Quality Guardrails",
+  "summary": "Routine mechanical defects are not blocked by executable project checks.",
+  "source": "ai",
+  "category": "EFC",
+  "problem": "A repository repeatedly suffers syntax, import, formatting or type violations that an available linter, typechecker or test suite could catch, but the checks are absent, disabled, or not wired into CI. Recurring objectively checkable coding-agent violations may also persist only in chat feedback or prose when no test, schema, static rule or CI gate enforces the repository invariant.",
+  "consequences": "Automated contributions repeatedly regress on preventable errors and reviews waste time rechecking mechanics.",
+  "detection": "Identify documented mandatory checks and recurring defect classes. Map each check to the exact workflow command, trigger, branch condition and merge-required status; verify exit-code propagation. Introduce a controlled representative failing fixture to show whether the final merge path blocks it, while recognizing intentionally lighter draft/develop gates. Inspect repeated agent PR failures and verify with an invalid fixture whether the actual required checks reliably reject the recurring violation.",
+  "recommendations": "Wire existing checks into a reliable gate and add a narrowly targeted rule for recurring mechanical mistakes.",
+  "exceptions": "Experimental repos or intentionally untested prototypes may accept the cost; do not require every possible check by default.",
+  "areas": [
+    "ci-cd",
+    "repository"
+  ],
+  "architectureStyles": [],
+  "languages": [],
+  "frameworks": [],
+  "runtimes": [],
+  "ecosystems": [],
+  "tools": [],
+  "agentEnvironments": [],
+  "reporter": null
+}

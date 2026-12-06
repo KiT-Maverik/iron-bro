@@ -24,12 +24,12 @@ const candidate = {
   "problem": "Gateway invokes its Forward Worker through a named GatewayMiddleware class extending WorkerEntrypoint and implementing the expected handle(request, context, next) contract. A default module fetch export by itself is not that entrypoint; testing the Worker as a public HTTP service does not prove Gateway can invoke it.",
   "consequences": "Traffic selected by a Forward policy may fail when Gateway attempts to invoke the missing RPC method. Filtering or transformation expected from that middleware will not execute as designed.",
   "detection": "Inspect the Worker exports and deployed Gateway policy binding, verify the class name and handle signature against the installed Gateway types and current Forward contract. Test a request actually matched by a scoped Gateway policy; distinguish the result from a direct HTTP call to fetch().",
-  "remediation": "Export the required named middleware class extending the platform base and implement the handle contract with a Response result, preserving existing logic behind it. Update the binding/policy configuration as necessary. Type-check against the selected package and test one forwarded request and one bypassed request.",
   "exceptions": "Regular publicly addressed Workers, policies not using Forward and other Gateway integrations with different documented entrypoints are outside this signal.",
   "supportingPublications": [
     "cloudflare-skill-gateway-workers"
   ],
-  "reporter": null
+  "reporter": null,
+  "recommendations": "Export the required named middleware class extending the platform base and implement the handle contract with a Response result, preserving existing logic behind it. Update the binding/policy configuration as necessary. Type-check against the selected package and test one forwarded request and one bypassed request."
 } satisfies PublishedSignalSeed;
 
 export const provenance = {
@@ -38,7 +38,7 @@ export const provenance = {
   "sourcePaths": [
     "skills/gateway-workers/SKILL.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "integration-reviewed"
 } as const;
 
 export default candidate;

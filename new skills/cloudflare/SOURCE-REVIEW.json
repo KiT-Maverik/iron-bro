@@ -13,7 +13,7 @@
   "skillsInspected": 24,
   "referenceFilesInspected": 15,
   "sourceSkillCoverage": "24/24 SKILL.md files examined; linked references selectively reviewed",
-  "candidateCount": 26,
+  "candidateCount": 21,
   "publicationCount": 13,
   "repositoryLicense": "Apache-2.0",
   "licenseEvidence": [
@@ -22,7 +22,31 @@
     "no nested LICENSE or NOTICE files in pinned tree"
   ],
   "licenseCaveats": "Source is interpreted independently; third-party links to external product documentation are not relicensed by the repository. No upstream source tree or excerpts are committed.",
-  "editorialReview": "awaiting-integration-review",
-  "crossSourceDeduplication": "not-started",
-  "notes": "26 draft candidates only; no production catalog registration, database writes, semantic deduplication against other PRs, or integration acceptance."
+  "editorialReview": "completed-for-extracted-26",
+  "crossSourceDeduplication": "complete-against-current-integration-GitHub-corpus",
+  "notes": "26 extracted candidates individually reviewed; 21 active after GitHub-only dedup; 24/24 primary skills were screened with only selected supporting references checked. PostgreSQL and other unmerged PRs were not consulted.",
+  "originalCandidateCount": 26,
+  "integrationReviewedAt": "2026-12-06",
+  "integrationResult": {
+    "NEW": 21,
+    "DUPLICATE": 1,
+    "ENRICH": 4,
+    "REJECT": 0,
+    "HOLD": 0,
+    "removedCandidates": [
+      "queue-consumer-acknowledges-failed-message",
+      "queue-consumer-repeats-non-idempotent-side-effects",
+      "workflow-retry-repeats-non-idempotent-operation",
+      "request-data-stored-in-reused-worker-module-state",
+      "feature-flag-server-token-exposed-in-browser-sdk"
+    ],
+    "canonicalTargets": [
+      "transient-event-failure-is-acknowledged",
+      "consumer-replays-non-idempotent-side-effects",
+      "request-scoped-data-held-in-server-module-state",
+      "worker-credentials-embedded-in-source-or-public-configuration"
+    ],
+    "liveDatabaseChecked": false,
+    "fullSourceReferencesReviewed": false
+  }
 }

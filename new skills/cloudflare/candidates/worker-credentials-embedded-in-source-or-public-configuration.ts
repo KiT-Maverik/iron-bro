@@ -2,8 +2,8 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
 const candidate = {
   "slug": "worker-credentials-embedded-in-source-or-public-configuration",
-  "name": "Worker Credentials Embedded in Source or Public Configuration",
-  "summary": "Credentials required by a Worker are stored as literals in source, committed configuration or browser-exposed environment variables rather than a protected runtime secret.",
+  "name": "Privileged Worker Credentials Exposed in Public Source or Client Bundles",
+  "summary": "A nonpublic Worker/service credential, including a privileged Flagship SDK API token, appears in committed source, public configuration or downloadable browser JavaScript.",
   "source": "ai",
   "category": "SEC",
   "areas": [
@@ -22,16 +22,17 @@ const candidate = {
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "A Worker token, API key or private credential is placed in code, committed vars, generated public client assets or build-time client configuration. The credential may be exposed even if the application does not print it at runtime. Worker runtime secrets, build credentials and genuinely public configuration are distinct consumers and should not be conflated.",
-  "consequences": "Anyone with access to the repository, artifact, browser bundle or logs may reuse the credential to impersonate the application or access downstream services. Deleting the literal from the latest commit does not revoke a leaked key or remove old copies.",
-  "detection": "Inspect the Worker source, Wrangler or cf configuration, CI build variables and emitted client bundle for actual secret values and their consumers. Check whether suspicious values grant private access; do not infer a leak solely from a variable named API_KEY. Inspect ignore rules for local secret files and verify current deployed environment secret bindings without printing values.",
-  "remediation": "Rotate exposed credentials, remove plaintext from tracked code/config and public assets, migrate runtime values to the platform secret store and build-only values to protected build settings. Update references and access scopes, audit logs for possible use, and validate that production and preview builds do not reveal values.",
-  "exceptions": "Public identifiers such as sitekeys, explicitly nonsecret endpoints, test-only dummy credentials and one-time generated placeholders do not require secret storage.",
+  "problem": "Worker credentials placed in committed code, public Wrangler variables or frontend assets can be retrieved from repository history or browser bundles. In particular, a Flagship SDK provider that accepts a server-authorized API token must not be bundled into client JavaScript; a Worker binding or trusted server provider can keep it private. Exposure becomes a defect when the token actually grants restricted access, not merely when a public feature-flag SDK is present.",
+  "consequences": "Anyone retrieving the token may exercise its effective Evaluate, Read or Write permissions against Flagship or other downstream services, inspect protected targeting details or alter rules if authorization permits. Removing current source literals does not invalidate previously leaked credentials.",
+  "detection": "Inspect Worker source, Wrangler configuration, Flagship SDK provider imports/initialization, frontend/server entrypoints, generated browser bundles and network requests for actual secret material. Determine the token's effective permissions and whether it is intended for public use without displaying live values. Verify secret bindings and CI/runtime configuration independently; do not report leakage based only on a variable or provider name.",
+  "exceptions": "Public site keys, intentionally disclosed low-privilege identifiers, explicit public-client credentials and inert test fixtures do not meet the private-secret exposure hypothesis; validate permissions before reporting.",
   "supportingPublications": [
     "cloudflare-skill-workers-best-practices",
-    "cloudflare-skill-cloudflare-app-bootstrap"
+    "cloudflare-skill-cloudflare-app-bootstrap",
+    "cloudflare-skill-flagship"
   ],
-  "reporter": null
+  "reporter": null,
+  "recommendations": "Consider private Worker/runtime secret bindings and server-side evaluation, limiting browser clients to authorized flag results. Review any permitted public-client credentials against their true scope. When a privileged token was exposed, rotate/revoke it, remove literals from public artifacts, and test that built client bundles no longer contain it."
 } satisfies PublishedSignalSeed;
 
 export const provenance = {
@@ -40,9 +41,10 @@ export const provenance = {
   "sourcePaths": [
     "skills/workers-best-practices/SKILL.md",
     "skills/workers-best-practices/references/configuration.md",
-    "skills/cloudflare-app-bootstrap/SKILL.md"
+    "skills/cloudflare-app-bootstrap/SKILL.md",
+    "skills/flagship/SKILL.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "integration-reviewed"
 } as const;
 
 export default candidate;

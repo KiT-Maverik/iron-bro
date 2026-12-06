@@ -1,12 +1,36 @@
-import { candidateSlugs } from './candidates/index.js';
+import type { SignalSetType } from '../../shared/db/src/constants/signalSet.constraints.js';
 
-/** Editorial proposal only; NOT a registered or imported signal set. */
-export const proposedCloudflareSignalSet = {
-  slug: 'cloudflare-skills-engineering-problems',
-  name: 'Cloudflare Skills — Engineering Problems',
-  description: 'Draft, evidence-based problems in Workers, Durable Objects, Queues, Workflow, Gateway, identity and developer tooling extracted from version-pinned Cloudflare agent skills.',
-  // Vendor-authored skills do not fit the community or book set types.
-  type: 'other',
-  candidateSlugs,
-  status: 'draft-awaiting-integration-review',
+/** Existing canonical company-cloudflare set; this is membership staging only. */
+export const cloudflareCompanyMembershipProposal = {
+  setSlug: 'company-cloudflare',
+  type: 'big-tech' satisfies SignalSetType,
+  editorialStatus: 'integration-reviewed' as const,
+  sourceRepository: 'cloudflare/skills',
+  sourceCommit: '47dfc2ce969bf62acf8bc231198ade4bb02712e0',
+  canonicalSlugs: [
+  "agent-queue-retry-exhaustion-loses-required-work",
+  "durable-object-alarm-overwritten-by-independent-job",
+  "durable-object-concurrency-gate-held-over-external-io",
+  "durable-object-critical-state-kept-only-in-memory",
+  "eventually-consistent-kv-used-for-immediate-revocation",
+  "worker-credentials-embedded-in-source-or-public-configuration",
+  "feature-flag-update-replaces-unrelated-targeting-rules",
+  "gateway-continuation-used-to-reroute-request",
+  "gateway-forward-policy-targets-worker-without-middleware-entrypoint",
+  "hyperdrive-cached-query-used-as-fresh-authorization",
+  "non-atomic-kv-read-modify-write",
+  "preview-worker-writes-to-production-binding",
+  "production-worker-failures-lack-usable-traces",
+  "transient-event-failure-is-acknowledged",
+  "consumer-replays-non-idempotent-side-effects",
+  "request-scoped-data-held-in-server-module-state",
+  "sandbox-worker-package-and-image-on-incompatible-lines",
+  "turnstile-frontend-only-verification",
+  "turnstile-verification-ignores-hostname-or-action",
+  "unbounded-response-buffering-in-workers",
+  "unrelated-tenants-serialized-through-one-durable-object",
+  "untracked-asynchronous-work-after-worker-response",
+  "worker-bindings-diverge-from-deployment-configuration",
+  "worker-failure-silently-bypassed-to-origin"
+],
 } as const;

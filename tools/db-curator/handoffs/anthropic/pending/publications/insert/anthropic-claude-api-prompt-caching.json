@@ -1,0 +1,6 @@
+{
+  "slug": "anthropic-claude-api-prompt-caching",
+  "type": "article",
+  "title": "Anthropic Claude API: Prompt Caching Design",
+  "url": "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/claude-api/shared/prompt-caching.md"
+}

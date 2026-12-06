@@ -25,12 +25,12 @@ const candidate = {
   "problem": "Durable Object instance memory can disappear when an object is evicted or restarted. If an important counter, inventory balance, participant membership or task state exists only in fields without reconstructible durable storage, subsequent invocations may silently start from stale defaults. A memory cache over persisted data is not the problem.",
   "consequences": "Restarting an object can lose acknowledged updates, reset business invariants, disconnect recovery logic or cause divergent state after errors. This risk is amplified for long-lived sessions and stateful coordination.",
   "detection": "Inspect Durable Object fields, constructor initialization and write paths for values read by later invocations. Check which values are persisted in SQLite/KV storage and whether initialization restores them. Force or simulate instance restart and compare externally observable state before and after. Separate reconstructible caches from data required for correctness.",
-  "remediation": "Persist authoritative state before acknowledging success, restore it in initialization or lazy loads, and make memory a rebuildable cache. Test storage write failure, object restart, concurrent access and recovery without assuming a particular object stays resident.",
   "exceptions": "Ephemeral telemetry, fully reproducible caches, per-invocation temporary data and state explicitly allowed to reset on restart are legitimate in-memory values.",
   "supportingPublications": [
     "cloudflare-skill-durable-objects"
   ],
-  "reporter": null
+  "reporter": null,
+  "recommendations": "Persist authoritative state before acknowledging success, restore it in initialization or lazy loads, and make memory a rebuildable cache. Test storage write failure, object restart, concurrent access and recovery without assuming a particular object stays resident."
 } satisfies PublishedSignalSeed;
 
 export const provenance = {
@@ -40,7 +40,7 @@ export const provenance = {
     "skills/durable-objects/SKILL.md",
     "skills/durable-objects/references/rules.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "integration-reviewed"
 } as const;
 
 export default candidate;
