@@ -12,7 +12,7 @@ const candidate = {
   frameworks: [],
   runtimes: [],
   ecosystems: [],
-  tools: ["playwright"],
+  tools: [],
   agentEnvironments: [],
   problem: "Snapshot-oriented browser CLIs expose temporary element references that depend on the rendered page state. Reusing references after a route transition, form submission, asynchronous update, modal opening, or substantial rerender can target stale nodes or a different control. The defect is failure to refresh and re-identify an action target when the relevant DOM has changed, not use of snapshot IDs by itself.",
   consequences: "A test or operational agent can click the wrong button, enter values in an unintended field, report an invalid failure, or falsely conclude that a flow passed. Side-effecting actions such as submit/delete have greater stakes if target identity is not checked.",

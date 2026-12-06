@@ -13,9 +13,7 @@
   "frameworks": [],
   "runtimes": [],
   "ecosystems": [],
-  "tools": [
-    "playwright"
-  ],
+  "tools": [],
   "agentEnvironments": [],
   "problem": "An automated UI verification workflow often equates a passing functional event with a visually correct interface. This misses state-dependent defects such as overlays that obscure required controls, toggles that do not return to their initial state, responsive containers clipped at smaller viewports, and annotations that detach after content moves. The problem exists when required user-visible claims and meaningful states are absent from the QA checks, not when every possible screen size is untested.",
   "consequences": "A feature can pass unit/e2e assertions yet ship unusable controls, hidden content, or broken visual relationships for certain states or viewports. Users encounter regressions that the signoff evidence never exercised, and later debugging must reconstruct unrecorded conditions.",
