@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import {
     benchmarkReportHref,
@@ -7,6 +6,7 @@ import {
     resolveBenchmarkReport,
 } from '../../../../content/benchmarks.content';
 import { PageHeader } from '../../../_components/PageHeader';
+import { BenchmarkReportTabs } from '../../_components/BenchmarkReportTabs';
 import styles from '../../benchmarks.module.css';
 
 type Props = { params: Promise<{ type: string; reportId: string }> };
@@ -22,22 +22,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         description: report.description,
         robots: { index: false, follow: true },
     };
-}
-
-function MarkdownDocumentPanel({ title, url, id }: { title: string; url?: string; id: string }) {
-    return (
-        <section className={styles.documentPanel} aria-labelledby={id}>
-            <h2 id={id}>{title}</h2>
-            <div className={styles.documentDivider} />
-            {url ? (
-                <a href={url} target="_blank" rel="noopener noreferrer" className={styles.documentLink}>
-                    Open Markdown document <span aria-hidden="true">↗</span>
-                </a>
-            ) : (
-                <p>The Markdown document has not been published yet.</p>
-            )}
-        </section>
-    );
 }
 
 export default async function BenchmarkReportPage({ params }: Props) {
@@ -62,17 +46,10 @@ export default async function BenchmarkReportPage({ params }: Props) {
                 }
                 description={report.description}
             />
-            <div className={styles.reportDocuments}>
-                <MarkdownDocumentPanel id="benchmark-report-document" title="Report" url={report.reportMarkdownUrl} />
-                <MarkdownDocumentPanel
-                    id="benchmark-protocol-document"
-                    title="Protocol"
-                    url={report.protocolMarkdownUrl}
-                />
-            </div>
-            <Link className={styles.back} href={`/benchmarks/${benchmark.slug}`}>
-                All IB {benchmark.name} reports
-            </Link>
+            <BenchmarkReportTabs
+                reportMarkdownUrl={report.reportMarkdownUrl}
+                protocolMarkdownUrl={report.protocolMarkdownUrl}
+            />
         </article>
     );
 }
