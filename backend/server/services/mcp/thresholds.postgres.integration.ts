@@ -11,6 +11,7 @@ import { Users_Table, Subscriptions_Table, ThresholdRules_Table } from '@iron-br
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
 import { getThresholds, setThresholds } from './threshold.service.js';
 import { McpHttpError } from './mcp.errors.js';
+import { imposeAcceptedContributionRestriction } from '../contribution/contribution.service.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Threshold Postgres integration requires DATABASE_URL');
 
@@ -50,18 +51,18 @@ after(async () => {
     await closeDatabaseConnection();
 });
 
-test('Premium owner policy is persistent, isolated, CAS-atomic, clearable and owner-readable after downgrade', async () => {
+test('High Ground owner policy is persistent, isolated, CAS-atomic and read-after-restriction stays available', async () => {
     assert.deepEqual(await getThresholds({}, owner), { revision: 0, rules: [] });
     assert.deepEqual(await getThresholds({}, free), { revision: 0, rules: [] });
-    await assert.rejects(
-        setThresholds({ expectedRevision: 0, rules: [score(-1.5)] }, free),
-        (err: unknown) => err instanceof McpHttpError && err.code === 'PREMIUM_REQUIRED',
-    );
+    assert.deepEqual(await setThresholds({ expectedRevision: 0, rules: [score(-1.5)] }, free), {
+        revision: 1,
+        rules: [score(-1.5)],
+    });
     assert.deepEqual(await setThresholds({ expectedRevision: 0, rules: [served, score(-1.5)] }, owner), {
         revision: 1,
         rules: [served, score(-1.5)],
     });
-    assert.deepEqual(await getThresholds({}, free), { revision: 0, rules: [] });
+    assert.deepEqual(await getThresholds({}, free), { revision: 1, rules: [score(-1.5)] });
     assert.equal((await getThresholds({}, owner)).rules.length, 2);
     await assert.rejects(
         setThresholds({ expectedRevision: 0, rules: [] }, owner),
@@ -86,12 +87,21 @@ test('Premium owner policy is persistent, isolated, CAS-atomic, clearable and ow
     assert.deepEqual(await setThresholds({ expectedRevision: 2, rules: [] }, owner), { revision: 3, rules: [] });
     assert.deepEqual(await getThresholds({}, owner), { revision: 3, rules: [] });
 
+    // Historical billing expiry does not remove High Ground write access.
     await db.update(Subscriptions_Table).set({ status: 'canceled' }).where(eq(Subscriptions_Table.userId, owner));
+    assert.deepEqual(await setThresholds({ expectedRevision: 3, rules: [served] }, owner), {
+        revision: 4,
+        rules: [served],
+    });
+
+    // The same historical subscriber is denied once its contribution mode changes,
+    // but may still read its last committed policy.
+    await db.transaction((tx) => imposeAcceptedContributionRestriction(tx, owner, new Date()));
     await assert.rejects(
-        setThresholds({ expectedRevision: 3, rules: [served] }, owner),
-        (err: unknown) => err instanceof McpHttpError && err.code === 'PREMIUM_REQUIRED',
+        setThresholds({ expectedRevision: 4, rules: [] }, owner),
+        (err: unknown) => err instanceof McpHttpError && err.code === 'CONTRIBUTION_RESTRICTED',
     );
-    assert.deepEqual(await getThresholds({}, owner), { revision: 3, rules: [] });
+    assert.deepEqual(await getThresholds({}, owner), { revision: 4, rules: [served] });
 });
 
 test('PostgreSQL rejects invalid bucket pairs, nullable dimensions, and nonfinite/noninteger bounds', async () => {
@@ -120,10 +130,10 @@ test('PostgreSQL rejects invalid bucket pairs, nullable dimensions, and nonfinit
             }),
         );
     }
-    assert.deepEqual(await getThresholds({}, owner), { revision: 3, rules: [] });
+    assert.deepEqual(await getThresholds({}, owner), { revision: 4, rules: [served] });
 });
 
-test('real authenticated-identity HTTP adapter preserves wire contracts, Premium authorization and 409', async () => {
+test('authenticated HTTP adapter preserves High Ground authorization, restriction and revision conflict', async () => {
     const [user] = await db
         .insert(Users_Table)
         .values({ authIssuer: 'threshold-http-integration', authSubject: randomUUID() })
@@ -167,9 +177,16 @@ test('real authenticated-identity HTTP adapter preserves wire contracts, Premium
     assert.deepEqual(read.body, save.body);
     const freeWrite = await supertest(appFor(free))
         .post(mcpApiRoutes.setThresholds)
-        .send({ expectedRevision: 0, rules: [served] });
-    assert.equal(freeWrite.status, 403);
-    assert.equal(freeWrite.body.code, 'PREMIUM_REQUIRED');
+        .send({ expectedRevision: 1, rules: [served] });
+    assert.equal(freeWrite.status, 200);
+    assert.deepEqual(freeWrite.body, { revision: 2, rules: [served] });
+    await db.transaction((tx) => imposeAcceptedContributionRestriction(tx, free, new Date()));
+    const restrictedWrite = await supertest(appFor(free))
+        .post(mcpApiRoutes.setThresholds)
+        .send({ expectedRevision: 2, rules: [] });
+    assert.equal(restrictedWrite.status, 403);
+    assert.equal(restrictedWrite.body.code, 'CONTRIBUTION_RESTRICTED');
+    assert.equal((await getThresholds({}, free)).revision, 2);
     const invalidPair = await supertest(app)
         .post(mcpApiRoutes.setThresholds)
         .send({ expectedRevision: 1, rules: [{ ...served, unit: 'percent' }] });
@@ -196,5 +213,5 @@ test('PostgreSQL rolls back the complete duplicate rule insert', async () => {
             ]);
         }),
     );
-    assert.deepEqual(await getThresholds({}, owner), { revision: 3, rules: [] });
+    assert.deepEqual(await getThresholds({}, owner), { revision: 4, rules: [served] });
 });

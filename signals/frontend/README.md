@@ -6,65 +6,65 @@ A catalog entry is **a reason to investigate, not a confirmed defect or an autom
 
 ## Frontend catalog index
 
-| Framework | Signal ID | Investigation topic |
-| --- | --- | --- |
-| React | [FE-RE-001](react/FE-RE-001.md) | Stale closure across reactive updates |
-| React | [FE-RE-002](react/FE-RE-002.md) | Effect with missing resource cleanup |
-| React | [FE-RE-003](react/FE-RE-003.md) | Async Effect allows stale result to win |
-| React | [FE-RE-004](react/FE-RE-004.md) | Unstable identity for reorderable list items |
-| React | [FE-RE-005](react/FE-RE-005.md) | Effect resubscribes due to unstable dependencies |
-| React | [FE-RE-006](react/FE-RE-006.md) | Local state preserved across different logical entities |
-| React | [FE-RE-007](react/FE-RE-007.md) | Observable side effects during render |
-| Angular | [FE-NG-001](angular/FE-NG-001.md) | Effect used to propagate derived state |
-| Angular | [FE-NG-002](angular/FE-NG-002.md) | Subscription outlives its intended owner |
-| Angular | [FE-NG-003](angular/FE-NG-003.md) | Expensive work during change detection |
-| Angular | [FE-NG-004](angular/FE-NG-004.md) | Collection tracking breaks logical item identity |
-| Angular | [FE-NG-005](angular/FE-NG-005.md) | Sanitization bypass accepts untrusted values |
-| Angular | [FE-NG-006](angular/FE-NG-006.md) | RxJS teardown fails across higher-order operators |
-| Angular | [FE-NG-007](angular/FE-NG-007.md) | Effect leaves work running after invalidation |
-| Angular | [FE-NG-008](angular/FE-NG-008.md) | Direct DOM sink receives untrusted content |
-| Angular | [FE-NG-009](angular/FE-NG-009.md) | Zone.js causes redundant change detection |
-| Vue | [FE-VU-001](vue/FE-VU-001.md) | Computed getter has side effects |
-| Vue | [FE-VU-002](vue/FE-VU-002.md) | Watcher lets superseded work continue |
-| Vue | [FE-VU-003](vue/FE-VU-003.md) | Child mutates parent-owned prop data |
-| Vue | [FE-VU-004](vue/FE-VU-004.md) | Deep watch traverses large state without need |
-| Vue | [FE-VU-005](vue/FE-VU-005.md) | Large list fully rendered despite measured cost |
-| Vue | [FE-VU-006](vue/FE-VU-006.md) | Asynchronously created watcher outlives component |
-| Vue | [FE-VU-007](vue/FE-VU-007.md) | Async watchEffect misses dependencies after await |
-| Vue | [FE-VU-008](vue/FE-VU-008.md) | v-for fails to preserve stateful item identity |
-| Vue | [FE-VU-009](vue/FE-VU-009.md) | Unnecessary deep reactivity for large immutable data |
-| Vue | [FE-VU-010](vue/FE-VU-010.md) | Composable destructuring loses reactivity |
-| Vue | [FE-VU-011](vue/FE-VU-011.md) | Untrusted template execution |
-| TanStack Query | [FE-TQ-001](tanstack-query/FE-TQ-001.md) | Cache key misses or misidentifies request inputs |
-| TanStack Query | [FE-TQ-002](tanstack-query/FE-TQ-002.md) | Placeholder data persisted as initialData |
-| TanStack Query | [FE-TQ-003](tanstack-query/FE-TQ-003.md) | Background error replaces usable cache data |
-| TanStack Query | [FE-TQ-004](tanstack-query/FE-TQ-004.md) | Concurrent optimistic mutation race |
-| Next.js | [FE-NX-001](nextjs/FE-NX-001.md) | Avoidable sequential server-fetch waterfall |
-| Next.js | [FE-NX-002](nextjs/FE-NX-002.md) | Redundant same-app Route Handler HTTP call |
-| Next.js | [FE-NX-003](nextjs/FE-NX-003.md) | Mutation leaves cached views stale |
-| Next.js | [FE-NX-004](nextjs/FE-NX-004.md) | Redirect swallowed by catch handler |
-| SSR (React/Next.js, Angular, Vue) | [FE-SSR-001](ssr/FE-SSR-001.md) | Server and initial client hydration trees diverge |
-| SSR / HTTP streaming | [FE-SSR-002](ssr/FE-SSR-002.md) | Buffering delays browser resource discovery |
-| CSS | [FE-CSS-001](css/FE-CSS-001.md) | Overlay trapped inside a lower stacking context |
-| CSS | [FE-CSS-002](css/FE-CSS-002.md) | Measured runtime CSS generation overhead |
-| Browser performance | [FE-PF-001](performance/FE-PF-001.md) | Repeated synchronous layout thrashing |
-| Browser performance | [FE-PF-002](performance/FE-PF-002.md) | Critical LCP resource starts loading late |
-| Browser performance | [FE-PF-003](performance/FE-PF-003.md) | Dynamic content causes unexpected layout shifts |
-| Browser performance | [FE-PF-004](performance/FE-PF-004.md) | Unmounted UI remains retained in memory |
-| Browser performance | [FE-PF-005](performance/FE-PF-005.md) | Virtualized content loses scroll anchor |
-| Accessibility | [FE-AX-001](accessibility/FE-AX-001.md) | CSS-only widget lacks accessible interaction semantics |
-| Accessibility | [FE-AX-002](accessibility/FE-AX-002.md) | Sortable drag-and-drop excludes non-pointer users |
-| Accessibility | [FE-AX-003](accessibility/FE-AX-003.md) | Alternative text exists but lacks meaning |
+| Framework                         | Signal ID                                | Investigation topic                                     |
+| --------------------------------- | ---------------------------------------- | ------------------------------------------------------- |
+| React                             | [FE-RE-001](react/FE-RE-001.md)          | Stale closure across reactive updates                   |
+| React                             | [FE-RE-002](react/FE-RE-002.md)          | Effect with missing resource cleanup                    |
+| React                             | [FE-RE-003](react/FE-RE-003.md)          | Async Effect allows stale result to win                 |
+| React                             | [FE-RE-004](react/FE-RE-004.md)          | Unstable identity for reorderable list items            |
+| React                             | [FE-RE-005](react/FE-RE-005.md)          | Effect resubscribes due to unstable dependencies        |
+| React                             | [FE-RE-006](react/FE-RE-006.md)          | Local state preserved across different logical entities |
+| React                             | [FE-RE-007](react/FE-RE-007.md)          | Observable side effects during render                   |
+| Angular                           | [FE-NG-001](angular/FE-NG-001.md)        | Effect used to propagate derived state                  |
+| Angular                           | [FE-NG-002](angular/FE-NG-002.md)        | Subscription outlives its intended owner                |
+| Angular                           | [FE-NG-003](angular/FE-NG-003.md)        | Expensive work during change detection                  |
+| Angular                           | [FE-NG-004](angular/FE-NG-004.md)        | Collection tracking breaks logical item identity        |
+| Angular                           | [FE-NG-005](angular/FE-NG-005.md)        | Sanitization bypass accepts untrusted values            |
+| Angular                           | [FE-NG-006](angular/FE-NG-006.md)        | RxJS teardown fails across higher-order operators       |
+| Angular                           | [FE-NG-007](angular/FE-NG-007.md)        | Effect leaves work running after invalidation           |
+| Angular                           | [FE-NG-008](angular/FE-NG-008.md)        | Direct DOM sink receives untrusted content              |
+| Angular                           | [FE-NG-009](angular/FE-NG-009.md)        | Zone.js causes redundant change detection               |
+| Vue                               | [FE-VU-001](vue/FE-VU-001.md)            | Computed getter has side effects                        |
+| Vue                               | [FE-VU-002](vue/FE-VU-002.md)            | Watcher lets superseded work continue                   |
+| Vue                               | [FE-VU-003](vue/FE-VU-003.md)            | Child mutates parent-owned prop data                    |
+| Vue                               | [FE-VU-004](vue/FE-VU-004.md)            | Deep watch traverses large state without need           |
+| Vue                               | [FE-VU-005](vue/FE-VU-005.md)            | Large list fully rendered despite measured cost         |
+| Vue                               | [FE-VU-006](vue/FE-VU-006.md)            | Asynchronously created watcher outlives component       |
+| Vue                               | [FE-VU-007](vue/FE-VU-007.md)            | Async watchEffect misses dependencies after await       |
+| Vue                               | [FE-VU-008](vue/FE-VU-008.md)            | v-for fails to preserve stateful item identity          |
+| Vue                               | [FE-VU-009](vue/FE-VU-009.md)            | Unnecessary deep reactivity for large immutable data    |
+| Vue                               | [FE-VU-010](vue/FE-VU-010.md)            | Composable destructuring loses reactivity               |
+| Vue                               | [FE-VU-011](vue/FE-VU-011.md)            | Untrusted template execution                            |
+| TanStack Query                    | [FE-TQ-001](tanstack-query/FE-TQ-001.md) | Cache key misses or misidentifies request inputs        |
+| TanStack Query                    | [FE-TQ-002](tanstack-query/FE-TQ-002.md) | Placeholder data persisted as initialData               |
+| TanStack Query                    | [FE-TQ-003](tanstack-query/FE-TQ-003.md) | Background error replaces usable cache data             |
+| TanStack Query                    | [FE-TQ-004](tanstack-query/FE-TQ-004.md) | Concurrent optimistic mutation race                     |
+| Next.js                           | [FE-NX-001](nextjs/FE-NX-001.md)         | Avoidable sequential server-fetch waterfall             |
+| Next.js                           | [FE-NX-002](nextjs/FE-NX-002.md)         | Redundant same-app Route Handler HTTP call              |
+| Next.js                           | [FE-NX-003](nextjs/FE-NX-003.md)         | Mutation leaves cached views stale                      |
+| Next.js                           | [FE-NX-004](nextjs/FE-NX-004.md)         | Redirect swallowed by catch handler                     |
+| SSR (React/Next.js, Angular, Vue) | [FE-SSR-001](ssr/FE-SSR-001.md)          | Server and initial client hydration trees diverge       |
+| SSR / HTTP streaming              | [FE-SSR-002](ssr/FE-SSR-002.md)          | Buffering delays browser resource discovery             |
+| CSS                               | [FE-CSS-001](css/FE-CSS-001.md)          | Overlay trapped inside a lower stacking context         |
+| CSS                               | [FE-CSS-002](css/FE-CSS-002.md)          | Measured runtime CSS generation overhead                |
+| Browser performance               | [FE-PF-001](performance/FE-PF-001.md)    | Repeated synchronous layout thrashing                   |
+| Browser performance               | [FE-PF-002](performance/FE-PF-002.md)    | Critical LCP resource starts loading late               |
+| Browser performance               | [FE-PF-003](performance/FE-PF-003.md)    | Dynamic content causes unexpected layout shifts         |
+| Browser performance               | [FE-PF-004](performance/FE-PF-004.md)    | Unmounted UI remains retained in memory                 |
+| Browser performance               | [FE-PF-005](performance/FE-PF-005.md)    | Virtualized content loses scroll anchor                 |
+| Accessibility                     | [FE-AX-001](accessibility/FE-AX-001.md)  | CSS-only widget lacks accessible interaction semantics  |
+| Accessibility                     | [FE-AX-002](accessibility/FE-AX-002.md)  | Sortable drag-and-drop excludes non-pointer users       |
+| Accessibility                     | [FE-AX-003](accessibility/FE-AX-003.md)  | Alternative text exists but lacks meaning               |
 
 ## Existing general signals and duplicate-finding boundaries
 
 - [FE-002 — Derived State Duplication](FE-002.md) covers independent copies of derived UI state. It now includes mirrored props, copied selected records versus selected IDs, and direct supporting publications; do **not** add a redundant React derived-state signal. For a single redundant-state defect, do not also issue [FE-005](FE-005.md) merely because an Effect performs synchronization.
-- [FE-005 — Effect-Driven Architecture](FE-005.md) covers React Effect chains, event-owned actions performed through Effects, and unnecessary child-to-parent synchronization. [FE-RE-005](react/FE-RE-005.md) is different: it covers *unnecessary resubscription* by an otherwise justified Effect; [FE-RE-001](react/FE-RE-001.md) covers *stale captures*.
+- [FE-005 — Effect-Driven Architecture](FE-005.md) covers React Effect chains, event-owned actions performed through Effects, and unnecessary child-to-parent synchronization. [FE-RE-005](react/FE-RE-005.md) is different: it covers _unnecessary resubscription_ by an otherwise justified Effect; [FE-RE-001](react/FE-RE-001.md) covers _stale captures_.
 - [FE-006 — Premature Memoization](FE-006.md) covers caching/memoization without a justified performance or reference-stability benefit. Do not treat the absence of memoization as a defect.
 - [FE-RE-002](react/FE-RE-002.md) is resource teardown; [FE-RE-003](react/FE-RE-003.md) is a stale asynchronous result; [FE-RE-006](react/FE-RE-006.md) is a logical entity reset. An overlapping symptom should yield one finding unless distinct failures are demonstrated.
 - [FE-NG-002](angular/FE-NG-002.md) is a subscription without suitable ownership/disposal; [FE-NG-006](angular/FE-NG-006.md) is an operator-ordering failure even though teardown appears present. [FE-NG-007](angular/FE-NG-007.md) is about cleanup of resources started by Angular signal Effects, not about copying derived state in [FE-NG-001](angular/FE-NG-001.md).
 - [FE-NG-005](angular/FE-NG-005.md) is an unsafe `bypassSecurityTrust...` trust assertion; [FE-NG-008](angular/FE-NG-008.md) is an unsafe imperative DOM sink. They may point to the same trust-boundary defect: report it once.
-- [FE-VU-002](vue/FE-VU-002.md) concerns work left active when a watcher *reruns*; [FE-VU-006](vue/FE-VU-006.md) concerns a watcher not bound to component lifetime *when created*. [FE-VU-007](vue/FE-VU-007.md) concerns reactive sources not tracked after `await`, not stale results.
+- [FE-VU-002](vue/FE-VU-002.md) concerns work left active when a watcher _reruns_; [FE-VU-006](vue/FE-VU-006.md) concerns a watcher not bound to component lifetime _when created_. [FE-VU-007](vue/FE-VU-007.md) concerns reactive sources not tracked after `await`, not stale results.
 - [FE-VU-004](vue/FE-VU-004.md) concerns expensive `deep` **watcher traversal**, [FE-VU-009](vue/FE-VU-009.md) concerns expensive **deep reactive property access**, and [FE-VU-005](vue/FE-VU-005.md) concerns excessive **rendered DOM**. The root cause must be confirmed by profiling.
 - List identity is framework-specific: [FE-RE-004](react/FE-RE-004.md), [FE-NG-004](angular/FE-NG-004.md), and [FE-VU-008](vue/FE-VU-008.md). Apply only the relevant framework signal.
 

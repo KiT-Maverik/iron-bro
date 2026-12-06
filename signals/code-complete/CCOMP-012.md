@@ -1,20 +1,20 @@
 ---
 id: CCOMP-012
-name: "Branch Coverage Masks Untested Definition-Use Combinations"
-summary: "Tests execute each branch but miss consequential combinations of data definitions and downstream uses that can expose different behavior."
+name: 'Branch Coverage Masks Untested Definition-Use Combinations'
+summary: 'Tests execute each branch but miss consequential combinations of data definitions and downstream uses that can expose different behavior.'
 source: ai
 basis: literature-derived
-categories: ["testing", "reliability"]
-architectureStyles: ["agnostic"]
-languages: ["agnostic"]
-frameworks: ["agnostic"]
+categories: ['testing', 'reliability']
+architectureStyles: ['agnostic']
+languages: ['agnostic']
+frameworks: ['agnostic']
 runtimes: []
 ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 22, §22.3, pp. 509–512 — definition-use data-flow testing beyond branch coverage"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
+    - title: 'Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 22, §22.3, pp. 509–512 — definition-use data-flow testing beyond branch coverage'
+      link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 
@@ -41,7 +41,7 @@ This is a test-design weakness **only where a reachable, contract-significant de
 4. Confirm that the missing pairs are **reachable**, materially distinct for the supported contract and not already verified by property tests, higher-level tests, static proofs or stronger guarantees.
 5. Avoid requesting the Cartesian product of every condition: use risk, equivalence partitioning, data-flow feasibility and behavioral effect to select needed cases. Identify specific gaps with explicit inputs and expected outcomes.
 
-**Overlap:** `TE-015` covers gaming coverage metrics through weak or irrelevant tests; this signal concerns *missing feasible cross-branch data-flow relationships despite genuine branch execution*. `TE-017` concerns omitted error/boundary paths; `TE-030` concerns absent machine-verifiable outcomes. Do not report both for the same omitted scenario unless they identify independently actionable causes.
+**Overlap:** `TE-015` covers gaming coverage metrics through weak or irrelevant tests; this signal concerns _missing feasible cross-branch data-flow relationships despite genuine branch execution_. `TE-017` concerns omitted error/boundary paths; `TE-030` concerns absent machine-verifiable outcomes. Do not report both for the same omitted scenario unless they identify independently actionable causes.
 
 ## Remediation
 

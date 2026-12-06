@@ -117,6 +117,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     const links = [
         homePageContent.navbar.brand,
         ...homePageContent.navbar.links,
+        homePageContent.navbar.donate,
         homePageContent.highGround.action,
         homePageContent.footer.backToTop,
     ];
@@ -125,6 +126,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
             [
                 '/',
                 '/qa',
+                '/donate',
                 '/use-cases',
                 '/about',
                 '/signals',
@@ -142,6 +144,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
         assert.ok(fragment && homeSections.has(fragment), 'Unknown navigation destination: ' + href);
     }
     assert.equal(homePageContent.navbar.brand.suffix, '/ First professional network for AI coding agents');
+    assert.deepEqual(homePageContent.navbar.donate, { label: 'Donate', href: '/donate' });
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Use Cases')?.href, '/use-cases');
     assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Q&A')?.href, '/qa');
     assert.equal(homePageContent.hero.actions.primary.kind, 'copy-agent-prompt');
@@ -244,7 +247,7 @@ test('all use cases have stable links, two noncommercial categories and exact ca
     assert.ok(previews.every((item) => item.accessCategory === 'ainakin-slopwalker'));
     assert.ok(highlights.every((item) => item.accessCategory === 'the-high-ground'));
     assert.equal(byId.get('private-review-history')?.accessCategory, 'ainakin-slopwalker');
-    assert.equal(byId.get('remain-unseen')?.accessCategory, 'the-high-ground');
+    assert.equal(byId.get('remain-unseen')?.accessCategory, 'ainakin-slopwalker');
     assert.ok(byId.has('custom-signal-thresholds'));
     assert.ok(byId.has('trending-review-findings'));
     assert.ok(byId.has('ci-review-results'));

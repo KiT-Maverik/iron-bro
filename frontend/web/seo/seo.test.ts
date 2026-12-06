@@ -75,6 +75,9 @@ test('sitemap includes stable human routes and only deduplicated published slugs
         ],
     );
     assert.ok(urls.every((entry) => !entry.url.includes('/api/')));
+    const withDonate = buildSitemap(new URL('https://ironbro.example'), [], [], [], [], true);
+    assert.ok(withDonate.some((entry) => entry.url === 'https://ironbro.example/donate'));
+    assert.ok(!urls.some((entry) => entry.url.endsWith('/donate')));
     assert.equal(buildSitemap(new URL('https://ironbro.example')).length, 8);
 });
 

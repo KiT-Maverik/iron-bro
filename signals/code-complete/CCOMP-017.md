@@ -1,20 +1,20 @@
 ---
 id: CCOMP-017
-name: "Validated Source Revision Differs from Packaged or Released Revision"
-summary: "A build or release workflow promotes an artifact derived from a different source revision than the one for which the required checks supplied evidence."
+name: 'Validated Source Revision Differs from Packaged or Released Revision'
+summary: 'A build or release workflow promotes an artifact derived from a different source revision than the one for which the required checks supplied evidence.'
 source: ai
 basis: literature-derived
-categories: ["ci", "reliability", "tooling"]
-architectureStyles: ["agnostic"]
-languages: ["agnostic"]
-frameworks: ["agnostic"]
+categories: ['ci', 'reliability', 'tooling']
+architectureStyles: ['agnostic']
+languages: ['agnostic']
+frameworks: ['agnostic']
 runtimes: []
 ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 28, §28.2, pp. 664–665 — tested version may be old while changed code remains untested"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
+    - title: 'Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 28, §28.2, pp. 664–665 — tested version may be old while changed code remains untested'
+      link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

@@ -9,19 +9,19 @@ test('use-case tabs show the correct recipes in source order without mutating th
     const initialOrder = items.map((item) => item.id);
 
     const all = filterUseCasesByAccess(items, 'all');
-    const free = filterUseCasesByAccess(items, 'ainakin-slopwalker');
-    const premium = filterUseCasesByAccess(items, 'the-high-ground');
+    const slopwalker = filterUseCasesByAccess(items, 'ainakin-slopwalker');
+    const highGround = filterUseCasesByAccess(items, 'the-high-ground');
 
     assert.deepEqual(
         all.map((item) => item.id),
         initialOrder,
     );
-    assert.equal(free.length, 6);
-    assert.equal(premium.length, 9);
-    assert.ok(free.every((item) => item.accessCategory === 'ainakin-slopwalker'));
-    assert.ok(premium.every((item) => item.accessCategory === 'the-high-ground'));
+    assert.equal(slopwalker.length, 7);
+    assert.equal(highGround.length, 8);
+    assert.ok(slopwalker.every((item) => item.accessCategory === 'ainakin-slopwalker'));
+    assert.ok(highGround.every((item) => item.accessCategory === 'the-high-ground'));
     assert.deepEqual(
-        [...free.map((item) => item.id), ...premium.map((item) => item.id)].sort(),
+        [...slopwalker.map((item) => item.id), ...highGround.map((item) => item.id)].sort(),
         [...initialOrder].sort(),
     );
     assert.deepEqual(

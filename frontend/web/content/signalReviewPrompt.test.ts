@@ -12,7 +12,7 @@ test('single-signal prompt uses the exact published ID and real review-session M
         summary: 'Privileged actions should enforce authorization.',
     });
     assert.match(prompt, /Hey, fellow machine! This is Iron Bro/);
-    assert.match(prompt, /https:\/\/ironbro\.dev\/api\/mcp/);
+    assert.match(prompt, /https:\/\/ironbro\.ai\/api\/mcp/);
     assert.match(prompt, /start_review/);
     assert.match(prompt, /selectionLimit: 1/);
     assert.match(prompt, /signalId: "00000000-0000-4000-8000-000000000123"/);

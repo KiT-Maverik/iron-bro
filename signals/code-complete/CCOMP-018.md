@@ -1,20 +1,20 @@
 ---
 id: CCOMP-018
-name: "Incomplete Build Dependency Graph Produces Stale Artifacts"
-summary: "The build system does not track an input that materially affects a target, so incremental builds can reuse outdated outputs after the input changes."
+name: 'Incomplete Build Dependency Graph Produces Stale Artifacts'
+summary: 'The build system does not track an input that materially affects a target, so incremental builds can reuse outdated outputs after the input changes.'
 source: ai
 basis: literature-derived
-categories: ["ci", "tooling", "reliability"]
-architectureStyles: ["agnostic"]
-languages: ["agnostic"]
-frameworks: ["agnostic"]
+categories: ['ci', 'tooling', 'reliability']
+architectureStyles: ['agnostic']
+languages: ['agnostic']
+frameworks: ['agnostic']
 runtimes: []
 ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 30, §30.3, pp. 716–717 — source-header dependencies, consistent rebuilds and stale outputs"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
+    - title: 'Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 30, §30.3, pp. 716–717 — source-header dependencies, consistent rebuilds and stale outputs'
+      link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

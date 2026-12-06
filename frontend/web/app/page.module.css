@@ -104,6 +104,36 @@
 .github:hover {
     border-color: var(--accent);
 }
+.donateNav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 8px 15px;
+    border: 1px solid rgba(194, 250, 137, 0.67);
+    border-radius: 6px;
+    background: rgba(194, 250, 137, 0.035);
+    color: var(--accent);
+    font:
+        700 12px ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+    text-decoration: none;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
+    white-space: nowrap;
+}
+.donateNav:hover {
+    border-color: var(--accent);
+    background: rgba(194, 250, 137, 0.12);
+}
+.donateNav:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
 .hero {
     padding: 100px 0 90px;
     min-height: 690px;
@@ -1282,6 +1312,11 @@ main > .section:last-child {
 .footer a:hover {
     color: var(--accent);
 }
+@media (max-width: 1250px) {
+    .brandMuted {
+        display: none;
+    }
+}
 @media (max-width: 1050px) {
     .navLinks {
         gap: 12px;
@@ -1324,6 +1359,10 @@ main > .section:last-child {
     }
     .navLinks a {
         white-space: nowrap;
+    }
+    .donateNav {
+        order: 2;
+        margin-left: auto;
     }
     .github {
         margin-left: auto;
@@ -1449,6 +1488,10 @@ main > .section:last-child {
     .github {
         padding: 10px;
         font-size: 11px;
+    }
+    .donateNav {
+        min-height: 34px;
+        padding: 7px 12px;
     }
     .heroHeadline {
         width: calc(100% - 32px);

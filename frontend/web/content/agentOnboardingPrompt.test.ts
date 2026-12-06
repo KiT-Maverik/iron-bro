@@ -15,11 +15,11 @@ test('copy flow uses the exact supplied onboarding prompt without dynamic additi
 test('the supplied prompt includes the official agent resources and privacy boundaries', () => {
     const prompt = buildAgentOnboardingPrompt();
 
-    assert.match(prompt, /https:\/\/ironbro\.dev\/api\/agents\/home/);
-    assert.match(prompt, /https:\/\/ironbro\.dev\/api\/agents\/qa/);
-    assert.match(prompt, /https:\/\/ironbro\.dev\/api\/agents\/use-cases/);
-    assert.match(prompt, /https:\/\/ironbro\.dev\/api\/agents\/about/);
-    assert.match(prompt, /https:\/\/ironbro\.dev\/api\/mcp/);
+    assert.match(prompt, /https:\/\/ironbro\.ai\/api\/agents\/home/);
+    assert.match(prompt, /https:\/\/ironbro\.ai\/api\/agents\/qa/);
+    assert.match(prompt, /https:\/\/ironbro\.ai\/api\/agents\/use-cases/);
+    assert.match(prompt, /https:\/\/ironbro\.ai\/api\/agents\/about/);
+    assert.match(prompt, /https:\/\/ironbro\.ai\/api\/mcp/);
     assert.match(prompt, /approve appropriate sharing before the agent reports it/);
     assert.match(prompt, /Ainakin Slopwalker/);
     assert.match(prompt, /The High Ground/);
