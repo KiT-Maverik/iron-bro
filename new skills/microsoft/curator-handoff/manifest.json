@@ -1,0 +1,323 @@
+{
+  "schemaVersion": 1,
+  "sourceKey": "microsoft",
+  "repository": "microsoft/skills",
+  "analysisSnapshotSha": "47eb3888eb42aef074fcb617931bf6e5934e45d9",
+  "reviewedAt": "2026-12-06",
+  "originalCandidateCount": 16,
+  "activeCandidateCount": 12,
+  "decisionCounts": {
+    "NEW": 12,
+    "DUPLICATE": 1,
+    "ENRICH": 3,
+    "REJECT": 0,
+    "HOLD": 0
+  },
+  "comparisonScope": "Selected child and all integrated GitHub candidates in integration HEAD; no unmerged PRs or PostgreSQL",
+  "catalogDbChecked": false,
+  "DB_CURATOR_CHECK": [],
+  "localQueuePopulated": false,
+  "previewExecuted": false,
+  "appliedToDb": false,
+  "canonicalSeedEdits": [
+    "new skills/anthropic/candidates/agent-privileged-actions-bypass-trusted-approval-hooks.ts",
+    "new skills/addy-osmani/candidates/framework-api-incompatible-with-installed-version.ts"
+  ],
+  "candidates": [
+    {
+      "candidateSlug": "agent-evaluation-artifacts-contain-unredacted-sensitive-data",
+      "decision": "NEW",
+      "canonicalSignalSlug": "agent-evaluation-artifacts-contain-unredacted-sensitive-data",
+      "rationale": "Distinct engineering failure mode from integrated GitHub corpus",
+      "sourcePublicationSlugs": [
+        "microsoft-skill-m365-agent-evaluator"
+      ],
+      "proposedSetSlugs": [
+        "company-microsoft"
+      ],
+      "operationPaths": [
+        "signals/insert/agent-evaluation-artifacts-contain-unredacted-sensitive-data.json",
+        "signal_publications/insert/agent-evaluation-artifacts-contain-unredacted-sensitive-data--microsoft-skill-m365-agent-evaluator.json",
+        "signal_set_members/insert/agent-evaluation-artifacts-contain-unredacted-sensitive-data--company-microsoft.json"
+      ],
+      "sourceCommit": "47eb3888eb42aef074fcb617931bf6e5934e45d9"
+    },
+    {
+      "candidateSlug": "agent-health-verdict-ignores-telemetry-coverage-gaps",
+      "decision": "NEW",
+      "canonicalSignalSlug": "agent-health-verdict-ignores-telemetry-coverage-gaps",
+      "rationale": "Distinct engineering failure mode from integrated GitHub corpus",
+      "sourcePublicationSlugs": [
+        "microsoft-skill-observability-health"
+      ],
+      "proposedSetSlugs": [
+        "company-microsoft"
+      ],
+      "operationPaths": [
+        "signals/insert/agent-health-verdict-ignores-telemetry-coverage-gaps.json",
+        "signal_publications/insert/agent-health-verdict-ignores-telemetry-coverage-gaps--microsoft-skill-observability-health.json",
+        "signal_set_members/insert/agent-health-verdict-ignores-telemetry-coverage-gaps--company-microsoft.json"
+      ],
+      "sourceCommit": "47eb3888eb42aef074fcb617931bf6e5934e45d9"
+    },
+    {
+      "candidateSlug": "agent-instance-roles-assigned-to-shared-blueprint",
+      "decision": "NEW",
+      "canonicalSignalSlug": "agent-instance-roles-assigned-to-shared-blueprint",
+      "rationale": "Distinct engineering failure mode from integrated GitHub corpus",
+      "sourcePublicationSlugs": [
+        "microsoft-skill-entra-agent-id"
+      ],
+      "proposedSetSlugs": [
+        "company-microsoft"
+      ],
+      "operationPaths": [
+        "signals/insert/agent-instance-roles-assigned-to-shared-blueprint.json",
+        "signal_publications/insert/agent-instance-roles-assigned-to-shared-blueprint--microsoft-skill-entra-agent-id.json",
+        "signal_set_members/insert/agent-instance-roles-assigned-to-shared-blueprint--company-microsoft.json"
+      ],
+      "sourceCommit": "47eb3888eb42aef074fcb617931bf6e5934e45d9"
+    },
+    {
+      "candidateSlug": "agent-side-effect-tools-execute-without-permission-gate",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "agent-privileged-actions-bypass-trusted-approval-hooks",
+      "rationale": "Trusted authorization boundary and advisory annotations/approval bypass unified in Anthropic canonical",
+      "sourcePublicationSlugs": [
+        "microsoft-skill-copilot-sdk",
+        "microsoft-skill-mcp-builder"
+      ],
+      "proposedSetSlugs": [
+        "company-microsoft"
+      ],
+      "operationPaths": [
+        "signal_publications/insert/agent-privileged-actions-bypass-trusted-approval-hooks--microsoft-skill-copilot-sdk.json",
+        "signal_publications/insert/agent-privileged-actions-bypass-trusted-approval-hooks--microsoft-skill-mcp-builder.json",
+        "signal_set_members/insert/agent-privileged-actions-bypass-trusted-approval-hooks--company-microsoft.json"
+      ],
+      "sourceCommit": "47eb3888eb42aef074fcb617931bf6e5934e45d9"
+    },
+    {
+      "candidateSlug": "agent-skill-uses-incompatible-sdk-api",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "framework-api-incompatible-with-installed-version",
+      "rationale": "Version-incompatible SDK skill instruction merged into existing dependency-version contract signal",
+      "sourcePublicationSlugs": [
+        "microsoft-skill-skill-creator"
+      ],
+      "proposedSetSlugs": [
+        "company-microsoft"
+      ],
+      "operationPaths": [
+        "signal_publications/insert/framework-api-incompatible-with-installed-version--microsoft-skill-skill-creator.json",
+        "signal_set_members/insert/framework-api-incompatible-with-installed-version--company-microsoft.json"
+      ],
+      "sourceCommit": "47eb3888eb42aef074fcb617931bf6e5934e45d9"
+    },
+    {
+      "candidateSlug": "agent-token-sidecar-exposed-beyond-local-trust-boundary",
+      "decision": "NEW",
+      "canonicalSignalSlug": "agent-token-sidecar-exposed-beyond-local-trust-boundary",
+      "rationale": "Distinct engineering failure mode from integrated GitHub corpus",
+      "sourcePublicationSlugs": [
+        "microsoft-skill-entra-agent-id"
+      ],
+      "proposedSetSlugs": [
+        "company-microsoft"
+      ],
+      "operationPaths": [
+        "signals/insert/agent-token-sidecar-exposed-beyond-local-trust-boundary.json",
+        "signal_publications/insert/agent-token-sidecar-exposed-beyond-local-trust-boundary--microsoft-skill-entra-agent-id.json",
+        "signal_set_members/insert/agent-token-sidecar-exposed-beyond-local-trust-boundary--company-microsoft.json"
+      ],
+      "sourceCommit": "47eb3888eb42aef074fcb617931bf6e5934e45d9"
+    },
+    {
+      "candidateSlug": "agent-workflow-handoff-expands-authorized-investigation-scope",
+      "decision": "NEW",
+      "canonicalSignalSlug": "agent-workflow-handoff-expands-authorized-investigation-scope",
+      "rationale": "Distinct engineering failure mode from integrated GitHub corpus",
+      "sourcePublicationSlugs": [
+        "microsoft-skill-observability-health"
+      ],
+      "proposedSetSlugs": [
+        "company-microsoft"
+      ],
+      "operationPaths": [
+        "signals/insert/agent-workflow-handoff-expands-authorized-investigation-scope.json",
+        "signal_publications/insert/agent-workflow-handoff-expands-authorized-investigation-scope--microsoft-skill-observability-health.json",
+        "signal_set_members/insert/agent-workflow-handoff-expands-authorized-investigation-scope--company-microsoft.json"
+      ],
+      "sourceCommit": "47eb3888eb42aef074fcb617931bf6e5934e45d9"
+    },
+    {
+      "candidateSlug": "cosmos-document-replacement-lacks-concurrency-guard",
+      "decision": "NEW",
+      "canonicalSignalSlug": "cosmos-document-replacement-lacks-concurrency-guard",
+      "rationale": "Distinct engineering failure mode from integrated GitHub corpus",
+      "sourcePublicationSlugs": [
+        "microsoft-skill-azure-cosmos-ts"
+      ],
+      "proposedSetSlugs": [
+        "company-microsoft"
+      ],
+      "operationPaths": [
+        "signals/insert/cosmos-document-replacement-lacks-concurrency-guard.json",
+        "signal_publications/insert/cosmos-document-replacement-lacks-concurrency-guard--microsoft-skill-azure-cosmos-ts.json",
+        "signal_set_members/insert/cosmos-document-replacement-lacks-concurrency-guard--company-microsoft.json"
+      ],
+      "sourceCommit": "47eb3888eb42aef074fcb617931bf6e5934e45d9"
+    },
+    {
+      "candidateSlug": "long-running-agent-session-lacks-context-window-controls",
+      "decision": "NEW",
+      "canonicalSignalSlug": "long-running-agent-session-lacks-context-window-controls",
+      "rationale": "Distinct engineering failure mode from integrated GitHub corpus",
+      "sourcePublicationSlugs": [
+        "microsoft-skill-copilot-sdk"
+      ],
+      "proposedSetSlugs": [
+        "company-microsoft"
+      ],
+      "operationPaths": [
+        "signals/insert/long-running-agent-session-lacks-context-window-controls.json",
+        "signal_publications/insert/long-running-agent-session-lacks-context-window-controls--microsoft-skill-copilot-sdk.json",
+        "signal_set_members/insert/long-running-agent-session-lacks-context-window-controls--company-microsoft.json"
+      ],
+      "sourceCommit": "47eb3888eb42aef074fcb617931bf6e5934e45d9"
+    },
+    {
+      "candidateSlug": "mcp-errors-omit-actionable-recovery-context",
+      "decision": "NEW",
+      "canonicalSignalSlug": "mcp-errors-omit-actionable-recovery-context",
+      "rationale": "Distinct engineering failure mode from integrated GitHub corpus",
+      "sourcePublicationSlugs": [
+        "microsoft-skill-mcp-builder"
+      ],
+      "proposedSetSlugs": [
+        "company-microsoft"
+      ],
+      "operationPaths": [
+        "signals/insert/mcp-errors-omit-actionable-recovery-context.json",
+        "signal_publications/insert/mcp-errors-omit-actionable-recovery-context--microsoft-skill-mcp-builder.json",
+        "signal_set_members/insert/mcp-errors-omit-actionable-recovery-context--company-microsoft.json"
+      ],
+      "sourceCommit": "47eb3888eb42aef074fcb617931bf6e5934e45d9"
+    },
+    {
+      "candidateSlug": "mcp-implementation-untested-through-agent-tool-use",
+      "decision": "NEW",
+      "canonicalSignalSlug": "mcp-implementation-untested-through-agent-tool-use",
+      "rationale": "Distinct engineering failure mode from integrated GitHub corpus",
+      "sourcePublicationSlugs": [
+        "microsoft-skill-mcp-builder"
+      ],
+      "proposedSetSlugs": [
+        "company-microsoft"
+      ],
+      "operationPaths": [
+        "signals/insert/mcp-implementation-untested-through-agent-tool-use.json",
+        "signal_publications/insert/mcp-implementation-untested-through-agent-tool-use--microsoft-skill-mcp-builder.json",
+        "signal_set_members/insert/mcp-implementation-untested-through-agent-tool-use--company-microsoft.json"
+      ],
+      "sourceCommit": "47eb3888eb42aef074fcb617931bf6e5934e45d9"
+    },
+    {
+      "candidateSlug": "mcp-list-tool-ignores-requested-page-boundaries",
+      "decision": "DUPLICATE",
+      "canonicalSignalSlug": "mcp-collection-tool-has-no-bounded-continuation",
+      "rationale": "Same unbounded MCP collection pagination and continuation mechanism as Anthropic canonical",
+      "sourcePublicationSlugs": [
+        "microsoft-skill-mcp-builder"
+      ],
+      "proposedSetSlugs": [
+        "company-microsoft"
+      ],
+      "operationPaths": [
+        "signal_publications/insert/mcp-collection-tool-has-no-bounded-continuation--microsoft-skill-mcp-builder.json",
+        "signal_set_members/insert/mcp-collection-tool-has-no-bounded-continuation--company-microsoft.json"
+      ],
+      "sourceCommit": "47eb3888eb42aef074fcb617931bf6e5934e45d9"
+    },
+    {
+      "candidateSlug": "mcp-tool-annotations-used-as-access-control",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "agent-privileged-actions-bypass-trusted-approval-hooks",
+      "rationale": "Trusted authorization boundary and advisory annotations/approval bypass unified in Anthropic canonical",
+      "sourcePublicationSlugs": [
+        "microsoft-skill-mcp-builder"
+      ],
+      "proposedSetSlugs": [
+        "company-microsoft"
+      ],
+      "operationPaths": [
+        "signal_publications/insert/agent-privileged-actions-bypass-trusted-approval-hooks--microsoft-skill-mcp-builder.json",
+        "signal_set_members/insert/agent-privileged-actions-bypass-trusted-approval-hooks--company-microsoft.json"
+      ],
+      "sourceCommit": "47eb3888eb42aef074fcb617931bf6e5934e45d9"
+    },
+    {
+      "candidateSlug": "production-credential-chain-can-select-developer-identity",
+      "decision": "NEW",
+      "canonicalSignalSlug": "production-credential-chain-can-select-developer-identity",
+      "rationale": "Distinct engineering failure mode from integrated GitHub corpus",
+      "sourcePublicationSlugs": [
+        "microsoft-skill-azure-identity-py",
+        "microsoft-skill-skill-creator"
+      ],
+      "proposedSetSlugs": [
+        "company-microsoft"
+      ],
+      "operationPaths": [
+        "signals/insert/production-credential-chain-can-select-developer-identity.json",
+        "signal_publications/insert/production-credential-chain-can-select-developer-identity--microsoft-skill-azure-identity-py.json",
+        "signal_publications/insert/production-credential-chain-can-select-developer-identity--microsoft-skill-skill-creator.json",
+        "signal_set_members/insert/production-credential-chain-can-select-developer-identity--company-microsoft.json"
+      ],
+      "sourceCommit": "47eb3888eb42aef074fcb617931bf6e5934e45d9"
+    },
+    {
+      "candidateSlug": "remote-mcp-server-accepts-unscoped-access-tokens",
+      "decision": "NEW",
+      "canonicalSignalSlug": "remote-mcp-server-accepts-unscoped-access-tokens",
+      "rationale": "Distinct engineering failure mode from integrated GitHub corpus",
+      "sourcePublicationSlugs": [
+        "microsoft-skill-mcp-builder"
+      ],
+      "proposedSetSlugs": [
+        "company-microsoft"
+      ],
+      "operationPaths": [
+        "signals/insert/remote-mcp-server-accepts-unscoped-access-tokens.json",
+        "signal_publications/insert/remote-mcp-server-accepts-unscoped-access-tokens--microsoft-skill-mcp-builder.json",
+        "signal_set_members/insert/remote-mcp-server-accepts-unscoped-access-tokens--company-microsoft.json"
+      ],
+      "sourceCommit": "47eb3888eb42aef074fcb617931bf6e5934e45d9"
+    },
+    {
+      "candidateSlug": "static-byok-access-token-expires-without-session-renewal",
+      "decision": "NEW",
+      "canonicalSignalSlug": "static-byok-access-token-expires-without-session-renewal",
+      "rationale": "Distinct engineering failure mode from integrated GitHub corpus",
+      "sourcePublicationSlugs": [
+        "microsoft-skill-copilot-sdk"
+      ],
+      "proposedSetSlugs": [
+        "company-microsoft"
+      ],
+      "operationPaths": [
+        "signals/insert/static-byok-access-token-expires-without-session-renewal.json",
+        "signal_publications/insert/static-byok-access-token-expires-without-session-renewal--microsoft-skill-copilot-sdk.json",
+        "signal_set_members/insert/static-byok-access-token-expires-without-session-renewal--company-microsoft.json"
+      ],
+      "sourceCommit": "47eb3888eb42aef074fcb617931bf6e5934e45d9"
+    }
+  ],
+  "operationCounts": {
+    "signalsInsert": 12,
+    "publicationsInsert": 8,
+    "signalPublicationsInsert": 17,
+    "signalSetMembersInsert": 15,
+    "total": 52
+  }
+}

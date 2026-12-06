@@ -1,0 +1,919 @@
+{
+  "schemaVersion": 1,
+  "status": "PROVISIONAL_DB_DEDUP_REQUIRED",
+  "source": "addyosmani/agent-skills",
+  "sourceSha": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+  "sourcePr": 165,
+  "comparedParentSha": "912d433db7480bfa26683f1d59750863f632001f",
+  "comparedCandidateCount": 118,
+  "comparedCandidateIndex": [
+    {
+      "slug": "agent-evaluation-assertions-do-not-discriminate-failure",
+      "source": "candidates"
+    },
+    {
+      "slug": "agent-loop-treats-interrupted-generation-as-success",
+      "source": "candidates"
+    },
+    {
+      "slug": "agent-privileged-actions-bypass-trusted-approval-hooks",
+      "source": "candidates"
+    },
+    {
+      "slug": "agent-prompt-prefix-changes-on-every-turn",
+      "source": "candidates"
+    },
+    {
+      "slug": "agent-skill-benchmark-lacks-comparable-baseline",
+      "source": "candidates"
+    },
+    {
+      "slug": "agent-skill-changed-without-representative-execution-tests",
+      "source": "candidates"
+    },
+    {
+      "slug": "agent-skill-description-omits-invocation-context",
+      "source": "candidates"
+    },
+    {
+      "slug": "agent-skill-references-required-but-not-discoverable",
+      "source": "candidates"
+    },
+    {
+      "slug": "browser-test-selectors-invented-without-rendered-state-check",
+      "source": "candidates"
+    },
+    {
+      "slug": "mcp-collection-tool-has-no-bounded-continuation",
+      "source": "candidates"
+    },
+    {
+      "slug": "mcp-http-handler-reuses-stateful-server-across-requests",
+      "source": "candidates"
+    },
+    {
+      "slug": "mcp-response-truncation-breaks-page-boundaries",
+      "source": "candidates"
+    },
+    {
+      "slug": "mcp-structured-output-disagrees-with-declared-schema",
+      "source": "candidates"
+    },
+    {
+      "slug": "mcp-tool-annotations-conflict-with-side-effects",
+      "source": "candidates"
+    },
+    {
+      "slug": "mcp-tool-description-misrepresents-contract",
+      "source": "candidates"
+    },
+    {
+      "slug": "mcp-tool-forwards-unvalidated-external-arguments",
+      "source": "candidates"
+    },
+    {
+      "slug": "streamed-agent-tool-input-executes-before-complete-validation",
+      "source": "candidates"
+    },
+    {
+      "slug": "technical-document-assumes-undocumented-reader-context",
+      "source": "candidates"
+    },
+    {
+      "slug": "agent-documentation-sprawl",
+      "source": "candidates"
+    },
+    {
+      "slug": "caller-owned-module-complexity",
+      "source": "candidates"
+    },
+    {
+      "slug": "domain-documentation-implementation-drift",
+      "source": "candidates"
+    },
+    {
+      "slug": "duplicated-agent-instructions",
+      "source": "candidates"
+    },
+    {
+      "slug": "excessive-always-loaded-context",
+      "source": "candidates"
+    },
+    {
+      "slug": "excessive-module-fragmentation",
+      "source": "candidates"
+    },
+    {
+      "slug": "hidden-interface-preconditions",
+      "source": "candidates"
+    },
+    {
+      "slug": "hidden-mandatory-agent-instructions",
+      "source": "candidates"
+    },
+    {
+      "slug": "horizontal-slice-test-suite",
+      "source": "candidates"
+    },
+    {
+      "slug": "hypothetical-extension-point",
+      "source": "candidates"
+    },
+    {
+      "slug": "implementation-coupled-test",
+      "source": "candidates"
+    },
+    {
+      "slug": "implementation-polluted-domain-glossary",
+      "source": "candidates"
+    },
+    {
+      "slug": "implicit-invocation-order",
+      "source": "candidates"
+    },
+    {
+      "slug": "inconsistent-domain-vocabulary",
+      "source": "candidates"
+    },
+    {
+      "slug": "internal-collaborator-mocking",
+      "source": "candidates"
+    },
+    {
+      "slug": "internally-constructed-dependencies",
+      "source": "candidates"
+    },
+    {
+      "slug": "leaky-module-boundary",
+      "source": "candidates"
+    },
+    {
+      "slug": "lossy-agent-handoff",
+      "source": "candidates"
+    },
+    {
+      "slug": "mismatched-skill-invocation-mode",
+      "source": "candidates"
+    },
+    {
+      "slug": "missing-architectural-decision-rationale",
+      "source": "candidates"
+    },
+    {
+      "slug": "missing-automated-quality-guardrails",
+      "source": "candidates"
+    },
+    {
+      "slug": "negative-only-agent-steering",
+      "source": "candidates"
+    },
+    {
+      "slug": "no-op-agent-instructions",
+      "source": "candidates"
+    },
+    {
+      "slug": "non-exhaustive-agent-completion-criteria",
+      "source": "candidates"
+    },
+    {
+      "slug": "non-independent-test-oracle",
+      "source": "candidates"
+    },
+    {
+      "slug": "orphaned-agent-context-pointer",
+      "source": "candidates"
+    },
+    {
+      "slug": "overloaded-domain-terminology",
+      "source": "candidates"
+    },
+    {
+      "slug": "partial-requirement-implementation",
+      "source": "candidates"
+    },
+    {
+      "slug": "pass-through-abstraction",
+      "source": "candidates"
+    },
+    {
+      "slug": "private-implementation-testing",
+      "source": "candidates"
+    },
+    {
+      "slug": "project-convention-violation",
+      "source": "candidates"
+    },
+    {
+      "slug": "redundant-environment-documentation",
+      "source": "candidates"
+    },
+    {
+      "slug": "scattered-agent-instructions",
+      "source": "candidates"
+    },
+    {
+      "slug": "shallow-module",
+      "source": "candidates"
+    },
+    {
+      "slug": "specification-implementation-mismatch",
+      "source": "candidates"
+    },
+    {
+      "slug": "stale-agent-instructions",
+      "source": "candidates"
+    },
+    {
+      "slug": "tautological-test",
+      "source": "candidates"
+    },
+    {
+      "slug": "test-verification-side-channel",
+      "source": "candidates"
+    },
+    {
+      "slug": "testability-only-extraction",
+      "source": "candidates"
+    },
+    {
+      "slug": "unenforced-package-boundaries",
+      "source": "candidates"
+    },
+    {
+      "slug": "unreproduced-regression-fix",
+      "source": "candidates"
+    },
+    {
+      "slug": "unrequested-functionality",
+      "source": "candidates"
+    },
+    {
+      "slug": "untested-module-composition",
+      "source": "candidates"
+    },
+    {
+      "slug": "unversioned-agent-knowledge",
+      "source": "candidates"
+    },
+    {
+      "slug": "vague-agent-completion-criteria",
+      "source": "candidates"
+    },
+    {
+      "slug": "weak-skill-invocation-trigger",
+      "source": "candidates"
+    },
+    {
+      "slug": "agent-platform-migration-silently-drops-behavior",
+      "source": "candidates"
+    },
+    {
+      "slug": "browser-agent-acts-on-stale-element-snapshot",
+      "source": "candidates"
+    },
+    {
+      "slug": "browser-qa-signoff-skips-visible-state-coverage",
+      "source": "candidates"
+    },
+    {
+      "slug": "ci-fix-proposed-without-failing-job-evidence",
+      "source": "candidates"
+    },
+    {
+      "slug": "cli-exposes-credentials-in-arguments-logs-or-fixtures",
+      "source": "candidates"
+    },
+    {
+      "slug": "cli-json-contract-breaks-on-error-paths",
+      "source": "candidates"
+    },
+    {
+      "slug": "critical-widget-state-exists-only-in-client-memory",
+      "source": "candidates"
+    },
+    {
+      "slug": "deployment-binds-loopback-instead-of-platform-interface",
+      "source": "candidates"
+    },
+    {
+      "slug": "installed-cli-depends-on-source-repository-directory",
+      "source": "candidates"
+    },
+    {
+      "slug": "mcp-tool-metadata-misrepresents-side-effects",
+      "source": "candidates"
+    },
+    {
+      "slug": "overbroad-skill-trigger-routes-unrelated-tasks",
+      "source": "candidates"
+    },
+    {
+      "slug": "security-threat-model-omits-runtime-trust-boundary",
+      "source": "candidates"
+    },
+    {
+      "slug": "sensitive-code-has-no-current-knowledgeable-owner",
+      "source": "candidates"
+    },
+    {
+      "slug": "side-effecting-agent-tools-are-not-retry-safe",
+      "source": "candidates"
+    },
+    {
+      "slug": "boolean-prop-combinations-create-ambiguous-ui-modes",
+      "source": "candidates"
+    },
+    {
+      "slug": "browser-storage-data-without-schema-boundary",
+      "source": "candidates"
+    },
+    {
+      "slug": "browser-storage-unavailability-crashes-ui",
+      "source": "candidates"
+    },
+    {
+      "slug": "clickable-nonsemantic-element-without-keyboard-operation",
+      "source": "candidates"
+    },
+    {
+      "slug": "deployment-token-exposed-in-command-arguments",
+      "source": "candidates"
+    },
+    {
+      "slug": "derived-react-value-replicated-in-effect-state",
+      "source": "candidates"
+    },
+    {
+      "slug": "duplicate-view-transition-name-mounted-simultaneously",
+      "source": "candidates"
+    },
+    {
+      "slug": "edge-route-imports-node-only-or-heavy-dependencies",
+      "source": "candidates"
+    },
+    {
+      "slug": "full-resolution-images-downloaded-for-small-list-cells",
+      "source": "candidates"
+    },
+    {
+      "slug": "function-region-misaligned-with-latency-critical-data",
+      "source": "candidates"
+    },
+    {
+      "slug": "high-volume-invalid-routes-invoke-server-functions",
+      "source": "candidates"
+    },
+    {
+      "slug": "independent-async-work-executed-sequentially",
+      "source": "candidates"
+    },
+    {
+      "slug": "interactive-controls-without-accessible-names",
+      "source": "candidates"
+    },
+    {
+      "slug": "interface-animation-ignores-reduced-motion",
+      "source": "candidates"
+    },
+    {
+      "slug": "keyboard-focus-indicator-removed-without-replacement",
+      "source": "candidates"
+    },
+    {
+      "slug": "keyboard-focus-obscured-by-sticky-ui",
+      "source": "candidates"
+    },
+    {
+      "slug": "large-above-fold-images-without-layout-reservation",
+      "source": "candidates"
+    },
+    {
+      "slug": "large-barrel-import-pulls-unneeded-modules",
+      "source": "candidates"
+    },
+    {
+      "slug": "layout-recalculation-on-every-animation-frame",
+      "source": "candidates"
+    },
+    {
+      "slug": "middleware-intercepts-irrelevant-static-requests",
+      "source": "candidates"
+    },
+    {
+      "slug": "multiple-native-module-versions-in-one-app-bundle",
+      "source": "candidates"
+    },
+    {
+      "slug": "native-dependency-missing-from-app-manifest",
+      "source": "candidates"
+    },
+    {
+      "slug": "nested-component-definition-remounts-on-parent-update",
+      "source": "candidates"
+    },
+    {
+      "slug": "nonboolean-falsy-expression-leaks-into-jsx",
+      "source": "candidates"
+    },
+    {
+      "slug": "nonvirtualized-large-react-native-feed",
+      "source": "candidates"
+    },
+    {
+      "slug": "optional-heavy-ui-loaded-on-first-render",
+      "source": "candidates"
+    },
+    {
+      "slug": "raw-text-rendered-outside-react-native-text",
+      "source": "candidates"
+    },
+    {
+      "slug": "repeated-global-listeners-from-reusable-hooks",
+      "source": "candidates"
+    },
+    {
+      "slug": "request-scoped-data-held-in-server-module-state",
+      "source": "candidates"
+    },
+    {
+      "slug": "sensitive-browser-storage-retains-unneeded-user-data",
+      "source": "candidates"
+    },
+    {
+      "slug": "server-action-mutation-without-object-authorization",
+      "source": "candidates"
+    },
+    {
+      "slug": "shareable-ui-state-kept-only-in-local-memory",
+      "source": "candidates"
+    },
+    {
+      "slug": "sibling-views-maintain-divergent-copies-of-shared-state",
+      "source": "candidates"
+    },
+    {
+      "slug": "unnecessary-dynamic-rendering-of-public-page",
+      "source": "candidates"
+    },
+    {
+      "slug": "unneeded-server-data-serialized-to-client",
+      "source": "candidates"
+    },
+    {
+      "slug": "unsaved-form-state-lost-on-navigation",
+      "source": "candidates"
+    },
+    {
+      "slug": "unused-branch-blocked-by-eager-async-call",
+      "source": "candidates"
+    },
+    {
+      "slug": "user-specific-response-served-through-shared-cache",
+      "source": "candidates"
+    },
+    {
+      "slug": "view-transition-update-not-triggered-as-transition",
+      "source": "candidates"
+    },
+    {
+      "slug": "volatile-render-values-amplify-cache-regeneration",
+      "source": "candidates"
+    }
+  ],
+  "canonicalDatabaseQueried": false,
+  "activeQueuePopulated": false,
+  "approvedOperations": 0,
+  "appliedOperations": 0,
+  "proposedSet": {
+    "slug": "legend-addy-osmani",
+    "type": "legend",
+    "status": "PROPOSAL_ONLY_UNREGISTERED",
+    "setOrMembershipInsertsStaged": false
+  },
+  "counts": {
+    "signals_insert": 19,
+    "publications_insert": 18,
+    "signal_publications_insert": 42,
+    "signal_set_members_insert": 0,
+    "signal_sets_insert": 0,
+    "total": 79
+  },
+  "candidates": [
+    {
+      "candidateSlug": "agent-executes-instructions-from-untrusted-observations",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/agent-executes-instructions-from-untrusted-observations.json",
+      "publicationSlugs": [
+        "addy-osmani-agent-skill-browser-testing-with-devtools",
+        "addy-osmani-agent-skill-context-engineering",
+        "addy-osmani-agent-skill-debugging-and-error-recovery"
+      ],
+      "proposedLegendSetSlug": "legend-addy-osmani",
+      "legendSetRegistered": false,
+      "possibleMatches": [
+        {
+          "slug": "agent-privileged-actions-bypass-trusted-approval-hooks",
+          "source": "candidates",
+          "confidence": "low",
+          "reason": "Different failure mechanisms: prompt injection versus host authorization bypass."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "alerts-ignore-user-visible-service-failures",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/alerts-ignore-user-visible-service-failures.json",
+      "publicationSlugs": [
+        "addy-osmani-agent-skill-observability-and-instrumentation",
+        "addy-osmani-agent-skill-shipping-and-launch"
+      ],
+      "proposedLegendSetSlug": "legend-addy-osmani",
+      "legendSetRegistered": false,
+      "possibleMatches": []
+    },
+    {
+      "candidateSlug": "breaking-api-change-without-consumer-migration",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/breaking-api-change-without-consumer-migration.json",
+      "publicationSlugs": [
+        "addy-osmani-agent-skill-api-and-interface-design",
+        "addy-osmani-agent-skill-deprecation-and-migration"
+      ],
+      "proposedLegendSetSlug": "legend-addy-osmani",
+      "legendSetRegistered": false,
+      "possibleMatches": [
+        {
+          "slug": "specification-implementation-mismatch",
+          "source": "candidates",
+          "confidence": "low",
+          "reason": "Breaking provider/client compatibility differs from internal spec drift."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "ci-quality-gates-silenced-by-test-skips",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/ci-quality-gates-silenced-by-test-skips.json",
+      "publicationSlugs": [
+        "addy-osmani-agent-skill-constraint-driven-development",
+        "addy-osmani-agent-skill-ci-cd-and-automation"
+      ],
+      "proposedLegendSetSlug": "legend-addy-osmani",
+      "legendSetRegistered": false,
+      "possibleMatches": [
+        {
+          "slug": "missing-automated-quality-guardrails",
+          "source": "candidates",
+          "confidence": "medium",
+          "reason": "Disabling existing coverage differs from not wiring it at all."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "critical-images-oversized-for-display",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/critical-images-oversized-for-display.json",
+      "publicationSlugs": [
+        "addy-osmani-agent-skill-performance-optimization",
+        "addy-osmani-agent-skill-frontend-ui-engineering"
+      ],
+      "proposedLegendSetSlug": "legend-addy-osmani",
+      "legendSetRegistered": false,
+      "possibleMatches": [
+        {
+          "slug": "full-resolution-images-downloaded-for-small-list-cells",
+          "source": "candidates",
+          "confidence": "medium",
+          "reason": "Same oversized-image transfer pattern, more narrow in React Native."
+        },
+        {
+          "slug": "large-above-fold-images-without-layout-reservation",
+          "source": "candidates",
+          "confidence": "low",
+          "reason": "Layout shift is distinct from transferred bytes."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "destructive-operation-uses-untrusted-target-path",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/destructive-operation-uses-untrusted-target-path.json",
+      "publicationSlugs": [
+        "addy-osmani-agent-skill-security-and-hardening"
+      ],
+      "proposedLegendSetSlug": "legend-addy-osmani",
+      "legendSetRegistered": false,
+      "possibleMatches": [
+        {
+          "slug": "mcp-tool-forwards-unvalidated-external-arguments",
+          "source": "candidates",
+          "confidence": "medium",
+          "reason": "Unsafe tool-controlled paths overlap; filesystem escape need not use MCP."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "dynamic-ui-status-not-announced",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/dynamic-ui-status-not-announced.json",
+      "publicationSlugs": [
+        "addy-osmani-agent-skill-accessibility-engineering",
+        "addy-osmani-agent-skill-frontend-ui-engineering",
+        "addy-osmani-agent-skill-browser-testing-with-devtools"
+      ],
+      "proposedLegendSetSlug": "legend-addy-osmani",
+      "legendSetRegistered": false,
+      "possibleMatches": [
+        {
+          "slug": "interactive-controls-without-accessible-names",
+          "source": "candidates",
+          "confidence": "low",
+          "reason": "Live-region status is distinct from accessible control names."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "framework-api-incompatible-with-installed-version",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/framework-api-incompatible-with-installed-version.json",
+      "publicationSlugs": [
+        "addy-osmani-agent-skill-source-driven-development"
+      ],
+      "proposedLegendSetSlug": "legend-addy-osmani",
+      "legendSetRegistered": false,
+      "possibleMatches": [
+        {
+          "slug": "specification-implementation-mismatch",
+          "source": "candidates",
+          "confidence": "low",
+          "reason": "Versioned API mismatch is a narrower kind of contract mismatch."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "inconsistent-api-error-shapes",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/inconsistent-api-error-shapes.json",
+      "publicationSlugs": [
+        "addy-osmani-agent-skill-api-and-interface-design"
+      ],
+      "proposedLegendSetSlug": "legend-addy-osmani",
+      "legendSetRegistered": false,
+      "possibleMatches": [
+        {
+          "slug": "cli-json-contract-breaks-on-error-paths",
+          "source": "candidates",
+          "confidence": "low",
+          "reason": "Related protocol failure shape; API and CLI consumer contracts differ."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "missing-empty-and-error-state-feedback",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/missing-empty-and-error-state-feedback.json",
+      "publicationSlugs": [
+        "addy-osmani-agent-skill-frontend-ui-engineering"
+      ],
+      "proposedLegendSetSlug": "legend-addy-osmani",
+      "legendSetRegistered": false,
+      "possibleMatches": [
+        {
+          "slug": "browser-qa-signoff-skips-visible-state-coverage",
+          "source": "candidates",
+          "confidence": "low",
+          "reason": "Missing UI states and missing test coverage have separate underlying causes."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "n-plus-one-queries-in-list-rendering",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/n-plus-one-queries-in-list-rendering.json",
+      "publicationSlugs": [
+        "addy-osmani-agent-skill-performance-optimization"
+      ],
+      "proposedLegendSetSlug": "legend-addy-osmani",
+      "legendSetRegistered": false,
+      "possibleMatches": []
+    },
+    {
+      "candidateSlug": "non-atomic-idempotency-key-claim",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/non-atomic-idempotency-key-claim.json",
+      "publicationSlugs": [
+        "addy-osmani-agent-skill-api-and-interface-design"
+      ],
+      "proposedLegendSetSlug": "legend-addy-osmani",
+      "legendSetRegistered": false,
+      "possibleMatches": [
+        {
+          "slug": "side-effecting-agent-tools-are-not-retry-safe",
+          "source": "candidates",
+          "confidence": "medium",
+          "reason": "Non-atomic key reservation can cause duplicated retry side effects."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "production-deployment-has-no-workable-rollback",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/production-deployment-has-no-workable-rollback.json",
+      "publicationSlugs": [
+        "addy-osmani-agent-skill-shipping-and-launch",
+        "addy-osmani-agent-skill-deprecation-and-migration"
+      ],
+      "proposedLegendSetSlug": "legend-addy-osmani",
+      "legendSetRegistered": false,
+      "possibleMatches": []
+    },
+    {
+      "candidateSlug": "production-requests-lack-cross-service-correlation",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/production-requests-lack-cross-service-correlation.json",
+      "publicationSlugs": [
+        "addy-osmani-agent-skill-observability-and-instrumentation"
+      ],
+      "proposedLegendSetSlug": "legend-addy-osmani",
+      "legendSetRegistered": false,
+      "possibleMatches": []
+    },
+    {
+      "candidateSlug": "react-updates-rerender-unrelated-subtrees",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/react-updates-rerender-unrelated-subtrees.json",
+      "publicationSlugs": [
+        "addy-osmani-agent-skill-performance-optimization",
+        "addy-osmani-agent-skill-frontend-ui-engineering"
+      ],
+      "proposedLegendSetSlug": "legend-addy-osmani",
+      "legendSetRegistered": false,
+      "possibleMatches": []
+    },
+    {
+      "candidateSlug": "refactor-leaves-unreachable-implementation",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/refactor-leaves-unreachable-implementation.json",
+      "publicationSlugs": [
+        "addy-osmani-agent-skill-code-review-and-quality",
+        "addy-osmani-agent-skill-code-simplification"
+      ],
+      "proposedLegendSetSlug": "legend-addy-osmani",
+      "legendSetRegistered": false,
+      "possibleMatches": [
+        {
+          "slug": "pass-through-abstraction",
+          "source": "candidates",
+          "confidence": "low",
+          "reason": "Dead code and still-active indirection should not be conflated."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "third-party-response-bypasses-runtime-validation",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/third-party-response-bypasses-runtime-validation.json",
+      "publicationSlugs": [
+        "addy-osmani-agent-skill-api-and-interface-design",
+        "addy-osmani-agent-skill-security-and-hardening"
+      ],
+      "proposedLegendSetSlug": "legend-addy-osmani",
+      "legendSetRegistered": false,
+      "possibleMatches": [
+        {
+          "slug": "mcp-tool-forwards-unvalidated-external-arguments",
+          "source": "candidates",
+          "confidence": "low",
+          "reason": "Both trust boundaries, different data direction and surface."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "unbounded-list-endpoint",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/unbounded-list-endpoint.json",
+      "publicationSlugs": [
+        "addy-osmani-agent-skill-api-and-interface-design",
+        "addy-osmani-agent-skill-performance-optimization"
+      ],
+      "proposedLegendSetSlug": "legend-addy-osmani",
+      "legendSetRegistered": false,
+      "possibleMatches": [
+        {
+          "slug": "mcp-collection-tool-has-no-bounded-continuation",
+          "source": "candidates",
+          "confidence": "medium",
+          "reason": "Same unbounded-collection risk on API vs MCP surfaces; also examine historical API-001 in DB."
+        },
+        {
+          "slug": "mcp-response-truncation-breaks-page-boundaries",
+          "source": "candidates",
+          "confidence": "low",
+          "reason": "Related pagination symptoms, but different defect."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "user-controlled-server-fetch-accepts-internal-addresses",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "provisionalSignalInsert": "tools/db-curator/handoffs/addy-osmani/pending/signals/insert/user-controlled-server-fetch-accepts-internal-addresses.json",
+      "publicationSlugs": [
+        "addy-osmani-agent-skill-security-and-hardening"
+      ],
+      "proposedLegendSetSlug": "legend-addy-osmani",
+      "legendSetRegistered": false,
+      "possibleMatches": [
+        {
+          "slug": "mcp-tool-forwards-unvalidated-external-arguments",
+          "source": "candidates",
+          "confidence": "medium",
+          "reason": "URL validation overlaps; SSRF of a general server fetcher differs from MCP input bridge."
+        }
+      ]
+    }
+  ],
+  "resolvedIntegrationDuplicates": [
+    {
+      "sourceGroup": "addy-osmani",
+      "removedSlug": "bug-fix-omits-failing-reproduction",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "unreproduced-regression-fix",
+      "mergedPublicationSlugs": [
+        "addy-osmani-agent-skill-debugging-and-error-recovery",
+        "addy-osmani-agent-skill-test-driven-development"
+      ],
+      "retainedSetMembership": "legend-addy-osmani",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "addy-osmani",
+      "removedSlug": "agent-session-resumed-with-stale-task-state",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "lossy-agent-handoff",
+      "mergedPublicationSlugs": [
+        "addy-osmani-agent-skill-context-engineering",
+        "addy-osmani-agent-skill-incremental-implementation"
+      ],
+      "retainedSetMembership": "legend-addy-osmani",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "addy-osmani",
+      "removedSlug": "tests-assert-mock-calls-instead-of-outcomes",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "internal-collaborator-mocking",
+      "mergedPublicationSlugs": [
+        "addy-osmani-agent-skill-test-driven-development",
+        "addy-osmani-agent-skill-code-review-and-quality"
+      ],
+      "retainedSetMembership": "legend-addy-osmani",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "addy-osmani",
+      "removedSlug": "documented-quality-bar-not-executed-in-ci",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "missing-automated-quality-guardrails",
+      "mergedPublicationSlugs": [
+        "addy-osmani-agent-skill-constraint-driven-development",
+        "addy-osmani-agent-skill-ci-cd-and-automation"
+      ],
+      "retainedSetMembership": "legend-addy-osmani",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "addy-osmani",
+      "removedSlug": "interactive-controls-not-keyboard-operable",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "clickable-nonsemantic-element-without-keyboard-operation",
+      "mergedPublicationSlugs": [
+        "addy-osmani-agent-skill-accessibility-engineering",
+        "addy-osmani-agent-skill-frontend-ui-engineering"
+      ],
+      "retainedSetMembership": "legend-addy-osmani",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    }
+  ],
+  "currentUniqueSourceCandidateCount": 19,
+  "liveCatalogVerification": "DELEGATED_TO_SEPARATE_LOCAL_AGENT; no PostgreSQL reads or writes by integration reviewer",
+  "integratedAliasRegistry": "new skills/INTEGRATION-DEDUPLICATION.json"
+}

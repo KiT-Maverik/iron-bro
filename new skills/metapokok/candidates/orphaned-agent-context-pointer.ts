@@ -18,7 +18,7 @@ const candidate = {
     problem: "An agent-facing pointer targets material that has moved, been deleted, or has no clear trigger that causes its use.",
     consequences: "Agents lose necessary context and may silently fall back to guesses.",
     detection: "Follow the linked path from each entry point and verify target existence, reachability and suitable trigger wording.",
-    remediation: "Update or remove orphaned links, and ensure conditional targets are reachable from the workflow entry point.",
+    recommendations: "Update or remove orphaned links, and ensure conditional targets are reachable from the workflow entry point.",
     exceptions: "References to external resources can be temporary or intentionally optional; only report if the missing target affects intended behavior.",
     supportingPublications: ["matt-pocock-skill-writing-for-agents","matt-pocock-skill-chief-of-staff"],
     reporter: null,

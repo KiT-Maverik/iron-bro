@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { SignalAuthoring_Schema } from '../shared/db/src/schemas/signalAuthoring.schema.js';
 
 import { newSignalSeeds } from './new-signals/index.js';
+import { normalizeTrustedSignalSeed } from './importCatalog.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const contributor = /\*\*Contributor:\*\*\s*Микурлов\./;
@@ -39,7 +40,7 @@ export async function loadReviewedCatalog() {
                 readFile(join(root, sourcePath), 'utf8'),
                 readFile(target.replace(/\.ts$/, '.notes.md'), 'utf8'),
             ]);
-            const signal = SignalAuthoring_Schema.parse(module.default);
+            const signal = SignalAuthoring_Schema.parse(normalizeTrustedSignalSeed(module.default));
             assert.ok(!signalSlugs.has(signal.slug), `Duplicate signal slug: ${signal.slug}`);
             signalSlugs.add(signal.slug);
             const attributed = hasCreatorAttribution(source);
@@ -51,7 +52,7 @@ export async function loadReviewedCatalog() {
     assert.equal(entries.length, 759, 'Expected the complete frozen signal inventory');
     assert.equal(creatorSlugs.size, 88, 'Expected all 88 creator-attributed signals');
     for (const entry of newSignalSeeds) {
-        const signal = SignalAuthoring_Schema.parse(entry.signal);
+        const signal = SignalAuthoring_Schema.parse(normalizeTrustedSignalSeed(entry.signal));
         assert.ok(!signalSlugs.has(signal.slug), `Duplicate signal slug: ${signal.slug}`);
         signalSlugs.add(signal.slug);
         if (entry.contributor === 'mikurlov') creatorSlugs.add(signal.slug);

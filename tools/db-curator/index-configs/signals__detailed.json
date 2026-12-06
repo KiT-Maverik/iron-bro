@@ -1,0 +1,24 @@
+{
+    "table": "signals",
+    "name": "detailed",
+    "fields": [
+        "slug",
+        "name",
+        "category",
+        "index",
+        "areas",
+        "summary",
+        "problem",
+        "consequences",
+        "detection",
+        "recommendations",
+        "exceptions",
+        "languages",
+        "frameworks"
+    ],
+    "orderBy": "name",
+    "order": "asc",
+    "maxRows": null,
+    "maxTextChars": 1600,
+    "maxArrayItems": 50
+}

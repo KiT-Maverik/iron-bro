@@ -19,7 +19,7 @@ test('add_signal fails closed without publishing an unreviewed proposal', async 
             problem: 'Multi-purpose test obscures failing behavior',
             consequences: 'Expensive and fragile maintenance',
             detection: 'Inspect long UI tests for unrelated assertions',
-            remediation: 'Split by independent observable behavior',
+            recommendations: 'Split by independent observable behavior',
             exceptions: 'A deliberate end-to-end user journey',
             supportingPublications: null,
             attributeToMyAccount: false,

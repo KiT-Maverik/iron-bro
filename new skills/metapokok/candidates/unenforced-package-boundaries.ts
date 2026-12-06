@@ -18,7 +18,7 @@ const candidate = {
     problem: "Documentation claims packages expose controlled entry points, yet deep imports and cyclical dependencies are possible and occur without failing a check.",
     consequences: "Internals become de facto APIs and module ownership deteriorates as code evolves.",
     detection: "Identify the declared public surface, inspect real cross-package imports, and verify whether a boundary-violation fixture fails the configured lint command.",
-    remediation: "Enforce agreed public entry-point boundaries and cycle checks in CI, validating the rule with a known-bad import.",
+    recommendations: "Enforce agreed public entry-point boundaries and cycle checks in CI, validating the rule with a known-bad import.",
     exceptions: "Monorepos that intentionally share internals or expose deep subpath exports need conventions tailored to that design.",
     supportingPublications: ["matt-pocock-skill-setup-ts-deep-modules"],
     reporter: null,

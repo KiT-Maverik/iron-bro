@@ -18,7 +18,7 @@ const candidate = {
     problem: "A rule emphasizes forbidden actions but never tells the agent which acceptable action to perform at the decision point.",
     consequences: "Agents may ignore the constraint, over-focus on the banned action or stall without a path forward.",
     detection: "Inspect prohibitions for an absent positive target; test whether the model understands an actionable substitute.",
-    remediation: "Describe the preferred action directly and pair unavoidable safety prohibitions with a concrete safe alternative.",
+    recommendations: "Describe the preferred action directly and pair unavoidable safety prohibitions with a concrete safe alternative.",
     exceptions: "Some hard prohibitions are necessary and effective; the issue is missing actionable steering, not the mere presence of 'do not'.",
     supportingPublications: ["matt-pocock-skill-writing-for-agents"],
     reporter: null,

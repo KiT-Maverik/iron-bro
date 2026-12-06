@@ -18,7 +18,7 @@ const candidate = {
     problem: "A module returns low-level pieces or exposes operations that require every caller to rebuild the same invariant, operation ordering, or policy.",
     consequences: "Behavioral changes demand coordinated edits across callers and produce inconsistent edge-case handling.",
     detection: "Compare multiple callers' assembly code and check whether duplicated orchestration is intrinsic to the module's responsibility.",
-    remediation: "Move the shared policy and orchestration behind one cohesive interface while leaving genuinely caller-specific decisions outside.",
+    recommendations: "Move the shared policy and orchestration behind one cohesive interface while leaving genuinely caller-specific decisions outside.",
     exceptions: "Different caller requirements or a deliberately low-level reusable primitive do not automatically warrant a higher-level wrapper.",
     supportingPublications: ["matt-pocock-skill-codebase-design","matt-pocock-skill-improve-codebase-architecture"],
     reporter: null,

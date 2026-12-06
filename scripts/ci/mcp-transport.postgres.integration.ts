@@ -166,7 +166,7 @@ test('signed OAuth -> real MCP -> Express -> PostgreSQL: owner isolation, report
                 problem: 'Ensure every production boundary preserves ownership',
                 consequences: 'Test only',
                 detection: 'PostgreSQL integration test',
-                remediation: 'No action',
+                recommendations: 'No action',
                 exceptions: 'Fixture only',
                 reporter: null,
             })),
@@ -351,7 +351,7 @@ test('signed MCP report: withheld warning is non-writing, identical retry cannot
             problem: 'Unreviewed outcome must not be invented',
             consequences: 'Consent must precede withholding',
             detection: 'Human chooses explicit reporting options',
-            remediation: 'Respect the real user decision',
+            recommendations: 'Respect the real user decision',
             exceptions: 'None for fixture',
             reporter: null,
         })
@@ -450,7 +450,7 @@ test('signed MCP security report remains blocked until separate verified human O
             problem: 'An unauthorized security result might expose sensitive findings',
             consequences: 'An unauthorized report would breach disclosure consent',
             detection: 'Authenticate an independent owner and grant exact scope',
-            remediation: 'Reject all unauthorized non-withheld security results',
+            recommendations: 'Reject all unauthorized non-withheld security results',
             exceptions: 'Testing fixture only',
             reporter: null,
         })
