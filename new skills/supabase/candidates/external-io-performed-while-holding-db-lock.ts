@@ -12,7 +12,9 @@ const candidate = {
   ],
   "architectureStyles": [],
   "languages": [
-    "sql"
+    "sql",
+    "typescript",
+    "javascript"
   ],
   "frameworks": [],
   "runtimes": [],

@@ -2,8 +2,8 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
 const candidate = {
   "slug": "database-connections-scale-with-each-request",
-  "name": "Application Creates Too Many Concurrent PostgreSQL Connections",
-  "summary": "Concurrent application requests or replicas create more database sessions than the configured server can sustain because connections are not effectively budgeted or pooled.",
+  "name": "Request-Scoped Database Clients Exhaust Connection Capacity",
+  "summary": "High request concurrency repeatedly constructs database clients or independent pools whose aggregate sessions exceed safe database capacity, causing connection and memory pressure.",
   "source": "ai",
   "category": "RLB",
   "areas": [
@@ -13,7 +13,9 @@ const candidate = {
   ],
   "architectureStyles": [],
   "languages": [
-    "sql"
+    "sql",
+    "typescript",
+    "javascript"
   ],
   "frameworks": [],
   "runtimes": [],
@@ -23,7 +25,7 @@ const candidate = {
     "prisma"
   ],
   "agentEnvironments": [],
-  "problem": "Application instances, jobs or serverless requests open independent database sessions without a bounded/shared pool, or configure per-instance pools whose aggregate maximum exceeds sustainable Postgres connection capacity. Connection creation and session memory dominate under concurrency.",
+  "problem": "Application instances, jobs or serverless requests open independent database sessions without a bounded/shared pool, or configure per-instance pools whose aggregate maximum exceeds sustainable Postgres connection capacity. Connection creation and session memory dominate under concurrency. PrismaClient and driver adapter instances constructed per request can multiply connection pools and listeners in a long-lived service even when each query is valid.",
   "consequences": "Connection slots and memory become exhausted, producing refused connections, queueing, timeouts or unstable database responsiveness during bursts.",
   "detection": "Inventory all connection origins, deployment replica/function concurrency, pool settings, database max_connections and reserved headroom. Inspect pg_stat_activity by application/state and load-test with realistic concurrency while measuring wait time and memory, not only counting users. In Prisma handlers and development hot-reload paths, locate repeated new PrismaClient and adapter construction, missing $disconnect ownership, and pool counts that rise with requests.",
   "exceptions": "A single long-lived backend with a small healthy pool or an infrequently used administrative connection may be sufficient. Session pooling can be necessary for session state that transaction pooling cannot preserve.",

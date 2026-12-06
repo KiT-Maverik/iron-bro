@@ -12,19 +12,12 @@ const candidate = {
     "backend",
     "database"
   ],
-  "architectureStyles": [
-    "serverless"
-  ],
+  "architectureStyles": [],
   "languages": [],
   "frameworks": [],
-  "runtimes": [
-    "cloudflare-workers"
-  ],
+  "runtimes": [],
   "ecosystems": [],
-  "tools": [
-    "prisma",
-    "vercel"
-  ],
+  "tools": [],
   "agentEnvironments": [],
   "problem": "A Preview URL, local simulator or staging deployment does not automatically imply that its KV, D1, R2, Durable Object or other bindings are isolated. A binding configured remote or shared can reach live resources while test code creates, updates or deletes data. The defect is an unintended trust/environment boundary, not every use of remote bindings. Prisma Postgres attached through Vercel Marketplace can similarly share a writable database between preview and production even when the deployed applications have different URLs.",
   "consequences": "Test traffic or preview code may change production records, invoke customer notifications or expose live information to less-trusted preview visitors. The issue can persist even when the Worker code itself is deployed to an isolated hostname. Shared credentials may expose customer records to lower-trust previews even when no write has yet been observed.",
