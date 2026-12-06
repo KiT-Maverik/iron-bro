@@ -1,0 +1,15 @@
+{
+  "repository": "supabase/agent-skills",
+  "url": "https://github.com/supabase/agent-skills",
+  "defaultBranch": "main",
+  "observedHeadSha": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": null,
+  "analysisDate": null,
+  "stage": "assigned-not-reviewed",
+  "skillsInspected": null,
+  "candidateCount": null,
+  "editorialReview": "not-started",
+  "crossSourceDeduplication": "not-started",
+  "notes": "Replace queued fields after reviewing pinned source commit. This branch is editorial staging only."
+}
