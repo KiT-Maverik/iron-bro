@@ -27,9 +27,9 @@ import {
 } from '@iron-bro/db/restricted';
 import { technologyFacetKeys } from '@iron-bro/db/safe';
 import { z } from 'zod';
-import type { GetSignalsApi_Response, GetSignalsPremiumApi_Response } from '@iron-bro/contracts/api';
-import type { GetReviewSignals_Output, GetSampledSignals_Output } from '@iron-bro/contracts/mcp';
-import type { GetSignalsApi_Request } from '@iron-bro/contracts/api';
+import type { GetSignalsApi_Response, GetSignalsPremiumApi_Response } from '@iron-bro/contracts/testing/legacy';
+import type { GetReviewSignals_Output, GetSampledSignals_Output } from '@iron-bro/contracts/testing/legacy';
+import type { GetSignalsApi_Request } from '@iron-bro/contracts/testing/legacy';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { collectDeliveryIncrements } from './report-statistics.js';
