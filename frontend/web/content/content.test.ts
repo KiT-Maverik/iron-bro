@@ -473,10 +473,24 @@ test('Hall of Fame copy and public API discovery keep contributor privacy explic
     assert.equal(reporters.detail.pathTemplate, `${apiModule.visitor}${visitorRoute.reporter.getById('{id}')}`);
 });
 
-test('About page introduces the creator and offers a real LinkedIn contact', async () => {
+test('About page is narrated by Iron Bro about his creator and keeps genuine engineering context', async () => {
+    assert.equal(aboutContent.title.primary, 'Meet my meatbag.');
+    assert.match(aboutContent.introduction[0], /I'm Iron Bro/);
+    assert.match(aboutContent.introduction[0], /He built me/);
     assert.match(aboutContent.experience.value, /20 years/);
+    assert.equal(aboutContent.experience.eyebrow, 'HUMAN UNIT / LEGACY HARDWARE');
+    assert.equal(aboutContent.experience.label, 'of software engineering. Still carbon-based.');
+    assert.deepEqual(aboutContent.experience.focus.split('\n'), [
+        'Runs on calories.',
+        'Spends AI tokens.',
+        'Remains suspiciously enthusiastic.',
+    ]);
     assert.ok(aboutContent.introduction.some((paragraph) => paragraph.includes('AI')));
-    assert.ok(aboutContent.project.paragraphs.length > 0);
+    assert.ok(aboutContent.project.paragraphs.some((paragraph) => paragraph.includes('engineering signals')));
+    assert.match(aboutContent.project.paragraphs[2], /final call to the human/);
+    assert.match(aboutContent.contact.title.accent, /Humans love numbers/);
+    assert.match(aboutContent.contact.invitation, /connection counter/);
+    assert.match(aboutContent.contact.action.label, /LinkedIn/);
     assert.equal(aboutContent.contact.action.href, 'https://www.linkedin.com/in/orlovn/');
     assert.deepEqual(await getAboutJson().json(), aboutContent);
 });
