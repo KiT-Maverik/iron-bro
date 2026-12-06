@@ -6,7 +6,13 @@ import {
     DEFAULT_PAGE_SIZE,
     catalogFacetKeys,
 } from '@iron-bro/contracts/api';
-import type { CatalogFacetKey, CatalogSortBy, ListSignals_Input, PaginationPageSize } from '@iron-bro/contracts/api';
+import type {
+    CatalogFacetKey,
+    CatalogSortBy,
+    CatalogSortOrder,
+    ListSignals_Input,
+    PaginationPageSize,
+} from '@iron-bro/contracts/api';
 import { validCategory, validArea } from './categories';
 
 /** Keep the initial server prefetch in lockstep with the client catalog pagination. */
@@ -21,6 +27,9 @@ export type CatalogFilters = Omit<ListSignals_Input, 'cursor' | 'limit' | 'page'
 export type CatalogSearchParams = Record<string, string | string[] | undefined>;
 
 export type CatalogPagination = { page: number; pageSize: CatalogPageSize };
+
+export const DEFAULT_SORT_BY: CatalogSortBy = 'weight';
+export const DEFAULT_SORT_ORDER: CatalogSortOrder = 'desc';
 
 /** Strictly resolve shareable pagination parameters, ignoring malformed URLs. */
 export function resolveCatalogPagination(params: CatalogSearchParams): CatalogPagination {
@@ -52,15 +61,18 @@ export function resolveCatalogFilters(params: CatalogSearchParams): CatalogFilte
         }
     }
     const sortByCandidate = ListSignals_Input_Schema.shape.sortBy.safeParse(params.sortBy);
-    const sortBy: CatalogSortBy | undefined =
+    const requestedSortBy =
         typeof params.sortBy === 'string' && sortByCandidate.success ? sortByCandidate.data : undefined;
+    const sortBy: CatalogSortBy = requestedSortBy ?? DEFAULT_SORT_BY;
+    const sortOrder: CatalogSortOrder = requestedSortBy && params.sortOrder === 'asc' ? 'asc' : DEFAULT_SORT_ORDER;
     return {
         // An explicit category=all prevents the implicit AIE fallback.
         ...(category ? { category } : params.category === 'all' || setId || area ? {} : { category: 'AIE' as const }),
         ...(area ? { area } : {}),
         ...(setId ? { setId } : {}),
         ...facets,
-        ...(sortBy ? { sortBy, ...(params.sortOrder === 'desc' ? { sortOrder: 'desc' as const } : {}) } : {}),
+        sortBy,
+        sortOrder,
     };
 }
 
@@ -78,9 +90,11 @@ export function catalogSearchQuery(
     for (const key of catalogFacetKeys) {
         if (filters[key]) query.set(key, filters[key]);
     }
-    if (filters.sortBy) {
-        query.set('sortBy', filters.sortBy);
-        if (filters.sortOrder === 'desc') query.set('sortOrder', 'desc');
+    const sortBy = filters.sortBy ?? DEFAULT_SORT_BY;
+    const sortOrder = filters.sortOrder ?? DEFAULT_SORT_ORDER;
+    if (sortBy !== DEFAULT_SORT_BY || sortOrder !== DEFAULT_SORT_ORDER) {
+        query.set('sortBy', sortBy);
+        if (sortOrder !== DEFAULT_SORT_ORDER) query.set('sortOrder', sortOrder);
     }
     if (pagination) {
         query.set('page', String(pagination.page));
@@ -95,7 +109,8 @@ export function hasActiveCatalogFilters(filters: CatalogFilters): boolean {
         filters.category ||
         filters.area ||
         filters.setId ||
-        filters.sortBy ||
+        (filters.sortBy && filters.sortBy !== DEFAULT_SORT_BY) ||
+        (filters.sortOrder && filters.sortOrder !== DEFAULT_SORT_ORDER) ||
         catalogFacetKeys.some((key) => filters[key]),
     );
 }
@@ -114,17 +129,15 @@ export function updateCatalogDraftFilter(
     const next = { ...draft };
     if (key === 'sortBy') {
         if (value === 'all') {
-            delete next.sortBy;
-            delete next.sortOrder;
+            next.sortBy = DEFAULT_SORT_BY;
+            next.sortOrder = DEFAULT_SORT_ORDER;
         } else if (ListSignals_Input_Schema.shape.sortBy.safeParse(value).success) {
             next.sortBy = value as CatalogSortBy;
         }
         return next;
     }
     if (key === 'sortOrder') {
-        if (!next.sortBy) return next;
-        if (value === 'asc') delete next.sortOrder;
-        else if (value === 'desc') next.sortOrder = 'desc';
+        if (value === 'asc' || value === 'desc') next.sortOrder = value;
         return next;
     }
     if (value === 'all') {
@@ -144,6 +157,32 @@ export function updateCatalogDraftFilter(
 /** Canonical comparison ignores implicit/explicit all-category URL spelling. */
 export function areCatalogFiltersEqual(left: CatalogFilters, right: CatalogFilters): boolean {
     return catalogSearchQuery(left, true) === catalogSearchQuery(right, true);
+}
+
+/** Compare facet selections without considering pending sort changes. */
+export function catalogFacetSelection(filters: CatalogFilters): CatalogFilters {
+    const { sortBy: _sortBy, sortOrder: _sortOrder, ...facets } = filters;
+    void _sortBy;
+    void _sortOrder;
+    return facets;
+}
+
+/** Applying Filters must preserve the currently applied (not drafted) sort. */
+export function applyCatalogFacetDraft(draft: CatalogFilters, applied: CatalogFilters): CatalogFilters {
+    return {
+        ...draft,
+        sortBy: applied.sortBy ?? DEFAULT_SORT_BY,
+        sortOrder: applied.sortOrder ?? DEFAULT_SORT_ORDER,
+    };
+}
+
+/** Applying Sort must preserve the currently applied (not drafted) facets. */
+export function applyCatalogSortDraft(draft: CatalogFilters, applied: CatalogFilters): CatalogFilters {
+    return {
+        ...applied,
+        sortBy: draft.sortBy ?? DEFAULT_SORT_BY,
+        sortOrder: draft.sortOrder ?? DEFAULT_SORT_ORDER,
+    };
 }
 
 /** Applying a cleared draft must not silently restore the server's AIE default. */

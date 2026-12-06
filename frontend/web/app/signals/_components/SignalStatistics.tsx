@@ -1,5 +1,6 @@
 import type { PerformanceScores, SignalStatistics as Statistics } from '@iron-bro/contracts/api';
 
+import { EmptyState } from '../../_components/EmptyState';
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import { PerformanceDistribution } from './PerformanceWidgets';
 import { PerformanceSummaryMetrics } from './PerformanceMetrics';
@@ -67,9 +68,7 @@ export function SignalStatistics({
     return (
         <section className={styles.statistics} aria-label={ariaLabel}>
             {statistics === null || scores === undefined ? (
-                <div className={styles.statisticsEmpty} role="status">
-                    <strong>{copy.detail.statistics.unavailable}</strong>
-                </div>
+                <EmptyState message={copy.detail.statistics.unavailable} />
             ) : (
                 <div className={styles.statisticsStack}>
                     <SignalPerformanceOverview

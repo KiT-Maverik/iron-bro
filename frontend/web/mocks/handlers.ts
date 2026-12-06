@@ -226,7 +226,15 @@ export const signalHandlers = [
                 totalCount,
                 nextCursor:
                     remaining.length > offset + limit && page.length
-                        ? makeListCursor(page[page.length - 1]!, parsed.data)
+                        ? makeListCursor(
+                              {
+                                  ...page[page.length - 1]!,
+                                  // Development fixtures have no public score buckets. All scored rows
+                                  // are suppressed, so the cursor must keep the neutral identity order.
+                                  ...(parsed.data.sortBy ? { sortRank: 1, sortScore: null } : {}),
+                              },
+                              parsed.data,
+                          )
                         : null,
             }),
         );
