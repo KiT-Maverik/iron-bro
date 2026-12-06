@@ -67,6 +67,21 @@ export async function retrySerializableReport<T>(operation: () => Promise<T>): P
                 }
                 current = fields.cause;
             }
+            if (!transient && process.env.CI === 'true') {
+                // Diagnostic metadata ONLY: do not print SQL text, parameters,
+                // error messages, account identifiers or DB connection details.
+                const chain: Array<{ name: string | null; code: string | null }> = [];
+                let item: unknown = error;
+                for (let depth = 0; depth < 12 && item && typeof item === 'object'; depth++) {
+                    const fields = item as { name?: unknown; code?: unknown; cause?: unknown };
+                    chain.push({
+                        name: typeof fields.name === 'string' ? fields.name : null,
+                        code: typeof fields.code === 'string' && /^[A-Z0-9]{5}$/.test(fields.code) ? fields.code : null,
+                    });
+                    item = fields.cause;
+                }
+                console.warn('Report transient classification (safe error codes only):', JSON.stringify(chain));
+            }
             if (!transient || attempt + 1 >= maxAttempts) throw error;
             const backoff = Math.min(240, 8 * 2 ** Math.min(attempt, 5));
             await new Promise<void>((resolve) => setTimeout(resolve, backoff + Math.floor(Math.random() * 12)));
