@@ -7,15 +7,15 @@ publish it to npm, deploy it, or include it in the production build.
 ## Setup
 
 1. Build the existing DB package using `npm run -w @iron-bro/db app:build`.
-2. Provide a **dedicated, non-owner PostgreSQL login** in
+2. On your disposable local DB, run \`psql -d iron_bro -f tools/db-curator/scripts/grants.sql\` as an administrator, then set a password interactively with \`\\password iron_bro_curator\` in psql. This setup uses a privilege-limited role; the existing signal index allocator trigger also requires access to its internal counter table.\n3. Provide the **dedicated, non-owner PostgreSQL login** in
    `DB_CURATOR_DATABASE_URL=postgresql://iron_bro_curator:...@127.0.0.1:5432/iron_bro`.
    The `DATABASE_URL` environment variable is intentionally ignored.
-3. Grant that role SELECT on supported tables, INSERT on allowed catalog columns,
+4. Grant that role SELECT on supported tables, INSERT on allowed catalog columns,
    UPDATE only on explicitly editable columns, and USAGE on the public schema.
    Do not grant table ownership, schema CREATE, DELETE, TRUNCATE, admin roles,
    or access to production. The tool checks these critical restrictions at runtime.
    Configure the column grants and credential rotation with your local DBA/setup scripts.
-4. Start with `npm run -w @iron-bro/db-curator start`.
+5. Start with `npm run -w @iron-bro/db-curator start`.
 
 Example agent config (stdio command and environment):
 ```json
