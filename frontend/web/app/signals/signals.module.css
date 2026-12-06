@@ -975,22 +975,6 @@
     line-height: 1.7;
     margin: 0;
 }
-.statisticsEmpty {
-    border: 1px dashed rgba(211, 230, 216, 0.22);
-    border-radius: 9px;
-    background: #11191a;
-    padding: 30px;
-}
-.statisticsEmpty strong {
-    color: #d8e8d3;
-    font-size: 15px;
-}
-.statisticsEmpty p {
-    color: #9cae9e;
-    font-size: 13px;
-    line-height: 1.75;
-    margin: 9px 0 0;
-}
 @media (max-width: 760px) {
     .statisticsGrid {
         grid-template-columns: 1fr;
