@@ -3,6 +3,7 @@
  * be rendered on the Q&A page or served directly to agents as JSON.
  */
 import { performanceMetricQuestions } from './performanceMetricQuestions';
+import { benchmarkQuestions } from './benchmarkQuestions';
 
 export const qaContent = {
     seo: {
@@ -33,6 +34,10 @@ export const qaContent = {
         {
             id: 'metrics',
             label: 'Performance metrics',
+        },
+        {
+            id: 'benchmarks',
+            label: 'Benchmarks',
         },
         {
             id: 'workflow',
@@ -361,5 +366,6 @@ export const qaContent = {
             question: 'What happens if I close a review before reporting all issued work?',
             answer: 'The first deliberate close with unreported issued checks returns a warning and does not close the review. The human can report pending work, recover it in another chat, or knowingly make a second deliberate close with a new idempotency key. That second accepted close may restrict The High Ground for 24 hours. A transport retry is not fresh consent, and signals merely assigned but not delivered are never counted as pending reports.',
         },
+        ...benchmarkQuestions,
     ],
 } as const;
