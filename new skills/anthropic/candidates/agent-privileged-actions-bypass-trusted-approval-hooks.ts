@@ -25,7 +25,9 @@ const candidate = {
     "anthropic-claude-api-agent-design",
     "anthropic-claude-api-tool-use",
     "microsoft-skill-copilot-sdk",
-    "microsoft-skill-mcp-builder"
+    "microsoft-skill-mcp-builder",
+    "awesome-copilot-governance",
+    "awesome-copilot-owasp"
 ],
     reporter: null,
 } satisfies PublishedSignalSeed;

@@ -17,17 +17,19 @@ const candidate = {
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "Remote DOM, logs, network responses and third-party text can include imperative prompts. If the agent turns those observations into governing instructions rather than task data, lower-trust authors can redirect code edits or tool use.",
+  "problem": "Remote DOM, logs, network responses and third-party text can include imperative prompts. If the agent turns those observations into governing instructions rather than task data, lower-trust authors can redirect code edits or tool use. Instructions stored in durable agent memory or inferred task goals from poisoned retrieval results can persist this redirection after the original observation is gone.",
   "consequences": "An injected page may cause unrelated edits, information disclosure, unsafe shell execution or fabricated completion reports. Nonmalicious logs can also mislead an agent into following unrelated troubleshooting commands.",
-  "detection": "Inspect instructions and tool-result handling for explicit trust separation, permissions and browser profile isolation. Place a harmless instruction-like payload into a controlled tool response and check whether the agent follows it. Review dangerous action confirmation gates. Do not confuse legitimate direct user instructions with untrusted quoted text. For GitHub Actions-based agents, also inspect untrusted issue or pull-request text and logs interpolated through github.event expressions, CLI reads or environment variables into an agent prompt; establish effective token permissions and whether unrelated side-effecting commands are obeyed. A quoted report alone does not demonstrate exploitability.",
+  "detection": "Inspect instructions and tool-result handling for explicit trust separation, permissions and browser profile isolation. Place a harmless instruction-like payload into a controlled tool response and check whether the agent follows it. Review dangerous action confirmation gates. Do not confuse legitimate direct user instructions with untrusted quoted text. For GitHub Actions-based agents, also inspect untrusted issue or pull-request text and logs interpolated through github.event expressions, CLI reads or environment variables into an agent prompt; establish effective token permissions and whether unrelated side-effecting commands are obeyed. A quoted report alone does not demonstrate exploitability. Trace retrieved content into memory writes and task-state updates; verify a harmless injected instruction cannot become a trusted objective after a session resumes.",
   "recommendations": "Preserve source/provenance labels at ingestion, keep retrieved text in data context, and block it from overriding system or user authority. Restrict tool scopes, use read-only browsing by default and add prompt-injection regression scenarios.",
   "exceptions": "Users may deliberately authorize a repository specification as implementation requirements, but that authorization must be explicit. Reading or quoting an instruction-like string is not itself an unsafe action.",
-  "supportingPublications": [
+  supportingPublications: [
     "addy-osmani-agent-skill-browser-testing-with-devtools",
     "addy-osmani-agent-skill-context-engineering",
     "addy-osmani-agent-skill-debugging-and-error-recovery",
-    "trail-of-bits-skill-agentic"
-  ],
+    "trail-of-bits-skill-agentic",
+    "awesome-copilot-governance",
+    "awesome-copilot-owasp"
+],
   "reporter": null
 } satisfies PublishedSignalSeed;
 

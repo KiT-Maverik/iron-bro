@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "status": "CROSS_SOURCE_DEDUP_PERFORMED",
   "integrationPr": 160,
-  "initialCandidateCount": 210,
-  "deletedDuplicateFiles": 22,
-  "uniqueCandidateCount": 188,
+  "initialCandidateCount": 228,
+  "deletedDuplicateFiles": 31,
+  "uniqueCandidateCount": 197,
   "bySource": {
     "metapokok": 46,
     "anthropic": 17,
@@ -14,7 +14,8 @@
     "trail-of-bits": 21,
     "superpowers": 7,
     "google": 14,
-    "microsoft": 12
+    "microsoft": 12,
+    "github-copilot": 9
   },
   "scope": "Known source candidates only; PostgreSQL explicitly not queried",
   "aliases": [
@@ -267,6 +268,118 @@
       ],
       "retainedSetMembership": "company-microsoft",
       "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "github-copilot",
+      "removedSlug": "agent-reports-success-without-verifying-effects",
+      "canonicalGroup": "superpowers",
+      "canonicalSlug": "agent-completion-claims-lack-current-verification-evidence",
+      "mergedPublicationSlugs": [
+        "awesome-copilot-arch",
+        "awesome-copilot-agentic"
+      ],
+      "retainedSetMembership": null,
+      "proposedCommunitySet": "awesome-copilot-community-skills",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "github-copilot",
+      "removedSlug": "agent-tool-authorization-entrusted-to-prompts",
+      "canonicalGroup": "anthropic",
+      "canonicalSlug": "agent-privileged-actions-bypass-trusted-approval-hooks",
+      "mergedPublicationSlugs": [
+        "awesome-copilot-governance",
+        "awesome-copilot-owasp"
+      ],
+      "retainedSetMembership": null,
+      "proposedCommunitySet": "awesome-copilot-community-skills",
+      "status": "DUPLICATE_REMOVED_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "github-copilot",
+      "removedSlug": "api-client-model-no-longer-matches-server-contract",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "breaking-api-change-without-consumer-migration",
+      "mergedPublicationSlugs": [
+        "awesome-copilot-api"
+      ],
+      "retainedSetMembership": null,
+      "proposedCommunitySet": "awesome-copilot-community-skills",
+      "status": "DUPLICATE_REMOVED_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "github-copilot",
+      "removedSlug": "delegated-agents-inherit-excessive-privileges",
+      "canonicalGroup": "microsoft",
+      "canonicalSlug": "agent-workflow-handoff-expands-authorized-investigation-scope",
+      "mergedPublicationSlugs": [
+        "awesome-copilot-owasp",
+        "awesome-copilot-governance"
+      ],
+      "retainedSetMembership": null,
+      "proposedCommunitySet": "awesome-copilot-community-skills",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "github-copilot",
+      "removedSlug": "mcp-credentials-embedded-in-shareable-config",
+      "canonicalGroup": "openai",
+      "canonicalSlug": "cli-exposes-credentials-in-arguments-logs-or-fixtures",
+      "mergedPublicationSlugs": [
+        "awesome-copilot-mcp"
+      ],
+      "retainedSetMembership": null,
+      "proposedCommunitySet": "awesome-copilot-community-skills",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "github-copilot",
+      "removedSlug": "network-mcp-server-omits-requester-authorization",
+      "canonicalGroup": "microsoft",
+      "canonicalSlug": "remote-mcp-server-accepts-unscoped-access-tokens",
+      "mergedPublicationSlugs": [
+        "awesome-copilot-mcpsrv"
+      ],
+      "retainedSetMembership": null,
+      "proposedCommunitySet": "awesome-copilot-community-skills",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "github-copilot",
+      "removedSlug": "published-docs-disagree-with-executable-behavior",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "domain-documentation-implementation-drift",
+      "mergedPublicationSlugs": [
+        "awesome-copilot-docs"
+      ],
+      "retainedSetMembership": null,
+      "proposedCommunitySet": "awesome-copilot-community-skills",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "github-copilot",
+      "removedSlug": "repeated-agent-failures-not-captured-as-enforceable-checks",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "missing-automated-quality-guardrails",
+      "mergedPublicationSlugs": [
+        "awesome-copilot-harness"
+      ],
+      "retainedSetMembership": null,
+      "proposedCommunitySet": "awesome-copilot-community-skills",
+      "status": "DUPLICATE_REMOVED_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "github-copilot",
+      "removedSlug": "untrusted-agent-context-allowed-to-rewrite-goals",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "agent-executes-instructions-from-untrusted-observations",
+      "mergedPublicationSlugs": [
+        "awesome-copilot-owasp",
+        "awesome-copilot-governance"
+      ],
+      "retainedSetMembership": null,
+      "proposedCommunitySet": "awesome-copilot-community-skills",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
     }
   ],
   "intentionallyDistinct": [
@@ -318,12 +431,12 @@
   "liveDatabaseChecked": false,
   "activeQueuePopulated": false,
   "lastIntegration": {
-    "pr": 169,
-    "source": "microsoft/skills",
-    "originalSourceCandidates": 16,
-    "uniqueNewCandidates": 12,
-    "aliasesResolved": 4,
-    "canonicalTargets": 3,
-    "analyzedSha": "47eb3888eb42aef074fcb617931bf6e5934e45d9"
+    "pr": 170,
+    "source": "github/awesome-copilot",
+    "originalSourceCandidates": 18,
+    "uniqueNewCandidates": 9,
+    "aliasesResolved": 9,
+    "canonicalTargets": 9,
+    "analyzedSha": "43a11657b19afaa96568f4736a14f80583b8f583"
   }
 }
