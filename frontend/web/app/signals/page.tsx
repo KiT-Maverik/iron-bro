@@ -40,7 +40,7 @@ export default async function SignalsPage({ searchParams }: PageProps) {
           ? areaLabel(filters.area)
           : filters.setId
             ? 'Signal set'
-            : 'All signals';
+            : null;
     let catalog = (
         <SignalCatalog
             filters={filters}
@@ -68,7 +68,11 @@ export default async function SignalsPage({ searchParams }: PageProps) {
                 <div className={siteStyles.container}>
                     <PageHeader
                         className={styles.intro}
-                        breadcrumbs={[{ text: 'Iron Bro Signals Catalog' }, { text: breadcrumbLocation }]}
+                        breadcrumbs={[
+                            { text: 'Iron Bro', href: '/' },
+                            { text: 'Signals' },
+                            ...(breadcrumbLocation ? [{ text: breadcrumbLocation }] : []),
+                        ]}
                         title={
                             <>
                                 {signalsPageContent.catalog.title.primary}{' '}
