@@ -3,8 +3,6 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
     benchmarkAreas,
-    benchmarks,
-    benchmarkReportHref,
     findBenchmark,
     resolveBenchmarkReport,
 } from '../../../../content/benchmarks.content';
@@ -12,15 +10,6 @@ import { PageHeader } from '../../../_components/PageHeader';
 import styles from '../../benchmarks.module.css';
 
 type Props = { params: Promise<{ type: string; reportId: string }> };
-
-export function generateStaticParams() {
-    return benchmarks.flatMap((benchmark) =>
-        Object.keys(benchmarkAreas).map((area) => ({
-            type: benchmark.slug,
-            reportId: benchmark.code + '-' + area,
-        })),
-    );
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { type, reportId } = await params;
