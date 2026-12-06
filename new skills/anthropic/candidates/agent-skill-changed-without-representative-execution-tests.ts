@@ -24,7 +24,8 @@ const candidate = {
     remediation: "Create a small fixture-based execution suite covering the intended workflow, an edge case and a failure path. Define observable output or behavior checks, run them on the actual skill version and store results with the change. Expand cases when a regression reveals a new class of failure; apply human review for inherently subjective outputs.",
     exceptions: "Purely editorial edits that cannot change agent behavior may justify lighter checks. An experimental skill can be labeled unverified rather than misrepresented as production-ready.",
     supportingPublications: [
-      "anthropic-skill-creator"
+      "anthropic-skill-creator",
+      "anthropic-skill-creator-evaluation-schemas",
     ],
     reporter: null,
 } satisfies PublishedSignalSeed;

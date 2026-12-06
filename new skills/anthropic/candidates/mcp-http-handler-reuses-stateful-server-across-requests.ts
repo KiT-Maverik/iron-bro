@@ -12,11 +12,11 @@ const candidate = {
       "backend"
     ],
     architectureStyles: [],
-    languages: [],
+    languages: ["typescript", "javascript"],
     frameworks: [],
     runtimes: [],
     ecosystems: [],
-    tools: [],
+    tools: ["@modelcontextprotocol/server"],
     agentEnvironments: [],
     problem: "Some MCP transport adapters expect a factory that creates a fresh server for each HTTP request, while allowing separate reusable API clients and pools. Returning one singleton server from that factory may pass sequential smoke tests yet fail under overlap because transport/session state is reused. This signal is scoped to adapters with this documented lifecycle contract.",
     consequences: "Concurrent callers may receive internal protocol errors, cross-request state collisions or intermittent failures not reproducible with single-user inspection. Fixing unrelated upstream API calls will not address the server lifecycle defect.",
@@ -24,7 +24,8 @@ const candidate = {
     remediation: "Construct and register tools on a new McpServer inside the request factory, while sharing only transport-independent clients, connection pools and immutable configuration. Keep caller-specific auth bound to the request context. Add concurrency tests and recheck clean lifecycle/cleanup behavior.",
     exceptions: "A stdio one-connection server or an HTTP adapter explicitly designed for a managed singleton may correctly reuse an instance. Do not apply a version-specific lifecycle rule without inspecting the actual library contract.",
     supportingPublications: [
-      "anthropic-mcp-builder"
+      "anthropic-mcp-builder",
+      "anthropic-mcp-builder-typescript-v2",
     ],
     reporter: null,
 } satisfies PublishedSignalSeed;

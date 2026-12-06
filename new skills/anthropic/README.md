@@ -6,7 +6,7 @@ Pinned source: [anthropics/skills @ c82f95bc9d46711013adb11f692bcd915f559ce0](ht
 - `SOURCE-REVIEW.json` — machine-readable reviewed snapshot and editorial status.
 - `candidates/*.ts` — 18 isolated PublishedSignalSeed candidates with source provenance.
 - `candidates/index.ts` — source-only collection; not imported by the published registry.
-- `publications.ts` — 5 canonical versioned SKILL.md publication entries.
+- `publications.ts` — 11 canonical pinned skill/reference publication entries.
 - `signal-set.ts` — unregistered draft set suggestion.
 - `REVIEW.md` — evidence map, internal overlap and remaining verification gates.
 

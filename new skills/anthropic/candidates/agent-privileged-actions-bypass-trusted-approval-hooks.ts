@@ -24,7 +24,9 @@ const candidate = {
     remediation: "Move protected actions behind server/host-enforced policy checks, sandbox or restrict generic tools so bypass routes cannot reach the privileged resource, and use typed action tools for auditable approvals. Verify denied attempts do not change state and approved attempts produce a durable audit trail. Preserve legitimately needed general-purpose access only within authorized scope.",
     exceptions: "A fully user-authorized, isolated development sandbox may intentionally grant broad shell access. Do not require confirmation for every harmless local command; scope restrictions to meaningful privilege and side effects.",
     supportingPublications: [
-      "anthropic-claude-api"
+      "anthropic-claude-api",
+      "anthropic-claude-api-agent-design",
+      "anthropic-claude-api-tool-use",
     ],
     reporter: null,
 } satisfies PublishedSignalSeed;

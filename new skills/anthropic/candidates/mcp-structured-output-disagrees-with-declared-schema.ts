@@ -24,7 +24,8 @@ const candidate = {
     remediation: "Build the result from one validated domain object, parse or validate upstream data before serializing, and include schema-conformant structuredContent on every declared JSON success path. Generate text JSON from the same object; use explicit errors for invalid upstream data. Test the contract as exposed to an MCP client.",
     exceptions: "A tool that only promises human-readable Markdown need not declare an outputSchema. A text summary may intentionally omit details if it is explicitly labeled a summary rather than a JSON mirror.",
     supportingPublications: [
-      "anthropic-mcp-builder"
+      "anthropic-mcp-builder",
+      "anthropic-mcp-builder-typescript-v2",
     ],
     reporter: null,
 } satisfies PublishedSignalSeed;

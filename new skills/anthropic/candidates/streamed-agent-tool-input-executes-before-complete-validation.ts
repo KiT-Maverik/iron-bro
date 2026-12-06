@@ -24,7 +24,8 @@ const candidate = {
     remediation: "Accumulate tool input until message completion, require the appropriate tool-use stop reason, parse strictly and validate against the tool's runtime schema before invoking a handler. Return a recoverable invalid-input tool result or retry the turn according to SDK semantics, with bounded retries. Gate mutating tools separately and add tests for truncated streams.",
     exceptions: "A vetted typed tool runner that already enforces completion and validation may satisfy the requirement. Streaming display of argument fragments without execution is not itself a defect.",
     supportingPublications: [
-      "anthropic-claude-api"
+      "anthropic-claude-api",
+      "anthropic-claude-api-tool-use",
     ],
     reporter: null,
 } satisfies PublishedSignalSeed;

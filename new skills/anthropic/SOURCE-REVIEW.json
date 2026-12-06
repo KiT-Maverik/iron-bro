@@ -23,13 +23,24 @@
     "relevantReferenceFilesReviewed": 17
   },
   "candidateCount": 18,
-  "publicationCount": 5,
+  "publicationCount": 11,
   "sourceScope": "SKILL.md inventory complete; supporting references selected by relevance, no claim of exhaustive binary/code-resource review",
   "validation": {
     "uniqueCandidateSlugs": true,
     "uniquePublicationUrls": true,
     "publicationReferencesResolved": true,
-    "fullTypeScriptBuild": "not-run-no-local-checkout"
+    "fullTypeScriptBuild": "not-run-remote-github-workspace-no-dependency-installation"
   },
-  "notes": "Candidate staging only; none editorially accepted. No cross-source/catalog dedup, database imports, license assumption for unlicensed skill files, or live registries touched."
+  "notes": "Candidate staging only; none editorially accepted. No cross-source/catalog dedup, database imports, license assumption for unlicensed skill files, or live registries touched.",
+  "analysisCompletedAtUtc": "2026-12-06T13:53:18Z",
+  "complianceAudit": {
+    "date": "2026-12-06",
+    "authoringSkill": "studio/skills/writing-signal/SKILL.md",
+    "sourceEvidenceMatrixEntries": 18,
+    "invalidSetTypeFixed": true,
+    "referencePublicationCoverageRepaired": true,
+    "sourceSpecificTechnologyFacetsReviewed": true,
+    "fullIndependentAgentExecution": "not-run",
+    "catalogDeduplication": "pending-integration"
+  }
 }

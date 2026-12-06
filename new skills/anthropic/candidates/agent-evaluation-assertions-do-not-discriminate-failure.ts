@@ -24,7 +24,8 @@ const candidate = {
     remediation: "Replace vague predicates with observable, case-specific invariants and executable artifact checks where possible. Keep subjective checks explicitly qualitative. Add negative controls that must fail, record why each assertion discriminates correct from incorrect behavior, and rerun both candidate and baseline grading.",
     exceptions: "Broad checks may be useful as auxiliary formatting smoke tests if they are not treated as sufficient proof of task success. Creative or subjective goals may require human judgment instead of artificial numeric assertions.",
     supportingPublications: [
-      "anthropic-skill-creator"
+      "anthropic-skill-creator",
+      "anthropic-skill-creator-evaluation-schemas",
     ],
     reporter: null,
 } satisfies PublishedSignalSeed;

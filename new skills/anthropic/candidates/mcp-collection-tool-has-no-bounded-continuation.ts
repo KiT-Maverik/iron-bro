@@ -24,7 +24,8 @@ const candidate = {
     remediation: "Implement bounded limit plus stable cursor or offset pagination appropriate to the storage model. Return next cursor/offset, has-more metadata and any total only when meaningful. Apply limits before large materialization; document snapshot/ordering consistency and create traversal tests across multiple pages. Prefer immutable cursor snapshots for changeable datasets where supported.",
     exceptions: "Known-small bounded enumerations or a dedicated streaming/export endpoint with a documented consumer may not need page-based traversal. A total count is not required when it cannot be computed reliably.",
     supportingPublications: [
-      "anthropic-mcp-builder"
+      "anthropic-mcp-builder",
+      "anthropic-mcp-builder-best-practices",
     ],
     reporter: null,
 } satisfies PublishedSignalSeed;

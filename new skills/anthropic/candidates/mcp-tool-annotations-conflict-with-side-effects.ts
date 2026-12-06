@@ -23,7 +23,9 @@ const candidate = {
     remediation: "Correct each annotation to describe the least-safe reachable behavior and split read and mutation operations when that makes policies enforceable. Enforce authorization, idempotency and user approval on the server or trusted host as required; do not depend on hints as a security boundary. Test side-effect paths and client approval behavior after changes.",
     exceptions: "An annotation may conservatively declare a potentially destructive action even when most calls only read. Logging or internal metrics that do not mutate the user's target resource do not automatically make a query a destructive write.",
     supportingPublications: [
-      "anthropic-mcp-builder"
+      "anthropic-mcp-builder",
+      "anthropic-mcp-builder-best-practices",
+      "anthropic-mcp-builder-typescript-v2",
     ],
     reporter: null,
 } satisfies PublishedSignalSeed;

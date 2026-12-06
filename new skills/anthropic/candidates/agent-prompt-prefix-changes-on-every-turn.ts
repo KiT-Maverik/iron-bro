@@ -24,7 +24,9 @@ const candidate = {
     remediation: "Keep stable tool schemas and system instructions byte-identical and ordered before volatile per-turn content. Append genuinely changing information later or use supported append-only mechanisms. Place cache breakpoints at stable boundaries, then rerun the same workload and verify improved cache reads without lowering task quality.",
     exceptions: "Short prefixes below the provider's caching threshold, unique one-shot prompts, expired TTLs or different workspaces may legitimately have low hit rates. Avoid adding caching complexity when measurements show no material benefit.",
     supportingPublications: [
-      "anthropic-claude-api"
+      "anthropic-claude-api",
+      "anthropic-claude-api-prompt-caching",
+      "anthropic-claude-api-agent-design",
     ],
     reporter: null,
 } satisfies PublishedSignalSeed;

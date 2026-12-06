@@ -23,7 +23,9 @@ const candidate = {
     remediation: "Give the tool a distinct action-oriented name and a description specifying when to call it, what it returns, important limits and when to prefer a sibling. Describe constrained parameters and success/error semantics. Keep descriptions synchronized with implementation and add tool-selection plus contract tests against the exposed schema.",
     exceptions: "Very narrow, self-evident tools in an environment with deterministic routing may need little prose. Do not flag stylistic naming differences that have no observable ambiguity or mismatch.",
     supportingPublications: [
-      "anthropic-mcp-builder"
+      "anthropic-mcp-builder",
+      "anthropic-mcp-builder-best-practices",
+      "anthropic-mcp-builder-typescript-v2",
     ],
     reporter: null,
 } satisfies PublishedSignalSeed;

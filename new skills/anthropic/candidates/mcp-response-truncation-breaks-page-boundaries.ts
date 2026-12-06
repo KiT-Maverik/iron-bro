@@ -24,7 +24,8 @@ const candidate = {
     remediation: "Reduce the number of complete records before rendering, recalculate all counts and continuation from the items actually emitted, and keep structured and textual representations synchronized. For an oversized single record, return a separate item-detail link or explicit size error rather than slicing it invisibly. Add boundary-size tests.",
     exceptions: "A deliberate preview or excerpt tool can truncate document bodies when it clearly labels truncation and offers a stable full-record fetch. The signal does not require preserving full content in an explicitly lossy preview.",
     supportingPublications: [
-      "anthropic-mcp-builder"
+      "anthropic-mcp-builder",
+      "anthropic-mcp-builder-typescript-v2",
     ],
     reporter: null,
 } satisfies PublishedSignalSeed;

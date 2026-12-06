@@ -24,7 +24,8 @@ const candidate = {
     remediation: "Implement explicit handling for each supported stop reason: execute complete validated tool calls on tool_use, publish final content only on true completion, resume supported pauses, recover from token/context limits with a changed strategy, and terminate on refusal. Persist required container/session IDs across resumed turns and add table-driven tests.",
     exceptions: "A one-shot application that intentionally exposes partial drafts may show them as partial if it labels them accurately. SDK-managed runners may already implement the lifecycle; confirm before adding redundant control flow.",
     supportingPublications: [
-      "anthropic-claude-api"
+      "anthropic-claude-api",
+      "anthropic-claude-api-tool-use",
     ],
     reporter: null,
 } satisfies PublishedSignalSeed;

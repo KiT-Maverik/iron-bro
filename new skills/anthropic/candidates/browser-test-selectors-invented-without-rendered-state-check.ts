@@ -16,7 +16,7 @@ const candidate = {
     frameworks: [],
     runtimes: [],
     ecosystems: [],
-    tools: [],
+    tools: ["playwright"],
     agentEnvironments: [],
     problem: "Modern web apps can render controls only after hydration, loading or state transitions. A selector inferred from the source tree or from an earlier screenshot may not match the current accessible element, may select several controls, or may point at a hidden placeholder. Tests that act on such guesses become flaky or can falsely exercise the wrong path.",
     consequences: "Browser checks fail intermittently, report false passes by clicking unrelated elements, or omit state-dependent UI behavior. Debugging cost increases because failures depend on timing and page state rather than the feature under test.",

@@ -4,7 +4,7 @@ import { anthropicCandidates } from './candidates/index.js';
 export const anthropicSignalSetDraft = {
     slug: 'anthropic-agent-skills-engineering',
     name: 'Anthropic Agent Skills Engineering',
-    type: 'prebuilt',
+    type: 'ai-providers',
     stage: 'draft-awaiting-integration-review',
     candidateSlugs: anthropicCandidates.map((candidate) => candidate.slug),
 } as const;

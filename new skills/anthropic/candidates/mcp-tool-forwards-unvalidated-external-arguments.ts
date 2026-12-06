@@ -24,7 +24,9 @@ const candidate = {
     remediation: "Validate types, lengths, allowed values, normalized paths and URL destinations at the server boundary. Parameterize subprocess/API calls; enforce ownership/scopes using trusted identity rather than caller-provided IDs. Reject unauthorized operations with a safe, actionable error, and add negative tests for each exposed boundary.",
     exceptions: "A deliberately general-purpose shell or fetch tool may accept broad inputs in a sandbox with explicitly defined user-granted privileges. Such permission is a compensating control, not a reason to assume an untrusted public endpoint is safe.",
     supportingPublications: [
-      "anthropic-mcp-builder"
+      "anthropic-mcp-builder",
+      "anthropic-mcp-builder-best-practices",
+      "anthropic-mcp-builder-typescript-v2",
     ],
     reporter: null,
 } satisfies PublishedSignalSeed;
