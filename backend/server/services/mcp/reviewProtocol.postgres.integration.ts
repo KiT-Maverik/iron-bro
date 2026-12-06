@@ -143,7 +143,7 @@ before(async () => {
                 problem: 'Verify an integration-only problem',
                 consequences: 'Test consequences',
                 detection: 'Inspect this test fixture',
-                remediation: 'No production changes required',
+                recommendation: 'No production changes required',
                 exceptions: 'Only a protocol fixture',
                 reporter: null,
             })),

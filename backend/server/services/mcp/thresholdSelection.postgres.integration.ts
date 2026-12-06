@@ -124,7 +124,7 @@ before(async () => {
                 problem: 'Test problem',
                 consequences: 'Test consequence',
                 detection: 'Test detection',
-                remediation: 'Test remediation',
+                recommendation: 'Test remediation',
                 exceptions: 'Test exceptions',
                 reporter: null,
                 weight: index - 1,

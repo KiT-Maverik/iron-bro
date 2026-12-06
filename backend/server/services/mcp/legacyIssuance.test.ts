@@ -65,7 +65,7 @@ export const projection = {
     problem: Signals_Table.problem,
     consequences: Signals_Table.consequences,
     detection: Signals_Table.detection,
-    remediation: Signals_Table.remediation,
+    recommendation: Signals_Table.recommendation,
     exceptions: Signals_Table.exceptions,
     supportingPublications: supportingPublicationsProjection,
     reporter: consentAwareSignalReporter,

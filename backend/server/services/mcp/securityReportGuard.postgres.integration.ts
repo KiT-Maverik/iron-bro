@@ -131,7 +131,7 @@ before(async () => {
                 problem: 'Generic problem',
                 consequences: 'Generic consequence',
                 detection: 'Generic detection',
-                remediation: 'Generic remediation',
+                recommendation: 'Generic remediation',
                 exceptions: 'Generic exceptions',
                 reporter: null,
             })),
