@@ -1,0 +1,94 @@
+'use client';
+
+import { useId, useState } from 'react';
+import { SidebarCard, SidebarCardDivider, SidebarCardHeading } from '../../_components/SidebarCard';
+import { FilterSelect, type FilterOption } from './FilterSelect';
+import styles from '../signals.module.css';
+
+/** Field identity is the URL query key; the card does not interpret its value. */
+export type FilterFieldConfig<Key extends string = string> = {
+    queryKey: Key;
+    label: string;
+    value: string;
+    options: readonly FilterOption[];
+};
+
+type Props<Key extends string> = {
+    fields: readonly FilterFieldConfig<Key>[];
+    extraFields?: readonly FilterFieldConfig<Key>[];
+    initiallyExpanded?: boolean;
+    onFieldChange: (queryKey: Key, value: string) => void;
+    onApply: () => void;
+    onClear: () => void;
+    applyDisabled: boolean;
+    clearDisabled: boolean;
+};
+
+/** The same self-contained filter card across catalog and set-directory routes. */
+export function FiltersCard<Key extends string>({
+    fields,
+    extraFields = [],
+    initiallyExpanded = false,
+    onFieldChange,
+    onApply,
+    onClear,
+    applyDisabled,
+    clearDisabled,
+}: Props<Key>) {
+    const [showMore, setShowMore] = useState(initiallyExpanded);
+    const extraFieldsId = useId();
+    const hasExtraFields = extraFields.length > 0;
+
+    const renderField = (field: FilterFieldConfig<Key>) => (
+        <FilterSelect
+            key={field.queryKey}
+            label={field.label}
+            value={field.value}
+            options={field.options}
+            onChange={(value) => onFieldChange(field.queryKey, value)}
+        />
+    );
+
+    return (
+        <SidebarCard>
+            <SidebarCardHeading>Filters</SidebarCardHeading>
+            <SidebarCardDivider />
+            {fields.map(renderField)}
+            {hasExtraFields && (
+                <div className={styles.moreFiltersSection}>
+                    <button
+                        type="button"
+                        className={styles.moreFilters}
+                        data-expanded={showMore}
+                        onClick={() => setShowMore((previous) => !previous)}
+                        aria-expanded={showMore}
+                        aria-controls={extraFieldsId}
+                        aria-label={showMore ? 'Hide extra filters' : 'See more filters'}
+                    >
+                        <span className={styles.moreFilterLabels} aria-hidden="true">
+                            <span className={styles.moreLabelClosed}>See more filters</span>
+                            <span className={styles.moreLabelOpen}>Hide extra filters</span>
+                        </span>
+                    </button>
+                    <div
+                        id={extraFieldsId}
+                        className={styles.extraFilters}
+                        data-expanded={showMore}
+                        aria-hidden={!showMore}
+                        inert={!showMore}
+                    >
+                        <div className={styles.extraFiltersInner}>{extraFields.map(renderField)}</div>
+                    </div>
+                </div>
+            )}
+            <div className={styles.filterActions}>
+                <button type="button" className={styles.applyFilters} disabled={applyDisabled} onClick={onApply}>
+                    Apply
+                </button>
+                <button type="button" className={styles.clearFilters} disabled={clearDisabled} onClick={onClear}>
+                    Clear
+                </button>
+            </div>
+        </SidebarCard>
+    );
+}

@@ -17,8 +17,8 @@ import {
     updateCatalogDraftFilter,
     appliedCatalogUrl,
 } from '../_utils/catalog';
-import { signalsPageContent as copy } from '../../../content/signals.content';
-import { FilterSelect, type FilterOption } from './FilterSelect';
+import { FiltersCard, type FilterFieldConfig } from './FiltersCard';
+import type { FilterOption } from './FilterSelect';
 import { SortCard } from './SortCard';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading, SidebarCardLink } from '../../_components/SidebarCard';
 import styles from '../signals.module.css';
@@ -32,6 +32,8 @@ type SignalFiltersProps = {
     fixedSetId?: string;
     sourceBook?: { slug: string; title: string };
 };
+
+type SignalFilterKey = 'category' | 'area' | CatalogFacetKey;
 
 const additionalFacets = [
     ['architectureStyles', 'Architecture style'],
@@ -74,7 +76,6 @@ export function SignalFilters({
     const router = useRouter();
     const [draftFilters, setDraftFilters] = useState<CatalogFilters>(filters);
     const [isApplying, startApplyTransition] = useTransition();
-    const [showMore, setShowMore] = useState(additionalFacets.some(([key]) => Boolean(filters[key])));
     const hasFacetDraftChanges = !areCatalogFiltersEqual(
         catalogFacetSelection(draftFilters),
         catalogFacetSelection(filters),
@@ -88,7 +89,7 @@ export function SignalFilters({
         !areCatalogFiltersEqual(catalogFacetSelection(draftFilters), baseFacets) ||
         !areCatalogFiltersEqual(catalogFacetSelection(filters), baseFacets);
 
-    function selectFilter(key: 'category' | 'area' | 'sortBy' | 'sortOrder' | CatalogFacetKey, value: string) {
+    function selectFilter(key: SignalFilterKey | 'sortBy' | 'sortOrder', value: string) {
         setDraftFilters((previous) => updateCatalogDraftFilter(previous, key, value));
     }
 
@@ -120,7 +121,7 @@ export function SignalFilters({
         });
     }
 
-    function facetDropdown(key: CatalogFacetKey, label: string) {
+    function facetField(key: CatalogFacetKey, label: string): FilterFieldConfig<SignalFilterKey> {
         const options: FilterOption[] = [
             {
                 value: 'all',
@@ -142,25 +143,41 @@ export function SignalFilters({
             ...catalogFacetOptions[key].map((value) => ({ value, label: facetLabel(value) })),
         ];
         const selected = draftFilters[key];
-        // Retain valid URL-provided values even when they are absent from suggested values.
+        // Keep URL-provided valid values even when absent from suggested options.
         if (selected && !options.some((option) => option.value === selected)) {
             options.push({ value: selected, label: facetLabel(selected) });
         }
-        return (
-            <FilterSelect
-                key={key}
-                label={label}
-                value={selected ?? 'all'}
-                options={options}
-                onChange={(value) => selectFilter(key, value)}
-            />
-        );
+        return { queryKey: key, label, value: selected ?? 'all', options };
     }
+
+    const fields: FilterFieldConfig<SignalFilterKey>[] = [
+        {
+            queryKey: 'category',
+            label: 'Category',
+            value: draftFilters.category ?? 'all',
+            options: [
+                { value: 'all', label: 'All categories' },
+                ...categories.map((item) => ({ value: item, label: categoryLabel(item) })),
+            ],
+        },
+        {
+            queryKey: 'area',
+            label: 'Review area',
+            value: draftFilters.area ?? 'all',
+            options: [
+                { value: 'all', label: 'All areas' },
+                ...signalAreas.map((item) => ({ value: item, label: areaLabel(item) })),
+            ],
+        },
+        facetField('languages', 'Language'),
+        facetField('frameworks', 'Framework'),
+    ];
+    const extraFields = additionalFacets.map(([key, label]) => facetField(key, label));
 
     return (
         <aside
             className={styles.sidebar}
-            aria-label={sourceBook ? 'Signal set source and catalog filters' : copy.catalog.categoriesTitle}
+            aria-label={sourceBook ? 'Signal set source and catalog filters' : 'Catalog filters'}
         >
             {sourceBook && (
                 <SidebarCard>
@@ -173,56 +190,16 @@ export function SignalFilters({
                     </nav>
                 </SidebarCard>
             )}
-            <SidebarCard>
-                <SidebarCardHeading>{copy.catalog.categoriesTitle}</SidebarCardHeading>
-                <SidebarCardDivider />
-                <FilterSelect
-                    label="Category"
-                    value={draftFilters.category ?? 'all'}
-                    options={[
-                        { value: 'all', label: 'All categories' },
-                        ...categories.map((item) => ({ value: item, label: categoryLabel(item) })),
-                    ]}
-                    onChange={(value) => selectFilter('category', value)}
-                />
-                <FilterSelect
-                    label="Review area"
-                    value={draftFilters.area ?? 'all'}
-                    options={[
-                        { value: 'all', label: 'All areas' },
-                        ...signalAreas.map((item) => ({ value: item, label: areaLabel(item) })),
-                    ]}
-                    onChange={(value) => selectFilter('area', value)}
-                />
-                {facetDropdown('languages', 'Language')}
-                {facetDropdown('frameworks', 'Framework')}
-                {/* Semantic button for accessible keyboard activation; visually a plain text row. */}
-                <button
-                    type="button"
-                    className={styles.moreFilters}
-                    data-expanded={showMore}
-                    onClick={() => setShowMore((previous) => !previous)}
-                    aria-expanded={showMore}
-                    aria-controls="extra-signal-filters"
-                    aria-label={showMore ? 'Hide extra filters' : 'See more filters'}
-                >
-                    <span className={styles.moreFilterLabels} aria-hidden="true">
-                        <span className={styles.moreLabelClosed}>See more filters</span>
-                        <span className={styles.moreLabelOpen}>Hide extra filters</span>
-                    </span>
-                </button>
-                <div
-                    id="extra-signal-filters"
-                    className={styles.extraFilters}
-                    data-expanded={showMore}
-                    aria-hidden={!showMore}
-                    inert={!showMore}
-                >
-                    <div className={styles.extraFiltersInner}>
-                        {additionalFacets.map(([key, label]) => facetDropdown(key, label))}
-                    </div>
-                </div>
-            </SidebarCard>
+            <FiltersCard
+                fields={fields}
+                extraFields={extraFields}
+                initiallyExpanded={additionalFacets.some(([key]) => Boolean(filters[key]))}
+                onFieldChange={selectFilter}
+                onApply={applyFilters}
+                onClear={clearFilters}
+                applyDisabled={!hasFacetDraftChanges || isApplying}
+                clearDisabled={!canClearFilters || isApplying}
+            />
             <SortCard
                 sortBy={draftFilters.sortBy ?? 'weight'}
                 sortOrder={draftFilters.sortOrder ?? 'desc'}
@@ -231,24 +208,6 @@ export function SignalFilters({
                 onApply={applySort}
                 applyDisabled={!hasSortDraftChanges || isApplying}
             />
-            <div className={styles.clearCard}>
-                <button
-                    type="button"
-                    className={styles.applyFilters}
-                    disabled={!hasFacetDraftChanges || isApplying}
-                    onClick={applyFilters}
-                >
-                    {isApplying ? 'Applying…' : 'Apply'}
-                </button>
-                <button
-                    type="button"
-                    className={styles.clearFilters}
-                    disabled={!canClearFilters || isApplying}
-                    onClick={clearFilters}
-                >
-                    Clear
-                </button>
-            </div>
         </aside>
     );
 }

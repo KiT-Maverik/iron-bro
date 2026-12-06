@@ -154,11 +154,6 @@
     opacity: 1;
 }
 
-.filterActions {
-    display: grid;
-    gap: 10px;
-}
-
 @media (prefers-reduced-motion: reduce) {
     .typeOption,
     .deselectIcon {
