@@ -457,7 +457,10 @@ test('Benchmarks Q&A documents all twelve agreed competencies without losing the
     assert.equal(new Set(benchmarkQuestions.map((item) => item.benchmarkCode)).size, 12);
     assert.ok(questions.every((item) => /^What does IB [A-Za-z]+ measure\?$/.test(item.question)));
     assert.ok(questions.every((item) => item.question.endsWith('?')));
-    assert.ok(questions.every((item) => item.answer.split('. ').length >= 4));
+    for (const item of questions) {
+        const sentences = item.answer.split(/[.!?][”"']?\s+(?=[A-Z])/);
+        assert.ok(sentences.length >= 4, item.id);
+    }
     assert.ok(!questions.some((item) => /what are benchmarks/i.test(item.question)));
 
     const byCode = Object.fromEntries(benchmarkQuestions.map((question) => [question.benchmarkCode, question.answer]));
