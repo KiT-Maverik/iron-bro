@@ -20,7 +20,9 @@ const candidate = {
     detection: "Cite a specific current rule from project docs or tooling and locate the code that contradicts it; account for intentional exemptions.",
     remediation: "Conform the change to the recorded convention or revise the convention through an explicit decision.",
     exceptions: "A generic personal preference or Fowler smell is not a hard violation without an applicable project rule.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Code Review", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/code-review/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

@@ -20,7 +20,10 @@ const candidate = {
     detection: "Look for deep imports and dependencies on private structures; map whether a routine internal refactor would force changes across supposed module boundaries.",
     remediation: "Expose an appropriate small public interface and enforce the import boundary through package exports or dependency rules.",
     exceptions: "Some internal imports are intentionally permitted within the same module; the issue is crossing an explicitly intended boundary.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Codebase Design", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/codebase-design/SKILL.md" },
+        { type: 'article', title: "Matt Pocock Skills — Setup TS Deep Modules", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/in-progress/setup-ts-deep-modules/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

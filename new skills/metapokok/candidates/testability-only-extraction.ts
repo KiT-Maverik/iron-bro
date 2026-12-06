@@ -20,7 +20,10 @@ const candidate = {
     detection: "Trace critical behavior through the public interface and find whether its orchestration is exercised; identify helpers whose tests provide coverage without checking composition.",
     remediation: "Design a stable testable seam around the whole behavior and add behavioral tests there; remove redundant private-helper tests.",
     exceptions: "Private pure-function tests may be appropriate for costly algorithms, provided the main composition is also checked where needed.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Improve Codebase Architecture", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/improve-codebase-architecture/SKILL.md" },
+        { type: 'article', title: "Matt Pocock Skills — Codebase Design", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/codebase-design/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

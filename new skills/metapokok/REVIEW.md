@@ -4,13 +4,13 @@ Review the 46 proposals in [candidates/](candidates/) one by one against their p
 
 For each candidate, check:
 
-- [ ] Evidence: identify a specific statement or worked example in the referenced upstream file; distinguish direct source principle from our inference.
+- [ ] Evidence: identify a specific statement or worked example in the referenced upstream file; open each pinned `supportingPublications[].url`, check that it points to a real originating `SKILL.md`, and distinguish direct source principle from our inference.
 - [ ] Problem focus: can an agent detect a concrete bad state in a repository, tests, agent instructions or a relevant diff? A process suggestion alone is not a defect.
 - [ ] Detection: specify what artifacts to inspect and what evidence is needed; don't claim a defect from stylistic preference or file absence alone.
 - [ ] False positives: document valid exceptions, especially public/private seams, mocking, architecture trade-offs, absent specs, external constraints and model-dependent prompting claims.
 - [ ] Granularity: separate distinct failure mechanisms while noting overlapping candidates **within this extraction**. External catalog matching is deferred.
 - [ ] Metadata: verify category, areas, generalized applicability; use empty technology facets only when unclassified, not as a claim of universal applicability.
-- [ ] Attribution: source links resolve to the pinned SHA; no unsupported statements of Matt Pocock's endorsement.
+- [ ] Attribution: every originating skill is listed with a pinned `supportingPublications` URL; supporting reference documents are in `provenance.sourcePaths`; no unsupported statements of Matt Pocock's endorsement.
 - [ ] Outcome: `accept` / `revise` / `reject`, with a short evidence-backed rationale.
 
 ## Candidate overlap to inspect during editorial review
@@ -30,3 +30,7 @@ The upstream [code-review skill](source-skills/skills/engineering/code-review/SK
 ## Never do in this PR
 
 Do not scan the published catalog, assign DB UUIDs, invent `CATEGORY-NNN` codes, create reporter attributions, seed a live test set, perform DB migrations, or add these files to the trusted `db-migrations` registries.
+
+## URL and publication schema
+
+Candidates intentionally store `PublicationInput[]` objects (article-like online sources with `title` + immutable `url`) in `supportingPublications`, **not** raw URLs as `PublishedSignalSeed.supportingPublications`. Published signals use `string[]` of approved publication slugs. This conversion is part of a later, explicitly authorized review/import step, not a reason to import candidates now.

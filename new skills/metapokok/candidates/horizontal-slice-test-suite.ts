@@ -20,7 +20,9 @@ const candidate = {
     detection: "Inspect feature history or proposed changes for tests written for unimplemented internal structures without a working behavior slice.",
     remediation: "Implement test-first in small vertical tracer bullets through agreed seams, then add cases based on observed behavior.",
     exceptions: "Up-front contract suites may be appropriate for stable protocols; the concern is unsupported assumptions and sensitivity to real changes.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Test-Driven Development", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/tdd/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

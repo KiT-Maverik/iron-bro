@@ -20,7 +20,9 @@ const candidate = {
     detection: "Inventory always-loaded text and classify each passage by whether every run needs it or only particular task branches do.",
     remediation: "Keep universal navigation and critical constraints at the top; move conditional references behind precise pointers.",
     exceptions: "A short safety-critical rule or genuinely universal context may merit always-on loading despite token cost.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Writing for Agents", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

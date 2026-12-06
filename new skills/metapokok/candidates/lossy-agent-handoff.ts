@@ -20,7 +20,10 @@ const candidate = {
     detection: "Inspect the handoff and subsequent work; identify decisions or dependencies the next agent cannot reconstruct without guessing.",
     remediation: "Record concise goal and remaining decisions with links to durable artifacts; timestamp transient facts and revalidate live state.",
     exceptions: "A short stateless task needs little handoff; do not duplicate a specification already linked and accessible.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Handoff", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/handoff/SKILL.md" },
+        { type: 'article', title: "Matt Pocock Skills — Chief of Staff", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/in-progress/chief-of-staff/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

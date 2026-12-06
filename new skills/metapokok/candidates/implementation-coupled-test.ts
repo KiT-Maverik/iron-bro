@@ -20,7 +20,9 @@ const candidate = {
     detection: "Review assertions and mocks for coupling to specific collaborators or steps; consider an internal refactor that preserves the public result.",
     remediation: "Test observable outcomes through an agreed public seam and keep implementation-specific probes only where essential.",
     exceptions: "Interaction assertions can be the contract for a logging, auditing, billing or outbound-call interface.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Test-Driven Development", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/tdd/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

@@ -20,7 +20,9 @@ const candidate = {
     detection: "Inspect how each expected value is obtained; deliberately mutate the production operation and ask whether the assertion could still pass.",
     remediation: "Use independent worked examples, explicit literals, specifications or trusted reference behavior for the expected outcome.",
     exceptions: "Simple algebra can still express a legitimate independent property; a concise formula alone does not prove the test is tautological.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Test-Driven Development", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/tdd/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

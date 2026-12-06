@@ -20,7 +20,9 @@ const candidate = {
     detection: "Identify decisions that are hard to reverse, surprising and based on genuine trade-offs; check for recorded context and rejected options.",
     remediation: "Record a concise ADR with context, decision, alternatives and consequences, linked from the relevant module.",
     exceptions: "Not every implementation choice merits an ADR; self-evident, easy-to-reverse or temporary decisions do not qualify.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Domain Modeling", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/domain-modeling/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

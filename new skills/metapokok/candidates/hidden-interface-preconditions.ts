@@ -20,7 +20,9 @@ const candidate = {
     detection: "Inspect callers for repeated preparatory steps, defensive comments, and undocumented setup; simulate reasonable usage consistent with the declared contract.",
     remediation: "Make preconditions explicit in types, documentation or validation; simplify the interface so unnecessary prerequisites disappear.",
     exceptions: "Internal invariants invisible to callers are not an issue; a prerequisite may be documented outside a signature if that is the established public contract.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Codebase Design", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/codebase-design/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

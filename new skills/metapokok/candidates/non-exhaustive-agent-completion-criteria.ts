@@ -20,7 +20,9 @@ const candidate = {
     detection: "Compare the required task scope with quantifiers in completion rules and inspect whether ignored items can pass unnoticed.",
     remediation: "State the required coverage explicitly, such as every changed module accounted for, and provide a bounded inventory against which to verify.",
     exceptions: "Sampling is valid when explicitly authorized; exhaustive requirements should be limited to a well-defined scope.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Writing for Agents", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

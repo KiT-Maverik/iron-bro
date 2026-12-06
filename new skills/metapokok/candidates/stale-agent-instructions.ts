@@ -20,7 +20,10 @@ const candidate = {
     detection: "Check operational claims against the current repository and commits; prefer dated references for historical records.",
     remediation: "Update active instructions and mark historic claims with date or commit and supersession status.",
     exceptions: "Intentional historical notes are not stale instructions when clearly dated and not presented as current rules.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Writing for Agents", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md" },
+        { type: 'article', title: "Matt Pocock Skills — Chief of Staff", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/in-progress/chief-of-staff/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

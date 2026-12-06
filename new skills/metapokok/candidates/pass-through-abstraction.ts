@@ -20,7 +20,9 @@ const candidate = {
     detection: "Trace representative calls through the intermediary and list what it owns. Use the deletion test to determine whether the layer removes a contract or merely an extra hop.",
     remediation: "Remove the intermediary or move meaningful orchestration and invariant enforcement into it when justified.",
     exceptions: "A transport adapter, anti-corruption layer, authorization boundary, or genuinely replaceable implementation may legitimately look thin.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Codebase Design", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/codebase-design/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

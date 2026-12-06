@@ -20,7 +20,9 @@ const candidate = {
     detection: "List concrete scenarios and compare identifiers, invariants and life cycles behind the shared word.",
     remediation: "Separate distinct concepts with clear names and glossary definitions, and propagate names to relevant contracts.",
     exceptions: "Well-established contextual shorthand is fine when the boundary makes meaning unambiguous.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Domain Modeling", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/domain-modeling/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

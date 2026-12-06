@@ -20,7 +20,9 @@ const candidate = {
     detection: "Inspect glossary entries for definitions that only make sense if a particular implementation remains unchanged.",
     remediation: "Define domain terms independently; move implementation choices to code docs or ADRs.",
     exceptions: "A minimal technical example may clarify a concept, provided the definition remains technology-independent.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Domain Modeling", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/domain-modeling/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

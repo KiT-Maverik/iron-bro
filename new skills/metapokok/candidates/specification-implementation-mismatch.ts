@@ -20,7 +20,10 @@ const candidate = {
     detection: "Trace a testable spec statement through the implementation and observable results; distinguish contradiction from mere incomplete coverage.",
     remediation: "Align behavior with the authoritative specification and add contract-level tests for the discrepancy.",
     exceptions: "Where no authoritative spec exists or requirements changed legitimately, first settle the expected behavior.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Code Review", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/code-review/SKILL.md" },
+        { type: 'article', title: "Matt Pocock Skills — To Spec", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/to-spec/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

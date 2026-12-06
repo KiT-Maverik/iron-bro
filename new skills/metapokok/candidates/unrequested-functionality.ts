@@ -20,7 +20,10 @@ const candidate = {
     detection: "Compare the diff with agreed scope and identify behavior with no justified link to the request.",
     remediation: "Remove or separately propose unrelated additions; keep changes aligned to accepted requirements.",
     exceptions: "Small prerequisites or necessary compatibility work can be in-scope even if not literally enumerated in the spec.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Code Review", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/code-review/SKILL.md" },
+        { type: 'article', title: "Matt Pocock Skills — Test-Driven Development", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/tdd/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

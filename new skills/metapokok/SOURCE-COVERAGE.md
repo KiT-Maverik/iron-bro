@@ -48,3 +48,5 @@ Source: [mattpocock/skills at f72828b19631](https://github.com/mattpocock/skills
 **Scope:** 40 `SKILL.md` entry points and supporting materials in the upstream `skills/` tree. The copied source includes all 123 upstream files (including LICENSE). In-progress skills are included as references but should receive greater evidentiary scrutiny; deprecated entries outside the upstream `skills/` tree are not presented as active source skills.
 
 **Historical note:** `writing-great-skills` is not a standalone skill in this snapshot. Relevant material is in [writing-for-agents](source-skills/skills/productivity/writing-for-agents/SKILL.md) and [SKILL-MECHANICS.md](source-skills/skills/productivity/writing-for-agents/SKILL-MECHANICS.md).
+
+The candidate files cite the appropriate pinned upstream `SKILL.md` URLs through `supportingPublications` rather than leaving publication sources unspecified. Individual supplementary references remain recorded in each candidate's `provenance.sourcePaths`.

@@ -20,7 +20,9 @@ const candidate = {
     detection: "Inspect what each mock replaces; ask whether a real in-process module could run and whether the remaining assertions check a useful result.",
     remediation: "Use real internal collaborators; substitute true external systems, clocks, filesystem boundaries, or other justified seams.",
     exceptions: "Heavy integrations or expensive side effects can justify test doubles when the replaced boundary is explicit and the trade-off is documented.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Test-Driven Development", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/tdd/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

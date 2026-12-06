@@ -20,7 +20,10 @@ const candidate = {
     detection: "Follow the linked path from each entry point and verify target existence, reachability and suitable trigger wording.",
     remediation: "Update or remove orphaned links, and ensure conditional targets are reachable from the workflow entry point.",
     exceptions: "References to external resources can be temporary or intentionally optional; only report if the missing target affects intended behavior.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Writing for Agents", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md" },
+        { type: 'article', title: "Matt Pocock Skills — Chief of Staff", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/in-progress/chief-of-staff/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

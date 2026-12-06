@@ -20,7 +20,9 @@ const candidate = {
     detection: "Inspect prohibitions for an absent positive target; test whether the model understands an actionable substitute.",
     remediation: "Describe the preferred action directly and pair unavoidable safety prohibitions with a concrete safe alternative.",
     exceptions: "Some hard prohibitions are necessary and effective; the issue is missing actionable steering, not the mere presence of 'do not'.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Writing for Agents", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

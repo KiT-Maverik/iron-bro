@@ -20,7 +20,9 @@ const candidate = {
     detection: "Inspect invocation flags, descriptions and actual callers; identify paths that depend on autonomous skill discovery.",
     remediation: "Choose an explicit manual or model-invoked policy for each skill and supply the trigger description only when model discovery is intended.",
     exceptions: "Manual invocation and autonomous reach are deliberate product choices, not universally good or bad.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Writing for Agents", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

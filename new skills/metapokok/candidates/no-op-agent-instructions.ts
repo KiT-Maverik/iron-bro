@@ -20,7 +20,10 @@ const candidate = {
     detection: "Identify vague directives and compare representative executions with and without them; look for observable behavior differences.",
     remediation: "Remove ineffective directives or replace them with sharper, observable procedures and completion gates.",
     exceptions: "A directive that looks obvious to a human may still affect a particular model; judge by behavior rather than style alone.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Writing for Agents", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md" },
+        { type: 'article', title: "Matt Pocock Skills — Retrospective", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/retro/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

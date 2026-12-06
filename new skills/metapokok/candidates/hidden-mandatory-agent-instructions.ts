@@ -20,7 +20,9 @@ const candidate = {
     detection: "Follow the normal execution path and identify critical rules in optional docs; inspect whether the parent points to the target in all applicable branches.",
     remediation: "Inline non-negotiable essentials or strengthen required pointer conditions so the document cannot be skipped.",
     exceptions: "Detailed branch-specific guidance legitimately belongs in conditional references when the entry point correctly routes to it.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Writing for Agents", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

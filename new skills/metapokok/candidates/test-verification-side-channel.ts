@@ -20,7 +20,9 @@ const candidate = {
     detection: "Compare the test's verification mechanism to the actual consumer contract; identify direct database queries or state pokes used where public reads exist.",
     remediation: "Assert via the public read or outcome path; reserve internal inspection for storage contracts or migration tests.",
     exceptions: "Database-level assertions are appropriate when persistence semantics are themselves the intended contract.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Test-Driven Development", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/tdd/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

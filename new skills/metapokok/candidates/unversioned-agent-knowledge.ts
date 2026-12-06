@@ -20,7 +20,10 @@ const candidate = {
     detection: "Inspect knowledge entries for code-state claims lacking timestamps or immutable references; check whether follow-up agents revalidate them.",
     remediation: "Date observations, cite commit-specific evidence and require state revalidation before acting.",
     exceptions: "Stable conceptual explanations need not be timestamped like fast-changing branch or implementation facts.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Chief of Staff", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/in-progress/chief-of-staff/SKILL.md" },
+        { type: 'article', title: "Matt Pocock Skills — Handoff", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/handoff/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

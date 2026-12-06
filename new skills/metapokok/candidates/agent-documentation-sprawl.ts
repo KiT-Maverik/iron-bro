@@ -20,7 +20,9 @@ const candidate = {
     detection: "Review document size relative to its task branches; check whether conditional material buries current steps or makes route selection ambiguous.",
     remediation: "Disclose branch-specific reference material behind explicit links and split workflows only along genuine invocation or sequence boundaries.",
     exceptions: "A long flat reference document can be appropriate when all rules are peers and needed together.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Writing for Agents", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

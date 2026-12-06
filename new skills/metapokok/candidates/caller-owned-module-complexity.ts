@@ -20,7 +20,10 @@ const candidate = {
     detection: "Compare multiple callers' assembly code and check whether duplicated orchestration is intrinsic to the module's responsibility.",
     remediation: "Move the shared policy and orchestration behind one cohesive interface while leaving genuinely caller-specific decisions outside.",
     exceptions: "Different caller requirements or a deliberately low-level reusable primitive do not automatically warrant a higher-level wrapper.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Codebase Design", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/codebase-design/SKILL.md" },
+        { type: 'article', title: "Matt Pocock Skills — Improve Codebase Architecture", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/improve-codebase-architecture/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

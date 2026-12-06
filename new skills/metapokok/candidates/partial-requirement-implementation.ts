@@ -20,7 +20,9 @@ const candidate = {
     detection: "Compare each specific requirement and acceptance criterion to the diff, behavior and tests; record only demonstrable gaps.",
     remediation: "Complete the missing requirements or explicitly negotiate a revised, narrowed scope.",
     exceptions: "Cannot assess this without a valid specification; aspirational notes are not hard acceptance requirements.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Code Review", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/code-review/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 

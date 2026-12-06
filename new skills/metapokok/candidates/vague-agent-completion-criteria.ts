@@ -20,7 +20,9 @@ const candidate = {
     detection: "Inspect every consequential workflow step for a testable stop condition and whether a run could claim completion without evidence.",
     remediation: "Define explicit verifiable criteria tied to artifacts, checks or decisions and test them on example runs.",
     exceptions: "Exploratory work can have judgment-based milestones; not every creative step needs a numeric threshold.",
-    supportingPublications: null,
+    supportingPublications: [
+        { type: 'article', title: "Matt Pocock Skills — Writing for Agents", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md" },
+    ],
     reporter: null,
 } satisfies CandidateSignal;
 
