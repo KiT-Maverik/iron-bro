@@ -8,7 +8,7 @@
   "analysisSnapshotSha": "49f948faa9258a0c61caceaf225e179651397431",
   "analysisDate": "2026-12-06",
   "stage": "candidates-prepared-awaiting-integration-review",
-  "editorialReview": "14 candidates reviewed against SR-001..SR-014; flagged overlaps remain for DB Curator",
+  "editorialReview": "14 candidates reviewed against current SR-001–SR-014, with 9 specific source/parent overlap warnings and no live canonical PostgreSQL outcome",
   "crossSourceDeduplication": "Matt Pocock parent and Anthropic PR #162 candidate slugs and selected full records inspected; canonical PostgreSQL comparison delegated",
   "skillsInspected": 44,
   "sourceTreeEntries": 1030,
@@ -37,6 +37,13 @@
     "companySetType": "ai-providers",
     "databaseReviewed": false,
     "approvedForActiveQueue": 0,
-    "preliminaryStatus": "provisional-db-handoff"
+    "preliminaryStatus": "provisional-db-handoff",
+    "status": "review-first-staging-awaits-local-db-curator",
+    "provisionalJsonOperations": 52,
+    "approvedJsonOperations": 0,
+    "appliedDatabaseOperations": 0,
+    "operatorInstructions": "tools/db-curator/handoffs/openai/README.md",
+    "operatorManifest": "tools/db-curator/handoffs/openai/manifest.json",
+    "liveCanonicalReviewDelegated": true
   }
 }

@@ -13,3 +13,6 @@ Independent, unregistered candidate extraction from [openai/skills](https://gith
 No other source folder, global registry, database migration or published signal was changed.
 
 Integration reviewer: current candidates now use canonical `recommendations` and existing `company-openai` set of type `ai-providers`. Review-first JSON handoff and suspected cross-source duplicates are documented under `tools/db-curator/handoffs/openai/` (not the active MCP queue).
+
+- `SOURCE-ATTRIBUTION.json` — source owner and proposed existing `company-openai` set attribution.
+- `curator-handoff/manifest.json` — 14 review-pending candidate decisions and pointers to the isolated DB Curator JSON handoff.

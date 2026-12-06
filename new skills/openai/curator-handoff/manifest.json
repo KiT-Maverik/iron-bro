@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "status": "HOLD_DB_DEDUP",
+  "sourcePr": 163,
+  "operatorManifest": "tools/db-curator/handoffs/openai/manifest.json",
+  "operatorInstructions": "tools/db-curator/handoffs/openai/README.md",
+  "provisionalJsonRoot": "tools/db-curator/handoffs/openai/pending/",
+  "counts": {
+    "signals_insert": 14,
+    "publications_insert": 10,
+    "signal_publications_insert": 14,
+    "signal_set_members_insert": 14,
+    "total": 52
+  },
+  "reviewedCandidates": [
+    {
+      "candidateSlug": "agent-platform-migration-silently-drops-behavior",
+      "decision": "HOLD",
+      "sourcePublicationSlugs": [
+        "openai-skill-migrate-to-codex"
+      ],
+      "proposedCompanySet": "company-openai",
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/agent-platform-migration-silently-drops-behavior.json",
+      "suspectedCanonicalSlugs": [
+        "lossy-agent-handoff"
+      ]
+    },
+    {
+      "candidateSlug": "browser-agent-acts-on-stale-element-snapshot",
+      "decision": "HOLD",
+      "sourcePublicationSlugs": [
+        "openai-skill-playwright"
+      ],
+      "proposedCompanySet": "company-openai",
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/browser-agent-acts-on-stale-element-snapshot.json",
+      "suspectedCanonicalSlugs": [
+        "browser-test-selectors-invented-without-rendered-state-check"
+      ]
+    },
+    {
+      "candidateSlug": "browser-qa-signoff-skips-visible-state-coverage",
+      "decision": "HOLD",
+      "sourcePublicationSlugs": [
+        "openai-skill-playwright-interactive"
+      ],
+      "proposedCompanySet": "company-openai",
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/browser-qa-signoff-skips-visible-state-coverage.json",
+      "suspectedCanonicalSlugs": [
+        "test-verification-side-channel"
+      ]
+    },
+    {
+      "candidateSlug": "ci-fix-proposed-without-failing-job-evidence",
+      "decision": "HOLD",
+      "sourcePublicationSlugs": [
+        "openai-skill-gh-fix-ci"
+      ],
+      "proposedCompanySet": "company-openai",
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/ci-fix-proposed-without-failing-job-evidence.json",
+      "suspectedCanonicalSlugs": [
+        "unreproduced-regression-fix"
+      ]
+    },
+    {
+      "candidateSlug": "cli-exposes-credentials-in-arguments-logs-or-fixtures",
+      "decision": "HOLD",
+      "sourcePublicationSlugs": [
+        "openai-skill-cli-creator"
+      ],
+      "proposedCompanySet": "company-openai",
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/cli-exposes-credentials-in-arguments-logs-or-fixtures.json",
+      "suspectedCanonicalSlugs": []
+    },
+    {
+      "candidateSlug": "cli-json-contract-breaks-on-error-paths",
+      "decision": "HOLD",
+      "sourcePublicationSlugs": [
+        "openai-skill-cli-creator"
+      ],
+      "proposedCompanySet": "company-openai",
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/cli-json-contract-breaks-on-error-paths.json",
+      "suspectedCanonicalSlugs": [
+        "mcp-structured-output-disagrees-with-declared-schema"
+      ]
+    },
+    {
+      "candidateSlug": "critical-widget-state-exists-only-in-client-memory",
+      "decision": "HOLD",
+      "sourcePublicationSlugs": [
+        "openai-skill-chatgpt-apps"
+      ],
+      "proposedCompanySet": "company-openai",
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/critical-widget-state-exists-only-in-client-memory.json",
+      "suspectedCanonicalSlugs": []
+    },
+    {
+      "candidateSlug": "deployment-binds-loopback-instead-of-platform-interface",
+      "decision": "HOLD",
+      "sourcePublicationSlugs": [
+        "openai-skill-render-deploy"
+      ],
+      "proposedCompanySet": "company-openai",
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/deployment-binds-loopback-instead-of-platform-interface.json",
+      "suspectedCanonicalSlugs": []
+    },
+    {
+      "candidateSlug": "installed-cli-depends-on-source-repository-directory",
+      "decision": "HOLD",
+      "sourcePublicationSlugs": [
+        "openai-skill-cli-creator"
+      ],
+      "proposedCompanySet": "company-openai",
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/installed-cli-depends-on-source-repository-directory.json",
+      "suspectedCanonicalSlugs": [
+        "hidden-interface-preconditions"
+      ]
+    },
+    {
+      "candidateSlug": "mcp-tool-metadata-misrepresents-side-effects",
+      "decision": "HOLD",
+      "sourcePublicationSlugs": [
+        "openai-skill-chatgpt-apps"
+      ],
+      "proposedCompanySet": "company-openai",
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/mcp-tool-metadata-misrepresents-side-effects.json",
+      "suspectedCanonicalSlugs": [
+        "mcp-tool-annotations-conflict-with-side-effects",
+        "mcp-tool-description-misrepresents-contract"
+      ]
+    },
+    {
+      "candidateSlug": "overbroad-skill-trigger-routes-unrelated-tasks",
+      "decision": "HOLD",
+      "sourcePublicationSlugs": [
+        "openai-skill-skill-creator"
+      ],
+      "proposedCompanySet": "company-openai",
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/overbroad-skill-trigger-routes-unrelated-tasks.json",
+      "suspectedCanonicalSlugs": [
+        "weak-skill-invocation-trigger",
+        "agent-skill-description-omits-invocation-context",
+        "mismatched-skill-invocation-mode"
+      ]
+    },
+    {
+      "candidateSlug": "security-threat-model-omits-runtime-trust-boundary",
+      "decision": "HOLD",
+      "sourcePublicationSlugs": [
+        "openai-skill-security-threat-model"
+      ],
+      "proposedCompanySet": "company-openai",
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/security-threat-model-omits-runtime-trust-boundary.json",
+      "suspectedCanonicalSlugs": []
+    },
+    {
+      "candidateSlug": "sensitive-code-has-no-current-knowledgeable-owner",
+      "decision": "HOLD",
+      "sourcePublicationSlugs": [
+        "openai-skill-security-ownership-map"
+      ],
+      "proposedCompanySet": "company-openai",
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/sensitive-code-has-no-current-knowledgeable-owner.json",
+      "suspectedCanonicalSlugs": []
+    },
+    {
+      "candidateSlug": "side-effecting-agent-tools-are-not-retry-safe",
+      "decision": "HOLD",
+      "sourcePublicationSlugs": [
+        "openai-skill-chatgpt-apps"
+      ],
+      "proposedCompanySet": "company-openai",
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/side-effecting-agent-tools-are-not-retry-safe.json",
+      "suspectedCanonicalSlugs": [
+        "mcp-tool-annotations-conflict-with-side-effects"
+      ]
+    }
+  ]
+}
