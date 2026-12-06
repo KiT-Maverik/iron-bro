@@ -339,7 +339,7 @@ test('signed MCP report: withheld warning is non-writing, identical retry cannot
         .select()
         .from(ReviewChecks_Table)
         .where(eq(ReviewChecks_Table.signalDeliveryId, create.requestId));
-    assert.equal(check?.checkStatus, 'served', 'warning does not fabricate a check result');
+    assert.equal(check?.checkStatus, 'skipped', 'unrelated, explicitly disclosed checks may persist despite warning');
     const [before] = await db
         .select()
         .from(ContributionRestrictions_Table)
