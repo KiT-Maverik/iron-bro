@@ -9,7 +9,12 @@ import { categoryLabel, areaLabel } from '../signals/_utils/categoryLabel';
 import { FiltersCard, type FilterFieldConfig } from '../signals/_components/FiltersCard';
 import type { FilterOption } from '../signals/_components/FilterSelect';
 import { SortCard } from '../signals/_components/SortCard';
-import { SidebarCard, SidebarCardDivider, SidebarCardFilterOption, SidebarCardHeading } from '../_components/SidebarCard';
+import {
+    SidebarCard,
+    SidebarCardDivider,
+    SidebarCardFilterOption,
+    SidebarCardHeading,
+} from '../_components/SidebarCard';
 import {
     SIGNAL_SET_TYPES,
     type SignalSetType,
