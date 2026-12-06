@@ -25,4 +25,3 @@ If Iron Bro becomes a public site, ordinary discoverability and AI-oriented disc
 
 - Hosting, locale strategy, crawler policies and whether additional machine discovery standards add value remain undecided.
 - llms.txt is useful to consider but is not established as a mandatory web standard.
-
