@@ -1,0 +1,36 @@
+import type { SignalSetType } from '../../shared/db/src/constants/signalSet.constraints.js';
+
+// Proposed editorial grouping only: never registered in the live catalog.
+export const draftSignalSet = {
+  slug: 'addy-osmani-production-engineering-agent-skills',
+  name: 'Addy Osmani — Production Engineering Agent Skills',
+  description: 'Unpublished candidate problems derived from version-pinned engineering skills; integration review required.',
+  type: 'community' satisfies SignalSetType,
+  candidateSlugs: [
+    'non-atomic-idempotency-key-claim',
+    'inconsistent-api-error-shapes',
+    'unbounded-list-endpoint',
+    'n-plus-one-queries-in-list-rendering',
+    'critical-images-oversized-for-display',
+    'react-updates-rerender-unrelated-subtrees',
+    'interactive-controls-not-keyboard-operable',
+    'dynamic-ui-status-not-announced',
+    'missing-empty-and-error-state-feedback',
+    'destructive-operation-uses-untrusted-target-path',
+    'user-controlled-server-fetch-accepts-internal-addresses',
+    'third-party-response-bypasses-runtime-validation',
+    'agent-executes-instructions-from-untrusted-observations',
+    'ci-quality-gates-silenced-by-test-skips',
+    'tests-assert-mock-calls-instead-of-outcomes',
+    'bug-fix-omits-failing-reproduction',
+    'breaking-api-change-without-consumer-migration',
+    'production-requests-lack-cross-service-correlation',
+    'alerts-ignore-user-visible-service-failures',
+    'agent-session-resumed-with-stale-task-state',
+    'production-deployment-has-no-workable-rollback',
+    'framework-api-incompatible-with-installed-version',
+    'refactor-leaves-unreachable-implementation',
+    'documented-quality-bar-not-executed-in-ci',
+  ],
+  status: 'draft-awaiting-integration-review',
+} as const;
