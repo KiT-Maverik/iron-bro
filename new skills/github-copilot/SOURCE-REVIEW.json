@@ -4,12 +4,16 @@
   "defaultBranch": "main",
   "observedHeadSha": "43a11657b19afaa96568f4736a14f80583b8f583",
   "observedAt": "2026-12-06",
-  "analysisSnapshotSha": null,
-  "analysisDate": null,
-  "stage": "assigned-not-reviewed",
-  "skillsInspected": null,
-  "candidateCount": null,
+  "analysisSnapshotSha": "43a11657b19afaa96568f4736a14f80583b8f583",
+  "analysisDate": "2026-12-06",
+  "stage": "candidate-draft-partial-source-coverage",
+  "skillsInPinnedTree": 488,
+  "skillsInspected": 35,
+  "skillsNotContentReviewed": 453,
+  "candidateCount": 18,
+  "publicationCount": 14,
   "editorialReview": "not-started",
   "crossSourceDeduplication": "not-started",
-  "notes": "Replace queued fields after reviewing pinned source commit. This branch is editorial staging only."
+  "licenseNotes": "Repository MIT, with community-owned and sometimes individually licensed files. Agent architecture individual MIT LICENSE.txt checked. No upstream text copied. Contributor-by-contributor licensing and remaining skill content need review.",
+  "notes": "Only inspected SKILL.md files count as content-reviewed; complete path inventory does not imply every skill was reviewed."
 }
