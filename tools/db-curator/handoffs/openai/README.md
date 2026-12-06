@@ -1,9 +1,9 @@
 # OpenAI Codex Skills → DB Curator (review-only)
 
-**Do not apply this folder as-is.** The `pending/` directory here contains **52 version-controlled, provisional JSON drafts**, outside the real ignored `tools/db-curator/pending/` queue. All 14 candidate decisions are **HOLD for live PostgreSQL deduplication**, delegated to a separate agent. No database query, preview, write, or actual queue population has occurred.
+**Do not apply this folder as-is.** The `pending/` directory here contains **51 version-controlled, provisional JSON drafts**, outside the real ignored `tools/db-curator/pending/` queue. All 13 candidate decisions are **HOLD for live PostgreSQL deduplication**, delegated to a separate agent. No database query, preview, write, or actual queue population has occurred.
 
 - **Source:** `openai/skills` pinned at `49f948faa9258a0c61caceaf225e179651397431`. The underlying 14 standalone source candidates live in `new skills/openai/candidates/` with 10 individually verified pinned `SKILL.md` publication URLs.
-- **Operations:** 14 signals/insert, 10 publications/insert, 14 signal_publications/insert, and 14 signal_set_members/insert. Signal payloads exclude TypeScript-only `supportingPublications`, provenance, source metadata, generated IDs/indexes and category-number display codes. All use `recommendations`.
+- **Operations:** 13 signals/insert, 10 publications/insert, 13 signal_publications/insert, and 13 signal_set_members/insert. Signal payloads exclude TypeScript-only `supportingPublications`, provenance, source metadata, generated IDs/indexes and category-number display codes. All use `recommendations`.
 - **Corporate set:** `company-openai` is already registered in the parent with type `ai-providers`. Only membership proposals are included, no new signal set.
 
 ## Duplicate hints (not DB findings)
@@ -25,3 +25,11 @@ The **other signals** also require live catalog comparison: existing secrets, id
 5. **No `apply_changes` without the owner's explicit separate authorization** for the target DB and fingerprinted preview plan.
 
 Static JSON shape, unique keys, source resolution and file path checks pass; full TypeScript compilation, Zod runtime checks and DB-backed preview have not been executed here.
+
+## Canonical source-level deduplication — current integration state
+
+The original 14 independently extracted proposals were reconciled **within the integration PR only**. **13 source-local candidates remain**, while 1 confirmed duplicate(s) were removed and their publications transferred to earlier canonical source files. This handoff now contains **51 provisional JSON operations**. The remaining association JSON uses canonical signal slugs and preserves company-test-set links; Addy Osmani's unregistered Legends membership remains a proposal in `new skills/addy-osmani/signal-set.ts`.
+
+- `mcp-tool-metadata-misrepresents-side-effects` → `mcp-tool-annotations-conflict-with-side-effects`.
+
+For definitive IDs and link targets, use `new skills/INTEGRATION-DEDUPLICATION.json`. This directory is **not** the active MCP queue. Live PostgreSQL deduplication and all DB writes are separate tasks.

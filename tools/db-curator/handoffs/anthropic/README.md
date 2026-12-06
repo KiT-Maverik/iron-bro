@@ -1,6 +1,6 @@
 # Anthropic DB Curator — provisional handoff
 
-**Review first; do not copy or apply as a batch.** The 83 JSON files under `pending/` here are **proposed** operations for the separate local-DB reviewer. This is **not** the active MCP queue `tools/db-curator/pending/`, which remains Git-ignored. No PostgreSQL query or write was made.
+**Review first; do not copy or apply as a batch.** The 82 JSON files under `pending/` here are **proposed** operations for the separate local-DB reviewer. This is **not** the active MCP queue `tools/db-curator/pending/`, which remains Git-ignored. No PostgreSQL query or write was made.
 
 Source: Anthropic Agent Skills at pinned SHA `c82f95bc9d46711013adb11f692bcd915f559ce0`, PR #162. Compared against the 46 candidate names in integration PR #160, with targeted source-mechanism checks. The repository's historical `unbounded-collection-api-response` seed (API-001) was also examined. No claim about current DB uniqueness is made.
 
@@ -23,3 +23,11 @@ See `manifest.json` for **all 18** candidates. Others also require live DB match
 5. **Never** call `apply_changes` absent separate, explicit owner authorization for the reviewed plan and target database.
 
 The JSON objects use the current `tools/db-curator/src/schema.ts` allowlist: no UUIDs, generated indexes, `provenance`, `supportingPublications` or `setSlugs` inside signal inserts. Relations use slug pairs. Static field, enum, uniqueness and source-link checks passed; full runtime Zod validation and actual MCP preview are delegated to the local agent.
+
+## Canonical source-level deduplication — current integration state
+
+The original 18 independently extracted proposals were reconciled **within the integration PR only**. **17 source-local candidates remain**, while 1 confirmed duplicate(s) were removed and their publications transferred to earlier canonical source files. This handoff now contains **82 provisional JSON operations**. The remaining association JSON uses canonical signal slugs and preserves company-test-set links; Addy Osmani's unregistered Legends membership remains a proposal in `new skills/addy-osmani/signal-set.ts`.
+
+- `agent-skill-description-omits-invocation-context` → `weak-skill-invocation-trigger`.
+
+For definitive IDs and link targets, use `new skills/INTEGRATION-DEDUPLICATION.json`. This directory is **not** the active MCP queue. Live PostgreSQL deduplication and all DB writes are separate tasks.

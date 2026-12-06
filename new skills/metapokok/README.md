@@ -1,6 +1,6 @@
 # Matt Pocock skills — isolated signal extraction workspace
 
-Status: **stage 1 — candidate extraction complete; editorial review and DB deduplication not started**.
+Status: **candidate extraction complete; source-level cross-PR deduplication completed. Canonical PostgreSQL deduplication remains delegated.**
 
 This directory is intentionally kept at `new skills/metapokok/` as requested. Its content is separate from the existing published catalog, database migration/seed directories, and runtime application.
 
@@ -42,3 +42,7 @@ Merged PR #159 adds a separate `tools/db-curator` MCP. The 46 typed Matt Pocock 
 - [ ] Preserve version-pinned URLs, source commit, typed candidates and publication seeds to support future signal enrichment into standalone agent instructions.
 - [ ] Confirm final PR diff contains no original source copies; deleting them from the branch's current tree does **not** erase earlier Git history.
 - [ ] Integrate and semantically deduplicate child source PRs according to `new skills/INTEGRATION-PROTOCOL.md`. Do not bulk-read historical signals; use selective lookup.
+
+## Cross-source citations and test sets
+
+Five Addy Osmani / Anthropic source candidates were merged into earlier Matt Pocock signals, without changing Matt's candidate count of 46. Those surviving Matt signals now include the additional source publication slugs; the Addy Osmani Legends proposal and `company-anthropic` proposal include the surviving canonical slugs, preserving both sets' attribution. See `new skills/INTEGRATION-DEDUPLICATION.json`.

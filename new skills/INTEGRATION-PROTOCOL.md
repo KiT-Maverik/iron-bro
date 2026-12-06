@@ -67,3 +67,15 @@ Read-only current catalog deduplication: prefer `query_entities({mode:'generate'
 ## Source queue
 
 `new skills/REVIEW-QUEUE.json` records **observed upstream HEADs on 2026-12-06** before starting work. Each source agent must create its own `new skills/<source-key>/SOURCE-REVIEW.json` with the **actual analyzed snapshot**. Unreviewed queue entries must not be called completed reviews.
+
+## Owner clarification: integration deduplication is mandatory before subsequent child merges
+
+**Scope:** the integration reviewer is responsible for duplicates among all known source-candidate records in the integration parent and the new child PR, **not for the existing PostgreSQL catalog**. Live DB deduplication is delegated to a separate agent and must not block merging a source-ready child PR. CI need not be awaited when owner authorizes immediate merge.
+
+1. Compare each new source candidate's **engineering failure mechanism** against the complete current integration candidate index and inspect likely full matches. Do not over-merge distinct mechanisms simply because they share terminology, consequences or recommendations.
+2. For a confirmed duplicate, **keep one stable canonical signal file** (normally the earlier integration candidate). Delete the redundant new source `candidates/<slug>.ts` file and its registry import, preserve any valuable investigative detail in the canonical signal, and **union all supporting publication slugs** in its `supportingPublications` array. Bibliography metadata stays in its original source's `publications.ts`.
+3. **Retain source-based test-set membership across aliases.** Every source's proposed set/attribution manifest must refer to the canonical slug, even if the canonical file lives in another source folder. For a registered company set stage the correctly remapped `signal_set_members` relation. For unregistered Legends or other proposed sets, preserve the canonical memberships in the draft `signal-set.ts` and attribution document; never silently register a set.
+4. Reconcile the source's tracked `tools/db-curator/handoffs/<source>/pending/`: **remove** the duplicate `signals/insert` draft, **move/remap** supporting `signal_publications` and existing-set `signal_set_members` slug-pair proposals to the canonical slug. Ensure manifests, candidate indices, counts, validators and source review documents contain no dangling imports or stale pending paths. No live MCP queue operations or DB writes are implied.
+5. Log decisions in `new skills/INTEGRATION-DEDUPLICATION.json`. Remain transparent that catalog-wide DB deduplication is deferred; do not describe remaining candidate files as guaranteed novel against PostgreSQL.
+
+Current integration source-level ledger: **142 originally staged candidates → eight confirmed merges → 134 unique current candidate files**. This is not a count of database-published signals.

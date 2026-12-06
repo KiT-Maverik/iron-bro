@@ -68,3 +68,9 @@ The slug-based association files above support insert-only `signal_publications`
 ## Required source-local review record
 
 Keep candidate decision table `candidateSlug → {NEW|DUPLICATE|ENRICH|REJECT|HOLD, canonicalSignalSlug?, evidence, selectedPublicationSlugs, proposedSetSlugs}` and source SHA in `REVIEW.md` or a typed/JSON source-local manifest **outside** the pending subtree. For each staged JSON operation record its relative path and origin candidate(s). Check exactly one operation per intended entity and link. Report counts of approved candidates, generated queue files and applied DB operations **separately**. A complete, reviewed handoff permits source-child PR integration without DB writes as long as all editorial blockers are resolved; it is not a declaration that the DB was already updated.
+
+## Owner-approved integration merge boundary (2026-12-06)
+
+**Cross-source duplicate detection is the integration reviewer's job**, with the integration parent and its child branches as the available corpus. Do not leave a known duplicate source candidate's `signals/insert` draft for the local DB agent to discover. Instead, physically merge source citations and test-set memberships into a canonical source file and replace the discarded candidate's JSON with appropriately keyed association proposals. See `new skills/INTEGRATION-DEDUPLICATION.json` for the eight already reconciled examples.
+
+**PostgreSQL catalog matching is a distinct later job.** Unknown duplication against already-published records does not block integration source PR merges, and the owner authorizes completing those merges without waiting for CI. The local DB Curator agent remains responsible for identifying catalog-wide matches and selecting operations, and only separate owner authorization can approve `apply_changes`. A tracked `handoffs/` directory is never the active ignored MCP queue.

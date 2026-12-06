@@ -1,13 +1,13 @@
 # Addy Osmani / local DB Curator — review-first handoff
 
-**Do not copy these 84 provisional operations as a batch into the active MCP queue.** Tracked `tools/db-curator/handoffs/addy-osmani/pending/` is **not** the ignored local `tools/db-curator/pending/`. The other agent must use live PostgreSQL to decide NEW / DUPLICATE / ENRICH / REJECT for **every** signal before copying only approved operations.
+**Do not copy these 79 provisional operations as a batch into the active MCP queue.** Tracked `tools/db-curator/handoffs/addy-osmani/pending/` is **not** the ignored local `tools/db-curator/pending/`. The other agent must use live PostgreSQL to decide NEW / DUPLICATE / ENRICH / REJECT for **every** signal before copying only approved operations.
 
 ## Evidence and comparison
 
 - Source: `addyosmani/agent-skills` at immutable `57d90c8b288b6d87787e6451f24af6e095ef4488`; root MIT license (Addy Osmani copyright), with 18 directly verified pinned original `SKILL.md` publication URLs and 24 independently authored hypotheses. Source inventory: 26 inspected skill entrypoints and 11 supplemental references.
-- All 24 signal objects have current `recommendations` (not `remediation`), strict allowlisted persistent fields, supported taxonomies and individually linked publication slugs. Original provenance is in TypeScript and editorial metadata, **never** in signal entity JSON.
+- All 19 signal objects have current `recommendations` (not `remediation`), strict allowlisted persistent fields, supported taxonomies and individually linked publication slugs. Original provenance is in TypeScript and editorial metadata, **never** in signal entity JSON.
 - All **118 integration-parent candidate slugs** were compared (46 Matt Pocock / 18 Anthropic / 14 OpenAI / 40 Vercel). See manifest's `comparedCandidateIndex` and per-candidate `possibleMatches`; cross-source similarity is not proof of canonical duplication.
-- Proposed operations: **24 signal inserts, 18 publication inserts and 42 signal-publication links**. No set or set membership insert.
+- Proposed operations: **19 signal inserts, 18 publication inserts and 42 signal-publication links**. No set or set membership insert.
 
 ## Highest-confidence duplicate candidates
 
@@ -32,3 +32,15 @@ This is Addy Osmani's independently authored repository. O'Reilly lists his engi
 5. `apply_changes` requires **separate explicit owner authorization** for this database and specific plan. No database mutation, migration or MCP preview occurred in this PR.
 
 Static checks for required fields, allowed schema keys, unique slugs/source URLs, all 42 valid relations and all 84 unique file paths passed. Actual TypeScript/Zod runtime tests were not possible with GitHub API-only workspace.
+
+## Canonical source-level deduplication — current integration state
+
+The original 24 independently extracted proposals were reconciled **within the integration PR only**. **19 source-local candidates remain**, while 5 confirmed duplicate(s) were removed and their publications transferred to earlier canonical source files. This handoff now contains **79 provisional JSON operations**. The remaining association JSON uses canonical signal slugs and preserves company-test-set links; Addy Osmani's unregistered Legends membership remains a proposal in `new skills/addy-osmani/signal-set.ts`.
+
+- `bug-fix-omits-failing-reproduction` → `unreproduced-regression-fix`.
+- `agent-session-resumed-with-stale-task-state` → `lossy-agent-handoff`.
+- `tests-assert-mock-calls-instead-of-outcomes` → `internal-collaborator-mocking`.
+- `documented-quality-bar-not-executed-in-ci` → `missing-automated-quality-guardrails`.
+- `interactive-controls-not-keyboard-operable` → `clickable-nonsemantic-element-without-keyboard-operation`.
+
+For definitive IDs and link targets, use `new skills/INTEGRATION-DEDUPLICATION.json`. This directory is **not** the active MCP queue. Live PostgreSQL deduplication and all DB writes are separate tasks.

@@ -1,6 +1,6 @@
 # Vercel Labs Agent Skills — isolated DB Curator review handoff
 
-**These are 129 provisional JSON proposals, not approved database changes.** They are tracked in `tools/db-curator/handoffs/vercel/pending/`, **outside** the real Git-ignored `tools/db-curator/pending/` queue. Do not copy or apply them wholesale.
+**These are 128 provisional JSON proposals, not approved database changes.** They are tracked in `tools/db-curator/handoffs/vercel/pending/`, **outside** the real Git-ignored `tools/db-curator/pending/` queue. Do not copy or apply them wholesale.
 
 ## What the integration reviewer checked
 
@@ -16,7 +16,7 @@
 
 Other lower-confidence related signals: `shareable-ui-state-kept-only-in-local-memory` versus OpenAI's MCP widget state; `sibling-views-maintain-divergent-copies-of-shared-state` versus MCP state and Vercel derived-state duplication; `server-action-mutation-without-object-authorization` versus MCP handler argument authorization; `request-scoped-data-held-in-server-module-state` versus Anthropic cross-request MCP-server reuse; `volatile-render-values-amplify-cache-regeneration` versus Anthropic prompt-prefix instability. These usually have different underlying failure mechanisms; do not over-merge.
 
-Within Vercel, see manifest hints for raw React Native text versus numeric falsy JSX, useless 404 function invocations versus broad middleware matchers, oversized barrels versus eager optional components, source value mirroring versus sibling state copies, inaccessible control labels versus keyboard activation, and invalid browser storage content versus inaccessible Web Storage API. **All 40 candidates must also be checked against the live catalog**, including those with no suspected matches.
+Within Vercel, see manifest hints for raw React Native text versus numeric falsy JSX, useless 404 function invocations versus broad middleware matchers, oversized barrels versus eager optional components, source value mirroring versus sibling state copies, inaccessible control labels versus keyboard activation, and invalid browser storage content versus inaccessible Web Storage API. **All 39 candidates must also be checked against the live catalog**, including those with no suspected matches.
 
 ## Local DB Curator agent procedure
 
@@ -27,3 +27,11 @@ Within Vercel, see manifest hints for raw React Native text versus numeric falsy
 5. **Never run `apply_changes` absent separate explicit owner authorization** for the particular plan and target DB. PR merge itself does not authorize DB writes, migrations, or a production deployment.
 
 One file = one strict JSON operation. Signal payloads intentionally omit `supportingPublications`, editorial provenance and DB-generated identity; the 42 publication links and 40 company-set links are separate slug-pair records.
+
+## Canonical source-level deduplication — current integration state
+
+The original 40 independently extracted proposals were reconciled **within the integration PR only**. **39 source-local candidates remain**, while 1 confirmed duplicate(s) were removed and their publications transferred to earlier canonical source files. This handoff now contains **128 provisional JSON operations**. The remaining association JSON uses canonical signal slugs and preserves company-test-set links; Addy Osmani's unregistered Legends membership remains a proposal in `new skills/addy-osmani/signal-set.ts`.
+
+- `deployment-token-exposed-in-command-arguments` → `cli-exposes-credentials-in-arguments-logs-or-fixtures`.
+
+For definitive IDs and link targets, use `new skills/INTEGRATION-DEDUPLICATION.json`. This directory is **not** the active MCP queue. Live PostgreSQL deduplication and all DB writes are separate tasks.
