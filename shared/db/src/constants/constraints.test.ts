@@ -51,8 +51,6 @@ describe('reusable entity constraints', () => {
             SignalDeliveries_Table.modelIdentitySource.enumValues,
             reviewSessionConstraints.modelIdentitySource.enum,
         );
-        assert.equal(reviewSessionConstraints.company.type, 'string');
-        assert.equal(reviewSessionConstraints.company.maxLength, 200);
 
         for (const status of reportedCheckStatuses) {
             assert.equal(
@@ -62,7 +60,6 @@ describe('reusable entity constraints', () => {
                     finding: status === 'checked' ? 'not-found' : status,
                     userVerdict: status === 'checked' ? 'withheld' : status,
                     fixStatus: status === 'checked' ? 'withheld' : status,
-                    userNote: status === 'checked' ? 'withheld' : status,
                     signalFeedback: status === 'withheld' ? 'withheld' : 'not-evaluated',
                 }).success,
                 true,

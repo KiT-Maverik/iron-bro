@@ -12,6 +12,8 @@ export type {
 } from './signalDelivery.table';
 export type { ReviewProfileConfig, ReviewProfile_Select, ReviewProfile_Insert } from './reviewProfile.table';
 export type { ReviewSession_Select, ReviewSession_Insert } from './reviewSession.table';
+export type { ReviewSessionSignal_Select, ReviewSessionSignal_Insert } from './reviewSessionSignal.table';
+export type { ReviewAgentAssignment_Select, ReviewAgentAssignment_Insert } from './reviewAgentAssignment.table';
 export type { ReviewCheck_Select, ReviewCheck_Insert } from './reviewCheck.table';
 export type { User_Select, User_Insert } from './user.table';
 export type { Subscription_Select, Subscription_Insert } from './subscription.table';
@@ -47,3 +49,5 @@ export type {
     ThresholdRule_Select,
     ThresholdRule_Insert,
 } from './thresholdPolicy.table';
+
+export type { ContributionRestriction_Select, ContributionRestriction_Insert } from './contributionRestriction.table';

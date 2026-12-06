@@ -31,6 +31,19 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         throw new Error(`Incomplete Iron Bro database: missing Drizzle tables: ${missing.join(', ')}`);
     }
 
+    const legacyCompany = await client.query<{ exists: boolean }>(`
+        SELECT EXISTS (
+            SELECT 1 FROM pg_catalog.pg_attribute a
+            JOIN pg_catalog.pg_class t ON t.oid = a.attrelid
+            WHERE t.relnamespace = current_schema()::regnamespace
+              AND t.relname = 'signal_deliveries' AND a.attname = 'company'
+              AND a.attnum > 0 AND NOT a.attisdropped
+        ) AS exists
+    `);
+    if (legacyCompany.rows[0]?.exists) {
+        throw new Error('Legacy company column is not allowed; apply migrateReportDataMinimization.sql');
+    }
+
     const signalSetType = await client.query<{ valid_column: boolean; valid_check: boolean }>(`
         SELECT
             EXISTS (
@@ -57,6 +70,63 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         );
     }
 
+    const frozenConstraints = await client.query<{ name: string }>(`
+        SELECT expected.name FROM (VALUES
+            ('logical_reviews_batch_size_valid'),
+            ('logical_reviews_creation_fingerprint_valid'),
+            ('logical_reviews_selection_limit_valid'),
+            ('logical_reviews_selection_progress_valid'),
+            ('logical_reviews_selection_snapshot_object'),
+            ('review_session_signals_position_valid'),
+            ('review_agent_assignments_slot_valid'),
+            ('review_agent_assignments_range_valid'),
+            ('review_agent_assignments_cursor_valid'),
+            ('signal_deliveries_assignment_review_required')
+        ) AS expected(name)
+        WHERE NOT EXISTS (
+            SELECT 1 FROM pg_catalog.pg_constraint c
+            JOIN pg_catalog.pg_class t ON t.oid = c.conrelid
+            WHERE t.relnamespace = current_schema()::regnamespace
+              AND t.relname IN ('review_sessions', 'review_session_signals', 'review_agent_assignments', 'signal_deliveries')
+              AND c.conname = expected.name AND c.contype = 'c' AND c.convalidated
+        )
+    `);
+    if (frozenConstraints.rows.length)
+        throw new Error(
+            'Incomplete frozen-review constraints: ' + frozenConstraints.rows.map((row) => row.name).join(', '),
+        );
+
+    const assignmentReadiness = await client.query<{ missing: string }>(`
+        WITH required(name, kind) AS (
+            VALUES
+                ('signal_deliveries_assignment_same_review_fk', 'f'),
+                ('review_agent_assignments_partition_before_write', 't'),
+                ('signal_deliveries_assignment_pending_uq', 'i'),
+                ('review_agent_assignments_session_slot_uq', 'i')
+        )
+        SELECT name AS missing FROM required WHERE NOT (
+            (kind = 'f' AND EXISTS (
+                SELECT 1 FROM pg_constraint c
+                JOIN pg_class t ON t.oid = c.conrelid
+                WHERE t.relnamespace = current_schema()::regnamespace
+                  AND c.conname = name AND c.convalidated
+            )) OR
+            (kind = 't' AND EXISTS (
+                SELECT 1 FROM pg_trigger tr
+                JOIN pg_class t ON t.oid = tr.tgrelid
+                WHERE t.relnamespace = current_schema()::regnamespace
+                  AND tr.tgname = name AND tr.tgenabled <> 'D'
+            )) OR
+            (kind = 'i' AND EXISTS (
+                SELECT 1 FROM pg_indexes WHERE schemaname = current_schema() AND indexname = name
+            ))
+        )
+    `);
+    if (assignmentReadiness.rows.length)
+        throw new Error(
+            'Incomplete assignment migration: ' + assignmentReadiness.rows.map((row) => row.missing).join(', '),
+        );
+
     const thresholdConstraints = await client.query<{ name: string }>(`
         SELECT expected.name
         FROM (VALUES
@@ -77,6 +147,53 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
     if (thresholdConstraints.rows.length) {
         throw new Error(
             'Incomplete signal threshold constraints: ' + thresholdConstraints.rows.map((row) => row.name).join(', '),
+        );
+    }
+
+    const personaReadiness = await client.query<{ valid_columns: boolean; valid_constraints: boolean }>(`
+        SELECT
+            (SELECT count(*) = 7 FROM pg_catalog.pg_attribute a
+              JOIN pg_catalog.pg_class t ON t.oid = a.attrelid
+              WHERE t.relnamespace = current_schema()::regnamespace
+                AND t.relname = 'reporter_profiles' AND a.attnum > 0 AND NOT a.attisdropped
+                AND (
+                    (a.attname IN ('display_name', 'identity_type') AND a.attnotnull)
+                    OR (a.attname IN ('first_name', 'last_name', 'linkedin_id', 'personal_identity_consent_at', 'public_id')
+                        AND a.attnotnull = (a.attname = 'public_id'))
+                )) AS valid_columns,
+            (SELECT count(*) = 2 FROM pg_catalog.pg_constraint c
+              JOIN pg_catalog.pg_class t ON t.oid = c.conrelid
+              WHERE t.relnamespace = current_schema()::regnamespace
+                AND t.relname = 'reporter_profiles'
+                AND c.conname IN ('reporter_profiles_persona_type_valid',
+                    'reporter_profiles_display_name_length_valid')
+                AND c.contype = 'c' AND c.convalidated) AS valid_constraints
+    `);
+    if (!personaReadiness.rows[0]?.valid_columns || !personaReadiness.rows[0]?.valid_constraints) {
+        throw new Error(
+            'Incomplete reporter identity migration. Apply shared/db/scripts/migrateReporterIdentity.sql ' +
+                'to existing databases; real names must be nullable and pseudonymous columns required.',
+        );
+    }
+
+    const missingAttributionGuards = await client.query<{ name: string }>(`
+        SELECT required.name FROM (VALUES
+            ('signals', 'signals_scrub_reporter_on_unlink'),
+            ('signal_proposals', 'signal_proposals_scrub_reporter_on_unlink')
+        ) AS required(table_name, name)
+        WHERE NOT EXISTS (
+            SELECT 1 FROM pg_catalog.pg_trigger tr
+            JOIN pg_catalog.pg_class tbl ON tbl.oid = tr.tgrelid
+            WHERE tbl.relnamespace = current_schema()::regnamespace
+              AND tbl.relname = required.table_name
+              AND tr.tgname = required.name
+              AND tr.tgenabled <> 'D' AND NOT tr.tgisinternal
+        )
+    `);
+    if (missingAttributionGuards.rows.length) {
+        throw new Error(
+            'Incomplete reporter attribution unlink safeguards: ' +
+                missingAttributionGuards.rows.map(({ name }) => name).join(', '),
         );
     }
 

@@ -11,7 +11,7 @@ export const hallOfFameContent = {
         eyebrow: 'IRON BRO / COMMUNITY',
         title: 'Hall of',
         highlight: 'Fame.',
-        lead: 'The people behind the signals.',
+        lead: 'The pseudonyms behind the signals.',
         description:
             'Discover contributors who chose to share their work. Rankings reflect published signals, not submissions or review reports.',
     },
@@ -29,7 +29,7 @@ export const hallOfFameContent = {
         linkedIn: 'LinkedIn profile',
         openProfile: 'View profile',
         privacy:
-            'Only members who opted into public display are shown. Profiles and LinkedIn details are self-reported, not verified. Unattributed and unapproved proposals are not counted.',
+            'Only opted-in contributors and published, attributed signals appear. Pseudonyms and roles are self-declared, not verified. Real names or LinkedIn require separate human acknowledgement. Review findings remain private.',
     },
     profile: {
         back: 'All contributors',
@@ -43,6 +43,6 @@ export const hallOfFameContent = {
         empty: 'No published signals found on this page.',
         retry: 'Try again',
         privacy:
-            'Profile details are self-reported and LinkedIn ownership is not verified. Profiles and associated signals appear only with permission for public listing. A signal remains a review prompt, not proof of a confirmed defect.',
+            'Personas and optional personal details are self-reported, not verified. Public listings include only attributed published signal proposals, never private review findings. A signal is not proof of a confirmed defect.',
     },
 } as const;
