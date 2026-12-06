@@ -32,7 +32,7 @@ const signalFields = Signal_Select_Schema.pick({
     problem: true,
     consequences: true,
     detection: true,
-    recommendation: true,
+    recommendations: true,
     exceptions: true,
     reporter: true,
 });
@@ -154,7 +154,7 @@ export const McpSignal_Schema = signalFields
         detection: signalFields.shape.detection.describe(
             'How the agent should investigate this signal in the actual project.',
         ),
-        recommendation: signalFields.shape.recommendation.describe(
+        recommendations: signalFields.shape.recommendations.describe(
             'Contextual recommendations and tradeoffs to consider if the signal is relevant; not an executable fix plan.',
         ),
         exceptions: signalFields.shape.exceptions.describe('Conditions where the flagged practice may be reasonable.'),
@@ -188,7 +188,7 @@ type SignalMcpProjection = Pick<
     | 'problem'
     | 'consequences'
     | 'detection'
-    | 'recommendation'
+    | 'recommendations'
     | 'exceptions'
     | 'reporter'
 > & {

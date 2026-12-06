@@ -68,7 +68,7 @@ export const AddSignal_Input_Schema = authoring
         detection: authoring.shape.detection.describe(
             'How another agent or engineer can verify the pattern in their own code.',
         ),
-        recommendation: authoring.shape.recommendation.describe(
+        recommendations: authoring.shape.recommendations.describe(
             'Contextual options, tradeoffs and references to consider after verifying the signal; not an instruction to fix code.',
         ),
         exceptions: authoring.shape.exceptions.describe(

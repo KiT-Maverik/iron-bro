@@ -73,16 +73,16 @@ async function withSchema(run: (db: Client, schema: string) => Promise<void>) {
 }
 
 const publishSql = [
-    'INSERT INTO signals(slug,name,summary,source,category,areas,problem,consequences,detection,recommendation,exceptions)',
+    'INSERT INTO signals(slug,name,summary,source,category,areas,problem,consequences,detection,recommendations,exceptions)',
     "VALUES ('signal-' || replace(gen_random_uuid()::text, '-', ''),'Published signal','Catalog review signal','human',$1,ARRAY['backend']::signal_area[],",
-    "'problem','consequences','detection','recommendation','exceptions')",
+    "'problem','consequences','detection','recommendations','exceptions')",
     'RETURNING id,category::text AS category,"index"',
 ].join(' ');
 
 const proposalSql = [
-    'INSERT INTO signal_proposals(name,summary,source,category,areas,problem,consequences,detection,recommendation,exceptions)',
+    'INSERT INTO signal_proposals(name,summary,source,category,areas,problem,consequences,detection,recommendations,exceptions)',
     "VALUES ('Proposed signal','Catalog review proposal','human',$1,ARRAY['backend']::signal_area[],",
-    "'problem','consequences','detection','recommendation','exceptions') RETURNING id",
+    "'problem','consequences','detection','recommendations','exceptions') RETURNING id",
 ].join(' ');
 
 test('SQL bootstrap includes both triggers, fresh-only guard, and no legacy backfill', () => {
@@ -134,7 +134,7 @@ test(
 
                 await assert.rejects(
                     db.query(
-                        'INSERT INTO signals(slug,name,summary,source,category,areas,problem,consequences,detection,recommendation,exceptions,"index") ' +
+                        'INSERT INTO signals(slug,name,summary,source,category,areas,problem,consequences,detection,recommendations,exceptions,"index") ' +
                             "VALUES ('manual-test','Manual','Manual','human','ARC',ARRAY['backend']::signal_area[],'p','c','d','r','e',10)",
                     ),
                     /database-owned|must not be supplied/i,
@@ -256,7 +256,7 @@ test(
                 .slug;
             await assert.rejects(
                 db.query(
-                    'INSERT INTO signals(slug,name,summary,source,category,areas,problem,consequences,detection,recommendation,exceptions) ' +
+                    'INSERT INTO signals(slug,name,summary,source,category,areas,problem,consequences,detection,recommendations,exceptions) ' +
                         "VALUES ($1,'Duplicate','D','human','ARC',ARRAY['backend']::signal_area[],'p','c','d','r','e')",
                     [slug],
                 ),

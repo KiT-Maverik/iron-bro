@@ -7,15 +7,15 @@ import pg from 'pg';
 const migrationSql = readFileSync(new URL('../../scripts/migrateSignalRecommendation.sql', import.meta.url), 'utf8');
 const connectionString = process.env.IRON_BRO_TEST_DATABASE_URL;
 
-test('signal recommendation rename uses two transactional SQL column renames', () => {
+test('signal recommendations rename uses two transactional SQL column renames', () => {
     assert.match(migrationSql, /BEGIN;/);
-    assert.match(migrationSql, /ALTER TABLE signals RENAME COLUMN remediation TO recommendation;/);
-    assert.match(migrationSql, /ALTER TABLE signal_proposals RENAME COLUMN remediation TO recommendation;/);
+    assert.match(migrationSql, /ALTER TABLE signals RENAME COLUMN remediation TO recommendations;/);
+    assert.match(migrationSql, /ALTER TABLE signal_proposals RENAME COLUMN remediation TO recommendations;/);
     assert.match(migrationSql, /COMMIT;/);
     assert.doesNotMatch(migrationSql, /DROP COLUMN|ADD COLUMN|UPDATE signals|TRUNCATE|DELETE FROM/i);
 });
 
-test('populated signal and proposal rows survive recommendation rename and remain mutable', { skip: !connectionString }, async () => {
+test('populated signal and proposal rows survive recommendations rename and remain mutable', { skip: !connectionString }, async () => {
     const client = new pg.Client({ connectionString });
     const schema = 'signal_recommendation_test_' + randomUUID().replaceAll('-', '');
     await client.connect();
@@ -36,18 +36,18 @@ test('populated signal and proposal rows survive recommendation rename and remai
                 [schema, table],
             );
             assert.equal(columns.rows.some((row) => row.column_name === 'remediation'), false);
-            assert.deepEqual(columns.rows.find((row) => row.column_name === 'recommendation'), {
-                column_name: 'recommendation', is_nullable: 'NO',
+            assert.deepEqual(columns.rows.find((row) => row.column_name === 'recommendations'), {
+                column_name: 'recommendations', is_nullable: 'NO',
             });
-            const stored = await client.query<{ recommendation: string }>(
-                'SELECT recommendation FROM ' + table + ' WHERE id=$1', [id],
+            const stored = await client.query<{ recommendations: string }>(
+                'SELECT recommendations FROM ' + table + ' WHERE id=$1', [id],
             );
-            assert.deepEqual(stored.rows.map((row) => row.recommendation), [original]);
-            await client.query('UPDATE ' + table + ' SET recommendation=$1 WHERE id=$2', [original + ' updated', id]);
-            const updated = await client.query<{ recommendation: string }>(
-                'SELECT recommendation FROM ' + table + ' WHERE id=$1', [id],
+            assert.deepEqual(stored.rows.map((row) => row.recommendations), [original]);
+            await client.query('UPDATE ' + table + ' SET recommendations=$1 WHERE id=$2', [original + ' updated', id]);
+            const updated = await client.query<{ recommendations: string }>(
+                'SELECT recommendations FROM ' + table + ' WHERE id=$1', [id],
             );
-            assert.equal(updated.rows[0]?.recommendation, original + ' updated');
+            assert.equal(updated.rows[0]?.recommendations, original + ' updated');
         }
     } finally {
         await client.query('ROLLBACK').catch(() => undefined);
