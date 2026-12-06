@@ -40,7 +40,11 @@ export default function UseCasesPage() {
                                     {content.title.primary} <span>{content.title.accent}</span>
                                 </>
                             }
-                            description={content.intro}
+                            description={content.intro.map((paragraph) => (
+                                <span key={paragraph} className={styles.heroDescriptionLine}>
+                                    {paragraph}
+                                </span>
+                            ))}
                             descriptionClassName={styles.heroDescription}
                             showPrompt
                             promptText={buildUseCasesAgentPrompt()}
