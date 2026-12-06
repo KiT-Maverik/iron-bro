@@ -10,7 +10,7 @@ import {
 } from '@iron-bro/db/restricted';
 import type { GetReviewSession_Output } from '@iron-bro/contracts/mcp';
 import type { PublicReviewSummary_Output } from '@iron-bro/contracts/api';
-import type { GetReviewSession_Input, CompleteReviewSession_Input } from '@iron-bro/contracts/mcp';
+import type { GetReviewSession_Input } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import {
@@ -202,7 +202,7 @@ export async function requireNoPendingFreeDelivery(
 }
 
 export async function completeReviewSession(
-    input: CompleteReviewSession_Input,
+    input: { reviewSessionId: string },
     userId: string,
 ): Promise<GetReviewSession_Output> {
     return db.transaction(async (tx) => {
