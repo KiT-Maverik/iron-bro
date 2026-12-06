@@ -210,6 +210,7 @@ test('fresh-schema Free deliveries: same-key concurrency is idempotent, report g
     );
     const sharePath = first.sharePath ?? replay.sharePath;
     assert.ok(sharePath?.startsWith('/reviews/share/'));
+    assert.equal((await getReviewDetails(first.reviewSessionId!, freeUser)).review.hasShareLink, true);
     await getPublicReviewSummary(sharePath.split('/').at(-1)!);
     const report = await saveReport(
         {
@@ -237,9 +238,70 @@ test('fresh-schema Free deliveries: same-key concurrency is idempotent, report g
         ),
         unavailable('REVIEW_CLOSED'),
     );
-    await updateReviewSharing(first.reviewSessionId!, freeUser, 'disable');
-    await assert.rejects(getPublicReviewSummary(sharePath.split('/').at(-1)!), unavailable('REVIEW_NOT_FOUND'));
-    assert.equal((await getReviewDetails(first.reviewSessionId!, freeUser)).review.visibility, 'unlisted');
+    const session = first.reviewSessionId!;
+    const initialToken = sharePath.split('/').at(-1)!;
+    const disabled = await updateReviewSharing(session, freeUser, 'disable');
+    assert.deepEqual(disabled, { sharing: false, sharePath: null });
+    await assert.rejects(getPublicReviewSummary(initialToken), unavailable('REVIEW_NOT_FOUND'));
+    const disabledDetails = (await getReviewDetails(session, freeUser)).review;
+    assert.equal(disabledDetails.visibility, 'unlisted', 'historical Free visibility remains unlisted');
+    assert.equal(disabledDetails.hasShareLink, false, 'visibility alone does not mean an active link');
+
+    const enabled = await updateReviewSharing(session, freeUser, 'enable');
+    assert.equal(enabled.sharing, true);
+    assert.ok(enabled.sharePath);
+    const enabledToken = enabled.sharePath.split('/').at(-1)!;
+    assert.equal((await getReviewDetails(session, freeUser)).review.hasShareLink, true);
+    await getPublicReviewSummary(enabledToken);
+    const rotated = await updateReviewSharing(session, freeUser, 'rotate');
+    assert.ok(rotated.sharePath);
+    const rotatedToken = rotated.sharePath.split('/').at(-1)!;
+    assert.notEqual(rotatedToken, enabledToken);
+    await assert.rejects(getPublicReviewSummary(enabledToken), unavailable('REVIEW_NOT_FOUND'));
+    await getPublicReviewSummary(rotatedToken);
+    await updateReviewSharing(session, freeUser, 'disable');
+    const reopened = (await getReviewDetails(session, freeUser)).review;
+    assert.equal(reopened.visibility, 'unlisted');
+    assert.equal(reopened.hasShareLink, false);
+    await assert.rejects(getPublicReviewSummary(rotatedToken), unavailable('REVIEW_NOT_FOUND'));
+    await assert.rejects(updateReviewSharing(session, stranger, 'enable'), unavailable('REVIEW_NOT_FOUND'));
+    assert.equal((await getReviewDetails(session, freeUser)).review.hasShareLink, false);
+});
+
+test('private-created owner link follows enable → rotate → disable → reopen with foreign-owner isolation', async () => {
+    const [owner, otherOwner] = await db
+        .insert(Users_Table)
+        .values([0, 1].map(() => ({ authIssuer: 'review-share-private-regression', authSubject: randomUUID() })))
+        .returning({ id: Users_Table.id });
+    assert.ok(owner && otherOwner);
+    const [review] = await db
+        .insert(ReviewSessions_Table)
+        .values({ userId: owner.id, createdTier: 'premium', visibility: 'private' })
+        .returning({ id: ReviewSessions_Table.id });
+    assert.ok(review);
+    assert.equal((await getReviewDetails(review.id, owner.id)).review.hasShareLink, false);
+    assert.equal((await getReviewDetails(review.id, owner.id)).review.visibility, 'private');
+
+    const enabled = await updateReviewSharing(review.id, owner.id, 'enable');
+    assert.ok(enabled.sharePath);
+    const firstToken = enabled.sharePath.split('/').at(-1)!;
+    await getPublicReviewSummary(firstToken);
+    assert.equal((await getReviewDetails(review.id, owner.id)).review.hasShareLink, true);
+    const rotated = await updateReviewSharing(review.id, owner.id, 'rotate');
+    assert.ok(rotated.sharePath);
+    const secondToken = rotated.sharePath.split('/').at(-1)!;
+    assert.notEqual(firstToken, secondToken);
+    await assert.rejects(getPublicReviewSummary(firstToken), unavailable('REVIEW_NOT_FOUND'));
+    await getPublicReviewSummary(secondToken);
+
+    await assert.rejects(updateReviewSharing(review.id, otherOwner.id, 'disable'), unavailable('REVIEW_NOT_FOUND'));
+    assert.equal((await getReviewDetails(review.id, owner.id)).review.hasShareLink, true);
+    await updateReviewSharing(review.id, owner.id, 'disable');
+    const reopened = (await getReviewDetails(review.id, owner.id)).review;
+    assert.equal(reopened.visibility, 'private');
+    assert.equal(reopened.hasShareLink, false);
+    await assert.rejects(getPublicReviewSummary(secondToken), unavailable('REVIEW_NOT_FOUND'));
+    await assert.rejects(getReviewDetails(review.id, otherOwner.id), unavailable('REVIEW_NOT_FOUND'));
 });
 
 test('two different concurrent Free keys yield one delivery, one REPORT_REQUIRED and stable replay', async () => {
