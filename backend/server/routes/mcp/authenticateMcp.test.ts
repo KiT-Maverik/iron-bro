@@ -17,18 +17,28 @@ function app() {
 test('private MCP boundary refuses unauthenticated clients before reading owner header', async () => {
     const server = app();
     assert.equal((await supertest(server).get('/private')).status, 401);
-    assert.equal((await supertest(server).get('/private')
-        .set('x-ironbro-internal-key', 'incorrect')).status, 401);
-    assert.equal((await supertest(server).get('/owner')
-        .set('x-ironbro-user-id', 'a02052f4-fd0d-44c6-9d32-adfa76f62a95')).status, 401);
+    assert.equal((await supertest(server).get('/private').set('x-ironbro-internal-key', 'incorrect')).status, 401);
+    assert.equal(
+        (await supertest(server).get('/owner').set('x-ironbro-user-id', 'a02052f4-fd0d-44c6-9d32-adfa76f62a95')).status,
+        401,
+    );
 });
 test('only the private resolver can operate with a service key alone', async () => {
     const server = app();
     assert.equal((await supertest(server).get('/private').set('x-ironbro-internal-key', key)).status, 200);
     assert.equal((await supertest(server).get('/owner').set('x-ironbro-internal-key', key)).status, 401);
-    assert.equal((await supertest(server).get('/owner').set('x-ironbro-internal-key', key)
-        .set('x-ironbro-user-id', 'not-a-uuid')).status, 401);
-    const accepted = await supertest(server).get('/owner').set('x-ironbro-internal-key', key)
+    assert.equal(
+        (
+            await supertest(server)
+                .get('/owner')
+                .set('x-ironbro-internal-key', key)
+                .set('x-ironbro-user-id', 'not-a-uuid')
+        ).status,
+        401,
+    );
+    const accepted = await supertest(server)
+        .get('/owner')
+        .set('x-ironbro-internal-key', key)
         .set('x-ironbro-user-id', 'a02052f4-fd0d-44c6-9d32-adfa76f62a95');
     assert.equal(accepted.status, 200);
     assert.equal(accepted.body.owner, 'a02052f4-fd0d-44c6-9d32-adfa76f62a95');
