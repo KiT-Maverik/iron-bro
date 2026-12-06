@@ -511,7 +511,10 @@ test('Build for Good Q&A has 24 unique, stable entries and is available to agent
     const questions = qaContent.items.filter((item) => item.category === 'build-for-good');
     assert.equal(questions.length, 24);
     assert.deepEqual(questions, buildForGoodQuestions);
-    assert.deepEqual(questions.map((item) => item.index), Array.from({ length: 24 }, (_, i) => String(i + 61)));
+    assert.deepEqual(
+        questions.map((item) => item.index),
+        Array.from({ length: 24 }, (_, i) => String(i + 61)),
+    );
     assert.equal(new Set(questions.map((item) => item.id)).size, 24);
     assert.ok(questions.every((item) => item.question.endsWith('?') && item.answer.trim()));
     const privacy = questions.find((item) => item.id === 'build-for-good-privacy-protection');
@@ -524,12 +527,18 @@ test('Build for Good Q&A has 24 unique, stable entries and is available to agent
     const developer = questions.find((item) => item.id === 'build-for-good-who-develops-project');
     assert.match(developer?.answer ?? '', /20 years/);
     if (!developer || !('links' in developer)) throw new Error('Missing developer links');
-    assert.deepEqual(developer.links.map((link) => link.href), ['/about', aboutContent.contact.action.href]);
+    assert.deepEqual(
+        developer.links.map((link) => link.href),
+        ['/about', aboutContent.contact.action.href],
+    );
     const noAccount = questions.find((item) => item.id === 'build-for-good-iron-bro-account');
     assert.match(noAccount?.answer ?? '', /do not need an Iron Bro account/);
     assert.ok(!JSON.stringify(questions).includes('meatbag'));
     const json = await getQaJson().json();
-    assert.deepEqual(json.items.filter((item: { category: string }) => item.category === 'build-for-good'), buildForGoodQuestions);
+    assert.deepEqual(
+        json.items.filter((item: { category: string }) => item.category === 'build-for-good'),
+        buildForGoodQuestions,
+    );
 });
 
 test('Hall of Fame copy and public API discovery keep contributor privacy explicit', () => {

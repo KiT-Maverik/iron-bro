@@ -55,7 +55,7 @@ export const buildForGoodQuestions = [
         id: 'build-for-good-what-not-receive',
         category: 'build-for-good',
         index: '68',
-        question: 'What won\'t I receive?',
+        question: "What won't I receive?",
         answer: 'Hosting, deployment, ongoing support, maintenance, guaranteed stability, security assurances, production readiness or unlimited improvements are not included. The MVP is delivered as is. Revisions, fixes, changes and additional features are not part of the free offer.',
     },
     {
@@ -76,7 +76,7 @@ export const buildForGoodQuestions = [
         id: 'build-for-good-whats-the-catch',
         category: 'build-for-good',
         index: '71',
-        question: 'What\'s the catch?',
+        question: "What's the catch?",
         answer: 'There is no hidden catch. I develop an agreed MVP for free because I want to benchmark AI engineering performance on real projects. You receive the MVP; I receive the engineering measurements. Benchmark participation is part of this exchange.',
     },
     {
@@ -84,14 +84,14 @@ export const buildForGoodQuestions = [
         category: 'build-for-good',
         index: '72',
         question: 'Are you obligated to accept my project or continue working on it?',
-        answer: 'No. I decide which projects to accept and may decline or discontinue a project at any stage, for any reason. I am not obligated to provide revisions, maintenance, future releases or completion guarantees. My commitment is to communicate your project\'s status clearly, including if I decide not to proceed.',
+        answer: "No. I decide which projects to accept and may decline or discontinue a project at any stage, for any reason. I am not obligated to provide revisions, maintenance, future releases or completion guarantees. My commitment is to communicate your project's status clearly, including if I decide not to proceed.",
     },
     {
         id: 'build-for-good-who-develops-project',
         category: 'build-for-good',
         index: '73',
         question: 'Who will develop my project?',
-        answer: 'The software is developed with AI engineering under the supervision of a software engineering expert with 20 years of professional experience. You can review the developer\'s background on the About page and LinkedIn.',
+        answer: "The software is developed with AI engineering under the supervision of a software engineering expert with 20 years of professional experience. You can review the developer's background on the About page and LinkedIn.",
         links: [
             { label: 'About the developer', href: '/about' },
             { label: 'Professional background on LinkedIn', href: aboutContent.contact.action.href },
@@ -124,9 +124,7 @@ export const buildForGoodQuestions = [
         index: '77',
         question: 'Can I participate without allowing benchmarking?',
         answer: 'No. Benchmarking is the purpose of Build for Good. If your project cannot be used to evaluate engineering performance, consider regular commercial cooperation instead. Contact the developer through LinkedIn to discuss the details.',
-        links: [
-            { label: 'Discuss commercial cooperation on LinkedIn', href: aboutContent.contact.action.href },
-        ],
+        links: [{ label: 'Discuss commercial cooperation on LinkedIn', href: aboutContent.contact.action.href }],
     },
     {
         id: 'build-for-good-project-selection',
@@ -148,9 +146,7 @@ export const buildForGoodQuestions = [
         index: '80',
         question: 'How do I apply?',
         answer: 'Send your pitch deck or project description and specific MVP requirements to the developer on LinkedIn. Explain the problem, intended users, and what the first version needs to do.',
-        links: [
-            { label: 'Contact the developer on LinkedIn', href: aboutContent.contact.action.href },
-        ],
+        links: [{ label: 'Contact the developer on LinkedIn', href: aboutContent.contact.action.href }],
     },
     {
         id: 'build-for-good-source-code-ownership',
@@ -165,9 +161,7 @@ export const buildForGoodQuestions = [
         index: '82',
         question: 'Can I submit an existing project?',
         answer: 'Possibly. Working with an existing project is considered individually. Contact the developer through LinkedIn to discuss your specific case.',
-        links: [
-            { label: 'Discuss an existing project on LinkedIn', href: aboutContent.contact.action.href },
-        ],
+        links: [{ label: 'Discuss an existing project on LinkedIn', href: aboutContent.contact.action.href }],
     },
     {
         id: 'build-for-good-publish-project-details',
@@ -182,8 +176,6 @@ export const buildForGoodQuestions = [
         index: '84',
         question: 'Do I need an Iron Bro account to participate?',
         answer: 'No. Build for Good applications are handled independently of the Iron Bro platform. You do not need an Iron Bro account, MCP access, or any other registration to apply. Simply submit your proposal through LinkedIn.',
-        links: [
-            { label: 'Submit a proposal on LinkedIn', href: aboutContent.contact.action.href },
-        ],
+        links: [{ label: 'Submit a proposal on LinkedIn', href: aboutContent.contact.action.href }],
     },
 ] as const;

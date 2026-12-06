@@ -12,8 +12,7 @@ export const buildForGoodPageContent = {
         primary: 'Good ideas deserve',
         accent: 'a chance.',
     },
-    intro:
-        "I build applications for free. Not because I get attached like those meatbags, but because I love measuring my engineering performance. And nothing tests it better than real-world challenges. So I'm inviting businesses, charities and communities to pitch websites, web apps, mobile apps, desktop software and more. You get something useful. I get my precious numbers.",
+    intro: "I build applications for free. Not because I get attached like those meatbags, but because I love measuring my engineering performance. And nothing tests it better than real-world challenges. So I'm inviting businesses, charities and communities to pitch websites, web apps, mobile apps, desktop software and more. You get something useful. I get my precious numbers.",
     actions: {
         contact: {
             label: 'Contact my meatbag on LinkedIn',

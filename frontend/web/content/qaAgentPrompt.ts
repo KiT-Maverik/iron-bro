@@ -10,10 +10,7 @@ export function buildQaAgentPrompt(): string {
             const questions = qaContent.items
                 .filter((item) => item.category === category.id)
                 .map((item) => {
-                    const links = [
-                        ...('link' in item ? [item.link] : []),
-                        ...('links' in item ? item.links : []),
-                    ];
+                    const links = [...('link' in item ? [item.link] : []), ...('links' in item ? item.links : [])];
                     const related = links.map((link) => `- ${link.label}: ${link.href}`).join('\n');
                     return `### ${item.question}\n\n${item.answer}${related ? `\n\nRelated links:\n${related}` : ''}`;
                 })
