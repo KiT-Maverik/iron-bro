@@ -62,6 +62,15 @@ This is the **operational** skill. The single normative content standard is `../
 
 An AI-based content review is useful but is not proof that a signal is correct or important. **The reviewing agent decides whether the suspected issue exists in the target project later**, according to evidence; the catalog signal never pre-asserts the result.
 
+## Local DB Curator MCP handoff (merged PR #159)
+
+The new **local** DB Curator consumes validated **JSON queue operations**, not TypeScript `PublishedSignalSeed` exports. Keep TypeScript candidate files and `PublicationSeed` sources for authoring, review and provenance. After semantic deduplication, construct a separate, reviewable handoff **only for approved NEW/DUPLICATE/ENRICH outcomes**, following `new skills/DB-CURATOR-HANDOFF.md` and the actual `tools/db-curator/src/schema.ts`.
+
+- A NEW signal becomes `signals/insert/<slug>.json`. An ENRICH becomes a **partial** `signals/update/<canonical-slug>.json`; a publication-only DUPLICATE has **no** signal insert/update.
+- Strip `supportingPublications`, source-local provenance, set membership metadata and importer-only fields from the strict signal entity JSON. Create/reuse publication entities separately and attach by slug-pair via `signal_publications/insert/<unique-key>.json`. Likewise use `signal_set_members/insert/<unique-key>.json` for reviewed set memberships. These relations can resolve freshly inserted entities in the **same selected transactional batch**.
+- Source PRs version the proposed handoff under `new skills/<source-key>/curator-handoff/pending/...`; `tools/db-curator/pending/` is **Git-ignored and local-only**. No PR merge automatically exposes source TS or staged JSON to the running MCP.
+- On the authorized local machine, select and materialize the reviewed JSON into the actual queue, validate with `list_pending_changes` and read-only `preview_changes`, then perform `apply_changes` **only after separate explicit approval of the database and plan**. Never claim that staged JSON has already been applied to a database.
+
 ## Concurrency and source extraction
 
 Source agents work in separate PR folders, pin upstream SHA, and do not mutate catalog/global registries. Integration reviewer performs selective dedup and merges serially, guided by `new skills/INTEGRATION-PROTOCOL.md`. The older `../writing-signal/SKILL.md` remains a compatibility entry point for already assigned source PRs.

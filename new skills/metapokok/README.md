@@ -24,6 +24,10 @@ The verbatim upstream skill snapshot is redistributed under its MIT license, inc
 
 No source documentation files are included in the runtime agent prompt automatically: they live in this isolated staging folder. Never bulk-read legacy signal files as a dedup strategy.
 
+## Local MCP catalog handoff
+
+Merged PR #159 adds a separate `tools/db-curator` MCP. The 46 typed Matt Pocock candidates are still **unreviewed** and must **not** be blindly queued as signal inserts. After individual source review and semantic deduplication, the integration reviewer generates approved, source-local `curator-handoff/pending/` JSON artifacts following `new skills/DB-CURATOR-HANDOFF.md`. The strict curator `signals` schema does not accept `supportingPublications`; source/publication and set links are separate `signal_publications` / `signal_set_members` insert records. Staging in Git does not populate the ignored local queue or authorize an `apply_changes` call.
+
 ## Candidate publication URL policy
 
 - Every candidate satisfies the existing `PublishedSignalSeed` contract; `supportingPublications` contains **publication slugs** (not raw URLs, and not `PublicationInput[]`).

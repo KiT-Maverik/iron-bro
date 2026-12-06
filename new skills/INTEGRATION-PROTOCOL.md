@@ -27,6 +27,16 @@ For **every** candidate, record an explicit decision `NEW`, `DUPLICATE`, `ENRICH
 
 Only after issues are addressed, verify the current branch diff, check for upstream source copies, reconcile citations/sets, run the applicable CI/types/tests, and merge **this child PR** into the current integration parent if safe. Do not rewrite parent history, force merges past failing gates, or perform production DB imports. Report what was actually applied vs staged.
 
+## Local DB Curator handoff after PR #159
+
+`tools/db-curator` is present on the integration parent after merging `develop`. It **does not discover source candidate `.ts` files**. The reviewer must retain schema-typed `PublishedSignalSeed` / `PublicationSeed` files for editorial traceability, **then** prepare the reviewed, source-local, portable JSON queue defined in `new skills/DB-CURATOR-HANDOFF.md`.
+
+For every accepted candidate, map `NEW` to `signals/insert/<slug>.json`, `ENRICH` to a partial `signals/update/<canonical-slug>.json` when content really changes, and `DUPLICATE` to **no signal insertion**. Add relevant publication records only if absent, then source associations using `signal_publications/insert/<unique-key>.json` (`signalSlug`, `publicationSlug`); prepare reviewed `signal_set_members` links analogously. Remove importer-only fields (`supportingPublications`, `provenance`, `setSlugs`) from strict curator signal JSON. Use `recommendations` (plural).
+
+The source PR should commit these approved JSON handoff files under its assigned `new skills/<source-key>/curator-handoff/pending/` directory. The **actual MCP queue** at `tools/db-curator/pending/` is ignored by Git and readable only on the operator's local filesystem; no branch or PR commit automatically populates it. An operator/authorized local agent must explicitly copy the selected reviewed files to the actual queue and call `list_pending_changes` and `preview_changes`. Only a separately authorized `apply_changes` call with the returned `planId` changes the database; don't apply as a side effect of editorial PR merge. For removing links (not entities), the separate `relationships/` mechanism requires real UUIDs; don't confuse it with slug-based link inserts.
+
+Read-only current catalog deduplication: prefer `query_entities({mode:'generate', indexes:['signals__deduplication']})`, then bounded `query_entities({mode:'page', index:'signals__deduplication', limit:...})`, and `get_entity({table:'signals', entityId:<UUID>})` for plausible matches; independently compare source candidates already in the integration branch. Snapshot exports are not live—regenerate after applied DB writes. If a prospective link already exists or publication identity is duplicated, resolve it before enqueueing. **Prepared queue files count as a finished, explicitly pending catalog handoff**, not as a claimed DB mutation; a child PR may merge without production database writes when all editorial decisions and reviewed staging are complete.
+
 ## Integration reviewer workflow (owner of merges)
 
 1. Choose one completed child PR, keeping others draft; **review the actual diff** and check it stays inside its assigned source folder.

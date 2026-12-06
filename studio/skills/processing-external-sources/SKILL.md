@@ -146,6 +146,8 @@ When company or expert associations are present, supply a reviewable `signal-set
 
 Candidate source agents **do not mutate** `db-migrations/signal-sets/index.ts`, `setTypeAssignments.ts`, `signal_set_members`, existing catalog signals, or the DB. The integration reviewer applies reviewed memberships to *canonical accepted signals*, creating any new sets only with appropriate centrally registered typed seeds.
 
+**Post-review catalog handoff:** PR #159 introduced `tools/db-curator`, a local catalog MCP. Source publications and authoring seeds remain typed TypeScript files; the integration reviewer prepares strict, source-local, versioned `curator-handoff/pending/` JSON operations only **after** deduplication and source acceptance. Supporting publication slugs become separate `signal_publications` relations, not a `supportingPublications` attribute in the signal JSON. Details and safe preview/apply separation: `new skills/DB-CURATOR-HANDOFF.md`. Do not assume these staged files are imported or are automatically visible in the ignored local MCP queue.
+
 ## 6. Delivery and migration boundary
 
 For each assigned source produce:

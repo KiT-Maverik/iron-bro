@@ -20,6 +20,8 @@ This existing entrypoint is preserved because active source-extraction child PRs
 - Preserve independent expression: original source's idea may be discussed, but avoid verbatim quotations by default and never copy/translate/closely paraphrase long passages. Keep pinned source links and book chapter provenance when available.
 - Fill each field with **enough specific information to be actionable**, without arbitrary word quotas or repetitive padding. Agent must be able to investigate applicability, evidence, risks, acceptable exceptions and explain possible recommendations to the human.
 
+**Local DB Curator (#159):** the existing typed `PublishedSignalSeed` candidates do **not** need to be rewritten as JSON in place. The curator accepts strict JSON operations in a Git-ignored local queue, not `.ts` files. The sequential integration reviewer is responsible for approved candidate-to-queue conversion after deduplication, including separate publication and signal-set relations. Read `new skills/DB-CURATOR-HANDOFF.md`. Do not put unreviewed candidates directly in the live queue.
+
 ## Source extraction checklist
 
 1. Read the assigned PR and the exact pinned upstream source/linked materials. Record source coverage, licensing, analyzed SHA, and both default-branch HEAD snapshots (start/completion) truthfully; follow the external-source skill.
