@@ -1,4 +1,5 @@
 import { ListSignals_Input_Schema } from '@iron-bro/contracts/api';
+import { aboutContent } from './about.content';
 
 const engineeringCategoryCount = ListSignals_Input_Schema.shape.category.unwrap().options.length;
 
@@ -368,14 +369,19 @@ export const homePageContent = {
         tagline: 'Better questions. Better evidence. Better code.',
         copyrightPrefix: '©',
         copyrightName: 'Iron Bro',
+        // The first three links form the left column; the last three form the right.
         links: [
-            { label: 'Library', href: '/library' },
             { label: 'Hall of Fame', href: '/hall-of-fame' },
+            { label: 'Library', href: '/library' },
             { label: 'My Reviews', href: '/reviews' },
-            { label: 'Report', href: '/report' },
             { label: 'Q&A', href: '/qa' },
+            { label: 'Report', href: '/report' },
             { label: 'About', href: '/about' },
         ],
-        backToTop: { label: 'Back to top', href: '#top' },
+        socialLinks: [
+            { label: 'Reddit', href: null },
+            { label: 'X / Twitter', href: null },
+            { label: 'LinkedIn', href: aboutContent.contact.action.href },
+        ],
     },
 } as const;

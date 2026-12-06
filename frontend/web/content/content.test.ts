@@ -161,6 +161,21 @@ test('agent homepage discovers both public signal endpoints without inventing a 
     assert.deepEqual(response.agentNative.publicCatalogApi, catalog);
 });
 
+test('Use Cases introduction describes the everyday applications and both access groups', () => {
+    assert.equal(useCasesContent.intro.length, 2);
+    const [overview, access] = useCasesContent.intro;
+    assert.equal(
+        overview,
+        'Describe the full range of creative ways to use Iron Bro that can transform your day-to-day engineering routine.',
+    );
+    assert.match(overview, /day-to-day engineering routine/);
+    assert.match(access, /Ainakin Slopwalker covers use cases available to everyone/);
+    assert.match(access, /The High Ground adds advanced use cases/);
+    assert.match(access, /meaningful engineering findings/);
+    assert.match(access, /ordinary report data/);
+    assert.doesNotMatch(useCasesContent.intro.join(' '), /not pricing plans|not use.case categories/i);
+});
+
 test('navigation, High Ground and homepage CTA links point to real page routes or story anchors', () => {
     const homeSections = new Set<string>([
         homePageContent.hero.id,
@@ -175,7 +190,6 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
         ...homePageContent.footer.links,
         homePageContent.navbar.donate,
         homePageContent.highGround.action,
-        homePageContent.footer.backToTop,
     ];
     for (const { href } of links) {
         if (
@@ -209,13 +223,29 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     );
     assert.deepEqual(
         homePageContent.footer.links.map(({ href }) => href),
-        ['/library', '/hall-of-fame', '/reviews', '/report', '/qa', '/about'],
+        ['/hall-of-fame', '/library', '/reviews', '/qa', '/report', '/about'],
     );
     assert.equal(
         new Set([...homePageContent.navbar.links, ...homePageContent.footer.links].map(({ href }) => href)).size,
         homePageContent.navbar.links.length + homePageContent.footer.links.length,
         'Header and footer navigation must not duplicate destinations',
     );
+    assert.deepEqual(
+        homePageContent.footer.links.map(({ label }) => label),
+        ['Hall of Fame', 'Library', 'My Reviews', 'Q&A', 'Report', 'About'],
+    );
+    assert.equal(Object.hasOwn(homePageContent.footer, 'backToTop'), false);
+    assert.deepEqual(
+        homePageContent.footer.socialLinks.map(({ label }) => label),
+        ['Reddit', 'X / Twitter', 'LinkedIn'],
+    );
+    assert.equal(
+        homePageContent.footer.socialLinks.find(({ label }) => label === 'LinkedIn')?.href,
+        aboutContent.contact.action.href,
+    );
+    for (const { href } of homePageContent.footer.socialLinks) {
+        assert.ok(href === null || href.startsWith('https://'));
+    }
     assert.equal(homePageContent.hero.actions.primary.kind, 'copy-agent-prompt');
     assert.ok(homePageContent.hero.actions.primary.successMessage);
     assert.equal(homePageContent.hero.actions.secondary.label, 'Or check it first');
