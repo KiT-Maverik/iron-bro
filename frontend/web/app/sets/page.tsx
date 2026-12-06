@@ -51,8 +51,8 @@ export default async function SetsPage({ searchParams }: Props) {
         area: parsed.area,
         languages: parsed.languages,
         frameworks: parsed.frameworks,
-        sortBy: parsed.sortBy,
-        sortOrder: parsed.sortOrder,
+        sortBy: parsed.sortBy ?? 'weight',
+        sortOrder: parsed.sortOrder ?? 'desc',
     };
 
     let listing = <SignalSetsList page={page} pageSize={pageSize} filters={filters} />;

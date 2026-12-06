@@ -17,6 +17,7 @@ import {
 } from '../_utils/catalog';
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import { FilterSelect, type FilterOption } from './FilterSelect';
+import { SortControls } from './SortControls';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading, SidebarCardLink } from '../../_components/SidebarCard';
 import styles from '../signals.module.css';
 
@@ -74,7 +75,9 @@ export function SignalFilters({
     const [showMore, setShowMore] = useState(additionalFacets.some(([key]) => Boolean(filters[key])));
     const hasDraftChanges = !areCatalogFiltersEqual(draftFilters, filters);
     // A set's identity is not a clearable filter: Clear restores just that set.
-    const baseFilters: CatalogFilters = fixedSetId ? { setId: fixedSetId } : {};
+    const baseFilters: CatalogFilters = fixedSetId
+        ? { setId: fixedSetId, sortBy: 'weight', sortOrder: 'desc' }
+        : { sortBy: 'weight', sortOrder: 'desc' };
     const canClearFilters = fixedSetId
         ? !areCatalogFiltersEqual(draftFilters, baseFilters) || !areCatalogFiltersEqual(filters, baseFilters)
         : hasClearableCatalogFilters(draftFilters, filters);
@@ -207,28 +210,12 @@ export function SignalFilters({
             <SidebarCard>
                 <SidebarCardHeading>Sort signals</SidebarCardHeading>
                 <SidebarCardDivider />
-                <FilterSelect
-                    label="Sort by"
-                    value={draftFilters.sortBy ?? 'all'}
-                    options={[
-                        { value: 'all', label: 'Default order' },
-                        { value: 'weight', label: 'Weight' },
-                        { value: 'rating', label: 'Rating' },
-                        { value: 'performanceScore', label: 'Performance Score' },
-                    ]}
-                    onChange={(value) => selectFilter('sortBy', value)}
+                <SortControls
+                    sortBy={draftFilters.sortBy ?? 'weight'}
+                    sortOrder={draftFilters.sortOrder ?? 'desc'}
+                    onSortByChange={(value) => selectFilter('sortBy', value)}
+                    onSortOrderChange={(value) => selectFilter('sortOrder', value)}
                 />
-                {draftFilters.sortBy && (
-                    <FilterSelect
-                        label="Sort direction"
-                        value={draftFilters.sortOrder ?? 'asc'}
-                        options={[
-                            { value: 'asc', label: 'Ascending' },
-                            { value: 'desc', label: 'Descending' },
-                        ]}
-                        onChange={(value) => selectFilter('sortOrder', value)}
-                    />
-                )}
             </SidebarCard>
             <div className={styles.clearCard}>
                 <button

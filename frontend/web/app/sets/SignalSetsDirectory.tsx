@@ -7,6 +7,7 @@ import { catalogFacetOptions } from '@iron-bro/contracts/api';
 import { signalAreas, signalCategories } from '../signals/_utils/categories';
 import { categoryLabel, areaLabel } from '../signals/_utils/categoryLabel';
 import { FilterSelect, type FilterOption } from '../signals/_components/FilterSelect';
+import { SortControls } from '../signals/_components/SortControls';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading } from '../_components/SidebarCard';
 import {
     SIGNAL_SET_TYPES,
@@ -57,7 +58,7 @@ export function SignalSetsDirectory({
 }) {
     const router = useRouter();
     const [selectedType, setSelectedType] = useState<SignalSetType | null>(filters.type ?? null);
-    const [selectedSortBy, setSelectedSortBy] = useState<SignalSetSortBy | 'name'>(filters.sortBy ?? 'name');
+    const [selectedSortBy, setSelectedSortBy] = useState<SignalSetSortBy>(filters.sortBy ?? 'weight');
     const [selectedSortOrder, setSelectedSortOrder] = useState<SignalSetSortOrder>(filters.sortOrder ?? 'desc');
     const [draft, setDraft] = useState<FacetDraft>({
         category: filters.category,
@@ -83,14 +84,14 @@ export function SignalSetsDirectory({
     function navigate(
         type: SignalSetType | null,
         facets: FacetDraft,
-        sortBy: SignalSetSortBy | 'name' = selectedSortBy,
+        sortBy: SignalSetSortBy = selectedSortBy,
         sortOrder: SignalSetSortOrder = selectedSortOrder,
     ) {
         const params = new URLSearchParams({ page: '1', pageSize: String(pageSize) });
         if (type) params.set('type', type);
-        if (sortBy !== 'name') {
+        if (sortBy !== 'weight' || sortOrder !== 'desc') {
             params.set('sortBy', sortBy);
-            params.set('sortOrder', sortOrder);
+            if (sortOrder !== 'desc') params.set('sortOrder', sortOrder);
         }
         for (const key of ['category', 'area', 'languages', 'frameworks'] as const) {
             if (facets[key]) params.set(key, facets[key]);
@@ -200,41 +201,21 @@ export function SignalSetsDirectory({
                 <SidebarCard>
                     <SidebarCardHeading>Sort</SidebarCardHeading>
                     <SidebarCardDivider />
-                    <FilterSelect
-                        label="Sort by"
-                        value={selectedSortBy}
-                        options={[
-                            { value: 'name', label: 'Name (alphabetical)' },
-                            { value: 'weight', label: 'Weight' },
-                            { value: 'rating', label: 'Rating' },
-                            { value: 'performanceScore', label: 'Performance Score' },
-                        ]}
-                        onChange={(value) => {
-                            const next = value as SignalSetSortBy | 'name';
-                            setSelectedSortBy(next);
-                            navigate(selectedType, appliedFacets, next);
+                    <SortControls
+                        sortBy={selectedSortBy}
+                        sortOrder={selectedSortOrder}
+                        onSortByChange={(value) => {
+                            setSelectedSortBy(value);
+                            navigate(selectedType, appliedFacets, value);
+                        }}
+                        onSortOrderChange={(value) => {
+                            setSelectedSortOrder(value);
+                            navigate(selectedType, appliedFacets, selectedSortBy, value);
                         }}
                     />
-                    {selectedSortBy !== 'name' && (
-                        <>
-                            <FilterSelect
-                                label="Direction"
-                                value={selectedSortOrder}
-                                options={[
-                                    { value: 'desc', label: 'High to low' },
-                                    { value: 'asc', label: 'Low to high' },
-                                ]}
-                                onChange={(value) => {
-                                    const next = value as SignalSetSortOrder;
-                                    setSelectedSortOrder(next);
-                                    navigate(selectedType, appliedFacets, selectedSortBy, next);
-                                }}
-                            />
-                            <p className={setStyles.sortHint}>
-                                Sets without publicly available statistics appear last, alphabetically.
-                            </p>
-                        </>
-                    )}
+                    <p className={setStyles.sortHint}>
+                        Sets without publicly available statistics appear last, alphabetically.
+                    </p>
                 </SidebarCard>
             </aside>
             <div className={styles.results}>{children}</div>
