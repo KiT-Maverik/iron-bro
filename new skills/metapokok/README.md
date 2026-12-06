@@ -26,15 +26,15 @@ No source documentation files are included in the runtime agent prompt automatic
 
 ## Candidate publication URL policy
 
-- Every candidate satisfies the existing \`PublishedSignalSeed\` contract; \`supportingPublications\` contains **publication slugs** (not raw URLs, and not \`PublicationInput[]\`).
-- Typed \`publications.ts\` exports \`mattPocockPublicationSeeds: readonly PublicationSeed[]\` with stable slugs, titles and pinned commit URLs directly to the source \`SKILL.md\` files.
-- Multiple originating skills may be linked. Supplementary source files stay in \`provenance.sourcePaths\` for inspection without pretending each is a standalone skill.
+- Every candidate satisfies the existing `PublishedSignalSeed` contract; `supportingPublications` contains **publication slugs** (not raw URLs, and not `PublicationInput[]`).
+- Typed `publications.ts` exports `mattPocockPublicationSeeds: readonly PublicationSeed[]` with stable slugs, titles and pinned commit URLs directly to the source `SKILL.md` files.
+- Multiple originating skills may be linked. Supplementary source files stay in `provenance.sourcePaths` for inspection without pretending each is a standalone skill.
 - Candidate TypeScript shape is ready for trusted import, **but candidates and publication seeds are not registered in the live importer**, and no database import runs automatically.
 - Citation is provenance, not author endorsement. On deduplication, preserve canonical signal identity and add source links; do not import duplicate problems.
 
 ## Mandatory cleanup before merging this PR
 
-- [ ] Delete the entire temporary \`new skills/metapokok/source-skills/\` directory from the PR branch **before merging**. Upstream originals are not a product artifact.
+- [ ] Delete the entire temporary `new skills/metapokok/source-skills/` directory from the PR branch **before merging**. Upstream originals are not a product artifact.
 - [ ] Preserve version-pinned URLs, source commit, typed candidates and publication seeds to support future signal enrichment into standalone agent instructions.
 - [ ] Confirm final PR diff contains no original source copies; deleting them from the branch's current tree does **not** erase earlier Git history.
-- [ ] Integrate and semantically deduplicate child source PRs according to \`new skills/INTEGRATION-PROTOCOL.md\`. Do not bulk-read historical signals; use selective lookup.
+- [ ] Integrate and semantically deduplicate child source PRs according to `new skills/INTEGRATION-PROTOCOL.md`. Do not bulk-read historical signals; use selective lookup.

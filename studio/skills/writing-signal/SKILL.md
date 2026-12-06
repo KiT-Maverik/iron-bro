@@ -32,21 +32,21 @@ Quality and precision matter more than number of signals, word count or number o
 - **exceptions**: real context-dependent reasons *not* to report/fix, permitted alternatives, intentionally accepted tradeoffs, compensating controls and cases where the signal is irrelevant.
 - **source**: use "ai" for AI-derived findings unless there is evidence and authorization for human attribution; do not invent an author/reporter.
 - **category**: exactly one existing Iron Bro category. Current codes are AIE AI engineering, ARC Architecture, CDQ Code Quality, MNT Maintainability, CRS Correctness, SEC Security, PRF Performance, RLB Reliability, TST Test Quality, ALY Accessibility, UXP User Experience, OBS Observability, EFC Engineering Efficiency. Choose by **the primary failure**, not the vendor, document section or technologies.
-- **areas**: one or more actual inspection surfaces from \`signalAreaValues\` in \`shared/db/src/constants/signal.constraints.ts\` (e.g. frontend, backend, api, database, ci-cd, tests, agent-context, agent-skills, mcp). Keep category and area semantically independent. \`cross-cutting\` must appear *alone*, never alongside another area.
+- **areas**: one or more actual inspection surfaces from `signalAreaValues` in `shared/db/src/constants/signal.constraints.ts` (e.g. frontend, backend, api, database, ci-cd, tests, agent-context, agent-skills, mcp). Keep category and area semantically independent. `cross-cutting` must appear *alone*, never alongside another area.
 - **architectureStyles, languages, frameworks, runtimes, ecosystems, tools, agentEnvironments**: assign meaningful values from supported taxonomies where concretely applicable; otherwise use empty arrays. Don't mark agnostic just because the source is written in English, don't mix "agnostic" with concrete values, and don't falsely restrict a broadly applicable problem to the upstream author's framework.
 - **supportingPublications**: nonempty array of publication **slugs**; each must resolve to a typed entry with a **specific, pinned commit URL** for the relevant SKILL.md (and, where independently warranted, a canonical reference document). Multiple sources may support one problem. A link establishes provenance, not author endorsement.
-- **reporter**: \`null\` unless an actual consented reporter has been verified. No source author automatically becomes an Iron Bro reporter.
+- **reporter**: `null` unless an actual consented reporter has been verified. No source author automatically becomes an Iron Bro reporter.
 - **provenance**: separately record repository, exact analyzed commit SHA and the precise source file paths; optionally note why the source supports this particular interpretation.
 
 Never mention a mutable signal ID, database UUID, category-number code (e.g. "TST-001"), an unpublished other signal, or "as described above" inside standalone signal text. Never replace evidence/instructions with "read the linked skill". Avoid unnecessary Markdown syntax inside plain string fields (especially stray asterisks or template remnants).
 
 ## Typed authoring contract
 
-Follow the repository's current \`PublishedSignalSeed\` from \`db-migrations/types.ts\`; use one default-exported \`.ts\` signal per independently inspectable problem. Include all required fields, valid taxonomy values, no DB-owned IDs/index/timestamps and no invented signal-set UUIDs.
+Follow the repository's current `PublishedSignalSeed` from `db-migrations/types.ts`; use one default-exported `.ts` signal per independently inspectable problem. Include all required fields, valid taxonomy values, no DB-owned IDs/index/timestamps and no invented signal-set UUIDs.
 
 A minimal *shape illustration*, not content to copy:
 
-\`\`\`ts
+```ts
 import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
 const candidate = {
@@ -80,29 +80,29 @@ export const provenance = {
 } as const;
 
 export default candidate;
-\`\`\`
+```
 
-Adjust relative import paths for the actual candidate location. If a meaningful \`description\` is supplied, the type supports it. Keep \`supportingPublications\` as slugs, **not URL objects**.
+Adjust relative import paths for the actual candidate location. If a meaningful `description` is supplied, the type supports it. Keep `supportingPublications` as slugs, **not URL objects**.
 
-Create a separate \`publications.ts\` with \`PublicationSeed[]\` (schema: \`shared/db/src/schemas/publication.schema.ts\`), using \`type: 'article'\`, a readable title and pinned GitHub \`blob/<SHA>/path/to/SKILL.md\` URL. Use a distinct, stable slug and deduplicate publications **within this source** by URL. An upstream source may require other citation types, but do not invent bibliography details.
+Create a separate `publications.ts` with `PublicationSeed[]` (schema: `shared/db/src/schemas/publication.schema.ts`), using `type: 'article'`, a readable title and pinned GitHub `blob/<SHA>/path/to/SKILL.md` URL. Use a distinct, stable slug and deduplicate publications **within this source** by URL. An upstream source may require other citation types, but do not invent bibliography details.
 
-Keep a source-scoped \`candidates/index.ts\` importing the candidates with \`.js\` ESM suffixes and, optionally, an unregistered \`ReviewedSignalSeed[]\`-compatible staging collection. A set manifest may list proposed candidate slugs, but **do not register them in the live importer, mutate shared DB registries, create a migration or execute a database import** during candidate extraction.
+Keep a source-scoped `candidates/index.ts` importing the candidates with `.js` ESM suffixes and, optionally, an unregistered `ReviewedSignalSeed[]`-compatible staging collection. A set manifest may list proposed candidate slugs, but **do not register them in the live importer, mutate shared DB registries, create a migration or execute a database import** during candidate extraction.
 
 ## Self-review: apply to *every* candidate before committing
 
 1. **Standalone test:** would an unfamiliar agent, given just the record, independently understand the problem, inspect the target project, assess applicability, explain risks and recommend/verifiably implement a correction? If not, rewrite.
-2. **False-positive test:** are there legitimate counterexamples, safe alternatives or intentional tradeoffs? Are these in \`exceptions\` and checked in \`detection\`?
+2. **False-positive test:** are there legitimate counterexamples, safe alternatives or intentional tradeoffs? Are these in `exceptions` and checked in `detection`?
 3. **Evidence test:** is this a concrete problem actually supported by the cited versioned source, rather than a generic wish or invented risk? Is the URL to the precise source?
 4. **Independence test:** is this one distinguishable problem, not a disguised duplicate, workaround, arbitrary grouping of unrelated problems or a bug report about one incidental code sample?
 5. **Consequences test:** are outcomes tied to the failure mechanism, appropriately conditional and understandable to the agent? Does "ignoring this" have a credible project-relevant cost?
-6. **Resolution test:** is \`remediation\` practical, appropriately scoped, respectful of context, with a verification strategy? Is it more useful than "refactor", "write tests" or "follow best practices"?
-7. **Data-contract test:** check category/areas/facets, all mandatory fields, publication slug resolution, \`reporter\`, provenance SHA and absence of DB-owned identity.
+6. **Resolution test:** is `remediation` practical, appropriately scoped, respectful of context, with a verification strategy? Is it more useful than "refactor", "write tests" or "follow best practices"?
+7. **Data-contract test:** check category/areas/facets, all mandatory fields, publication slug resolution, `reporter`, provenance SHA and absence of DB-owned identity.
 8. **Quality test:** avoid copied prose, unsupported superlatives, typos, redundant Markdown decoration, overlong repeated text, references to other signals and filler.
 
 If any test fails, revise the candidate or reject it. It's valid for a source skill to yield **zero** signals.
 
 ## Handoff to integration reviewer
 
-Produce a \`SOURCE-REVIEW.json\` with repo, default branch, observed HEAD, exact analysis SHA/date, source inventory/coverage counts, licensing notes and actual editorial status (candidates prepared, *not accepted*). Produce \`SOURCE-COVERAGE.md\` and \`REVIEW.md\` listing analyzed skills, candidate-to-source mapping and internal overlap, unresolved questions, rejected workflow-only ideas and verification results. Never claim a compiler/schema test passed if it did not run. Do not touch published signals, other source folders, global registries or shared parent branch.
+Produce a `SOURCE-REVIEW.json` with repo, default branch, observed HEAD, exact analysis SHA/date, source inventory/coverage counts, licensing notes and actual editorial status (candidates prepared, *not accepted*). Produce `SOURCE-COVERAGE.md` and `REVIEW.md` listing analyzed skills, candidate-to-source mapping and internal overlap, unresolved questions, rejected workflow-only ideas and verification results. Never claim a compiler/schema test passed if it did not run. Do not touch published signals, other source folders, global registries or shared parent branch.
 
 The human/integration reviewer makes the final decisions **NEW / DUPLICATE / ENRICH / REJECT** by comparing against the existing catalog selectively and against already-integrated source PRs. A duplicate normally means adding the source publication to the already-existing signal, plus substantive enrichment only if justified; it is **not** a second new signal.
