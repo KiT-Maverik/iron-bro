@@ -15,10 +15,7 @@ const candidate = {
     "typescript",
     "javascript"
   ],
-  "frameworks": [
-    "react",
-    "nextjs"
-  ],
+  "frameworks": [],
   "runtimes": [
     "browser"
   ],
@@ -27,7 +24,7 @@ const candidate = {
   "agentEnvironments": [],
   "problem": "View transition pseudo-element animations, CSS keyframes or scripted movements run without a prefers-reduced-motion alternative. Users who rely on this setting receive motion contrary to their preference.",
   "consequences": "Navigation and scrolling can become uncomfortable or disorienting for motion-sensitive users, and affected interfaces may fail accessibility expectations.",
-  "detection": "Inspect CSS, Web Animations API calls and view-transition rules for a reduced-motion branch. Emulate prefers-reduced-motion: reduce on major interactions and verify that movement stops or substantially decreases without hiding important content.",
+  "detection": "Inspect CSS transitions, keyframes, JS-driven animations and browser View Transition pseudo-elements. Emulate prefers-reduced-motion: reduce, then exercise route changes, dialogs and loading transitions; inspect computed styles and actual motion rather than trusting a single media query. Verify equivalent state feedback and navigation when movement is reduced.",
   "remediation": "Provide no-motion or low-motion alternatives in a media query and JS preference handling when needed; preserve state feedback and usable navigation. Test both preference modes and dynamic setting changes.",
   "exceptions": "An animation is essential to convey the operation and a suitably reduced alternative still communicates it; instantly hiding essential context is not an acceptable replacement.",
   "supportingPublications": [

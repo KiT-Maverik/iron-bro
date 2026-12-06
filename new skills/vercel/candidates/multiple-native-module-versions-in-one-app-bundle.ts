@@ -4,7 +4,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   "slug": "multiple-native-module-versions-in-one-app-bundle",
   "name": "Multiple Native Module Versions in One App Bundle",
-  "summary": "A React Native monorepo resolves incompatible or duplicated copies of a native-backed dependency into one application.",
+  "summary": "A React Native monorepo resolves incompatible copies or versions of a native-backed dependency into one application's JavaScript/native dependency graph.",
   "source": "ai",
   "category": "RLB",
   "areas": [
@@ -23,11 +23,11 @@ const candidate = {
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "Different workspace packages request different versions of packages such as Reanimated or platform modules; bundling and native autolinking may resolve JS and binary implementations inconsistently.",
-  "consequences": "Duplicate code, build failures, native module lookup errors or runtime incompatibilities can result after installs and upgrades. Overriding blindly may violate legitimate peer requirements.",
-  "detection": "Inspect manifests, lockfile resolution and native autolinking output for actually installed duplicate versions. Confirm whether the packages are bundled into the same app and whether peer/native compatibility ranges conflict.",
-  "remediation": "Align workspace dependencies on a compatible single version, keep native linkage under the app as required by the build system, and apply overrides only after verifying peer constraints. Run clean iOS/Android builds and smoke tests.",
-  "exceptions": "Multiple versions are isolated to separate apps or JS-only build targets, or a version split is required and does not cross a native runtime boundary.",
+  "problem": "Workspace packages can request incompatible versions of a native-backed library while one app packages them together. Duplicate or mismatched JavaScript wrappers and native binary versions can disagree about available APIs or require conflicting peer dependencies. This signal concerns version conflict, not whether the app has omitted a direct native dependency declaration.",
+  "consequences": "Clean builds can fail, a native module can be loaded against an incompatible wrapper, or behavior can differ between development and production after dependency resolution changes. Blanket overrides risk introducing new incompatibilities.",
+  "detection": "Inspect the app's dependency graph using the workspace package manager, its lockfile, peer-dependency warnings and the native autolinking output. Determine whether two versions actually reach the same native app target, not merely whether different lockfile entries exist. Reproduce failures with clean installs and device builds; identify the exact conflicting modules and version requirements.",
+  "remediation": "Choose a compatible version shared by the packages packaged into the same native app; align peer ranges and apply package-manager resolutions only after checking native binary compatibility. Clean/rebuild iOS and Android artifacts, verify native module loading and run the affected integration or smoke paths.",
+  "exceptions": "Versions belong to independently built apps, a duplicate stays outside the native target, or tooling intentionally isolates compatible implementations without runtime conflict.",
   "supportingPublications": [
     "vercel-agent-skill-react-native-skills"
   ],
@@ -38,8 +38,7 @@ export const provenance = {
   "repository": "vercel-labs/agent-skills",
   "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
   "sourcePaths": [
-    "skills/react-native-skills/rules/monorepo-single-dependency-versions.md",
-    "skills/react-native-skills/rules/monorepo-native-deps-in-app.md"
+    "skills/react-native-skills/rules/monorepo-single-dependency-versions.md"
   ],
   "status": "awaiting-editorial-review"
 } as const;

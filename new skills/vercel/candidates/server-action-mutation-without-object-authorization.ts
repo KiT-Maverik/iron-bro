@@ -4,7 +4,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   "slug": "server-action-mutation-without-object-authorization",
   "name": "Server Action Mutation Without Object Authorization",
-  "summary": "A callable Next.js Server Action mutates or exposes protected resources without checking the caller's permissions for the target object inside the server-side execution path.",
+  "summary": "A callable Next.js Server Action mutates a protected resource without enforcing the caller's permission for that specific object on the server-side path.",
   "source": "ai",
   "category": "SEC",
   "areas": [
@@ -23,11 +23,11 @@ const candidate = {
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "UI or route-level visibility gates are treated as authorization, but an action endpoint can be invoked independently with attacker-supplied IDs and payloads. Authentication alone does not prove the caller owns or may edit the requested record.",
-  "consequences": "A forged request could read or change another user's data, or perform an administrative operation, when upstream guards are absent or bypassed.",
-  "detection": "Locate use-server actions that read or mutate protected entities; trace the authorization policy from the actual action call to resource ownership or role checks. Test direct invocation as an unauthorized user and with another user's object ID, without relying on hidden buttons.",
-  "remediation": "Validate untrusted arguments, resolve session identity server-side, and enforce action- and object-level authorization before privileged access. Add negative integration tests for anonymous and cross-tenant calls; centralize checks only if every action path invokes them.",
-  "exceptions": "A publicly callable action intentionally exposes only public data or actions and has been explicitly threat-modeled; even then rate limiting and input validation may be appropriate.",
+  "problem": "A rendered page may hide a mutation button or check a role in a layout, but the underlying Server Action can be invoked with independently supplied arguments. Authentication does not imply authorization for arbitrary resource IDs. The action or a guaranteed invoked service layer must check permission for the actual target record before mutation.",
+  "consequences": "If untrusted IDs reach a mutation before object-level authorization, one account could change or delete another account's resources, including across tenant boundaries, even when the UI hides the operation.",
+  "detection": "Enumerate exposed use-server functions that mutate nonpublic resources. For each, trace the executed call graph to a server-side identity lookup and permission check tied to the target entity or tenant. Use authenticated test identities from different tenants to attempt direct invocation with each other's IDs; check the database for no unauthorized writes and expected denied responses.",
+  "remediation": "Validate and normalize input at the entry point, derive actor identity from the server session, and authorize the exact target within the transaction or guaranteed service path before changing it. Test anonymous and cross-user/tenant requests, ID tampering and authorized happy paths. Keep UI visibility checks for experience only, not as the security boundary.",
+  "exceptions": "A deliberately public mutation has no protected resource and has an explicit abuse-control design; otherwise a hidden UI element or page guard is not a sufficient exception.",
   "supportingPublications": [
     "vercel-agent-skill-react-best-practices"
   ],

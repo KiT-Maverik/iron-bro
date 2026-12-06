@@ -7,18 +7,18 @@
   "analysisSnapshotSha": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
   "analysisDate": "2026-12-06",
   "upstreamCommitTimestamp": "2026-11-20T19:19:46Z",
-  "stage": "candidates-prepared-awaiting-integration-review",
+  "stage": "candidates-revised-after-writing-signal-self-review-awaiting-integration",
   "skillsInspected": 9,
   "sourceFileBlobsAtSnapshot": 445,
   "standaloneRuleDocumentsInventoried": 114,
   "compiledRuleDocumentsInspected": 3,
   "selectedSupportingFilesIndividuallyInspected": 40,
-  "candidateCount": 36,
+  "candidateCount": 40,
   "publicationCount": 7,
-  "editorialReview": "not-started",
+  "editorialReview": "source-scoped self-review revised; cross-source editorial review pending",
   "crossSourceDeduplication": "not-started",
   "databaseImport": "not-performed",
   "licenseNotes": "No root LICENSE file or package.json license field at pinned SHA. Four SKILL.md files declare MIT, others have no local explicit license; copied upstream text is not included.",
   "tests": "Schema-shape/slug/provenance audits performed against all 36 generated candidates before commit; no repository-local tsc run because checkout/network unavailable. Source-local validator is included for later execution.",
-  "notes": "Candidate proposals only; no assertions of canonical novelty or acceptance. Upstream source analyzed at the exact pinned SHA."
+  "notes": "Focused audit against studio/skills/writing-signal/SKILL.md split storage availability, storage retention, focus occlusion, and native autolinking into independent candidate problems; corrected context/facets. No claim of catalog novelty or editorial acceptance."
 }

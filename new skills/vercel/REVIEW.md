@@ -1,6 +1,6 @@
 # Vercel agent-skills — candidate editorial handoff
 
-**Source:** [vercel-labs/agent-skills at 5a37a6329fba](https://github.com/vercel-labs/agent-skills/tree/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills). **Status:** awaiting cross-source/catalog integration review; **36 proposals, 7 canonical skill publications**, none accepted or imported.
+**Source:** [vercel-labs/agent-skills at 5a37a6329fba](https://github.com/vercel-labs/agent-skills/tree/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills). **Status:** awaiting cross-source/catalog integration review; **40 proposals, 7 canonical skill publications**, none accepted or imported.
 
 ## Candidate-to-evidence map
 
@@ -8,42 +8,50 @@ Each TypeScript file carries the exact pinned `provenance.sourcePaths`, mandator
 
 | Candidate | Examined source rule or reference | Integration decision |
 | --- | --- | --- |
-| [`boolean-prop-combinations-create-ambiguous-ui-modes`](candidates/boolean-prop-combinations-create-ambiguous-ui-modes.ts) | composition-patterns: architecture-avoid-boolean-props + patterns-explicit-variants | **HOLD — not yet evaluated** |
-| [`browser-storage-data-without-schema-boundary`](candidates/browser-storage-data-without-schema-boundary.ts) | react-best-practices: client-localstorage-schema | **HOLD — not yet evaluated** |
-| [`clickable-nonsemantic-element-without-keyboard-operation`](candidates/clickable-nonsemantic-element-without-keyboard-operation.ts) | web-design-guidelines: references/command.md accessibility | **HOLD — not yet evaluated** |
-| [`deployment-token-exposed-in-command-arguments`](candidates/deployment-token-exposed-in-command-arguments.ts) | vercel-cli-with-tokens: SKILL.md environment authentication | **HOLD — not yet evaluated** |
-| [`derived-react-value-replicated-in-effect-state`](candidates/derived-react-value-replicated-in-effect-state.ts) | react-best-practices: rerender-derived-state-no-effect | **HOLD — not yet evaluated** |
-| [`duplicate-view-transition-name-mounted-simultaneously`](candidates/duplicate-view-transition-name-mounted-simultaneously.ts) | react-view-transitions: SKILL.md + troubleshooting | **HOLD — not yet evaluated** |
-| [`edge-route-imports-node-only-or-heavy-dependencies`](candidates/edge-route-imports-node-only-or-heavy-dependencies.ts) | vercel-optimize: scanner-patterns edge-heavy-import | **HOLD — not yet evaluated** |
-| [`full-resolution-images-downloaded-for-small-list-cells`](candidates/full-resolution-images-downloaded-for-small-list-cells.ts) | react-native-skills: list-performance-images | **HOLD — not yet evaluated** |
-| [`function-region-misaligned-with-latency-critical-data`](candidates/function-region-misaligned-with-latency-critical-data.ts) | vercel-optimize: function-region-misconfiguration-ttfb | **HOLD — not yet evaluated** |
-| [`high-volume-invalid-routes-invoke-server-functions`](candidates/high-volume-invalid-routes-invoke-server-functions.ts) | vercel-optimize: not-found-catchall-request-waste | **HOLD — not yet evaluated** |
-| [`independent-async-work-executed-sequentially`](candidates/independent-async-work-executed-sequentially.ts) | react-best-practices: async-parallel + server-parallel-fetching | **HOLD — not yet evaluated** |
-| [`interactive-controls-without-accessible-names`](candidates/interactive-controls-without-accessible-names.ts) | web-design-guidelines: references/command.md accessibility | **HOLD — not yet evaluated** |
-| [`interface-animation-ignores-reduced-motion`](candidates/interface-animation-ignores-reduced-motion.ts) | react-view-transitions: css-recipes + web-design-guidelines: command | **HOLD — not yet evaluated** |
-| [`keyboard-focus-indicator-removed-without-replacement`](candidates/keyboard-focus-indicator-removed-without-replacement.ts) | web-design-guidelines: references/command.md focus | **HOLD — not yet evaluated** |
-| [`large-above-fold-images-without-layout-reservation`](candidates/large-above-fold-images-without-layout-reservation.ts) | web-design-guidelines: references/command.md images | **HOLD — not yet evaluated** |
-| [`large-barrel-import-pulls-unneeded-modules`](candidates/large-barrel-import-pulls-unneeded-modules.ts) | react-best-practices: bundle-barrel-imports | **HOLD — not yet evaluated** |
-| [`layout-recalculation-on-every-animation-frame`](candidates/layout-recalculation-on-every-animation-frame.ts) | react-native-skills: animation-gpu-properties | **HOLD — not yet evaluated** |
-| [`middleware-intercepts-irrelevant-static-requests`](candidates/middleware-intercepts-irrelevant-static-requests.ts) | vercel-optimize: middleware-proxy-edge-cost | **HOLD — not yet evaluated** |
-| [`multiple-native-module-versions-in-one-app-bundle`](candidates/multiple-native-module-versions-in-one-app-bundle.ts) | react-native-skills: monorepo-single-dependency-versions + monorepo-native-deps-in-app | **HOLD — not yet evaluated** |
-| [`nested-component-definition-remounts-on-parent-update`](candidates/nested-component-definition-remounts-on-parent-update.ts) | react-best-practices: rerender-no-inline-components | **HOLD — not yet evaluated** |
-| [`nonboolean-falsy-expression-leaks-into-jsx`](candidates/nonboolean-falsy-expression-leaks-into-jsx.ts) | react-best-practices: rendering-conditional-render + react-native-skills: rendering-no-falsy-and | **HOLD — not yet evaluated** |
-| [`nonvirtualized-large-react-native-feed`](candidates/nonvirtualized-large-react-native-feed.ts) | react-native-skills: list-performance-virtualize | **HOLD — not yet evaluated** |
-| [`optional-heavy-ui-loaded-on-first-render`](candidates/optional-heavy-ui-loaded-on-first-render.ts) | react-best-practices: bundle-dynamic-imports + bundle-conditional | **HOLD — not yet evaluated** |
-| [`raw-text-rendered-outside-react-native-text`](candidates/raw-text-rendered-outside-react-native-text.ts) | react-native-skills: rendering-text-in-text-component | **HOLD — not yet evaluated** |
-| [`repeated-global-listeners-from-reusable-hooks`](candidates/repeated-global-listeners-from-reusable-hooks.ts) | react-best-practices: client-event-listeners | **HOLD — not yet evaluated** |
-| [`request-scoped-data-held-in-server-module-state`](candidates/request-scoped-data-held-in-server-module-state.ts) | react-best-practices: server-no-shared-module-state | **HOLD — not yet evaluated** |
-| [`server-action-mutation-without-object-authorization`](candidates/server-action-mutation-without-object-authorization.ts) | react-best-practices: server-auth-actions | **HOLD — not yet evaluated** |
-| [`shareable-ui-state-kept-only-in-local-memory`](candidates/shareable-ui-state-kept-only-in-local-memory.ts) | web-design-guidelines: references/command.md navigation | **HOLD — not yet evaluated** |
-| [`sibling-views-maintain-divergent-copies-of-shared-state`](candidates/sibling-views-maintain-divergent-copies-of-shared-state.ts) | composition-patterns: state-lift-state | **HOLD — not yet evaluated** |
-| [`unnecessary-dynamic-rendering-of-public-page`](candidates/unnecessary-dynamic-rendering-of-public-page.ts) | vercel-optimize: scanner-patterns force-dynamic/headers-in-page | **HOLD — not yet evaluated** |
-| [`unneeded-server-data-serialized-to-client`](candidates/unneeded-server-data-serialized-to-client.ts) | react-best-practices: server-serialization | **HOLD — not yet evaluated** |
-| [`unsaved-form-state-lost-on-navigation`](candidates/unsaved-form-state-lost-on-navigation.ts) | web-design-guidelines: references/command.md forms | **HOLD — not yet evaluated** |
-| [`unused-branch-blocked-by-eager-async-call`](candidates/unused-branch-blocked-by-eager-async-call.ts) | react-best-practices: async-defer-await | **HOLD — not yet evaluated** |
-| [`user-specific-response-served-through-shared-cache`](candidates/user-specific-response-served-through-shared-cache.ts) | vercel-optimize: cdn-cache-auth-safety | **HOLD — not yet evaluated** |
-| [`view-transition-update-not-triggered-as-transition`](candidates/view-transition-update-not-triggered-as-transition.ts) | react-view-transitions: SKILL.md + troubleshooting | **HOLD — not yet evaluated** |
-| [`volatile-render-values-amplify-cache-regeneration`](candidates/volatile-render-values-amplify-cache-regeneration.ts) | vercel-optimize: use-cache-date-stamp-isr-write-amplifier | **HOLD — not yet evaluated** |
+| [`boolean-prop-combinations-create-ambiguous-ui-modes`](candidates/boolean-prop-combinations-create-ambiguous-ui-modes.ts) | composition-patterns: architecture-avoid-boolean-props + patterns-explicit-variants | **PENDING — integration reviewer** |
+| [`browser-storage-data-without-schema-boundary`](candidates/browser-storage-data-without-schema-boundary.ts) | react-best-practices: client-localstorage-schema | **PENDING — integration reviewer** |
+| [`browser-storage-unavailability-crashes-ui`](candidates/browser-storage-unavailability-crashes-ui.ts) | react-best-practices: client-localstorage-schema, unavailable storage failure path | **PENDING — integration reviewer** |
+| [`clickable-nonsemantic-element-without-keyboard-operation`](candidates/clickable-nonsemantic-element-without-keyboard-operation.ts) | web-design-guidelines: references/command.md accessibility | **PENDING — integration reviewer** |
+| [`deployment-token-exposed-in-command-arguments`](candidates/deployment-token-exposed-in-command-arguments.ts) | vercel-cli-with-tokens: SKILL.md environment authentication | **PENDING — integration reviewer** |
+| [`derived-react-value-replicated-in-effect-state`](candidates/derived-react-value-replicated-in-effect-state.ts) | react-best-practices: rerender-derived-state-no-effect | **PENDING — integration reviewer** |
+| [`duplicate-view-transition-name-mounted-simultaneously`](candidates/duplicate-view-transition-name-mounted-simultaneously.ts) | react-view-transitions: SKILL.md + troubleshooting | **PENDING — integration reviewer** |
+| [`edge-route-imports-node-only-or-heavy-dependencies`](candidates/edge-route-imports-node-only-or-heavy-dependencies.ts) | vercel-optimize: scanner-patterns edge-heavy-import | **PENDING — integration reviewer** |
+| [`full-resolution-images-downloaded-for-small-list-cells`](candidates/full-resolution-images-downloaded-for-small-list-cells.ts) | react-native-skills: list-performance-images | **PENDING — integration reviewer** |
+| [`function-region-misaligned-with-latency-critical-data`](candidates/function-region-misaligned-with-latency-critical-data.ts) | vercel-optimize: function-region-misconfiguration-ttfb | **PENDING — integration reviewer** |
+| [`high-volume-invalid-routes-invoke-server-functions`](candidates/high-volume-invalid-routes-invoke-server-functions.ts) | vercel-optimize: not-found-catchall-request-waste | **PENDING — integration reviewer** |
+| [`independent-async-work-executed-sequentially`](candidates/independent-async-work-executed-sequentially.ts) | react-best-practices: async-parallel + server-parallel-fetching | **PENDING — integration reviewer** |
+| [`interactive-controls-without-accessible-names`](candidates/interactive-controls-without-accessible-names.ts) | web-design-guidelines: references/command.md accessibility | **PENDING — integration reviewer** |
+| [`interface-animation-ignores-reduced-motion`](candidates/interface-animation-ignores-reduced-motion.ts) | react-view-transitions: css-recipes + web-design-guidelines: command | **PENDING — integration reviewer** |
+| [`keyboard-focus-indicator-removed-without-replacement`](candidates/keyboard-focus-indicator-removed-without-replacement.ts) | web-design-guidelines: references/command.md focus | **PENDING — integration reviewer** |
+| [`keyboard-focus-obscured-by-sticky-ui`](candidates/keyboard-focus-obscured-by-sticky-ui.ts) | web-design-guidelines: references/command.md focused element occlusion | **PENDING — integration reviewer** |
+| [`large-above-fold-images-without-layout-reservation`](candidates/large-above-fold-images-without-layout-reservation.ts) | web-design-guidelines: references/command.md images | **PENDING — integration reviewer** |
+| [`large-barrel-import-pulls-unneeded-modules`](candidates/large-barrel-import-pulls-unneeded-modules.ts) | react-best-practices: bundle-barrel-imports | **PENDING — integration reviewer** |
+| [`layout-recalculation-on-every-animation-frame`](candidates/layout-recalculation-on-every-animation-frame.ts) | react-native-skills: animation-gpu-properties | **PENDING — integration reviewer** |
+| [`middleware-intercepts-irrelevant-static-requests`](candidates/middleware-intercepts-irrelevant-static-requests.ts) | vercel-optimize: middleware-proxy-edge-cost | **PENDING — integration reviewer** |
+| [`multiple-native-module-versions-in-one-app-bundle`](candidates/multiple-native-module-versions-in-one-app-bundle.ts) | react-native-skills: monorepo-single-dependency-versions + monorepo-native-deps-in-app | **PENDING — integration reviewer** |
+| [`native-dependency-missing-from-app-manifest`](candidates/native-dependency-missing-from-app-manifest.ts) | react-native-skills: monorepo-native-deps-in-app | **PENDING — integration reviewer** |
+| [`nested-component-definition-remounts-on-parent-update`](candidates/nested-component-definition-remounts-on-parent-update.ts) | react-best-practices: rerender-no-inline-components | **PENDING — integration reviewer** |
+| [`nonboolean-falsy-expression-leaks-into-jsx`](candidates/nonboolean-falsy-expression-leaks-into-jsx.ts) | react-best-practices: rendering-conditional-render + react-native-skills: rendering-no-falsy-and | **PENDING — integration reviewer** |
+| [`nonvirtualized-large-react-native-feed`](candidates/nonvirtualized-large-react-native-feed.ts) | react-native-skills: list-performance-virtualize | **PENDING — integration reviewer** |
+| [`optional-heavy-ui-loaded-on-first-render`](candidates/optional-heavy-ui-loaded-on-first-render.ts) | react-best-practices: bundle-dynamic-imports + bundle-conditional | **PENDING — integration reviewer** |
+| [`raw-text-rendered-outside-react-native-text`](candidates/raw-text-rendered-outside-react-native-text.ts) | react-native-skills: rendering-text-in-text-component | **PENDING — integration reviewer** |
+| [`repeated-global-listeners-from-reusable-hooks`](candidates/repeated-global-listeners-from-reusable-hooks.ts) | react-best-practices: client-event-listeners | **PENDING — integration reviewer** |
+| [`request-scoped-data-held-in-server-module-state`](candidates/request-scoped-data-held-in-server-module-state.ts) | react-best-practices: server-no-shared-module-state | **PENDING — integration reviewer** |
+| [`sensitive-browser-storage-retains-unneeded-user-data`](candidates/sensitive-browser-storage-retains-unneeded-user-data.ts) | react-best-practices: client-localstorage-schema, excessive retention | **PENDING — integration reviewer** |
+| [`server-action-mutation-without-object-authorization`](candidates/server-action-mutation-without-object-authorization.ts) | react-best-practices: server-auth-actions | **PENDING — integration reviewer** |
+| [`shareable-ui-state-kept-only-in-local-memory`](candidates/shareable-ui-state-kept-only-in-local-memory.ts) | web-design-guidelines: references/command.md navigation | **PENDING — integration reviewer** |
+| [`sibling-views-maintain-divergent-copies-of-shared-state`](candidates/sibling-views-maintain-divergent-copies-of-shared-state.ts) | composition-patterns: state-lift-state | **PENDING — integration reviewer** |
+| [`unnecessary-dynamic-rendering-of-public-page`](candidates/unnecessary-dynamic-rendering-of-public-page.ts) | vercel-optimize: scanner-patterns force-dynamic/headers-in-page | **PENDING — integration reviewer** |
+| [`unneeded-server-data-serialized-to-client`](candidates/unneeded-server-data-serialized-to-client.ts) | react-best-practices: server-serialization | **PENDING — integration reviewer** |
+| [`unsaved-form-state-lost-on-navigation`](candidates/unsaved-form-state-lost-on-navigation.ts) | web-design-guidelines: references/command.md forms | **PENDING — integration reviewer** |
+| [`unused-branch-blocked-by-eager-async-call`](candidates/unused-branch-blocked-by-eager-async-call.ts) | react-best-practices: async-defer-await | **PENDING — integration reviewer** |
+| [`user-specific-response-served-through-shared-cache`](candidates/user-specific-response-served-through-shared-cache.ts) | vercel-optimize: cdn-cache-auth-safety | **PENDING — integration reviewer** |
+| [`view-transition-update-not-triggered-as-transition`](candidates/view-transition-update-not-triggered-as-transition.ts) | react-view-transitions: SKILL.md + troubleshooting | **PENDING — integration reviewer** |
+| [`volatile-render-values-amplify-cache-regeneration`](candidates/volatile-render-values-amplify-cache-regeneration.ts) | vercel-optimize: use-cache-date-stamp-isr-write-amplifier | **PENDING — integration reviewer** |
+
+## Source-scoped self-review corrections
+
+The first draft passed only a structural check; its editorial acceptance was not established. Re-reading the canonical writing-signal skill exposed mixed failure mechanisms and incorrect technology narrowing. The storage proposal was limited to stale-schema reads and separate candidates now cover storage unavailability and unnecessary sensitive retention. Focus indicator suppression and focus occlusion now have distinct tests. Native module version conflicts and missing app-level autolinking dependencies are independently inspectable. General JavaScript/browser problems were decoupled from unsupported React/Next.js-only facets. These revisions do **not** pre-approve any candidate as novel.
 
 ## Internal overlap evaluation
 
@@ -57,7 +65,7 @@ Each TypeScript file carries the exact pinned `provenance.sourcePaths`, mandator
 
 ## Omissions and caveats
 
-Deployment mechanics and writing-style advice are not automatically problems. Pure micro-optimization tips, aesthetic layout preferences and unmeasured cost-saving suggestions were omitted. Vercel Optimize requires metric-backed conclusions, so its candidates explicitly instruct investigators to prove load, affected traffic, framework version and impact; none represents a known defect in Iron Bro itself. The React Native source advocates virtualization even for short lists, but the candidate requires a genuinely large/measured workload to avoid a blanket false positive. Version-sensitive React ViewTransition claims require checking the installed framework and testing runtime behavior. Inherit no upstream empirical performance percentages as universal guarantees.
+Deployment mechanics and writing-style advice are not automatically problems. Pure micro-optimization tips, aesthetic layout preferences and unmeasured cost-saving suggestions were omitted. Vercel Optimize requires metric-backed conclusions, so its candidates explicitly instruct investigators to prove load, affected traffic, framework version and impact; none represents a known defect in Iron Bro itself. The storage/versioning, storage-unavailability and sensitive-retention candidates have different detection and remediation paths. Likewise, focus styling and focus occlusion, as well as native module version conflicts and absent app dependencies, should remain separate unless a canonical published signal subsumes them. The React Native source advocates virtualization even for short lists, but the candidate requires a genuinely large/measured workload to avoid a blanket false positive. Version-sensitive React ViewTransition claims require checking the installed framework and testing runtime behavior. Inherit no upstream empirical performance percentages as universal guarantees.
 
 ## Acceptance checklist applied to each proposed record
 
@@ -71,6 +79,6 @@ Deployment mechanics and writing-style advice are not automatically problems. Pu
 ## Verification
 
 - Checked source tree against pinned SHA: **445 blobs, 9 SKILL.md entrypoints, 114 rules**; source includes 3 compiled rule documents and selectively examined 40 individual supporting files.
-- Per-file generated record audit: **36/36** unique slugs match filenames and pinned provenance; all required textual fields are nonempty, no publication slugs are guessed, no candidate has reporter attribution. Public bibliography has **7** unique canonical URLs; all link directly to pinned SKILL.md paths from that tree.
+- Per-file generated record audit: **40/40** unique slugs match filenames and pinned provenance; all required textual fields are nonempty, no publication slugs are guessed, no candidate has reporter attribution. Public bibliography has **7** unique canonical URLs; all link directly to pinned SKILL.md paths from that tree.
 - Repo-local TypeScript command: `npm run catalog:check-types` (not run: no network-accessible repository checkout or installed workspace dependencies in this execution environment). For the source-local structural checks, run `node 'new skills/vercel/validate.mjs'` after checkout. **Do not interpret this as a TypeScript pass.**
 - No published signal files, migrations, global registries, other source folders or database were changed. Cross-source deduplication is **unperformed** and belongs to the owner of this integration PR.

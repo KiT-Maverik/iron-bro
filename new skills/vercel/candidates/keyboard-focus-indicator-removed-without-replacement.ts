@@ -4,7 +4,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   "slug": "keyboard-focus-indicator-removed-without-replacement",
   "name": "Keyboard Focus Indicator Removed Without Replacement",
-  "summary": "Interactive elements disable browser focus outlines without providing a sufficiently visible replacement, or overlays obscure focused controls.",
+  "summary": "A keyboard-operable control suppresses the browser's focus indication without an equivalent visible state, making keyboard navigation difficult to follow.",
   "source": "ai",
   "category": "ALY",
   "areas": [
@@ -19,11 +19,11 @@ const candidate = {
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "CSS outline:none or equivalent resets erase the focus location for keyboard users, particularly in dense toolbars, menus and dark themes. Sticky chrome can further hide a focused element.",
-  "consequences": "Keyboard users may lose their place and activate unintended controls, harming task completion and accessibility.",
-  "detection": "Tab through representative flows with keyboard only, including dialogs, overflow menus and sticky regions. Inspect CSS focus-visible rules and contrast/occlusion under supported themes.",
-  "remediation": "Add a visible focus-visible treatment with sufficient contrast and ensure focused elements scroll into unobscured view; keep pointer focus behavior deliberate. Re-test keyboard traversal and high-contrast themes.",
-  "exceptions": "A native control retains a usable focus indication, or a custom component shows an equivalent visible focus treatment on every keyboard-focus path.",
+  "problem": "CSS resets such as outline: none, invisible custom rings, or focus styles that only appear on pointer hover remove the visual cue that identifies the currently focused control. This problem concerns focus visibility itself, not whether a sticky overlay physically obscures a correctly styled control.",
+  "consequences": "Keyboard users may lose track of which action will run when they press Enter or Space, especially in dense dialogs and toolbars. The interaction can become practically inaccessible even though Tab still moves focus.",
+  "detection": "Inspect the computed :focus-visible styles for links, buttons, inputs and custom focusable widgets, including normal, high-contrast and dark themes. Navigate with Tab and Shift+Tab without a mouse; check that each focused element has a perceivable indicator and that app styles do not override it. Distinguish a suppressed default outline from an intentional, equally visible custom ring.",
+  "remediation": "Remove blanket focus suppression or implement a sufficiently contrasting :focus-visible outline, border, underline or equivalent that survives theme changes. Verify keyboard focus through all interactive states and browser zoom settings; do not replace keyboard focus styling with hover styling.",
+  "exceptions": "The native focus indication remains visible, or a custom focus treatment is demonstrably perceivable under supported themes and input methods.",
   "supportingPublications": [
     "vercel-agent-skill-web-design-guidelines"
   ],

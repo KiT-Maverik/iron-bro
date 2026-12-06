@@ -4,7 +4,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   "slug": "nonboolean-falsy-expression-leaks-into-jsx",
   "name": "Nonboolean Falsy Expression Leaks Into JSX",
-  "summary": "Using a number or string directly as the left operand of JSX && can render 0 or an empty text node instead of rendering nothing, with harsher failures in React Native containers.",
+  "summary": "A JSX && condition evaluates to a renderable falsy value such as zero rather than a boolean, producing unintended output in React or a raw-text render failure in React Native.",
   "source": "ai",
   "category": "CRS",
   "areas": [
@@ -20,15 +20,13 @@ const candidate = {
     "react",
     "react-native"
   ],
-  "runtimes": [
-    "browser"
-  ],
+  "runtimes": [],
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "JavaScript && returns its falsy operand, not a boolean. React can render zero as visible text, while React Native may reject a raw string outside Text. Common count and name conditionals therefore behave differently from an intended condition-only expression.",
+  "problem": "The JavaScript && operator returns its left operand when falsy. A numeric count of 0 can reach React's renderer as text rather than suppressing the child. In React Native, an unwrapped text value reaching a View-like host may also violate its text-hosting contract; the precise behavior depends on value, renderer and surrounding host.",
   "consequences": "Web users can see stray zeroes; React Native screens can throw render-time exceptions on empty values in disallowed containers.",
-  "detection": "Find JSX logical-AND expressions where the left expression can be numeric or a string. Test zero, NaN and empty string inputs in the actual renderer and inspect whether content or exceptions appear.",
+  "detection": "Inspect JSX {expression && <Element/>} patterns where expression is typed or inferred as number, string or another nonboolean. Exercise zero, empty string and NaN with the actual web/native renderer. Verify whether the value is rendered, ignored or throws, and rule out deliberately displayed zero values and conditions that are already coerced to boolean.",
   "remediation": "Use an explicit boolean predicate (count > 0, Boolean(name)) or a ternary returning null; add boundary-value regression tests. Keep zero visible when it is intended content.",
   "exceptions": "The operand is statically boolean or deliberately renders a numeric/string fallback; && with a boolean condition is valid.",
   "supportingPublications": [

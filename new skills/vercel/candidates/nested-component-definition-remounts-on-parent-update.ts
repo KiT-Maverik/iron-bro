@@ -29,7 +29,7 @@ const candidate = {
   "consequences": "Input focus, child-local state, scroll position or running animations can reset on unrelated parent updates; effects run cleanup/setup unnecessarily.",
   "detection": "Inspect JSX component types declared inside rendering functions or hooks. Trigger an unrelated parent state update and observe child mounts, focus and local state; distinguish components from functions merely invoked to return elements.",
   "remediation": "Move stable component declarations to module scope and pass required props, or render plain JSX directly when no component identity is intended. Confirm state/focus survives parent updates.",
-  "exceptions": "An intentionally remounted subtree with a documented reset key or a local function invoked as a normal render helper is not the same defect.",
+  "exceptions": "A local function invoked as a plain render helper (not mounted as a JSX component type) does not create this remount mechanism. If a reset is intentional, use a stable child component with an explicit changing key rather than relying on accidental nested definitions.",
   "supportingPublications": [
     "vercel-agent-skill-react-best-practices"
   ],

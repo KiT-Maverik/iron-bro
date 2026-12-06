@@ -4,7 +4,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   "slug": "unused-branch-blocked-by-eager-async-call",
   "name": "Unused Branch Blocked by Eager Async Call",
-  "summary": "A route pays for an expensive asynchronous operation even when an early-return branch never needs its result.",
+  "summary": "A reachable early-return path performs a remote call whose result and side effects are unnecessary for that branch, delaying the response and consuming capacity.",
   "source": "ai",
   "category": "PRF",
   "areas": [
@@ -16,17 +16,15 @@ const candidate = {
     "typescript",
     "javascript"
   ],
-  "frameworks": [
-    "nextjs"
-  ],
+  "frameworks": [],
   "runtimes": [],
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
   "problem": "I/O runs before a cheap condition or validation branch that can exit without that data. On common skipped, cached, denied, or missing-resource branches, the call adds latency and uses capacity for no business effect.",
   "consequences": "Short-circuit requests become unnecessarily slow and generate extra network, database, or vendor API work. Moving a security-relevant check incorrectly can introduce an authorization gap.",
-  "detection": "Inspect awaits before returns and branch guards; prove the awaited result is unused on a reachable branch. Capture expected branch frequency and I/O cost, and verify that the call has no required side effects.",
-  "remediation": "Evaluate cheap, safe guards first, then start the required I/O only in branches that consume it. Retain authentication, logging and other mandatory side effects in their intended order; compare branch response and invocation counts.",
+  "detection": "In routes or async handlers, trace the control-flow graph from each early return backwards through preceding awaits. Identify the returned branch, then prove the awaited result is unused and the call is not required for audit logging, policy decisions or side effects. Reproduce representative skip/missing-input cases while recording whether the remote call executes.",
+  "remediation": "Evaluate safe synchronous guards before starting branch-specific I/O and defer the call to the branch that consumes it. Maintain required authentication checks, required side effects and consistent error codes. Verify with a spy/instrumentation that skipped requests no longer call the remote dependency and successful paths behave identically.",
   "exceptions": "The operation enforces access policy, performs an intentional side effect, warms an explicitly desired shared cache, or is needed for all reachable paths.",
   "supportingPublications": [
     "vercel-agent-skill-react-best-practices"

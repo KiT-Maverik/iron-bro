@@ -66,7 +66,7 @@ for (const file of entries) {
     'bad evidence paths: ' + slug);
   for (const key of ['id','index','reporterUserId','createdAt','updatedAt']) check(!(key in signal), 'DB field ' + key + ' in ' + slug);
 }
-check(slugs.size === 36, 'expected 36 candidates, found ' + slugs.size);
+check(slugs.size === 40, 'expected 40 candidates, found ' + slugs.size);
 check(publicationSlugs.size === 7, 'expected 7 source publications, found ' + publicationSlugs.size);
 const index = readFileSync(join(root, 'candidates/index.ts'), 'utf8');
 for (const slug of slugs) check(index.includes("'./" + slug + ".js'"), 'missing index import: ' + slug);

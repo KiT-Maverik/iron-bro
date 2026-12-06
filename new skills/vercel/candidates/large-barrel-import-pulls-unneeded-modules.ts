@@ -4,7 +4,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   "slug": "large-barrel-import-pulls-unneeded-modules",
   "name": "Large Barrel Import Pulls Unneeded Modules",
-  "summary": "A broad package entry point forces bundling, development transformation, or runtime module initialization for many exports the application never uses.",
+  "summary": "A package-level re-export import causes measurable excess compilation, bundle inclusion or server module initialization beyond the symbols a code path actually uses.",
   "source": "ai",
   "category": "PRF",
   "areas": [
@@ -16,20 +16,15 @@ const candidate = {
     "typescript",
     "javascript"
   ],
-  "frameworks": [
-    "react",
-    "nextjs"
-  ],
-  "runtimes": [
-    "browser"
-  ],
+  "frameworks": [],
+  "runtimes": [],
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "Some icon/component utility barrels re-export large module graphs or are externalized in ways that prevent effective tree shaking. A small named import can then trigger disproportionate compiler work or cold-start imports.",
+  "problem": "A package barrel can re-export thousands of modules or cause side-effectful imports. Depending on bundler configuration, tree-shaking, package optimization and externalization, importing a few symbols may nevertheless traverse or initialize much of the graph. A barrel's existence alone is not proof of a performance defect.",
   "consequences": "Builds, hot reloads or cold starts may slow; shipped JavaScript can grow where tree shaking fails. Deep imports made without checking package exports can instead break type declarations or upgrades.",
-  "detection": "Identify suspicious package-level imports on measured slow build or startup paths; inspect bundle analyzer, module trace, and bundler's actual tree-shaking/package-optimization behavior. Demonstrate unnecessary modules rather than flagging every index import.",
-  "remediation": "Use supported package-import optimization, tree-shakable entry points, or documented typed subpath exports; compare dependency graphs, bundle size and build or cold-start timing after changes.",
+  "detection": "Inspect import traces, production bundle analyzer output and actual startup/build timings for a measured slow entry point. Check whether the bundler already transforms named imports or eliminates unused exports, and whether a proposed deep path is an officially supported typed export. Provide a before/after module count or byte/latency delta.",
+  "remediation": "Prefer officially supported tree-shakeable entrypoints, bundle/package import optimization or documented subpath imports with working type declarations. Avoid private deep imports or broad refactors for imperceptible gains. Confirm production behavior, type checking, bundle graph and build/cold-start timing.",
   "exceptions": "A barrel is small, side-effect-free, effectively tree-shaken or intentionally part of a public API; unsupported private deep paths are not a safe fix.",
   "supportingPublications": [
     "vercel-agent-skill-react-best-practices"
