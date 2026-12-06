@@ -9,6 +9,7 @@ import { isSignalSetSlug } from './signal-sets/index.js';
 import { publicationSeeds } from './publications/index.js';
 
 import { loadReviewedCatalog } from './loadReviewedCatalog.js';
+import { normalizeTrustedSignalSeed } from './importCatalog.js';
 import { newPublicationSeeds } from './publications/new-publications.js';
 import { newSignalSeeds } from './new-signals/index.js';
 
@@ -111,7 +112,7 @@ async function run(): Promise<void> {
                 signalSetSlugs: unknown;
             }>,
         ]);
-        const signal = SignalAuthoring_Schema.parse(module.default);
+        const signal = SignalAuthoring_Schema.parse(normalizeTrustedSignalSeed(module.default));
         assert.ok(Array.isArray(module.signalSetSlugs), `${path}: signalSetSlugs export must be an array`);
         const sets = module.signalSetSlugs as string[];
         assert.equal(new Set(sets).size, sets.length, `${path}: duplicate Signal Set memberships`);
@@ -150,8 +151,8 @@ async function run(): Promise<void> {
             }
             withCreatorNotes++;
         }
-        for (const key of ['problem', 'consequences', 'detection', 'remediation', 'exceptions'] as const) {
-            const original = annotations[key];
+        for (const key of ['problem', 'consequences', 'detection', 'recommendation', 'exceptions'] as const) {
+            const original = annotations[key === 'recommendation' ? 'remediation' : key];
             const published = signal[key];
             assert.ok(published && published.length >= 24, `${path}: insufficient ${key}`);
             if (original && original.length > 100) {
