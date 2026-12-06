@@ -23,11 +23,24 @@
     "notes": "No separate license files in pinned tree; independent editorial interpretation, no upstream source copies."
   },
   "validation": {
-    "localStaticCheck": "PASS: fetched 15 TS candidate files, index and 11 publication records from PR head; structurally parsed candidate/provenance/publication records; checked required fields, enums, facets, slug formats, uniqueness, provenance, citation resolution, and import path registrations; zero violations (2026-12-06). Not a compiler or Zod schema pass.",
+    "localStaticCheck": "PASS on 2026-12-06 at commit 44014135507eae35cd0b9d33ec8d645909b5ee48: fetched all 15 candidate TS objects plus 11 publication records and checked required fields, slug and filename identity, categories/areas, seven array fields, provenance paths against all 236 entries in the pinned source tree, publications resolve and refer to pinned original SKILL.md files, no duplicate slugs/URLs, ESM registry imports, no DB-owned fields. Zero violations. This is NOT an actual TypeScript compiler or Zod schema pass.",
     "typescript": "not-run-no-local-repository-checkout",
     "runtimeSchema": "not-run-no-local-repository-checkout",
     "tests": "not-run-no-local-repository-checkout",
-    "ci": "no check runs observed at commit 114a9e08c81c7a0f4775fb842bc6be65d12530ea (2026-12-06)"
+    "ci": "pending: no check runs were observed for prior head; verify again for the final head"
   },
-  "notes": "Draft candidate staging only. No code quality findings have been accepted or cross-source deduplicated."
+  "notes": "Draft candidate staging only. No code quality findings have been accepted or cross-source deduplicated.",
+  "editorialSelfAudit": {
+    "date": "2026-12-06",
+    "status": "author-review-complete-awaiting-independent-integration-review",
+    "revisions": [
+      "Separated handoff interface contract from plan acceptance-criteria problem",
+      "Removed irrelevant agent-workflows area from mocking signal",
+      "Changed broadly applicable root-cause signal areas to exclusive cross-cutting",
+      "Clarified bounded condition polling as false positive in timing signal",
+      "Added pinned reference evidence pointers for all 15 candidates in REVIEW.md"
+    ],
+    "independentAgentEvaluation": "not-run",
+    "crossSourceDeduplication": "not-started"
+  }
 }
