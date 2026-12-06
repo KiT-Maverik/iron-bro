@@ -5,7 +5,7 @@ description: Inspect external articles, books, standards, and GitHub repositorie
 
 # Processing External Sources
 
-This skill governs **source intake and traceability**, not the quality of a signal or a database migration by itself.
+This skill governs **source intake and traceability**, not the quality of a signal or a database migration by itself. After merged PR #179, the canonical candidate field is **`recommendations:` (plural)**, never the historical `remediation:`. Verify the current `PublishedSignalSeed` contract; the temporary trusted historical importer is the only source-seed exception.
 
 - For what a signal must contain: `../signal-requirements/SKILL.md`.
 - For writing, editing, merging/deduplicating, deleting and publishing signals: `../working-with-signals/SKILL.md`.

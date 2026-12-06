@@ -5,17 +5,27 @@
 - Integration parent: `feat/matt-pocock-skill-candidates` (Draft PR #160). **All source PRs target this branch**, not `develop` or `master`.
 - Each source PR has exactly one independently owned branch, based on the parent's common skill-writing commit, and edits **only** `new skills/<source-key>/`. No agent rebases, force-pushes to or merges into the parent without the integration review.
 - External source intake and complete publication metadata follow `studio/skills/processing-external-sources/SKILL.md`. The canonical content standard is `studio/skills/signal-requirements/SKILL.md`; operations follow `studio/skills/working-with-signals/SKILL.md`. The existing `studio/skills/writing-signal/SKILL.md` is a compatibility entrypoint for all 16 assigned source PRs. In a source PR, use `new skills/REVIEW-QUEUE.json` to obtain the upstream pinned SHA. If the snapshot becomes unreachable, document the new SHA and why; do not silently follow moving HEAD.
-- Agents can run in parallel, but **deduplication and merges are intentionally sequential in this chat**. Source-specific folders prevent write conflicts. The source inventory is not evidence a source was fully reviewed until the agent completes its PR.
+- Agents can run in parallel, but **deduplication and merges are sequential across chats and sessions**. Every reviewer reads the latest integration-parent HEAD immediately before deduplicating and merging. Source-specific folders prevent write conflicts. The source inventory is not evidence a source was fully reviewed until the agent completes its PR.
 
 ## Agent task: when told "do <PR-number>"
 
 1. Read the PR description, root `writing-signal` entrypoint and the canonical `signal-requirements` and `working-with-signals` skills (fetch read-only from the latest parent branch when absent on the older child commit); checkout **the existing PR head branch**.
 2. Read `studio/skills/processing-external-sources/SKILL.md`; fetch the exact upstream repo at pinned commit and record default branch HEAD **at completion** separately from the analyzed snapshot; inventory `SKILL.md`, relevant linked instructions and individual file licenses. Review content, not just names and README.
 3. Derive distinct, source-grounded engineering problem hypotheses without targeting a number or prejudging their eventual statistical usefulness. Skip generic how-to and product UI usage. Some sources legitimately yield zero.
-4. Create one `PublishedSignalSeed`-typed .ts candidate per problem plus independently typed `PublicationSeed` records with pinned skill URLs; write `remediation` as contextual **recommendations**, not a repair-agent implementation prompt; put all work inside the assigned `new skills/<source-key>/`.
+4. Create one `PublishedSignalSeed`-typed .ts candidate per problem plus independently typed `PublicationSeed` records with pinned skill URLs. After merged PR #179, write **`recommendations:`** (plural), not `remediation:`, as contextual options and tradeoffs rather than a repair-agent implementation prompt. Rename older candidate keys without gratuitously rewriting content; keep extraction work inside the assigned `new skills/<source-key>/`.
 5. Write source-scoped provenance, complete coverage notes, per-candidate evidence, internal overlap and exclusions. Verify official/employee affiliation; for company-affiliated sources create **source-local candidate-to-company-set membership proposals** using canonical `company-*` slugs when they exist. For recognized influential authors propose unregistered **Legends** sets with justification. Run appropriate static/schema checks and report exact commands/results.
 6. No full-copy third-party source trees in mergeable diff; don't add vendor source text verbatim. No DB writes, no migrations or live set registrations.
 7. Commit and push to this PR **without creating another PR, without marking ready and without merging**. Summarize counts and remaining concerns in this PR.
+
+## Explicit sequential post-extraction reviewer task
+
+A **new chat** may receive one existing source PR number and explicit authorization to complete **editorial review, corrections, semantic deduplication and merge**. In that task, the agent serves as the integration reviewer for that child PR, superseding only the extraction-stage rule forbidding source-agent merges. This never authorizes production database mutations, premature global registrations, or merging integration parent #160 to `develop`.
+
+The reviewer must inspect the selected PR's actual head, original pinned source snapshot, complete candidate set and source-local provenance, then independently read the **latest** integration parent HEAD and all canonical skills. PR #179 has already merged: the canonical authoring key is `recommendations:` (plural); rename any old candidate `remediation:` property before validating and merging.
+
+For **every** candidate, record an explicit decision `NEW`, `DUPLICATE`, `ENRICH`, `REJECT` or `HOLD`, including matching canonical signal slug and evidence where applicable. Use indexed/targeted search then inspect plausible matches; compare actual engineering failure mechanisms, not just names. `DUPLICATE`/`ENRICH` must preserve canonical signal identity while recording and, where authorized, applying the supporting-publication and company/Legends associations. If a canonical record is DB-only and no authorized safe write tool exists, record the exact pending update as a blocker; do not falsely claim a source is attached. Keep source-local staging free of duplicates slated for new imports.
+
+Only after issues are addressed, verify the current branch diff, check for upstream source copies, reconcile citations/sets, run the applicable CI/types/tests, and merge **this child PR** into the current integration parent if safe. Do not rewrite parent history, force merges past failing gates, or perform production DB imports. Report what was actually applied vs staged.
 
 ## Integration reviewer workflow (owner of merges)
 
@@ -26,7 +36,7 @@
 5. For each candidate assign one decision, recording mapping in a review table/file **within the source PR**:
    - `NEW`: distinct actionable problem; accept this candidate after validation.
    - `DUPLICATE`: existing signal already expresses it; do **not** create a second signal. Attach new skill as `supportingPublications` on the canonical signal at a later permitted integration/import step. If the source adds no substantive insight, the link alone is sufficient.
-   - `ENRICH`: a duplicate contains genuinely new detection, applicable contexts, risks, exceptions or remediation; improve the **canonical** signal while retaining its identity, then add its publication.
+   - `ENRICH`: a duplicate contains genuinely new detection, applicable contexts, risks, exceptions or recommendations; improve the **canonical** signal while retaining its identity, then add its publication.
    - `REJECT`: no identifiable problem, unsupported source claim, incoherent or uninvestigable text; not an unsupported prediction of low statistical value.
    - `HOLD`: uncertainty requires explicit owner decision; don't silently merge it.
 6. Review and reconcile source-origin **company and Legends memberships**. For any DUPLICATE/ENRICH outcome, associate the **existing canonical signal** with the newly cited publication and justified organization/Legends set (no duplicate signal row). Reuse existing canonical company set slugs. Only after approval create new company/Legend sets with proper type assignment and registry/importer changes; never invent UUIDs.

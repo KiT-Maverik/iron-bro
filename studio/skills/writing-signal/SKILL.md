@@ -14,7 +14,7 @@ description: Source-extraction compatibility entrypoint for creating and reviewi
 This existing entrypoint is preserved because active source-extraction child PRs #162–#177 reference it. **Do not use earlier copies of this file as an alternative content standard.** The canonical requirements take precedence when earlier wording conflicts. In particular:
 
 - A signal is a **self-contained hypothesis investigation instruction**, not an assertion that a problem is present, a severity verdict, a user-facing finding template or a repair-agent prompt.
-- The DB/API field is still named `remediation`; write **recommendations and tradeoffs**, not concrete implementation steps or a mandatory rewrite. Renaming the field requires a separate schema and compatibility migration.
+- PR #179 is merged: the canonical DB/API/MCP field is **`recommendations` (plural)**, replacing `remediation`. All new or revised candidates MUST use `recommendations:`. Rename old `remediation:` keys before integrating the source PR without needlessly rewriting their substantive text. Historical catalog seeds are handled by the trusted importer bridge. Write contextual recommendations and tradeoffs, never a prescriptive implementation plan.
 - A candidate is not rejected merely because an author thinks it has little "meaningful review value". Observed usefulness is assessed by feedback/statistics after real reviews.
 - Deduplication does **not** belong in the signal requirements. Source agents check only duplicates in their own extraction; integration reviewers own cross-source and existing-catalog dedup.
 - Preserve independent expression: original source's idea may be discussed, but avoid verbatim quotations by default and never copy/translate/closely paraphrase long passages. Keep pinned source links and book chapter provenance when available.
@@ -29,4 +29,4 @@ This existing entrypoint is preserved because active source-extraction child PRs
 5. Review every candidate for content completeness, source fidelity, independent language and valid typing. Run available checks; do not claim unexecuted checks passed.
 6. Stage only inside the assigned source folder, preserving current per-PR isolation; **no catalog import, DB writes, merge, or cross-source deduplication**. Hand off to the integration reviewer.
 
-If the agent's branch predates the two canonical skills, fetch them from the current `feat/matt-pocock-skill-candidates` integration branch **read-only**. Do not merge or reset the parent into an active child branch without explicit coordination.
+If the agent's branch predates the canonical skills or PR #179, fetch their latest versions and the `recommendations` schema from the current `feat/matt-pocock-skill-candidates` integration branch **read-only**. Do not merge or reset the parent into an active child branch without explicit coordination.

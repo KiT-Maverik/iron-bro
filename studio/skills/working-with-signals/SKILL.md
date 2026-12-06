@@ -9,12 +9,12 @@ This is the **operational** skill. The single normative content standard is `../
 
 **External-source intake, typed publications and repository HEAD snapshots:** use `../processing-external-sources/SKILL.md`.
 
-**A signal is an investigation hypothesis, not a confirmed finding or a repair-plan prompt.** The current schema field `remediation` contains **recommendations**, not a prescription to alter the target codebase. Separate catalog editing from running reviews on users' projects and from executing fixes.
+**A signal is an investigation hypothesis, not a confirmed finding or a repair-plan prompt.** The current schema field `recommendations` (plural, renamed from `remediation` in PR #179) contains **contextual recommendations**, not a prescription to alter the target codebase. Separate catalog editing from running reviews on users' projects and from executing fixes.
 
 ## Locate and validate the current contract
 
-1. Read current `db-migrations/types.ts` (`PublishedSignalSeed`), `shared/db/src/schemas/signalAuthoring.schema.ts` (`SignalAuthoring_Schema`), `shared/db/src/schemas/publication.schema.ts` (`PublicationSeed_Schema`), `shared/db/src/constants/signal.constraints.ts`, and the trusted importer API before authoring. Paths and contracts can change; never guess generated IDs or promise an untested import.
-2. Build draft candidates as one default-exported TypeScript `PublishedSignalSeed` per independent problem with proper ESM imports; `supportingPublications` contains publication slugs, **not full URL objects**.
+1. All newly authored or edited signal fields must use `recommendations:` (plural). Rename older draft `remediation:` keys during review; only the trusted importer may normalize unchanged historical catalog seeds. Read current `db-migrations/types.ts` (`PublishedSignalSeed`), `shared/db/src/schemas/signalAuthoring.schema.ts` (`SignalAuthoring_Schema`), `shared/db/src/schemas/publication.schema.ts` (`PublicationSeed_Schema`), `shared/db/src/constants/signal.constraints.ts`, and the trusted importer API before authoring. Paths and contracts can change; never guess generated IDs or promise an untested import.
+2. Build draft candidates using `recommendations:` as one default-exported TypeScript `PublishedSignalSeed` per independent problem with proper ESM imports; `supportingPublications` contains publication slugs, **not full URL objects**.
 3. Create/reuse separately typed `PublicationSeed` records for each genuine cited source. Preserve durable source URL, original repository and pinned SHA (or verified book/chapter provenance).
 4. Evaluate editorial compliance against `../signal-requirements/SKILL.md`, then run available type/schema checks. State what actually ran; passing TS alone does not prove semantic quality.
 5. Do not register draft candidates as published or execute DB migrations/imports without the owner-authorized import step.
