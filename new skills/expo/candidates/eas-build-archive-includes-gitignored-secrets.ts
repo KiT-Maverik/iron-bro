@@ -3,8 +3,8 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 /** Independent candidate — awaiting editorial review; never auto-import. */
 const candidate = {
   "slug": "eas-build-archive-includes-gitignored-secrets",
-  "name": "EAS Build Archive Includes Gitignored Secrets",
-  "summary": "An EAS upload archive contains local credentials despite their absence from Git because its exclusion rules differ from the Git ignore rules.",
+  "name": "Private Credential Files Included in Build or CI Upload Artifacts",
+  "summary": "A build, CI job or remote packaging step inadvertently uploads reusable credential files through an overly broad archive or artifact manifest.",
   "source": "ai",
   "category": "SEC",
   "areas": [
@@ -17,18 +17,20 @@ const candidate = {
   "runtimes": [],
   "ecosystems": [],
   "tools": [
-    "eas-cli"
+    "eas-cli",
+    "github-actions"
   ],
   "agentEnvironments": [],
-  "problem": "Before a remote EAS Build, the CLI packages project files for upload. A custom .easignore may supersede .gitignore; a key excluded from Git can therefore be present in the transmitted archive. Risk exists only when sensitive files are actually in the build context and not excluded.",
-  "consequences": "Signing keys, service-account JSON, production environment files or simulator access tokens may leave the local trust boundary and become accessible to build workers or artifact readers beyond the intended secret-management workflow.",
-  "detection": "Inspect app root, .gitignore, .easignore, EAS configuration and local secret-file locations without printing secret values. Check whether a custom .easignore exists and whether each sensitive path is excluded from the actual upload file list. Confirm that a secret is part of the archive before reporting; a name-only grep does not prove exposure.",
-  "exceptions": "Local-only builds with no EAS upload are outside scope. Non-sensitive example configuration, public client identifiers and files already excluded from the actual archive are not findings.",
+  "problem": "Sensitive keys, signing certificates, service-account JSON or generated token files can reside in a build workspace while an archive command, upload-artifact step or EAS Build upload includes more files than intended. In Expo, custom .easignore may differ from Git ignore rules; in GitHub Actions, a runtime-created credential can be swept into a later upload-artifact path or cache despite being masked in logs. The defect requires the actual private file to be included in an upload outside the intended secret-management boundary.",
+  "consequences": "Recipients or operators with access to build workers, uploaded artifacts, caches or retained archives may recover and reuse credentials beyond the job's life. Removing the file from a subsequent archive does not revoke earlier leaked secrets.",
+  "detection": "Trace sensitive file creation, storage, archive and upload steps in the actual pipeline. Expand .easignore/.gitignore exclusions, artifact upload path globs, symlinks, caches, cleanup ordering and downstream download rights. Verify with inert sentinel secrets that the actual uploaded contents include the private file; name-only matches and broad globs alone are insufficient. Identify credential scope and retention.",
+  "exceptions": "Inert fixtures, public certificates and deliberately distributed non-sensitive files are not credential leaks. A path excluded by actual uploader semantics or a secure dedicated secret-transfer process may be acceptable.",
   "supportingPublications": [
-    "expo-skill-stores"
+    "expo-skill-stores",
+    "getsentry-skill-gha-security-review"
   ],
   "reporter": null,
-  "recommendations": "Explicitly exclude private keys, service-account files, simulator session credentials and secret env files from the EAS archive. Supply required build values using managed EAS secrets or a protected CI secret store. Validate the archive manifest before uploading; rotate credentials if investigation establishes actual exposure."
+  "recommendations": "Consider narrow artifact allowlists, excluded private paths and credential-free build contexts. Keep signing and deployment secrets in protected secret-management facilities rather than upload directories, and remove temporary files before artifact creation. Use safe sentinel checks to confirm the upload manifest; rotate any confirmed leaked token."
 } satisfies PublishedSignalSeed;
 
 export const provenance = {
