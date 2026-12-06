@@ -55,6 +55,8 @@ GRANT UPDATE (
 
 GRANT INSERT (set_id, signal_id) ON signal_set_members TO iron_bro_curator;
 GRANT INSERT (signal_id, publication_id) ON signal_publications TO iron_bro_curator;
+-- Only junction links can be removed; primary catalog entities stay non-deletable.
+GRANT DELETE ON signal_set_members, signal_publications TO iron_bro_curator;
 
 -- The trigger allocator is SECURITY INVOKER in the default schema. Harden it for
 -- local curator use so the curator role NEVER receives direct counter DML privileges.
@@ -65,5 +67,5 @@ ALTER FUNCTION public.signals_allocate_index() SET search_path = pg_catalog, pub
 REVOKE ALL ON FUNCTION public.signals_allocate_index() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.signals_allocate_index() TO iron_bro_curator;
 
--- No DELETE, TRUNCATE, direct counter DML, table ownership, or schema CREATE grants.
+-- DELETE is limited to the two junction tables. No entity DELETE, TRUNCATE,\n-- direct counter DML, table ownership, or schema CREATE grants.
 -- Assign a password interactively afterwards: psql ... then \\password iron_bro_curator

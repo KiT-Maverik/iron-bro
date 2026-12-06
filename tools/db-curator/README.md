@@ -96,10 +96,77 @@ with `cleanupErrors`; resolve these manually, never blindly replay the operation
 The server implements JSON-RPC MCP via newline-delimited stdio messages without
 network listeners, arbitrary SQL tools, or destructive operations.
 
+## Relationship changes (one JSON file = one change)
+
+Place strict JSON objects in `tools/db-curator/relationships/*.json` (not inside the
+`pending` entity queue). Each file must have `table`, `from`, `to` and
+**exactly one** of `add`, `delete` or `replace`. Arrays of changes and unknown
+properties are rejected. These are data files, not executable TypeScript.
+
+The only permitted tables are `signal_set_members` and `signal_publications`.
+For both, `from` is the **signal slug**. `to` is a **signal set slug**
+or a **publication slug**, depending on the table. The database resolves UUIDs
+internally; no IDs or SQL identifiers may be supplied by the agent.
+
+`relationships/001-add.json` (add a signal to a set):
+
+```json
+{
+    "table": "signal_set_members",
+    "from": "existing-signal",
+    "to": "my-set",
+    "add": true
+}
+```
+
+`relationships/002-replace.json` (move an existing signal-publication link):
+
+```json
+{
+    "table": "signal_publications",
+    "from": "existing-signal",
+    "to": "old-article",
+    "replace": { "to": "new-article" }
+}
+```
+
+`relationships/003-delete.json` (remove a link; entities remain intact):
+
+```json
+{
+    "table": "signal_set_members",
+    "from": "existing-signal",
+    "to": "obsolete-set",
+    "delete": true
+}
+```
+
+For `replace`, the top-level `from/to` identify the **old, existing link**.
+The `replace` object gives a new `from`, `to`, or both. An empty/no-op
+replacement is rejected. `add` requires an absent link; `delete` and
+`replace` require an existing link; `replace` also requires a free destination.
+A single batch cannot modify the same link twice.
+
+MCP workflow: `list_relationship_changes({})`,
+`preview_relationship_changes({})`,
+`apply_relationship_changes({ "planId": "<exact preview.planId>" })`.
+Preview never writes to the DB. Apply revalidates the plan under a
+`SERIALIZABLE` transaction, atomically deletes/inserts only allowed link rows,
+and writes a dedicated audit record after commit. The transaction rolls back
+on missing references, conflicts, stale plans, or any SQL failure.
+Configs are removed from the queue only after successful commit. If post-commit
+cleanup fails, resolve it manually rather than replaying the operation.
+
+The TypeScript union and Zod contract live in
+`src/relationships.schema.ts` (including compile-time XOR tests). SQL grants
+permit `DELETE` **only** on those two junction tables; there is never an
+entity deletion tool. Changes to `books.signal_set_id` or other foreign-key
+relationships are outside this allowlist.
+
 ## Security boundaries
 
 A loopback URL check is **not sufficient** to establish that a tunneled database
-is not production. Configure local DB credentials with column-limited grants,
+is not production. Configure local DB credentials with column-limited grants, including DELETE limited to the two junction tables,
 network isolation and no administrative/DDL permissions. An agent with unrestricted
 shell access or the ability to modify this package/configuration can bypass MCP
 policy. Run such agents in a sandbox where the curator's credentials and source

@@ -35,6 +35,7 @@ export type Plan = {
     };
 };
 
+const RELATIONSHIP_TABLES = new Set(['signal_set_members', 'signal_publications']);
 const SLUG_TABLES = new Set<TableName>(['signals', 'signal_sets', 'publications', 'books']);
 const ID_TABLES: Readonly<Record<string, TableName>> = {
     setSlug: 'signal_sets',
@@ -106,9 +107,12 @@ export async function assertRestrictedRole(client: QueryClient): Promise<void> {
     );
     if (
         permissions.rows.length !== TABLES.length ||
-        permissions.rows.some((row) => row.can_delete || row.can_truncate || row.can_own)
+        permissions.rows.some((row) =>
+            row.can_truncate || row.can_own ||
+            (RELATIONSHIP_TABLES.has(row.name) ? !row.can_delete : row.can_delete)
+        )
     )
-        throw new Error('DB Curator role must not own, DELETE or TRUNCATE catalog tables');
+        throw new Error('DB Curator requires DELETE only on the two allowlisted junction tables, no ownership or TRUNCATE');
     const counters = await client.query<{ can_insert: boolean; can_update: boolean }>(`
         SELECT
             has_table_privilege(current_user, 'public.signal_category_counters', 'INSERT') AS can_insert,
@@ -329,7 +333,7 @@ async function executeChange(
     return { file: file.relativePath, id: existingId };
 }
 
-async function connect(): Promise<{ pool: Pool; client: PoolClient }> {
+export async function connect(): Promise<{ pool: Pool; client: PoolClient }> {
     const connectionString = validateLocalConnectionUrl(process.env.DB_CURATOR_DATABASE_URL);
     const pool = new Pool({
         connectionString,
