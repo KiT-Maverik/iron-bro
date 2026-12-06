@@ -62,6 +62,15 @@ test('a newly submitted result increments six dimensions without leaking note te
     assert.equal(count(increments, 'finding', 'suspected'), 1);
 });
 
+test('optional absent user note has no statistics bucket and is not silently withheld', () => {
+    const increments = collectStatisticIncrements([{ ...checked, userNote: null }]);
+    assert.equal(increments.length, 5);
+    assert.equal(
+        increments.some((increment) => increment.parameter === 'userNote'),
+        false,
+    );
+});
+
 test('withheld is not skipped and unreported checks are never counted', () => {
     const increments = collectStatisticIncrements([served, withheld, skipped]);
     assert.equal(increments.length, 12);
@@ -161,4 +170,48 @@ test('historical SQL statistic rebuild includes signal-feedback buckets and excl
     assert.match(sql, /dims\.value IS NOT NULL/);
     assert.match(sql, /checks\.check_status <> 'served'/);
     assert.match(sql, /\('delivery', 'served'\)/);
+});
+
+test('retries preserve exactly the original per-check model provenance', () => {
+    const model = { name: 'GPT-6', evidence: 'agent-attested' } as const;
+    const first = {
+        ...checked,
+        signalFeedbackNote: null,
+        modelProvenance: {
+            reviewingModel: model,
+            codeOrigin: 'unknown' as const,
+        },
+    };
+    assert.equal(matchesReportedAnswer(first, { ...first }), true);
+    assert.equal(
+        matchesReportedAnswer(first, {
+            ...first,
+            modelProvenance: {
+                reviewingModel: { ...model, name: 'Another Model' },
+                codeOrigin: 'unknown',
+            },
+        }),
+        false,
+    );
+    assert.equal(matchesReportedAnswer(first, { ...first, modelProvenance: null }), false);
+    assert.equal(
+        matchesReportedAnswer(
+            { ...first, modelProvenance: null },
+            {
+                ...first,
+                modelProvenance: undefined,
+            },
+        ),
+        true,
+    );
+    assert.equal(
+        matchesReportedAnswer(first, {
+            ...first,
+            modelProvenance: {
+                codeOrigin: 'unknown',
+                reviewingModel: { evidence: 'agent-attested', name: 'GPT-6' },
+            },
+        }),
+        true,
+    );
 });

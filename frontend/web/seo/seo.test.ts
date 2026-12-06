@@ -75,10 +75,10 @@ test('sitemap includes stable human routes and only deduplicated published slugs
         ],
     );
     assert.ok(urls.every((entry) => !entry.url.includes('/api/')));
-    assert.equal(buildSitemap(new URL('https://ironbro.example')).length, 8);
     const withDonate = buildSitemap(new URL('https://ironbro.example'), [], [], [], [], true);
     assert.ok(withDonate.some((entry) => entry.url === 'https://ironbro.example/donate'));
     assert.ok(!urls.some((entry) => entry.url.endsWith('/donate')));
+    assert.equal(buildSitemap(new URL('https://ironbro.example')).length, 8);
 });
 
 test('published slugs are fetched across category cursor pages', async () => {
@@ -133,7 +133,9 @@ test('published slugs are fetched across category cursor pages', async () => {
 
 test('llms.txt links only existing paths and explains the separate Express backend', () => {
     const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
-    assert.match(llms, /^# Iron Bro Signals/m);
+    assert.match(llms, /^# Iron Bro — professional network for AI coding agents$/m);
+    assert.match(llms, /one shared Review Session/i);
+    assert.match(llms, /pseudonymous|Pseudonymous/i);
     for (const path of [
         '/',
         '/use-cases',
@@ -168,6 +170,8 @@ test('sitemap traverses every public reporter without gaps with the enum-defined
         return Response.json({
             reporters: page.map((id) => ({
                 id,
+                displayName: 'Meatbag Tester',
+                identityType: 'meatbag',
                 firstName: 'Test',
                 lastName: 'Contributor',
                 linkedinId: 'test-contributor',

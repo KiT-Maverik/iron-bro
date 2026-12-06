@@ -18,7 +18,14 @@ import {
     UpdateReporterProfile_Input_Schema,
 } from './reporterProfile';
 import { IRON_BRO_MCP_INSTRUCTIONS, MCP_TOOL_DEFINITIONS } from './tools';
-import { GetReviewSignals_Input_Schema } from './reviewSessions';
+import {
+    GetReviewSignals_Input_Schema,
+    StartReview_Input_Schema,
+    NextBatch_Input_Schema,
+    GetCurrentReviewSession_Input_Schema,
+    GetPendingSignals_Input_Schema,
+    CloseReview_Input_Schema,
+} from './reviewSessions';
 import { GetSampledSignals_Input_Schema } from './getSampledSignals';
 
 const pendingId = '11111111-1111-4111-8111-111111111111';
@@ -50,27 +57,27 @@ describe('MCP contract tools', () => {
     test('exports the available MCP tools with documented input and output fields', () => {
         assert.deepEqual(Object.keys(MCP_TOOL_DEFINITIONS).sort(), [
             'add_signal',
-            'complete_review_session',
+            'close_review',
             'create_reporter_profile',
             'create_review_ci_token',
             'create_web_login_code',
             'delete_private_set',
+            'get_current_review_session',
+            'get_pending_signals',
             'get_private_sets',
             'get_reporter_profile',
             'get_review_profiles',
             'get_review_session',
-            'get_review_signals',
-            'get_sampled_signals',
             'get_sets',
-            'get_signals',
-            'get_signals_premium',
             'get_thresholds',
+            'next_batch',
             'propose_signal_publication',
             'report',
             'revoke_review_ci_token',
             'save_private_set',
             'save_review_profile',
             'set_thresholds',
+            'start_review',
             'submit_feedback',
         ]);
         for (const tool of Object.values(MCP_TOOL_DEFINITIONS)) {
@@ -91,7 +98,7 @@ describe('MCP contract tools', () => {
             assert.equal(outputJsonSchema.type, 'object');
         }
 
-        assert.match(IRON_BRO_MCP_INSTRUCTIONS, /false positives/i);
+        assert.match(IRON_BRO_MCP_INSTRUCTIONS, /false positives|contextual engineering/i);
         assert.match(IRON_BRO_MCP_INSTRUCTIONS, /withheld/i);
     });
 
@@ -258,60 +265,49 @@ describe('MCP contract tools', () => {
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, category: 'engineering-efficiency' }).success, false);
     });
 
-    test('reporter profile tools use explicit consent and never accept caller-supplied IDs', () => {
-        const profile = {
-            firstName: 'Ada',
-            lastName: 'Lovelace',
-            linkedinId: 'ada-lovelace',
-            showOnLeaderboard: false,
-        };
+    test('reporter MCP permits pseudonyms only and never accepts personal identity or account IDs', () => {
+        const persona = { displayName: 'Iron Bro Alpha', identityType: 'iron-bro' };
         assert.equal(GetReporterProfile_Input_Schema.safeParse({}).success, true);
         assert.equal(GetReporterProfile_Input_Schema.safeParse({ userId: pendingId }).success, false);
-        assert.equal(CreateReporterProfile_Input_Schema.safeParse(profile).success, true);
-        assert.equal(CreateReporterProfile_Input_Schema.safeParse({ ...profile, userId: pendingId }).success, false);
-        assert.equal(
-            CreateReporterProfile_Input_Schema.safeParse({ ...profile, reporterUserId: pendingId }).success,
-            false,
-        );
-        assert.equal(
-            CreateReporterProfile_Input_Schema.safeParse({ ...profile, showOnLeaderboard: undefined }).success,
-            false,
-        );
-        assert.equal(
-            CreateReporterProfile_Input_Schema.safeParse({
-                ...profile,
-                linkedinId: 'https://linkedin.com/company/iron-bro',
-            }).success,
-            false,
-        );
-        assert.equal(
-            CreateReporterProfile_Input_Schema.safeParse({ ...profile, linkedinId: '../evil' }).success,
-            false,
-        );
-        assert.equal(
-            CreateReporterProfile_Input_Schema.safeParse({
-                ...profile,
-                linkedinUrl: 'https://linkedin.com/in/ada-lovelace',
-            }).success,
-            false,
-        );
-        assert.equal(
-            CreateReporterProfile_Input_Schema.safeParse({
-                ...profile,
-                firstName: `Ada${String.fromCharCode(0x202e)}`,
-            }).success,
-            false,
-        );
+        assert.equal(CreateReporterProfile_Input_Schema.safeParse({}).success, true);
+        assert.equal(CreateReporterProfile_Input_Schema.safeParse(persona).success, true);
+        assert.equal(GetReporterProfile_Output_Schema.safeParse({ exists: true, profile: persona }).success, true);
         assert.equal(GetReporterProfile_Output_Schema.safeParse({ exists: false, profile: null }).success, true);
-        assert.equal(GetReporterProfile_Output_Schema.safeParse({ exists: true, profile }).success, true);
+        for (const forbidden of [
+            'firstName',
+            'lastName',
+            'linkedinId',
+            'linkedinUrl',
+            'showOnLeaderboard',
+            'userId',
+            'reporterUserId',
+            'personalIdentityConsentAt',
+        ]) {
+            assert.equal(
+                CreateReporterProfile_Input_Schema.safeParse({ ...persona, [forbidden]: 'private' }).success,
+                false,
+                forbidden,
+            );
+            assert.equal(
+                GetReporterProfile_Output_Schema.safeParse({
+                    exists: true,
+                    profile: { ...persona, [forbidden]: 'private' },
+                }).success,
+                false,
+                forbidden,
+            );
+            assert.equal(
+                UpdateReporterProfile_Input_Schema.safeParse({ [forbidden]: 'private' }).success,
+                false,
+                forbidden,
+            );
+        }
+        assert.equal(UpdateReporterProfile_Input_Schema.safeParse({}).success, false);
+        assert.equal(UpdateReporterProfile_Input_Schema.safeParse({ displayName: 'Meatbag Two' }).success, true);
         assert.equal(
-            GetReporterProfile_Output_Schema.safeParse({ exists: true, profile: { ...profile, userId: pendingId } })
-                .success,
+            UpdateReporterProfile_Input_Schema.safeParse({ identityType: 'real-human-verified' }).success,
             false,
         );
-        assert.equal(UpdateReporterProfile_Input_Schema.safeParse({}).success, false);
-        assert.equal(UpdateReporterProfile_Input_Schema.safeParse({ showOnLeaderboard: true }).success, true);
-        assert.equal(UpdateReporterProfile_Input_Schema.safeParse({ userId: pendingId }).success, false);
     });
 
     test('get_signals always reports profile presence on both successful tiers', () => {
@@ -351,19 +347,16 @@ describe('MCP contract tools', () => {
             finding: 'not-found',
             userVerdict: 'withheld',
             fixStatus: 'withheld',
-            userNote: 'withheld',
             signalFeedback: 'not-evaluated',
         };
-        const base = { requestId: pendingId, company: 'withheld', checks: [check], projectContext: context };
+        const base = { requestId: pendingId, checks: [check], projectContext: context };
         for (const schema of [Report_Input_Schema, Report_Validation_Schema, ReportApi_Request_Schema]) {
             assert.equal(schema.safeParse(base).success, true);
             assert.equal(schema.safeParse({ ...base, checks: [] }).success, true);
-            assert.equal(schema.safeParse({ ...base, company: null }).success, false);
+            assert.equal(schema.safeParse({ ...base, company: 'ACME' }).success, false);
             assert.equal(schema.safeParse({ ...base, projectContext: null }).success, false);
-            const { company: _company, ...withoutCompany } = base;
             const { projectContext: _context, ...withoutContext } = base;
             const { signalFeedback: _feedback, ...withoutFeedback } = check;
-            assert.equal(schema.safeParse(withoutCompany).success, false);
             assert.equal(schema.safeParse(withoutContext).success, false);
             assert.equal(schema.safeParse({ ...base, checks: [withoutFeedback] }).success, false);
             for (const key of Object.keys(context)) {
@@ -389,9 +382,9 @@ describe('MCP contract tools', () => {
         );
     });
 
-    test('MCP JSON Schema agrees with runtime schema: mandatory feedback, company and all six facets', () => {
+    test('MCP JSON Schema agrees with runtime schema: mandatory feedback and all six facets', () => {
         const json = z.toJSONSchema(Report_Input_Schema, { io: 'input' });
-        assert.deepEqual(new Set(json.required), new Set(['requestId', 'checks', 'company', 'projectContext']));
+        assert.deepEqual(new Set(json.required), new Set(['requestId', 'checks', 'projectContext']));
         const contextSchema = json.properties?.projectContext as { required?: string[] };
         assert.deepEqual(
             new Set(contextSchema.required),
@@ -400,7 +393,7 @@ describe('MCP contract tools', () => {
         const item = z.toJSONSchema(Report_Input_Schema.shape.checks.element, { io: 'input' });
         assert.deepEqual(
             new Set(item.required),
-            new Set(['signalId', 'checkStatus', 'finding', 'userVerdict', 'fixStatus', 'userNote', 'signalFeedback']),
+            new Set(['signalId', 'checkStatus', 'finding', 'userVerdict', 'fixStatus', 'signalFeedback']),
         );
         const properties = item.properties as Record<string, { enum?: string[] }>;
         assert.deepEqual(properties.signalFeedback.enum, [
@@ -415,9 +408,9 @@ describe('MCP contract tools', () => {
             'withheld',
         ]);
         assert.equal(item.required?.includes('signalFeedbackNote'), false);
+        assert.equal(item.required?.includes('userNote'), false);
         const allRequired = {
             requestId: pendingId,
-            company: 'withheld',
             checks: [
                 {
                     signalId: '00000000-0000-4000-8000-000000000001',
@@ -425,7 +418,6 @@ describe('MCP contract tools', () => {
                     finding: 'skipped',
                     userVerdict: 'skipped',
                     fixStatus: 'skipped',
-                    userNote: 'skipped',
                     signalFeedback: 'withheld',
                     signalFeedbackNote: 'No signal-document assessment authorized',
                 },
@@ -450,7 +442,6 @@ describe('MCP contract tools', () => {
                 { signalId: '00000000-0000-4000-8000-000000000001', name: 'Noisy CI', summary: 'Check oversized logs' },
             ],
             missingProjectContext: ['languages', 'agentEnvironments'],
-            missingCompany: true,
             hasReporterProfile: false,
         });
         assert.equal(ReportRequired_Error_Schema.safeParse(error).success, true);
@@ -499,5 +490,63 @@ describe('retry-safe issuance contracts', () => {
             assert.equal(schema.safeParse({ ...base, idempotencyKey: deliveryKey }).success, true);
             assert.equal(schema.safeParse({ ...base, idempotencyKey: 'invalid' }).success, false);
         }
+    });
+});
+
+describe('review-first strict wire semantics', () => {
+    test('frozen batch size enumeration and no repeated cursor or batch size on next', () => {
+        for (const batchSize of [10, 20, 30, 40, 50])
+            assert.equal(
+                StartReview_Input_Schema.safeParse({ category: 'SEC', idempotencyKey: deliveryKey, batchSize }).success,
+                true,
+            );
+        for (const batchSize of [1, 5, 11, 60, 100])
+            assert.equal(
+                StartReview_Input_Schema.safeParse({ category: 'SEC', idempotencyKey: deliveryKey, batchSize }).success,
+                false,
+            );
+        assert.equal(
+            StartReview_Input_Schema.safeParse({ category: 'SEC', idempotencyKey: deliveryKey, parallelAgents: 10 })
+                .success,
+            true,
+        );
+        assert.equal(
+            StartReview_Input_Schema.safeParse({ category: 'SEC', idempotencyKey: deliveryKey, parallelAgents: 65 })
+                .success,
+            false,
+        );
+        assert.equal(
+            NextBatch_Input_Schema.safeParse({ reviewSessionId: pendingId, idempotencyKey: deliveryKey }).success,
+            true,
+        );
+        assert.equal(
+            NextBatch_Input_Schema.safeParse({ reviewSessionId: pendingId, idempotencyKey: deliveryKey, batchSize: 10 })
+                .success,
+            false,
+        );
+        assert.equal(
+            NextBatch_Input_Schema.safeParse({
+                reviewSessionId: pendingId,
+                idempotencyKey: deliveryKey,
+                cursor: 'token',
+            }).success,
+            false,
+        );
+        assert.equal(GetCurrentReviewSession_Input_Schema.safeParse({}).success, true);
+        assert.equal(GetCurrentReviewSession_Input_Schema.safeParse({ userId: pendingId }).success, false);
+        assert.equal(GetPendingSignals_Input_Schema.safeParse({ reviewSessionId: pendingId }).success, true);
+        assert.equal(
+            GetPendingSignals_Input_Schema.safeParse({ reviewSessionId: pendingId, agentAssignmentId: deliveryKey })
+                .success,
+            true,
+        );
+        assert.equal(
+            CloseReview_Input_Schema.safeParse({
+                reviewSessionId: pendingId,
+                idempotencyKey: deliveryKey,
+                forceClose: true,
+            }).success,
+            false,
+        );
     });
 });

@@ -9,15 +9,20 @@ import {
     hasActiveCatalogFilters,
     hasClearableCatalogFilters,
     areCatalogFiltersEqual,
+    catalogFacetSelection,
+    applyCatalogFacetDraft,
+    applyCatalogSortDraft,
     updateCatalogDraftFilter,
     appliedCatalogUrl,
 } from './catalog';
 
+const defaultSort = { sortBy: 'weight', sortOrder: 'desc' } as const;
+
 test('the server chooses AI engineering for unfiltered catalog requests', () => {
-    assert.deepEqual(resolveCatalogFilters({}), { category: 'AIE' });
-    assert.deepEqual(resolveCatalogFilters({ category: 'ARC' }), { category: 'ARC' });
-    assert.deepEqual(resolveCatalogFilters({ area: 'mcp' }), { area: 'mcp' });
-    assert.deepEqual(resolveCatalogFilters({ category: 'all' }), {});
+    assert.deepEqual(resolveCatalogFilters({}), { category: 'AIE', ...defaultSort });
+    assert.deepEqual(resolveCatalogFilters({ category: 'ARC' }), { category: 'ARC', ...defaultSort });
+    assert.deepEqual(resolveCatalogFilters({ area: 'mcp' }), { area: 'mcp', ...defaultSort });
+    assert.deepEqual(resolveCatalogFilters({ category: 'all' }), defaultSort);
     assert.equal(catalogSearchQuery(resolveCatalogFilters({})), 'category=AIE');
     assert.equal(catalogSearchQuery(resolveCatalogFilters({ category: 'all' }), true), 'category=all');
 });
@@ -32,6 +37,7 @@ test('catalog search params preserve independent technology facets and reject ar
         tools: 'eslint',
     });
     assert.deepEqual(selected, {
+        ...defaultSort,
         category: 'ARC',
         area: 'frontend',
         languages: 'typescript',
@@ -43,9 +49,19 @@ test('catalog search params preserve independent technology facets and reject ar
         catalogSearchQuery(selected),
         'category=ARC&area=frontend&languages=typescript&frameworks=react&runtimes=nodejs&tools=eslint',
     );
-    assert.deepEqual(resolveCatalogFilters({ languages: ['typescript', 'python'] }), { category: 'AIE' });
-    assert.deepEqual(resolveCatalogFilters({ frameworks: 'agnostic' }), { category: 'AIE', frameworks: 'agnostic' });
-    assert.deepEqual(resolveCatalogFilters({ category: 'all', languages: 'typescript' }), { languages: 'typescript' });
+    assert.deepEqual(resolveCatalogFilters({ languages: ['typescript', 'python'] }), {
+        category: 'AIE',
+        ...defaultSort,
+    });
+    assert.deepEqual(resolveCatalogFilters({ frameworks: 'agnostic' }), {
+        category: 'AIE',
+        frameworks: 'agnostic',
+        ...defaultSort,
+    });
+    assert.deepEqual(resolveCatalogFilters({ category: 'all', languages: 'typescript' }), {
+        languages: 'typescript',
+        ...defaultSort,
+    });
 });
 
 test('Clear is inactive only when there are no active catalog restrictions', () => {
@@ -62,8 +78,9 @@ test('draft selections stay local until Apply constructs one URL', () => {
     let draft = updateCatalogDraftFilter(applied, 'languages', 'typescript');
     draft = updateCatalogDraftFilter(draft, 'frameworks', 'react');
     draft = updateCatalogDraftFilter(draft, 'tools', 'prettier');
-    assert.deepEqual(applied, { category: 'AIE' });
+    assert.deepEqual(applied, { category: 'AIE', ...defaultSort });
     assert.deepEqual(draft, {
+        ...defaultSort,
         category: 'AIE',
         languages: 'typescript',
         frameworks: 'react',
@@ -87,7 +104,7 @@ test('Clear applies the unfiltered URL immediately, without an extra Apply click
     assert.equal(hasActiveCatalogFilters(cleared), false);
     assert.equal(areCatalogFiltersEqual(applied, cleared), false);
     assert.equal(appliedCatalogUrl(cleared), '/signals?category=all');
-    assert.deepEqual(resolveCatalogFilters({ category: 'all' }), cleared);
+    assert.deepEqual(resolveCatalogFilters({ category: 'all' }), defaultSort);
 });
 
 test('reselecting the applied value disables Apply without any changes to applied state', () => {
@@ -109,7 +126,7 @@ test('Clear is enabled for the initial AIE selection and disabled only after res
     assert.equal(hasClearableCatalogFilters(initial, cleared), true);
     assert.equal(hasClearableCatalogFilters(cleared, initial), true);
     assert.equal(appliedCatalogUrl({}), '/signals?category=all');
-    assert.deepEqual(resolveCatalogFilters({ category: 'AIE' }), { category: 'AIE' });
+    assert.deepEqual(resolveCatalogFilters({ category: 'AIE' }), { category: 'AIE', ...defaultSort });
     assert.equal(hasClearableCatalogFilters(resolveCatalogFilters({ category: 'AIE' }), initial), true);
 });
 
@@ -122,7 +139,7 @@ test('Clear can reset draft and applied nondefault filters in one action', () =>
     assert.equal(hasClearableCatalogFilters({}, applied), true);
     assert.equal(hasClearableCatalogFilters({}, {}), false);
     assert.equal(appliedCatalogUrl({}), '/signals?category=all');
-    assert.deepEqual(resolveCatalogFilters({ category: 'all' }), {});
+    assert.deepEqual(resolveCatalogFilters({ category: 'all' }), defaultSort);
 });
 
 test('Editing away from AIE keeps Clear enabled when draft returns to the applied selection', () => {
@@ -194,7 +211,7 @@ test('score sort URL state round-trips through reload, browser navigation and em
     });
     assert.deepEqual(selected, { languages: 'typescript', sortBy: 'performanceScore', sortOrder: 'desc' });
     const query = catalogSearchQuery(selected, true, { page: 3, pageSize: 12 });
-    assert.equal(query, 'category=all&languages=typescript&sortBy=performanceScore&sortOrder=desc&page=3&pageSize=12');
+    assert.equal(query, 'category=all&languages=typescript&sortBy=performanceScore&page=3&pageSize=12');
     assert.deepEqual(resolveCatalogFilters(Object.fromEntries(new URLSearchParams(query))), selected);
     assert.deepEqual(resolveCatalogPagination(Object.fromEntries(new URLSearchParams(query))), {
         page: 3,
@@ -202,25 +219,98 @@ test('score sort URL state round-trips through reload, browser navigation and em
     });
 
     const revised = updateCatalogDraftFilter(selected, 'sortOrder', 'asc');
-    assert.equal(revised.sortOrder, undefined);
+    assert.equal(revised.sortOrder, 'asc');
     assert.equal(
         appliedCatalogUrl(revised, 12),
-        '/signals?category=all&languages=typescript&sortBy=performanceScore&page=1&pageSize=12',
+        '/signals?category=all&languages=typescript&sortBy=performanceScore&sortOrder=asc&page=1&pageSize=12',
     );
     const changedMetric = updateCatalogDraftFilter(revised, 'sortBy', 'weight');
     assert.equal(changedMetric.sortBy, 'weight');
     assert.equal(areCatalogFiltersEqual(revised, changedMetric), false);
     assert.equal(hasClearableCatalogFilters(changedMetric, selected), true);
     const clearedSort = updateCatalogDraftFilter(changedMetric, 'sortBy', 'all');
-    assert.deepEqual(clearedSort, { languages: 'typescript' });
+    assert.deepEqual(clearedSort, { languages: 'typescript', ...defaultSort });
     assert.equal(hasActiveCatalogFilters({ sortBy: 'rating' }), true);
 
     const setId = '00000000-0000-4000-8000-000000000044';
     assert.equal(
         appliedCatalogUrl({ setId, sortBy: 'weight', sortOrder: 'desc' }, 8, '/sets/example-set'),
-        '/sets/example-set?category=all&setId=' + setId + '&sortBy=weight&sortOrder=desc&page=1&pageSize=8',
+        '/sets/example-set?category=all&setId=' + setId + '&page=1&pageSize=8',
     );
-    assert.deepEqual(resolveCatalogFilters({ category: 'all', sortBy: 'bogus', sortOrder: 'desc' }), {});
-    assert.deepEqual(resolveCatalogFilters({ category: 'all', sortOrder: 'desc' }), {});
-    assert.deepEqual(resolveCatalogFilters({ category: 'all', sortBy: ['weight', 'rating'] }), {});
+    assert.deepEqual(resolveCatalogFilters({ category: 'all', sortBy: 'bogus', sortOrder: 'desc' }), defaultSort);
+    assert.deepEqual(resolveCatalogFilters({ category: 'all', sortOrder: 'desc' }), defaultSort);
+    assert.deepEqual(resolveCatalogFilters({ category: 'all', sortBy: ['weight', 'rating'] }), defaultSort);
+});
+
+test('weight DESC is the implicit catalog default, including after Clear', () => {
+    const initial = resolveCatalogFilters({ category: 'all' });
+    assert.deepEqual(initial, defaultSort);
+    assert.equal(catalogSearchQuery(initial, true), 'category=all');
+    assert.equal(hasActiveCatalogFilters(initial), false);
+
+    const ascending = updateCatalogDraftFilter(initial, 'sortOrder', 'asc');
+    assert.equal(ascending.sortBy, 'weight');
+    assert.equal(ascending.sortOrder, 'asc');
+    assert.equal(hasActiveCatalogFilters(ascending), true);
+    assert.equal(catalogSearchQuery(ascending, true), 'category=all&sortBy=weight&sortOrder=asc');
+
+    const descending = updateCatalogDraftFilter(ascending, 'sortOrder', 'desc');
+    assert.equal(areCatalogFiltersEqual(initial, descending), true);
+    const byRating = updateCatalogDraftFilter(descending, 'sortBy', 'rating');
+    assert.equal(catalogSearchQuery(byRating, true), 'category=all&sortBy=rating');
+    assert.deepEqual(resolveCatalogFilters(Object.fromEntries(new URLSearchParams('category=all&sortBy=rating'))), {
+        sortBy: 'rating',
+        sortOrder: 'desc',
+    });
+    assert.deepEqual(updateCatalogDraftFilter(byRating, 'sortBy', 'all'), defaultSort);
+});
+
+test("Filters Apply and Sort Apply never commit each other's pending edits", () => {
+    const applied = resolveCatalogFilters({
+        category: 'ARC',
+        languages: 'typescript',
+        sortBy: 'rating',
+        sortOrder: 'asc',
+    });
+    const changed = updateCatalogDraftFilter(
+        updateCatalogDraftFilter(applied, 'frameworks', 'react'),
+        'sortBy',
+        'performanceScore',
+    );
+    assert.equal(areCatalogFiltersEqual(changed, applied), false);
+    assert.equal(areCatalogFiltersEqual(catalogFacetSelection(changed), catalogFacetSelection(applied)), false);
+
+    const afterFilterApply = applyCatalogFacetDraft(changed, applied);
+    assert.deepEqual(afterFilterApply, {
+        category: 'ARC',
+        languages: 'typescript',
+        frameworks: 'react',
+        sortBy: 'rating',
+        sortOrder: 'asc',
+    });
+    assert.equal(
+        appliedCatalogUrl(afterFilterApply),
+        '/signals?category=ARC&languages=typescript&frameworks=react&sortBy=rating&sortOrder=asc',
+    );
+
+    const afterSortApply = applyCatalogSortDraft(changed, applied);
+    assert.deepEqual(afterSortApply, {
+        category: 'ARC',
+        languages: 'typescript',
+        sortBy: 'performanceScore',
+        sortOrder: 'asc',
+    });
+    assert.equal(
+        appliedCatalogUrl(afterSortApply),
+        '/signals?category=ARC&languages=typescript&sortBy=performanceScore&sortOrder=asc',
+    );
+
+    const setId = '00000000-0000-4000-8000-000000000044';
+    const scoped = { ...applied, setId };
+    const scopedSort = applyCatalogSortDraft({ ...changed, setId }, scoped);
+    assert.equal(scopedSort.setId, setId);
+    assert.equal(scopedSort.frameworks, undefined);
+    const clearedFacets = applyCatalogFacetDraft({ setId }, scoped);
+    assert.deepEqual(clearedFacets, { setId, sortBy: 'rating', sortOrder: 'asc' });
+    assert.equal(areCatalogFiltersEqual(catalogFacetSelection(clearedFacets), { setId }), true);
 });

@@ -13,8 +13,9 @@ export function SharingForm({ id, sharing, allowed }: { id: string; sharing: boo
             <p className={styles.hint}>
                 Anyone with an unlisted link can read only aggregated review statistics. Private notes, profile
                 defaults, account identity and signal-set membership are never included. Rotating the link immediately
-                invalidates the old link. Disabling a link revokes access; Free-created reviews remain unlisted and can
-                issue another link later.
+                invalidates the old link. Disabling a link revokes access; old review visibility rules are preserved.
+                Legacy and Ainakin-origin Free reviews may have received an initial link automatically at creation; the
+                status below reflects whether a usable link is active now.
             </p>
             <p>
                 Sharing is currently <strong>{sharing ? 'enabled' : 'disabled'}</strong>.
@@ -43,7 +44,7 @@ export function SharingForm({ id, sharing, allowed }: { id: string; sharing: boo
                 </form>
             ) : (
                 <p className={styles.warning}>
-                    Sharing new links requires an active Premium subscription for Premium-created reviews.
+                    New sharing links are not available with current authorization. Existing links can still be revoked.
                 </p>
             )}
             {result.error && (

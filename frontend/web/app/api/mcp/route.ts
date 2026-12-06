@@ -1,14 +1,17 @@
-import { createMcpHandler } from 'mcp-handler';
+import { createMcpHandler, withMcpAuth } from 'mcp-handler';
+import { MCP_REQUIRED_SCOPE, mcpOAuthConfigured, verifyMcpBearerToken } from '../../../mcp/oidcAuth';
 
 import {
     registerGetThresholds,
     registerSetThresholds,
     registerGetReviewProfiles,
     registerSaveReviewProfile,
-    registerGetReviewSignals,
+    registerStartReview,
+    registerNextBatch,
+    registerGetCurrentReviewSession,
+    registerGetPendingSignals,
+    registerCloseReview,
     registerGetReviewSession,
-    registerCompleteReviewSession,
-    registerGetSampledSignals,
     registerGetPrivateSets,
     registerSavePrivateSet,
     registerDeletePrivateSet,
@@ -19,8 +22,6 @@ import {
     registerAddSignal,
     registerProposeSignalPublication,
     registerSubmitFeedback,
-    registerGetSignals,
-    registerGetSignalsPremium,
     registerReport,
     registerGetReporterProfile,
     registerCreateReporterProfile,
@@ -41,10 +42,12 @@ const handler = createMcpHandler(
         registerSetThresholds(server);
         registerGetReviewProfiles(server);
         registerSaveReviewProfile(server);
-        registerGetReviewSignals(server);
+        registerStartReview(server);
+        registerNextBatch(server);
+        registerGetCurrentReviewSession(server);
+        registerGetPendingSignals(server);
+        registerCloseReview(server);
         registerGetReviewSession(server);
-        registerCompleteReviewSession(server);
-        registerGetSampledSignals(server);
         registerGetPrivateSets(server);
         registerSavePrivateSet(server);
         registerDeletePrivateSet(server);
@@ -52,8 +55,6 @@ const handler = createMcpHandler(
         registerRevokeReviewCiToken(server);
         registerCreateWebLoginCode(server);
         registerGetSets(server);
-        registerGetSignals(server);
-        registerGetSignalsPremium(server);
         registerReport(server);
         registerAddSignal(server);
         registerProposeSignalPublication(server);
@@ -67,4 +68,20 @@ const handler = createMcpHandler(
     },
 );
 
-export { handler as GET, handler as POST };
+const authenticated = withMcpAuth(handler, verifyMcpBearerToken, {
+    required: true,
+    requiredScopes: [MCP_REQUIRED_SCOPE],
+    resourceMetadataPath: '/.well-known/oauth-protected-resource',
+});
+
+const unavailable = () =>
+    new Response(JSON.stringify({ code: 'SERVICE_NOT_CONFIGURED', message: 'MCP authentication is not configured' }), {
+        status: 503,
+        headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+    });
+export function GET(request: Request) {
+    return mcpOAuthConfigured() ? authenticated(request) : unavailable();
+}
+export function POST(request: Request) {
+    return mcpOAuthConfigured() ? authenticated(request) : unavailable();
+}

@@ -4,7 +4,8 @@ on:
     push:
         branches: [develop, master]
     pull_request:
-        branches: [develop, master, integration/issue-121-premium-thresholds]
+        branches:
+            [develop, master, integration/issue-121-premium-thresholds, integration/iron-bro-2-professional-network]
         types: [opened, synchronize, reopened, edited, ready_for_review, converted_to_draft]
 
 permissions:
@@ -109,8 +110,15 @@ jobs:
 
     postgres-integration:
         name: Review DB integration
-        # Only on explicit full-quality PR requests; no permanent DB or migration.
-        if: github.event_name == 'pull_request' && contains(github.event.pull_request.body, '<!-- ci:production-quality -->')
+        # Full-quality PRs, ALL master-bound release PRs and post-merge
+        # develop/master pushes: disposable PostgreSQL only, never production.
+        # The populated pre-v2 gate must survive #154 -> #132 -> develop/master.
+        if: >-
+            (github.event_name == 'pull_request' &&
+             (github.base_ref == 'master' ||
+              contains(github.event.pull_request.body, '<!-- ci:production-quality -->'))) ||
+            (github.event_name == 'push' &&
+             (github.ref_name == 'develop' || github.ref_name == 'master'))
         runs-on: ubuntu-latest
         timeout-minutes: 20
         services:
@@ -149,12 +157,43 @@ jobs:
             - name: Install fresh-database signal index allocation triggers
               run: |
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSignalIndexAllocation.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReporterAttributionPrivacy.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewAssignmentGuards.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
             - name: Verify complete Drizzle schema and custom triggers
               run: npm run -w @iron-bro/db db:verify
+            - name: Forward-upgrade populated pre-v2 Iron Bro data to v2 (disposable database)
+              # Always when this production-quality PostgreSQL job runs, including
+              # the parent integration PR and both protected-branch push builds.
+              run: bash scripts/ci/test-finalization-populated-upgrade.sh
+
             - name: Verify real-DB review lifecycle, concurrency and entitlements
               run: npm run -w @iron-bro/server test:postgres
+
+            - name: Signed OAuth MCP-to-Express-to-PostgreSQL integration
+              working-directory: frontend/web
+              run: npm exec -- tsx --test ../../scripts/ci/mcp-transport.postgres.integration.ts
+
+            - name: Smoke-test model provenance upgrade on populated database
+              if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-d-model-context-taxonomy'
+              run: bash scripts/ci/test-model-provenance-upgrade.sh
+
+            - name: Smoke-test populated assignment upgrade
+              if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-l-distributed-review-assignments'
+              run: bash scripts/ci/test-review-assignment-upgrade.sh
+
+            - name: Smoke-test populated contribution restriction upgrade
+              if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-c-contribution-entitlement-policy'
+              run: bash scripts/ci/test-contribution-upgrade.sh
+
+            - name: Smoke-test populated report data minimization upgrade
+              if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-a-report-data-minimization'
+              run: bash scripts/ci/test-report-minimization-upgrade.sh
 
             - name: Smoke-test additive threshold migration from populated legacy database
               if: contains(github.event.pull_request.body, '<!-- ci:threshold-migration-smoke -->')
               run: bash scripts/ci/test-thresholds-upgrade.sh
+
+            - name: Smoke-test additive reporter identity migration from populated legacy database
+              if: contains(github.event.pull_request.body, '<!-- ci:reporter-identity-migration-smoke -->')
+              run: bash scripts/ci/test-reporter-identity-upgrade.sh

@@ -1,43 +1,33 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import express from 'express';
 import supertest from 'supertest';
 import { mcpApiBase, mcpApiRoutes } from '@iron-bro/api/mcp';
-import {
-    GetSetsApi_Request_Schema,
-    GetSetsApi_Response_Schema,
-    type GetSetsApi_Response,
-} from '@iron-bro/contracts/api';
+import { StartReview_Input_Schema, StartReview_Output_Schema } from '@iron-bro/contracts/mcp';
 import { createMcpRoute } from './createMcpRoute.js';
 
-function buildContractProbe() {
+test('start-review selector conflicts return typed INVALID_FILTERS without reaching persistence', async () => {
     const app = express();
     app.use(express.json());
-    // Inject a known, DB-free successful response through the real generic MCP
-    // HTTP adapter; schema validation here is in the TEST, not the hot path.
     app.use(
         mcpApiBase,
-        createMcpRoute(
-            mcpApiRoutes.getSets,
-            GetSetsApi_Request_Schema,
-            GetSetsApi_Response_Schema,
-            async () =>
-                ({
-                    sets: [],
-                }) satisfies GetSetsApi_Response,
-        ),
+        createMcpRoute(mcpApiRoutes.startReview, StartReview_Input_Schema, StartReview_Output_Schema, async () => {
+            throw new Error('Invalid request must never reach the operation');
+        }),
     );
-    return app;
-}
-
-test('MCP adapter serializes a successful statically typed response conforming to its shared schema', async () => {
-    const result = await supertest(buildContractProbe()).post(mcpApiRoutes.getSets).send({});
-    assert.equal(result.status, 200);
-    assert.deepEqual(GetSetsApi_Response_Schema.parse(result.body), { sets: [] });
-});
-
-test('MCP adapter retains runtime request validation and stable error status', async () => {
-    const result = await supertest(buildContractProbe()).post(mcpApiRoutes.getSets).send({ unexpected: 'field' });
-    assert.equal(result.status, 400);
-    assert.equal(result.body.code, 'INVALID_ARGUMENTS');
+    const a = randomUUID();
+    const b = randomUUID();
+    const key = randomUUID();
+    for (const input of [
+        { idempotencyKey: key, signalId: a, signalIds: [b] },
+        { idempotencyKey: key, signalIds: [a], sampling: { mode: 'random' } },
+    ]) {
+        const response = await supertest(app).post(mcpApiRoutes.startReview).send(input);
+        assert.equal(response.status, 400);
+        assert.equal(response.body.code, 'INVALID_FILTERS');
+    }
+    const malformed = await supertest(app).post(mcpApiRoutes.startReview).send({ idempotencyKey: key, signalIds: [] });
+    assert.equal(malformed.status, 400);
+    assert.equal(malformed.body.code, 'INVALID_ARGUMENTS');
 });

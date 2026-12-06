@@ -1,6 +1,6 @@
 import { Router, type Response } from 'express';
 import { z } from 'zod';
-import { mcpApiBase } from '@iron-bro/api/mcp';
+import { mcpApiBase, mcpApiRoutes } from '@iron-bro/api/mcp';
 import { McpHttpError } from '../../services/mcp/mcp.errors.js';
 import type { McpAuthenticatedRequest } from './authenticateMcp.js';
 
@@ -21,7 +21,19 @@ export function createMcpRoute<S extends z.ZodType, O extends z.ZodType>(
             res.json(await operation(payload, req.mcpUserId!));
         } catch (error) {
             if (error instanceof z.ZodError) {
-                res.status(400).json({ code: 'INVALID_ARGUMENTS', message: 'Invalid MCP API payload' });
+                // The shared MCP contract rejects mutually exclusive selectors;
+                // preserve the review protocol's documented typed 400 error on
+                // the internal HTTP boundary instead of a generic parse error.
+                const invalidFilters =
+                    fullPath === mcpApiRoutes.startReview &&
+                    error.issues.some(
+                        (issue) =>
+                            issue.code === 'custom' && (issue.path[0] === 'signalIds' || issue.path[0] === 'sampling'),
+                    );
+                res.status(400).json({
+                    code: invalidFilters ? 'INVALID_FILTERS' : 'INVALID_ARGUMENTS',
+                    message: invalidFilters ? 'Invalid review selection filters' : 'Invalid MCP API payload',
+                });
             } else if (error instanceof McpHttpError) {
                 res.status(error.status).json({ code: error.code, message: error.message, details: error.details });
             } else {
