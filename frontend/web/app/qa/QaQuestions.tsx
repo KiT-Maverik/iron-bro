@@ -1,22 +1,7 @@
 import { qaContent } from '../../content/qa.content';
+import { QaQuestion } from './_components/QaQuestion';
+import { QaSection } from './_components/QaSection';
 import styles from './qa.module.css';
-
-type QaItem = (typeof qaContent.items)[number];
-
-/** Each question owns its stable anchor ID, independent of the category filter. */
-function QaQuestion({ item }: { item: QaItem }) {
-    return (
-        <details className={styles.item} id={item.id}>
-            <summary>
-                <span>{item.question}</span>
-                <span className={styles.indicator} aria-hidden="true" />
-            </summary>
-            <div className={styles.answer}>
-                <p>{item.answer}</p>
-            </div>
-        </details>
-    );
-}
 
 /** No selected category means all question groups are visible. */
 export function QaQuestions({ selectedCategoryId }: { selectedCategoryId?: string }) {
@@ -25,14 +10,20 @@ export function QaQuestions({ selectedCategoryId }: { selectedCategoryId?: strin
             {qaContent.categories
                 .filter((category) => !selectedCategoryId || category.id === selectedCategoryId)
                 .map((category) => (
-                    <section key={category.id} aria-labelledby={`category-${category.id}`} className={styles.group}>
-                        <h2 id={`category-${category.id}`}>{category.label}</h2>
+                    <QaSection key={category.id} id={category.id} title={category.label}>
                         {qaContent.items
                             .filter((item) => item.category === category.id)
                             .map((item) => (
-                                <QaQuestion key={item.id} item={item} />
+                                <QaQuestion
+                                    key={item.id}
+                                    id={item.id}
+                                    question={item.question}
+                                    answer={item.answer}
+                                    link={'link' in item ? item.link : undefined}
+                                    links={'links' in item ? item.links : undefined}
+                                />
                             ))}
-                    </section>
+                    </QaSection>
                 ))}
         </div>
     );

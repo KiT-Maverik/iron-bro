@@ -28,7 +28,4 @@ A pattern is not universally bad. For a particular product, a broad export, extr
 
 ## Related ideas
 
-- [03-signal-detail-pages.md](./03-signal-detail-pages.md)
-- [05-copy-review-prompts.md](./05-copy-review-prompts.md)
-- [14-voluntary-review-report-api.md](./14-voluntary-review-report-api.md)
 - [21-overlap-and-duplicate-findings.md](./21-overlap-and-duplicate-findings.md)

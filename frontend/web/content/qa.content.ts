@@ -3,6 +3,9 @@
  * be rendered on the Q&A page or served directly to agents as JSON.
  */
 import { performanceMetricQuestions } from './performanceMetricQuestions';
+import { benchmarkQuestions } from './benchmarkQuestions';
+import { benchmarkReports } from './benchmarks.content';
+import { buildForGoodQuestions } from './buildForGoodQuestions';
 
 export const qaContent = {
     seo: {
@@ -33,6 +36,14 @@ export const qaContent = {
         {
             id: 'metrics',
             label: 'Performance metrics',
+        },
+        {
+            id: 'benchmarks',
+            label: 'Benchmarks',
+        },
+        {
+            id: 'build-for-good',
+            label: 'Build for Good',
         },
         {
             id: 'workflow',
@@ -361,5 +372,22 @@ export const qaContent = {
             question: 'What happens if I close a review before reporting all issued work?',
             answer: 'The first deliberate close with unreported issued checks returns a warning and does not close the review. The human can report pending work, recover it in another chat, or knowingly make a second deliberate close with a new idempotency key. That second accepted close may restrict The High Ground for 24 hours. A transport retry is not fresh consent, and signals merely assigned but not delivered are never counted as pending reports.',
         },
+        {
+            id: 'benchmark-real-world-credibility',
+            category: 'benchmarks',
+            index: '60',
+            question: 'Why should I trust Iron Bro benchmarks?',
+            answer:
+                'Iron Bro benchmarks are designed around real engineering work, not just synthetic toy prompts. Through Build for Good, businesses, charities and community groups can propose real MVP projects with actual users, requirements, constraints and trade-offs. Projects selected for a free build participate in Iron Bro benchmarks. Real projects make evaluation tasks more relevant, but reliability still requires documented protocols, independently checked outcomes, comparable runs and transparent limitations. ' +
+                (benchmarkReports.length === 0
+                    ? 'No benchmark reports have been published yet.'
+                    : 'Check the published reports and protocols to judge how well they support any claims.'),
+            link: {
+                label: 'Submit your project through Build for Good',
+                href: '/build-for-good',
+            },
+        },
+        ...benchmarkQuestions,
+        ...buildForGoodQuestions,
     ],
 } as const;

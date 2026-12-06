@@ -11,8 +11,7 @@ Reviews are **review-first**: start a session, freeze its signal selection, inve
 - [Website and agent-facing copy](frontend/web/README.md)
 - [Live backend HTTP API and review lifecycle](backend/server/README.md)
 - [MCP tools and contracts](shared/contracts/mcp/README.md)
-- [Engineering signal sources](signals/)
-- [Signal authoring rules](signals/KNOWLEDGE-CONTRACT.md)
+- [Catalog maintenance via DB Curator](tools/db-curator/README.md)
 - [Project notes and decisions](PROJECT-NOTES.md)
 - [Planning ideas](To-Dos/)
 

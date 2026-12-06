@@ -65,6 +65,7 @@ test('sitemap includes stable human routes and only deduplicated published slugs
             'https://ironbro.example/use-cases',
             'https://ironbro.example/qa',
             'https://ironbro.example/about',
+            'https://ironbro.example/build-for-good',
             'https://ironbro.example/signals',
             'https://ironbro.example/sets',
             'https://ironbro.example/library',
@@ -78,7 +79,7 @@ test('sitemap includes stable human routes and only deduplicated published slugs
     const withDonate = buildSitemap(new URL('https://ironbro.example'), [], [], [], [], true);
     assert.ok(withDonate.some((entry) => entry.url === 'https://ironbro.example/donate'));
     assert.ok(!urls.some((entry) => entry.url.endsWith('/donate')));
-    assert.equal(buildSitemap(new URL('https://ironbro.example')).length, 8);
+    assert.equal(buildSitemap(new URL('https://ironbro.example')).length, 9);
 });
 
 test('published slugs are fetched across category cursor pages', async () => {
@@ -194,7 +195,7 @@ test('sitemap publishes individual books and signal sets with deduplicated encod
         ['set-2', 'set-1', 'set-1'],
     );
     assert.deepEqual(
-        pages.slice(8).map((page) => page.url),
+        pages.slice(9).map((page) => page.url),
         [
             'https://ironbro.example/library/book%20one',
             'https://ironbro.example/library/book-one',
