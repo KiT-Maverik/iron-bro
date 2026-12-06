@@ -293,9 +293,14 @@ test('100 frozen signals / 10 independent agents: concurrent delivery, isolation
         .from(SignalDeliveries_Table)
         .where(eq(SignalDeliveries_Table.reviewSessionId, reviewSessionId));
     assert.equal(persisted.length, 10, 'one durable delivery per independent assignment');
-    const session = await send(mcpApiRoutes.getCurrentReviewSession, {});
-    assert.equal(session.status, 200);
-    assert.equal(session.body.review.issued, 100);
-    assert.equal(session.body.review.notIssued, 0);
-    assert.equal(JSON.stringify(session.body).includes('requestId'), false);
+    const current = await send(mcpApiRoutes.getCurrentReviewSession, {});
+    assert.equal(current.status, 200);
+    assert.deepEqual(current.body, { review: null }, 'fully reported frozen work must auto-complete');
+    const historic = await send(mcpApiRoutes.getReviewSession, { reviewSessionId });
+    assert.equal(historic.status, 200, JSON.stringify(historic.body));
+    assert.equal(historic.body.review.status, 'completed');
+    assert.equal(historic.body.review.issuedChecks, 100);
+    assert.equal(historic.body.review.pending, 0);
+    assert.equal(historic.body.review.issuedDeliveries, 10);
+    assert.equal(JSON.stringify(historic.body).includes('requestId'), false);
 });
