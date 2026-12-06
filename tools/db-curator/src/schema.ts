@@ -57,7 +57,7 @@ const signalFields = Signal_Insert_Schema.omit({
         problem: requiredText,
         consequences: requiredText,
         detection: requiredText,
-        remediation: requiredText,
+        recommendations: requiredText,
         exceptions: requiredText,
         reporter: SignalReporter_Schema.nullable().optional(),
     })
@@ -141,7 +141,7 @@ export const COLUMNS: Record<TableName, Record<string, string>> = {
         problem: 'problem',
         consequences: 'consequences',
         detection: 'detection',
-        remediation: 'remediation',
+        recommendations: 'recommendations',
         exceptions: 'exceptions',
         reporter: 'reporter',
     },

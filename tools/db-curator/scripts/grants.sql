@@ -28,12 +28,12 @@ TO iron_bro_curator;
 GRANT INSERT (
     slug, name, summary, source, category, areas, architecture_styles,
     languages, frameworks, runtimes, ecosystems, tools, agent_environments,
-    description, problem, consequences, detection, remediation, exceptions, reporter
+    description, problem, consequences, detection, recommendations, exceptions, reporter
 ) ON signals TO iron_bro_curator;
 GRANT UPDATE (
     name, summary, source, areas, architecture_styles,
     languages, frameworks, runtimes, ecosystems, tools, agent_environments,
-    description, problem, consequences, detection, remediation, exceptions, reporter, updated_at
+    description, problem, consequences, detection, recommendations, exceptions, reporter, updated_at
 ) ON signals TO iron_bro_curator;
 
 GRANT INSERT (slug, name, description, type) ON signal_sets TO iron_bro_curator;

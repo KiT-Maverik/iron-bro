@@ -26,7 +26,7 @@ export const INDEX_COLUMNS = {
         problem: 'problem',
         consequences: 'consequences',
         detection: 'detection',
-        remediation: 'remediation',
+        recommendations: 'recommendations',
         exceptions: 'exceptions',
         weight: 'weight',
         rating: 'rating',

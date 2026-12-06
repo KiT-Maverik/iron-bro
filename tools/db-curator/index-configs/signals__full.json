@@ -20,7 +20,7 @@
         "problem",
         "consequences",
         "detection",
-        "remediation",
+        "recommendations",
         "exceptions"
     ],
     "orderBy": "id",

@@ -16,7 +16,7 @@ async function fixture() {
         id: randomUUID(),
         name: 'Signal ' + (n + 1),
         problem: 'Problem ' + (n + 1),
-        remediation: 'Solution ' + (n + 1),
+        recommendations: 'Solution ' + (n + 1),
     }));
     const contents = rows.map((row) => JSON.stringify(row)).join('\n') + '\n';
     const sha256 = hash(contents);
@@ -25,7 +25,7 @@ async function fixture() {
         index: INDEX,
         name: 'full',
         table: 'signals',
-        fields: ['id', 'name', 'problem', 'remediation'],
+        fields: ['id', 'name', 'problem', 'recommendations'],
         rows: rows.length,
         totalRows: rows.length,
         truncated: false,
@@ -131,7 +131,7 @@ test('subset fields saves model context while ID is always present', async () =>
                     mode: 'page',
                     index: INDEX,
                     limit: 1,
-                    fields: ['name', 'remediation'],
+                    fields: ['name', 'recommendations'],
                     cursor: first.nextCursor!,
                 },
                 dir,

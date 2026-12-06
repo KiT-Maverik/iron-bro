@@ -32,14 +32,14 @@ test('get_entity returns full allowlisted editorial fields, not private reporter
                         slug: 'example-signal',
                         name: 'Example',
                         problem: 'Unbounded retries',
-                        remediation: 'Bound retries',
+                        recommendations: 'Bound retries',
                     },
                 ],
             };
         },
     } as unknown as PoolClient;
     const result = await readEntityById(client, { table: 'signals', entityId: UUID });
-    assert.equal(result.entity.remediation, 'Bound retries');
+    assert.equal(result.entity.recommendations, 'Bound retries');
     assert.equal(result.entity.problem, 'Unbounded retries');
     assert.equal(calls.length, 1);
     assert.match(calls[0].sql, /"problem" AS "problem"/);

@@ -107,7 +107,7 @@ network listeners, arbitrary SQL tools, or destructive operations.
 
 Allowed tables: `signals`, `signal_sets`, `publications`, `books`.
 The response contains the entity with all **allowlisted** content and public
-metadata fields (including category, detection, consequences, remediation and
+metadata fields (including category, detection, consequences, recommendations and
 timestamps where present), without text truncation. Private reporter account
 linkage, credentials, review content, and other user information are excluded.
 A single entity larger than 2 MiB is rejected instead of overflowing the MCP
@@ -212,7 +212,7 @@ Each page returns `entities`, `count`, `offset`, `totalRows` and
 
 The optional `fields` array restricts the columns returned from an existing
 snapshot; `id` is always returned and cannot be suppressed. For example,
-`"fields": ["name", "problem", "remediation"]`. Use the SAME `fields`
+`"fields": ["name", "problem", "recommendations"]`. Use the SAME `fields`
 selection on subsequent pages. Each call is limited to 1–50 records and 512 KiB
 of JSON payload; reduce `limit` or `fields` if the response is too large.
 
@@ -224,7 +224,7 @@ generated snapshot unchanged while an exhaustive audit is in progress.
 
 The checked-in `signals__full` profile contains **all allowlisted editorial
 signal fields without text or array truncation**, including problem,
-consequences, detection, remediation and exceptions. Private reporter and
+consequences, detection, recommendations and exceptions. Private reporter and
 account data remain excluded. This enables full catalog reviews in manageable
 batches. `signals__compact` and `signals__deduplication` remain available for
 lighter tasks.
