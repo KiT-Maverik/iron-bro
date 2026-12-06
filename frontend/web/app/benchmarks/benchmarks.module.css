@@ -25,6 +25,14 @@
     line-height: 1.8;
 }
 
+.subtitleLine {
+    display: block;
+}
+
+.subtitleLine + .subtitleLine {
+    margin-top: 8px;
+}
+
 .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
