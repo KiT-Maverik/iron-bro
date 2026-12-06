@@ -17,16 +17,18 @@ function jwks(key: KeyObject, kid = 'first') {
 }
 function token(overrides: Record<string, unknown> = {}, key = privateKey, kid = 'first') {
     const head = Buffer.from(JSON.stringify({ alg: 'RS256', kid, typ: 'at+jwt' })).toString('base64url');
-    const body = Buffer.from(JSON.stringify({
-        iss: issuer,
-        sub: 'subject-1',
-        aud: audience,
-        iat: now() - 5,
-        nbf: now() - 5,
-        exp: now() + 300,
-        scope: MCP_REQUIRED_SCOPE,
-        ...overrides,
-    })).toString('base64url');
+    const body = Buffer.from(
+        JSON.stringify({
+            iss: issuer,
+            sub: 'subject-1',
+            aud: audience,
+            iat: now() - 5,
+            nbf: now() - 5,
+            exp: now() + 300,
+            scope: MCP_REQUIRED_SCOPE,
+            ...overrides,
+        }),
+    ).toString('base64url');
     return head + '.' + body + '.' + sign('RSA-SHA256', Buffer.from(head + '.' + body), key).toString('base64url');
 }
 function setup() {
@@ -84,7 +86,8 @@ test('issuer/audience/time constraints reject tokens before account creation', a
         { nbf: now() + 1000 },
         { iat: now() + 1000 },
         { exp: now() + 7200 },
-    ]) assert.equal(await verify(token(claims)), undefined);
+    ])
+        assert.equal(await verify(token(claims)), undefined);
     assert.equal(calls.length, 0);
 });
 
@@ -126,8 +129,11 @@ test('multi-tenant subjects are forwarded only after cryptographic verification'
     const calls = setup();
     await verify(token({ sub: 'subject-1' }));
     await verify(token({ sub: 'subject-2' }));
-    assert.deepEqual(calls.map((request) => request.body), [
-        { issuer, subject: 'subject-1' },
-        { issuer, subject: 'subject-2' },
-    ]);
+    assert.deepEqual(
+        calls.map((request) => request.body),
+        [
+            { issuer, subject: 'subject-1' },
+            { issuer, subject: 'subject-2' },
+        ],
+    );
 });
