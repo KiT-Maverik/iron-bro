@@ -1,0 +1,15 @@
+{
+  "repository": "openai/skills",
+  "url": "https://github.com/openai/skills",
+  "defaultBranch": "main",
+  "observedHeadSha": "49f948faa9258a0c61caceaf225e179651397431",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": null,
+  "analysisDate": null,
+  "stage": "assigned-not-reviewed",
+  "skillsInspected": null,
+  "candidateCount": null,
+  "editorialReview": "not-started",
+  "crossSourceDeduplication": "not-started",
+  "notes": "Replace queued fields after reviewing pinned source commit. This branch is editorial staging only."
+}
