@@ -42,6 +42,8 @@
 }
 
 .stats {
+    --performance-metric-columns: 3;
+
     display: grid;
     gap: 30px;
 }
