@@ -13,7 +13,7 @@ const candidate = {
   runtimes: [],
   ecosystems: [],
   tools: ["github-actions"],
-  agentEnvironments: ["codex"],
+  agentEnvironments: [],
   problem: "A PR check summary states that something failed but rarely reveals why. An agent that guesses from the last changed file or blindly reruns builds may modify unrelated code, especially when several workflows, external checks, or transient infrastructure failures are present. Missing logs are an investigation limitation, not a reason to invent root cause or misclassify a provider failure as application code.",
   consequences: "Speculative fixes can introduce regressions while leaving the original failure unresolved; repeated re-runs consume CI capacity and may obscure a genuinely flaky or external dependency. Reviewers lose a traceable connection between code changes and failing evidence.",
   detection: "Inspect the agent's CI triage flow and a representative failed PR. Verify that it resolves the exact failing check, workflow/job/run ID, head commit, and relevant error log (or records why logs are inaccessible) before modifying code. Separate GitHub Actions failures from external provider checks. Compare the proposed change against the specific failed step and try to reproduce the failure locally when feasible; report only when decisions materially depend on unavailable or ignored evidence.",

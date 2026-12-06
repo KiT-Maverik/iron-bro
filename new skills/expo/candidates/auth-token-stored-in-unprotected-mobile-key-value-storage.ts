@@ -21,9 +21,7 @@ const candidate = {
   ],
   "runtimes": [],
   "ecosystems": [],
-  "tools": [
-    "expo-secure-store"
-  ],
+  "tools": [],
   "agentEnvironments": [],
   "problem": "Convenience layers such as localStorage polyfills or general-purpose SQLite key-value stores are suitable for non-sensitive preferences but do not provide the OS-backed secret handling expected for bearer tokens or passwords. A web migration that blindly ports token persistence can accidentally change its threat model.",
   "consequences": "A token readable through app backups, debugging or less-protected storage may be recovered and replayed, depending on device security and the app's authentication design.",

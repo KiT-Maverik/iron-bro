@@ -14,9 +14,7 @@
   "frameworks": [],
   "runtimes": [],
   "ecosystems": [],
-  "tools": [
-    "mcp"
-  ],
+  "tools": [],
   "agentEnvironments": [
     "chatgpt"
   ],

@@ -12,9 +12,7 @@ const candidate = {
   "architectureStyles": [],
   "languages": [],
   "frameworks": [],
-  "runtimes": [
-    "browser"
-  ],
+  "runtimes": [],
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],

@@ -12,7 +12,7 @@ const candidate = {
   frameworks: [],
   runtimes: [],
   ecosystems: [],
-  tools: ["mcp"],
+  tools: [],
   agentEnvironments: ["chatgpt"],
   problem: "In an interactive agent-hosted app, a widget may maintain board, selection, edit, or transaction state only in local memory while tool calls operate on a server-side record and the model sees structured tool output. If those layers are never reconciled, the model can reason over old values and retries or widget remounts can resurrect a prior state. Ephemeral presentation choices are different from authoritative state for an important action.",
   consequences: "A repeated or host-initiated tool call can overwrite user edits, apply an action to the wrong version, or display a result inconsistent with the server's accepted operation. Data integrity and user trust suffer if authoritative state is ambiguous across widget, host, and server.",

@@ -13,7 +13,7 @@ const candidate = {
   runtimes: [],
   ecosystems: [],
   tools: [],
-  agentEnvironments: ["codex"],
+  agentEnvironments: [],
   problem: "In skill-based agents, the name and description decide when a SKILL.md is loaded. A vague description such as 'helps with development' can match unrelated tasks even when the skill body is narrowly about a particular workflow or tool. The agent may then follow steps that assume nonexistent files, permissions, or user intent. The issue is mismatch between advertised trigger and executable scope, not simply a long description.",
   consequences: "On matching requests, the agent may burn context on irrelevant instructions, choose the wrong tool, attempt unrelated writes, or skip the appropriate skill. In automation with side effects, mistaken routing can initiate operations whose prerequisites the user did not supply. These outcomes depend on actual routing behavior, not on an isolated wording preference.",
   detection: "Enumerate discoverable skill names/descriptions and read the corresponding bodies. For each suspect skill, write a few representative in-scope, adjacent-but-out-of-scope, and clearly unrelated user requests. Compare expected routing with actual skill selection in the target host or its available skill tests; inspect whether the body assumes a provider, path, permission, or action absent from the advertised trigger. Report only demonstrated ambiguous or incorrect selection, with the triggering request and conflicting instruction.",
