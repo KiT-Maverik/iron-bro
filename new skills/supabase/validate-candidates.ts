@@ -20,7 +20,8 @@ const publicationUrls = publications.map((pub) => pub.url);
 assert.equal(publications.length, publicationSlugs.size, 'duplicate publication slug');
 assert.equal(publicationUrls.length, new Set(publicationUrls).size, 'duplicate publication URL');
 for (const pub of publications) {
-  assert.ok(pub.url?.startsWith(`https://github.com/${upstreamRepo}/blob/${upstreamSha}/`));
+  if (!pub.url) throw new Error(`publication ${pub.slug} needs a pinned source URL`);
+  assert.ok(pub.url.startsWith(`https://github.com/${upstreamRepo}/blob/${upstreamSha}/`));
   assert.ok(pub.url.endsWith('/SKILL.md'), 'publication must link to pinned SKILL.md');
 }
 
