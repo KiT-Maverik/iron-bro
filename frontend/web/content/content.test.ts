@@ -331,20 +331,20 @@ test('Benchmarks Q&A documents all twelve agreed competencies without losing the
     assert.equal(questions.length, 12);
     assert.deepEqual(questions, benchmarkQuestions);
     assert.deepEqual(
-        questions.map((item) => item.benchmarkCode),
+        benchmarkQuestions.map((item) => item.benchmarkCode),
         ['IBB', 'IBH', 'IBF', 'IBP', 'IBS', 'IBD', 'IBW', 'IBE', 'IBV', 'IBR', 'IBY', 'IBG'],
     );
     assert.deepEqual(
         questions.map((item) => item.index),
         Array.from({ length: 12 }, (_, i) => String(i + 48)),
     );
-    assert.equal(new Set(questions.map((item) => item.benchmarkCode)).size, 12);
-    assert.ok(questions.every((item) => item.question.includes(item.benchmarkCode) === false));
+    assert.equal(new Set(benchmarkQuestions.map((item) => item.benchmarkCode)).size, 12);
+    assert.ok(questions.every((item) => /^What does IB [A-Za-z]+ measure\?$/.test(item.question)));
     assert.ok(questions.every((item) => item.question.endsWith('?')));
-    assert.ok(questions.every((item) => item.answer.split(/[.!?]+(?:\\s|$)/).filter(Boolean).length >= 3));
+    assert.ok(questions.every((item) => item.answer.split('. ').length >= 4));
     assert.ok(!questions.some((item) => /what are benchmarks/i.test(item.question)));
 
-    const byCode = Object.fromEntries(questions.map((question) => [question.benchmarkCode, question.answer]));
+    const byCode = Object.fromEntries(benchmarkQuestions.map((question) => [question.benchmarkCode, question.answer]));
     assert.match(byCode.IBB, /automated tests at all/);
     assert.match(byCode.IBB, /cover/);
     assert.match(byCode.IBH, /signals supplied by Iron Bro/);
