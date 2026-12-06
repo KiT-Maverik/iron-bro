@@ -3,10 +3,10 @@
   "status": "CROSS_SOURCE_DEDUP_PERFORMED",
   "integrationPr": 160,
   "initialCandidateCount": 409,
-  "deletedDuplicateFiles": 80,
-  "uniqueCandidateCount": 329,
+  "deletedDuplicateFiles": 81,
+  "uniqueCandidateCount": 328,
   "bySource": {
-    "metapokok": 42,
+    "metapokok": 41,
     "anthropic": 17,
     "openai": 13,
     "vercel": 39,
@@ -1051,6 +1051,18 @@
       "retainedSetMembership": "matt-pocock-skills (unregistered proposal)",
       "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
       "reason": "An undocumented required call sequence is a temporal subtype of the canonical's undocumented public-interface preconditions. Both require the same caller-visible contract and controlled invalid-state/ordering investigation; merged into the established earlier canonical."
+    },
+    {
+      "sourceGroup": "metapokok",
+      "removedSlug": "test-verification-side-channel",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "implementation-coupled-test",
+      "mergedPublicationSlugs": [
+        "matt-pocock-skill-tdd"
+      ],
+      "retainedSetMembership": "matt-pocock-skills (unregistered proposal)",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Verifying an operation only through private storage/inspection instead of its public result is a concrete manifestation of testing implementation structure. Both investigate the same test-oracle coupling to uncontracted internal seams. Earlier canonical enriched to distinguish storage/audit contracts."
     }
   ],
   "intentionallyDistinct": [
@@ -1161,14 +1173,14 @@
       }
     },
     "reason": "Prior ledger group counts disagreed with the current actual GitHub candidate files, so live file counts replaced stale source totals; does not involve PostgreSQL.",
-    "currentAuditObservedActive": 329,
-    "currentAuditObservedRemovedAliases": 80,
+    "currentAuditObservedActive": 328,
+    "currentAuditObservedRemovedAliases": 81,
     "currentAuditReconciledOriginal": 409,
     "latestCurrentCounts": {
       "sentry": 11,
       "supabase": 33
     },
-    "latestReason": "PR #194 independently merged 4 same-mechanism Matt Pocock candidates into established canonicals and retained all source associations."
+    "latestReason": "PR #194 independently consolidated 5 Matt Pocock duplicate mechanisms including private implementation tests and side-channel assertions."
   },
   "intentionallyDistinctEvidence": [
     {

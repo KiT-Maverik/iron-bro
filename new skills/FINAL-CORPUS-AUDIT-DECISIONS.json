@@ -2675,18 +2675,20 @@
       "sourceGroup": "metapokok",
       "originalPath": "new skills/metapokok/candidates/test-verification-side-channel.ts",
       "originalSlug": "test-verification-side-channel",
-      "canonicalSlug": "test-verification-side-channel",
-      "canonicalPath": "new skills/metapokok/candidates/test-verification-side-channel.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "canonicalSlug": "implementation-coupled-test",
+      "canonicalPath": "new skills/metapokok/candidates/implementation-coupled-test.ts",
+      "outcome": "DUPLICATE",
+      "reason": "Verifying an operation only through private storage/inspection instead of its public result is a concrete manifestation of testing implementation structure. Both investigate the same test-oracle coupling to uncontracted internal seams. Earlier canonical enriched to distinguish storage/audit contracts.",
       "mechanicalChecks": {
-        "candidateFilePresent": true,
-        "proposedSignalInsertPresent": true
+        "candidateFilePresentAtBaseline": true,
+        "proposedSignalInsertPresentAtBaseline": true,
+        "removedFromActiveCorpus": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "COMPARED_FULL_TEXT_WITH_CANONICAL_AND_PINNED_SOURCE",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "CONFIRMED_EQUIVALENT_WITHIN_SOURCE",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "sourcePreservation": "Existing matt-pocock-skill-tdd citation and proposed Matt Pocock Legends group retained"
     },
     {
       "sourceGroup": "metapokok",
@@ -6202,14 +6204,14 @@
       "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
     }
   ],
-  "corpusActiveCount": 329,
-  "newDedupAliases": 4,
-  "reviewedCount": 18,
+  "corpusActiveCount": 328,
+  "newDedupAliases": 5,
+  "reviewedCount": 19,
   "outcomeCounts": {
-    "HOLD": 315,
     "KEEP": 14,
-    "DUPLICATE": 4
+    "DUPLICATE": 5,
+    "HOLD": 314
   },
   "sourceManifest": "new skills/FINAL-CORPUS-SOURCE-VERIFICATION.json",
-  "independentReviewsLimitedTo": "14 Matt Pocock KEEP with reviewed pinned primary sources, 4 confirmed same-mechanism Matt Pocock DUPLICATE outcomes; 315 active entries HOLD"
+  "independentReviewsLimitedTo": "14 Matt Pocock KEEP, 5 confirmed Matt Pocock duplicate merges, 314 remaining HOLD"
 }

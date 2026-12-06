@@ -1,6 +1,6 @@
 # Matt Pocock candidate editorial record — source-corpus review in progress
 
-Review the 42 active proposals in [candidates/](candidates/) one by one against their pinned `provenance.sourcePaths`. Review decisions should be recorded here or in a follow-up PR; **do not change published signal records or import data in this stage**.
+Review the 41 active proposals in [candidates/](candidates/) one by one against their pinned `provenance.sourcePaths`. Review decisions should be recorded here or in a follow-up PR; **do not change published signal records or import data in this stage**.
 
 For each candidate, check:
 
@@ -46,3 +46,5 @@ Two redundant active Matt Pocock candidates were removed following full-record m
 A further PR #194 alias was reconciled: `pass-through-abstraction` → `shallow-module`. The earlier canonical retains both existing source citations and now covers pass-through wrappers as one symptom of the same low-leverage abstraction mechanism. No public database access was used.
 
 PR #194 also consolidated `implicit-invocation-order` into `hidden-interface-preconditions`: an undocumented required call order is a temporal precondition, so the earlier canonical now describes explicit state/ordering validation and legitimate sequential protocols. This was a Git-corpus merge only, not DB deduplication.
+
+The `test-verification-side-channel` proposal was consolidated into the earlier `implementation-coupled-test` canonical: verifying public behavior solely through an internal database/event side channel is a case of implementation-coupled tests. The canonical now explicitly tests public contract reachability and recognizes legitimate persistence/audit assertions.

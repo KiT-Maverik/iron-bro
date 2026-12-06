@@ -33,7 +33,6 @@ import candidate32 from './scattered-agent-instructions.js';
 import candidate33 from './shallow-module.js';
 import candidate34 from './specification-implementation-mismatch.js';
 import candidate35 from './stale-agent-instructions.js';
-import candidate37 from './test-verification-side-channel.js';
 import candidate38 from './testability-only-extraction.js';
 import candidate39 from './unenforced-package-boundaries.js';
 import candidate40 from './unreproduced-regression-fix.js';
@@ -81,7 +80,6 @@ export const candidates = [
     candidate34,
     candidate35,
 
-    candidate37,
     candidate38,
     candidate39,
     candidate40,

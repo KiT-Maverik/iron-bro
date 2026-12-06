@@ -1,7 +1,7 @@
 {
   "slug": "implementation-coupled-test",
   "name": "Implementation-Coupled Test",
-  "summary": "Tests assert private implementation structure rather than the contracted behavior, so behavior-preserving refactors cause failures or important interface invariants go untested.",
+  "summary": "Tests assert private implementation structure or verify results only through internal side channels rather than the consumer contract, so refactors break tests or public behavior remains untested.",
   "source": "ai",
   "category": "TST",
   "areas": [
@@ -14,10 +14,10 @@
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "Tests reach private methods or internal import paths, spy on noncontractual collaborators, or depend on internal call graphs and intermediate representations rather than the public behavior they are meant to protect. These probes can bypass interface validation and lifecycle invariants, while making tests sensitive to internal reorganizations that preserve observable outcomes.",
-  "consequences": "If tests bind to incidental internals, harmless refactors can require repeated test changes and may discourage modular improvements. Tests that bypass the public seam can also remain green despite broken validation, authorization or composition behavior that consumers actually exercise.",
-  "detection": "Identify assertions about private methods, reflective access, internal module paths, spy call ordering or intermediate state. Trace the intended contract and ask whether an internal refactor with equivalent public outputs would fail these checks. Verify whether the test exercises the public entry point and its invariants or relies exclusively on an internal shortcut; do not reject checks where the interaction itself is the published contract.",
-  "recommendations": "Prefer observable contract-level tests at stable module boundaries for the behavior users rely on. Private probes can remain where they exercise a deliberately stable algorithmic contract or provide essential diagnostics, with integration coverage retained for the externally visible path.",
-  "exceptions": "A stable exported helper is its own public interface, not a private violation. Internal interaction assertions may be required when the interaction is the contract, such as auditing, billing or outbound effects. Truly isolated low-level algorithms can justify direct unit tests without implying a design problem.",
+  "problem": "Tests can invoke private methods, spy on internal call graphs or query private database tables after a public operation while never checking the externally promised read/result interface. Such checks bind verification to incidental implementation details, sometimes bypass interface validation or miss defects in the final consumer-visible path.",
+  "consequences": "The suite may remain green even when the public read path, authorization or presentation of a result is broken, and harmless internal reorganizations can require broad test rewrites. Teams may retain risky implementation coupling despite high apparent test coverage.",
+  "detection": "Inspect the actual test oracle: private-method calls, deep imports, internal spies, direct storage queries, event bus probes or intermediate-state assertions. Compare them with the public contract and available consumer-facing read paths. Ask whether a behavior-preserving internal refactor would fail the assertion or whether the public contract could break while the side-channel assertion still passed. Exclude cases where storage, audit events or internal integration points are themselves the intended contract.",
+  "recommendations": "Prefer contract-level observable outcomes at stable module boundaries, with an appropriate integration check for the real consumer path. Retain direct internal probes when they verify a deliberately exposed storage or audit contract, and balance diagnostic value against brittle coupling.",
+  "exceptions": "A database-level assertion is appropriate when persistence or migration behavior itself is under test; similarly, a stable exported helper or a contracted outbound event can justify direct verification. A direct internal check is not automatically invalid if full public behavior has suitable independent coverage.",
   "reporter": null
 }
