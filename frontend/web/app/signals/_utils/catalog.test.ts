@@ -255,9 +255,9 @@ test('weight DESC is the implicit catalog default, including after Clear', () =>
     assert.equal(areCatalogFiltersEqual(initial, descending), true);
     const byRating = updateCatalogDraftFilter(descending, 'sortBy', 'rating');
     assert.equal(catalogSearchQuery(byRating, true), 'category=all&sortBy=rating');
-    assert.deepEqual(
-        resolveCatalogFilters(Object.fromEntries(new URLSearchParams('category=all&sortBy=rating'))),
-        { sortBy: 'rating', sortOrder: 'desc' },
-    );
+    assert.deepEqual(resolveCatalogFilters(Object.fromEntries(new URLSearchParams('category=all&sortBy=rating'))), {
+        sortBy: 'rating',
+        sortOrder: 'desc',
+    });
     assert.deepEqual(updateCatalogDraftFilter(byRating, 'sortBy', 'all'), defaultSort);
 });

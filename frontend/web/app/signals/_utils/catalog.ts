@@ -64,8 +64,7 @@ export function resolveCatalogFilters(params: CatalogSearchParams): CatalogFilte
     const requestedSortBy =
         typeof params.sortBy === 'string' && sortByCandidate.success ? sortByCandidate.data : undefined;
     const sortBy: CatalogSortBy = requestedSortBy ?? DEFAULT_SORT_BY;
-    const sortOrder: CatalogSortOrder =
-        requestedSortBy && params.sortOrder === 'asc' ? 'asc' : DEFAULT_SORT_ORDER;
+    const sortOrder: CatalogSortOrder = requestedSortBy && params.sortOrder === 'asc' ? 'asc' : DEFAULT_SORT_ORDER;
     return {
         // An explicit category=all prevents the implicit AIE fallback.
         ...(category ? { category } : params.category === 'all' || setId || area ? {} : { category: 'AIE' as const }),
