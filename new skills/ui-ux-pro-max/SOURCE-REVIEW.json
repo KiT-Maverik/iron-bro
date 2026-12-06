@@ -4,12 +4,34 @@
   "defaultBranch": "main",
   "observedHeadSha": "10c940056cce709c05df020b40e7113d62b3a30e",
   "observedAt": "2026-12-06",
-  "analysisSnapshotSha": null,
-  "analysisDate": null,
-  "stage": "assigned-not-reviewed",
-  "skillsInspected": null,
-  "candidateCount": null,
-  "editorialReview": "not-started",
+  "analysisSnapshotSha": "10c940056cce709c05df020b40e7113d62b3a30e",
+  "analysisBranch": "main",
+  "analysisDate": "2026-12-06",
+  "stage": "candidates-prepared-awaiting-editorial-review",
+  "editorialReview": "pending-integration-review",
   "crossSourceDeduplication": "not-started",
-  "notes": "Replace queued fields after reviewing pinned source commit. This branch is editorial staging only."
+  "treeEntries": 923,
+  "treeFileCount": 787,
+  "distinctSkillFiles": 7,
+  "mirroredSkillFiles": 6,
+  "skillPathsInventoried": 13,
+  "upstreamDocumentsRead": 18,
+  "sourcePrimary": ".claude/skills/ui-ux-pro-max/SKILL.md",
+  "coverageNotes": "Read seven distinct bundled SKILL.md files and selected supporting rules, CSV rows, instructions and licenses. Inspected all 923 tree paths for inventory, not all 787 file contents. Six CLI SKILL.md are bundled mirrors and were enumerated, not separately reread. See SOURCE-COVERAGE.md.",
+  "candidateCount": 24,
+  "publicationCount": 2,
+  "license": {
+    "root": "MIT (root LICENSE)",
+    "exceptions": [
+      ".claude/skills/ui-styling/LICENSE.txt contains Apache License 2.0 despite its SKILL.md declaring MIT; license scope/attribution requires publisher verification if redistributing",
+      "Bundled font assets carry separate OFL files; external data/assets may have their own conditions"
+    ],
+    "redistribution": "No upstream source text, skills, scripts, fonts or data files vendored into this PR; candidates are independently written with pinned source URLs"
+  },
+  "tests": {
+    "tsc": "not-run: repository checkout and installed dependencies are unavailable in the execution environment; db-migrations/tsconfig.json does not include new skills folder",
+    "structural": "pending-connector-validation",
+    "semanticDedup": "integration-reviewer-only"
+  },
+  "notes": "This metadata records extraction work only. No editorial acceptance, canonical catalog comparison or database import is asserted."
 }
