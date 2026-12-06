@@ -111,11 +111,22 @@ async function verifyJwt(raw: string) {
         const issuer = trustedIssuer();
         const now = Math.floor(Date.now() / 1000);
         const audiences = typeof claims.aud === 'string' ? [claims.aud] : claims.aud;
+        // azp/client_id identify the calling OAuth client, NOT this resource server.
+        // A multi-audience access token needs an explicitly approved client. If
+        // both identity claims are present, they must agree. The resource itself
+        // is checked independently against aud.
+        const clientId = claims.azp ?? claims.client_id;
+        const approvedClients = (process.env.IRON_BRO_MCP_OIDC_ALLOWED_CLIENT_IDS ?? '')
+            .split(',')
+            .map((value) => value.trim())
+            .filter(Boolean);
         if (
             !issuer ||
             claims.iss !== issuer ||
             !audiences.includes(audience) ||
-            (audiences.length > 1 && claims.azp !== audience) ||
+            (claims.azp !== undefined && claims.client_id !== undefined && claims.azp !== claims.client_id) ||
+            (audiences.length > 1 && !clientId) ||
+            (clientId !== undefined && !approvedClients.includes(clientId)) ||
             claims.iat > now + 5 ||
             claims.exp <= now ||
             (claims.nbf !== undefined && claims.nbf > now + 5) ||
