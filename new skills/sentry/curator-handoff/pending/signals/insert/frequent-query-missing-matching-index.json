@@ -1,16 +1,16 @@
 {
   "slug": "frequent-query-missing-matching-index",
-  "name": "Frequent Query Missing a Matching Index",
+  "name": "Frequent Query Missing an Index Compatible With Its Access Pattern",
   "category": "PRF",
   "areas": [
     "database",
     "backend"
   ],
-  "summary": "A frequent query filters or sorts a large table with no useful index for its actual predicates and ordering, producing costly scans or sorts.",
-  "problem": "Index presence is a query-plan property, not a yes/no search for a column name. Multi-column indexes depend on leading columns, selectivity, sort order and database statistics. A simple primary-key lookup or a small table may not benefit from a new index.",
-  "consequences": "As data grows, query CPU, disk reads and tail latency can rise; repeated slow scans can reduce throughput for unrelated requests sharing the database.",
-  "detection": "Identify a frequently executed, materially slow relational query (including SQL emitted by an ORM); inspect its predicates, ORDER BY, joins, row counts, selectivity and current indexes. Use representative query-plan evidence such as EXPLAIN/EXPLAIN ANALYZE in a safe environment to establish the actual scan or sort bottleneck, taking database-specific planner behavior into account. A missing index on a named column alone is insufficient evidence.",
-  "exceptions": "Small tables, low-frequency administrative queries, selective preexisting indexes or planners legitimately choosing scans are not automatically defects. Avoid redundant indexes and speculative indexing without plan evidence.",
+  "summary": "A high-cost recurring relational query scans or sorts excessive data because no available index matches its predicates, operator semantics or useful column ordering.",
+  "problem": "An index's usefulness is determined by the actual query plan. A PostgreSQL query with equality and range predicates may be poorly served by a composite B-tree whose leading columns do not match its workload; JSONB containment/path operators require compatible GIN/operator classes or matching expression indexes. Having an index with a similar column name is insufficient. For small tables or unselective conditions, a sequential scan may be the correct plan.",
+  "consequences": "Frequent scans, unnecessary sorts or unsupported JSONB index operations can inflate query latency, CPU and I/O. Unneeded indexes added without evidence also increase write cost and storage.",
+  "detection": "Identify a real frequently costly SQL or ORM-generated query and capture representative EXPLAIN (ANALYZE, BUFFERS) or equivalent plan evidence safely. Compare filter operators, cardinality, ordering, composite index prefix/range, relevant JSONB operator classes and expression indexes against the actual workload. Distinguish stale planner statistics, poor selectivity and small-table plans from absent compatible access paths.",
+  "exceptions": "Full scans of small tables, low-frequency administrative queries, planner-preferred plans with good measured performance, or already-adequate composite/expression indexes are not independent problems. JSONB operators require case-specific index support; avoid blanket advice to add a GIN index.",
   "languages": [
     "sql"
   ],
@@ -22,5 +22,5 @@
   "tools": [],
   "agentEnvironments": [],
   "reporter": null,
-  "recommendations": "Add a targeted single or composite index aligned with observed predicates and ordering, deploy using the database's safe online/concurrent approach when available, then compare plans and latency. Record additional write/storage overhead and test migrations on realistic data."
+  "recommendations": "Choose a targeted index suited to the observed predicates, equality/range ordering and operator class (for example appropriate B-tree, GIN, expression or partial indexing) if plan evidence warrants it. Consider migration/concurrent-build safety, storage and write overhead and verify the new plan under representative data."
 }

@@ -1,14 +1,14 @@
 {
   "slug": "non-atomic-idempotency-key-claim",
-  "name": "Idempotency Key Claimed Non-Atomically",
-  "summary": "An API promises retry safety yet checks and reserves an idempotency key in separate operations, allowing concurrent attempts to perform an effect twice.",
+  "name": "Non-Atomic Check-and-Claim Allows Duplicate Business Operations",
+  "summary": "Concurrent mutating requests check a business or idempotency key before atomically reserving it, allowing duplicate records, duplicated effects or rejected concurrent inserts.",
   "source": "ai",
   "category": "RLB",
-  "problem": "A mutating handler first queries whether a key exists and only later inserts it or carries out a charge, job, or resource creation. Two workers can observe absence before either writes. Accepting a header is not enough; the underlying store must atomically choose an owner, and the system must distinguish ongoing, completed, and uncertain effects.",
-  "consequences": "Concurrent retries or queue redelivery can cause duplicate payments, repeated notifications, or conflicting created resources. A timeout after an external side effect may be falsely interpreted as proof that no effect happened.",
-  "detection": "Trace key origin and storage across the entire retry chain. Look for SELECT/exists followed by INSERT or an effect, missing unique constraints, reused keys with different bodies, and TTL shorter than possible redelivery. Execute two parallel same-key requests and a crash/timeout scenario in a safe environment; inspect number of effects. Check whether an equivalent downstream guarantee already exists.",
-  "recommendations": "Atomically reserve a key with a unique index or compare-and-set, persist request fingerprint and lifecycle state, and define pending/unknown outcome recovery. Replay stored results only for the same intent and payload; retain records for the actual retry horizon. Test concurrent same-key requests, changed payloads, and delayed retries.",
-  "exceptions": "Pure reads without observable side effects generally do not need this. A proven provider-level idempotency guarantee may make a local claim redundant if the original stable key reaches the provider on every attempt.",
+  "problem": "A handler can SELECT or test existence of a business-unique record or idempotency key, then INSERT or perform an effect in a separate operation, assuming the first read established exclusivity. Two concurrent requests can both observe absence. A unique constraint may reject one attempt rather than silently duplicate data, but if the application relies on the precheck without conflict handling, it still has a race; idempotent external effects also need downstream intent preservation.",
+  "consequences": "Concurrent attempts may create duplicate records, unexpectedly fail one valid operation or repeat payments, jobs or notifications. A unique index can prevent duplicate persisted rows but may not by itself protect an earlier external side effect.",
+  "detection": "Trace the claimed key, unique constraints, existence reads, subsequent insert/effect and retry boundary. Run controlled simultaneous same-key operations; inspect persistent records, explicit conflict outcomes and external effects. For generic create-if-absent flows, distinguish an intentional unique-conflict response from a false guarantee of seamless success; for idempotency promises, verify repeated identical requests resolve to the same intended outcome.",
+  "recommendations": "Depending on the contract, atomic INSERT ... ON CONFLICT, an appropriate unique constraint or transactional compare-and-claim can enforce a single owner. For retry-safe effects, durable key state, payload fingerprints and reconciliation of uncertain downstream commits may additionally be needed. Validate parallel requests and timeout/retry cases against intended behavior.",
+  "exceptions": "A harmless precheck with an intentional database-enforced unique violation may be sufficient when the API contract exposes conflicts. Pure reads, independent creations with no uniqueness requirement or provider-enforced idempotency can be legitimate.",
   "areas": [
     "api",
     "backend"

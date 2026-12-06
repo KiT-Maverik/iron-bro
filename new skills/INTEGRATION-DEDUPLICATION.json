@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "status": "CROSS_SOURCE_DEDUP_PERFORMED",
   "integrationPr": 160,
-  "initialCandidateCount": 296,
-  "deletedDuplicateFiles": 52,
-  "uniqueCandidateCount": 244,
+  "initialCandidateCount": 337,
+  "deletedDuplicateFiles": 60,
+  "uniqueCandidateCount": 277,
   "bySource": {
     "metapokok": 46,
     "anthropic": 17,
@@ -18,7 +18,8 @@
     "github-copilot": 9,
     "cloudflare": 21,
     "expo": 15,
-    "sentry": 11
+    "sentry": 11,
+    "supabase": 33
   },
   "scope": "Known source candidates only; PostgreSQL explicitly not queried",
   "aliases": [
@@ -683,6 +684,126 @@
         "company-sentry"
       ],
       "status": "DUPLICATE_REMOVED_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "supabase",
+      "removedSlug": "bulk-ingest-performs-one-transaction-per-row",
+      "canonicalGroup": "sentry",
+      "canonicalSlug": "bulk-operation-performs-individual-database-writes",
+      "mergedPublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "supabase",
+      "removedSlug": "composite-index-prefix-mismatches-workload",
+      "canonicalGroup": "sentry",
+      "canonicalSlug": "frequent-query-missing-matching-index",
+      "mergedPublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "supabase",
+      "removedSlug": "deleted-user-access-token-still-authorizes",
+      "canonicalGroup": "supabase",
+      "canonicalSlug": "revoked-permission-remains-in-jwt",
+      "mergedPublicationSlugs": [
+        "supabase-agent-skill-core"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "supabase",
+      "removedSlug": "frequent-selective-query-without-usable-index",
+      "canonicalGroup": "sentry",
+      "canonicalSlug": "frequent-query-missing-matching-index",
+      "mergedPublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "status": "DUPLICATE_REMOVED_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "supabase",
+      "removedSlug": "jsonb-query-uses-incompatible-index-operators",
+      "canonicalGroup": "sentry",
+      "canonicalSlug": "frequent-query-missing-matching-index",
+      "mergedPublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "supabase",
+      "removedSlug": "per-record-dependent-reads-create-n-plus-one-queries",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "n-plus-one-queries-in-list-rendering",
+      "mergedPublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "status": "DUPLICATE_REMOVED_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "supabase",
+      "removedSlug": "select-then-insert-allows-duplicate-race",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "non-atomic-idempotency-key-claim",
+      "mergedPublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "supabase",
+      "removedSlug": "supabase-privileged-key-shipped-to-client",
+      "canonicalGroup": "cloudflare",
+      "canonicalSlug": "worker-credentials-embedded-in-source-or-public-configuration",
+      "mergedPublicationSlugs": [
+        "supabase-agent-skill-core"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
     }
   ],
   "intentionallyDistinct": [
@@ -734,12 +855,12 @@
   "liveDatabaseChecked": false,
   "activeQueuePopulated": false,
   "lastIntegration": {
-    "pr": 173,
-    "source": "getsentry/skills",
-    "originalSourceCandidates": 20,
-    "uniqueNewCandidates": 11,
-    "aliasesResolved": 9,
-    "canonicalTargets": 8,
-    "analyzedSha": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    "pr": 174,
+    "source": "supabase/agent-skills",
+    "originalSourceCandidates": 41,
+    "uniqueNewCandidates": 33,
+    "aliasesResolved": 8,
+    "canonicalTargets": 6,
+    "analyzedSha": "c9be0e931b7930f7d02126d04774d904c381e7d7"
   }
 }

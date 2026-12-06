@@ -1,15 +1,15 @@
 {
   "slug": "bulk-operation-performs-individual-database-writes",
-  "name": "Bulk Operation Performs Individual Database Writes",
+  "name": "Bulk Write Operation Issues Independent Per-Row Database Calls",
   "category": "PRF",
   "areas": [
     "backend",
     "database"
   ],
-  "summary": "A batch operation issues one database INSERT, UPDATE or DELETE for each row despite having an equivalent safe bulk operation.",
-  "problem": "Looping over ORM save/create/delete calls can cause a network round trip and transaction work per object. Bulk APIs are not always interchangeable: Django model hooks, signals, validation, database defaults and per-row side effects may require individual operations.",
+  "summary": "A bulk import, update or deletion performs independent database round trips or transactions per row, even though an equivalent safe bounded-batch operation exists.",
+  "problem": "A routine large import, update or deletion can call INSERT, ORM save, update or delete individually per row, repeating network and transaction overhead. In PostgreSQL this may include one commit per inserted record. Batched writes are not always equivalent: per-record authorization, ORM lifecycle hooks, uniqueness semantics and failure isolation may require individual operations. The defect depends on actual workload and verified batch safety.",
   "consequences": "Large batches can take significantly longer, consume more connection capacity and make a maintenance job miss its processing window. Incorrectly replacing model saves with bulk updates can also skip essential business behavior.",
-  "detection": "Follow loop bounds, input cardinality, ORM calls and generated SQL or query counts. Confirm no batched path already exists and establish realistic volume. Inspect overridden save/delete methods, signals and invariant checks before concluding bulk execution is semantically safe.",
+  "detection": "Trace the bulk workflow's row count, per-row SQL/transaction boundaries, network round trips and generated ORM queries; compare realistic batch performance. Investigate hooks, per-record side effects and error/rollback requirements before proposing bulk changes. Confirm batching would preserve observable behavior under partial failure.",
   "exceptions": "Tiny fixed batches, model lifecycle hooks that must run per row, different authorization per item or low-volume infrequent tasks can justify individual writes.",
   "languages": [
     "python"
@@ -26,5 +26,5 @@
   "tools": [],
   "agentEnvironments": [],
   "reporter": null,
-  "recommendations": "Use bulk_create, bulk_update or queryset update/delete in appropriately sized transactions when equivalent, or batch only the safe subset while preserving required hooks. Verify before/after database queries, data integrity, signals and failure/rollback semantics with representative batch tests."
+  "recommendations": "When semantics permit, bounded multirow INSERT, COPY or ORM bulk APIs can reduce repeated SQL calls and transaction overhead. Preserve required hooks and per-item authorization or split safe/unsafe operations; test realistic throughput, partial failures, transactions and output equivalence."
 }
