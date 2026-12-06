@@ -1,6 +1,6 @@
 # Microsoft Skills — candidate editorial review (draft)
 
-**Status:** 16 self-contained investigation proposals prepared; **not accepted or deduplicated** against existing Iron Bro signals or any other PR. See [source inventory](SOURCE-COVERAGE.md). Exact upstream snapshot: `47eb3888eb42aef074fcb617931bf6e5934e45d9`.
+**Status:** 16 hypotheses editorially reviewed; 12 active NEW candidates, 1 DUPLICATE and 3 ENRICH cases. Live PostgreSQL matching and complete upstream source coverage remain separate. See [source inventory](SOURCE-COVERAGE.md). Exact upstream snapshot: `47eb3888eb42aef074fcb617931bf6e5934e45d9`.
 
 ## Candidate-to-evidence map
 
@@ -64,3 +64,28 @@ Second pass reviewed the entire authored text of each of the 16 candidates again
 Previously overstated technology/architecture facets were removed when the failure mechanism applies across languages, agent hosts or architecture styles. In particular, Microsoft 365 evaluation artifacts are not exclusive to GitHub Copilot, Cosmos DB optimistic concurrency is not TypeScript-only, and security/observability problems are not inherently microservices-only. A GitHub Copilot facet remains for the explicitly Copilot SDK BYOK token-lifetime problem.
 
 **Important outstanding issues (not waived by this audit):** 195 inventoried skills lack full content review; compiler/schema and repository-format checks are not yet run; independent editorial approval and cross-source/catalog deduplication remain pending. This audit does not upgrade the source coverage or acceptance status.
+
+## Integration review — 2026-12-06
+
+All 16 Microsoft candidates were checked internally and against the current integration branch's Matt Pocock, Anthropic, OpenAI, Vercel, Addy Osmani, Trail of Bits, Superpowers and Google source candidates. No other open child PR or live PostgreSQL was queried.
+
+| Source candidate | Decision | Canonical slug | Rationale |
+| --- | --- | --- | --- |
+| `agent-evaluation-artifacts-contain-unredacted-sensitive-data` | NEW | `agent-evaluation-artifacts-contain-unredacted-sensitive-data` | Distinct engineering failure mode from integrated GitHub corpus |
+| `agent-health-verdict-ignores-telemetry-coverage-gaps` | NEW | `agent-health-verdict-ignores-telemetry-coverage-gaps` | Distinct engineering failure mode from integrated GitHub corpus |
+| `agent-instance-roles-assigned-to-shared-blueprint` | NEW | `agent-instance-roles-assigned-to-shared-blueprint` | Distinct engineering failure mode from integrated GitHub corpus |
+| `agent-side-effect-tools-execute-without-permission-gate` | ENRICH | `agent-privileged-actions-bypass-trusted-approval-hooks` | Trusted authorization boundary and advisory annotations/approval bypass unified in Anthropic canonical |
+| `agent-skill-uses-incompatible-sdk-api` | ENRICH | `framework-api-incompatible-with-installed-version` | Version-incompatible SDK skill instruction merged into existing dependency-version contract signal |
+| `agent-token-sidecar-exposed-beyond-local-trust-boundary` | NEW | `agent-token-sidecar-exposed-beyond-local-trust-boundary` | Distinct engineering failure mode from integrated GitHub corpus |
+| `agent-workflow-handoff-expands-authorized-investigation-scope` | NEW | `agent-workflow-handoff-expands-authorized-investigation-scope` | Distinct engineering failure mode from integrated GitHub corpus |
+| `cosmos-document-replacement-lacks-concurrency-guard` | NEW | `cosmos-document-replacement-lacks-concurrency-guard` | Distinct engineering failure mode from integrated GitHub corpus |
+| `long-running-agent-session-lacks-context-window-controls` | NEW | `long-running-agent-session-lacks-context-window-controls` | Distinct engineering failure mode from integrated GitHub corpus |
+| `mcp-errors-omit-actionable-recovery-context` | NEW | `mcp-errors-omit-actionable-recovery-context` | Distinct engineering failure mode from integrated GitHub corpus |
+| `mcp-implementation-untested-through-agent-tool-use` | NEW | `mcp-implementation-untested-through-agent-tool-use` | Distinct engineering failure mode from integrated GitHub corpus |
+| `mcp-list-tool-ignores-requested-page-boundaries` | DUPLICATE | `mcp-collection-tool-has-no-bounded-continuation` | Same unbounded MCP collection pagination and continuation mechanism as Anthropic canonical |
+| `mcp-tool-annotations-used-as-access-control` | ENRICH | `agent-privileged-actions-bypass-trusted-approval-hooks` | Trusted authorization boundary and advisory annotations/approval bypass unified in Anthropic canonical |
+| `production-credential-chain-can-select-developer-identity` | NEW | `production-credential-chain-can-select-developer-identity` | Distinct engineering failure mode from integrated GitHub corpus |
+| `remote-mcp-server-accepts-unscoped-access-tokens` | NEW | `remote-mcp-server-accepts-unscoped-access-tokens` | Distinct engineering failure mode from integrated GitHub corpus |
+| `static-byok-access-token-expires-without-session-renewal` | NEW | `static-byok-access-token-expires-without-session-renewal` | Distinct engineering failure mode from integrated GitHub corpus |
+
+The four removed source candidate files no longer appear in the staging index. Existing Anthropic trusted-action authorization and MCP-pagination, and Addy Osmani incompatible-version signals keep canonical identity and existing publications while Microsoft citations and company-microsoft memberships target them. Other near topics intentionally remain separate: MCP error guidance differs from inconsistent HTTP API response shape; missing telemetry coverage differs from user-visible failure alerting; a remote token audience check differs from a tool action approval; context compaction differs from an agent handoff losing task state. Source coverage is partial and compiler/runtime Zod checks were not executed without a local checkout. See curator-handoff/manifest.json.

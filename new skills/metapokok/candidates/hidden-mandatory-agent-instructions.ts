@@ -18,7 +18,7 @@ const candidate = {
     problem: "A mandatory step or invariant lives only in material reached conditionally, with no reliable pointer requiring the agent to read it.",
     consequences: "Required checks are silently skipped depending on what the agent happens to read.",
     detection: "Follow the normal execution path and identify critical rules in optional docs; inspect whether the parent points to the target in all applicable branches.",
-    remediation: "Inline non-negotiable essentials or strengthen required pointer conditions so the document cannot be skipped.",
+    recommendations: "Inline non-negotiable essentials or strengthen required pointer conditions so the document cannot be skipped.",
     exceptions: "Detailed branch-specific guidance legitimately belongs in conditional references when the entry point correctly routes to it.",
     supportingPublications: ["matt-pocock-skill-writing-for-agents"],
     reporter: null,

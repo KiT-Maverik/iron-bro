@@ -18,7 +18,7 @@ const candidate = {
     problem: "A wrapper or service exposes so many methods, parameters, invariants, or decisions that callers must understand its internal behavior to use it. The interface provides little leverage over directly handling the operation.",
     consequences: "Callers gain little simplification, maintenance remains distributed, and tests cover the wrapper rather than meaningful behavior.",
     detection: "Inspect the interface a real caller must learn, including configuration, error modes, and implicit constraints; compare that cost to the behavior hidden behind it. Apply the deletion test: if deleting it removes complexity instead of moving it to callers, suspect shallowness.",
-    remediation: "Consolidate cohesive behavior into a smaller, outcome-oriented interface; retain necessary internal composition without exposing it.",
+    recommendations: "Consolidate cohesive behavior into a smaller, outcome-oriented interface; retain necessary internal composition without exposing it.",
     exceptions: "A small adapter with little code can still be valuable when it isolates a real external system, enforces a contract, or supplies a proven seam.",
     supportingPublications: ["matt-pocock-skill-codebase-design","matt-pocock-skill-improve-codebase-architecture"],
     reporter: null,

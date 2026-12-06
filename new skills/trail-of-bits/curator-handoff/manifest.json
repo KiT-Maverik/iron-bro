@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "sourcePr": 166,
+  "sourceStatus": "INTEGRATION_DEDUP_DONE_DB_PENDING",
+  "operatorReadme": "tools/db-curator/handoffs/trail-of-bits/README.md",
+  "operatorManifest": "tools/db-curator/handoffs/trail-of-bits/manifest.json",
+  "provisionalOperationRoot": "tools/db-curator/handoffs/trail-of-bits/pending/",
+  "counts": {
+    "signals_insert": 21,
+    "publications_insert": 14,
+    "signal_publications_insert": 22,
+    "signal_set_members_insert": 0,
+    "signal_sets_insert": 0,
+    "total": 57
+  },
+  "candidateCount": 21,
+  "duplicateResolution": {
+    "sourceGroup": "trail-of-bits",
+    "removedSlug": "untrusted-issue-content-controls-privileged-ai-task",
+    "canonicalGroup": "addy-osmani",
+    "canonicalSlug": "agent-executes-instructions-from-untrusted-observations",
+    "mergedPublicationSlugs": [
+      "trail-of-bits-skill-agentic"
+    ],
+    "retainedSetMembership": "company-trail-of-bits",
+    "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+  },
+  "approvedOperations": 0,
+  "liveDatabaseQueried": false,
+  "sourceSetProposal": {
+    "slug": "company-trail-of-bits",
+    "type": "other",
+    "registered": false
+  },
+  "candidates": [
+    {
+      "candidateSlug": "ai-output-passed-to-shell-evaluation",
+      "decision": "SOURCE_UNIQUE_DB_HOLD",
+      "publicationSlugs": [
+        "trail-of-bits-skill-agentic"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/ai-output-passed-to-shell-evaluation.json"
+    },
+    {
+      "candidateSlug": "algorand-logic-signature-allows-unexpected-rekey",
+      "decision": "SOURCE_UNIQUE_DB_HOLD",
+      "publicationSlugs": [
+        "trail-of-bits-skill-algo"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/algorand-logic-signature-allows-unexpected-rekey.json"
+    },
+    {
+      "candidateSlug": "algorand-payment-unchecked-close-remainder",
+      "decision": "SOURCE_UNIQUE_DB_HOLD",
+      "publicationSlugs": [
+        "trail-of-bits-skill-algo"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/algorand-payment-unchecked-close-remainder.json"
+    },
+    {
+      "candidateSlug": "compiler-removes-sensitive-memory-wipe",
+      "decision": "SOURCE_UNIQUE_DB_HOLD",
+      "publicationSlugs": [
+        "trail-of-bits-skill-zeroize"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/compiler-removes-sensitive-memory-wipe.json"
+    },
+    {
+      "candidateSlug": "cosmos-consensus-logic-has-nondeterministic-iteration",
+      "decision": "SOURCE_UNIQUE_DB_HOLD",
+      "publicationSlugs": [
+        "trail-of-bits-skill-cosmos"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/cosmos-consensus-logic-has-nondeterministic-iteration.json"
+    },
+    {
+      "candidateSlug": "cryptographic-timing-depends-on-secret",
+      "decision": "SOURCE_UNIQUE_DB_HOLD",
+      "publicationSlugs": [
+        "trail-of-bits-skill-timing"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/cryptographic-timing-depends-on-secret.json"
+    },
+    {
+      "candidateSlug": "dependency-install-hooks-run-with-excess-build-privilege",
+      "decision": "SOURCE_UNIQUE_DB_HOLD",
+      "publicationSlugs": [
+        "trail-of-bits-skill-supply"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/dependency-install-hooks-run-with-excess-build-privilege.json"
+    },
+    {
+      "candidateSlug": "fee-charging-token-credited-at-nominal-amount",
+      "decision": "SOURCE_UNIQUE_DB_HOLD",
+      "publicationSlugs": [
+        "trail-of-bits-skill-token"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/fee-charging-token-credited-at-nominal-amount.json"
+    },
+    {
+      "candidateSlug": "fuzz-harness-does-not-reach-deeper-parser",
+      "decision": "SOURCE_UNIQUE_DB_HOLD",
+      "publicationSlugs": [
+        "trail-of-bits-skill-fuzz"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/fuzz-harness-does-not-reach-deeper-parser.json"
+    },
+    {
+      "candidateSlug": "privileged-ai-agent-reviews-untrusted-pr-head",
+      "decision": "SOURCE_UNIQUE_DB_HOLD",
+      "publicationSlugs": [
+        "trail-of-bits-skill-agentic"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/privileged-ai-agent-reviews-untrusted-pr-head.json"
+    },
+    {
+      "candidateSlug": "secret-copies-bypass-zeroization-lifecycle",
+      "decision": "SOURCE_UNIQUE_DB_HOLD",
+      "publicationSlugs": [
+        "trail-of-bits-skill-zeroize"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/secret-copies-bypass-zeroization-lifecycle.json"
+    },
+    {
+      "candidateSlug": "security-config-invalid-value-disables-protection",
+      "decision": "SOURCE_UNIQUE_DB_HOLD",
+      "publicationSlugs": [
+        "trail-of-bits-skill-sharp"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/security-config-invalid-value-disables-protection.json"
+    },
+    {
+      "candidateSlug": "security-fix-tested-only-against-original-payload",
+      "decision": "SOURCE_UNIQUE_DB_HOLD",
+      "publicationSlugs": [
+        "trail-of-bits-skill-patch"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/security-fix-tested-only-against-original-payload.json"
+    },
+    {
+      "candidateSlug": "solana-cpi-target-is-not-authenticated",
+      "decision": "SOURCE_UNIQUE_DB_HOLD",
+      "publicationSlugs": [
+        "trail-of-bits-skill-solana"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/solana-cpi-target-is-not-authenticated.json"
+    },
+    {
+      "candidateSlug": "solana-role-pda-accepts-unverified-bump",
+      "decision": "SOURCE_UNIQUE_DB_HOLD",
+      "publicationSlugs": [
+        "trail-of-bits-skill-solana"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/solana-role-pda-accepts-unverified-bump.json"
+    },
+    {
+      "candidateSlug": "starknet-l1-handler-does-not-validate-origin",
+      "decision": "SOURCE_UNIQUE_DB_HOLD",
+      "publicationSlugs": [
+        "trail-of-bits-skill-cairo"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/starknet-l1-handler-does-not-validate-origin.json"
+    },
+    {
+      "candidateSlug": "substrate-variable-work-is-undercharged",
+      "decision": "SOURCE_UNIQUE_DB_HOLD",
+      "publicationSlugs": [
+        "trail-of-bits-skill-substrate"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/substrate-variable-work-is-undercharged.json"
+    },
+    {
+      "candidateSlug": "token-verifier-trusts-attacker-selected-algorithm",
+      "decision": "SOURCE_UNIQUE_DB_HOLD",
+      "publicationSlugs": [
+        "trail-of-bits-skill-sharp"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/token-verifier-trusts-attacker-selected-algorithm.json"
+    },
+    {
+      "candidateSlug": "ton-forwarded-value-not-covered-by-message",
+      "decision": "SOURCE_UNIQUE_DB_HOLD",
+      "publicationSlugs": [
+        "trail-of-bits-skill-ton"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/ton-forwarded-value-not-covered-by-message.json"
+    },
+    {
+      "candidateSlug": "ton-jetton-notification-accepts-fake-wallet",
+      "decision": "SOURCE_UNIQUE_DB_HOLD",
+      "publicationSlugs": [
+        "trail-of-bits-skill-ton"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/ton-jetton-notification-accepts-fake-wallet.json"
+    },
+    {
+      "candidateSlug": "wildcard-ai-action-actor-authorization",
+      "decision": "SOURCE_UNIQUE_DB_HOLD",
+      "publicationSlugs": [
+        "trail-of-bits-skill-agentic"
+      ],
+      "provisionalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/wildcard-ai-action-actor-authorization.json"
+    }
+  ]
+}

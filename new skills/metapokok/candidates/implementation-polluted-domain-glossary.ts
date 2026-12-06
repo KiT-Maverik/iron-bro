@@ -18,7 +18,7 @@ const candidate = {
     problem: "Definitions meant to stabilize domain language are dominated by tables, helper names, transport formats or design decisions rather than business concepts.",
     consequences: "Business vocabulary becomes tied to technology and agents confuse domain semantics with accidental structure.",
     detection: "Inspect glossary entries for definitions that only make sense if a particular implementation remains unchanged.",
-    remediation: "Define domain terms independently; move implementation choices to code docs or ADRs.",
+    recommendations: "Define domain terms independently; move implementation choices to code docs or ADRs.",
     exceptions: "A minimal technical example may clarify a concept, provided the definition remains technology-independent.",
     supportingPublications: ["matt-pocock-skill-domain-modeling"],
     reporter: null,

@@ -18,7 +18,7 @@ const candidate = {
     problem: "Assertions depend on internal call graphs, intermediate representations or helper structure rather than the externally observable contract.",
     consequences: "Harmless refactors trigger mass test changes and can discourage improving module design.",
     detection: "Review assertions and mocks for coupling to specific collaborators or steps; consider an internal refactor that preserves the public result.",
-    remediation: "Test observable outcomes through an agreed public seam and keep implementation-specific probes only where essential.",
+    recommendations: "Test observable outcomes through an agreed public seam and keep implementation-specific probes only where essential.",
     exceptions: "Interaction assertions can be the contract for a logging, auditing, billing or outbound-call interface.",
     supportingPublications: ["matt-pocock-skill-tdd"],
     reporter: null,

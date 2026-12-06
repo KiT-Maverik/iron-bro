@@ -18,7 +18,7 @@ const candidate = {
     problem: "A test calls a public operation but inspects private stores, database rows or internal events directly, although the externally promised observable result has its own interface.",
     consequences: "The test may pass while consumers cannot observe the promised behavior, and valid storage changes break it.",
     detection: "Compare the test's verification mechanism to the actual consumer contract; identify direct database queries or state pokes used where public reads exist.",
-    remediation: "Assert via the public read or outcome path; reserve internal inspection for storage contracts or migration tests.",
+    recommendations: "Assert via the public read or outcome path; reserve internal inspection for storage contracts or migration tests.",
     exceptions: "Database-level assertions are appropriate when persistence semantics are themselves the intended contract.",
     supportingPublications: ["matt-pocock-skill-tdd"],
     reporter: null,

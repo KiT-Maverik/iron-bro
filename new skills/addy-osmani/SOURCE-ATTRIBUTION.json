@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "source": "addyosmani/agent-skills",
+  "pinnedSourceSha": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+  "relationshipKind": "independent-author-repository",
+  "license": "MIT",
+  "licenseEvidence": "https://github.com/addyosmani/agent-skills/blob/57d90c8b288b6d87787e6451f24af6e095ef4488/LICENSE",
+  "licenseCopyright": "Copyright (c) 2025 Addy Osmani",
+  "legendProposal": {
+    "slug": "legend-addy-osmani",
+    "type": "legend",
+    "status": "UNREGISTERED_UNAPPROVED",
+    "evidenceUrls": [
+      "https://www.oreilly.com/library/view/learning-javascript-design/9781098139865/colophon01.html",
+      "https://github.com/addyosmani/agent-skills/blob/57d90c8b288b6d87787e6451f24af6e095ef4488/LICENSE"
+    ],
+    "proposedSourceCandidateSlugs": [
+      "agent-executes-instructions-from-untrusted-observations",
+      "lossy-agent-handoff",
+      "alerts-ignore-user-visible-service-failures",
+      "breaking-api-change-without-consumer-migration",
+      "unreproduced-regression-fix",
+      "ci-quality-gates-silenced-by-test-skips",
+      "critical-images-oversized-for-display",
+      "destructive-operation-uses-untrusted-target-path",
+      "missing-automated-quality-guardrails",
+      "dynamic-ui-status-not-announced",
+      "framework-api-incompatible-with-installed-version",
+      "inconsistent-api-error-shapes",
+      "clickable-nonsemantic-element-without-keyboard-operation",
+      "missing-empty-and-error-state-feedback",
+      "n-plus-one-queries-in-list-rendering",
+      "non-atomic-idempotency-key-claim",
+      "production-deployment-has-no-workable-rollback",
+      "production-requests-lack-cross-service-correlation",
+      "react-updates-rerender-unrelated-subtrees",
+      "refactor-leaves-unreachable-implementation",
+      "internal-collaborator-mocking",
+      "third-party-response-bypasses-runtime-validation",
+      "unbounded-list-endpoint",
+      "user-controlled-server-fetch-accepts-internal-addresses"
+    ]
+  },
+  "corporateMemberships": "none proposed; author employer alone does not establish official-source attribution",
+  "reporter": null,
+  "integrationDeduplication": {
+    "status": "source-candidates-reconciled",
+    "remainingUniqueSourceFiles": 19,
+    "aliases": [
+      {
+        "from": "bug-fix-omits-failing-reproduction",
+        "to": "unreproduced-regression-fix"
+      },
+      {
+        "from": "agent-session-resumed-with-stale-task-state",
+        "to": "lossy-agent-handoff"
+      },
+      {
+        "from": "tests-assert-mock-calls-instead-of-outcomes",
+        "to": "internal-collaborator-mocking"
+      },
+      {
+        "from": "documented-quality-bar-not-executed-in-ci",
+        "to": "missing-automated-quality-guardrails"
+      },
+      {
+        "from": "interactive-controls-not-keyboard-operable",
+        "to": "clickable-nonsemantic-element-without-keyboard-operation"
+      }
+    ],
+    "liveDbNotQueried": true
+  }
+}

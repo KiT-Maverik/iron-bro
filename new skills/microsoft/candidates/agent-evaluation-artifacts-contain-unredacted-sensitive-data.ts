@@ -18,7 +18,7 @@ const candidate = {
     problem: "Realistic agent evaluations may include prompt text, user data, retrieved documents, generated answers and tool traces. Persisting raw datasets or result bundles to a shared repository, public CI artifact or unsecured storage makes evaluation output an alternative exfiltration path unrelated to the app's normal access controls.",
     consequences: "Reviewers, CI log readers or artifact consumers may obtain secrets or sensitive user/tenant data. Retention and replication can outlive the original evaluation run.",
     detection: "Inspect eval input files, generated .evals results, debug logs, CI upload steps, ignore rules, retention policies and access controls. Scan representative synthetic output for tokens, sensitive document snippets and personally identifying content; verify whether redaction occurs before logging, upload and pull request attachment.",
-    remediation: "Use synthetic or approved de-identified fixtures by default; redact secrets and sensitive text before persistence, restrict artifact access and retention, and exclude private result folders from commits. Add automated secret scanning and a test ensuring diagnostic output does not contain seeded canary secrets.",
+    recommendations: "Options include synthetic or approved de-identified evaluation fixtures, redaction before persistence, restricted artifact access and bounded retention. Secret scanning and canary-secret tests can reveal sensitive output leakage without discarding useful diagnostics.",
     exceptions: "A private, access-controlled evaluation environment may legitimately store necessary raw data with explicit authorization, bounded retention and auditability. Only public or insufficiently restricted exposure is the signal's failure state.",
     supportingPublications: ["microsoft-skill-m365-agent-evaluator"],
     reporter: null,
@@ -28,7 +28,7 @@ export const provenance = {
     repository: 'microsoft/skills',
     commit: '47eb3888eb42aef074fcb617931bf6e5934e45d9',
     sourcePaths: [".github/plugins/microsoft-365-agents-toolkit/skills/m365-agent-evaluator/SKILL.md",".github/plugins/microsoft-365-agents-toolkit/skills/m365-agent-evaluator/references/guardrails.md"],
-    status: 'awaiting-editorial-review',
+    status: 'integration-reviewed',
 } as const;
 
 export default candidate;
