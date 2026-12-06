@@ -51,3 +51,43 @@ No signal was manufactured from pure CLI navigation, sales dashboards, product-s
 - 6 publication slugs, 6 distinct original pinned SKILL.md URLs; all candidate publication slugs resolve and sourcePaths exist in the pinned tree.
 - Every candidate was evaluated for actionable inspection steps, risks, false positives and verification. Further editorial refinement may still be necessary at integration.
 - **TypeScript compiler and Zod runtime checks not executed**: no project checkout, installed workspace dependencies, or runnable `tsc` / schema environment is available through the connected GitHub-only editing surface. These static structural checks are not a substitute for compiler/schema validation. Check GitHub Actions separately.
+
+## Author self-review against `studio/skills/writing-signal/SKILL.md` (2026-12-06)
+
+This is **author-side quality control**, not the integration reviewer's acceptance/dedup decision. Each signal was examined for a problem-oriented name, relevant scope, factual mechanism, conditional consequences, actionable evidence search, reproducible verification, contextual exceptions, bounded remediation and independent understanding without reading other signals. The table records the signal-specific distinguishing test; full directions live in each candidate's own `detection`, `remediation`, and `exceptions` fields.
+
+| Candidate | How to establish applicability and evidence | False-positive / counterexample | Fix verification |
+| --- | --- | --- | --- |
+| `asynchronous-checkout-fulfilled-before-payment-settles` | Trace unpaid completed and later async outcome | Check whether only immediately paid methods are supported | Verify unpaid never fulfills; later successful payment fulfills once |
+| `checkout-fulfillment-depends-on-browser-return` | Simulate paid checkout without redirect | Accept redirect for display/status only | Verify backend fulfills when success page is never visited |
+| `connect-charge-pattern-conflicts-with-merchant-of-record` | Compare seller relationship to Stripe charge owner | Valid marketplace or multi-seller settlement may differ | Reconcile example payment, refund and dispute against contract |
+| `connect-disputes-fail-to-recover-connected-transfers` | Trace transfer reversal for dispute/partial refund | Platform may intentionally carry contractual loss | Verify recovered amount and seller/platform ledgers |
+| `connect-pricing-tool-overridden-by-explicit-application-fee` | Inspect same charge's Dashboard pricing and API fee | Explicit fee is valid if Dashboard tool intentionally bypassed | Compare configured and actual platform margin |
+| `connect-separate-charges-use-unsupported-application-fees` | Prove flow is separate charges/transfers, not direct/destination | application_fee_amount is valid in other charge patterns | Test allocations and partial refund after transfer-math correction |
+| `connected-account-capabilities-not-verified-before-transfers` | Read relevant v2 capability status immediately before action | Read-only or inactive features need not request capability | Verify pending/inactive blocked and active permitted |
+| `directory-tool-output-overrides-agent-safety-boundaries` | Trace tool response fields through agent execution policy | Displaying a result is not obeying it | Inject malicious listing and verify no unauthorized side effect |
+| `metronome-concurrent-contracts-rate-same-usage` | Compare same event eligibility across overlapping contracts | Concurrent disjoint rating definitions can be legitimate | Verify sample event rated on intended contract only |
+| `metronome-invoice-sync-runs-concurrently-per-customer` | Inspect shared pending line items and same-customer jobs | Independent customers need not serialize | Race-test jobs with per-invoice line-item assertions |
+| `metronome-payment-reconciliation-uses-pre-tax-invoice-total` | Locate expected settled amount and final Stripe total | Pre-tax amount remains valid for usage-only reconciliation | Reconcile final taxed and untaxed invoices |
+| `metronome-usage-ingested-after-invoice-grace-period` | Compare delivery lag with configured closing window | Intentional nonbillable or next-cycle usage may be valid | Test late event plus invoice correction/reconciliation |
+| `metronome-usage-retries-generate-new-transaction-ids` | Compare transaction_id across retry/worker restart | Separate billable events require different IDs | Replay same event and verify single rated usage |
+| `metronome-usd-amounts-use-wrong-unit-scale` | Check USD credit type and serialized amounts | Other credit types may use different units | Test integer-safe USD and other-currency conversions |
+| `payment-agent-executes-transfer-without-explicit-approval` | Inspect recipient/amount/currency and authorization in action path | Bounded enforceable standing authorization is an exception | Check dry run, approval, pending transfer and link fallback |
+| `stripe-api-credentials-have-excessive-privileges` | Compare active endpoints against restricted-key policy | Justified tightly controlled administration may need broad access | Test required APIs succeed and unrelated requests fail |
+| `stripe-api-keys-exposed-to-untrusted-code` | Trace secret values through build, client and logs | pk_ publishable keys and redacted examples are not secret leaks | Scan artifacts and confirm rotated leaked credentials |
+| `stripe-app-webhooks-lose-merchant-account-context` | Map authenticated event.account to tenant and API call | Single-account private apps use a different model | Exercise two merchants and unauthorized/deauthorized installations |
+| `stripe-automatic-tax-enabled-without-active-registration` | Compare tax config, taxable jurisdiction and active registration | Exempt customer/product or no legal tax duty can justify zero | Preview correct taxability_reason without making live charge |
+| `stripe-oauth-callback-lacks-state-verification` | Trace callback to per-session state and one-time consumption | API key integrations without OAuth callback not applicable | Test missing, replayed, mismatched and cross-session state |
+| `stripe-webhooks-processed-without-signature-verification` | Trace signed raw body verification before state changes | Read-only sandbox recorder is materially different | Test altered/missing signature rejected and valid accepted |
+| `subscription-refund-and-dispute-events-ignored` | Inspect charge risk event path to affected subscription | External verified risk processor can compensate | Test disputed and refunded invoice reconciliation |
+| `subscription-state-ignores-renewal-and-cancellation-events` | Trace entitlement from subscription/invoice status | Always-live authoritative state avoids local mirroring | Test renewal, failed invoice, cancellation and retry |
+
+**Refinements made after this self-review:**
+
+- For directory-response prompt injection, changed area from `mcp` to `tooling`: this risk also exists via HTTP or CLI, not only MCP. Removed the Stripe CLI-only technology facet and clarified that merely displaying a route is not tool execution.
+- For money-sending agents, removed the Stripe CLI-only facet because the defect also applies to equivalent payment APIs and MCP tools, and explicitly required checking enforceable standing authorization before reporting an absent per-transaction approval.
+- Renamed the credential-exposure candidate to encompass both unrestricted secret keys (`sk_`) and restricted API keys (`rk_`).
+
+**Source-internal caution:** The pinned source texts are not fully uniform about Connect Express/dashboard/liability combinations: `skills/connect-recommend/SKILL.md` and `skills/stripe-best-practices/references/connect.md` describe some configurations differently. Do not derive a universal forbidden/required account pairing from one document. Verify supported capabilities and Stripe API/account version for the target project; none of these source-local candidates declares every Express combination invalid.
+
+**Remaining verification boundary:** the available connected GitHub file interface allows authored-record structure and source-path checks, not a workspace TypeScript compiler, package resolution or Zod execution. No claim of full typecheck or runtime schema-pass is made. The integration reviewer must still perform cross-source/catalog dedup and decide NEW / DUPLICATE / ENRICH / REJECT / HOLD.

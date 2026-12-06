@@ -53,5 +53,12 @@
     "typescriptCompiler": "not-run-no-checkout",
     "zodRuntime": "not-run-no-checkout"
   },
-  "notes": "Unregistered candidates only; no editorial acceptance, cross-source dedup, live registry changes or database writes."
+  "notes": "Unregistered candidates only; no editorial acceptance, cross-source dedup, live registry changes or database writes.",
+  "authorSelfReview": {
+    "date": "2026-12-06",
+    "criteria": "studio/skills/writing-signal/SKILL.md",
+    "candidatesReviewed": 23,
+    "editorialDecisions": "pending-integration-review",
+    "notes": "Refined Stripe CLI-only facets, directory inspection area, per-transaction delegated authorization check and credential-exposure name. No cross-source dedup or live import."
+  }
 }
