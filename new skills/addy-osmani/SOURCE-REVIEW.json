@@ -1,0 +1,43 @@
+{
+  "repository": "addyosmani/agent-skills",
+  "url": "https://github.com/addyosmani/agent-skills",
+  "defaultBranch": "main",
+  "observedHeadSha": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+  "analysisDate": "2026-12-06",
+  "sourceCommitDate": "2026-12-03T05:46:18Z",
+  "stage": "candidates-prepared-awaiting-integration-review",
+  "skillsInspected": 26,
+  "candidateCount": 24,
+  "editorialReview": "pending-integration-review",
+  "crossSourceDeduplication": "not-started",
+  "sourceTree": {
+    "entries": 441,
+    "truncated": false
+  },
+  "coverage": {
+    "canonicalSkillFilesFound": 26,
+    "canonicalSkillFilesReviewed": 26,
+    "canonicalSkillFilesInaccessible": 0,
+    "supportingReferenceFilesReviewed": 11
+  },
+  "license": {
+    "repositoryLicense": "MIT",
+    "licenseFile": "LICENSE",
+    "individualLicenseFilesFound": 0,
+    "caveat": "Third-party references may have independent rights; no upstream skills or examples copied; source attribution is not a reporter profile."
+  },
+  "publicationCount": 18,
+  "candidatePath": "new skills/addy-osmani/candidates/",
+  "validation": {
+    "staticFieldAndTaxonomyChecks": "passed (24 candidates)",
+    "uniqueCandidateSlugs": true,
+    "uniquePinnedPublicationUrls": true,
+    "publicationSlugReferences": "checked structurally",
+    "typescriptCompiler": "not-run-no-local-checkout",
+    "zodRuntimeSchema": "not-run-no-local-checkout"
+  },
+  "notes": "Source-staging only; no catalog dedup, source registry updates, live database import or global migrations. Human/integration reviewer still required.",
+  "analysisTimestampUtc": "2026-12-06T13:56:43.739Z"
+}
