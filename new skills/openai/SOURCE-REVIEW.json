@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "repository": "openai/skills",
+  "url": "https://github.com/openai/skills",
+  "defaultBranch": "main",
+  "observedHeadSha": "49f948faa9258a0c61caceaf225e179651397431",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": "49f948faa9258a0c61caceaf225e179651397431",
+  "analysisDate": "2026-12-06",
+  "stage": "candidates-prepared-awaiting-integration-review",
+  "editorialReview": "not-started",
+  "crossSourceDeduplication": "not-started",
+  "skillsInspected": 44,
+  "sourceTreeEntries": 1030,
+  "sourceBlobs": 783,
+  "skillLicenseFiles": 44,
+  "referenceFilesInventoried": 437,
+  "referenceFilesInspected": 8,
+  "candidateCount": 14,
+  "publicationCount": 10,
+  "sourceRepositoryDeprecatedAtSnapshot": true,
+  "licenseSummary": {
+    "Apache-2.0": 31,
+    "Figma Developer Terms": 8,
+    "MIT-style (Notion copyright)": 4,
+    "MIT (Vercel)": 1
+  },
+  "coverage": "All SKILL.md files inspected; selected supporting references examined. Product matrices and broad security reference guides are not exhaustively mined.",
+  "published": false,
+  "integrated": false,
+  "notes": "Independent source-backed staging. No human attribution, catalog matching, live registry, or database import."
+}
