@@ -23,7 +23,7 @@ const signal = {
         'Assistive-technology users may keep waiting, resubmit actions, miss updated search results or not understand why a task failed. Repeated or assertive announcements can also interrupt users if implemented indiscriminately.',
     detection:
         'Identify actual visual status messages that do not receive focus and verify their purpose against the WCAG definition. Trigger success, errors, counts and progress transitions using a screen reader or accessibility tree inspection; check role=status, role=alert, aria-live, atomicity and whether the live container existed before updates when required. Confirm an important update is missed, not simply that a container lacks aria-live. Distinguish form error labels, focus transitions, and already-announced native widgets; do not flag all appended content.',
-    recommendation:
+    recommendations:
         'Use role=status/polite live regions for nonurgent updates and role=alert/assertive only for genuinely urgent interruptions; attach accessible labels and avoid duplicate announcements. Prefer built-in framework/design-system notification components that implement the contract. Place live-region containers consistently, announce concise updates, and test with representative screen readers without shifting focus unnecessarily.',
     exceptions:
         'Visual content that is not a status message, messages that receive focus through another accessible workflow, or appropriately handled native controls may not need a separate live region. Avoid announcing every keystroke or background refresh as a status update.',
