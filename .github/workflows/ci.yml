@@ -163,7 +163,8 @@ jobs:
               run: npm run -w @iron-bro/server test:postgres
 
             - name: Signed OAuth MCP-to-Express-to-PostgreSQL integration
-              run: npm exec -- tsx --test scripts/ci/mcp-transport.postgres.integration.ts
+              working-directory: frontend/web
+              run: npm exec -- tsx --test ../../scripts/ci/mcp-transport.postgres.integration.ts
 
             - name: Smoke-test model provenance upgrade on populated database
               if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-d-model-context-taxonomy'
