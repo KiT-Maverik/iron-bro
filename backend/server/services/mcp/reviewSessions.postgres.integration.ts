@@ -27,7 +27,8 @@ import {
 import { db, postgres, closeDatabaseConnection } from '../../lib/postgres.js';
 import { SIGNAL_SCORING_LOCK_NAMESPACE, SIGNAL_SCORING_LOCK_KEY } from '@iron-bro/db/safe';
 import { importReviewedCatalogWithIds } from '../../../../db-migrations/importCatalog.js';
-import { deliverSignals, proposeSignal, saveReport as persistReport } from './mcp.service.js';
+import { proposeSignal, saveReport as persistReport } from './mcp.service.js';
+import { deliverSignals } from './legacyIssuance.test.js';
 import {
     calculateReviewMetrics,
     completeReviewSession,
