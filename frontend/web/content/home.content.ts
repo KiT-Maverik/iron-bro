@@ -284,7 +284,7 @@ export const homePageContent = {
                             'problem',
                             'consequences',
                             'detection',
-                            'remediation',
+                            'recommendations',
                             'exceptions',
                             'supportingPublications',
                             'reporter',
