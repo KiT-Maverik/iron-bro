@@ -2,8 +2,8 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
 const candidate = {
   "slug": "feature-flag-server-token-exposed-in-browser-sdk",
-  "name": "Feature Flag Server Token Exposed in Browser SDK",
-  "summary": "A Cloudflare Flagship client-side bundle includes a server-oriented Read or Write API token needed for private local flag evaluation.",
+  "name": "Privileged Flagship API Token Exposed in a Browser Bundle",
+  "summary": "Browser-executed code includes a Cloudflare Flagship API token used by a credentialed SDK provider, making a nonpublic credential retrievable by site visitors.",
   "source": "ai",
   "category": "SEC",
   "areas": [
@@ -17,11 +17,11 @@ const candidate = {
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "Flagship server providers and local evaluation can require account or app-scoped credentials. Reusing the TypeScript server provider or its Read token in browser-executed code exposes a credential to every visitor. Tokens with broader capabilities are especially sensitive; client-visible variants and public evaluation data are a different concern.",
-  "consequences": "An extracted token could permit unauthorized flag reads or changes depending on scope, reveal targeting rules or undermine release controls. Repackaging or minifying the client does not protect a bundled secret.",
-  "detection": "Inspect SDK/provider imports and environment-variable usage in client versus server entrypoints. Examine emitted browser bundles and source maps for the exact credential and classify its permissions from the provider configuration. Confirm whether the client uses an intended public evaluation mechanism rather than a privileged server SDK.",
-  "remediation": "Move credentialed evaluation to a server or Worker binding, use an appropriately scoped client-safe pattern if supported by the product and rotate any exposed token. Validate permissions and inspect production bundles to ensure the replacement secret is absent.",
-  "exceptions": "Public feature-flag keys intentionally documented for browser use and anonymous results returned by an authorized backend are not privileged credential leaks.",
+  "problem": "Cloudflare Flagship uses distinct credential paths: a Worker binding can supply the server-side TypeScript provider without embedding an API token, whereas an SDK/provider configured with an API token can expose that token if included in a browser bundle. A token in client JavaScript is not private, even when delivered through an environment variable or minified code. Whether this is a security finding depends on the token's actual privileges and intended public use, not merely the presence of a feature-flag SDK.",
+  "consequences": "A visitor who extracts the token may call Flagship APIs with its effective Evaluate, Read, or Write permissions, allowing unauthorized flag evaluation, exposure of sensitive targeting configuration, or rule changes if the scope allows them. The exact impact depends on the token's granted roles and resource scope.",
+  "detection": "Locate Flagship SDK/provider initialization and credential references in application source, build configuration, and browser/server entrypoints. Inspect the actual built JavaScript, network requests, and source maps for token material; identify whether it is a secret or explicitly public credential and check its effective permissions without displaying it. Confirm whether code intended for the Worker server bundle is mistakenly imported by the browser. Do not report a privileged leak based only on provider names.",
+  "remediation": "Move privileged evaluation and the API token behind the existing backend or use the Flagship binding with the TypeScript server provider inside a Worker. Return only authorized flag results to clients; if a documented public client mechanism exists, use credentials whose exposure is explicitly permitted. Revoke and rotate any leaked privileged token, reduce its scope, and verify production browser artifacts and network calls no longer expose it.",
+  "exceptions": "Public, noncredential identifiers, deliberately public flag results and evaluation performed entirely inside a trusted backend are not secret exposures. A token expressly documented and scoped for public client disclosure requires its own threat-model review before reporting.",
   "supportingPublications": [
     "cloudflare-skill-flagship"
   ],

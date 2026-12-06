@@ -1,7 +1,7 @@
 # Cloudflare skills source coverage
 
 - Repository: [cloudflare/skills](https://github.com/cloudflare/skills), branch `main`, inspected commit `47dfc2ce969bf62acf8bc231198ade4bb02712e0` (2026-12-06). No moving HEAD was used for source review.
-- Tree inventory at pinned SHA: **347 entries** (258 blobs and 89 trees); **24 `SKILL.md` files** found and read. **15 supporting reference files** selectively read; 205 source files occur under `/references/` in the tree, so this is **not** a claim that all reference files were read.
+- Tree inventory at pinned SHA: **347 entries** (258 blobs and 89 trees); **24 `SKILL.md` files** found, retrieved and screened (closer content review for signal-bearing sources). **15 supporting reference files** selectively read; 205 source files occur under `/references/` in the tree, so this is **not** a claim that all reference files were read.
 - License: root `LICENSE` is **Apache-2.0**; GitHub repository metadata concurs. No nested `LICENSE`, `NOTICE` or `COPYING` file appears in the pinned tree. External linked sites and docs may have different terms; only independent candidate descriptions and pinned source hyperlinks are retained.
 - Also inspected: root `README.md` and pinned tree metadata. Source `rules/workers.mdc` and plugin configuration exist but were not used as candidate evidence. No upstream source directory or script is copied into this PR.
 

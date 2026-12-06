@@ -5,7 +5,8 @@ export const proposedCloudflareSignalSet = {
   slug: 'cloudflare-skills-engineering-problems',
   name: 'Cloudflare Skills — Engineering Problems',
   description: 'Draft, evidence-based problems in Workers, Durable Objects, Queues, Workflow, Gateway, identity and developer tooling extracted from version-pinned Cloudflare agent skills.',
-  type: 'community',
+  // Vendor-authored skills do not fit the community or book set types.
+  type: 'other',
   candidateSlugs,
   status: 'draft-awaiting-integration-review',
 } as const;
