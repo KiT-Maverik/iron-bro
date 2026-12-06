@@ -101,3 +101,11 @@ All 18 candidates were independently read against current SR-001–SR-014, the s
 ## DB Curator handoff delegated to another agent
 
 A separate local agent will reconcile the candidates with live PostgreSQL through MCP tools. Following the owner's instruction, staged **83 provisional JSON files** under `tools/db-curator/handoffs/anthropic/pending/`: 18 candidate `signals/insert`, 11 `publications/insert`, 36 `signal_publications/insert`, and 18 `signal_set_members/insert`. This is **not** the active `tools/db-curator/pending/` queue and does **not** assert all 18 are novel. The [operator notes](../../tools/db-curator/handoffs/anthropic/README.md) and [manifest](../../tools/db-curator/handoffs/anthropic/manifest.json) explain suspected overlaps and the required NEW/DUPLICATE/ENRICH/REJECT decisions. No `apply_changes`, no preview and no DB write took place.
+
+## Integration-level confirmed duplicates — resolution
+
+The earlier source-extraction review table documents **18 original proposed ideas**. It is historical context, not the active candidate registry. Following semantic comparison with previously integrated candidate files, **1 duplicates were physically removed** from this source; **17 unique candidate files remain**. Canonical source records now include their supporting publication slugs, and the source's test-set manifest retains membership under the surviving slug.
+
+- `agent-skill-description-omits-invocation-context` → [`weak-skill-invocation-trigger`](../metapokok/candidates/weak-skill-invocation-trigger.ts). Original file deleted; source publications transferred and test-set membership points to retained canonical.
+
+The source-local DB Curator draft `pending/signals/insert` entries for the removed slugs have been deleted; publication and existing-set association JSON is remapped to canonical slugs. No live PostgreSQL read or write occurred. Full resolver map: `new skills/INTEGRATION-DEDUPLICATION.json`.

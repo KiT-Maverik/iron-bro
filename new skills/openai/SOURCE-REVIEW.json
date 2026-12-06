@@ -8,7 +8,7 @@
   "analysisSnapshotSha": "49f948faa9258a0c61caceaf225e179651397431",
   "analysisDate": "2026-12-06",
   "stage": "candidates-prepared-awaiting-integration-review",
-  "editorialReview": "14 candidates reviewed against current SR-001–SR-014, with 9 specific source/parent overlap warnings and no live canonical PostgreSQL outcome",
+  "editorialReview": "Source-level dedup complete: 14 original extraction proposals -> 13 unique local candidates, plus 1 source contributions merged into earlier canonical files. Live PostgreSQL review delegated.",
   "crossSourceDeduplication": "Matt Pocock parent and Anthropic PR #162 candidate slugs and selected full records inspected; canonical PostgreSQL comparison delegated",
   "skillsInspected": 44,
   "sourceTreeEntries": 1030,
@@ -16,7 +16,7 @@
   "skillLicenseFiles": 44,
   "referenceFilesInventoried": 437,
   "referenceFilesInspected": 8,
-  "candidateCount": 14,
+  "candidateCount": 13,
   "publicationCount": 10,
   "sourceRepositoryDeprecatedAtSnapshot": true,
   "licenseSummary": {
@@ -44,6 +44,21 @@
     "appliedDatabaseOperations": 0,
     "operatorInstructions": "tools/db-curator/handoffs/openai/README.md",
     "operatorManifest": "tools/db-curator/handoffs/openai/manifest.json",
-    "liveCanonicalReviewDelegated": true
-  }
+    "liveCanonicalReviewDelegated": true,
+    "editorialStatus": "source-cross-PR-duplicates-merged",
+    "sourceRemainingUnique": 13,
+    "duplicatesRemovedInIntegration": 1,
+    "sourceSetMembershipsPreserved": true,
+    "liveDatabaseChecked": false
+  },
+  "sourceExtractionCandidateCount": 14,
+  "integrationUniqueCandidates": 13,
+  "integrationDuplicatesResolved": [
+    {
+      "sourceSlug": "mcp-tool-metadata-misrepresents-side-effects",
+      "canonicalSlug": "mcp-tool-annotations-conflict-with-side-effects",
+      "canonicalSource": "anthropic"
+    }
+  ],
+  "integrationDedupRegistry": "new skills/INTEGRATION-DEDUPLICATION.json"
 }

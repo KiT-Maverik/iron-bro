@@ -9,8 +9,8 @@
   "sourceCommitDate": "2026-12-03T05:46:18Z",
   "stage": "reviewed-for-integration-with-provisional-db-curator-handoff",
   "skillsInspected": 26,
-  "candidateCount": 24,
-  "editorialReview": "Source compliance review completed for 24 candidates; 118 source-candidate comparisons and 19 potential overlapping candidates documented. Live canonical PostgreSQL review delegated.",
+  "candidateCount": 19,
+  "editorialReview": "Source-level dedup complete: 24 original extraction proposals -> 19 unique local candidates, plus 5 source contributions merged into earlier canonical files. Live PostgreSQL review delegated.",
   "crossSourceDeduplication": "118 candidate slugs and summaries compared; selected comparable full problem/detection records reviewed; canonical DB matching delegated.",
   "sourceTree": {
     "entries": 441,
@@ -56,9 +56,44 @@
     "localDbReviewDelegated": true,
     "provisionalJsonOperations": 84,
     "appliedOperations": 0,
-    "operatorRoot": "tools/db-curator/handoffs/addy-osmani/"
+    "operatorRoot": "tools/db-curator/handoffs/addy-osmani/",
+    "editorialStatus": "source-cross-PR-duplicates-merged",
+    "sourceRemainingUnique": 19,
+    "duplicatesRemovedInIntegration": 5,
+    "sourceSetMembershipsPreserved": true,
+    "liveDatabaseChecked": false
   },
   "observedHeadAtCompletionSha": "57d90c8b288b6d87787e6451f24af6e095ef4488",
   "observedHeadAtCompletionAt": "2026-12-06",
-  "databaseImport": "not performed"
+  "databaseImport": "not performed",
+  "sourceExtractionCandidateCount": 24,
+  "integrationUniqueCandidates": 19,
+  "integrationDuplicatesResolved": [
+    {
+      "sourceSlug": "bug-fix-omits-failing-reproduction",
+      "canonicalSlug": "unreproduced-regression-fix",
+      "canonicalSource": "metapokok"
+    },
+    {
+      "sourceSlug": "agent-session-resumed-with-stale-task-state",
+      "canonicalSlug": "lossy-agent-handoff",
+      "canonicalSource": "metapokok"
+    },
+    {
+      "sourceSlug": "tests-assert-mock-calls-instead-of-outcomes",
+      "canonicalSlug": "internal-collaborator-mocking",
+      "canonicalSource": "metapokok"
+    },
+    {
+      "sourceSlug": "documented-quality-bar-not-executed-in-ci",
+      "canonicalSlug": "missing-automated-quality-guardrails",
+      "canonicalSource": "metapokok"
+    },
+    {
+      "sourceSlug": "interactive-controls-not-keyboard-operable",
+      "canonicalSlug": "clickable-nonsemantic-element-without-keyboard-operation",
+      "canonicalSource": "vercel"
+    }
+  ],
+  "integrationDedupRegistry": "new skills/INTEGRATION-DEDUPLICATION.json"
 }

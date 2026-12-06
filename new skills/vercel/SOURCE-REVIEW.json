@@ -13,9 +13,9 @@
   "standaloneRuleDocumentsInventoried": 114,
   "compiledRuleDocumentsInspected": 3,
   "selectedSupportingFilesIndividuallyInspected": 40,
-  "candidateCount": 40,
+  "candidateCount": 39,
   "publicationCount": 7,
-  "editorialReview": "All 40 source candidates reviewed against Studio signal requirements and all 78 existing integration candidates; database canonical dedup delegated.",
+  "editorialReview": "Source-level dedup complete: 40 original extraction proposals -> 39 unique local candidates, plus 1 source contributions merged into earlier canonical files. Live PostgreSQL review delegated.",
   "crossSourceDeduplication": "78 integrated candidate mechanisms compared (Matt Pocock 46, Anthropic 18, OpenAI 14); high-confidence OpenAI CLI credential signal overlap documented; live canonical PostgreSQL reserved for local agent.",
   "databaseImport": "not-performed; no active MCP pending queue files",
   "licenseNotes": "No root LICENSE file or package.json license field at pinned SHA. Four SKILL.md files declare MIT, others have no local explicit license; copied upstream text is not included.",
@@ -35,6 +35,21 @@
     "comparisonBaseline": 78,
     "provisionalJsonOperations": 129,
     "approvedJsonOperations": 0,
-    "dbReviewDelegated": true
-  }
+    "dbReviewDelegated": true,
+    "editorialStatus": "source-cross-PR-duplicates-merged",
+    "sourceRemainingUnique": 39,
+    "duplicatesRemovedInIntegration": 1,
+    "sourceSetMembershipsPreserved": true,
+    "liveDatabaseChecked": false
+  },
+  "sourceExtractionCandidateCount": 40,
+  "integrationUniqueCandidates": 39,
+  "integrationDuplicatesResolved": [
+    {
+      "sourceSlug": "deployment-token-exposed-in-command-arguments",
+      "canonicalSlug": "cli-exposes-credentials-in-arguments-logs-or-fixtures",
+      "canonicalSource": "openai"
+    }
+  ],
+  "integrationDedupRegistry": "new skills/INTEGRATION-DEDUPLICATION.json"
 }

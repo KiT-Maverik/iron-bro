@@ -55,3 +55,11 @@ The current Studio signal requirements SR-001–SR-014 have been rechecked acros
 Compared all 46 Matt Pocock parent candidate slugs and 18 Anthropic PR #162 candidate slugs, reading selected relevant full records. [DB Curator handoff](../../tools/db-curator/handoffs/openai/README.md) provides 52 **provisional** JSON drafts, one [manifest decision](../../tools/db-curator/handoffs/openai/manifest.json) per candidate and graded duplicate hints. These are outside the real ignored MCP queue. All 14 decisions remain **HOLD** for second-agent PostgreSQL matching; no claim of new canonical identities, approvals or DB changes. Existing corporate set `company-openai` is `ai-providers` and is used only for proposed memberships.
 
 The static source/JSON consistency, original pinned publication URL resolution, unique slugs, allowlisted persisted fields, and 52 unique file paths were checked. Actual TypeScript compilation, Zod runtime validation and MCP preview are unavailable in the repository API workspace. `apply_changes` not called. PR remains Draft until external review/CI completion.
+
+## Integration-level confirmed duplicates — resolution
+
+The earlier source-extraction review table documents **14 original proposed ideas**. It is historical context, not the active candidate registry. Following semantic comparison with previously integrated candidate files, **1 duplicates were physically removed** from this source; **13 unique candidate files remain**. Canonical source records now include their supporting publication slugs, and the source's test-set manifest retains membership under the surviving slug.
+
+- `mcp-tool-metadata-misrepresents-side-effects` → [`mcp-tool-annotations-conflict-with-side-effects`](../anthropic/candidates/mcp-tool-annotations-conflict-with-side-effects.ts). Original file deleted; source publications transferred and test-set membership points to retained canonical.
+
+The source-local DB Curator draft `pending/signals/insert` entries for the removed slugs have been deleted; publication and existing-set association JSON is remapped to canonical slugs. No live PostgreSQL read or write occurred. Full resolver map: `new skills/INTEGRATION-DEDUPLICATION.json`.

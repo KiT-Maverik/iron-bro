@@ -12,7 +12,7 @@ Each TypeScript file carries the exact pinned `provenance.sourcePaths`, mandator
 | [`browser-storage-data-without-schema-boundary`](candidates/browser-storage-data-without-schema-boundary.ts) | react-best-practices: client-localstorage-schema | **HOLD — canonical DB review delegated** |
 | [`browser-storage-unavailability-crashes-ui`](candidates/browser-storage-unavailability-crashes-ui.ts) | react-best-practices: client-localstorage-schema, unavailable storage failure path | **HOLD — canonical DB review delegated** |
 | [`clickable-nonsemantic-element-without-keyboard-operation`](candidates/clickable-nonsemantic-element-without-keyboard-operation.ts) | web-design-guidelines: references/command.md accessibility | **HOLD — canonical DB review delegated** |
-| [`deployment-token-exposed-in-command-arguments`](candidates/deployment-token-exposed-in-command-arguments.ts) | vercel-cli-with-tokens: SKILL.md environment authentication | **HOLD — canonical DB review delegated** |
+| [`deployment-token-exposed-in-command-arguments`](../openai/candidates/cli-exposes-credentials-in-arguments-logs-or-fixtures.ts) | vercel-cli-with-tokens: SKILL.md environment authentication | **HOLD — canonical DB review delegated** |
 | [`derived-react-value-replicated-in-effect-state`](candidates/derived-react-value-replicated-in-effect-state.ts) | react-best-practices: rerender-derived-state-no-effect | **HOLD — canonical DB review delegated** |
 | [`duplicate-view-transition-name-mounted-simultaneously`](candidates/duplicate-view-transition-name-mounted-simultaneously.ts) | react-view-transitions: SKILL.md + troubleshooting | **HOLD — canonical DB review delegated** |
 | [`edge-route-imports-node-only-or-heavy-dependencies`](candidates/edge-route-imports-node-only-or-heavy-dependencies.ts) | vercel-optimize: scanner-patterns edge-heavy-import | **HOLD — canonical DB review delegated** |
@@ -88,3 +88,11 @@ Deployment mechanics and writing-style advice are not automatically problems. Pu
 All **40 candidates** have been compared with the 78 signal candidates already in the integration parent (46 Matt Pocock, 18 Anthropic, 14 OpenAI); full likely matches are documented in `tools/db-curator/handoffs/vercel/manifest.json`. Canonical live PostgreSQL deduplication is delegated to another agent. All 40 are preliminary HOLD for DB matching; this is not an assertion that all are new.
 
 Every TypeScript candidate now uses the canonical `recommendations` (plural) key; source-local validator also updated. The old standalone `vercel-agent-skills` community-set proposal is replaced by proposed membership in the **existing** `company-vercel` (type `big-tech`), without modifying registries. `tools/db-curator/handoffs/vercel/pending/` contains provisional JSON files only; `tools/db-curator/pending/` (the real ignored local queue) was not modified. No database writes, migrations or MCP previews occurred.
+
+## Integration-level confirmed duplicates — resolution
+
+The earlier source-extraction review table documents **40 original proposed ideas**. It is historical context, not the active candidate registry. Following semantic comparison with previously integrated candidate files, **1 duplicates were physically removed** from this source; **39 unique candidate files remain**. Canonical source records now include their supporting publication slugs, and the source's test-set manifest retains membership under the surviving slug.
+
+- `deployment-token-exposed-in-command-arguments` → [`cli-exposes-credentials-in-arguments-logs-or-fixtures`](../openai/candidates/cli-exposes-credentials-in-arguments-logs-or-fixtures.ts). Original file deleted; source publications transferred and test-set membership points to retained canonical.
+
+The source-local DB Curator draft `pending/signals/insert` entries for the removed slugs have been deleted; publication and existing-set association JSON is remapped to canonical slugs. No live PostgreSQL read or write occurred. Full resolver map: `new skills/INTEGRATION-DEDUPLICATION.json`.
