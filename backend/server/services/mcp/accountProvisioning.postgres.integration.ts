@@ -4,11 +4,11 @@ import { after, test } from 'node:test';
 import supertest from 'supertest';
 import { eq, and } from 'drizzle-orm';
 import { Users_Table, Subscriptions_Table, ContributionRestrictions_Table } from '@iron-bro/db/restricted';
-import { db, closeDatabaseConnection } from '../../lib/postgres.js';
 
 if (!process.env.DATABASE_URL) throw Error('PostgreSQL integration tests require DATABASE_URL');
 process.env.IRON_BRO_INTERNAL_API_KEY = '0123456789abcdef0123456789abcdef';
 process.env.IRON_BRO_MCP_OIDC_ISSUER = 'https://identity.integration.test';
+const { db, closeDatabaseConnection } = await import('../../lib/postgres.js');
 const { createApp } = await import('../../app.js');
 const app = createApp();
 const secret = process.env.IRON_BRO_INTERNAL_API_KEY!;
