@@ -34,6 +34,7 @@ function token(overrides: Record<string, unknown> = {}, key = privateKey, kid = 
 function setup() {
     process.env.IRON_BRO_MCP_OIDC_ISSUER = issuer;
     process.env.IRON_BRO_MCP_OIDC_AUDIENCE = audience;
+    process.env.IRON_BRO_MCP_OIDC_ALLOWED_CLIENT_IDS = 'trusted-client-1,trusted-client-2';
     process.env.IRON_BRO_MCP_OIDC_JWKS_JSON = JSON.stringify(jwks(publicKey));
     delete process.env.IRON_BRO_MCP_OIDC_JWKS_URI;
     process.env.IRON_BRO_BACKEND_URL = 'http://127.0.0.1:4000';
@@ -136,4 +137,24 @@ test('multi-tenant subjects are forwarded only after cryptographic verification'
             { issuer, subject: 'subject-2' },
         ],
     );
+});
+
+test('resource audience and OAuth authorized party are validated independently for multi-audience tokens', async () => {
+    const calls = setup();
+    const multiAudience = [audience, 'https://another-resource.example.test'];
+    const authorized = { aud: multiAudience, azp: 'trusted-client-1', client_id: 'trusted-client-1' };
+    assert.equal((await verify(token(authorized)))?.extra?.userId, userId);
+    assert.equal((await verify(token({ aud: multiAudience, azp: 'trusted-client-2' })))?.extra?.userId, userId);
+    for (const overrides of [
+        { aud: multiAudience },
+        { aud: multiAudience, azp: audience },
+        { aud: multiAudience, azp: 'unregistered-client' },
+        { aud: multiAudience, azp: 'trusted-client-1', client_id: 'trusted-client-2' },
+        { aud: ['https://other.example.test'], azp: 'trusted-client-1' },
+    ]) {
+        assert.equal(await verify(token(overrides)), undefined);
+    }
+    assert.equal(calls.length, 2, 'rejected claims must never reach account provisioning');
+    delete process.env.IRON_BRO_MCP_OIDC_ALLOWED_CLIENT_IDS;
+    assert.equal(await verify(token(authorized)), undefined, 'multi-audience tokens fail closed without client policy');
 });
