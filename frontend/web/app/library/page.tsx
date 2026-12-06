@@ -36,7 +36,7 @@ export default async function LibraryPage() {
                         eyebrow="ENGINEERING INTELLIGENCE / LIBRARY"
                         title={
                             <>
-                                Engineering <span>Library.</span>
+                                Engineering <span>Library</span>
                             </>
                         }
                         description="Explore the books that inform the signal catalog, with their own curated code-review sets."
