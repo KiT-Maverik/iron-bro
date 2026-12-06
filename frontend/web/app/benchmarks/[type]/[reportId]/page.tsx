@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import {
     benchmarkAreas,
+    benchmarkReportHref,
     findBenchmark,
     resolveBenchmarkReport,
 } from '../../../../content/benchmarks.content';
@@ -45,6 +46,11 @@ export default async function BenchmarkReportPage({ params }: Props) {
     const benchmark = findBenchmark(type);
     const report = benchmark && resolveBenchmarkReport(benchmark, reportId);
     if (!benchmark || !report) notFound();
+
+    // Preserve old deep links when category report prefixes change.
+    if (!report.published && reportId !== report.code) {
+        permanentRedirect(benchmarkReportHref(benchmark, report.code));
+    }
 
     return (
         <article className={styles.reportPage}>
