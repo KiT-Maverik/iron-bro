@@ -5,15 +5,14 @@ export const charityPageContent = {
     seo: {
         title: 'Charity — Build for Good | Iron Bro',
         description:
-            'Have a community-minded idea that needs a website? Apply for a free, carefully scoped MVP built and reviewed as part of Iron Bro\'s real-world AI engineering benchmarks.',
+            "Have a community-minded idea that needs a website? Apply for a free, carefully scoped MVP built and reviewed as part of Iron Bro's real-world AI engineering benchmarks.",
     },
     eyebrow: 'IRON BRO / BUILD FOR GOOD',
     title: {
         primary: 'Good ideas deserve',
         accent: 'a working website',
     },
-    intro:
-        'Have a project that could make life better for people? We might be able to build its first website or small web app for free, as part of a real-world AI engineering benchmark.',
+    intro: 'Have a project that could make life better for people? We might be able to build its first website or small web app for free, as part of a real-world AI engineering benchmark.',
     promise: {
         badge: 'FREE FOR SELECTED PROJECTS',
         note: 'Limited capacity. Real work. No development invoice for the agreed MVP.',
@@ -69,8 +68,7 @@ export const charityPageContent = {
     boundaries: {
         eyebrow: 'THE SMALL PRINT, WITHOUT THE SMALL PRINT',
         title: 'Free MVP. Not endless development.',
-        intro:
-            'This is a selective engineering initiative, not an unlimited agency retainer. We want to make something genuinely useful — and be clear about where the free work ends.',
+        intro: 'This is a selective engineering initiative, not an unlimited agency retainer. We want to make something genuinely useful — and be clear about where the free work ends.',
         items: [
             {
                 title: 'A finite scope',
