@@ -282,7 +282,7 @@ export const signalConstraints = {
     problem: { type: 'string' },
     consequences: { type: 'string' },
     detection: { type: 'string' },
-    remediation: { type: 'string' },
+    recommendations: { type: 'string' },
     exceptions: { type: 'string' },
     supportingPublications: { type: 'array', minItems: 1, items: { type: 'object' } },
     reporter: { type: 'object' },

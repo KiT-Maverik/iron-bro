@@ -57,7 +57,7 @@ before(async () => {
             problem: 'A failure has no recovery path',
             consequences: 'Operations may fail',
             detection: 'Inspect retry and recovery handling',
-            remediation: 'Introduce bounded recovery',
+            recommendations: 'Introduce bounded recovery',
             exceptions: 'Intentional fail fast',
             reporter: null,
         })
@@ -74,7 +74,7 @@ before(async () => {
             problem: 'Recovery may be absent',
             consequences: 'Service may fail',
             detection: 'Examine failure handling',
-            remediation: 'Implement recovery',
+            recommendations: 'Implement recovery',
             exceptions: 'Expected fail-fast behavior',
             reporter: null,
         })
