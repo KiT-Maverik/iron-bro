@@ -18,7 +18,7 @@ const candidate = {
     problem: "Multiple steering files or skills repeat the same normative rule instead of sharing one source of truth.",
     consequences: "Copies drift, stale versions compete, and context load grows.",
     detection: "Search relevant instruction paths for semantic repeats and identify which copy agents actually follow; do not assume intentional keyword repetition is duplication.",
-    remediation: "Retain one authoritative statement and replace other copies with concise pointers where appropriate.",
+    recommendations: "Retain one authoritative statement and replace other copies with concise pointers where appropriate.",
     exceptions: "Repeating a short leading term is deliberate priming and not the same as duplicating the rule's meaning.",
     supportingPublications: ["matt-pocock-skill-writing-for-agents"],
     reporter: null,

@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "status": "PROVISIONAL_DB_DEDUP_REQUIRED",
+  "sourceRepository": "anthropics/skills",
+  "sourceSha": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+  "sourcePr": 162,
+  "sourceHead": "2e9232f86d3a1845fa56edaebec2730e6511adc8",
+  "integrationPr": 160,
+  "comparedParentSha": "66e4f0a02dff726e03d3216550441825390ae7cc",
+  "localDatabaseChecked": false,
+  "activePendingQueuePopulated": false,
+  "operatorMustReviewBeforeCopy": true,
+  "counts": {
+    "signals_insert": 17,
+    "publications_insert": 11,
+    "signal_publications_insert": 36,
+    "signal_set_members_insert": 18,
+    "total": 82
+  },
+  "candidateDecisions": [
+    {
+      "slug": "agent-evaluation-assertions-do-not-discriminate-failure",
+      "status": "HOLD_DB_REVIEW",
+      "proposedOperation": "signals/insert/agent-evaluation-assertions-do-not-discriminate-failure.json",
+      "supportingPublicationSlugs": [
+        "anthropic-skill-creator",
+        "anthropic-skill-creator-evaluation-schemas"
+      ],
+      "companySetSlug": "company-anthropic",
+      "possibleMatches": [
+        {
+          "origin": "Matt Pocock candidate",
+          "slug": "tautological-test",
+          "confidence": "medium",
+          "reason": "Both permit false passes; generic weak evaluation assertions can be distinct from self-confirming tests."
+        },
+        {
+          "origin": "Matt Pocock candidate",
+          "slug": "non-independent-test-oracle",
+          "confidence": "low",
+          "reason": "Possibly related but oracle dependency is narrower than weak evaluation invariants."
+        }
+      ]
+    },
+    {
+      "slug": "agent-loop-treats-interrupted-generation-as-success",
+      "status": "HOLD_DB_REVIEW",
+      "proposedOperation": "signals/insert/agent-loop-treats-interrupted-generation-as-success.json",
+      "supportingPublicationSlugs": [
+        "anthropic-claude-api",
+        "anthropic-claude-api-tool-use"
+      ],
+      "companySetSlug": "company-anthropic",
+      "possibleMatches": [
+        {
+          "origin": "Matt Pocock candidate",
+          "slug": "non-exhaustive-agent-completion-criteria",
+          "confidence": "low",
+          "reason": "Incomplete outcome symptom overlaps; specific LLM API stop-reason handling differs from loose natural-language criteria."
+        }
+      ]
+    },
+    {
+      "slug": "agent-privileged-actions-bypass-trusted-approval-hooks",
+      "status": "HOLD_DB_REVIEW",
+      "proposedOperation": "signals/insert/agent-privileged-actions-bypass-trusted-approval-hooks.json",
+      "supportingPublicationSlugs": [
+        "anthropic-claude-api",
+        "anthropic-claude-api-agent-design",
+        "anthropic-claude-api-tool-use"
+      ],
+      "companySetSlug": "company-anthropic",
+      "possibleMatches": []
+    },
+    {
+      "slug": "agent-prompt-prefix-changes-on-every-turn",
+      "status": "HOLD_DB_REVIEW",
+      "proposedOperation": "signals/insert/agent-prompt-prefix-changes-on-every-turn.json",
+      "supportingPublicationSlugs": [
+        "anthropic-claude-api",
+        "anthropic-claude-api-prompt-caching",
+        "anthropic-claude-api-agent-design"
+      ],
+      "companySetSlug": "company-anthropic",
+      "possibleMatches": []
+    },
+    {
+      "slug": "agent-skill-benchmark-lacks-comparable-baseline",
+      "status": "HOLD_DB_REVIEW",
+      "proposedOperation": "signals/insert/agent-skill-benchmark-lacks-comparable-baseline.json",
+      "supportingPublicationSlugs": [
+        "anthropic-skill-creator"
+      ],
+      "companySetSlug": "company-anthropic",
+      "possibleMatches": []
+    },
+    {
+      "slug": "agent-skill-changed-without-representative-execution-tests",
+      "status": "HOLD_DB_REVIEW",
+      "proposedOperation": "signals/insert/agent-skill-changed-without-representative-execution-tests.json",
+      "supportingPublicationSlugs": [
+        "anthropic-skill-creator",
+        "anthropic-skill-creator-evaluation-schemas"
+      ],
+      "companySetSlug": "company-anthropic",
+      "possibleMatches": []
+    },
+    {
+      "slug": "agent-skill-references-required-but-not-discoverable",
+      "status": "HOLD_DB_REVIEW",
+      "proposedOperation": "signals/insert/agent-skill-references-required-but-not-discoverable.json",
+      "supportingPublicationSlugs": [
+        "anthropic-skill-creator"
+      ],
+      "companySetSlug": "company-anthropic",
+      "possibleMatches": [
+        {
+          "origin": "Matt Pocock candidate",
+          "slug": "hidden-mandatory-agent-instructions",
+          "confidence": "high",
+          "reason": "Mandatory secondary instructions are not reliably loaded."
+        },
+        {
+          "origin": "Matt Pocock candidate",
+          "slug": "orphaned-agent-context-pointer",
+          "confidence": "medium",
+          "reason": "Missing/broken reference paths can be one subcase, but scope may differ."
+        }
+      ]
+    },
+    {
+      "slug": "browser-test-selectors-invented-without-rendered-state-check",
+      "status": "HOLD_DB_REVIEW",
+      "proposedOperation": "signals/insert/browser-test-selectors-invented-without-rendered-state-check.json",
+      "supportingPublicationSlugs": [
+        "anthropic-webapp-testing"
+      ],
+      "companySetSlug": "company-anthropic",
+      "possibleMatches": []
+    },
+    {
+      "slug": "mcp-collection-tool-has-no-bounded-continuation",
+      "status": "HOLD_DB_REVIEW",
+      "proposedOperation": "signals/insert/mcp-collection-tool-has-no-bounded-continuation.json",
+      "supportingPublicationSlugs": [
+        "anthropic-mcp-builder",
+        "anthropic-mcp-builder-best-practices"
+      ],
+      "companySetSlug": "company-anthropic",
+      "possibleMatches": [
+        {
+          "origin": "historical seed API-001 (not live DB)",
+          "slug": "unbounded-collection-api-response",
+          "confidence": "high",
+          "reason": "Both describe unbounded collection traversal with no viable continuation."
+        }
+      ]
+    },
+    {
+      "slug": "mcp-http-handler-reuses-stateful-server-across-requests",
+      "status": "HOLD_DB_REVIEW",
+      "proposedOperation": "signals/insert/mcp-http-handler-reuses-stateful-server-across-requests.json",
+      "supportingPublicationSlugs": [
+        "anthropic-mcp-builder",
+        "anthropic-mcp-builder-typescript-v2"
+      ],
+      "companySetSlug": "company-anthropic",
+      "possibleMatches": []
+    },
+    {
+      "slug": "mcp-response-truncation-breaks-page-boundaries",
+      "status": "HOLD_DB_REVIEW",
+      "proposedOperation": "signals/insert/mcp-response-truncation-breaks-page-boundaries.json",
+      "supportingPublicationSlugs": [
+        "anthropic-mcp-builder",
+        "anthropic-mcp-builder-typescript-v2"
+      ],
+      "companySetSlug": "company-anthropic",
+      "possibleMatches": []
+    },
+    {
+      "slug": "mcp-structured-output-disagrees-with-declared-schema",
+      "status": "HOLD_DB_REVIEW",
+      "proposedOperation": "signals/insert/mcp-structured-output-disagrees-with-declared-schema.json",
+      "supportingPublicationSlugs": [
+        "anthropic-mcp-builder",
+        "anthropic-mcp-builder-typescript-v2"
+      ],
+      "companySetSlug": "company-anthropic",
+      "possibleMatches": []
+    },
+    {
+      "slug": "mcp-tool-annotations-conflict-with-side-effects",
+      "status": "HOLD_DB_REVIEW",
+      "proposedOperation": "signals/insert/mcp-tool-annotations-conflict-with-side-effects.json",
+      "supportingPublicationSlugs": [
+        "anthropic-mcp-builder",
+        "anthropic-mcp-builder-best-practices",
+        "anthropic-mcp-builder-typescript-v2"
+      ],
+      "companySetSlug": "company-anthropic",
+      "possibleMatches": []
+    },
+    {
+      "slug": "mcp-tool-description-misrepresents-contract",
+      "status": "HOLD_DB_REVIEW",
+      "proposedOperation": "signals/insert/mcp-tool-description-misrepresents-contract.json",
+      "supportingPublicationSlugs": [
+        "anthropic-mcp-builder",
+        "anthropic-mcp-builder-best-practices",
+        "anthropic-mcp-builder-typescript-v2"
+      ],
+      "companySetSlug": "company-anthropic",
+      "possibleMatches": []
+    },
+    {
+      "slug": "mcp-tool-forwards-unvalidated-external-arguments",
+      "status": "HOLD_DB_REVIEW",
+      "proposedOperation": "signals/insert/mcp-tool-forwards-unvalidated-external-arguments.json",
+      "supportingPublicationSlugs": [
+        "anthropic-mcp-builder",
+        "anthropic-mcp-builder-best-practices",
+        "anthropic-mcp-builder-typescript-v2"
+      ],
+      "companySetSlug": "company-anthropic",
+      "possibleMatches": []
+    },
+    {
+      "slug": "streamed-agent-tool-input-executes-before-complete-validation",
+      "status": "HOLD_DB_REVIEW",
+      "proposedOperation": "signals/insert/streamed-agent-tool-input-executes-before-complete-validation.json",
+      "supportingPublicationSlugs": [
+        "anthropic-claude-api",
+        "anthropic-claude-api-tool-use"
+      ],
+      "companySetSlug": "company-anthropic",
+      "possibleMatches": []
+    },
+    {
+      "slug": "technical-document-assumes-undocumented-reader-context",
+      "status": "HOLD_DB_REVIEW",
+      "proposedOperation": "signals/insert/technical-document-assumes-undocumented-reader-context.json",
+      "supportingPublicationSlugs": [
+        "anthropic-doc-coauthoring"
+      ],
+      "companySetSlug": "company-anthropic",
+      "possibleMatches": []
+    }
+  ],
+  "resolvedIntegrationDuplicates": [
+    {
+      "sourceGroup": "anthropic",
+      "removedSlug": "agent-skill-description-omits-invocation-context",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "weak-skill-invocation-trigger",
+      "mergedPublicationSlugs": [
+        "anthropic-skill-creator"
+      ],
+      "retainedSetMembership": "company-anthropic",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    }
+  ],
+  "currentUniqueSourceCandidateCount": 17,
+  "liveCatalogVerification": "DELEGATED_TO_SEPARATE_LOCAL_AGENT; no PostgreSQL reads or writes by integration reviewer",
+  "integratedAliasRegistry": "new skills/INTEGRATION-DEDUPLICATION.json"
+}

@@ -18,7 +18,7 @@ const candidate = {
     problem: "A difficult-to-reverse decision with surprising alternatives cannot be explained by code, specs or nearby records, making future changes likely to re-litigate it.",
     consequences: "Maintainers reverse careful trade-offs unknowingly or waste effort debating them repeatedly.",
     detection: "Identify decisions that are hard to reverse, surprising and based on genuine trade-offs; check for recorded context and rejected options.",
-    remediation: "Record a concise ADR with context, decision, alternatives and consequences, linked from the relevant module.",
+    recommendations: "Record a concise ADR with context, decision, alternatives and consequences, linked from the relevant module.",
     exceptions: "Not every implementation choice merits an ADR; self-evident, easy-to-reverse or temporary decisions do not qualify.",
     supportingPublications: ["matt-pocock-skill-domain-modeling"],
     reporter: null,

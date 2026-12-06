@@ -90,7 +90,7 @@ before(async () => {
                 problem: 'Invalid sorting can leak review statistics',
                 consequences: 'Suppressed statistics become inferable',
                 detection: 'Check ordering before paginated public disclosure',
-                remediation: 'Order only sets meeting the public delivery gate',
+                recommendations: 'Order only sets meeting the public delivery gate',
                 exceptions: 'Default alphabetical listing is always allowed',
             })),
         )

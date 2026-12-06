@@ -46,7 +46,7 @@ before(async () => {
                 problem: 'Score ordering must be stable',
                 consequences: 'Cursor can skip or repeat a signal',
                 detection: 'Compare real SQL pages against a fully ordered fixture',
-                remediation: 'Use SQL keyset comparisons before pagination',
+                recommendations: 'Use SQL keyset comparisons before pagination',
                 exceptions: 'None',
                 reporter: null,
                 weight: value,

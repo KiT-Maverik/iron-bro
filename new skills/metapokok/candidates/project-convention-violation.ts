@@ -18,7 +18,7 @@ const candidate = {
     problem: "The implementation ignores an authoritative local standard or architectural decision despite alternatives compliant with the project contract.",
     consequences: "Inconsistent code weakens maintenance expectations and undermines automated agent workflows.",
     detection: "Cite a specific current rule from project docs or tooling and locate the code that contradicts it; account for intentional exemptions.",
-    remediation: "Conform the change to the recorded convention or revise the convention through an explicit decision.",
+    recommendations: "Conform the change to the recorded convention or revise the convention through an explicit decision.",
     exceptions: "A generic personal preference or Fowler smell is not a hard violation without an applicable project rule.",
     supportingPublications: ["matt-pocock-skill-code-review"],
     reporter: null,
