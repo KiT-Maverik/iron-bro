@@ -6,7 +6,7 @@
   "observedAt": "2026-12-06",
   "analysisSnapshotSha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0",
   "analysisDate": "2026-12-06",
-  "stage": "candidates-prepared-awaiting-editorial-review",
+  "stage": "integration-reviewed-source-handoff-prepared",
   "treeEntryCount": 347,
   "sourceFileCount": 258,
   "skillFilesFound": 24,
@@ -24,7 +24,7 @@
   "licenseCaveats": "Source is interpreted independently; third-party links to external product documentation are not relicensed by the repository. No upstream source tree or excerpts are committed.",
   "editorialReview": "completed-for-extracted-26",
   "crossSourceDeduplication": "complete-against-current-integration-GitHub-corpus",
-  "notes": "26 extracted candidates individually reviewed; 21 active after GitHub-only dedup; 24/24 primary skills were screened with only selected supporting references checked. PostgreSQL and other unmerged PRs were not consulted.",
+  "notes": "All 26 original hypotheses reviewed against the accumulated integration GitHub corpus: 21 new, 1 exact duplicate and 4 enrichment/merge decisions. Reviewed all 24 primary upstream skills and 15 selected references, without claiming exhaustive coverage of external documentation. All 13 publications source-attributed to official Cloudflare skill documents. Full local tsc and runtime Zod not run in GitHub connector. PostgreSQL and any still-open sibling PR were not accessed.",
   "originalCandidateCount": 26,
   "integrationReviewedAt": "2026-12-06",
   "integrationResult": {
@@ -48,5 +48,14 @@
     ],
     "liveDatabaseChecked": false,
     "fullSourceReferencesReviewed": false
+  },
+  "validation": {
+    "candidateSlugUniqueness": "passed-static",
+    "publicationSlugAndPinnedUrlUniqueness": "passed-static",
+    "candidatePublicationResolution": "passed-static",
+    "curatorOperationRelations": "passed-static",
+    "companySetIdentity": "existing-company-cloudflare",
+    "typescriptCompiler": "not-run-no-local-dependencies",
+    "runtimeZod": "not-run-no-local-dependencies"
   }
 }
