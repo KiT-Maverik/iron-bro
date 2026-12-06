@@ -24,7 +24,8 @@ const candidate = {
   "recommendations": "Options include passing untrusted event data through structured inputs or environment variables instead of injecting it into script source, with appropriate shell quoting and narrow workflow privileges. Controlled malicious-input fixtures can test that data remains inert.",
   "exceptions": "Trusted constant expressions and custom actions that correctly treat their inputs as data do not establish an injection path.",
   "supportingPublications": [
-    "awesome-copilot-ci"
+    "awesome-copilot-ci",
+    "getsentry-skill-gha-security-review"
   ],
   "reporter": null
 } satisfies PublishedSignalSeed;

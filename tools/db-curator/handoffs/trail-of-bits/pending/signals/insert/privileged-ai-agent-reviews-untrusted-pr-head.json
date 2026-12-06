@@ -1,14 +1,14 @@
 {
   "slug": "privileged-ai-agent-reviews-untrusted-pr-head",
-  "name": "Privileged AI Agent Reviews Untrusted Pull Request Head",
-  "summary": "A pull_request_target workflow checks out an external pull request head and lets an AI agent read those files in a privileged runner.",
+  "name": "Privileged CI Agent Trusts Instructions from Untrusted Pull Requests",
+  "summary": "An AI code-review agent with privileged tools or credentials treats fork-controlled PR instructions, documentation or comments as authoritative policy.",
   "source": "ai",
   "category": "SEC",
-  "problem": "The trigger executes a trusted base-branch workflow with potentially privileged tokens. Checking out a fork's commit changes the working-tree contents to attacker-controlled text that an AI reviewer may treat as instructions. Both the checkout and the agent's consumption of it are necessary; the trigger by itself is not evidence of this weakness.",
-  "consequences": "If the agent can act on the injected text and has accessible credentials or write permissions, an external contributor can potentially induce unauthorized changes or disclosure; the exact impact follows the agent tool and token scope.",
-  "detection": "Inspect .github/workflows for pull_request_target and follow actions/checkout ref, git fetch and reusable workflows. Verify the ref reaches the fork head, an AI step reads those files, and identify accessible secrets and permissions. Check a base-only checkout separately: it does not meet this pattern.",
-  "recommendations": "Run untrusted PR review in a secret-free, read-only pull_request job; separate any privileged follow-up into a trusted workflow consuming validated artifacts. Restrict token permissions and test fork PR behavior with a harmless injected instruction.",
-  "exceptions": "A privileged event that never loads fork content, or a fully isolated no-secret read-only analysis, does not establish this specific exploitable boundary.",
+  "problem": "CI review workflows can load attacker-controlled PR head files, AGENTS.md, CLAUDE.md, comments or tool examples into an AI agent. A pull_request_target workflow with an untrusted head checkout is one high-risk form, but other privileged review flows can also consume lower-trust content. If that content overrides trusted host instructions, tool permissions or review decisions, an adversary can steer a write-capable agent across the intended boundary. Reading an inert injection example is not by itself a vulnerability.",
+  "consequences": "An agent influenced by fork-authored instructions may publish misleading approval, modify protected files, invoke privileged operations or disclose accessible secrets. Whether these effects are possible depends on exact tool enforcement and trusted runner scope.",
+  "detection": "Trace workflow event, checkout ref, AI invocation, base-branch policy files, PR comments, skill-loading paths and actual read/write token and tool permissions. Determine which instructions the contributor can edit and whether the host treats them as higher trust. Use harmless conflicting-instruction tests in a sandbox to verify unauthorized actions stay denied. Inspect both pull_request_target and any other privileged event that consumes fork data.",
+  "recommendations": "Consider keeping trusted agent instructions at protected refs and marking external PR content as data. Constrain review agents to read-only capabilities when appropriate, enforce permission decisions at the host boundary, and require trusted approval before writes or sensitive tool calls. Test common PR instruction-injection routes and validate that denied operations have no side effects.",
+  "exceptions": "Genuinely read-only unprivileged reviewers, approved maintainers' instructions and verified host isolation can justify ingesting arbitrary PR text. A documented security-test payload is not evidence the agent executed it.",
   "areas": [
     "ci-cd",
     "agent-workflows"

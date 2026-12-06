@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "status": "CROSS_SOURCE_DEDUP_PERFORMED",
   "integrationPr": 160,
-  "initialCandidateCount": 276,
-  "deletedDuplicateFiles": 43,
-  "uniqueCandidateCount": 233,
+  "initialCandidateCount": 296,
+  "deletedDuplicateFiles": 52,
+  "uniqueCandidateCount": 244,
   "bySource": {
     "metapokok": 46,
     "anthropic": 17,
@@ -17,7 +17,8 @@
     "microsoft": 12,
     "github-copilot": 9,
     "cloudflare": 21,
-    "expo": 15
+    "expo": 15,
+    "sentry": 11
   },
   "scope": "Known source candidates only; PostgreSQL explicitly not queried",
   "aliases": [
@@ -546,6 +547,142 @@
         "company-expo"
       ],
       "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "sentry",
+      "removedSlug": "attacker-controlled-github-event-injected-into-shell-script",
+      "canonicalGroup": "github-copilot",
+      "canonicalSlug": "github-actions-untrusted-event-data-in-shell-script",
+      "mergedPublicationSlugs": [
+        "getsentry-skill-gha-security-review"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "status": "DUPLICATE_REMOVED_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "sentry",
+      "removedSlug": "ci-ai-agent-treats-fork-controlled-instructions-as-trusted",
+      "canonicalGroup": "trail-of-bits",
+      "canonicalSlug": "privileged-ai-agent-reviews-untrusted-pr-head",
+      "mergedPublicationSlugs": [
+        "getsentry-skill-gha-security-review",
+        "getsentry-skill-skill-scanner"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "sentry",
+      "removedSlug": "ci-secret-file-included-in-uploaded-artifacts",
+      "canonicalGroup": "expo",
+      "canonicalSlug": "eas-build-archive-includes-gitignored-secrets",
+      "mergedPublicationSlugs": [
+        "getsentry-skill-gha-security-review"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "sentry",
+      "removedSlug": "object-identifier-lookup-bypasses-authorization",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "server-action-mutation-without-object-authorization",
+      "mergedPublicationSlugs": [
+        "getsentry-skill-django-access-review"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "sentry",
+      "removedSlug": "orm-relations-loaded-once-per-result-row",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "n-plus-one-queries-in-list-rendering",
+      "mergedPublicationSlugs": [
+        "getsentry-skill-django-perf-review"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "sentry",
+      "removedSlug": "privileged-ci-executes-untrusted-pull-request-code",
+      "canonicalGroup": "github-copilot",
+      "canonicalSlug": "privileged-ci-executes-untrusted-build-artifacts",
+      "mergedPublicationSlugs": [
+        "getsentry-skill-gha-security-review"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "status": "DUPLICATE_REMOVED_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "sentry",
+      "removedSlug": "public-pr-comment-can-trigger-privileged-ci-command",
+      "canonicalGroup": "trail-of-bits",
+      "canonicalSlug": "wildcard-ai-action-actor-authorization",
+      "mergedPublicationSlugs": [
+        "getsentry-skill-gha-security-review"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "sentry",
+      "removedSlug": "unbounded-orm-query-materialized-in-request",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "unbounded-list-endpoint",
+      "mergedPublicationSlugs": [
+        "getsentry-skill-django-perf-review"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "sentry",
+      "removedSlug": "untrusted-ci-artifact-fed-into-privileged-release",
+      "canonicalGroup": "github-copilot",
+      "canonicalSlug": "privileged-ci-executes-untrusted-build-artifacts",
+      "mergedPublicationSlugs": [
+        "getsentry-skill-gha-security-review"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "status": "DUPLICATE_REMOVED_SOURCES_RELINKED"
     }
   ],
   "intentionallyDistinct": [
@@ -597,12 +734,12 @@
   "liveDatabaseChecked": false,
   "activeQueuePopulated": false,
   "lastIntegration": {
-    "pr": 172,
-    "source": "expo/skills",
-    "originalSourceCandidates": 22,
-    "uniqueNewCandidates": 15,
-    "aliasesResolved": 7,
-    "canonicalTargets": 7,
-    "analyzedSha": "1223b9b2e3e2081f6728369472601990515d9c58"
+    "pr": 173,
+    "source": "getsentry/skills",
+    "originalSourceCandidates": 20,
+    "uniqueNewCandidates": 11,
+    "aliasesResolved": 9,
+    "canonicalTargets": 8,
+    "analyzedSha": "a582c51ee29d0f35e6ac321340796f77d43da733"
   }
 }
