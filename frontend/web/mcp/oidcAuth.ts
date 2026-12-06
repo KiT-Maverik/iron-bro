@@ -4,32 +4,42 @@ import { z } from 'zod';
 
 export const MCP_REQUIRED_SCOPE = 'ironbro:mcp';
 
-const jwtHeader = z.object({
-    alg: z.literal('RS256'),
-    kid: z.string().min(1).max(128),
-    typ: z.string().optional(),
-}).passthrough();
-const jwtClaims = z.object({
-    iss: z.string().url(),
-    sub: z.string().min(1).max(512),
-    aud: z.union([z.string(), z.array(z.string()).min(1)]),
-    azp: z.string().optional(),
-    client_id: z.string().optional(),
-    scope: z.string().optional(),
-    scp: z.array(z.string()).optional(),
-    iat: z.number().int().positive(),
-    nbf: z.number().int().optional(),
-    exp: z.number().int().positive(),
-}).passthrough();
+const jwtHeader = z
+    .object({
+        alg: z.literal('RS256'),
+        kid: z.string().min(1).max(128),
+        typ: z.string().optional(),
+    })
+    .passthrough();
+const jwtClaims = z
+    .object({
+        iss: z.string().url(),
+        sub: z.string().min(1).max(512),
+        aud: z.union([z.string(), z.array(z.string()).min(1)]),
+        azp: z.string().optional(),
+        client_id: z.string().optional(),
+        scope: z.string().optional(),
+        scp: z.array(z.string()).optional(),
+        iat: z.number().int().positive(),
+        nbf: z.number().int().optional(),
+        exp: z.number().int().positive(),
+    })
+    .passthrough();
 const jwksSchema = z.object({
-    keys: z.array(z.object({
-        kty: z.literal('RSA'),
-        kid: z.string().min(1),
-        n: z.string().min(1),
-        e: z.string().min(1),
-        alg: z.literal('RS256').optional(),
-        use: z.literal('sig').optional(),
-    }).passthrough()).max(32),
+    keys: z
+        .array(
+            z
+                .object({
+                    kty: z.literal('RSA'),
+                    kid: z.string().min(1),
+                    n: z.string().min(1),
+                    e: z.string().min(1),
+                    alg: z.literal('RS256').optional(),
+                    use: z.literal('sig').optional(),
+                })
+                .passthrough(),
+        )
+        .max(32),
 });
 type Jwk = z.output<typeof jwksSchema>['keys'][number];
 let cached: { source: string; until: number; refreshedAt: number; keys: Jwk[] } | undefined;
@@ -70,7 +80,8 @@ async function loadKeys(force = false): Promise<Jwk[]> {
         raw = JSON.parse(inline);
     } else {
         const url = new URL(uri ?? '');
-        if (url.protocol !== 'https:' || url.username || url.password || url.hash) throw Error('OIDC JWKS not configured');
+        if (url.protocol !== 'https:' || url.username || url.password || url.hash)
+            throw Error('OIDC JWKS not configured');
         const result = await fetch(url, {
             redirect: 'error',
             cache: 'no-store',
@@ -101,19 +112,31 @@ async function verifyJwt(raw: string) {
         const now = Math.floor(Date.now() / 1000);
         const audiences = typeof claims.aud === 'string' ? [claims.aud] : claims.aud;
         if (
-            !issuer || claims.iss !== issuer || !audiences.includes(audience) ||
+            !issuer ||
+            claims.iss !== issuer ||
+            !audiences.includes(audience) ||
             (audiences.length > 1 && claims.azp !== audience) ||
-            claims.iat > now + 5 || claims.exp <= now ||
+            claims.iat > now + 5 ||
+            claims.exp <= now ||
             (claims.nbf !== undefined && claims.nbf > now + 5) ||
-            claims.exp <= claims.iat || claims.exp - claims.iat > 3600
-        ) return null;
+            claims.exp <= claims.iat ||
+            claims.exp - claims.iat > 3600
+        )
+            return null;
 
         let matches = (await loadKeys()).filter((key) => key.kid === header.kid);
         if (!matches.length) matches = (await loadKeys(true)).filter((key) => key.kid === header.kid);
         if (matches.length !== 1) return null;
         const key = createPublicKey({ key: matches[0] as JsonWebKey, format: 'jwk' });
-        if (!verify('RSA-SHA256', Buffer.from(encodedHeader + '.' + encodedClaims),
-            key, Buffer.from(encodedSignature, 'base64url'))) return null;
+        if (
+            !verify(
+                'RSA-SHA256',
+                Buffer.from(encodedHeader + '.' + encodedClaims),
+                key,
+                Buffer.from(encodedSignature, 'base64url'),
+            )
+        )
+            return null;
         return claims;
     } catch {
         return null;
@@ -142,7 +165,10 @@ async function provisionAccount(issuer: string, subject: string): Promise<string
             body: JSON.stringify({ issuer, subject }),
         });
         if (!response.ok) return null;
-        const body = z.object({ userId: z.uuid() }).strict().parse(await response.json());
+        const body = z
+            .object({ userId: z.uuid() })
+            .strict()
+            .parse(await response.json());
         return body.userId;
     } catch {
         return null;
