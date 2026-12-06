@@ -44,7 +44,7 @@
 - `skills/claude-api/shared/evals/eval-audit.md`, `skills/claude-api/shared/evals/build-eval.md` (evaluation context)
 - `skills/claude-api/shared/prompt-audit.md`, `skills/claude-api/shared/cost-optimization.md`, `skills/claude-api/shared/latency-optimization.md` (audit and measurement context)
 - `skills/claude-api/shared/managed-agents-tools.md`, `skills/claude-api/shared/managed-agents-memory.md`, `skills/claude-api/shared/managed-agents-webhooks.md` (supporting agent lifecycle context)
-- `skills/webapp-testing/examples/element_discovery.py` was **not** inspected directly; it is cited as a linked optional example, not as independent evidence.
+- `skills/webapp-testing/examples/element_discovery.py` (rendered element inspection helper example).
 - Root `README.md`, `spec/agent-skills-spec.md`, `THIRD_PARTY_NOTICES.md` and all 18 per-skill license texts.
 
 ## Licensing caveats
