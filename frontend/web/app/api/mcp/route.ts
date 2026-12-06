@@ -74,10 +74,11 @@ const authenticated = withMcpAuth(handler, verifyMcpBearerToken, {
     resourceMetadataPath: '/.well-known/oauth-protected-resource',
 });
 
-const unavailable = () => new Response(
-    JSON.stringify({ code: 'SERVICE_NOT_CONFIGURED', message: 'MCP authentication is not configured' }),
-    { status: 503, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } },
-);
+const unavailable = () =>
+    new Response(JSON.stringify({ code: 'SERVICE_NOT_CONFIGURED', message: 'MCP authentication is not configured' }), {
+        status: 503,
+        headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+    });
 export function GET(request: Request) {
     return mcpOAuthConfigured() ? authenticated(request) : unavailable();
 }
