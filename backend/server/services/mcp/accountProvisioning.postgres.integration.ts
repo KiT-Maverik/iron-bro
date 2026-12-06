@@ -17,25 +17,40 @@ const path = '/api/mcp/auth/resolve';
 const subject = randomUUID();
 
 after(async () => {
-    await db.delete(Users_Table).where(and(
-        eq(Users_Table.authIssuer, issuer),
-        eq(Users_Table.authSubject, subject),
-    ));
+    await db.delete(Users_Table).where(and(eq(Users_Table.authIssuer, issuer), eq(Users_Table.authSubject, subject)));
     await closeDatabaseConnection();
 });
 
 test('MCP account resolver is a private service route, not a user-controlled UUID endpoint', async () => {
     assert.equal((await supertest(app).post(path).send({ issuer, subject })).status, 401);
-    assert.equal((await supertest(app).post(path)
-        .set('x-ironbro-internal-key', 'wrong')
-        .set('x-ironbro-user-id', randomUUID())
-        .send({ issuer, subject })).status, 401);
-    assert.equal((await supertest(app).post(path)
-        .set('x-ironbro-internal-key', secret)
-        .send({ issuer: 'https://attacker.example.test', subject })).status, 403);
-    assert.equal((await supertest(app).post(path)
-        .set('x-ironbro-internal-key', secret)
-        .send({ issuer, subject, userId: randomUUID() })).status, 400);
+    assert.equal(
+        (
+            await supertest(app)
+                .post(path)
+                .set('x-ironbro-internal-key', 'wrong')
+                .set('x-ironbro-user-id', randomUUID())
+                .send({ issuer, subject })
+        ).status,
+        401,
+    );
+    assert.equal(
+        (
+            await supertest(app)
+                .post(path)
+                .set('x-ironbro-internal-key', secret)
+                .send({ issuer: 'https://attacker.example.test', subject })
+        ).status,
+        403,
+    );
+    assert.equal(
+        (
+            await supertest(app)
+                .post(path)
+                .set('x-ironbro-internal-key', secret)
+                .send({ issuer, subject, userId: randomUUID() })
+        ).status,
+        400,
+    );
 });
 
 test('concurrent first logins resolve one owner; default is High Ground without paid state', async () => {
@@ -45,16 +60,20 @@ test('concurrent first logins resolve one owner; default is High Ground without 
     assert.equal(second.status, 200, JSON.stringify(second.body));
     assert.equal(first.body.userId, second.body.userId);
     const owner = first.body.userId as string;
-    const rows = await db.select().from(Users_Table).where(and(
-        eq(Users_Table.authIssuer, issuer), eq(Users_Table.authSubject, subject),
-    ));
+    const rows = await db
+        .select()
+        .from(Users_Table)
+        .where(and(eq(Users_Table.authIssuer, issuer), eq(Users_Table.authSubject, subject)));
     assert.equal(rows.length, 1);
     assert.equal(rows[0]?.id, owner);
-    assert.equal((await db.select().from(Subscriptions_Table)
-        .where(eq(Subscriptions_Table.userId, owner))).length, 0);
-    assert.equal((await db.select().from(ContributionRestrictions_Table)
-        .where(eq(ContributionRestrictions_Table.userId, owner))).length, 0);
-    const route = await supertest(app).post('/api/mcp/sets')
+    assert.equal((await db.select().from(Subscriptions_Table).where(eq(Subscriptions_Table.userId, owner))).length, 0);
+    assert.equal(
+        (await db.select().from(ContributionRestrictions_Table).where(eq(ContributionRestrictions_Table.userId, owner)))
+            .length,
+        0,
+    );
+    const route = await supertest(app)
+        .post('/api/mcp/sets')
         .set('x-ironbro-internal-key', secret)
         .set('x-ironbro-user-id', owner)
         .send({});
