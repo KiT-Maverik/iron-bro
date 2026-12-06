@@ -158,7 +158,7 @@ export default async function ReviewPage({
                     </p>
                 )}
             </section>
-            <SharingForm id={id} sharing={review.visibility === 'unlisted'} allowed={true} />
+            <SharingForm id={id} sharing={review.hasShareLink} allowed={true} />
             <section className={styles.panel}>
                 <h2>CI integration</h2>
                 {access?.capabilities['ci:create-token'] ? (

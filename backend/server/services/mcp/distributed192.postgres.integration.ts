@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, test } from 'node:test';
-import { eq } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 import supertest from 'supertest';
 import { mcpApiRoutes } from '@iron-bro/api/mcp';
 import {
@@ -10,6 +10,8 @@ import {
     SignalSets_Table,
     SignalSetMembers_Table,
     SignalDeliveries_Table,
+    ReviewChecks_Table,
+    ReviewSessionStatistics_Table,
     ContributionRestrictions_Table,
 } from '@iron-bro/db/restricted';
 
@@ -188,10 +190,14 @@ test('100 frozen signals / 10 independent agents: concurrent delivery, isolation
         })
         .returning({ id: Users_Table.id });
     assert.ok(owner);
+    const descendingIds = Array.from({ length: 100 }, () => randomUUID())
+        .sort()
+        .reverse();
     const signals = await db
         .insert(Signals_Table)
         .values(
             Array.from({ length: 100 }, (_, i) => ({
+                id: descendingIds[i]!,
                 slug: `finalization-100-${i}-${randomUUID()}`,
                 name: `Ten-agent acceptance signal ${i}`,
                 summary: 'Independent assignment isolation integration fixture',
@@ -250,6 +256,28 @@ test('100 frozen signals / 10 independent agents: concurrent delivery, isolation
         idempotencyKey: randomUUID(),
     }));
     const deliveries = await Promise.all(intents.map((intent) => send(mcpApiRoutes.nextBatch, intent)));
+    const recoveryCounters = async () => {
+        const deliveries = await db
+            .select({ id: SignalDeliveries_Table.id })
+            .from(SignalDeliveries_Table)
+            .where(eq(SignalDeliveries_Table.reviewSessionId, reviewSessionId))
+            .orderBy(asc(SignalDeliveries_Table.id));
+        const servedChecks = await db
+            .select({ id: ReviewChecks_Table.id })
+            .from(ReviewChecks_Table)
+            .innerJoin(SignalDeliveries_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
+            .where(eq(SignalDeliveries_Table.reviewSessionId, reviewSessionId))
+            .orderBy(asc(ReviewChecks_Table.id));
+        const stats = await db
+            .select()
+            .from(ReviewSessionStatistics_Table)
+            .where(eq(ReviewSessionStatistics_Table.reviewSessionId, reviewSessionId))
+            .orderBy(asc(ReviewSessionStatistics_Table.parameter), asc(ReviewSessionStatistics_Table.value));
+        return { deliveries, servedChecks, stats };
+    };
+    const beforeRecovery = await recoveryCounters();
+    assert.equal(beforeRecovery.deliveries.length, 10);
+    assert.equal(beforeRecovery.servedChecks.length, 100);
     const globallyIssued = new Set<string>();
     const receipts = new Set<string>();
     for (let i = 0; i < deliveries.length; i++) {
@@ -270,11 +298,19 @@ test('100 frozen signals / 10 independent agents: concurrent delivery, isolation
         assert.equal(pending.status, 200);
         assert.equal(pending.body.deliveries.length, 1);
         assert.equal(pending.body.deliveries[0]?.requestId, delivery.body.requestId);
+        const originalIds = (delivery.body.signals as Array<{ id: string }>).map(({ id }) => id);
+        assert.notDeepEqual(originalIds, [...originalIds].sort(), 'distributed fixture must not be UUID-sorted');
+        assert.deepEqual(
+            (pending.body.deliveries[0].signals as Array<{ id: string }>).map(({ id }) => id),
+            originalIds,
+            'recovery must preserve frozen order within each of ten assignments',
+        );
         const replay = await send(mcpApiRoutes.nextBatch, intents[i]!);
         assert.equal(replay.status, 200);
         assert.equal(replay.body.requestId, delivery.body.requestId);
     }
     assert.equal(globallyIssued.size, 100);
+    assert.deepEqual(await recoveryCounters(), beforeRecovery, 'ten recoveries must not reissue or modify statistics');
     const reports = await Promise.all(
         deliveries.map((delivery) =>
             send(mcpApiRoutes.report, {

@@ -18,12 +18,12 @@ reviewCiResultsRouter.get('/api/reviews/:reviewSessionId/results', async (req: R
         if (error instanceof McpHttpError || error instanceof z.ZodError) {
             const status = error instanceof McpHttpError ? error.status : 404;
             res.status(status).json({
-                code: status === 401 ? 'UNAUTHORIZED' : status === 403 ? 'PREMIUM_REQUIRED' : 'REVIEW_NOT_FOUND',
+                code: status === 401 ? 'UNAUTHORIZED' : status === 403 ? 'FORBIDDEN' : 'REVIEW_NOT_FOUND',
                 message:
                     status === 401
                         ? 'Invalid review access token'
                         : status === 403
-                          ? 'Active Premium required for CI review results'
+                          ? 'Not authorized to read review results'
                           : 'Review not found',
             });
         } else {

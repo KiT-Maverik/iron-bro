@@ -3,6 +3,7 @@ import {
     ReviewAgentAssignments_Table,
     ReviewChecks_Table,
     ReviewSessions_Table,
+    ReviewSessionSignals_Table,
     SignalDeliveries_Table,
     Signals_Table,
 } from '@iron-bro/db/restricted';
@@ -133,13 +134,28 @@ export async function getPendingAssignmentChecks(reviewSessionId: string, userId
                     .select(projection)
                     .from(ReviewChecks_Table)
                     .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
+                    // Frozen selections retain their authoritative ordinal across retries.
+                    // Legacy deliveries have no snapshot rows and remain recoverable via LEFT JOIN.
+                    .leftJoin(
+                        ReviewSessionSignals_Table,
+                        and(
+                            eq(ReviewSessionSignals_Table.reviewSessionId, reviewSessionId),
+                            eq(ReviewSessionSignals_Table.signalId, ReviewChecks_Table.signalId),
+                        ),
+                    )
                     .where(
                         and(
                             eq(ReviewChecks_Table.signalDeliveryId, delivery.requestId),
                             eq(ReviewChecks_Table.checkStatus, 'served'),
                         ),
                     )
-                    .orderBy(asc(ReviewChecks_Table.servedAt), asc(ReviewChecks_Table.signalId));
+                    // NULL positions (pre-v2 historical deliveries) sort last and use a stable
+                    // timestamp/UUID fallback; frozen deliveries use the exact issued order.
+                    .orderBy(
+                        asc(ReviewSessionSignals_Table.position),
+                        asc(ReviewChecks_Table.servedAt),
+                        asc(ReviewChecks_Table.signalId),
+                    );
                 pending.push({ requestId: delivery.requestId, signals: checks.map(projectSignalNested) });
             }
             // Preserve an unreported delivery even if no 'served' checks remain;

@@ -6,6 +6,8 @@ import {
 } from '@iron-bro/contracts/testing/legacy';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import express from 'express';
+import supertest from 'supertest';
 import { after, before, test } from 'node:test';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { AddSignal_Validation_Schema } from '@iron-bro/contracts/mcp';
@@ -46,6 +48,7 @@ import { getPrivateSets, savePrivateSet } from './privateSet.service.js';
 import { updateReviewSharing, getReviewDetails } from '../webReview.service.js';
 import { rebuildSignalScores } from './signalScoring.service.js';
 import { McpHttpError } from './mcp.errors.js';
+import { reviewCiResultsRouter } from '../../routes/visitor/reviews/ciResults.js';
 
 /** Legacy behavior assertions intentionally complete the server's two-intent
  * protocol; the dedicated lifecycle tests assert the initial warning explicitly. */
@@ -210,6 +213,7 @@ test('fresh-schema Free deliveries: same-key concurrency is idempotent, report g
     );
     const sharePath = first.sharePath ?? replay.sharePath;
     assert.ok(sharePath?.startsWith('/reviews/share/'));
+    assert.equal((await getReviewDetails(first.reviewSessionId!, freeUser)).review.hasShareLink, true);
     await getPublicReviewSummary(sharePath.split('/').at(-1)!);
     const report = await saveReport(
         {
@@ -237,9 +241,70 @@ test('fresh-schema Free deliveries: same-key concurrency is idempotent, report g
         ),
         unavailable('REVIEW_CLOSED'),
     );
-    await updateReviewSharing(first.reviewSessionId!, freeUser, 'disable');
-    await assert.rejects(getPublicReviewSummary(sharePath.split('/').at(-1)!), unavailable('REVIEW_NOT_FOUND'));
-    assert.equal((await getReviewDetails(first.reviewSessionId!, freeUser)).review.visibility, 'unlisted');
+    const session = first.reviewSessionId!;
+    const initialToken = sharePath.split('/').at(-1)!;
+    const disabled = await updateReviewSharing(session, freeUser, 'disable');
+    assert.deepEqual(disabled, { sharing: false, sharePath: null });
+    await assert.rejects(getPublicReviewSummary(initialToken), unavailable('REVIEW_NOT_FOUND'));
+    const disabledDetails = (await getReviewDetails(session, freeUser)).review;
+    assert.equal(disabledDetails.visibility, 'unlisted', 'historical Free visibility remains unlisted');
+    assert.equal(disabledDetails.hasShareLink, false, 'visibility alone does not mean an active link');
+
+    const enabled = await updateReviewSharing(session, freeUser, 'enable');
+    assert.equal(enabled.sharing, true);
+    assert.ok(enabled.sharePath);
+    const enabledToken = enabled.sharePath.split('/').at(-1)!;
+    assert.equal((await getReviewDetails(session, freeUser)).review.hasShareLink, true);
+    await getPublicReviewSummary(enabledToken);
+    const rotated = await updateReviewSharing(session, freeUser, 'rotate');
+    assert.ok(rotated.sharePath);
+    const rotatedToken = rotated.sharePath.split('/').at(-1)!;
+    assert.notEqual(rotatedToken, enabledToken);
+    await assert.rejects(getPublicReviewSummary(enabledToken), unavailable('REVIEW_NOT_FOUND'));
+    await getPublicReviewSummary(rotatedToken);
+    await updateReviewSharing(session, freeUser, 'disable');
+    const reopened = (await getReviewDetails(session, freeUser)).review;
+    assert.equal(reopened.visibility, 'unlisted');
+    assert.equal(reopened.hasShareLink, false);
+    await assert.rejects(getPublicReviewSummary(rotatedToken), unavailable('REVIEW_NOT_FOUND'));
+    await assert.rejects(updateReviewSharing(session, stranger, 'enable'), unavailable('REVIEW_NOT_FOUND'));
+    assert.equal((await getReviewDetails(session, freeUser)).review.hasShareLink, false);
+});
+
+test('private-created owner link follows enable → rotate → disable → reopen with foreign-owner isolation', async () => {
+    const [owner, otherOwner] = await db
+        .insert(Users_Table)
+        .values([0, 1].map(() => ({ authIssuer: 'review-share-private-regression', authSubject: randomUUID() })))
+        .returning({ id: Users_Table.id });
+    assert.ok(owner && otherOwner);
+    const [review] = await db
+        .insert(ReviewSessions_Table)
+        .values({ userId: owner.id, createdTier: 'premium', visibility: 'private' })
+        .returning({ id: ReviewSessions_Table.id });
+    assert.ok(review);
+    assert.equal((await getReviewDetails(review.id, owner.id)).review.hasShareLink, false);
+    assert.equal((await getReviewDetails(review.id, owner.id)).review.visibility, 'private');
+
+    const enabled = await updateReviewSharing(review.id, owner.id, 'enable');
+    assert.ok(enabled.sharePath);
+    const firstToken = enabled.sharePath.split('/').at(-1)!;
+    await getPublicReviewSummary(firstToken);
+    assert.equal((await getReviewDetails(review.id, owner.id)).review.hasShareLink, true);
+    const rotated = await updateReviewSharing(review.id, owner.id, 'rotate');
+    assert.ok(rotated.sharePath);
+    const secondToken = rotated.sharePath.split('/').at(-1)!;
+    assert.notEqual(firstToken, secondToken);
+    await assert.rejects(getPublicReviewSummary(firstToken), unavailable('REVIEW_NOT_FOUND'));
+    await getPublicReviewSummary(secondToken);
+
+    await assert.rejects(updateReviewSharing(review.id, otherOwner.id, 'disable'), unavailable('REVIEW_NOT_FOUND'));
+    assert.equal((await getReviewDetails(review.id, owner.id)).review.hasShareLink, true);
+    await updateReviewSharing(review.id, owner.id, 'disable');
+    const reopened = (await getReviewDetails(review.id, owner.id)).review;
+    assert.equal(reopened.visibility, 'private');
+    assert.equal(reopened.hasShareLink, false);
+    await assert.rejects(getPublicReviewSummary(secondToken), unavailable('REVIEW_NOT_FOUND'));
+    await assert.rejects(getReviewDetails(review.id, otherOwner.id), unavailable('REVIEW_NOT_FOUND'));
 });
 
 test('two different concurrent Free keys yield one delivery, one REPORT_REQUIRED and stable replay', async () => {
@@ -945,12 +1010,27 @@ test('existing CI tokens and new High Ground token issuance survive historical s
     const ci = await issueReviewCiToken({ reviewSessionId: issued.reviewSessionId! }, paidUser);
     const result = await getAuthenticatedCiResults(ci.token, issued.reviewSessionId!);
     assert.equal(result.state, 'incomplete');
+    const ciApp = express().use(reviewCiResultsRouter);
+    const fetchResults = (token: string, id = issued.reviewSessionId!) =>
+        supertest(ciApp).get(`/api/reviews/${id}/results`).set('Authorization', `Bearer ${token}`);
+    const authorized = await fetchResults(ci.token);
+    assert.equal(authorized.status, 200, JSON.stringify(authorized.body));
+    assert.equal(authorized.body.state, 'incomplete');
+    assert.equal(authorized.headers['cache-control'], 'private, no-store, max-age=0');
+    const missing = await supertest(ciApp).get(`/api/reviews/${issued.reviewSessionId!}/results`);
+    assert.equal(missing.status, 401);
+    assert.equal(missing.body.code, 'UNAUTHORIZED');
+    assert.equal(JSON.stringify(missing.body).includes('Premium'), false);
     const revoked = await issueReviewCiToken({ reviewSessionId: issued.reviewSessionId! }, paidUser);
     await revokeReviewCiToken({ tokenId: revoked.tokenId }, paidUser);
     await assert.rejects(
         getAuthenticatedCiResults(revoked.token, issued.reviewSessionId!),
         unavailable('UNAUTHORIZED'),
     );
+    const revokedRoute = await fetchResults(revoked.token);
+    assert.equal(revokedRoute.status, 401);
+    assert.equal(revokedRoute.body.code, 'UNAUTHORIZED');
+    assert.equal(JSON.stringify(revokedRoute.body).includes('Premium'), false);
     const expired = await issueReviewCiToken({ reviewSessionId: issued.reviewSessionId! }, paidUser);
     await db
         .update(ReviewCiTokens_Table)
@@ -960,13 +1040,24 @@ test('existing CI tokens and new High Ground token issuance survive historical s
         getAuthenticatedCiResults(expired.token, issued.reviewSessionId!),
         unavailable('UNAUTHORIZED'),
     );
+    const expiredRoute = await fetchResults(expired.token);
+    assert.equal(expiredRoute.status, 401);
+    assert.equal(expiredRoute.body.code, 'UNAUTHORIZED');
+    assert.equal(JSON.stringify(expiredRoute.body).includes('Premium'), false);
     await assert.rejects(getAuthenticatedCiResults(ci.token, randomUUID()), unavailable('UNAUTHORIZED'));
+    const foreignRoute = await fetchResults(ci.token, randomUUID());
+    assert.equal(foreignRoute.status, 401);
+    assert.equal(foreignRoute.body.code, 'UNAUTHORIZED');
+    assert.equal(JSON.stringify(foreignRoute.body).includes('Premium'), false);
     await assert.rejects(revokeReviewCiToken({ tokenId: ci.tokenId }, stranger), unavailable('TOKEN_NOT_FOUND'));
     await db
         .update(Subscriptions_Table)
         .set({ currentPeriodEnd: new Date(Date.now() - 60_000) })
         .where(eq(Subscriptions_Table.userId, paidUser));
     assert.equal((await getAuthenticatedCiResults(ci.token, issued.reviewSessionId!)).state, 'incomplete');
+    const afterBillingRoute = await fetchResults(ci.token);
+    assert.equal(afterBillingRoute.status, 200, JSON.stringify(afterBillingRoute.body));
+    assert.equal(afterBillingRoute.body.state, 'incomplete');
     const afterBillingExpiry = await issueReviewCiToken({ reviewSessionId: issued.reviewSessionId! }, paidUser);
     assert.equal(
         (await getAuthenticatedCiResults(afterBillingExpiry.token, issued.reviewSessionId!)).state,
