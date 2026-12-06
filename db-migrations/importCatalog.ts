@@ -62,10 +62,20 @@ export type ReviewedSignalSeed = {
  * upsert behavior across separate imports. Validate BEFORE the transaction:
  * otherwise a second source document silently overwrites content and links.
  */
+/** Normalize only trusted historical catalog seeds; public authoring remains strictly recommendation-only. */
+export function normalizeTrustedSignalSeed(raw: unknown): unknown {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
+    const fields = raw as Record<string, unknown>;
+    if (!Object.hasOwn(fields, 'remediation')) return raw;
+    if (Object.hasOwn(fields, 'recommendation')) throw new Error('Ambiguous signal seed: both recommendation and remediation');
+    const { remediation, ...rest } = fields;
+    return { ...rest, recommendation: remediation };
+}
+
 export function validateReviewedSignalBatch(reviewedSignals: readonly ReviewedSignalSeed[]) {
     const seen = new Map<string, string>();
     return reviewedSignals.map((reviewed, index) => {
-        const signal = SignalAuthoring_Schema.parse(reviewed.signal);
+        const signal = SignalAuthoring_Schema.parse(normalizeTrustedSignalSeed(reviewed.signal));
         const source = reviewed.sourcePath?.trim() || `entry #${index + 1} (${signal.name})`;
         const previous = seen.get(signal.slug);
         if (previous) {
@@ -279,7 +289,7 @@ export async function importPublishedSignal(
 ): Promise<string> {
     // Also protect direct uses of the exported helper.
     await tx.execute(sql`SELECT pg_advisory_xact_lock(${SIGNAL_SCORING_LOCK_NAMESPACE}, ${SIGNAL_SCORING_LOCK_KEY})`);
-    const { supportingPublications, ...seed } = SignalAuthoring_Schema.parse(raw);
+    const { supportingPublications, ...seed } = SignalAuthoring_Schema.parse(normalizeTrustedSignalSeed(raw));
     const slugs = validateSetMemberships(memberships);
     // Serialize concurrent imports of the same slug. A failed speculative INSERT
     // would run the DB index trigger before conflict handling and waste a category number.
