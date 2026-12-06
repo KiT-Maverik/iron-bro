@@ -40,7 +40,7 @@
 }
 
 .card,
-.instance {
+.reportCard {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -72,7 +72,7 @@
 }
 
 .card h2,
-.instance h3 {
+.reportCard h3 {
     margin: 0;
     font-size: 22px;
     line-height: 1.2;
@@ -80,26 +80,20 @@
 }
 
 .card p,
-.instance p {
+.reportCard p {
     color: #a8b9ac;
     font-size: 14px;
     line-height: 1.6;
 }
 
 .card p,
-.instance p {
+.reportCard p {
     margin: 0;
 }
 
 .sectionTitle {
     margin: 0 0 16px;
     font-size: 24px;
-}
-
-.back {
-    display: inline-block;
-    margin-top: 28px;
-    color: var(--accent);
 }
 
 .reportList {
@@ -110,10 +104,39 @@
     padding: 0;
 }
 
-.reportList .instance {
+.reportList > li {
+    min-width: 0;
+}
+
+.reportCard {
     align-items: stretch;
     justify-content: flex-start;
     padding: 24px;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        border-color 280ms cubic-bezier(0.22, 0.7, 0.2, 1),
+        background-color 280ms cubic-bezier(0.22, 0.7, 0.2, 1),
+        transform 280ms cubic-bezier(0.22, 0.7, 0.2, 1),
+        box-shadow 280ms cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+
+.reportCard:hover {
+    background: #16221e;
+    border-color: #719466;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    transform: translateY(-2px);
+}
+
+.reportCard:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 3px;
+}
+
+.reportCard:hover h3,
+.reportCard:focus-visible h3 {
+    color: var(--accent);
 }
 
 .reportHeading {
@@ -126,16 +149,7 @@
 
 .reportHeading h3 {
     color: #edf3ec;
-}
-
-.reportHeading h3 a {
-    color: inherit;
-    text-decoration: none;
-}
-
-.reportHeading h3 a:hover,
-.reportHeading h3 a:focus-visible {
-    color: var(--accent);
+    transition: color 240ms cubic-bezier(0.22, 0.7, 0.2, 1);
 }
 
 .reportHeading code {
@@ -146,7 +160,7 @@
     white-space: nowrap;
 }
 
-.instance .reportStatus {
+.reportCard .reportStatus {
     font-size: 12px;
 }
 
@@ -179,39 +193,21 @@
     color: var(--accent);
 }
 
-.reportDocuments {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(16px, 3vw, 32px);
-    align-items: stretch;
-}
-
-.documentPanel {
-    min-width: 0;
+.reportTabContent {
     min-height: 220px;
-    padding: 24px;
-    border: 1px solid rgba(211, 230, 216, 0.16);
-    border-radius: 8px;
-    background: #121c1e;
-}
-
-.documentPanel h2 {
-    margin: 0;
-    font-size: 21px;
-    letter-spacing: -0.035em;
-    color: #eff4ed;
-}
-
-.documentDivider {
-    border-top: 1px solid rgba(211, 230, 216, 0.16);
-    margin: 18px 0;
-}
-
-.documentPanel p {
-    margin: 0;
+    padding: 28px 0;
     color: #a8b9ac;
     font-size: 14px;
     line-height: 1.7;
+}
+
+.reportTabContent:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 4px;
+}
+
+.reportTabContent p {
+    margin: 0;
 }
 
 .documentLink {
@@ -226,8 +222,13 @@
     color: #edf3ec;
 }
 
-@media (max-width: 760px) {
-    .reportDocuments {
-        grid-template-columns: minmax(0, 1fr);
+@media (prefers-reduced-motion: reduce) {
+    .reportCard,
+    .reportHeading h3 {
+        transition: none;
+    }
+
+    .reportCard:hover {
+        transform: none;
     }
 }
