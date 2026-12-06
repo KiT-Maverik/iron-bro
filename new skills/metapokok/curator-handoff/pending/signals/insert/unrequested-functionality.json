@@ -1,7 +1,7 @@
 {
   "slug": "unrequested-functionality",
   "name": "Unrequested Functionality",
-  "summary": "A change introduces unrelated behavior beyond the authorized scope.",
+  "summary": "A change introduces independently testable behavior or dependencies outside the accepted scope without a supporting requirement or necessary compatibility rationale.",
   "source": "ai",
   "category": "MNT",
   "areas": [
@@ -14,10 +14,10 @@
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "Production logic, API surface or dependencies were added for hypothetical needs not present in the originating issue or spec.",
-  "consequences": "Review surface, maintenance cost and regression risk grow without corresponding value.",
-  "detection": "Compare the diff with agreed scope and identify behavior with no justified link to the request.",
-  "recommendations": "Remove or separately propose unrelated additions; keep changes aligned to accepted requirements.",
-  "exceptions": "Small prerequisites or necessary compatibility work can be in-scope even if not literally enumerated in the spec.",
+  "problem": "A feature diff expands a public interface, adds business rules or carries speculative infrastructure unrelated to the user-authorized task. Unlike a small implementation detail, the added behavior creates a separately maintained product obligation or integration surface that stakeholders did not agree to review.",
+  "consequences": "If unsupported behavior ships, reviewers may overlook its security, operational or compatibility effects because it falls outside the planned acceptance tests. Future owners inherit maintenance and regression risk for a feature whose intended users and contract are unclear, even if the extra code appears harmless initially.",
+  "detection": "Identify the task's current specification, decision record and related compatibility constraints. Map the diff's observable behaviors, new dependencies and public interfaces to those accepted requirements; isolate additions with no causal necessity for implementing them. Confirm whether an explicit change request, unavoidable prerequisite or adjacent security/compatibility requirement authorizes the extra work.",
+  "recommendations": "Discuss separating optional behavior into an explicit proposal or reducing the scope to what is required. Where additional work is necessary, document the dependency on the approved requirement and ensure the affected behavior has a reviewed acceptance basis.",
+  "exceptions": "Necessary cleanup, compatibility fixes, security precautions and small prerequisites can legitimately be in scope without being enumerated line by line. A changed implementation strategy is not new functionality when it preserves the agreed external behavior.",
   "reporter": null
 }
