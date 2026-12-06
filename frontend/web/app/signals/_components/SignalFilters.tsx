@@ -75,7 +75,10 @@ export function SignalFilters({
     const [draftFilters, setDraftFilters] = useState<CatalogFilters>(filters);
     const [isApplying, startApplyTransition] = useTransition();
     const [showMore, setShowMore] = useState(additionalFacets.some(([key]) => Boolean(filters[key])));
-    const hasFacetDraftChanges = !areCatalogFiltersEqual(catalogFacetSelection(draftFilters), catalogFacetSelection(filters));
+    const hasFacetDraftChanges = !areCatalogFiltersEqual(
+        catalogFacetSelection(draftFilters),
+        catalogFacetSelection(filters),
+    );
     const hasSortDraftChanges =
         (draftFilters.sortBy ?? 'weight') !== (filters.sortBy ?? 'weight') ||
         (draftFilters.sortOrder ?? 'desc') !== (filters.sortOrder ?? 'desc');

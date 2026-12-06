@@ -207,7 +207,9 @@ export function SignalSetsDirectory({
                     onSortByChange={setSelectedSortBy}
                     onSortOrderChange={setSelectedSortOrder}
                     onApply={() =>
-                        startSortTransition(() => navigate(selectedType, appliedFacets, selectedSortBy, selectedSortOrder))
+                        startSortTransition(() =>
+                            navigate(selectedType, appliedFacets, selectedSortBy, selectedSortOrder),
+                        )
                     }
                     applyDisabled={!hasSortChanges || isSortApplying}
                 />
