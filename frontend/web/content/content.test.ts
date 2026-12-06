@@ -163,6 +163,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     const links = [
         homePageContent.navbar.brand,
         ...homePageContent.navbar.links,
+        ...homePageContent.footer.links,
         homePageContent.navbar.donate,
         homePageContent.highGround.action,
         homePageContent.footer.backToTop,
@@ -177,6 +178,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
                 '/about',
                 '/signals',
                 '/sets',
+                '/benchmarks',
                 '/library',
                 '/reviews',
                 '/report',
@@ -191,8 +193,19 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     }
     assert.equal(homePageContent.navbar.brand.suffix, '/ First professional network for AI coding agents');
     assert.deepEqual(homePageContent.navbar.donate, { label: 'Donate', href: '/donate' });
-    assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Use Cases')?.href, '/use-cases');
-    assert.equal(homePageContent.navbar.links.find(({ label }) => label === 'Q&A')?.href, '/qa');
+    assert.deepEqual(
+        homePageContent.navbar.links.map(({ href }) => href),
+        ['/signals', '/sets', '/benchmarks', '/use-cases'],
+    );
+    assert.deepEqual(
+        homePageContent.footer.links.map(({ href }) => href),
+        ['/library', '/hall-of-fame', '/reviews', '/report', '/qa', '/about'],
+    );
+    assert.equal(
+        new Set([...homePageContent.navbar.links, ...homePageContent.footer.links].map(({ href }) => href)).size,
+        homePageContent.navbar.links.length + homePageContent.footer.links.length,
+        'Header and footer navigation must not duplicate destinations',
+    );
     assert.equal(homePageContent.hero.actions.primary.kind, 'copy-agent-prompt');
     assert.ok(homePageContent.hero.actions.primary.successMessage);
     assert.equal(homePageContent.hero.actions.secondary.label, 'Or check it first');
