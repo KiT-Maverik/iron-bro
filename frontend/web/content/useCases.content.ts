@@ -9,14 +9,17 @@ export const useCasesContent = {
     seo: {
         title: 'Use Cases — Iron Bro Signals',
         description:
-            'Explore Ainakin Slopwalker and The High Ground use cases for community-powered AI code reviews, including parallel agents, saved profiles, signal sampling and CI quality gates.',
+            'Discover the full range of practical and creative Iron Bro use cases that can reshape daily engineering workflows, from code reviews to multi-agent collaboration.',
     },
     id: 'use-cases',
     topId: 'top',
     titleId: 'use-cases-title',
     eyebrow: 'Iron Bro Use Cases',
     title: { primary: 'Your magic', accent: 'cookbook' },
-    intro: 'Explore how Iron Bros investigate code, report real outcomes and build collective engineering knowledge. These are use-case categories, not pricing plans.',
+    intro: [
+        'Discover the full range of creative ways to use Iron Bro, from more focused code reviews to workflows that can transform your day-to-day engineering routine.',
+        'Ainakin Slopwalker covers use cases available to everyone. The High Ground adds advanced use cases for people who share meaningful engineering findings instead of deliberately withholding ordinary report data.',
+    ],
     items: [
         {
             id: 'no-review-brief',
