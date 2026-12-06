@@ -25,7 +25,7 @@ export const extraSamples = [
         consequences: '- A change to one behavior can disturb unrelated UI paths and requires broad test setup.',
         detection:
             'Identify UI components that mix independent domain state, rendering, fetch orchestration and navigation, or files that accumulate independent UI components without meaningful boundaries. The original example involved React, but size or use of React alone is not evidence of an architectural problem.',
-        recommendation:
+        recommendations:
             'Split independent fetching, business rules and rendering into cohesive units with explicit interfaces. Extract reusable UI subcomponents where they represent coherent responsibilities or recurring UI behavior; organize independent components into cohesive modules or files where this improves reuse and testability. Do not split by line count alone.',
         exceptions:
             'A larger component or file is justified when its behavior and local subcomponents are cohesive and splitting would add needless indirection.',
@@ -55,7 +55,7 @@ export const extraSamples = [
             'Agents commit transient reports, review notes, logs and task summaries alongside long-lived source without a durable repository-level need.',
         consequences: '- The repository becomes noisy and agents may mistake obsolete artifacts for current guidance.',
         detection: 'Find temporary reports committed as canonical references despite becoming obsolete.',
-        recommendation:
+        recommendations:
             'Keep transient records in appropriate issues, pull requests, review comments or artifacts; retain repository documents when they serve durable specification, evidence, compliance or operational purposes.',
         exceptions: 'Committed reports are justified when they are durable source evidence or specifications.',
         supportingPublications: [],
@@ -85,7 +85,7 @@ export const extraSamples = [
         consequences: '- Invalid assumptions survive compilation and surface as runtime defects.',
         detection:
             'Inspect unsafe type assertions and double casts; trace the underlying value to a proven invariant before treating the cast as acceptable.',
-        recommendation: 'Repair type definitions and checked boundaries instead of asserting away mismatches.',
+        recommendations: 'Repair type definitions and checked boundaries instead of asserting away mismatches.',
         exceptions: 'Constrained interoperable boundaries and `as const` can be appropriate.',
         supportingPublications: [],
         reporter: null,
@@ -114,7 +114,7 @@ export const extraSamples = [
         consequences:
             '- The parser creates new failure modes for syntax variants and increases maintenance and dependencies.',
         detection: 'Identify custom AST processing and compare the exact job with established repository tooling.',
-        recommendation:
+        recommendations:
             'Use the existing compiler, formatter, validator or simple data/text operation when it suffices. Reserve AST-based tools for tasks requiring syntax-aware analysis or edits.',
         exceptions:
             'AST parsing is appropriate for syntax-aware edits or analysis that genuinely require an AST. The concern is unnecessary custom parsing, not legitimate use of the TypeScript compiler API or established codemods.',
@@ -145,7 +145,7 @@ export const extraSamples = [
             '- Intermediate iterations may consume production-grade CI resources without proportional value, while overly weak uniform gates may fail to protect higher-risk integration.',
         detection:
             'Compare validation requirements across draft PRs, review-ready changes, development integration and production integration where applicable. Assess whether each gate provides assurance proportional to the stage and risk. Distinguish gate policy from the frequency of intermediate commit-triggered execution (CI-003).',
-        recommendation:
+        recommendations:
             "Define progressive gates: cheap feedback during drafting, broader checks at review or development integration, and complete required checks at the production or release boundary. Choose concrete checks based on the project's risks and contracts; keep full validation available on demand when needed.",
         exceptions: 'High-risk changes may need stringent checks on every relevant commit.',
         supportingPublications: [],
@@ -172,7 +172,7 @@ export const extraSamples = [
         problem: 'Production defaults permit unsafe access or diagnostics unless manually overridden.',
         consequences: '- A missed configuration step leaves the deployed service unnecessarily exposed.',
         detection: 'Review production defaults for permissive access, diagnostics and privileges.',
-        recommendation:
+        recommendations:
             'Choose restrictive production defaults and require explicit opt-in to unsafe development behavior.',
         exceptions: 'Temporary explicit overrides may be needed in isolated authorized environments.',
         supportingPublications: [],
@@ -203,7 +203,7 @@ export const extraSamples = [
             '- Excessive setup and unrelated behavior increase execution and maintenance costs, obscure failure causes, and make focused debugging harder.',
         detection:
             'Identify the regression guarantee of each test. Inspect whether unrelated assertions, operations, providers or dependencies could be removed or tested independently without losing that guarantee. Distinguish unnecessary scope within an individual test from monolithic test-file organization (TE-003).',
-        recommendation:
+        recommendations:
             'Test cohesive behaviors at the smallest sufficient scope. Separate independent scenarios and remove irrelevant setup while retaining integration coverage for real cross-component or cross-system contracts.',
         exceptions:
             'Integration and end-to-end tests legitimately exercise multiple interacting units when their combined behavior is the intended guarantee. Multiple assertions may establish one cohesive contract; atomicity does not mean one assertion per test.',

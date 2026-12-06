@@ -34,7 +34,7 @@ export const signalsPageContent = {
             problem: 'Problem to investigate',
             consequences: 'Potential consequences',
             detection: 'How to investigate',
-            recommendation: 'Recommendation',
+            recommendations: 'Recommendation',
             exceptions: 'When this may be acceptable',
         },
         facets: {

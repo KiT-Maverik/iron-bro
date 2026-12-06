@@ -23,7 +23,7 @@ export const architectureAndCrossCategorySamples = [
         problem: 'Options and extension points are implemented for hypothetical future scenarios.',
         consequences: '- Unexercised branches enlarge the surface that must be tested and maintained.',
         detection: 'Find unrequested options or feature branches serving hypothetical future behavior only.',
-        recommendation: 'Remove speculative flags, options and branches that have no real consumer.',
+        recommendations: 'Remove speculative flags, options and branches that have no real consumer.',
         exceptions: 'Explicitly scheduled functionality can be scaffolded when the milestone requires it.',
         supportingPublications: [],
         reporter: null,
@@ -52,7 +52,7 @@ export const architectureAndCrossCategorySamples = [
         consequences: '- The codebase keeps parallel behavior and migration complexity indefinitely.',
         detection:
             'Trace legacy aliases, fallbacks and adapters to current consumers. Confirm whether any supported external API, migration commitment or known client still requires them.',
-        recommendation: 'Remove obsolete layers and migrate controlled consumers when compatibility is not required.',
+        recommendations: 'Remove obsolete layers and migrate controlled consumers when compatibility is not required.',
         exceptions: 'Published APIs, migration commitments, and external consumers justify compatibility.',
         supportingPublications: [],
         reporter: null,
@@ -79,7 +79,7 @@ export const architectureAndCrossCategorySamples = [
         consequences: '- Agents may reuse obsolete paths and maintenance tools continue scanning them.',
         detection:
             'Verify unused modules, types and exports after accounting for external or reflective consumers.\n\nDistinction: This concerns code with no confirmed execution or contractual consumer, not merely old but deliberately supported behavior.',
-        recommendation: 'Remove verified dead code and unused exports while accounting for external consumers.',
+        recommendations: 'Remove verified dead code and unused exports while accounting for external consumers.',
         exceptions: 'Framework discovery, reflection or external API usage may make apparent dead code active.',
         supportingPublications: [],
         reporter: null,
@@ -109,7 +109,7 @@ export const architectureAndCrossCategorySamples = [
             '- Startup time, memory consumption, responsiveness or energy use may be unacceptable on low-end or embedded devices.\n- Bundle and installation size can exceed storage, network or distribution limits.\n- Overlapping runtime layers may increase operational or maintenance complexity without proportionate product value.\n- A solution that is convenient to develop may fail its supported environment or performance requirements.',
         detection:
             "1. Establish the application's **explicit target environments and budgets**: hardware and CPU architecture, RAM, storage, network, startup latency, runtime availability, power consumption or other relevant requirements. Do not invent tight constraints when none are documented.\n2. Inspect the application entrypoints, production dependency closure, runtime frameworks, packaging and build settings. Distinguish build-time/dev-only tools from dependencies actually shipped or executed on the target.\n3. Compare the effective production artifact and representative measurements against those budgets: memory and CPU profiles, cold start, responsiveness, package/bundle size and deployment compatibility when measurable.\n4. Attribute substantial measured or clearly evidenced costs to concrete components, and evaluate realistic lighter alternatives, native platform facilities, selective imports, tree-shaking or removing redundant runtime layers.\n5. If there is no target-device access or performance profile, report a **hypothesis with a proposed measurement**, not a confirmed defect. Do not infer excessive cost from package count or framework names alone.\n\nA finding is warranted when the resource budget is violated (or a material avoidable cost against a justified budget is evidenced), the overhead can be traced to the selected stack and a viable alternative or trade-off is identified.",
-        recommendation:
+        recommendations:
             'Right-size the architecture to the supported devices and product requirements. Start by removing unused shipped code or avoidable duplicate runtimes, reducing expensive initialization and reviewing packaging and bundling. Replace or simplify frameworks only where profiling and compatibility analysis indicate a worthwhile improvement. Benchmark candidate changes on representative constrained targets and evaluate feature coverage, maintainability, accessibility, security and developer effort alongside resource savings.',
         exceptions:
             'Multiple frameworks may be justified by distinct platform responsibilities, ecosystem integration, product complexity, team capabilities or an intentional reuse strategy. Hardware may be sufficient, or packaging and tree-shaking may eliminate most apparent dependency overhead. A large build-time toolchain that does not ship to the target is not this signal. Prefer a maintainable framework solution when the purported lightweight replacement yields negligible improvements or disproportionate complexity.\n\nDistinguish this signal from DE-001 (unjustified dependency introduction), DE-005 (overlapping libraries), and DE-011 (excessive transitive dependency footprint). AR-023 concerns **fitness of the actual deployed runtime architecture to explicit resource budgets**, irrespective of the number of declared dependencies. Avoid reporting several findings for one underlying root cause.',
@@ -141,7 +141,7 @@ export const architectureAndCrossCategorySamples = [
             '- The database listener may be targeted directly for credential attacks, exploitation of service vulnerabilities, or denial of service.\n- Defense-in-depth is weakened: an authentication or database configuration failure may have a greater impact.\n- The deployed network boundary may not match the intended private architecture.',
         detection:
             'Inspect deployment and infrastructure definitions, where available: database host binding and published ports (for example, Docker Compose), Kubernetes Services and ingress paths, cloud database public-access settings, security groups, firewall and network policies, IaC, and documented connectivity requirements. For PostgreSQL, examine relevant listener and host-based access configuration when accessible.\n\nDistinguish **potential exposure in source-controlled configuration** from **verified effective reachability**. A published port, a public-access flag, or a public hostname is a reason to investigate, but firewalls, allowlists, private routing, proxies, VPNs and other controls can change who can actually connect. Conversely, the repository may contain no infrastructure configuration while production is exposed through settings managed outside Git.\n\nConfirm the intended clients, allowed source networks, authentication and encryption controls, and the effective deployed path. Report the evidence, uncertainty, and authorized scope. If live network access cannot be verified, label the risk *unverified* rather than claiming that the database is internet-accessible. Perform connection or network tests only with explicit authorization; never attempt credential guessing or intrusive scanning.',
-        recommendation:
+        recommendations:
             'Prefer private network connectivity for application-to-database traffic. Restrict inbound access to the smallest necessary set of trusted source networks or identities; use private endpoints, network policies, allowlists or VPN/bastion access where appropriate. Maintain strong database authentication, least-privilege accounts, TLS where applicable, and monitoring as independent protections.\n\nVerify the deployed effective configuration after changes; avoid breaking legitimate clients merely because a listener appears public in a config file.',
         exceptions:
             'Some managed or remote databases deliberately accept connections over public networks. This can be an accepted architecture when access is restricted to justified clients, protected by effective network rules, authenticated and encrypted appropriately, and the residual risk is understood. Local development port mappings that are not exposed on deployed public interfaces are not production findings. An external DNS name or public IP alone is not sufficient evidence of an exploitable defect.',
@@ -170,7 +170,7 @@ export const architectureAndCrossCategorySamples = [
         problem: 'A test suite retains assertions about functionality intentionally removed from the product.',
         consequences: '- CI time is spent validating history rather than detecting regressions in current behavior.',
         detection: 'Identify absence-only tests and determine which still-supported invariant they protect.',
-        recommendation:
+        recommendations:
             'Remove obsolete tests; replace them only with assertions protecting an active compatibility or absence invariant.',
         exceptions: 'Absence tests matter when preventing reintroduction of a dangerous or unsupported feature.',
         supportingPublications: [],
@@ -200,7 +200,7 @@ export const architectureAndCrossCategorySamples = [
             '- Slow feedback reduces iteration frequency and prolongs validation-dependent agent tasks; inefficient execution may also increase CI consumption.',
         detection:
             'Measure end-to-end time from the agent requesting or triggering validation to receiving actionable results, including queue and execution time where relevant. Inspect scope, dependencies, caching and sequencing; compare against focused checks and required final gates.\n\nDistinction: This broad outcome needs observed end-to-end feedback delay; diagnose the responsible focused-test, orchestration or resource cause separately.',
-        recommendation:
+        recommendations:
             'Start with relevant focused checks, widen on completion, and benchmark alternative workflow strategies.',
         exceptions: 'Full-suite validation remains necessary at suitable final or integration gates.',
         supportingPublications: [],
@@ -228,7 +228,7 @@ export const architectureAndCrossCategorySamples = [
             'An agent installs another library without checking available language features and existing dependencies.',
         consequences: '- Dependency and supply-chain costs increase without corresponding functionality.',
         detection: 'Compare added dependencies against built-ins and already installed capabilities.',
-        recommendation: 'Prefer existing tools and built-ins after assessing functional needs and maintenance costs.',
+        recommendations: 'Prefer existing tools and built-ins after assessing functional needs and maintenance costs.',
         exceptions: 'A new dependency is justified when it supplies important capabilities or verified quality.',
         supportingPublications: [],
         reporter: null,
@@ -257,7 +257,7 @@ export const architectureAndCrossCategorySamples = [
         consequences: '- Agents may incur avoidable tool calls, reasoning effort, execution time and errors.',
         detection:
             "Identify the project's stack and concrete recurring agent operations. Inspect relevant project configuration, documented workflows and, where accessible, the actual agent environment for structured integrations. Missing MCP configuration files, such as .mcp.json, may prompt investigation but do not establish absence of MCP access: integrations may be configured globally or at the client level. Establish the practical gap, or explicitly report that availability could not be verified. Do not infer a deficiency solely from a missing file.",
-        recommendation:
+        recommendations:
             'Explain the recurring operations, existing workflow and potential benefit of evaluating structured integrations such as MCP. Invite the user to assess whether the gap merits attention rather than prescribing a specific server or requiring MCP adoption. Consider existing CLI tools, scripts and other effective integrations.',
         exceptions:
             'Global integrations, native tools and efficient CLI workflows may already satisfy the need. A project with no relevant recurring operations need not configure MCP.',
