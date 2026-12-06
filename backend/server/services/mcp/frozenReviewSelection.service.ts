@@ -138,7 +138,11 @@ export async function createFrozenReviewSelection(
     });
     if ('cursor' in raw) throw new McpHttpError(400, 'INVALID_CURSOR', 'Frozen selections do not accept a cursor');
     if (!explicitSignalIds && !raw.signalId && !raw.category && !raw.area && !raw.setId && !raw.reviewProfileId)
-        throw new McpHttpError(400, 'FILTER_REQUIRED', 'Specify a category, area, set, signal, signalIds, or Review Profile');
+        throw new McpHttpError(
+            400,
+            'FILTER_REQUIRED',
+            'Specify a category, area, set, signal, signalIds, or Review Profile',
+        );
     if (sampling && !isPremium)
         throw new McpHttpError(
             403,
@@ -309,7 +313,11 @@ export async function createFrozenReviewSelection(
                         .where(and(...predicates))
                         .orderBy(asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id));
                     if (candidates.length > 20000)
-                        throw new McpHttpError(413, 'SELECTION_TOO_LARGE', 'Narrow the review to at most 20000 signals');
+                        throw new McpHttpError(
+                            413,
+                            'SELECTION_TOO_LARGE',
+                            'Narrow the review to at most 20000 signals',
+                        );
                     if (!candidates.length)
                         throw new McpHttpError(404, 'NO_SIGNALS', 'No eligible signals for this review');
 
@@ -332,7 +340,9 @@ export async function createFrozenReviewSelection(
                             .where(
                                 and(
                                     eq(SignalDeliveries_Table.userId, userId),
-                                    ...(savedProfile ? [eq(SignalDeliveries_Table.reviewProfileId, savedProfile.id)] : []),
+                                    ...(savedProfile
+                                        ? [eq(SignalDeliveries_Table.reviewProfileId, savedProfile.id)]
+                                        : []),
                                     ...predicates,
                                 ),
                             );

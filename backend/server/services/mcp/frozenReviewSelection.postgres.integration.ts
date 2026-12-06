@@ -192,8 +192,14 @@ test('explicit signalIds freeze caller order, deduplicate, and permit a singleto
     });
     assert.equal(result.selectionCount, 3);
     const frozen = await listFrozenReviewSelection(result.reviewSessionId, owner);
-    assert.deepEqual(frozen.map((row) => row.signalId), [c, a, b]);
-    assert.deepEqual(frozen.map((row) => row.position), [0, 1, 2]);
+    assert.deepEqual(
+        frozen.map((row) => row.signalId),
+        [c, a, b],
+    );
+    assert.deepEqual(
+        frozen.map((row) => row.position),
+        [0, 1, 2],
+    );
     const receipt = await issueFrozenReviewBatch(result.reviewSessionId, owner, randomUUID());
     assert.deepEqual(receipt.signalIds, [c, a, b]);
     await reportBatch(receipt, owner);
@@ -221,7 +227,10 @@ test('explicit 11 and 51 signal lists retain order across real report-gated batc
             await reportBatch(receipt, owner);
         }
         assert.deepEqual(issued, selected);
-        await assert.rejects(issueFrozenReviewBatch(result.reviewSessionId, owner, randomUUID()), isCode('REVIEW_COMPLETED'));
+        await assert.rejects(
+            issueFrozenReviewBatch(result.reviewSessionId, owner, randomUUID()),
+            isCode('REVIEW_COMPLETED'),
+        );
     }
 });
 
@@ -277,7 +286,10 @@ test('explicit idempotency uses canonical first-occurrence order without changin
         isCode('IDEMPOTENCY_KEY_REUSED'),
     );
     const snapshot = await listFrozenReviewSelection(first.reviewSessionId, owner);
-    assert.deepEqual(snapshot.map((item) => item.signalId), [a, b]);
+    assert.deepEqual(
+        snapshot.map((item) => item.signalId),
+        [a, b],
+    );
     const scalarKey = randomUUID();
     await retireFixture(owner);
     const scalar = await createFrozenReviewSelection({ signalId: a, idempotencyKey: scalarKey }, owner, true);
@@ -298,7 +310,10 @@ test('distributed explicit selection partitions exactly the caller ordered uniqu
     const assigned: string[] = [];
     for (const assignment of result.assignments ?? []) {
         const batch = await issueFrozenReviewBatch(
-            result.reviewSessionId, owner, randomUUID(), assignment.agentAssignmentId,
+            result.reviewSessionId,
+            owner,
+            randomUUID(),
+            assignment.agentAssignmentId,
         );
         assigned.push(...batch.signalIds);
     }

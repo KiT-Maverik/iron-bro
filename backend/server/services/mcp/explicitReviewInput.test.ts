@@ -10,8 +10,15 @@ test('start_review accepts one or multiple explicit UUIDs; legacy scalar stays v
     assert.equal(StartReview_Input_Schema.safeParse({ idempotencyKey: key, signalIds: [a] }).success, true);
     assert.equal(StartReview_Input_Schema.safeParse({ idempotencyKey: key, signalIds: [a, b, a] }).success, true);
     assert.equal(StartReview_Input_Schema.safeParse({ idempotencyKey: key, signalId: a }).success, true);
-    assert.equal(StartReview_Input_Schema.safeParse({ idempotencyKey: key, signalIds: [a], batchSize: 10 }).success, true);
-    assert.equal(McpSignalQuery_Schema.safeParse({ signalIds: [a] }).success, false, 'other query contracts remain unchanged');
+    assert.equal(
+        StartReview_Input_Schema.safeParse({ idempotencyKey: key, signalIds: [a], batchSize: 10 }).success,
+        true,
+    );
+    assert.equal(
+        McpSignalQuery_Schema.safeParse({ signalIds: [a] }).success,
+        false,
+        'other query contracts remain unchanged',
+    );
 });
 
 test('start_review rejects invalid or conflicting list selections at the MCP boundary', () => {
@@ -30,5 +37,8 @@ test('start_review rejects invalid or conflicting list selections at the MCP bou
         }).success,
         false,
     );
-    assert.equal(StartReview_Input_Schema.safeParse({ idempotencyKey: key, signalIds: [a], batchSize: 1 }).success, false);
+    assert.equal(
+        StartReview_Input_Schema.safeParse({ idempotencyKey: key, signalIds: [a], batchSize: 1 }).success,
+        false,
+    );
 });
