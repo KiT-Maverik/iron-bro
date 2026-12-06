@@ -71,7 +71,7 @@ export function validateLocalConnectionUrl(
     nodeEnv = process.env.NODE_ENV,
     allowNonlocal = process.env.DB_CURATOR_ALLOW_NONLOCAL_DATABASE,
 ): string {
-    if (!value) throw new Error('A dedicated DB Curator PostgreSQL URL must be provided');
+    if (!value) throw new Error('DB_CURATOR_DATABASE_URL or DB_CURATOR_ACCESS_ADMIN_URL must be provided');
     let url: URL;
     try {
         url = new URL(value);
@@ -93,7 +93,7 @@ export function validateLocalConnectionUrl(
     const looksProduction = /prod|staging|release/i.test(databaseName);
     if (allowNonlocal !== '1' && (!localHost || looksProduction || nodeEnv === 'production'))
         throw new Error(
-            'Nonlocal/production database blocked. Explicitly opt in with DB_CURATOR_ALLOW_NONLOCAL_DATABASE=1',
+            'Nonlocal/production database blocked (loopback required by default). Explicitly opt in with DB_CURATOR_ALLOW_NONLOCAL_DATABASE=1',
         );
     return value;
 }
