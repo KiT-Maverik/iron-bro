@@ -33,7 +33,7 @@ GRANT INSERT (
 GRANT UPDATE (
     name, summary, source, areas, architecture_styles,
     languages, frameworks, runtimes, ecosystems, tools, agent_environments,
-    description, problem, consequences, detection, remediation, exceptions, reporter
+    description, problem, consequences, detection, remediation, exceptions, reporter, updated_at
 ) ON signals TO iron_bro_curator;
 
 GRANT INSERT (slug, name, description, type) ON signal_sets TO iron_bro_curator;
@@ -50,7 +50,7 @@ GRANT INSERT (
 ) ON books TO iron_bro_curator;
 GRANT UPDATE (
     title, subtitle, description, authors, author_description,
-    cover_url, url, isbn, publication_year, signal_set_id
+    cover_url, url, isbn, publication_year, signal_set_id, updated_at
 ) ON books TO iron_bro_curator;
 
 GRANT INSERT (set_id, signal_id) ON signal_set_members TO iron_bro_curator;

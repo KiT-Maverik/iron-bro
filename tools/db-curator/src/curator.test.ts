@@ -95,3 +95,12 @@ test('unknown association reference is rejected before apply', async () => {
     });
     await assert.rejects(buildPlan(fakeDb({}).client, [change], ['signal_publications']), /Missing reference/);
 });
+
+
+test('duplicate update targeting the same UUID by slug and signal code is rejected', async () => {
+    const byCode = file('signals', 'update', 'CDQ-220', { name: 'Name one' });
+    const bySlug = file('signals', 'update', 'same-signal', { name: 'Name two' });
+    const row = { id: 'uuid-1', name: 'Old', category: 'CDQ', index: 220 };
+    const { client } = fakeDb({ 'CDQ-220': row, 'signals:same-signal': row });
+    await assert.rejects(buildPlan(client, [byCode, bySlug], ['signals']), /duplicate update target/);
+});

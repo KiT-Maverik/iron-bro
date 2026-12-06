@@ -152,6 +152,7 @@ export async function buildPlan(
         }
     }
     const pairs = new Set<string>();
+    const updatedTargets = new Set<string>();
     const changes: PlanItem[] = [];
     for (const file of files) {
         const item: PlanItem = { file };
@@ -170,6 +171,10 @@ export async function buildPlan(
                 if (!fresh || fresh.id !== current.id || !same(fresh, current))
                     throw new Error(file.relativePath + ': target changed during preview');
             }
+            const target = refKey(file.table, current.id);
+            if (updatedTargets.has(target))
+                throw new Error(file.relativePath + ': duplicate update target in pending batch');
+            updatedTargets.add(target);
             item.existingId = current.id;
             item.diff = {};
             for (const [field, value] of Object.entries(file.data)) {
