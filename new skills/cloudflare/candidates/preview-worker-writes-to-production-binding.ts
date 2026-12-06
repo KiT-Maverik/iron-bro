@@ -29,7 +29,8 @@ const candidate = {
   "exceptions": "Intentional read-only production observation and approved shared staging resources with clear scope and compensating controls need not be reported as unintended production writes.",
   "supportingPublications": [
     "cloudflare-skill-wrangler",
-    "cloudflare-skill-cloudflare-app-bootstrap"
+    "cloudflare-skill-cloudflare-app-bootstrap",
+    "cloudflare-skill-workers-development"
   ],
   "reporter": null
 } satisfies PublishedSignalSeed;

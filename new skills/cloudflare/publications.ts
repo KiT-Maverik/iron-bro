@@ -73,5 +73,11 @@ export const cloudflarePublicationSeeds = [
     "type": "article",
     "title": "Cloudflare Skills — Sandbox Migration to Next",
     "url": "https://github.com/cloudflare/skills/blob/47dfc2ce969bf62acf8bc231198ade4bb02712e0/skills/sandbox-migrate-to-next/SKILL.md"
+  },
+  {
+    "slug": "cloudflare-skill-workers-development",
+    "type": "article",
+    "title": "Cloudflare Skills — Workers Development",
+    "url": "https://github.com/cloudflare/skills/blob/47dfc2ce969bf62acf8bc231198ade4bb02712e0/skills/workers-development/SKILL.md"
   }
 ] as const satisfies readonly PublicationSeed[];
