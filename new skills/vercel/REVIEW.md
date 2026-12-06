@@ -1,6 +1,6 @@
 # Vercel agent-skills — candidate editorial handoff
 
-**Source:** [vercel-labs/agent-skills at 5a37a6329fba](https://github.com/vercel-labs/agent-skills/tree/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills). **Status:** awaiting cross-source/catalog integration review; **40 proposals, 7 canonical skill publications**, none accepted or imported.
+**Source:** [vercel-labs/agent-skills at 5a37a6329fba](https://github.com/vercel-labs/agent-skills/tree/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills). **Status:** source/integration comparison complete; canonical PostgreSQL dedup delegated; **40 proposals, 7 canonical skill publications**, none accepted or imported.
 
 ## Candidate-to-evidence map
 
@@ -8,46 +8,46 @@ Each TypeScript file carries the exact pinned `provenance.sourcePaths`, mandator
 
 | Candidate | Examined source rule or reference | Integration decision |
 | --- | --- | --- |
-| [`boolean-prop-combinations-create-ambiguous-ui-modes`](candidates/boolean-prop-combinations-create-ambiguous-ui-modes.ts) | composition-patterns: architecture-avoid-boolean-props + patterns-explicit-variants | **PENDING — integration reviewer** |
-| [`browser-storage-data-without-schema-boundary`](candidates/browser-storage-data-without-schema-boundary.ts) | react-best-practices: client-localstorage-schema | **PENDING — integration reviewer** |
-| [`browser-storage-unavailability-crashes-ui`](candidates/browser-storage-unavailability-crashes-ui.ts) | react-best-practices: client-localstorage-schema, unavailable storage failure path | **PENDING — integration reviewer** |
-| [`clickable-nonsemantic-element-without-keyboard-operation`](candidates/clickable-nonsemantic-element-without-keyboard-operation.ts) | web-design-guidelines: references/command.md accessibility | **PENDING — integration reviewer** |
-| [`deployment-token-exposed-in-command-arguments`](candidates/deployment-token-exposed-in-command-arguments.ts) | vercel-cli-with-tokens: SKILL.md environment authentication | **PENDING — integration reviewer** |
-| [`derived-react-value-replicated-in-effect-state`](candidates/derived-react-value-replicated-in-effect-state.ts) | react-best-practices: rerender-derived-state-no-effect | **PENDING — integration reviewer** |
-| [`duplicate-view-transition-name-mounted-simultaneously`](candidates/duplicate-view-transition-name-mounted-simultaneously.ts) | react-view-transitions: SKILL.md + troubleshooting | **PENDING — integration reviewer** |
-| [`edge-route-imports-node-only-or-heavy-dependencies`](candidates/edge-route-imports-node-only-or-heavy-dependencies.ts) | vercel-optimize: scanner-patterns edge-heavy-import | **PENDING — integration reviewer** |
-| [`full-resolution-images-downloaded-for-small-list-cells`](candidates/full-resolution-images-downloaded-for-small-list-cells.ts) | react-native-skills: list-performance-images | **PENDING — integration reviewer** |
-| [`function-region-misaligned-with-latency-critical-data`](candidates/function-region-misaligned-with-latency-critical-data.ts) | vercel-optimize: function-region-misconfiguration-ttfb | **PENDING — integration reviewer** |
-| [`high-volume-invalid-routes-invoke-server-functions`](candidates/high-volume-invalid-routes-invoke-server-functions.ts) | vercel-optimize: not-found-catchall-request-waste | **PENDING — integration reviewer** |
-| [`independent-async-work-executed-sequentially`](candidates/independent-async-work-executed-sequentially.ts) | react-best-practices: async-parallel + server-parallel-fetching | **PENDING — integration reviewer** |
-| [`interactive-controls-without-accessible-names`](candidates/interactive-controls-without-accessible-names.ts) | web-design-guidelines: references/command.md accessibility | **PENDING — integration reviewer** |
-| [`interface-animation-ignores-reduced-motion`](candidates/interface-animation-ignores-reduced-motion.ts) | react-view-transitions: css-recipes + web-design-guidelines: command | **PENDING — integration reviewer** |
-| [`keyboard-focus-indicator-removed-without-replacement`](candidates/keyboard-focus-indicator-removed-without-replacement.ts) | web-design-guidelines: references/command.md focus | **PENDING — integration reviewer** |
-| [`keyboard-focus-obscured-by-sticky-ui`](candidates/keyboard-focus-obscured-by-sticky-ui.ts) | web-design-guidelines: references/command.md focused element occlusion | **PENDING — integration reviewer** |
-| [`large-above-fold-images-without-layout-reservation`](candidates/large-above-fold-images-without-layout-reservation.ts) | web-design-guidelines: references/command.md images | **PENDING — integration reviewer** |
-| [`large-barrel-import-pulls-unneeded-modules`](candidates/large-barrel-import-pulls-unneeded-modules.ts) | react-best-practices: bundle-barrel-imports | **PENDING — integration reviewer** |
-| [`layout-recalculation-on-every-animation-frame`](candidates/layout-recalculation-on-every-animation-frame.ts) | react-native-skills: animation-gpu-properties | **PENDING — integration reviewer** |
-| [`middleware-intercepts-irrelevant-static-requests`](candidates/middleware-intercepts-irrelevant-static-requests.ts) | vercel-optimize: middleware-proxy-edge-cost | **PENDING — integration reviewer** |
-| [`multiple-native-module-versions-in-one-app-bundle`](candidates/multiple-native-module-versions-in-one-app-bundle.ts) | react-native-skills: monorepo-single-dependency-versions + monorepo-native-deps-in-app | **PENDING — integration reviewer** |
-| [`native-dependency-missing-from-app-manifest`](candidates/native-dependency-missing-from-app-manifest.ts) | react-native-skills: monorepo-native-deps-in-app | **PENDING — integration reviewer** |
-| [`nested-component-definition-remounts-on-parent-update`](candidates/nested-component-definition-remounts-on-parent-update.ts) | react-best-practices: rerender-no-inline-components | **PENDING — integration reviewer** |
-| [`nonboolean-falsy-expression-leaks-into-jsx`](candidates/nonboolean-falsy-expression-leaks-into-jsx.ts) | react-best-practices: rendering-conditional-render + react-native-skills: rendering-no-falsy-and | **PENDING — integration reviewer** |
-| [`nonvirtualized-large-react-native-feed`](candidates/nonvirtualized-large-react-native-feed.ts) | react-native-skills: list-performance-virtualize | **PENDING — integration reviewer** |
-| [`optional-heavy-ui-loaded-on-first-render`](candidates/optional-heavy-ui-loaded-on-first-render.ts) | react-best-practices: bundle-dynamic-imports + bundle-conditional | **PENDING — integration reviewer** |
-| [`raw-text-rendered-outside-react-native-text`](candidates/raw-text-rendered-outside-react-native-text.ts) | react-native-skills: rendering-text-in-text-component | **PENDING — integration reviewer** |
-| [`repeated-global-listeners-from-reusable-hooks`](candidates/repeated-global-listeners-from-reusable-hooks.ts) | react-best-practices: client-event-listeners | **PENDING — integration reviewer** |
-| [`request-scoped-data-held-in-server-module-state`](candidates/request-scoped-data-held-in-server-module-state.ts) | react-best-practices: server-no-shared-module-state | **PENDING — integration reviewer** |
-| [`sensitive-browser-storage-retains-unneeded-user-data`](candidates/sensitive-browser-storage-retains-unneeded-user-data.ts) | react-best-practices: client-localstorage-schema, excessive retention | **PENDING — integration reviewer** |
-| [`server-action-mutation-without-object-authorization`](candidates/server-action-mutation-without-object-authorization.ts) | react-best-practices: server-auth-actions | **PENDING — integration reviewer** |
-| [`shareable-ui-state-kept-only-in-local-memory`](candidates/shareable-ui-state-kept-only-in-local-memory.ts) | web-design-guidelines: references/command.md navigation | **PENDING — integration reviewer** |
-| [`sibling-views-maintain-divergent-copies-of-shared-state`](candidates/sibling-views-maintain-divergent-copies-of-shared-state.ts) | composition-patterns: state-lift-state | **PENDING — integration reviewer** |
-| [`unnecessary-dynamic-rendering-of-public-page`](candidates/unnecessary-dynamic-rendering-of-public-page.ts) | vercel-optimize: scanner-patterns force-dynamic/headers-in-page | **PENDING — integration reviewer** |
-| [`unneeded-server-data-serialized-to-client`](candidates/unneeded-server-data-serialized-to-client.ts) | react-best-practices: server-serialization | **PENDING — integration reviewer** |
-| [`unsaved-form-state-lost-on-navigation`](candidates/unsaved-form-state-lost-on-navigation.ts) | web-design-guidelines: references/command.md forms | **PENDING — integration reviewer** |
-| [`unused-branch-blocked-by-eager-async-call`](candidates/unused-branch-blocked-by-eager-async-call.ts) | react-best-practices: async-defer-await | **PENDING — integration reviewer** |
-| [`user-specific-response-served-through-shared-cache`](candidates/user-specific-response-served-through-shared-cache.ts) | vercel-optimize: cdn-cache-auth-safety | **PENDING — integration reviewer** |
-| [`view-transition-update-not-triggered-as-transition`](candidates/view-transition-update-not-triggered-as-transition.ts) | react-view-transitions: SKILL.md + troubleshooting | **PENDING — integration reviewer** |
-| [`volatile-render-values-amplify-cache-regeneration`](candidates/volatile-render-values-amplify-cache-regeneration.ts) | vercel-optimize: use-cache-date-stamp-isr-write-amplifier | **PENDING — integration reviewer** |
+| [`boolean-prop-combinations-create-ambiguous-ui-modes`](candidates/boolean-prop-combinations-create-ambiguous-ui-modes.ts) | composition-patterns: architecture-avoid-boolean-props + patterns-explicit-variants | **HOLD — canonical DB review delegated** |
+| [`browser-storage-data-without-schema-boundary`](candidates/browser-storage-data-without-schema-boundary.ts) | react-best-practices: client-localstorage-schema | **HOLD — canonical DB review delegated** |
+| [`browser-storage-unavailability-crashes-ui`](candidates/browser-storage-unavailability-crashes-ui.ts) | react-best-practices: client-localstorage-schema, unavailable storage failure path | **HOLD — canonical DB review delegated** |
+| [`clickable-nonsemantic-element-without-keyboard-operation`](candidates/clickable-nonsemantic-element-without-keyboard-operation.ts) | web-design-guidelines: references/command.md accessibility | **HOLD — canonical DB review delegated** |
+| [`deployment-token-exposed-in-command-arguments`](candidates/deployment-token-exposed-in-command-arguments.ts) | vercel-cli-with-tokens: SKILL.md environment authentication | **HOLD — canonical DB review delegated** |
+| [`derived-react-value-replicated-in-effect-state`](candidates/derived-react-value-replicated-in-effect-state.ts) | react-best-practices: rerender-derived-state-no-effect | **HOLD — canonical DB review delegated** |
+| [`duplicate-view-transition-name-mounted-simultaneously`](candidates/duplicate-view-transition-name-mounted-simultaneously.ts) | react-view-transitions: SKILL.md + troubleshooting | **HOLD — canonical DB review delegated** |
+| [`edge-route-imports-node-only-or-heavy-dependencies`](candidates/edge-route-imports-node-only-or-heavy-dependencies.ts) | vercel-optimize: scanner-patterns edge-heavy-import | **HOLD — canonical DB review delegated** |
+| [`full-resolution-images-downloaded-for-small-list-cells`](candidates/full-resolution-images-downloaded-for-small-list-cells.ts) | react-native-skills: list-performance-images | **HOLD — canonical DB review delegated** |
+| [`function-region-misaligned-with-latency-critical-data`](candidates/function-region-misaligned-with-latency-critical-data.ts) | vercel-optimize: function-region-misconfiguration-ttfb | **HOLD — canonical DB review delegated** |
+| [`high-volume-invalid-routes-invoke-server-functions`](candidates/high-volume-invalid-routes-invoke-server-functions.ts) | vercel-optimize: not-found-catchall-request-waste | **HOLD — canonical DB review delegated** |
+| [`independent-async-work-executed-sequentially`](candidates/independent-async-work-executed-sequentially.ts) | react-best-practices: async-parallel + server-parallel-fetching | **HOLD — canonical DB review delegated** |
+| [`interactive-controls-without-accessible-names`](candidates/interactive-controls-without-accessible-names.ts) | web-design-guidelines: references/command.md accessibility | **HOLD — canonical DB review delegated** |
+| [`interface-animation-ignores-reduced-motion`](candidates/interface-animation-ignores-reduced-motion.ts) | react-view-transitions: css-recipes + web-design-guidelines: command | **HOLD — canonical DB review delegated** |
+| [`keyboard-focus-indicator-removed-without-replacement`](candidates/keyboard-focus-indicator-removed-without-replacement.ts) | web-design-guidelines: references/command.md focus | **HOLD — canonical DB review delegated** |
+| [`keyboard-focus-obscured-by-sticky-ui`](candidates/keyboard-focus-obscured-by-sticky-ui.ts) | web-design-guidelines: references/command.md focused element occlusion | **HOLD — canonical DB review delegated** |
+| [`large-above-fold-images-without-layout-reservation`](candidates/large-above-fold-images-without-layout-reservation.ts) | web-design-guidelines: references/command.md images | **HOLD — canonical DB review delegated** |
+| [`large-barrel-import-pulls-unneeded-modules`](candidates/large-barrel-import-pulls-unneeded-modules.ts) | react-best-practices: bundle-barrel-imports | **HOLD — canonical DB review delegated** |
+| [`layout-recalculation-on-every-animation-frame`](candidates/layout-recalculation-on-every-animation-frame.ts) | react-native-skills: animation-gpu-properties | **HOLD — canonical DB review delegated** |
+| [`middleware-intercepts-irrelevant-static-requests`](candidates/middleware-intercepts-irrelevant-static-requests.ts) | vercel-optimize: middleware-proxy-edge-cost | **HOLD — canonical DB review delegated** |
+| [`multiple-native-module-versions-in-one-app-bundle`](candidates/multiple-native-module-versions-in-one-app-bundle.ts) | react-native-skills: monorepo-single-dependency-versions + monorepo-native-deps-in-app | **HOLD — canonical DB review delegated** |
+| [`native-dependency-missing-from-app-manifest`](candidates/native-dependency-missing-from-app-manifest.ts) | react-native-skills: monorepo-native-deps-in-app | **HOLD — canonical DB review delegated** |
+| [`nested-component-definition-remounts-on-parent-update`](candidates/nested-component-definition-remounts-on-parent-update.ts) | react-best-practices: rerender-no-inline-components | **HOLD — canonical DB review delegated** |
+| [`nonboolean-falsy-expression-leaks-into-jsx`](candidates/nonboolean-falsy-expression-leaks-into-jsx.ts) | react-best-practices: rendering-conditional-render + react-native-skills: rendering-no-falsy-and | **HOLD — canonical DB review delegated** |
+| [`nonvirtualized-large-react-native-feed`](candidates/nonvirtualized-large-react-native-feed.ts) | react-native-skills: list-performance-virtualize | **HOLD — canonical DB review delegated** |
+| [`optional-heavy-ui-loaded-on-first-render`](candidates/optional-heavy-ui-loaded-on-first-render.ts) | react-best-practices: bundle-dynamic-imports + bundle-conditional | **HOLD — canonical DB review delegated** |
+| [`raw-text-rendered-outside-react-native-text`](candidates/raw-text-rendered-outside-react-native-text.ts) | react-native-skills: rendering-text-in-text-component | **HOLD — canonical DB review delegated** |
+| [`repeated-global-listeners-from-reusable-hooks`](candidates/repeated-global-listeners-from-reusable-hooks.ts) | react-best-practices: client-event-listeners | **HOLD — canonical DB review delegated** |
+| [`request-scoped-data-held-in-server-module-state`](candidates/request-scoped-data-held-in-server-module-state.ts) | react-best-practices: server-no-shared-module-state | **HOLD — canonical DB review delegated** |
+| [`sensitive-browser-storage-retains-unneeded-user-data`](candidates/sensitive-browser-storage-retains-unneeded-user-data.ts) | react-best-practices: client-localstorage-schema, excessive retention | **HOLD — canonical DB review delegated** |
+| [`server-action-mutation-without-object-authorization`](candidates/server-action-mutation-without-object-authorization.ts) | react-best-practices: server-auth-actions | **HOLD — canonical DB review delegated** |
+| [`shareable-ui-state-kept-only-in-local-memory`](candidates/shareable-ui-state-kept-only-in-local-memory.ts) | web-design-guidelines: references/command.md navigation | **HOLD — canonical DB review delegated** |
+| [`sibling-views-maintain-divergent-copies-of-shared-state`](candidates/sibling-views-maintain-divergent-copies-of-shared-state.ts) | composition-patterns: state-lift-state | **HOLD — canonical DB review delegated** |
+| [`unnecessary-dynamic-rendering-of-public-page`](candidates/unnecessary-dynamic-rendering-of-public-page.ts) | vercel-optimize: scanner-patterns force-dynamic/headers-in-page | **HOLD — canonical DB review delegated** |
+| [`unneeded-server-data-serialized-to-client`](candidates/unneeded-server-data-serialized-to-client.ts) | react-best-practices: server-serialization | **HOLD — canonical DB review delegated** |
+| [`unsaved-form-state-lost-on-navigation`](candidates/unsaved-form-state-lost-on-navigation.ts) | web-design-guidelines: references/command.md forms | **HOLD — canonical DB review delegated** |
+| [`unused-branch-blocked-by-eager-async-call`](candidates/unused-branch-blocked-by-eager-async-call.ts) | react-best-practices: async-defer-await | **HOLD — canonical DB review delegated** |
+| [`user-specific-response-served-through-shared-cache`](candidates/user-specific-response-served-through-shared-cache.ts) | vercel-optimize: cdn-cache-auth-safety | **HOLD — canonical DB review delegated** |
+| [`view-transition-update-not-triggered-as-transition`](candidates/view-transition-update-not-triggered-as-transition.ts) | react-view-transitions: SKILL.md + troubleshooting | **HOLD — canonical DB review delegated** |
+| [`volatile-render-values-amplify-cache-regeneration`](candidates/volatile-render-values-amplify-cache-regeneration.ts) | vercel-optimize: use-cache-date-stamp-isr-write-amplifier | **HOLD — canonical DB review delegated** |
 
 ## Source-scoped self-review corrections
 

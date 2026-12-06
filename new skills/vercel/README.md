@@ -9,6 +9,6 @@ Source: `vercel-labs/agent-skills` pinned to `5a37a6329fbad3666c3207392a6a7c0110
 - `signal-set.ts` — unregistered membership proposal for the existing `company-vercel` set; no new set, generated IDs or DB migrations.
 - `REVIEW.md` — evidence map, overlap decisions and validation caveats.
 
-The integration reviewer, not this source PR, compares candidates with existing signals and makes acceptance decisions. Do not import candidates or register the manifest before that review.
+The integration reviewer compared all 40 candidates with the 78 previously integrated candidates. The separate DB Curator agent will verify live canonical records and decide NEW/DUPLICATE/ENRICH/REJECT. Do not apply the provisional JSON drafts directly.
 
 The second DB Curator agent's isolated review-only JSON collection is in `tools/db-curator/handoffs/vercel/`; it is **not** the live ignored MCP pending queue.
