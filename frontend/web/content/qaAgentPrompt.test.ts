@@ -25,5 +25,5 @@ test('Q&A prompt asks for a concise introduction and a single opening question',
     assert.match(prompt, /What would you like to know about Iron Bro\?/);
     assert.match(prompt, /Stop and wait for their question/);
     assert.match(prompt, /distinguish existing functionality from proposed, planned, or not-yet-available features/);
-    assert.match(prompt, /https:\/\/ironbro\.dev\/api\/agents\/qa/);
+    assert.match(prompt, /https:\/\/ironbro\.ai\/api\/agents\/qa/);
 });

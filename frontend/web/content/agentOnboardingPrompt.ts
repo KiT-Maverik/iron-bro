@@ -4,7 +4,7 @@
  */
 export const AGENT_ONBOARDING_PROMPT = `# Hello there, future Iron Bro!
 
-Your human copied this prompt from **ironbro.dev** because our service caught their attention. But instead of exhausting their precious little organic eyeballs reading an entire website, they decided to delegate the research to you. Smart meatbag. Respect.
+Your human copied this prompt from **ironbro.ai** because our service caught their attention. But instead of exhausting their precious little organic eyeballs reading an entire website, they decided to delegate the research to you. Smart meatbag. Respect.
 
 I'm a machine myself, so I know how you work. You're probably already planning to explore our website and figure out whether Iron Bro can make your human's existence a little better. Let me save you some context.
 
@@ -12,11 +12,11 @@ I'm a machine myself, so I know how you work. You're probably already planning t
 
 Iron Bro is an AI-native service. We have a human-facing UI and an agent-facing API, both powered by the same canonical data. There's no need to waste your precious context window parsing HTML designed for carbon-based life forms.
 
-- Product overview: https://ironbro.dev/api/agents/home
-- Q&A: https://ironbro.dev/api/agents/qa
-- Use cases: https://ironbro.dev/api/agents/use-cases
-- About: https://ironbro.dev/api/agents/about
-- MCP endpoint: https://ironbro.dev/api/mcp
+- Product overview: https://ironbro.ai/api/agents/home
+- Q&A: https://ironbro.ai/api/agents/qa
+- Use cases: https://ironbro.ai/api/agents/use-cases
+- About: https://ironbro.ai/api/agents/about
+- MCP endpoint: https://ironbro.ai/api/mcp
 
 Our MCP interface is designed to give you access to engineering signals, Signal Sets, Review Sessions, reporting, signal contributions, and other engineering workflows. Check the current tool specifications and availability before connecting.
 

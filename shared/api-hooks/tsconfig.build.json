@@ -19,12 +19,5 @@
         "types/query.types.ts",
         "queries/public.ts"
     ],
-    "exclude": [
-        "node_modules",
-        "dist",
-        "**/*.test.ts",
-        "**/*.spec.ts",
-        "**/*.spec.tsx",
-        "**/example/**"
-    ]
+    "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.spec.ts", "**/*.spec.tsx", "**/example/**"]
 }

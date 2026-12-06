@@ -1,20 +1,20 @@
 ---
 id: CCOMP-009
-name: "Recursive Traversal Lacks a Viable Termination or Depth Bound"
-summary: "A recursive computation can revisit states indefinitely or descend beyond the supported call-stack capacity without an enforceable stop condition."
+name: 'Recursive Traversal Lacks a Viable Termination or Depth Bound'
+summary: 'A recursive computation can revisit states indefinitely or descend beyond the supported call-stack capacity without an enforceable stop condition.'
 source: ai
 basis: literature-derived
-categories: ["reliability", "code-quality"]
-architectureStyles: ["agnostic"]
-languages: ["agnostic"]
-frameworks: ["agnostic"]
+categories: ['reliability', 'code-quality']
+architectureStyles: ['agnostic']
+languages: ['agnostic']
+frameworks: ['agnostic']
 runtimes: []
 ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 17, §17.2, pp. 395–397 — recursive termination, visited-state tracking and call-stack limits"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
+    - title: 'Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 17, §17.2, pp. 395–397 — recursive termination, visited-state tracking and call-stack limits'
+      link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

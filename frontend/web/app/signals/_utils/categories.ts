@@ -15,7 +15,5 @@ export function validCategory(value: unknown): SignalCategory | null {
 }
 
 export function validArea(value: unknown): SignalArea | null {
-    return typeof value === 'string' && signalAreas.some((entry) => entry === value)
-        ? (value as SignalArea)
-        : null;
+    return typeof value === 'string' && signalAreas.some((entry) => entry === value) ? (value as SignalArea) : null;
 }

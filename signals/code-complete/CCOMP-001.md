@@ -1,20 +1,20 @@
 ---
 id: CCOMP-001
-name: "Function-Like Macro Changes Argument Evaluation Semantics"
-summary: "A textual macro presented as a callable expression can change operator grouping, execute an argument more than once, or expand into an unintended control-flow scope."
+name: 'Function-Like Macro Changes Argument Evaluation Semantics'
+summary: 'A textual macro presented as a callable expression can change operator grouping, execute an argument more than once, or expand into an unintended control-flow scope.'
 source: ai
 basis: literature-derived
-categories: ["code-quality", "reliability"]
-architectureStyles: ["agnostic"]
-languages: ["c", "cpp"]
+categories: ['code-quality', 'reliability']
+architectureStyles: ['agnostic']
+languages: ['c', 'cpp']
 frameworks: []
 runtimes: []
 ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 7, §7.7, pp. 182–184 — macro expansion and call-site hazards"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
+    - title: 'Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 7, §7.7, pp. 182–184 — macro expansion and call-site hazards'
+      link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

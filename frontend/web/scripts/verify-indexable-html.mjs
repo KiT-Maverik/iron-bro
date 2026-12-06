@@ -28,7 +28,11 @@ if (!base) {
         assert.match(html, /<title>[^<]+<\/title>/i, name + ': missing title');
         assert.match(html, /<h1(?:\s[^>]*)?>[\s\S]*?<\/h1>/i, name + ': missing server-rendered H1');
         assert.doesNotMatch(html, /<meta[^>]+name=["']robots["'][^>]+noindex/i, name + ': noindex');
-        assert.doesNotMatch(html, /<(?:p|div)[^>]+role=["']status["'][^>]*>Loading /i, name + ': client-only loading content');
+        assert.doesNotMatch(
+            html,
+            /<(?:p|div)[^>]+role=["']status["'][^>]*>Loading /i,
+            name + ': client-only loading content',
+        );
         if (name === 'home') {
             assert.ok(html.includes('AI-generated code deserves better questions.'), 'homepage copy missing');
             assert.ok(html.includes('application/ld+json'), 'homepage structured data missing');

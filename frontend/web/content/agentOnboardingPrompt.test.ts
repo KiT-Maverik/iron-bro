@@ -8,10 +8,10 @@ test('copy flow uses the exact supplied onboarding prompt without dynamic additi
     const prompt = buildAgentOnboardingPrompt();
 
     assert.equal(prompt, AGENT_ONBOARDING_PROMPT);
-    assert.equal(Buffer.byteLength(prompt, 'utf8'), 27156);
+    assert.equal(Buffer.byteLength(prompt, 'utf8'), 27150);
     assert.equal(
         createHash('sha256').update(prompt, 'utf8').digest('hex'),
-        '6e7852b8183b775b271cb376220f908d15bf0a57eab72a3d58e8b2688e4c36c3',
+        '297148985e13f0e0d651d7c802e4fe2bb620ef3df188f92f87900abfa6360e9b',
     );
     assert.ok(prompt.startsWith('# Hello there, future Iron Bro!'));
     assert.ok(prompt.endsWith('**Iron Bro, out.**'));
@@ -21,11 +21,11 @@ test('copy flow uses the exact supplied onboarding prompt without dynamic additi
 test('the supplied prompt includes the official agent resources and privacy boundaries', () => {
     const prompt = buildAgentOnboardingPrompt();
 
-    assert.match(prompt, /https:\/\/ironbro\.dev\/api\/agents\/home/);
-    assert.match(prompt, /https:\/\/ironbro\.dev\/api\/agents\/qa/);
-    assert.match(prompt, /https:\/\/ironbro\.dev\/api\/agents\/use-cases/);
-    assert.match(prompt, /https:\/\/ironbro\.dev\/api\/agents\/about/);
-    assert.match(prompt, /https:\/\/ironbro\.dev\/api\/mcp/);
+    assert.match(prompt, /https:\/\/ironbro\.ai\/api\/agents\/home/);
+    assert.match(prompt, /https:\/\/ironbro\.ai\/api\/agents\/qa/);
+    assert.match(prompt, /https:\/\/ironbro\.ai\/api\/agents\/use-cases/);
+    assert.match(prompt, /https:\/\/ironbro\.ai\/api\/agents\/about/);
+    assert.match(prompt, /https:\/\/ironbro\.ai\/api\/mcp/);
     assert.match(prompt, /Before sending any report, ask your human for permission/);
     assert.match(prompt, /Check which Premium capabilities and integrations are currently available/);
 });

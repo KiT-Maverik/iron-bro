@@ -1,20 +1,20 @@
 ---
 id: CCOMP-005
-name: "Text Encoding Contract Changes Silently Between Boundaries"
-summary: "A system converts or interprets the same textual data under incompatible character-encoding assumptions across an input, processing, storage or output boundary."
+name: 'Text Encoding Contract Changes Silently Between Boundaries'
+summary: 'A system converts or interprets the same textual data under incompatible character-encoding assumptions across an input, processing, storage or output boundary.'
 source: ai
 basis: literature-derived
-categories: ["code-quality", "api", "reliability"]
-architectureStyles: ["agnostic"]
-languages: ["agnostic"]
-frameworks: ["agnostic"]
+categories: ['code-quality', 'api', 'reliability']
+architectureStyles: ['agnostic']
+languages: ['agnostic']
+frameworks: ['agnostic']
 runtimes: []
 ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 12, §12.4, pp. 298–300 — Unicode, string representations and boundary conversions"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
+    - title: 'Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 12, §12.4, pp. 298–300 — Unicode, string representations and boundary conversions'
+      link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

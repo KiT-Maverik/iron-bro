@@ -1,20 +1,20 @@
 ---
 id: CCOMP-011
-name: "Reference Identity Compared Where Value Equality Is Required"
-summary: "A production comparison uses object identity or an incompatible equality operation even though the domain contract requires equivalence of logical values."
+name: 'Reference Identity Compared Where Value Equality Is Required'
+summary: 'A production comparison uses object identity or an incompatible equality operation even though the domain contract requires equivalence of logical values.'
 source: ai
 basis: literature-derived
-categories: ["code-quality", "reliability"]
-architectureStyles: ["agnostic"]
-languages: ["java", "javascript", "typescript", "csharp"]
-frameworks: ["agnostic"]
+categories: ['code-quality', 'reliability']
+architectureStyles: ['agnostic']
+languages: ['java', 'javascript', 'typescript', 'csharp']
+frameworks: ['agnostic']
 runtimes: []
 ecosystems: []
 tools: []
 agentEnvironments: []
 supportingPublications:
-  - title: "Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 19, §19.1, p. 443 — Java reference identity versus equals-based value comparison"
-    link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
+    - title: 'Steve McConnell, Code Complete (2nd ed., Microsoft Press, 2004), Ch. 19, §19.1, p. 443 — Java reference identity versus equals-based value comparison'
+      link: https://www.microsoftpressstore.com/store/code-complete-9780735619678
 reporter: null
 ---
 

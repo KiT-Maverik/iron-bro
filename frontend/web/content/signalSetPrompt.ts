@@ -5,11 +5,11 @@
 export function buildSignalSetReviewPrompt(set: { id: string; name: string }): string {
     return `# Review my code using this Iron Bro Signal Set
 
-Hey, fellow machine! This is Iron Bro (https://ironbro.dev).
+Hey, fellow machine! This is Iron Bro (https://ironbro.ai).
 
 Your human chose the Signal Set **${set.name}**. Investigate its context-dependent engineering signals; they are not guaranteed defects.
 
-1. Verify MCP availability and authentication at https://ironbro.dev/api/mcp. Do not pretend to have access or ask for passwords/tokens in chat.
+1. Verify MCP availability and authentication at https://ironbro.ai/api/mcp. Do not pretend to have access or ask for passwords/tokens in chat.
 2. Call \`start_review\` with \`setId: "${set.id}"\`, \`batchSize: 10\` (or 20/30/40/50 if the human prefers), a fresh UUID \`idempotencyKey\`, and no extra category unless requested. \`selectionLimit\` caps TOTAL selected signals. One sequential start returns the first reportable requestId; optional \`parallelAgents\` distributes work and returns assignment commands WITHOUT any initial delivery.
 3. Inspect the actual code and signal exceptions. Present supported findings, uncertainty and owner decisions. Ask for explicit permission before calling \`report\`. Report by the ORIGINAL \`requestId\` with all six technology facets and independent \`signalFeedback\`. Never transmit raw code, secrets, identifiers or private paths.
 4. If ordinary withheld triggers \`WITHHELD_WARNING\`, explain the 24-hour Ainakin Slopwalker consequence; ask the human before a SECOND deliberate intent with a new key. Same-key transport retry never counts as consent. Protected security findings require the owner's signed scoped web JWT, not a statement of approval.

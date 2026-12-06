@@ -20,6 +20,9 @@ export function SiteHeader() {
                         </a>
                     ))}
                 </div>
+                <a className={styles.donateNav} href={navbar.donate.href}>
+                    {navbar.donate.label}
+                </a>
             </nav>
         </header>
     );

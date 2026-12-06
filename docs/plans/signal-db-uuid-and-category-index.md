@@ -6,12 +6,12 @@
 
 ## 1. Required data model
 
-| Field | Database type / rule | Written by |
-| --- | --- | --- |
-| `id` | `uuid PRIMARY KEY DEFAULT gen_random_uuid()` | PostgreSQL |
+| Field      | Database type / rule                                                            | Written by                            |
+| ---------- | ------------------------------------------------------------------------------- | ------------------------------------- |
+| `id`       | `uuid PRIMARY KEY DEFAULT gen_random_uuid()`                                    | PostgreSQL                            |
 | `category` | Non-null PostgreSQL enum using the **three-letter `SignalCategoryCode` values** | Author selects one permitted category |
-| `index` | Non-null positive integer, increasing **independently within each category** | PostgreSQL at published-signal INSERT |
-| `areas` | Existing nonempty array of review-area enum values | Author; unchanged semantics |
+| `index`    | Non-null positive integer, increasing **independently within each category**    | PostgreSQL at published-signal INSERT |
+| `areas`    | Existing nonempty array of review-area enum values                              | Author; unchanged semantics           |
 
 Do **NOT** add or persist a `code` column. The human-readable code is **derived** when returned or displayed:
 
@@ -19,9 +19,10 @@ Do **NOT** add or persist a `code` column. The human-readable code is **derived*
 const code = `${signal.category}-${String(signal.index).padStart(3, '0')}`;
 ```
 
-Examples: `ARC-001`, `ARC-002`, `SEC-001`, `ARC-1000`. `index` stores `1`, **not** `001`. No maximum of 999; pad to a *minimum* of three digits. No redundant persisted composite code.
+Examples: `ARC-001`, `ARC-002`, `SEC-001`, `ARC-1000`. `index` stores `1`, **not** `001`. No maximum of 999; pad to a _minimum_ of three digits. No redundant persisted composite code.
 
 **Database invariants:**
+
 - `PRIMARY KEY (id)`.
 - `UNIQUE (category, index)`.
 - `CHECK (index > 0)`.
@@ -36,9 +37,10 @@ Examples: `ARC-001`, `ARC-002`, `SEC-001`, `ARC-1000`. `index` stores `1`, **not
 Implement a DB-owned, concurrency-safe counter per category. Suggested minimal design: a small counter table keyed by category code, an atomic `INSERT ... ON CONFLICT (category) DO UPDATE ... RETURNING`, and a database trigger/function assigning `NEW.index` on published `signals` INSERT in the **same transaction**. An equally sound PostgreSQL implementation is acceptable if justified.
 
 Requirements:
+
 - Two concurrent INSERTs for the same category receive distinct numbers without application-side locks/races; different categories advance independently.
 - No `MAX(index)+1` without adequate serialization, no in-memory or Next.js/MCP counters, and no manual number allocation in agent seed files.
-- Initialize counter state safely during migrations from the *maximum existing index* in each category, if existing rows exist; ensure new values cannot collide.
+- Initialize counter state safely during migrations from the _maximum existing index_ in each category, if existing rows exist; ensure new values cannot collide.
 - Do not reuse indices after deletion (gaps are acceptable). State how transaction rollbacks affect allocation and test the chosen behavior.
 - Ensure manual values cannot bypass the invariant inadvertently, and make the behavior of direct SQL inserts explicit.
 - Handle index exhaustion/errors explicitly; use a suitable PostgreSQL integer type with capacity for growth. Do not encode padding in the DB.
@@ -49,6 +51,7 @@ Requirements:
 The current schema uses `id: text('id').primaryKey()`, `SignalCategory_Enum` with **slug** values, and has no `index`. The three-letter `SignalCategoryCode` and `signalCategoryCodeByCategory` already exist.
 
 Update as necessary:
+
 1. `shared/db/src/tables/signal.table.ts`: UUID PK with DB default; `category` stored as category-code enum; DB-generated `index`; unique category/index, positive check.
 2. `shared/db/src/constants/signal.constraints.ts` and generated Zod schemas: use the code enum as the canonical **stored** category type; maintain an explicit slug/label conversion only where needed for presentation/backwards migration. Areas and independent technology applicability facets must remain intact.
 3. `shared/db/src/schemas/signalAuthoring.schema.ts` and write contracts: published record creation must omit database-owned `id`/`index`, requiring explicit human/AI source and attribution decisions as before. SQL default values and generated schemas must agree.
