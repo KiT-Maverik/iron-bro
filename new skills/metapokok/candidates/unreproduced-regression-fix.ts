@@ -17,10 +17,10 @@ const candidate = {
     agentEnvironments: [],
     problem: "The proposed correction is not connected to a failing reproducer or sufficiently specific verification, so neither the root cause nor the fix can be demonstrated reliably.",
     consequences: "The repair can address the wrong defect, conceal a flaky failure or regress later without detection.",
-    detection: "Inspect the bug report, changed code, and test evidence; look for a red-capable test or script asserting the user's exact symptom before the fix.",
+    detection: "Trace the exact reported symptom to the changed code and verification evidence. Check that a reproducer fails on the pre-fix revision and passes after the patch, rather than passing in both states. Use an isolated integration check or recorded production trace when a deterministic local test is infeasible, and document environmental limitations.",
     recommendations: "Capture a minimal failing reproduction at the correct seam and verify it turns green after the change; document an inaccessible reproduction environment explicitly.",
     exceptions: "Some production-only or nondeterministic failures cannot be fully reproduced locally; alternate instrumentation and evidence may suffice.",
-    supportingPublications: ["matt-pocock-skill-diagnosing-bugs"],
+    supportingPublications: ["matt-pocock-skill-diagnosing-bugs", "addy-osmani-agent-skill-debugging-and-error-recovery", "addy-osmani-agent-skill-test-driven-development"],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

@@ -3,8 +3,8 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 /** Unregistered editorial candidate; integration review decides publication. */
 const candidate = {
   "slug": "clickable-nonsemantic-element-without-keyboard-operation",
-  "name": "Clickable Nonsemantic Element Without Keyboard Operation",
-  "summary": "A div, span or other noninteractive element is used as a button or navigation link without native keyboard and semantic behavior.",
+  "name": "Interactive Controls Without Reliable Keyboard Operation",
+  "summary": "A clickable custom or nonsemantic control supports pointer actions but lacks the keyboard focus, activation, or composite-widget interaction behavior necessary to perform the same task.",
   "source": "ai",
   "category": "ALY",
   "areas": [
@@ -19,14 +19,12 @@ const candidate = {
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "Click handlers alone do not make a generic HTML element focusable or activatable with Enter/Space. Users may also lose link behaviors such as open-in-new-tab and destination announcements.",
+  "problem": "A generic div or span with onClick is not automatically keyboard operable; custom menus and dialogs can also trap or misplace focus or ignore expected Enter, Space, Escape and arrow-key interactions. The issue is an inability to perform an available pointer action with the keyboard, not a blanket prohibition on custom UI.",
   "consequences": "Keyboard and assistive-technology users can be blocked from navigation or actions available to pointer users.",
-  "detection": "Find click handlers on nonsemantic elements and inspect actual role, focusability and keyboard activation behavior. Test Tab, Enter, Space, and Cmd/Ctrl-click as appropriate for the action's intent.",
-  "recommendations": "Use button for actions and anchor/Link for navigation, preserving labels and focus styles. Only implement custom roles/keyboard handling when a native equivalent cannot express the interaction; verify all input methods.",
-  "exceptions": "The element is not interactive, or a native interactive descendant owns the action and the container merely styles or groups it.",
-  "supportingPublications": [
-    "vercel-agent-skill-web-design-guidelines"
-  ],
+  "detection": "Test the control and surrounding flow using Tab, Shift+Tab, Enter, Space, Escape and relevant arrow keys. Inspect rendered semantics, focus order, activation, dialog focus restoration and expected composite-widget patterns. Confirm the action blocked by keyboard and distinguish it from independent focus-visibility or labeling defects.",
+  "recommendations": "Prefer semantic button and link controls with appropriate names. Where a custom composite widget is necessary, implement its documented keyboard and focus model, including reasonable focus return. Verify equivalent keyboard and pointer outcomes with an assistive-technology test rather than ad hoc handlers alone.",
+  "exceptions": "Decorative content does not require activation; a native interactive descendant may own the action. Composite widgets can use roving tabindex instead of every option receiving a Tab stop. Evaluate behavior against the intended interaction contract.",
+  "supportingPublications": ["vercel-agent-skill-web-design-guidelines", "addy-osmani-agent-skill-accessibility-engineering", "addy-osmani-agent-skill-frontend-ui-engineering"],
   "reporter": null
 } satisfies PublishedSignalSeed;
 

@@ -17,10 +17,10 @@ const candidate = {
     agentEnvironments: [],
     problem: "State is carried only in an expiring conversation or copied vaguely into a summary, without links to specifications, current branches, unresolved questions and authoritative artifacts.",
     consequences: "Agents repeat discovery, contradict prior decisions, or continue from obsolete code state.",
-    detection: "Inspect the handoff and subsequent work; identify decisions or dependencies the next agent cannot reconstruct without guessing.",
+    detection: "Examine durable task records, branch and commit refs, accepted scope, decisions, blockers, test outcomes and next actions. Simulate a fresh-context handoff; compare the new agent's reconstruction with actual git status, files and CI. Flag only material missing, stale or unverified state that could change subsequent work.",
     recommendations: "Record concise goal and remaining decisions with links to durable artifacts; timestamp transient facts and revalidate live state.",
     exceptions: "A short stateless task needs little handoff; do not duplicate a specification already linked and accessible.",
-    supportingPublications: ["matt-pocock-skill-handoff","matt-pocock-skill-chief-of-staff"],
+    supportingPublications: ["matt-pocock-skill-handoff", "matt-pocock-skill-chief-of-staff", "addy-osmani-agent-skill-context-engineering", "addy-osmani-agent-skill-incremental-implementation"],
     reporter: null,
 } satisfies PublishedSignalSeed;
 

@@ -30,11 +30,22 @@
     "critical-widget-state-exists-only-in-client-memory",
     "deployment-binds-loopback-instead-of-platform-interface",
     "installed-cli-depends-on-source-repository-directory",
-    "mcp-tool-metadata-misrepresents-side-effects",
+    "mcp-tool-annotations-conflict-with-side-effects",
     "overbroad-skill-trigger-routes-unrelated-tasks",
     "security-threat-model-omits-runtime-trust-boundary",
     "sensitive-code-has-no-current-knowledgeable-owner",
     "side-effecting-agent-tools-are-not-retry-safe"
   ],
-  "status": "proposed-only-uncommitted-to-db"
+  "status": "proposed-only-uncommitted-to-db",
+  "integrationDeduplication": {
+    "status": "source-candidates-reconciled",
+    "remainingUniqueSourceFiles": 13,
+    "aliases": [
+      {
+        "from": "mcp-tool-metadata-misrepresents-side-effects",
+        "to": "mcp-tool-annotations-conflict-with-side-effects"
+      }
+    ],
+    "liveDbNotQueried": true
+  }
 }

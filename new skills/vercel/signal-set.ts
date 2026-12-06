@@ -8,5 +8,5 @@ export const vercelAgentSkillsDraftSet = {
     sourceRelationship: 'official-company-source' as const,
     sourceRepository: 'vercel-labs/agent-skills',
     sourceCommit: '5a37a6329fbad3666c3207392a6a7c0110e92efb',
-    candidateSlugs,
+    candidateSlugs: [...new Set([...candidateSlugs, 'cli-exposes-credentials-in-arguments-logs-or-fixtures'])],
 } as const;

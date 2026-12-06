@@ -6,5 +6,5 @@ export const anthropicCompanySetMembershipDraft = {
     type: 'ai-providers',
     relationship: 'official-company-source',
     stage: 'candidate-memberships-pending-canonical-deduplication',
-    candidateSlugs: anthropicCandidates.map((candidate) => candidate.slug),
+    candidateSlugs: [...new Set([...anthropicCandidates.map((candidate) => candidate.slug), 'weak-skill-invocation-trigger'])],
 } as const;

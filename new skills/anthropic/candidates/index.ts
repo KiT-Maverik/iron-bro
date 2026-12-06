@@ -1,4 +1,4 @@
-import candidate1 from './agent-skill-description-omits-invocation-context.js';
+
 import candidate2 from './agent-skill-references-required-but-not-discoverable.js';
 import candidate3 from './agent-skill-changed-without-representative-execution-tests.js';
 import candidate4 from './agent-skill-benchmark-lacks-comparable-baseline.js';
@@ -19,7 +19,7 @@ import candidate18 from './technical-document-assumes-undocumented-reader-contex
 
 /** Deliberately unregistered candidate registry for source-level review only. */
 export const anthropicCandidates = [
-    candidate1, // agent-skill-description-omits-invocation-context
+
     candidate2, // agent-skill-references-required-but-not-discoverable
     candidate3, // agent-skill-changed-without-representative-execution-tests
     candidate4, // agent-skill-benchmark-lacks-comparable-baseline

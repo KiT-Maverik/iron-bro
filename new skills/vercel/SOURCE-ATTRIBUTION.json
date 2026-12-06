@@ -47,7 +47,7 @@
       ]
     },
     {
-      "candidateSlug": "deployment-token-exposed-in-command-arguments",
+      "candidateSlug": "cli-exposes-credentials-in-arguments-logs-or-fixtures",
       "publicationSlugs": [
         "vercel-agent-skill-vercel-cli-with-tokens"
       ],
@@ -373,5 +373,16 @@
       ]
     }
   ],
-  "status": "proposed-not-database-verified"
+  "status": "proposed-not-database-verified",
+  "integrationDeduplication": {
+    "status": "source-candidates-reconciled",
+    "remainingUniqueSourceFiles": 39,
+    "aliases": [
+      {
+        "from": "deployment-token-exposed-in-command-arguments",
+        "to": "cli-exposes-credentials-in-arguments-logs-or-fixtures"
+      }
+    ],
+    "liveDbNotQueried": true
+  }
 }

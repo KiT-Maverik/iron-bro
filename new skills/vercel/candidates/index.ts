@@ -4,7 +4,7 @@ import candidate0 from './boolean-prop-combinations-create-ambiguous-ui-modes.js
 import candidate1 from './browser-storage-data-without-schema-boundary.js';
 import candidate2 from './browser-storage-unavailability-crashes-ui.js';
 import candidate3 from './clickable-nonsemantic-element-without-keyboard-operation.js';
-import candidate4 from './deployment-token-exposed-in-command-arguments.js';
+
 import candidate5 from './derived-react-value-replicated-in-effect-state.js';
 import candidate6 from './duplicate-view-transition-name-mounted-simultaneously.js';
 import candidate7 from './edge-route-imports-node-only-or-heavy-dependencies.js';
@@ -47,7 +47,7 @@ export const candidates = [
     candidate1,
     candidate2,
     candidate3,
-    candidate4,
+
     candidate5,
     candidate6,
     candidate7,

@@ -10,7 +10,7 @@
   "attributionNote": "Official Anthropic-owned repository; source affiliation is not a claim of company endorsement or a detected defect. No third-party source copies are redistributed.",
   "candidateMembershipProposals": [
     {
-      "candidateSlug": "agent-skill-description-omits-invocation-context",
+      "candidateSlug": "weak-skill-invocation-trigger",
       "setSlugs": [
         "company-anthropic"
       ]
@@ -120,5 +120,16 @@
   ],
   "newSetProposals": [],
   "legendsSetProposals": [],
-  "status": "proposal-only-after-canonical-dedup"
+  "status": "proposal-only-after-canonical-dedup",
+  "integrationDeduplication": {
+    "status": "source-candidates-reconciled",
+    "remainingUniqueSourceFiles": 17,
+    "aliases": [
+      {
+        "from": "agent-skill-description-omits-invocation-context",
+        "to": "weak-skill-invocation-trigger"
+      }
+    ],
+    "liveDbNotQueried": true
+  }
 }

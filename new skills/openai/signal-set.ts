@@ -15,7 +15,7 @@ export const draftSignalSet = {
     "browser-qa-signoff-skips-visible-state-coverage",
     "critical-widget-state-exists-only-in-client-memory",
     "side-effecting-agent-tools-are-not-retry-safe",
-    "mcp-tool-metadata-misrepresents-side-effects",
+    "mcp-tool-annotations-conflict-with-side-effects",
     "deployment-binds-loopback-instead-of-platform-interface",
     "sensitive-code-has-no-current-knowledgeable-owner",
     "security-threat-model-omits-runtime-trust-boundary",

@@ -7,6 +7,8 @@ const snapshot = '5a37a6329fbad3666c3207392a6a7c0110e92efb';
 const categories = new Set(['AIE','ARC','CDQ','MNT','CRS','SEC','PRF','RLB','TST','ALY','UXP','OBS','EFC']);
 const areas = new Set(['frontend','backend','api','database','data-pipelines','tests','ci-cd','infrastructure','mobile','tooling','repository','documentation','dependencies','agent-workflows','mcp','prompts','agent-context','agent-skills','rag','agent-personas','model-integration','cross-cutting','types']);
 const facets = ['architectureStyles','languages','frameworks','runtimes','ecosystems','tools','agentEnvironments'];
+// Resolved via Addy Osmani's source-local publications.ts after cross-source dedup.
+const externalPublicationSlugs = new Set(['addy-osmani-agent-skill-accessibility-engineering', 'addy-osmani-agent-skill-frontend-ui-engineering']);
 const requiredText = ['slug','name','summary','problem','consequences','detection','recommendations','exceptions'];
 const errors = [];
 
@@ -58,7 +60,7 @@ for (const file of entries) {
   check(Array.isArray(signal.supportingPublications) && signal.supportingPublications.length > 0,
     'missing publications: ' + slug);
   for (const pub of signal.supportingPublications ?? [])
-    check(publicationSlugs.has(pub), 'unresolved publication ' + pub + ' in ' + slug);
+    check(publicationSlugs.has(pub) || externalPublicationSlugs.has(pub), 'unresolved publication ' + pub + ' in ' + slug);
   check(provenance.repository === 'vercel-labs/agent-skills' && provenance.commit === snapshot &&
     provenance.status === 'awaiting-editorial-review', 'wrong provenance: ' + slug);
   check(Array.isArray(provenance.sourcePaths) && provenance.sourcePaths.length > 0 &&
@@ -66,7 +68,7 @@ for (const file of entries) {
     'bad evidence paths: ' + slug);
   for (const key of ['id','index','reporterUserId','createdAt','updatedAt']) check(!(key in signal), 'DB field ' + key + ' in ' + slug);
 }
-check(slugs.size === 40, 'expected 40 candidates, found ' + slugs.size);
+check(slugs.size === 39, 'expected 39 candidates, found ' + slugs.size);
 check(publicationSlugs.size === 7, 'expected 7 source publications, found ' + publicationSlugs.size);
 const index = readFileSync(join(root, 'candidates/index.ts'), 'utf8');
 for (const slug of slugs) check(index.includes("'./" + slug + ".js'"), 'missing index import: ' + slug);

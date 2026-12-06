@@ -7,7 +7,7 @@ import signal5 from './browser-agent-acts-on-stale-element-snapshot.js';
 import signal6 from './browser-qa-signoff-skips-visible-state-coverage.js';
 import signal7 from './critical-widget-state-exists-only-in-client-memory.js';
 import signal8 from './side-effecting-agent-tools-are-not-retry-safe.js';
-import signal9 from './mcp-tool-metadata-misrepresents-side-effects.js';
+
 import signal10 from './deployment-binds-loopback-instead-of-platform-interface.js';
 import signal11 from './sensitive-code-has-no-current-knowledgeable-owner.js';
 import signal12 from './security-threat-model-omits-runtime-trust-boundary.js';
@@ -24,7 +24,7 @@ export const openaiSkillCandidates = [
   signal6,
   signal7,
   signal8,
-  signal9,
+
   signal10,
   signal11,
   signal12,
