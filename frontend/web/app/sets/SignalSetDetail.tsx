@@ -57,7 +57,7 @@ export function SignalSetDetail({
                 className={styles.header}
                 breadcrumbs={[
                     { text: 'Iron Bro', href: '/' },
-                    { text: 'Signal Sets' },
+                    { text: 'Signal Sets', href: '/sets' },
                 ]}
                 title={set.name}
                 description={description}
