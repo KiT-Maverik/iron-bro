@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 /** Candidate only; not registered for import. */
 const candidate = {
   slug: "asynchronous-content-inserts-cause-layout-jumps",
-  name: "Asynchronous Media Inserts Cause Layout Instability",
+  name: "Unreserved Asynchronous Content Causes Layout Shifts",
   summary: "Images, embeds or later-loaded UI blocks are inserted without reserving space, moving content and controls as the page loads.",
   source: 'ai',
   category: "PRF",

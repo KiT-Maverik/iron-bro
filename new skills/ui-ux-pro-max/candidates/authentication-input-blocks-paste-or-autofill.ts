@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 /** Candidate only; not registered for import. */
 const candidate = {
   slug: "authentication-input-blocks-paste-or-autofill",
-  name: "Authentication Fields Reject Paste or Password Managers",
+  name: "Authentication Fields Block Paste and Autofill",
   summary: "A sign-in or verification flow prevents credential paste, platform autofill or password-manager input without a compelling security need.",
   source: 'ai',
   category: "ALY",

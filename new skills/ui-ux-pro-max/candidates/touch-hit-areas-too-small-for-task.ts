@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 /** Candidate only; not registered for import. */
 const candidate = {
   slug: "touch-hit-areas-too-small-for-task",
-  name: "Critical Touch Controls Have Insufficient Hit Areas",
+  name: "Touch Controls Have Insufficient Hit Areas",
   summary: "Frequently used touch controls require unusually precise targeting because their effective hit regions are too small or collide with neighboring controls.",
   source: 'ai',
   category: "ALY",
