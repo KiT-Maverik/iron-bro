@@ -184,7 +184,7 @@ test('Charity page offers a genuinely free, bounded MVP with explicit benchmark 
     assert.match(charityPageContent.boundaries.items[1].description, /hosting/);
     assert.match(charityPageContent.boundaries.items[2].description, /not a commitment/);
     assert.match(charityPageContent.consent.description, /before starting/);
-    assert.equal(charityPageContent.contact.label, 'Contact me on LinkedIn');
+    assert.equal(charityPageContent.contact.label, 'Contact meatbag on LinkedIn');
     assert.equal(charityPageContent.contact.href, aboutContent.contact.action.href);
 });
 
