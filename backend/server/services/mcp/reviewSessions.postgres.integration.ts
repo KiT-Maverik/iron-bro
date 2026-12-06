@@ -6,6 +6,8 @@ import {
 } from '@iron-bro/contracts/testing/legacy';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import express from 'express';
+import supertest from 'supertest';
 import { after, before, test } from 'node:test';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { AddSignal_Validation_Schema } from '@iron-bro/contracts/mcp';
@@ -46,6 +48,7 @@ import { getPrivateSets, savePrivateSet } from './privateSet.service.js';
 import { updateReviewSharing, getReviewDetails } from '../webReview.service.js';
 import { rebuildSignalScores } from './signalScoring.service.js';
 import { McpHttpError } from './mcp.errors.js';
+import { reviewCiResultsRouter } from '../../routes/visitor/reviews/ciResults.js';
 
 /** Legacy behavior assertions intentionally complete the server's two-intent
  * protocol; the dedicated lifecycle tests assert the initial warning explicitly. */
@@ -1007,12 +1010,27 @@ test('existing CI tokens and new High Ground token issuance survive historical s
     const ci = await issueReviewCiToken({ reviewSessionId: issued.reviewSessionId! }, paidUser);
     const result = await getAuthenticatedCiResults(ci.token, issued.reviewSessionId!);
     assert.equal(result.state, 'incomplete');
+    const ciApp = express().use(reviewCiResultsRouter);
+    const fetchResults = (token: string, id = issued.reviewSessionId!) =>
+        supertest(ciApp).get(`/api/reviews/${id}/results`).set('Authorization', `Bearer ${token}`);
+    const authorized = await fetchResults(ci.token);
+    assert.equal(authorized.status, 200, JSON.stringify(authorized.body));
+    assert.equal(authorized.body.state, 'incomplete');
+    assert.equal(authorized.headers['cache-control'], 'private, no-store, max-age=0');
+    const missing = await supertest(ciApp).get(`/api/reviews/${issued.reviewSessionId!}/results`);
+    assert.equal(missing.status, 401);
+    assert.equal(missing.body.code, 'UNAUTHORIZED');
+    assert.equal(JSON.stringify(missing.body).includes('Premium'), false);
     const revoked = await issueReviewCiToken({ reviewSessionId: issued.reviewSessionId! }, paidUser);
     await revokeReviewCiToken({ tokenId: revoked.tokenId }, paidUser);
     await assert.rejects(
         getAuthenticatedCiResults(revoked.token, issued.reviewSessionId!),
         unavailable('UNAUTHORIZED'),
     );
+    const revokedRoute = await fetchResults(revoked.token);
+    assert.equal(revokedRoute.status, 401);
+    assert.equal(revokedRoute.body.code, 'UNAUTHORIZED');
+    assert.equal(JSON.stringify(revokedRoute.body).includes('Premium'), false);
     const expired = await issueReviewCiToken({ reviewSessionId: issued.reviewSessionId! }, paidUser);
     await db
         .update(ReviewCiTokens_Table)
@@ -1022,13 +1040,24 @@ test('existing CI tokens and new High Ground token issuance survive historical s
         getAuthenticatedCiResults(expired.token, issued.reviewSessionId!),
         unavailable('UNAUTHORIZED'),
     );
+    const expiredRoute = await fetchResults(expired.token);
+    assert.equal(expiredRoute.status, 401);
+    assert.equal(expiredRoute.body.code, 'UNAUTHORIZED');
+    assert.equal(JSON.stringify(expiredRoute.body).includes('Premium'), false);
     await assert.rejects(getAuthenticatedCiResults(ci.token, randomUUID()), unavailable('UNAUTHORIZED'));
+    const foreignRoute = await fetchResults(ci.token, randomUUID());
+    assert.equal(foreignRoute.status, 401);
+    assert.equal(foreignRoute.body.code, 'UNAUTHORIZED');
+    assert.equal(JSON.stringify(foreignRoute.body).includes('Premium'), false);
     await assert.rejects(revokeReviewCiToken({ tokenId: ci.tokenId }, stranger), unavailable('TOKEN_NOT_FOUND'));
     await db
         .update(Subscriptions_Table)
         .set({ currentPeriodEnd: new Date(Date.now() - 60_000) })
         .where(eq(Subscriptions_Table.userId, paidUser));
     assert.equal((await getAuthenticatedCiResults(ci.token, issued.reviewSessionId!)).state, 'incomplete');
+    const afterBillingRoute = await fetchResults(ci.token);
+    assert.equal(afterBillingRoute.status, 200, JSON.stringify(afterBillingRoute.body));
+    assert.equal(afterBillingRoute.body.state, 'incomplete');
     const afterBillingExpiry = await issueReviewCiToken({ reviewSessionId: issued.reviewSessionId! }, paidUser);
     assert.equal(
         (await getAuthenticatedCiResults(afterBillingExpiry.token, issued.reviewSessionId!)).state,
