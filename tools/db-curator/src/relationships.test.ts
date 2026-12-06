@@ -70,7 +70,8 @@ test('schema permits only two typed entity-table pairs and three operations', ()
         { from: { table: 'signals', entityId: 'not-a-uuid' }, to: set, operation: 'add' },
         { from, to: { table: 'signal_sets', entityId: SET_ID, slug: 'set' }, operation: 'add' },
         [{ from, to: set, operation: 'add' }],
-    ]) assert.equal(RelationshipChange_Schema.safeParse(invalid).success, false);
+    ])
+        assert.equal(RelationshipChange_Schema.safeParse(invalid).success, false);
 });
 
 test('one JSON config is one unit of change; symlinks and folders are rejected', async () => {
@@ -80,9 +81,7 @@ test('one JSON config is one unit of change; symlinks and folders are rejected',
         const loaded = await readRelationshipFiles(root);
         assert.equal(loaded.length, 1);
         assert.equal(loaded[0].change.operation, 'add');
-        await writeFile(join(root, '002-invalid.json'), JSON.stringify([
-            { from, to: set, operation: 'add' },
-        ]));
+        await writeFile(join(root, '002-invalid.json'), JSON.stringify([{ from, to: set, operation: 'add' }]));
         await assert.rejects(readRelationshipFiles(root), /002-invalid/);
         await rm(join(root, '002-invalid.json'));
         await symlink(join(root, '001-add.json'), join(root, '002-link.json'));
@@ -97,9 +96,7 @@ test('one JSON config is one unit of change; symlinks and folders are rejected',
 
 test('preview resolves UUIDs and never performs writes', async () => {
     const { client, queries } = fakeDb(ids);
-    const plan = await planRelationships(client, [
-        config('add.json', { from, to: set, operation: 'add' }),
-    ]);
+    const plan = await planRelationships(client, [config('add.json', { from, to: set, operation: 'add' })]);
     assert.equal(plan.preview.changes.length, 1);
     assert.equal(plan.preview.changes[0].table, 'signal_set_members');
     assert.equal(plan.preview.changes[0].from.entityId, SIGNAL_ID);
@@ -122,10 +119,7 @@ test('preview rejects nonexistent entities, repeats, and mismatched relationship
     const change = config('a.json', { from, to: set, operation: 'add' });
     await assert.rejects(planRelationships(fakeDb(new Set()).client, [change]), /Entity does not exist/);
     const remove = config('b.json', { from, to: set, operation: 'remove' });
-    await assert.rejects(
-        planRelationships(fakeDb(ids).client, [change, remove]),
-        /duplicated relationship change/,
-    );
+    await assert.rejects(planRelationships(fakeDb(ids).client, [change, remove]), /duplicated relationship change/);
 });
 
 test('planId reflects operation and sorted queue file names', async () => {

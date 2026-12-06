@@ -161,6 +161,7 @@ without blindly replaying the operation.
 
 The PostgreSQL curator role is granted `DELETE` **only** on those two junction
 tables. Primary entity rows are not deletable by this tool.
+
 ## Local catalog indexes (agent discovery and deduplication)
 
 Use **one** read-only MCP tool, `generate_indexes`, with a table selector.

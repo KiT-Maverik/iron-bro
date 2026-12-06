@@ -1,12 +1,6 @@
 {
     "table": "publications",
-    "fields": [
-        "slug",
-        "title",
-        "type",
-        "year",
-        "authors"
-    ],
+    "fields": ["slug", "title", "type", "year", "authors"],
     "orderBy": "title",
     "order": "asc",
     "maxRows": null,

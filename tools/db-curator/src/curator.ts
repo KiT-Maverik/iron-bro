@@ -107,12 +107,16 @@ export async function assertRestrictedRole(client: QueryClient): Promise<void> {
     );
     if (
         permissions.rows.length !== TABLES.length ||
-        permissions.rows.some((row) =>
-            row.can_truncate || row.can_own ||
-            (RELATIONSHIP_TABLES.has(row.name) ? !row.can_delete : row.can_delete)
+        permissions.rows.some(
+            (row) =>
+                row.can_truncate ||
+                row.can_own ||
+                (RELATIONSHIP_TABLES.has(row.name) ? !row.can_delete : row.can_delete),
         )
     )
-        throw new Error('DB Curator requires DELETE only on the two allowlisted junction tables, no ownership or TRUNCATE');
+        throw new Error(
+            'DB Curator requires DELETE only on the two allowlisted junction tables, no ownership or TRUNCATE',
+        );
     const counters = await client.query<{ can_insert: boolean; can_update: boolean }>(`
         SELECT
             has_table_privilege(current_user, 'public.signal_category_counters', 'INSERT') AS can_insert,

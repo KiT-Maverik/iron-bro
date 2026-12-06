@@ -39,15 +39,20 @@ const tools = [
     },
     {
         name: 'generate_indexes',
-        description: 'Generate compact read-only JSONL indexes on disk using per-table typed JSON configs. No row payload in MCP response.',
+        description:
+            'Generate compact read-only JSONL indexes on disk using per-table typed JSON configs. No row payload in MCP response.',
         inputSchema: {
             type: 'object',
             properties: {
                 tables: {
                     oneOf: [
                         { type: 'string', const: 'all' },
-                        { type: 'array', minItems: 1, uniqueItems: true,
-                            items: { type: 'string', enum: [...INDEX_TABLES] } },
+                        {
+                            type: 'array',
+                            minItems: 1,
+                            uniqueItems: true,
+                            items: { type: 'string', enum: [...INDEX_TABLES] },
+                        },
                     ],
                 },
             },

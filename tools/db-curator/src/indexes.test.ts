@@ -4,13 +4,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { PoolClient } from 'pg';
-import {
-    compactValue,
-    fieldsToExport,
-    INDEX_TABLES,
-    parseIndexConfig,
-    selectedIndexTables,
-} from './indexes.schema.js';
+import { compactValue, fieldsToExport, INDEX_TABLES, parseIndexConfig, selectedIndexTables } from './indexes.schema.js';
 import { generateIndex, readIndexConfig } from './indexes.js';
 
 const config = {
@@ -43,7 +37,8 @@ test('schema allows only table-specific fields; ID is mandatory and automatic', 
         { ...config, table: 'books' },
         { ...config, maxRows: 0 },
         { ...config, maxTextChars: 4 },
-    ]) assert.throws(() => parseIndexConfig('signals', bad));
+    ])
+        assert.throws(() => parseIndexConfig('signals', bad));
     assert.equal(compactValue('1234567890', 5, 10), '12345');
     assert.deepEqual(compactValue(['aa', 'bb', 'cc'], 16, 2), ['aa', 'bb']);
 });
@@ -86,7 +81,10 @@ test('read-only index generation writes compact JSONL plus manifest and no priva
         assert.equal(summary.rows, 2);
         assert.equal(summary.totalRows, 2);
         assert.equal(summary.truncated, false);
-        const lines = (await readFile(join(dir, 'signals.jsonl'), 'utf8')).trim().split('\n').map((line) => JSON.parse(line));
+        const lines = (await readFile(join(dir, 'signals.jsonl'), 'utf8'))
+            .trim()
+            .split('\n')
+            .map((line) => JSON.parse(line));
         assert.deepEqual(Object.keys(lines[0]), ['id', 'slug', 'name', 'summary']);
         assert.equal(lines[0].summary, 'This is a long s');
         assert.equal(lines[0].id, 'uuid-one');
@@ -106,15 +104,19 @@ test('maxRows limits output while manifest records real database row count', asy
     const client = {
         query: async (sql: string) => {
             if (sql.startsWith('SELECT count(*)')) return { rows: [{ total: '9' }] };
-            if (sql.startsWith('SELECT ')) return {
-                rows: [{ id: 'id-one', slug: 'slug', name: 'Name', summary: 'Summary' }],
-            };
+            if (sql.startsWith('SELECT '))
+                return {
+                    rows: [{ id: 'id-one', slug: 'slug', name: 'Name', summary: 'Summary' }],
+                };
             return { rows: [] };
         },
     } as unknown as PoolClient;
     try {
         const result = await generateIndex(
-            client, 'signals', parseIndexConfig('signals', { ...config, maxRows: 1 }), dir,
+            client,
+            'signals',
+            parseIndexConfig('signals', { ...config, maxRows: 1 }),
+            dir,
         );
         assert.equal(result.rows, 1);
         assert.equal(result.totalRows, 9);
@@ -131,7 +133,10 @@ test('unsafe output folder symlink is rejected', async () => {
         const { symlink } = await import('node:fs/promises');
         await symlink(join(root, 'real'), join(root, 'linked'));
         const client = { query: async () => ({ rows: [] }) } as unknown as PoolClient;
-        await assert.rejects(generateIndex(client, 'signals', parseIndexConfig('signals', config), join(root, 'linked')), /Unsafe directory/);
+        await assert.rejects(
+            generateIndex(client, 'signals', parseIndexConfig('signals', config), join(root, 'linked')),
+            /Unsafe directory/,
+        );
     } finally {
         await rm(root, { recursive: true, force: true });
     }

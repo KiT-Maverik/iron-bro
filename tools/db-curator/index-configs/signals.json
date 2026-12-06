@@ -1,13 +1,6 @@
 {
     "table": "signals",
-    "fields": [
-        "slug",
-        "name",
-        "category",
-        "index",
-        "areas",
-        "summary"
-    ],
+    "fields": ["slug", "name", "category", "index", "areas", "summary"],
     "orderBy": "name",
     "order": "asc",
     "maxRows": null,

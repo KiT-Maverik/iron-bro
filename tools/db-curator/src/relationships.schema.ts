@@ -10,32 +10,42 @@ import { z } from 'zod';
 export const RelationshipOperation_Schema = z.enum(['add', 'delete', 'remove']);
 export type RelationshipOperation = z.infer<typeof RelationshipOperation_Schema>;
 
-export const FromEntity_Schema = z.object({
-    table: z.literal('signals'),
-    entityId: z.uuid(),
-}).strict();
+export const FromEntity_Schema = z
+    .object({
+        table: z.literal('signals'),
+        entityId: z.uuid(),
+    })
+    .strict();
 
-export const ToSignalSet_Schema = z.object({
-    table: z.literal('signal_sets'),
-    entityId: z.uuid(),
-}).strict();
+export const ToSignalSet_Schema = z
+    .object({
+        table: z.literal('signal_sets'),
+        entityId: z.uuid(),
+    })
+    .strict();
 
-export const ToPublication_Schema = z.object({
-    table: z.literal('publications'),
-    entityId: z.uuid(),
-}).strict();
+export const ToPublication_Schema = z
+    .object({
+        table: z.literal('publications'),
+        entityId: z.uuid(),
+    })
+    .strict();
 
 export const RelationshipChange_Schema = z.union([
-    z.object({
-        from: FromEntity_Schema,
-        to: ToSignalSet_Schema,
-        operation: RelationshipOperation_Schema,
-    }).strict(),
-    z.object({
-        from: FromEntity_Schema,
-        to: ToPublication_Schema,
-        operation: RelationshipOperation_Schema,
-    }).strict(),
+    z
+        .object({
+            from: FromEntity_Schema,
+            to: ToSignalSet_Schema,
+            operation: RelationshipOperation_Schema,
+        })
+        .strict(),
+    z
+        .object({
+            from: FromEntity_Schema,
+            to: ToPublication_Schema,
+            operation: RelationshipOperation_Schema,
+        })
+        .strict(),
 ]);
 
 export type RelationshipChange = z.infer<typeof RelationshipChange_Schema>;

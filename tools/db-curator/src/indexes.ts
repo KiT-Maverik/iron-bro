@@ -24,8 +24,7 @@ type QueryClient = Pick<PoolClient, 'query'>;
 
 async function requireRealDirectory(path: string): Promise<void> {
     const stat = await lstat(path);
-    if (!stat.isDirectory() || stat.isSymbolicLink())
-        throw new Error('Unsafe directory: ' + path);
+    if (!stat.isDirectory() || stat.isSymbolicLink()) throw new Error('Unsafe directory: ' + path);
 }
 
 export async function readIndexConfig<T extends IndexTable>(table: T, configDir = CONFIG_DIR): Promise<IndexConfig<T>> {
@@ -70,8 +69,15 @@ export async function generateIndex<T extends IndexTable>(
     const columnSql = fields.map((field) => '"' + registry[field] + '" AS "' + field + '"').join(', ');
     const sortColumn = registry[config.orderBy];
     const sql =
-        'SELECT ' + columnSql + ' FROM "' + table + '" ORDER BY "' + sortColumn + '" ' +
-        config.order.toUpperCase() + ' NULLS LAST' +
+        'SELECT ' +
+        columnSql +
+        ' FROM "' +
+        table +
+        '" ORDER BY "' +
+        sortColumn +
+        '" ' +
+        config.order.toUpperCase() +
+        ' NULLS LAST' +
         (config.orderBy !== 'id' ? ', "id" ASC' : '') +
         ' LIMIT $1 OFFSET $2';
     const tmp = join(outputDir, '.' + table + '.' + process.pid + '.tmp');
@@ -98,15 +104,19 @@ export async function generateIndex<T extends IndexTable>(
                     const page = await client.query<Record<string, unknown>>(sql, [limit, offset]);
                     if (page.rows.length !== limit)
                         throw new Error('Index export row count changed unexpectedly: ' + table);
-                    const lines = page.rows.map((row) => {
-                        const normalized: Record<string, unknown> = {};
-                        for (const field of fields) {
-                            normalized[field] = field === 'id'
-                                ? row.id
-                                : compactValue(row[field], config.maxTextChars, config.maxArrayItems);
-                        }
-                        return JSON.stringify(normalized);
-                    }).join('\n') + '\n';
+                    const lines =
+                        page.rows
+                            .map((row) => {
+                                const normalized: Record<string, unknown> = {};
+                                for (const field of fields) {
+                                    normalized[field] =
+                                        field === 'id'
+                                            ? row.id
+                                            : compactValue(row[field], config.maxTextChars, config.maxArrayItems);
+                                }
+                                return JSON.stringify(normalized);
+                            })
+                            .join('\n') + '\n';
                     await handle.writeFile(lines);
                     checksum.update(lines);
                     exported += page.rows.length;
@@ -152,7 +162,11 @@ export async function generateIndex<T extends IndexTable>(
     } finally {
         // Never leave partial generation files, even if the database or fs fails.
         if (!committed) {
-            try { await client.query('ROLLBACK'); } catch { /* best-effort rollback */ }
+            try {
+                await client.query('ROLLBACK');
+            } catch {
+                /* best-effort rollback */
+            }
         }
         await rm(tmp, { force: true });
         await rm(metadataTemp, { force: true });
@@ -170,8 +184,7 @@ export async function generateIndexes(input: unknown) {
     const { pool, client } = await connect();
     try {
         const results: IndexExportSummary[] = [];
-        for (let i = 0; i < tables.length; i++)
-            results.push(await generateIndex(client, tables[i], configs[i]));
+        for (let i = 0; i < tables.length; i++) results.push(await generateIndex(client, tables[i], configs[i]));
         return { generated: results, availableTables: [...INDEX_TABLES] };
     } finally {
         client.release();

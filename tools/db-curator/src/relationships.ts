@@ -49,10 +49,7 @@ async function assertEntityExists(
     entityId: string,
 ): Promise<void> {
     // The table name comes only from a Zod-validated enum, never arbitrary input.
-    const result = await client.query(
-        'SELECT id FROM "' + table + '" WHERE id = $1',
-        [entityId],
-    );
+    const result = await client.query('SELECT id FROM "' + table + '" WHERE id = $1', [entityId]);
     if (result.rows.length !== 1) throw new Error('Entity does not exist: ' + table + '/' + entityId);
 }
 
@@ -63,8 +60,8 @@ async function linkExists(
     toId: string,
 ): Promise<boolean> {
     const mapping = RELATIONSHIP_TABLE_MAP[table];
-    const sql = 'SELECT 1 FROM "' + table + '" WHERE "' + mapping.fromColumn +
-        '" = $1 AND "' + mapping.toColumn + '" = $2';
+    const sql =
+        'SELECT 1 FROM "' + table + '" WHERE "' + mapping.fromColumn + '" = $1 AND "' + mapping.toColumn + '" = $2';
     const result = await client.query(sql, [fromId, toId]);
     return result.rows.length !== 0;
 }
@@ -91,10 +88,8 @@ export async function planRelationships(
         await assertEntityExists(client, from.table, from.entityId);
         await assertEntityExists(client, to.table, to.entityId);
         const present = await linkExists(client, table, from.entityId, to.entityId);
-        if (operation === 'add' && present)
-            throw new Error(file.name + ': relationship already exists');
-        if (isRemoval(operation) && !present)
-            throw new Error(file.name + ': relationship does not exist');
+        if (operation === 'add' && present) throw new Error(file.name + ': relationship already exists');
+        if (isRemoval(operation) && !present) throw new Error(file.name + ': relationship does not exist');
 
         items.push({
             file,
@@ -105,14 +100,18 @@ export async function planRelationships(
         });
     }
 
-    const planId = digest(JSON.stringify(items.map((item) => ({
-        file: item.file.name,
-        checksum: item.file.sha256,
-        table: item.table,
-        operation: item.operation,
-        fromId: item.fromId,
-        toId: item.toId,
-    }))));
+    const planId = digest(
+        JSON.stringify(
+            items.map((item) => ({
+                file: item.file.name,
+                checksum: item.file.sha256,
+                table: item.table,
+                operation: item.operation,
+                fromId: item.fromId,
+                toId: item.toId,
+            })),
+        ),
+    );
     return {
         planId,
         items,
@@ -134,13 +133,26 @@ async function executePlan(client: QueryClient, plan: RelationshipPlan): Promise
     for (const item of plan.items) {
         const { fromColumn, toColumn } = RELATIONSHIP_TABLE_MAP[item.table];
         const sql = isRemoval(item.operation)
-            ? 'DELETE FROM "' + item.table + '" WHERE "' + fromColumn +
-              '" = $1 AND "' + toColumn + '" = $2 RETURNING "' + fromColumn + '"'
-            : 'INSERT INTO "' + item.table + '" ("' + fromColumn + '", "' + toColumn +
-              '") VALUES ($1, $2) RETURNING "' + fromColumn + '"';
+            ? 'DELETE FROM "' +
+              item.table +
+              '" WHERE "' +
+              fromColumn +
+              '" = $1 AND "' +
+              toColumn +
+              '" = $2 RETURNING "' +
+              fromColumn +
+              '"'
+            : 'INSERT INTO "' +
+              item.table +
+              '" ("' +
+              fromColumn +
+              '", "' +
+              toColumn +
+              '") VALUES ($1, $2) RETURNING "' +
+              fromColumn +
+              '"';
         const result = await client.query(sql, [item.fromId, item.toId]);
-        if (result.rowCount !== 1)
-            throw new Error(item.file.name + ': expected exactly one affected relation row');
+        if (result.rowCount !== 1) throw new Error(item.file.name + ': expected exactly one affected relation row');
     }
 }
 
@@ -202,19 +214,26 @@ export async function applyRelationshipChanges(input: unknown) {
         await mkdir(directory, { recursive: true });
         await writeFile(
             join(directory, planId + '.json'),
-            JSON.stringify({
-                planId,
-                committedAt: new Date().toISOString(),
-                changes: plan.preview.changes,
-                fingerprints: files.map(({ name, sha256 }) => ({ name, sha256 })),
-            }, null, 2) + '\n',
+            JSON.stringify(
+                {
+                    planId,
+                    committedAt: new Date().toISOString(),
+                    changes: plan.preview.changes,
+                    fingerprints: files.map(({ name, sha256 }) => ({ name, sha256 })),
+                },
+                null,
+                2,
+            ) + '\n',
             { flag: 'wx' },
         );
         for (const file of files) {
             try {
                 const stat = await lstat(file.path);
-                if (!stat.isFile() || stat.isSymbolicLink() ||
-                    digest(await readFile(file.path, 'utf8')) !== file.sha256)
+                if (
+                    !stat.isFile() ||
+                    stat.isSymbolicLink() ||
+                    digest(await readFile(file.path, 'utf8')) !== file.sha256
+                )
                     throw new Error('Config changed after commit');
                 await unlink(file.path);
             } catch (error) {

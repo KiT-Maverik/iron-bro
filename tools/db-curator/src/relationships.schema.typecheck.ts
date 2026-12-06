@@ -23,7 +23,11 @@ const missingId: RelationshipChange = { from: { table: 'signals' }, to, operatio
 void missingId;
 
 // @ts-expect-error invalid entity table pair
-const wrongTable: RelationshipChange = { from: { table: 'publications', entityId: from.entityId }, to, operation: 'add' };
+const wrongTable: RelationshipChange = {
+    from: { table: 'publications', entityId: from.entityId },
+    to,
+    operation: 'add',
+};
 void wrongTable;
 
 // @ts-expect-error top-level table field is not part of the contract, and operation is required

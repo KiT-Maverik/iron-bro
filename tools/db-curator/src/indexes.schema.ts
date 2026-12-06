@@ -71,19 +71,23 @@ export type IndexConfig<T extends IndexTable = IndexTable> = {
     maxArrayItems: number;
 };
 
-const configSchema = z.object({
-    table: z.enum(INDEX_TABLES),
-    fields: z.array(z.string().min(1)).min(1).max(20),
-    orderBy: z.string().min(1),
-    order: z.enum(['asc', 'desc']),
-    maxRows: z.number().int().min(1).max(1_000_000).nullable(),
-    maxTextChars: z.number().int().min(16).max(4000),
-    maxArrayItems: z.number().int().min(1).max(100),
-}).strict();
+const configSchema = z
+    .object({
+        table: z.enum(INDEX_TABLES),
+        fields: z.array(z.string().min(1)).min(1).max(20),
+        orderBy: z.string().min(1),
+        order: z.enum(['asc', 'desc']),
+        maxRows: z.number().int().min(1).max(1_000_000).nullable(),
+        maxTextChars: z.number().int().min(16).max(4000),
+        maxArrayItems: z.number().int().min(1).max(100),
+    })
+    .strict();
 
-export const indexSelectionSchema = z.object({
-    tables: z.union([z.literal('all'), z.array(z.enum(INDEX_TABLES)).min(1).max(INDEX_TABLES.length)]),
-}).strict();
+export const indexSelectionSchema = z
+    .object({
+        tables: z.union([z.literal('all'), z.array(z.enum(INDEX_TABLES)).min(1).max(INDEX_TABLES.length)]),
+    })
+    .strict();
 
 export function selectedIndexTables(input: unknown): IndexTable[] {
     const { tables } = indexSelectionSchema.parse(input);
@@ -93,8 +97,7 @@ export function selectedIndexTables(input: unknown): IndexTable[] {
 /** Validate that all identifiers map to known columns for exactly this table. */
 export function parseIndexConfig<T extends IndexTable>(table: T, raw: unknown): IndexConfig<T> {
     const parsed = configSchema.parse(raw);
-    if (parsed.table !== table)
-        throw new Error(table + ': config.table must match the configuration filename');
+    if (parsed.table !== table) throw new Error(table + ': config.table must match the configuration filename');
     const columns = INDEX_COLUMNS[table] as Record<string, string>;
     if (parsed.fields.includes('id'))
         throw new Error(table + ': id is mandatory and automatically included; omit it from fields');

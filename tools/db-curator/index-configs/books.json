@@ -1,11 +1,6 @@
 {
     "table": "books",
-    "fields": [
-        "slug",
-        "title",
-        "authors",
-        "publicationYear"
-    ],
+    "fields": ["slug", "title", "authors", "publicationYear"],
     "orderBy": "title",
     "order": "asc",
     "maxRows": null,

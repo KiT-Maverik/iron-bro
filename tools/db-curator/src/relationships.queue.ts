@@ -49,8 +49,7 @@ export async function readRelationshipFiles(root = RELATIONSHIPS_ROOT): Promise<
 export async function assertRelationshipFilesUnchanged(files: readonly RelationshipFile[]): Promise<void> {
     for (const file of files) {
         const stat = await lstat(file.path);
-        if (!stat.isFile() || stat.isSymbolicLink() ||
-            digest(await readFile(file.path, 'utf8')) !== file.sha256)
+        if (!stat.isFile() || stat.isSymbolicLink() || digest(await readFile(file.path, 'utf8')) !== file.sha256)
             throw new Error('Relationship config changed: ' + file.name);
     }
 }
