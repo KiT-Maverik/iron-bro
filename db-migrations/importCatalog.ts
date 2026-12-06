@@ -67,7 +67,8 @@ export function normalizeTrustedSignalSeed(raw: unknown): unknown {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
     const fields = raw as Record<string, unknown>;
     if (!Object.hasOwn(fields, 'remediation')) return raw;
-    if (Object.hasOwn(fields, 'recommendations')) throw new Error('Ambiguous signal seed: both recommendations and remediation');
+    if (Object.hasOwn(fields, 'recommendations'))
+        throw new Error('Ambiguous signal seed: both recommendations and remediation');
     const { remediation, ...rest } = fields;
     return { ...rest, recommendations: remediation };
 }

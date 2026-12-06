@@ -21,7 +21,8 @@ export const signalsPageContent = {
     detail: {
         seo: {
             title: 'Signal details — Iron Bro',
-            description: "Review a signal's rationale, detection guidance, contextual recommendations and valid exceptions.",
+            description:
+                "Review a signal's rationale, detection guidance, contextual recommendations and valid exceptions.",
         },
         catalog: 'Signal Catalog',
         sourceLabels: { human: 'Human', ai: 'AI' },

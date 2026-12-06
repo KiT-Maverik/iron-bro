@@ -334,7 +334,10 @@ test(
             await db.query(
                 readFileSync(new URL('../../scripts/migrateSignalRecommendations.sql', import.meta.url), 'utf8'),
             );
-            for (const [table, id] of [['signals', ids[0]], ['signal_proposals', ids[1]]] as const) {
+            for (const [table, id] of [
+                ['signals', ids[0]],
+                ['signal_proposals', ids[1]],
+            ] as const) {
                 const columns = await db.query<{ column_name: string; is_nullable: string }>(
                     'SELECT column_name, is_nullable FROM information_schema.columns ' +
                         'WHERE table_schema=$1 AND table_name=$2 AND column_name IN ($3,$4)',
@@ -346,10 +349,7 @@ test(
                     [id],
                 );
                 assert.equal(previous.rows[0]!.recommendations, original);
-                await db.query('UPDATE ' + table + ' SET recommendations=$1 WHERE id=$2', [
-                    original + ' updated',
-                    id,
-                ]);
+                await db.query('UPDATE ' + table + ' SET recommendations=$1 WHERE id=$2', [original + ' updated', id]);
                 const updated = await db.query<{ recommendations: string }>(
                     'SELECT recommendations FROM ' + table + ' WHERE id=$1',
                     [id],

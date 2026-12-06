@@ -23,11 +23,14 @@ test('memberships allow zero, one or many without duplicate links', () => {
     assert.throws(() => validateSetMemberships(['non-existent-set']), /Unknown/);
 });
 
-
 test('legacy trusted seed key is converted without changing any signal content', () => {
     const old = { slug: 'example', remediation: 'Existing verbatim recommendation text', problem: 'Original problem' };
     const converted = normalizeTrustedSignalSeed(old);
-    assert.deepEqual(converted, { slug: 'example', recommendations: 'Existing verbatim recommendation text', problem: 'Original problem' });
+    assert.deepEqual(converted, {
+        slug: 'example',
+        recommendations: 'Existing verbatim recommendation text',
+        problem: 'Original problem',
+    });
     assert.equal(Object.hasOwn(old, 'remediation'), true, 'input catalog remains unchanged');
     assert.deepEqual(normalizeTrustedSignalSeed(converted), converted);
     assert.throws(() => normalizeTrustedSignalSeed({ ...old, recommendations: 'conflict' }), /Ambiguous signal seed/);

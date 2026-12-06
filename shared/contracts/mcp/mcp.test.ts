@@ -235,7 +235,10 @@ describe('MCP contract tools', () => {
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, categories: ['ci'] }).success, false);
         assert.equal(AddSignal_Input_Schema.safeParse(valid).success, true);
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, recommendations: undefined }).success, false);
-        assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, recommendations: undefined, remediation: 'legacy' }).success, false);
+        assert.equal(
+            AddSignal_Input_Schema.safeParse({ ...valid, recommendations: undefined, remediation: 'legacy' }).success,
+            false,
+        );
         assert.equal(AddSignal_Validation_Schema.safeParse(valid).success, true);
         assert.equal(
             AddSignal_Validation_Schema.safeParse({ ...valid, areas: ['cross-cutting', 'ci-cd'] }).success,
