@@ -1,5 +1,7 @@
 import { createInterface } from 'node:readline';
 import { applyChanges, listPending, previewChanges } from './curator.js';
+import { generateIndexes } from './indexes.js';
+import { INDEX_TABLES } from './indexes.schema.js';
 import { applyRelationshipChanges, listRelationshipChanges, previewRelationshipChanges } from './relationships.js';
 import { TABLES } from './schema.js';
 
@@ -34,6 +36,24 @@ const tools = [
         name: 'apply_changes',
         description: 'Apply exactly the previewed plan in one PostgreSQL transaction.',
         inputSchema: inputSchema(true),
+    },
+    {
+        name: 'generate_indexes',
+        description: 'Generate compact read-only JSONL indexes on disk using per-table typed JSON configs. No row payload in MCP response.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                tables: {
+                    oneOf: [
+                        { type: 'string', const: 'all' },
+                        { type: 'array', minItems: 1, uniqueItems: true,
+                            items: { type: 'string', enum: [...INDEX_TABLES] } },
+                    ],
+                },
+            },
+            required: ['tables'],
+            additionalProperties: false,
+        },
     },
     {
         name: 'list_relationship_changes',
@@ -101,6 +121,7 @@ async function handle(line: string): Promise<void> {
             if (name === 'list_pending_changes') result = await listPending(args);
             else if (name === 'preview_changes') result = await previewChanges(args);
             else if (name === 'apply_changes') result = await applyChanges(args);
+            else if (name === 'generate_indexes') result = await generateIndexes(args);
             else if (name === 'list_relationship_changes') result = await listRelationshipChanges(args);
             else if (name === 'preview_relationship_changes') result = await previewRelationshipChanges(args);
             else if (name === 'apply_relationship_changes') result = await applyRelationshipChanges(args);

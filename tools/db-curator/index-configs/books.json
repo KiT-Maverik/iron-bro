@@ -1,0 +1,14 @@
+{
+    "table": "books",
+    "fields": [
+        "slug",
+        "title",
+        "authors",
+        "publicationYear"
+    ],
+    "orderBy": "title",
+    "order": "asc",
+    "maxRows": null,
+    "maxTextChars": 240,
+    "maxArrayItems": 8
+}

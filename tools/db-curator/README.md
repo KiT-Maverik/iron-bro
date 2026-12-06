@@ -161,6 +161,86 @@ without blindly replaying the operation.
 
 The PostgreSQL curator role is granted `DELETE` **only** on those two junction
 tables. Primary entity rows are not deletable by this tool.
+## Local catalog indexes (agent discovery and deduplication)
+
+Use **one** read-only MCP tool, `generate_indexes`, with a table selector.
+Index generation exports **compact files for agent inspection**, not PostgreSQL
+`CREATE INDEX` statements, and never writes to catalog tables.
+
+```json
+{ "tables": "all" }
+```
+
+Or generate only selected entity indexes:
+
+```json
+{ "tables": ["signals", "publications"] }
+```
+
+Each entity table has its own checked-in JSON configuration in
+`tools/db-curator/index-configs/<table>.json`. For example,
+`index-configs/signals.json`:
+
+```json
+{
+    "table": "signals",
+    "fields": ["slug", "name", "category", "index", "areas", "summary"],
+    "orderBy": "name",
+    "order": "asc",
+    "maxRows": null,
+    "maxTextChars": 220,
+    "maxArrayItems": 12
+}
+```
+
+Rules:
+
+- **`id` is always included** as the first field, and cannot be removed or
+  redundantly specified in `fields`.
+- `fields` and `orderBy` must be columns explicitly allowlisted for that
+  individual table. Unknown fields, duplicates, other tables, and SQL expressions
+  are rejected by Zod plus registry validation.
+- `order` is `asc` or `desc`; UUID `id` is a deterministic tie-breaker.
+- `maxRows: null` exports **all rows**. Positive numbers cap the export;
+  the manifest always records the full number of database rows.
+- `maxTextChars` truncates each string value; `maxArrayItems` limits the
+  number of array entries. Full source data stays in PostgreSQL.
+- Only catalog entities with their own UUID are supported at first:
+  `signals`, `signal_sets`, `publications`, `books`.
+  Association tables do not have their own ID, so they are excluded from
+  `generate_indexes`; they remain addressable via their pair of foreign keys.
+- Private reporter data, account data, statistics, and feedback are excluded
+  from the export registry.
+
+Output is placed in `tools/db-curator/generated/`, ignored by Git:
+
+```text
+generated/
+  signals.jsonl
+  signals.manifest.json
+  signal_sets.jsonl
+  signal_sets.manifest.json
+  publications.jsonl
+  publications.manifest.json
+  books.jsonl
+  books.manifest.json
+```
+
+Each `.jsonl` line is one compact entity with its UUID; it is not a single
+giant JSON array. The manifest records the exact exported fields, row count,
+truncation flag, sort mode, checksum and generation time.
+
+The MCP tool returns only filenames, row counts and metadata, **not all entity
+records in the conversation**. For deduplication, have the agent inspect a
+relevant index first, narrow candidates, then fetch full records selectively
+through an appropriate read-only path.
+
+Database access is snapshot-consistent (`REPEATABLE READ READ ONLY`) and
+the exporter pages through rows, so even large catalogues are not loaded into
+memory or MCP output all at once. It uses the same local-only curator connection
+and permissions as other tools. Regenerate indexes after DB changes; the
+exporter does not automatically track mutations.
+
 ## Security boundaries
 
 A loopback URL check is **not sufficient** to establish that a tunneled database

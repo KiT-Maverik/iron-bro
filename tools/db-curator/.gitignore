@@ -5,3 +5,5 @@ audit/*
 .env
 relationships/*
 !relationships/.gitkeep
+generated/*
+!generated/.gitkeep
