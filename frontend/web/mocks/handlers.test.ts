@@ -94,7 +94,10 @@ test('development mocks paginate weight DESC without fabricating scores', async 
     const first = await listSignals(filters, options);
     assert.ok(first.nextCursor);
     const second = await listSignals({ ...filters, cursor: first.nextCursor! }, options);
-    assert.deepEqual([...first.signals, ...second.signals].map((item) => item.id), expected);
+    assert.deepEqual(
+        [...first.signals, ...second.signals].map((item) => item.id),
+        expected,
+    );
     assert.equal(second.nextCursor, null);
 });
 
