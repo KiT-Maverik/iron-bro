@@ -18,7 +18,7 @@ const candidate = {
     problem: "An agent must assemble a single concept from separated instruction locations, making it easy to see its rule without its exceptions.",
     consequences: "Agents apply partial rules and maintainers update only one fragment.",
     detection: "Trace one recurring instruction concept and locate all definitions, decisions and caveats required to execute it correctly.",
-    remediation: "Co-locate a concept's definition, rules and caveats under one accessible heading; use pointers for genuinely separate branches.",
+    recommendations: "Co-locate a concept's definition, rules and caveats under one accessible heading; use pointers for genuinely separate branches.",
     exceptions: "Separate procedures and references are legitimate when each remains self-contained and links are unambiguous.",
     supportingPublications: ["matt-pocock-skill-writing-for-agents"],
     reporter: null,

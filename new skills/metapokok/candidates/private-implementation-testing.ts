@@ -18,7 +18,7 @@ const candidate = {
     problem: "Test code reaches into private or non-public helpers rather than the module interface, making it sensitive to structural changes.",
     consequences: "Internal refactors become costly and tests may bypass the invariants enforced by the intended interface.",
     detection: "Find tests importing internal entry points or using reflective/private access; check if equivalent behavior can be tested through the public contract.",
-    remediation: "Move important checks to a stable seam; keep only narrowly justified private tests for algorithmic units.",
+    recommendations: "Move important checks to a stable seam; keep only narrowly justified private tests for algorithmic units.",
     exceptions: "A deliberately exported stable utility is public for its own consumers and is not an internal testing violation.",
     supportingPublications: ["matt-pocock-skill-tdd"],
     reporter: null,
