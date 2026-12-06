@@ -25,7 +25,8 @@ const candidate = {
   "supportingPublications": [
     "awesome-copilot-ci",
     "expo-skill-stores",
-    "expo-skill-workflows"
+    "expo-skill-workflows",
+    "getsentry-skill-gha-security-review"
   ],
   "reporter": null
 } satisfies PublishedSignalSeed;

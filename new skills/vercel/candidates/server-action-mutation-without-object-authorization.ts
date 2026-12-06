@@ -3,8 +3,8 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 /** Unregistered editorial candidate; integration review decides publication. */
 const candidate = {
   "slug": "server-action-mutation-without-object-authorization",
-  "name": "Server Action Mutation Without Object Authorization",
-  "summary": "A callable Next.js Server Action mutates a protected resource without enforcing the caller's permission for that specific object on the server-side path.",
+  "name": "Resource Operation Bypasses Object-Level Authorization",
+  "summary": "A server endpoint resolves a client-supplied resource identifier but does not enforce caller permission for the actual object and requested action.",
   "source": "ai",
   "category": "SEC",
   "areas": [
@@ -23,13 +23,14 @@ const candidate = {
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "A rendered page may hide a mutation button or check a role in a layout, but the underlying Server Action can be invoked with independently supplied arguments. Authentication does not imply authorization for arbitrary resource IDs. The action or a guaranteed invoked service layer must check permission for the actual target record before mutation.",
-  "consequences": "If untrusted IDs reach a mutation before object-level authorization, one account could change or delete another account's resources, including across tenant boundaries, even when the UI hides the operation.",
-  "detection": "Enumerate exposed use-server functions that mutate nonpublic resources. For each, trace the executed call graph to a server-side identity lookup and permission check tied to the target entity or tenant. Use authenticated test identities from different tenants to attempt direct invocation with each other's IDs; check the database for no unauthorized writes and expected denied responses.",
-  "recommendations": "Validate and normalize input at the entry point, derive actor identity from the server session, and authorize the exact target within the transaction or guaranteed service path before changing it. Test anonymous and cross-user/tenant requests, ID tampering and authorized happy paths. Keep UI visibility checks for experience only, not as the security boundary.",
-  "exceptions": "A deliberately public mutation has no protected resource and has an explicit abuse-control design; otherwise a hidden UI element or page guard is not a sufficient exception.",
+  "problem": "Authentication or a page-level role check does not authorize access to arbitrary resource IDs. A server action, REST detail handler, related-object lookup, bulk mutation or Django REST Framework view can query an object and return or modify it without action-specific object permission enforcement. DRF get_object()/has_object_permission can be bypassed by direct ORM lookups; conversely a verified service or row-level policy may enforce authorization centrally. The failure requires a reachable unauthorized operation, not merely a missing inline if statement.",
+  "consequences": "A caller knowing or guessing another user's object identifier may read, update or delete protected resources across account or tenant boundaries. Hidden UI controls do not prevent direct endpoint invocation.",
+  "detection": "Choose an actual endpoint accepting a target ID and trace authentication, handler, ORM/data-access paths, middleware, service policies and the final response or mutation. For DRF inspect get_object, queryset and has_object_permission; for Server Actions inspect the invoked server handler. Exercise permitted and denied test identities against identical resource IDs, including related and bulk paths. Check for effective centralized or database authorization before reporting.",
+  "recommendations": "Enforce permission for the resolved resource and requested operation before disclosing data or mutating state. Use consistent object scoping through guarded lookup/service or database policies, constrain client-controlled ownership fields, and add negative tests for read, update, delete, related access and bulk operations.",
+  "exceptions": "Public resources, explicitly authorized cross-tenant administrative operations or verified centrally enforced object policies can make direct lookups legitimate. Do not infer a bypass from a particular framework API alone.",
   "supportingPublications": [
-    "vercel-agent-skill-react-best-practices"
+    "vercel-agent-skill-react-best-practices",
+    "getsentry-skill-django-access-review"
   ],
   "reporter": null
 } satisfies PublishedSignalSeed;
