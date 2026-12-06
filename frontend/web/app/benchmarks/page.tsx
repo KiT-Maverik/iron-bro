@@ -15,6 +15,7 @@ export default function BenchmarksPage() {
         <>
             <PageHeader
                 className={styles.pageHeader}
+                breadcrumbs={[{ text: 'Iron Bro', href: '/' }, { text: 'Benchmarks' }]}
                 title={
                     <>
                         Know your <span>Iron Bro</span>

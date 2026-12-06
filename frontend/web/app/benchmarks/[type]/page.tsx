@@ -30,6 +30,11 @@ export default async function BenchmarkPage({ params }: Props) {
         <>
             <PageHeader
                 className={styles.pageHeader}
+                breadcrumbs={[
+                    { text: 'Iron Bro', href: '/' },
+                    { text: 'Benchmarks', href: '/benchmarks' },
+                    { text: benchmark.code },
+                ]}
                 title={`IB ${benchmark.name}`}
                 description={benchmark.description}
             />

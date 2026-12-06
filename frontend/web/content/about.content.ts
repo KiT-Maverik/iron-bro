@@ -11,7 +11,7 @@ export const aboutContent = {
     topId: 'top',
     id: 'about',
     titleId: 'about-title',
-    eyebrow: 'IRON BRO PERSONNEL FILE / HUMAN-001',
+    eyebrow: 'Human 001',
     title: {
         primary: 'Meet my meatbag',
         accent: "He thinks he's in charge",

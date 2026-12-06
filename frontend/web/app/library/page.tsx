@@ -33,7 +33,7 @@ export default async function LibraryPage() {
                 <div className={siteStyles.container}>
                     <PageHeader
                         className={styles.intro}
-                        eyebrow="ENGINEERING INTELLIGENCE / LIBRARY"
+                        breadcrumbs={[{ text: 'Iron Bro', href: '/' }, { text: 'Library' }]}
                         title={
                             <>
                                 Engineering <span>Library</span>
