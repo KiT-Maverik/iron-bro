@@ -17,11 +17,24 @@ const requests: Array<{ url: string; ownerHeader: string | null; subject: string
 function jwt(sub = 'alpha', scope = 'ironbro:mcp') {
     const now = Math.floor(Date.now() / 1000);
     const header = Buffer.from(JSON.stringify({ alg: 'RS256', kid: 'transport' })).toString('base64url');
-    const payload = Buffer.from(JSON.stringify({
-        iss: issuer, sub, aud: audience, iat: now - 10, nbf: now - 10, exp: now + 300, scope,
-    })).toString('base64url');
-    return header + '.' + payload + '.' + sign('RSA-SHA256', Buffer.from(header + '.' + payload), privateKey)
-        .toString('base64url');
+    const payload = Buffer.from(
+        JSON.stringify({
+            iss: issuer,
+            sub,
+            aud: audience,
+            iat: now - 10,
+            nbf: now - 10,
+            exp: now + 300,
+            scope,
+        }),
+    ).toString('base64url');
+    return (
+        header +
+        '.' +
+        payload +
+        '.' +
+        sign('RSA-SHA256', Buffer.from(header + '.' + payload), privateKey).toString('base64url')
+    );
 }
 
 function configure() {
@@ -37,8 +50,10 @@ function configure() {
     globalThis.fetch = async (input, init) => {
         const url = String(input);
         const headers = new Headers(init?.headers);
-        const subject = (init?.body && url.endsWith('/auth/resolve'))
-            ? (JSON.parse(String(init.body)) as { subject: string }).subject : null;
+        const subject =
+            init?.body && url.endsWith('/auth/resolve')
+                ? (JSON.parse(String(init.body)) as { subject: string }).subject
+                : null;
         requests.push({ url, ownerHeader: headers.get('x-ironbro-user-id'), subject });
         if (url.endsWith('/auth/resolve')) return Response.json({ userId: owners[subject ?? ''] });
         if (url.endsWith('/sets')) return Response.json({ sets: [] });
@@ -52,20 +67,31 @@ after(() => {
 });
 
 async function rpc(method: string, params: unknown, bearer?: string) {
-    const response = await POST(new Request('https://ironbro.transport.test/api/mcp', {
-        method: 'POST',
-        headers: {
-            'content-type': 'application/json',
-            accept: 'application/json, text/event-stream',
-            'mcp-protocol-version': '2025-06-18',
-            ...(bearer === undefined ? {} : { authorization: 'Bearer ' + bearer }),
-        },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-    }));
+    const response = await POST(
+        new Request('https://ironbro.transport.test/api/mcp', {
+            method: 'POST',
+            headers: {
+                'content-type': 'application/json',
+                accept: 'application/json, text/event-stream',
+                'mcp-protocol-version': '2025-06-18',
+                ...(bearer === undefined ? {} : { authorization: 'Bearer ' + bearer }),
+            },
+            body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+        }),
+    );
     const text = await response.text();
     const events = text.startsWith('data:')
-        ? text.split('\n').filter((line) => line.startsWith('data: ')).map((line) => JSON.parse(line.slice(6)))
-        : (() => { try { return [JSON.parse(text)]; } catch { return []; } })();
+        ? text
+              .split('\n')
+              .filter((line) => line.startsWith('data: '))
+              .map((line) => JSON.parse(line.slice(6)))
+        : (() => {
+              try {
+                  return [JSON.parse(text)];
+              } catch {
+                  return [];
+              }
+          })();
     return { status: response.status, events, text };
 }
 
@@ -84,7 +110,13 @@ test('authenticated MCP tools/list returns only registered v2 tools', async () =
     const encoded = JSON.stringify(result.events);
     for (const name of ['start_review', 'next_batch', 'get_pending_signals', 'report', 'get_sets'])
         assert.match(encoded, new RegExp('"' + name + '"'));
-    for (const old of ['get_signals', 'get_signals_premium', 'get_review_signals', 'get_sampled_signals', 'complete_review_session'])
+    for (const old of [
+        'get_signals',
+        'get_signals_premium',
+        'get_review_signals',
+        'get_sampled_signals',
+        'complete_review_session',
+    ])
         assert.doesNotMatch(encoded, new RegExp('"' + old + '"'));
 });
 
@@ -95,7 +127,12 @@ test('authenticated tools/call forwards a different verified owner per OIDC subj
     assert.equal(first.status, 200, first.text);
     assert.equal(second.status, 200, second.text);
     assert.match(JSON.stringify(first.events), /sets/);
-    assert.deepEqual(requests.filter((r) => r.subject).map((r) => r.subject), ['alpha', 'beta']);
-    assert.deepEqual(requests.filter((r) => r.url.endsWith('/sets')).map((r) => r.ownerHeader),
-        [owners.alpha, owners.beta]);
+    assert.deepEqual(
+        requests.filter((r) => r.subject).map((r) => r.subject),
+        ['alpha', 'beta'],
+    );
+    assert.deepEqual(
+        requests.filter((r) => r.url.endsWith('/sets')).map((r) => r.ownerHeader),
+        [owners.alpha, owners.beta],
+    );
 });
