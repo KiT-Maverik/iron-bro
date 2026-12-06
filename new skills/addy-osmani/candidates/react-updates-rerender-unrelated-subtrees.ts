@@ -26,7 +26,7 @@ const candidate = {
   "problem": "Broad context providers, unnecessary lifted state, unstable object props or expensive render-time calculations can cause React commits across unrelated subtrees. Not every rerender is a defect; meaningful wasted work must be established with profiling.",
   "consequences": "Main-thread work can delay typing and click response, drain battery and degrade responsiveness on constrained devices. Untargeted memoization can add complexity without lowering cost.",
   "detection": "Reproduce a slow interaction in a production-like build. Use the React Profiler and browser trace to identify commit duration, the triggering state and unaffected subtrees being recomputed. Separate StrictMode dev-only behavior from real performance cost.",
-  "remediation": "Co-locate state with consumers, split overly broad contexts and stabilize expensive calculations or props only where the trace supports it. Protect behavior with tests and remeasure rendering time and user-visible interaction latency.",
+  "recommendations": "Co-locate state with consumers, split overly broad contexts and stabilize expensive calculations or props only where the trace supports it. Protect behavior with tests and remeasure rendering time and user-visible interaction latency.",
   "exceptions": "Cheap rerenders are often simpler than complex memoization. Suspense, batching or concurrent scheduling may make apparent rerenders harmless; require a measured performance problem.",
   "supportingPublications": [
     "addy-osmani-agent-skill-performance-optimization",

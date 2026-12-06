@@ -20,7 +20,7 @@ const candidate = {
   "problem": "Type, response shape, endpoint, ordering and error-semantics changes can break callers outside the repository. Even internal services can be deployed at different times. Merely labeling a feature deprecated does not migrate consumers.",
   "consequences": "Old clients may fail requests, misinterpret data or silently lose features; a deployment can require emergency rollback even when provider tests pass.",
   "detection": "Compare API schemas and behavior across revisions. Identify released clients, SDKs and external integrations via usage telemetry and ownership records; run older clients against the proposed provider. Check notices, adapters and rollout order. Exclude genuinely atomic internal changes with verified consumers.",
-  "remediation": "Prefer additive evolution or versioned/compatibility adapters, publish a migration plan, migrate known consumers and observe usage before removal. Maintain contract tests for old and new clients throughout the transition.",
+  "recommendations": "Prefer additive evolution or versioned/compatibility adapters, publish a migration plan, migrate known consumers and observe usage before removal. Maintain contract tests for old and new clients throughout the transition.",
   "exceptions": "Urgent removal for a critical vulnerability may intentionally break clients, but still needs risk assessment and communication. Private APIs with fully controlled callers may migrate atomically.",
   "supportingPublications": [
     "addy-osmani-agent-skill-api-and-interface-design",

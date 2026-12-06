@@ -20,7 +20,7 @@ const candidate = {
   "problem": "Without a triggering input, environment and observable symptom, an edit can address a stack trace rather than its cause. A test that passes with both old and new implementations gives no evidence that the regression is prevented.",
   "consequences": "Wrong assumptions can produce symptom-only patches, and the defect can reappear during future refactors. Reviewers cannot tell what demonstrated the correction.",
   "detection": "Inspect report, diff, tests and test commands. Identify the smallest failing scenario and determine whether the new test fails against the pre-fix state. Run the relevant old/new comparison where practical; allow reliable integration checks in place of unit tests.",
-  "remediation": "Add a focused failing reproduction, correct the root cause, run the isolated check and the relevant regression suite. Record manual reproduction steps and environmental limitations for cases that cannot be automated.",
+  "recommendations": "Add a focused failing reproduction, correct the root cause, run the isolated check and the relevant regression suite. Record manual reproduction steps and environmental limitations for cases that cannot be automated.",
   "exceptions": "Hardware-specific or nondeterministic incidents may require simulation or carefully recorded production telemetry rather than a deterministic unit test. Do not write a false-confidence test merely to satisfy a ritual.",
   "supportingPublications": [
     "addy-osmani-agent-skill-debugging-and-error-recovery",

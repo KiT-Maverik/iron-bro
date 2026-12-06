@@ -19,7 +19,7 @@ const candidate = {
   "problem": "Moving behavior to a canonical module without removing an unreachable former implementation creates multiple plausible maintenance targets. Dead-code status must be established from actual references and runtime entrypoints, not file size.",
   "consequences": "Future changes may be made to the wrong code, stale dependencies may remain installed, and obsolete logic can be accidentally reactivated without coverage.",
   "detection": "Use reference search, type/lint reports and route/plugin registration to trace the old symbol after a refactor. Check reflection, serialization and external package consumers before declaring it unused. Confirm the replacement is the active implementation.",
-  "remediation": "Remove truly unreachable code and stale exports, adjust docs/imports, and verify build, tests and runtime registration. For public APIs, deprecate compatibly before removal.",
+  "recommendations": "Remove truly unreachable code and stale exports, adjust docs/imports, and verify build, tests and runtime registration. For public APIs, deprecate compatibly before removal.",
   "exceptions": "Plugin entrypoints, reflection and published library exports can be live without direct local imports. Preserve purposeful compatibility layers and generated code.",
   "supportingPublications": [
     "addy-osmani-agent-skill-code-review-and-quality",

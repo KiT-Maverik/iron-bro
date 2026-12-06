@@ -20,7 +20,7 @@ const candidate = {
   "problem": "Policy documents and agent prompts can describe checks that are never invoked on relevant branches, are filtered out by workflow conditions, or have ignored exit codes. Unlike a regression from newly suppressed tests, this gate may never have existed.",
   "consequences": "Changes violating the stated standard can merge with green badges and reviewers mistakenly assume automation proved compliance.",
   "detection": "Map each mandatory rule to a concrete workflow command, event filter, branch condition and required status. Run a controlled failing fixture and check that the merge-relevant job fails; check shell error propagation and distinctions between fast draft and full production gates.",
-  "remediation": "Wire deterministic native checks into merge workflows, require status where needed and make checker failure fail closed. Validate both an intentionally bad fixture and a passing control case.",
+  "recommendations": "Wire deterministic native checks into merge workflows, require status where needed and make checker failure fail closed. Validate both an intentionally bad fixture and a passing control case.",
   "exceptions": "Advisory measures may be intentionally human-reviewed; state who owns them. Reduced draft or development gates can be valid when the final integration branch enforces full checks.",
   "supportingPublications": [
     "addy-osmani-agent-skill-constraint-driven-development",

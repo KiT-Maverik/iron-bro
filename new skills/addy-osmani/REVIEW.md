@@ -59,3 +59,9 @@ Branch naming, preferred commit size, code line-count thresholds, generic 'write
 - **Cross-source and published-catalog duplicate review was intentionally NOT performed** in this parallel source PR. Integration reviewer must decide NEW, DUPLICATE, ENRICH, REJECT or HOLD for each candidate, reconcile source metadata and merge only after that process.
 
 **Editorial status:** prepared for integration review, not approved and not imported.
+
+## Editorial integration addendum (2026-12-06)
+
+All 24 candidate records reviewed against canonical Studio SR-001–SR-014 and compared to the **118 source candidates already known to integration** (46 Matt Pocock, 18 Anthropic, 14 OpenAI, 40 Vercel). Every legacy `remediation` field was migrated structurally to canonical `recommendations` without replacing substantive meaning. High-confidence same-mechanism matches include bug reproduction, agent handoffs, keyboard-operable custom controls, code review that checks only mock interactions, and unbounded collection responses; see `tools/db-curator/handoffs/addy-osmani/manifest.json` for graded match explanations and other candidate-level hints.
+
+This is the **editorial-source intake**, not canonical PostgreSQL deduplication. Each candidate's DB outcome remains HOLD pending local DB Curator work, and no source candidate is presumed NEW. As Addy Osmani is documented by O'Reilly as an engineering leader and author of multiple books, a source-local unregistered `legend-addy-osmani` set is proposed, but no automatic set creation or membership operations are staged. No company affiliation is inferred merely from an author's employer.

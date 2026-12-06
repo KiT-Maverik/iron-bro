@@ -21,7 +21,7 @@ const candidate = {
   "problem": "Rendering nothing for both an empty successful response and a failed fetch conflates meaningful UI states. The defect is missing outcome information, not a preference for a spinner or a particular skeleton style.",
   "consequences": "Users may believe data was deleted, reload repeatedly or abandon a task; support staff cannot tell whether the page showed no content or suffered a network error.",
   "detection": "Inspect request/loader states and simulate delayed response, valid zero results, HTTP 5xx, timeout and success. Observe visible and accessible messaging, retry controls and preserved data. Exclude widgets where 'nothing' is a clearly communicated valid outcome.",
-  "remediation": "Represent loading, empty-success, failed and populated states explicitly. Provide context-specific no-data guidance and an accessible recovery action for failures; preserve previous results where safe. Test every state transition including repeated retries.",
+  "recommendations": "Represent loading, empty-success, failed and populated states explicitly. Provide context-specific no-data guidance and an accessible recovery action for failures; preserve previous results where safe. Test every state transition including repeated retries.",
   "exceptions": "Some compact components intentionally suppress display when their content is optional, provided the surrounding experience explains it. Avoid disruptive transient error banners for invisible background refreshes.",
   "supportingPublications": [
     "addy-osmani-agent-skill-frontend-ui-engineering"

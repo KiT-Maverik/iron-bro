@@ -5,8 +5,10 @@ Extracted on 2026-12-06 from the immutable `addyosmani/agent-skills` commit `57d
 - 24 self-contained unpublished candidates, each in `candidates/<slug>.ts` (`PublishedSignalSeed`).
 - `candidates/index.ts` is a local-only registry, not an active importer.
 - 18 typed `PublicationSeed` entries in `publications.ts`, each pointing to a version-pinned original `SKILL.md`.
-- `signal-set.ts` proposes a draft community set only; it is not registered.
+- `signal-set.ts` proposes an evidence-backed `legend-addy-osmani` set for separate editorial approval; it is not registered.
 - `SOURCE-COVERAGE.md` inventories source skill coverage, supplementary references and licensing.
 - `REVIEW.md` documents evidence, false-positive checks, internal overlaps and verification limitations.
 
 No published catalog, live registries, migrations or database records were changed.
+
+Integration review compares all 24 candidates against the 118-source-candidate baseline. Provisional JSON handoff and duplicate warnings are in `tools/db-curator/handoffs/addy-osmani/` (not the live MCP queue).

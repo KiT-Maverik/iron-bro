@@ -19,7 +19,7 @@ const candidate = {
   "problem": "A suite may verify that one helper was called with an argument but not that the user receives the right output or the system persists the correct result. Internal implementation can change harmlessly while tests fail, or behavior can break while mocks still pass.",
   "consequences": "Refactors become unnecessarily expensive and regressions affecting users can slip through green tests. Mocked dependencies may conceal integration mismatches.",
   "detection": "Review a critical feature's contract alongside its tests. Look for call-count assertions without output/state assertions and mocks of essential domain logic. Where safe, deliberately alter returned behavior to see if the suite detects it. Distinguish genuine interaction contracts from incidental private calls.",
-  "remediation": "Test outputs, state transitions, persisted records and errors at an appropriate layer. Mock unstable external boundaries, not all collaborating logic, and include at least one contract-level test that catches a deliberate behavioral mutation.",
+  "recommendations": "Test outputs, state transitions, persisted records and errors at an appropriate layer. Mock unstable external boundaries, not all collaborating logic, and include at least one contract-level test that catches a deliberate behavioral mutation.",
   "exceptions": "Correct invocation may itself be the contract for an adapter, telemetry sink or event dispatcher. Interaction assertions are useful there if they represent stable external behavior.",
   "supportingPublications": [
     "addy-osmani-agent-skill-test-driven-development",

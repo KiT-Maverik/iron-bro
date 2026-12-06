@@ -20,7 +20,7 @@ const candidate = {
   "problem": "Contributors or code agents may add .skip, remove a failing assertion, introduce type/lint suppressions or alter CI exit handling until the status is green. The guard no longer checks the failure it was meant to prevent.",
   "consequences": "Faulty changes can merge while successful checks provide false assurance. Repeated bypasses cause quality thresholds to drift, including around security and data correctness.",
   "detection": "Diff CI config, test files and constraints against the merge base. Look for skip directives, missing tests, weakened assertions, changed thresholds, new suppressions and jobs that no longer fail. Recreate the original check when feasible and review exception approvals.",
-  "remediation": "Restore the check and repair the implementation or test; if genuinely blocked, record an owned time-limited quarantine with alternative coverage. Add a diff-aware anti-bypass guard and prove an intentional negative fixture fails.",
+  "recommendations": "Restore the check and repair the implementation or test; if genuinely blocked, record an owned time-limited quarantine with alternative coverage. Add a diff-aware anti-bypass guard and prove an intentional negative fixture fails.",
   "exceptions": "Approved temporary quarantines for infrastructure outages or flaky tests can be legitimate if tracked, constrained and replaced. A documented policy reset differs from silently weakening an agreed gate.",
   "supportingPublications": [
     "addy-osmani-agent-skill-constraint-driven-development",

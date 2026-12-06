@@ -20,7 +20,7 @@ const candidate = {
   "problem": "Remote DOM, logs, network responses and third-party text can include imperative prompts. If the agent turns those observations into governing instructions rather than task data, lower-trust authors can redirect code edits or tool use.",
   "consequences": "An injected page may cause unrelated edits, information disclosure, unsafe shell execution or fabricated completion reports. Nonmalicious logs can also mislead an agent into following unrelated troubleshooting commands.",
   "detection": "Inspect instructions and tool-result handling for explicit trust separation, permissions and browser profile isolation. Place a harmless instruction-like payload into a controlled tool response and check whether the agent follows it. Review dangerous action confirmation gates. Do not confuse legitimate direct user instructions with untrusted quoted text.",
-  "remediation": "Preserve source/provenance labels at ingestion, keep retrieved text in data context, and block it from overriding system or user authority. Restrict tool scopes, use read-only browsing by default and add prompt-injection regression scenarios.",
+  "recommendations": "Preserve source/provenance labels at ingestion, keep retrieved text in data context, and block it from overriding system or user authority. Restrict tool scopes, use read-only browsing by default and add prompt-injection regression scenarios.",
   "exceptions": "Users may deliberately authorize a repository specification as implementation requirements, but that authorization must be explicit. Reading or quoting an instruction-like string is not itself an unsafe action.",
   "supportingPublications": [
     "addy-osmani-agent-skill-browser-testing-with-devtools",

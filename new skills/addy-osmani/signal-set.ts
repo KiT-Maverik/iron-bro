@@ -1,36 +1,20 @@
 import type { SignalSetType } from '../../shared/db/src/constants/signalSet.constraints.js';
+import { candidateSlugs } from './candidates/index.js';
 
-// Proposed editorial grouping only: never registered in the live catalog.
+/**
+ * Source-local editorial proposal ONLY; no new set or membership is registered.
+ * Addy Osmani's independent books and engineering work support Legends consideration.
+ * Approval requires a separate explicit curator decision.
+ */
 export const draftSignalSet = {
-  slug: 'addy-osmani-production-engineering-agent-skills',
-  name: 'Addy Osmani — Production Engineering Agent Skills',
-  description: 'Unpublished candidate problems derived from version-pinned engineering skills; integration review required.',
-  type: 'community' satisfies SignalSetType,
-  candidateSlugs: [
-    'non-atomic-idempotency-key-claim',
-    'inconsistent-api-error-shapes',
-    'unbounded-list-endpoint',
-    'n-plus-one-queries-in-list-rendering',
-    'critical-images-oversized-for-display',
-    'react-updates-rerender-unrelated-subtrees',
-    'interactive-controls-not-keyboard-operable',
-    'dynamic-ui-status-not-announced',
-    'missing-empty-and-error-state-feedback',
-    'destructive-operation-uses-untrusted-target-path',
-    'user-controlled-server-fetch-accepts-internal-addresses',
-    'third-party-response-bypasses-runtime-validation',
-    'agent-executes-instructions-from-untrusted-observations',
-    'ci-quality-gates-silenced-by-test-skips',
-    'tests-assert-mock-calls-instead-of-outcomes',
-    'bug-fix-omits-failing-reproduction',
-    'breaking-api-change-without-consumer-migration',
-    'production-requests-lack-cross-service-correlation',
-    'alerts-ignore-user-visible-service-failures',
-    'agent-session-resumed-with-stale-task-state',
-    'production-deployment-has-no-workable-rollback',
-    'framework-api-incompatible-with-installed-version',
-    'refactor-leaves-unreachable-implementation',
-    'documented-quality-bar-not-executed-in-ci',
+  slug: 'legend-addy-osmani',
+  name: 'Addy Osmani — Engineering Signals',
+  description: 'Independent technical publications and engineering leadership associated with Addy Osmani.',
+  type: 'legend' satisfies SignalSetType,
+  candidateSlugs,
+  status: 'proposal-only-pending-approval',
+  evidenceUrls: [
+    'https://www.oreilly.com/library/view/learning-javascript-design/9781098139865/colophon01.html',
+    'https://github.com/addyosmani/agent-skills/blob/57d90c8b288b6d87787e6451f24af6e095ef4488/LICENSE'
   ],
-  status: 'draft-awaiting-integration-review',
 } as const;

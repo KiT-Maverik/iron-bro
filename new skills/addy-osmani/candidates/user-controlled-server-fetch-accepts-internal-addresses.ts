@@ -20,7 +20,7 @@ const candidate = {
   "problem": "URL importers, webhook testers and image proxies can turn an external user's URL into a privileged server-side request. A hostname regex alone can miss rebinding, alternate address formats and redirects.",
   "consequences": "Attackers may probe internal systems, read metadata credentials or trigger private endpoints; even blocked response bodies can leak network information via status and timing.",
   "detection": "Trace every user-influenced server fetch. Check scheme/host parsing, resolution of all DNS answers, redirect policy and the actual connected address. Test loopback, RFC1918/link-local targets, metadata services and redirect chains in an isolated environment. Exclude hardcoded trusted provider URLs.",
-  "remediation": "Use host/scheme allowlists, validate resolved connection addresses and each redirect, block internal address ranges by default, and enforce outbound egress restrictions plus timeouts. Verify bypass variants and log denied destinations safely.",
+  "recommendations": "Use host/scheme allowlists, validate resolved connection addresses and each redirect, block internal address ranges by default, and enforce outbound egress restrictions plus timeouts. Verify bypass variants and log denied destinations safely.",
   "exceptions": "Explicitly authorized internal administrative fetchers need a different scope rather than blanket denial. A verified egress sandbox may supply the primary protection.",
   "supportingPublications": [
     "addy-osmani-agent-skill-security-and-hardening"

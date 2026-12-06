@@ -20,7 +20,7 @@ const candidate = {
   "problem": "A list loop, lazy ORM relation or GraphQL resolver queries owners, counts or permissions individually. Per-item round trips compound even when every query is indexed; this differs from simply returning too many rows.",
   "consequences": "Latency and DB connection pressure can rise with the number of items, potentially exhausting pools under concurrent traffic. Remote API rate limits may also be consumed disproportionately.",
   "detection": "Profile a real list path at 1, 10 and 100 items using query traces. Look for repeated SQL or HTTP calls that differ mainly by one record ID; record counts, timings and actual required relations. Check request-scoped caching and false positives from fixed small datasets.",
-  "remediation": "Use suitable joins, eager loads, batch IN queries or DataLoader-style per-request coalescing, preserving authorization and pagination. Verify relation correctness and compare query count and p95 latency across item counts.",
+  "recommendations": "Use suitable joins, eager loads, batch IN queries or DataLoader-style per-request coalescing, preserving authorization and pagination. Verify relation correctness and compare query count and p95 latency across item counts.",
   "exceptions": "On small constrained collections, individual cached or indexed lookups can outperform expensive joins. Choose based on actual query plans and trace data rather than superficial source patterns.",
   "supportingPublications": [
     "addy-osmani-agent-skill-performance-optimization"

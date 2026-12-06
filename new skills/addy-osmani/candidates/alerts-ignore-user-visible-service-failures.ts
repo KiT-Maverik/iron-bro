@@ -20,7 +20,7 @@ const candidate = {
   "problem": "CPU, memory or instance uptime can remain normal while an endpoint emits errors, a queue backs up or checkout attempts fail. Without service-symptom signals or actionable thresholds, technical dashboards do not reveal operational impact.",
   "consequences": "Outages can persist until users complain, and responders may not know which service path is degraded. Excessive cause-only alerts can also bury meaningful incidents.",
   "detection": "Map critical operations to success rate, error rate, duration and backlog where relevant. Inspect instrumentation and alert queries, owners and response actions. Inject a safe user-visible failure in staging and check actual notification delivery. Do not require a particular vendor.",
-  "remediation": "Add a small set of symptom-based alerts with ownership, meaningful thresholds and runbook steps, tuned against real baselines. Verify they fire for a controlled incident and recover when service returns.",
+  "recommendations": "Add a small set of symptom-based alerts with ownership, meaningful thresholds and runbook steps, tuned against real baselines. Verify they fire for a controlled incident and recover when service returns.",
   "exceptions": "Noncritical batch tools may reasonably use scheduled checks rather than paging. Prototype services may accept proportionate monitoring if the risk is understood and documented.",
   "supportingPublications": [
     "addy-osmani-agent-skill-observability-and-instrumentation",

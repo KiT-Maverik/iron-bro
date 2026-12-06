@@ -10,8 +10,8 @@
   "stage": "candidates-prepared-awaiting-integration-review",
   "skillsInspected": 26,
   "candidateCount": 24,
-  "editorialReview": "pending-integration-review",
-  "crossSourceDeduplication": "not-started",
+  "editorialReview": "reviewed against canonical Studio SR-001–SR-014, including all 24 standalone investigation records",
+  "crossSourceDeduplication": "Compared against all 118 candidate signals in latest integration parent (46 Matt Pocock, 18 Anthropic, 14 OpenAI, 40 Vercel); live PostgreSQL review delegated to local DB Curator agent.",
   "sourceTree": {
     "entries": 441,
     "truncated": false
@@ -39,5 +39,15 @@
     "zodRuntimeSchema": "not-run-no-local-checkout"
   },
   "notes": "Source-staging only; no catalog dedup, source registry updates, live database import or global migrations. Human/integration reviewer still required.",
-  "analysisTimestampUtc": "2026-12-06T13:56:43.739Z"
+  "analysisTimestampUtc": "2026-12-06T13:56:43.739Z",
+  "integrationReview": {
+    "sourceCandidateCount": 24,
+    "priorCandidateCount": 118,
+    "canonicalKey": "recommendations",
+    "verifiedPinnedPublications": 18,
+    "legendSetStatus": "draft-proposal-only",
+    "liveDatabaseQueried": false,
+    "approvedOperations": 0,
+    "status": "review-first-handoff-preparation"
+  }
 }

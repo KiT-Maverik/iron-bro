@@ -21,7 +21,7 @@ const candidate = {
   "problem": "A proposed 'git revert' may not work when an older binary cannot read the new schema, records were destructively changed or a risky feature has no kill switch. The operational failure is an unverified recovery path, not absence of a particular deployment platform.",
   "consequences": "Elevated errors or latency may persist while responders improvise; a rushed rollback can corrupt data further or make clients incompatible.",
   "detection": "Inspect deployment artifacts, version compatibility, migration order, feature flags and incident instructions. Rehearse rollback or forward recovery with representative staging data; test old/new binary compatibility and post-recovery health. Exclude explicitly verified compensating procedures.",
-  "remediation": "Adopt expand-contract migrations, phased rollout, feature toggles or forward-only recovery as appropriate. Define failure triggers, owner and exact safe reversal sequence, then test it and verify data invariants.",
+  "recommendations": "Adopt expand-contract migrations, phased rollout, feature toggles or forward-only recovery as appropriate. Define failure triggers, owner and exact safe reversal sequence, then test it and verify data invariants.",
   "exceptions": "Some external actions cannot be undone, so a tested compensating or forward-fix plan is sufficient. Lightweight systems need proportionate recovery controls, not necessarily a full disaster recovery exercise.",
   "supportingPublications": [
     "addy-osmani-agent-skill-shipping-and-launch",
