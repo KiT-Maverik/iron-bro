@@ -143,18 +143,6 @@ export function SignalSetsDirectory({
     return (
         <div className={styles.catalogLayout}>
             <aside className={styles.sidebar} aria-label="Signal set navigation">
-                <SortCard
-                    sortBy={selectedSortBy}
-                    sortOrder={selectedSortOrder}
-                    onSortByChange={setSelectedSortBy}
-                    onSortOrderChange={setSelectedSortOrder}
-                    onApply={() =>
-                        startSortTransition(() =>
-                            navigate(selectedType, appliedFacets, selectedSortBy, selectedSortOrder),
-                        )
-                    }
-                    applyDisabled={!hasSortChanges || isSortApplying}
-                />
                 <SidebarCard>
                     <SidebarCardHeading>Prebaked</SidebarCardHeading>
                     <SidebarCardDivider />
@@ -192,6 +180,18 @@ export function SignalSetsDirectory({
                         })}
                     </div>
                 </SidebarCard>
+                <SortCard
+                    sortBy={selectedSortBy}
+                    sortOrder={selectedSortOrder}
+                    onSortByChange={setSelectedSortBy}
+                    onSortOrderChange={setSelectedSortOrder}
+                    onApply={() =>
+                        startSortTransition(() =>
+                            navigate(selectedType, appliedFacets, selectedSortBy, selectedSortOrder),
+                        )
+                    }
+                    applyDisabled={!hasSortChanges || isSortApplying}
+                />
                 <FiltersCard
                     fields={fields}
                     onFieldChange={selectFacet}
