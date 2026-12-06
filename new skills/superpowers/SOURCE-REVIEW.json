@@ -1,0 +1,15 @@
+{
+  "repository": "obra/superpowers",
+  "url": "https://github.com/obra/superpowers",
+  "defaultBranch": "main",
+  "observedHeadSha": "22f0b463e7a5e579904dd6211a520321035526f7",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": null,
+  "analysisDate": null,
+  "stage": "assigned-not-reviewed",
+  "skillsInspected": null,
+  "candidateCount": null,
+  "editorialReview": "not-started",
+  "crossSourceDeduplication": "not-started",
+  "notes": "Replace queued fields after reviewing pinned source commit. This branch is editorial staging only."
+}
