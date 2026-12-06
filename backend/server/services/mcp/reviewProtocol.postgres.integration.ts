@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import express from 'express';
 import supertest from 'supertest';
-import { eq } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 import { mcpApiBase, mcpApiRoutes } from '@iron-bro/api/mcp';
 import {
     StartReviewApi_Response_Schema,
@@ -19,6 +19,8 @@ import {
     SignalSetMembers_Table,
     Subscriptions_Table,
     SignalDeliveries_Table,
+    ReviewChecks_Table,
+    ReviewSessionStatistics_Table,
     ReviewSessions_Table,
     ContributionRestrictions_Table,
 } from '@iron-bro/db/restricted';
@@ -38,6 +40,7 @@ if (!process.env.DATABASE_URL) throw new Error('Postgres integration tests requi
 let freeUser: string;
 let paidUser: string;
 let setId: string;
+let seededSignalIds: string[];
 
 const context = {
     languages: [],
@@ -56,6 +59,31 @@ const skipped = (signalId: string) => ({
     fixStatus: 'skipped',
     signalFeedback: 'not-evaluated',
 });
+
+/** Recovery is a read: receipts, check rows and persisted statistics must be identical. */
+async function recoverySnapshot(reviewSessionId: string) {
+    const deliveries = await db
+        .select({ id: SignalDeliveries_Table.id, isReported: SignalDeliveries_Table.isReported })
+        .from(SignalDeliveries_Table)
+        .where(eq(SignalDeliveries_Table.reviewSessionId, reviewSessionId))
+        .orderBy(asc(SignalDeliveries_Table.id));
+    const checks = await db
+        .select({
+            id: ReviewChecks_Table.id,
+            checkStatus: ReviewChecks_Table.checkStatus,
+            servedAt: ReviewChecks_Table.servedAt,
+        })
+        .from(ReviewChecks_Table)
+        .innerJoin(SignalDeliveries_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
+        .where(eq(SignalDeliveries_Table.reviewSessionId, reviewSessionId))
+        .orderBy(asc(ReviewChecks_Table.id));
+    const counters = await db
+        .select()
+        .from(ReviewSessionStatistics_Table)
+        .where(eq(ReviewSessionStatistics_Table.reviewSessionId, reviewSessionId))
+        .orderBy(asc(ReviewSessionStatistics_Table.parameter), asc(ReviewSessionStatistics_Table.value));
+    return { deliveries, checks, counters };
+}
 
 function appFor(userId: string) {
     const app = express();
@@ -95,10 +123,14 @@ before(async () => {
         status: 'active',
         currentPeriodEnd: new Date(Date.now() + 86_400_000),
     });
+    // UUID order is deliberately the reverse of category/index selection order.
+    // A test comparing sorted arrays would fail to detect the original regression.
+    const descendingIds = Array.from({ length: 12 }, () => randomUUID()).sort().reverse();
     const signals = await db
         .insert(Signals_Table)
         .values(
             Array.from({ length: 12 }, (_, i) => ({
+                id: descendingIds[i]!,
                 slug: `mcp-protocol-integration-${i}-${randomUUID()}`,
                 name: `Review protocol test signal ${i}`,
                 summary: 'A narrow integration fixture for review-first issuance',
@@ -115,6 +147,7 @@ before(async () => {
             })),
         )
         .returning({ id: Signals_Table.id });
+    seededSignalIds = signals.map(({ id }) => id);
     const [set] = await db
         .insert(SignalSets_Table)
         .values({
@@ -161,6 +194,10 @@ test('sequential MCP start, replay, pending recovery and report gate use origina
     const blocked = await supertest(app).post(mcpApiRoutes.nextBatch).send(nextIntent);
     assert.equal(blocked.status, 409);
     assert.equal(blocked.body.code, 'REPORT_REQUIRED');
+    const issuedIds = first.signals!.map((signal) => signal.id);
+    assert.deepEqual(issuedIds, seededSignalIds.slice(0, 2), 'category/index order must be frozen');
+    assert.notDeepEqual(issuedIds, [...issuedIds].sort(), 'fixture must differ from UUID sort order');
+    const beforeRecovery = await recoverySnapshot(first.reviewSessionId);
     const pending = await supertest(app).post(mcpApiRoutes.getPendingSignals).send({
         reviewSessionId: first.reviewSessionId,
     });
@@ -169,9 +206,11 @@ test('sequential MCP start, replay, pending recovery and report gate use origina
     assert.equal(pendingBody.deliveries.length, 1);
     assert.equal(pendingBody.deliveries[0]?.requestId, first.requestId);
     assert.deepEqual(
-        pendingBody.deliveries[0]?.signals.map((signal) => signal.id).sort(),
-        first.signals?.map((signal) => signal.id).sort(),
+        pendingBody.deliveries[0]?.signals.map((signal) => signal.id),
+        issuedIds,
+        'pending recovery must preserve the original issued order without sorting either array',
     );
+    assert.deepEqual(await recoverySnapshot(first.reviewSessionId), beforeRecovery, 'recovery must not mutate delivery, served check, or statistics rows');
 
     const disclosed = await supertest(app)
         .post(mcpApiRoutes.report)
@@ -371,4 +410,50 @@ test('High Ground creation and restriction-safe recovery work without any paid s
     });
     assert.equal(terminal.status, 200, JSON.stringify(terminal.body));
     assert.equal(terminal.body.status, 'complete');
+});
+
+
+test('pre-v2 pending deliveries without frozen positions recover with a stable timestamp fallback', async () => {
+    const [owner] = await db
+        .insert(Users_Table)
+        .values({ authIssuer: 'review-legacy-recovery', authSubject: randomUUID() })
+        .returning({ id: Users_Table.id });
+    assert.ok(owner);
+    const [review] = await db
+        .insert(ReviewSessions_Table)
+        .values({ userId: owner.id, createdTier: 'premium', visibility: 'private' })
+        .returning({ id: ReviewSessions_Table.id });
+    assert.ok(review);
+    const [delivery] = await db
+        .insert(SignalDeliveries_Table)
+        .values({
+            userId: owner.id,
+            reviewSessionId: review.id,
+            idempotencyKey: randomUUID(),
+            issuanceFingerprint: 'a'.repeat(64),
+            isPremium: true,
+        })
+        .returning({ id: SignalDeliveries_Table.id });
+    assert.ok(delivery);
+    // Both IDs also appear in other frozen sessions. Joining only by signalId
+    // would accidentally borrow their positions or duplicate the legacy rows.
+    const expected = [seededSignalIds[1]!, seededSignalIds[0]!];
+    await db.insert(ReviewChecks_Table).values(
+        expected.map((signalId, index) => ({
+            signalDeliveryId: delivery.id,
+            signalId,
+            servedAt: new Date(Date.parse('2026-01-01T00:00:00.000Z') + index * 1000),
+        })),
+    );
+    const beforeRecovery = await recoverySnapshot(review.id);
+    const send = () => supertest(appFor(owner.id)).post(mcpApiRoutes.getPendingSignals).send({ reviewSessionId: review.id });
+    for (let attempt = 0; attempt < 2; attempt++) {
+        const response = await send();
+        assert.equal(response.status, 200, JSON.stringify(response.body));
+        const recovered = GetPendingSignalsApi_Response_Schema.parse(response.body);
+        assert.equal(recovered.deliveries.length, 1);
+        assert.equal(recovered.deliveries[0]?.requestId, delivery.id);
+        assert.deepEqual(recovered.deliveries[0]?.signals.map((signal) => signal.id), expected);
+    }
+    assert.deepEqual(await recoverySnapshot(review.id), beforeRecovery, 'legacy recovery is read-only');
 });
