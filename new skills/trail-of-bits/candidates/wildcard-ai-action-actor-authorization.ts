@@ -38,8 +38,6 @@ export const provenance = {
   "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
   "sourcePaths": [
     "plugins/agentic-actions-auditor/skills/agentic-actions-auditor/SKILL.md",
-    "plugins/agentic-actions-auditor/skills/agentic-actions-auditor/references/vector-d-pr-target-checkout.md",
-    "plugins/agentic-actions-auditor/skills/agentic-actions-auditor/references/vector-g-eval-of-ai-output.md",
     "plugins/agentic-actions-auditor/skills/agentic-actions-auditor/references/vector-i-wildcard-allowlists.md"
   ],
   "status": "awaiting-editorial-review"
