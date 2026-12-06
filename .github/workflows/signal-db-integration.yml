@@ -7,7 +7,6 @@ on:
         types: [opened, synchronize, reopened, edited, ready_for_review]
         paths:
             - 'shared/db/**'
-            - 'db-migrations/**'
             - 'shared/contracts/**'
             - 'backend/server/services/**'
             - 'frontend/web/**'
@@ -67,7 +66,7 @@ jobs:
             - name: Build shared dependencies
               run: npm run app:build:dependencies
 
-            - name: Type-check every active workspace and editorial catalog
+            - name: Type-check every active workspace
               run: npm run code:check-types
 
             - name: Lint active workspaces
@@ -76,7 +75,7 @@ jobs:
             - name: Test generated Drizzle baseline and triggers against disposable PostgreSQL
               env:
                   IRON_BRO_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/iron_bro_ci
-              run: npm run -w @iron-bro/db test && npm exec -- tsx --test db-migrations/publications/registry.test.ts db-migrations/importCatalog.db.test.ts db-migrations/importAllReviewed.db.test.mjs && npm exec -- tsx db-migrations/verifyMigration.cli.ts --strict
+              run: npm run -w @iron-bro/db test
 
             - name: Forward-upgrade populated pre-137 schema (never production)
               if: github.event.pull_request.head.ref == 'feature/iron-bro-2-e-frozen-review-snapshot'

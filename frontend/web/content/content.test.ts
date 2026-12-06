@@ -423,7 +423,10 @@ test('Q&A questions keep stable unique IDs for page anchors and agent use', () =
     assert.equal(new Set(qaContent.items.map((item) => item.index)).size, qaContent.items.length);
     assert.equal(qaContent.items.find((item) => item.id === 'custom-signal-thresholds')?.index, '44');
     assert.deepEqual(
-        qaContent.items.filter((item) => item.category !== 'benchmarks').slice(-3).map(({ id, index }) => [id, index]),
+        qaContent.items
+            .filter((item) => item.category !== 'benchmarks' && item.category !== 'build-for-good')
+            .slice(-3)
+            .map(({ id, index }) => [id, index]),
         [
             ['distributed-multi-agent-review', '45'],
             ['security-identity-consent', '46'],
@@ -465,7 +468,10 @@ test('Benchmarks Q&A documents all twelve agreed competencies without losing the
     assert.equal(new Set(benchmarkQuestions.map((item) => item.benchmarkCode)).size, 12);
     assert.ok(benchmarkQuestions.every((item) => /^What does IB [A-Za-z]+ measure\?$/.test(item.question)));
     assert.ok(questions.every((item) => item.question.endsWith('?')));
-    assert.ok(benchmarkQuestions.every((item) => item.answer.split('. ').length >= 4));
+    for (const item of benchmarkQuestions) {
+        const sentences = item.answer.split(/[.!?][”"']?\s+(?=[A-Z])/);
+        assert.ok(sentences.length >= 4, item.id);
+    }
     assert.ok(!questions.some((item) => /what are benchmarks/i.test(item.question)));
 
     const byCode = Object.fromEntries(benchmarkQuestions.map((question) => [question.benchmarkCode, question.answer]));
@@ -494,7 +500,10 @@ test('Benchmarks Q&A documents all twelve agreed competencies without losing the
     assert.match(byCode.IBG, /one character at a time/);
 
     const json = await getQaJson().json();
-    assert.deepEqual(json.items.filter((item: { category: string }) => item.category === 'benchmarks').slice(1), benchmarkQuestions);
+    assert.deepEqual(
+        json.items.filter((item: { category: string }) => item.category === 'benchmarks').slice(1),
+        benchmarkQuestions,
+    );
 });
 
 test('Build for Good Q&A has 24 unique, stable entries and is available to agents', async () => {

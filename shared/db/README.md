@@ -285,11 +285,11 @@ Fresh databases create `reporter_profiles` and its foreign keys from the reviewe
 
 `signal_sets.id` is a PostgreSQL-generated UUID. `signal_sets.slug` is a required unique editorial key; `signals.slug` and `books.slug` are independently required and unique within their tables. `signal_set_members` is the many-to-many join table with two UUID foreign keys, a composite primary key (deduplication), and automatic cascading cleanup. A set may be empty, and one published signal may belong to multiple sets.
 
-The 57 canonical source slugs are declared once in `db-migrations/signal-sets/index.ts`. Editorial set seeds contain no UUIDs, and book seeds contain typed `signalSetSlug` values instead of UUID placeholders. The trusted importer reads PostgreSQL IDs via `INSERT ... RETURNING` and uses them for all foreign keys. All authored signals have mandatory unique slugs and no authored database ID or per-category index.
+PostgreSQL is the authoritative catalog for signals, sets, books and publications. New catalog records and relationships are maintained through the [DB Curator](../../tools/db-curator/README.md). Database-generated IDs and per-category indexes are not supplied by editorial authors.
 
 Public `GET /api/visitor/sets` and read-only MCP `get_sets` return the UUID, slug, name and optional description. Public signal listing and Free/Premium MCP `get_signals` accept category, area, a validated UUID setId, or intersections. A set selection is a filter, not permission to insert arbitrary membership IDs.
 
-The current PostgreSQL database has no data. Only reviewed initial schema generation and the PR #86 allocation trigger installation are required, not SQL backfill. See `docs/audits/db-owned-fields-and-slugs.md` for the full field-by-field ownership audit and `db-migrations/README.md` for catalog import policy.
+For a fresh database, use the documented schema initialization and verification workflow in this package. Restore catalog data from a trusted database backup or export when needed; schema initialization alone does not populate the catalog. Do not re-run the retired one-off file importer.
 
 ## Private agent platform feedback
 
