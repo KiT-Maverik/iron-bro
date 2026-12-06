@@ -8,14 +8,14 @@
 - Current Git candidate files: **333** across **17** source groups, not the assignment's historical 331. Sentry has 11, including `frequent-query-missing-matching-index`; Supabase has 33, including `heap-fetch-heavy-query-with-uncovered-index`. Both are present in their TS candidate indexes.
 - Historical dedup ledger: 76 removed source aliases, all pointing to currently active canonicals. Reconciled accounting = **409 originally extracted = 333 current candidates + 76 earlier aliases**; no new semantic duplicates confirmed during this progress pass. Global `INTEGRATION-DEDUPLICATION.json` now reflects this current inventory.
 - No Git-active duplicate signal slug detected. **This does not imply that any of the 333 candidates is novel relative to live PostgreSQL or that the 333 have passed an independent SR-001…SR-014 editorial review.**
-- At start: **670** tracked source-local curator operations including **182** signal inserts. At this snapshot: **1178** operations: **333** signals, **166** publication inserts, **499** signal↔publication links, **180** signal↔set links. Additional JSON is tracked source-local staging, *never* the ignored local executable DB Curator queue.
+- At start: **670** tracked source-local curator operations including **182** signal inserts. At this snapshot: **1172** operations: **333** signals, **166** publication inserts, **499** signal↔publication links, **174** signal↔set links. Additional JSON is tracked source-local staging, *never* the ignored local executable DB Curator queue.
 
 ## Per-source before/after operations
 
 | Source | Active TS | Original ops | Current ops | Signal inserts | Publication inserts | Publication links | Set links |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | addy-osmani | 19 | 20 | 72 | 19 | 18 | 35 | 0 |
-| anthropic | 17 | 8 | 84 | 17 | 11 | 37 | 19 |
+| anthropic | 17 | 8 | 83 | 17 | 11 | 37 | 18 |
 | cloudflare | 21 | 89 | 89 | 21 | 13 | 31 | 24 |
 | expo | 15 | 58 | 58 | 15 | 13 | 30 | 0 |
 | github-copilot | 9 | 47 | 47 | 9 | 14 | 24 | 0 |
@@ -30,15 +30,15 @@
 | superpowers | 7 | 0 | 30 | 7 | 11 | 12 | 0 |
 | trail-of-bits | 21 | 2 | 57 | 21 | 14 | 22 | 0 |
 | ui-ux-pro-max | 18 | 52 | 52 | 18 | 2 | 32 | 0 |
-| vercel | 39 | 18 | 132 | 39 | 7 | 41 | 45 |
-| **Total** | **333** | **670** | **1178** | **333** | **166** | **499** | **180** |
+| vercel | 39 | 18 | 127 | 39 | 7 | 41 | 40 |
+| **Total** | **333** | **670** | **1172** | **333** | **166** | **499** | **174** |
 
 ## Confirmed corrections in this PR
 
 1. Reconciled global dedup ledger's stale 331/407 and Sentry/Supabase counts to the actual 333/409 Git corpus.
 2. Filled missing proposed `signals/insert/<slug>.json` files across Matt Pocock, Anthropic, OpenAI, Vercel, Addy Osmani, Trail of Bits and Superpowers, using the allowlisted source candidate fields and canonical `recommendations` field; populated proposed publication and corresponding association files. The original Git staging never reached a live DB queue.
 3. Filled source-local pinned publication draft JSON for these groups, and existing-company set membership proposals where an existing canonical set was available (Anthropic, OpenAI, Vercel). No unapproved community/Legends/company sets were created.
-4. Removed **32 repeated logical `signalSlug + publicationSlug` link drafts** from duplicated source folders while keeping one link per pair, normally under the cited source's group. No accepted source citation was intentionally discarded.
+4. Removed **32 repeated logical `signalSlug + publicationSlug` link drafts** from duplicated source folders while keeping one link per pair, normally under the cited source's group. No accepted source citation was intentionally discarded. Also removed **6 logically duplicated company-set membership proposals** while preserving their original equivalent association files.
 5. Created `FINAL-CORPUS-AUDIT-DECISIONS.json` with **333 original-path entries**. Entries are explicitly `HOLD` pending *independent* editorial and source verification. That file establishes inventory coverage, **not completed editorial decision coverage**.
 
 ## Structural checks actually performed
