@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { and, desc, eq, gt } from 'drizzle-orm';
-import { ReviewSessions_Table, Subscriptions_Table } from '@iron-bro/db/restricted';
+import { and, desc, eq } from 'drizzle-orm';
+import { ReviewSessions_Table } from '@iron-bro/db/restricted';
 import type {
     WebReviewHistory_Output,
     WebReviewDetail_Output,
@@ -11,21 +11,6 @@ import { db } from '../lib/postgres.js';
 import { McpHttpError } from './mcp/mcp.errors.js';
 import { getReviewSession, requireNoPendingFreeDelivery } from './mcp/reviewSession.service.js';
 import { visibilityAfterShareRevocation } from './reviewVisibility.js';
-
-export async function hasActivePremium(userId: string) {
-    const [sub] = await db
-        .select({ id: Subscriptions_Table.id })
-        .from(Subscriptions_Table)
-        .where(
-            and(
-                eq(Subscriptions_Table.userId, userId),
-                eq(Subscriptions_Table.status, 'active'),
-                gt(Subscriptions_Table.currentPeriodEnd, new Date()),
-            ),
-        )
-        .limit(1);
-    return Boolean(sub);
-}
 
 /** Owner-scoped history is baseline access in both contribution modes. */
 export async function listReviewHistory(
@@ -107,7 +92,8 @@ export async function updateReviewDetails(
     return getReviewDetails(reviewSessionId, userId);
 }
 
-/** Explicit owner opt-in, rotation, or revocation; token material is returned only once. */
+/** Owner-controlled link creation, rotation, or revocation; token material is returned only once.
+ * Historical Free/Ainakin-origin session creation may have issued an initial link automatically. */
 export async function updateReviewSharing(
     reviewSessionId: string,
     userId: string,
@@ -130,7 +116,7 @@ export async function updateReviewSharing(
                 .where(eq(ReviewSessions_Table.id, row.id));
             return { sharing: false, sharePath: null } satisfies WebReviewSharing_Output;
         }
-        // Sharing is an explicit owner decision, not a paid tier privilege.
+        // Further sharing changes are owner-controlled, not a paid tier privilege.
         // Unlisted links continue to expose only the public aggregate projection.
         const token = randomBytes(32).toString('hex');
         await tx
