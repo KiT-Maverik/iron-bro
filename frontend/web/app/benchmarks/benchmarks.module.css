@@ -25,7 +25,6 @@
     line-height: 1.8;
 }
 
-
 .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
