@@ -2,8 +2,8 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
 const candidate = {
   "slug": "unbounded-list-endpoint",
-  "name": "List Endpoint Returns Unbounded Result Sets",
-  "summary": "A request loads or sends arbitrarily growing collections without a server-side result bound, pagination or streaming budget.",
+  "name": "List or ORM Request Materializes Unbounded Result Sets",
+  "summary": "An endpoint or request path loads, serializes or transmits arbitrarily growing collections without an effective limit, cursor, streaming boundary or resource budget.",
   "source": "ai",
   "category": "PRF",
   "areas": [
@@ -18,14 +18,15 @@ const candidate = {
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "A query returns all matching records or joins entire related collections while pagination happens only in the UI. Work then grows with total stored data rather than current user need, including DB reads, serialization, network transfer and memory.",
-  "consequences": "As the collection grows, requests can exhaust memory or connections, increase tail latency, and cause timeouts affecting unrelated users. High-cost queries can also be abused if caller-controlled.",
-  "detection": "Inspect route arguments, ORM queries, response serializers and client slicing. Confirm whether LIMIT/cursor or streaming quotas exist at storage boundaries. Test representative large volumes and measure rows processed, response bytes and latency. Exclude fixed tiny enumerations.",
-  "recommendations": "Apply bounded deterministic cursor/offset pagination or explicitly budgeted streaming. Push filters and limits into storage; bound relation expansion and ensure stable ordering while data changes. Test next-page correctness and remeasure resource use.",
-  "exceptions": "Authorized exports may intentionally return full data when streamed with quotas and backpressure. Fixed small collections whose sizes cannot grow materially do not present this failure.",
+  "problem": "A database queryset can remain lazy until evaluated, but list(queryset), unrestricted ORM iteration, joins that load all related records or an unlimited list API can materialize the whole growing dataset in a request worker. Paging only at the UI or slicing after all rows are read does not bound backend memory, query work or serialization.",
+  "consequences": "As data grows, peak worker memory, serialization volume and query duration may cause timeouts, memory exhaustion and connection contention for other requests. A caller who can change result scope may amplify the work.",
+  "detection": "Trace queryset construction through actual evaluation sites, serializers and response generation, including list(), iterators, pagination and joined/related collections. Verify storage-level bounds or streaming budgets, query counts, realistic cardinality and memory use. Distinguish bounded/immutable lookup tables and controlled streaming exports.",
+  "recommendations": "Consider server-side cursor or limit-based pagination for interactive lists, bounded batch iteration or backpressured streaming for exports, and narrowed field projections when suitable. Preserve stable ordering and client compatibility, and verify peak memory and response size under representative volumes.",
+  "exceptions": "Small genuinely fixed collections and authorized full-data exports using controlled streaming and quotas can intentionally return complete results.",
   "supportingPublications": [
     "addy-osmani-agent-skill-api-and-interface-design",
-    "addy-osmani-agent-skill-performance-optimization"
+    "addy-osmani-agent-skill-performance-optimization",
+    "getsentry-skill-django-perf-review"
   ],
   "reporter": null
 } satisfies PublishedSignalSeed;
