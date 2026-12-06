@@ -55,8 +55,7 @@ export async function listIndexProfiles(configDir = CONFIG_DIR): Promise<IndexNa
     const entries = (await readdir(configDir)).filter((filename) => filename !== '.gitkeep').sort();
     const indexes: IndexName[] = [];
     for (const filename of entries) {
-        if (!filename.endsWith('.json'))
-            throw new Error('Unexpected index config file: ' + filename);
+        if (!filename.endsWith('.json')) throw new Error('Unexpected index config file: ' + filename);
         const index = parseIndexName(filename.slice(0, -'.json'.length)).index;
         const path = join(configDir, filename);
         const stat = await lstat(path);

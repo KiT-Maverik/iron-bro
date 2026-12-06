@@ -6,11 +6,7 @@ import { createInterface } from 'node:readline';
 import type { z } from 'zod';
 import { GENERATED_DIR, generateIndexes } from './indexes.js';
 import { INDEX_COLUMNS, parseIndexName } from './indexes.schema.js';
-import {
-    QueryEntities_Input_Schema,
-    SnapshotCursor_Schema,
-    SnapshotManifest_Schema,
-} from './query.schema.js';
+import { QueryEntities_Input_Schema, SnapshotCursor_Schema, SnapshotManifest_Schema } from './query.schema.js';
 
 type PageInput = Extract<z.output<typeof QueryEntities_Input_Schema>, { mode: 'page' }>;
 const MAX_PAGE_BYTES = 512 * 1024;
@@ -41,8 +37,7 @@ async function assertRegularFile(path: string, maxBytes?: number) {
 
 async function assertIndexDir(dir: string) {
     const stat = await lstat(dir);
-    if (!stat.isDirectory() || stat.isSymbolicLink())
-        throw new Error('Unsafe query snapshot directory: ' + dir);
+    if (!stat.isDirectory() || stat.isSymbolicLink()) throw new Error('Unsafe query snapshot directory: ' + dir);
 }
 
 /**
@@ -64,14 +59,13 @@ export async function readSnapshotPage(input: PageInput, outputDir = GENERATED_D
     if (
         new Set(manifest.fields).size !== manifest.fields.length ||
         manifest.fields.some((field) => !Object.prototype.hasOwnProperty.call(registry, field))
-    ) throw new Error('Unsafe columns in snapshot manifest');
+    )
+        throw new Error('Unsafe columns in snapshot manifest');
     if (manifest.totalRows < manifest.rows) throw new Error('Invalid snapshot row counts');
 
     const wanted = input.fields === undefined ? manifest.fields : ['id', ...input.fields];
-    if (
-        new Set(wanted).size !== wanted.length ||
-        wanted.some((field) => !manifest.fields.includes(field))
-    ) throw new Error('Requested fields are not available in the selected snapshot');
+    if (new Set(wanted).size !== wanted.length || wanted.some((field) => !manifest.fields.includes(field)))
+        throw new Error('Requested fields are not available in the selected snapshot');
     const fieldsHash = hash(JSON.stringify(wanted));
     const position = input.cursor === undefined ? 0 : decodeCursor(input.cursor);
     let offset = 0;
@@ -81,7 +75,8 @@ export async function readSnapshotPage(input: PageInput, outputDir = GENERATED_D
             position.sha256 !== manifest.sha256 ||
             position.fieldsHash !== fieldsHash ||
             position.offset > manifest.rows
-        ) throw new Error('STALE_CURSOR: regenerate or restart from the first page');
+        )
+            throw new Error('STALE_CURSOR: regenerate or restart from the first page');
         offset = position.offset;
     }
 
@@ -128,15 +123,16 @@ export async function readSnapshotPage(input: PageInput, outputDir = GENERATED_D
         totalRows: manifest.rows,
         sourceTotalRows: manifest.totalRows,
         truncatedSnapshot: manifest.truncated,
-        nextCursor: nextOffset < manifest.rows
-            ? encodeCursor({
-                version: 1,
-                index,
-                sha256: manifest.sha256,
-                offset: nextOffset,
-                fieldsHash,
-            })
-            : null,
+        nextCursor:
+            nextOffset < manifest.rows
+                ? encodeCursor({
+                      version: 1,
+                      index,
+                      sha256: manifest.sha256,
+                      offset: nextOffset,
+                      fieldsHash,
+                  })
+                : null,
         snapshotSha256: manifest.sha256,
     };
 }

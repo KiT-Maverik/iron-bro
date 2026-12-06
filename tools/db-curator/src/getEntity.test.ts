@@ -16,7 +16,8 @@ test('get_entity accepts only a catalog table and valid UUID', () => {
         { table: 'reporter_profiles', entityId: UUID },
         { table: 'signal_set_members', entityId: UUID },
         { table: 'signals', entityId: UUID, sql: 'DROP TABLE users' },
-    ]) assert.equal(GetEntity_Input_Schema.safeParse(invalid).success, false);
+    ])
+        assert.equal(GetEntity_Input_Schema.safeParse(invalid).success, false);
 });
 
 test('get_entity returns full allowlisted editorial fields, not private reporter/account data', async () => {
@@ -25,13 +26,15 @@ test('get_entity returns full allowlisted editorial fields, not private reporter
         query: async (sql: string, params: unknown[]) => {
             calls.push({ sql, params });
             return {
-                rows: [{
-                    id: UUID,
-                    slug: 'example-signal',
-                    name: 'Example',
-                    problem: 'Unbounded retries',
-                    remediation: 'Bound retries',
-                }],
+                rows: [
+                    {
+                        id: UUID,
+                        slug: 'example-signal',
+                        name: 'Example',
+                        problem: 'Unbounded retries',
+                        remediation: 'Bound retries',
+                    },
+                ],
             };
         },
     } as unknown as PoolClient;

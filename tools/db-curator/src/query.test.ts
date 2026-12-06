@@ -72,22 +72,37 @@ test('agent can resume the exact ordered audit across chats with a portable curs
         assert.equal(first.entities[0].id, rows[0].id);
         assert.equal(typeof first.nextCursor, 'string');
 
-        const second = await readSnapshotPage({
-            mode: 'page', index: INDEX, limit: 2, cursor: first.nextCursor!,
-        }, dir);
+        const second = await readSnapshotPage(
+            {
+                mode: 'page',
+                index: INDEX,
+                limit: 2,
+                cursor: first.nextCursor!,
+            },
+            dir,
+        );
         assert.equal(second.offset, 2);
         assert.equal(second.entities[0].id, rows[2].id);
         assert.equal(second.entities[1].id, rows[3].id);
 
-        const third = await readSnapshotPage({
-            mode: 'page', index: INDEX, limit: 2, cursor: second.nextCursor!,
-        }, dir);
+        const third = await readSnapshotPage(
+            {
+                mode: 'page',
+                index: INDEX,
+                limit: 2,
+                cursor: second.nextCursor!,
+            },
+            dir,
+        );
         assert.equal(third.offset, 4);
         assert.equal(third.count, 1);
         assert.equal(third.entities[0].id, rows[4].id);
         assert.equal(third.nextCursor, null);
         const ids = [...first.entities, ...second.entities, ...third.entities].map((row) => row.id);
-        assert.deepEqual(ids, rows.map((row) => row.id));
+        assert.deepEqual(
+            ids,
+            rows.map((row) => row.id),
+        );
     } finally {
         await rm(dir, { recursive: true, force: true });
     }
@@ -99,15 +114,28 @@ test('subset fields saves model context while ID is always present', async () =>
         const fields = ['name', 'problem'];
         const first = await readSnapshotPage({ mode: 'page', index: INDEX, limit: 1, fields }, dir);
         assert.deepEqual(Object.keys(first.entities[0]), ['id', 'name', 'problem']);
-        const second = await readSnapshotPage({
-            mode: 'page', index: INDEX, limit: 1, fields, cursor: first.nextCursor!,
-        }, dir);
+        const second = await readSnapshotPage(
+            {
+                mode: 'page',
+                index: INDEX,
+                limit: 1,
+                fields,
+                cursor: first.nextCursor!,
+            },
+            dir,
+        );
         assert.equal(second.offset, 1);
         await assert.rejects(
-            readSnapshotPage({
-                mode: 'page', index: INDEX, limit: 1,
-                fields: ['name', 'remediation'], cursor: first.nextCursor!,
-            }, dir),
+            readSnapshotPage(
+                {
+                    mode: 'page',
+                    index: INDEX,
+                    limit: 1,
+                    fields: ['name', 'remediation'],
+                    cursor: first.nextCursor!,
+                },
+                dir,
+            ),
             /STALE_CURSOR/,
         );
         await assert.rejects(
@@ -130,9 +158,7 @@ test('cursor fails closed after snapshot regeneration, tampering or a wrong prof
         await assert.rejects(
             readSnapshotPage({ mode: 'page', index: 'signals__compact', limit: 1, cursor: first.nextCursor! }, dir),
         );
-        await assert.rejects(
-            readSnapshotPage({ mode: 'page', index: INDEX, limit: 1, cursor: 'invalid' }, dir),
-        );
+        await assert.rejects(readSnapshotPage({ mode: 'page', index: INDEX, limit: 1, cursor: 'invalid' }, dir));
         const changed = contents.replace('Problem 1', 'Problem changed');
         await writeFile(join(dir, INDEX + '.jsonl'), changed);
         await assert.rejects(

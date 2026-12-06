@@ -87,7 +87,8 @@ const tools = [
     },
     {
         name: 'get_entity',
-        description: 'Read the current, full allowlisted catalog entity by PostgreSQL UUID. Excludes private user attribution and account fields.',
+        description:
+            'Read the current, full allowlisted catalog entity by PostgreSQL UUID. Excludes private user attribution and account fields.',
         inputSchema: {
             type: 'object',
             properties: {

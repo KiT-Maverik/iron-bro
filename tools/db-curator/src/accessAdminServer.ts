@@ -8,19 +8,22 @@ import { setContributionAccess } from './accessAdmin.js';
 if (process.env.DB_CURATOR_ENABLE_ACCESS_ADMIN !== '1')
     throw new Error('Set DB_CURATOR_ENABLE_ACCESS_ADMIN=1 to start the isolated access administrator');
 
-const tools = [{
-    name: 'set_contribution_access',
-    description: 'Administrative override of contribution access for a verified internal user UUID. High Ground removes a restriction; Ainakin Slopwalker lasts 24 hours.',
-    inputSchema: {
-        type: 'object',
-        properties: {
-            userId: { type: 'string', format: 'uuid' },
-            mode: { type: 'string', enum: ['the-high-ground', 'ainakin-slopwalker'] },
+const tools = [
+    {
+        name: 'set_contribution_access',
+        description:
+            'Administrative override of contribution access for a verified internal user UUID. High Ground removes a restriction; Ainakin Slopwalker lasts 24 hours.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                userId: { type: 'string', format: 'uuid' },
+                mode: { type: 'string', enum: ['the-high-ground', 'ainakin-slopwalker'] },
+            },
+            required: ['userId', 'mode'],
+            additionalProperties: false,
         },
-        required: ['userId', 'mode'],
-        additionalProperties: false,
     },
-}];
+];
 
 function respond(id: string | number | null, result: unknown) {
     process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id, result }) + '\n');
@@ -40,10 +43,13 @@ async function handle(line: string) {
         return;
     }
     if (!message || typeof message !== 'object' || message.method === undefined) {
-        process.stdout.write(JSON.stringify({
-            jsonrpc: '2.0', id: message?.id ?? null,
-            error: { code: -32600, message: 'Invalid request' },
-        }) + '\n');
+        process.stdout.write(
+            JSON.stringify({
+                jsonrpc: '2.0',
+                id: message?.id ?? null,
+                error: { code: -32600, message: 'Invalid request' },
+            }) + '\n',
+        );
         return;
     }
     if (message.id === undefined) return;
@@ -73,17 +79,22 @@ async function handle(line: string) {
             });
         }
     } else {
-        process.stdout.write(JSON.stringify({
-            jsonrpc: '2.0', id,
-            error: { code: -32601, message: 'Method not found' },
-        }) + '\n');
+        process.stdout.write(
+            JSON.stringify({
+                jsonrpc: '2.0',
+                id,
+                error: { code: -32601, message: 'Method not found' },
+            }) + '\n',
+        );
     }
 }
 
 const input = createInterface({ input: process.stdin, crlfDelay: Infinity });
 let processing = Promise.resolve();
 input.on('line', (line) => {
-    processing = processing.then(() => handle(line)).catch((error: unknown) => {
-        process.stderr.write('Access admin: ' + String(error) + '\n');
-    });
+    processing = processing
+        .then(() => handle(line))
+        .catch((error: unknown) => {
+            process.stderr.write('Access admin: ' + String(error) + '\n');
+        });
 });

@@ -43,13 +43,19 @@ test('profile selection is explicit and validates every table__profile identifie
         name: 'my-profile',
     });
     for (const invalid of [
-        {}, { tables: 'all' }, { indexes: [] }, { indexes: 'signals' },
-        { indexes: ['signals'] }, { indexes: ['signal_set_members__compact'] },
+        {},
+        { tables: 'all' },
+        { indexes: [] },
+        { indexes: 'signals' },
+        { indexes: ['signals'] },
+        { indexes: ['signal_set_members__compact'] },
         { indexes: ['reporter_profiles__compact'] },
         { indexes: ['signals__compact', 'signals__compact'] },
-        { indexes: ['signals__../secrets'] }, { indexes: ['signals__compact.json'] },
+        { indexes: ['signals__../secrets'] },
+        { indexes: ['signals__compact.json'] },
         { indexes: ['signals__COMPACT'] },
-    ]) assert.throws(() => selectedIndexNames(invalid));
+    ])
+        assert.throws(() => selectedIndexNames(invalid));
 });
 
 test('index config enforces table/name identity, allowlisted columns and mandatory UUID', () => {
@@ -64,7 +70,8 @@ test('index config enforces table/name identity, allowlisted columns and mandato
         { ...config, orderBy: 'DROP TABLE users' },
         { ...config, maxRows: 0 },
         { ...config, maxTextChars: 4 },
-    ]) assert.throws(() => parseIndexConfig('signals', 'compact', bad));
+    ])
+        assert.throws(() => parseIndexConfig('signals', 'compact', bad));
     assert.equal(compactValue('1234567890', 5, 10), '12345');
     assert.deepEqual(compactValue(['aa', 'bb', 'cc'], 16, 2), ['aa', 'bb']);
 });
@@ -74,12 +81,20 @@ test('each named profile has its own independently validated JSON config', async
     try {
         await writeFile(join(dir, 'signals__compact.json'), JSON.stringify(config));
         await writeFile(join(dir, 'signals__deduplication.json'), JSON.stringify(detailed));
-        await writeFile(join(dir, 'books__compact.json'), JSON.stringify({
-            ...config, table: 'books', fields: ['slug', 'title'], orderBy: 'title',
-        }));
+        await writeFile(
+            join(dir, 'books__compact.json'),
+            JSON.stringify({
+                ...config,
+                table: 'books',
+                fields: ['slug', 'title'],
+                orderBy: 'title',
+            }),
+        );
         await writeFile(join(dir, '.gitkeep'), '');
         assert.deepEqual(await listIndexProfiles(dir), [
-            'books__compact', 'signals__compact', 'signals__deduplication',
+            'books__compact',
+            'signals__compact',
+            'signals__deduplication',
         ]);
         assert.equal((await readIndexConfig('signals__compact', dir)).name, 'compact');
         assert.equal((await readIndexConfig('signals__deduplication', dir)).maxTextChars, 650);
@@ -118,14 +133,23 @@ function indexDb(rows: Array<Record<string, unknown>>, total = rows.length) {
 test('two profiles of one table create separate JSONL and manifest files', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'curator-index-generated-'));
     const rows = [
-        { id: 'uuid-one', slug: 'first', name: 'One', summary: 'This is a long summary not for full export', problem: 'Long problem' },
+        {
+            id: 'uuid-one',
+            slug: 'first',
+            name: 'One',
+            summary: 'This is a long summary not for full export',
+            problem: 'Long problem',
+        },
         { id: 'uuid-two', slug: 'second', name: 'Two', summary: 'Short', problem: 'Another problem' },
     ];
     const db = indexDb(rows);
     try {
         const compact = await generateIndex(db.client, 'signals', parseIndexConfig('signals', 'compact', config), dir);
         const dedup = await generateIndex(
-            db.client, 'signals', parseIndexConfig('signals', 'deduplication', detailed), dir,
+            db.client,
+            'signals',
+            parseIndexConfig('signals', 'deduplication', detailed),
+            dir,
         );
         assert.equal(compact.index, 'signals__compact');
         assert.equal(dedup.index, 'signals__deduplication');
@@ -134,9 +158,13 @@ test('two profiles of one table create separate JSONL and manifest files', async
         assert.equal(dedup.rows, 2);
         assert.equal(compact.truncated, false);
         const compactLines = (await readFile(join(dir, 'signals__compact.jsonl'), 'utf8'))
-            .trim().split('\n').map((line) => JSON.parse(line));
+            .trim()
+            .split('\n')
+            .map((line) => JSON.parse(line));
         const dedupLines = (await readFile(join(dir, 'signals__deduplication.jsonl'), 'utf8'))
-            .trim().split('\n').map((line) => JSON.parse(line));
+            .trim()
+            .split('\n')
+            .map((line) => JSON.parse(line));
         assert.deepEqual(Object.keys(compactLines[0]), ['id', 'slug', 'name', 'summary']);
         assert.deepEqual(Object.keys(dedupLines[0]), ['id', 'slug', 'name', 'problem']);
         assert.equal(compactLines[0].summary, 'This is a long s');
@@ -161,7 +189,10 @@ test('maxRows caps the profile export but preserves the total DB row count', asy
     try {
         const db = indexDb([{ id: 'id-one', slug: 'slug', name: 'Name', summary: 'Summary' }], 9);
         const result = await generateIndex(
-            db.client, 'signals', parseIndexConfig('signals', 'compact', { ...config, maxRows: 1 }), dir,
+            db.client,
+            'signals',
+            parseIndexConfig('signals', 'compact', { ...config, maxRows: 1 }),
+            dir,
         );
         assert.equal(result.index, 'signals__compact');
         assert.equal(result.rows, 1);

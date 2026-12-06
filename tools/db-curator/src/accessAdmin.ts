@@ -53,9 +53,14 @@ export async function assertAccessAdminRole(client: QueryClient): Promise<void> 
     if (
         !role ||
         role.name !== 'iron_bro_access_admin' ||
-        role.rolsuper || role.rolcreatedb || role.rolcreaterole || role.can_create ||
-        role.user_owner || role.restriction_owner
-    ) throw new Error('Access administrator requires its dedicated non-owner, non-admin database role');
+        role.rolsuper ||
+        role.rolcreatedb ||
+        role.rolcreaterole ||
+        role.can_create ||
+        role.user_owner ||
+        role.restriction_owner
+    )
+        throw new Error('Access administrator requires its dedicated non-owner, non-admin database role');
 
     const rights = await client.query<{
         can_read_user: boolean;
@@ -89,13 +94,21 @@ export async function assertAccessAdminRole(client: QueryClient): Promise<void> 
     `);
     const allowed = rights.rows[0];
     if (
-        !allowed || !allowed.can_read_user || !allowed.can_lock_user ||
-        !allowed.can_read_expiry || !allowed.can_insert_restriction ||
-        !allowed.can_update_restriction || !allowed.can_delete_restriction ||
-        allowed.can_insert_user || allowed.can_delete_user || allowed.can_change_identity
-    ) throw new Error('Access administrator lacks narrowly scoped permissions');
+        !allowed ||
+        !allowed.can_read_user ||
+        !allowed.can_lock_user ||
+        !allowed.can_read_expiry ||
+        !allowed.can_insert_restriction ||
+        !allowed.can_update_restriction ||
+        !allowed.can_delete_restriction ||
+        allowed.can_insert_user ||
+        allowed.can_delete_user ||
+        allowed.can_change_identity
+    )
+        throw new Error('Access administrator lacks narrowly scoped permissions');
 
-    const catalog = await client.query<{ unsafe: boolean }>(`
+    const catalog = await client.query<{ unsafe: boolean }>(
+        `
         SELECT COALESCE(bool_or(
             has_any_column_privilege(current_user, c.oid, 'INSERT')
             OR has_any_column_privilege(current_user, c.oid, 'UPDATE')
@@ -106,7 +119,9 @@ export async function assertAccessAdminRole(client: QueryClient): Promise<void> 
         JOIN pg_namespace n ON n.oid = c.relnamespace
         WHERE n.nspname = 'public'
           AND c.relname = ANY($1::text[])
-    `, [['signals', 'signal_sets', 'publications', 'books', 'signal_set_members', 'signal_publications']]);
+    `,
+        [['signals', 'signal_sets', 'publications', 'books', 'signal_set_members', 'signal_publications']],
+    );
     if (!catalog.rows[0] || catalog.rows[0].unsafe)
         throw new Error('Access administrator cannot possess catalog mutation privileges');
 }
@@ -138,13 +153,16 @@ export async function applyContributionAccess(client: QueryClient, raw: unknown)
         if (input.mode === 'the-high-ground') {
             await client.query('DELETE FROM "contribution_restrictions" WHERE user_id = $1', [input.userId]);
         } else {
-            const changed = await client.query<{ expires_at: Date }>(`
+            const changed = await client.query<{ expires_at: Date }>(
+                `
                 INSERT INTO "contribution_restrictions" (user_id, expires_at)
                 VALUES ($1, clock_timestamp() + INTERVAL '24 hours')
                 ON CONFLICT (user_id)
                 DO UPDATE SET expires_at = EXCLUDED.expires_at
                 RETURNING expires_at
-            `, [input.userId]);
+            `,
+                [input.userId],
+            );
             expiry = asDate(changed.rows[0]?.expires_at);
             if (!expiry) throw new Error('Failed to persist contribution restriction');
         }

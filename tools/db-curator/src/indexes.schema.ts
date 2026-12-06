@@ -79,7 +79,6 @@ export type IndexName = `${IndexTable}__${string}`;
 const profileNameSchema = z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/, 'Invalid index profile name');
 const indexNameSchema = z.string().regex(/^[a-z][a-z0-9_]*__[a-z][a-z0-9-]*$/, 'Use table__profile');
 
-
 export type IndexConfig<T extends IndexTable = IndexTable> = {
     table: T;
     name: string;
@@ -108,10 +107,11 @@ export const indexSelectionSchema = z
     .object({
         indexes: z.union([
             z.literal('all'),
-            z.array(indexNameSchema).min(1).max(200).refine(
-                (names) => new Set(names).size === names.length,
-                'Index names must be unique',
-            ),
+            z
+                .array(indexNameSchema)
+                .min(1)
+                .max(200)
+                .refine((names) => new Set(names).size === names.length, 'Index names must be unique'),
         ]),
     })
     .strict();
@@ -174,7 +174,9 @@ export function compactValue(value: unknown, maxTextChars: number | null, maxArr
         return value.slice(0, maxTextChars);
     }
     if (Array.isArray(value)) {
-        return (maxArrayItems === null ? value : value.slice(0, maxArrayItems)).map((item) => compactValue(item, maxTextChars, maxArrayItems));
+        return (maxArrayItems === null ? value : value.slice(0, maxArrayItems)).map((item) =>
+            compactValue(item, maxTextChars, maxArrayItems),
+        );
     }
     return value;
 }

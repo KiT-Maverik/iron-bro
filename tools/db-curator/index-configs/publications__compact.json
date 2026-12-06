@@ -1,13 +1,7 @@
 {
     "table": "publications",
     "name": "compact",
-    "fields": [
-        "slug",
-        "title",
-        "type",
-        "year",
-        "authors"
-    ],
+    "fields": ["slug", "title", "type", "year", "authors"],
     "orderBy": "title",
     "order": "asc",
     "maxRows": null,

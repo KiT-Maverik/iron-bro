@@ -1,12 +1,7 @@
 {
     "table": "signal_sets",
     "name": "compact",
-    "fields": [
-        "slug",
-        "name",
-        "type",
-        "description"
-    ],
+    "fields": ["slug", "name", "type", "description"],
     "orderBy": "name",
     "order": "asc",
     "maxRows": null,
