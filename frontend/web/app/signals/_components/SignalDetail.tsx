@@ -133,7 +133,7 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
         { title: copy.detail.fields.problem, body: signal.problem },
         { title: copy.detail.fields.consequences, body: signal.consequences },
         { title: copy.detail.fields.detection, body: signal.detection },
-        { title: copy.detail.fields.remediation, body: signal.remediation },
+        { title: copy.detail.fields.recommendations, body: signal.recommendations },
         { title: copy.detail.fields.exceptions, body: signal.exceptions },
     ].filter((item) => item.body);
 

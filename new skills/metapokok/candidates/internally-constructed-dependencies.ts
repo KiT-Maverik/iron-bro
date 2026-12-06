@@ -18,7 +18,7 @@ const candidate = {
     problem: "Business logic constructs concrete gateways, clocks, filesystems or clients itself, preventing alternative adapters and focused behavioral tests.",
     consequences: "Tests require global monkey-patching or real external systems and implementation replacement requires touching core logic.",
     detection: "Locate direct construction of external dependencies inside reusable domain logic; determine whether tests or another environment need substitution at that seam.",
-    remediation: "Inject genuinely variable dependencies through a small interface, separating policy from environment-specific adapters.",
+    recommendations: "Inject genuinely variable dependencies through a small interface, separating policy from environment-specific adapters.",
     exceptions: "A local immutable helper or concrete implementation with no realistic variation need not be injected.",
     supportingPublications: ["matt-pocock-skill-codebase-design","matt-pocock-skill-tdd"],
     reporter: null,

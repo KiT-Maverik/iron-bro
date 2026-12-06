@@ -18,7 +18,7 @@ const candidate = {
     problem: "The always-loaded description or navigation pointer lacks distinct trigger branches, so an agent misses a relevant skill despite its existence.",
     consequences: "Important procedures are not reached reliably, producing inconsistent agent results.",
     detection: "Compare documented invocation intent with the skill description. Look for absent leading task words, missing branches or generic wording that cannot discriminate when to load the skill.",
-    remediation: "Rewrite the pointer around the task and distinct trigger cases; test invocation with representative prompts.",
+    recommendations: "Rewrite the pointer around the task and distinct trigger cases; test invocation with representative prompts.",
     exceptions: "User-invoked skills intentionally need not have autonomous triggers. Invocation reliability is model-dependent and must be tested rather than assumed.",
     supportingPublications: ["matt-pocock-skill-writing-for-agents"],
     reporter: null,

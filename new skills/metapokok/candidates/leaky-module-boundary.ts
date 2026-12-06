@@ -18,7 +18,7 @@ const candidate = {
     problem: "Other packages or callers import internal paths, manipulate internal state, or rely on undocumented implementation shapes instead of the module's public interface.",
     consequences: "Internal refactors become breaking changes and invariants cannot be enforced locally.",
     detection: "Look for deep imports and dependencies on private structures; map whether a routine internal refactor would force changes across supposed module boundaries.",
-    remediation: "Expose an appropriate small public interface and enforce the import boundary through package exports or dependency rules.",
+    recommendations: "Expose an appropriate small public interface and enforce the import boundary through package exports or dependency rules.",
     exceptions: "Some internal imports are intentionally permitted within the same module; the issue is crossing an explicitly intended boundary.",
     supportingPublications: ["matt-pocock-skill-codebase-design","matt-pocock-skill-setup-ts-deep-modules"],
     reporter: null,

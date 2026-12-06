@@ -18,7 +18,7 @@ const candidate = {
     problem: "Instructions use completion gates such as 'understand enough' or 'finish the review' without concrete, checkable outcomes.",
     consequences: "Agents end steps prematurely or inconsistently and are drawn toward visible later steps.",
     detection: "Inspect every consequential workflow step for a testable stop condition and whether a run could claim completion without evidence.",
-    remediation: "Define explicit verifiable criteria tied to artifacts, checks or decisions and test them on example runs.",
+    recommendations: "Define explicit verifiable criteria tied to artifacts, checks or decisions and test them on example runs.",
     exceptions: "Exploratory work can have judgment-based milestones; not every creative step needs a numeric threshold.",
     supportingPublications: ["matt-pocock-skill-writing-for-agents"],
     reporter: null,

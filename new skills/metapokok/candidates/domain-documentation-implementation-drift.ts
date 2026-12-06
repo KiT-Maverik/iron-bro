@@ -18,7 +18,7 @@ const candidate = {
     problem: "Glossary definitions or domain relationships state constraints that the system's types, APIs or transaction logic no longer follow.",
     consequences: "Agents and maintainers design changes based on an inaccurate model, causing contract errors.",
     detection: "Trace significant glossary claims into actual code paths and test edge cases where the two disagree.",
-    remediation: "Resolve the discrepancy deliberately: update code to match valid rules or revise the model and record the decision.",
+    recommendations: "Resolve the discrepancy deliberately: update code to match valid rules or revise the model and record the decision.",
     exceptions: "A proposal or future-state domain document is not intended as an as-built model when clearly labeled.",
     supportingPublications: ["matt-pocock-skill-domain-modeling"],
     reporter: null,
