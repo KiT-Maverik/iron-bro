@@ -7,9 +7,7 @@ const candidate = {
   "source": "ai",
   "category": "CRS",
   "areas": [
-    "backend",
-    "api",
-    "tests"
+    "cross-cutting"
   ],
   "architectureStyles": [],
   "languages": [],

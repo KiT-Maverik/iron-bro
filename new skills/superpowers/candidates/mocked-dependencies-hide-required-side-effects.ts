@@ -7,9 +7,7 @@ const candidate = {
   "source": "ai",
   "category": "TST",
   "areas": [
-    "tests",
-    "backend",
-    "agent-workflows"
+    "tests"
   ],
   "architectureStyles": [],
   "languages": [],

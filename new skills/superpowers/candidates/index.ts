@@ -8,7 +8,7 @@ import candidate6 from './unsafe-fallback-path-propagates-to-mutating-command.js
 import candidate7 from './code-review-suggestions-applied-without-contract-verification.js';
 import candidate8 from './agent-completion-claims-lack-current-verification-evidence.js';
 import candidate9 from './parallel-agents-mutate-the-same-unisolated-workspace.js';
-import candidate10 from './agent-task-handoff-omits-required-interfaces-or-acceptance-tests.js';
+import candidate10 from './agent-task-handoff-omits-required-interface-contracts.js';
 import candidate11 from './agent-work-resumption-lacks-durable-task-checkpoints.js';
 import candidate12 from './agent-skills-deployed-without-behavioral-validation.js';
 import candidate13 from './implementation-plans-describe-steps-without-verifiable-results.js';
