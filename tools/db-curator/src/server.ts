@@ -44,6 +44,7 @@ const tools = [
         description:
             'Generate named catalog snapshots or page through an existing snapshot using a portable cursor. mode=generate writes files; mode=page returns bounded entity data with nextCursor.',
         inputSchema: {
+            type: 'object',
             oneOf: [
                 {
                     type: 'object',
