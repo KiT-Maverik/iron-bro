@@ -95,6 +95,7 @@ export default async function QaPage({ searchParams }: PageProps) {
                                                     question={item.question}
                                                     answer={item.answer}
                                                     link={'link' in item ? item.link : undefined}
+                                                    links={'links' in item ? item.links : undefined}
                                                 />
                                             ))}
                                     </QaSection>

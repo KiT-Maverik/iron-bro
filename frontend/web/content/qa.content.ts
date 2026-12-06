@@ -5,6 +5,7 @@
 import { performanceMetricQuestions } from './performanceMetricQuestions';
 import { benchmarkQuestions } from './benchmarkQuestions';
 import { benchmarkReports } from './benchmarks.content';
+import { buildForGoodQuestions } from './buildForGoodQuestions';
 
 export const qaContent = {
     seo: {
@@ -39,6 +40,10 @@ export const qaContent = {
         {
             id: 'benchmarks',
             label: 'Benchmarks',
+        },
+        {
+            id: 'build-for-good',
+            label: 'Build for Good',
         },
         {
             id: 'workflow',
@@ -383,5 +388,6 @@ export const qaContent = {
             },
         },
         ...benchmarkQuestions,
+        ...buildForGoodQuestions,
     ],
 } as const;

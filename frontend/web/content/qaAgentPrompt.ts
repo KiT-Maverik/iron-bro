@@ -9,9 +9,14 @@ export function buildQaAgentPrompt(): string {
         .map((category) => {
             const questions = qaContent.items
                 .filter((item) => item.category === category.id)
-                .map((item) =>
-                    `### ${item.question}\n\n${item.answer}${'link' in item ? `\n\nLearn more: ${item.link.href}` : ''}`,
-                )
+                .map((item) => {
+                    const links = [
+                        ...('link' in item ? [item.link] : []),
+                        ...('links' in item ? item.links : []),
+                    ];
+                    const related = links.map((link) => `- ${link.label}: ${link.href}`).join('\n');
+                    return `### ${item.question}\n\n${item.answer}${related ? `\n\nRelated links:\n${related}` : ''}`;
+                })
                 .join('\n\n');
             return `## ${category.label}\n\n${questions}`;
         })
