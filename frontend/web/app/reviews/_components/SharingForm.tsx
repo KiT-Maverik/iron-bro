@@ -14,6 +14,8 @@ export function SharingForm({ id, sharing, allowed }: { id: string; sharing: boo
                 Anyone with an unlisted link can read only aggregated review statistics. Private notes, profile
                 defaults, account identity and signal-set membership are never included. Rotating the link immediately
                 invalidates the old link. Disabling a link revokes access; old review visibility rules are preserved.
+                Legacy and Ainakin-origin Free reviews may have received an initial link automatically at creation;
+                the status below reflects whether a usable link is active now.
             </p>
             <p>
                 Sharing is currently <strong>{sharing ? 'enabled' : 'disabled'}</strong>.
