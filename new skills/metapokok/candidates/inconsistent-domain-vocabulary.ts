@@ -18,7 +18,7 @@ const candidate = {
     problem: "Different modules use competing labels for the same business entity or operation, obscuring which rules and changes belong together.",
     consequences: "Misunderstanding spreads between teams and coding agents; redundant models and incorrect integrations emerge.",
     detection: "Compare glossary definitions to exported types, method names and API terms around the same domain concept.",
-    remediation: "Choose precise canonical domain terms and align public contracts and documentation incrementally.",
+    recommendations: "Choose precise canonical domain terms and align public contracts and documentation incrementally.",
     exceptions: "Synonyms at external integration edges or deliberate bounded-context translations can be correct when explicit.",
     supportingPublications: ["matt-pocock-skill-domain-modeling"],
     reporter: null,

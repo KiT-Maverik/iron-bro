@@ -1,0 +1,25 @@
+{
+  "slug": "github-actions-token-granted-unused-write-scopes",
+  "name": "GitHub Actions Token Granted Unused Write Scopes",
+  "summary": "A GitHub Actions build or test job receives write-capable GITHUB_TOKEN permissions it does not need.",
+  "source": "ai",
+  "category": "SEC",
+  "areas": [
+    "ci-cd"
+  ],
+  "architectureStyles": [],
+  "languages": [],
+  "frameworks": [],
+  "runtimes": [],
+  "ecosystems": [],
+  "tools": [
+    "github-actions"
+  ],
+  "agentEnvironments": [],
+  "problem": "Workflow-level permissions can be inherited by linters, tests and dependencies that only require read access. The expanded authority increases damage if any step is compromised.",
+  "consequences": "Injected code or a malicious dependency may alter repository contents, PRs or releases when write scopes are available.",
+  "detection": "Inspect workflow and job permissions together with organization defaults and effective trigger restrictions. Compare scopes to actual API actions. Do not assume absent YAML means broad access without checking inherited settings.",
+  "exceptions": "Release jobs sometimes require specific write scopes; an already restrictive organization default may be sufficient.",
+  "reporter": null,
+  "recommendations": "Consider workflow-level read-only or no permissions as a starting point, with narrowly scoped write credentials limited to trusted jobs that actually require them. Verify effective trigger restrictions, inherited settings and release operations before removing a scope."
+}

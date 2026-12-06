@@ -23,7 +23,7 @@ const signal = {
         'Typing, scrolling, button response and route changes feel frozen; the UI cannot paint pending feedback or cancel promptly, and interaction latency rises for low-end devices or large datasets. The worst cases create apparent hangs.',
     detection:
         'Profile representative interactions with realistic data volumes and device CPU conditions using browser performance traces or Long Tasks/INP-related evidence. Attribute the delay to concrete synchronous work, distinguishing pure JavaScript CPU computation from layout thrashing (FE-PF-001), network delay, hydration, and one-time unavoidable initialization. Identify a user-observable interaction delay rather than asserting all large loops are defects.',
-    remediation:
+    recommendations:
         'Remove unnecessary recomputation, memoize truly reusable derived results when measured, paginate or virtualize expensive render paths where applicable, yield between bounded chunks, defer noncritical work, or move suitable pure CPU tasks to a Worker. Verify correctness, cancellation and data ownership while changing scheduling, then remeasure interaction latency. Do not blindly add memoization or Workers for cheap operations.',
     exceptions:
         'Short bounded calculations, off-main-thread work, and justified initialization without meaningful interaction impact should not be flagged. A profiler should show a realistic cost before prescribing architectural complexity.',

@@ -1,0 +1,24 @@
+{
+  "slug": "user-controlled-server-fetch-accepts-internal-addresses",
+  "name": "User-Controlled Server Fetch Can Reach Internal Services",
+  "summary": "An outbound HTTP request accepts attacker-influenced destinations that can resolve or redirect into private networks or cloud metadata services.",
+  "source": "ai",
+  "category": "SEC",
+  "problem": "URL importers, webhook testers and image proxies can turn an external user's URL into a privileged server-side request. A hostname regex alone can miss rebinding, alternate address formats and redirects.",
+  "consequences": "Attackers may probe internal systems, read metadata credentials or trigger private endpoints; even blocked response bodies can leak network information via status and timing.",
+  "detection": "Trace every user-influenced server fetch. Check scheme/host parsing, resolution of all DNS answers, redirect policy and the actual connected address. Test loopback, RFC1918/link-local targets, metadata services and redirect chains in an isolated environment. Exclude hardcoded trusted provider URLs.",
+  "recommendations": "Use host/scheme allowlists, validate resolved connection addresses and each redirect, block internal address ranges by default, and enforce outbound egress restrictions plus timeouts. Verify bypass variants and log denied destinations safely.",
+  "exceptions": "Explicitly authorized internal administrative fetchers need a different scope rather than blanket denial. A verified egress sandbox may supply the primary protection.",
+  "areas": [
+    "backend",
+    "api"
+  ],
+  "architectureStyles": [],
+  "languages": [],
+  "frameworks": [],
+  "runtimes": [],
+  "ecosystems": [],
+  "tools": [],
+  "agentEnvironments": [],
+  "reporter": null
+}

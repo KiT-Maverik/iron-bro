@@ -18,7 +18,7 @@ const candidate = {
     problem: "Tests are added wholesale for internal layers before any end-to-end slice validates the feature contract, locking in premature design assumptions.",
     consequences: "The test suite validates shapes rather than outcomes and makes later learning expensive.",
     detection: "Inspect feature history or proposed changes for tests written for unimplemented internal structures without a working behavior slice.",
-    remediation: "Implement test-first in small vertical tracer bullets through agreed seams, then add cases based on observed behavior.",
+    recommendations: "Implement test-first in small vertical tracer bullets through agreed seams, then add cases based on observed behavior.",
     exceptions: "Up-front contract suites may be appropriate for stable protocols; the concern is unsupported assumptions and sensitivity to real changes.",
     supportingPublications: ["matt-pocock-skill-tdd"],
     reporter: null,

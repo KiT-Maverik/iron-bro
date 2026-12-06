@@ -1,0 +1,99 @@
+{
+  "repository": "addyosmani/agent-skills",
+  "url": "https://github.com/addyosmani/agent-skills",
+  "defaultBranch": "main",
+  "observedHeadSha": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+  "analysisDate": "2026-12-06",
+  "sourceCommitDate": "2026-12-03T05:46:18Z",
+  "stage": "reviewed-for-integration-with-provisional-db-curator-handoff",
+  "skillsInspected": 26,
+  "candidateCount": 19,
+  "editorialReview": "Source-level dedup complete: 24 original extraction proposals -> 19 unique local candidates, plus 5 source contributions merged into earlier canonical files. Live PostgreSQL review delegated.",
+  "crossSourceDeduplication": "118 candidate slugs and summaries compared; selected comparable full problem/detection records reviewed; canonical DB matching delegated.",
+  "sourceTree": {
+    "entries": 441,
+    "truncated": false
+  },
+  "coverage": {
+    "canonicalSkillFilesFound": 26,
+    "canonicalSkillFilesReviewed": 26,
+    "canonicalSkillFilesInaccessible": 0,
+    "supportingReferenceFilesReviewed": 11
+  },
+  "license": {
+    "repositoryLicense": "MIT",
+    "licenseFile": "LICENSE",
+    "individualLicenseFilesFound": 0,
+    "caveat": "Third-party references may have independent rights; no upstream skills or examples copied; source attribution is not a reporter profile."
+  },
+  "publicationCount": 18,
+  "candidatePath": "new skills/addy-osmani/candidates/",
+  "validation": {
+    "staticFieldAndTaxonomyChecks": "passed (24 candidates)",
+    "uniqueCandidateSlugs": true,
+    "uniquePinnedPublicationUrls": true,
+    "publicationSlugReferences": "checked structurally",
+    "typescriptCompiler": "not-run-no-local-checkout",
+    "zodRuntimeSchema": "not-run-no-local-checkout",
+    "canonicalRecommendationsOnAllCandidates": true,
+    "provisionalJsonStructuralChecks": "passed (24 signals + 18 publications + 42 links = 84 files)",
+    "runtimeZod": "not-run-no-workspace-dependencies"
+  },
+  "notes": "Source-staging only; no catalog dedup, source registry updates, live database import or global migrations. Human/integration reviewer still required.",
+  "analysisTimestampUtc": "2026-12-06T13:56:43.739Z",
+  "integrationReview": {
+    "sourceCandidateCount": 24,
+    "priorCandidateCount": 118,
+    "canonicalKey": "recommendations",
+    "verifiedPinnedPublications": 18,
+    "legendSetStatus": "draft-proposal-only",
+    "liveDatabaseQueried": false,
+    "approvedOperations": 0,
+    "status": "handoff-staged-pending-db-reconciliation",
+    "sourceComparisonBaseline": 118,
+    "localDbReviewDelegated": true,
+    "provisionalJsonOperations": 84,
+    "appliedOperations": 0,
+    "operatorRoot": "tools/db-curator/handoffs/addy-osmani/",
+    "editorialStatus": "source-cross-PR-duplicates-merged",
+    "sourceRemainingUnique": 19,
+    "duplicatesRemovedInIntegration": 5,
+    "sourceSetMembershipsPreserved": true,
+    "liveDatabaseChecked": false
+  },
+  "observedHeadAtCompletionSha": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+  "observedHeadAtCompletionAt": "2026-12-06",
+  "databaseImport": "not performed",
+  "sourceExtractionCandidateCount": 24,
+  "integrationUniqueCandidates": 19,
+  "integrationDuplicatesResolved": [
+    {
+      "sourceSlug": "bug-fix-omits-failing-reproduction",
+      "canonicalSlug": "unreproduced-regression-fix",
+      "canonicalSource": "metapokok"
+    },
+    {
+      "sourceSlug": "agent-session-resumed-with-stale-task-state",
+      "canonicalSlug": "lossy-agent-handoff",
+      "canonicalSource": "metapokok"
+    },
+    {
+      "sourceSlug": "tests-assert-mock-calls-instead-of-outcomes",
+      "canonicalSlug": "internal-collaborator-mocking",
+      "canonicalSource": "metapokok"
+    },
+    {
+      "sourceSlug": "documented-quality-bar-not-executed-in-ci",
+      "canonicalSlug": "missing-automated-quality-guardrails",
+      "canonicalSource": "metapokok"
+    },
+    {
+      "sourceSlug": "interactive-controls-not-keyboard-operable",
+      "canonicalSlug": "clickable-nonsemantic-element-without-keyboard-operation",
+      "canonicalSource": "vercel"
+    }
+  ],
+  "integrationDedupRegistry": "new skills/INTEGRATION-DEDUPLICATION.json"
+}

@@ -18,7 +18,7 @@ const candidate = {
     problem: "The workflow only requires 'write a change list' or 'review some cases' when correctness depends on accounting for every relevant item.",
     consequences: "Results appear complete while files, requirements or cases remain unchecked.",
     detection: "Compare the required task scope with quantifiers in completion rules and inspect whether ignored items can pass unnoticed.",
-    remediation: "State the required coverage explicitly, such as every changed module accounted for, and provide a bounded inventory against which to verify.",
+    recommendations: "State the required coverage explicitly, such as every changed module accounted for, and provide a bounded inventory against which to verify.",
     exceptions: "Sampling is valid when explicitly authorized; exhaustive requirements should be limited to a well-defined scope.",
     supportingPublications: ["matt-pocock-skill-writing-for-agents"],
     reporter: null,

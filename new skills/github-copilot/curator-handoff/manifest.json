@@ -1,0 +1,404 @@
+{
+  "schemaVersion": 1,
+  "sourceKey": "github-copilot",
+  "repository": "github/awesome-copilot",
+  "analysisSnapshotSha": "43a11657b19afaa96568f4736a14f80583b8f583",
+  "reviewedAt": "2026-12-06",
+  "originalCandidateCount": 18,
+  "activeCandidateCount": 9,
+  "decisionCounts": {
+    "NEW": 9,
+    "DUPLICATE": 3,
+    "ENRICH": 6,
+    "REJECT": 0,
+    "HOLD": 0
+  },
+  "comparisonScope": "18 child candidates against their own source and known current integrated PR #160 candidates only; PostgreSQL and unmerged child PRs excluded",
+  "localDbChecked": false,
+  "localPendingPopulated": false,
+  "previewExecuted": false,
+  "dbApplied": false,
+  "companyGitHubSourceAttribution": "not established for individual community contributions",
+  "communitySetProposal": {
+    "slug": "awesome-copilot-community-skills",
+    "approved": false,
+    "reason": "Community-contributed upstream skill documents; no automatic corporate endorsement",
+    "proposedMemberSlugs": [
+      "agent-approval-not-bound-to-exact-action",
+      "agent-checkpoints-omit-side-effect-state",
+      "agent-generated-code-runs-with-host-privileges",
+      "agent-completion-claims-lack-current-verification-evidence",
+      "agent-privileged-actions-bypass-trusted-approval-hooks",
+      "breaking-api-change-without-consumer-migration",
+      "behavior-changes-lack-targeted-regression-assertions",
+      "agent-workflow-handoff-expands-authorized-investigation-scope",
+      "github-actions-token-granted-unused-write-scopes",
+      "github-actions-untrusted-event-data-in-shell-script",
+      "llm-evaluations-replace-model-with-deterministic-stub",
+      "cli-exposes-credentials-in-arguments-logs-or-fixtures",
+      "mcp-tool-launcher-uses-mutable-package-selector",
+      "remote-mcp-server-accepts-unscoped-access-tokens",
+      "privileged-ci-executes-untrusted-build-artifacts",
+      "domain-documentation-implementation-drift",
+      "missing-automated-quality-guardrails",
+      "agent-executes-instructions-from-untrusted-observations"
+    ],
+    "stagedMembershipCount": 0
+  },
+  "twoExistingCanonicalSeedsStagedIn": "new skills/metapokok/curator-handoff/pending/signals/insert/",
+  "candidates": [
+    {
+      "candidateSlug": "agent-approval-not-bound-to-exact-action",
+      "decision": "NEW",
+      "canonicalSignalSlug": "agent-approval-not-bound-to-exact-action",
+      "canonicalGroup": "github-copilot",
+      "rationale": "Distinct failure mechanism; no corresponding canonical in current integrated GitHub source corpus.",
+      "sourcePublicationSlugs": [
+        "awesome-copilot-approve",
+        "awesome-copilot-arch"
+      ],
+      "selectedSetSlugs": [],
+      "proposedSetSlugs": [
+        "awesome-copilot-community-skills"
+      ],
+      "setMembershipDeferredPendingApproval": true,
+      "operationPaths": [
+        "signals/insert/agent-approval-not-bound-to-exact-action.json",
+        "signal_publications/insert/agent-approval-not-bound-to-exact-action--awesome-copilot-approve.json",
+        "signal_publications/insert/agent-approval-not-bound-to-exact-action--awesome-copilot-arch.json"
+      ]
+    },
+    {
+      "candidateSlug": "agent-checkpoints-omit-side-effect-state",
+      "decision": "NEW",
+      "canonicalSignalSlug": "agent-checkpoints-omit-side-effect-state",
+      "canonicalGroup": "github-copilot",
+      "rationale": "Distinct failure mechanism; no corresponding canonical in current integrated GitHub source corpus.",
+      "sourcePublicationSlugs": [
+        "awesome-copilot-arch"
+      ],
+      "selectedSetSlugs": [],
+      "proposedSetSlugs": [
+        "awesome-copilot-community-skills"
+      ],
+      "setMembershipDeferredPendingApproval": true,
+      "operationPaths": [
+        "signals/insert/agent-checkpoints-omit-side-effect-state.json",
+        "signal_publications/insert/agent-checkpoints-omit-side-effect-state--awesome-copilot-arch.json"
+      ]
+    },
+    {
+      "candidateSlug": "agent-generated-code-runs-with-host-privileges",
+      "decision": "NEW",
+      "canonicalSignalSlug": "agent-generated-code-runs-with-host-privileges",
+      "canonicalGroup": "github-copilot",
+      "rationale": "Distinct failure mechanism; no corresponding canonical in current integrated GitHub source corpus.",
+      "sourcePublicationSlugs": [
+        "awesome-copilot-owasp"
+      ],
+      "selectedSetSlugs": [],
+      "proposedSetSlugs": [
+        "awesome-copilot-community-skills"
+      ],
+      "setMembershipDeferredPendingApproval": true,
+      "operationPaths": [
+        "signals/insert/agent-generated-code-runs-with-host-privileges.json",
+        "signal_publications/insert/agent-generated-code-runs-with-host-privileges--awesome-copilot-owasp.json"
+      ]
+    },
+    {
+      "candidateSlug": "agent-reports-success-without-verifying-effects",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "agent-completion-claims-lack-current-verification-evidence",
+      "canonicalGroup": "superpowers",
+      "rationale": "Same unsupported completion claim; canonical detection now covers externally accepted but not completed effects.",
+      "sourcePublicationSlugs": [
+        "awesome-copilot-arch",
+        "awesome-copilot-agentic"
+      ],
+      "selectedSetSlugs": [],
+      "proposedSetSlugs": [
+        "awesome-copilot-community-skills"
+      ],
+      "setMembershipDeferredPendingApproval": true,
+      "operationPaths": [
+        "signal_publications/insert/agent-completion-claims-lack-current-verification-evidence--awesome-copilot-arch.json",
+        "signal_publications/insert/agent-completion-claims-lack-current-verification-evidence--awesome-copilot-agentic.json"
+      ]
+    },
+    {
+      "candidateSlug": "agent-tool-authorization-entrusted-to-prompts",
+      "decision": "DUPLICATE",
+      "canonicalSignalSlug": "agent-privileged-actions-bypass-trusted-approval-hooks",
+      "canonicalGroup": "anthropic",
+      "rationale": "Same missing trusted executor authorization, already covering advisory prompts and metadata.",
+      "sourcePublicationSlugs": [
+        "awesome-copilot-governance",
+        "awesome-copilot-owasp"
+      ],
+      "selectedSetSlugs": [],
+      "proposedSetSlugs": [
+        "awesome-copilot-community-skills"
+      ],
+      "setMembershipDeferredPendingApproval": true,
+      "operationPaths": [
+        "signal_publications/insert/agent-privileged-actions-bypass-trusted-approval-hooks--awesome-copilot-governance.json",
+        "signal_publications/insert/agent-privileged-actions-bypass-trusted-approval-hooks--awesome-copilot-owasp.json"
+      ]
+    },
+    {
+      "candidateSlug": "api-client-model-no-longer-matches-server-contract",
+      "decision": "DUPLICATE",
+      "canonicalSignalSlug": "breaking-api-change-without-consumer-migration",
+      "canonicalGroup": "addy-osmani",
+      "rationale": "A changed provider contract without compatible active consumer migration, including client DTO drift.",
+      "sourcePublicationSlugs": [
+        "awesome-copilot-api"
+      ],
+      "selectedSetSlugs": [],
+      "proposedSetSlugs": [
+        "awesome-copilot-community-skills"
+      ],
+      "setMembershipDeferredPendingApproval": true,
+      "operationPaths": [
+        "signal_publications/insert/breaking-api-change-without-consumer-migration--awesome-copilot-api.json"
+      ]
+    },
+    {
+      "candidateSlug": "behavior-changes-lack-targeted-regression-assertions",
+      "decision": "NEW",
+      "canonicalSignalSlug": "behavior-changes-lack-targeted-regression-assertions",
+      "canonicalGroup": "github-copilot",
+      "rationale": "Distinct failure mechanism; no corresponding canonical in current integrated GitHub source corpus.",
+      "sourcePublicationSlugs": [
+        "awesome-copilot-test"
+      ],
+      "selectedSetSlugs": [],
+      "proposedSetSlugs": [
+        "awesome-copilot-community-skills"
+      ],
+      "setMembershipDeferredPendingApproval": true,
+      "operationPaths": [
+        "signals/insert/behavior-changes-lack-targeted-regression-assertions.json",
+        "signal_publications/insert/behavior-changes-lack-targeted-regression-assertions--awesome-copilot-test.json"
+      ]
+    },
+    {
+      "candidateSlug": "delegated-agents-inherit-excessive-privileges",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "agent-workflow-handoff-expands-authorized-investigation-scope",
+      "canonicalGroup": "microsoft",
+      "rationale": "Unscoped delegation widens authorized resource/tool access; canonical now includes inherited shared credentials.",
+      "sourcePublicationSlugs": [
+        "awesome-copilot-owasp",
+        "awesome-copilot-governance"
+      ],
+      "selectedSetSlugs": [],
+      "proposedSetSlugs": [
+        "awesome-copilot-community-skills"
+      ],
+      "setMembershipDeferredPendingApproval": true,
+      "operationPaths": [
+        "signal_publications/insert/agent-workflow-handoff-expands-authorized-investigation-scope--awesome-copilot-owasp.json",
+        "signal_publications/insert/agent-workflow-handoff-expands-authorized-investigation-scope--awesome-copilot-governance.json"
+      ]
+    },
+    {
+      "candidateSlug": "github-actions-token-granted-unused-write-scopes",
+      "decision": "NEW",
+      "canonicalSignalSlug": "github-actions-token-granted-unused-write-scopes",
+      "canonicalGroup": "github-copilot",
+      "rationale": "Distinct failure mechanism; no corresponding canonical in current integrated GitHub source corpus.",
+      "sourcePublicationSlugs": [
+        "awesome-copilot-ci"
+      ],
+      "selectedSetSlugs": [],
+      "proposedSetSlugs": [
+        "awesome-copilot-community-skills"
+      ],
+      "setMembershipDeferredPendingApproval": true,
+      "operationPaths": [
+        "signals/insert/github-actions-token-granted-unused-write-scopes.json",
+        "signal_publications/insert/github-actions-token-granted-unused-write-scopes--awesome-copilot-ci.json"
+      ]
+    },
+    {
+      "candidateSlug": "github-actions-untrusted-event-data-in-shell-script",
+      "decision": "NEW",
+      "canonicalSignalSlug": "github-actions-untrusted-event-data-in-shell-script",
+      "canonicalGroup": "github-copilot",
+      "rationale": "Distinct failure mechanism; no corresponding canonical in current integrated GitHub source corpus.",
+      "sourcePublicationSlugs": [
+        "awesome-copilot-ci"
+      ],
+      "selectedSetSlugs": [],
+      "proposedSetSlugs": [
+        "awesome-copilot-community-skills"
+      ],
+      "setMembershipDeferredPendingApproval": true,
+      "operationPaths": [
+        "signals/insert/github-actions-untrusted-event-data-in-shell-script.json",
+        "signal_publications/insert/github-actions-untrusted-event-data-in-shell-script--awesome-copilot-ci.json"
+      ]
+    },
+    {
+      "candidateSlug": "llm-evaluations-replace-model-with-deterministic-stub",
+      "decision": "NEW",
+      "canonicalSignalSlug": "llm-evaluations-replace-model-with-deterministic-stub",
+      "canonicalGroup": "github-copilot",
+      "rationale": "Distinct failure mechanism; no corresponding canonical in current integrated GitHub source corpus.",
+      "sourcePublicationSlugs": [
+        "awesome-copilot-eval"
+      ],
+      "selectedSetSlugs": [],
+      "proposedSetSlugs": [
+        "awesome-copilot-community-skills"
+      ],
+      "setMembershipDeferredPendingApproval": true,
+      "operationPaths": [
+        "signals/insert/llm-evaluations-replace-model-with-deterministic-stub.json",
+        "signal_publications/insert/llm-evaluations-replace-model-with-deterministic-stub--awesome-copilot-eval.json"
+      ]
+    },
+    {
+      "candidateSlug": "mcp-credentials-embedded-in-shareable-config",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "cli-exposes-credentials-in-arguments-logs-or-fixtures",
+      "canonicalGroup": "openai",
+      "rationale": "Same credential exposure via copied config, launcher arguments or logs; canonical now includes shareable MCP definitions.",
+      "sourcePublicationSlugs": [
+        "awesome-copilot-mcp"
+      ],
+      "selectedSetSlugs": [],
+      "proposedSetSlugs": [
+        "awesome-copilot-community-skills"
+      ],
+      "setMembershipDeferredPendingApproval": true,
+      "operationPaths": [
+        "signal_publications/insert/cli-exposes-credentials-in-arguments-logs-or-fixtures--awesome-copilot-mcp.json"
+      ]
+    },
+    {
+      "candidateSlug": "mcp-tool-launcher-uses-mutable-package-selector",
+      "decision": "NEW",
+      "canonicalSignalSlug": "mcp-tool-launcher-uses-mutable-package-selector",
+      "canonicalGroup": "github-copilot",
+      "rationale": "Distinct failure mechanism; no corresponding canonical in current integrated GitHub source corpus.",
+      "sourcePublicationSlugs": [
+        "awesome-copilot-mcp",
+        "awesome-copilot-supply"
+      ],
+      "selectedSetSlugs": [],
+      "proposedSetSlugs": [
+        "awesome-copilot-community-skills"
+      ],
+      "setMembershipDeferredPendingApproval": true,
+      "operationPaths": [
+        "signals/insert/mcp-tool-launcher-uses-mutable-package-selector.json",
+        "signal_publications/insert/mcp-tool-launcher-uses-mutable-package-selector--awesome-copilot-mcp.json",
+        "signal_publications/insert/mcp-tool-launcher-uses-mutable-package-selector--awesome-copilot-supply.json"
+      ]
+    },
+    {
+      "candidateSlug": "network-mcp-server-omits-requester-authorization",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "remote-mcp-server-accepts-unscoped-access-tokens",
+      "canonicalGroup": "microsoft",
+      "rationale": "Same remote MCP requester and resource authorization boundary; canonical now covers missing auth and forged session identifiers.",
+      "sourcePublicationSlugs": [
+        "awesome-copilot-mcpsrv"
+      ],
+      "selectedSetSlugs": [],
+      "proposedSetSlugs": [
+        "awesome-copilot-community-skills"
+      ],
+      "setMembershipDeferredPendingApproval": true,
+      "operationPaths": [
+        "signal_publications/insert/remote-mcp-server-accepts-unscoped-access-tokens--awesome-copilot-mcpsrv.json"
+      ]
+    },
+    {
+      "candidateSlug": "privileged-ci-executes-untrusted-build-artifacts",
+      "decision": "NEW",
+      "canonicalSignalSlug": "privileged-ci-executes-untrusted-build-artifacts",
+      "canonicalGroup": "github-copilot",
+      "rationale": "Distinct failure mechanism; no corresponding canonical in current integrated GitHub source corpus.",
+      "sourcePublicationSlugs": [
+        "awesome-copilot-ci"
+      ],
+      "selectedSetSlugs": [],
+      "proposedSetSlugs": [
+        "awesome-copilot-community-skills"
+      ],
+      "setMembershipDeferredPendingApproval": true,
+      "operationPaths": [
+        "signals/insert/privileged-ci-executes-untrusted-build-artifacts.json",
+        "signal_publications/insert/privileged-ci-executes-untrusted-build-artifacts--awesome-copilot-ci.json"
+      ]
+    },
+    {
+      "candidateSlug": "published-docs-disagree-with-executable-behavior",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "domain-documentation-implementation-drift",
+      "canonicalGroup": "metapokok",
+      "rationale": "Same live-documentation and implementation contradiction; canonical now covers CLI, API, configuration and domain claims.",
+      "sourcePublicationSlugs": [
+        "awesome-copilot-docs"
+      ],
+      "selectedSetSlugs": [],
+      "proposedSetSlugs": [
+        "awesome-copilot-community-skills"
+      ],
+      "setMembershipDeferredPendingApproval": true,
+      "operationPaths": [
+        "signal_publications/insert/domain-documentation-implementation-drift--awesome-copilot-docs.json"
+      ]
+    },
+    {
+      "candidateSlug": "repeated-agent-failures-not-captured-as-enforceable-checks",
+      "decision": "DUPLICATE",
+      "canonicalSignalSlug": "missing-automated-quality-guardrails",
+      "canonicalGroup": "metapokok",
+      "rationale": "Same recurring, objectively checkable violations not enforced by executable project gates.",
+      "sourcePublicationSlugs": [
+        "awesome-copilot-harness"
+      ],
+      "selectedSetSlugs": [],
+      "proposedSetSlugs": [
+        "awesome-copilot-community-skills"
+      ],
+      "setMembershipDeferredPendingApproval": true,
+      "operationPaths": [
+        "signal_publications/insert/missing-automated-quality-guardrails--awesome-copilot-harness.json"
+      ]
+    },
+    {
+      "candidateSlug": "untrusted-agent-context-allowed-to-rewrite-goals",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "agent-executes-instructions-from-untrusted-observations",
+      "canonicalGroup": "addy-osmani",
+      "rationale": "Same promotion of lower-trust source content into authoritative agent instructions, including persistent memory.",
+      "sourcePublicationSlugs": [
+        "awesome-copilot-owasp",
+        "awesome-copilot-governance"
+      ],
+      "selectedSetSlugs": [],
+      "proposedSetSlugs": [
+        "awesome-copilot-community-skills"
+      ],
+      "setMembershipDeferredPendingApproval": true,
+      "operationPaths": [
+        "signal_publications/insert/agent-executes-instructions-from-untrusted-observations--awesome-copilot-owasp.json",
+        "signal_publications/insert/agent-executes-instructions-from-untrusted-observations--awesome-copilot-governance.json"
+      ]
+    }
+  ],
+  "operationCounts": {
+    "signalsInsert": 9,
+    "publicationsInsert": 14,
+    "signalPublicationsInsert": 24,
+    "signalSetMembersInsert": 0,
+    "signalSetsInsert": 0,
+    "total": 47
+  }
+}

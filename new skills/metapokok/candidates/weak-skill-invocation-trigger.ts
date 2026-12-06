@@ -17,10 +17,10 @@ const candidate = {
     agentEnvironments: [],
     problem: "The always-loaded description or navigation pointer lacks distinct trigger branches, so an agent misses a relevant skill despite its existence.",
     consequences: "Important procedures are not reached reliably, producing inconsistent agent results.",
-    detection: "Compare documented invocation intent with the skill description. Look for absent leading task words, missing branches or generic wording that cannot discriminate when to load the skill.",
-    remediation: "Rewrite the pointer around the task and distinct trigger cases; test invocation with representative prompts.",
+    detection: "Inspect the deployed skill entrypoint and the host's discovery mechanism. Compare real user prompts with the skill's intended tasks, including paraphrases and near-negative examples. Verify in a test run that relevant requests actually fail to load the skill; exclude skills invoked only through explicit commands.",
+    recommendations: "Rewrite the pointer around the task and distinct trigger cases; test invocation with representative prompts.",
     exceptions: "User-invoked skills intentionally need not have autonomous triggers. Invocation reliability is model-dependent and must be tested rather than assumed.",
-    supportingPublications: ["matt-pocock-skill-writing-for-agents"],
+    supportingPublications: ["matt-pocock-skill-writing-for-agents", "anthropic-skill-creator"],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
