@@ -6,7 +6,9 @@ import type { ReportRequiredError } from '@iron-bro/db/safe';
 /** Historical error projection retained for compatibility; v2 next_batch is report-gated. */
 export const ReportRequired_Error_Schema = z
     .object({
-        code: z.literal('REPORT_REQUIRED').describe('Stable error code for a previously issued delivery awaiting its report.'),
+        code: z
+            .literal('REPORT_REQUIRED')
+            .describe('Stable error code for a previously issued delivery awaiting its report.'),
         message: z.string().describe('Human-friendly reason the review cannot issue the next batch.'),
         agentInstructions: z
             .string()
