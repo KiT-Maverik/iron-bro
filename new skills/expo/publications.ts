@@ -5,106 +5,93 @@ export const publications = [
   {
     "slug": "expo-skill-stores",
     "type": "article",
-    "title": "Expo Skills: Stores",
+    "title": "App Store Deployment",
     "url": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/eas-app-stores/SKILL.md",
-    "publisher": "Expo",
-    "year": 2026
+    "publisher": "Expo"
   },
   {
     "slug": "expo-skill-workflows",
     "type": "article",
-    "title": "Expo Skills: Workflows",
+    "title": "EAS Workflows Skill",
     "url": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/eas-workflows/SKILL.md",
-    "publisher": "Expo",
-    "year": 2026
+    "publisher": "Expo"
   },
   {
     "slug": "expo-skill-update",
     "type": "article",
-    "title": "Expo Skills: Update",
+    "title": "EAS Update",
     "url": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/eas-update/SKILL.md",
-    "publisher": "Expo",
-    "year": 2026
+    "publisher": "Expo"
   },
   {
     "slug": "expo-skill-fetching",
     "type": "article",
-    "title": "Expo Skills: Fetching",
+    "title": "Expo Networking",
     "url": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-data-fetching/SKILL.md",
-    "publisher": "Expo",
-    "year": 2026
+    "publisher": "Expo"
   },
   {
     "slug": "expo-skill-hosting",
     "type": "article",
-    "title": "Expo Skills: Hosting",
+    "title": "EAS Hosting",
     "url": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/eas-hosting/SKILL.md",
-    "publisher": "Expo",
-    "year": 2026
+    "publisher": "Expo"
   },
   {
     "slug": "expo-skill-ui",
     "type": "article",
-    "title": "Expo Skills: Ui",
+    "title": "Expo UI (@expo/ui)",
     "url": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-ui/SKILL.md",
-    "publisher": "Expo",
-    "year": 2026
+    "publisher": "Expo"
   },
   {
     "slug": "expo-skill-design",
     "type": "article",
-    "title": "Expo Skills: Design",
+    "title": "Expo Design Systems",
     "url": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-design-system/SKILL.md",
-    "publisher": "Expo",
-    "year": 2026
+    "publisher": "Expo"
   },
   {
     "slug": "expo-skill-native",
     "type": "article",
-    "title": "Expo Skills: Native",
+    "title": "Expo Native UI Guidelines",
     "url": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-native-ui/SKILL.md",
-    "publisher": "Expo",
-    "year": 2026
+    "publisher": "Expo"
   },
   {
     "slug": "expo-skill-migrate",
     "type": "article",
-    "title": "Expo Skills: Migrate",
+    "title": "Migrate an Expo Module",
     "url": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo-experiments/skills/expo-migrate-module/SKILL.md",
-    "publisher": "Expo",
-    "year": 2026
+    "publisher": "Expo"
   },
   {
     "slug": "expo-skill-brownfield",
     "type": "article",
-    "title": "Expo Skills: Brownfield",
+    "title": "Expo Brownfield",
     "url": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-brownfield/SKILL.md",
-    "publisher": "Expo",
-    "year": 2026
+    "publisher": "Expo"
   },
   {
     "slug": "expo-skill-web-to-native",
     "type": "article",
-    "title": "Expo Skills: Webnative",
+    "title": "Web to Native",
     "url": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-web-to-native/SKILL.md",
-    "publisher": "Expo",
-    "year": 2026
+    "publisher": "Expo"
   },
   {
     "slug": "expo-skill-animation",
     "type": "article",
-    "title": "Expo Skills: Animation",
+    "title": "Building Animations in Expo",
     "url": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-animation/SKILL.md",
-    "publisher": "Expo",
-    "year": 2026
+    "publisher": "Expo"
   },
   {
     "slug": "expo-skill-simulator",
     "type": "article",
-    "title": "Expo Skills: Simulator",
+    "title": "Expo Simulators",
     "url": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/eas-simulator/SKILL.md",
-    "publisher": "Expo",
-    "year": 2026
+    "publisher": "Expo"
   }
 ] satisfies PublicationSeed[];
 
