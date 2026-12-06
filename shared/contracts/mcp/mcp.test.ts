@@ -47,7 +47,7 @@ const proposedSignal = {
     problem: 'Huge CI output obscures failures.',
     consequences: 'Agents lose context and time.',
     detection: 'Check CI job log sizes.',
-    remediation: 'Reduce repetitive log output.',
+    recommendation: 'Reduce repetitive log output.',
     exceptions: 'Short-lived debug sessions.',
     supportingPublications: null,
     attributeToMyAccount: false,

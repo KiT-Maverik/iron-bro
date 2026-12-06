@@ -60,7 +60,7 @@ export const SignalProposals_Table = pgTable(
         problem: text('problem').notNull(),
         consequences: text('consequences').notNull(),
         detection: text('detection').notNull(),
-        remediation: text('remediation').notNull(),
+        recommendation: text('recommendation').notNull(),
         exceptions: text('exceptions').notNull(),
         /** Nullable SQL column; authoring must explicitly supply a reporter or null. */
         /** Historical attribution snapshots are preserved; new submissions use the profile link. */

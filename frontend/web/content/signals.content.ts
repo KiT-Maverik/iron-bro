@@ -21,7 +21,7 @@ export const signalsPageContent = {
     detail: {
         seo: {
             title: 'Signal details — Iron Bro',
-            description: "Review a signal's rationale, detection guidance, potential remediation and valid exceptions.",
+            description: "Review a signal's rationale, detection guidance, contextual recommendations and valid exceptions.",
         },
         catalog: 'Signal Catalog',
         sourceLabels: { human: 'Human', ai: 'AI' },
@@ -34,7 +34,7 @@ export const signalsPageContent = {
             problem: 'Problem to investigate',
             consequences: 'Potential consequences',
             detection: 'How to investigate',
-            remediation: 'Possible remediation',
+            recommendation: 'Recommendation',
             exceptions: 'When this may be acceptable',
         },
         facets: {

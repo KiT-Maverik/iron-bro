@@ -20,7 +20,7 @@ export const signalProposalConstraints = {
     problem: signalConstraints.problem,
     consequences: signalConstraints.consequences,
     detection: signalConstraints.detection,
-    remediation: signalConstraints.remediation,
+    recommendation: signalConstraints.recommendation,
     exceptions: signalConstraints.exceptions,
     supportingPublications: signalConstraints.supportingPublications,
     reporter: signalConstraints.reporter,
