@@ -13,6 +13,7 @@ import {
 import { getThresholdsRouter, setThresholdsRouter } from './thresholds/thresholds.js';
 import { getReviewProfilesRouter, saveReviewProfileRouter } from './reviewProfiles/reviewProfiles.js';
 import { authenticateMcp } from './authenticateMcp.js';
+import { resolveMcpAccountRouter } from './resolveAccount/resolveMcpAccount.js';
 import { getSetsRouter } from './getSets/getSets.js';
 import { reportRouter } from './report/report.js';
 import { addSignalRouter } from './addSignal/addSignal.js';
@@ -23,6 +24,8 @@ import { createReporterProfileRouter } from './createReporterProfile/createRepor
 
 /** Business routes are private to the trusted MCP service. */
 export const mcpRouter = Router();
+// Provision only through the private-key boundary, before UUID-scoped business routes.
+mcpRouter.use(resolveMcpAccountRouter);
 mcpRouter.use(authenticateMcp);
 mcpRouter.use(
     createReviewCiTokenRouter,

@@ -1,5 +1,6 @@
-import type { GetSignalsApi_Response, GetSignalsPremiumApi_Response } from '@iron-bro/contracts/api';
-import type { GetReviewSignals_Output, GetSampledSignals_Output } from '@iron-bro/contracts/mcp';
+/** Historical API delivery variants: TEST-ONLY, never registered for MCP. */
+import type { GetSignalsApi_Response, GetSignalsPremiumApi_Response } from '@iron-bro/contracts/testing/legacy';
+import type { GetReviewSignals_Output, GetSampledSignals_Output } from '@iron-bro/contracts/testing/legacy';
 
 /** A mismatched tag and response is a compile-time error, not an unchecked overload. */
 export type DeliveryKind = 'free' | 'premium' | 'review' | 'sampled';

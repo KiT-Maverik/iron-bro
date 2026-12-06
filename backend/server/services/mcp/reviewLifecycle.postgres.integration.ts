@@ -17,7 +17,8 @@ import { closeDatabaseConnection, db } from '../../lib/postgres.js';
 import { createFrozenReviewSelection, issueFrozenReviewBatch } from './frozenReviewSelection.service.js';
 import { closeReviewSession, completeReviewSession } from './reviewSession.service.js';
 import { getReviewAssignmentProgress } from './reviewAssignments.service.js';
-import { saveReport, deliverSignals } from './mcp.service.js';
+import { saveReport } from './mcp.service.js';
+import { deliverSignals } from './legacyIssuance.test.js';
 import { McpHttpError } from './mcp.errors.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Lifecycle integration tests require disposable DATABASE_URL');

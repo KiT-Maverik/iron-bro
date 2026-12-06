@@ -10,12 +10,6 @@ export type { McpSignal, McpProjectContext, McpSignalQuery, McpSignalDelivery } 
 export { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
 export type { GetSets_Input, GetSets_Output } from './getSets';
 
-export { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';
-export type { GetSignals_Input, GetSignals_Output } from './getSignals';
-
-export { GetSignalsPremium_Input_Schema, GetSignalsPremium_Output_Schema } from './getSignalsPremium';
-export type { GetSignalsPremium_Input, GetSignalsPremium_Output } from './getSignalsPremium';
-
 export { Report_Input_Schema, Report_Output_Schema, ReportCheck_Schema, Report_Validation_Schema } from './report';
 export type { Report_Input, Report_Output } from './report';
 
@@ -57,26 +51,14 @@ export type {
     SaveReviewProfile_Output,
 } from './reviewProfiles';
 
+// Only review-first schemas are supported in the public MCP contract surface.
+// Retired issuance/completion schemas are deliberately isolated to testing/legacy.
 export {
-    GetReviewSignals_Input_Schema,
-    GetReviewSignals_Output_Schema,
     GetReviewSession_Input_Schema,
     GetReviewSession_Output_Schema,
-    CompleteReviewSession_Input_Schema,
-    CompleteReviewSession_Output_Schema,
     ReviewSessionSummary_Schema,
 } from './reviewSessions';
-export type {
-    GetReviewSignals_Input,
-    GetReviewSession_Input,
-    CompleteReviewSession_Input,
-    GetReviewSignals_Output,
-    GetReviewSession_Output,
-    CompleteReviewSession_Output,
-} from './reviewSessions';
-
-export { GetSampledSignals_Input_Schema, GetSampledSignals_Output_Schema } from './getSampledSignals';
-export type { GetSampledSignals_Input, GetSampledSignals_Output } from './getSampledSignals';
+export type { GetReviewSession_Input, GetReviewSession_Output } from './reviewSessions';
 
 export {
     PrivateSet_Schema,

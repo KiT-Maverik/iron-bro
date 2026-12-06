@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
-import { GetSignalsApi_Response_Schema, GetSignalsPremiumApi_Response_Schema } from '@iron-bro/contracts/api';
+import {
+    GetSignalsApi_Response_Schema,
+    GetSignalsPremiumApi_Response_Schema,
+    GetReviewSignals_Output_Schema,
+} from '@iron-bro/contracts/testing/legacy';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import { and, eq, inArray, sql } from 'drizzle-orm';
-import { AddSignal_Validation_Schema, GetReviewSignals_Output_Schema } from '@iron-bro/contracts/mcp';
+import { AddSignal_Validation_Schema } from '@iron-bro/contracts/mcp';
 import {
     Users_Table,
     Signals_Table,
@@ -27,7 +31,8 @@ import {
 import { db, postgres, closeDatabaseConnection } from '../../lib/postgres.js';
 import { SIGNAL_SCORING_LOCK_NAMESPACE, SIGNAL_SCORING_LOCK_KEY } from '@iron-bro/db/safe';
 import { importReviewedCatalogWithIds } from '../../../../db-migrations/importCatalog.js';
-import { deliverSignals, proposeSignal, saveReport as persistReport } from './mcp.service.js';
+import { proposeSignal, saveReport as persistReport } from './mcp.service.js';
+import { deliverSignals } from './legacyIssuance.test.js';
 import {
     calculateReviewMetrics,
     completeReviewSession,

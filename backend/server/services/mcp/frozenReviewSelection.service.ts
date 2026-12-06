@@ -394,6 +394,9 @@ export async function issueFrozenReviewBatch(
         isPremium: null,
         sampling: null,
     });
+    // Frozen membership is immutable; the locked logical review row serializes
+    // assignment issuance. READ COMMITTED refreshes aggregate rows after lock
+    // waits, avoiding stale REPEATABLE READ snapshots with parallel agents.
     return retryConsistentSelection(() =>
         db.transaction(
             async (tx) => {
@@ -629,7 +632,7 @@ export async function issueFrozenReviewBatch(
                     .where(eq(SignalDeliveries_Table.id, delivery.id));
                 return receiptSchema.parse(receipt);
             },
-            { isolationLevel: 'repeatable read' },
+            { isolationLevel: 'read committed' },
         ),
     );
 }

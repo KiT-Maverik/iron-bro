@@ -110,8 +110,15 @@ jobs:
 
     postgres-integration:
         name: Review DB integration
-        # Only on explicit full-quality PR requests; no permanent DB or migration.
-        if: github.event_name == 'pull_request' && contains(github.event.pull_request.body, '<!-- ci:production-quality -->')
+        # Full-quality PRs, ALL master-bound release PRs and post-merge
+        # develop/master pushes: disposable PostgreSQL only, never production.
+        # The populated pre-v2 gate must survive #154 -> #132 -> develop/master.
+        if: >-
+            (github.event_name == 'pull_request' &&
+             (github.base_ref == 'master' ||
+              contains(github.event.pull_request.body, '<!-- ci:production-quality -->'))) ||
+            (github.event_name == 'push' &&
+             (github.ref_name == 'develop' || github.ref_name == 'master'))
         runs-on: ubuntu-latest
         timeout-minutes: 20
         services:
@@ -155,8 +162,17 @@ jobs:
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
             - name: Verify complete Drizzle schema and custom triggers
               run: npm run -w @iron-bro/db db:verify
+            - name: Forward-upgrade populated pre-v2 Iron Bro data to v2 (disposable database)
+              # Always when this production-quality PostgreSQL job runs, including
+              # the parent integration PR and both protected-branch push builds.
+              run: bash scripts/ci/test-finalization-populated-upgrade.sh
+
             - name: Verify real-DB review lifecycle, concurrency and entitlements
               run: npm run -w @iron-bro/server test:postgres
+
+            - name: Signed OAuth MCP-to-Express-to-PostgreSQL integration
+              working-directory: frontend/web
+              run: npm exec -- tsx --test ../../scripts/ci/mcp-transport.postgres.integration.ts
 
             - name: Smoke-test model provenance upgrade on populated database
               if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-d-model-context-taxonomy'

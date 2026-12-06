@@ -27,7 +27,7 @@ import {
     deliverPremiumSignals,
     deliverReviewSignals,
     deliverSampledSignals,
-} from './mcp.service.js';
+} from './legacyIssuance.test.js';
 import { listReviewProfileSignals } from '../signals/reviewProfileSignals.service.js';
 import { getThresholds, setThresholds } from './threshold.service.js';
 import { saveReviewProfile } from './reviewProfile.service.js';

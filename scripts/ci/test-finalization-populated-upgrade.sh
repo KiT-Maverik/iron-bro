@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+# CI-only pre-v2 -> v2 populated forward-upgrade acceptance, NEVER production.
+set -euo pipefail
+
+# Only GitHub's own disposable CI PostgreSQL service is permitted. This
+# permanent release gate must also work on #132 and on develop/master pushes:
+# the child PR's head branch name is NOT an authorization boundary.
+if [[ "${CI:-}" != "true" || "${GITHUB_ACTIONS:-}" != "true" ||
+      -z "${GITHUB_WORKSPACE:-}" ]]; then
+    echo "Refusing populated upgrade outside disposable GitHub Actions" >&2
+    exit 1
+fi
+case "${GITHUB_EVENT_NAME:-}:${GITHUB_BASE_REF:-}:${GITHUB_REF_NAME:-}" in
+    pull_request:integration/iron-bro-2-professional-network:* | \
+    pull_request:develop:* | \
+    pull_request:master:* | \
+    push::develop | \
+    push::master) ;;
+    *) echo "Refusing unexpected branch/event for populated upgrade" >&2; exit 1 ;;
+esac
+
+# Immutable known develop commit immediately before the Iron Bro 2.0 PR.
+legacy_ref=78f88b8c9768c681fe5b3a4f22a909bccb91dfca
+database_name=iron_bro_finalization_upgrade
+upgrade_url="postgres://postgres:postgres@localhost:5432/$database_name"
+export PGPASSWORD=postgres
+createdb -h localhost -U postgres "$database_name"
+legacy_dir="$(mktemp -d)"
+cleanup() {
+    git worktree remove --force "$legacy_dir" 2>/dev/null || true
+    rmdir "$legacy_dir" 2>/dev/null || true
+}
+trap cleanup EXIT
+git cat-file -e "$legacy_ref^{commit}"
+git worktree add --detach "$legacy_dir" "$legacy_ref"
+
+(
+    cd "$legacy_dir"
+    npm ci --no-audit --no-fund
+    DATABASE_URL="$upgrade_url" npm run -w @iron-bro/db db:push -- --force
+    psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/installSignalIndexAllocation.sql
+    psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
+)
+
+# Seed sensitive/historical compatibility data ONLY into the throwaway pre-v2 DB.
+psql "$upgrade_url" -X -v ON_ERROR_STOP=1 <<'SQL'
+INSERT INTO users (auth_issuer, auth_subject) VALUES
+    ('finalization-pre-v2', 'paid-historic-owner'),
+    ('finalization-pre-v2', 'other-historic-owner');
+INSERT INTO subscriptions (user_id, provider, provider_subscription_id, status, current_period_end)
+SELECT id, 'historic-fixture', 'historic-subscription', 'active', now() + interval '12 days'
+FROM users WHERE auth_subject = 'paid-historic-owner';
+INSERT INTO review_profiles (user_id, name)
+SELECT id, 'historic-saved-review-filter' FROM users WHERE auth_subject = 'paid-historic-owner';
+INSERT INTO reporter_profiles (user_id, first_name, last_name, linkedin_id, show_on_leaderboard)
+SELECT id, 'Historical', 'Reporter', 'historic-reporter-fixture', true
+FROM users WHERE auth_subject = 'paid-historic-owner';
+INSERT INTO signals (
+    slug, name, summary, source, category, areas,
+    problem, consequences, detection, remediation, exceptions, reporter
+) VALUES (
+    'pre-v2-forward-upgrade-fixture', 'Pre-v2 preserved signal',
+    'Fixture for non-destructive forward migration', 'human', 'CDQ',
+    ARRAY['backend']::signal_area[], 'Existing issue', 'Historical impact',
+    'Historical detection', 'Historical remediation', 'Historical exception', NULL
+);
+INSERT INTO review_sessions (user_id, name, created_tier, status, visibility)
+SELECT id, 'historic-paid-open-review', 'premium', 'open', 'private'
+FROM users WHERE auth_subject = 'paid-historic-owner';
+INSERT INTO signal_deliveries (
+    user_id, review_session_id, idempotency_key, issuance_fingerprint,
+    is_premium, is_reported, reported_at, company, project_context
+)
+SELECT u.id, r.id, gen_random_uuid(), repeat('a',64),
+       true, true, now(), 'Historic company name (purged by v2)',
+       '{"languages":[],"frameworks":[],"runtimes":[],"ecosystems":[],"tools":[],"agentEnvironments":[]}'::jsonb
+FROM users u JOIN review_sessions r ON r.user_id=u.id
+WHERE u.auth_subject='paid-historic-owner';
+INSERT INTO review_checks (
+    signal_delivery_id, signal_id, check_status, finding, user_verdict,
+    fix_status, user_note, signal_feedback, reported_at
+)
+SELECT d.id, s.id, 'skipped', 'skipped', 'skipped', 'skipped',
+       'skipped', 'not-evaluated', now()
+FROM signal_deliveries d CROSS JOIN signals s
+WHERE s.slug='pre-v2-forward-upgrade-fixture';
+INSERT INTO signal_statistics (signal_id, parameter, value, count)
+SELECT id, 'delivery', 'served', 1 FROM signals WHERE slug='pre-v2-forward-upgrade-fixture';
+INSERT INTO signal_statistics (signal_id, parameter, value, count)
+SELECT id, 'checkStatus', 'skipped', 1 FROM signals WHERE slug='pre-v2-forward-upgrade-fixture';
+SQL
+
+# The historical schema MUST contain the legacy company column before upgrading.
+test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM information_schema.columns WHERE table_name='signal_deliveries' AND column_name='company'")" = "1"
+test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM signal_deliveries WHERE is_premium AND is_reported")" = "1"
+
+# Apply explicit forward-only migrations in their dependency order. No db:push
+# against the POPULATED database: it can silently drop production data.
+for migration in \
+    migrateReportDataMinimization.sql \
+    migrateReporterIdentity.sql \
+    migrateContributionRestrictions.sql \
+    migrateCheckModelProvenance.sql \
+    migrateFrozenReviewSelection.sql \
+    migrateReviewAgentAssignments.sql \
+    migrateReviewLifecycleIntents.sql; do
+    psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f "shared/db/scripts/$migration"
+done
+
+# Strict canonical readiness and persisted data invariants after the upgrade.
+psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
+DATABASE_URL="$upgrade_url" npm run -w @iron-bro/db db:verify
+psql "$upgrade_url" -X -v ON_ERROR_STOP=1 <<'SQL'
+DO $verify$
+BEGIN
+    IF (SELECT count(*) FROM users WHERE auth_issuer='finalization-pre-v2') <> 2
+       OR (SELECT count(*) FROM subscriptions WHERE provider_subscription_id='historic-subscription') <> 1
+       OR (SELECT count(*) FROM review_profiles WHERE name='historic-saved-review-filter') <> 1
+       OR (SELECT count(*) FROM reporter_profiles WHERE linkedin_id='historic-reporter-fixture'
+            AND first_name='Historical' AND display_name LIKE 'Meatbag-%') <> 1
+       OR (SELECT count(*) FROM review_sessions WHERE name='historic-paid-open-review'
+            AND status='open' AND selection_snapshot IS NULL AND created_tier='premium') <> 1
+       OR (SELECT count(*) FROM signal_deliveries WHERE is_premium AND is_reported
+            AND agent_assignment_id IS NULL) <> 1
+       OR (SELECT count(*) FROM review_checks WHERE check_status='skipped'
+            AND signal_feedback='not-evaluated') <> 1
+       OR (SELECT count(*) FROM signal_statistics WHERE count=1
+            AND signal_id=(SELECT id FROM signals WHERE slug='pre-v2-forward-upgrade-fixture')) <> 2
+       OR (SELECT count(*) FROM information_schema.columns
+            WHERE table_name='signal_deliveries' AND column_name='company') <> 0
+       OR (SELECT count(*) FROM contribution_restrictions) <> 0
+       OR (SELECT count(*) FROM review_agent_assignments) <> 0
+    THEN
+        RAISE EXCEPTION 'Pre-v2 fixture changed unexpectedly during forward upgrade';
+    END IF;
+END
+$verify$;
+SQL
+echo "PASS: immutable pre-v2 fixture safely upgraded; owners, paid history, report and counters preserved"
