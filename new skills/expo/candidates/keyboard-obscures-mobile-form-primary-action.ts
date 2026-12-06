@@ -26,13 +26,13 @@ const candidate = {
   "problem": "A fixed-height or absolutely positioned form may appear correct with the keyboard closed while failing to account for keyboard frame changes and safe-area insets. On smaller devices, screen-reader zoom or larger text can make this worse.",
   "consequences": "Users cannot complete the primary task, may need to dismiss the keyboard repeatedly, or accidentally abandon entered data because the submit action is out of view.",
   "detection": "Open each affected form on supported iOS/Android devices at small screen sizes and large font settings. Focus bottom fields, change orientation when supported, and check whether the submit action remains visible or scrollable and responds to the first tap. A form with a reliable scrolling/dismissal path is not automatically a defect.",
-  "remediation": "Use an appropriate keyboard-aware scroll/container or keyboard-controller integration; account for insets and avoid hardcoded keyboard heights. Keep the submit control reachable while preserving focus behavior and verify it with real keyboard appearance and dismissal on both platforms.",
   "exceptions": "Full-screen hardware-keyboard-only workflows or forms that intentionally move the action into a separate accessible step may not need an always-visible primary button.",
   "supportingPublications": [
     "expo-skill-native",
     "expo-skill-design"
   ],
-  "reporter": null
+  "reporter": null,
+  "recommendations": "Use an appropriate keyboard-aware scroll/container or keyboard-controller integration; account for insets and avoid hardcoded keyboard heights. Keep the submit control reachable while preserving focus behavior and verify it with real keyboard appearance and dismissal on both platforms."
 } satisfies PublishedSignalSeed;
 
 export const provenance = {
@@ -42,7 +42,7 @@ export const provenance = {
     "plugins/expo/skills/expo-native-ui/SKILL.md",
     "plugins/expo/skills/expo-design-system/SKILL.md"
   ],
-  "status": "awaiting-editorial-review",
+  "status": "integration-reviewed",
   "supportingReferencePaths": [
     "plugins/expo/skills/expo-design-system/references/native-slop.md"
   ]

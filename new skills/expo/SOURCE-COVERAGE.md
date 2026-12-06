@@ -54,3 +54,7 @@
 ## Coverage limits
 
 The source tree also contains examples, CI scripts, plugin configuration, a git submodule and image assets. These were inventoried at the path/tree level but not audited as independent SKILL.md documents. The 65 other reference Markdown documents were not exhaustively examined, so this review makes no claim to exhaustive reference-level coverage or to comprehensive Expo defect coverage. SDK-specific requirements and experimental APIs can change after this pinned snapshot.
+
+## Integration review boundary
+
+The source branch screening of 25/25 primary SKILL.md files and 13/78 reference Markdown documents remains the actual inspection scope; 65 reference files were only inventoried. Source `main` was observed at the same pinned SHA at review completion. Candidate and cross-source semantic review now completed against integrated GitHub candidates; this did not inspect the PostgreSQL catalog or other open child PRs.

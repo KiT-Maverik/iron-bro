@@ -28,12 +28,12 @@ const candidate = {
   "problem": "EAS Simulator can run fixed release builds or development builds connected to Metro. A static binary does not reload current JS, and an old installed artifact may look functional while failing to exercise new code. A release binary cannot become a live-edit dev client by reconnecting a bundler.",
   "consequences": "QA may falsely approve changes that were never executed, miss regressions or file incorrect bug reports against obsolete behavior.",
   "detection": "Determine whether the test session used a release/static artifact or a development-client build. Compare build identity, fingerprint or source revision against the change under review; confirm dev builds are connected to the intended Metro and installed static builds were rebuilt. Do not report reusing a verified, fingerprint-matching artifact for unchanged code.",
-  "remediation": "For iterative tests install a matching dev build and connect the intended Metro; for release QA build/install a fresh or verified matching static artifact. Record the tested build identifier and source revision, repeat the scenario and capture evidence from the correct app.",
   "exceptions": "Intentional regression comparison against older releases is valid when clearly labeled. An artifact whose source fingerprint matches the tested change is not stale merely because it was cached.",
   "supportingPublications": [
     "expo-skill-simulator"
   ],
-  "reporter": null
+  "reporter": null,
+  "recommendations": "For iterative tests install a matching dev build and connect the intended Metro; for release QA build/install a fresh or verified matching static artifact. Record the tested build identifier and source revision, repeat the scenario and capture evidence from the correct app."
 } satisfies PublishedSignalSeed;
 
 export const provenance = {
@@ -42,7 +42,7 @@ export const provenance = {
   "sourcePaths": [
     "plugins/expo/skills/eas-simulator/SKILL.md"
   ],
-  "status": "awaiting-editorial-review"
+  "status": "integration-reviewed"
 } as const;
 
 export default candidate;

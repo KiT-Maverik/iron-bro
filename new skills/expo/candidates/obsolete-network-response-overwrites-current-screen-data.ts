@@ -26,12 +26,12 @@ const candidate = {
   "problem": "Manual fetch effects can outlive a route change or query parameter update. Without aborting or version-guarding requests, a slower earlier response may call setState after a newer request completes, making the screen display results for the wrong identifier or filter.",
   "consequences": "Users can act on stale records, see inconsistent selections or be misled about which result belongs to the current query; unnecessary requests also waste network and device resources.",
   "detection": "Inspect useEffect fetches and other async screen loaders for lifecycle cleanup, request keys and state updates. Reproduce by quickly changing a route/search query while delaying the older response. Confirm a stale result can replace current data; do not flag clients already isolating results by stable query keys and cancellation.",
-  "remediation": "Use AbortController cleanup for manual fetches and ignore aborted responses. For cache libraries, bind queries to the complete current key and honor their cancellation semantics. Check error paths as well as success paths, then repeat the out-of-order response test.",
   "exceptions": "Fire-and-forget telemetry without UI-state writes, or requests whose results are intentionally independent of current navigation, need not be cancelled.",
   "supportingPublications": [
     "expo-skill-fetching"
   ],
-  "reporter": null
+  "reporter": null,
+  "recommendations": "Use AbortController cleanup for manual fetches and ignore aborted responses. For cache libraries, bind queries to the complete current key and honor their cancellation semantics. Check error paths as well as success paths, then repeat the out-of-order response test."
 } satisfies PublishedSignalSeed;
 
 export const provenance = {
@@ -40,7 +40,7 @@ export const provenance = {
   "sourcePaths": [
     "plugins/expo/skills/expo-data-fetching/SKILL.md"
   ],
-  "status": "awaiting-editorial-review",
+  "status": "integration-reviewed",
   "supportingReferencePaths": [
     "plugins/expo/skills/expo-data-fetching/references/offline-and-cancellation.md"
   ]

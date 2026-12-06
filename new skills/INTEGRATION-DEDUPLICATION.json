@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "status": "CROSS_SOURCE_DEDUP_PERFORMED",
   "integrationPr": 160,
-  "initialCandidateCount": 254,
-  "deletedDuplicateFiles": 36,
-  "uniqueCandidateCount": 218,
+  "initialCandidateCount": 276,
+  "deletedDuplicateFiles": 43,
+  "uniqueCandidateCount": 233,
   "bySource": {
     "metapokok": 46,
     "anthropic": 17,
@@ -16,7 +16,8 @@
     "google": 14,
     "microsoft": 12,
     "github-copilot": 9,
-    "cloudflare": 21
+    "cloudflare": 21,
+    "expo": 15
   },
   "scope": "Known source candidates only; PostgreSQL explicitly not queried",
   "aliases": [
@@ -436,6 +437,115 @@
       ],
       "retainedSetMembership": "company-cloudflare",
       "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "expo",
+      "removedSlug": "failed-mobile-save-discards-unsaved-input",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "unsaved-form-state-lost-on-navigation",
+      "mergedPublicationSlugs": [
+        "expo-skill-fetching",
+        "expo-skill-native"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "expo",
+      "removedSlug": "gesture-animation-triggers-react-renders-every-frame",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "react-updates-rerender-unrelated-subtrees",
+      "mergedPublicationSlugs": [
+        "expo-skill-animation"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "expo",
+      "removedSlug": "native-interactive-control-lacks-accessible-name-or-state",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "interactive-controls-without-accessible-names",
+      "mergedPublicationSlugs": [
+        "expo-skill-design",
+        "expo-skill-native"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "expo",
+      "removedSlug": "public-expo-environment-variable-contains-server-secret",
+      "canonicalGroup": "cloudflare",
+      "canonicalSlug": "worker-credentials-embedded-in-source-or-public-configuration",
+      "mergedPublicationSlugs": [
+        "expo-skill-fetching",
+        "expo-skill-hosting"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "expo",
+      "removedSlug": "release-workflow-runs-unreviewed-code-with-signing-credentials",
+      "canonicalGroup": "github-copilot",
+      "canonicalSlug": "privileged-ci-executes-untrusted-build-artifacts",
+      "mergedPublicationSlugs": [
+        "expo-skill-stores",
+        "expo-skill-workflows"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "expo",
+      "removedSlug": "static-export-exposes-per-user-web-loader-data",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "user-specific-response-served-through-shared-cache",
+      "mergedPublicationSlugs": [
+        "expo-skill-fetching"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "expo",
+      "removedSlug": "unbounded-expo-ui-list-renders-every-record",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "nonvirtualized-large-react-native-feed",
+      "mergedPublicationSlugs": [
+        "expo-skill-ui"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
     }
   ],
   "intentionallyDistinct": [
@@ -487,12 +597,12 @@
   "liveDatabaseChecked": false,
   "activeQueuePopulated": false,
   "lastIntegration": {
-    "pr": 171,
-    "source": "cloudflare/skills",
-    "originalSourceCandidates": 26,
-    "uniqueNewCandidates": 21,
-    "aliasesResolved": 5,
-    "canonicalTargets": 3,
-    "analyzedSha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    "pr": 172,
+    "source": "expo/skills",
+    "originalSourceCandidates": 22,
+    "uniqueNewCandidates": 15,
+    "aliasesResolved": 7,
+    "canonicalTargets": 7,
+    "analyzedSha": "1223b9b2e3e2081f6728369472601990515d9c58"
   }
 }

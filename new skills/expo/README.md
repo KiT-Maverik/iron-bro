@@ -1,11 +1,14 @@
-# Expo / React Native signal proposals
+# Expo skills — integration-reviewed source candidates
 
-Source: [Expo Skills](https://github.com/expo/skills/tree/1223b9b2e3e2081f6728369472601990515d9c58); actual analyzed snapshot `1223b9b2e3e2081f6728369472601990515d9c58` (2026-12-06).
+Source: [Expo skills at analyzed commit](https://github.com/expo/skills/tree/1223b9b2e3e2081f6728369472601990515d9c58), official MIT-licensed Expo repository. Analyzed pinned revision and recorded source main HEAD at review completion: `1223b9b2e3e2081f6728369472601990515d9c58`.
 
-- 22 unregistered `PublishedSignalSeed` candidates in `candidates/`.
-- 13 article-type `PublicationSeed` records with direct pinned original SKILL.md URLs in `publications.ts`.
-- `signal-set.ts` is a draft set suggestion only; it is not registered or imported.
-- [Coverage](SOURCE-COVERAGE.md) records all 25 skill dispositions and reference limits.
-- [Review](REVIEW.md) records each candidate's evidence, quality checks and unresolved integration decisions.
+22 original hypotheses were compared with the latest integrated GitHub source corpus: **15 active NEW signals, seven ENRICH mappings** to existing canonical signals. Seven redundant Expo candidates were physically removed. All source citations remain linked to canonical slugs.
 
-This source PR makes **no** claim of editorial acceptance, cross-source deduplication or database publication. Do not merge into develop/master or import candidates without integration review.
+- `candidates/`: 15 standalone TypeScript seeds with canonical `recommendations` field.
+- `publications.ts`: 13 version-pinned Expo source publications, publisher verified.
+- `REVIEW.md`: all 22 editorial dispositions and canonical mapping.
+- `SOURCE-REVIEW.json` and `SOURCE-COVERAGE.md`: full 25/25 primary-skill screening, partial 13/78 Markdown reference coverage, license notes.
+- `signal-set.ts`: two unregistered proposals, `expo-mobile-engineering-failure-modes` and `company-expo`, with proposed canonical memberships; no unapproved set operations staged.
+- `curator-handoff/`: 58 version-controlled JSON operations for local DB Curator reconciliation. No live DB was accessed.
+
+Full TypeScript and Zod runtime validation were not available in the GitHub connector environment. Structural queue and relationship checks are required before any local DB preview or import. The parent integration PR #160 remains open.

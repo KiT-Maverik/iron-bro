@@ -6,7 +6,7 @@
   "observedAt": "2026-12-06",
   "analysisSnapshotSha": "1223b9b2e3e2081f6728369472601990515d9c58",
   "analysisDate": "2026-12-06",
-  "stage": "candidate-extraction-completed-not-integrated",
+  "stage": "integration-reviewed-source-handoff-prepared",
   "sourceInventory": {
     "skillFilesDiscovered": 25,
     "skillFilesInspected": 25,
@@ -18,12 +18,53 @@
     "referenceMarkdownNotFullyRead": 65
   },
   "skillsInspected": 25,
-  "candidateCount": 22,
+  "candidateCount": 15,
   "publicationCount": 13,
   "license": "MIT at root and plugins/expo; expo-animation MIT with separate Emil Kowalski attribution; experimental source inherits root MIT subject to verification",
-  "editorialReview": "pending-independent-integration-review",
-  "crossSourceDeduplication": "not-started",
-  "status": "source-reviewed-candidates-proposed-not-accepted",
-  "notes": "All 25 skill entrypoints screened; 13 of 78 reference Markdown files and 1 standalone animation recipe inspected; other 65 reference Markdown files inventoried only. Source-specific self-review was corrected for one-problem-per-signal, safe runtime mismatches, provenance and taxonomy. No upstream copies or database import.",
-  "lastExtractionCommitAt": "2026-12-06T14:04:22Z"
+  "editorialReview": "completed-for-extracted-22",
+  "crossSourceDeduplication": "completed-against-integrated-GitHub-candidates",
+  "status": "integration-reviewed-not-published-or-imported",
+  "notes": "All 25 skill entrypoints screened; 13 of 78 reference Markdown files and 1 standalone animation recipe inspected; other 65 reference Markdown files inventoried only. Source-specific self-review was corrected for one-problem-per-signal, safe runtime mismatches, provenance and taxonomy. No upstream copies or database import. Integration review made NEW/ENRICH decisions against current integrated GitHub corpus only, no PostgreSQL or still-open child PRs. The source main HEAD at review completion matched pinned analyzed SHA. Proposed Expo sets are unregistered; no unsupported set membership JSON is staged.",
+  "lastExtractionCommitAt": "2026-12-06T14:04:22Z",
+  "originalCandidateCount": 22,
+  "integrationReviewedAt": "2026-12-06",
+  "sourceHeadAtReviewCompletionSha": "1223b9b2e3e2081f6728369472601990515d9c58",
+  "sourceHeadAtReviewCompletionCheckedAt": "2026-12-06",
+  "integrationResult": {
+    "NEW": 15,
+    "DUPLICATE": 0,
+    "ENRICH": 7,
+    "REJECT": 0,
+    "HOLD": 0,
+    "removedCandidates": [
+      "failed-mobile-save-discards-unsaved-input",
+      "gesture-animation-triggers-react-renders-every-frame",
+      "native-interactive-control-lacks-accessible-name-or-state",
+      "public-expo-environment-variable-contains-server-secret",
+      "release-workflow-runs-unreviewed-code-with-signing-credentials",
+      "static-export-exposes-per-user-web-loader-data",
+      "unbounded-expo-ui-list-renders-every-record"
+    ],
+    "canonicalTargets": [
+      "unsaved-form-state-lost-on-navigation",
+      "react-updates-rerender-unrelated-subtrees",
+      "interactive-controls-without-accessible-names",
+      "worker-credentials-embedded-in-source-or-public-configuration",
+      "privileged-ci-executes-untrusted-build-artifacts",
+      "user-specific-response-served-through-shared-cache",
+      "nonvirtualized-large-react-native-feed"
+    ],
+    "liveDatabaseChecked": false
+  },
+  "unregisteredSetProposals": [
+    "expo-mobile-engineering-failure-modes",
+    "company-expo"
+  ],
+  "validation": {
+    "candidateCount": "structurally-checked",
+    "referenceResolution": "checked-within-source-PR",
+    "curatorQueueLinks": "checked-within-source-PR",
+    "typescriptCompiler": "not-run-no-local-dependencies",
+    "runtimeZod": "not-run-no-local-dependencies"
+  }
 }

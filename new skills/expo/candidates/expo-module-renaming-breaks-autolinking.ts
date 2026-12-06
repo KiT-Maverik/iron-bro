@@ -29,12 +29,12 @@ const candidate = {
   "problem": "An expo-module.config.json apple.modules list, when present, enumerates Swift class names the build should load. Changing a class name but leaving the old entry causes the class to be omitted from native registration, regardless of whether the macro conversion compiled successfully.",
   "consequences": "JavaScript imports may resolve while the native module is unavailable at runtime, breaking affected features or causing startup failures.",
   "detection": "Compare old and new Swift class names with expo-module.config.json apple.modules, including an explicit empty list. Inspect generated/autolinking discovery and invoke each exposed module from a native test app. Do not flag projects that rely on verified automatic scanning without an explicit list.",
-  "remediation": "Preserve class names where feasible, or update the autolinking configuration and any corresponding references in the same change. Rebuild the native consumer, verify module discovery and exercise its exported JS methods rather than relying solely on macro expansion.",
   "exceptions": "Pure JS refactors and verified projects with no explicit class list may not have this failure. Other registration approaches are acceptable when tested on the actual Expo SDK.",
   "supportingPublications": [
     "expo-skill-migrate"
   ],
-  "reporter": null
+  "reporter": null,
+  "recommendations": "Preserve class names where feasible, or update the autolinking configuration and any corresponding references in the same change. Rebuild the native consumer, verify module discovery and exercise its exported JS methods rather than relying solely on macro expansion."
 } satisfies PublishedSignalSeed;
 
 export const provenance = {
@@ -43,7 +43,7 @@ export const provenance = {
   "sourcePaths": [
     "plugins/expo-experiments/skills/expo-migrate-module/SKILL.md"
   ],
-  "status": "awaiting-editorial-review",
+  "status": "integration-reviewed",
   "supportingReferencePaths": [
     "plugins/expo-experiments/skills/expo-migrate-module/references/compatibility.md"
   ]

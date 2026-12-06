@@ -28,12 +28,12 @@ const candidate = {
   "problem": "In the Expo Modules API 1.0 DSL, AsyncFunction bodies execute off the JS thread. In the experimental 2.0 macro API, a plain async @JS member begins execution on the JS thread until its first suspension. Blindly translating a long synchronous operation into an async method can change scheduling despite preserving the JavaScript function name.",
   "consequences": "Heavy file, cryptographic or native computation before the first await can freeze gestures, animations and user input; the regression may only appear on a physical device under load.",
   "detection": "Compare original AsyncFunction definitions, queue customizations and migrated Swift @JS implementations. Identify blocking operations before the first await, measure JS thread responsiveness during invocation and test with production-like workloads. A fast nonblocking method is not defective merely because it is async.",
-  "remediation": "Preserve the original off-thread execution policy using a compatible concurrency option or explicit background dispatch supported by the installed macro/core pair; otherwise retain the 1.0 DSL. Confirm SDK compatibility, compile the module and run JS-visible behavior and responsiveness tests.",
   "exceptions": "Methods deliberately required to execute short main/JS-thread work can remain there. The 2.0 API is evolving; do not assume a macro or option exists without verifying the installed version.",
   "supportingPublications": [
     "expo-skill-migrate"
   ],
-  "reporter": null
+  "reporter": null,
+  "recommendations": "Preserve the original off-thread execution policy using a compatible concurrency option or explicit background dispatch supported by the installed macro/core pair; otherwise retain the 1.0 DSL. Confirm SDK compatibility, compile the module and run JS-visible behavior and responsiveness tests."
 } satisfies PublishedSignalSeed;
 
 export const provenance = {
@@ -42,7 +42,7 @@ export const provenance = {
   "sourcePaths": [
     "plugins/expo-experiments/skills/expo-migrate-module/SKILL.md"
   ],
-  "status": "awaiting-editorial-review",
+  "status": "integration-reviewed",
   "supportingReferencePaths": [
     "plugins/expo-experiments/skills/expo-migrate-module/references/compatibility.md"
   ]

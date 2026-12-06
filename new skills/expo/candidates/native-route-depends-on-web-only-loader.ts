@@ -27,12 +27,12 @@ const candidate = {
   "problem": "Expo Router route-level loaders described for SDK 55+ run under supported web rendering/export modes; they are not a native data source. Reusing loader-only screen logic on an Expo native route leaves an unsupported execution path.",
   "consequences": "A native screen may render indefinitely pending, show undefined data or fail to make authenticated requests even while the web build works.",
   "detection": "Inspect routes exporting loaders, useLoaderData calls, runtime platform targets and conditional native alternatives. Run the same route on an actual supported native build; confirm whether its data comes from a native-capable fetch path. Do not report a web-only product or a route that has an explicit native fallback.",
-  "remediation": "Give native screens a client-side data path (fetch, TanStack Query or equivalent), with proper loading/error/empty states, or explicitly restrict the route to web. Keep server-only code and credentials out of native bundles, then verify both web and native behavior.",
   "exceptions": "Web-only routes using supported SDK and web output modes are valid, as are hybrid routes with a tested, separate native implementation.",
   "supportingPublications": [
     "expo-skill-fetching"
   ],
-  "reporter": null
+  "reporter": null,
+  "recommendations": "Give native screens a client-side data path (fetch, TanStack Query or equivalent), with proper loading/error/empty states, or explicitly restrict the route to web. Keep server-only code and credentials out of native bundles, then verify both web and native behavior."
 } satisfies PublishedSignalSeed;
 
 export const provenance = {
@@ -41,7 +41,7 @@ export const provenance = {
   "sourcePaths": [
     "plugins/expo/skills/expo-data-fetching/SKILL.md"
   ],
-  "status": "awaiting-editorial-review",
+  "status": "integration-reviewed",
   "supportingReferencePaths": [
     "plugins/expo/skills/expo-data-fetching/references/expo-router-loaders.md"
   ]
