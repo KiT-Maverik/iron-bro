@@ -39,7 +39,7 @@ export default async function BenchmarkReportPage({ params }: Props) {
                     { text: 'Iron Bro', href: '/' },
                     { text: 'Benchmarks', href: '/benchmarks' },
                     { text: benchmark.code, href: `/benchmarks/${benchmark.slug}` },
-                    { text: report.code },
+                    { text: report.area },
                 ]}
                 title={report.title}
                 description={report.description}
