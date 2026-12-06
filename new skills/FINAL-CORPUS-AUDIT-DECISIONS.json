@@ -5050,16 +5050,52 @@
       "originalSlug": "agent-completion-claims-lack-current-verification-evidence",
       "canonicalSlug": "agent-completion-claims-lack-current-verification-evidence",
       "canonicalPath": "new skills/superpowers/candidates/agent-completion-claims-lack-current-verification-evidence.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "A completion report is detached from current command results; a prior or narrower check does not establish the reported claim. Confirmed original distinguishes evidence before assertions.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "FULL_CONTENT_REVIEWED_RECOMMENDATIONS_REWRITTEN",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NEAR_MATCHES_EXAMINED_NO_CONFIRMED_DUPLICATE",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "nearMatchesChecked": "vague-agent-completion-criteria; test-scope-mismatch-conceals-regressions-outside-target-file",
+      "category": "AIE",
+      "areas": [
+        "agent-workflows",
+        "ci-cd"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/verification-before-completion/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "license": "MIT repository license verified; individual author not inferred",
+        "sourceExpressionCopied": false
+      },
+      "srChecks": {
+        "SR-001": "REVIEWED",
+        "SR-002": "REVIEWED",
+        "SR-003": "REVIEWED",
+        "SR-004": "REVIEWED",
+        "SR-005": "REVIEWED",
+        "SR-006": "REVIEWED",
+        "SR-007": "REVIEWED",
+        "SR-008": "REVIEWED",
+        "SR-009": "REVIEWED",
+        "SR-010": "REVIEWED",
+        "SR-011": "REVIEWED",
+        "SR-012": "REVIEWED",
+        "SR-013": "REVIEWED",
+        "SR-014": "REVIEWED"
+      }
     },
     {
       "sourceGroup": "superpowers",
@@ -5067,16 +5103,51 @@
       "originalSlug": "asynchronous-tests-synchronize-with-arbitrary-delays",
       "canonicalSlug": "asynchronous-tests-synchronize-with-arbitrary-delays",
       "canonicalPath": "new skills/superpowers/candidates/asynchronous-tests-synchronize-with-arbitrary-delays.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "A fixed elapsed delay is substituted for the actual completion condition; source explicitly separates timer behavior tests from unjustified sleeps.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "FULL_CONTENT_REVIEWED_RECOMMENDATIONS_REWRITTEN",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NEAR_MATCHES_EXAMINED_NO_CONFIRMED_DUPLICATE",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "nearMatchesChecked": "No known matching active mechanism; asynchronous waiting distinct from missing integration assertions",
+      "category": "TST",
+      "areas": [
+        "tests"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/systematic-debugging/condition-based-waiting.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "license": "MIT repository license verified; individual author not inferred",
+        "sourceExpressionCopied": false
+      },
+      "srChecks": {
+        "SR-001": "REVIEWED",
+        "SR-002": "REVIEWED",
+        "SR-003": "REVIEWED",
+        "SR-004": "REVIEWED",
+        "SR-005": "REVIEWED",
+        "SR-006": "REVIEWED",
+        "SR-007": "REVIEWED",
+        "SR-008": "REVIEWED",
+        "SR-009": "REVIEWED",
+        "SR-010": "REVIEWED",
+        "SR-011": "REVIEWED",
+        "SR-012": "REVIEWED",
+        "SR-013": "REVIEWED",
+        "SR-014": "REVIEWED"
+      }
     },
     {
       "sourceGroup": "superpowers",
@@ -5084,16 +5155,51 @@
       "originalSlug": "bug-fix-patches-symptom-without-locating-fault-origin",
       "canonicalSlug": "bug-fix-patches-symptom-without-locating-fault-origin",
       "canonicalPath": "new skills/superpowers/candidates/bug-fix-patches-symptom-without-locating-fault-origin.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "A downstream guard masks malformed upstream state without tracing the fault origin; root-cause tracing and safe containment explicitly distinguished.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "FULL_CONTENT_REVIEWED_RECOMMENDATIONS_REWRITTEN",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NEAR_MATCHES_EXAMINED_NO_CONFIRMED_DUPLICATE",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "nearMatchesChecked": "unreproduced-regression-fix; security-fix-tested-only-against-original-payload",
+      "category": "CRS",
+      "areas": [
+        "cross-cutting"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/systematic-debugging/root-cause-tracing.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "license": "MIT repository license verified; individual author not inferred",
+        "sourceExpressionCopied": false
+      },
+      "srChecks": {
+        "SR-001": "REVIEWED",
+        "SR-002": "REVIEWED",
+        "SR-003": "REVIEWED",
+        "SR-004": "REVIEWED",
+        "SR-005": "REVIEWED",
+        "SR-006": "REVIEWED",
+        "SR-007": "REVIEWED",
+        "SR-008": "REVIEWED",
+        "SR-009": "REVIEWED",
+        "SR-010": "REVIEWED",
+        "SR-011": "REVIEWED",
+        "SR-012": "REVIEWED",
+        "SR-013": "REVIEWED",
+        "SR-014": "REVIEWED"
+      }
     },
     {
       "sourceGroup": "superpowers",
@@ -5101,16 +5207,52 @@
       "originalSlug": "code-review-suggestions-applied-without-contract-verification",
       "canonicalSlug": "code-review-suggestions-applied-without-contract-verification",
       "canonicalPath": "new skills/superpowers/candidates/code-review-suggestions-applied-without-contract-verification.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "Blindly implementing review feedback contradicts an existing verified project/consumer contract; source requires technical verification rather than automatic acceptance.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "FULL_CONTENT_REVIEWED_RECOMMENDATIONS_REWRITTEN",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NEAR_MATCHES_EXAMINED_NO_CONFIRMED_DUPLICATE",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "nearMatchesChecked": "project-convention-violation; unrequested-functionality",
+      "category": "AIE",
+      "areas": [
+        "agent-workflows",
+        "repository"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/receiving-code-review/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "license": "MIT repository license verified; individual author not inferred",
+        "sourceExpressionCopied": false
+      },
+      "srChecks": {
+        "SR-001": "REVIEWED",
+        "SR-002": "REVIEWED",
+        "SR-003": "REVIEWED",
+        "SR-004": "REVIEWED",
+        "SR-005": "REVIEWED",
+        "SR-006": "REVIEWED",
+        "SR-007": "REVIEWED",
+        "SR-008": "REVIEWED",
+        "SR-009": "REVIEWED",
+        "SR-010": "REVIEWED",
+        "SR-011": "REVIEWED",
+        "SR-012": "REVIEWED",
+        "SR-013": "REVIEWED",
+        "SR-014": "REVIEWED"
+      }
     },
     {
       "sourceGroup": "superpowers",
@@ -5118,16 +5260,52 @@
       "originalSlug": "parallel-agents-mutate-the-same-unisolated-workspace",
       "canonicalSlug": "parallel-agents-mutate-the-same-unisolated-workspace",
       "canonicalPath": "new skills/superpowers/candidates/parallel-agents-mutate-the-same-unisolated-workspace.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "Concurrent agents writing overlapping workspace resources without isolation cause conflicting changes; source's parallel-independence rule and separate worktree mechanism establish basis.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "FULL_CONTENT_REVIEWED_RECOMMENDATIONS_REWRITTEN",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NEAR_MATCHES_EXAMINED_NO_CONFIRMED_DUPLICATE",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "nearMatchesChecked": "No known identical Git-corpus candidate; shared-repo remote not equivalent to shared writable checkout",
+      "category": "AIE",
+      "areas": [
+        "agent-workflows",
+        "repository"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/dispatching-parallel-agents/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "license": "MIT repository license verified; individual author not inferred",
+        "sourceExpressionCopied": false
+      },
+      "srChecks": {
+        "SR-001": "REVIEWED",
+        "SR-002": "REVIEWED",
+        "SR-003": "REVIEWED",
+        "SR-004": "REVIEWED",
+        "SR-005": "REVIEWED",
+        "SR-006": "REVIEWED",
+        "SR-007": "REVIEWED",
+        "SR-008": "REVIEWED",
+        "SR-009": "REVIEWED",
+        "SR-010": "REVIEWED",
+        "SR-011": "REVIEWED",
+        "SR-012": "REVIEWED",
+        "SR-013": "REVIEWED",
+        "SR-014": "REVIEWED"
+      }
     },
     {
       "sourceGroup": "superpowers",
@@ -5135,16 +5313,52 @@
       "originalSlug": "test-fixtures-omit-contract-required-fields",
       "canonicalSlug": "test-fixtures-omit-contract-required-fields",
       "canonicalPath": "new skills/superpowers/candidates/test-fixtures-omit-contract-required-fields.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "A mock's missing contract-required fields lets real consumer behavior escape testing; pinned source explicitly discusses incomplete mocked response structures.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "FULL_CONTENT_REVIEWED_RECOMMENDATIONS_REWRITTEN",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NEAR_MATCHES_EXAMINED_NO_CONFIRMED_DUPLICATE",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "nearMatchesChecked": "implementation-coupled-test; internal-collaborator-mocking; mocked-dependencies-hide-required-side-effects (historical alias)",
+      "category": "TST",
+      "areas": [
+        "tests",
+        "api"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/test-driven-development/writing-good-tests.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "license": "MIT repository license verified; individual author not inferred",
+        "sourceExpressionCopied": false
+      },
+      "srChecks": {
+        "SR-001": "REVIEWED",
+        "SR-002": "REVIEWED",
+        "SR-003": "REVIEWED",
+        "SR-004": "REVIEWED",
+        "SR-005": "REVIEWED",
+        "SR-006": "REVIEWED",
+        "SR-007": "REVIEWED",
+        "SR-008": "REVIEWED",
+        "SR-009": "REVIEWED",
+        "SR-010": "REVIEWED",
+        "SR-011": "REVIEWED",
+        "SR-012": "REVIEWED",
+        "SR-013": "REVIEWED",
+        "SR-014": "REVIEWED"
+      }
     },
     {
       "sourceGroup": "superpowers",
@@ -5152,16 +5366,52 @@
       "originalSlug": "test-scope-mismatch-conceals-regressions-outside-target-file",
       "canonicalSlug": "test-scope-mismatch-conceals-regressions-outside-target-file",
       "canonicalPath": "new skills/superpowers/candidates/test-scope-mismatch-conceals-regressions-outside-target-file.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "outcome": "KEEP",
+      "reason": "An affected dependent test surface remains unexercised while targeted tests are treated as adequate verification of the change; scope comparison is independent of status-wording honesty.",
       "mechanicalChecks": {
         "candidateFilePresent": true,
         "proposedSignalInsertPresent": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "FULL_CONTENT_REVIEWED_RECOMMENDATIONS_REWRITTEN",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "NEAR_MATCHES_EXAMINED_NO_CONFIRMED_DUPLICATE",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "nearMatchesChecked": "agent-completion-claims-lack-current-verification-evidence; missing-automated-quality-guardrails",
+      "category": "TST",
+      "areas": [
+        "tests",
+        "ci-cd"
+      ],
+      "architectureStyles": [],
+      "languages": [],
+      "frameworks": [],
+      "runtimes": [],
+      "ecosystems": [],
+      "tools": [],
+      "agentEnvironments": [],
+      "sourceSupport": {
+        "originalPinnedURL": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/verification-before-completion/SKILL.md",
+        "pinnedSourceRead": true,
+        "primaryClaimVerified": true,
+        "license": "MIT repository license verified; individual author not inferred",
+        "sourceExpressionCopied": false
+      },
+      "srChecks": {
+        "SR-001": "REVIEWED",
+        "SR-002": "REVIEWED",
+        "SR-003": "REVIEWED",
+        "SR-004": "REVIEWED",
+        "SR-005": "REVIEWED",
+        "SR-006": "REVIEWED",
+        "SR-007": "REVIEWED",
+        "SR-008": "REVIEWED",
+        "SR-009": "REVIEWED",
+        "SR-010": "REVIEWED",
+        "SR-011": "REVIEWED",
+        "SR-012": "REVIEWED",
+        "SR-013": "REVIEWED",
+        "SR-014": "REVIEWED"
+      }
     },
     {
       "sourceGroup": "trail-of-bits",
@@ -6492,12 +6742,12 @@
   ],
   "corpusActiveCount": 328,
   "newDedupAliases": 5,
-  "reviewedCount": 27,
+  "reviewedCount": 34,
   "outcomeCounts": {
-    "HOLD": 306,
-    "KEEP": 22,
+    "HOLD": 299,
+    "KEEP": 29,
     "DUPLICATE": 5
   },
   "sourceManifest": "new skills/FINAL-CORPUS-SOURCE-VERIFICATION.json",
-  "independentReviewsLimitedTo": "22 Matt Pocock KEEP, five confirmed Matt Pocock aliases, 306 original candidate HOLD entries pending independent review and source evidence"
+  "independentReviewsLimitedTo": "29 source-grounded KEEP decisions (22 Matt Pocock, 7 Superpowers), 5 Matt Pocock DUPLICATE decisions; 299 original entries HOLD"
 }
