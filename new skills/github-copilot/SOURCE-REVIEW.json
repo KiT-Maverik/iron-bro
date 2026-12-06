@@ -1,0 +1,15 @@
+{
+  "repository": "github/awesome-copilot",
+  "url": "https://github.com/github/awesome-copilot",
+  "defaultBranch": "main",
+  "observedHeadSha": "43a11657b19afaa96568f4736a14f80583b8f583",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": null,
+  "analysisDate": null,
+  "stage": "assigned-not-reviewed",
+  "skillsInspected": null,
+  "candidateCount": null,
+  "editorialReview": "not-started",
+  "crossSourceDeduplication": "not-started",
+  "notes": "Replace queued fields after reviewing pinned source commit. This branch is editorial staging only."
+}
