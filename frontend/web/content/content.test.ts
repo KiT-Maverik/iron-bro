@@ -25,7 +25,14 @@ test('each human page has an independent, JSON-serializable canonical data sourc
     assert.ok(aboutContent.seo.title);
     assert.ok(charityPageContent.seo.title);
 
-    for (const content of [homePageContent, qaContent, useCasesContent, aboutContent, hallOfFameContent, charityPageContent]) {
+    for (const content of [
+        homePageContent,
+        qaContent,
+        useCasesContent,
+        aboutContent,
+        hallOfFameContent,
+        charityPageContent,
+    ]) {
         assert.deepEqual(JSON.parse(JSON.stringify(content)), content);
     }
 });
