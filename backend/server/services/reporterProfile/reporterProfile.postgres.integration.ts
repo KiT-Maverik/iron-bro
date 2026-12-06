@@ -11,7 +11,7 @@ import {
 } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
 import { getPublishedSignal } from '../signals/signal.service.js';
-import { deliverFreeSignals } from '../mcp/mcp.service.js';
+import { deliverFreeSignals } from '../mcp/legacyIssuance.test.js';
 import { getPublicReporter } from '../reporters/reporter.service.js';
 import {
     createOwnReporterProfile,
