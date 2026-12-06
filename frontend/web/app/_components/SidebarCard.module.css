@@ -62,8 +62,76 @@
     outline-offset: 2px;
 }
 
+.filterOption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: #b7cdb5;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.45;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease;
+}
+
+.filterOptionLabel {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.filterOption:hover {
+    color: #c2fa89;
+    background: rgba(194, 250, 137, 0.07);
+}
+
+.filterOption[aria-pressed='true'],
+.filterOption[aria-current='true'] {
+    color: #c2fa89;
+    background: #20332a;
+    border-color: #527552;
+}
+
+.filterOption:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+
+.deselectIcon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    visibility: hidden;
+}
+
+.deselectIcon svg {
+    display: block;
+    width: 15px;
+    height: 15px;
+}
+
+.filterOption[aria-pressed='true']:is(:hover, :focus-visible) .deselectIcon,
+.filterOption[aria-current='true']:is(:hover, :focus-visible) .deselectIcon {
+    visibility: visible;
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .navLink {
+    .navLink,
+    .filterOption {
         transition: none;
     }
 }
