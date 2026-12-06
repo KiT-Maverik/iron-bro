@@ -266,7 +266,7 @@ async function executeChange(
     const result = await client.query(
         'UPDATE ' + quoted(file.table) + ' SET ' + setClauses +
             (file.table === 'signals' || file.table === 'books' ? ', updated_at = NOW()' : '') +
-            ' WHERE id = 
+            ' WHERE id = $' + (entries.length + 1) + ' RETURNING id',
         [...entries.map(([, value]) => value), existingId],
     );
     if (result.rowCount !== 1) throw new Error('Update target disappeared: ' + file.relativePath);
