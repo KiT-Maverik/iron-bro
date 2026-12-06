@@ -2,16 +2,17 @@
   "schemaVersion": 1,
   "status": "CROSS_SOURCE_DEDUP_PERFORMED",
   "integrationPr": 160,
-  "initialCandidateCount": 164,
-  "deletedDuplicateFiles": 9,
-  "uniqueCandidateCount": 155,
+  "initialCandidateCount": 179,
+  "deletedDuplicateFiles": 17,
+  "uniqueCandidateCount": 162,
   "bySource": {
     "metapokok": 46,
     "anthropic": 17,
     "openai": 13,
     "vercel": 39,
     "addy-osmani": 19,
-    "trail-of-bits": 21
+    "trail-of-bits": 21,
+    "superpowers": 7
   },
   "scope": "Known source candidates only; PostgreSQL explicitly not queried",
   "aliases": [
@@ -118,6 +119,96 @@
       ],
       "retainedSetMembership": "company-trail-of-bits",
       "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "agent-skills-deployed-without-behavioral-validation",
+      "canonicalGroup": "anthropic",
+      "canonicalSlug": "agent-skill-changed-without-representative-execution-tests",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-writing-skills"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "agent-task-handoff-omits-required-interface-contracts",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "lossy-agent-handoff",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-writing-plans",
+        "superpowers-skill-subagent-driven-development"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "agent-work-resumption-lacks-durable-task-checkpoints",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "lossy-agent-handoff",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-subagent-driven-development",
+        "superpowers-skill-executing-plans"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "implementation-plans-describe-steps-without-verifiable-results",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "vague-agent-completion-criteria",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-writing-plans"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "mocked-dependencies-hide-required-side-effects",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "internal-collaborator-mocking",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-test-driven-development"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "test-assertions-observe-mocks-instead-of-system-behavior",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "internal-collaborator-mocking",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-test-driven-development"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "test-expected-values-recomputed-from-production-logic",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "non-independent-test-oracle",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-test-driven-development"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "unsafe-fallback-path-propagates-to-mutating-command",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "destructive-operation-uses-untrusted-target-path",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-systematic-debugging"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
     }
   ],
   "intentionallyDistinct": [
@@ -152,16 +243,29 @@
     [
       "ai-output-passed-to-shell-evaluation",
       "mcp-tool-forwards-unvalidated-external-arguments"
+    ],
+    [
+      "agent-completion-claims-lack-current-verification-evidence",
+      "vague-agent-completion-criteria"
+    ],
+    [
+      "test-scope-mismatch-conceals-regressions-outside-target-file",
+      "agent-completion-claims-lack-current-verification-evidence"
+    ],
+    [
+      "bug-fix-patches-symptom-without-locating-fault-origin",
+      "unreproduced-regression-fix"
     ]
   ],
   "liveDatabaseChecked": false,
   "activeQueuePopulated": false,
   "lastIntegration": {
-    "pr": 166,
-    "source": "trailofbits/skills",
-    "originalSourceCandidates": 22,
-    "newUniqueCandidates": 21,
-    "mergedDuplicates": 1,
-    "analyzedSha": "149d7b21f4067765b82e67029730b42d228ef4b4"
+    "pr": 167,
+    "source": "obra/superpowers",
+    "originalSourceCandidates": 15,
+    "uniqueNewCandidates": 7,
+    "aliasesResolved": 8,
+    "canonicalTargets": 6,
+    "analyzedSha": "22f0b463e7a5e579904dd6211a520321035526f7"
   }
 }

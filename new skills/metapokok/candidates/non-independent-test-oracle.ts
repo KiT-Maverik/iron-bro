@@ -17,10 +17,10 @@ const candidate = {
     agentEnvironments: [],
     problem: "A test generates its expected result by invoking production utilities, shared algorithm steps, or a duplicate algorithm with the same possible defect.",
     consequences: "A shared defect can make both actual and expected results wrong in the same way.",
-    detection: "Trace the oracle back to its sources, particularly when a helper used by the test is also used by the implementation.",
+    detection: "Trace the oracle back to its sources, particularly when a helper used by the test is also used by the implementation. Check table-driven expected values and snapshots for production formatters or calculation helpers used on both sides of the assertion; a small controlled mutation can reveal a circular oracle.",
     recommendations: "Obtain expectations from independent fixtures, specifications, worked examples, property invariants or a separately validated reference implementation.",
     exceptions: "Shared fixture setup and harmless data builders are acceptable if they do not determine the behavior being asserted.",
-    supportingPublications: ["matt-pocock-skill-tdd"],
+    supportingPublications: ["matt-pocock-skill-tdd", "superpowers-skill-test-driven-development"],
     reporter: null,
 } satisfies PublishedSignalSeed;
 
