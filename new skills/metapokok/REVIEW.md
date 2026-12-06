@@ -1,6 +1,6 @@
 # Matt Pocock candidate editorial record — source-corpus review in progress
 
-Review the 44 active proposals in [candidates/](candidates/) one by one against their pinned `provenance.sourcePaths`. Review decisions should be recorded here or in a follow-up PR; **do not change published signal records or import data in this stage**.
+Review the 43 active proposals in [candidates/](candidates/) one by one against their pinned `provenance.sourcePaths`. Review decisions should be recorded here or in a follow-up PR; **do not change published signal records or import data in this stage**.
 
 For each candidate, check:
 
