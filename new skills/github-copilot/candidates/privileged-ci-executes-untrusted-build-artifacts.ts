@@ -2,8 +2,8 @@ import type { PublishedSignalSeed } from "../../../db-migrations/types.js";
 
 const candidate = {
   "slug": "privileged-ci-executes-untrusted-build-artifacts",
-  "name": "Privileged CI Executes Untrusted Build Artifacts",
-  "summary": "A privileged workflow executes artifacts produced by an untrusted pull-request run.",
+  "name": "Privileged CI Executes Unreviewed Code or Artifacts",
+  "summary": "A release or promotion job executes source code, build hooks or artifacts from a less-trusted ref while carrying signing, write or deployment credentials.",
   "source": "ai",
   "category": "SEC",
   "areas": [
@@ -15,17 +15,17 @@ const candidate = {
   "frameworks": [],
   "runtimes": [],
   "ecosystems": [],
-  "tools": [
-    "github-actions"
-  ],
+  "tools": [],
   "agentEnvironments": [],
-  "problem": "A workflow_run or promotion job may download caches or archives built from fork-controlled code, then execute them with write credentials or release privileges. A successful producer build does not confer trust.",
-  "consequences": "An attacker can change the artifact payload, poison a cache or create archive path traversal that reaches protected files or secrets.",
-  "detection": "Trace artifact producers and consumers across triggers. Determine whether an untrusted run can choose or replace the bytes later executed, and whether archive paths are validated. Test inert altered artifacts in a sandbox. Treat purely parsed bounded data differently from executable input.",
-  "recommendations": "A trust-preserving boundary may rebuild source from an approved commit in the privileged job or verify a producer artifact's exact provenance and digest without executing untrusted bytes. Secret-free validation, least-privileged release credentials and archive-path checks can reduce exposure; test a harmless substituted artifact.",
-  "exceptions": "Non-executable, strictly parsed outputs and independently verified trusted-origin artifacts may cross the boundary safely.",
+  "problem": "A credential-bearing workflow may execute artifacts produced by an untrusted PR run or directly run unreviewed repository source, install hooks and build scripts. EAS mobile signing and store submission jobs can be triggered by same-repository unreviewed branches as well as fork PRs. The key weakness is attacker-influenced executable bytes crossing into a privileged context without an enforceable approval boundary.",
+  "consequences": "Untrusted scripts or artifacts may exfiltrate reachable signing/deployment credentials, alter signed binaries or cause unintended production releases. Successful build tests do not prove the producer or source was trusted.",
+  "detection": "Trace CI triggers, source refs, build-artifact producers, cache and archive consumers, install scripts and secrets exposed to release execution. For Expo also inspect .eas/workflows, release-signing scopes and whether same-repo PR branches can reach credentialed jobs. Test denied untrusted triggers using inert artifacts; treat bounded non-executable data differently.",
+  "recommendations": "Run untrusted previews without release credentials, restrict privileged jobs to reviewed/protected source and approved artifacts, and verify producer provenance/digests or rebuild from trusted commits when appropriate. Consider explicit release gates, least-privileged signing credentials and regression tests for trigger isolation.",
+  "exceptions": "Secret-free PR validation, verified trusted-origin artifacts and strictly parsed non-executable data may cross a boundary safely when the job's effective permissions are appropriate.",
   "supportingPublications": [
-    "awesome-copilot-ci"
+    "awesome-copilot-ci",
+    "expo-skill-stores",
+    "expo-skill-workflows"
   ],
   "reporter": null
 } satisfies PublishedSignalSeed;

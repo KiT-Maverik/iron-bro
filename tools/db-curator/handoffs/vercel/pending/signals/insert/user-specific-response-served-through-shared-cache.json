@@ -1,13 +1,14 @@
 {
   "slug": "user-specific-response-served-through-shared-cache",
-  "name": "User-Specific Response Served Through Shared Cache",
-  "summary": "A route produces personalized or authorization-dependent data while its caching policy permits a shared CDN to reuse one viewer's response for another.",
+  "name": "Personalized Data Published in Shared Responses or Static Artifacts",
+  "summary": "Private viewer-dependent data is stored in a shared CDN response or prebuilt static artifact and can reach unrelated users.",
   "source": "ai",
   "category": "SEC",
   "areas": [
     "backend",
     "infrastructure",
-    "api"
+    "api",
+    "frontend"
   ],
   "architectureStyles": [],
   "languages": [],
@@ -16,10 +17,10 @@
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "Shared caching keyed only by path may ignore user identity, session cookies or authorization-dependent variants. A public s-maxage or surrogate cache applied to private response bodies can cross user boundaries.",
-  "consequences": "Other users may receive stale or confidential account, dashboard, tenant or profile data; merely having authentication middleware does not guarantee a shared cache is safe.",
-  "detection": "Inspect response Cache-Control/surrogate directives, Vary and CDN behavior on user-specific GET paths. With test accounts, compare cached responses using different cookies and authorization contexts, ensuring requests reach the same cache key.",
-  "recommendations": "Use private/no-store policies for per-user responses or design an explicitly partitioned cache with verified identity keys and invalidation. Verify two-user isolation at the deployed CDN and review framework cache defaults.",
-  "exceptions": "The response is deliberately public and identical for all viewers, or a shared cache is correctly partitioned and authorization is independently enforced before disclosure.",
+  "problem": "An identity-insensitive CDN cache keyed by path may reuse one viewer's private response for another. Similarly, an Expo Router static export runs loaders at build time without a real user request; putting personalized or auth-dependent loader results into public generated HTML/data embeds a viewer-specific response in an artifact shared with every visitor. The problem requires actual private data in the shared output, not caching or static export in itself.",
+  "consequences": "Another account can receive confidential or misleading dashboard, profile or tenant data when a shared response or exported page bypasses the intended identity boundary.",
+  "detection": "Inspect CDN cache policy/keys and Vary behavior on user-dependent routes. For static Expo web output inspect loader execution timing, assumed cookies and generated HTML/data for private fields. Use two harmless test identities to check shared response behavior, and confirm whether runtime authenticated fetches are correctly isolated.",
+  "recommendations": "Consider private/no-store response policies or verified partitioned caches for protected content. Keep static exports limited to public build-safe data and move personalization behind a runtime-authenticated endpoint or request-time rendering. Verify emitted artifacts and user separation after deployment.",
+  "exceptions": "Identical intentionally public data, truly identity-partitioned caches and static pages that obtain viewer-dependent data exclusively through a separately authorized runtime API are valid.",
   "reporter": null
 }
