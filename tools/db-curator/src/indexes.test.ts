@@ -86,7 +86,7 @@ test('read-only index generation writes compact JSONL plus manifest and no priva
         assert.equal(summary.rows, 2);
         assert.equal(summary.totalRows, 2);
         assert.equal(summary.truncated, false);
-        const lines = (await readFile(join(dir, 'signals.jsonl'), 'utf8')).trim().split('\n').map(JSON.parse);
+        const lines = (await readFile(join(dir, 'signals.jsonl'), 'utf8')).trim().split('\n').map((line) => JSON.parse(line));
         assert.deepEqual(Object.keys(lines[0]), ['id', 'slug', 'name', 'summary']);
         assert.equal(lines[0].summary, 'This is a long s');
         assert.equal(lines[0].id, 'uuid-one');

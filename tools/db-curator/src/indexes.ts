@@ -57,10 +57,10 @@ export interface IndexExportSummary {
  * comes exclusively from INDEX_COLUMNS, never from raw input.
  * Query output never includes private reporter or user data.
  */
-export async function generateIndex(
+export async function generateIndex<T extends IndexTable>(
     client: QueryClient,
-    table: IndexTable,
-    config: IndexConfig,
+    table: T,
+    config: IndexConfig<T>,
     outputDir = GENERATED_DIR,
 ): Promise<IndexExportSummary> {
     await mkdir(outputDir, { recursive: true });
