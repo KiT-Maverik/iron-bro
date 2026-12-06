@@ -12,14 +12,7 @@ type BenchmarkReportCardProps = {
 };
 
 /** One fully clickable benchmark report card, consistent with SignalCard. */
-export function BenchmarkReportCard({
-    href,
-    title,
-    code,
-    description,
-    models,
-    published,
-}: BenchmarkReportCardProps) {
+export function BenchmarkReportCard({ href, title, code, description, models, published }: BenchmarkReportCardProps) {
     return (
         <Link className={styles.reportCard} href={href}>
             <div className={styles.reportHeading}>
@@ -29,11 +22,7 @@ export function BenchmarkReportCard({
             <p>{description}</p>
             {!published && <p className={styles.reportStatus}>Not published yet.</p>}
             <ul className={styles.modelChips} aria-label="Participating models">
-                {models.length > 0 ? (
-                    models.map((model) => <li key={model}>{model}</li>)
-                ) : (
-                    <li>No models announced</li>
-                )}
+                {models.length > 0 ? models.map((model) => <li key={model}>{model}</li>) : <li>No models announced</li>}
             </ul>
         </Link>
     );
