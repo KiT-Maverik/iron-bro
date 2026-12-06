@@ -4,7 +4,7 @@
 
 ## Evidence and standalone review
 
-Each record was inspected against the writing-signal checklist: problem condition and applicability, inspectable detection with false-positive gate, causal conditional consequences, scoped remediation with verification, explicit exceptions, all required typed metadata and pinned provenance. This is an **author self-review**, not a substituted runtime-agent evaluation. An independent agent should still pressure-test the records during integration.
+Each record was inspected against the writing-signal checklist: problem condition and applicability, inspectable detection with false-positive gate, causal conditional consequences, scoped remediation with verification, explicit exceptions, all required typed metadata and pinned provenance. This is an **author self-review**, not a substituted runtime-agent evaluation. An independent agent should still pressure-test the records during integration. The repository MIT copyright notice identifies a rightsholder but does not verify authorship of every individual skill, so publication authors are intentionally omitted.
 
 | Candidate | Observable failure and supported source | Self-review notes |
 |---|---|---|
@@ -39,7 +39,7 @@ Brainstorming meetings, mandatory wording formulas, reviewer politeness conventi
 
 ## Validation status
 
-- Static author checks: 15 unique lowercase-slug candidate paths; 11 unique version-pinned SKILL.md publication URLs; each candidate citation resolves to a local publication slug; source file paths at the pinned SHA reviewed as documented in `SOURCE-COVERAGE.md`.
+- Static structural check (2026-12-06, against files fetched from PR head using GitHub connector): parsed all 15 candidate records and provenance objects and 11 publication records; validated required fields, valid categories/areas, slug/path alignment, six technology facet arrays and architectureStyles, source/reporter, publication resolution, exact pinned URLs and ESM index imports. **0 violations**. This is not a TypeScript compiler or Zod schema execution. All 15 standalone/false-positive/causal-remediation reviews are manual editorial checks, not executed agent evaluations.
 - Package TypeScript typecheck, runtime schema parse, and full repository tests: **not executed by author**. This session's GitHub connector does not provide an executable repository checkout and the local runtime cannot retrieve GitHub files over the network. Independent CI is required; do not treat these as passed.
 - No source text was copied into this branch. No global registries, shared authoring skills, migrations, published signals, DB tables, or other source folders were modified.
 - **Integration reviewer must** compare candidate semantics against Matt Pocock candidates, already merged source candidates, and published Iron Bro signals using a compact catalog index and targeted detail fetches; decide **NEW / DUPLICATE / ENRICH / REJECT / HOLD** for each candidate before parent integration. This author did not undertake that cross-source comparison.

@@ -23,11 +23,11 @@
     "notes": "No separate license files in pinned tree; independent editorial interpretation, no upstream source copies."
   },
   "validation": {
-    "localStaticCheck": "candidate/publication slug and URL uniqueness; citation resolution checked during authoring",
+    "localStaticCheck": "PASS: fetched 15 TS candidate files, index and 11 publication records from PR head; structurally parsed candidate/provenance/publication records; checked required fields, enums, facets, slug formats, uniqueness, provenance, citation resolution, and import path registrations; zero violations (2026-12-06). Not a compiler or Zod schema pass.",
     "typescript": "not-run-no-local-repository-checkout",
     "runtimeSchema": "not-run-no-local-repository-checkout",
     "tests": "not-run-no-local-repository-checkout",
-    "ci": "pending"
+    "ci": "no check runs observed at commit 114a9e08c81c7a0f4775fb842bc6be65d12530ea (2026-12-06)"
   },
   "notes": "Draft candidate staging only. No code quality findings have been accepted or cross-source deduplicated."
 }
