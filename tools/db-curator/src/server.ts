@@ -1,5 +1,7 @@
 import { createInterface } from 'node:readline';
 import { applyChanges, listPending, previewChanges } from './curator.js';
+import { getEntity } from './getEntity.js';
+import { INDEX_TABLES } from './indexes.schema.js';
 import { queryEntities } from './query.js';
 import { applyRelationshipChanges, listRelationshipChanges, previewRelationshipChanges } from './relationships.js';
 import { TABLES } from './schema.js';
@@ -84,6 +86,19 @@ const tools = [
         },
     },
     {
+        name: 'get_entity',
+        description: 'Read the current, full allowlisted catalog entity by PostgreSQL UUID. Excludes private user attribution and account fields.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                table: { type: 'string', enum: [...INDEX_TABLES] },
+                entityId: { type: 'string', format: 'uuid' },
+            },
+            required: ['table', 'entityId'],
+            additionalProperties: false,
+        },
+    },
+    {
         name: 'list_relationship_changes',
         description: 'List queued relationship JSON configs (one mutation per file).',
         inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -150,6 +165,7 @@ async function handle(line: string): Promise<void> {
             else if (name === 'preview_changes') result = await previewChanges(args);
             else if (name === 'apply_changes') result = await applyChanges(args);
             else if (name === 'query_entities') result = await queryEntities(args);
+            else if (name === 'get_entity') result = await getEntity(args);
             else if (name === 'list_relationship_changes') result = await listRelationshipChanges(args);
             else if (name === 'preview_relationship_changes') result = await previewRelationshipChanges(args);
             else if (name === 'apply_relationship_changes') result = await applyRelationshipChanges(args);

@@ -8,7 +8,8 @@
         "start": "tsx src/server.ts",
         "code:check-types": "tsc --noEmit",
         "test": "tsx --test src/*.test.ts",
-        "code:lint": "eslint src --ext ts --report-unused-disable-directives"
+        "code:lint": "eslint src --ext ts --report-unused-disable-directives",
+        "start:access-admin": "tsx src/accessAdminServer.ts"
     },
     "dependencies": {
         "@iron-bro/db": "^0.1.0",

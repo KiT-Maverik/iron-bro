@@ -96,6 +96,23 @@ with `cleanupErrors`; resolve these manually, never blindly replay the operation
 The server implements JSON-RPC MCP via newline-delimited stdio messages without
 network listeners, arbitrary SQL tools, or destructive operations.
 
+## Read one complete entity by UUID
+
+`get_entity` retrieves the **current** catalog entity from PostgreSQL, unlike
+`query_entities`, which reads a frozen JSONL snapshot:
+
+```json
+{ "table": "signals", "entityId": "00000000-0000-4000-8000-000000000001" }
+```
+
+Allowed tables: `signals`, `signal_sets`, `publications`, `books`.
+The response contains the entity with all **allowlisted** content and public
+metadata fields (including category, detection, consequences, remediation and
+timestamps where present), without text truncation. Private reporter account
+linkage, credentials, review content, and other user information are excluded.
+A single entity larger than 2 MiB is rejected instead of overflowing the MCP
+response. Missing or malformed UUIDs fail closed.
+
 ## Relationship changes (one JSON file = one mutation)
 
 Create one strictly validated JSON object per file in `tools/db-curator/relationships/`.
@@ -311,6 +328,51 @@ The exporter uses a read-only `REPEATABLE READ` transaction and pages through
 the catalog without loading all records into MCP context. It reuses the
 existing local-only PostgreSQL connection. Regenerate after DB mutations;
 the files are snapshots, not live indexes.
+
+## Opt-in contribution access administrator (separate MCP server)
+
+**Do not configure this server for the ordinary catalog-editing agent.** It
+can change access for any existing user; only run it as an explicit, supervised
+local administrative session. It has no access to catalog mutation tools.
+
+On a disposable local PostgreSQL DB, run
+`psql -d iron_bro -f tools/db-curator/scripts/access-admin-grants.sql` as
+an administrator, and set the new role's password interactively using
+`\\password iron_bro_access_admin` in `psql`.
+This is a **separate** PostgreSQL login from `iron_bro_curator`, with only
+column-level access to the `users` lock marker and the
+`contribution_restrictions` table. No migration is needed if the
+contribution restriction table already exists.
+
+To start this **independent** stdio MCP, opt in explicitly:
+
+```sh
+DB_CURATOR_ENABLE_ACCESS_ADMIN=1 \\
+DB_CURATOR_ACCESS_ADMIN_URL="postgresql://iron_bro_access_admin:PASSWORD@127.0.0.1:5432/iron_bro" \\
+npm run -w @iron-bro/db-curator start:access-admin
+```
+
+It exposes only `set_contribution_access`:
+
+```json
+{
+    "userId": "00000000-0000-4000-8000-000000000001",
+    "mode": "the-high-ground"
+}
+```
+
+Or use `"mode": "ainakin-slopwalker"`. High Ground removes the user's
+current restriction row; Ainakin Slopwalker sets a restriction expiring
+**24 hours from the operation**, not a permanent role change. It uses the
+same `users`-row write lock as the backend's contribution authorization
+policy, so concurrent admission/restriction writes serialize. A later
+accepted withheld report can apply a new restriction again.
+
+The admin MCP refuses to start without the opt-in variable and refuses
+production environments, non-loopback database URLs, wrong role names,
+role ownership, schema creation, arbitrary user identity changes and
+catalog-write permissions. Do not give its DB credential to general agents.
+`DB_CURATOR_DATABASE_URL` is not used by this server.
 
 ## Security boundaries
 

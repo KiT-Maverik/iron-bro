@@ -28,6 +28,11 @@ export const INDEX_COLUMNS = {
         detection: 'detection',
         remediation: 'remediation',
         exceptions: 'exceptions',
+        weight: 'weight',
+        rating: 'rating',
+        performanceScore: 'performance_score',
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
     },
     signal_sets: {
         id: 'id',
@@ -35,6 +40,9 @@ export const INDEX_COLUMNS = {
         name: 'name',
         description: 'description',
         type: 'type',
+        weight: 'weight',
+        rating: 'rating',
+        performanceScore: 'performance_score',
     },
     publications: {
         id: 'id',
@@ -53,9 +61,14 @@ export const INDEX_COLUMNS = {
         subtitle: 'subtitle',
         description: 'description',
         authors: 'authors',
+        authorDescription: 'author_description',
+        coverUrl: 'cover_url',
+        url: 'url',
         publicationYear: 'publication_year',
         isbn: 'isbn',
         signalSetId: 'signal_set_id',
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
     },
 } as const;
 
