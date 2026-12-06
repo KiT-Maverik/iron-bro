@@ -18,7 +18,7 @@ const candidate = {
     problem: "Code was fragmented into easy-to-unit-test pieces, but the actual bugs can occur in how those pieces are wired together or invoked.",
     consequences: "Test suites report coverage while missing integration defects and increasing production fragmentation.",
     detection: "Trace critical behavior through the public interface and find whether its orchestration is exercised; identify helpers whose tests provide coverage without checking composition.",
-    remediation: "Design a stable testable seam around the whole behavior and add behavioral tests there; remove redundant private-helper tests.",
+    recommendations: "Design a stable testable seam around the whole behavior and add behavioral tests there; remove redundant private-helper tests.",
     exceptions: "Private pure-function tests may be appropriate for costly algorithms, provided the main composition is also checked where needed.",
     supportingPublications: ["matt-pocock-skill-improve-codebase-architecture","matt-pocock-skill-codebase-design"],
     reporter: null,

@@ -1,0 +1,1033 @@
+{
+  "schemaVersion": 1,
+  "status": "PROVISIONAL_REQUIRES_DB_DEDUP",
+  "sourceRepository": "vercel-labs/agent-skills",
+  "sourcePinnedSha": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+  "sourcePr": 164,
+  "integrationParentPr": 160,
+  "parentCandidatesCompared": 78,
+  "comparedCandidateIndex": [
+    {
+      "slug": "agent-evaluation-assertions-do-not-discriminate-failure",
+      "source": "anthropic"
+    },
+    {
+      "slug": "agent-loop-treats-interrupted-generation-as-success",
+      "source": "anthropic"
+    },
+    {
+      "slug": "agent-privileged-actions-bypass-trusted-approval-hooks",
+      "source": "anthropic"
+    },
+    {
+      "slug": "agent-prompt-prefix-changes-on-every-turn",
+      "source": "anthropic"
+    },
+    {
+      "slug": "agent-skill-benchmark-lacks-comparable-baseline",
+      "source": "anthropic"
+    },
+    {
+      "slug": "agent-skill-changed-without-representative-execution-tests",
+      "source": "anthropic"
+    },
+    {
+      "slug": "agent-skill-description-omits-invocation-context",
+      "source": "anthropic"
+    },
+    {
+      "slug": "agent-skill-references-required-but-not-discoverable",
+      "source": "anthropic"
+    },
+    {
+      "slug": "browser-test-selectors-invented-without-rendered-state-check",
+      "source": "anthropic"
+    },
+    {
+      "slug": "mcp-collection-tool-has-no-bounded-continuation",
+      "source": "anthropic"
+    },
+    {
+      "slug": "mcp-http-handler-reuses-stateful-server-across-requests",
+      "source": "anthropic"
+    },
+    {
+      "slug": "mcp-response-truncation-breaks-page-boundaries",
+      "source": "anthropic"
+    },
+    {
+      "slug": "mcp-structured-output-disagrees-with-declared-schema",
+      "source": "anthropic"
+    },
+    {
+      "slug": "mcp-tool-annotations-conflict-with-side-effects",
+      "source": "anthropic"
+    },
+    {
+      "slug": "mcp-tool-description-misrepresents-contract",
+      "source": "anthropic"
+    },
+    {
+      "slug": "mcp-tool-forwards-unvalidated-external-arguments",
+      "source": "anthropic"
+    },
+    {
+      "slug": "streamed-agent-tool-input-executes-before-complete-validation",
+      "source": "anthropic"
+    },
+    {
+      "slug": "technical-document-assumes-undocumented-reader-context",
+      "source": "anthropic"
+    },
+    {
+      "slug": "agent-documentation-sprawl",
+      "source": "metapokok"
+    },
+    {
+      "slug": "caller-owned-module-complexity",
+      "source": "metapokok"
+    },
+    {
+      "slug": "domain-documentation-implementation-drift",
+      "source": "metapokok"
+    },
+    {
+      "slug": "duplicated-agent-instructions",
+      "source": "metapokok"
+    },
+    {
+      "slug": "excessive-always-loaded-context",
+      "source": "metapokok"
+    },
+    {
+      "slug": "excessive-module-fragmentation",
+      "source": "metapokok"
+    },
+    {
+      "slug": "hidden-interface-preconditions",
+      "source": "metapokok"
+    },
+    {
+      "slug": "hidden-mandatory-agent-instructions",
+      "source": "metapokok"
+    },
+    {
+      "slug": "horizontal-slice-test-suite",
+      "source": "metapokok"
+    },
+    {
+      "slug": "hypothetical-extension-point",
+      "source": "metapokok"
+    },
+    {
+      "slug": "implementation-coupled-test",
+      "source": "metapokok"
+    },
+    {
+      "slug": "implementation-polluted-domain-glossary",
+      "source": "metapokok"
+    },
+    {
+      "slug": "implicit-invocation-order",
+      "source": "metapokok"
+    },
+    {
+      "slug": "inconsistent-domain-vocabulary",
+      "source": "metapokok"
+    },
+    {
+      "slug": "internal-collaborator-mocking",
+      "source": "metapokok"
+    },
+    {
+      "slug": "internally-constructed-dependencies",
+      "source": "metapokok"
+    },
+    {
+      "slug": "leaky-module-boundary",
+      "source": "metapokok"
+    },
+    {
+      "slug": "lossy-agent-handoff",
+      "source": "metapokok"
+    },
+    {
+      "slug": "mismatched-skill-invocation-mode",
+      "source": "metapokok"
+    },
+    {
+      "slug": "missing-architectural-decision-rationale",
+      "source": "metapokok"
+    },
+    {
+      "slug": "missing-automated-quality-guardrails",
+      "source": "metapokok"
+    },
+    {
+      "slug": "negative-only-agent-steering",
+      "source": "metapokok"
+    },
+    {
+      "slug": "no-op-agent-instructions",
+      "source": "metapokok"
+    },
+    {
+      "slug": "non-exhaustive-agent-completion-criteria",
+      "source": "metapokok"
+    },
+    {
+      "slug": "non-independent-test-oracle",
+      "source": "metapokok"
+    },
+    {
+      "slug": "orphaned-agent-context-pointer",
+      "source": "metapokok"
+    },
+    {
+      "slug": "overloaded-domain-terminology",
+      "source": "metapokok"
+    },
+    {
+      "slug": "partial-requirement-implementation",
+      "source": "metapokok"
+    },
+    {
+      "slug": "pass-through-abstraction",
+      "source": "metapokok"
+    },
+    {
+      "slug": "private-implementation-testing",
+      "source": "metapokok"
+    },
+    {
+      "slug": "project-convention-violation",
+      "source": "metapokok"
+    },
+    {
+      "slug": "redundant-environment-documentation",
+      "source": "metapokok"
+    },
+    {
+      "slug": "scattered-agent-instructions",
+      "source": "metapokok"
+    },
+    {
+      "slug": "shallow-module",
+      "source": "metapokok"
+    },
+    {
+      "slug": "specification-implementation-mismatch",
+      "source": "metapokok"
+    },
+    {
+      "slug": "stale-agent-instructions",
+      "source": "metapokok"
+    },
+    {
+      "slug": "tautological-test",
+      "source": "metapokok"
+    },
+    {
+      "slug": "test-verification-side-channel",
+      "source": "metapokok"
+    },
+    {
+      "slug": "testability-only-extraction",
+      "source": "metapokok"
+    },
+    {
+      "slug": "unenforced-package-boundaries",
+      "source": "metapokok"
+    },
+    {
+      "slug": "unreproduced-regression-fix",
+      "source": "metapokok"
+    },
+    {
+      "slug": "unrequested-functionality",
+      "source": "metapokok"
+    },
+    {
+      "slug": "untested-module-composition",
+      "source": "metapokok"
+    },
+    {
+      "slug": "unversioned-agent-knowledge",
+      "source": "metapokok"
+    },
+    {
+      "slug": "vague-agent-completion-criteria",
+      "source": "metapokok"
+    },
+    {
+      "slug": "weak-skill-invocation-trigger",
+      "source": "metapokok"
+    },
+    {
+      "slug": "agent-platform-migration-silently-drops-behavior",
+      "source": "openai"
+    },
+    {
+      "slug": "browser-agent-acts-on-stale-element-snapshot",
+      "source": "openai"
+    },
+    {
+      "slug": "browser-qa-signoff-skips-visible-state-coverage",
+      "source": "openai"
+    },
+    {
+      "slug": "ci-fix-proposed-without-failing-job-evidence",
+      "source": "openai"
+    },
+    {
+      "slug": "cli-exposes-credentials-in-arguments-logs-or-fixtures",
+      "source": "openai"
+    },
+    {
+      "slug": "cli-json-contract-breaks-on-error-paths",
+      "source": "openai"
+    },
+    {
+      "slug": "critical-widget-state-exists-only-in-client-memory",
+      "source": "openai"
+    },
+    {
+      "slug": "deployment-binds-loopback-instead-of-platform-interface",
+      "source": "openai"
+    },
+    {
+      "slug": "installed-cli-depends-on-source-repository-directory",
+      "source": "openai"
+    },
+    {
+      "slug": "mcp-tool-metadata-misrepresents-side-effects",
+      "source": "openai"
+    },
+    {
+      "slug": "overbroad-skill-trigger-routes-unrelated-tasks",
+      "source": "openai"
+    },
+    {
+      "slug": "security-threat-model-omits-runtime-trust-boundary",
+      "source": "openai"
+    },
+    {
+      "slug": "sensitive-code-has-no-current-knowledgeable-owner",
+      "source": "openai"
+    },
+    {
+      "slug": "side-effecting-agent-tools-are-not-retry-safe",
+      "source": "openai"
+    }
+  ],
+  "liveDatabaseQueried": false,
+  "activeQueuePopulated": false,
+  "changesApprovedForDb": 0,
+  "changesAppliedToDb": 0,
+  "existingCompanySet": {
+    "slug": "company-vercel",
+    "type": "big-tech"
+  },
+  "counts": {
+    "signals_insert": 40,
+    "publications_insert": 7,
+    "signal_publications_insert": 42,
+    "signal_set_members_insert": 40,
+    "total": 129
+  },
+  "candidates": [
+    {
+      "candidateSlug": "boolean-prop-combinations-create-ambiguous-ui-modes",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/boolean-prop-combinations-create-ambiguous-ui-modes.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-composition-patterns"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "browser-storage-data-without-schema-boundary",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/browser-storage-data-without-schema-boundary.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [
+        {
+          "scope": "this-source",
+          "slug": "browser-storage-unavailability-crashes-ui",
+          "confidence": "low",
+          "reason": "Corrupt/old persisted content versus Web Storage API rejection are separate input and platform failure modes."
+        }
+      ],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "browser-storage-unavailability-crashes-ui",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/browser-storage-unavailability-crashes-ui.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [
+        {
+          "scope": "this-source",
+          "slug": "browser-storage-data-without-schema-boundary",
+          "confidence": "low",
+          "reason": "Different failure mechanism when storage inaccessible versus invalid content."
+        }
+      ],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "clickable-nonsemantic-element-without-keyboard-operation",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/clickable-nonsemantic-element-without-keyboard-operation.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [
+        {
+          "scope": "this-source",
+          "slug": "interactive-controls-without-accessible-names",
+          "confidence": "low",
+          "reason": "Generic click target may also lack a name, but keyboard activation failure is independently testable."
+        }
+      ],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "deployment-token-exposed-in-command-arguments",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/deployment-token-exposed-in-command-arguments.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-vercel-cli-with-tokens"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [
+        {
+          "scope": "integrated",
+          "slug": "cli-exposes-credentials-in-arguments-logs-or-fixtures",
+          "source": "openai",
+          "confidence": "high",
+          "reason": "Vercel token-in-argv is a narrow instance of existing OpenAI CLI exposure mechanism (arguments, logs, fixtures). Prefer one canonical signal with Vercel source association."
+        }
+      ],
+      "reviewNote": "High-confidence integration-parent duplicate; DO NOT copy proposed insert until current canonical database reconciliation."
+    },
+    {
+      "candidateSlug": "derived-react-value-replicated-in-effect-state",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/derived-react-value-replicated-in-effect-state.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "duplicate-view-transition-name-mounted-simultaneously",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/duplicate-view-transition-name-mounted-simultaneously.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-view-transitions"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "edge-route-imports-node-only-or-heavy-dependencies",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/edge-route-imports-node-only-or-heavy-dependencies.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-vercel-optimize"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "full-resolution-images-downloaded-for-small-list-cells",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/full-resolution-images-downloaded-for-small-list-cells.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-native-skills"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "function-region-misaligned-with-latency-critical-data",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/function-region-misaligned-with-latency-critical-data.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-vercel-optimize"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "high-volume-invalid-routes-invoke-server-functions",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/high-volume-invalid-routes-invoke-server-functions.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-vercel-optimize"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [
+        {
+          "scope": "this-source",
+          "slug": "middleware-intercepts-irrelevant-static-requests",
+          "confidence": "medium",
+          "reason": "Both burn invocations on unneeded requests, but one is dynamic error routing and the other middleware matcher scope."
+        }
+      ],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "independent-async-work-executed-sequentially",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/independent-async-work-executed-sequentially.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "interactive-controls-without-accessible-names",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/interactive-controls-without-accessible-names.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [
+        {
+          "scope": "this-source",
+          "slug": "clickable-nonsemantic-element-without-keyboard-operation",
+          "confidence": "low",
+          "reason": "Missing accessible name versus missing semantic/keyboard activation are distinct WCAG failures."
+        }
+      ],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "interface-animation-ignores-reduced-motion",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/interface-animation-ignores-reduced-motion.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-view-transitions",
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "keyboard-focus-indicator-removed-without-replacement",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/keyboard-focus-indicator-removed-without-replacement.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "keyboard-focus-obscured-by-sticky-ui",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/keyboard-focus-obscured-by-sticky-ui.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "large-above-fold-images-without-layout-reservation",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/large-above-fold-images-without-layout-reservation.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "large-barrel-import-pulls-unneeded-modules",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/large-barrel-import-pulls-unneeded-modules.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [
+        {
+          "scope": "this-source",
+          "slug": "optional-heavy-ui-loaded-on-first-render",
+          "confidence": "low",
+          "reason": "Different reason for nonessential modules in initial bundle."
+        }
+      ],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "layout-recalculation-on-every-animation-frame",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/layout-recalculation-on-every-animation-frame.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-native-skills"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "middleware-intercepts-irrelevant-static-requests",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/middleware-intercepts-irrelevant-static-requests.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-vercel-optimize"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [
+        {
+          "scope": "this-source",
+          "slug": "high-volume-invalid-routes-invoke-server-functions",
+          "confidence": "medium",
+          "reason": "Both cause unnecessary invocation cost, via distinct routing stages."
+        }
+      ],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "multiple-native-module-versions-in-one-app-bundle",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/multiple-native-module-versions-in-one-app-bundle.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-native-skills"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "native-dependency-missing-from-app-manifest",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/native-dependency-missing-from-app-manifest.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-native-skills"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "nested-component-definition-remounts-on-parent-update",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/nested-component-definition-remounts-on-parent-update.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "nonboolean-falsy-expression-leaks-into-jsx",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/nonboolean-falsy-expression-leaks-into-jsx.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-best-practices",
+        "vercel-agent-skill-react-native-skills"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [
+        {
+          "scope": "this-source",
+          "slug": "raw-text-rendered-outside-react-native-text",
+          "confidence": "medium",
+          "reason": "React Native numeric falsy JSX branch can cause raw text outside Text; generic raw text children have different trigger from && semantics."
+        }
+      ],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "nonvirtualized-large-react-native-feed",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/nonvirtualized-large-react-native-feed.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-native-skills"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "optional-heavy-ui-loaded-on-first-render",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/optional-heavy-ui-loaded-on-first-render.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [
+        {
+          "scope": "this-source",
+          "slug": "large-barrel-import-pulls-unneeded-modules",
+          "confidence": "low",
+          "reason": "Both enlarge first-load JavaScript but lazy interaction-only features and barrel side effects need different code evidence."
+        }
+      ],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "raw-text-rendered-outside-react-native-text",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/raw-text-rendered-outside-react-native-text.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-native-skills"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [
+        {
+          "scope": "this-source",
+          "slug": "nonboolean-falsy-expression-leaks-into-jsx",
+          "confidence": "medium",
+          "reason": "Overlap on React Native numeric 0; direct textual child cases remain independent."
+        }
+      ],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "repeated-global-listeners-from-reusable-hooks",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/repeated-global-listeners-from-reusable-hooks.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "request-scoped-data-held-in-server-module-state",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/request-scoped-data-held-in-server-module-state.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [
+        {
+          "scope": "integrated",
+          "slug": "mcp-http-handler-reuses-stateful-server-across-requests",
+          "source": "anthropic",
+          "confidence": "low",
+          "reason": "Both involve shared server process state across concurrent requests; singleton MCP transport ownership and SSR user data leakage are different mechanisms."
+        }
+      ],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "sensitive-browser-storage-retains-unneeded-user-data",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/sensitive-browser-storage-retains-unneeded-user-data.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "server-action-mutation-without-object-authorization",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/server-action-mutation-without-object-authorization.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [
+        {
+          "scope": "integrated",
+          "slug": "mcp-tool-forwards-unvalidated-external-arguments",
+          "source": "anthropic",
+          "confidence": "low",
+          "reason": "Both involve untrusted action arguments and authorization; Next.js object authorization and MCP bridge validation remain distinct endpoint surfaces."
+        }
+      ],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "shareable-ui-state-kept-only-in-local-memory",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/shareable-ui-state-kept-only-in-local-memory.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [
+        {
+          "scope": "integrated",
+          "slug": "critical-widget-state-exists-only-in-client-memory",
+          "source": "openai",
+          "confidence": "low",
+          "reason": "Both involve UI-local state but this concerns shareable navigation/filter URLs; the OpenAI signal concerns MCP model/server authoritative action state."
+        }
+      ],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "sibling-views-maintain-divergent-copies-of-shared-state",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/sibling-views-maintain-divergent-copies-of-shared-state.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-composition-patterns"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [
+        {
+          "scope": "integrated",
+          "slug": "critical-widget-state-exists-only-in-client-memory",
+          "source": "openai",
+          "confidence": "low",
+          "reason": "Both discuss divergent UI state; sibling mirroring and agent-widget/server synchronization are separate failure mechanisms."
+        },
+        {
+          "scope": "this-source",
+          "slug": "derived-react-value-replicated-in-effect-state",
+          "confidence": "medium",
+          "reason": "Two mirrored values can drift; derive-via-effect and sibling-of-shared-state are distinct investigated causes."
+        }
+      ],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "unnecessary-dynamic-rendering-of-public-page",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/unnecessary-dynamic-rendering-of-public-page.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-vercel-optimize"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "unneeded-server-data-serialized-to-client",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/unneeded-server-data-serialized-to-client.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "unsaved-form-state-lost-on-navigation",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/unsaved-form-state-lost-on-navigation.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "unused-branch-blocked-by-eager-async-call",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/unused-branch-blocked-by-eager-async-call.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "user-specific-response-served-through-shared-cache",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/user-specific-response-served-through-shared-cache.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-vercel-optimize"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [
+        {
+          "scope": "this-source",
+          "slug": "request-scoped-data-held-in-server-module-state",
+          "confidence": "low",
+          "reason": "Two different ways users can receive each other's data: shared caching versus leaked mutable module state."
+        }
+      ],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "view-transition-update-not-triggered-as-transition",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/view-transition-update-not-triggered-as-transition.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-react-view-transitions"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [],
+      "reviewNote": null
+    },
+    {
+      "candidateSlug": "volatile-render-values-amplify-cache-regeneration",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedOperationPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/volatile-render-values-amplify-cache-regeneration.json",
+      "supportingPublicationSlugs": [
+        "vercel-agent-skill-vercel-optimize"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "possibleMatches": [
+        {
+          "scope": "integrated",
+          "slug": "agent-prompt-prefix-changes-on-every-turn",
+          "source": "anthropic",
+          "confidence": "low",
+          "reason": "Both unstable bytes defeat caching, but model prompt prefix cache and Next.js ISR regeneration are different systems."
+        }
+      ],
+      "reviewNote": null
+    }
+  ]
+}

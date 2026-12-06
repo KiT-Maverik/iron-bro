@@ -18,7 +18,7 @@ const candidate = {
     problem: "A skill needed automatically has model invocation disabled, or a purely manual command carries an always-loaded discovery description without purpose.",
     consequences: "Required capabilities remain unreachable by agents or unnecessary descriptions consume permanent context.",
     detection: "Inspect invocation flags, descriptions and actual callers; identify paths that depend on autonomous skill discovery.",
-    remediation: "Choose an explicit manual or model-invoked policy for each skill and supply the trigger description only when model discovery is intended.",
+    recommendations: "Choose an explicit manual or model-invoked policy for each skill and supply the trigger description only when model discovery is intended.",
     exceptions: "Manual invocation and autonomous reach are deliberate product choices, not universally good or bad.",
     supportingPublications: ["matt-pocock-skill-writing-for-agents"],
     reporter: null,

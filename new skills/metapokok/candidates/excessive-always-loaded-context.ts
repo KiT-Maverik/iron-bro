@@ -18,7 +18,7 @@ const candidate = {
     problem: "Large agent-instruction headers, global rules or skill descriptions carry branch-specific details that consume context even when irrelevant.",
     consequences: "Routine work loses attention and context budget, sometimes before relevant evidence can be inspected.",
     detection: "Inventory always-loaded text and classify each passage by whether every run needs it or only particular task branches do.",
-    remediation: "Keep universal navigation and critical constraints at the top; move conditional references behind precise pointers.",
+    recommendations: "Keep universal navigation and critical constraints at the top; move conditional references behind precise pointers.",
     exceptions: "A short safety-critical rule or genuinely universal context may merit always-on loading despite token cost.",
     supportingPublications: ["matt-pocock-skill-writing-for-agents"],
     reporter: null,

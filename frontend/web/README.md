@@ -98,7 +98,7 @@ published or confirmed.
 The human-facing catalog has two routes:
 
 - `/signals?category=architecture` — category-filtered public signal summaries and cursor pagination
-- `/signals/{id}` — public signal details, with problem, detection, consequences, possible remediation, exceptions, applicability, attribution and supporting publications when available
+- `/signals/{id}` — public signal details, with problem, detection, consequences, contextual recommendations, exceptions, applicability, attribution and supporting publications when available
 
 All public catalog pages (`/signals`, `/library`, `/sets` and their detail routes) prefetch published data inside Next.js Server Components using the **same canonical query keys and fetch functions** as the browser hooks. A request-scoped `QueryClient` transfers those results via `dehydrate` and `HydrationBoundary`, allowing the first HTML response to contain headings, records, and links without client-side API calls. TanStack Query retains subsequent pagination, filter navigation, cache updates, and retries. Server public HTTP fetches are revalidated every 300 seconds; the browser has its own independent stale-time policy. Pages call the separate Express backend via `@iron-bro/api` only; no DB access or credentials are exposed through Next.js.
 
@@ -171,7 +171,7 @@ MCP tools:
 The index accepts **one required category**, optional `limit` (1–50; default 20) and optional `cursor`. Its `signals` entries have `id`, `name`,
 `summary`, `source`, `categories`, `architectureStyles`, `languages`,
 and `frameworks`; `nextCursor` is null when no more rows are available.
-The detail endpoint includes the problem, detection, possible remediation,
+The detail endpoint includes the problem, detection, contextual recommendations,
 exceptions, applicability and optional source attribution.
 
 Discovery also exposes the **backend origin boundary**: these paths belong to

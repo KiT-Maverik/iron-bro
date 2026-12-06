@@ -18,7 +18,7 @@ const candidate = {
     problem: "An apparently general API only functions after specific methods have been called in a particular order, without making that order part of the contract.",
     consequences: "Callers acquire temporal coupling and subtle runtime failures when procedures evolve.",
     detection: "Inspect initialization and mutation call sequences; try valid-looking reorderings and check whether the API rejects invalid states or silently misbehaves.",
-    remediation: "Use an atomic operation, explicit state machine or type-safe staged API; otherwise document and enforce the ordering contract.",
+    recommendations: "Use an atomic operation, explicit state machine or type-safe staged API; otherwise document and enforce the ordering contract.",
     exceptions: "An inherently sequential protocol is legitimate when transitions are explicit, validated, and predictable.",
     supportingPublications: ["matt-pocock-skill-codebase-design"],
     reporter: null,

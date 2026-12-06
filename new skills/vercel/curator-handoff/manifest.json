@@ -1,0 +1,535 @@
+{
+  "schemaVersion": 1,
+  "status": "HOLD_DB_REVIEW",
+  "operatorReadme": "tools/db-curator/handoffs/vercel/README.md",
+  "operatorManifest": "tools/db-curator/handoffs/vercel/manifest.json",
+  "provisionalOperationRoot": "tools/db-curator/handoffs/vercel/pending/",
+  "provisionalCounts": {
+    "signals_insert": 40,
+    "publications_insert": 7,
+    "signal_publications_insert": 42,
+    "signal_set_members_insert": 40,
+    "total": 129
+  },
+  "approvedJsonOperations": 0,
+  "databaseAppliedOperations": 0,
+  "candidates": [
+    {
+      "candidateSlug": "boolean-prop-combinations-create-ambiguous-ui-modes",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-composition-patterns"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/boolean-prop-combinations-create-ambiguous-ui-modes.json"
+    },
+    {
+      "candidateSlug": "browser-storage-data-without-schema-boundary",
+      "decision": "HOLD",
+      "suggestedMatches": [
+        "browser-storage-unavailability-crashes-ui"
+      ],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/browser-storage-data-without-schema-boundary.json"
+    },
+    {
+      "candidateSlug": "browser-storage-unavailability-crashes-ui",
+      "decision": "HOLD",
+      "suggestedMatches": [
+        "browser-storage-data-without-schema-boundary"
+      ],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/browser-storage-unavailability-crashes-ui.json"
+    },
+    {
+      "candidateSlug": "clickable-nonsemantic-element-without-keyboard-operation",
+      "decision": "HOLD",
+      "suggestedMatches": [
+        "interactive-controls-without-accessible-names"
+      ],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/clickable-nonsemantic-element-without-keyboard-operation.json"
+    },
+    {
+      "candidateSlug": "deployment-token-exposed-in-command-arguments",
+      "decision": "HOLD",
+      "suggestedMatches": [
+        "cli-exposes-credentials-in-arguments-logs-or-fixtures"
+      ],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-vercel-cli-with-tokens"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/deployment-token-exposed-in-command-arguments.json"
+    },
+    {
+      "candidateSlug": "derived-react-value-replicated-in-effect-state",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/derived-react-value-replicated-in-effect-state.json"
+    },
+    {
+      "candidateSlug": "duplicate-view-transition-name-mounted-simultaneously",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-view-transitions"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/duplicate-view-transition-name-mounted-simultaneously.json"
+    },
+    {
+      "candidateSlug": "edge-route-imports-node-only-or-heavy-dependencies",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-vercel-optimize"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/edge-route-imports-node-only-or-heavy-dependencies.json"
+    },
+    {
+      "candidateSlug": "full-resolution-images-downloaded-for-small-list-cells",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-native-skills"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/full-resolution-images-downloaded-for-small-list-cells.json"
+    },
+    {
+      "candidateSlug": "function-region-misaligned-with-latency-critical-data",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-vercel-optimize"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/function-region-misaligned-with-latency-critical-data.json"
+    },
+    {
+      "candidateSlug": "high-volume-invalid-routes-invoke-server-functions",
+      "decision": "HOLD",
+      "suggestedMatches": [
+        "middleware-intercepts-irrelevant-static-requests"
+      ],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-vercel-optimize"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/high-volume-invalid-routes-invoke-server-functions.json"
+    },
+    {
+      "candidateSlug": "independent-async-work-executed-sequentially",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/independent-async-work-executed-sequentially.json"
+    },
+    {
+      "candidateSlug": "interactive-controls-without-accessible-names",
+      "decision": "HOLD",
+      "suggestedMatches": [
+        "clickable-nonsemantic-element-without-keyboard-operation"
+      ],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/interactive-controls-without-accessible-names.json"
+    },
+    {
+      "candidateSlug": "interface-animation-ignores-reduced-motion",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-view-transitions",
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/interface-animation-ignores-reduced-motion.json"
+    },
+    {
+      "candidateSlug": "keyboard-focus-indicator-removed-without-replacement",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/keyboard-focus-indicator-removed-without-replacement.json"
+    },
+    {
+      "candidateSlug": "keyboard-focus-obscured-by-sticky-ui",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/keyboard-focus-obscured-by-sticky-ui.json"
+    },
+    {
+      "candidateSlug": "large-above-fold-images-without-layout-reservation",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/large-above-fold-images-without-layout-reservation.json"
+    },
+    {
+      "candidateSlug": "large-barrel-import-pulls-unneeded-modules",
+      "decision": "HOLD",
+      "suggestedMatches": [
+        "optional-heavy-ui-loaded-on-first-render"
+      ],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/large-barrel-import-pulls-unneeded-modules.json"
+    },
+    {
+      "candidateSlug": "layout-recalculation-on-every-animation-frame",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-native-skills"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/layout-recalculation-on-every-animation-frame.json"
+    },
+    {
+      "candidateSlug": "middleware-intercepts-irrelevant-static-requests",
+      "decision": "HOLD",
+      "suggestedMatches": [
+        "high-volume-invalid-routes-invoke-server-functions"
+      ],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-vercel-optimize"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/middleware-intercepts-irrelevant-static-requests.json"
+    },
+    {
+      "candidateSlug": "multiple-native-module-versions-in-one-app-bundle",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-native-skills"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/multiple-native-module-versions-in-one-app-bundle.json"
+    },
+    {
+      "candidateSlug": "native-dependency-missing-from-app-manifest",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-native-skills"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/native-dependency-missing-from-app-manifest.json"
+    },
+    {
+      "candidateSlug": "nested-component-definition-remounts-on-parent-update",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/nested-component-definition-remounts-on-parent-update.json"
+    },
+    {
+      "candidateSlug": "nonboolean-falsy-expression-leaks-into-jsx",
+      "decision": "HOLD",
+      "suggestedMatches": [
+        "raw-text-rendered-outside-react-native-text"
+      ],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-best-practices",
+        "vercel-agent-skill-react-native-skills"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/nonboolean-falsy-expression-leaks-into-jsx.json"
+    },
+    {
+      "candidateSlug": "nonvirtualized-large-react-native-feed",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-native-skills"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/nonvirtualized-large-react-native-feed.json"
+    },
+    {
+      "candidateSlug": "optional-heavy-ui-loaded-on-first-render",
+      "decision": "HOLD",
+      "suggestedMatches": [
+        "large-barrel-import-pulls-unneeded-modules"
+      ],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/optional-heavy-ui-loaded-on-first-render.json"
+    },
+    {
+      "candidateSlug": "raw-text-rendered-outside-react-native-text",
+      "decision": "HOLD",
+      "suggestedMatches": [
+        "nonboolean-falsy-expression-leaks-into-jsx"
+      ],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-native-skills"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/raw-text-rendered-outside-react-native-text.json"
+    },
+    {
+      "candidateSlug": "repeated-global-listeners-from-reusable-hooks",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/repeated-global-listeners-from-reusable-hooks.json"
+    },
+    {
+      "candidateSlug": "request-scoped-data-held-in-server-module-state",
+      "decision": "HOLD",
+      "suggestedMatches": [
+        "mcp-http-handler-reuses-stateful-server-across-requests"
+      ],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/request-scoped-data-held-in-server-module-state.json"
+    },
+    {
+      "candidateSlug": "sensitive-browser-storage-retains-unneeded-user-data",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/sensitive-browser-storage-retains-unneeded-user-data.json"
+    },
+    {
+      "candidateSlug": "server-action-mutation-without-object-authorization",
+      "decision": "HOLD",
+      "suggestedMatches": [
+        "mcp-tool-forwards-unvalidated-external-arguments"
+      ],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/server-action-mutation-without-object-authorization.json"
+    },
+    {
+      "candidateSlug": "shareable-ui-state-kept-only-in-local-memory",
+      "decision": "HOLD",
+      "suggestedMatches": [
+        "critical-widget-state-exists-only-in-client-memory"
+      ],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/shareable-ui-state-kept-only-in-local-memory.json"
+    },
+    {
+      "candidateSlug": "sibling-views-maintain-divergent-copies-of-shared-state",
+      "decision": "HOLD",
+      "suggestedMatches": [
+        "critical-widget-state-exists-only-in-client-memory",
+        "derived-react-value-replicated-in-effect-state"
+      ],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-composition-patterns"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/sibling-views-maintain-divergent-copies-of-shared-state.json"
+    },
+    {
+      "candidateSlug": "unnecessary-dynamic-rendering-of-public-page",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-vercel-optimize"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/unnecessary-dynamic-rendering-of-public-page.json"
+    },
+    {
+      "candidateSlug": "unneeded-server-data-serialized-to-client",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/unneeded-server-data-serialized-to-client.json"
+    },
+    {
+      "candidateSlug": "unsaved-form-state-lost-on-navigation",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/unsaved-form-state-lost-on-navigation.json"
+    },
+    {
+      "candidateSlug": "unused-branch-blocked-by-eager-async-call",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/unused-branch-blocked-by-eager-async-call.json"
+    },
+    {
+      "candidateSlug": "user-specific-response-served-through-shared-cache",
+      "decision": "HOLD",
+      "suggestedMatches": [
+        "request-scoped-data-held-in-server-module-state"
+      ],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-vercel-optimize"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/user-specific-response-served-through-shared-cache.json"
+    },
+    {
+      "candidateSlug": "view-transition-update-not-triggered-as-transition",
+      "decision": "HOLD",
+      "suggestedMatches": [],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-react-view-transitions"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/view-transition-update-not-triggered-as-transition.json"
+    },
+    {
+      "candidateSlug": "volatile-render-values-amplify-cache-regeneration",
+      "decision": "HOLD",
+      "suggestedMatches": [
+        "agent-prompt-prefix-changes-on-every-turn"
+      ],
+      "sourcePublicationSlugs": [
+        "vercel-agent-skill-vercel-optimize"
+      ],
+      "proposedSetSlugs": [
+        "company-vercel"
+      ],
+      "provisionalInsertPath": "tools/db-curator/handoffs/vercel/pending/signals/insert/volatile-render-values-amplify-cache-regeneration.json"
+    }
+  ]
+}
