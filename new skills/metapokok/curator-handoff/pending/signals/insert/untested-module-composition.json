@@ -1,0 +1,24 @@
+{
+  "slug": "untested-module-composition",
+  "name": "Untested Module Composition",
+  "summary": "Individually tested units are never exercised together at a meaningful seam.",
+  "source": "ai",
+  "category": "TST",
+  "areas": [
+    "tests",
+    "repository"
+  ],
+  "architectureStyles": [],
+  "languages": [],
+  "frameworks": [],
+  "runtimes": [],
+  "ecosystems": [],
+  "tools": [],
+  "agentEnvironments": [],
+  "problem": "The critical operation is assembled from several helpers whose isolated tests all pass but whose ordering and data exchange remain unverified.",
+  "consequences": "Broken wiring and cross-module assumptions survive despite high unit coverage.",
+  "detection": "Map a key end-to-end operation and compare its integration seams with test coverage; identify untested adapter wiring and orchestration paths.",
+  "recommendations": "Add contract or integration tests at the appropriate outer seam, reusing real internal components.",
+  "exceptions": "Not every combination needs an integration test; prioritize high-risk interactions and behavior with realistic failure modes.",
+  "reporter": null
+}
