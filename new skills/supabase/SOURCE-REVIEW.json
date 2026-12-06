@@ -1,0 +1,43 @@
+{
+  "repository": "supabase/agent-skills",
+  "url": "https://github.com/supabase/agent-skills",
+  "defaultBranch": "main",
+  "observedHeadSha": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+  "analysisDate": "2026-12-06",
+  "upstreamCommitDate": "2026-10-02T12:34:48Z",
+  "stage": "candidates-prepared-awaiting-integration-review",
+  "skillsInspected": 2,
+  "postgresReferenceRulesInspected": 31,
+  "auxiliarySkillFilesInspected": 7,
+  "rootContextFilesInspected": 3,
+  "upstreamTreeEntries": 74,
+  "upstreamBlobs": 61,
+  "candidateCount": 41,
+  "supportingPublicationCount": 2,
+  "license": {
+    "repository": "MIT",
+    "postgresSkillDeclared": "MIT",
+    "perFileOverridesFound": false,
+    "linkedExternalDocsNotReviewedForLicense": true
+  },
+  "coverageStatus": "all-two-skill-manifests-and-31-postgres-rule-references-reviewed",
+  "editorialReview": "awaiting-integration-review-not-accepted",
+  "crossSourceDeduplication": "not-started-child-scope-excludes-comparison",
+  "validation": {
+    "structuralFieldCheck": "passed-41-candidates-via-diff-parse",
+    "slugFormatAndUniqueness": "passed",
+    "allFacetsAndArchitectureStylesPresent": "passed",
+    "emptyOrCrossCuttingAreas": "passed",
+    "reporterAndSource": "passed",
+    "provenanceCommitAndPathsPresent": "passed",
+    "summariesDistinctFromProblem": "passed",
+    "publicationReferences": "resolved-to-two-pinned-SKILL-documents",
+    "candidateRegistry": "all-41-candidates-staged",
+    "compiler": "not-executed-no-local-monorepo-checkout",
+    "runtimeZodSchema": "not-executed-no-local-monorepo-dependencies",
+    "githubActions": "not-confirmed"
+  },
+  "notes": "Content self-review: corrected boilerplate summaries; split compound money/time candidate into two independent problems; narrowed RLS UPDATE to source-supported scope. No child-source semantic dedup against published catalog. Typecheck/schema validation instructions added."
+}
