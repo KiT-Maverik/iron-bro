@@ -24,9 +24,11 @@
   "crossSourceDeduplication": "completed-current-integration-HEAD",
   "acceptedCandidateCount": 25,
   "rejectedCandidateCount": 0,
-  "notes": "25 extracted, 20 unique active and 5 merged into earlier canonicals. GitHub-only curator handoff prepared; PostgreSQL uninspected/unchanged. TypeScript/Zod/format commands not executed.",
+  "notes": "25 extracted, 20 unique active and 5 merged into earlier canonicals. GitHub-only curator handoff prepared; PostgreSQL uninspected/unchanged. TypeScript/Zod/format commands not executed. Confirmed Prisma main HEAD still matched analyzed SHA at review completion; pinned publications now identify Prisma as publisher.",
   "referenceFilesScreened": 65,
   "activeCandidateCount": 20,
   "enrichedCanonicalCount": 5,
-  "integrationParentHeadSha": "190f89413fd2d8104a67d84ad08f0dafced00a6a"
+  "integrationParentHeadSha": "190f89413fd2d8104a67d84ad08f0dafced00a6a",
+  "completionObservedHeadSha": "8bc720f16102b3acce16e789c027f19b26492e87",
+  "completionObservedAt": "2026-12-06"
 }

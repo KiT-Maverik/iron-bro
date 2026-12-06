@@ -1,6 +1,6 @@
 # Prisma skill-derived signals — editor handoff
 
-**Stage:** integration editorial review completed (GitHub staging only). Source `prisma/skills` at pinned commit `8bc720f16102b3acce16e789c027f19b26492e87` (2026-12-06 analysis). Exactly **25 draft signal records**, **8 unique pinned SKILL.md publication records**, no live registry/database modifications and no cross-source/catalog deduplication. See [SOURCE-COVERAGE.md](SOURCE-COVERAGE.md) for every skill and inspected reference paths.
+**Stage:** integration editorial review completed (GitHub staging only). Source `prisma/skills` at pinned commit `8bc720f16102b3acce16e789c027f19b26492e87` (2026-12-06 analysis). Originally **25 extracted candidate records**, now **20 active after five canonical enrichments**; all **8 pinned SKILL.md publications** remain. No live registry or database mutation. Cross-source GitHub candidate deduplication has been completed. See [SOURCE-COVERAGE.md](SOURCE-COVERAGE.md) for every skill and inspected reference paths.
 
 ## Candidate-to-evidence map
 
@@ -46,7 +46,7 @@ Every record contains all required prose (problem, mechanism, conditional conseq
 - `preview-environment-reuses-production-database` concerns isolation of the database trust boundary across separately deployed environments, unlike a mistaken CLI deployment target. The risk is not inferred merely from shared branding or resource type: the actual connection and permissions must be inspected.
 - `orm-upgrade-skips-behavioral-parity-checks` is classified as **TST** because the primary failure is inadequate regression verification, not an already-established correctness defect. `mongodb-upgrade-loses-index-parity` was tightened to require missing or mismatched indexes, not just the absence of a verification checklist.
 
-No duplicates were intentionally authored **within this source**. Potential overlap with published Iron Bro signals or parallel PRs is unassessed by design, reserved for integration reviewer. Distinct source evidence is not proof that a new catalog entity should be imported.
+No duplicates were intentionally authored within this source at extraction. The integration review subsequently reconciled five overlapping candidates with the already-merged GitHub corpus; PostgreSQL remains uninspected. Distinct source evidence is not proof that a new catalog entity should be imported.
 
 ## Exclusions and unresolved caveats
 
@@ -59,7 +59,7 @@ No duplicates were intentionally authored **within this source**. Potential over
 
 Each candidate was read for (1) applicability based on actual code/config, (2) concrete data to inspect or reproduce, (3) an explicit non-bug counterexample, (4) causal risk when ignored, (5) scoped correction and verification, (6) independent source provenance, and (7) separation from adjacent candidate mechanisms. These are proposals, not a claim that integration reviewer has accepted them.
 
-**Authoring compliance corrections:** the MongoDB index signal now requires an actual omitted/mismatched index; the ORM-upgrade parity-check signal uses TST; destructive-target inspection now explicitly forbids displaying credentials. Additional source-specific candidates cover shared production/preview databases and declarative Prisma Compute resource deletion. All 25 entries require case-by-case editorial disposition.
+**Authoring compliance corrections:** the MongoDB index signal now requires an actual omitted/mismatched index; the ORM-upgrade parity-check signal uses TST; destructive-target inspection now explicitly forbids displaying credentials. Additional source-specific candidates cover shared production/preview databases and declarative Prisma Compute resource deletion. All 25 entries have received case-by-case editorial dispositions documented in INTEGRATION-REVIEW.json.
 
 **Static checks:** source tree inventory checked against the 40-character SHA; candidate slugs were generated from distinct filenames, and 8 publication slugs/URLs were deduplicated. The candidate list is staged in `candidates/index.ts` and the proposed set is unregistered. **A full TypeScript/schema compilation was not executed:** this session accesses the repository via GitHub connector without an installed working tree/dependencies; the container cannot reach github.com to clone it. Do not count the `satisfies` declarations as a passed compiler check. The integration reviewer should run `npm run catalog:check-types`, schema validation and repository CI in a checked-out workspace.
 
