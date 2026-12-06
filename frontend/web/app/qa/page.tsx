@@ -99,6 +99,11 @@ export default async function QaPage({ searchParams }: PageProps) {
                                                     </summary>
                                                     <div className={qaStyles.answer}>
                                                         <p>{item.answer}</p>
+                                                        {'link' in item && (
+                                                            <a className={qaStyles.answerLink} href={item.link.href}>
+                                                                {item.link.label}
+                                                            </a>
+                                                        )}
                                                     </div>
                                                 </details>
                                             ))}

@@ -9,8 +9,9 @@ import { GET as getQaJson, dynamic as qaMode } from '../app/api/agents/qa/route'
 import { GET as getUseCasesJson, dynamic as useCasesMode } from '../app/api/agents/use-cases/route';
 import { GET as getAboutJson, dynamic as aboutMode } from '../app/api/agents/about/route';
 import { aboutContent } from './about.content';
-import { charityPageContent } from './charity.content';
+import { buildForGoodPageContent } from './buildForGood.content';
 import { homePageContent } from './home.content';
+import { benchmarks } from './benchmarks.content';
 import { hallOfFameContent } from './hallOfFame.content';
 import { donatePageContent } from './donate.content';
 import { reportContent } from './report.content';
@@ -26,7 +27,7 @@ test('each human page has an independent, JSON-serializable canonical data sourc
     assert.ok(hallOfFameContent.seo.title);
 
     assert.ok(aboutContent.seo.title);
-    assert.ok(charityPageContent.seo.title);
+    assert.ok(buildForGoodPageContent.seo.title);
 
     for (const content of [
         homePageContent,
@@ -34,7 +35,7 @@ test('each human page has an independent, JSON-serializable canonical data sourc
         useCasesContent,
         aboutContent,
         hallOfFameContent,
-        charityPageContent,
+        buildForGoodPageContent,
     ]) {
         assert.deepEqual(JSON.parse(JSON.stringify(content)), content);
     }
@@ -256,21 +257,21 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
 
 test('Build for Good welcomes funded businesses with a free MVP and optional paid follow-up', () => {
     assert.equal(homePageContent.navbar.links.at(-1)?.href, '/build-for-good');
-    assert.match(charityPageContent.seo.title, /Build for Good/);
-    assert.match(charityPageContent.intro, /without a development fee/);
-    assert.match(charityPageContent.priority.description, /business/);
-    assert.match(charityPageContent.priority.description, /funding/);
-    assert.match(charityPageContent.process.steps[2].description, /engineering signals/);
-    assert.match(charityPageContent.process.steps[2].description, /Benchmark/);
-    assert.match(charityPageContent.process.steps[3].description, /Take your code/);
-    assert.match(charityPageContent.process.steps[3].description, /paid conversation/);
-    assert.match(charityPageContent.boundaries.items[0].description, /no development fee/);
-    assert.match(charityPageContent.boundaries.items[0].description, /Hosting/);
-    assert.match(charityPageContent.boundaries.items[1].description, /no obligation/);
-    assert.match(charityPageContent.boundaries.items[2].description, /does not guarantee/);
-    assert.match(charityPageContent.consent.description, /explicit permission/);
-    assert.equal(charityPageContent.contact.label, 'Pitch my meatbag on LinkedIn');
-    assert.equal(charityPageContent.contact.href, aboutContent.contact.action.href);
+    assert.match(buildForGoodPageContent.seo.title, /Build for Good/);
+    assert.match(buildForGoodPageContent.intro, /without a development fee/);
+    assert.match(buildForGoodPageContent.priority.description, /business/);
+    assert.match(buildForGoodPageContent.priority.description, /funding/);
+    assert.match(buildForGoodPageContent.process.steps[2].description, /engineering signals/);
+    assert.match(buildForGoodPageContent.process.steps[2].description, /Benchmark/);
+    assert.match(buildForGoodPageContent.process.steps[3].description, /Take your code/);
+    assert.match(buildForGoodPageContent.process.steps[3].description, /paid conversation/);
+    assert.match(buildForGoodPageContent.boundaries.items[0].description, /no development fee/);
+    assert.match(buildForGoodPageContent.boundaries.items[0].description, /Hosting/);
+    assert.match(buildForGoodPageContent.boundaries.items[1].description, /no obligation/);
+    assert.match(buildForGoodPageContent.boundaries.items[2].description, /does not guarantee/);
+    assert.match(buildForGoodPageContent.consent.description, /explicit permission/);
+    assert.equal(buildForGoodPageContent.contact.label, 'Pitch my meatbag on LinkedIn');
+    assert.equal(buildForGoodPageContent.contact.href, aboutContent.contact.action.href);
 });
 
 test('homepage quick start, statistics and TL;DR stay consistent with the canonical taxonomy', () => {
@@ -418,6 +419,36 @@ test('thresholds and privacy guidance use contribution access, not subscription 
     assert.match(privacy.answer, /explicitly authorize each permitted check/);
     assert.match(warning.answer, /first deliberate close/);
     assert.deepEqual(await getQaJson().json(), qaContent);
+});
+
+test('Benchmarks Q&A begins with real-world credibility and mirrors the benchmark catalog', () => {
+    const category = qaContent.categories.find((item) => item.id === 'benchmarks');
+    assert.equal(category?.label, 'Benchmarks');
+
+    const questions = qaContent.items.filter((item) => item.category === 'benchmarks');
+    assert.equal(questions.length, benchmarks.length + 1);
+    const first = questions[0];
+    assert.equal(first?.id, 'benchmark-real-world-credibility');
+    assert.match(first!.answer, /real engineering work/);
+    assert.match(first!.answer, /independent checks/);
+    if (!first || !('link' in first)) throw new Error('Missing Build for Good link');
+    assert.deepEqual(first.link, {
+        label: 'Submit a real project through Build for Good',
+        href: '/build-for-good',
+    });
+    assert.deepEqual(
+        questions.slice(1).map((item) => item.id),
+        benchmarks.map((benchmark) => `benchmark-${benchmark.slug}`),
+    );
+    for (const [index, benchmark] of benchmarks.entries()) {
+        const question = questions[index + 1];
+        if (!question || !('link' in question)) throw new Error('Missing benchmark detail link');
+        assert.ok(question.answer.includes(benchmark.description));
+        assert.deepEqual(question.link, {
+            label: `Explore ${benchmark.name} benchmarks`,
+            href: `/benchmarks/${benchmark.slug}`,
+        });
+    }
 });
 
 test('Q&A questions keep stable unique IDs for page anchors and agent use', () => {

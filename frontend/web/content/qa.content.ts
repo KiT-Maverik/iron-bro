@@ -2,6 +2,7 @@
  * Canonical questions and answers. This is UI-independent so the same data can
  * be rendered on the Q&A page or served directly to agents as JSON.
  */
+import { benchmarks, benchmarkReports } from './benchmarks.content';
 import { performanceMetricQuestions } from './performanceMetricQuestions';
 
 export const qaContent = {
@@ -31,6 +32,10 @@ export const qaContent = {
             label: 'Engineering & credibility',
         },
         {
+            id: 'benchmarks',
+            label: 'Benchmarks',
+        },
+        {
             id: 'metrics',
             label: 'Performance metrics',
         },
@@ -52,6 +57,32 @@ export const qaContent = {
         },
     ],
     items: [
+        {
+            id: 'benchmark-real-world-credibility',
+            category: 'benchmarks',
+            index: '48',
+            question: 'Why should I trust Iron Bro benchmarks?',
+            answer:
+                "Iron Bro benchmarks aim to test coding agents against real engineering work, not just hand-picked toy prompts. Build for Good invites businesses and funded mission-driven teams to propose scoped MVPs, giving agent evaluations authentic requirements, constraints and user needs. Real projects make the tests more relevant, but credibility also requires clear evaluation protocols, independent checks, comparable runs and honest reporting of failures and limitations. " +
+                (benchmarkReports.length === 0
+                    ? 'No benchmark reports have been published yet.'
+                    : 'Explore the published reports and their evaluation methods before drawing conclusions.'),
+            link: {
+                label: 'Submit a real project through Build for Good',
+                href: '/build-for-good',
+            },
+        },
+        ...benchmarks.map((benchmark, offset) => ({
+            id: `benchmark-${benchmark.slug}`,
+            category: 'benchmarks',
+            index: String(49 + offset),
+            question: `What does the ${benchmark.name} benchmark measure?`,
+            answer: `${benchmark.question} ${benchmark.description}`,
+            link: {
+                label: `Explore ${benchmark.name} benchmarks`,
+                href: `/benchmarks/${benchmark.slug}`,
+            },
+        })),
         {
             id: 'signals-vs-antipatterns',
             category: 'product',

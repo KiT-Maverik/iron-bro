@@ -9,7 +9,9 @@ export function buildQaAgentPrompt(): string {
         .map((category) => {
             const questions = qaContent.items
                 .filter((item) => item.category === category.id)
-                .map((item) => `### ${item.question}\n\n${item.answer}`)
+                .map((item) =>
+                    `### ${item.question}\n\n${item.answer}${'link' in item ? `\n\nLearn more: ${item.link.href}` : ''}`,
+                )
                 .join('\n\n');
             return `## ${category.label}\n\n${questions}`;
         })

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { charityPageContent as content } from '../../content/charity.content';
+import { buildForGoodPageContent as content } from '../../content/buildForGood.content';
 import { getSiteOrigin } from '../../seo/siteOrigin';
 import { PageHeader } from '../_components/PageHeader';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
         : {}),
 };
 
-export default function CharityPage() {
+export default function BuildForGoodPage() {
     return (
         <div className={shared.site}>
             <SiteHeader />
@@ -46,11 +46,11 @@ export default function CharityPage() {
                     </div>
                 </section>
 
-                <section className={styles.missionSection} aria-labelledby="charity-mission-heading">
+                <section className={styles.missionSection} aria-labelledby="build-for-good-mission-heading">
                     <div className={[shared.container, styles.missionLayout].join(' ')}>
                         <div>
                             <p className={styles.eyebrow}>{content.mission.eyebrow}</p>
-                            <h2 id="charity-mission-heading">{content.mission.title}</h2>
+                            <h2 id="build-for-good-mission-heading">{content.mission.title}</h2>
                         </div>
                         <div className={styles.prose}>
                             {content.mission.paragraphs.map((paragraph) => (
@@ -60,10 +60,10 @@ export default function CharityPage() {
                     </div>
                 </section>
 
-                <section className={styles.prioritySection} aria-labelledby="charity-priority-heading">
+                <section className={styles.prioritySection} aria-labelledby="build-for-good-priority-heading">
                     <div className={shared.container}>
                         <p className={styles.eyebrow}>{content.priority.eyebrow}</p>
-                        <h2 id="charity-priority-heading">{content.priority.title}</h2>
+                        <h2 id="build-for-good-priority-heading">{content.priority.title}</h2>
                         <p className={styles.sectionLead}>{content.priority.description}</p>
                         <ul className={styles.priorityGrid}>
                             {content.priority.examples.map((example, index) => (
@@ -77,10 +77,10 @@ export default function CharityPage() {
                     </div>
                 </section>
 
-                <section className={styles.processSection} aria-labelledby="charity-process-heading">
+                <section className={styles.processSection} aria-labelledby="build-for-good-process-heading">
                     <div className={shared.container}>
                         <p className={styles.eyebrow}>{content.process.eyebrow}</p>
-                        <h2 id="charity-process-heading">{content.process.title}</h2>
+                        <h2 id="build-for-good-process-heading">{content.process.title}</h2>
                         <ol className={styles.stepGrid}>
                             {content.process.steps.map((step) => (
                                 <li key={step.number} className={styles.step}>
@@ -95,10 +95,10 @@ export default function CharityPage() {
                     </div>
                 </section>
 
-                <section className={styles.boundariesSection} aria-labelledby="charity-boundaries-heading">
+                <section className={styles.boundariesSection} aria-labelledby="build-for-good-boundaries-heading">
                     <div className={shared.container}>
                         <p className={styles.eyebrow}>{content.boundaries.eyebrow}</p>
-                        <h2 id="charity-boundaries-heading">{content.boundaries.title}</h2>
+                        <h2 id="build-for-good-boundaries-heading">{content.boundaries.title}</h2>
                         <p className={styles.sectionLead}>{content.boundaries.intro}</p>
                         <ul className={styles.boundaryGrid}>
                             {content.boundaries.items.map((item) => (
@@ -115,10 +115,10 @@ export default function CharityPage() {
                     </div>
                 </section>
 
-                <section className={styles.contactSection} aria-labelledby="charity-contact-heading">
+                <section className={styles.contactSection} aria-labelledby="build-for-good-contact-heading">
                     <div className={[shared.container, styles.contactInner].join(' ')}>
                         <p className={styles.eyebrow}>{content.contact.eyebrow}</p>
-                        <h2 id="charity-contact-heading">{content.contact.title}</h2>
+                        <h2 id="build-for-good-contact-heading">{content.contact.title}</h2>
                         <p>{content.contact.description}</p>
                         <a
                             className={styles.contactButton}

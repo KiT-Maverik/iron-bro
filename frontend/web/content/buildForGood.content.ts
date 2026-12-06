@@ -4,7 +4,7 @@ import { aboutContent } from './about.content';
  * Build for Good: a business-first real-world benchmark initiative.
  * An accepted MVP is free; later paid collaboration is always optional and separate.
  */
-export const charityPageContent = {
+export const buildForGoodPageContent = {
     seo: {
         title: 'Build for Good — Free MVPs for Selected Businesses | Iron Bro',
         description:
