@@ -4,7 +4,7 @@ export const reportContent = {
         description:
             'Found a bug, a new engineering signal, a relevant publication or a feature idea? Tell your AI agent and let it handle the report.',
     },
-    title: { primary: 'Report a', accent: 'finding.' },
+    title: { primary: 'Report a', accent: 'finding' },
     eyebrow: 'FOR CONTRIBUTING MEATBAGS',
     intro: 'Found a bug? Discovered a new signal? Have a feature idea or a publication worth sharing?',
     thanks: 'Iron Bro appreciates your contribution, meatbag.',

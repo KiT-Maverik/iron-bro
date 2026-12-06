@@ -12,6 +12,9 @@ import { aboutContent } from './about.content';
 import { charityPageContent } from './charity.content';
 import { homePageContent } from './home.content';
 import { hallOfFameContent } from './hallOfFame.content';
+import { donatePageContent } from './donate.content';
+import { reportContent } from './report.content';
+import { signalsPageContent } from './signals.content';
 import { qaContent } from './qa.content';
 import { useCasesContent } from './useCases.content';
 import { landingUseCasesContent } from './landingUseCases.content';
@@ -34,6 +37,49 @@ test('each human page has an independent, JSON-serializable canonical data sourc
         charityPageContent,
     ]) {
         assert.deepEqual(JSON.parse(JSON.stringify(content)), content);
+    }
+});
+
+test('authored page and major section headings do not end in a period', () => {
+    const headings = [
+        homePageContent.hero.title.primary,
+        homePageContent.hero.title.accent,
+        homePageContent.tldr.title.primary,
+        homePageContent.tldr.title.accent,
+        homePageContent.useCases.title.primary,
+        homePageContent.useCases.title.accent,
+        homePageContent.agentNative.title.primary,
+        homePageContent.agentNative.title.accent,
+        homePageContent.journey.title.primary,
+        homePageContent.journey.title.accent,
+        homePageContent.highGround.title.primary,
+        homePageContent.highGround.title.accent,
+        aboutContent.title.primary,
+        aboutContent.title.accent,
+        aboutContent.project.title.primary,
+        aboutContent.project.title.accent,
+        aboutContent.contact.title.primary,
+        aboutContent.contact.title.accent,
+        donatePageContent.title.first,
+        donatePageContent.title.second,
+        hallOfFameContent.hero.title,
+        hallOfFameContent.hero.highlight,
+        qaContent.title.primary,
+        qaContent.title.accent,
+        reportContent.title.primary,
+        reportContent.title.accent,
+        signalsPageContent.catalog.title.primary,
+        signalsPageContent.catalog.title.accent,
+        useCasesContent.title.primary,
+        useCasesContent.title.accent,
+        signalsPageContent.detail.error,
+        signalsPageContent.detail.notFound,
+        hallOfFameContent.profile.notFound,
+        hallOfFameContent.profile.error,
+    ];
+    for (const heading of headings) {
+        assert.ok(heading.trim(), 'Headings must not be empty');
+        assert.ok(!heading.trimEnd().endsWith('.'), `Trailing period in heading: ${heading}`);
     }
 });
 
@@ -161,7 +207,6 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
                 '/reviews',
                 '/report',
                 '/hall-of-fame',
-                '/benchmarks',
                 '/reviews/login',
             ].includes(href) ||
             href.startsWith('/use-cases#')
@@ -400,7 +445,7 @@ test('Hall of Fame copy and public API discovery keep contributor privacy explic
 });
 
 test('About page narrates the real creator through Iron Bro while preserving the professional network and human consent', async () => {
-    assert.equal(aboutContent.title.primary, 'Meet my meatbag.');
+    assert.equal(aboutContent.title.primary, 'Meet my meatbag');
     assert.match(aboutContent.introduction[0], /I'm Iron Bro/);
     assert.match(aboutContent.introduction[0], /He built me/);
     assert.match(aboutContent.experience.value, /20 years/);
