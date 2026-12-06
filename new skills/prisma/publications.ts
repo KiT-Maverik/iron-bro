@@ -44,4 +44,10 @@ export const prismaSkillPublicationSeeds = [
         title: 'Prisma Skills — Upgrade to Prisma ORM 7',
         url: 'https://github.com/prisma/skills/blob/8bc720f16102b3acce16e789c027f19b26492e87/prisma-upgrade-v7/SKILL.md',
     },
+    {
+        slug: 'prisma-skill-prisma-postgres-setup',
+        type: 'article',
+        title: 'Prisma Skills — Prisma Postgres Setup',
+        url: 'https://github.com/prisma/skills/blob/8bc720f16102b3acce16e789c027f19b26492e87/prisma-postgres-setup/SKILL.md',
+    },
 ] as const satisfies readonly PublicationSeed[];

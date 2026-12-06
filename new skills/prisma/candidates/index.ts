@@ -11,16 +11,18 @@ import candidate9 from './mongodb-upgrade-drops-transaction-atomicity.js';
 import candidate10 from './mongodb-upgrade-loses-index-parity.js';
 import candidate11 from './orm-upgrade-skips-behavioral-parity-checks.js';
 import candidate12 from './postgres-upgrade-without-migration-baseline.js';
-import candidate13 from './prisma-client-created-per-request.js';
-import candidate14 from './prisma-v7-upgrade-misses-explicit-environment-loading.js';
-import candidate15 from './sql-adapter-erases-original-driver-errors.js';
-import candidate16 from './sql-adapter-reissues-commit-or-rollback.js';
-import candidate17 from './sql-adapter-result-mapping-loses-type-information.js';
-import candidate18 from './sql-adapter-splits-migration-script-by-semicolons.js';
-import candidate19 from './sql-adapter-transactions-share-a-connection.js';
-import candidate20 from './unbounded-nested-relational-query.js';
-import candidate21 from './untracked-production-schema-push.js';
-import candidate22 from './untrusted-input-interpolated-into-raw-sql.js';
+import candidate13 from './preview-environment-reuses-production-database.js';
+import candidate14 from './prisma-client-created-per-request.js';
+import candidate15 from './prisma-compute-provisioning-removal-destroys-resource.js';
+import candidate16 from './prisma-v7-upgrade-misses-explicit-environment-loading.js';
+import candidate17 from './sql-adapter-erases-original-driver-errors.js';
+import candidate18 from './sql-adapter-reissues-commit-or-rollback.js';
+import candidate19 from './sql-adapter-result-mapping-loses-type-information.js';
+import candidate20 from './sql-adapter-splits-migration-script-by-semicolons.js';
+import candidate21 from './sql-adapter-transactions-share-a-connection.js';
+import candidate22 from './unbounded-nested-relational-query.js';
+import candidate23 from './untracked-production-schema-push.js';
+import candidate24 from './untrusted-input-interpolated-into-raw-sql.js';
 
 /** Isolated draft candidates, never imported by the published catalog or DB loader. */
 export const candidates = [
@@ -47,6 +49,8 @@ export const candidates = [
     candidate20,
     candidate21,
     candidate22,
+    candidate23,
+    candidate24,
 ] as const;
 
 export const candidateSlugs = candidates.map((candidate) => candidate.slug);
