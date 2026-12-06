@@ -19,10 +19,7 @@ const candidate = {
   "frameworks": [],
   "runtimes": [],
   "ecosystems": [],
-  "tools": [
-    "supabase",
-    "stripe"
-  ],
+  "tools": [],
   "agentEnvironments": [],
   "problem": "A CI job, script or agent integration holds a classic account-wide Supabase personal access token for operations that need only a narrow project or organization scope. Compromise of the runner or agent context then grants unrelated project access. Stripe applications may similarly share an unrestricted sk_ key with a narrowly focused webhook processor, analytics job or partner even when an rk_ restricted key can cover its API calls.",
   "consequences": "A leaked automation credential can expose or alter resources outside the intended task, expanding incident impact and complicating revocation.",

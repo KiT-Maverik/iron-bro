@@ -13,8 +13,7 @@
   "runtimes": [],
   "ecosystems": [],
   "tools": [
-    "kubernetes",
-    "kubectl"
+    "kubernetes"
   ],
   "agentEnvironments": [],
   "problem": "StatefulSet replicas may be evicted during voluntary drains and node upgrades. A PDB with an incorrect namespace or selector does not constrain those evictions; merely finding a PDB object with a similar name is insufficient.",

@@ -14,10 +14,7 @@ const candidate = {
   "frameworks": [],
   "runtimes": [],
   "ecosystems": [],
-  "tools": [
-    "kubernetes",
-    "kubectl"
-  ],
+  "tools": ["kubernetes"],
   "agentEnvironments": [],
   "problem": "StatefulSet replicas may be evicted during voluntary drains and node upgrades. A PDB with an incorrect namespace or selector does not constrain those evictions; merely finding a PDB object with a similar name is insufficient.",
   "consequences": "Multiple replicas can become unavailable together, dropping a quorum-based service below quorum or interrupting serving traffic during maintenance.",

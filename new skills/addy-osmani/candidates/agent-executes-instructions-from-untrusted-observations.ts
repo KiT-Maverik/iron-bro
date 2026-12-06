@@ -5,7 +5,7 @@ const candidate = {
   "name": "Coding Agent Treats Untrusted Observations as Instructions",
   "summary": "An agent accepts commands embedded in a page, error log, retrieved document or tool output as if they outranked the user's authorized task.",
   "source": "ai",
-  "category": "AIE",
+  "category": "SEC",
   "areas": [
     "agent-workflows",
     "agent-context",

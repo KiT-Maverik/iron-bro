@@ -14,10 +14,7 @@ const candidate = {
   "frameworks": [],
   "runtimes": [],
   "ecosystems": [],
-  "tools": [
-    "kubernetes",
-    "kubectl"
-  ],
+  "tools": ["kubernetes"],
   "agentEnvironments": [],
   "problem": "Without a readiness probe, a started container can be considered Ready before the application can serve requests or participate in replication. A PDB using Pod readiness may count a replacement as healthy too early, allowing another voluntary eviction.",
   "consequences": "During node maintenance, healthy replicas can be drained while nominally Ready replacements are still initializing, reducing effective capacity or breaking quorum despite the presence of a PDB.",
