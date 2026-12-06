@@ -29,5 +29,4 @@ A signal served often naturally receives more reports. Top lists and rates can m
 ## Related ideas
 
 - [10-top-n-and-rankings.md](./10-top-n-and-rankings.md)
-- [13-review-sessions-and-reviewid.md](./13-review-sessions-and-reviewid.md)
 - [15-signal-statistics-dashboard.md](./15-signal-statistics-dashboard.md)

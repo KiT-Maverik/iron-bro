@@ -26,8 +26,3 @@ A single Markdown source must serve people and machines consistently, without tw
 - Whether output is JSON, Markdown, YAML or a combination requires cost/compatibility evaluation.
 - No generator or build pipeline has been commissioned yet.
 
-## Related ideas
-
-- [04-independent-technology-filters.md](./04-independent-technology-filters.md)
-- [08-read-only-signal-api.md](./08-read-only-signal-api.md)
-- [13-review-sessions-and-reviewid.md](./13-review-sessions-and-reviewid.md)

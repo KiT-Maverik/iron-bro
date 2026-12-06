@@ -28,6 +28,4 @@ Some agents can use reusable Skills or MCP connectors to load and apply Iron Bro
 
 ## Related ideas
 
-- [05-copy-review-prompts.md](./05-copy-review-prompts.md)
-- [08-read-only-signal-api.md](./08-read-only-signal-api.md)
 - [17-consent-privacy-and-minimization.md](./17-consent-privacy-and-minimization.md)

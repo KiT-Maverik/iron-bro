@@ -28,6 +28,5 @@ People and agents may prefer a bounded set of signals, such as the top 10 CI iss
 
 ## Related ideas
 
-- [08-read-only-signal-api.md](./08-read-only-signal-api.md)
 - [15-signal-statistics-dashboard.md](./15-signal-statistics-dashboard.md)
 - [16-exposure-bias-and-report-deduplication.md](./16-exposure-bias-and-report-deduplication.md)

@@ -28,6 +28,5 @@ One mechanism may appear in several technical domains. The catalog intentionally
 
 ## Related ideas
 
-- [04-independent-technology-filters.md](./04-independent-technology-filters.md)
 - [19-contribution-triage-and-editorial-review.md](./19-contribution-triage-and-editorial-review.md)
 - [22-user-owned-remediation-decisions.md](./22-user-owned-remediation-decisions.md)
