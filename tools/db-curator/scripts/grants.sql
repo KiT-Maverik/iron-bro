@@ -1,14 +1,21 @@
 -- Run with psql against a disposable/local Iron Bro PostgreSQL database, as an
 -- administrator. NEVER against production. No curator DB schema migration is needed.
 \set ON_ERROR_STOP on
+\if :{?DB_CURATOR_ALLOW_NONLOCAL_DATABASE}
+\else
+\set DB_CURATOR_ALLOW_NONLOCAL_DATABASE 0
+\endif
+SELECT set_config('iron_bro.curator_allow_nonlocal', :'DB_CURATOR_ALLOW_NONLOCAL_DATABASE', false);
 DO $$
 BEGIN
-    IF current_database() ~* '(prod|staging|release)' THEN
-        RAISE EXCEPTION 'DB Curator grants are forbidden on production/staging databases';
-    END IF;
-    IF inet_server_addr() IS NOT NULL
-       AND inet_server_addr() NOT IN ('127.0.0.1'::inet, '::1'::inet) THEN
-        RAISE EXCEPTION 'DB Curator grants require a loopback PostgreSQL server';
+    IF current_setting('iron_bro.curator_allow_nonlocal', true) IS DISTINCT FROM '1' THEN
+        IF current_database() ~* '(prod|staging|release)' THEN
+            RAISE EXCEPTION 'DB Curator grants are forbidden on production/staging databases without explicit opt-in';
+        END IF;
+        IF inet_server_addr() IS NOT NULL
+           AND inet_server_addr() NOT IN ('127.0.0.1'::inet, '::1'::inet) THEN
+            RAISE EXCEPTION 'DB Curator grants require loopback or explicit opt-in';
+        END IF;
     END IF;
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'iron_bro_curator') THEN
         CREATE ROLE iron_bro_curator LOGIN;
@@ -20,10 +27,17 @@ SELECT format('GRANT CONNECT ON DATABASE %I TO iron_bro_curator', current_databa
 GRANT USAGE ON SCHEMA public TO iron_bro_curator;
 GRANT USAGE ON TYPE signal_primary_category, signal_area, publication_type TO iron_bro_curator;
 
-GRANT SELECT ON
-    signals, signal_sets, publications, books, signal_set_members,
-    signal_publications
-TO iron_bro_curator;
+-- Revoke any old table-wide read grants before applying column-scoped access.
+REVOKE SELECT ON signals, signal_sets, publications, books,
+    signal_set_members, signal_publications FROM iron_bro_curator;
+GRANT SELECT (id, slug, "index", name, summary, source, category, areas,
+    architecture_styles, languages, frameworks, runtimes, ecosystems,
+    tools, agent_environments, description, problem, consequences, detection,
+    recommendations, exceptions, reporter, weight, rating, performance_score,
+    created_at, updated_at) ON signals TO iron_bro_curator;
+GRANT SELECT ON signal_sets, publications, books TO iron_bro_curator;
+GRANT SELECT (set_id, signal_id) ON signal_set_members TO iron_bro_curator;
+GRANT SELECT (signal_id, publication_id) ON signal_publications TO iron_bro_curator;
 
 GRANT INSERT (
     slug, name, summary, source, category, areas, architecture_styles,

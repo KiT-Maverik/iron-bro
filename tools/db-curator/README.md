@@ -1,8 +1,8 @@
 # Local DB Curator MCP
 
-Local-only stdio MCP for human/agent-maintained Iron Bro catalog data.
+Locally executed stdio MCP for human/agent-maintained Iron Bro catalog data.
 **Not** the public Iron Bro MCP. Never import this package into the backend or frontend,
-publish it to npm, deploy it, or include it in the production build.
+publish it to npm, deploy the MCP itself, or include it in the production build.
 
 ## Setup
 
@@ -11,6 +11,47 @@ publish it to npm, deploy it, or include it in the production build.
 3. Supply a **dedicated, non-owner PostgreSQL login** as `DB_CURATOR_DATABASE_URL=postgresql://iron_bro_curator:...@127.0.0.1:5432/iron_bro`. The ordinary `DATABASE_URL` environment variable is deliberately ignored.
 4. Keep the role limited to SELECT on catalog tables, column-specific INSERT/UPDATE, schema USAGE, and no table ownership, schema CREATE, DELETE, TRUNCATE, or admin role. The server checks these restrictions at runtime.
 5. Start with `npm run -w @iron-bro/db-curator start`.
+
+### Explicit nonlocal / production database opt-in
+
+Default behavior is **fail-closed**: the curator refuses non-loopback hosts,
+database names indicating production/staging, and `NODE_ENV=production`.
+Even if you explicitly allow an external database, the MCP remains a **locally
+executed stdio tool**, never a deployed public service.
+
+For an intentional production database operation only, set:
+
+```sh
+DB_CURATOR_ALLOW_NONLOCAL_DATABASE=1
+DB_CURATOR_DATABASE_URL="postgresql://iron_bro_curator:...@db.example.org:5432/iron_bro_prod?sslmode=verify-full"
+```
+
+The flag bypasses the locality/database-name guard **only**; dedicated
+restricted PostgreSQL credentials and all tool-level permission checks still
+apply. Unexpected connection URL parameters (including `host`, `port`,
+`database`, or `user` overrides) are always rejected, even with the flag.
+The only allowed URL query parameter is `sslmode=require` or
+`sslmode=verify-full`. Prefer verified TLS on a remotely hosted database.
+
+The SQL grant scripts similarly default to refusing production or non-loopback
+servers. On a **consciously selected** database, the SQL administrator can
+opt in separately with:
+
+```sh
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v DB_CURATOR_ALLOW_NONLOCAL_DATABASE=1 -f tools/db-curator/scripts/grants.sql
+```
+
+The access-admin server uses the same opt-in flag for a nonlocal target but
+still needs its independent `DB_CURATOR_ENABLE_ACCESS_ADMIN=1` switch,
+`DB_CURATOR_ACCESS_ADMIN_URL`, and separately provisioned SQL role.
+
+**Schema prerequisite:** after PR #179, the canonical signal column is
+`recommendations` (renamed from `remediation`). Before using the curator
+against any existing database, apply and verify the separately reviewed
+`shared/db/scripts/migrateSignalRecommendations.sql` migration using the
+project's deployment procedure. The curator **never** runs schema migrations.
+Back up production data and coordinate application cutover before any migration.
+
 
 Example agent config (stdio command and environment):
 
@@ -377,16 +418,32 @@ catalog-write permissions. Do not give its DB credential to general agents.
 ## Security boundaries
 
 A loopback URL check is **not sufficient** to establish that a tunneled database
-is not production. Configure local DB credentials with column-limited grants, including DELETE limited to the two junction tables,
+is not production. Configure dedicated least-privilege DB credentials with column-limited grants, including DELETE limited to the two junction tables,
 network isolation, limited DELETE on junction tables only, and no administrative/DDL permissions. An agent with unrestricted
 shell access or the ability to modify this package/configuration can bypass MCP
 policy. Run such agents in a sandbox where the curator's credentials and source
 are not writable or readable by that agent.
 
 Only catalog data changes belong here. Schema migrations stay in the migration
-system. This package must never be consumed by production code.
+system. This MCP package must never be consumed by production application code,
+even when the operator intentionally targets a remote production database.
 
 ## Test
 
 `npm run -w @iron-bro/db-curator code:check-types`
 `npm run -w @iron-bro/db-curator test`
+
+## Disposable PostgreSQL integration test
+
+The CI PostgreSQL job initializes the Drizzle schema and triggers, provisions
+both minimal roles using SQL grant scripts, and calls
+`npm run -w @iron-bro/db-curator test:postgres` with
+`DB_CURATOR_E2E=1`. The E2E test exercises real inserts and DB-generated
+UUIDs, trigger-allocated signal code, staged relationships, update, stale-plan
+rejection, transactional rollback, audit/file cleanup, junction add/remove,
+private-column SELECT denial, catalog DELETE denial and separate access-admin
+rights / 24-hour restrictions. It never targets any non-disposable database.
+
+To run it locally, configure a dedicated disposable PostgreSQL instance with
+the exact same role grants and explicit opt-in; this integration test should
+**not** be run against production.

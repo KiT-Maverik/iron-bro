@@ -3,6 +3,7 @@ import { applyChanges, listPending, previewChanges } from './curator.js';
 import { getEntity } from './getEntity.js';
 import { INDEX_TABLES } from './indexes.schema.js';
 import { queryEntities } from './query.js';
+import { formatToolResponse, MAX_MCP_PAGE_RESPONSE_BYTES } from './rpc.js';
 import { applyRelationshipChanges, listRelationshipChanges, previewRelationshipChanges } from './relationships.js';
 import { TABLES } from './schema.js';
 
@@ -171,7 +172,15 @@ async function handle(line: string): Promise<void> {
             else if (name === 'preview_relationship_changes') result = await previewRelationshipChanges(args);
             else if (name === 'apply_relationship_changes') result = await applyRelationshipChanges(args);
             else throw new Error('Unknown tool name: ' + String(name));
-            reply(id, { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] });
+            const isPagedQuery =
+                name === 'query_entities' &&
+                typeof args === 'object' &&
+                args !== null &&
+                'mode' in args &&
+                args.mode === 'page';
+            process.stdout.write(
+                formatToolResponse(id, result, isPagedQuery ? MAX_MCP_PAGE_RESPONSE_BYTES : undefined),
+            );
         } catch (error) {
             const text = error instanceof Error ? error.message : String(error);
             reply(id, { isError: true, content: [{ type: 'text', text }] });

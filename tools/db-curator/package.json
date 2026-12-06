@@ -9,7 +9,8 @@
         "code:check-types": "tsc --noEmit",
         "test": "tsx --test src/*.test.ts",
         "code:lint": "eslint src --ext ts --report-unused-disable-directives",
-        "start:access-admin": "tsx src/accessAdminServer.ts"
+        "start:access-admin": "tsx src/accessAdminServer.ts",
+        "test:postgres": "tsx --test src/*.postgres.integration.ts"
     },
     "dependencies": {
         "@iron-bro/db": "^0.1.0",

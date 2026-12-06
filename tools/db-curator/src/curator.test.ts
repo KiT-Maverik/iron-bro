@@ -37,6 +37,7 @@ function fakeDb(records: Record<string, Record<string, unknown>>) {
                         },
                     ],
                 };
+            if (sql.includes("'reporter_user_id'")) return { rows: [{ can_select_private: false }] };
             if (sql.includes("'public.signal_category_counters'"))
                 return { rows: [{ can_insert: false, can_update: false }] };
             if (sql.includes('FROM pg_class'))
@@ -65,6 +66,21 @@ test('local-only connection and privileged credentials are refused', async () =>
     assert.throws(() => validateLocalConnectionUrl('postgres://localhost/prod_catalog'), /production/);
     assert.throws(() => validateLocalConnectionUrl('postgres://db.example.org/iron_bro'), /loopback/);
     assert.equal(validateLocalConnectionUrl('postgres://localhost/iron_bro', 'test'), 'postgres://localhost/iron_bro');
+    assert.throws(
+        () => validateLocalConnectionUrl('postgres://localhost/iron_bro?host=remote.example.org', 'test'),
+        /parameters/,
+    );
+    for (const query of ['database=prod', 'port=6543', 'user=postgres', 'sslrootcert=secrets']) {
+        assert.throws(() => validateLocalConnectionUrl('postgres://localhost/iron_bro?' + query, 'test'), /parameters/);
+    }
+    assert.throws(() => validateLocalConnectionUrl('postgres://db.example.org/prod', 'test'), /explicitly opt in/i);
+    assert.throws(() => validateLocalConnectionUrl('postgres://localhost/iron_bro', 'production'), /explicitly opt in/i);
+    assert.equal(
+        validateLocalConnectionUrl('postgres://db.example.org/prod?sslmode=require', 'production', '1'),
+        'postgres://db.example.org/prod?sslmode=require',
+    );
+    assert.throws(() => validateLocalConnectionUrl('postgres://db.example.org/prod?host=localhost', 'test', '1'), /parameters/);
+
     const fake = fakeDb({});
     await assertRestrictedRole(fake.client);
     const privileged = { query: async () => ({ rows: [{ rolsuper: true }] }) } as unknown as PoolClient;

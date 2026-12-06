@@ -11,6 +11,7 @@ import {
     type TableName,
 } from './schema.js';
 import { AUDIT_ROOT, assertFilesUnchanged, digest, readPending, type PendingChange } from './queue.js';
+import { INDEX_COLUMNS, type IndexTable } from './indexes.schema.js';
 
 type Row = Record<string, unknown>;
 type QueryClient = Pick<PoolClient, 'query'>;
@@ -60,17 +61,40 @@ function displayError(error: unknown): string {
     return String(error);
 }
 
-export function validateLocalConnectionUrl(value: string | undefined, nodeEnv = process.env.NODE_ENV): string {
-    if (nodeEnv === 'production') throw new Error('DB Curator is forbidden in NODE_ENV=production');
-    if (!value) throw new Error('DB_CURATOR_DATABASE_URL must be provided (never use DATABASE_URL)');
-    const url = new URL(value);
+/**
+ * Production/remote DB connections are intentionally possible, but require the
+ * operator's explicit opt-in. URL parameters must never override the driver host,
+ * database or user; only TLS verification may be requested in the URL.
+ */
+export function validateLocalConnectionUrl(
+    value: string | undefined,
+    nodeEnv = process.env.NODE_ENV,
+    allowNonlocal = process.env.DB_CURATOR_ALLOW_NONLOCAL_DATABASE,
+): string {
+    if (!value) throw new Error('A dedicated DB Curator PostgreSQL URL must be provided');
+    let url: URL;
+    try {
+        url = new URL(value);
+    } catch {
+        throw new Error('Invalid DB Curator PostgreSQL connection URL');
+    }
+    if (!['postgres:', 'postgresql:'].includes(url.protocol) || !url.hostname || !url.pathname.slice(1))
+        throw new Error('Expected a PostgreSQL URL with an explicit host and database');
+    if (url.hash) throw new Error('Connection URL fragments are not allowed');
     if (
-        !['postgres:', 'postgresql:'].includes(url.protocol) ||
-        !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
-    )
-        throw new Error('DB Curator only permits loopback PostgreSQL connections');
-    if (/prod|staging|release/i.test(decodeURIComponent(url.pathname)))
-        throw new Error('Refusing a production/staging database name');
+        [...url.searchParams.keys()].some((key) => key !== 'sslmode') ||
+        url.searchParams.getAll('sslmode').length > 1 ||
+        (url.searchParams.has('sslmode') &&
+            !['require', 'verify-full'].includes(url.searchParams.get('sslmode') ?? ''))
+    ) throw new Error('Connection URL parameters may only contain sslmode=require or sslmode=verify-full');
+
+    const localHost = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+    const databaseName = decodeURIComponent(url.pathname);
+    const looksProduction = /prod|staging|release/i.test(databaseName);
+    if (allowNonlocal !== '1' && (!localHost || looksProduction || nodeEnv === 'production'))
+        throw new Error(
+            'Nonlocal/production database blocked. Explicitly opt in with DB_CURATOR_ALLOW_NONLOCAL_DATABASE=1',
+        );
     return value;
 }
 
@@ -117,6 +141,14 @@ export async function assertRestrictedRole(client: QueryClient): Promise<void> {
         throw new Error(
             'DB Curator requires DELETE only on the two allowlisted junction tables, no ownership or TRUNCATE',
         );
+    const sensitive = await client.query<{ can_select_private: boolean }>(`
+        SELECT has_column_privilege(
+            current_user, 'public.signals', 'reporter_user_id', 'SELECT'
+        ) AS can_select_private
+    `);
+    if (!sensitive.rows[0] || sensitive.rows[0].can_select_private)
+        throw new Error('DB Curator role must not SELECT private signal reporter account links');
+
     const counters = await client.query<{ can_insert: boolean; can_update: boolean }>(`
         SELECT
             has_table_privilege(current_user, 'public.signal_category_counters', 'INSERT') AS can_insert,
@@ -126,18 +158,29 @@ export async function assertRestrictedRole(client: QueryClient): Promise<void> {
         throw new Error('DB Curator role must not directly modify the signal index allocator');
 }
 
+/**
+ * Explicit projections keep the least-privilege SELECT grant effective; no SELECT *
+ * and no reporter_user_id, even when the caller updates catalog content.
+ */
+function curatorReadColumns(table: IndexTable): string {
+    const allowed = Object.values(INDEX_COLUMNS[table]) as string[];
+    if (table === 'signals') allowed.push('reporter');
+    return [...new Set(allowed)].map((column) => quoted(column)).join(', ');
+}
+
 async function getRow(client: QueryClient, table: TableName, key: string): Promise<Row | undefined> {
     if (!SLUG_TABLES.has(table)) throw new Error('Internal error: not an addressable table');
+    const columns = curatorReadColumns(table as IndexTable);
     if (table === 'signals' && /^[A-Z]{3}-[1-9][0-9]*$/.test(key)) {
         const [category, number] = key.split('-');
         if (!Number.isSafeInteger(Number(number))) throw new Error('Signal code outside safe range');
-        const result = await client.query('SELECT * FROM "signals" WHERE category = $1 AND "index" = $2', [
+        const result = await client.query('SELECT ' + columns + ' FROM "signals" WHERE category = $1 AND "index" = $2', [
             category,
             Number(number),
         ]);
         return result.rows[0] as Row | undefined;
     }
-    const result = await client.query('SELECT * FROM ' + quoted(table) + ' WHERE slug = $1', [key]);
+    const result = await client.query('SELECT ' + columns + ' FROM ' + quoted(table) + ' WHERE slug = $1', [key]);
     return result.rows[0] as Row | undefined;
 }
 
@@ -312,7 +355,8 @@ async function executeChange(
         const names = entries.map(([name]) => quoted(name)).join(', ');
         const placeholders = entries.map((_, index) => '$' + (index + 1)).join(', ');
         const result = await client.query(
-            'INSERT INTO ' + quoted(file.table) + ' (' + names + ') VALUES (' + placeholders + ') RETURNING *',
+            'INSERT INTO ' + quoted(file.table) + ' (' + names + ') VALUES (' + placeholders + ') RETURNING ' +
+                (SLUG_TABLES.has(file.table) ? 'id, slug' : '1 AS affected'),
             entries.map(([, value]) => value),
         );
         const row = result.rows[0] as Row | undefined;
