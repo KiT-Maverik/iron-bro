@@ -14,14 +14,14 @@ export default function BenchmarksPage() {
     return (
         <>
             <PageHeader
+                className={styles.pageHeader}
                 title={
                     <>
-                        Know your <span>Iron Bro.</span>
+                        Know your <span>Iron Bro</span>
                     </>
                 }
                 description="Not all intelligence is created equal."
             />
-            <p className={styles.notice}>Benchmarks are in development. Results have not been published yet.</p>
             <ul className={styles.grid} aria-label="Benchmark types">
                 {benchmarks.map((benchmark) => (
                     <li key={benchmark.slug}>
