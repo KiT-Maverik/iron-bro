@@ -255,20 +255,22 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     assert.ok(!Object.hasOwn(homePageContent, 'premiumLegend'));
 });
 
-test('Build for Good welcomes businesses and charity projects with a bounded benchmark-only free offer', () => {
+test('Build for Good speaks as Iron Bro and supports websites, mobile and desktop projects', () => {
     assert.equal(homePageContent.navbar.links.at(-1)?.href, '/build-for-good');
-    assert.match(buildForGoodPageContent.seo.title, /Build for Good/);
-    assert.match(buildForGoodPageContent.intro, /business, charity or community project/);
-    assert.match(buildForGoodPageContent.priority.description, /don't need a budget or a business plan/);
+    assert.match(buildForGoodPageContent.intro, /websites, web apps, mobile apps and desktop software/);
+    assert.match(buildForGoodPageContent.priority.description, /charities, educational projects and community initiatives/);
+    assert.match(buildForGoodPageContent.priority.description, /don't need a budget/);
     assert.equal(buildForGoodPageContent.priority.examples[2].label, 'Charities & good causes');
-    assert.doesNotMatch(buildForGoodPageContent.priority.examples[2].detail, /budget|funding|sponsor/i);
+    assert.equal(buildForGoodPageContent.promise.badge, 'SELECTED PROJECTS / FREE BUILD');
+    assert.equal(Object.hasOwn(buildForGoodPageContent.promise, 'note'), false);
+    assert.equal(Object.hasOwn(buildForGoodPageContent, 'boundaries'), false);
+    assert.equal(Object.hasOwn(buildForGoodPageContent, 'consent'), false);
+    assert.match(buildForGoodPageContent.mission.paragraphs[1], /I choose a project I want to build/);
     assert.match(buildForGoodPageContent.process.steps[0].description, /requirements come from you/);
-    assert.match(buildForGoodPageContent.process.steps[1].description, /Only the scope I explicitly accept/);
-    assert.match(buildForGoodPageContent.process.steps[2].description, /purpose of this initiative/);
-    assert.match(buildForGoodPageContent.boundaries.items[0].description, /No free rounds of revisions, fixes/);
-    assert.match(buildForGoodPageContent.boundaries.items[1].description, /not obliged to fix, deploy, maintain/);
-    assert.match(buildForGoodPageContent.consent.description, /condition of the free build/);
-    assert.match(buildForGoodPageContent.consent.description, /may publish benchmark findings/);
+    assert.match(buildForGoodPageContent.process.steps[2].description, /real engineering work for benchmarks/);
+    assert.match(buildForGoodPageContent.process.steps[3].description, /free work ends/);
+    assert.match(buildForGoodPageContent.process.steps[3].description, /separate paid arrangement/);
+    assert.doesNotMatch(JSON.stringify(buildForGoodPageContent), /my (?:coding )?agents|I bring the robots/i);
     assert.equal(buildForGoodPageContent.contact.label, 'Pitch my meatbag on LinkedIn');
     assert.equal(buildForGoodPageContent.contact.href, aboutContent.contact.action.href);
 });

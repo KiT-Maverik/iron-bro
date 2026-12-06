@@ -37,6 +37,8 @@
     color: #b8cabd;
     font-size: clamp(16px, 1.9vw, 19px);
     line-height: 1.8;
+    text-align: justify;
+    hyphens: auto;
 }
 
 .promise {
@@ -89,8 +91,7 @@
 
 .missionSection,
 .prioritySection,
-.processSection,
-.boundariesSection {
+.processSection {
     padding: clamp(70px, 9vw, 112px) 0;
 }
 
@@ -109,13 +110,13 @@
 .prose p,
 .sectionLead,
 .priorityCard p,
-.step p,
-.boundaryGrid p,
-.consent p {
+.step p {
     margin: 0;
     color: #afc3b4;
     font-size: 15px;
     line-height: 1.85;
+    text-align: justify;
+    hyphens: auto;
 }
 
 .prose p:first-child {
@@ -134,7 +135,6 @@
 }
 
 .priorityGrid,
-.boundaryGrid,
 .stepGrid {
     list-style: none;
     padding: 0;
@@ -167,9 +167,7 @@
 }
 
 .priorityCard h3,
-.step h3,
-.boundaryGrid h3,
-.consent h3 {
+.step h3 {
     margin: 19px 0 10px;
     color: #edf3ec;
     font-size: 20px;
@@ -202,41 +200,6 @@
     margin: 0 0 10px;
 }
 
-.boundariesSection {
-    background: #0c1518;
-    border-top: 1px solid rgba(211, 230, 216, 0.12);
-}
-
-.boundaryGrid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 32px;
-    margin: 45px 0 0;
-}
-
-.boundaryGrid li {
-    min-width: 0;
-    padding-top: 22px;
-    border-top: 2px solid #486a4e;
-}
-
-.boundaryGrid h3 {
-    margin: 0 0 10px;
-}
-
-.consent {
-    margin-top: 54px;
-    padding: 30px 34px;
-    border: 1px solid rgba(194, 250, 137, 0.3);
-    border-left: 4px solid #a0d876;
-    border-radius: 8px;
-    background: rgba(194, 250, 137, 0.045);
-}
-
-.consent h3 {
-    margin: 0 0 10px;
-}
-
 .contactSection {
     padding: clamp(88px, 11vw, 142px) 0;
     background: radial-gradient(ellipse at 50% 0%, rgba(91, 146, 83, 0.19), transparent 65%), #0b1216;
@@ -260,6 +223,8 @@
     color: #afc3b4;
     font-size: 16px;
     line-height: 1.8;
+    text-align: justify;
+    hyphens: auto;
 }
 
 .contactButton {
@@ -299,15 +264,11 @@
         grid-template-columns: 1fr;
     }
 
-    .priorityGrid,
-    .boundaryGrid {
+    .priorityGrid {
         grid-template-columns: 1fr;
         gap: 16px;
     }
 
-    .boundaryGrid {
-        gap: 26px;
-    }
 }
 
 @media (max-width: 640px) {
@@ -324,9 +285,6 @@
         grid-template-columns: 1fr;
     }
 
-    .consent {
-        padding: 25px 22px;
-    }
 
     .contactButton {
         width: 100%;

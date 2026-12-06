@@ -41,7 +41,6 @@ export default function BuildForGoodPage() {
                         />
                         <div className={styles.promise}>
                             <span className={styles.promiseBadge}>{content.promise.badge}</span>
-                            <span>{content.promise.note}</span>
                         </div>
                     </div>
                 </section>
@@ -92,26 +91,6 @@ export default function BuildForGoodPage() {
                                 </li>
                             ))}
                         </ol>
-                    </div>
-                </section>
-
-                <section className={styles.boundariesSection} aria-labelledby="build-for-good-boundaries-heading">
-                    <div className={shared.container}>
-                        <p className={styles.eyebrow}>{content.boundaries.eyebrow}</p>
-                        <h2 id="build-for-good-boundaries-heading">{content.boundaries.title}</h2>
-                        <p className={styles.sectionLead}>{content.boundaries.intro}</p>
-                        <ul className={styles.boundaryGrid}>
-                            {content.boundaries.items.map((item) => (
-                                <li key={item.title}>
-                                    <h3>{item.title}</h3>
-                                    <p>{item.description}</p>
-                                </li>
-                            ))}
-                        </ul>
-                        <aside className={styles.consent} aria-label="Privacy and benchmark participation">
-                            <h3>{content.consent.title}</h3>
-                            <p>{content.consent.description}</p>
-                        </aside>
                     </div>
                 </section>
 
