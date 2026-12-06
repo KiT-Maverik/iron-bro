@@ -31,7 +31,7 @@ const candidate = {
   "remediation": "Generate or import a non-extractable private key within an appropriate cryptographic boundary, export only the public key fields required by the protocol and remove private-key serialization. Select persistence compatible with the runtime, rotate exposed keys and refresh tokens when compromise is plausible, and test proof signing without private-key export.",
   "exceptions": "For server-side clients with an audited protected key store or HSM, the exact WebCrypto `extractable` property may not apply. A public key is intended to be exportable; do not confuse it with a private key.",
   "supportingPublications": [
-    "google-skill-dpop"
+    "google-skills-dpop-adoption"
   ],
   "reporter": null
 } satisfies PublishedSignalSeed;

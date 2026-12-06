@@ -9,9 +9,7 @@ const candidate = {
   "areas": [
     "infrastructure"
   ],
-  "architectureStyles": [
-    "microservices"
-  ],
+  "architectureStyles": [],
   "languages": [],
   "frameworks": [],
   "runtimes": [],
@@ -27,7 +25,7 @@ const candidate = {
   "remediation": "Define a PDB that selects the intended Pods with `minAvailable` or `maxUnavailable` consistent with quorum and planned maintenance. Test selectors against live Pods and inspect disruptions allowed, then validate the drain/upgrade procedure in a safe environment. Also ensure the workload has meaningful readiness checks.",
   "exceptions": "A single-replica or scaled-to-zero StatefulSet may intentionally accept maintenance downtime. A correctly selected PDB already in place, or an agreed alternative availability strategy, is not this problem; a zero-disruption PDB blocking maintenance is a different failure mode.",
   "supportingPublications": [
-    "google-skill-pdb"
+    "google-skills-gke-unprotected-statefulset"
   ],
   "reporter": null
 } satisfies PublishedSignalSeed;

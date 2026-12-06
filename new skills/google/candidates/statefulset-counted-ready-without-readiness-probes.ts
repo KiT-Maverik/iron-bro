@@ -25,7 +25,7 @@ const candidate = {
   "remediation": "Add a readiness probe aligned with application semantics (for example, completed initialization and ability to serve). Tune initial delays, thresholds or startup probes for legitimate slow starts, and test a rollout under safe conditions. Confirm Pods become Ready only when usable and that the PDB counts the correct healthy replicas.",
   "exceptions": "If the process is genuinely ready as soon as it starts and that invariant is demonstrated, a dedicated probe may add no value. Workloads without a matching PDB need the budget problem assessed separately; a pre-existing effective readiness signal can be equivalent.",
   "supportingPublications": [
-    "google-skill-readiness"
+    "google-skills-gke-statefulset-without-probes"
   ],
   "reporter": null
 } satisfies PublishedSignalSeed;

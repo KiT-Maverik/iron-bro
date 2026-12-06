@@ -25,7 +25,7 @@ const candidate = {
   "remediation": "Keep existing metric identifiers stable while deploying new configs. If a rename is necessary, use a staged transition that retains old and new metric definitions until no gateway uses the old one, then remove it. Validate both old and new gateway paths during the rollout and monitor 5xx/quota logs.",
   "exceptions": "Not applicable if no gateways use the old config, there is no configured quota, or an independently verified migration has already retired all references before removal.",
   "supportingPublications": [
-    "google-skill-gateway"
+    "google-skills-api-gateway-backend-security-and-rate-limiting"
   ],
   "reporter": null
 } satisfies PublishedSignalSeed;

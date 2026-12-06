@@ -28,7 +28,7 @@ const candidate = {
   "remediation": "Use a dedicated gateway service identity, grant only the required invoker permission, deploy gateway configs that use that identity to every active gateway, then remove public origin invocation and enable origin IAM checks. Verify gateway requests still succeed and direct unauthenticated calls fail. Preserve deployment order to avoid temporary 403s.",
   "exceptions": "Direct access is not itself a defect for an intentionally public service whose sensitive operations enforce their own authentication and authorization. An internal backend protected by another equivalent access boundary need not use this specific gateway identity mechanism.",
   "supportingPublications": [
-    "google-skill-gateway"
+    "google-skills-api-gateway-backend-security-and-rate-limiting"
   ],
   "reporter": null
 } satisfies PublishedSignalSeed;

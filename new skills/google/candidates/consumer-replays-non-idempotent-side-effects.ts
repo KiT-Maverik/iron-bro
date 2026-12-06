@@ -17,9 +17,7 @@ const candidate = {
   "frameworks": [],
   "runtimes": [],
   "ecosystems": [],
-  "tools": [
-    "pubsub"
-  ],
+  "tools": [],
   "agentEnvironments": [],
   "problem": "Broker redelivery, acknowledgment races and worker restarts can re-run the same handler. Without an idempotency key or durable deduplication at the side-effect boundary, identical logical events create additional mutations or outgoing calls.",
   "consequences": "Retries can cause duplicate payments, inventory adjustments, notifications or downstream events; ordered message handling does not eliminate duplicate delivery.",
@@ -27,7 +25,7 @@ const candidate = {
   "remediation": "Use a stable logical event identifier and record completion/deduplication atomically with local mutations. Pass an idempotency key to external APIs that support one, or apply reconciliation when atomicity across systems is impossible. Test duplicate delivery, concurrent consumers and crash recovery before acknowledging success.",
   "exceptions": "Operations that are mathematically idempotent or fully protected by a downstream transactional idempotency contract do not require an additional local dedupe table. Exactly-once delivery guarantees must be verified end to end, not inferred from broker marketing.",
   "supportingPublications": [
-    "google-skill-events"
+    "google-skills-google-cloud-solution-event-driven-decoupling"
   ],
   "reporter": null
 } satisfies PublishedSignalSeed;

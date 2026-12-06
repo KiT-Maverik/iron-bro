@@ -22,5 +22,22 @@
   "editorialReview": "not-started",
   "crossSourceDeduplication": "not-started",
   "coverageComplete": false,
-  "notes": "Focused extraction only. 209 SKILL.md files remain inventory-only and need body/reference review before calling the source fully covered. No candidate is accepted or imported."
+  "notes": "Focused extraction only. 209 SKILL.md files remain inventory-only and need body/reference review before calling the source fully covered. No candidate is accepted or imported.",
+  "studioContractAudit": {
+    "date": "2026-12-06",
+    "skill": "studio/skills/writing-signal/SKILL.md",
+    "candidatesReviewed": 15,
+    "standaloneManualReview": "pass-after-corrections",
+    "fieldShapeAndPublicationLinks": "validated-locally-in-authoring-script",
+    "fixes": [
+      "invalid-draft-set-type",
+      "project-api-key-false-positive-scope",
+      "overly-vendor-specific-facets",
+      "publication-slug-specificity"
+    ],
+    "fullProjectTypeScript": "not-run-no-cloned-dependency-tree",
+    "fullRuntimeZod": "not-run-no-cloned-dependency-tree",
+    "fullSourceCoverage": "incomplete",
+    "crossSourceSemanticDeduplication": "pending-integration-reviewer"
+  }
 }

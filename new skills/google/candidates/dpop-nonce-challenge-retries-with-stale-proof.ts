@@ -31,7 +31,7 @@ const candidate = {
   "remediation": "On the specific nonce challenge, read the supplied nonce, build and sign a new DPoP proof with the current request method and normalized URI, and retry once with explicit error handling if it fails again. Keep initial authorization-code and refresh workflows separate where required; test missing/malformed nonce responses and prevent retry storms.",
   "exceptions": "Ordinary bearer OAuth flows or DPoP providers that do not issue nonce challenges are outside scope. A fresh retry can still fail for expired credentials or a mismatched key; diagnose that independently.",
   "supportingPublications": [
-    "google-skill-dpop"
+    "google-skills-dpop-adoption"
   ],
   "reporter": null
 } satisfies PublishedSignalSeed;

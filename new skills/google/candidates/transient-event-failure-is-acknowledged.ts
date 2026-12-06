@@ -17,9 +17,7 @@ const candidate = {
   "frameworks": [],
   "runtimes": [],
   "ecosystems": [],
-  "tools": [
-    "pubsub"
-  ],
+  "tools": [],
   "agentEnvironments": [],
   "problem": "An acknowledgement tells the broker that processing is complete. If the handler catches database timeouts, temporary upstream outages or worker shutdown failures and returns success, the broker cannot distinguish incomplete work from a completed message.",
   "consequences": "Events may disappear from the retry pipeline while business state remains stale, creating silent data loss rather than an observable error backlog.",
@@ -27,7 +25,7 @@ const candidate = {
   "remediation": "Acknowledge only committed success or verified duplicates. For transient errors use retryable rejection or deadline extension with bounded backoff; route repeated permanent failures to a dead-letter/quarantine path with alerting. Ensure graceful shutdown stops intake, drains in-flight work and verifies acknowledgment behavior.",
   "exceptions": "If a message is intentionally discardable and the loss is an explicit documented contract, acknowledging is legitimate. Some push services use HTTP responses rather than explicit ack/nack; apply the broker's equivalent retry semantics.",
   "supportingPublications": [
-    "google-skill-events"
+    "google-skills-google-cloud-solution-event-driven-decoupling"
   ],
   "reporter": null
 } satisfies PublishedSignalSeed;

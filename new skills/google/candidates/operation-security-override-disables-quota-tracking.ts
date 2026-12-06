@@ -24,8 +24,8 @@ const candidate = {
   "remediation": "If project quotas are required, include the API-key requirement in every allowed security alternative for that operation while preserving required JWT authentication. Ensure operation-level quota costs and root metrics/limits resolve, validate the spec, then verify calls without the key fail and quota counters increase for keyed calls.",
   "exceptions": "Endpoints deliberately exempt from per-consumer quotas, public operations, or routes limited solely through independent enforceable controls should not be flagged merely for overriding security.",
   "supportingPublications": [
-    "google-skill-gateway",
-    "google-skill-openapi"
+    "google-skills-api-gateway-backend-security-and-rate-limiting",
+    "google-skills-api-gateway-openapi-spec-authoring"
   ],
   "reporter": null
 } satisfies PublishedSignalSeed;

@@ -10,17 +10,12 @@ const candidate = {
     "agent-workflows",
     "mcp"
   ],
-  "architectureStyles": [
-    "microservices"
-  ],
+  "architectureStyles": [],
   "languages": [],
   "frameworks": [],
   "runtimes": [],
   "ecosystems": [],
-  "tools": [
-    "mcp",
-    "google-agent-gateway"
-  ],
+  "tools": [],
   "agentEnvironments": [],
   "problem": "Checking only requests entering an agent does not constrain actions it initiates. If MCP/tool egress is direct, or gateway policy authorizes all tool names and methods indiscriminately, prompt-influenced tool calls may reach resources beyond the intended permission set.",
   "consequences": "An adversarial prompt or compromised agent may invoke sensitive tools, exfiltrate accessible data, or make unauthorized state changes under the agent's service identity.",
@@ -28,7 +23,7 @@ const candidate = {
   "remediation": "Route relevant tool traffic through an enforceable egress authorization boundary and apply least-privilege, operation-aware policies. Restrict direct network access where feasible, protect service identity, and enforce approval for high-impact mutations. Verify allowed and forbidden tool calls end to end with runtime-context credentials and audit the decisions.",
   "exceptions": "A tightly scoped agent with no external tools, or a tool host that already performs equivalent identity-aware per-operation authorization, may not need a separate gateway. A generic egress proxy without actual policy enforcement is not a remediation.",
   "supportingPublications": [
-    "google-skill-agentsecurity"
+    "google-skills-google-cloud-solution-multi-agent-security"
   ],
   "reporter": null
 } satisfies PublishedSignalSeed;

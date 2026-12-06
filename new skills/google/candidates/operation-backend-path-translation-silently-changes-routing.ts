@@ -25,7 +25,7 @@ const candidate = {
   "remediation": "Declare the intended translation explicitly on each backend and use the correct root-level API management declarations for OpenAPI 3.x. Keep URL path variables and expected query fields consistent with backend routing; exercise literal and parameterized paths in contract/integration tests.",
   "exceptions": "A constant-address backend that deliberately accepts identifiers as query parameters is valid. Flag only demonstrated disagreement between routing intent and actual translated requests.",
   "supportingPublications": [
-    "google-skill-openapi"
+    "google-skills-api-gateway-openapi-spec-authoring"
   ],
   "reporter": null
 } satisfies PublishedSignalSeed;

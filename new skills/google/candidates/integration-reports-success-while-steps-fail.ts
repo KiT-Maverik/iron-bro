@@ -25,7 +25,7 @@ const candidate = {
   "remediation": "Define business-level completion predicates for required tasks and treat failure/skip states according to their business semantics. Add explicit error propagation or compensating branches, surface incomplete results to callers, and verify behavior with injected connector failures and branch-condition tests.",
   "exceptions": "Optional best-effort steps can fail without invalidating a successful workflow if the contract explicitly allows it. A synchronous 200 may correctly mean accepted, not completed, when clients are designed to track the execution separately.",
   "supportingPublications": [
-    "google-skill-integration"
+    "google-skills-application-integration-troubleshooting"
   ],
   "reporter": null
 } satisfies PublishedSignalSeed;
