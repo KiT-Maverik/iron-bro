@@ -69,17 +69,17 @@ export async function assertRestrictedRole(client: QueryClient): Promise<void> {
     const state = await client.query<{
         rolsuper: boolean; rolcreatedb: boolean; rolcreaterole: boolean;
         can_create: boolean;
-    }>(\`
+    }>(`
         SELECT r.rolsuper, r.rolcreatedb, r.rolcreaterole,
             has_schema_privilege(current_user, 'public', 'CREATE') AS can_create
         FROM pg_roles r WHERE r.rolname = current_user
-    \`);
+    `);
     const role = state.rows[0];
     if (!role || role.rolsuper || role.rolcreatedb || role.rolcreaterole || role.can_create)
         throw new Error('DB Curator requires a non-admin, non-schema-owner PostgreSQL role');
     const permissions = await client.query<{
         name: string; can_delete: boolean; can_truncate: boolean; can_own: boolean;
-    }>(\`
+    }>(`
         SELECT c.relname AS name,
             has_table_privilege(current_user, c.oid, 'DELETE') AS can_delete,
             has_table_privilege(current_user, c.oid, 'TRUNCATE') AS can_truncate,
@@ -87,7 +87,7 @@ export async function assertRestrictedRole(client: QueryClient): Promise<void> {
         FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
         WHERE n.nspname = 'public'
           AND c.relname = ANY($1::text[])
-    \`, [[...TABLES]]);
+    `, [[...TABLES]]);
     if (permissions.rows.length !== TABLES.length ||
         permissions.rows.some((row) => row.can_delete || row.can_truncate || row.can_own))
         throw new Error('DB Curator role must not own, DELETE or TRUNCATE catalog tables');
