@@ -27,7 +27,7 @@ const candidate = {
   "problem": "Reusable shortcut, visibility or resize subscriptions may install a global listener per mounted consumer. A single event invokes all wrappers even when they could share one dispatcher; stale cleanups can compound the effect.",
   "consequences": "High-frequency global events can cause avoidable CPU work and duplicate side effects such as repeated keyboard commands. Incorrect shared dispatchers may also deliver stale callbacks.",
   "detection": "Count listener registrations for the same event target/type across mounted consumers, inspect cleanup and callback identities, and profile event frequency under a representative screen. Flag measurable redundant dispatch, not simply multiple listeners with separate responsibilities.",
-  "remediation": "Introduce one well-scoped listener per event source with subscriber registration and cleanup, using a shared hook or subscription primitive. Verify each subscriber receives exactly its intended events and unmount leaves no leaks.",
+  "recommendations": "Introduce one well-scoped listener per event source with subscriber registration and cleanup, using a shared hook or subscription primitive. Verify each subscriber receives exactly its intended events and unmount leaves no leaks.",
   "exceptions": "A handful of cheap, independently scoped listeners are harmless or necessary for differing capture/passive behavior, isolation, or ownership.",
   "supportingPublications": [
     "vercel-agent-skill-react-best-practices"

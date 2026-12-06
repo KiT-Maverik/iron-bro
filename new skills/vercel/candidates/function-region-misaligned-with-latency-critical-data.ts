@@ -21,7 +21,7 @@ const candidate = {
   "problem": "A pinned region can be chosen for convenience rather than locality to its database or request population. Multiple request-to-database round trips magnify distance effects on TTFB.",
   "consequences": "Some regions may experience excessive latency, and cross-region traffic can increase transfer costs. Blindly moving functions nearer users can make database access worse.",
   "detection": "Inspect function region configuration, data service location and traffic geography; compare route TTFB and internal query timings. Require measured slow paths and check provider limits and region routing before asserting a misconfiguration.",
-  "remediation": "Select a region near the dominant latency-critical data path or redesign cache/read placement based on measurements; consider multi-region only with a compatible data strategy. Test remote and near-user latency and monitor regressions.",
+  "recommendations": "Select a region near the dominant latency-critical data path or redesign cache/read placement based on measurements; consider multi-region only with a compatible data strategy. Test remote and near-user latency and monitor regressions.",
   "exceptions": "The current pin deliberately optimizes data locality, latency is healthy, data-residency rules constrain placement, or multi-region deployments would introduce consistency/egress problems.",
   "supportingPublications": [
     "vercel-agent-skill-vercel-optimize"

@@ -28,7 +28,7 @@ const candidate = {
   "problem": "Unconditional imports place noncritical code on the route's first-load JavaScript path. On constrained devices or networks, bytes, evaluation, and hydration can delay useful interactions before the heavy feature is opened.",
   "consequences": "The first screen may load or respond later, increasing input delay and transferred code. Excessive splitting can conversely make the actual main interaction feel slower.",
   "detection": "Inspect entry chunks and first-render component tree with a production bundle analyzer and network waterfall. Confirm the feature is initially hidden/rarely used, that its dependency contributes meaningful bytes or main-thread time, and that it is safe to load later.",
-  "remediation": "Move truly optional UI behind route-level or component-level dynamic imports, preserve a functional loading state, and prefetch on strong intent such as focus where appropriate. Verify first-load and first-activation performance and SSR constraints.",
+  "recommendations": "Move truly optional UI behind route-level or component-level dynamic imports, preserve a functional loading state, and prefetch on strong intent such as focus where appropriate. Verify first-load and first-activation performance and SSR constraints.",
   "exceptions": "The feature is core above-the-fold content, benefits from SSR, has tiny payload, or on-demand loading would materially worsen the primary task.",
   "supportingPublications": [
     "vercel-agent-skill-react-best-practices"

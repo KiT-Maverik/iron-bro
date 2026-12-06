@@ -25,7 +25,7 @@ const candidate = {
   "problem": "React Native requires textual content to be placed within a Text component. Literal strings or expressions inserted directly into View containers can trigger a runtime render error.",
   "consequences": "The affected screen may crash or fail to render when that branch mounts; conditional tests can miss it if they never exercise the text-producing path.",
   "detection": "Inspect JSX children under View and custom wrappers that render to View, including fragment and conditional branches. Render representative nonempty values on a device or test renderer and check for the text-hosting error.",
-  "remediation": "Wrap intended text in React Native Text and use dedicated text variants where typography is shared. For conditional fragments, return null for absent text and verify all branches render.",
+  "recommendations": "Wrap intended text in React Native Text and use dedicated text variants where typography is shared. For conditional fragments, return null for absent text and verify all branches render.",
   "exceptions": "A custom component already provides Text as its host, or the child is a React element rather than a raw string, is not a violation.",
   "supportingPublications": [
     "vercel-agent-skill-react-native-skills"

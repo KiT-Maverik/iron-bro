@@ -28,7 +28,7 @@ const candidate = {
   "problem": "The render first sees old derived state, then the effect updates it, creating another commit. Multiple writers or missing dependencies can allow the copy to drift from its source.",
   "consequences": "Users can briefly see inconsistent totals, validation states or labels; additional renders can be costly in frequently updated forms.",
   "detection": "Trace useState fields updated in useEffect from props/other state and determine whether the value is fully recomputable without async work or history. Reproduce updates and check for stale output and extra commits.",
-  "remediation": "Compute the value during render or memoize an actually expensive pure computation; model intentionally historical values as state instead. Verify behavior on all source updates and check for removed effect loops.",
+  "recommendations": "Compute the value during render or memoize an actually expensive pure computation; model intentionally historical values as state instead. Verify behavior on all source updates and check for removed effect loops.",
   "exceptions": "The state represents a user-editable draft, animation, asynchronous result, historical snapshot or other information not derivable from current inputs.",
   "supportingPublications": [
     "vercel-agent-skill-react-best-practices"

@@ -28,7 +28,7 @@ const candidate = {
   "problem": "Named transitions require a unique active participant for a given transition name. A reusable card rendered in a page and a modal can create two mounted boundaries with the same name.",
   "consequences": "The shared-element animation can fail, log errors, or unexpectedly pair the wrong visual element, disrupting continuity during navigation.",
   "detection": "Identify named ViewTransition instances across pages, overlays and reused components, and count simultaneously mounted names during a navigation. Reproduce the relevant route/overlay combination and inspect transition behavior and console output.",
-  "remediation": "Generate names from stable domain IDs and scope or disable the name in duplicate surfaces; place named boundaries at consumers where visibility is known. Verify only intended old/new participants pair across transitions.",
+  "recommendations": "Generate names from stable domain IDs and scope or disable the name in duplicate surfaces; place named boundaries at consumers where visibility is known. Verify only intended old/new participants pair across transitions.",
   "exceptions": "The same name appears only on mutually exclusive views across a single transition; this is necessary for a valid shared-element morph.",
   "supportingPublications": [
     "vercel-agent-skill-react-view-transitions"

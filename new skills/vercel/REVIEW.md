@@ -4,7 +4,7 @@
 
 ## Candidate-to-evidence map
 
-Each TypeScript file carries the exact pinned `provenance.sourcePaths`, mandatory detection and false-positive checks, scoped consequences, remediation and exceptions. This table is a source-coverage index, **not** a finding that the source author identified a defect in any particular project.
+Each TypeScript file carries the exact pinned `provenance.sourcePaths`, mandatory detection and false-positive checks, scoped consequences, recommendations and exceptions. This table is a source-coverage index, **not** a finding that the source author identified a defect in any particular project.
 
 | Candidate | Examined source rule or reference | Integration decision |
 | --- | --- | --- |
@@ -65,13 +65,13 @@ The first draft passed only a structural check; its editorial acceptance was not
 
 ## Omissions and caveats
 
-Deployment mechanics and writing-style advice are not automatically problems. Pure micro-optimization tips, aesthetic layout preferences and unmeasured cost-saving suggestions were omitted. Vercel Optimize requires metric-backed conclusions, so its candidates explicitly instruct investigators to prove load, affected traffic, framework version and impact; none represents a known defect in Iron Bro itself. The storage/versioning, storage-unavailability and sensitive-retention candidates have different detection and remediation paths. Likewise, focus styling and focus occlusion, as well as native module version conflicts and absent app dependencies, should remain separate unless a canonical published signal subsumes them. The React Native source advocates virtualization even for short lists, but the candidate requires a genuinely large/measured workload to avoid a blanket false positive. Version-sensitive React ViewTransition claims require checking the installed framework and testing runtime behavior. Inherit no upstream empirical performance percentages as universal guarantees.
+Deployment mechanics and writing-style advice are not automatically problems. Pure micro-optimization tips, aesthetic layout preferences and unmeasured cost-saving suggestions were omitted. Vercel Optimize requires metric-backed conclusions, so its candidates explicitly instruct investigators to prove load, affected traffic, framework version and impact; none represents a known defect in Iron Bro itself. The storage/versioning, storage-unavailability and sensitive-retention candidates have different detection and recommendations paths. Likewise, focus styling and focus occlusion, as well as native module version conflicts and absent app dependencies, should remain separate unless a canonical published signal subsumes them. The React Native source advocates virtualization even for short lists, but the candidate requires a genuinely large/measured workload to avoid a blanket false positive. Version-sensitive React ViewTransition claims require checking the installed framework and testing runtime behavior. Inherit no upstream empirical performance percentages as universal guarantees.
 
 ## Acceptance checklist applied to each proposed record
 
 - Distinct title and slug describe a concrete negative state rather than a slogan or a solution.
 - `problem` names mechanism and applicability; `detection` asks for project-specific evidence and a false-positive check.
-- `consequences` states conditional causal risks and `remediation` includes proportionate changes and verification.
+- `consequences` states conditional causal risks and `recommendations` includes proportionate changes and verification.
 - `exceptions` preserves safe alternatives and explicit tradeoffs.
 - Each source link resolves to this commit's original SKILL.md; field `supportingPublications` contains only local canonical publication slugs; `provenance.sourcePaths` identifies actual detailed evidence.
 - `source: 'ai'`, `reporter: null`, no generated DB identity, no cross-signal references, and all six technology facets plus architecture styles are present.
@@ -82,3 +82,9 @@ Deployment mechanics and writing-style advice are not automatically problems. Pu
 - Per-file generated record audit: **40/40** unique slugs match filenames and pinned provenance; all required textual fields are nonempty, no publication slugs are guessed, no candidate has reporter attribution. Public bibliography has **7** unique canonical URLs; all link directly to pinned SKILL.md paths from that tree.
 - Repo-local TypeScript command: `npm run catalog:check-types` (not run: no network-accessible repository checkout or installed workspace dependencies in this execution environment). For the source-local structural checks, run `node 'new skills/vercel/validate.mjs'` after checkout. **Do not interpret this as a TypeScript pass.**
 - No published signal files, migrations, global registries, other source folders or database were changed. Cross-source deduplication is **unperformed** and belongs to the owner of this integration PR.
+
+## Integration review (owner-delegated database handoff)
+
+All **40 candidates** have been compared with the 78 signal candidates already in the integration parent (46 Matt Pocock, 18 Anthropic, 14 OpenAI); full likely matches are documented in `tools/db-curator/handoffs/vercel/manifest.json`. Canonical live PostgreSQL deduplication is delegated to another agent. All 40 are preliminary HOLD for DB matching; this is not an assertion that all are new.
+
+Every TypeScript candidate now uses the canonical `recommendations` (plural) key; source-local validator also updated. The old standalone `vercel-agent-skills` community-set proposal is replaced by proposed membership in the **existing** `company-vercel` (type `big-tech`), without modifying registries. `tools/db-curator/handoffs/vercel/pending/` contains provisional JSON files only; `tools/db-curator/pending/` (the real ignored local queue) was not modified. No database writes, migrations or MCP previews occurred.

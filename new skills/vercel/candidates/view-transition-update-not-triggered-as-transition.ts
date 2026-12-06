@@ -28,7 +28,7 @@ const candidate = {
   "problem": "Installing a ViewTransition component or assigning a view-transition-name does not animate an ordinary synchronous setState. The relevant update must be scheduled via a supported React transition, navigation transition, Suspense or deferred update.",
   "consequences": "Expected enter, exit or shared-element effects silently do not run, leaving abrupt changes or a misleadingly configured UI.",
   "detection": "Trace the action triggering the target change and whether it uses startTransition, supported router navigation, Suspense or a deferred update. Check that the boundary placement, share props and current React/Next.js version support the intended trigger.",
-  "remediation": "Use the appropriate supported transition mechanism for nonurgent visual updates, keep urgent inputs responsive and ensure paired boundaries are present for shared morphs. Test supported browsers and graceful fallback.",
+  "recommendations": "Use the appropriate supported transition mechanism for nonurgent visual updates, keep urgent inputs responsive and ensure paired boundaries are present for shared morphs. Test supported browsers and graceful fallback.",
   "exceptions": "An immediate update is intentionally preferred, animations are disabled for accessibility, or the installed React/framework version does not support these APIs.",
   "supportingPublications": [
     "vercel-agent-skill-react-view-transitions"

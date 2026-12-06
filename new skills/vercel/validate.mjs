@@ -7,7 +7,7 @@ const snapshot = '5a37a6329fbad3666c3207392a6a7c0110e92efb';
 const categories = new Set(['AIE','ARC','CDQ','MNT','CRS','SEC','PRF','RLB','TST','ALY','UXP','OBS','EFC']);
 const areas = new Set(['frontend','backend','api','database','data-pipelines','tests','ci-cd','infrastructure','mobile','tooling','repository','documentation','dependencies','agent-workflows','mcp','prompts','agent-context','agent-skills','rag','agent-personas','model-integration','cross-cutting','types']);
 const facets = ['architectureStyles','languages','frameworks','runtimes','ecosystems','tools','agentEnvironments'];
-const requiredText = ['slug','name','summary','problem','consequences','detection','remediation','exceptions'];
+const requiredText = ['slug','name','summary','problem','consequences','detection','recommendations','exceptions'];
 const errors = [];
 
 function loadEmbeddedJSON(path, leading, trailing) {

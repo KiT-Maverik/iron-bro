@@ -26,7 +26,7 @@ const candidate = {
   "problem": "A route-level dynamic directive or high-level dynamic API access can disable prerendering or effective caching for content whose visible output is identical across requests.",
   "consequences": "Repeated function execution and data fetches can raise costs and worsen response latency under traffic. Removing dynamic behavior incorrectly can cache user-specific content or compromise freshness.",
   "detection": "Inspect installed Next.js version, effective route rendering output, dynamic directives and request APIs; measure cache hits/function invocations. Verify the route truly has no per-user, draft, authorization or freshness dependency.",
-  "remediation": "Remove unnecessary forcing directives or isolate dynamic leaves, then use supported revalidation/static caching where safe. Validate personalized routes remain dynamic and measure hit rate, freshness and function work.",
+  "recommendations": "Remove unnecessary forcing directives or isolate dynamic leaves, then use supported revalidation/static caching where safe. Validate personalized routes remain dynamic and measure hit rate, freshness and function work.",
   "exceptions": "Live/personalized responses, authenticated dashboards, mutable request headers or compliance requirements legitimately require per-request rendering.",
   "supportingPublications": [
     "vercel-agent-skill-vercel-optimize"

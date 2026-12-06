@@ -21,7 +21,7 @@ const candidate = {
   "problem": "Catch-all and not-found handlers run full application logic for repeated bot requests or obsolete URLs. When traffic is predictable and has no legitimate user value, function invocations and downstream work accumulate.",
   "consequences": "Unnecessary request processing increases function usage, latency and infrastructure spend, potentially displacing capacity for valid users.",
   "detection": "Measure top 404/catch-all paths, bot signatures, request methods and cache results; inspect link sources, rewrites and existing redirects. Verify the path group is actually invalid before proposing blocking or caching.",
-  "remediation": "Repair broken internal links, add safe legacy redirects, or rate-limit/block validated malicious patterns at an appropriate edge layer. Observe false-positive logs and compare request/function counts after rollout.",
+  "recommendations": "Repair broken internal links, add safe legacy redirects, or rate-limit/block validated malicious patterns at an appropriate edge layer. Observe false-positive logs and compare request/function counts after rollout.",
   "exceptions": "The route serves legitimate dynamic content, search crawlers need the 404 semantics, or traffic is too small to justify added policy complexity.",
   "supportingPublications": [
     "vercel-agent-skill-vercel-optimize"

@@ -27,7 +27,7 @@ const candidate = {
   "problem": "The server-to-client props become serialized data in React's transport. Passing oversized domain objects, records or collections transfers more bytes than the UI requires and can expose internal fields in the payload.",
   "consequences": "Page transfer and parsing costs grow, especially for repeated rows or large nested objects. Unnecessary fields may become visible to client-side inspection even if the screen never displays them.",
   "detection": "Inspect props passed into use-client modules; compare actual client field access with serialized response payloads. Measure transferred bytes on an affected route and check whether fields contain sensitive data.",
-  "remediation": "Project records into explicit client view models on the server, passing only fields and nested objects used by the UI. Add payload-size checks and verify the same visible behavior and authorization semantics.",
+  "recommendations": "Project records into explicit client view models on the server, passing only fields and nested objects used by the UI. Add payload-size checks and verify the same visible behavior and authorization semantics.",
   "exceptions": "A client legitimately needs the complete object for local editing, offline use, or caching, and the payload is bounded and appropriate to disclose.",
   "supportingPublications": [
     "vercel-agent-skill-react-best-practices"

@@ -25,7 +25,7 @@ const candidate = {
   "problem": "Animating height, margin, position or other layout properties can reflow surrounding views on each frame. The cost becomes visible in complex screens or while the UI thread is busy.",
   "consequences": "Dropped animation frames and sluggish gestures can degrade perceived responsiveness; replacing layout movement with transforms incorrectly can leave hit areas or surrounding layout in the wrong place.",
   "detection": "Profile the animation on a target device and inspect animated styles for width, height, top, margin or padding. Correlate dropped frames with layout calculations rather than assuming every layout animation is slow.",
-  "remediation": "Where the visual effect permits, animate transform/opacity and reserve stable layout space; use platform-supported layout transitions when surrounding layout must actually change. Verify hit testing, accessible bounds and frame rates.",
+  "recommendations": "Where the visual effect permits, animate transform/opacity and reserve stable layout space; use platform-supported layout transitions when surrounding layout must actually change. Verify hit testing, accessible bounds and frame rates.",
   "exceptions": "The animation must reflow siblings, is already smooth under target load, or native layout animation provides the required behavior without measurable degradation.",
   "supportingPublications": [
     "vercel-agent-skill-react-native-skills"

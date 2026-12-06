@@ -26,7 +26,7 @@ const candidate = {
   "problem": "Edge execution provides different APIs and resource limits from Node. A transitive module using Node built-ins or native bindings may fail during bundling or at request time even if the route's own code looks platform-neutral.",
   "consequences": "Deployments can fail or requests can error; for edge-compatible but large imports, startup and memory behavior can degrade.",
   "detection": "Check the effective runtime configuration and trace route imports including transitive packages. Inspect build warnings, runtime failures and cold-start metrics, and verify each package's actual edge compatibility.",
-  "remediation": "Move the route or operation to a suitable Node runtime, split runtime-specific code paths, or use documented edge-compatible clients. Run production builds and smoke tests for the target deployment runtime.",
+  "recommendations": "Move the route or operation to a suitable Node runtime, split runtime-specific code paths, or use documented edge-compatible clients. Run production builds and smoke tests for the target deployment runtime.",
   "exceptions": "The import is server-bundler eliminated, verified edge-compatible, or not reachable from the edge route; size alone without measurable impact is insufficient.",
   "supportingPublications": [
     "vercel-agent-skill-vercel-optimize"

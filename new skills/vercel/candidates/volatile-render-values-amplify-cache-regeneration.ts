@@ -26,7 +26,7 @@ const candidate = {
   "problem": "Within a use-cache/ISR rendering setup, unstable output values such as current time can make every revalidation produce a different representation. High regeneration frequency can increase writes without meaningful user-visible updates.",
   "consequences": "ISR/cache writes and function work may grow disproportionately to reads and changed content; eliminating freshness information incorrectly can mislead users.",
   "detection": "Confirm the installed Next.js cache semantics and find Date.now, new Date or random values in actual cached output paths, not unrelated comments or client effects. Correlate route-specific ISR writes/read ratios and inspect whether the time is business-significant.",
-  "remediation": "Move presentation-only live clocks to client-side rendering, or use a stable content revision/build-time timestamp where appropriate; adjust cache lifetime and verify content freshness and write rate.",
+  "recommendations": "Move presentation-only live clocks to client-side rendering, or use a stable content revision/build-time timestamp where appropriate; adjust cache lifetime and verify content freshness and write rate.",
   "exceptions": "The timestamp is an intended data value or cache key, regeneration is necessary for freshness, or writes are already low and correctly bounded.",
   "supportingPublications": [
     "vercel-agent-skill-vercel-optimize"

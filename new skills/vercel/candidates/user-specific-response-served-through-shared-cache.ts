@@ -22,7 +22,7 @@ const candidate = {
   "problem": "Shared caching keyed only by path may ignore user identity, session cookies or authorization-dependent variants. A public s-maxage or surrogate cache applied to private response bodies can cross user boundaries.",
   "consequences": "Other users may receive stale or confidential account, dashboard, tenant or profile data; merely having authentication middleware does not guarantee a shared cache is safe.",
   "detection": "Inspect response Cache-Control/surrogate directives, Vary and CDN behavior on user-specific GET paths. With test accounts, compare cached responses using different cookies and authorization contexts, ensuring requests reach the same cache key.",
-  "remediation": "Use private/no-store policies for per-user responses or design an explicitly partitioned cache with verified identity keys and invalidation. Verify two-user isolation at the deployed CDN and review framework cache defaults.",
+  "recommendations": "Use private/no-store policies for per-user responses or design an explicitly partitioned cache with verified identity keys and invalidation. Verify two-user isolation at the deployed CDN and review framework cache defaults.",
   "exceptions": "The response is deliberately public and identical for all viewers, or a shared cache is correctly partitioned and authorization is independently enforced before disclosure.",
   "supportingPublications": [
     "vercel-agent-skill-vercel-optimize"

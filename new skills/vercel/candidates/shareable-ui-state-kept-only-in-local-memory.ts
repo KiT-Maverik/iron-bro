@@ -22,7 +22,7 @@ const candidate = {
   "problem": "The browser URL does not encode meaningful view selection. Copying a link, refreshing, or using back/forward loses the selected dataset or forces users to repeat a multi-step search.",
   "consequences": "Links are not reproducible, browser history becomes confusing, and workflows that compare filtered results lose context.",
   "detection": "Identify meaningful navigation/query state and exercise refresh, share-link open and back/forward on those views. Differentiate shareable filters from transient tooltip, hover or secret state.",
-  "remediation": "Serialize stable, non-sensitive view state into pathname or query params with validation and defaults; update history intentionally and restore state on navigation. Test direct links, invalid params and back/forward.",
+  "recommendations": "Serialize stable, non-sensitive view state into pathname or query params with validation and defaults; update history intentionally and restore state on navigation. Test direct links, invalid params and back/forward.",
   "exceptions": "Ephemeral visual state, sensitive drafts or huge state payloads should not be serialized into URLs; session persistence or explicit share tokens may be more appropriate.",
   "supportingPublications": [
     "vercel-agent-skill-web-design-guidelines"

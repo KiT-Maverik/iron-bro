@@ -22,7 +22,7 @@ const candidate = {
   "problem": "The browser cannot allocate the final image box at first layout. Once image metadata and pixels arrive, text and controls below shift, especially under slow networks or variable media.",
   "consequences": "Users can lose their reading position or accidentally click moved controls; cumulative layout shift metrics may worsen.",
   "detection": "Inspect img and image-component rendered markup for width/height or aspect-ratio constraints. Throttle images and observe layout shifts in performance traces, excluding images already sized by stable CSS containers.",
-  "remediation": "Supply correct intrinsic dimensions or an aspect-ratio/size reservation, and keep responsive styles consistent. Measure CLS before/after at several viewports and verify image cropping and aspect behavior.",
+  "recommendations": "Supply correct intrinsic dimensions or an aspect-ratio/size reservation, and keep responsive styles consistent. Measure CLS before/after at several viewports and verify image cropping and aspect behavior.",
   "exceptions": "A fixed-size parent reliably reserves space, or the image never participates in layout (e.g., decorative positioned background).",
   "supportingPublications": [
     "vercel-agent-skill-web-design-guidelines"

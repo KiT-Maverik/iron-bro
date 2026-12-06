@@ -27,7 +27,7 @@ const candidate = {
   "problem": "State is trapped inside a nested control while a sibling preview or external submit button needs it. Callbacks and effects mirror the value into a second owner; event timing and missed updates can make those copies diverge.",
   "consequences": "The submitted payload may differ from what the preview shows, and form actions can use stale values. Synchronization effects add incidental complexity.",
   "detection": "Trace each owner of the same domain value across a dialog or composed panel, checking how siblings receive updates and whether they can act on different versions. Reproduce quick edits followed by external submit.",
-  "remediation": "Move the single source of truth to the nearest appropriate common owner or narrowly scoped context/provider, exposing stable read/update actions to siblings. Remove duplicate synchronization and assert preview/submission consistency.",
+  "recommendations": "Move the single source of truth to the nearest appropriate common owner or narrowly scoped context/provider, exposing stable read/update actions to siblings. Remove duplicate synchronization and assert preview/submission consistency.",
   "exceptions": "Two fields intentionally represent separate drafts or snapshots; simple props from an existing common owner may be preferable to introducing context.",
   "supportingPublications": [
     "vercel-agent-skill-composition-patterns"
