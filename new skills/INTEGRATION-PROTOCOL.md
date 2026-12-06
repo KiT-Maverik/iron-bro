@@ -78,4 +78,4 @@ Read-only current catalog deduplication: prefer `query_entities({mode:'generate'
 4. Reconcile the source's tracked `tools/db-curator/handoffs/<source>/pending/`: **remove** the duplicate `signals/insert` draft, **move/remap** supporting `signal_publications` and existing-set `signal_set_members` slug-pair proposals to the canonical slug. Ensure manifests, candidate indices, counts, validators and source review documents contain no dangling imports or stale pending paths. No live MCP queue operations or DB writes are implied.
 5. Log decisions in `new skills/INTEGRATION-DEDUPLICATION.json`. Remain transparent that catalog-wide DB deduplication is deferred; do not describe remaining candidate files as guaranteed novel against PostgreSQL.
 
-Current integration source-level ledger: **142 originally staged candidates → eight confirmed merges → 134 unique current candidate files**. This is not a count of database-published signals.
+Current integration source-level ledger: **164 originally staged candidates → nine confirmed merges → 155 unique current candidate files**. This is not a count of database-published signals.

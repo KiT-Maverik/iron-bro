@@ -2,15 +2,16 @@
   "schemaVersion": 1,
   "status": "CROSS_SOURCE_DEDUP_PERFORMED",
   "integrationPr": 160,
-  "initialCandidateCount": 142,
-  "deletedDuplicateFiles": 8,
-  "uniqueCandidateCount": 134,
+  "initialCandidateCount": 164,
+  "deletedDuplicateFiles": 9,
+  "uniqueCandidateCount": 155,
   "bySource": {
     "metapokok": 46,
     "anthropic": 17,
     "openai": 13,
     "vercel": 39,
-    "addy-osmani": 19
+    "addy-osmani": 19,
+    "trail-of-bits": 21
   },
   "scope": "Known source candidates only; PostgreSQL explicitly not queried",
   "aliases": [
@@ -106,6 +107,17 @@
       ],
       "retainedSetMembership": "legend-addy-osmani",
       "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "trail-of-bits",
+      "removedSlug": "untrusted-issue-content-controls-privileged-ai-task",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "agent-executes-instructions-from-untrusted-observations",
+      "mergedPublicationSlugs": [
+        "trail-of-bits-skill-agentic"
+      ],
+      "retainedSetMembership": "company-trail-of-bits",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
     }
   ],
   "intentionallyDistinct": [
@@ -128,8 +140,28 @@
     [
       "ci-quality-gates-silenced-by-test-skips",
       "missing-automated-quality-guardrails"
+    ],
+    [
+      "privileged-ai-agent-reviews-untrusted-pr-head",
+      "agent-executes-instructions-from-untrusted-observations"
+    ],
+    [
+      "security-fix-tested-only-against-original-payload",
+      "unreproduced-regression-fix"
+    ],
+    [
+      "ai-output-passed-to-shell-evaluation",
+      "mcp-tool-forwards-unvalidated-external-arguments"
     ]
   ],
   "liveDatabaseChecked": false,
-  "activeQueuePopulated": false
+  "activeQueuePopulated": false,
+  "lastIntegration": {
+    "pr": 166,
+    "source": "trailofbits/skills",
+    "originalSourceCandidates": 22,
+    "newUniqueCandidates": 21,
+    "mergedDuplicates": 1,
+    "analyzedSha": "149d7b21f4067765b82e67029730b42d228ef4b4"
+  }
 }
