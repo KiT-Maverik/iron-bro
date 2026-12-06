@@ -7,6 +7,8 @@ description: Lifecycle procedures to create, revise, cite, merge/deduplicate, re
 
 This is the **operational** skill. The single normative content standard is `../signal-requirements/SKILL.md`. Apply the standard to any new or edited signal. Do not restate/redefine the requirements here.
 
+**External-source intake, typed publications and repository HEAD snapshots:** use `../processing-external-sources/SKILL.md`.
+
 **A signal is an investigation hypothesis, not a confirmed finding or a repair-plan prompt.** The current schema field `remediation` contains **recommendations**, not a prescription to alter the target codebase. Separate catalog editing from running reviews on users' projects and from executing fixes.
 
 ## Locate and validate the current contract

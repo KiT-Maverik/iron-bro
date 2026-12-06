@@ -5,6 +5,8 @@ description: Source-extraction compatibility entrypoint for creating and reviewi
 
 # Writing an Iron Bro signal (source-extraction entry point)
 
+**For external-source intake, bibliographic records, GitHub HEAD tracking and copyright:** read `../processing-external-sources/SKILL.md`.
+
 **Canonical content requirements:** read `../signal-requirements/SKILL.md` in full.
 
 **Lifecycle instructions (create / revise / deduplicate / delete):** read `../working-with-signals/SKILL.md`.
@@ -20,7 +22,7 @@ This existing entrypoint is preserved because active source-extraction child PRs
 
 ## Source extraction checklist
 
-1. Read the assigned PR and the exact pinned upstream source/linked materials. Record source coverage, license findings and source SHA truthfully.
+1. Read the assigned PR and the exact pinned upstream source/linked materials. Record source coverage, licensing, analyzed SHA, and both default-branch HEAD snapshots (start/completion) truthfully; follow the external-source skill.
 2. Identify independently investigable engineering problems; discard pure how-to instructions without an engineering problem. The number of candidates is not a goal.
 3. Create one `PublishedSignalSeed`-typed TypeScript file per candidate with valid category/areas and all applicable technology facets. Add separately typed `PublicationSeed` records with version-pinned source URLs. For books, preserve chapter/section provenance in staging metadata.
 4. Write standalone signal fields per the canonical requirements. Keep source provenance outside signal prose; never embed mutable IDs of other signals.
