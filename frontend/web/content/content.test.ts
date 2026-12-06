@@ -335,7 +335,7 @@ test('About page narrates the real creator through Iron Bro while preserving the
     assert.match(aboutContent.experience.value, /20 years/);
     assert.equal(aboutContent.experience.eyebrow, 'HUMAN UNIT / LEGACY HARDWARE');
     assert.equal(aboutContent.experience.label, 'of software engineering. Still carbon-based.');
-    assert.deepEqual(aboutContent.experience.focus.split('\\n'), [
+    assert.deepEqual(aboutContent.experience.focus.split('\n'), [
         'Runs on calories.',
         'Spends AI tokens.',
         'Remains suspiciously enthusiastic.',
