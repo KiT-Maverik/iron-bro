@@ -41,7 +41,9 @@ test('MCP query supports only explicit snapshot generation and bounded page mode
         mode: 'generate',
         indexes: ['signals__full'],
     });
-    assert.equal(QueryEntities_Input_Schema.parse({ mode: 'page', index: INDEX }).limit, 10);
+    const page = QueryEntities_Input_Schema.parse({ mode: 'page', index: INDEX });
+    assert.equal(page.mode, 'page');
+    if (page.mode === 'page') assert.equal(page.limit, 10);
     for (const invalid of [
         { indexes: 'all' },
         { mode: 'page', index: INDEX, limit: 0 },
