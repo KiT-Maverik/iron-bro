@@ -77,7 +77,10 @@ test('production source code cannot depend on the isolated legacy issuance testi
             if (!/\.[cm]?[jt]sx?$/.test(entry.name) || /\.(test|integration|spec)\.[cm]?[jt]sx?$/.test(entry.name))
                 continue;
             const contents = readFileSync(location, 'utf8');
-            if (contents.includes('@iron-bro/contracts/testing/legacy') || contents.includes('legacyIssuance.test.js')) {
+            if (
+                contents.includes('@iron-bro/contracts/testing/legacy') ||
+                contents.includes('legacyIssuance.test.js')
+            ) {
                 violations.push(location.slice(root.length));
             }
         }
