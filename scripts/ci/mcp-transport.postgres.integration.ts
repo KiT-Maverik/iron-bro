@@ -7,7 +7,7 @@
  * CI requires a disposable DATABASE_URL and the production-quality marker.
  */
 import assert from 'node:assert/strict';
-import { generateKeyPairSync, randomUUID, sign } from 'node:crypto';
+import { generateKeyPairSync, randomBytes, randomUUID, sign } from 'node:crypto';
 import { after, test } from 'node:test';
 import supertest from 'supertest';
 import { eq } from 'drizzle-orm';
@@ -19,6 +19,7 @@ import {
     ReviewChecks_Table,
     SignalDeliveries_Table,
     ContributionRestrictions_Table,
+    ReporterProfiles_Table,
 } from '@iron-bro/db/restricted';
 
 if (!process.env.DATABASE_URL || process.env.CI !== 'true') {
@@ -362,4 +363,189 @@ test('signed MCP report: withheld warning is non-writing, identical retry cannot
         .where(eq(ReviewChecks_Table.signalDeliveryId, create.requestId));
     assert.equal(rows.length, 1);
     assert.equal(rows[0]?.checkStatus, 'skipped', 'accepted check is committed exactly once');
+});
+
+test('signed MCP security report remains blocked until separate verified human OIDC step-up authorizes exact scope', async () => {
+    const subject = 'protected-owner-' + randomUUID();
+    const token = bearer(subject);
+    const outsider = bearer('protected-outsider-' + randomUUID());
+    assert.equal((await rpc('tools/list', {}, token)).status, 200);
+    assert.equal((await rpc('tools/list', {}, outsider)).status, 200);
+    const [identity] = await db
+        .select({ id: Users_Table.id })
+        .from(Users_Table)
+        .where(eq(Users_Table.authSubject, subject));
+    assert.ok(identity);
+    await db.insert(ReporterProfiles_Table).values({
+        userId: identity.id,
+        firstName: 'Test',
+        lastName: 'Human',
+        linkedinId: null,
+        personalIdentityConsentAt: new Date(),
+    });
+    const [securitySignal] = await db
+        .insert(Signals_Table)
+        .values({
+            slug: 'mcp-protected-fixture-' + randomUUID(),
+            name: 'Protected test signal',
+            summary: 'Security outcome requires independent browser-side authorization',
+            source: 'human' as const,
+            category: 'SEC' as const,
+            areas: ['backend'] as const,
+            problem: 'An unauthorized security result might expose sensitive findings',
+            consequences: 'An unauthorized report would breach disclosure consent',
+            detection: 'Authenticate an independent owner and grant exact scope',
+            remediation: 'Reject all unauthorized non-withheld security results',
+            exceptions: 'Testing fixture only',
+            reporter: null,
+        })
+        .returning({ id: Signals_Table.id });
+    assert.ok(securitySignal);
+    const started = outcome(
+        await rpc(
+            'tools/call',
+            {
+                name: 'start_review',
+                arguments: {
+                    signalId: securitySignal.id,
+                    selectionLimit: 1,
+                    batchSize: 10,
+                    idempotencyKey: randomUUID(),
+                },
+            },
+            token,
+        ),
+    );
+    const checked = {
+        signalId: securitySignal.id,
+        checkStatus: 'checked',
+        finding: 'not-found',
+        userVerdict: 'skipped',
+        fixStatus: 'skipped',
+        signalFeedback: 'not-evaluated',
+    };
+    const baseReport = { requestId: started.requestId, projectContext: context, checks: [checked] };
+    const noGrant = outcome(await rpc('tools/call', { name: 'report', arguments: baseReport }, token));
+    assert.deepEqual(noGrant.securityBlocked?.signalIds, [securitySignal.id]);
+    assert.equal(noGrant.isReported, false);
+    const [stillPending] = await db
+        .select()
+        .from(ReviewChecks_Table)
+        .where(eq(ReviewChecks_Table.signalDeliveryId, started.requestId));
+    assert.equal(stillPending?.checkStatus, 'served', 'protected result is not auto-stored or withheld');
+
+    // Signed request tokens and web login codes are deliberately independent:
+    // a valid MCP JWT or an MCP-derived browser session is NOT human proof.
+    const browserClientId = 'ironbro-browser-integration';
+    process.env.IRON_BRO_STEPUP_OIDC_ISSUER = issuer;
+    process.env.IRON_BRO_STEPUP_OIDC_CLIENT_ID = browserClientId;
+    process.env.IRON_BRO_STEPUP_OIDC_JWKS_JSON = JSON.stringify({
+        keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'e2e', use: 'sig', alg: 'RS256' }],
+    });
+    process.env.IRON_BRO_STEPUP_CHALLENGE_KEY = randomBytes(32).toString('base64url');
+    process.env.IRON_BRO_SECURITY_JWT_KEYS = JSON.stringify({
+        integration: randomBytes(32).toString('base64url'),
+    });
+    process.env.IRON_BRO_SECURITY_JWT_ACTIVE_KID = 'integration';
+    const { issueWebLoginCode, exchangeWebLoginCode } = await import(
+        '../../backend/server/services/webReviewAuth.service.js'
+    );
+    const { issueSecurityGrant } = await import('../../backend/server/services/security/securityReportJwt.js');
+    const loginCode = await issueWebLoginCode({}, identity.id);
+    const session = await exchangeWebLoginCode(loginCode.code);
+    const webBearer = 'Bearer ' + session.token;
+    const scope = { requestId: started.requestId, signalIds: [securitySignal.id] };
+    const missingStepUp = await supertest(app)
+        .post('/api/web/security/authorizations')
+        .set('authorization', webBearer)
+        .send(scope);
+    assert.equal(missingStepUp.status, 403);
+    assert.equal(missingStepUp.body.code, 'HUMAN_STEP_UP_REQUIRED');
+    const wrongSignal = await supertest(app)
+        .post('/api/web/security/step-up-challenges')
+        .set('authorization', webBearer)
+        .send({ action: 'security-grant', payload: { ...scope, signalIds: [randomUUID()] } });
+    assert.equal(wrongSignal.status, 409);
+
+    const challenge = await supertest(app)
+        .post('/api/web/security/step-up-challenges')
+        .set('authorization', webBearer)
+        .send({ action: 'security-grant', payload: scope });
+    assert.equal(challenge.status, 200, JSON.stringify(challenge.body));
+    assert.equal(challenge.body.prompt, 'login');
+    assert.equal(challenge.body.maxAge, 0);
+    const signHumanProof = (signedSubject: string) => {
+        const now = Math.floor(Date.now() / 1000);
+        const header = Buffer.from(JSON.stringify({ alg: 'RS256', kid: 'e2e', typ: 'JWT' })).toString(
+            'base64url',
+        );
+        const claims = Buffer.from(
+            JSON.stringify({
+                iss: issuer,
+                sub: signedSubject,
+                aud: browserClientId,
+                nonce: challenge.body.nonce,
+                auth_time: now,
+                iat: now,
+                exp: now + 180,
+            }),
+        ).toString('base64url');
+        return `${header}.${claims}.${sign(
+            'RSA-SHA256',
+            Buffer.from(`${header}.${claims}`),
+            privateKey,
+        ).toString('base64url')}`;
+    };
+    const forgedOwner = await supertest(app)
+        .post('/api/web/security/authorizations')
+        .set('authorization', webBearer)
+        .set('x-ironbro-human-stepup', signHumanProof('wrong-owner-' + randomUUID()))
+        .send(scope);
+    assert.equal(forgedOwner.status, 403);
+    const authorized = await supertest(app)
+        .post('/api/web/security/authorizations')
+        .set('authorization', webBearer)
+        .set('x-ironbro-human-stepup', signHumanProof(subject))
+        .send(scope);
+    assert.equal(authorized.status, 200, JSON.stringify(authorized.body));
+    assert.equal(authorized.body.requestId, started.requestId);
+    assert.deepEqual(authorized.body.signalIds, [securitySignal.id]);
+    assert.match(authorized.headers['cache-control'], /no-store/);
+    const grant = authorized.body.token as string;
+    assert.equal(grant.split('.').length, 3);
+    const signingKey = issueSecurityGrant;
+    for (const incompatible of [
+        signingKey({ userId: randomUUID(), requestId: started.requestId, signalIds: [securitySignal.id], identityVersion: 0 }).token,
+        signingKey({ userId: identity.id, requestId: randomUUID(), signalIds: [securitySignal.id], identityVersion: 0 }).token,
+        signingKey({ userId: identity.id, requestId: started.requestId, signalIds: [randomUUID()], identityVersion: 0 }).token,
+    ]) {
+        const blocked = outcome(
+            await rpc(
+                'tools/call',
+                { name: 'report', arguments: { ...baseReport, securityAuthorizationToken: incompatible } },
+                token,
+            ),
+        );
+        assert.deepEqual(blocked.securityBlocked?.signalIds, [securitySignal.id]);
+    }
+    const crossOwner = await rpc(
+        'tools/call',
+        { name: 'report', arguments: { ...baseReport, securityAuthorizationToken: grant } },
+        outsider,
+    );
+    assert.equal(crossOwner.message?.result?.isError, true, 'other account cannot use scoped grant');
+    const completed = outcome(
+        await rpc(
+            'tools/call',
+            { name: 'report', arguments: { ...baseReport, securityAuthorizationToken: grant } },
+            token,
+        ),
+    );
+    assert.equal(completed.isReported, true);
+    assert.equal(completed.remainingChecks, 0);
+    const [reported] = await db
+        .select()
+        .from(ReviewChecks_Table)
+        .where(eq(ReviewChecks_Table.signalDeliveryId, started.requestId));
+    assert.equal(reported?.checkStatus, 'checked');
 });
