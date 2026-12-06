@@ -23,7 +23,7 @@ const signal = {
         'Users repeat operations, abandon flows, mistake failure for absence of data, or cannot retry after transient errors. Automated happy-path checks can pass while ordinary slow-network, empty-response, or rejected-request scenarios are unusable.',
     detection:
         'Trace a concrete async UI path from initiation to settlement: request pending, fulfilled with data, fulfilled empty, rejected, and any necessary retry/cancel path. Inject slow latency, empty results, and realistic error responses; check whether the current state, available actions, and user-facing messaging are coherent. Distinguish legitimate background refresh that retains usable cached data, intentional nonblocking operations, and domain-specific not-found behavior. If the exact defect is TanStack Query showing a blocking error over usable cached content, prefer FE-TQ-003. If failure is a stale React Effect result, prefer FE-RE-003.',
-    remediation:
+    recommendation:
         'Model the applicable async states explicitly through framework-native resource/mutation APIs or a small state machine; show task-appropriate feedback, a meaningful empty state and recoverable retry/cancel behavior. Preserve useful stale content for background refresh when appropriate. Use accessible status messaging where needed and test pending, empty, error, success and recovery transitions; avoid unnecessary loaders for imperceptibly fast actions.',
     exceptions:
         'Fire-and-forget telemetry, invisible prefetches, and background work with no user-facing promise may not need a visible state. Empty content can be the intended result and not a defect. Raise only when a supported user task becomes ambiguous, stuck, or unrecoverable.',
